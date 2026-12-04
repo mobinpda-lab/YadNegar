@@ -68,6 +68,8 @@ void main() {
     expect(restored.medicationAmount, 1);
     expect(restored.medicationUnit, 'قرص');
     expect(restored.medicationInterval, const Duration(hours: 6));
+    expect(restored.medicationConsumptionHistory, hasLength(1));
+    expect(restored.medicationConsumptionHistory.single.actualTakenAt, taken);
   });
 
   test('preserves actual consumption state through validated snapshot restore', () async {
@@ -102,9 +104,11 @@ void main() {
     expect(restored.medicationAmount, 2);
     expect(restored.medicationUnit, 'کپسول');
     expect(restored.medicationInterval, const Duration(hours: 8));
+    expect(restored.medicationConsumptionHistory, hasLength(1));
+    expect(restored.medicationConsumptionHistory.single.actualTakenAt, taken);
   });
 
-  test('repeated consumption updates one reminder instead of creating duplicates', () async {
+  test('repeated consumption keeps one reminder and persists both history events', () async {
     final scheduled = DateTime(2026, 9, 27, 8);
     final repository = JsonFileTimelineRepository(file);
     final reminder = buildReminder(
@@ -129,6 +133,8 @@ void main() {
     expect(items, hasLength(1));
     expect(items.single.id, reminder.id);
     expect(items.single.actualTakenAt, secondTaken);
+    expect(items.single.medicationConsumptionHistory, hasLength(2));
+    expect(items.single.medicationConsumptionHistory.map((record) => record.actualTakenAt), <DateTime>[firstTaken, secondTaken]);
     expect(items.single.reminderAt, secondTaken.add(const Duration(hours: 6)));
   });
 }
