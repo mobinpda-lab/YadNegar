@@ -185,7 +185,11 @@ void main() {
     await tester.pump();
     expect(find.text('در حال ثبت...'), findsOneWidget);
     expect(tester.widget<OutlinedButton>(action).onPressed, isNull);
-    expect(tester.widget<ListTile>(find.byKey(const Key('follow-up-med-1'))).onTap, isNull);
+    final medicationTile = find.descendant(
+      of: find.byKey(const Key('follow-up-med-1')),
+      matching: find.byType(ListTile),
+    );
+    expect(tester.widget<ListTile>(medicationTile).onTap, isNull);
     await tester.tap(action);
     expect(recorder.callCount, 1);
     recorder.pendingResult!.complete(updated);
