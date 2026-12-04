@@ -24,6 +24,7 @@ import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/application/quick_capture.dart';
 import 'package:yadnegar/features/timeline/application/restore_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
+import 'package:yadnegar/features/timeline/application/reconcile_timeline_reminders.dart';
 import 'package:yadnegar/features/timeline/application/search_timeline.dart';
 import 'package:yadnegar/features/timeline/application/tracked_subject_pdf_document.dart';
 import 'package:yadnegar/features/timeline/data/android_local_timeline_reminder_scheduler.dart';
@@ -45,6 +46,8 @@ import 'package:yadnegar/theme/app_fonts.dart';
 
 final Random _secureRandom = Random.secure();
 const MethodChannel _widgetChannel = MethodChannel('com.mobinpda.lab.yadnegar/widget');
+final GlobalKey<ScaffoldMessengerState> _appScaffoldMessengerKey =
+    GlobalKey<ScaffoldMessengerState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -166,9 +169,10 @@ Future<void> main() async {
     localTimezoneReady: localTimezoneReady,
   );
 
-  try {
-    await reminderScheduler.reconcile(await repository.listNewestFirst());
-  } catch (_) {}
+  final startupReminderSyncSucceeded = await reconcileTimelineReminders(
+    scheduler: reminderScheduler,
+    loadItems: repository.listNewestFirst,
+  );
 
   final quickCapture = QuickCapture(
     repository: repository,
@@ -268,13 +272,18 @@ Future<void> main() async {
     if (bytes == null) return TimelineSnapshotRestoreResult.invalidBackup;
     try {
       await repository.restoreValidatedSnapshotBytes(bytes);
+      var reminderSyncFailed = false;
       try {
         await reminderScheduler.reconcile(await repository.listNewestFirst());
-      } catch (_) {}
+      } catch (_) {
+        reminderSyncFailed = true;
+      }
       try {
         await widgetProjection.refresh();
       } catch (_) {}
-      return TimelineSnapshotRestoreResult.restored;
+      return reminderSyncFailed
+          ? TimelineSnapshotRestoreResult.restoredWithReminderSyncFailure
+          : TimelineSnapshotRestoreResult.restored;
     } on UnsupportedTimelineStorageSchemaException {
       return TimelineSnapshotRestoreResult.unsupportedSchema;
     } on DuplicateTimelineItemIdException {
@@ -391,15 +400,24 @@ Future<void> main() async {
                   bytes,
                   password: password,
                 );
+                var reminderSyncFailed = false;
                 try {
                   await reminderScheduler.reconcile(await repository.listNewestFirst());
-                } catch (_) {}
+                } catch (_) {
+                  reminderSyncFailed = true;
+                }
                 try {
                   await widgetProjection.refresh();
                 } catch (_) {}
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('بازیابی پشتیبان رمزگذاری‌شده با موفقیت انجام شد.')),
+                    SnackBar(
+                      content: Text(
+                        reminderSyncFailed
+                            ? 'اطلاعات بازیابی شد؛ اما همگام‌سازی یادآورها انجام نشد.'
+                            : 'بازیابی پشتیبان رمزگذاری‌شده با موفقیت انجام شد.',
+                      ),
+                    ),
                   );
                 }
                 return true;
@@ -434,6 +452,15 @@ Future<void> main() async {
       ),
     ),
   );
+  if (!startupReminderSyncSucceeded) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _appScaffoldMessengerKey.currentState?.showSnackBar(
+        const SnackBar(
+          content: Text('همگام‌سازی یادآورها با اطلاعات ذخیره‌شده انجام نشد.'),
+        ),
+      );
+    });
+  }
 }
 
 String _generateTimelineId() {
@@ -457,6 +484,7 @@ class YadNegarApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      scaffoldMessengerKey: _appScaffoldMessengerKey,
       debugShowCheckedModeBanner: false,
       title: 'یادنگار',
       locale: const Locale('fa'),
