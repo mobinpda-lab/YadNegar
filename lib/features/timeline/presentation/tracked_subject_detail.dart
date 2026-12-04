@@ -134,11 +134,20 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     try {
       final updated = await recorder.call(reminder: followUp);
       if (!mounted) return;
-      // Re-read the canonical repository after the consumption event is
-      // persisted. This keeps the visible history aligned with durable data
-      // instead of relying only on a transient in-memory replacement.
-      await _reload();
-      if (!mounted) return;
+      // The recorder persists the updated canonical item before returning.
+      // Replace only that item in the current list so its new history is shown
+      // without temporarily clearing/reloading every follow-up.
+      final updatedIndex = _followUps.indexWhere((item) => item.id == updated.id);
+      if (updatedIndex == -1) {
+        await _reload();
+        if (!mounted) return;
+      } else {
+        final refreshedFollowUps = List<TimelineItem>.of(_followUps);
+        refreshedFollowUps[updatedIndex] = updated;
+        setState(() {
+          _followUps = List<TimelineItem>.unmodifiable(refreshedFollowUps);
+        });
+      }
       final reminderSynced = await _syncReminder(updated);
       if (!mounted || !reminderSynced) return;
       ScaffoldMessenger.of(context).showSnackBar(
