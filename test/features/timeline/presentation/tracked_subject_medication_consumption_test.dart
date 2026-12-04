@@ -205,6 +205,7 @@ void main() {
     expect(find.text('مصرف ثبت شد و نوبت بعدی زمان‌بندی شد.'), findsOneWidget);
     // The tap may have scrolled the lazy follow-up list to its old bottom.
     // Return the list to its start after the card grows with the new history.
+    debugDumpApp();
     final followUpList = find.byKey(const Key('tracked-subject-follow-up-list'));
     expect(followUpList, findsOneWidget);
     await tester.drag(followUpList, const Offset(0, 1000));
