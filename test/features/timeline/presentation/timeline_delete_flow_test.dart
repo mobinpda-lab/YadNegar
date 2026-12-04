@@ -60,6 +60,49 @@ void main() {
     expect(find.text('مورد حذف شد.'), findsOneWidget);
   });
 
+  testWidgets('parent with follow-ups cannot be deleted and explains why', (
+    tester,
+  ) async {
+    final createdAt = DateTime(2026, 8, 27, 8);
+    final repository = _MemoryTimelineRepository(
+      TimelineItem(
+        id: 'parent',
+        type: TimelineItemType.note,
+        text: 'موضوع دارای پیگیری',
+        createdAt: createdAt,
+      ),
+    )..deleteError = const TimelineItemHasFollowUpsException('parent');
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TimelineHome(
+          quickCapture: QuickCapture(
+            repository: repository,
+            clock: () => createdAt,
+            idGenerator: () => 'capture-unused',
+          ),
+          loadTimeline: LoadTimeline(repository: repository),
+          editTimelineItem: EditTimelineItem(repository: repository),
+          deleteTimelineItem: DeleteTimelineItem(repository: repository),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('timeline-item-parent')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('timeline-edit-delete')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('timeline-delete-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(await repository.findById('parent'), isNotNull);
+    expect(
+      find.text('ابتدا پیگیری‌های این موضوع را منتقل یا حذف کنید.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('cancelling delete keeps the item', (tester) async {
     final createdAt = DateTime(2026, 8, 27, 8);
     final repository = _MemoryTimelineRepository(
@@ -194,9 +237,13 @@ class _MemoryTimelineRepository implements TimelineRepository {
   _MemoryTimelineRepository(TimelineItem seed) : _items = {seed.id: seed};
 
   final Map<String, TimelineItem> _items;
+  Object? deleteError;
 
   @override
-  Future<bool> deleteById(String id) async => _items.remove(id) != null;
+  Future<bool> deleteById(String id) async {
+    if (deleteError != null) throw deleteError!;
+    return _items.remove(id) != null;
+  }
 
   @override
   Future<TimelineItem?> findById(String id) async => _items[id];
