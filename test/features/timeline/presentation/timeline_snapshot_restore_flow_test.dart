@@ -101,6 +101,46 @@ void main() {
     expect(find.text('موجود'), findsOneWidget);
   });
 
+  testWidgets('restore warns when data is restored but reminder sync fails', (
+    tester,
+  ) async {
+    final repository = _MemoryTimelineRepository(<TimelineItem>[
+      _item('old-item', 'اطلاعات قبلی', 10),
+    ]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TimelineHome(
+          quickCapture: QuickCapture(
+            repository: repository,
+            clock: () => DateTime.utc(2026, 8, 27, 12),
+            idGenerator: () => 'generated',
+          ),
+          loadTimeline: LoadTimeline(repository: repository),
+          restoreTimelineSnapshot: () async {
+            repository.items = <TimelineItem>[
+              _item('restored-item', 'اطلاعات بازیابی‌شده', 12),
+            ];
+            return TimelineSnapshotRestoreResult.restoredWithReminderSyncFailure;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('timeline-restore-action')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('timeline-restore-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('اطلاعات بازیابی‌شده'), findsOneWidget);
+    expect(find.text('اطلاعات قبلی'), findsNothing);
+    expect(
+      find.text('اطلاعات بازیابی شد؛ اما همگام‌سازی یادآورها انجام نشد.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('unsupported backup reports a specific Persian message', (
     tester,
   ) async {
