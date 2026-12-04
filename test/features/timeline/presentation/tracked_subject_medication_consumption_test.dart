@@ -240,6 +240,8 @@ void main() {
 
     final failureAction = find.byKey(const Key('follow-up-medication-take-med-1'));
     expect(failureAction, findsOneWidget);
+    await tester.ensureVisible(failureAction);
+    await tester.pumpAndSettle();
     await tester.tap(failureAction);
     await tester.pumpAndSettle();
 
