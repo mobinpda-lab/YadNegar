@@ -246,6 +246,62 @@ void main() {
     expect(remaining.single.text, 'این اطلاعات هم باید حفظ شود');
   });
 
+  test('unsupported envelope algorithms fail closed without replacing data', () async {
+    await seed();
+    final encrypted = await service.encryptSnapshot(
+      await repository.readValidatedSnapshotBytes(),
+      password: 'correct-horse-battery',
+    );
+    final original = jsonDecode(utf8.decode(encrypted)) as Map<String, dynamic>;
+
+    Future<void> expectRejectedEnvelope({
+      required String fileName,
+      required Map<String, dynamic> envelope,
+    }) async {
+      final target = JsonFileTimelineRepository(
+        File('${tempDirectory.path}/$fileName.json'),
+      );
+      await target.upsert(
+        TimelineItem(
+          id: 'preserve-$fileName',
+          type: TimelineItemType.note,
+          text: 'داده مقصد باید حفظ شود',
+          createdAt: DateTime.utc(2026, 12, 4, 12),
+        ),
+      );
+      await expectLater(
+        EncryptedTimelineBackupService(repository: target).restoreEncryptedSnapshot(
+          utf8.encode(const JsonEncoder.withIndent('  ').convert(envelope)),
+          password: 'correct-horse-battery',
+        ),
+        throwsA(isA<FormatException>()),
+      );
+      final remaining = await target.listNewestFirst();
+      expect(remaining.map((item) => item.id), <String>['preserve-$fileName']);
+      expect(remaining.single.text, 'داده مقصد باید حفظ شود');
+    }
+
+    final unsupportedKdf = Map<String, dynamic>.from(original);
+    unsupportedKdf['kdf'] = <String, Object?>{
+      ...Map<String, dynamic>.from(original['kdf'] as Map),
+      'algorithm': 'unsupported-kdf',
+    };
+    await expectRejectedEnvelope(
+      fileName: 'unsupported-kdf',
+      envelope: unsupportedKdf,
+    );
+
+    final unsupportedCipher = Map<String, dynamic>.from(original);
+    unsupportedCipher['cipher'] = <String, Object?>{
+      ...Map<String, dynamic>.from(original['cipher'] as Map),
+      'algorithm': 'unsupported-cipher',
+    };
+    await expectRejectedEnvelope(
+      fileName: 'unsupported-cipher',
+      envelope: unsupportedCipher,
+    );
+  });
+
   test('rejects passwords shorter than eight characters', () {
     expect(
       () => service.encryptSnapshot(
