@@ -36,7 +36,8 @@ class JsonFileTimelineRepository
     implements TimelineRepository, ProjectRepository, TaxonomyRepository {
   JsonFileTimelineRepository(this.file);
 
-  static const int schemaVersion = 10;
+  static const int schemaVersion = 11;
+  static const int medicationHistorySchemaVersion = 11;
   static const int medicationSchemaVersion = 9;
   static const int followUpStatusSchemaVersion = 10;
   static const int nextActionSchemaVersion = 7;
@@ -71,9 +72,18 @@ class JsonFileTimelineRepository
   Future<bool> deleteById(String id) async {
     final storage = await _readStorage();
     final items = List<TimelineItem>.of(storage.items);
-    final previousLength = items.length;
+    TimelineItem? target;
+    for (final item in items) {
+      if (item.id == id) {
+        target = item;
+        break;
+      }
+    }
+    if (target == null) return false;
+    if (target.isTrackedSubject && items.any((item) => item.parentId == id)) {
+      throw TimelineItemHasFollowUpsException(id);
+    }
     items.removeWhere((item) => item.id == id);
-    if (items.length == previousLength) return false;
     _sortNewestFirst(items);
     await _writeStorage(storage.copyWith(items: items));
     return true;
@@ -247,7 +257,10 @@ class JsonFileTimelineRepository
     await _recoverMissingPrimary();
     if (!await file.exists()) return const _TimelineStorage.empty();
     try {
-      final storage = await _readStorageFrom(file);
+      final storage = await _readStorageFrom(
+        file,
+        allowEmpty: !await _backupFile.exists(),
+      );
       await _cleanupStagingFiles();
       return storage;
     } on FormatException {
@@ -262,23 +275,36 @@ class JsonFileTimelineRepository
 
   Future<void> _recoverMissingPrimary() async {
     if (await file.exists()) return;
-    if (await _backupFile.exists()) {
-      await _backupFile.rename(file.path);
-      await _tryDelete(_temporaryFile);
-      return;
+
+    // A validated staged write is the newest complete snapshot. Prefer it
+    // over the older backup left by an interrupted primary-file rotation.
+    if (await _temporaryFile.exists()) {
+      try {
+        await _readStorageFrom(_temporaryFile);
+        await _temporaryFile.rename(file.path);
+        return;
+      } on FormatException {
+        await _tryDelete(_temporaryFile);
+      }
     }
-    if (!await _temporaryFile.exists()) return;
-    try {
-      await _readStorageFrom(_temporaryFile);
-      await _temporaryFile.rename(file.path);
-    } on FormatException {
-      await _tryDelete(_temporaryFile);
+
+    if (await _backupFile.exists()) {
+      // Validate before promotion so a corrupt backup cannot replace the
+      // missing primary and hide another recoverable snapshot.
+      await _readStorageFrom(_backupFile);
+      await _backupFile.rename(file.path);
     }
   }
 
-  Future<_TimelineStorage> _readStorageFrom(File source) async {
+  Future<_TimelineStorage> _readStorageFrom(
+    File source, {
+    bool allowEmpty = false,
+  }) async {
     final raw = await source.readAsString();
-    if (raw.trim().isEmpty) return const _TimelineStorage.empty();
+    if (raw.trim().isEmpty) {
+      if (allowEmpty) return const _TimelineStorage.empty();
+      throw const FormatException('Timeline storage cannot be empty.');
+    }
     return _decodeStorage(raw);
   }
 
@@ -445,6 +471,14 @@ class JsonFileTimelineRepository
     final medicationInterval = sourceSchemaVersion >= medicationSchemaVersion ? _optionalDuration(value, 'medicationIntervalMs') : null;
     final scheduledAt = sourceSchemaVersion >= medicationSchemaVersion ? _optionalDateTime(value, 'scheduledAt') : null;
     final actualTakenAt = sourceSchemaVersion >= medicationSchemaVersion ? _optionalDateTime(value, 'actualTakenAt') : null;
+    final medicationConsumptionHistory = sourceSchemaVersion >= medicationHistorySchemaVersion
+        ? _requiredMedicationConsumptionHistory(value)
+        : _migrateLegacyMedicationConsumptionHistory(
+            actualTakenAt: actualTakenAt,
+            medicationName: medicationName ?? text,
+            medicationAmount: medicationAmount,
+            medicationUnit: medicationUnit,
+          );
     final followUpStatus = sourceSchemaVersion >= followUpStatusSchemaVersion
         ? _requiredFollowUpStatus(value, 'followUpStatus')
         : TimelineFollowUpStatus.open;
@@ -486,6 +520,7 @@ class JsonFileTimelineRepository
       medicationInterval: medicationInterval,
       scheduledAt: scheduledAt,
       actualTakenAt: actualTakenAt,
+      medicationConsumptionHistory: medicationConsumptionHistory,
       followUpStatus: followUpStatus,
     );
   }
@@ -511,7 +546,75 @@ class JsonFileTimelineRepository
         'medicationIntervalMs': item.medicationInterval?.inMilliseconds,
         'scheduledAt': item.scheduledAt?.toIso8601String(),
         'actualTakenAt': item.actualTakenAt?.toIso8601String(),
+        'medicationConsumptionHistory': item.medicationConsumptionHistory.map(_medicationConsumptionRecordToJson).toList(),
         'followUpStatus': item.isFollowUp ? item.followUpStatus.name : TimelineFollowUpStatus.open.name,
+      };
+
+  List<MedicationConsumptionRecord> _migrateLegacyMedicationConsumptionHistory({
+    required DateTime? actualTakenAt,
+    required String medicationName,
+    required double? medicationAmount,
+    required String? medicationUnit,
+  }) {
+    if (actualTakenAt == null) return const <MedicationConsumptionRecord>[];
+    // Older schemas kept only the latest actualTakenAt. Its exact scheduled
+    // time cannot be reconstructed, but the known consumption itself is retained.
+    return <MedicationConsumptionRecord>[
+      MedicationConsumptionRecord(
+        id: 'legacy-${actualTakenAt.toUtc().microsecondsSinceEpoch}',
+        scheduledAt: null,
+        actualTakenAt: actualTakenAt,
+        medicationName: medicationName,
+        medicationAmount: medicationAmount,
+        medicationUnit: medicationUnit,
+      ),
+    ];
+  }
+
+  List<MedicationConsumptionRecord> _requiredMedicationConsumptionHistory(
+    Map<String, dynamic> json,
+  ) {
+    final raw = json['medicationConsumptionHistory'];
+    if (raw is! List<dynamic>) {
+      throw const FormatException('Medication consumption history must be a JSON list.');
+    }
+    final records = raw.map<MedicationConsumptionRecord>(_medicationConsumptionRecordFromJson).toList();
+    final seenIds = <String>{};
+    for (final record in records) {
+      if (!seenIds.add(record.id)) {
+        throw FormatException('Duplicate medication consumption record id: ${record.id}.');
+      }
+    }
+    return List<MedicationConsumptionRecord>.unmodifiable(records);
+  }
+
+  MedicationConsumptionRecord _medicationConsumptionRecordFromJson(dynamic value) {
+    if (value is! Map<String, dynamic>) {
+      throw const FormatException('Medication consumption record must be a JSON object.');
+    }
+    final amount = _optionalDouble(value, 'medicationAmount');
+    if (amount != null && (!amount.isFinite || amount <= 0)) {
+      throw const FormatException('Medication consumption amount must be positive when provided.');
+    }
+    return MedicationConsumptionRecord(
+      id: _requiredString(value, 'id'),
+      scheduledAt: _optionalDateTime(value, 'scheduledAt'),
+      actualTakenAt: _requiredDateTime(value, 'actualTakenAt'),
+      medicationName: _requiredString(value, 'medicationName'),
+      medicationAmount: amount,
+      medicationUnit: _optionalString(value, 'medicationUnit'),
+    );
+  }
+
+  Map<String, Object?> _medicationConsumptionRecordToJson(
+    MedicationConsumptionRecord record,
+  ) => <String, Object?>{
+        'id': record.id,
+        'scheduledAt': record.scheduledAt?.toIso8601String(),
+        'actualTakenAt': record.actualTakenAt.toIso8601String(),
+        'medicationName': record.medicationName,
+        'medicationAmount': record.medicationAmount,
+        'medicationUnit': record.medicationUnit,
       };
 
   YadNegarProject _projectFromJson(dynamic value) {
