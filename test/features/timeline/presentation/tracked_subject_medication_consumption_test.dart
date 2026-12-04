@@ -53,9 +53,11 @@ class _FakeReminderScheduler implements TimelineReminderScheduler {
   TimelineItem? scheduledItem;
   String? cancelledId;
   bool failScheduling = false;
+  int scheduleCalls = 0;
 
   @override
   Future<TimelineReminderScheduleResult> schedule(TimelineItem item) async {
+    scheduleCalls++;
     if (failScheduling) throw StateError('scheduler unavailable');
     scheduledItem = item;
     return TimelineReminderScheduleResult.scheduled;
@@ -245,6 +247,8 @@ void main() {
     await tester.tap(failureAction);
     await tester.pumpAndSettle();
 
+    expect(failureRecorder.callCount, 1);
+    expect(failureScheduler.scheduleCalls, 1);
     expect(find.text('اطلاعات ذخیره شد؛ همگام‌سازی یادآور انجام نشد.'), findsOneWidget);
     expect(find.text('مصرف ثبت شد و نوبت بعدی زمان‌بندی شد.'), findsNothing);
   });
