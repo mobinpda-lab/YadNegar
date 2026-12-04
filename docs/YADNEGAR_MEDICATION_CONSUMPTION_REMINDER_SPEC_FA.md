@@ -1,7 +1,7 @@
 # YadNegar — مشخصات مرجع قابلیت «یادآور مصرف دارو»
 
 **نسخه:** MCR-1.0  
-**وضعیت:** Canonical / Ready for Implementation  
+**وضعیت:** Canonical / Implemented in PR #302 — pending final acceptance  
 **دسته:** یادآور پیگیری  
 **نوع:** یادآور مصرف  
 **نام فنی:** Medication Consumption Reminder / Medication Interval Scheduling
@@ -22,7 +22,7 @@ Action اصلی کاربر: **«مصرف کردم»**.
 
 ## 2. هدف
 
-کاربر هنگام ایجاد یادآور مصرف، نام دارو، میزان مصرف، واحد، فاصله مصرف و زمان اولین نوبت را وارد می‌کند. هر بار که واقعاً دارو را مصرف کرد، «مصرف کردم» را انتخاب می‌کند. زمان واقعی مصرف ثبت می‌شود و در حالت فاصله‌ای، نوبت بعدی از همان زمان محاسبه می‌شود.
+کاربر هنگام ایجاد یادآور مصرف، نام دارو، میزان مصرف، واحد، فاصله مصرف و زمان اولین نوبت را وارد می‌کند. هر بار که واقعاً دارو را مصرف کرد، «مصرف کردم» را انتخاب می‌کند. هر نوبت باید به‌عنوان یک رویداد مستقل و ماندگار در همان Timeline canonical storage ثبت شود؛ زمان واقعی مصرف ثبت می‌شود و در حالت فاصله‌ای، نوبت بعدی از همان زمان محاسبه می‌شود. هیچ نوبت قبلی نباید با مصرف جدید overwrite شود.
 
 ### قانون اصلی
 
@@ -47,37 +47,35 @@ Action اصلی کاربر: **«مصرف کردم»**.
 
 YadNegar مقدار یا فاصله تجویزی را تعیین، اصلاح یا پیشنهاد پزشکی نمی‌کند.
 
-## 4. مدل داده پیشنهادی
+## 4. مدل داده معتبر در پیاده‌سازی فعلی
 
-### MedicationSchedule
+یادنگار برای این قابلیت موجودیت مستقل MedicationSchedule یا DoseRecord و Repository جداگانه ایجاد نمی‌کند.
 
-- id
-- medicationName
-- doseAmount
-- doseUnit
-- intervalDuration
-- startAt
-- lastTakenAt
-- nextDueAt
-- enabled
-- notes
-- createdAt
-- updatedAt
+مرجع یگانه داده، همان `TimelineItem` در `JsonFileTimelineRepository` است. اطلاعات برنامه و آخرین وضعیت یادآور روی همان TimelineItem نگهداری می‌شود و رخدادهای مصرف در فهرست مستقل و append-only زیر همان Aggregate ذخیره می‌شوند:
 
-### DoseRecord
+### TimelineItem
+- `reminderKind`
+- `medicationName`
+- `medicationAmount`
+- `medicationUnit`
+- `medicationInterval`
+- `scheduledAt`
+- `actualTakenAt`
+- `reminderAt` برای نوبت بعد
+- `medicationConsumptionHistory`
 
-- id
-- medicationScheduleId
-- doseAmount
-- doseUnit
-- scheduledAt
-- actualTakenAt
-- status
-- createdAt
+### MedicationConsumptionRecord
+- `id` پایدار و یکتا در تاریخچه همان یادآور
+- `scheduledAt` زمان برنامه‌ریزی‌شده، در صورت معلوم بودن
+- `actualTakenAt` زمان واقعی ثبت‌شده
+- `medicationName`
+- `medicationAmount`، در صورت معلوم بودن
+- `medicationUnit`، در صورت معلوم بودن
 
-وضعیت‌های پیشنهادی: `SCHEDULED`, `TAKEN`, `OVERDUE`, `CANCELLED`.
+هر رخداد مصرف جدید به تاریخچه افزوده می‌شود؛ رخدادهای قبلی بازنویسی نمی‌شوند. آخرین زمان مصرف روی TimelineItem نیز برای سازگاری و محاسبه نوبت بعد به‌روز می‌شود.
 
-`scheduledAt` و `actualTakenAt` باید مستقل بمانند.
+### مهاجرت داده‌های قدیمی
+Schema نسخه ۱۰ فقط آخرین `actualTakenAt` را در اختیار داشت. مهاجرت به Schema نسخه ۱۱ همان یک رخداد قابل بازیابی را حفظ می‌کند. زمان برنامه‌ریزی، مقدار یا واحدی که در داده قدیمی وجود ندارد، `null` باقی می‌ماند و هرگز حدس زده نمی‌شود. مصرف‌های قدیمی‌تری که پیش‌تر بازنویسی شده‌اند از داده موجود قابل بازیابی نیستند.
 
 ## 5. معماری
 
@@ -93,7 +91,7 @@ Feature باید از زیرساخت موجود YadNegar برای Reminder، Per
 
 ## 6. جریان کار
 
-Create Reminder → Follow-up Reminder → Consumption Reminder → Persist → Schedule Initial Reminder → Notification → «مصرف کردم» → Persist DoseRecord → Calculate nextDueAt → Reschedule Existing Reminder → Next Notification.
+Create Reminder → Follow-up Reminder → Consumption Reminder → Persist → Schedule Initial Reminder → Notification → «مصرف کردم» → Append immutable DoseRecord to the same Timeline aggregate → Calculate nextDueAt → Update the one active Reminder → Reschedule Existing Reminder → Next Notification.
 
 ثبت مصرف باید ابتدا پایدار شود و سپس Scheduler به‌روزرسانی گردد؛ شکست Scheduler نباید DoseRecord را از بین ببرد.
 
@@ -188,8 +186,24 @@ Initial scheduling، reschedule، cancel/update، جلوگیری از Duplicate�
 
 YadNegar فقط داده واردشده توسط کاربر را ثبت، پیگیری و یادآوری می‌کند.
 
-## 12. Definition of Done
+## 12. وضعیت اجرا و Definition of Done
 
-Feature فقط پس از تکمیل Domain، Persistence/Migration در صورت نیاز، اتصال به Reminder Scheduler موجود، UI، تاریخچه، Backup/Restore، تست‌های Unit/Repository/Scheduler/UI/Integration، Regression، RTL، مستندسازی و CI Quality Gate سبز، آماده Merge است.
+- مدل تاریخچه و مهاجرت Schema v11 در PR #302 پیاده‌سازی شده‌اند.
+- تاریخچه در همان Timeline Aggregate و Repository موجود ذخیره می‌شود؛ Store یا Scheduler موازی ایجاد نشده است.
+- تست‌های مهاجرت، persistence، ویرایش، UI و encrypted backup/restore به PR افزوده شده‌اند.
+- وضعیت نهایی این قابلیت تا موفقیت تمام Gateها و بررسی دستگاه واقعی، ACCEPTED نیست.
+
+Feature فقط پس از تکمیل اتصال به Reminder Scheduler موجود، UI، تاریخچه، Backup/Restore، تست‌های Unit/Repository/Scheduler/UI/Integration، Regression، RTL، مستندسازی و CI Quality Gate سبز، آماده Merge است. تست دستگاه واقعی، اعلان پس از Restart و Restore نیز باید جداگانه ثبت و تأیید شوند.
 
 هیچ تغییر مستقیمی در `main` برای اجرای Feature مجاز نیست؛ توسعه باید روی Branch و از مسیر Issue/PR انجام شود.
+
+
+## Checkpoint اجرایی ۱۴۰۵/۰۹/۱۳
+
+- زیرساخت وابستگی و Java 17 در PR #294 ادغام شده است؛ main فعلی در زمان این ثبت `d7085d76b130ced4d0373f7ba1602db7a1506c8d` بود.
+- تغییرات تاریخچه مصرف روی شاخه جاری PR #302 بازپایه‌گذاری شده‌اند؛ base دقیقاً main و behind=0 است.
+- شکست آخرین CI پیش از rebase در تست UI، هنگام `ensureVisible` روی فرزند ListView تنبل رخ داد؛ ۲۳۰ تست موفق و یک تست شکست‌خورده بود.
+- تست با اسکرول هدفمند به عنصر اصلاح شد؛ هیچ assertion حذف نشده است.
+- آخرین head بازپایه‌گذاری‌شده: `4de4498a52e696756184004608c62abf2b1d5568`.
+- این head هنوز نیازمند اجرای کامل CI، UI Evidence و Android Build است؛ تا پایان آن‌ها وضعیت پذیرش نهایی اعلام نمی‌شود.
+- بازیابی پس از Restart و آزمون روی گوشی واقعی همچنان جداگانه لازم است.
