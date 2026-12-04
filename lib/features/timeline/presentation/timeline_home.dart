@@ -441,6 +441,13 @@ class _TimelineHomeState extends State<TimelineHome> {
           }
           _showMessage('فایل پشتیبان با موفقیت بازیابی شد.');
           return;
+        case TimelineSnapshotRestoreResult.restoredReminderSyncFailed:
+          await _reload();
+          if (!mounted) {
+            return;
+          }
+          _showMessage('اطلاعات بازیابی شد؛ همگام‌سازی یادآورها انجام نشد.');
+          return;
         case TimelineSnapshotRestoreResult.invalidBackup:
           _showMessage('فایل پشتیبان معتبر نیست.');
           return;

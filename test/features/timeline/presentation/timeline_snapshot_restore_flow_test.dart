@@ -66,6 +66,38 @@ void main() {
     expect(searchField.controller?.text, 'هدف');
   });
 
+  testWidgets('restored data warns when reminder reconciliation fails', (
+    tester,
+  ) async {
+    final repository = _MemoryTimelineRepository(<TimelineItem>[
+      _item('existing', 'موجود', 10),
+    ]);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TimelineHome(
+          quickCapture: QuickCapture(
+            repository: repository,
+            clock: () => DateTime.utc(2026, 8, 27, 12),
+            idGenerator: () => 'generated',
+          ),
+          loadTimeline: LoadTimeline(repository: repository),
+          restoreTimelineSnapshot: () async {
+            repository.items = <TimelineItem>[_item('restored', 'بازیابی‌شده', 12)];
+            return TimelineSnapshotRestoreResult.restoredReminderSyncFailed;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('timeline-restore-action')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('timeline-restore-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('بازیابی‌شده'), findsOneWidget);
+    expect(find.text('اطلاعات بازیابی شد؛ همگام‌سازی یادآورها انجام نشد.'), findsOneWidget);
+  });
+
   testWidgets('restore confirmation can be cancelled without invoking action', (
     tester,
   ) async {
