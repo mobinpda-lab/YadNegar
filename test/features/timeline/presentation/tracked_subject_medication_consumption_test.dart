@@ -249,6 +249,8 @@ void main() {
 
     expect(failureRecorder.callCount, 1);
     expect(failureScheduler.scheduleCalls, 1);
+    expect(find.byType(TrackedSubjectDetail), findsOneWidget);
+    debugDumpApp();
     expect(find.text('اطلاعات ذخیره شد؛ همگام‌سازی یادآور انجام نشد.'), findsOneWidget);
     expect(find.text('مصرف ثبت شد و نوبت بعدی زمان‌بندی شد.'), findsNothing);
   });
