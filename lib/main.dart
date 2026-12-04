@@ -268,13 +268,18 @@ Future<void> main() async {
     if (bytes == null) return TimelineSnapshotRestoreResult.invalidBackup;
     try {
       await repository.restoreValidatedSnapshotBytes(bytes);
+      var reminderSyncFailed = false;
       try {
         await reminderScheduler.reconcile(await repository.listNewestFirst());
-      } catch (_) {}
+      } catch (_) {
+        reminderSyncFailed = true;
+      }
       try {
         await widgetProjection.refresh();
       } catch (_) {}
-      return TimelineSnapshotRestoreResult.restored;
+      return reminderSyncFailed
+          ? TimelineSnapshotRestoreResult.restoredReminderSyncFailed
+          : TimelineSnapshotRestoreResult.restored;
     } on UnsupportedTimelineStorageSchemaException {
       return TimelineSnapshotRestoreResult.unsupportedSchema;
     } on DuplicateTimelineItemIdException {
@@ -391,15 +396,24 @@ Future<void> main() async {
                   bytes,
                   password: password,
                 );
+                var reminderSyncFailed = false;
                 try {
                   await reminderScheduler.reconcile(await repository.listNewestFirst());
-                } catch (_) {}
+                } catch (_) {
+                  reminderSyncFailed = true;
+                }
                 try {
                   await widgetProjection.refresh();
                 } catch (_) {}
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('بازیابی پشتیبان رمزگذاری‌شده با موفقیت انجام شد.')),
+                    SnackBar(
+                      content: Text(
+                        reminderSyncFailed
+                            ? 'اطلاعات بازیابی شد؛ همگام‌سازی یادآورها انجام نشد.'
+                            : 'بازیابی پشتیبان رمزگذاری‌شده با موفقیت انجام شد.',
+                      ),
+                    ),
                   );
                 }
                 return true;
