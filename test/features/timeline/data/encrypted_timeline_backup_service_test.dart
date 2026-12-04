@@ -134,6 +134,118 @@ void main() {
     expect(restored.single.text, 'اطلاعات محرمانه یادنگار');
   });
 
+  test('encrypted restore preserves medication reminder state', () async {
+    final createdAt = DateTime.utc(2026, 12, 4, 6);
+    final reminderAt = DateTime.utc(2026, 12, 4, 14);
+    final scheduledAt = DateTime.utc(2026, 12, 4, 6);
+    final actualTakenAt = DateTime.utc(2026, 12, 4, 6, 5);
+    await repository.upsert(
+      TimelineItem(
+        id: 'medication-reminder-1',
+        type: TimelineItemType.activity,
+        text: 'مصرف دارو',
+        createdAt: createdAt,
+        reminderAt: reminderAt,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'داروی نمونه',
+        medicationAmount: 2,
+        medicationUnit: 'قرص',
+        medicationInterval: const Duration(hours: 8),
+        scheduledAt: scheduledAt,
+        actualTakenAt: actualTakenAt,
+      ),
+    );
+    final encrypted = await service.encryptSnapshot(
+      await repository.readValidatedSnapshotBytes(),
+      password: 'correct-horse-battery',
+    );
+    final restoredRepository = JsonFileTimelineRepository(
+      File('${tempDirectory.path}/medication-restored.json'),
+    );
+    await EncryptedTimelineBackupService(repository: restoredRepository)
+        .restoreEncryptedSnapshot(
+      encrypted,
+      password: 'correct-horse-battery',
+    );
+
+    final restored = await restoredRepository.findById('medication-reminder-1');
+    expect(restored, isNotNull);
+    expect(restored!.reminderKind, TimelineReminderKind.medicationConsumption);
+    expect(restored.medicationName, 'داروی نمونه');
+    expect(restored.medicationAmount, 2);
+    expect(restored.medicationUnit, 'قرص');
+    expect(restored.medicationInterval, const Duration(hours: 8));
+    expect(restored.scheduledAt, scheduledAt);
+    expect(restored.actualTakenAt, actualTakenAt);
+    expect(restored.reminderAt, reminderAt);
+  });
+
+  test('wrong password cannot partially replace existing restore data', () async {
+    await seed();
+    final encrypted = await service.encryptSnapshot(
+      await repository.readValidatedSnapshotBytes(),
+      password: 'correct-horse-battery',
+    );
+    final target = JsonFileTimelineRepository(
+      File('${tempDirectory.path}/protected-target.json'),
+    );
+    await target.upsert(
+      TimelineItem(
+        id: 'keep-existing',
+        type: TimelineItemType.note,
+        text: 'این اطلاعات باید حفظ شود',
+        createdAt: DateTime.utc(2026, 12, 4, 12),
+      ),
+    );
+
+    await expectLater(
+      EncryptedTimelineBackupService(repository: target).restoreEncryptedSnapshot(
+        encrypted,
+        password: 'wrong-password',
+      ),
+      throwsA(isA<FormatException>()),
+    );
+    final remaining = await target.listNewestFirst();
+    expect(remaining.map((item) => item.id), <String>['keep-existing']);
+    expect(remaining.single.text, 'این اطلاعات باید حفظ شود');
+  });
+
+  test('tampered backup cannot partially replace existing restore data', () async {
+    await seed();
+    final envelope = jsonDecode(
+      utf8.decode(await service.encryptSnapshot(
+        await repository.readValidatedSnapshotBytes(),
+        password: 'correct-horse-battery',
+      )),
+    ) as Map<String, dynamic>;
+    final cipherText = base64Decode(envelope['cipherText'] as String);
+    cipherText[0] ^= 1;
+    envelope['cipherText'] = base64Encode(cipherText);
+    final tampered = utf8.encode(const JsonEncoder.withIndent('  ').convert(envelope));
+    final target = JsonFileTimelineRepository(
+      File('${tempDirectory.path}/tamper-protected-target.json'),
+    );
+    await target.upsert(
+      TimelineItem(
+        id: 'keep-existing-tamper',
+        type: TimelineItemType.note,
+        text: 'این اطلاعات هم باید حفظ شود',
+        createdAt: DateTime.utc(2026, 12, 4, 12),
+      ),
+    );
+
+    await expectLater(
+      EncryptedTimelineBackupService(repository: target).restoreEncryptedSnapshot(
+        tampered,
+        password: 'correct-horse-battery',
+      ),
+      throwsA(isA<FormatException>()),
+    );
+    final remaining = await target.listNewestFirst();
+    expect(remaining.map((item) => item.id), <String>['keep-existing-tamper']);
+    expect(remaining.single.text, 'این اطلاعات هم باید حفظ شود');
+  });
+
   test('rejects passwords shorter than eight characters', () {
     expect(
       () => service.encryptSnapshot(
