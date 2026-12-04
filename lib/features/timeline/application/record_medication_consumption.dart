@@ -12,36 +12,56 @@ class RecordMedicationConsumption {
     required TimelineItem reminder,
     DateTime? actualTakenAt,
   }) async {
-    if (!reminder.isMedicationConsumptionReminder) {
+    final currentReminder = await repository.findById(reminder.id);
+    if (currentReminder == null) {
+      throw StateError('Medication reminder "${reminder.id}" was not found.');
+    }
+    if (!currentReminder.isMedicationConsumptionReminder) {
       throw ArgumentError.value(reminder.id, 'reminder', 'Not a medication reminder.');
     }
-    if (reminder.medicationInterval == null || reminder.medicationInterval! <= Duration.zero) {
+    if (currentReminder.medicationInterval == null ||
+        currentReminder.medicationInterval! <= Duration.zero) {
       throw StateError('Medication reminder must have a positive interval.');
     }
 
     final takenAt = actualTakenAt ?? DateTime.now();
-    final nextDueAt = takenAt.add(reminder.medicationInterval!);
+    final nextDueAt = takenAt.add(currentReminder.medicationInterval!);
+    final eventId = 'dose-${takenAt.toUtc().microsecondsSinceEpoch}';
+    final history = List<MedicationConsumptionRecord>.of(currentReminder.medicationConsumptionHistory);
+    if (!history.any((record) => record.id == eventId)) {
+      history.add(
+        MedicationConsumptionRecord(
+          id: eventId,
+          scheduledAt: currentReminder.reminderAt ?? currentReminder.scheduledAt ?? takenAt,
+          actualTakenAt: takenAt,
+          medicationName: currentReminder.medicationName ?? currentReminder.text,
+          medicationAmount: currentReminder.medicationAmount,
+          medicationUnit: currentReminder.medicationUnit,
+        ),
+      );
+    }
     final updated = TimelineItem(
-      id: reminder.id,
-      type: reminder.type,
-      text: reminder.text,
-      description: reminder.description,
-      projectId: reminder.projectId,
-      categoryId: reminder.categoryId,
-      tagIds: reminder.tagIds,
-      nextActionAt: reminder.nextActionAt,
-      parentId: reminder.parentId,
-      occurredAt: reminder.occurredAt,
-      createdAt: reminder.createdAt,
+      id: currentReminder.id,
+      type: currentReminder.type,
+      text: currentReminder.text,
+      description: currentReminder.description,
+      projectId: currentReminder.projectId,
+      categoryId: currentReminder.categoryId,
+      tagIds: currentReminder.tagIds,
+      nextActionAt: currentReminder.nextActionAt,
+      parentId: currentReminder.parentId,
+      occurredAt: currentReminder.occurredAt,
+      createdAt: currentReminder.createdAt,
       reminderAt: nextDueAt,
       reminderRecurrence: TimelineReminderRecurrence.none,
       reminderKind: TimelineReminderKind.medicationConsumption,
-      medicationName: reminder.medicationName,
-      medicationAmount: reminder.medicationAmount,
-      medicationUnit: reminder.medicationUnit,
-      medicationInterval: reminder.medicationInterval,
-      scheduledAt: reminder.scheduledAt ?? reminder.reminderAt,
+      medicationName: currentReminder.medicationName,
+      medicationAmount: currentReminder.medicationAmount,
+      medicationUnit: currentReminder.medicationUnit,
+      medicationInterval: currentReminder.medicationInterval,
+      scheduledAt: currentReminder.scheduledAt ?? currentReminder.reminderAt,
       actualTakenAt: takenAt,
+      medicationConsumptionHistory: List<MedicationConsumptionRecord>.unmodifiable(history),
     );
     await repository.upsert(updated);
     return updated;
