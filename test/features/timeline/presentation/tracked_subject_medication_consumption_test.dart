@@ -182,7 +182,7 @@ void main() {
     await tester.tap(action);
     await tester.pump();
     expect(find.text('در حال ثبت...'), findsOneWidget);
-    await tester.tap(action);
+    expect(tester.widget<OutlinedButton>(action).onPressed, isNull);
     expect(recorder.callCount, 1);
     recorder.pendingResult!.complete(updated);
     await tester.pumpAndSettle();
@@ -203,9 +203,7 @@ void main() {
     expect(scheduler.scheduledItem?.id, medication.id);
     expect(scheduler.scheduledItem?.reminderAt, nextDueAt);
     expect(find.text('مصرف ثبت شد و نوبت بعدی زمان‌بندی شد.'), findsOneWidget);
-    // The action remains disabled while the asynchronous record is in flight.
-    // Tapping a disabled child falls through to the parent ListTile edit gesture,
-    // navigating away and making the history finder inspect an offstage route.
+    // The action is enabled again after the asynchronous record completes.
     final medicationAction = find.byKey(const Key('follow-up-medication-take-med-1'));
     expect(medicationAction, findsOneWidget);
     expect(tester.widget<OutlinedButton>(medicationAction).onPressed, isNotNull);
