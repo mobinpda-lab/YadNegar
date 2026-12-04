@@ -63,7 +63,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     });
     try {
       final followUps = await widget.loadFollowUps.load(_subject.id);
-      debugPrint('MEDDBG reload subject=${_subject.id} loaded=${followUps.map((item) => item.id).toList()}');
       if (!mounted) return;
       setState(() {
         _followUps = followUps;
@@ -139,7 +138,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       // Replace only that item in the current list so its new history is shown
       // without temporarily clearing/reloading every follow-up.
       final updatedIndex = _followUps.indexWhere((item) => item.id == updated.id);
-      debugPrint('MEDDBG record followUp=${followUp.id} updated=${updated.id} current=${_followUps.map((item) => item.id).toList()} index=$updatedIndex');
       if (updatedIndex == -1) {
         await _reload();
         if (!mounted) return;
