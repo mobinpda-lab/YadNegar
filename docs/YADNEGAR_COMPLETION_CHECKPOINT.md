@@ -718,3 +718,38 @@ Latest PR #302 head after integrating the build fixes:
 - اصلاحات Restore در PR #278 از نظر Analyze موفق شده‌اند؛ تست UI هشدار هم در اجرای قبلی PASS شده است. این PR تا رفع مانع Android Build و سبز شدن CI/Android exact-head، Draft و غیرقابل ادغام باقی می‌ماند.
 - اقدام بعدی: دریافت نتیجه CI PR #302 روی head `cb9ef7ea...`؛ اگر تست باز هم شکست خورد، لاگ تازه را مبنا قرار بده. برای #278، CI را تا پایان دنبال کن و خطای NDK را با stacktrace/مقایسه setup موفق PR #294 مشخص کن؛ هیچ تغییر NDK حدسی انجام نده.
 - main بدون تغییر؛ Merge/Release انجام نشده.
+
+
+## 60. ادامه فرمان مالک نسخه ۲.۰ — 2026-12-04 (UTC)
+
+### Checkpoint زنده
+- main پس از ادغام PR #294 روی SHA `d7085d76b130ced4d0373f7ba1602db7a1506c8d` است؛ این SHA با Branch API زنده تأیید شده است.
+- PR #294 ادغام شد؛ تغییرات آن فقط زیرساخت وابستگی/قفل نسخه و JDK 17 برای Android بود. exact-head CI #636، UI Evidence #161 و Android Build #343 روی head آن موفق بودند؛ compare پیش از ادغام ahead=9 و behind=0 بود.
+- Post-main CI #741 روی SHA فعلی main موفق است. Post-main Android Build #391، ساخت و بررسی Debug APK و Release Candidate را موفق گذرانده؛ Emulator startup/storage recovery هنوز در حال اجراست و تا پایان آن موفقیت کامل زنجیره اعلام نمی‌شود.
+
+### مرحله B — تاریخچه مصرف دارو
+- PR #302 روی main جدید بازپایه‌گذاری شد؛ dependency/workflow changes تکراری PR #294 از Scope خارج شدند.
+- Base: `d7085d76b130ced4d0373f7ba1602db7a1506c8d`; Head فعلی: `fdccbc9658450c8949910a42014e8f496ae9a7dd`؛ compare: ahead=23, behind=0؛ Scope دقیقاً 21 فایل محصول/تست/مستند است.
+- شکست CI روی head قبلی `cb9ef7ead86cc681b96ef0313371e376767e962d`: Analyze موفق، UI Evidence موفق، Android Build موفق، اما 230 تست موفق و یک تست UI شکست‌خورده؛ علت `Bad state: No element` در `WidgetController.ensureVisible` هنگام تلاش برای استفاده دوباره از عنصر فهرست پس از reload.
+- تست بازآرایی شد: سناریوی شکست Scheduler اکنون روی صفحه جزئیات تازه و Repository مستقل اجرا می‌شود؛ Assertionهای موفقیت تاریخچه و شکست Scheduler حفظ شده‌اند. هیچ تستی حذف یا تضعیف نشده است.
+- روی head فعلی: CI #745 / run `47420222494` در حال اجرا؛ UI Evidence #212 / run `47420222513` موفق؛ Android Build #395 / run `47420222434` در حال اجرا. تا پایان CI و Android هیچ Merge مجاز نیست.
+- مهاجرت v10 به v11 فقط آخرین actualTakenAt قابل‌بازیابی را به یک رخداد تاریخچه تبدیل می‌کند؛ رخدادهای قدیمی‌تری که پیش‌تر overwrite شده‌اند از داده موجود قابل بازیابی نیستند. مقادیر نامعلوم حدس زده نمی‌شوند.
+
+### مرحله C — پشتیبان رمزگذاری‌شده
+- PR #278 روی main جدید بازپایه‌گذاری شد؛ Base `d7085d76b130ced4d0373f7ba1602db7a1506c8d`، Head `666d2c3521225279edad9e79e05cb63676fca006`؛ compare ahead=5, behind=0 و Scope دقیقاً پنج فایل است.
+- PR #278 از Draft خارج شد تا پذیرش exact-head ممکن شود؛ هنوز Workflow evidence نهایی روی head آن در دسترس نیست.
+- Scope آن شامل AES-256-GCM/Argon2id روی snapshot موجود، fail-closed برای رمز اشتباه و فایل دستکاری‌شده، حفظ وضعیت یادآور دارو، و پیام روشن هنگام شکست Reminder reconciliation بعد از Restore است.
+- چند فایل این PR با PR #302 هم‌پوشانی دارند؛ پس از تعیین تکلیف #302 باید PR #278 دوباره compare و به کوچک‌ترین Scope مستقل تبدیل شود تا تغییرات یکسان دوباره Merge نشوند.
+
+### موانع پذیرش و تحویل
+- هیچ Merge دیگری در این Checkpoint انجام نشده است.
+- آزمون ۱۵ مرحله‌ای روی گوشی واقعی هنوز اجرا نشده؛ شواهد Emulator جایگزین UAT دستگاه واقعی نیست.
+- امضای Production در این فرمان شرط تحویل APK محلی نیست؛ Debug/internal APK قابل قبول است. هیچ keystore، رمز یا token نباید وارد مخزن شود.
+- فهرست دقیق P1-01 تا P1-18 و تعریف مکتوب ۸ قاعده حفظ داده در اسناد جاری مخزن پیدا نشد؛ این دو مجموعه نباید حدس زده شوند و برای بستن نسخه اول باید از قرارداد دقیق مالک یا سند مرجع بازیابی شوند.
+- هنوز Release نهایی، Tag، UAT واقعی یا Checkpoint نهایی ساخته نشده است.
+
+### اقدام بعدی
+1. نتیجه exact-head CI #745 را دریافت کن؛ اگر شکست خورد، اولین assertion/لاگ را ریشه‌یابی کن و فقط همان علت را اصلاح کن.
+2. Android Build #395 و Post-main Android #391 را تا پایان Emulator recovery دنبال کن.
+3. پس از سبزی #302، PR #278 را با main جدید بازپایه‌گذاری و هم‌پوشانی فایل‌ها را حذف کن؛ سپس exact-head CI/UI/Android را اجرا کن.
+4. Checkpoint و راهنمای ۱۵ مرحله‌ای UAT را با SHA نهایی به‌روز کن؛ UAT واقعی فقط با اجرای روی دستگاه فیزیکی و ثبت نتیجه قابل اعلام است.
