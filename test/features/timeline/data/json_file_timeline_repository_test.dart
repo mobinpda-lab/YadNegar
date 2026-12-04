@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 
 void main() {
   late Directory tempDirectory;
@@ -79,6 +80,36 @@ void main() {
     expect(await reloadedRepository.findById('note-1'), isNull);
   });
 
+  test('refuses to delete a tracked subject while follow-ups depend on it', () async {
+    await repository.upsert(
+      TimelineItem(
+        id: 'subject-1',
+        type: TimelineItemType.note,
+        text: 'موضوع اصلی',
+        createdAt: DateTime.utc(2026, 8, 26, 10),
+      ),
+    );
+    await repository.upsert(
+      TimelineItem(
+        id: 'follow-up-1',
+        parentId: 'subject-1',
+        type: TimelineItemType.activity,
+        text: 'پیگیری وابسته',
+        createdAt: DateTime.utc(2026, 8, 26, 11),
+      ),
+    );
+
+    await expectLater(
+      repository.deleteById('subject-1'),
+      throwsA(isA<TimelineItemHasFollowUpsException>()),
+    );
+
+    final reloaded = await JsonFileTimelineRepository(storageFile).listNewestFirst();
+    expect(reloaded.map((item) => item.id).toSet(), <String>{'subject-1', 'follow-up-1'});
+    expect(await temporaryFile.exists(), isFalse);
+    expect(await backupFile.exists(), isFalse);
+  });
+
   test('delete returns false when id does not exist without staging a write', () async {
     await repository.upsert(buildItem());
 
@@ -114,6 +145,52 @@ void main() {
     expect(recovered.single.text, 'نسخه پشتیبان');
     expect(await backupFile.exists(), isFalse);
     expect(await temporaryFile.exists(), isFalse);
+  });
+
+  test('recovers valid backup when primary storage is empty', () async {
+    await repository.upsert(buildItem(text: 'نسخه پشتیبان سالم'));
+    await storageFile.copy(backupFile.path);
+    await storageFile.writeAsString('', flush: true);
+
+    final recovered = await JsonFileTimelineRepository(storageFile).listNewestFirst();
+
+    expect(recovered.single.id, 'note-1');
+    expect(recovered.single.text, 'نسخه پشتیبان سالم');
+    expect(await storageFile.exists(), isTrue);
+    expect(await backupFile.exists(), isFalse);
+  });
+
+  test('prefers a valid staged snapshot over a corrupt backup when primary is missing', () async {
+    await repository.upsert(buildItem(text: 'نسخه قبلی'));
+    await repository.upsert(buildItem(text: 'نسخه جدید'));
+
+    await storageFile.delete();
+    await backupFile.writeAsString('{broken backup', flush: true);
+    await temporaryFile.writeAsString(
+      '{"schemaVersion":1,"items":[{"id":"note-staged","type":"note","text":"نسخه مرحله‌ای سالم","createdAt":"2026-08-26T10:00:00.000Z","occurredAt":null}]}',
+      flush: true,
+    );
+
+    final recovered = await JsonFileTimelineRepository(storageFile).listNewestFirst();
+
+    expect(recovered.single.id, 'note-staged');
+    expect(recovered.single.text, 'نسخه مرحله‌ای سالم');
+    expect(await storageFile.exists(), isTrue);
+    expect(await temporaryFile.exists(), isFalse);
+  });
+
+  test('does not promote a corrupt backup when no valid staged snapshot exists', () async {
+    await repository.upsert(buildItem(text: 'نسخه قبلی'));
+    await storageFile.delete();
+    await backupFile.writeAsString('{broken backup', flush: true);
+
+    await expectLater(
+      JsonFileTimelineRepository(storageFile).listNewestFirst(),
+      throwsFormatException,
+    );
+
+    expect(await storageFile.exists(), isFalse);
+    expect(await backupFile.exists(), isTrue);
   });
 
   test('promotes a valid staged first-write when primary is missing', () async {
