@@ -8,6 +8,7 @@ import 'package:yadnegar/features/timeline/application/restore_timeline_item.dar
 import 'package:yadnegar/features/timeline/application/search_timeline.dart';
 import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_screen.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_snapshot_restore_action.dart';
@@ -440,6 +441,13 @@ class _TimelineHomeState extends State<TimelineHome> {
             return;
           }
           _showMessage('فایل پشتیبان با موفقیت بازیابی شد.');
+          return;
+        case TimelineSnapshotRestoreResult.restoredWithReminderSyncFailure:
+          await _reload();
+          if (!mounted) {
+            return;
+          }
+          _showMessage('اطلاعات بازیابی شد؛ اما همگام‌سازی یادآورها انجام نشد.');
           return;
         case TimelineSnapshotRestoreResult.invalidBackup:
           _showMessage('فایل پشتیبان معتبر نیست.');
@@ -920,6 +928,8 @@ class _TimelineHomeState extends State<TimelineHome> {
                   ),
           ),
         );
+      } on TimelineItemHasFollowUpsException {
+        _showMessage('ابتدا پیگیری‌های این موضوع را منتقل یا حذف کنید.');
       } catch (_) {
         _showMessage('حذف مورد انجام نشد.');
       }
