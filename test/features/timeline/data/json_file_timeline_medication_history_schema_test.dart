@@ -1,0 +1,153 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+
+void main() {
+  late Directory directory;
+  late File file;
+
+  setUp(() async {
+    directory = await Directory.systemTemp.createTemp('yadnegar-medication-history-schema-');
+    file = File('${directory.path}/timeline.json');
+  });
+
+  tearDown(() async {
+    if (await directory.exists()) await directory.delete(recursive: true);
+  });
+
+  test('migrates schema v10 without losing reminder data and initializes empty history', () async {
+    final scheduledAt = DateTime.utc(2026, 12, 4, 8);
+    await file.writeAsString(jsonEncode(<String, Object?>{
+      'schemaVersion': 10,
+      'projects': <Object>[],
+      'categories': <Object>[],
+      'tags': <Object>[],
+      'items': <Object?>[
+        <String, Object?>{
+          'id': 'medication-v10',
+          'type': 'activity',
+          'text': 'یادآور دارو',
+          'description': null,
+          'projectId': null,
+          'categoryId': null,
+          'tagIds': <String>[],
+          'nextActionAt': null,
+          'createdAt': scheduledAt.toIso8601String(),
+          'parentId': 'subject-1',
+          'occurredAt': null,
+          'reminderAt': scheduledAt.toIso8601String(),
+          'reminderRecurrence': 'none',
+          'reminderKind': 'medicationConsumption',
+          'medicationName': 'نمونه',
+          'medicationAmount': null,
+          'medicationUnit': null,
+          'medicationIntervalMs': 21600000,
+          'scheduledAt': scheduledAt.toIso8601String(),
+          'actualTakenAt': '2026-12-04T08:30:00.000Z',
+          'followUpStatus': 'open',
+        },
+      ],
+    }));
+
+    final repository = JsonFileTimelineRepository(file);
+    final restored = await repository.findById('medication-v10');
+
+    expect(restored, isNotNull);
+    expect(restored!.medicationName, 'نمونه');
+    expect(restored.reminderAt, scheduledAt);
+    expect(restored.medicationConsumptionHistory, hasLength(1));
+    expect(restored.medicationConsumptionHistory.single.actualTakenAt, DateTime.utc(2026, 12, 4, 8, 30));
+    expect(restored.medicationConsumptionHistory.single.scheduledAt, isNull);
+    expect(restored.medicationConsumptionHistory.single.medicationAmount, isNull);
+    expect(restored.medicationConsumptionHistory.single.medicationUnit, isNull);
+
+    await repository.upsert(restored);
+    final migrated = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+    expect(migrated['schemaVersion'], 11);
+    final items = migrated['items'] as List<dynamic>;
+    final item = items.single as Map<String, dynamic>;
+    expect(item['id'], 'medication-v10');
+    expect(item['medicationName'], 'نمونه');
+    final history = item['medicationConsumptionHistory'] as List<dynamic>;
+    expect(history, hasLength(1));
+    expect((history.single as Map<String, dynamic>)['actualTakenAt'], '2026-12-04T08:30:00.000Z');
+  });
+
+  test('rejects malformed medication history instead of silently discarding it', () async {
+    final now = DateTime.utc(2026, 12, 4, 8);
+    await file.writeAsString(jsonEncode(<String, Object?>{
+      'schemaVersion': 11,
+      'projects': <Object>[],
+      'categories': <Object>[],
+      'tags': <Object>[],
+      'items': <Object?>[
+        <String, Object?>{
+          'id': 'medication-invalid-history',
+          'type': 'activity',
+          'text': 'یادآور دارو',
+          'createdAt': now.toIso8601String(),
+          'parentId': 'subject-1',
+          'reminderAt': now.toIso8601String(),
+          'reminderRecurrence': 'none',
+          'reminderKind': 'medicationConsumption',
+          'medicationName': 'نمونه',
+          'medicationAmount': 1,
+          'medicationUnit': 'قرص',
+          'medicationIntervalMs': const Duration(hours: 6).inMilliseconds,
+          'scheduledAt': now.toIso8601String(),
+          'actualTakenAt': null,
+          'followUpStatus': 'open',
+          'medicationConsumptionHistory': <Object?>[
+            <String, Object?>{'id': 'broken'},
+          ],
+        },
+      ],
+    }));
+
+    final repository = JsonFileTimelineRepository(file);
+    await expectLater(repository.listNewestFirst(), throwsFormatException);
+  });
+
+  test('round-trips full dose history in the canonical Timeline JSON', () async {
+    final scheduled = DateTime.utc(2026, 12, 4, 8);
+    final firstTaken = DateTime.utc(2026, 12, 4, 8, 15);
+    final item = TimelineItem(
+      id: 'medication-v11',
+      parentId: 'subject-1',
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      createdAt: scheduled,
+      reminderAt: firstTaken.add(const Duration(hours: 6)),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 6),
+      scheduledAt: scheduled,
+      actualTakenAt: firstTaken,
+      medicationConsumptionHistory: <MedicationConsumptionRecord>[
+        MedicationConsumptionRecord(
+          id: 'dose-1',
+          scheduledAt: scheduled,
+          actualTakenAt: firstTaken,
+          medicationName: 'نمونه',
+          medicationAmount: 1,
+          medicationUnit: 'قرص',
+        ),
+      ],
+    );
+
+    final repository = JsonFileTimelineRepository(file);
+    await repository.upsert(item);
+    final reopened = JsonFileTimelineRepository(file);
+    final restored = await reopened.findById(item.id);
+
+    expect(restored, isNotNull);
+    expect(restored!.medicationConsumptionHistory, hasLength(1));
+    expect(restored.medicationConsumptionHistory.single.actualTakenAt, firstTaken);
+    expect(restored.medicationConsumptionHistory.single.scheduledAt, scheduled);
+  });
+}
