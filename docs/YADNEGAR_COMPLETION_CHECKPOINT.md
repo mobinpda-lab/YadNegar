@@ -1,0 +1,720 @@
+# YadNegar — Completion Checkpoint
+**Date:** 2026-12-04  
+**Repository:** mobinpda-lab/YadNegar  
+**Default branch:** main  
+**Verified main SHA:** `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`  
+**Checkpoint status:** ACTIVE — PRODUCT COMPLETION / RELEASE BLOCKED
+
+## 1. Verified repository state
+- Main points to `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`; latest main commit date: 2026-10-11.
+- PR #294 is open, Draft, head `990b6b10a1f7edb845e381581dcfbd4e4dbaa5ee`, based on current main. It is not merged.
+- PR #283, #245, #242, #240 and multiple older factory/documentation PRs remain open Drafts or historical work; do not merge without fresh base/head reconciliation.
+- Latest scheduled automation runs on Dec 4 completed successfully against main SHA above. These are factory/monitor/orchestrator runs, not proof of product code advancement.
+- No GitHub Release was recorded in the latest repository audit.
+- Main branch reports protected=true, but required status checks are disabled/off in the branch response. Do not equate this with enforced required checks.
+
+## 2. Product implementation observed on main
+The app is not a blank prototype. The current source includes:
+- Tracked subject and FollowUp model on a shared Timeline aggregate/repository.
+- Persian search, projects/taxonomy, next-action fields and Today-related foundation.
+- Persian date/time UI, reminder scheduling, Android notification/widget integration.
+- PDF, print/share and JSON snapshot backup/restore.
+- Password-protected encrypted backup envelope using AES-GCM and Argon2id.
+- Medication consumption reminder creation and action.
+
+This is source-level presence, not blanket proof of end-to-end acceptance.
+
+## 3. Confirmed critical product defect
+Files:
+- `lib/features/timeline/application/record_medication_consumption.dart`
+- `lib/features/timeline/domain/timeline_item.dart`
+- `lib/features/timeline/data/json_file_timeline_repository.dart`
+- `lib/features/timeline/application/edit_timeline_item.dart`
+
+Observed behavior:
+- `RecordMedicationConsumption.call` updates the same reminder ID.
+- It stores only the latest `actualTakenAt` and recalculates `reminderAt`.
+- The current unit and repository tests explicitly expect one item after repeated consumption and expect the latest time to replace the previous one.
+- Thus historical dose events are irrecoverably overwritten in the current data model; current implementation is a rescheduling state, not a complete consumption history.
+
+Required correction:
+- Preserve every consumption event in the canonical Timeline storage/repository.
+- Keep one active reminder and one reminder scheduler; do not create a parallel medication database or scheduler.
+- Preserve scheduledAt and actualTakenAt as separate values for every event.
+- Preserve amount/unit/name as recorded for each event.
+- Ensure reminder editing does not erase historical events.
+- Add a backward-compatible schema migration and prove old schema data survives.
+- Prove normal and encrypted Backup/Restore preserve the full history.
+- Update product UI to show history, while retaining one active reminder and preventing duplicate scheduling.
+- Keep all medical logic out of scope: no dose advice, interval recommendation, catch-up dose or medication decision support.
+
+Issue: #224 remains open.
+
+## 4. Other blockers and known risks
+- Issue #278 remains open; encrypted backup foundation exists, but its complete restart/restore and product-data acceptance remains outstanding in its acceptance contract.
+- PR #294 documents successful exact-head CI and Android candidate build on its head, but the APK is Debug-key signed, real-device tests remain outstanding, and PR remains Draft.
+- Production signing credentials are not evidenced as available.
+- Schema source in main declares version 10. Historical docs/Issue text mention v6 and v8; canonical docs need reconciliation to source and migration tests.
+- Factory runs are active, but persistent autonomous code-worker and real release evidence must be separately demonstrated.
+- Issue #19 platform-level required status-check enforcement is not demonstrated as active.
+
+## 5. Immediate execution order
+1. Implement complete medication-consumption event history inside the existing canonical Timeline data core; schema migration must be backward-compatible.
+2. Add/adjust domain, repository, migration, edit-preservation, UI, restart and backup/restore tests.
+3. Update #224 and canonical medication spec only after code behavior and tests agree.
+4. Re-run exact-head CI, UI evidence and Android build; inspect failures and fix root causes.
+5. Validate medication reminders and restore on a real Android device when a device test route is available.
+6. Reconcile PR #294 against current main; preserve tests; merge only after exact-head gates and fresh mergeability check.
+7. Resolve production signing and release requirements; do not label a Debug candidate as production release.
+
+## 6. Anti-rework register
+- Do not create a second Timeline repository or medication store.
+- Do not create a second reminder scheduler or notification engine.
+- Do not treat `actualTakenAt` single field as a history ledger.
+- Do not close #224/#278 from source presence or unit tests alone.
+- Do not merge old docs/factory PRs based on stale main.
+- Do not report automation success as product completion.
+- Do not reuse historical green runs for a new SHA.
+
+## 7. Next checkpoint update rule
+Update this file after every meaningful implementation/test/PR/merge/release event with exact SHA and evidence. The next valid checkpoint must supersede this one only after verifying the new repository state.
+
+
+## 8. Actions completed in this checkpoint session
+- Added `docs/YADNEGAR_AUTONOMOUS_COMPLETION_DELIVERY_COMMAND_FA.md` defining the owner-authorized, evidence-driven completion and delivery contract.
+- Added this checkpoint document from the live main audit.
+- Opened Draft documentation PR #301:
+  - Branch: `docs/yadnegar-autonomous-completion-2026-12-04`
+  - Head SHA: `e8cc06605ffb1541ee2342ed09659799d6b45926`
+  - Base main SHA: `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`
+  - Scope: two documentation files only; no product code and no main mutation.
+- Added a root-cause finding and corrective acceptance contract to Issue #224 (comment ID `7417223202`).
+
+## 9. Next active engineering action
+Implement immutable per-dose consumption history within the existing Timeline canonical data core, including schema v11 backward-compatible migration, edit preservation, visible history, and normal/encrypted backup restore coverage. Keep the existing single active reminder and scheduler. Then run exact-head CI/UI/Android gates. Do not close #224 until this acceptance is proven.
+
+
+## 10. Product engineering wave started — PR #302
+- Opened Draft PR #302 from `fix/medication-consumption-history-v11-2026-12-04`.
+- Exact PR head: `f5076f18e00cf54044edb1b241db89d4f2153a4b`.
+- Base main: `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`.
+- Scope: 11 files; canonical Timeline model, medication recorder, edit preservation, JSON repository schema v11, product UI history, migration/domain/persistence/UI tests and medication spec.
+- Intended behavior: one active reminder remains; every consumption is appended as an immutable record with scheduled time, actual time, name, amount and unit; duplicate timestamp submission is idempotent.
+- Schema v10 data is migrated to v11; if legacy actualTakenAt exists, the last known consumption is preserved as one history event. Unknown scheduledAt, amount or unit values remain null; migration does not fabricate them. Earlier overwritten doses cannot be reconstructed. Malformed v11 history fails closed.
+- Exact-head GitHub runs started:
+  - CI: `47375274636` — in progress at checkpoint.
+  - UI Evidence: `47375274091` — in progress at checkpoint.
+  - Android Build: `47375274066` — in progress at checkpoint.
+- No merge, no release, and no main mutation have occurred.
+- Issue #224 remains open pending exact-head gates and further acceptance.
+
+## 11. Immediate next action
+Inspect all three PR #302 workflow results and job logs. Fix any compile, test, migration, formatting or Android regression on the same development branch, then rerun exact-head gates. Only after they are green, review diff and mergeability against a fresh main SHA.
+
+
+## 12. Latest engineering head and active evidence
+- PR #302 was marked Ready for Review so the product validation workflows run.
+- Latest exact head after the schema-test correction: `a059dfb6859fa3fd465fbc7738761d2995431679`.
+- Current exact-head runs:
+  - CI run `47375435831` (#641): in progress.
+  - UI Evidence run `47375435599` (#163): in progress.
+  - Android Build run `47375435546` (#345): in progress.
+- Issue #224 received a follow-up comment linking PR #302 and these exact runs.
+- The previous runs against `f5076f18...` are stale for final acceptance; use only runs for `a059dfb...` or a newer final head.
+- PR #302 remains unmerged; main remains at `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`.
+
+
+## 13. Migration preservation refinement
+- The v10→v11 migration now carries forward the one legacy `actualTakenAt` value when present as a historical event.
+- The legacy scheduled time for that last event is explicitly unknown and remains null; no timestamp is fabricated.
+- Any earlier doses already overwritten before this migration cannot be reconstructed from the old single-field data.
+- Latest PR #302 head: `7f7e7c75c3a984e7e8c9f2e502b4831a87e97fab`.
+- Exact-head runs for this SHA:
+  - CI #641 / run `47375803822`: in progress.
+  - UI Evidence #163 / run `47375803859`: in progress.
+  - Android Build #345 / run `47375803983`: in progress.
+
+
+## 14. Android build root cause and unified repair
+- Exact-head Android attempt on `7f7e7c75...` failed at `flutter build apk --debug`; Gradle reported only `What went wrong: 25.0.5.1`.
+- PR #294's actual diff was inspected. It supplies JDK 17 setup and verification, plus locked dependency stabilization.
+- The exact build fixes from PR #294 were integrated into PR #302's branch:
+  - `.github/workflows/android-build.yml`: setup/verify Temurin Java 17.
+  - `.github/workflows/flutter-ci.yml`: enforce lockfile and upload lock evidence.
+  - `pubspec.yaml` / `pubspec.lock`: pin compatible `image 4.10.2` and lock dependencies compatible with `archive 4.0.9` and PDF 3.12.0.
+- PR #302 is now one coherent product+build stabilization change; PR #294 should not be merged separately if PR #302 passes and is merged.
+
+## 15. Latest exact-head validation
+Latest PR #302 head after integrating the build fixes:
+`7fb703269596b3b4444474d36e3a03e65c37f12f`
+
+- UI Evidence run `47376213694`: SUCCESS.
+- CI run `47376213519`: dependency resolution, OSV scan and Flutter Analyze SUCCESS; Flutter Test still in progress at checkpoint.
+- Android Build run `47376213723`: rerun attempt 2; Java 17 setup and verification SUCCESS; Flutter setup/build still in progress at checkpoint.
+- An earlier Android attempt failed due the unpinned runner Java; it is superseded by the current rerun with JDK 17.
+- No merge or release; main remains `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`.
+
+
+## 16. Final scope expansion before acceptance
+- Added an encrypted Backup/Restore integration test that proves two consumption events survive the existing encrypted snapshot envelope and restore path.
+- Namespaced new event IDs (`dose-...`) separately from migrated legacy IDs (`legacy-...`) to avoid collisions between a legacy last-dose event and a newly recorded dose at the same timestamp.
+- Latest PR #302 head: `28851d440d826472dfce7f3c0daff57cf85e19a3`.
+- Exact-head runs:
+  - CI `47376742345`: pending.
+  - UI Evidence `47376742309`: queued.
+  - Android Build `47376742358`: pending.
+- Earlier UI Evidence succeeded on previous head `7fb703...`; it is not final evidence for `28851d...`.
+- Do not merge until the latest head's three runs complete successfully.
+
+
+## 17. Latest execution checkpoint — 2026-12-04 16:37 UTC
+- PR #302 remains open / ready for review / unmerged.
+- Main SHA remains `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`.
+- Latest PR #302 head: `9a837b716d8b7167c5dcc25d1d85330738beed5d`.
+- Product correction: migration and new dose events no longer invent missing amount/unit values. Unknown legacy values remain null and UI renders them honestly.
+- Prior exact head `28851d440d826472dfce7f3c0daff57cf85e19a3`:
+  - CI #649 / run `47376742345`: SUCCESS; dependency resolution, OSV scan, analyze and full Flutter tests passed.
+  - UI Evidence #168 / run `47376742309`: SUCCESS.
+  - Android Build #350 / run `47376742358`: Java 17, Flutter setup, dependencies, debug APK build and artifact verification succeeded; release-mode candidate build was still running when inspected. This head is superseded and is not final acceptance evidence.
+- Latest exact-head runs for `9a837b716d8b7167c5dcc25d1d85330738beed5d`:
+  - CI `47377861434`: IN PROGRESS.
+  - UI Evidence `47377861447`: IN PROGRESS.
+  - Android Build `47377861374`: IN PROGRESS.
+- A previous Android attempt on `e43147bc...` was cancelled because a newer commit arrived; it is not a failure of the final head.
+- PR #302 now documents the exact head, validation runs, and production-signing/device-test limitations.
+- No merge, no release, and no mutation to main.
+- Immediate next step: inspect all three exact-head runs and their job logs; resolve failures on the same branch; then review all 16 changed files and confirm main has not moved before considering merge.
+
+
+## 18. Root-cause correction and canonical-spec reconciliation — 2026-12-04 16:41 UTC
+- PR #302 exact current head: `209889cf16da10b43b7e517d1c75a255c3652b35`.
+- Main remains `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`; PR #302 remains open, unmerged, and mergeable.
+- On prior exact head `9a837b716d8b7167c5dcc25d1d85330738beed5d`:
+  - CI #652 / run `47377861434`: SUCCESS; dependency resolution, OSV, Analyze and Flutter Test all completed successfully.
+  - UI Evidence #170 / run `47377861447`: SUCCESS.
+  - Android Build #352 / run `47377861374`: cancelled after a newer commit arrived; it is not acceptance evidence for the latest head.
+- Canonical medication spec was corrected to describe the actual single Timeline aggregate and `MedicationConsumptionRecord`; obsolete standalone `MedicationSchedule` / `DoseRecord` architecture was removed as a proposed current model. The spec now states schema v11 and legacy migration limits.
+- Issue #224 was updated to mark its schema-v8/independent-model audit as historical and record the current v11 architecture and evidence.
+- Additional root cause found during code review: editing any field of a migrated medication reminder with unknown legacy amount/unit was blocked by full medication-field validation, despite preserving null values being required for data safety.
+- Fixed in `EditTimelineItem`: full medication-field validation now runs only when medication fields themselves are being replaced. Ordinary text edits remain possible and preserve the history and unknown legacy values.
+- Added regression test: `allows editing a migrated medication reminder when legacy dose details are unknown`.
+- Current exact-head validation for `209889cf...`:
+  - CI #655 / run `47378569281`: pending.
+  - UI Evidence #172 / run `47378569226`: queued.
+  - Android Build #354 / run `47378569230`: pending.
+- PR #302 body updated with the above root-cause fix, canonical documentation correction, exact head and test limitations.
+- No merge, no release, no main mutation.
+- Immediate next action: wait for all three exact-head gates, inspect logs/artifacts; if green, perform full PR diff and main-base review. Then check production signing and real-device acceptance. Do not merge while any required evidence is missing.
+
+
+## 19. Reminder failure-reporting correction — 2026-12-04 16:42 UTC
+- Additional end-to-end review found a misleading UI result: when the existing reminder scheduler threw after the consumption record had been safely persisted, `_syncReminder` showed a synchronization failure but returned normally; the caller then also showed a success message claiming the next reminder had been scheduled.
+- Fixed `TrackedSubjectDetail._syncReminder` to return an explicit success result. The consumption flow now displays the success message only when rescheduling succeeds; on scheduler failure it keeps the truthful message that the consumption was saved but reminder synchronization failed.
+- Extended the UI test to simulate scheduler failure and assert that the contradictory success message is absent.
+- Latest PR #302 head: `5538ceba2d40c0a7113f50836fba33a966c4771e`.
+- Exact-head runs:
+  - CI #658 / run `47378828390`: in progress.
+  - UI Evidence #174 / run `47378828955`: in progress.
+  - Android Build #356 / run `47378828555`: pending.
+- Main remains `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`.
+- PR #302 remains open / unmerged; no release has been created.
+- Next: inspect the three exact-head results and test logs. If all pass, perform final diff review and evaluate remaining real-device / production-signing acceptance separately.
+
+
+## 20. CI-discovered return-path correction — 2026-12-04 16:44 UTC
+- CI #658 / run `47378828390` on `5538ceba...` failed at Flutter Analyze, not at dependency/security scanning. Exact diagnostic: `tracked_subject_detail.dart:88:21 return_without_value` because the new bool-returning scheduler sync method had a bare return when the widget was unmounted.
+- Fixed that exact path to return `false`; latest PR #302 head is now `37020df301dcccc06577a39520c54e5b3868a21a`.
+- The CI failure's test step was skipped due to analyzer failure; no test result is claimed for that SHA.
+- Exact-head reruns for `37020df...`:
+  - CI #660 / run `47379142241`: in progress.
+  - UI Evidence #175 / run `47379142417`: in progress.
+  - Android Build #357 / run `47379142380`: in progress.
+- Earlier UI and Android runs on `5538ceba...` are superseded and are not final acceptance evidence.
+- Root cause and correction are included in PR #302; main remains unchanged.
+- Release gates still open: production signing #185, release controller #188, monitoring/rollback #191; real-device acceptance also remains outstanding.
+
+
+## 21. Latest exact-head progress — 2026-12-04 16:45 UTC
+- PR #302 head: `37020df301dcccc06577a39520c54e5b3868a21a`.
+- UI Evidence #175 / run `47379142417`: SUCCESS; deterministic screenshots rendered and uploaded.
+- CI #660 / run `47379142241`: dependency resolution, OSV scan and Flutter Analyze SUCCESS; full Flutter Test still in progress. No final CI success claim yet.
+- Android Build #357 / run `47379142380`: Java 17 verification and dependency resolution SUCCESS; Debug APK build still in progress. No APK artifact or final Android result yet.
+- Prior CI #658 failure on head `5538ceba...` was the missing bool return on the unmounted-widget path; corrected in `37020df...`. Latest Analyze now passes.
+- PR #302 remains open / unmerged. Main unchanged at `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`.
+- Release blockers independently confirmed open: production signing #185, release controller #188, post-release monitoring/rollback #191. No production-signed release can be claimed.
+- Immediate next action: wait for CI tests and Android build/smoke to finish; inspect artifacts and exact logs. If all exact-head gates pass, review the entire PR diff and recheck main before merge decision.
+
+
+## 22. Latest continuation — 2026-12-04
+- PR #302 latest head: `730109f228469e2ccbacf46848f222da3278703a`.
+- Base main remains `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`; PR #302 remains open and unmerged.
+- Exact-head CI run `47379142241` on prior head `37020df301dcccc06577a39520c54e5b3868a21a` completed with 218 tests passed and one widget test failed. Dependency resolution, OSV scan and Analyze passed; failure was in `tracked_subject_medication_consumption_test.dart`: the second tap targeted a button at y=621 outside the 600px test viewport, so the simulated scheduler-failure action was never invoked.
+- Root cause was test viewport interaction, not a product assertion failure. Updated the test to call `tester.ensureVisible(action)` before the second tap. Commit: `730109f228469e2ccbacf46848f222da3278703a`.
+- The old Android Build run `47379142380` was cancelled after the new commit arrived; it is not acceptance evidence.
+- UI Evidence run `47379142417` succeeded on the prior SHA only and is stale for the new head.
+- No workflow runs are currently registered for the new SHA. The available GitHub connection did not expose a workflow-dispatch action; do not claim new CI or Android validation until GitHub reports exact-head runs.
+- Current immediate blocker: trigger/obtain CI, UI Evidence and Android Build on `730109f...`; inspect all logs and artifacts. Do not merge before all required gates pass.
+- Product acceptance remains outstanding for real-device notification/Restart/Restore behavior, production signing credentials (Issue #185), actual Release creation (Issue #188) and post-release monitoring/rollback (Issue #191).
+- No merge, no release, and no main mutation.
+
+
+## 22. Latest anti-stale and anti-duplicate hardening — 2026-12-04 16:47 UTC
+- PR #302 latest head: `83ac67e42585f706cd182e60deb707a90f435060`.
+- `RecordMedicationConsumption` now reads the latest persisted Reminder from the canonical repository before appending a consumption event. A stale UI object can no longer overwrite a newer history during sequential calls.
+- Added regression test: two calls using the same stale caller object must preserve both consumption events and calculate the next due time from the second actual consumption.
+- The medication action button is now disabled while that reminder's consumption is being saved; repeated rapid taps cannot start a second request from the same UI instance.
+- Added UI test using a pending recorder to verify repeated taps invoke the recorder only once.
+- Exact-head runs for `83ac67e...`:
+  - CI #667 / run `47379746981`: in progress.
+  - UI Evidence #180 / run `47379746950`: in progress.
+  - Android Build #362 / run `47379746949`: in progress.
+- No exact-head result is yet final. Prior run results do not replace these three gates.
+- Main unchanged at `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`; PR #302 open and unmerged.
+- Next: inspect all three runs, fix any newly exposed regression, then perform final diff review and assess merge eligibility. Production signing and actual device validation remain separate release gates.
+
+
+## 23. CI failure root cause and fixture correction — 2026-12-04 16:54 UTC
+- Exact-head CI #667 / run `47379746981` on `83ac67e42585f706cd182e60deb707a90f435060`: FAILED at Flutter Test; 219 passed, 1 failed. Dependency resolution, OSV scan and Flutter Analyze passed.
+- Exact failure: `tracked_subject_medication_consumption_test.dart` expected UI history key `follow-up-medication-history-med-1-dose-1`, but it was absent after the fake recorder returned an updated TimelineItem.
+- Root cause confirmed by source inspection: the test fixture constructing that updated item omitted `reminderKind`; TimelineItem defaults it to `standard`, so the widget correctly hid medication-specific history. Production `RecordMedicationConsumption` explicitly writes `TimelineReminderKind.medicationConsumption` and reads the canonical stored reminder before appending, so this specific failure was an incomplete test fixture, not evidence of lost production history.
+- Corrected fixture to preserve `medication.reminderKind`. Commit: `796129dc9ab8bfb47ff537c31d0d0cec8eb85e5c`.
+- On prior exact head `83ac67e...`: UI Evidence #180 SUCCESS; Android Build #362 SUCCESS, including Android smoke/recovery and release-readiness draft checks. These are stale for the corrected head and do not replace exact-head validation.
+- Exact-head workflow runs for `796129dc...` were not yet visible at checkpoint update time. Do not claim test/build success until new runs complete.
+- Main remains `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`; PR #302 open/unmerged. Production signing remains blocked by #185; release controller #188 remains held. No release exists.
+- Next: inspect exact-head CI/UI/Android runs for `796129dc...`; then review PR diff and P0 backup/restore + real-device gates. No merge before all required gates pass.
+
+
+## 24. Backup/restore negative-path hardening — 2026-12-04 17:40 UTC
+- Reviewed PR #302 schema v11 migration, canonical JSON persistence, encrypted backup envelope, and medication history round-trip tests.
+- Confirmed the production recorder reads the current canonical reminder, appends history, and writes `reminderKind: medicationConsumption`; the previous UI test failure was caused by the fake updated fixture defaulting to `standard`.
+- Added an explicit encrypted-restore regression test for a truncated backup. It asserts restore rejects the file and preserves pre-existing target data unchanged.
+- Commit on PR #302 branch: `4a39405a864dc021634578d9fc45ddeece817ced`.
+- Exact-head CI/UI/Android runs for `4a39405...` were not yet visible when this checkpoint was written. Do not treat runs on `796129dc...` as evidence for the latest head.
+- Existing encrypted backup tests cover wrong password, ciphertext tampering, valid restore, fresh salt/nonce, and medication history restore. Truncated backup now has explicit test coverage.
+- Remaining data acceptance: full old-schema migration matrix, corrupted primary + backup recovery, restart on real Android, notification rescheduling, and production-signed install remain to be independently verified.
+- No merge or release; main SHA remains `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`.
+- Next: obtain exact-head CI/UI/Android results for `4a39405...`; inspect all logs and artifacts. If green, perform final diff/security/data-safety review and keep release blocked until production signing and real-device gates are met.
+
+
+## 25. Latest exact-head runs registered — 2026-12-04 17:38 UTC
+- Latest PR #302 head remains `4a39405a864dc021634578d9fc45ddeece817ced`.
+- Exact-head runs now registered:
+  - CI #670 / run `47389100733`: in progress.
+  - UI Evidence #181 / run `47389100838`: in progress.
+  - Android Build #363 / run `47389100731`: pending.
+- These are the required validation runs for the truncated-backup test commit. Previous SHA results remain historical only.
+- Main remains `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`; PR #302 remains open/unmerged. Release remains blocked pending production signing and real-device acceptance.
+
+
+## 26. Exact-head test failure and viewport-aware UI assertion — 2026-12-04 17:42 UTC
+- PR #302 head 4a39405a864dc021634578d9fc45ddeece817ced validation:
+  - CI #672 / run 47389100733: FAILED at Flutter Test; 220 passed, 1 failed. Dependency resolution, OSV scan and Flutter Analyze passed.
+  - UI Evidence #182 / run 47389100838: SUCCESS.
+  - Android Build #364 / run 47389100731: still IN PROGRESS at inspection; no final result claimed.
+- Failure location: tracked_subject_medication_consumption_test.dart:197, history-entry key was not found immediately after the recorder result and reload.
+- Reviewed the canonical detail widget and LoadTimelineFollowUps: the UI renders medication history from the same Timeline item and the loader retrieves children by parentId. The test's immediate visibility assumption may be affected by the scrollable viewport; this remains a hypothesis until the revised test passes.
+- Updated the widget test to scroll the existing Follow-up list until the history entry is visible before asserting it. No production code was changed in this correction.
+- Commit: 2703dd6f22cc9f795514ce0e2a9d99cc63678fd8.
+- Exact-head CI #675 / run 47389757815 was registered and pending when inspected. No exact-head UI Evidence or Android Build run was yet visible for this commit.
+- Main remains e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a; PR #302 remains open/unmerged. No release.
+- Next: inspect CI #675; verify whether the scroll-aware assertion resolves the failure. Obtain exact-head UI and Android validation for 2703dd6; if the test still fails, inspect the rendered widget tree and correct the product/test path rather than weakening the assertion.
+
+
+## 27. Validation after viewport-aware medication-history test — 2026-12-04 17:48 UTC
+- Product branch PR #302 exact head: 2703dd6f22cc9f795514ce0e2a9d99cc63678fd8.
+- UI Evidence run 47389758327: SUCCESS on this exact SHA.
+- Android Build run 47389758121: IN PROGRESS on this exact SHA. Debug APK build and artifact verification/upload steps completed successfully; release-candidate APK build was still running. This is not a signed production release.
+- CI run 47389757815: IN PROGRESS on this exact SHA. Dependency resolution, credential guard, dependency vulnerability scan and Flutter Analyze completed successfully; Flutter Test was still running. No test-pass claim yet.
+- The previous CI failure on SHA 4a39405a (220 passed, 1 failed) was followed by the viewport-aware test adjustment at 2703dd6; the new CI result is not yet final.
+- Canonical checkpoint is now docs/YADNEGAR_COMPLETION_CHECKPOINT.md on docs/yadnegar-autonomous-completion-2026-12-04. The dated duplicate was removed. Documentation PR #301 remains open/draft.
+- Main SHA e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a; PR #302 remains open/unmerged. No release created.
+- Next: wait for exact-head CI and Android Build conclusions. If CI passes, inspect artifacts and remaining data-safety gaps; if it fails, root-cause the exact failing test without weakening assertions.
+
+
+## 28. Root cause and corrected Scrollable finder — 2026-12-04 17:55 UTC
+- Exact-head CI #675 / run 47389757815 completed FAILED on 2703dd6f22cc9f795514ce0e2a9d99cc63678fd8. Result: 220 passed, 1 failed. Failure remained in medication-consumption widget test, now at scrollUntilVisible: the test passed the ListView key as the scrollable finder, but Flutter's scrollUntilVisible requires the descendant Scrollable widget. This is a test-harness finder error, not evidence that production history persistence is broken.
+- UI Evidence run 47389758327 succeeded on 2703dd6.
+- Android Build run 47389758121 was still running when last inspected; debug APK steps succeeded and the release-candidate build had not yet been confirmed.
+- Corrected the test to locate the Scrollable descendant inside the existing keyed Follow-up ListView, preserving the history-entry assertion. No production code changed.
+- New development commit: cc7b2f3e41cfe84363f90c3cfb55ba3be619796a.
+- Exact-head workflows for cc7b2f3 were not yet visible when this checkpoint was written; no result is claimed.
+- Main remains e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a. PR #302 open/unmerged. Documentation PR #301 open/draft. No release.
+- Next: verify CI/UI/Android workflows on cc7b2f3; inspect the Android smoke/recovery run on the prior SHA; if CI fails again, inspect widget tree and list state rather than weakening the assertion.
+
+
+## 29. Validation started for corrected test commit — 2026-12-04 17:57 UTC
+- Latest product head: cc7b2f3e41cfe84363f90c3cfb55ba3be619796a.
+- Exact-head runs registered and IN PROGRESS:
+  - CI #676 / run 47391106725.
+  - UI Evidence #183 / run 47391106733.
+  - Android Build #365 / run 47391106734.
+- Previous Android Build on 2703dd6 completed CANCELLED after debug APK build succeeded; Android smoke/recovery and release-readiness jobs were cancelled. No RC/production artifact acceptance.
+- Prior CI failure root cause is recorded in section 28; the Scrollable finder correction is now under validation.
+- Main e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a; PR #302 open/unmerged. No release.
+- Next: collect all three exact-head conclusions and inspect failures/artifacts. Keep merge blocked until required data-safety and device checks are evidenced.
+
+
+## 30. Current exact-head validation and P0 backup audit — 2026-12-04 18:02 UTC
+- Product head remains cc7b2f3e41cfe84363f90c3cfb55ba3be619796a.
+- UI Evidence #183 / run 47391106733: SUCCESS on exact head.
+- CI #676 / run 47391106725: IN PROGRESS; credential guard, dependency resolution, OSV scan and Flutter Analyze succeeded; Flutter Test still running.
+- Android Build #365 / run 47391106734: android-build job SUCCESS; debug APK verified/uploaded and release-candidate APK build step succeeded. The android-smoke-recovery job is IN PROGRESS. RC verification/upload and overall workflow conclusion not yet confirmed.
+- P0 source audit reconfirmed canonical JSON repository schemaVersion 11; recognized legacy schema versions 1–11; encrypted backup envelope v1; encrypted restore validates snapshot before handing bytes to the canonical repository. Existing explicit tests cover v10→v11 medication history migration, malformed v11 history rejection, canonical history round-trip, wrong password/tampering, valid restore, fresh salt/nonce, medication history restore, and truncated backup rejection without changing existing target data.
+- Important limitation: this focused test set does not yet prove the complete migration matrix, every corruption/recovery permutation, Android process-restart recovery, or real-device restore. Do not mark Backup/Restore ACCEPTED.
+- Main remains e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a; PR #302 open/unmerged. No release.
+- Next: collect CI and Android smoke/recovery conclusions on exact head; then extend P0 tests only where source audit demonstrates a concrete untested migration/recovery path.
+
+
+## 31. Second CI failure isolated to ListView/Scrollable ancestry — 2026-12-04 18:07 UTC
+- CI #676 / run 47391106725 FAILED on cc7b2f3e41cfe84363f90c3cfb55ba3be619796a: 220 tests passed, 1 failed. Flutter Analyze and security/dependency checks passed.
+- The remaining failure is still the medication-history widget test. The previous correction searched for Scrollable as a descendant of the keyed ListView. Flutter's ListView builds its Scrollable as an ancestor, so that finder returned no widget and scrollUntilVisible threw StateError: No element.
+- Corrected the finder to locate the Scrollable ancestor of the existing keyed ListView, retaining the actual history visibility assertion. No production code changed.
+- New product commit: 1ab9aed9a72089e880e02b6d479efc9e75d5e04d. Exact-head workflow runs had not appeared at checkpoint time.
+- UI Evidence #183 succeeded on cc7b2f3, not on this new commit.
+- Android Build #365: android-build job succeeded; android-smoke-recovery was still in progress at last poll. No overall success or device acceptance claimed.
+- Main e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a; PR #302 open/unmerged. No release.
+- Next: verify all gates on 1ab9aed; if the test passes, resume P0 backup/migration recovery work. Do not merge based on prior-SHA results.
+
+
+## 32. Fresh exact-head gates for corrected ListView ancestry — 2026-12-04 18:09 UTC
+- Latest product head: 1ab9aed9a72089e880e02b6d479efc9e75d5e04d.
+- New exact-head validation started:
+  - CI #677 / run 47392375824 — IN PROGRESS.
+  - UI Evidence #184 / run 47392375870 — IN PROGRESS.
+  - Android Build #366 / run 47392376050 — IN PROGRESS.
+- Prior Android run on cc7b2f3 completed with android-build SUCCESS but android-smoke-recovery CANCELLED; release readiness/draft/approval jobs also CANCELLED. No device-level or release acceptance.
+- Prior CI #676 failed 220 passed / 1 failed due to the Scrollable finder targeting a descendant instead of the ancestor. Corrected in 1ab9aed.
+- Main e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a; PR #302 open/unmerged. No release.
+- Next: inspect exact-head CI result and Android smoke/recovery. Keep merge blocked pending data-safety and release gates.
+
+
+## 33. P0 recovery defect found and fixed — 2026-12-04 18:16 UTC
+- Reconciled PR #302 live head: `30b001cde57147229ad09e85dac6fd50b3db7283`; main remains `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`.
+- Root cause found in canonical JSON repository recovery: an empty/whitespace primary file was treated as a valid empty database. If a valid `.bak` existed (e.g. interrupted/zero-length primary write), the normal-read path could delete the backup as staging cleanup and silently return an empty dataset.
+- Fixed `_readStorageFrom` to reject empty storage by default; primary storage may be treated as empty only when no backup exists. Existing corrupt-primary recovery then promotes the valid backup. Empty staged first writes are no longer accepted as valid data.
+- Added regression test: `recovers valid backup when primary storage is empty`, asserting original record ID/content are restored and backup staging file is cleaned only after recovery.
+- Product commits: source fix `11f6adede021cfffdb780e2b0eb706aebbcfe7f9`; regression test `30b001cde57147229ad09e85dac6fd50b3db7283` (current PR head).
+- Exact-head gates started on current head: CI #686 / run `47392800053` IN PROGRESS; UI Evidence #186 / run `47392800102` IN PROGRESS; Android Build #368 / run `47392800132` QUEUED.
+- Prior exact-head UI Evidence #184 succeeded on older SHA `1ab9aed...`; CI #677 and Android #366 were still in progress at last poll and do not validate the current head.
+- PR #302 remains open/unmerged. Main unchanged. No release.
+- Next: collect all three exact-head gate results; if CI passes, continue auditing legacy schema migration and repository recovery edge cases without changing production data semantics.
+
+
+## 34. Current gate poll — 2026-12-04 18:18 UTC
+- Current PR #302 head remains `30b001cde57147229ad09e85dac6fd50b3db7283`.
+- UI Evidence #186 / run `47392800102`: SUCCESS on exact head.
+- CI #686 / run `47392800053`: still IN PROGRESS; credential guard, dependency resolution, OSV scan succeeded; Analyze running; Flutter Test has not started.
+- Android Build #368 / run `47392800132`: still IN PROGRESS; Java 17 setup succeeded; Flutter setup running; build steps not started.
+- No exact-head test or APK result yet. Main unchanged; PR #302 open/unmerged; no release.
+
+
+## 35. Root cause of medication UI regression isolated; corrected test approach — 2026-12-04 18:25 UTC
+- PR #302 head `30b001cde57147229ad09e85dac6fd50b3db7283` CI #686 failed: 221 tests passed, 1 failed. Analyze, dependency resolution, credential guard and OSV scan succeeded.
+- Failure remained in `tracked_subject_medication_consumption_test.dart`, test “consumption action records the result and reschedules the same reminder”, at the explicit `scrollUntilVisible` call. Flutter threw `StateError: Bad state: No element` from `WidgetController.widget`; the supplied Scrollable finder did not resolve exactly one Scrollable.
+- Inspected production widget: history entry is rendered inside the same keyed `ListView.separated` card; the test's explicit scrollable lookup was brittle and not needed to validate that the history record is present and can be brought into view.
+- Replaced the brittle `scrollUntilVisible` + manually assembled Scrollable finder with an initial `findsOneWidget` assertion and `tester.ensureVisible(historyEntry)`, retaining a post-scroll assertion. No production behavior was changed in this correction.
+- New test commit / PR head: `ee2bdb63f9d11fed8e1fef6b38914465ae3729a6`.
+- Exact-head gates started on `ee2bdb6...`: CI #687 / run `47394763255` IN PROGRESS; UI Evidence #187 / run `47394763237` IN PROGRESS; Android Build #369 / run `47394763342` IN PROGRESS.
+- Previous head `30b001c...`: UI Evidence #186 SUCCESS; Android Build #368 SUCCESS; CI #686 FAILED (221 passed, 1 failed).
+- P0 empty-primary recovery code fix remains in the current PR head; its dedicated regression test has not yet passed in a successful CI run.
+- Main remains `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`; PR #302 open/unmerged. No release.
+- Next: verify all gates on `ee2bdb6...`; if CI fails again, inspect exact finder/widget state rather than weakening assertions. Continue P0 migration/recovery audit after CI is green.
+
+
+## 36. P0 recovery hardening — validate staged and backup snapshots before promotion — 2026-12-04 18:35 UTC
+- Reconciled current PR #302 head `ee2bdb63f9d11fed8e1fef6b38914465ae3729a6`; main remains `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`.
+- UI Evidence #187 / run `47394763237`: SUCCESS on exact head `ee2bdb6...`. CI #687 / run `47394763255` and Android Build #369 / run `47394763342` were still running at last poll; neither is evidence for later commits.
+- New P0 issue found by source audit: when the primary JSON file is missing, `_recoverMissingPrimary()` promoted `.bak` without validating it and discarded the staged `.tmp`. An interrupted write with a corrupt backup and a valid staged snapshot could therefore hide the recoverable newer snapshot.
+- Corrected recovery order in existing repository (no parallel storage path): validate and promote a staged snapshot first; if invalid, discard only that invalid stage and validate the backup before promoting it. A corrupt backup is no longer promoted as if it were valid.
+- Added regression coverage for (1) valid staged snapshot + corrupt backup + missing primary, ensuring staged data is recovered, and (2) corrupt backup without valid staged data, ensuring a clear format failure rather than promoting corrupt bytes.
+- Product commits: repository fix `018badc9e62ca9be8a629a02ea7844774d82c640`; regression tests `0ed6c7b2b57f658ead41188b5953e9b676a932fd` (current PR #302 head at checkpoint).
+- The earlier `ee2bdb6...` exact-head CI and Android runs do not validate this latest commit; new exact-head runs must be inspected.
+- Current verified code coverage remains limited to automated tests; real-device restart/notification/restore acceptance is still absent. Backup/Restore and reminders remain PARTIAL.
+- PR #302 open/unmerged; PR #301 documentation remains draft/open. Main unchanged. No production signing evidence and no release.
+- Next: inspect CI/UI/Android runs for exact head `0ed6c7b...`; if CI fails, inspect the precise failing job/log. Then continue the P0 migration matrix and backup recovery tests. Do not merge until all required gates and data-safety evidence pass.
+
+
+## 37. Exact-head evidence update — 2026-12-04 18:42 UTC
+- Current PR #302 head: `0ed6c7b2b57f658ead41188b5953e9b676a932fd`; main remains `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`.
+- UI Evidence #188 / run `47395281443`: SUCCESS on exact current head.
+- CI #691 / run `47395281345`: IN PROGRESS; credential guard, Flutter setup, dependency resolution, dependency inventory succeeded; vulnerability scan running; Analyze and Test pending. No test pass claim yet.
+- Android Build #370 / run `47395281476`: IN PROGRESS; Java 17, Flutter setup and dependency resolution succeeded; debug APK build running; release-candidate build and artifact verification not yet reached.
+- The previous exact-head runs on `ee2bdb6...` were cancelled by newer PR commits and do not validate current head.
+- PR #302 remains open/unmerged. PR #301 remains open/draft. No merge or release.
+- Next: collect CI #691 and Android Build #370 outcomes on `0ed6c7b...`; address any real failure before further product changes. Keep migration/recovery matrix and real-device validation open.
+
+
+## 38. Live execution update — 2026-12-04 18:27 UTC
+- Fresh GitHub reconciliation: main remains `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`; PR #302 remains open against main. Current PR #302 head is `46448985b9041690d53bad4d061256fc9d2fd388`.
+- PR #302 exact-head evidence before the latest test-only correction: Android Build SUCCESS; UI Evidence SUCCESS; CI FAILED because 223 tests passed and one widget test could not find a lazy-list medication-history row (`follow-up-medication-history-med-1-dose-1`).
+- Root-cause correction committed to the same PR #302 branch: the widget test now scrolls the Timeline list before asserting the nested history row. Commit: `46448985b9041690d53bad4d061256fc9d2fd388`.
+- New exact-head validation started on that commit:
+  - CI run `47397363507`: IN_PROGRESS.
+  - UI Evidence run `47397363344`: IN_PROGRESS.
+  - Android Build run `47397363216`: IN_PROGRESS.
+- Previous green Android/UI runs and previous failing CI are historical for the older SHA; none is acceptance evidence for the new head.
+- PR #301 remains open Draft; PR #302 remains open and unmerged. No GitHub Release exists. Production signing and real-device acceptance remain unverified.
+- Product status: subject/Timeline, follow-up, next-action, Persian search/date-time, reminder, PDF/share, and backup/restore have source implementations; end-to-end acceptance is not established by this checkpoint. Medication event history is implemented in PR #302 but pending exact-head validation and product acceptance.
+- Next action: inspect all three new runs and failure logs; if green, review the PR diff and fresh main comparison, then evaluate merge gates. Do not merge or release on partial evidence.
+
+
+### Follow-up poll — 2026-12-04 18:27 UTC
+- UI Evidence run `47397363344`: SUCCESS on exact PR #302 head `46448985b9041690d53bad4d061256fc9d2fd388`.
+- CI run `47397363507`: still IN_PROGRESS; Flutter Test step is running. No exact-head test pass claim.
+- Android Build run `47397363216`: still IN_PROGRESS; debug APK build step is running. No artifact availability or installability claim.
+- A log-download request returned NOT_FOUND; no conclusion was inferred from that failure.
+- PR #302 file review shows changes are limited to the medication history feature, existing JSON repository/schema handling, tests, and CI/build workflow configuration. No merge performed.
+- Next: wait for exact-head CI and Android outcomes; inspect logs/artifact and only then decide whether the medication-history PR meets its acceptance gates.
+
+
+## Live continuation — 2026-12-04 18:29 UTC
+- PR #302 current head after source + regression-test correction: `4bdcf99b2d10996a6fc2d6854fa96b2420981f3c`; main remains `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`.
+- Additional P0/P1 data-integrity defect found by source review: `RecordMedicationConsumption` loaded the current reminder from the repository but copied scheduled time, medication name, amount, and unit from the caller-provided reminder object. A stale UI object could therefore write obsolete medication details into the new immutable history event.
+- Corrected the event snapshot to use `currentReminder` fields. Source commit: `55af0fdf32dacf3f527ecb2bdc75dc4290ba5b3f`.
+- Added regression test proving stale caller metadata does not override the latest stored reminder. Test commit / current PR #302 head: `4bdcf99b2d10996a6fc2d6854fa96b2420981f3c`.
+- Exact-head runs for the source-only commit `55af0fd`: CI and Android Build queued; UI Evidence in progress at last poll. These do not validate the subsequent test commit `4bdcf99`.
+- Older UI Evidence success on `4644898` remains historical; the final head must receive its own CI/UI/Android results.
+- PR #302 remains open and unmerged. PR #301 remains open Draft. No Releases are published. Main was not modified.
+- Immediate next action: poll workflows on exact head `4bdcf99`; inspect any failures and Android artifact. Continue P0 backup/restore and migration acceptance after this data-integrity fix.
+
+
+### Exact-head validation poll — 2026-12-04 18:29 UTC
+- PR #302 exact current head `4bdcf99b2d10996a6fc2d6854fa96b2420981f3c`.
+- Three fresh checks exist for this exact SHA: CI run `47398029356`, UI Evidence run `47398029163`, Android Build run `47398029161`.
+- All three were still IN_PROGRESS at the last poll (Flutter setup stage); no pass/fail/artifact claim is made.
+- The previous CI and Android runs on `4644898`/ `55af0fd` are not acceptance evidence for the current head.
+
+
+## Live reconciliation — 2026-12-04 18:30 UTC
+- Re-read this checkpoint and reconciled GitHub. Main remains `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`. PR #302 remains open/unmerged, current head `4bdcf99b2d10996a6fc2d6854fa96b2420981f3c`; PR #301 remains open Draft at `9fd1f1498e20f69523728c9963175904c548f42c`. No GitHub Release exists.
+- Exact-head PR #302 checks: UI Evidence run `47398029163` SUCCESS; CI `47398029356` and Android Build `47398029161` still IN_PROGRESS at 18:30 UTC. CI Test and Android debug APK build were running. No artifact was listed yet.
+- Downloading the active CI/Android job logs returned GitHub BlobNotFound/NOT_FOUND; this is a log retrieval limitation, not a workflow result. No test/build conclusion inferred.
+- Backup audit on main confirms the existing AES-256-GCM + Argon2id encrypted envelope and tests for round-trip, unique salt/nonce, wrong password, ciphertext tampering, restore through the existing repository, and minimum password length. This is implementation/test evidence, not full acceptance: app-restart restore, UI end-to-end, reminder reconciliation after restore, legacy compatibility, and real-device validation remain unverified. Issue #278 remains open.
+- Medication issue #224 still open; PR #302 updates the same Timeline aggregate and v11 schema, but merge is blocked pending exact-head CI/Android completion and broader restore/restart/scheduler acceptance.
+- PR #302 diff spans reminder editing/consumption, Timeline persistence/schema, tests, docs, dependency lock, and workflow config. Fresh review is still required; no merge.
+- Additional open issues include repeated orchestrator recovery escalations (#303–#312) and feature issues #224/#278. Do not treat repeated escalation tickets as product fixes; consolidate/close only after checking their unique evidence and actual resolution.
+- Next: poll exact-head CI and Android checks and artifacts; then continue data-safety acceptance for migration, encrypted/legacy restore, reminder reconciliation and restart. Main was not modified.
+
+
+## 39. Live continuation — exact-head checks and first Android artifact — 2026-12-04 (UTC)
+- Re-read PR #302 and this checkpoint. Main remains `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`; PR #302 remains open/unmerged on `4bdcf99b2d10996a6fc2d6854fa96b2420981f3c`; PR #301 remains open Draft before this checkpoint update.
+- Exact-head UI Evidence run `47398029163`: SUCCESS.
+- Exact-head CI run `47398029356`: IN PROGRESS at Analyze; dependency resolution, locked dependency inventory, vulnerability scan and credential guard completed successfully; Flutter tests have not started. No CI pass claimed.
+- Exact-head Android Build run `47398029161`: debug APK build, verification and upload SUCCESS; release-candidate APK build still IN PROGRESS. Debug artifact `yadnegar-debug-apk`, artifact ID `15874088057`, 78,268,767 bytes, SHA-256 `6857167e832b17611356dc17d98c85132a21bf34937402bfd430265f470a5c75`. It is a Debug artifact, not a production-signed release.
+- CI quality evidence artifact exists but is preliminary while Analyze/Tests remain in progress; it is not acceptance evidence.
+- PR #302 source review confirms v11 Timeline medication history, migration and tests; recent code also fixes stale caller metadata being copied into a new consumption event. No review submissions or inline review threads are recorded yet.
+- P0 recovery corrections already present in this PR include rejecting empty primary storage when a valid backup may exist, and validating staged/backup snapshots before promotion. Their regression tests still require a successful exact-head CI run.
+- Issues #224 (medication reminder acceptance) and #278 (encrypted backup/restore acceptance) remain OPEN. #278 acceptance still requires app-restart restore, legacy compatibility, reminder reconciliation after restore, UI/device evidence and failure-mode coverage. No evidence supports closing either issue.
+- No merge, production signing evidence, or GitHub Release. Main was not modified.
+- Next: collect exact-head CI and Android conclusions; inspect any failing step/log. If CI passes and Android candidate artifact is produced, validate its type/signing/evidence; then continue P0 restore/restart/reconciliation acceptance. Do not merge until exact-head gates, review, and data-safety/device conditions are met.
+
+
+## 40. Latest exact-head cycle — test failure isolated, APKs verified, rerun active — 2026-12-04 (UTC)
+- Main remains `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`. PR #302 remains open/unmerged, now head `683882e7fa078112ad2dd581b2c13c2e1f375234`; PR #301 remains open Draft.
+- On prior exact head `4bdcf99b2d10996a6fc2d6854fa96b2420981f3c`, UI Evidence run `47398029163`: SUCCESS; Android Build run `47398029161`: SUCCESS for both Debug APK and release-mode candidate packaging.
+- CI run `47398029356`: FAILURE, with 224 tests passed and 1 failed. Root cause is isolated to the UI test harness in `tracked_subject_medication_consumption_test.dart`: a presentation-only ListView key was not found as a drag target after the test action. The failure was not an application assertion about data or reminder behavior. The test was corrected by removing the brittle key-based drag and using the existing ensure-visible assertion path. Fix commit/head: `683882e7fa078112ad2dd581b2c13c2e1f375234`. No test was deleted or weakened.
+- Exact-head reruns for `683882e...`: CI `47399572913` IN_PROGRESS; UI Evidence `47399572964` IN_PROGRESS; Android Build `47399572855` IN_PROGRESS. No conclusion claimed until complete.
+- Prior Android artifacts were downloaded and verified: Debug ZIP digest `6857167e832b17611356dc17d98c85132a21bf34937402bfd430265f470a5c75`; release-mode candidate ZIP digest `4ad2a2dd910bdb355ed5dba4830e2e60ef4831045b5b67335f25f7a3b3473f90`. Candidate manifest reports APK SHA-256 `d8dd938973d8f3846a0223550edcaf76c9eb544cc22ad1b80e63c9d2a60d607b`, version `0.1.0+1`, application ID `com.mobinpda.lab.yadnegar`, and explicitly `debug-key-release-mode-not-production-signed`. This is not a production release.
+- Android smoke/recovery job on old SHA was cancelled during emulator startup/recovery proof; APK download and preflight verification completed, but no emulator recovery evidence was produced. It must be rerun on a current exact head.
+- No production signing, device acceptance, merge, or GitHub Release. Main remains untouched.
+- Next: finish exact-head CI/UI/Android reruns; if CI passes, rerun emulator storage-recovery proof on that same head; continue backup/restore and reminder acceptance before considering merge.
+
+
+## 41. Restore feedback correction and latest live reconciliation — 2026-12-04 (UTC)
+- Fresh PR #302 metadata confirms current head 8493f8e82b2e3ec6a810ceae0f403e0904afde28, base main e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a, open / unmerged / mergeable. Main remains unchanged.
+- Previous head 457006d7c4d51d5edf61263b423373fce9f68442: UI Evidence run 47401162257 SUCCESS. CI run 47401161617 and Android Build run 47401161672 were still in progress at last inspection (Analyze and debug APK build respectively). These runs do not validate later restore-feedback commits.
+- New source review found a P0/P1 restore-feedback defect: plain JSON and encrypted restore both swallowed reminder-scheduler reconciliation failures and still reported full restore success. Data restore may already have succeeded, so reporting total failure would also be misleading.
+- Corrected both restore paths: data restore remains successful, but a scheduler failure is now reported distinctly as “data restored; reminder synchronization failed.” Added TimelineSnapshotRestoreResult.restoredWithReminderSyncFailure for the plain snapshot UI; encrypted restore shows the corresponding warning.
+- Commits on PR #302 branch: 84a04bda443a7ba454604e15b1767f394a70efb6 (distinct restore result); a984377bd9c31f17745aaf6651db1d5ecd47f699 (plain restore detects scheduler failure); 3258ed1e3e931f7fff708567f58e99439a510eaf (plain restore UI warning); 8493f8e82b2e3ec6a810ceae0f403e0904afde28 (encrypted restore warning).
+- Workflow lookup for the latest head returned no associated runs; exact-head validation for these new changes is NOT YET RUN/NOT VERIFIED. Do not reuse prior green UI evidence or in-progress CI/Android runs.
+- Remaining P0/P1 risks: startup reconciliation still silently catches scheduler failure; scheduler reconcile() cancels existing notifications before scheduling replacements, so a mid-reconcile failure may leave reminders missing. This requires a carefully tested correction, not an unverified scheduling rewrite.
+- PR #302 remains open/unmerged. PR #301 remains open/Draft. No production signing evidence, real-device acceptance, or GitHub Release.
+- Next: trigger/obtain CI, UI Evidence and Android Build on exact head 8493f8e...; add tests for both restore warning outcomes; then address startup/reconcile atomicity and real restart/notification evidence. No merge until P0 data safety and all exact-head gates are satisfied.
+
+## 42. Startup reminder reconciliation now reports failures — 2026-12-04 (UTC)
+- Reconciled PR #302 live: base main `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`; latest code head after this cycle: `5bf1604d82f1cc4fe66eb7bbd7002eec8494d55e`; PR remains open, unmerged, and mergeable.
+- Root cause: `main.dart` silently swallowed startup `reminderScheduler.reconcile()` failures, leaving users unaware that persisted reminders might not be scheduled.
+- Added one small application helper that reports reconciliation success/failure, with tests for successful scheduling, scheduler exception, and storage-loading exception.
+- Startup now uses that helper and displays a Persian warning through the app's ScaffoldMessenger when reminder synchronization fails. Stored Timeline data is not changed by this handling.
+- Commits: helper `6247337bc0b0fceb90369cdd7f5e9ff7d78ff72d`; tests `3e3aa55a2f7acc162f527fa85b353855cf7bdce8`; startup UI integration / current head `5bf1604d82f1cc4fe66eb7bbd7002eec8494d55e`.
+- Exact-head GitHub Actions were automatically triggered for `5bf1604...`: CI run `47404810018` (#709), UI Evidence `47404810135` (#196), Android Build `47404810089` (#378). All were IN_PROGRESS at checkpoint time; no test/build pass is claimed yet.
+- Source audit also reconfirmed scheduler reconciliation currently cancels all existing YadNegar notifications before rescheduling. A failure midway can leave reminders missing. No speculative scheduler rewrite was made; plugin replacement semantics and failure-recovery tests remain required.
+- Plain and encrypted restore now distinguish successful data restore from failed reminder synchronization (section 41). Dedicated tests for those user-visible outcomes remain outstanding.
+- PR #301 remains open/Draft; checkpoint is updated on its docs branch. Main unchanged. No merge, production signing evidence, real-device acceptance, or GitHub Release.
+- Next: collect exact-head run outcomes; fix any real failure; add restore-warning coverage; then make scheduler reconciliation failure-safe with verified notification-ID behavior and test coverage. Continue P0 backup/migration/restart acceptance before any merge.
+
+## 43. Startup warning integration corrected after exact-head Analyze failure — 2026-12-04 (UTC)
+- PR #302 latest code head is now `e98c278b4e8f418ab3b7ad14af8184f4f161655d`; base main remains `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`; PR remains open/unmerged.
+- On immediately prior head `68f86c4...`, CI run `47404975183` (#711) failed at Analyze before tests. Exact compiler diagnostic: `lib/main.dart:344:11 — named parameter scaffoldMessengerKey isn't defined`. Root cause: the key was mistakenly passed to the custom `YadNegarApp` constructor instead of the inner `MaterialApp`.
+- Corrected the wiring: removed the unsupported custom-widget argument and attached the existing GlobalKey directly to `MaterialApp.scaffoldMessengerKey`. Commit/current head: `e98c278b4e8f418ab3b7ad14af8184f4f161655d`.
+- Prior head `68f86c4...`: UI Evidence run `47404975143` SUCCESS; CI failed as above; Android Build run `47404975075` was still running at last poll and is not evidence for the corrected head.
+- Exact-head checks triggered for `e98c278...`: UI Evidence `47405238426` IN_PROGRESS; CI `47405238335` QUEUED; Android Build `47405238309` PENDING at last poll. No exact-head pass is claimed.
+- The startup reconciliation helper and three unit tests remain in the PR; the warning text was generalized to avoid claiming data loaded when the repository read itself fails.
+- Next: collect CI/Android/UI outcomes on `e98c278...`; fix any exact compiler/test failures without weakening assertions. Continue P0 restore warning tests and scheduler reconciliation safety. Main remains untouched; no merge or release.
+
+## 44. Medication-history UI test root cause corrected; exact-head reruns active — 2026-12-04 (UTC)
+- Current PR #302 head: `cdc818ca83206609b79b9146b6080bbbca981673`; base main remains `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`.
+- On prior head `e98c278...`: Analyze SUCCESS; UI Evidence run `47405238426` SUCCESS; CI run `47405238335` FAILED with 227 tests passed and 1 failed. Android Build run `47405238309` remained in progress at last inspection.
+- Exact failure: `tracked_subject_medication_consumption_test.dart`, test “consumption action records the result and reschedules the same reminder”, threw `StateError: Bad state: No element` from `scrollUntilVisible`; the test's nested Scrollable finder resolved no Scrollable. The failure was in test navigation, not a failed product assertion.
+- Corrected only the test navigation: the medication action and history row are in the same built follow-up card, so the test now asserts the history row exists and uses `ensureVisible(historyEntry)`; the history assertion remains and was not weakened. Commit/current head: `cdc818ca83206609b79b9146b6080bbbca981673`.
+- Exact-head reruns started for `cdc818c...`: CI `47405800830`, UI Evidence `47405800858`, Android Build `47405800879`. CI and UI were IN_PROGRESS; Android was QUEUED at last poll. No pass/fail conclusion yet.
+- Startup reminder synchronization now has an explicit failure result and a user-visible Persian warning; the helper's three tests cover successful reconciliation, scheduler failure, and storage-loading failure. Exact-head test status remains pending.
+- Scheduler reconcile still has the cancel-before-reschedule risk; no unverified rewrite. Backup/restore device/restart acceptance, legacy backup coverage and production signing remain open.
+- Next: inspect all three runs on `cdc818c...`; address any real remaining failure. Continue scheduler failure-safe design and restore acceptance. PR #302 stays open/unmerged; PR #301 stays open/Draft; main unchanged; no production release.
+
+## 45. Restore warning regression test added; exact-head validation restarted — 2026-12-04 (UTC)
+- PR #302 current code head: `28c08d4dc21a593f4ef3e34cf934916879125b35`; base main remains `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`.
+- After fixing the brittle medication-history test scroll finder, added an explicit UI regression test for the new restore outcome: restored data is shown, old data is replaced, and the user receives the distinct reminder-sync warning. The test does not claim the reminders were scheduled.
+- Current head includes the startup reconciliation helper and its three unit tests, the visible startup warning, the medication history test navigation correction, and the restore warning UI test.
+- Exact-head runs triggered for `28c08d4...`: Android Build `47406057751` PENDING; UI Evidence `47406057520` IN_PROGRESS; CI `47406057622` PENDING at last poll. No result claimed yet.
+- Previous head `e98c278...` had Analyze SUCCESS and UI Evidence SUCCESS, but CI FAILED with 227 passed / 1 failed due the nested Scrollable finder; the correction is in the new head and must be retested.
+- Scheduler cancel-before-reschedule risk remains intentionally unfixed pending reliable plugin semantics and failure-path tests. Restart/real-device notification acceptance and legacy restore acceptance remain open.
+- Next: collect all exact-head results for `28c08d4...`; correct any failures. Then continue P0 restore/migration/restart verification. PR #302 open/unmerged, PR #301 open/Draft, main unchanged, no production signing or release.
+
+## 46. Prevent unsafe deletion of subjects with dependent follow-ups — 2026-12-04 (UTC)
+- P0 data-integrity audit found that `JsonFileTimelineRepository.deleteById()` removed a tracked subject without checking whether follow-up TimelineItems still referenced its ID. This could leave orphaned follow-ups; automatic cascade deletion would risk silently destroying user history.
+- Corrected in the existing repository (no parallel storage): deletion of a tracked subject now throws `TimelineItemHasFollowUpsException` when dependent follow-ups exist. The original subject and its children remain untouched. Users receive a clear Persian message to move or remove follow-ups first.
+- Added repository regression test proving the delete is blocked and both parent/child IDs remain persisted; added UI regression test proving the user receives the specific explanation.
+- Commits: domain guard `2d0b731d1c4078da0b4c53dbede76d88be70b7be`; repository enforcement `649ec73d771641a3db97756807df97ed03020e36`; repository test `eb44eb67fe22e67c92a0e892dd189a55e424f75b`; UI handling `33792ea2400acf30a6b304684a7bb8b70da58120`; UI test/import cleanup current code head `c350962a72e5ab7fd55d690365503bdda6eccaee`.
+- Exact-head runs for `c350962...`: CI `47406496724`, UI Evidence `47406496623`, Android Build `47406496842`; all were running/queued at last poll. No pass claimed.
+- Existing PR #302 work also includes immutable medication consumption history, v11 migration, backup/restore feedback, and startup reminder-sync warning. These are still pending complete exact-head validation and product acceptance.
+- Next: collect all checks on `c350962...`; then continue relationship-integrity audit for child deletion, project/category/tag references, and restore validation. No merge until P0 data safety and all exact-head gates pass. Main unchanged; no production signing or release.
+
+## 47. Medication history now updates immediately in the open detail screen — 2026-12-04 (UTC)
+- PR #302 head advanced to `5fd7e0be119d65fc3c42b34886ef34b5f126659c`; base main remains `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`.
+- On prior head `c350962...`, Analyze SUCCESS and UI Evidence SUCCESS, but CI failed with 230 tests passed / 1 failed. The remaining medication-history UI test showed that the saved history row was not present in the open detail screen after the recorder returned and the screen reloaded.
+- Corrected the detail-screen state update: after the recorder returns the persisted updated TimelineItem, the existing follow-up list is replaced with that item immediately. This avoids relying on a second asynchronous reload to reflect the just-saved event. Scheduler failure still leaves the persisted history visible and reports sync failure separately.
+- Commit/current head: `5fd7e0be119d65fc3c42b34886ef34b5f126659c`.
+- Exact-head runs triggered: CI `47407104247` PENDING; UI Evidence `47407104402` IN_PROGRESS; Android Build `47407104383` PENDING at last poll. No result claimed yet.
+- The previous CI failure's exact output was: history row key `follow-up-medication-history-med-1-dose-1` not found; the restore-warning UI test passed. The new state-update behavior must pass the same assertion on this exact head.
+- Next: inspect all three runs on `5fd7e0b...`; if history still fails, inspect the saved event object and actual follow-up widget state rather than weakening the assertion. Continue data-safety and restart/notification acceptance. No merge or release.
+
+
+## 48. Latest live poll — exact-head checks still running — 2026-12-04 (UTC)
+- Re-read PR #302 metadata: head `5fd7e0be119d65fc3c42b34886ef34b5f126659c`, base main `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`; PR open, unmerged, mergeable.
+- Exact-head UI Evidence run `47407104402`: SUCCESS; screenshot/evidence job completed.
+- Exact-head CI run `47407104247`: dependency resolution, credential guard, vulnerability scan and Analyze SUCCESS; Flutter Test remains IN_PROGRESS. No full CI success is claimed.
+- Exact-head Android Build run `47407104383`: Java 17, dependency resolution, Debug APK build/verification/upload SUCCESS; release-candidate APK build remains IN_PROGRESS. No final Android success or emulator recovery proof is claimed.
+- Current P0/P1 implementation in PR #302 includes: append-only medication consumption history in Timeline schema v11; v10 migration preserving only the last recoverable actualTakenAt (unknown legacy fields remain null); history-preserving edits; parent deletion blocked while follow-ups exist; startup and restore reminder-sync failures surfaced distinctly; updated detail UI after successful save.
+- Remaining acceptance gaps: complete CI tests; Android candidate build/evidence and recovery; end-to-end migration/backup/restore/restart validation including legacy and corrupted/wrong-password cases; reminder scheduler failure-safety and notification behavior; real Android device notification/restart acceptance; production signing credentials and signed artifact.
+- PR #301 remains open Draft on `docs/yadnegar-autonomous-completion-2026-12-04`; this checkpoint update is documentation-only. Main remains unchanged.
+- No merge, production signing, device acceptance, or GitHub Release.
+- Next: poll exact-head CI and Android runs; inspect and fix any real failure without weakening tests. Then continue P0 restore/restart/scheduler acceptance. Keep PR #302 open until all required evidence is complete.
+
+
+## 49. Live test failure diagnosis and Android recovery evidence — 2026-12-04 (UTC)
+- PR #302 prior tested head: `5fd7e0be119d65fc3c42b34886ef34b5f126659c`.
+- Exact-head CI run `47407104247` FAILED: 230 tests passed, 1 failed. Failing test: `tracked_subject_medication_consumption_test.dart`, assertion at line 201; expected key `follow-up-medication-history-med-1-dose-1` was absent after successful consumption recording and reminder rescheduling. This is a real UI/persistence reflection failure, not a reason to weaken the assertion.
+- Android run `47407104383`: Android Build SUCCESS; emulator startup/recovery SUCCESS. Evidence log reports `startup=passed`, `recovery=passed`, `storage_marker=preserved`, `staging_cleanup=passed`. This is emulator evidence only, not physical-device acceptance.
+- Release-readiness check SUCCESS on prior head `5fd7e0b...`; candidate manifest version `0.1.0+1`, application ID `com.mobinpda.lab.yadnegar`, APK SHA-256 `2d3d60dd583184cec08f1f0a9389993e2c6e041b37be5d86367631f5f7014030`. Manifest explicitly says `signing=debug-key-release-mode-not-production-signed`; production signing is BLOCKED. Release draft/approval jobs were CANCELLED. No GitHub Release.
+- Root-cause follow-up change committed to PR #302: after the consumption recorder persists the event, detail screen reloads the canonical repository before syncing the reminder, rather than relying solely on transient in-memory replacement. Commit/head: `128aa83bcdbefe9c701dbfeb92d51d129c89d256`. This is a corrective hypothesis and is NOT yet verified by a new CI run.
+- Current PR #302 remains OPEN / UNMERGED; base main remains `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`. No workflow run or combined status is currently available for new head `128aa83...`; do not infer pass.
+- Main-branch checkpoint path `docs/YADNEGAR_COMPLETION_CHECKPOINT.md` returned 404; authoritative current checkpoint remains on PR #301 documentation branch, not main.
+- Next: obtain exact-head CI on `128aa83...`; confirm medication history row appears and full suite passes. If not, debug repository reload/data shape and keep regression assertion. Then complete backup/restore edge cases, real-device notification/restart acceptance, and production signing. No merge/release until all gates pass.
+
+
+## 50. ادامه اجرای مستقل — بازآزمایی اصلاح تاریخچه مصرف — 2026-12-04 (UTC)
+- بازخوانی زنده PRها: PR #302 باز، غیر Draft، ادغام‌نشده و mergeable؛ شاخه `fix/medication-consumption-history-v11-2026-12-04` روی head `128aa83bcdbefe9c701dbfeb92d51d129c89d256` و base main برابر `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a` است.
+- PR #301 همچنان باز و Draft است؛ شاخه مستندات `docs/yadnegar-autonomous-completion-2026-12-04` روی head `96f0d12a512cadbc618c95101f83280aa6e3f948`. Checkpoint مرجع در همین شاخه است؛ مسیر آن در main موجود نیست.
+- اجرای دقیق head فعلی: UI Evidence #204 / run `47408658443` SUCCESS؛ CI #724 / run `47408658465` در حال اجرای Flutter Test پس از موفقیت dependency resolution، OSV scan و Analyze؛ Android Build #386 / run `47408658375` در حال ساخت Debug APK پس از موفقیت Java 17 و dependency resolution. هنوز نتیجه نهایی CI و Android روی این SHA نداریم.
+- Combined commit status خالی است؛ نتیجه مثبت از آن قابل استنتاج نیست. هیچ تست قدیمی به این SHA تعمیم داده نمی‌شود.
+- بازبینی کد فعلی: تاریخچه مصرف همچنان در Timeline canonical aggregate و Repository موجود نگهداری می‌شود؛ Schema فعلی 11 است. سرویس Backup رمزنگاری‌شده از Argon2id و AES-256-GCM استفاده می‌کند و پیش از Restore، محتوای رمزگشایی‌شده را با Repository موقت اعتبارسنجی می‌کند. این بازبینی کد به‌تنهایی اثبات کامل سناریوهای Restore/دستکاری فایل/رمز اشتباه یا دستگاه واقعی نیست.
+- نقص حذف موضوع دارای پیگیری وابسته با جلوگیری از حذف محافظت شده است؛ حذف دسته‌بندی/برچسب مرتبط نیز در Repository رد می‌شود. پوشش کامل تمام روابط و سناریوهای Restart/اعلان هنوز نیازمند پذیرش بیشتر است.
+- مانع جاری: تکمیل CI و Android روی head دقیق `128aa83...`؛ سپس بررسی نتیجه تست تاریخچه دارو. پس از آن باید ایمنی Scheduler در شکست میانی، سناریوهای Backup/Restore و اعلان/Restart روی دستگاه واقعی تعیین تکلیف شوند.
+- وضعیت انتشار: PR #302 ادغام نشده؛ PR #301 ادغام نشده؛ Production signing و Release واقعی همچنان اثبات نشده‌اند. هیچ Merge یا Release انجام نشده است.
+- اقدام بعدی: دریافت نتیجه نهایی runهای `47408658465` و `47408658375`؛ در صورت شکست، بررسی لاگ و اصلاح علت واقعی بدون حذف/تضعیف تست. سپس ادامه P0 داده و Restore.
+
+
+## 51. بازآزمایی ناموفق تاریخچه دارو و ساخت اندروید — 2026-12-04 (UTC)
+- بازخوانی Checkpoint قبلی و PRها انجام شد. PR #302 باز، غیر Draft و ادغام‌نشده است؛ شاخه توسعه `fix/medication-consumption-history-v11-2026-12-04` روی SHA `128aa83bcdbefe9c701dbfeb92d51d129c89d256`؛ base/main برابر `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`.
+- PR #301 باز و Draft است؛ Checkpoint در شاخه `docs/yadnegar-autonomous-completion-2026-12-04` قرار دارد و head آن پیش از این ثبت جدید `e17eeb8ecde0f6968379a186bf924178515d1de3` بود.
+- نتیجه قطعی CI روی SHA `128aa83...`: run `47408658465` FAILED؛ Analyze و اسکن وابستگی‌ها موفق، اما تست‌ها 230 موفق و 1 ناموفق. همان تست `tracked_subject_medication_consumption_test.dart` در خط 201 شکست خورد؛ کلید تاریخچه `follow-up-medication-history-med-1-dose-1` در UI پیدا نشد. اصلاح `await _reload()` مشکل را رفع نکرده است؛ نباید به‌عنوان اصلاح موفق معرفی شود و تست نباید تضعیف شود.
+- Android Build run `47408658375`: ساخت Debug APK و Release-Candidate APK و بررسی/بارگذاری Artifactها موفق. مرحله Emulator startup/storage recovery هنوز در حال اجرا هنگام این Checkpoint بود؛ بنابراین نتیجه بازیابی شبیه‌ساز هنوز اعلام نمی‌شود. این Artifactها به‌تنهایی Production-signed نیستند.
+- UI Evidence run `47408658443`: SUCCESS.
+- ریشه دقیق شکست UI هنوز قطعی نشده است. بازبینی کد نشان می‌دهد نمایش ردیف تاریخچه مشروط به غیرخالی بودن `medicationConsumptionHistory` روی follow-up بارگذاری‌شده است؛ تست انتظار دارد رکورد `dose-1` بعد از ذخیره و reload در همان UI دیده شود. اقدام بعدی باید با افزودن/بررسی assertion مستقیم روی داده بارگذاری‌شده و بررسی state/ساختار Widget مشخص کند رکورد در Repository هست ولی UI نمی‌سازد، یا در مسیر ذخیره/خواندن از دست می‌رود. هیچ حدسی به‌عنوان علت قطعی ثبت نشود.
+- معماری فعلی همچنان یک Timeline Repository و Schema 11 دارد؛ Backup رمزنگاری‌شده و محافظت از حذف موضوع دارای پیگیری در کد وجود دارند، اما پوشش کامل مهاجرت/Restore و تمام روابط هنوز پذیرفته نشده است.
+- وضعیت انتشار: PR #302 ادغام نشده؛ PR #301 ادغام نشده؛ امضای Production و انتشار واقعی اثبات نشده‌اند.
+- اقدام بعدی: ریشه‌یابی failure در مسیر داده→reload→widget، اصلاح در همان شاخه PR #302، اجرای تست اختصاصی و کل CI روی SHA جدید؛ سپس تکمیل بررسی Restore و اعلان/Restart.
+
+
+## 52. تکمیل شواهد Android و تثبیت مانع تاریخچه مصرف — 2026-12-04 (UTC)
+- بازخوانی زنده PRها: PR #302 باز، غیر Draft و ادغام‌نشده؛ head کد `128aa83bcdbefe9c701dbfeb92d51d129c89d256`؛ base/main `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`. PR #301 باز و Draft؛ head شاخه مستندات `82f284c752f06d53aa6508b189328112d6da1934`.
+- CI run `47408658465` روی head دقیق `128aa83...` تکمیل و FAILED شد: Analyze و بررسی وابستگی‌ها موفق؛ Flutter tests برابر 230 موفق و 1 ناموفق. لاگ دقیق شکست همان تست تاریخچه مصرف دارو در خط 201 و نبود کلید `follow-up-medication-history-med-1-dose-1` در UI است. اصلاح reload در همین SHA نیز مشکل را حل نکرده است.
+- Android Build run `47408658375` روی همان head کامل و SUCCESS شد: Debug APK و Release-Candidate APK ساخته و بررسی شدند؛ آزمون Emulator نیز SUCCESS شد. لاگ بازیابی: `startup=passed`، `recovery=passed`، `storage_marker=preserved` و `staging_cleanup=passed`. این مدرک شبیه‌ساز است و جای تست دستگاه واقعی را نمی‌گیرد.
+- مرحله Release approval فقط بسته شواهد را ساخت؛ در لاگ صریحاً `production_signing=blocked`، مانع `debug-key-release-mode-not-production-signed` و `mutation_performed=none` ثبت شده است. هیچ Tag یا GitHub Release واقعی ساخته نشد.
+- UI Evidence run `47408658443` SUCCESS است.
+- برای ریشه‌یابی failure، فایل‌های Detail UI، تست UI، Recorder، Loader، مدل Timeline و Repository بازبینی شدند. Recorder رویداد را در Repository ذخیره می‌کند؛ Loader پیگیری‌ها را با `parentId` فیلتر می‌کند؛ نمایش ردیف تاریخچه نیز به غیرخالی بودن `medicationConsumptionHistory` وابسته است. با این حال علت دقیق اینکه رکورد `dose-1` در Widget ظاهر نمی‌شود هنوز اثبات نشده؛ هیچ تغییر کدی یا ادعای رفع در این چرخه انجام نشد.
+- اقدام بعدی: تست تشخیصی را طوری گسترش بده که بلافاصله پس از ثبت، تاریخچه را هم از `findById` و هم از `LoadTimelineFollowUps` بخواند و وضعیت دقیق داده و Widget را جدا کند؛ سپس فقط علت اثبات‌شده را در همان PR #302 اصلاح و تست اختصاصی و CI را روی SHA جدید اجرا کن. تست فعلی حذف یا تضعیف نشود.
+- PR #302 و PR #301 ادغام نشده‌اند؛ main تغییر نکرده؛ پذیرش دستگاه واقعی، پوشش کامل Restore/مهاجرت/اعلان‌ها و امضای Production همچنان باز هستند. Merge و Release مجاز نیست.
+
+
+## 53. تفکیک ذخیره تاریخچه از بارگذاری پیگیری — 2026-12-04 (UTC)
+- برای ریشه‌یابی failure، تست موجود بدون حذف یا تضعیف assertion اصلی گسترش یافت: پس از ثبت مصرف، اکنون تاریخچه مستقیماً از داده Repository و جداگانه از `LoadTimelineFollowUps` نیز بررسی می‌شود؛ این کار مشخص می‌کند شکست پیش از Widget در ذخیره/خواندن داده رخ داده یا فقط در نمایش جزئیات.
+- Commit جدید تست روی PR #302: `c52cc721f1fdfd7466839bc487e5ea24ecf0e6b6`. PR همچنان OPEN / UNMERGED / non-Draft؛ base/main `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`.
+- بلافاصله پس از ثبت commit، GitHub هنوز Workflow run مرتبطی برای SHA جدید برنگرداند؛ بنابراین نتیجه تست/CI روی این SHA فعلاً در دسترس نیست و هیچ موفقیتی ادعا نمی‌شود.
+- اقدام بعدی: دریافت runهای exact-head برای `c52cc721...`؛ اگر assertionهای Repository و Loader موفق و assertion Widget ناموفق باشند، تمرکز اصلاح فقط روی چرخه state/render صفحه جزئیات خواهد بود. اگر یکی از assertionهای داده شکست بخورد، همان مسیر persistence/load بررسی می‌شود.
+- Checkpoint این چرخه در PR #301 ثبت می‌شود؛ main بدون تغییر است. Merge/Release همچنان ممنوع تا همه Gateها و پذیرش‌های داده و دستگاه تکمیل شوند.
+
+
+## 54. اجرای تست تفکیکی و شواهد تصویری — 2026-12-04 (UTC)
+- PR #302 روی head `c52cc721f1fdfd7466839bc487e5ea24ecf0e6b6` باز، غیر Draft و ادغام‌نشده است؛ base/main همچنان `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`. PR #301 نیز باز و Draft است.
+- اجرای دقیق همین SHA: UI Evidence run `47412105656` با نتیجه SUCCESS؛ گام Analyze در CI run `47412105883` SUCCESS؛ گام‌های Dependency و OSV نیز SUCCESS. مرحله Test هنوز IN_PROGRESS است.
+- Android Build run `47412106042` هنوز IN_PROGRESS؛ Java 17، راه‌اندازی Flutter و دریافت وابستگی‌ها موفق؛ ساخت Debug APK در حال اجرا و هنوز نتیجه نهایی ندارد.
+- تست تشخیصی commit `c52cc721...` اکنون پس از ثبت مصرف، وجود `dose-1` را مستقیماً در Repository و خروجی `LoadTimelineFollowUps` assert می‌کند و سپس assertion اصلی Widget را حفظ می‌کند. هنوز نتیجه این assertionها در CI منتشر نشده؛ هیچ علت قطعی برای نقص UI اعلام نمی‌شود.
+- اقدام بعدی: منتظر نتیجه کامل Test و Android Build بمان؛ در صورت شکست تست، لاگ و اولین assertion ناموفق تعیین‌کننده مرز مشکل است. فقط پس از اثبات، اصلاح محدود در همان PR انجام شود. تست رگرسیون حذف یا تضعیف نشود.
+- هیچ Merge یا Release انجام نشده؛ تست دستگاه واقعی، پذیرش کامل Restore/مهاجرت/اعلان‌ها و Production signing همچنان باز هستند. main بدون تغییر است.
+
+
+## 55. اجرای موازی مسیر پشتیبان‌گیری و حفظ داده — 2026-12-04 (UTC)
+- طبق درخواست مالک، بدون انتظار برای پایان CI تاریخچه دارو، مسیر مستقل پشتیبان‌گیری بررسی و هم‌زمان پیش برده شد.
+- Audit شاخه main نشان داد موتور رمزگذاری موجود است و از snapshot معتبر Repository استفاده می‌کند؛ AES-256-GCM و Argon2id، salt/nonce تصادفی، نسخه‌بندی envelope و اعتبارسنجی پیش از Restore در کد حاضرند. این چرخه موتور موازی ایجاد نکرد.
+- شکاف آزمون مستقل: پوشش صریح باقی‌ماندن داده مقصد در صورت رمز اشتباه/دستکاری فایل، و حفظ فیلدهای Reminder دارویی پس از رمزگذاری و بازیابی، در تست‌های موجود کامل نبود.
+- سه آزمون افزوده شد: بازیابی Reminder دارویی با حفظ نام/مقدار/واحد/فاصله/زمان برنامه‌ریزی/آخرین مصرف؛ رد Restore با رمز اشتباه بدون جایگزینی داده موجود؛ رد Restore فایل دستکاری‌شده بدون جایگزینی داده موجود.
+- تغییر فقط در تست موجود انجام شد، بدون تغییر موتور ذخیره یا ساختار داده. شاخه: `test/encrypted-backup-medication-and-fail-closed-2026-12-04`؛ commit: `00d6fbc002da518a7adb5659fcbe282ed032e746`. PR #278 از Issue موجود تبدیل شد؛ باز، Draft، ادغام‌نشده؛ base/main `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`.
+- CI PR #278 run `47412773377` شروع شده و هنوز نتیجه نهایی ندارد. هیچ تستی در این چرخه هنوز PASS اعلام نمی‌شود.
+- مسیر Restore رمزگذاری‌شده در `lib/main.dart` بررسی شد: پس از Restore، Reminderها reconcile می‌شوند اما خطای reconcile بی‌صدا نادیده گرفته می‌شود و پیام موفقیت کامل نمایش داده می‌شود. این یک نقص گزارش‌دهی/قابلیت اطمینان مستقل است؛ برای اصلاح امن باید پیام «بازیابی انجام شد، همگام‌سازی یادآورها ناموفق بود» از موفقیت کامل تفکیک و تست شود. فعلاً تغییر کد در این بخش انجام نشده.
+- PR #302 نیز مستقل ادامه دارد: CI روی head `c52cc721...` دوباره در حال اجراست؛ Android Build گام ساخت Debug APK را با موفقیت گذرانده اما کل زنجیره هنوز کامل نیست؛ UI Evidence قبلاً SUCCESS شده.
+- اقدام موازی بعدی: نتیجه CI دقیق PR #278 و PR #302 را دریافت کن؛ سپس شکاف پیام‌رسانی خطای reconcile را با آزمون رگرسیون محدود اصلاح کن. مسیر Calendar auto-sync Issue #292 مستقل و هنوز بدون implementation قابل‌اثبات در main است؛ پیش از شروع آن باید foundation فعلی Android Calendar و مرزهای permission/destination بررسی شود. Production signing Issue #185 نیازمند Secret/keystore مالک است و بدون آن قابل تکمیل نیست.
+- main بدون تغییر؛ هیچ Merge یا Release انجام نشده.
+
+
+## 56. تکمیل ایمنی Restore و پیام‌رسانی Reminder — 2026-12-04 (UTC)
+- مسیر مستقل پشتیبان‌گیری در PR #278 ادامه یافت؛ head فعلی `f74e636ddfc3e617ae15b608de494bbb8c3480bf`، base/main `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`، باز و Draft.
+- علاوه بر سه تست جدید بخش 55، یک نقص واقعی در مسیر Restore کشف و اصلاح شد: پیش از این، پس از بازیابی موفق، اگر همگام‌سازی Reminderها شکست می‌خورد، خطا بی‌صدا نادیده گرفته می‌شد و برنامه پیام موفقیت کامل می‌داد.
+- اصلاح در همان مسیرهای موجود انجام شد: نتیجه Restore اکنون حالت مستقل `restoredReminderSyncFailed` دارد؛ بازیابی موفق باقی می‌ماند اما UI به‌جای موفقیت کامل، هشدار روشن «اطلاعات بازیابی شد؛ همگام‌سازی یادآورها انجام نشد» نشان می‌دهد. مسیر پشتیبان رمزگذاری‌شده نیز همین هشدار را نمایش می‌دهد.
+- تست UI رگرسیون برای نمایش هشدار پس از بازیابی موفق و شکست همگام‌سازی افزوده شد. تغییرات فایل‌ها: `main.dart`، `timeline_snapshot_restore_action.dart`، `timeline_home.dart` و تست `timeline_snapshot_restore_flow_test.dart`.
+- CI روی head قبلی PR #278 (`00d6fbc...`) شروع شده بود؛ برای head جدید `f74e636...` هنوز Workflow run در GitHub برنگشته است. تا اجرای exact-head هیچ PASS ادعا نمی‌شود.
+- PR #302: head `c52cc721...`؛ UI Evidence SUCCESS؛ CI در حال اجرای مجدد مرحله setup و Test هنوز به پایان نرسیده؛ Android Debug APK ساخته شده، Artifact upload در جریان و بقیه زنجیره هنوز نهایی نشده است.
+- اقدام بعدی: exact-head CI/Android برای PR #278 را دریافت کن؛ اگر run برای head جدید ایجاد نشد، با روش مجاز workflow همان PR را اجرا کن. هم‌زمان نتیجه PR #302 را دنبال کن؛ برای مشکل تاریخچه دارو تا اولین assertion شکست‌خورده، هیچ فرضیه‌ای را قطعی نکن.
+- هیچ تغییری در main؛ Merge و Release انجام نشده.
+
+
+## 57. جداسازی قطعی شکست UI دارو از مسیر داده — 2026-12-04 (UTC)
+- CI روی head `c52cc721f1fdfd7466839bc487e5ea24ecf0e6b6` تکمیل شد و FAILED بود. Analyze موفق؛ تست‌های جدید Repository و `LoadTimelineFollowUps` در همان تست مصرف دارو موفق شدند؛ شکست فقط در assertion کلید UI `follow-up-medication-history-med-1-dose-1` در خط 210 رخ داد.
+- بنابراین در این اجرا داده تاریخچه پس از ثبت در Repository وجود داشت و Loader آن را برمی‌گرداند؛ شکست بعدی در پیدا کردن ردیف در Widget بود. هنوز معلوم نیست علت production UI باشد یا تست به‌علت lazy ListView، آیتم خارج viewport را پیش از ساخت جست‌وجو کند.
+- اصلاح تست انجام شد: قبل از جست‌وجوی ردیف تاریخچه، فهرست پیگیری canonical با `scrollUntilVisible` تا کارت دارو پیمایش می‌شود؛ سپس ردیف تاریخچه assert می‌شود. هیچ assertion داده یا UI حذف/تضعیف نشده است.
+- Commit جدید PR #302: `772539cdd520a876ccbd70718b3f7d5bbccbbd8a`. در زمان ثبت Checkpoint هنوز Workflow run exact-head برنگشته؛ نتیجه‌ای ادعا نمی‌شود.
+- Android Build قبلی PR #302 روی head `c52cc721...` کامل و SUCCESS شد؛ Debug APK، Release-Candidate APK و بررسی Artifact موفق بودند. آزمون Emulator startup/storage recovery هنوز IN_PROGRESS بود و نتیجه‌اش هنوز تأیید نشده.
+- PR #278 مستقل: head `f74e636ddfc3e617ae15b608de494bbb8c3480bf`؛ UI Evidence SUCCESS؛ CI و Android Build IN_PROGRESS. تست‌های جدید حفاظت داده و هشدار همگام‌سازی در CI هنوز نتیجه نهایی ندارند.
+- گام بعدی: exact-head CI PR #302 را دریافت کن؛ اگر تست موفق شد، داده و Widget روی همان SHA پذیرفته می‌شوند؛ اگر شکست خورد، اولین assertion ناموفق را بخوان و فقط همان مرز را اصلاح کن. هم‌زمان PR #278 را تا پایان CI/Android و recovery دنبال کن.
+- هیچ Merge/Release؛ main بدون تغییر.
+
+
+## 58. رفع مانع وابستگی در اعتبارسنجی موازی — 2026-12-04 (UTC)
+- CI نخست PR #278 روی base قبلی `main/e32b68c...` در مرحله Test با خطای بیرونی وابستگی شکست خورد: `image 4.11.0` متد `ZLibDecoder.decodeLazy` را از `archive 4.0.9` می‌خواهد. این همان ناسازگاری ثبت‌شده در PR #294 است و از تغییرات پشتیبان‌گیری ناشی نشده است.
+- لاگ همان اجرا نشان داد تمام تست‌های افزوده PR #278 موفق شدند: بازیابی Reminder دارویی، عدم تخریب داده مقصد با رمز اشتباه و فایل دستکاری‌شده، و تست هشدار پس از شکست همگام‌سازی Reminder. اما چون سه تست دیگر به علت compile وابستگی بارگذاری نشدند، کل CI FAILED است و PR هنوز تأیید نمی‌شود.
+- برای جلوگیری از تکرار شکست شناخته‌شده و بدون کپی‌کردن اصلاح وابستگی، PR #278 به‌صورت stacked موقت روی شاخه PR #294 (`ci/fix-image-zlibdecoder-compat`) تنظیم شد؛ base SHA فعلی آن `990b6b10a1f7edb845e381581dcfbd4e4dbaa5ee` است. در توضیح PR قید شد پس از ادغام #294 باید به main بازپایه‌گذاری شود و #278 پیش از آن ادغام نشود.
+- اعتبارسنجی مجدد #278 در حال اجراست: CI run `47413112574` attempt جدید، مرحله بررسی آسیب‌پذیری وابستگی‌ها در جریان؛ Android Build run `47413112624` attempt جدید، راه‌اندازی Flutter در جریان؛ UI Evidence `47413112916` SUCCESS.
+- PR #302 روی head `772539cdd520a876ccbd70718b3f7d5bbccbbd8a`: UI Evidence run `47413327436` SUCCESS؛ CI run `47413327118` در مرحله Test؛ Android run `47413327308` در مرحله ساخت Debug APK. نتیجه نهایی هنوز مشخص نیست.
+- PR #302 شکست قبلی را در تست UI ثبت کرده بود، درحالی‌که assertionهای Repository و Loader موفق بودند. اصلاح بعدی فقط تست را به پیمایش صریح ListView تنبل پیش از جست‌وجوی ردیف تاریخچه مجهز کرد؛ منتظر CI exact-head جدید هستیم.
+- ممیزی Calendar Issue #292 در main نشان داد هیچ وابستگی یا permission/MethodChannel مربوط به Android Calendar Provider در `pubspec.yaml`، Manifest یا MainActivity فعلی وجود ندارد. این قابلیت هنوز foundation اجرایی ندارد؛ پیاده‌سازی آن نیازمند یک برش مستقل شامل انتخاب تقویم مقصد، مجوزها، mapping پایدار و جلوگیری از duplicate است. هیچ integration ناقص یا موازی ساخته نشد.
+- main بدون تغییر؛ هیچ Merge یا Release انجام نشده.
+
+
+## 59. آخرین ریشه‌یابی دو مسیر هم‌زمان — 2026-12-04 (UTC)
+- PR #302: اجرای تست روی head `772539c...` شکست خورد چون finder مربوط به `Scrollable` داخل فهرست پیگیری درختی پیدا نشد؛ شکست مربوط به خود تست پیمایش بود، نه منطق محصول. تست برای پیمایش به روش مستقیم کارت دارو و سپس جست‌وجوی ردیف تاریخچه ساده شد. head جدید: `cb9ef7ead86cc681b96ef0313371e376767e962d`. UI Evidence روی این head SUCCESS است؛ CI run `47413790398` در مرحله Test و Android run `47413790463` در ساخت Debug APK است. نتیجه نهایی هنوز مشخص نیست.
+- PR #278: CI run `47413112574` روی head `f74e636...` و base موقت #294، Analyze SUCCESS؛ Test در حال اجرا. تست‌های افزوده در اجرای قبلی همگی PASS شده بودند، اما کل آن اجرا به علت ناسازگاری image/archive شکست داشت؛ اکنون CI مجدد پس از stacking در جریان است.
+- Android Build PR #278 روی همان head شکست خورد؛ Gradle فقط خطای `25.0.5.1` را در بخش What went wrong ثبت کرده است. در اجرای موفق PR #294، NDK `27.0.12077973` به‌صورت خودکار نصب شد؛ در اجرای PR #278 هیچ مرحله نصب NDK در لاگ دیده نشد. علت دقیق این تفاوت هنوز مشخص نیست؛ نباید حدس را به‌عنوان ریشه قطعی ثبت کرد. نیازمند لاگ stacktrace/بازاجرای کنترل‌شده است.
+- اصلاحات Restore در PR #278 از نظر Analyze موفق شده‌اند؛ تست UI هشدار هم در اجرای قبلی PASS شده است. این PR تا رفع مانع Android Build و سبز شدن CI/Android exact-head، Draft و غیرقابل ادغام باقی می‌ماند.
+- اقدام بعدی: دریافت نتیجه CI PR #302 روی head `cb9ef7ea...`؛ اگر تست باز هم شکست خورد، لاگ تازه را مبنا قرار بده. برای #278، CI را تا پایان دنبال کن و خطای NDK را با stacktrace/مقایسه setup موفق PR #294 مشخص کن؛ هیچ تغییر NDK حدسی انجام نده.
+- main بدون تغییر؛ Merge/Release انجام نشده.
