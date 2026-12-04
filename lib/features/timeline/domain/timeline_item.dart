@@ -22,6 +22,25 @@ enum TimelineFollowUpStatus {
   waitingForResponse,
 }
 
+class MedicationConsumptionRecord {
+  const MedicationConsumptionRecord({
+    required this.id,
+    this.scheduledAt,
+    required this.actualTakenAt,
+    required this.medicationName,
+    this.medicationAmount,
+    this.medicationUnit,
+  });
+
+  /// Stable event identity; repeated submission of the same timestamp is idempotent.
+  final String id;
+  final DateTime? scheduledAt;
+  final DateTime actualTakenAt;
+  final String medicationName;
+  final double? medicationAmount;
+  final String? medicationUnit;
+}
+
 class TimelineItem {
   const TimelineItem({
     required this.id,
@@ -45,6 +64,7 @@ class TimelineItem {
     this.medicationInterval,
     this.scheduledAt,
     this.actualTakenAt,
+    this.medicationConsumptionHistory = const <MedicationConsumptionRecord>[],
   }) : reminderRecurrence = reminderAt == null
             ? TimelineReminderRecurrence.none
             : reminderRecurrence;
@@ -70,6 +90,7 @@ class TimelineItem {
   final Duration? medicationInterval;
   final DateTime? scheduledAt;
   final DateTime? actualTakenAt;
+  final List<MedicationConsumptionRecord> medicationConsumptionHistory;
 
   bool get isTrackedSubject => parentId == null;
   bool get isFollowUp => parentId != null;
