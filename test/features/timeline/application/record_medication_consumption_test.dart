@@ -42,6 +42,8 @@ void main() {
       scheduledAt: scheduled,
     );
 
+    repository.item = reminder;
+
     final updated = await RecordMedicationConsumption(repository)(
       reminder: reminder,
       actualTakenAt: taken,
@@ -52,9 +54,70 @@ void main() {
     expect(updated.reminderAt, taken.add(const Duration(hours: 8)));
     expect(updated.medicationNextDueAt, taken.add(const Duration(hours: 8)));
     expect(repository.item?.id, 'med-1');
+    expect(updated.medicationConsumptionHistory, hasLength(1));
+    expect(updated.medicationConsumptionHistory.single.scheduledAt, scheduled);
+    expect(updated.medicationConsumptionHistory.single.actualTakenAt, taken);
+    expect(updated.medicationConsumptionHistory.single.medicationAmount, 1);
+    expect(updated.medicationConsumptionHistory.single.medicationUnit, 'قرص');
   });
 
-  test('does not create a second timeline item', () async {
+  test('same consumption timestamp is idempotent', () async {
+    final repository = _MemoryTimelineRepository();
+    final scheduled = DateTime(2026, 9, 7, 8);
+    final reminder = TimelineItem(
+      id: 'med-idempotent',
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: scheduled,
+      reminderAt: scheduled,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 6),
+      scheduledAt: scheduled,
+    );
+    final taken = DateTime(2026, 9, 7, 8, 30);
+
+    final recorder = RecordMedicationConsumption(repository);
+    repository.item = reminder;
+    final first = await recorder(reminder: reminder, actualTakenAt: taken);
+    final second = await recorder(reminder: first, actualTakenAt: taken);
+
+    expect(second.medicationConsumptionHistory, hasLength(1));
+    expect(second.reminderAt, taken.add(const Duration(hours: 6)));
+  });
+
+  test('appends to the latest stored history even when the caller holds a stale reminder', () async {
+    final repository = _MemoryTimelineRepository();
+    final scheduled = DateTime(2026, 9, 7, 8);
+    final reminder = TimelineItem(
+      id: 'med-stale',
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: scheduled,
+      reminderAt: scheduled,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationInterval: const Duration(hours: 6),
+      scheduledAt: scheduled,
+    );
+    repository.item = reminder;
+    final recorder = RecordMedicationConsumption(repository);
+
+    final firstTaken = DateTime(2026, 9, 7, 8, 30);
+    await recorder(reminder: reminder, actualTakenAt: firstTaken);
+    final secondTaken = DateTime(2026, 9, 7, 9);
+    final second = await recorder(reminder: reminder, actualTakenAt: secondTaken);
+
+    expect(second.medicationConsumptionHistory, hasLength(2));
+    expect(second.medicationConsumptionHistory.map((record) => record.actualTakenAt), <DateTime>[
+      firstTaken,
+      secondTaken,
+    ]);
+    expect(second.reminderAt, secondTaken.add(const Duration(hours: 6)));
+  });
+
+  test('keeps one active reminder while preserving every consumption event', () async {
     final repository = _MemoryTimelineRepository();
     final reminder = TimelineItem(
       id: 'med-1',
@@ -66,6 +129,7 @@ void main() {
       medicationInterval: const Duration(hours: 6),
     );
 
+    repository.item = reminder;
     await RecordMedicationConsumption(repository)(
       reminder: reminder,
       actualTakenAt: DateTime(2026, 9, 7, 8, 30),
@@ -78,5 +142,55 @@ void main() {
 
     expect((await repository.listNewestFirst()).length, 1);
     expect(repository.item!.actualTakenAt, DateTime(2026, 9, 7, 9));
+    expect(repository.item!.medicationConsumptionHistory, hasLength(2));
+    expect(repository.item!.medicationConsumptionHistory.map((record) => record.actualTakenAt), <DateTime>[
+      DateTime(2026, 9, 7, 8, 30),
+      DateTime(2026, 9, 7, 9),
+    ]);
   });
+
+  test('records medication details from latest stored reminder, not stale UI state', () async {
+    final repository = _MemoryTimelineRepository();
+    final oldScheduled = DateTime(2026, 9, 7, 8);
+    final currentScheduled = DateTime(2026, 9, 7, 10);
+    final staleReminder = TimelineItem(
+      id: 'med-edited',
+      type: TimelineItemType.activity,
+      text: 'یادآور قدیمی',
+      createdAt: oldScheduled,
+      reminderAt: oldScheduled,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی قدیمی',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      scheduledAt: oldScheduled,
+    );
+    repository.item = TimelineItem(
+      id: staleReminder.id,
+      type: staleReminder.type,
+      text: 'یادآور ویرایش‌شده',
+      createdAt: staleReminder.createdAt,
+      reminderAt: currentScheduled,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی جدید',
+      medicationAmount: 2,
+      medicationUnit: 'کپسول',
+      medicationInterval: const Duration(hours: 8),
+      scheduledAt: currentScheduled,
+    );
+
+    final taken = DateTime(2026, 9, 7, 10, 5);
+    final updated = await RecordMedicationConsumption(repository)(
+      reminder: staleReminder,
+      actualTakenAt: taken,
+    );
+
+    final event = updated.medicationConsumptionHistory.single;
+    expect(event.scheduledAt, currentScheduled);
+    expect(event.medicationName, 'داروی جدید');
+    expect(event.medicationAmount, 2);
+    expect(event.medicationUnit, 'کپسول');
+  });
+
 }
