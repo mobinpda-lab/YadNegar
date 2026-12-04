@@ -753,18 +753,3 @@ Latest PR #302 head after integrating the build fixes:
 2. Android Build #395 و Post-main Android #391 را تا پایان Emulator recovery دنبال کن.
 3. پس از سبزی #302، PR #278 را با main جدید بازپایه‌گذاری و هم‌پوشانی فایل‌ها را حذف کن؛ سپس exact-head CI/UI/Android را اجرا کن.
 4. Checkpoint و راهنمای ۱۵ مرحله‌ای UAT را با SHA نهایی به‌روز کن؛ UAT واقعی فقط با اجرای روی دستگاه فیزیکی و ثبت نتیجه قابل اعلام است.
-
-
-## 61. اثبات ساخت Android روی main و تفکیک تحویل داخلی از Production — 2026-12-04 (UTC)
-- Post-main CI #741 / run `47419094521` روی SHA `d7085d76b130ced4d0373f7ba1602db7a1506c8d` با نتیجه SUCCESS تکمیل شد.
-- Post-main Android Build #391 / run `47419094618` روی همان SHA با نتیجه SUCCESS تکمیل شد: Debug APK و Release-mode Candidate APK ساخته و صحت‌سنجی شدند؛ Emulator startup/storage recovery نیز SUCCESS شد؛ Readiness و Release Draft evidence تولید شدند.
-- Artifact کاندید: `yadnegar-android-release-candidate`، artifact ID `15887865314`، حجم ZIP برابر 26,463,544 بایت؛ درون آن APK برابر 56,929,247 بایت است.
-- Manifest: version `0.1.0+1`، application ID `com.mobinpda.lab.yadnegar`، source/validation SHA برابر `d7085d76b130ced4d0373f7ba1602db7a1506c8d`، APK SHA-256 برابر `cb6481ecc14c548269c993f99e99c4a475256db820f9842469f2b716aa357cdf`.
-- SHA-256 فایل استخراج‌شده با Manifest و `SHA256SUMS.txt` تطبیق داده شد.
-- Release approval artifact صریحاً ثبت کرده است: `production_signing=blocked`، `debug-key-release-mode-not-production-signed`، `mutation_performed=none`. هیچ Tag یا GitHub Release واقعی ساخته نشده است.
-- فرمان جدید مالک می‌گوید امضای Production شرط تحویل APK داخلی نیست؛ بنابراین Debug/internal APK برای تحویل محلی پذیرفتنی است، اما باید صریحاً Debug-key معرفی شود و نباید Production/Play Store-ready نامیده شود.
-- این APK فقط baseline main قبل از ادغام PR #302 و #278 است؛ برای نسخه نهایی باید پس از Mergeها Build/Recovery روی main نهایی دوباره اجرا شود.
-- Artifactهای این اجرا تا `2026-12-18` اعتبار دارند؛ برای نسخه نهایی artifact جدید ساخته خواهد شد.
-- PR #302 head `fdccbc9658450c8949910a42014e8f496ae9a7dd`: CI #745 / run `47420222494` در Test، UI Evidence #212 / run `47420222513` SUCCESS، Android #395 / run `47420222434` در Build.
-- PR #278 head `cd5dfad4562d5bd731a5b4fa21901fa436202701`: CI #747 / run `47420748827`، UI Evidence #213 / run `47420748909`، Android #396 / run `47420748824` در حال اجرا. تست جدید، الگوریتم KDF/Cipher ناشناخته را رد می‌کند و ثابت می‌کند داده مقصد بدون تغییر می‌ماند.
-- PR #278 تا تعیین تکلیف #302 ادغام نمی‌شود؛ فایل‌های Restore هم‌پوشان هستند و باید پس از ادغام #302 به کوچک‌ترین Scope مستقل کاهش یابد.
