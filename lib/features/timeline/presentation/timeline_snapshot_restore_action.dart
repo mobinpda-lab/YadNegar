@@ -1,5 +1,6 @@
 enum TimelineSnapshotRestoreResult {
   restored,
+  restoredWithReminderSyncFailure,
   cancelled,
   invalidBackup,
   unsupportedSchema,
