@@ -325,7 +325,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         return Card(
           key: Key('follow-up-${followUp.id}'),
           child: ListTile(
-            onTap: () => _editFollowUp(followUp),
+            onTap: _recordingMedicationIds.contains(followUp.id) ? null : () => _editFollowUp(followUp),
             leading: const Icon(Icons.history),
             title: Text(followUp.text),
             subtitle: Column(
