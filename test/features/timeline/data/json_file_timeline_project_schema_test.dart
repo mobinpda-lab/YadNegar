@@ -75,4 +75,32 @@ void main() {
     expect((raw['projects'] as List<dynamic>).single, isA<Map<String, dynamic>>());
     expect(((raw['items'] as List<dynamic>).single as Map<String, dynamic>)['projectId'], 'project-1');
   });
+  test('in-use project cannot be deleted while tracked subjects reference it', () async {
+    final directory = await Directory.systemTemp.createTemp('yadnegar-project-in-use-');
+    addTearDown(() async => directory.delete(recursive: true));
+    final file = File('${directory.path}/timeline.json');
+    final repository = JsonFileTimelineRepository(file);
+
+    await repository.upsertProject(
+      const YadNegarProject(
+        id: 'project-keep',
+        title: 'پروژه دارای کار',
+        colorValue: 0xFF3176D5,
+      ),
+    );
+    await repository.upsert(
+      TimelineItem(
+        id: 'task-in-project',
+        type: TimelineItemType.activity,
+        text: 'کار وابسته به پروژه',
+        projectId: 'project-keep',
+        createdAt: DateTime(2026, 12, 4, 12),
+      ),
+    );
+
+    expect(await repository.deleteProjectById('project-keep'), isFalse);
+    expect((await repository.listProjects()).single.id, 'project-keep');
+    expect((await repository.findById('task-in-project'))?.projectId, 'project-keep');
+  });
+
 }

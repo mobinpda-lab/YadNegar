@@ -753,3 +753,44 @@ Latest PR #302 head after integrating the build fixes:
 2. Android Build #395 و Post-main Android #391 را تا پایان Emulator recovery دنبال کن.
 3. پس از سبزی #302، PR #278 را با main جدید بازپایه‌گذاری و هم‌پوشانی فایل‌ها را حذف کن؛ سپس exact-head CI/UI/Android را اجرا کن.
 4. Checkpoint و راهنمای ۱۵ مرحله‌ای UAT را با SHA نهایی به‌روز کن؛ UAT واقعی فقط با اجرای روی دستگاه فیزیکی و ثبت نتیجه قابل اعلام است.
+
+
+## 61. فرمان اجرایی نسخه اول — 2026-12-05 (Iran local date)
+
+### تطبیق زنده
+- main: `e07b74495d1e3002ebffb82d2a3ef0a02f6cdba9`.
+- PR #294 ادغام‌شده؛ مرحله A بسته است و تکرار زیرساخت ممنوع.
+- PR #302 باز، base دقیقاً main؛ head هنگام ثبت این Checkpoint: `59c851d6dcb043af5028fc29704212733abd326b`; compare: ahead=36, behind=0, 22 فایل.
+- PR #278 باز و غیرقابل ادغام تا بازپایه‌گذاری؛ head `cd5dfad4562d5bd731a5b4fa21901fa436202701`; CI #747، UI #213 و Android/Recovery #396 روی همین head SUCCESS؛ اما base آن `d7085d76...` و نسبت به main یک commit عقب است و پنج فایل با #302 هم‌پوشانی دارد.
+- Issue #292 همچنان خارج از محدوده نسخه اول و فریز است.
+
+### مرحله B — ریشه‌یابی و اصلاح UI مصرف دارو
+- روی head قبلی `de64e8afb8121843a36a0afd0c5ba291cd7c6dc2`، 231 تست موفق و یک تست UI ناموفق بود؛ Repository و Loader تاریخچه را درست بازمی‌گرداندند.
+- علت اول قطعی شد: تست در زمان غیرفعال‌بودن دکمه «مصرف کردم» tap دوم می‌زد؛ gesture به ListTile والد می‌رسید و فرم ویرایش را باز می‌کرد. در نتیجه finder صفحه جزئیات را در route خارج از دید جست‌وجو می‌کرد.
+- اصلاح محصول در `tracked_subject_detail.dart`: تا پایان ثبت مصرف، tap کارت همان پیگیری نیز غیرفعال است؛ tap دوم نه ثبت تکراری می‌سازد و نه فرم ویرایش را باز می‌کند.
+- تست، disabled state دکمه و ListTile، عدم افزایش callCount و بازفعال‌شدن دکمه پس از اتمام را assert می‌کند.
+- شکست دوم تست مربوط به خارج بودن دکمه مسیر Scheduler failure از viewport بود؛ `ensureVisible` اضافه شد. تعداد فراخوانی Recorder و Scheduler نیز assert می‌شود.
+- instrumentation تشخیصی MEDDBG و debugDumpApp حذف شده است؛ هیچ لاگ موقتی در محصول/تست باقی نمانده.
+- head فعلی این Checkpoint: `59c851d6dcb043af5028fc29704212733abd326b`.
+- CI #765 / run `47438064036`: Analyze هنوز در حال اجرا بود و Test در حال اجرا؛ نتیجه نهایی ثبت نشده.
+- UI Evidence #227 / run `47438064039`: در حال اجرا.
+- Android Build #411 / run `47438064117`: در حال ساخت Debug APK.
+- هیچ Merge انجام نشده است.
+
+### مرحله C — پشتیبان رمزگذاری‌شده
+- PR #278 روی head فعلی خود CI، UI Evidence، Android Build، Emulator startup/storage recovery و release-readiness evidence موفق دارد.
+- این سبزی به base فعلی main منتقل نمی‌شود؛ پس از تعیین تکلیف #302 باید PR #278 روی main جدید بازپایه‌گذاری شود، پنج فایل هم‌پوشان بررسی و exact-head gateها دوباره اجرا شوند.
+
+### مرحله D/E — موانع پذیرش و تحویل
+- ممیزی فایل‌ها و جست‌وجوی کد/Issueها، فهرست رسمی `P1-01…P1-18` را پیدا نکرد؛ هیچ فهرست جایگزین حدسی ساخته نمی‌شود.
+- تعریف شماره‌گذاری‌شده هشت قاعده حفظ داده نیز در اسناد/Issueهای مخزن یافت نشد؛ معیارهای موجود کد و تست‌ها ثبت می‌شوند، اما پذیرش رسمی این هشت قاعده تا بازیابی قرارداد مالک باز می‌ماند.
+- Post-main CI #741 و Android Build #391 قبلاً موفق بودند؛ بررسی زنده اجرای main فعلی نیز CI run `47421787836` و Android run `47421792258` را SUCCESS نشان می‌دهد، شامل Emulator startup/storage recovery و Release-readiness evidence.
+- Artifactهای APK candidate و Debug از اجرای main فعلی موجودند؛ این‌ها نسخه نهایی پس از PRهای محصول محسوب نمی‌شوند.
+- UAT پانزده‌مرحله‌ای روی گوشی فیزیکی هنوز اجرا نشده؛ Emulator evidence جای آن را نمی‌گیرد.
+- Release نهایی/Tag ساخته نشده است.
+
+### اقدام بعدی
+1. نتیجه exact-head CI #765 و Android #411 را دریافت کن؛ اگر شکست خورد، فقط اولین assertion/خطای واقعی را اصلاح کن.
+2. پس از سبزی تمام gateهای #302، main/head/mergeability را تازه بخوان و با expected head `59c851d...` ادغام کن.
+3. PR #278 را روی main جدید بازپایه‌گذاری، هم‌پوشانی پنج فایل را حذف و CI/UI/Android/Recovery را روی head جدید اجرا کن.
+4. سپس پذیرش ۱۸ قابلیت و هشت قاعده را فقط با قرارداد رسمی مالک ببند؛ UAT واقعی و Release داخلی پس از آن.

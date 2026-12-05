@@ -114,6 +114,81 @@ void main() {
     expect(updated.createdAt, original.createdAt);
   });
 
+  test('preserves medication consumption history when editing a reminder', () async {
+    final takenAt = DateTime(2026, 8, 29, 9, 15);
+    final reminder = TimelineItem(
+      id: 'medication-1',
+      parentId: 'subject-1',
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      createdAt: DateTime(2026, 8, 28, 8),
+      reminderAt: DateTime(2026, 8, 29, 15, 15),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 6),
+      scheduledAt: DateTime(2026, 8, 28, 8),
+      actualTakenAt: takenAt,
+      medicationConsumptionHistory: <MedicationConsumptionRecord>[
+        MedicationConsumptionRecord(
+          id: 'event-1',
+          scheduledAt: DateTime(2026, 8, 29, 8),
+          actualTakenAt: takenAt,
+          medicationName: 'نمونه',
+          medicationAmount: 1,
+          medicationUnit: 'قرص',
+        ),
+      ],
+    );
+    repository.items[reminder.id] = reminder;
+
+    final updated = await editTimelineItem.update(
+      id: reminder.id,
+      text: 'یادآور داروی ویرایش‌شده',
+    );
+
+    expect(updated.text, 'یادآور داروی ویرایش‌شده');
+    expect(updated.medicationConsumptionHistory, hasLength(1));
+    expect(updated.medicationConsumptionHistory.single.id, 'event-1');
+  });
+
+  test('allows editing a migrated medication reminder when legacy dose details are unknown', () async {
+    final reminder = TimelineItem(
+      id: 'legacy-medication-1',
+      parentId: 'subject-1',
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      createdAt: DateTime.utc(2026, 8, 28, 8),
+      reminderAt: DateTime.utc(2026, 8, 28, 14),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: null,
+      medicationUnit: null,
+      medicationInterval: const Duration(hours: 6),
+      scheduledAt: DateTime.utc(2026, 8, 28, 8),
+      actualTakenAt: DateTime.utc(2026, 8, 28, 8, 30),
+      medicationConsumptionHistory: <MedicationConsumptionRecord>[
+        MedicationConsumptionRecord(
+          id: 'legacy-1',
+          actualTakenAt: DateTime.utc(2026, 8, 28, 8, 30),
+          medicationName: 'نمونه',
+        ),
+      ],
+    );
+    repository.items[reminder.id] = reminder;
+
+    final updated = await editTimelineItem.update(
+      id: reminder.id,
+      text: 'یادآور ویرایش‌شده',
+    );
+
+    expect(updated.text, 'یادآور ویرایش‌شده');
+    expect(updated.medicationAmount, isNull);
+    expect(updated.medicationUnit, isNull);
+    expect(updated.medicationConsumptionHistory, hasLength(1));
+  });
+
   test('rejects empty text before writing', () async {
     await expectLater(
       editTimelineItem.updateText(id: original.id, text: '   '),

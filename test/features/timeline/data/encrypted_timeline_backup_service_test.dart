@@ -134,6 +134,108 @@ void main() {
     expect(restored.single.text, 'اطلاعات محرمانه یادنگار');
   });
 
+  test('rejects a truncated encrypted backup without changing existing data', () async {
+    await seed();
+    final snapshot = await repository.readValidatedSnapshotBytes();
+    final encrypted = await service.encryptSnapshot(
+      snapshot,
+      password: 'correct-horse-battery',
+    );
+    final targetRepository = JsonFileTimelineRepository(
+      File('${tempDirectory.path}/truncated-restore-target.json'),
+    );
+    await targetRepository.upsert(
+      TimelineItem(
+        id: 'existing-target',
+        type: TimelineItemType.note,
+        text: 'اطلاعات موجود باید حفظ شود',
+        createdAt: DateTime.utc(2026, 12, 4, 9),
+      ),
+    );
+    final targetService = EncryptedTimelineBackupService(
+      repository: targetRepository,
+    );
+    final truncated = encrypted.sublist(0, encrypted.length ~/ 2);
+
+    await expectLater(
+      targetService.restoreEncryptedSnapshot(
+        truncated,
+        password: 'correct-horse-battery',
+      ),
+      throwsFormatException,
+    );
+
+    final unchanged = await targetRepository.listNewestFirst();
+    expect(unchanged, hasLength(1));
+    expect(unchanged.single.id, 'existing-target');
+    expect(unchanged.single.text, 'اطلاعات موجود باید حفظ شود');
+  });
+
+  test('preserves every medication consumption event through encrypted restore', () async {
+    final scheduled = DateTime.utc(2026, 12, 4, 8);
+    final firstTaken = DateTime.utc(2026, 12, 4, 8, 15);
+    final secondScheduled = DateTime.utc(2026, 12, 4, 14, 15);
+    final secondTaken = DateTime.utc(2026, 12, 4, 14, 20);
+    await repository.upsert(
+      TimelineItem(
+        id: 'medication-1',
+        parentId: 'subject-1',
+        type: TimelineItemType.activity,
+        text: 'یادآور دارو',
+        createdAt: scheduled,
+        reminderAt: secondTaken.add(const Duration(hours: 6)),
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'نمونه',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        medicationInterval: const Duration(hours: 6),
+        scheduledAt: scheduled,
+        actualTakenAt: secondTaken,
+        medicationConsumptionHistory: <MedicationConsumptionRecord>[
+          MedicationConsumptionRecord(
+            id: 'dose-1',
+            scheduledAt: scheduled,
+            actualTakenAt: firstTaken,
+            medicationName: 'نمونه',
+            medicationAmount: 1,
+            medicationUnit: 'قرص',
+          ),
+          MedicationConsumptionRecord(
+            id: 'dose-2',
+            scheduledAt: secondScheduled,
+            actualTakenAt: secondTaken,
+            medicationName: 'نمونه',
+            medicationAmount: 1,
+            medicationUnit: 'قرص',
+          ),
+        ],
+      ),
+    );
+    final snapshot = await repository.readValidatedSnapshotBytes();
+    final encrypted = await service.encryptSnapshot(
+      snapshot,
+      password: 'correct-horse-battery',
+    );
+    final targetRepository = JsonFileTimelineRepository(
+      File('${tempDirectory.path}/encrypted-history-restored.json'),
+    );
+    final targetService = EncryptedTimelineBackupService(repository: targetRepository);
+
+    await targetService.restoreEncryptedSnapshot(
+      encrypted,
+      password: 'correct-horse-battery',
+    );
+
+    final restored = await targetRepository.findById('medication-1');
+    expect(restored, isNotNull);
+    expect(restored!.medicationConsumptionHistory, hasLength(2));
+    expect(
+      restored.medicationConsumptionHistory.map((record) => record.actualTakenAt),
+      <DateTime>[firstTaken, secondTaken],
+    );
+    expect(restored.reminderAt, secondTaken.add(const Duration(hours: 6)));
+  });
+
   test('rejects passwords shorter than eight characters', () {
     expect(
       () => service.encryptSnapshot(

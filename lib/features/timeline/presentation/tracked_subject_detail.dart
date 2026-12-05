@@ -46,6 +46,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   late TimelineItem _subject;
   List<TimelineItem> _followUps = const <TimelineItem>[];
   bool _isLoading = true;
+  final Set<String> _recordingMedicationIds = <String>{};
   String? _errorMessage;
 
   @override
@@ -76,18 +77,20 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     }
   }
 
-  Future<void> _syncReminder(TimelineItem item) async {
+  Future<bool> _syncReminder(TimelineItem item) async {
     try {
       if (item.reminderAt == null) {
         await widget.reminderScheduler?.cancel(item.id);
       } else {
         await widget.reminderScheduler?.schedule(item);
       }
+      return true;
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted) return false;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('اطلاعات ذخیره شد؛ همگام‌سازی یادآور انجام نشد.')),
       );
+      return false;
     }
   }
 
@@ -126,13 +129,27 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
 
   Future<void> _recordMedicationConsumption(TimelineItem followUp) async {
     final recorder = widget.recordMedicationConsumption;
-    if (recorder == null) return;
+    if (recorder == null || !_recordingMedicationIds.add(followUp.id)) return;
+    if (mounted) setState(() {});
     try {
       final updated = await recorder.call(reminder: followUp);
       if (!mounted) return;
-      await _syncReminder(updated);
-      await _reload();
-      if (!mounted) return;
+      // The recorder persists the updated canonical item before returning.
+      // Replace only that item in the current list so its new history is shown
+      // without temporarily clearing/reloading every follow-up.
+      final updatedIndex = _followUps.indexWhere((item) => item.id == updated.id);
+      if (updatedIndex == -1) {
+        await _reload();
+        if (!mounted) return;
+      } else {
+        final refreshedFollowUps = List<TimelineItem>.of(_followUps);
+        refreshedFollowUps[updatedIndex] = updated;
+        setState(() {
+          _followUps = List<TimelineItem>.unmodifiable(refreshedFollowUps);
+        });
+      }
+      final reminderSynced = await _syncReminder(updated);
+      if (!mounted || !reminderSynced) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('مصرف ثبت شد و نوبت بعدی زمان‌بندی شد.')),
       );
@@ -141,6 +158,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('ثبت مصرف انجام نشد.')),
       );
+    } finally {
+      _recordingMedicationIds.remove(followUp.id);
+      if (mounted) setState(() {});
     }
   }
 
@@ -305,7 +325,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         return Card(
           key: Key('follow-up-${followUp.id}'),
           child: ListTile(
-            onTap: () => _editFollowUp(followUp),
+            onTap: _recordingMedicationIds.contains(followUp.id) ? null : () => _editFollowUp(followUp),
             leading: const Icon(Icons.history),
             title: Text(followUp.text),
             subtitle: Column(
@@ -327,11 +347,23 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       'آخرین مصرف: ${widget.dateTimeFormatter.formatDateTime(followUp.actualTakenAt!)}',
                       key: Key('follow-up-medication-taken-${followUp.id}'),
                     ),
+                  if (followUp.medicationConsumptionHistory.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    const Text('سوابق مصرف:'),
+                    ...followUp.medicationConsumptionHistory.reversed.map(
+                      (record) => Text(
+                        '${widget.dateTimeFormatter.formatDateTime(record.actualTakenAt)} • ${record.medicationAmount == null ? '' : '${record.medicationAmount} '}${record.medicationUnit ?? ''}',
+                        key: Key('follow-up-medication-history-${followUp.id}-${record.id}'),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 6),
                   OutlinedButton(
                     key: Key('follow-up-medication-take-${followUp.id}'),
-                    onPressed: () => _recordMedicationConsumption(followUp),
-                    child: const Text('مصرف کردم'),
+                    onPressed: _recordingMedicationIds.contains(followUp.id)
+                        ? null
+                        : () => _recordMedicationConsumption(followUp),
+                    child: Text(_recordingMedicationIds.contains(followUp.id) ? 'در حال ثبت...' : 'مصرف کردم'),
                   ),
                 ],
                 if (reminderAt != null)

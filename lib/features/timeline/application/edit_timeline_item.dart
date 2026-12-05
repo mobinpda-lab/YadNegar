@@ -92,7 +92,7 @@ class EditTimelineItem {
         replaceMedication ? scheduledAt : existing.scheduledAt;
     final targetActualTakenAt =
         replaceMedication ? actualTakenAt : existing.actualTakenAt;
-    if (targetReminderKind == TimelineReminderKind.medicationConsumption) {
+    if (replaceMedication && targetReminderKind == TimelineReminderKind.medicationConsumption) {
       if (targetMedicationName == null || targetMedicationName.isEmpty ||
           targetMedicationAmount == null || !targetMedicationAmount.isFinite ||
           targetMedicationAmount <= 0 ||
@@ -127,6 +127,7 @@ class EditTimelineItem {
       medicationInterval: targetMedicationInterval,
       scheduledAt: targetScheduledAt,
       actualTakenAt: targetActualTakenAt,
+      medicationConsumptionHistory: existing.medicationConsumptionHistory,
       followUpStatus: targetFollowUpStatus,
     );
     await repository.upsert(updated);

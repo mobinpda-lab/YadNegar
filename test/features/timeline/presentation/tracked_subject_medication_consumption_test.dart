@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
@@ -50,9 +52,13 @@ class _MemoryTimelineRepository implements TimelineRepository {
 class _FakeReminderScheduler implements TimelineReminderScheduler {
   TimelineItem? scheduledItem;
   String? cancelledId;
+  bool failScheduling = false;
+  int scheduleCalls = 0;
 
   @override
   Future<TimelineReminderScheduleResult> schedule(TimelineItem item) async {
+    scheduleCalls++;
+    if (failScheduling) throw StateError('scheduler unavailable');
     scheduledItem = item;
     return TimelineReminderScheduleResult.scheduled;
   }
@@ -72,13 +78,22 @@ class _FakeMedicationRecorder extends RecordMedicationConsumption {
 
   final TimelineItem result;
   TimelineItem? receivedReminder;
+  Completer<TimelineItem>? pendingResult;
+  int callCount = 0;
 
   @override
   Future<TimelineItem> call({
     required TimelineItem reminder,
     DateTime? actualTakenAt,
   }) async {
+    callCount++;
     receivedReminder = reminder;
+    final pending = pendingResult;
+    if (pending != null) {
+      final value = await pending.future;
+      await repository.upsert(value);
+      return value;
+    }
     await repository.upsert(result);
     return result;
   }
@@ -118,13 +133,23 @@ void main() {
       text: medication.text,
       createdAt: medication.createdAt,
       reminderAt: nextDueAt,
-      reminderKind: TimelineReminderKind.medicationConsumption,
+      reminderKind: medication.reminderKind,
       medicationName: medication.medicationName,
       medicationAmount: medication.medicationAmount,
       medicationUnit: medication.medicationUnit,
       medicationInterval: medication.medicationInterval,
       scheduledAt: medication.scheduledAt,
       actualTakenAt: takenAt,
+      medicationConsumptionHistory: <MedicationConsumptionRecord>[
+        MedicationConsumptionRecord(
+          id: 'dose-1',
+          scheduledAt: scheduledAt,
+          actualTakenAt: takenAt,
+          medicationName: 'نمونه',
+          medicationAmount: 1,
+          medicationUnit: 'قرص',
+        ),
+      ],
     );
     final repository = _MemoryTimelineRepository([subject, medication]);
     final recorder = _FakeMedicationRecorder(updated, repository);
@@ -155,15 +180,84 @@ void main() {
     final action = find.byKey(const Key('follow-up-medication-take-med-1'));
     expect(action, findsOneWidget);
 
+    recorder.pendingResult = Completer<TimelineItem>();
     await tester.tap(action);
+    await tester.pump();
+    expect(find.text('در حال ثبت...'), findsOneWidget);
+    expect(tester.widget<OutlinedButton>(action).onPressed, isNull);
+    final medicationTile = find.descendant(
+      of: find.byKey(const Key('follow-up-med-1')),
+      matching: find.byType(ListTile),
+    );
+    expect(tester.widget<ListTile>(medicationTile).onTap, isNull);
+    await tester.tap(action);
+    expect(recorder.callCount, 1);
+    recorder.pendingResult!.complete(updated);
     await tester.pumpAndSettle();
 
     expect(recorder.receivedReminder?.id, medication.id);
     expect(recorder.receivedReminder?.scheduledAt, scheduledAt);
-    expect(repository.items.singleWhere((item) => item.id == medication.id).actualTakenAt, takenAt);
+    final persistedMedication = repository.items.singleWhere((item) => item.id == medication.id);
+    expect(persistedMedication.actualTakenAt, takenAt);
+    expect(
+      persistedMedication.medicationConsumptionHistory.map((record) => record.id),
+      contains('dose-1'),
+      reason: 'The recorder must persist the immutable consumption event before the UI reloads.',
+    );
+    final loadedFollowUps = await LoadTimelineFollowUps(repository: repository).load(subject.id);
+    expect(loadedFollowUps.single.medicationConsumptionHistory.map((record) => record.id), contains('dose-1'),
+        reason: 'The canonical follow-up loader must return the persisted medication history.');
     expect(repository.items.singleWhere((item) => item.id == medication.id).reminderAt, nextDueAt);
     expect(scheduler.scheduledItem?.id, medication.id);
     expect(scheduler.scheduledItem?.reminderAt, nextDueAt);
     expect(find.text('مصرف ثبت شد و نوبت بعدی زمان‌بندی شد.'), findsOneWidget);
+    // The action is enabled again after the asynchronous record completes.
+    final medicationAction = find.byKey(const Key('follow-up-medication-take-med-1'));
+    expect(medicationAction, findsOneWidget);
+    expect(tester.widget<OutlinedButton>(medicationAction).onPressed, isNotNull);
+    final historyEntry = find.byKey(const Key('follow-up-medication-history-med-1-dose-1'));
+    expect(historyEntry, findsOneWidget);
+
+    // Exercise scheduler failure in a fresh detail screen. Reusing the prior
+    // lazy ListView after the success/reload path made the failure assertion
+    // depend on a stale element/viewport rather than the product behavior.
+    final failureRepository = _MemoryTimelineRepository([subject, medication]);
+    final failureRecorder = _FakeMedicationRecorder(updated, failureRepository);
+    final failureScheduler = _FakeReminderScheduler()..failScheduling = true;
+    await tester.pumpWidget(
+      MaterialApp(
+        key: const ValueKey<String>('scheduler-failure-app'),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectDetail(
+            subject: subject,
+            loadFollowUps: LoadTimelineFollowUps(repository: failureRepository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: failureRepository,
+              clock: () => scheduledAt,
+              idGenerator: () => 'unused',
+            ),
+            editTimelineItem: EditTimelineItem(repository: failureRepository),
+            reminderScheduler: failureScheduler,
+            recordMedicationConsumption: failureRecorder,
+            clock: () => takenAt,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final failureAction = find.byKey(const Key('follow-up-medication-take-med-1'));
+    expect(failureAction, findsOneWidget);
+    await tester.ensureVisible(failureAction);
+    await tester.pumpAndSettle();
+    await tester.tap(failureAction);
+    await tester.pumpAndSettle();
+
+    expect(failureRecorder.callCount, 1);
+    expect(failureScheduler.scheduleCalls, 1);
+    expect(find.byType(TrackedSubjectDetail), findsOneWidget);
+    expect(find.text('اطلاعات ذخیره شد؛ همگام‌سازی یادآور انجام نشد.'), findsOneWidget);
+    expect(find.text('مصرف ثبت شد و نوبت بعدی زمان‌بندی شد.'), findsNothing);
   });
 }
