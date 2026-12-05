@@ -226,6 +226,7 @@ void main() {
     final failureScheduler = _FakeReminderScheduler()..failScheduling = true;
     await tester.pumpWidget(
       MaterialApp(
+        key: const ValueKey<String>('scheduler-failure-app'),
         home: Directionality(
           textDirection: TextDirection.rtl,
           child: TrackedSubjectDetail(
