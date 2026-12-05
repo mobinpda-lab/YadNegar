@@ -283,4 +283,17 @@ void main() {
     expect(unchanged.map((item) => item.id), <String>['preserve-unsupported']);
     expect(unchanged.single.text, 'اطلاعات مقصد باید باقی بماند');
   });
+  test('unsupported cipher cannot replace existing restore data', () async {
+    await seed();
+    final envelope = jsonDecode(utf8.decode(await service.encryptSnapshot(await repository.readValidatedSnapshotBytes(), password: 'correct-horse-battery'))) as Map<String, dynamic>;
+    envelope['cipher'] = <String, Object?>{...Map<String, dynamic>.from(envelope['cipher'] as Map), 'algorithm': 'unsupported-cipher'};
+    final unsupported = utf8.encode(const JsonEncoder.withIndent('  ').convert(envelope));
+    final targetRepository = JsonFileTimelineRepository(File('${tempDirectory.path}/unsupported-cipher-target.json'));
+    await targetRepository.upsert(TimelineItem(id: 'preserve-unsupported-cipher', type: TimelineItemType.note, text: 'اطلاعات مقصد باید باقی بماند', createdAt: DateTime.utc(2026, 12, 5, 11)));
+    await expectLater(EncryptedTimelineBackupService(repository: targetRepository).restoreEncryptedSnapshot(unsupported, password: 'correct-horse-battery'), throwsA(isA<FormatException>()));
+    final unchanged = await targetRepository.listNewestFirst();
+    expect(unchanged.map((item) => item.id), <String>['preserve-unsupported-cipher']);
+    expect(unchanged.single.text, 'اطلاعات مقصد باید باقی بماند');
+  });
+
 }
