@@ -245,4 +245,42 @@ void main() {
       throwsArgumentError,
     );
   });
+  test('wrong password cannot partially replace existing restore data', () async {
+    await seed();
+    final encrypted = await service.encryptSnapshot(await repository.readValidatedSnapshotBytes(), password: 'correct-horse-battery');
+    final targetRepository = JsonFileTimelineRepository(File('${tempDirectory.path}/wrong-password-target.json'));
+    await targetRepository.upsert(TimelineItem(id: 'preserve-wrong-password', type: TimelineItemType.note, text: 'اطلاعات مقصد باید حفظ شود', createdAt: DateTime.utc(2026, 12, 5, 8)));
+    await expectLater(EncryptedTimelineBackupService(repository: targetRepository).restoreEncryptedSnapshot(encrypted, password: 'wrong-password'), throwsA(isA<FormatException>()));
+    final unchanged = await targetRepository.listNewestFirst();
+    expect(unchanged.map((item) => item.id), <String>['preserve-wrong-password']);
+    expect(unchanged.single.text, 'اطلاعات مقصد باید حفظ شود');
+  });
+
+  test('tampered ciphertext cannot partially replace existing restore data', () async {
+    await seed();
+    final envelope = jsonDecode(utf8.decode(await service.encryptSnapshot(await repository.readValidatedSnapshotBytes(), password: 'correct-horse-battery'))) as Map<String, dynamic>;
+    final cipherText = base64Decode(envelope['cipherText'] as String);
+    cipherText[0] ^= 1;
+    envelope['cipherText'] = base64Encode(cipherText);
+    final tampered = utf8.encode(const JsonEncoder.withIndent('  ').convert(envelope));
+    final targetRepository = JsonFileTimelineRepository(File('${tempDirectory.path}/tampered-target.json'));
+    await targetRepository.upsert(TimelineItem(id: 'preserve-tampered', type: TimelineItemType.note, text: 'اطلاعات مقصد دستکاری‌شده نباید تغییر کند', createdAt: DateTime.utc(2026, 12, 5, 9)));
+    await expectLater(EncryptedTimelineBackupService(repository: targetRepository).restoreEncryptedSnapshot(tampered, password: 'correct-horse-battery'), throwsA(isA<FormatException>()));
+    final unchanged = await targetRepository.listNewestFirst();
+    expect(unchanged.map((item) => item.id), <String>['preserve-tampered']);
+    expect(unchanged.single.text, 'اطلاعات مقصد دستکاری‌شده نباید تغییر کند');
+  });
+
+  test('unsupported encrypted envelope fails closed without replacing data', () async {
+    await seed();
+    final envelope = jsonDecode(utf8.decode(await service.encryptSnapshot(await repository.readValidatedSnapshotBytes(), password: 'correct-horse-battery'))) as Map<String, dynamic>;
+    envelope['kdf'] = <String, Object?>{...Map<String, dynamic>.from(envelope['kdf'] as Map), 'algorithm': 'unsupported-kdf'};
+    final unsupported = utf8.encode(const JsonEncoder.withIndent('  ').convert(envelope));
+    final targetRepository = JsonFileTimelineRepository(File('${tempDirectory.path}/unsupported-envelope-target.json'));
+    await targetRepository.upsert(TimelineItem(id: 'preserve-unsupported', type: TimelineItemType.note, text: 'اطلاعات مقصد باید باقی بماند', createdAt: DateTime.utc(2026, 12, 5, 10)));
+    await expectLater(EncryptedTimelineBackupService(repository: targetRepository).restoreEncryptedSnapshot(unsupported, password: 'correct-horse-battery'), throwsA(isA<FormatException>()));
+    final unchanged = await targetRepository.listNewestFirst();
+    expect(unchanged.map((item) => item.id), <String>['preserve-unsupported']);
+    expect(unchanged.single.text, 'اطلاعات مقصد باید باقی بماند');
+  });
 }
