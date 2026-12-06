@@ -47,54 +47,6 @@ class _MemoryTimelineRepository implements TimelineRepository {
       items[index] = item;
     }
   }
-  testWidgets('bottom navigation hides while scrolling down and returns while scrolling up', (tester) async {
-    final subjects = List<TimelineItem>.generate(
-      24,
-      (index) => TimelineItem(
-        id: 'scroll-subject-$index',
-        type: TimelineItemType.note,
-        text: 'موضوع شماره $index',
-        createdAt: DateTime(2026, 8, 20 + index, 9),
-      ),
-    );
-    final repository = _MemoryTimelineRepository(subjects);
-
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Directionality(
-          textDirection: TextDirection.rtl,
-          child: TrackedSubjectHome(
-            quickCapture: QuickCapture(
-              repository: repository,
-              clock: () => DateTime(2026, 9, 20),
-              idGenerator: () => 'new-subject',
-            ),
-            loadSubjects: LoadTrackedSubjects(repository: repository),
-            loadFollowUps: LoadTimelineFollowUps(repository: repository),
-            addFollowUp: AddTimelineFollowUp(
-              repository: repository,
-              clock: () => DateTime(2026, 9, 20),
-              idGenerator: () => 'new-follow-up',
-            ),
-            editTimelineItem: EditTimelineItem(repository: repository),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    final navigation = find.byKey(const Key('tracked-subject-bottom-navigation-container'));
-    expect(tester.getSize(navigation).height, 80);
-
-    await tester.drag(find.byKey(const Key('tracked-subject-home-scroll')), const Offset(0, -500));
-    await tester.pumpAndSettle();
-    expect(tester.getSize(navigation).height, 0);
-
-    await tester.drag(find.byKey(const Key('tracked-subject-home-scroll')), const Offset(0, 500));
-    await tester.pumpAndSettle();
-    expect(tester.getSize(navigation).height, 80);
-    expect(tester.takeException(), isNull);
-  });
 
 }
 
@@ -182,8 +134,8 @@ void main() {
 
     await tester.tap(find.text('بیشتر'));
     await tester.pumpAndSettle();
-    expect(find.text('ابزارها و فیلترها'), findsOneWidget);
-    await tester.tap(find.text('ابزارها و فیلترها'));
+    expect(find.text('ابزارهای بیشتر'), findsOneWidget);
+    await tester.tap(find.text('ابزارهای بیشتر'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('home-legacy-tools-destination')), findsOneWidget);
 
@@ -247,5 +199,56 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-next-action-undated-subject')), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+
+  testWidgets('bottom navigation hides while scrolling down and returns while scrolling up', (tester) async {
+    final subjects = List<TimelineItem>.generate(
+      24,
+      (index) => TimelineItem(
+        id: 'scroll-subject-$index',
+        type: TimelineItemType.note,
+        text: 'موضوع شماره $index',
+        createdAt: DateTime(2026, 8, 20 + index, 9),
+      ),
+    );
+    final repository = _MemoryTimelineRepository(subjects);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(
+              repository: repository,
+              clock: () => DateTime(2026, 9, 20),
+              idGenerator: () => 'new-subject',
+            ),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => DateTime(2026, 9, 20),
+              idGenerator: () => 'new-follow-up',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final navigation = find.byKey(const Key('tracked-subject-bottom-navigation-container'));
+    expect(tester.getSize(navigation).height, 80);
+
+    await tester.drag(find.byKey(const Key('tracked-subject-home-scroll')), const Offset(0, -500));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(navigation).height, 0);
+
+    await tester.drag(find.byKey(const Key('tracked-subject-home-scroll')), const Offset(0, 500));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(navigation).height, 80);
+    expect(tester.takeException(), isNull);
+  });
+
 
 }

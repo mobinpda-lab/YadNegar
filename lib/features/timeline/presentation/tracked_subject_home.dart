@@ -149,26 +149,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       query: _query,
     );
   }
-  int get _withFollowUpCount => _subjects
-      .where((subject) => (_followUps[subject.id] ?? const <TimelineItem>[]).isNotEmpty)
-      .length;
-
-  int get _needsFollowUpCount => _subjects.length - _withFollowUpCount;
-
-  int get _todayFollowUpCount {
-    final now = widget.clock();
-    return _subjects.where((subject) {
-      final followUps = _followUps[subject.id] ?? const <TimelineItem>[];
-      if (followUps.isEmpty) {
-        return false;
-      }
-      final latest = followUps.first.timelineAt;
-      return latest.year == now.year &&
-          latest.month == now.month &&
-          latest.day == now.day;
-    }).length;
-  }
-
   int _nextActionBucketCount(TrackedSubjectNextActionBucket bucket) {
     final now = widget.clock();
     return _subjects
