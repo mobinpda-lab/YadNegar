@@ -234,7 +234,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                   children: [
                     Text(_subject.text, style: Theme.of(context).textTheme.titleLarge),
                     const SizedBox(height: 10),
-                    const Text('شرح کار', style: TextStyle(fontWeight: FontWeight.w600)),
+                    Text('شرح کار', style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 4),
                     Text(
                       description == null || description.isEmpty ? 'شرحی برای این کار ثبت نشده است.' : description,
@@ -242,7 +242,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       softWrap: true,
                     ),
                     const SizedBox(height: 14),
-                    const Text('اقدام بعدی', style: TextStyle(fontWeight: FontWeight.w600)),
+                    Text('اقدام بعدی', style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 6),
                     Row(
                       key: const Key('tracked-subject-next-action'),
@@ -267,7 +267,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       ),
                     ],
                     const SizedBox(height: 14),
-                    const Text('یادآور', style: TextStyle(fontWeight: FontWeight.w600)),
+                    Text('یادآور', style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 6),
                     Text(
                       reminderAt == null
@@ -276,7 +276,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       key: const Key('tracked-subject-reminder-value'),
                     ),
                     const SizedBox(height: 14),
-                    const Text('آخرین پیگیری', style: TextStyle(fontWeight: FontWeight.w600)),
+                    Text('آخرین پیگیری', style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 6),
                     Text(
                       latest == null ? 'هنوز پیگیری ثبت نشده است' : widget.dateTimeFormatter.formatDateTime(latest.timelineAt),
@@ -294,9 +294,14 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
               ),
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: Text('تاریخچه پیگیری‌ها', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: Text(
+              'تاریخچه پیگیری‌ها',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
           ),
           Expanded(child: _buildFollowUpList()),
         ],
