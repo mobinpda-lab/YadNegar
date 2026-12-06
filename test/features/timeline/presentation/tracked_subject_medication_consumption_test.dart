@@ -11,7 +11,8 @@ import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 
-class _MemoryTimelineRepository implements TimelineRepository {
+class _MemoryTimelineRepository
+    implements TimelineRepository, AtomicTimelineItemRepository {
   _MemoryTimelineRepository(this.items);
 
   final List<TimelineItem> items;
@@ -36,6 +37,18 @@ class _MemoryTimelineRepository implements TimelineRepository {
     final result = List<TimelineItem>.of(items)
       ..sort((left, right) => right.timelineAt.compareTo(left.timelineAt));
     return result;
+  }
+
+  @override
+  Future<TimelineItem?> updateById(
+    String id,
+    TimelineItem Function(TimelineItem current) update,
+  ) async {
+    final index = items.indexWhere((item) => item.id == id);
+    if (index == -1) return null;
+    final updated = update(items[index]);
+    items[index] = updated;
+    return updated;
   }
 
   @override
@@ -73,7 +86,7 @@ class _FakeReminderScheduler implements TimelineReminderScheduler {
 }
 
 class _FakeMedicationRecorder extends RecordMedicationConsumption {
-  _FakeMedicationRecorder(this.result, TimelineRepository repository)
+  _FakeMedicationRecorder(this.result, AtomicTimelineItemRepository repository)
       : super(repository);
 
   final TimelineItem result;
