@@ -71,7 +71,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   Color get _outline => Theme.of(context).colorScheme.outlineVariant;
   Color get _onSurface => Theme.of(context).colorScheme.onSurface;
   Color get _error => Theme.of(context).colorScheme.error;
-  Color get _errorContainer => Theme.of(context).colorScheme.errorContainer;
   static const _classifyNextAction = ClassifyTrackedSubjectNextAction();
   static const _searchTrackedSubjects = SearchTrackedSubjects();
 
@@ -1290,7 +1289,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         onTap: () => _openSubject(subject),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 11),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: _outline)),
           ),
           child: Row(
@@ -1320,7 +1319,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       subject.text,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: _onSurface,
                         fontSize: 15.5,
                         fontWeight: FontWeight.w700,
@@ -1395,7 +1394,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                                 key: Key('tracked-subject-last-${subject.id}'),
                                 maxLines: 1,
                                 softWrap: false,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: _muted,
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
@@ -1439,8 +1438,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                 ),
               ),
               const SizedBox(width: 6),
-              const Padding(
-                padding: EdgeInsets.only(top: 13),
+              Padding(
+                padding: const EdgeInsets.only(top: 13),
                 child: Icon(Icons.chevron_left_rounded, color: _muted),
               ),
             ],
