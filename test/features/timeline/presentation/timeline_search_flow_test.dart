@@ -252,7 +252,11 @@ void main() {
     expect(find.byKey(const Key('timeline-item-day-25')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-day-26')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-day-27')), findsNothing);
-    expect(find.text('2026/08/25 تا 2026/08/26'), findsOneWidget);
+    expect(find.text('۱۴۰۵/۰۶/۰۳ تا ۱۴۰۵/۰۶/۰۴'), findsOneWidget);
+    expect(
+      find.text('زمان ثبت: ۱۴۰۵/۰۶/۰۴ - ۲۳:۰۰'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('date range composes with text search', (tester) async {
