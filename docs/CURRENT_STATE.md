@@ -160,3 +160,10 @@ Closed as non-canonical, not merged: #209, #210, #211, #213, #214, #217, #222, #
 - On the previous SHA, analysis and dependency vulnerability scan passed; 247 tests passed, one failed on this fixture. UI Evidence succeeded. Android debug APK build and artifact verification succeeded; release-candidate APK build was still running at last poll.
 - All evidence above belongs to SHA 2fe6474... and is historical after the fixture commit. Fresh exact-head Quality/UI/Android runs are required on the new HEAD before merge.
 - Next action: verify the corrected migration test and complete full Flutter suite, then inspect Android release-candidate/emulator recovery result. PR #339 remains Draft; no merge or release.
+
+
+## Migration fixture hardening follow-up — 2026-12-06T16:11Z
+- Extended the Schema v10 migration test to read back the parent Subject and assert its required default recurrence, reminder kind and follow-up status survive decoding. This guards the exact fixture defect found in run #47670139576 and verifies the root/child relationship remains valid.
+- The earlier fixture correction adds canonical v10 serialized defaults to the parent Subject; decoder validation remains strict.
+- Follow-up test commit: `4da974434411fe386155020694cb1e66ab77ff74`.
+- The workflow run on the prior fixture-only commit was cancelled after the subsequent checkpoint commit advanced the PR head. Do not treat it as a pass; latest-head Quality/Android/UI proof is still required.
