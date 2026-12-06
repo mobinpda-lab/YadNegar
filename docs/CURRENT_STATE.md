@@ -180,3 +180,16 @@ Closed as non-canonical, not merged: #209, #210, #211, #213, #214, #217, #222, #
 - Official PR #339 remains open Draft and unmerged. No merge or production release performed.
 - Remaining blockers: real Android device acceptance (Issue #16/A-16), production signing secrets (Issue #185/A-20), required status-check enforcement (Issue #19/A-19), accessibility and broader acceptance gates, and safe audit of old branches.
 - This checkpoint documentation commit advances HEAD; all exact-SHA evidence above is for the preceding code candidate. Fresh Quality/UI/Android checks are required on the resulting documentation SHA before any merge decision.
+
+
+## Exact candidate evidence reconciliation — 2026-12-06
+- Candidate SHA recorded in official PR #339: `8c3fb60ccabf3b62e798a08d044f80b37c57a605`.
+- Quality run #849 (`47675431343`): SUCCESS. Dependency vulnerability scan, Analyze and full Flutter Test steps all completed successfully.
+- UI Evidence run #305 (`47675431268`): SUCCESS. Deterministic screenshot rendering and artifact upload succeeded.
+- Android Build run #491 (`47675431280`): SUCCESS. Debug APK build/verification/upload and release-candidate build/verification/upload succeeded.
+- Android emulator smoke/recovery job `146166184515`: SUCCESS. Exact-run debug APK download/verification, emulator startup/storage recovery proof and evidence upload all succeeded.
+- Android release-readiness, release-draft and release-approval evidence jobs all succeeded. These are automation/evidence jobs, not production signing or Owner acceptance.
+- Release candidate uses debug signing; no production-signed artifact or production release is claimed.
+- This checkpoint update itself advances the branch SHA; all evidence above remains evidence for the preceding candidate only. Rerun exact-head workflows after this documentation commit.
+- Still blocked: physical-device acceptance, required status-check enforcement (Issue #19), Owner-managed production signing (Issue #185), safe legacy branch provenance audit, remaining matrix gates and explicit Owner acceptance.
+- No merge to main, release, or destructive branch deletion performed.
