@@ -32,6 +32,26 @@ class DuplicateTagIdException extends FormatException {
   DuplicateTagIdException(String id) : super('Duplicate Tag id: $id.');
 }
 
+class MissingFollowUpParentReferenceException extends FormatException {
+  MissingFollowUpParentReferenceException(String id)
+      : super('FollowUp parent must reference an existing tracked subject: $id.');
+}
+
+class MissingProjectReferenceException extends FormatException {
+  MissingProjectReferenceException(String id)
+      : super('Tracked subject references a missing Project: $id.');
+}
+
+class MissingCategoryReferenceException extends FormatException {
+  MissingCategoryReferenceException(String id)
+      : super('Tracked subject references a missing Category: $id.');
+}
+
+class MissingTagReferenceException extends FormatException {
+  MissingTagReferenceException(String id)
+      : super('Tracked subject references a missing Tag: $id.');
+}
+
 class JsonFileTimelineRepository
     implements TimelineRepository, ProjectRepository, TaxonomyRepository {
   JsonFileTimelineRepository(this.file);
@@ -57,6 +77,7 @@ class JsonFileTimelineRepository
   @override
   Future<void> upsert(TimelineItem item) async {
     final storage = await _readStorage();
+    _validateItemReferences(item, storage);
     final items = List<TimelineItem>.of(storage.items);
     final existingIndex = items.indexWhere((candidate) => candidate.id == item.id);
     if (existingIndex == -1) {
@@ -253,6 +274,7 @@ class JsonFileTimelineRepository
     }
     final storage = _decodeStorage(raw);
     _validateUniqueIds(storage);
+    _validateRelationships(storage);
     final items = List<TimelineItem>.of(storage.items);
     _sortNewestFirst(items);
     await _writeStorage(storage.copyWith(items: items));
@@ -374,6 +396,43 @@ class JsonFileTimelineRepository
     );
     _validateUniqueIds(storage);
     return storage;
+  }
+
+  void _validateItemReferences(TimelineItem item, _TimelineStorage storage) {
+    if (item.parentId != null) {
+      final parentId = item.parentId!;
+      TimelineItem? parent;
+      for (final candidate in storage.items) {
+        if (candidate.id == parentId) {
+          parent = candidate;
+          break;
+        }
+      }
+      if (parent == null || !parent.isTrackedSubject || parent.id == item.id) {
+        throw MissingFollowUpParentReferenceException(parentId);
+      }
+      return;
+    }
+
+    if (item.projectId != null &&
+        !storage.projects.any((project) => project.id == item.projectId)) {
+      throw MissingProjectReferenceException(item.projectId!);
+    }
+    if (item.categoryId != null &&
+        !storage.categories.any((category) => category.id == item.categoryId)) {
+      throw MissingCategoryReferenceException(item.categoryId!);
+    }
+    for (final tagId in item.tagIds) {
+      if (!storage.tags.any((tag) => tag.id == tagId)) {
+        throw MissingTagReferenceException(tagId);
+      }
+    }
+  }
+
+  void _validateRelationships(_TimelineStorage storage) {
+    for (final item in storage.items) {
+      _validateItemReferences(item, storage);
+    }
   }
 
   void _validateUniqueIds(_TimelineStorage storage) {
