@@ -1,0 +1,66 @@
+# YadNegar — Current State & Continuation Checkpoint
+Last reconciled: 2026-12-06 (GitHub live audit)
+Repository: mobinpda-lab/YadNegar
+Default branch: main
+Owner: Mobin
+
+## Exact repository baseline
+- main SHA: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`
+- Canonical consolidation branch created from the latest TimeJot UI candidate: `canonical-development`
+- Initial canonical branch SHA: `2551efb10db6587fd563bfc638cc6bbfd4930b90`
+- The source commit is PR #332 head. The canonical branch currently contains its changes as its starting point; PR #332 must be closed only after the new official PR and branch ancestry are verified.
+- Main was not modified by this consolidation checkpoint.
+
+## Live open PRs at audit
+| PR | Head branch | Head SHA | Role / disposition |
+|---|---|---|---|
+| #335 | fix/timeline-reference-integrity-2026-12-06 | e1faa814a7880fad31a69b4f8899213b25734572 | Data-integrity/restore consolidation input; must be incorporated and retested |
+| #332 | feat/timejot-inspired-home-ui-2026-12-06 | 2551efb10db6587fd563bfc638cc6bbfd4930b90 | Canonical branch starting point; close after verified transfer into official PR |
+| #331 | fix/android-build-on-test-changes-2026-12-06 | f26c84cca235b2255ed6745981bb943a71e691fd | CI workflow consolidation input; must be incorporated and retested |
+| #283, #245, #242, #240 | docs/* | see GitHub PRs | Historical documentation proposals; reconcile unique content into canonical docs, then close as superseded |
+| #223, #222, #217, #214, #213, #211, #210, #209 | factory/docs/automation | see GitHub PRs | Legacy automation/governance work; classify by current product value and dependencies; no separate product-development route |
+
+## Exact-head workflow evidence — PR #332 candidate
+Candidate SHA: `2551efb10db6587fd563bfc638cc6bbfd4930b90`
+- Quality run #47652265829: in progress at last live check (run attempt 3); NOT PASS.
+- Android Build run #47652265871: in progress at last live check; NOT PASS.
+- UI Evidence run #47652265885: success; this evidence applies only to the stated SHA.
+No exact-head final acceptance is claimed.
+
+## Current product implementation carried into canonical branch
+- TimeJot-inspired minimal subject home.
+- Three bottom destinations: Events, Timeline, More.
+- Date-range filter button beside Timeline search; active range chip and separate clear action.
+- Subject detail uses a vertical history rail and next-action countdown/count-up.
+- Mandatory «بسم الله الرحمن الرحیم» marker and widget test.
+- Existing canonical TimelineItem/FollowUp and repository reused; no parallel Entry store.
+- Photos and typed numeric variables remain future scope.
+- Current UI code and tests must be re-audited after consolidation.
+
+## Current main capabilities (from main README and canonical feature records)
+- Flutter / Dart, Persian RTL.
+- Shared TimelineItem / JSON persistence foundation.
+- Quick Capture, Timeline, Search, Type and Date Range filters.
+- occurredAt and createdAt semantics.
+- Root subject and persistent follow-up history.
+- Projects / taxonomy, reminders, Next Action, medication consumption history (Schema v11 implementation merged via PR #302).
+- PDF / Print / Share and encrypted backup/restore.
+- Crash-recovery and fail-closed restore regression coverage.
+
+## Remaining work — execution order
+1. Complete canonicalization of PRs #331 and #335: transfer unique changes into canonical-development; do not merge them to main separately.
+2. Retest the combined candidate SHA: formatter, analyze, full Flutter test, migration/backup/restore, dependency/security, UI Evidence and Android Build.
+3. Audit old open PRs #209–#283 and all branch pages; classify every branch as source to preserve, duplicate, stale/historical, or safely disposable. Never delete before compare and provenance review.
+4. Close/mark superseded all extra PRs after their unique content is incorporated or explicitly rejected; maintain only one official PR from canonical-development to main.
+5. Verify the three-tab UX, global Timeline correctness, query/date filter composition, inclusive end date, and that clearing date preserves query.
+6. Complete real-device Android acceptance for reminders/notifications, restart, restore, permissions and critical data flows.
+7. Resolve Issue #19 required-check enforcement or record an explicit Owner-approved risk exception.
+8. Resolve Issue #185 signing through Owner-managed GitHub Secrets; do not request secret values in chat.
+9. Decide Issue #292 native calendar synchronization; until approved, no calendar auto-sync or permission request.
+10. Keep photos and numeric variables out of implementation until separate product/data decisions.
+11. Run post-main exact-SHA CI/Android after the single official merge.
+12. Complete release manifest, production signing, immutable release and rollback/monitoring evidence.
+13. Obtain explicit Owner acceptance against every required row in the Unified Acceptance Matrix.
+
+## Continuation command
+When the user says «ادامه یادنگار», read this file and Canonical Governance first, fresh-audit GitHub, and work only on `canonical-development`. Do not recreate another PR/branch chain. Report concise Persian status with exact SHA and real evidence. This checkpoint is subordinate to fresh GitHub state and must be updated after every material change.
