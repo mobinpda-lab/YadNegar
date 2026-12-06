@@ -128,3 +128,8 @@ Events and Timeline are the two central destinations for the TimeJot-inspired ex
 - [ ] Timeline is a distinct cross-subject chronological feed.
 - [ ] Calendar remains independently reachable with its current functionality preserved.
 - [ ] Widget tests cover all four destinations and confirm that selecting Timeline does not replace or hide Calendar.
+
+
+## Current Calendar implementation boundary
+
+Repository inspection of the current UI wiring found that the bottom-navigation destination labeled «تقویم» currently opens the existing tools hub (TimelineToolsHub), which exposes the legacy Timeline screen and its date-range filtering; it is not currently a dedicated month-grid calendar screen. Preserve this destination and all existing date-range functionality. Do not claim a standalone calendar view is implemented until a real calendar screen is added and tested. A dedicated calendar/agenda experience can be built as a separate enhancement using the canonical timeline repository; it must not replace Events or Timeline.
