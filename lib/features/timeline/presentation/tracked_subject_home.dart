@@ -1154,12 +1154,12 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
             children: [
               Icon(Icons.menu, color: _primary),
               if (_hasActiveFilters)
-                const Positioned(
+                Positioned(
                   top: -2,
                   left: -2,
                   child: DecoratedBox(
                     decoration: BoxDecoration(color: _error, shape: BoxShape.circle),
-                    child: SizedBox(width: 8, height: 8),
+                    child: const SizedBox(width: 8, height: 8),
                   ),
                 ),
             ],
