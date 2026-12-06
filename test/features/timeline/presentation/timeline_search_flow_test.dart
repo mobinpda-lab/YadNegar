@@ -375,7 +375,8 @@ void main() {
 
     expect(find.byKey(const Key('timeline-item-inside')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-outside')), findsOneWidget);
-    expect(find.text('فیلتر بازه زمانی'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-date-filter')), findsOneWidget);
+    expect(find.byKey(const Key('timeline-date-filter-active')), findsNothing);
   });
 
   testWidgets('date-only empty result uses filtered empty state', (tester) async {
