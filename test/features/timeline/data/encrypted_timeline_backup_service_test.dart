@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/data/encrypted_timeline_backup_service.dart';
 import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 
 void main() {
   late Directory tempDirectory;
@@ -36,6 +38,61 @@ void main() {
       ),
     );
   }
+
+  test('preserves subject, follow-up and taxonomy identities through encrypted restore', () async {
+    await repository.upsertProject(
+      const YadNegarProject(id: 'project-stable', title: 'پروژه پایدار', colorValue: 11),
+    );
+    await repository.upsertCategory(
+      const YadNegarCategory(id: 'category-stable', title: 'دسته پایدار', colorValue: 22),
+    );
+    await repository.upsertTag(
+      const YadNegarTag(id: 'tag-stable', title: 'برچسب پایدار', colorValue: 33),
+    );
+    await repository.upsert(
+      TimelineItem(
+        id: 'subject-stable',
+        type: TimelineItemType.note,
+        text: 'موضوع دارای روابط',
+        projectId: 'project-stable',
+        categoryId: 'category-stable',
+        tagIds: const <String>['tag-stable'],
+        createdAt: DateTime.utc(2026, 12, 6, 8),
+      ),
+    );
+    await repository.upsert(
+      TimelineItem(
+        id: 'follow-up-stable',
+        parentId: 'subject-stable',
+        type: TimelineItemType.activity,
+        text: 'پیگیری وابسته',
+        occurredAt: DateTime.utc(2026, 12, 6, 9),
+        createdAt: DateTime.utc(2026, 12, 6, 9),
+      ),
+    );
+
+    final encrypted = await service.encryptSnapshot(
+      await repository.readValidatedSnapshotBytes(),
+      password: 'correct-horse-battery',
+    );
+    final targetRepository = JsonFileTimelineRepository(
+      File('${tempDirectory.path}/all-entities-restored.json'),
+    );
+    await EncryptedTimelineBackupService(repository: targetRepository)
+        .restoreEncryptedSnapshot(encrypted, password: 'correct-horse-battery');
+
+    final restoredSubject = await targetRepository.findById('subject-stable');
+    final restoredFollowUp = await targetRepository.findById('follow-up-stable');
+    expect(restoredSubject, isNotNull);
+    expect(restoredSubject!.projectId, 'project-stable');
+    expect(restoredSubject.categoryId, 'category-stable');
+    expect(restoredSubject.tagIds, <String>['tag-stable']);
+    expect(restoredFollowUp, isNotNull);
+    expect(restoredFollowUp!.parentId, 'subject-stable');
+    expect((await targetRepository.listProjects()).single.id, 'project-stable');
+    expect((await targetRepository.listCategories()).single.id, 'category-stable');
+    expect((await targetRepository.listTags()).single.id, 'tag-stable');
+  });
 
   test('round trips an existing validated snapshot with a password', () async {
     await seed();
