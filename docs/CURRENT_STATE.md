@@ -127,3 +127,11 @@ Closed as non-canonical, not merged: #209, #210, #211, #213, #214, #217, #222, #
 - New candidate SHA is the commit above until this checkpoint update advances it. Fresh CI/Android evidence must run on the resulting latest SHA. No migration/schema behavior was weakened; no user data is transformed by this test-only correction.
 - Remaining highest-risk validation: full migration matrix and identity/reference-preserving encrypted backup/restore; then Android restart/reminder acceptance on a physical device. Production signing (Issue #185) and required-check enforcement (Issue #19) remain external release blockers.
 - No merge, production signing, release, or destructive branch cleanup performed.
+
+
+## Cross-entity restore acceptance checkpoint — 2026-12-06T15:56Z
+- Added a single end-to-end encrypted backup/restore regression covering stable IDs and links across Subject, child FollowUp, Project, Category and Tag.
+- The test verifies both the entity identities and the persisted relationship fields after decrypt + restore through the existing JsonFileTimelineRepository. It introduces no second repository, data store or schema change.
+- Test commit: `ea0f29fb4b6598da834cc3f6eafb3bc9bcaa8b52`.
+- Combined with the preceding migration fixture correction, the new candidate requires fresh Quality, UI Evidence and Android runs. Existing runs on earlier SHAs are historical only.
+- Product model remains Schema v11; no destructive migration or data rewrite was introduced.
