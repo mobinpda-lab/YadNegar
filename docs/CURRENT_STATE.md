@@ -273,3 +273,15 @@ Use the live PR #339 head as the canonical SHA after this checkpoint documentati
 1. Run Quality on the corrected test set and confirm the two concurrency regressions pass.
 2. Verify UI Evidence and Android Build on the same exact SHA; download/verify the debug APK artifact if the build succeeds.
 3. Continue the unified acceptance matrix; physical-device notification/restart/restore acceptance, required checks, production signing and release proof remain separate blockers.
+
+
+## Owner UX direction — full-app unified TimeJot-inspired UI (2026-12-06)
+- Owner decision D-020 is APPROVED: TimeJot is now the visual and interaction reference for the entire YadNegar application, not only Home.
+- Authoritative specification: `docs/product/TIMEJOT_INSPIRED_FULL_APP_DESIGN_SYSTEM.md`.
+- Scope includes Home/موضوعات, subject detail, follow-up history, add/edit follow-up, Timeline, search/filters, projects/categories/tags, reminders, next action, medication history, More/settings, backup/restore, reports/export, and all dialogs/sheets/loading/empty/error/success states.
+- The supplied TimeJot Add Entry screenshot is the reference for a focused follow-up-entry flow: parent subject context, grouped date/time, prominent note, clear Save/Cancel and optional attachment only if real persistence is approved and supported.
+- All screens must share Persian RTL, Jalali/Persian date-time presentation, typography, spacing, colors, iconography, reusable surfaces/controls, and consistent light/dark behavior.
+- D-006/D-007 remain binding: exactly three bottom destinations (موضوعات، خط زمانی، بیشتر); date filtering remains inside Timeline. No separate Calendar tab.
+- No branding/assets copying, fake attachment controls, duplicate repositories, schema changes for visual-only work, or parallel UI rebuilds.
+- Next implementation sequence: inventory all routes and shared widgets; audit current theme/components; define common tokens/primitives; migrate existing screens in vertical slices; add cross-screen widget/accessibility regression tests; run exact-SHA Quality, UI Evidence and Android Build.
+- This is an approved design direction and governance checkpoint, NOT a claim that the full UI has already been implemented. PR #339 remains the only official integration route.
