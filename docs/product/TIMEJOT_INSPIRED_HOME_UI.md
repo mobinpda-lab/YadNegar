@@ -133,3 +133,12 @@ Events and Timeline are the two central destinations for the TimeJot-inspired ex
 ## Current Calendar implementation boundary
 
 Repository inspection of the current UI wiring found that the bottom-navigation destination labeled «تقویم» currently opens the existing tools hub (TimelineToolsHub), which exposes the legacy Timeline screen and its date-range filtering; it is not currently a dedicated month-grid calendar screen. Preserve this destination and all existing date-range functionality. Do not claim a standalone calendar view is implemented until a real calendar screen is added and tested. A dedicated calendar/agenda experience can be built as a separate enhancement using the canonical timeline repository; it must not replace Events or Timeline.
+
+
+## Owner decision — date filtering replaces the separate Calendar destination
+
+The product owner clarified that the required Calendar capability is filtering tasks/follow-ups by date, not a standalone calendar destination. Therefore the bottom navigation has exactly three destinations: **Events**, **Timeline**, and **More**. The former Calendar destination is removed from the bottom navigation; this does not remove date filtering or other tools.
+
+The global Timeline screen owns date filtering. Put a compact filter icon button immediately beside the Timeline search field. Tapping it opens the existing Persian date-range picker. The selected range is shown as a compact removable chip, and the date filter combines with text search and type filters. It filters actual timeline records by their canonical `timelineAt` timestamp, inclusive of the selected end date, without changing stored data. Keep the existing clear action so the date range can be removed without clearing the search text.
+
+The More destination continues to expose existing tools, taxonomy management, backup/restore and other secondary actions. Do not retain a redundant Calendar tab solely to access date filters. Acceptance requires a three-destination bottom bar, date-filter icon beside search, combined text+date filtering, clear-date behavior, Persian date selection, and preservation of the mandatory «بسم الله الرحمن الرحیم» mark.
