@@ -8,7 +8,7 @@ Owner: Mobin
 - main SHA: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`
 - Canonical consolidation branch created from the latest TimeJot UI candidate: `canonical-development`
 - Initial canonical branch SHA: `2551efb10db6587fd563bfc638cc6bbfd4930b90`
-- Current canonical branch SHA at checkpoint authoring: `d9b15fb595fc35e7026b3e2ba3d136d111e1d59d`
+- Current canonical candidate before this checkpoint commit: `29951651da78bdccf505d5aecf10ef19692feaf5` (the commit updating this file advances the branch; always refresh PR #339 HEAD before relying on this value).
 - Sole official PR to main: [#339](https://github.com/mobinpda-lab/YadNegar/pull/339), open draft; latest base main SHA `bc97f20525d56dfadd5bb17914b728c11d3fdc30`.
 - The source commit is PR #332 head. Its full change set is preserved as the canonical branch starting point. PR #332 was closed as superseded after creating official PR #339; no code was discarded.
 - Main was not modified by this consolidation checkpoint.
@@ -24,9 +24,9 @@ Owner: Mobin
 
 ## Exact-head workflow evidence — PR #332 candidate
 Candidate SHA: `2551efb10db6587fd563bfc638cc6bbfd4930b90`
-- Quality run #47653335564 on canonical head `d9b15fb595fc35e7026b3e2ba3d136d111e1d59d`: Analyze and dependency vulnerability scan passed; full Flutter Test still in progress; NOT PASS yet.
-- Android Build run #47653335507 on canonical head `d9b15fb595fc35e7026b3e2ba3d136d111e1d59d`: debug APK build in progress; release candidate and artifact verification pending; NOT PASS yet.
-- UI Evidence run #47653335505 on canonical head `d9b15fb595fc35e7026b3e2ba3d136d111e1d59d`: success; this evidence applies only to the stated SHA.
+- Latest candidate before this checkpoint commit `29951651da78bdccf505d5aecf10ef19692feaf5`: Quality run #47653539773 is pending; previous candidate run #47653335564 was still testing. Final acceptance must use a fresh run on the latest PR #339 HEAD.
+- Latest candidate before this checkpoint commit `29951651da78bdccf505d5aecf10ef19692feaf5`: Android Build run #47653539752 is pending; previous candidate run #47653335507 was still building. Final acceptance must use a fresh run on the latest PR #339 HEAD.
+- Latest candidate before this checkpoint commit `29951651da78bdccf505d5aecf10ef19692feaf5`: UI Evidence run #47653539788 is queued; previous candidate run #47653335505 succeeded but is stale after subsequent commits.
 No exact-head final acceptance is claimed.
 
 ## Consolidation PR state
