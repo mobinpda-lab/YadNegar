@@ -141,6 +141,14 @@ void main() {
     );
 
     final repository = JsonFileTimelineRepository(file);
+    await repository.upsert(
+      TimelineItem(
+        id: 'subject-1',
+        type: TimelineItemType.note,
+        text: 'موضوع دارو',
+        createdAt: scheduled,
+      ),
+    );
     await repository.upsert(item);
     final reopened = JsonFileTimelineRepository(file);
     final restored = await reopened.findById(item.id);
