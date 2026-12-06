@@ -1,9 +1,12 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 
 void main() {
   late Directory tempDirectory;
@@ -267,6 +270,266 @@ void main() {
       items.map((item) => item.id),
       <String>['occurred-later', 'created-later'],
     );
+  });
+
+  test('rejects a follow-up whose parent subject does not exist', () async {
+    await expectLater(
+      repository.upsert(
+        TimelineItem(
+          id: 'orphan-follow-up',
+          parentId: 'missing-subject',
+          type: TimelineItemType.activity,
+          text: 'پیگیری بدون موضوع',
+          createdAt: DateTime.utc(2026, 8, 26, 11),
+        ),
+      ),
+      throwsA(isA<MissingFollowUpParentReferenceException>()),
+    );
+
+    expect(await storageFile.exists(), isFalse);
+  });
+
+  test('prevents a tracked subject with follow-ups from becoming a follow-up', () async {
+    await repository.upsert(
+      TimelineItem(
+        id: 'subject-1',
+        type: TimelineItemType.note,
+        text: 'موضوع والد',
+        createdAt: DateTime.utc(2026, 8, 26, 10),
+      ),
+    );
+    await repository.upsert(
+      TimelineItem(
+        id: 'follow-up-1',
+        parentId: 'subject-1',
+        type: TimelineItemType.activity,
+        text: 'پیگیری وابسته',
+        createdAt: DateTime.utc(2026, 8, 26, 11),
+      ),
+    );
+
+    await expectLater(
+      repository.upsert(
+        TimelineItem(
+          id: 'subject-1',
+          parentId: 'other-subject',
+          type: TimelineItemType.activity,
+          text: 'تبدیل نامعتبر',
+          createdAt: DateTime.utc(2026, 8, 26, 10),
+        ),
+      ),
+      throwsA(isA<TrackedSubjectCannotBecomeFollowUpException>()),
+    );
+
+    final items = await repository.listNewestFirst();
+    expect(items.map((item) => item.id).toSet(), <String>{'subject-1', 'follow-up-1'});
+    expect((await repository.findById('follow-up-1'))?.parentId, 'subject-1');
+  });
+
+  test('rejects nested follow-ups instead of creating an invalid parent chain', () async {
+    await repository.upsert(
+      TimelineItem(
+        id: 'subject-1',
+        type: TimelineItemType.note,
+        text: 'موضوع',
+        createdAt: DateTime.utc(2026, 8, 26, 10),
+      ),
+    );
+    await repository.upsert(
+      TimelineItem(
+        id: 'follow-up-1',
+        parentId: 'subject-1',
+        type: TimelineItemType.activity,
+        text: 'پیگیری',
+        createdAt: DateTime.utc(2026, 8, 26, 11),
+      ),
+    );
+
+    await expectLater(
+      repository.upsert(
+        TimelineItem(
+          id: 'nested-follow-up',
+          parentId: 'follow-up-1',
+          type: TimelineItemType.activity,
+          text: 'پیگیری تو در تو',
+          createdAt: DateTime.utc(2026, 8, 26, 12),
+        ),
+      ),
+      throwsA(isA<MissingFollowUpParentReferenceException>()),
+    );
+
+    final items = await repository.listNewestFirst();
+    expect(items.map((item) => item.id).toSet(), <String>{'subject-1', 'follow-up-1'});
+  });
+
+  test('rejects missing project, category and tag references on new root writes', () async {
+    await expectLater(
+      repository.upsert(
+        TimelineItem(
+          id: 'missing-project',
+          type: TimelineItemType.note,
+          text: 'پروژه ناموجود',
+          projectId: 'project-x',
+          createdAt: DateTime.utc(2026, 8, 26, 10),
+        ),
+      ),
+      throwsA(isA<MissingProjectReferenceException>()),
+    );
+    await expectLater(
+      repository.upsert(
+        TimelineItem(
+          id: 'missing-category',
+          type: TimelineItemType.note,
+          text: 'دسته ناموجود',
+          categoryId: 'category-x',
+          createdAt: DateTime.utc(2026, 8, 26, 10),
+        ),
+      ),
+      throwsA(isA<MissingCategoryReferenceException>()),
+    );
+    await expectLater(
+      repository.upsert(
+        TimelineItem(
+          id: 'missing-tag',
+          type: TimelineItemType.note,
+          text: 'برچسب ناموجود',
+          tagIds: const <String>['tag-x'],
+          createdAt: DateTime.utc(2026, 8, 26, 10),
+        ),
+      ),
+      throwsA(isA<MissingTagReferenceException>()),
+    );
+
+    expect(await storageFile.exists(), isFalse);
+  });
+
+  test('rejects follow-up-only fields on a follow-up before persistence', () async {
+    await repository.upsert(
+      TimelineItem(
+        id: 'subject-1',
+        type: TimelineItemType.note,
+        text: 'موضوع',
+        createdAt: DateTime.utc(2026, 8, 26, 10),
+      ),
+    );
+
+    await expectLater(
+      repository.upsert(
+        TimelineItem(
+          id: 'follow-up-invalid',
+          parentId: 'subject-1',
+          projectId: 'project-x',
+          type: TimelineItemType.activity,
+          text: 'پیگیری نامعتبر',
+          createdAt: DateTime.utc(2026, 8, 26, 11),
+        ),
+      ),
+      throwsFormatException,
+    );
+
+    expect(await repository.findById('follow-up-invalid'), isNull);
+  });
+
+  test('rejects duplicate medication history ids before persistence', () async {
+    final consumedAt = DateTime.utc(2026, 8, 26, 11);
+    final record = MedicationConsumptionRecord(
+      id: 'dose-1',
+      actualTakenAt: consumedAt,
+      medicationName: 'دارو',
+    );
+
+    await expectLater(
+      repository.upsert(
+        TimelineItem(
+          id: 'medication-1',
+          type: TimelineItemType.activity,
+          text: 'یادآور مصرف',
+          createdAt: DateTime.utc(2026, 8, 26, 10),
+          medicationConsumptionHistory: <MedicationConsumptionRecord>[
+            record,
+            record,
+          ],
+          actualTakenAt: consumedAt,
+        ),
+      ),
+      throwsFormatException,
+    );
+
+    expect(await repository.findById('medication-1'), isNull);
+  });
+
+  test('accepts root references only when their canonical entities exist', () async {
+    await repository.upsertProject(
+      const YadNegarProject(id: 'project-1', title: 'پروژه', colorValue: 1),
+    );
+    await repository.upsertCategory(
+      const YadNegarCategory(id: 'category-1', title: 'دسته', colorValue: 2),
+    );
+    await repository.upsertTag(
+      const YadNegarTag(id: 'tag-1', title: 'برچسب', colorValue: 3),
+    );
+    await repository.upsert(
+      TimelineItem(
+        id: 'subject-1',
+        type: TimelineItemType.note,
+        text: 'موضوع معتبر',
+        projectId: 'project-1',
+        categoryId: 'category-1',
+        tagIds: const <String>['tag-1'],
+        createdAt: DateTime.utc(2026, 8, 26, 10),
+      ),
+    );
+
+    final stored = await repository.findById('subject-1');
+    expect(stored?.projectId, 'project-1');
+    expect(stored?.categoryId, 'category-1');
+    expect(stored?.tagIds, <String>['tag-1']);
+  });
+
+  test('rejects a backup with dangling relationships without replacing current data', () async {
+    await repository.upsert(buildItem(text: 'داده فعلی'));
+    final invalidBackup = <String, Object?>{
+      'schemaVersion': JsonFileTimelineRepository.schemaVersion,
+      'projects': <Object?>[],
+      'categories': <Object?>[],
+      'tags': <Object?>[],
+      'items': <Object?>[
+        <String, Object?>{
+          'id': 'orphan-follow-up',
+          'type': 'activity',
+          'text': 'پیگیری یتیم',
+          'description': null,
+          'projectId': null,
+          'categoryId': null,
+          'tagIds': <String>[],
+          'nextActionAt': null,
+          'createdAt': '2026-08-26T11:00:00.000Z',
+          'parentId': 'missing-subject',
+          'occurredAt': null,
+          'reminderAt': null,
+          'reminderRecurrence': 'none',
+          'reminderKind': 'standard',
+          'medicationName': null,
+          'medicationAmount': null,
+          'medicationUnit': null,
+          'medicationIntervalMs': null,
+          'scheduledAt': null,
+          'actualTakenAt': null,
+          'medicationConsumptionHistory': <Object?>[],
+          'followUpStatus': 'open',
+        },
+      ],
+    };
+
+    await expectLater(
+      repository.restoreValidatedSnapshotBytes(
+        utf8.encode(jsonEncode(invalidBackup)),
+      ),
+      throwsA(isA<MissingFollowUpParentReferenceException>()),
+    );
+
+    final current = await repository.findById('note-1');
+    expect(current?.text, 'داده فعلی');
   });
 
   test('fails fast for an unsupported storage schema version', () async {

@@ -176,6 +176,7 @@ void main() {
     final firstTaken = DateTime.utc(2026, 12, 4, 8, 15);
     final secondScheduled = DateTime.utc(2026, 12, 4, 14, 15);
     final secondTaken = DateTime.utc(2026, 12, 4, 14, 20);
+    await seed();
     await repository.upsert(
       TimelineItem(
         id: 'medication-1',

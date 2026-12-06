@@ -32,6 +32,31 @@ class DuplicateTagIdException extends FormatException {
   DuplicateTagIdException(String id) : super('Duplicate Tag id: $id.');
 }
 
+class MissingFollowUpParentReferenceException extends FormatException {
+  MissingFollowUpParentReferenceException(String id)
+      : super('FollowUp parent must reference an existing tracked subject: $id.');
+}
+
+class MissingProjectReferenceException extends FormatException {
+  MissingProjectReferenceException(String id)
+      : super('Tracked subject references a missing Project: $id.');
+}
+
+class MissingCategoryReferenceException extends FormatException {
+  MissingCategoryReferenceException(String id)
+      : super('Tracked subject references a missing Category: $id.');
+}
+
+class MissingTagReferenceException extends FormatException {
+  MissingTagReferenceException(String id)
+      : super('Tracked subject references a missing Tag: $id.');
+}
+
+class TrackedSubjectCannotBecomeFollowUpException extends FormatException {
+  TrackedSubjectCannotBecomeFollowUpException(String id)
+      : super('A Timeline item with existing FollowUps cannot become a FollowUp: $id.');
+}
+
 class JsonFileTimelineRepository
     implements TimelineRepository, ProjectRepository, TaxonomyRepository {
   JsonFileTimelineRepository(this.file);
@@ -57,6 +82,18 @@ class JsonFileTimelineRepository
   @override
   Future<void> upsert(TimelineItem item) async {
     final storage = await _readStorage();
+    TimelineItem? existing;
+    for (final candidate in storage.items) {
+      if (candidate.id == item.id) {
+        existing = candidate;
+        break;
+      }
+    }
+    if (item.isFollowUp &&
+        storage.items.any((candidate) => candidate.parentId == item.id)) {
+      throw TrackedSubjectCannotBecomeFollowUpException(item.id);
+    }
+    _validateItemReferences(item, storage, existing: existing);
     final items = List<TimelineItem>.of(storage.items);
     final existingIndex = items.indexWhere((candidate) => candidate.id == item.id);
     if (existingIndex == -1) {
@@ -253,6 +290,7 @@ class JsonFileTimelineRepository
     }
     final storage = _decodeStorage(raw);
     _validateUniqueIds(storage);
+    _validateRelationships(storage);
     final items = List<TimelineItem>.of(storage.items);
     _sortNewestFirst(items);
     await _writeStorage(storage.copyWith(items: items));
@@ -374,6 +412,120 @@ class JsonFileTimelineRepository
     );
     _validateUniqueIds(storage);
     return storage;
+  }
+
+  void _validateItemReferences(
+    TimelineItem item,
+    _TimelineStorage storage, {
+    TimelineItem? existing,
+  }) {
+    _validateItemShape(item);
+    if (item.parentId != null) {
+      final parentId = item.parentId!;
+      TimelineItem? parent;
+      for (final candidate in storage.items) {
+        if (candidate.id == parentId) {
+          parent = candidate;
+          break;
+        }
+      }
+      if ((parent == null || !parent.isTrackedSubject || parent.id == item.id) &&
+          existing?.parentId != parentId) {
+        throw MissingFollowUpParentReferenceException(parentId);
+      }
+      return;
+    }
+
+    if (item.projectId != null &&
+        !storage.projects.any((project) => project.id == item.projectId) &&
+        existing?.projectId != item.projectId) {
+      throw MissingProjectReferenceException(item.projectId!);
+    }
+    if (item.categoryId != null &&
+        !storage.categories.any((category) => category.id == item.categoryId) &&
+        existing?.categoryId != item.categoryId) {
+      throw MissingCategoryReferenceException(item.categoryId!);
+    }
+    for (final tagId in item.tagIds) {
+      if (!storage.tags.any((tag) => tag.id == tagId) &&
+          !(existing?.tagIds.contains(tagId) ?? false)) {
+        throw MissingTagReferenceException(tagId);
+      }
+    }
+  }
+
+  void _validateItemShape(TimelineItem item) {
+    if (item.id.isEmpty || item.text.isEmpty) {
+      throw const FormatException('Timeline item id and text must be non-empty.');
+    }
+    if (item.isFollowUp) {
+      if (item.projectId != null ||
+          item.categoryId != null ||
+          item.tagIds.isNotEmpty ||
+          item.nextActionAt != null) {
+        throw const FormatException(
+          'FollowUps cannot own project, category, tags or next-action fields.',
+        );
+      }
+    } else if (item.followUpStatus != TimelineFollowUpStatus.open) {
+      throw const FormatException(
+        'Tracked subjects cannot own a follow-up status.',
+      );
+    }
+
+    final seenTagIds = <String>{};
+    for (final tagId in item.tagIds) {
+      if (tagId.isEmpty || !seenTagIds.add(tagId)) {
+        throw const FormatException(
+          'Tracked subject tag references must be non-empty and unique.',
+        );
+      }
+    }
+
+    if (item.medicationAmount != null &&
+        (!item.medicationAmount!.isFinite || item.medicationAmount! <= 0)) {
+      throw const FormatException(
+        'Medication amount must be positive when provided.',
+      );
+    }
+    if (item.medicationInterval != null &&
+        item.medicationInterval!.inMilliseconds <= 0) {
+      throw const FormatException(
+        'Medication interval must be positive when provided.',
+      );
+    }
+
+    final seenConsumptionIds = <String>{};
+    for (final record in item.medicationConsumptionHistory) {
+      if (record.id.isEmpty || !seenConsumptionIds.add(record.id)) {
+        throw const FormatException(
+          'Medication consumption record ids must be non-empty and unique.',
+        );
+      }
+      if (record.medicationName.isEmpty) {
+        throw const FormatException(
+          'Medication consumption name must be non-empty.',
+        );
+      }
+      if (record.medicationAmount != null &&
+          (!record.medicationAmount!.isFinite ||
+              record.medicationAmount! <= 0)) {
+        throw const FormatException(
+          'Medication consumption amount must be positive when provided.',
+        );
+      }
+      if (record.medicationUnit != null && record.medicationUnit!.isEmpty) {
+        throw const FormatException(
+          'Medication consumption unit must be non-empty when provided.',
+        );
+      }
+    }
+  }
+
+  void _validateRelationships(_TimelineStorage storage) {
+    for (final item in storage.items) {
+      _validateItemReferences(item, storage);
+    }
   }
 
   void _validateUniqueIds(_TimelineStorage storage) {
