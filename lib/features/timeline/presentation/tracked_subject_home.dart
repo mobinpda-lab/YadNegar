@@ -782,7 +782,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     },
                   ),
                   const Divider(height: 12),
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.fromLTRB(12, 4, 12, 4),
                     child: Text('اقدام بعدی', style: TextStyle(color: _muted, fontWeight: FontWeight.w700)),
                   ),
@@ -815,7 +815,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     ),
                   if (_projects.isNotEmpty) ...[
                     const Divider(height: 12),
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.fromLTRB(12, 4, 12, 4),
                       child: Text('پروژه', style: TextStyle(color: _muted, fontWeight: FontWeight.w700)),
                     ),
@@ -852,7 +852,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   ],
                   if (_categories.isNotEmpty) ...[
                     const Divider(height: 12),
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.fromLTRB(12, 4, 12, 4),
                       child: Text('دسته‌بندی', style: TextStyle(color: _muted, fontWeight: FontWeight.w700)),
                     ),
@@ -889,7 +889,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   ],
                   if (_tags.isNotEmpty) ...[
                     const Divider(height: 12),
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.fromLTRB(12, 4, 12, 4),
                       child: Text('برچسب', style: TextStyle(color: _muted, fontWeight: FontWeight.w700)),
                     ),
@@ -1088,7 +1088,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(bottom: 6),
             child: Center(
               child: Text(
@@ -1251,7 +1251,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         color: const Color(0xFFE6E4FF),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.add_comment_outlined, color: _primary),
@@ -1370,7 +1370,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     ),
                     const SizedBox(height: 7),
                     if (latest == null)
-                      const Text(
+                      Text(
                         'هنوز پیگیری ثبت نشده است',
                         key: Key('tracked-subject-no-follow-up'),
                         style: TextStyle(color: _muted, fontSize: 12.5),
@@ -1452,7 +1452,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     return Container(
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(20)),
-      child: const Column(
+      child: Column(
         children: [
           Icon(Icons.add_task_rounded, color: _primary, size: 42),
           SizedBox(height: 12),
@@ -1476,7 +1476,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(20)),
-      child: const Text(
+      child: Text(
         'موردی مطابق جستجو/فیلتر پیدا نشد.',
         key: Key('tracked-subject-search-empty'),
         textAlign: TextAlign.center,
