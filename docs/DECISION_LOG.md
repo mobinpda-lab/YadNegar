@@ -1,5 +1,5 @@
 # YadNegar — Decision Log
-Last reconciled: 2026-12-06
+Last reconciled: 2026-12-07
 Owner: Mobin
 
 This is the only authoritative decision register. New decisions are appended; do not rewrite history. A newer explicit Owner decision supersedes an older conflicting decision and must mark it SUPERSEDED.
@@ -39,3 +39,5 @@ This is the only authoritative decision register. New decisions are appended; do
 3. Whether/when typed numeric variables per subject/entry are required, including units, validation and chart semantics.
 4. Whether medication reminder end-to-end scheduling/restart/restore is accepted on physical Android devices (Issue #224 and Acceptance Matrix).
 5. Whether Android production signing credentials are configured by the Owner in GitHub Secrets (Issue #185); never request secret values in chat.
+
+| D-021 | 2026-12-07 | Vazirmatn is the only global/default UI font | APPROVED / BINDING / NON-CHANGEABLE WITHOUT EXPLICIT OWNER ORDER | Every Flutter UI surface must use the bundled Vazirmatn family. VazirHarf, IRANSansX, system/device fonts and silent fallbacks are prohibited. The Theme API must not accept a caller-selected font. Any change requires an explicit direct instruction from the Owner. Protect the rule with tests. |

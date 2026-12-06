@@ -1,20 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/theme/app_fonts.dart';
 
 /// The shared semantic design system for every YadNegar screen.
 /// Feature screens should use Theme.of(context), not local page palettes.
 abstract final class YadNegarTheme {
   static const Color _seed = Color(0xFF5B4BDB);
 
-  static ThemeData light({required String fontFamily}) =>
-      _build(fontFamily: fontFamily, brightness: Brightness.light);
+  static ThemeData light() => _build(brightness: Brightness.light);
 
-  static ThemeData dark({required String fontFamily}) =>
-      _build(fontFamily: fontFamily, brightness: Brightness.dark);
+  static ThemeData dark() => _build(brightness: Brightness.dark);
 
-  static ThemeData _build({
-    required String fontFamily,
-    required Brightness brightness,
-  }) {
+  static ThemeData _build({required Brightness brightness}) {
+    // Deliberately not configurable: D-021 requires Vazirmatn everywhere.
     final scheme = ColorScheme.fromSeed(
       seedColor: _seed,
       brightness: brightness,
@@ -26,13 +23,13 @@ abstract final class YadNegarTheme {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
-      fontFamily: fontFamily,
+      fontFamily: AppFonts.vazirmatnFamily,
       scaffoldBackgroundColor: scheme.surface,
       canvasColor: scheme.surface,
       dividerColor: outline,
       visualDensity: VisualDensity.standard,
       textTheme: Typography.material2021().black.apply(
-        fontFamily: fontFamily,
+        fontFamily: AppFonts.vazirmatnFamily,
         bodyColor: scheme.onSurface,
         displayColor: scheme.onSurface,
       ),
@@ -43,7 +40,7 @@ abstract final class YadNegarTheme {
         elevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          fontFamily: fontFamily,
+          fontFamily: AppFonts.vazirmatnFamily,
           color: scheme.onSurface,
           fontSize: 18,
           fontWeight: FontWeight.w700,
@@ -86,7 +83,7 @@ abstract final class YadNegarTheme {
         style: FilledButton.styleFrom(
           minimumSize: const Size(44, 44),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          textStyle: TextStyle(fontFamily: fontFamily, fontWeight: FontWeight.w600),
+          textStyle: TextStyle(fontFamily: AppFonts.vazirmatnFamily, fontWeight: FontWeight.w600),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -94,13 +91,13 @@ abstract final class YadNegarTheme {
           minimumSize: const Size(44, 44),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           side: BorderSide(color: outline),
-          textStyle: TextStyle(fontFamily: fontFamily, fontWeight: FontWeight.w600),
+          textStyle: TextStyle(fontFamily: AppFonts.vazirmatnFamily, fontWeight: FontWeight.w600),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           minimumSize: const Size(44, 44),
-          textStyle: TextStyle(fontFamily: fontFamily, fontWeight: FontWeight.w600),
+          textStyle: TextStyle(fontFamily: AppFonts.vazirmatnFamily, fontWeight: FontWeight.w600),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
@@ -108,7 +105,7 @@ abstract final class YadNegarTheme {
         indicatorColor: scheme.secondaryContainer,
         elevation: 0,
         labelTextStyle: WidgetStatePropertyAll(
-          TextStyle(fontFamily: fontFamily, color: scheme.onSurfaceVariant, fontSize: 12),
+          TextStyle(fontFamily: AppFonts.vazirmatnFamily, color: scheme.onSurfaceVariant, fontSize: 12),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
@@ -128,7 +125,7 @@ abstract final class YadNegarTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: scheme.inverseSurface,
-        contentTextStyle: TextStyle(fontFamily: fontFamily, color: scheme.onInverseSurface),
+        contentTextStyle: TextStyle(fontFamily: AppFonts.vazirmatnFamily, color: scheme.onInverseSurface),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       dividerTheme: DividerThemeData(color: outline, thickness: 1, space: 1),

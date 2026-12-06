@@ -128,3 +128,13 @@ The screenshot supplied by the Owner on 2026-12-06 is a concrete interaction ref
 - Do not introduce a separate Calendar bottom destination; D-006/D-007 remain in force.
 - Do not add attachments or typed numeric variables until their product/data decisions are approved.
 - Do not declare the UI complete based only on Home screenshots; all existing sections are in scope.
+
+
+## 7. Binding typography law — D-021 (2026-12-07)
+- **Vazirmatn is the only global and default YadNegar UI font.** This rule is binding and must not change unless the Owner gives an explicit direct order.
+- Every screen, form, list, menu, navigation item, dialog, bottom sheet, snackbar, popup, validation message and empty/loading/error/success state must render with Vazirmatn.
+- VazirHarf, IRANSansX, platform/device defaults and silent font fallbacks are not permitted as substitutes for the Flutter UI.
+- The application Theme must not expose a caller-controlled font-family parameter. Font registration, Theme, and regression tests must all enforce the same family.
+- The currently bundled weights are Regular 400, Medium 500, SemiBold 600 and Bold 700. Use the closest bundled weight; do not silently substitute another font.
+- PDF/export must continue using the bundled Vazirmatn assets. The UI font law does not permit weakening PDF RTL/font embedding.
+- See docs/DECISION_LOG.md D-021. A code change that violates D-021 is a release-blocking defect.

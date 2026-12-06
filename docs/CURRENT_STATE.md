@@ -325,3 +325,13 @@ Use the live PR #339 head as the canonical SHA after this checkpoint documentati
 - The editor remains a full-page route; no sheet conversion was made in this slice. This avoids changing Navigator result handling until a separate focused presentation change has equivalent regression coverage.
 - Exact-head workflows were subsequently observed running on this candidate: YadNegar CI #47696678008 (quality: in progress), UI Evidence #47696678095 (in progress), Android Build #47696677938 (in progress). These are not completed results; acceptance remains UNVERIFIED until all conclude and artifacts are inspected.
 - Next: add/extend widget tests for editor disposal-safe create/edit flows and medication reminder validation, then implement modal presentation in an isolated slice if behavior parity is demonstrated. Continue Timeline screen shared UI migration. A-26 remains PARTIAL.
+
+
+## Live continuation checkpoint — D-021 implementation batch started (2026-12-07)
+- Last validated pre-change source SHA: b375b71ee27cf647647a5e3f00b77778403d28a4.
+- Product rule D-021: Vazirmatn is the sole global/default Flutter UI font; no substitute or caller override without explicit Owner order.
+- Root cause confirmed: pubspec registered Vazirharf; AppFonts aliased Vazirmatn to Vazirharf; main selected licensed IRANSansX when assets were present; Theme accepted arbitrary fontFamily.
+- The bundled Vazirmatn Regular/Medium/SemiBold/Bold assets are present. This batch replaces the registered Flutter family, removes runtime font switching and makes Theme font selection non-configurable; adds strict theme regression tests.
+- This is a source-level correction, not yet accepted until exact-HEAD CI, UI Evidence and Android build/smoke pass. Device acceptance remains separate.
+- Next comprehensive batch after this gate: continue full-app TimeJot screen-family audit/migration (D-020/A-26), then data/backup/reminder device acceptance and release gates.
+- Never infer completion from historical green workflows; all evidence must match the new exact SHA.

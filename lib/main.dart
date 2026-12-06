@@ -42,7 +42,6 @@ import 'package:yadnegar/features/timeline/presentation/timeline_tools_hub.dart'
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_pdf_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/widget_task_router.dart';
-import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/theme/app_theme.dart';
 
 final Random _secureRandom = Random.secure();
@@ -67,7 +66,6 @@ Future<void> main() async {
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),
     ),
   );
-  final hasLicensedIranSansX = await AppFonts.loadLicensedIranSansX();
   final supportDirectory = await getApplicationSupportDirectory();
   final repository = JsonFileTimelineRepository(
     File('${supportDirectory.path}/timeline.json'),
@@ -340,9 +338,6 @@ Future<void> main() async {
         printPdf: printTrackedSubjectPdf,
         loadSubjects: loadSubjects.load,
         child: YadNegarApp(
-          fontFamily: hasLicensedIranSansX
-              ? AppFonts.iranSansXFamily
-              : AppFonts.vazirmatnFamily,
           home: TimelineBackupScope(
             backupAction: () async {
               final temporaryDirectory = await getTemporaryDirectory();
@@ -478,10 +473,8 @@ class YadNegarApp extends StatelessWidget {
   const YadNegarApp({
     super.key,
     this.home = const TimelineScreen(),
-    this.fontFamily = AppFonts.vazirmatnFamily,
   });
   final Widget home;
-  final String fontFamily;
 
   @override
   Widget build(BuildContext context) {
@@ -490,8 +483,8 @@ class YadNegarApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'یادنگار',
       locale: const Locale('fa'),
-      theme: YadNegarTheme.light(fontFamily: fontFamily),
-      darkTheme: YadNegarTheme.dark(fontFamily: fontFamily),
+      theme: YadNegarTheme.light(),
+      darkTheme: YadNegarTheme.dark(),
       themeMode: ThemeMode.system,
       builder: (context, child) => Directionality(
         textDirection: TextDirection.rtl,

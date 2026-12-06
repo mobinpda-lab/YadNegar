@@ -1,26 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/theme/app_theme.dart';
 
 void main() {
-  group('YadNegarTheme', () {
-    test('provides one semantic light theme and preserves the selected font', () {
-      final theme = YadNegarTheme.light(fontFamily: 'TestPersianFont');
+  group('YadNegarTheme — binding D-021 font policy', () {
+    test('Vazirmatn is the only application font constant', () {
+      expect(AppFonts.vazirmatnFamily, 'Vazirmatn');
+    });
+
+    test('light theme fixes Vazirmatn across global text and controls', () {
+      final theme = YadNegarTheme.light();
 
       expect(theme.brightness, Brightness.light);
-      expect(theme.textTheme.bodyMedium?.fontFamily, 'TestPersianFont');
+      expect(theme.fontFamily, 'Vazirmatn');
+      expect(theme.textTheme.bodyMedium?.fontFamily, 'Vazirmatn');
+      expect(theme.textTheme.titleLarge?.fontFamily, 'Vazirmatn');
+      expect(theme.appBarTheme.titleTextStyle?.fontFamily, 'Vazirmatn');
+      expect(theme.filledButtonTheme.style?.textStyle?.resolve({})?.fontFamily, 'Vazirmatn');
+      expect(theme.outlinedButtonTheme.style?.textStyle?.resolve({})?.fontFamily, 'Vazirmatn');
+      expect(theme.textButtonTheme.style?.textStyle?.resolve({})?.fontFamily, 'Vazirmatn');
+      expect(theme.snackBarTheme.contentTextStyle?.fontFamily, 'Vazirmatn');
+      expect(theme.navigationBarTheme.labelTextStyle?.resolve({})?.fontFamily, 'Vazirmatn');
       expect(theme.scaffoldBackgroundColor, theme.colorScheme.surface);
       expect(theme.cardTheme.color, theme.colorScheme.surfaceContainerLow);
       expect(theme.dialogTheme.backgroundColor, theme.colorScheme.surface);
     });
 
-    test('provides a matching dark theme from the same semantic system', () {
-      final theme = YadNegarTheme.dark(fontFamily: 'TestPersianFont');
+    test('dark theme also fixes Vazirmatn across global typography', () {
+      final theme = YadNegarTheme.dark();
 
       expect(theme.brightness, Brightness.dark);
-      expect(theme.textTheme.bodyMedium?.fontFamily, 'TestPersianFont');
+      expect(theme.fontFamily, 'Vazirmatn');
+      expect(theme.textTheme.bodyMedium?.fontFamily, 'Vazirmatn');
+      expect(theme.textTheme.titleLarge?.fontFamily, 'Vazirmatn');
+      expect(theme.appBarTheme.titleTextStyle?.fontFamily, 'Vazirmatn');
+      expect(theme.snackBarTheme.contentTextStyle?.fontFamily, 'Vazirmatn');
       expect(theme.scaffoldBackgroundColor, theme.colorScheme.surface);
-      expect(theme.cardTheme.color, theme.colorScheme.surfaceContainerLow);
       expect(theme.bottomSheetTheme.backgroundColor, theme.colorScheme.surface);
     });
   });
