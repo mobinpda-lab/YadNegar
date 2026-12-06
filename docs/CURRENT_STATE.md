@@ -115,3 +115,15 @@ Closed as non-canonical, not merged: #209, #210, #211, #213, #214, #217, #222, #
 - Latest UX change remains the compact Events home spacing and 320px list-position regression assertion. No feature removal or data-model rewrite was made in this cycle.
 - Current top delivery gates: exact-head full test result; Android debug and release-candidate artifact verification; emulator/physical-device recovery acceptance; owner-configured production signing (Issue #185); required CI checks (Issue #19); calendar-sync product contract (Issue #292); safe legacy-branch audit.
 - No merge, release, or destructive branch cleanup performed.
+
+
+## Data-integrity execution checkpoint — 2026-12-06T15:54Z
+- Latest source baseline before this checkpoint: `c7f0230cf6c41d56e5988ec5d01e8d7dfd71c7bc`; official PR #339 remains the only open integration route and remains Draft.
+- Fresh exact-head evidence on that baseline: UI Evidence run #47669226013 SUCCESS; Quality run #47669225904 reached Analyze SUCCESS and was still executing full Flutter tests; Android Build run #47669225947 completed toolchain/dependency setup and was still building the debug APK. These runs are no longer exact-head evidence after the following test-fixture commit.
+- Source audit confirmed the canonical entity model: Tracked Subject / root TimelineItem; FollowUp as child TimelineItem via parentId; Project; Category; Tag; Reminder metadata; Next Action; medication consumption records/history. There is no separate Entry database. Per-entry photos and typed numeric variables are not implemented and remain future scope. Native calendar sync is not verified/approved.
+- Root data validation now applies to primary, staged, backup and explicit restore snapshots; it enforces unique IDs and parent/project/category/tag relationships. Schema remains v11.
+- A real test-fixture defect was found: the Schema v10 medication migration test created a medication FollowUp pointing to `subject-1` but omitted the parent subject. This fixture became invalid when ordinary reads were hardened to validate relationships. Fixed the fixture by adding a valid parent subject while preserving the original v10 medication fields and migration assertions.
+- Fixture correction commit: `3fcfb6b25e0a0ac499fd5373697bbd1b24bf00e9`.
+- New candidate SHA is the commit above until this checkpoint update advances it. Fresh CI/Android evidence must run on the resulting latest SHA. No migration/schema behavior was weakened; no user data is transformed by this test-only correction.
+- Remaining highest-risk validation: full migration matrix and identity/reference-preserving encrypted backup/restore; then Android restart/reminder acceptance on a physical device. Production signing (Issue #185) and required-check enforcement (Issue #19) remain external release blockers.
+- No merge, production signing, release, or destructive branch cleanup performed.
