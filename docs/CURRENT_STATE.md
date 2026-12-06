@@ -362,3 +362,12 @@ Use the live PR #339 head as the canonical SHA after this checkpoint documentati
 - Next: obtain exact-SHA Quality, UI Evidence and Android Build results; add/verify default Jalali picker widget coverage if existing tests do not exercise default paths; then continue Timeline visual/interaction migration and full-app D-020.
 
 **Checkpoint: SOURCE FIX COMMITTED; TEST/BUILD EVIDENCE PENDING; PRODUCT PARTIAL; MERGE BLOCKED; RELEASE NOT AUTHORIZED.**
+
+## Taxonomy dialog lifecycle correction — 2026-12-07
+- Latest source fix: `30f04ce680ba81eac72562006920c93ea2a07d7e` — `fix(taxonomy): dispose draft controller after dialog`.
+- Root cause: `TaxonomyManagementScreen._draftDialog` allocated a `TextEditingController` for category/tag create/edit dialogs but never disposed it after the dialog closed. Repeated open/cancel/edit cycles could retain controller resources for the lifetime of the screen.
+- Fix: await the dialog result inside `try/finally` and always dispose the controller, covering save, cancel and exceptional completion. Category/tag persistence and color selection are unchanged.
+- Exact-head workflows: Quality #911 and Android Build #553 are pending; UI Evidence #367 is in progress. No validation result is claimed yet.
+- Current compare: 175 commits ahead / 0 behind `main`. PR #339 remains the only official integration route, Draft/open/unmerged. No merge or release.
+
+**Checkpoint: TAXONOMY CONTROLLER LIFECYCLE FIX COMMITTED; EXACT-HEAD VALIDATION RUNNING; PRODUCT PARTIAL; MERGE/RELEASE BLOCKED.**
