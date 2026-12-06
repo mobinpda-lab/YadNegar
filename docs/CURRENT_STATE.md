@@ -8,7 +8,7 @@ Owner: Mobin
 - main SHA: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`
 - Canonical consolidation branch created from the latest TimeJot UI candidate: `canonical-development`
 - Initial canonical branch SHA: `2551efb10db6587fd563bfc638cc6bbfd4930b90`
-- Current canonical candidate before this checkpoint commit: `29951651da78bdccf505d5aecf10ef19692feaf5` (the commit updating this file advances the branch; always refresh PR #339 HEAD before relying on this value).
+- Canonical candidate at this checkpoint: `f3828bf496f234aa2a9ea93d10cd0ee80c4104bd` (this document update advances the branch; refresh PR #339 HEAD before relying on the next exact SHA).
 - Sole official PR to main: [#339](https://github.com/mobinpda-lab/YadNegar/pull/339), open draft; latest base main SHA `bc97f20525d56dfadd5bb17914b728c11d3fdc30`.
 - The source commit is PR #332 head. Its full change set is preserved as the canonical branch starting point. PR #332 was closed as superseded after creating official PR #339; no code was discarded.
 - Main was not modified by this consolidation checkpoint.
@@ -24,16 +24,16 @@ Owner: Mobin
 
 ## Exact-head workflow evidence — PR #332 candidate
 Candidate SHA: `2551efb10db6587fd563bfc638cc6bbfd4930b90`
-- Latest candidate before this checkpoint commit `29951651da78bdccf505d5aecf10ef19692feaf5`: Quality run #47653539773 is pending; previous candidate run #47653335564 was still testing. Final acceptance must use a fresh run on the latest PR #339 HEAD.
-- Latest candidate before this checkpoint commit `29951651da78bdccf505d5aecf10ef19692feaf5`: Android Build run #47653539752 is pending; previous candidate run #47653335507 was still building. Final acceptance must use a fresh run on the latest PR #339 HEAD.
-- Latest candidate before this checkpoint commit `29951651da78bdccf505d5aecf10ef19692feaf5`: UI Evidence run #47653539788 is queued; previous candidate run #47653335505 succeeded but is stale after subsequent commits.
+- Latest candidate before this checkpoint commit `29951651da78bdccf505d5aecf10ef19692feaf5`: Quality run #47655863997 on exact head `f3828bf496f234aa2a9ea93d10cd0ee80c4104bd`: SUCCESS (Analyze, dependency scan, full Flutter Test).
+- Latest candidate before this checkpoint commit `29951651da78bdccf505d5aecf10ef19692feaf5`: Android Build run #47655863973 on exact head `f3828bf496f234aa2a9ea93d10cd0ee80c4104bd`: APK build SUCCESS; debug artifact `15990268398`; release-mode candidate artifact `15990596918`; Android emulator smoke/recovery job `146103775039` was still running at checkpoint. Artifact signing is debug-key release mode, NOT production signed.
+- Latest candidate before this checkpoint commit `29951651da78bdccf505d5aecf10ef19692feaf5`: UI Evidence run #47655863962 on exact head `f3828bf496f234aa2a9ea93d10cd0ee80c4104bd`: SUCCESS.
 No exact-head final acceptance is claimed.
 
 ## Consolidation PR state
 - Official PR #339: `canonical-development` → `main`; draft and open. It is the only PR authorized to integrate product development into main.
 - PR #332: closed as superseded; canonical branch starts from its exact head.
 - PR #331 and #335: temporarily retargeted to `canonical-development` to transfer their unique CI and data-integrity changes. They are staging/consolidation inputs only and must be merged serially into canonical-development, then closed. They must never be merged to main independently.
-- PR #339 latest live state: `mergeable=true`, `mergeable_state=unstable`; draft remains open; do not infer acceptance while checks are running.
+- PR #339 latest live state before this checkpoint: `mergeable=true`, `mergeable_state=unstable`; draft remains open.
 
 ## Current product implementation carried into canonical branch
 - TimeJot-inspired minimal subject home.
@@ -84,3 +84,13 @@ When the user says «ادامه یادنگار», read this file and Canonical G
 
 ## PR retirement record
 Closed as non-canonical, not merged: #209, #210, #211, #213, #214, #217, #222, #223, #240, #242, #245, #283. Their branch refs and commit SHAs are retained pending audit; closure does not mean their code was integrated or accepted.
+
+
+## Latest execution details — 2026-12-06
+- Quality run #47655863997: SUCCESS on SHA f3828bf496f234aa2a9ea93d10cd0ee80c4104bd; full Flutter tests passed, including the corrected 320px Home test.
+- Android Build run #47655863973: build SUCCESS on same SHA; debug APK artifact 15990268398; release-mode candidate artifact 15990596918. This is explicitly debug-key signed and is not a production release.
+- Android smoke/recovery sub-job 146103775039: still RUNNING at checkpoint; no emulator recovery pass claimed yet.
+- UI Evidence run #47655863962: SUCCESS on same SHA.
+- Exact-SHA evidence is invalidated by this checkpoint commit; fresh workflows must pass on the resulting latest PR #339 HEAD.
+- PR #339 remains Draft; merge is blocked until latest SHA gates, device acceptance, branch hygiene and Owner approval are resolved.
+- Open PR inventory: only #339. Non-main/non-canonical branch refs remain 217 at last inventory; safe branch deletion not performed because provenance/unique commits need review and no delete operation is exposed in the available GitHub connector.
