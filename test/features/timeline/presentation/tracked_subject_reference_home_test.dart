@@ -97,6 +97,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('یادنگار'), findsOneWidget);
+    expect(find.text('بسم الله الرحمن الرحیم'), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-bismillah')), findsOneWidget);
     expect(find.text('ثبت اتفاق‌ها و پیگیری موضوعات'), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-search')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-stats')), findsOneWidget);
