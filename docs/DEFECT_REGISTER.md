@@ -4,7 +4,7 @@ This is the only canonical defect/blocker register. Keep one row per independent
 
 | ID | Severity | Area | Defect / gap | Current evidence / tracking | Status | Exit criteria |
 |---|---|---|---|---|---|---|
-| DEF-001 | P0 | Integration governance | More than one open PR and many active-looking branches; no single canonical development route yet | Live audit: 219 branch refs; after consolidation, exactly 3 open PRs (#339 official, #331/#335 staging); 12 legacy PRs closed but branch refs retained | OPEN / CONSOLIDATION BLOCKER | One canonical branch; one official PR to main; all other PRs closed or incorporated and closed; all noncanonical refs audited and safely deleted/archived |
+| DEF-001 | P0 | Integration governance | More than one open PR and many active-looking branches; no single canonical development route yet | Live audit: 219 branch refs; exactly 1 open PR (#339 official); #331 incorporated and closed, #335 merged into canonical-development and closed; 12 legacy PRs closed but branch refs retained | PARTIAL / BRANCH CLEANUP BLOCKER | One canonical branch; one official PR to main; all other PRs closed or incorporated and closed; all noncanonical refs audited and safely deleted/archived |
 | DEF-002 | P1 | CI | Android Build path filter previously omitted test-only changes | PR #331 head f26c84cca235b2255ed6745981bb943a71e691fd; prior exact-head CI and Android Build reported green | IMPLEMENTED / NEEDS CANONICAL INTEGRATION | Transfer workflow fix into canonical branch; rerun exact-head Quality and Android workflows |
 | DEF-003 | P1 | Data integrity | Relationship validation and restore safeguards need canonical integration | PR #335 head e1faa814a7880fad31a69b4f8899213b25734572; prior Quality green, Android status not yet reconciled | IMPLEMENTED / NEEDS CANONICAL INTEGRATION | Integrate without losing legacy compatibility; run full tests, backup/restore tests and Android chain |
 | DEF-004 | P1 | Home / Timeline UX | TimeJot-inspired Events/Timeline implementation not yet accepted on one stable canonical SHA | PR #332 head 2551efb10db6587fd563bfc638cc6bbfd4930b90; UI Evidence run #47652265885 success; CI #47652265829 and Android #47652265871 still in progress at last live read | PARTIAL / GATING | All exact-head workflows green; verify 3-tab navigation, global Timeline, date+query filter composition, inclusive date range, no-date subject behavior, bismillah marker |
@@ -27,5 +27,14 @@ This is the only canonical defect/blocker register. Keep one row per independent
 
 
 ## Additional governance blockers
-- DEF-014 | P1 | Branch hygiene | 217 non-main/non-canonical refs remain in the repository branch inventory; many are historical feature/automation branches, some may contain unique unmerged work. Open PR count is now 3, but branch cleanup is not complete. | BLOCKED pending ancestry/content audit and branch-delete-capable operation. Do not bulk-delete.
-- DEF-015 | P1 | Consolidation | PR #331 and #335 are still open staging PRs into canonical-development. | OPEN; merge serially only after exact-base review and checks, then close. Neither may target main.
+- DEF-014 | P1 | Branch hygiene | 217 non-main/non-canonical refs remain in the repository branch inventory; many are historical feature/automation branches, some may contain unique unmerged work. Open PR count is now 1, but branch cleanup is not complete. | BLOCKED pending ancestry/content audit and branch-delete-capable operation. Do not bulk-delete.
+- DEF-015 | P1 | Consolidation | PR #331 is incorporated in canonical-development; PR #335 merged into canonical-development only. | RESOLVED for PR consolidation; combined candidate checks must pass.
+
+
+## Latest verified acceptance status (2026-12-06)
+- DEF-004: UI implementation tests now pass on candidate SHA f3828bf496f234aa2a9ea93d10cd0ee80c4104bd; this evidence becomes stale after the checkpoint commit.
+- DEF-003: relationship validation / Restore safeguards merged into canonical-development via PR #335, not yet Owner-accepted.
+- DEF-002: test/** Android workflow path filter incorporated in canonical-development; exact SHA Android workflow validation is running.
+- DEF-015: RESOLVED — both staging PRs closed; only official PR #339 remains open.
+- DEF-014: OPEN — branch cleanup and provenance audit remain incomplete.
+- DEF-005, DEF-006, DEF-007, DEF-008, DEF-011: remain open/blocked as described above.
