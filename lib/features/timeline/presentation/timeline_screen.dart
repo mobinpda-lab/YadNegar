@@ -205,28 +205,43 @@ class _TimelineScreenState extends State<TimelineScreen> {
         if (hasSearchControls) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: TextField(
-              key: const Key('timeline-search-input'),
-              controller: widget.searchController,
-              onChanged: widget.onSearchChanged,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                labelText: 'جستجو در یادنگار',
-                hintText: 'متن مورد را جستجو کنید',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: widget.searchController!.text.isEmpty
-                    ? null
-                    : IconButton(
-                        key: const Key('timeline-query-clear'),
-                        tooltip: 'پاک کردن متن جستجو',
-                        onPressed: () {
-                          widget.searchController!.clear();
-                          widget.onSearchChanged?.call('');
-                        },
-                        icon: const Icon(Icons.close),
-                      ),
-                border: const OutlineInputBorder(),
-              ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    key: const Key('timeline-search-input'),
+                    controller: widget.searchController,
+                    onChanged: widget.onSearchChanged,
+                    textInputAction: TextInputAction.search,
+                    decoration: InputDecoration(
+                      labelText: 'جستجو در یادنگار',
+                      hintText: 'متن مورد را جستجو کنید',
+                      prefixIcon: const Icon(Icons.search),
+                      suffixIcon: widget.searchController!.text.isEmpty
+                          ? null
+                          : IconButton(
+                              key: const Key('timeline-query-clear'),
+                              tooltip: 'پاک کردن متن جستجو',
+                              onPressed: () {
+                                widget.searchController!.clear();
+                                widget.onSearchChanged?.call('');
+                              },
+                              icon: const Icon(Icons.close),
+                            ),
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+                if (hasDateControls) ...[
+                  const SizedBox(width: 8),
+                  IconButton.filledTonal(
+                    key: const Key('timeline-date-filter'),
+                    tooltip: widget.dateRangeLabel ?? 'فیلتر بر اساس تاریخ',
+                    onPressed: widget.onDateRangeTap,
+                    icon: const Icon(Icons.filter_list),
+                  ),
+                ],
+              ],
             ),
           ),
           Padding(
@@ -308,35 +323,18 @@ class _TimelineScreenState extends State<TimelineScreen> {
               ],
             ),
           ),
-        if (hasDateControls)
+        if (widget.dateRangeLabel != null)
           Padding(
-            padding: EdgeInsets.fromLTRB(
-              16,
-              hasSearchControls || hasReminderControls ? 0 : 12,
-              16,
-              8,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    key: const Key('timeline-date-filter'),
-                    onPressed: widget.onDateRangeTap,
-                    icon: const Icon(Icons.date_range),
-                    label: Text(widget.dateRangeLabel ?? 'فیلتر بازه زمانی'),
-                  ),
-                ),
-                if (widget.dateRangeLabel != null &&
-                    widget.onDateRangeClear != null) ...[
-                  const SizedBox(width: 8),
-                  IconButton(
-                    key: const Key('timeline-date-filter-clear'),
-                    tooltip: 'پاک کردن بازه زمانی',
-                    onPressed: widget.onDateRangeClear,
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
-              ],
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: InputChip(
+                key: const Key('timeline-date-filter-active'),
+                avatar: const Icon(Icons.date_range, size: 18),
+                label: Text(widget.dateRangeLabel!),
+                onDeleted: widget.onDateRangeClear,
+                deleteIcon: const Icon(Icons.close, size: 18),
+              ),
             ),
           ),
         Expanded(child: _buildContent()),
