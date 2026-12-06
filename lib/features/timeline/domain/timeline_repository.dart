@@ -10,6 +10,15 @@ class TimelineItemHasFollowUpsException implements Exception {
       'Timeline item "$itemId" has follow-ups and cannot be deleted yet.';
 }
 
+/// Optional atomic update capability for repositories that can guarantee
+/// read-modify-write updates within one storage transaction.
+abstract interface class AtomicTimelineItemRepository {
+  Future<TimelineItem?> updateById(
+    String id,
+    TimelineItem Function(TimelineItem current) update,
+  );
+}
+
 abstract interface class TimelineRepository {
   Future<void> upsert(TimelineItem item);
 
