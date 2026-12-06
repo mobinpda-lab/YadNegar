@@ -74,226 +74,278 @@ class JsonFileTimelineRepository
   static const int reminderSchemaVersion = 2;
   static const int legacySchemaVersion = 1;
 
+  static final Map<String, Future<void>> _storageQueues =
+      <String, Future<void>>{};
+
   final File file;
+
+  /// Serializes every read/modify/write transaction for this file path,
+  /// including calls made through separate repository instances.
+  Future<T> _withStorageLock<T>(Future<T> Function() action) {
+    final key = file.absolute.path;
+    final previous = _storageQueues[key] ?? Future<void>.value();
+    final result = previous.then((_) => action());
+    _storageQueues[key] = result.then<void>(
+      (_) {},
+      onError: (Object _, StackTrace __) {},
+    );
+    return result;
+  }
 
   File get _temporaryFile => File('${file.path}.tmp');
   File get _backupFile => File('${file.path}.bak');
 
   @override
   Future<void> upsert(TimelineItem item) async {
-    final storage = await _readStorage();
-    TimelineItem? existing;
-    for (final candidate in storage.items) {
-      if (candidate.id == item.id) {
-        existing = candidate;
-        break;
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      TimelineItem? existing;
+      for (final candidate in storage.items) {
+        if (candidate.id == item.id) {
+          existing = candidate;
+          break;
+        }
       }
-    }
-    if (item.isFollowUp &&
-        storage.items.any((candidate) => candidate.parentId == item.id)) {
-      throw TrackedSubjectCannotBecomeFollowUpException(item.id);
-    }
-    _validateItemReferences(item, storage, existing: existing);
-    final items = List<TimelineItem>.of(storage.items);
-    final existingIndex = items.indexWhere((candidate) => candidate.id == item.id);
-    if (existingIndex == -1) {
-      items.add(item);
-    } else {
-      items[existingIndex] = item;
-    }
-    _sortNewestFirst(items);
-    await _writeStorage(storage.copyWith(items: items));
+      if (item.isFollowUp &&
+          storage.items.any((candidate) => candidate.parentId == item.id)) {
+        throw TrackedSubjectCannotBecomeFollowUpException(item.id);
+      }
+      _validateItemReferences(item, storage, existing: existing);
+      final items = List<TimelineItem>.of(storage.items);
+      final existingIndex = items.indexWhere((candidate) => candidate.id == item.id);
+      if (existingIndex == -1) {
+        items.add(item);
+      } else {
+        items[existingIndex] = item;
+      }
+      _sortNewestFirst(items);
+      await _writeStorage(storage.copyWith(items: items));
+    });
   }
 
   @override
   Future<bool> deleteById(String id) async {
-    final storage = await _readStorage();
-    final items = List<TimelineItem>.of(storage.items);
-    TimelineItem? target;
-    for (final item in items) {
-      if (item.id == id) {
-        target = item;
-        break;
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      final items = List<TimelineItem>.of(storage.items);
+      TimelineItem? target;
+      for (final item in items) {
+        if (item.id == id) {
+          target = item;
+          break;
+        }
       }
-    }
-    if (target == null) return false;
-    if (target.isTrackedSubject && items.any((item) => item.parentId == id)) {
-      throw TimelineItemHasFollowUpsException(id);
-    }
-    items.removeWhere((item) => item.id == id);
-    _sortNewestFirst(items);
-    await _writeStorage(storage.copyWith(items: items));
-    return true;
+      if (target == null) return false;
+      if (target.isTrackedSubject && items.any((item) => item.parentId == id)) {
+        throw TimelineItemHasFollowUpsException(id);
+      }
+      items.removeWhere((item) => item.id == id);
+      _sortNewestFirst(items);
+      await _writeStorage(storage.copyWith(items: items));
+      return true;
+    });
   }
 
   @override
   Future<TimelineItem?> findById(String id) async {
-    final storage = await _readStorage();
-    for (final item in storage.items) {
-      if (item.id == id) return item;
-    }
-    return null;
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      for (final item in storage.items) {
+        if (item.id == id) return item;
+      }
+      return null;
+    });
   }
 
   @override
   Future<List<TimelineItem>> listNewestFirst() async {
-    final storage = await _readStorage();
-    final items = List<TimelineItem>.of(storage.items);
-    _sortNewestFirst(items);
-    return List<TimelineItem>.unmodifiable(items);
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      final items = List<TimelineItem>.of(storage.items);
+      _sortNewestFirst(items);
+      return List<TimelineItem>.unmodifiable(items);
+    });
   }
 
   @override
   Future<List<YadNegarProject>> listProjects() async {
-    final storage = await _readStorage();
-    final projects = List<YadNegarProject>.of(storage.projects)
-      ..sort((left, right) => left.title.compareTo(right.title));
-    return List<YadNegarProject>.unmodifiable(projects);
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      final projects = List<YadNegarProject>.of(storage.projects)
+        ..sort((left, right) => left.title.compareTo(right.title));
+      return List<YadNegarProject>.unmodifiable(projects);
+    });
   }
 
   @override
   Future<YadNegarProject?> findProjectById(String id) async {
-    final storage = await _readStorage();
-    for (final project in storage.projects) {
-      if (project.id == id) return project;
-    }
-    return null;
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      for (final project in storage.projects) {
+        if (project.id == id) return project;
+      }
+      return null;
+    });
   }
 
   @override
   Future<void> upsertProject(YadNegarProject project) async {
-    final storage = await _readStorage();
-    final projects = List<YadNegarProject>.of(storage.projects);
-    final index = projects.indexWhere((candidate) => candidate.id == project.id);
-    if (index == -1) {
-      projects.add(project);
-    } else {
-      projects[index] = project;
-    }
-    await _writeStorage(storage.copyWith(projects: projects));
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      final projects = List<YadNegarProject>.of(storage.projects);
+      final index = projects.indexWhere((candidate) => candidate.id == project.id);
+      if (index == -1) {
+        projects.add(project);
+      } else {
+        projects[index] = project;
+      }
+      await _writeStorage(storage.copyWith(projects: projects));
+    });
   }
 
   @override
   Future<bool> deleteProjectById(String id) async {
-    final storage = await _readStorage();
-    // A project is optional root metadata, but deleting it must not leave
-    // existing tracked subjects with a dangling projectId.
-    if (storage.items.any((item) => item.isTrackedSubject && item.projectId == id)) {
-      return false;
-    }
-    final projects = List<YadNegarProject>.of(storage.projects);
-    final previousLength = projects.length;
-    projects.removeWhere((project) => project.id == id);
-    if (projects.length == previousLength) return false;
-    await _writeStorage(storage.copyWith(projects: projects));
-    return true;
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      // A project is optional root metadata, but deleting it must not leave
+      // existing tracked subjects with a dangling projectId.
+      if (storage.items.any((item) => item.isTrackedSubject && item.projectId == id)) {
+        return false;
+      }
+      final projects = List<YadNegarProject>.of(storage.projects);
+      final previousLength = projects.length;
+      projects.removeWhere((project) => project.id == id);
+      if (projects.length == previousLength) return false;
+      await _writeStorage(storage.copyWith(projects: projects));
+      return true;
+    });
   }
 
   @override
   Future<List<YadNegarCategory>> listCategories() async {
-    final storage = await _readStorage();
-    final categories = List<YadNegarCategory>.of(storage.categories)
-      ..sort((left, right) => left.title.compareTo(right.title));
-    return List<YadNegarCategory>.unmodifiable(categories);
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      final categories = List<YadNegarCategory>.of(storage.categories)
+        ..sort((left, right) => left.title.compareTo(right.title));
+      return List<YadNegarCategory>.unmodifiable(categories);
+    });
   }
 
   @override
   Future<List<YadNegarTag>> listTags() async {
-    final storage = await _readStorage();
-    final tags = List<YadNegarTag>.of(storage.tags)
-      ..sort((left, right) => left.title.compareTo(right.title));
-    return List<YadNegarTag>.unmodifiable(tags);
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      final tags = List<YadNegarTag>.of(storage.tags)
+        ..sort((left, right) => left.title.compareTo(right.title));
+      return List<YadNegarTag>.unmodifiable(tags);
+    });
   }
 
   @override
   Future<YadNegarCategory?> findCategoryById(String id) async {
-    final storage = await _readStorage();
-    for (final category in storage.categories) {
-      if (category.id == id) return category;
-    }
-    return null;
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      for (final category in storage.categories) {
+        if (category.id == id) return category;
+      }
+      return null;
+    });
   }
 
   @override
   Future<YadNegarTag?> findTagById(String id) async {
-    final storage = await _readStorage();
-    for (final tag in storage.tags) {
-      if (tag.id == id) return tag;
-    }
-    return null;
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      for (final tag in storage.tags) {
+        if (tag.id == id) return tag;
+      }
+      return null;
+    });
   }
 
   @override
   Future<void> upsertCategory(YadNegarCategory category) async {
-    final storage = await _readStorage();
-    final categories = List<YadNegarCategory>.of(storage.categories);
-    final index = categories.indexWhere((candidate) => candidate.id == category.id);
-    if (index == -1) {
-      categories.add(category);
-    } else {
-      categories[index] = category;
-    }
-    await _writeStorage(storage.copyWith(categories: categories));
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      final categories = List<YadNegarCategory>.of(storage.categories);
+      final index = categories.indexWhere((candidate) => candidate.id == category.id);
+      if (index == -1) {
+        categories.add(category);
+      } else {
+        categories[index] = category;
+      }
+      await _writeStorage(storage.copyWith(categories: categories));
+    });
   }
 
   @override
   Future<void> upsertTag(YadNegarTag tag) async {
-    final storage = await _readStorage();
-    final tags = List<YadNegarTag>.of(storage.tags);
-    final index = tags.indexWhere((candidate) => candidate.id == tag.id);
-    if (index == -1) {
-      tags.add(tag);
-    } else {
-      tags[index] = tag;
-    }
-    await _writeStorage(storage.copyWith(tags: tags));
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      final tags = List<YadNegarTag>.of(storage.tags);
+      final index = tags.indexWhere((candidate) => candidate.id == tag.id);
+      if (index == -1) {
+        tags.add(tag);
+      } else {
+        tags[index] = tag;
+      }
+      await _writeStorage(storage.copyWith(tags: tags));
+    });
   }
 
   @override
   Future<bool> deleteCategoryById(String id) async {
-    final storage = await _readStorage();
-    if (storage.items.any((item) => item.isTrackedSubject && item.categoryId == id)) {
-      return false;
-    }
-    final categories = List<YadNegarCategory>.of(storage.categories);
-    final previousLength = categories.length;
-    categories.removeWhere((category) => category.id == id);
-    if (categories.length == previousLength) return false;
-    await _writeStorage(storage.copyWith(categories: categories));
-    return true;
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      if (storage.items.any((item) => item.isTrackedSubject && item.categoryId == id)) {
+        return false;
+      }
+      final categories = List<YadNegarCategory>.of(storage.categories);
+      final previousLength = categories.length;
+      categories.removeWhere((category) => category.id == id);
+      if (categories.length == previousLength) return false;
+      await _writeStorage(storage.copyWith(categories: categories));
+      return true;
+    });
   }
 
   @override
   Future<bool> deleteTagById(String id) async {
-    final storage = await _readStorage();
-    if (storage.items.any((item) => item.isTrackedSubject && item.tagIds.contains(id))) {
-      return false;
-    }
-    final tags = List<YadNegarTag>.of(storage.tags);
-    final previousLength = tags.length;
-    tags.removeWhere((tag) => tag.id == id);
-    if (tags.length == previousLength) return false;
-    await _writeStorage(storage.copyWith(tags: tags));
-    return true;
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      if (storage.items.any((item) => item.isTrackedSubject && item.tagIds.contains(id))) {
+        return false;
+      }
+      final tags = List<YadNegarTag>.of(storage.tags);
+      final previousLength = tags.length;
+      tags.removeWhere((tag) => tag.id == id);
+      if (tags.length == previousLength) return false;
+      await _writeStorage(storage.copyWith(tags: tags));
+      return true;
+    });
   }
 
   Future<List<int>> readValidatedSnapshotBytes() async {
-    final storage = await _readStorage();
-    if (await file.exists()) return file.readAsBytes();
-    return utf8.encode(_encodeStorage(storage));
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      if (await file.exists()) return file.readAsBytes();
+      return utf8.encode(_encodeStorage(storage));
+    });
   }
 
   Future<void> restoreValidatedSnapshotBytes(List<int> bytes) async {
-    final raw = utf8.decode(bytes, allowMalformed: false);
-    if (raw.trim().isEmpty) {
-      throw const FormatException('Timeline backup cannot be empty.');
-    }
-    final storage = _decodeStorage(raw);
-    _validateUniqueIds(storage);
-    _validateRelationships(storage);
-    final items = List<TimelineItem>.of(storage.items);
-    _sortNewestFirst(items);
-    await _writeStorage(storage.copyWith(items: items));
+    return _withStorageLock(() async {
+      final raw = utf8.decode(bytes, allowMalformed: false);
+      if (raw.trim().isEmpty) {
+        throw const FormatException('Timeline backup cannot be empty.');
+      }
+      final storage = _decodeStorage(raw);
+      _validateUniqueIds(storage);
+      _validateRelationships(storage);
+      final items = List<TimelineItem>.of(storage.items);
+      _sortNewestFirst(items);
+      await _writeStorage(storage.copyWith(items: items));
+    });
   }
 
   Future<_TimelineStorage> _readStorage() async {
