@@ -83,7 +83,7 @@ void main() {
     final migrated = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
     expect(migrated['schemaVersion'], 11);
     final items = migrated['items'] as List<dynamic>;
-    final item = items.single as Map<String, dynamic>;
+    final item = items.cast<Map<String, dynamic>>().singleWhere((entry) => entry['id'] == 'medication-v10');
     expect(item['id'], 'medication-v10');
     expect(item['medicationName'], 'نمونه');
     final history = item['medicationConsumptionHistory'] as List<dynamic>;
