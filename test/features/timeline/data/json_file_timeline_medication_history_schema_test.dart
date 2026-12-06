@@ -64,7 +64,12 @@ void main() {
 
     final repository = JsonFileTimelineRepository(file);
     final restored = await repository.findById('medication-v10');
+    final restoredSubject = await repository.findById('subject-1');
 
+    expect(restoredSubject, isNotNull);
+    expect(restoredSubject!.reminderRecurrence, TimelineReminderRecurrence.none);
+    expect(restoredSubject.reminderKind, TimelineReminderKind.standard);
+    expect(restoredSubject.followUpStatus, TimelineFollowUpStatus.open);
     expect(restored, isNotNull);
     expect(restored!.medicationName, 'نمونه');
     expect(restored.reminderAt, scheduledAt);
