@@ -90,7 +90,7 @@ void main() {
             ),
             editTimelineItem: EditTimelineItem(repository: repository),
             timeline: const Scaffold(key: Key('home-timeline-destination')),
-            legacyTimeline: const Scaffold(key: Key('home-calendar-destination')),
+            legacyTimeline: const Scaffold(key: Key('home-legacy-tools-destination')),
             clock: () => DateTime(2026, 8, 28, 14),
           ),
         ),
@@ -121,7 +121,7 @@ void main() {
 
     await tester.tap(find.text('تقویم'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('home-calendar-destination')), findsOneWidget);
+    expect(find.byKey(const Key('home-legacy-tools-destination')), findsOneWidget);
 
     expect(
       find.text('آخرین پیگیری: ۱۴۰۵/۰۶/۰۶ ۱۲:۲۰'),
