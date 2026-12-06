@@ -89,6 +89,8 @@ void main() {
               idGenerator: () => 'new-follow',
             ),
             editTimelineItem: EditTimelineItem(repository: repository),
+            timeline: const Scaffold(key: Key('home-timeline-destination')),
+            legacyTimeline: const Scaffold(key: Key('home-calendar-destination')),
             clock: () => DateTime(2026, 8, 28, 14),
           ),
         ),
@@ -106,10 +108,20 @@ void main() {
     expect(find.text('تماس با علی'), findsOneWidget);
     expect(find.byKey(const Key('today-center')), findsOneWidget);
     expect(find.byKey(const Key('today-center-noNextAction')), findsOneWidget);
-    expect(find.text('خانه'), findsOneWidget);
-    expect(find.text('موضوعات'), findsWidgets);
+    expect(find.text('Events'), findsOneWidget);
+    expect(find.text('Timeline'), findsOneWidget);
     expect(find.text('تقویم'), findsOneWidget);
     expect(find.text('بیشتر'), findsOneWidget);
+
+    await tester.tap(find.text('Timeline'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('home-timeline-destination')), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('تقویم'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('home-calendar-destination')), findsOneWidget);
 
     expect(
       find.text('آخرین پیگیری: ۱۴۰۵/۰۶/۰۶ ۱۲:۲۰'),
