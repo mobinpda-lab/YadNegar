@@ -145,6 +145,41 @@ void main() {
     );
   });
 
+  test('failed encrypted restore leaves the existing target snapshot untouched', () async {
+    await seed();
+    final sourceSnapshot = await repository.readValidatedSnapshotBytes();
+    final encrypted = await service.encryptSnapshot(
+      sourceSnapshot,
+      password: 'correct-horse-battery',
+    );
+
+    final targetFile = File('${tempDirectory.path}/existing-target.json');
+    final targetRepository = JsonFileTimelineRepository(targetFile);
+    await targetRepository.upsert(
+      TimelineItem(
+        id: 'existing-target-subject',
+        type: TimelineItemType.note,
+        text: 'داده فعلی باید حفظ شود',
+        createdAt: DateTime.utc(2026, 12, 1, 8),
+      ),
+    );
+    final targetService = EncryptedTimelineBackupService(
+      repository: targetRepository,
+    );
+
+    await expectLater(
+      targetService.restoreEncryptedSnapshot(
+        encrypted,
+        password: 'incorrect-password',
+      ),
+      throwsA(isA<FormatException>()),
+    );
+
+    final preserved = await targetRepository.findById('existing-target-subject');
+    expect(preserved?.text, 'داده فعلی باید حفظ شود');
+    expect(await targetRepository.findById('subject-1'), isNull);
+  });
+
   test('rejects ciphertext tampering without restoring data', () async {
     await seed();
     final snapshot = await repository.readValidatedSnapshotBytes();
