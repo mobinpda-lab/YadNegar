@@ -17,7 +17,7 @@ import 'package:yadnegar/features/timeline/application/record_medication_consump
 import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
-import 'package:yadnegar/features/timeline/presentation/follow_up_editor_screen.dart';
+import 'package:yadnegar/features/timeline/presentation/follow_up_editor_sheet.dart';
 import 'package:yadnegar/features/timeline/presentation/project_management_sheet.dart';
 import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_backup_scope.dart';
@@ -596,16 +596,13 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   }
 
   Future<void> _addFollowUpFromHome(TimelineItem subject) async {
-    final saved = await Navigator.of(context).push<TimelineItem>(
-      MaterialPageRoute<TimelineItem>(
-        builder: (context) => FollowUpEditorScreen(
-          subject: subject,
-          addFollowUp: widget.addFollowUp,
-          editTimelineItem: widget.editTimelineItem,
-          clock: widget.clock,
-          dateTimeFormatter: widget.dateTimeFormatter,
-        ),
-      ),
+    final saved = await showFollowUpEditorSheet(
+      context,
+      subject: subject,
+      addFollowUp: widget.addFollowUp,
+      editTimelineItem: widget.editTimelineItem,
+      clock: widget.clock,
+      dateTimeFormatter: widget.dateTimeFormatter,
     );
     if (saved != null && mounted) {
       try {
