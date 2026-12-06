@@ -4,7 +4,7 @@ This is the only acceptance checklist. Every row must refer to one exact candida
 
 | ID | Gate | Acceptance evidence required | Current status | Evidence / next action |
 |---|---|---|---|---|
-| A-01 | Canonical branch & PR | One `canonical-development` branch and one official PR to main; no parallel active PRs | BLOCKED | Official PR #339 exists; #331/#335 remain temporary staging PRs; 219 branch refs and 14 open PRs at audit, classify and retire safely |
+| A-01 | Canonical branch & PR | One `canonical-development` branch and one official PR to main; no parallel active PRs | BLOCKED | Official PR #339 exists; #331/#335 are temporary staging PRs; exactly 3 PRs open after 12 legacy PR closures; 217 non-main/non-canonical branch refs still require safe audit/cleanup |
 | A-02 | Architecture integrity | One TimelineItem/JsonFileTimelineRepository; no duplicate store/scheduler/search/calendar/backup engine | NOT RUN | Audit canonical branch source and dependency graph |
 | A-03 | Data model & migrations | Backward reads, additive migrations, relationship integrity, no data loss | PARTIAL | PR #335 contains safeguards; integrate and run all migration tests |
 | A-04 | Backup / Restore | Validate before replacement, fail closed, preserve destination on unsupported/invalid input, recover safely | PARTIAL | Main has encrypted backup restore fail-closed tests; incorporate #335 and run complete regression |
