@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/filter_timeline_by_date_range.dart';
@@ -130,12 +131,15 @@ class _TimelineHomeState extends State<TimelineHome> {
     );
   }
 
+  final PersianDateTimeFormatter _dateTimeFormatter =
+      const PersianDateTimeFormatter();
+
   String? get _dateRangeLabel {
     final range = _selectedDateRange;
     if (range == null) {
       return null;
     }
-    return '${_formatDate(range.start)} تا ${_formatDate(range.end)}';
+    return _dateTimeFormatter.formatDateRange(range.start, range.end);
   }
 
   @override
