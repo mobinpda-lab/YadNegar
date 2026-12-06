@@ -411,6 +411,11 @@ class JsonFileTimelineRepository
       tags: tags,
     );
     _validateUniqueIds(storage);
+    // Every disk read (including primary, staged and backup snapshots) must
+    // enforce the same relationship rules as an explicit restore. Otherwise
+    // legacy/corrupt JSON can silently expose orphan follow-ups or dangling
+    // project/taxonomy references to the application.
+    _validateRelationships(storage);
     return storage;
   }
 
