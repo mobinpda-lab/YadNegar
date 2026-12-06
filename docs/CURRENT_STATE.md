@@ -348,3 +348,17 @@ Use the live PR #339 head as the canonical SHA after this checkpoint documentati
 - Candidate 68d7895d1183c7aebded436b37d2ac372e36588f: Analyze PASS and UI Evidence PASS; full Flutter Test FAILED with 255 passed / 1 failed.
 - The single failure was the PDF document test still loading old VazirHarf asset paths, while production PDF generation already loads bundled Vazirmatn. Updated the PDF regression fixture to use the exact same bundled Vazirmatn regular/bold assets and corrected its test description.
 - No production PDF implementation change was needed. Run full exact-head CI/UI/Android again after this correction.
+
+
+## Timeline Jalali picker correction — 2026-12-07
+- Canonical branch: `canonical-development`; official integration PR: #339 → `main`.
+- New source commit: `6518f80faf579c04c9fd52da45bd972009506c67` — `fix(timeline): use Jalali pickers for default date flows`.
+- Root cause: `TimelineHome` used Flutter's Gregorian `showDateRangePicker`, `showDatePicker` and `showTimePicker` for its default date-range filter, quick-capture occurred-at and quick-capture reminder flows. This contradicted D-007 and the existing shared Persian/Jalali picker contract.
+- Fix: default Timeline date-range now delegates to `pickPersianTimelineDateRange`; occurred-at uses `pickPersianTimelineDateTime`; reminder uses `pickPersianFutureReminderDateTime` from the existing `timeline_persian_pickers.dart`. No new picker, data model, scheduler, repository or storage was created.
+- Existing injectable picker callbacks remain intact, preserving testability and custom host integration.
+- No date storage, chronology, query/date composition, inclusive-end filtering or persistence logic was changed.
+- Exact-head Quality/UI Evidence/Android runs were not returned by the connected GitHub Actions read operation for this commit. Validation is therefore PENDING / NOT VERIFIED; predecessor evidence is not transferable.
+- Current compare: candidate is 171 commits ahead / 0 behind main. PR #339 remains OPEN, DRAFT, unmerged; no merge or release.
+- Next: obtain exact-SHA Quality, UI Evidence and Android Build results; add/verify default Jalali picker widget coverage if existing tests do not exercise default paths; then continue Timeline visual/interaction migration and full-app D-020.
+
+**Checkpoint: SOURCE FIX COMMITTED; TEST/BUILD EVIDENCE PENDING; PRODUCT PARTIAL; MERGE BLOCKED; RELEASE NOT AUTHORIZED.**
