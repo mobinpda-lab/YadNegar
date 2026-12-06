@@ -64,10 +64,10 @@ class TrackedSubjectHome extends StatefulWidget {
 }
 
 class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
-  static const _primary = Color(0xFF5546D8);
-  static const _surfaceTint = Color(0xFFF4F2FF);
-  static const _background = Color(0xFFF8F8FC);
-  static const _muted = Color(0xFF77788A);
+  Color get _primary => Theme.of(context).colorScheme.primary;
+  Color get _surfaceTint => Theme.of(context).colorScheme.surfaceContainerHighest;
+  Color get _background => Theme.of(context).scaffoldBackgroundColor;
+  Color get _muted => Theme.of(context).colorScheme.onSurfaceVariant;
   static const _classifyNextAction = ClassifyTrackedSubjectNextAction();
   static const _searchTrackedSubjects = SearchTrackedSubjects();
 
@@ -254,7 +254,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: Colors.white,
+          backgroundColor: Theme.of(context).colorScheme.surface,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           title: const Text('موضوع جدید'),
           content: SingleChildScrollView(
@@ -745,7 +745,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       isScrollControlled: true,
       builder: (sheetContext) => SafeArea(
         child: ConstrainedBox(
@@ -771,7 +771,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     leading: const Icon(Icons.filter_alt_off_outlined),
                     title: const Text('نمایش همه موضوعات'),
                     subtitle: const Text('پاک کردن تمام فیلترها'),
-                    trailing: _hasActiveFilters ? const Icon(Icons.check_circle, color: _primary) : null,
+                    trailing: _hasActiveFilters ? Icon(Icons.check_circle, color: _primary) : null,
                     onTap: () {
                       Navigator.of(sheetContext).pop();
                       if (mounted) {
@@ -799,12 +799,12 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       leading: Icon(filter.icon, color: filter.color),
                       title: Text(filter.label),
                       trailing: _selectedNextActionBucket == filter.bucket
-                          ? const Icon(Icons.check, color: _primary)
+                          ? Icon(Icons.check, color: _primary)
                           : Text(
                               widget.dateTimeFormatter.persianDigits(
                                 _nextActionBucketCount(filter.bucket).toString(),
                               ),
-                              style: const TextStyle(color: _muted, fontWeight: FontWeight.w700),
+                              style: TextStyle(color: _muted, fontWeight: FontWeight.w700),
                             ),
                       onTap: () {
                         Navigator.of(sheetContext).pop();
@@ -827,7 +827,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       dense: true,
                       leading: const Icon(Icons.folder_open_outlined),
                       title: const Text('همه پروژه‌ها'),
-                      trailing: _selectedProjectId == null ? const Icon(Icons.check, color: _primary) : null,
+                      trailing: _selectedProjectId == null ? Icon(Icons.check, color: _primary) : null,
                       onTap: () {
                         Navigator.of(sheetContext).pop();
                         if (mounted) setState(() => _selectedProjectId = null);
@@ -840,7 +840,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                         leading: Icon(Icons.folder_outlined, color: Color(project.colorValue)),
                         title: Text(project.title),
                         trailing: _selectedProjectId == project.id
-                            ? const Icon(Icons.check, color: _primary)
+                            ? Icon(Icons.check, color: _primary)
                             : null,
                         onTap: () {
                           Navigator.of(sheetContext).pop();
@@ -864,7 +864,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       dense: true,
                       leading: const Icon(Icons.category_outlined),
                       title: const Text('همه دسته‌بندی‌ها'),
-                      trailing: _selectedCategoryId == null ? const Icon(Icons.check, color: _primary) : null,
+                      trailing: _selectedCategoryId == null ? Icon(Icons.check, color: _primary) : null,
                       onTap: () {
                         Navigator.of(sheetContext).pop();
                         if (mounted) setState(() => _selectedCategoryId = null);
@@ -877,7 +877,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                         leading: Icon(Icons.label_outline, color: Color(category.colorValue)),
                         title: Text(category.title),
                         trailing: _selectedCategoryId == category.id
-                            ? const Icon(Icons.check, color: _primary)
+                            ? Icon(Icons.check, color: _primary)
                             : null,
                         onTap: () {
                           Navigator.of(sheetContext).pop();
@@ -901,7 +901,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       dense: true,
                       leading: const Icon(Icons.sell_outlined),
                       title: const Text('همه برچسب‌ها'),
-                      trailing: _selectedTagId == null ? const Icon(Icons.check, color: _primary) : null,
+                      trailing: _selectedTagId == null ? Icon(Icons.check, color: _primary) : null,
                       onTap: () {
                         Navigator.of(sheetContext).pop();
                         if (mounted) setState(() => _selectedTagId = null);
@@ -911,10 +911,10 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       ListTile(
                         key: Key('tracked-subject-filter-tag-${tag.id}'),
                         dense: true,
-                        leading: const Icon(Icons.sell_outlined, color: _primary),
+                        leading: Icon(Icons.sell_outlined, color: _primary),
                         title: Text(tag.title),
                         trailing: _selectedTagId == tag.id
-                            ? const Icon(Icons.check, color: _primary)
+                            ? Icon(Icons.check, color: _primary)
                             : null,
                         onTap: () {
                           Navigator.of(sheetContext).pop();
@@ -930,7 +930,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   if (ProjectScope.maybeOf(context) != null)
                     ListTile(
                       key: const Key('tracked-subject-projects-menu'),
-                      leading: const Icon(Icons.folder_copy_outlined, color: _primary),
+                      leading: Icon(Icons.folder_copy_outlined, color: _primary),
                       title: const Text('مدیریت پروژه‌ها'),
                       onTap: () {
                         Navigator.of(sheetContext).pop();
@@ -940,7 +940,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   if (TimelineBackupScope.maybeOf(context) != null)
                     ListTile(
                       key: const Key('tracked-subject-backup'),
-                      leading: const Icon(Icons.backup_outlined, color: _primary),
+                      leading: Icon(Icons.backup_outlined, color: _primary),
                       title: const Text('پشتیبان‌گیری'),
                       onTap: () {
                         Navigator.of(sheetContext).pop();
@@ -950,7 +950,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   if (TimelineBackupScope.maybeOf(context)?.encryptedBackupAction != null)
                     ListTile(
                       key: const Key('tracked-subject-encrypted-backup'),
-                      leading: const Icon(Icons.lock_outline, color: _primary),
+                      leading: Icon(Icons.lock_outline, color: _primary),
                       title: const Text('پشتیبان رمزگذاری‌شده'),
                       subtitle: const Text('ساخت فایل پشتیبان با رمز عبور'),
                       onTap: () {
@@ -961,7 +961,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   if (TimelineBackupScope.maybeOf(context)?.encryptedRestoreAction != null)
                     ListTile(
                       key: const Key('tracked-subject-encrypted-restore'),
-                      leading: const Icon(Icons.lock_open_outlined, color: _primary),
+                      leading: Icon(Icons.lock_open_outlined, color: _primary),
                       title: const Text('بازیابی پشتیبان رمزگذاری‌شده'),
                       subtitle: const Text('بازیابی فایل .ydb با رمز عبور'),
                       onTap: () {
@@ -971,7 +971,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     ),
                   if (widget.legacyTimeline != null)
                     ListTile(
-                      leading: const Icon(Icons.tune, color: _primary),
+                      leading: Icon(Icons.tune, color: _primary),
                       title: const Text('ابزارهای بیشتر'),
                       onTap: () {
                         Navigator.of(sheetContext).pop();
@@ -997,7 +997,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         tooltip: 'موضوع جدید',
         onPressed: _createSubject,
         backgroundColor: _primary,
-        foregroundColor: Colors.white,
+        foregroundColor: Theme.of(context).colorScheme.surface,
         elevation: 2,
         child: const Icon(Icons.add),
       ),
@@ -1030,7 +1030,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         child: NavigationBar(
           key: const Key('tracked-subject-bottom-navigation'),
           selectedIndex: 0,
-          backgroundColor: Colors.white,
+          backgroundColor: Theme.of(context).colorScheme.surface,
           elevation: 1,
           destinations: const [
             NavigationDestination(icon: Icon(Icons.event_note_outlined), selectedIcon: Icon(Icons.event_note), label: 'موضوعات'),
@@ -1059,7 +1059,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator(color: _primary));
+      return Center(child: CircularProgressIndicator(color: _primary));
     }
     if (_errorMessage != null) {
       return Center(child: Text(_errorMessage!));
@@ -1120,7 +1120,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
               ),
               Text(
                 widget.dateTimeFormatter.persianDigits('${visibleSubjects.length} مورد'),
-                style: const TextStyle(color: _primary, fontWeight: FontWeight.w600),
+                style: TextStyle(color: _primary, fontWeight: FontWeight.w600),
               ),
             ],
           ),
@@ -1151,7 +1151,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           icon: Stack(
             clipBehavior: Clip.none,
             children: [
-              const Icon(Icons.menu, color: _primary),
+              Icon(Icons.menu, color: _primary),
               if (_hasActiveFilters)
                 const Positioned(
                   top: -2,
@@ -1192,7 +1192,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
             key: const Key('tracked-subject-backup'),
             tooltip: 'پشتیبان‌گیری',
             onPressed: _runBackup,
-            icon: const Icon(Icons.backup_outlined, color: _primary),
+            icon: Icon(Icons.backup_outlined, color: _primary),
           ),
       ],
     );
@@ -1206,7 +1206,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       decoration: InputDecoration(
         hintText: 'جستجو در موضوعات و پیگیری‌ها...',
         hintStyle: const TextStyle(color: Color(0xFF9A9BAA)),
-        prefixIcon: const Icon(Icons.search_rounded, color: _muted),
+        prefixIcon: Icon(Icons.search_rounded, color: _muted),
         suffixIcon: _query.isEmpty
             ? null
             : IconButton(
@@ -1218,7 +1218,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                 icon: const Icon(Icons.close_rounded),
               ),
         filled: true,
-        fillColor: Colors.white,
+        fillColor: Theme.of(context).colorScheme.surface,
         contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
@@ -1353,14 +1353,14 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       Row(
                         key: Key('tracked-subject-next-action-${subject.id}'),
                         children: [
-                          const Icon(Icons.event_available_outlined, size: 15, color: _primary),
+                          Icon(Icons.event_available_outlined, size: 15, color: _primary),
                           const SizedBox(width: 5),
                           Expanded(
                             child: Text(
                               'اقدام بعدی: ${_compactDateTime(nextActionAt)}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: _primary, fontSize: 12, fontWeight: FontWeight.w700),
+                              style: TextStyle(color: _primary, fontSize: 12, fontWeight: FontWeight.w700),
                             ),
                           ),
                         ],
@@ -1369,7 +1369,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     const SizedBox(height: 5),
                     Text(
                       '${widget.dateTimeFormatter.persianDigits(followUps.length.toString())} پیگیری',
-                      style: const TextStyle(color: _muted, fontSize: 12.5, fontWeight: FontWeight.w500),
+                      style: TextStyle(color: _muted, fontSize: 12.5, fontWeight: FontWeight.w500),
                     ),
                     const SizedBox(height: 7),
                     if (latest == null)
@@ -1381,7 +1381,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     else ...[
                       Row(
                         children: [
-                          const Icon(Icons.calendar_today_outlined, size: 15, color: _muted),
+                          Icon(Icons.calendar_today_outlined, size: 15, color: _muted),
                           const SizedBox(width: 5),
                           Expanded(
                             child: FittedBox(
@@ -1426,7 +1426,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                               key: Key('tracked-subject-relative-${subject.id}'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: _muted, fontSize: 11.5),
+                              style: TextStyle(color: _muted, fontSize: 11.5),
                             ),
                           ),
                         ],
@@ -1454,7 +1454,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   Widget _buildEmptyState() {
     return Container(
       padding: const EdgeInsets.all(28),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(20)),
       child: const Column(
         children: [
           Icon(Icons.add_task_rounded, color: _primary, size: 42),
@@ -1478,7 +1478,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   Widget _buildSearchEmptyState() {
     return Container(
       padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(20)),
       child: const Text(
         'موردی مطابق جستجو/فیلتر پیدا نشد.',
         key: Key('tracked-subject-search-empty'),
