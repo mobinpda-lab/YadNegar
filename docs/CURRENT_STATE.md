@@ -8,7 +8,7 @@ Owner: Mobin
 - main SHA: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`
 - Canonical consolidation branch created from the latest TimeJot UI candidate: `canonical-development`
 - Initial canonical branch SHA: `2551efb10db6587fd563bfc638cc6bbfd4930b90`
-- Canonical candidate at this checkpoint: `f3828bf496f234aa2a9ea93d10cd0ee80c4104bd` (this document update advances the branch; refresh PR #339 HEAD before relying on the next exact SHA).
+- Canonical candidate recorded in the historical opening snapshot: `f3828bf496f234aa2a9ea93d10cd0ee80c4104bd` (SUPERSEDED by the live checkpoint appended below).
 - Sole official PR to main: [#339](https://github.com/mobinpda-lab/YadNegar/pull/339), open draft; latest base main SHA `bc97f20525d56dfadd5bb17914b728c11d3fdc30`.
 - The source commit is PR #332 head. Its full change set is preserved as the canonical branch starting point. PR #332 was closed as superseded after creating official PR #339; no code was discarded.
 - Main was not modified by this consolidation checkpoint.
@@ -193,3 +193,50 @@ Closed as non-canonical, not merged: #209, #210, #211, #213, #214, #217, #222, #
 - This checkpoint update itself advances the branch SHA; all evidence above remains evidence for the preceding candidate only. Rerun exact-head workflows after this documentation commit.
 - Still blocked: physical-device acceptance, required status-check enforcement (Issue #19), Owner-managed production signing (Issue #185), safe legacy branch provenance audit, remaining matrix gates and explicit Owner acceptance.
 - No merge to main, release, or destructive branch deletion performed.
+
+
+## Latest live checkpoint — concurrent data integrity hardening — 2026-12-06
+
+### Exact GitHub state before this checkpoint-document commit
+- Repository: `mobinpda-lab/YadNegar`.
+- Main: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`.
+- Canonical branch: `canonical-development`.
+- Source candidate before register updates: `d4a0fa58cf797b994e58873532e9457f3ea22318`.
+- Sole open PR: #339, base `main`, Draft, not merged; live PR head matched the source candidate before this documentation commit.
+- Compare: canonical-development ahead 105, behind 0. No direct main write or merge was performed.
+
+### Highest-priority root cause addressed
+- The canonical JSON repository previously allowed independent public operations to interleave their read-modify-write sequences. Calls from separate repository instances pointing at the same file path had no common transaction boundary; concurrent updates could therefore overwrite another update.
+- Implemented a shared static operation queue keyed by absolute storage path. All public reads, mutations, snapshot export and restore now run through the same queue; the existing single JSON file, Schema v11, validation, migration and crash-safe write path are retained.
+- Source commit: `82bbc64937ef1b57d4881c00da4d2c5327c0299d`.
+- Added regression test: 40 concurrent upserts distributed across two repository instances sharing the same file; it asserts 40 unique records survive reload.
+- Test commit: `d4a0fa58cf797b994e58873532e9457f3ea22318`.
+- This is IMPLEMENTED, not yet VERIFIED: the current exact-head full Flutter suite has not been executed.
+
+### Entity and relationship state from current source
+- **Tracked Subject:** root TimelineItem where `parentId == null`.
+- **FollowUp:** child TimelineItem linked through `parentId`; not a separate table/store.
+- **Project:** optional root-level reference.
+- **Category:** optional root-level reference.
+- **Tag:** zero-to-many root-level references.
+- **Reminder:** scheduling metadata on the canonical TimelineItem; distinct from `nextActionAt`.
+- **Medication history:** append-only `MedicationConsumptionRecord` list nested in the canonical item; schema v11.
+- Parent, project, category and tag references are validated on reads/restores; duplicate IDs are rejected. Deleting a parent with children or an in-use project/category/tag is blocked. FollowUps cannot own root-only metadata.
+- One `JsonFileTimelineRepository` remains the canonical store. No new schema or parallel store was added in this cycle.
+
+### Current workflow evidence
+- UI Evidence #312 succeeded on preceding SHA `b304360a8e4de5b23e9afd86b9b39a67c61c9a01`; it is not exact-head evidence for the concurrent-write change.
+- Quality #856 and Android Build #498 on that preceding SHA were cancelled after later branch updates. Android had uploaded a debug artifact before cancellation, but the cancelled run is not accepted as current-head build proof.
+- Exact-head workflow lookup for `d4a0fa58cf797b994e58873532e9457f3ea22318` returned no completed runs/status checks. Do not claim tests or APK are verified.
+
+### Remaining release blockers
+1. Execute Analyze, dependency scan and full Flutter tests on the exact latest SHA, including the new concurrent-write regression.
+2. Execute Android Build and verify fresh debug APK artifact on the same SHA.
+3. Re-run UI Evidence on the same SHA.
+4. Complete physical-device acceptance for reminders, restart, permissions, widget and restore.
+5. Enforce required checks (Issue #19), configure production signing via Owner-managed GitHub Secrets (Issue #185), then complete release manifest, signature, checksum and rollback evidence.
+6. Finish safe audit of legacy branch refs; do not bulk-delete branches with unreviewed unique commits.
+7. Complete the unified acceptance matrix and record Owner acceptance before merge/release.
+
+### Continuation rule
+Use the live PR #339 head as the canonical SHA after this checkpoint documentation commit. Read this latest section first, then fresh-read PR, main, workflows and exact-head checks. Continue only on `canonical-development`; no duplicate PR or branch.
