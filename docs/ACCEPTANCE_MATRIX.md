@@ -29,7 +29,7 @@ This is the only acceptance checklist. Every row must refer to one exact candida
 | A-23 | Post-main proof | CI + relevant Android checks on exact merged main SHA | NOT RUN | Mandatory after single official PR merge |
 | A-24 | Owner acceptance | Product Owner explicitly accepts the candidate after all required gates pass | NOT RUN | Final approval recorded in PR/Decision Log |
 
-| A-26 | Full-app unified TimeJot-inspired UI | Every user-facing screen, form, list, overlay and system state follows one shared Persian RTL/Jalali design system; light/dark, accessibility and existing behavior verified | NOT RUN | D-020 and `docs/product/TIMEJOT_INSPIRED_FULL_APP_DESIGN_SYSTEM.md` approved and recorded. Implementation not yet audited/completed; inventory all routes/components, migrate in vertical slices, and attach exact-SHA screenshot/widget evidence. |
+| A-26 | Full-app unified TimeJot-inspired UI | Every user-facing screen, form, list, overlay and system state follows one shared Persian RTL/Jalali design system; light/dark, accessibility and existing behavior verified | PARTIAL — SOURCE AUDIT | D-020 and full-app specification are approved. Source-level inventory completed on `47c93f7e18a89b3ea3ca0422d7cd992e7b7924b6`; see `docs/product/TIMEJOT_UI_IMPLEMENTATION_AUDIT_2026-12-06.md`. Confirmed local palettes/white surfaces, duplicated form/list styles and feature-specific dialogs/sheets. Shared theme foundation and screen migration are not implemented; no visual acceptance claimed. |
 
 ## Acceptance law
 - Evidence is SHA-bound. A new commit invalidates previous exact-head acceptance evidence.
