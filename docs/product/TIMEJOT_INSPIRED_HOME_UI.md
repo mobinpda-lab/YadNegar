@@ -109,3 +109,22 @@ The home navigation must make these two destinations explicit and equally unders
 - [ ] «بسم الله الرحمن الرحیم» remains visible and its existing widget test continues to pass.
 - [ ] Existing medication history, reminders, backup/restore, PDF export, taxonomy, projects, and quick-capture flows remain intact.
 - [ ] No schema migration, duplicate store, or unsupported photo/variable simulation is introduced as part of the UI work.
+
+
+## Bottom navigation — preserve Calendar
+
+TimeJot is a reference for the Events and Timeline experience, not a reason to remove existing YadNegar destinations. The bottom navigation must retain all four destinations:
+
+1. **Events / موضوعات** — default landing page and tracked-subject list.
+2. **Timeline / خط زمانی** — cross-subject chronological feed of existing follow-up records.
+3. **Calendar / تقویم** — a first-class, independently accessible calendar destination; do not remove, hide, or merge it into Timeline.
+4. **More / بیشتر** — remaining features and settings.
+
+Events and Timeline are the two central destinations for the TimeJot-inspired experience, but Calendar remains a distinct core capability and must stay visible in the bottom navigation. Keep its existing behavior and tested flows intact while redesigning the other destinations. Do not silently repurpose Calendar as Timeline or remove calendar functionality during navigation simplification.
+
+### Navigation acceptance
+- [ ] Bottom navigation visibly includes Events, Timeline, Calendar, and More.
+- [ ] Events is the default landing destination.
+- [ ] Timeline is a distinct cross-subject chronological feed.
+- [ ] Calendar remains independently reachable with its current functionality preserved.
+- [ ] Widget tests cover all four destinations and confirm that selecting Timeline does not replace or hide Calendar.
