@@ -35,7 +35,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.text('زمان رخداد: 2026/08/28 - 09:30'),
+      find.text('زمان رخداد: ۱۴۰۵/۰۶/۰۶ - ۰۹:۳۰'),
       findsOneWidget,
     );
 
@@ -44,7 +44,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.text('زمان ثبت: 2026/08/26 - 07:05'),
+      find.text('زمان ثبت: ۱۴۰۵/۰۶/۰۴ - ۰۷:۰۵'),
       findsOneWidget,
     );
   });
