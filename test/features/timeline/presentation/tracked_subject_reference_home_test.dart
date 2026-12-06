@@ -99,12 +99,13 @@ void main() {
     expect(find.text('یادنگار'), findsOneWidget);
     expect(find.text('ثبت اتفاق‌ها و پیگیری موضوعات'), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-search')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-stats')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-stats')), findsOneWidget);
     expect(find.text('موضوعات'), findsOneWidget);
     expect(find.text('تماس با علی'), findsOneWidget);
-    expect(find.byKey(const Key('today-center')), findsNothing);
+    expect(find.byKey(const Key('today-center')), findsOneWidget);
+    expect(find.byKey(const Key('today-center-noNextAction')), findsOneWidget);
     expect(find.text('خانه'), findsOneWidget);
-    expect(find.text('کارها'), findsOneWidget);
+    expect(find.text('موضوعات'), findsWidgets);
     expect(find.text('تقویم'), findsOneWidget);
     expect(find.text('بیشتر'), findsOneWidget);
 
