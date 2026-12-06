@@ -8,7 +8,7 @@ Owner: Mobin
 - main SHA: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`
 - Canonical consolidation branch created from the latest TimeJot UI candidate: `canonical-development`
 - Initial canonical branch SHA: `2551efb10db6587fd563bfc638cc6bbfd4930b90`
-- Current canonical branch SHA at checkpoint authoring: `ed660bec037fe5938c8346cd23e490fa40ba5b2e`
+- Current canonical branch SHA at checkpoint authoring: `d9b15fb595fc35e7026b3e2ba3d136d111e1d59d`
 - Sole official PR to main: [#339](https://github.com/mobinpda-lab/YadNegar/pull/339), open draft; latest base main SHA `bc97f20525d56dfadd5bb17914b728c11d3fdc30`.
 - The source commit is PR #332 head. Its full change set is preserved as the canonical branch starting point. PR #332 was closed as superseded after creating official PR #339; no code was discarded.
 - Main was not modified by this consolidation checkpoint.
@@ -24,16 +24,16 @@ Owner: Mobin
 
 ## Exact-head workflow evidence — PR #332 candidate
 Candidate SHA: `2551efb10db6587fd563bfc638cc6bbfd4930b90`
-- Quality run #47653091634 on canonical head `ed660bec037fe5938c8346cd23e490fa40ba5b2e`: Analyze and dependency vulnerability scan passed; full Flutter Test still in progress; NOT PASS yet.
-- Android Build run #47653091641 on canonical head `ed660bec037fe5938c8346cd23e490fa40ba5b2e`: debug APK build in progress; release candidate and artifact verification pending; NOT PASS yet.
-- UI Evidence run #47653091685 on canonical head `ed660bec037fe5938c8346cd23e490fa40ba5b2e`: success; this evidence applies only to the stated SHA.
+- Quality run #47653335564 on canonical head `d9b15fb595fc35e7026b3e2ba3d136d111e1d59d`: Analyze and dependency vulnerability scan passed; full Flutter Test still in progress; NOT PASS yet.
+- Android Build run #47653335507 on canonical head `d9b15fb595fc35e7026b3e2ba3d136d111e1d59d`: debug APK build in progress; release candidate and artifact verification pending; NOT PASS yet.
+- UI Evidence run #47653335505 on canonical head `d9b15fb595fc35e7026b3e2ba3d136d111e1d59d`: success; this evidence applies only to the stated SHA.
 No exact-head final acceptance is claimed.
 
 ## Consolidation PR state
 - Official PR #339: `canonical-development` → `main`; draft and open. It is the only PR authorized to integrate product development into main.
 - PR #332: closed as superseded; canonical branch starts from its exact head.
 - PR #331 and #335: temporarily retargeted to `canonical-development` to transfer their unique CI and data-integrity changes. They are staging/consolidation inputs only and must be merged serially into canonical-development, then closed. They must never be merged to main independently.
-- PR #339 latest live state: `mergeable=true`, `mergeable_state=unstable`; do not infer acceptance while checks are running.
+- PR #339 latest live state: `mergeable=true`, `mergeable_state=unstable`; draft remains open; do not infer acceptance while checks are running.
 
 ## Current product implementation carried into canonical branch
 - TimeJot-inspired minimal subject home.
@@ -76,7 +76,11 @@ When the user says «ادامه یادنگار», read this file and Canonical G
 
 ## Branch inventory and cleanup risk
 - Live branch listing spans 3 pages: 219 branch refs in total, including `main` and `canonical-development` (217 other refs at audit time).
-- There are many legacy feature, documentation, factory, CI, test, release and rebase branches. They are not all presumed disposable: some contain unique commits not yet merged into main.
-- The first open-PR inventory returned 15 entries; after closing #332, 14 remain. #331 and #335 are temporary staging PRs into canonical-development; #339 is the sole official PR to main. The remaining old PRs (#209–#283, including factory/automation proposals) require source-scope classification before closure.
-- No mass branch deletion has been performed. Deleting branches before comparing their unique changes would risk losing product, release or recovery work. Branch/PR cleanup is a required open task, not a completed result.
+- There are many legacy feature, documentation, factory, CI, test, release and rebase branches. They are not all presumed disposable: some contain unique commits not yet merged into main. The available GitHub connector in this session exposes no branch-delete operation; no mass deletion was attempted.
+- The first open-PR inventory returned 15 entries. PR #332 was closed as superseded; legacy PRs #209, #210, #211, #213, #214, #217, #222, #223, #240, #242, #245 and #283 were closed as non-canonical proposals (not merged; their source branches/commits were retained for audit). Exactly 3 PRs remain open: #339 (sole official PR to main), and #331/#335 (temporary staging PRs targeting canonical-development only).
+- No mass branch deletion has been performed. Deleting branches before comparing their unique changes would risk losing product, release or recovery work. Branch cleanup remains BLOCKED pending full source/ancestry audit and a branch-delete-capable GitHub operation; the end-state requirement is not yet fully met.
 - Repository default branch remains `main`; no repository default-branch change was made.
+
+
+## PR retirement record
+Closed as non-canonical, not merged: #209, #210, #211, #213, #214, #217, #222, #223, #240, #242, #245, #283. Their branch refs and commit SHAs are retained pending audit; closure does not mean their code was integrated or accepted.
