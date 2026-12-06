@@ -593,4 +593,26 @@ void main() {
       throwsA(isA<FormatException>()),
     );
   });
+  test('serializes concurrent writes across repository instances without lost updates', () async {
+    final secondRepository = JsonFileTimelineRepository(storageFile);
+    final writes = List<Future<void>>.generate(40, (index) {
+      final target = index.isEven ? repository : secondRepository;
+      return target.upsert(
+        TimelineItem(
+          id: 'concurrent-$index',
+          type: TimelineItemType.note,
+          text: 'ثبت هم‌زمان $index',
+          createdAt: DateTime.utc(2026, 8, 26).add(Duration(minutes: index)),
+        ),
+      );
+    });
+
+    await Future.wait(writes);
+
+    final reloaded = await JsonFileTimelineRepository(storageFile).listNewestFirst();
+    expect(reloaded, hasLength(40));
+    expect(reloaded.map((item) => item.id).toSet(), hasLength(40));
+  });
+
+
 }
