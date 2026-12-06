@@ -1114,7 +1114,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
               const Expanded(
                 child: Text(
                   'موضوعات',
-                  key: const Key('tracked-subject-section-title'),
+                  key: Key('tracked-subject-section-title'),
                   style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
                 ),
               ),
