@@ -812,14 +812,14 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     return Scaffold(
       backgroundColor: _background,
       body: SafeArea(child: _buildBody()),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: FloatingActionButton(
         key: const Key('tracked-subject-add'),
+        tooltip: 'موضوع جدید',
         onPressed: _createSubject,
         backgroundColor: _primary,
         foregroundColor: Colors.white,
-        elevation: 4,
-        icon: const Icon(Icons.add),
-        label: const Text('موضوع جدید'),
+        elevation: 2,
+        child: const Icon(Icons.add),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
       bottomNavigationBar: NavigationBarTheme(
@@ -1017,7 +1017,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
   Widget _buildStats() {
     final stats = [
-      _StatData('همه کارها', _subjects.length, Icons.work_outline_rounded, const Color(0xFF5B4BDB), const Color(0xFFF0EDFF)),
+      _StatData('همه موضوعات', _subjects.length, Icons.list_alt_rounded, _primary, _surfaceTint),
       _StatData('نیازمند پیگیری', _needsFollowUpCount, Icons.schedule_rounded, const Color(0xFFE69A17), const Color(0xFFFFF4DF)),
       _StatData('دارای پیگیری', _withFollowUpCount, Icons.check_circle_outline_rounded, const Color(0xFF25A55A), const Color(0xFFEAF8EF)),
       _StatData('پیگیری امروز', _todayFollowUpCount, Icons.calendar_today_outlined, const Color(0xFF3176D5), const Color(0xFFEAF2FF)),
@@ -1030,7 +1030,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         children: [
           for (var index = 0; index < stats.length; index++) ...[
             _buildStatCard(stats[index]),
-            if (index != stats.length - 1) const SizedBox(width: 10),
+            if (index != stats.length - 1) const SizedBox(width: 8),
           ],
         ],
       ),
@@ -1039,33 +1039,23 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
   Widget _buildStatCard(_StatData stat) {
     return Container(
-      width: 104,
-      padding: const EdgeInsets.fromLTRB(9, 10, 9, 9),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(999),
         border: Border.all(color: const Color(0xFFEEEFFA)),
       ),
-      child: Column(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(color: stat.tint, borderRadius: BorderRadius.circular(10)),
-            child: Icon(stat.icon, color: stat.color, size: 18),
-          ),
-          const SizedBox(height: 5),
+          Icon(stat.icon, color: stat.color, size: 15),
+          const SizedBox(width: 5),
           Text(
             widget.dateTimeFormatter.persianDigits(stat.value.toString()),
-            style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: Color(0xFF28254A)),
+            style: TextStyle(color: stat.color, fontSize: 12, fontWeight: FontWeight.w800),
           ),
-          const SizedBox(height: 3),
-          Text(
-            stat.label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: _muted, fontSize: 11.5, fontWeight: FontWeight.w600),
-          ),
+          const SizedBox(width: 5),
+          Text(stat.label, style: const TextStyle(color: _muted, fontSize: 11.5, fontWeight: FontWeight.w600)),
         ],
       ),
     );
@@ -1082,17 +1072,27 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       key: const Key('today-center'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('مرکز امروز', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 4),
-        const Text('اقدام بعدی مستقل از یادآوری و اعلان است.', style: TextStyle(color: _muted, fontSize: 12.5)),
-        const SizedBox(height: 10),
+        Row(
+          children: [
+            const Expanded(
+              child: Text('اقدام بعدی', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+            ),
+            if (_selectedNextActionBucket != null)
+              TextButton(
+                key: const Key('today-center-clear-filter'),
+                onPressed: () => setState(() => _selectedNextActionBucket = null),
+                child: const Text('پاک‌کردن فیلتر'),
+              ),
+          ],
+        ),
+        const SizedBox(height: 6),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
               for (var index = 0; index < buckets.length; index++) ...[
                 _buildTodayBucketCard(buckets[index]),
-                if (index != buckets.length - 1) const SizedBox(width: 10),
+                if (index != buckets.length - 1) const SizedBox(width: 7),
               ],
             ],
           ),
@@ -1106,40 +1106,29 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     final count = _nextActionBucketCount(data.bucket);
     return InkWell(
       key: Key('today-center-${data.bucket.name}'),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(999),
       onTap: () {
         setState(() {
           _selectedNextActionBucket = selected ? null : data.bucket;
         });
       },
       child: Container(
-        width: 108,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         decoration: BoxDecoration(
           color: selected ? data.tint : Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: selected ? data.color : const Color(0xFFEEEFFA), width: selected ? 1.5 : 1),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: selected ? data.color : const Color(0xFFEEEFFA)),
         ),
         child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(color: data.tint, borderRadius: BorderRadius.circular(9)),
-              child: Icon(data.icon, color: data.color, size: 16),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.dateTimeFormatter.persianDigits(count.toString()),
-                    style: TextStyle(color: data.color, fontSize: 18, fontWeight: FontWeight.w900),
-                  ),
-                  Text(data.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
-                ],
-              ),
+            Icon(data.icon, color: data.color, size: 14),
+            const SizedBox(width: 5),
+            Text(data.label, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
+            const SizedBox(width: 6),
+            Text(
+              widget.dateTimeFormatter.persianDigits(count.toString()),
+              style: TextStyle(color: data.color, fontSize: 11.5, fontWeight: FontWeight.w800),
             ),
           ],
         ),
@@ -1189,42 +1178,26 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     final taskCount = _subjects.where((subject) => subject.projectId == project.id).length;
     return InkWell(
       key: Key('home-project-${project.id}'),
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(999),
       onTap: () {
         _searchController.text = project.title;
         setState(() => _query = project.title);
       },
       child: Container(
-        width: 136,
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.13),
-          borderRadius: BorderRadius.circular(18),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(999),
           border: Border.all(color: color.withValues(alpha: 0.35)),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 34,
-              height: 8,
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(99),
-              ),
-            ),
-            const SizedBox(height: 7),
-            Text(
-              project.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
-            ),
-            const SizedBox(height: 5),
-            Text(
-              '${widget.dateTimeFormatter.persianDigits(taskCount.toString())} کار',
-              style: const TextStyle(color: _muted, fontSize: 12),
-            ),
+            Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+            const SizedBox(width: 7),
+            Text(project.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            const SizedBox(width: 6),
+            Text(widget.dateTimeFormatter.persianDigits(taskCount.toString()), style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w800)),
           ],
         ),
       ),
@@ -1278,12 +1251,11 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     final nextActionAt = subject.nextActionAt;
 
     return Material(
-      color: Colors.white,
+      color: Colors.transparent,
       elevation: 0,
-      borderRadius: BorderRadius.circular(10),
       child: InkWell(
         key: Key('tracked-subject-${subject.id}'),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.zero,
         onTap: () => _openSubject(subject),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 11),
