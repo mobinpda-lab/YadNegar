@@ -23,6 +23,7 @@ This is the only authoritative decision register. New decisions are appended; do
 | D-015 | 2026-12-06 | No direct main / no parallel PRs | APPROVED | Product changes flow through canonical-development and the single official PR; all current open PRs are consolidation inputs or historical work, not parallel lanes. |
 | D-016 | 2026-12-06 | Photos/variables future work, no premature implementation | APPROVED | Separate data and UX design is required before implementation. |
 | D-017 | 2026-12-06 | Main merge is serial and gated | APPROVED | Current main, exact-head CI, Android/UI evidence as applicable, live mergeability and post-main proof are mandatory. |
+| D-018 | 2026-12-06 | Serialize canonical storage transactions by file path | IMPLEMENTED / AWAITING EXACT-HEAD TEST | All repository reads and mutations sharing the same JSON file path must execute serially, including separate repository instances, so concurrent read-modify-write calls cannot overwrite each other's updates. Keep one storage file and preserve validation/crash-safe writes.
 
 ## Superseded decisions
 - Older documentation in `docs/product/TIMEJOT_INSPIRED_HOME_UI.md` specifies four tabs including an independently visible Calendar tab. This conflicts with the later explicit Owner instruction in this conversation. D-006/D-007 supersede that section.
