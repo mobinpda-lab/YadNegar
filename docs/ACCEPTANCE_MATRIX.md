@@ -59,3 +59,11 @@ The Home/navigation/filter changes passed on preceding candidate SHA `f311a42b8e
 - All 12 failures were stale widget assertions expecting Gregorian/Latin Timeline labels; the actual product output is Jalali/Persian. Updated the existing assertions in date context, edit, date filter clear, delete/undo, query clear and reminder status tests. No production behavior was reverted and no tests were removed.
 - Added `test/**` to UI Evidence pull_request paths so test-only candidate changes also receive screenshot/compile evidence.
 - These corrections require a new exact-head Quality, UI Evidence and Android Build cycle; no PASS is carried forward from the failing candidate.
+
+
+
+## Latest UI candidate evidence — 2026-12-06
+- Candidate HEAD: `7a480c0cfdb3bcd83c258852d83f93d9bf51e67c`.
+- Quality #880 on predecessor `ce322373467e317f4d7e74eee2ff98cec5675336` failed at Analyze on invalid test access to `ThemeData.fontFamily`; the test was corrected on `80cb4e1a0c5d45f92b9a504c073a66d1c54a9ccc`.
+- Home theme migration is included in latest candidate `7a480c0...`; no new exact-head workflows were observed at checkpoint. Previous UI Evidence success / Android Build in progress on `ce322...` are not transferable.
+- A-26 remains PARTIAL. No PASS or merge readiness is inferred from this candidate until exact-head Quality, UI Evidence and Android Build complete successfully.

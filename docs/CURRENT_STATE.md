@@ -297,3 +297,14 @@ Use the live PR #339 head as the canonical SHA after this checkpoint documentati
 - Exact-head workflows on audited SHA `47c93f7e18a89b3ea3ca0422d7cd992e7b7924b6`: CI #47688876353 SUCCESS; UI Evidence #47688876344 SUCCESS; Android Build #47688876395 SUCCESS. These results validate pipeline execution only; they do not prove D-020 screen-family acceptance or physical-device readiness.
 - Next implementation slice: establish one semantic light/dark theme and shared UI primitives; migrate Tools, Taxonomy and Projects first to remove explicit white-only surfaces, then migrate Home/detail/follow-up and Timeline in coherent vertical slices.
 - Governance unchanged: work only on `canonical-development`; PR #339 remains the sole official integration PR and remains Draft; no direct main write, merge, release or mass branch deletion.
+
+
+
+## Shared UI and Home migration checkpoint — 2026-12-06
+- Latest canonical-development HEAD: `7a480c0cfdb3bcd83c258852d83f93d9bf51e67c`; PR #339 remains the only integration PR (Draft/open/unmerged).
+- Shared semantic Material 3 light/dark theme is implemented in `lib/theme/app_theme.dart` and wired at app root. Tools, Taxonomy and Project management surfaces consume the shared theme. Theme contract tests exist at `test/theme/app_theme_test.dart`.
+- Home/موضوعات has now been migrated away from its private static primary/surface/background/muted palette to semantic ThemeData getters. Fixed white surfaces now resolve from the active theme; this is the first major Home migration pass, not final TimeJot visual acceptance.
+- Exact-head Quality run #880 on prior candidate `ce322373467e317f4d7e74eee2ff98cec5675336` failed at Analyze because the new test incorrectly queried `ThemeData.fontFamily`. The assertion was corrected to inspect `textTheme.bodyMedium.fontFamily` in commit `80cb4e1a0c5d45f92b9a504c073a66d1c54a9ccc`.
+- Home migration was then committed at `7a480c0cfdb3bcd83c258852d83f93d9bf51e67c`. No workflow run has yet been recorded for this latest SHA. Earlier UI Evidence success and Android Build activity on `ce322...` do not validate the latest candidate. No exact-head PASS is claimed.
+- Next: trigger/obtain exact-head Quality, UI Evidence and Android Build; resolve any analyzer/test/build findings; then continue Home card/filters and Subject Detail/Follow-up/Timeline migration. A-26 remains PARTIAL until screen-family visual and functional acceptance.
+- No schema/storage changes, no direct main write, no merge or release authorization.
