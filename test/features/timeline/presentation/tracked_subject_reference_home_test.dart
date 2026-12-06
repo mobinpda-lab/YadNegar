@@ -134,8 +134,6 @@ void main() {
     expect(find.byKey(const Key('home-legacy-tools-destination')), findsOneWidget);
 
   });
-}
-
 
   testWidgets('undated subject stays visible, searchable and has no invented action date', (tester) async {
     final subject = TimelineItem(
@@ -191,3 +189,5 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-next-action-undated-subject')), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+}
