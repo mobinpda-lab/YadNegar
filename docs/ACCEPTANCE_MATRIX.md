@@ -79,3 +79,9 @@ The Home/navigation/filter changes passed on preceding candidate SHA `f311a42b8e
 - A-11 remains PARTIAL: Persian/Jalali behavior improved in Timeline defaults; full RTL/accessibility/light-dark/narrow-screen acceptance remains outstanding.
 - Quality, UI Evidence and Android Build exact-head runs were not returned for this SHA. Do not mark PASS or carry forward predecessor evidence.
 - PR #339 remains Draft/open/unmerged with hold; no release authorization.
+
+## Taxonomy dialog lifecycle correction — 2026-12-07
+- Candidate SHA: `30f04ce680ba81eac72562006920c93ea2a07d7e`.
+- Category/tag draft dialog controller now disposes in `finally` on save, cancel and error paths.
+- DEF-019 remains OPEN until exact-head Quality, UI Evidence and Android Build complete successfully.
+- No persistence, taxonomy relationships, navigation or schema behavior changed. PR #339 remains Draft/open/unmerged; release is not authorized.
