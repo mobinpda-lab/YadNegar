@@ -110,8 +110,8 @@ void main() {
     expect(find.byKey(const Key('today-center-noNextAction')), findsOneWidget);
     expect(find.text('Events'), findsOneWidget);
     expect(find.text('Timeline'), findsOneWidget);
-    expect(find.text('تقویم'), findsOneWidget);
     expect(find.text('بیشتر'), findsOneWidget);
+    expect(find.text('تقویم'), findsNothing);
 
     await tester.tap(find.text('Timeline'));
     await tester.pumpAndSettle();
@@ -119,7 +119,10 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('تقویم'));
+    await tester.tap(find.text('بیشتر'));
+    await tester.pumpAndSettle();
+    expect(find.text('ابزارها و فیلترها'), findsOneWidget);
+    await tester.tap(find.text('ابزارها و فیلترها'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('home-legacy-tools-destination')), findsOneWidget);
 
