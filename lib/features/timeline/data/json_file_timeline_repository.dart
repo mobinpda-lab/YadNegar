@@ -408,6 +408,7 @@ class JsonFileTimelineRepository
   }
 
   void _validateItemReferences(TimelineItem item, _TimelineStorage storage) {
+    _validateItemShape(item);
     if (item.parentId != null) {
       final parentId = item.parentId!;
       TimelineItem? parent;
@@ -434,6 +435,74 @@ class JsonFileTimelineRepository
     for (final tagId in item.tagIds) {
       if (!storage.tags.any((tag) => tag.id == tagId)) {
         throw MissingTagReferenceException(tagId);
+      }
+    }
+  }
+
+  void _validateItemShape(TimelineItem item) {
+    if (item.id.isEmpty || item.text.isEmpty) {
+      throw const FormatException('Timeline item id and text must be non-empty.');
+    }
+    if (item.isFollowUp) {
+      if (item.projectId != null ||
+          item.categoryId != null ||
+          item.tagIds.isNotEmpty ||
+          item.nextActionAt != null) {
+        throw const FormatException(
+          'FollowUps cannot own project, category, tags or next-action fields.',
+        );
+      }
+    } else if (item.followUpStatus != TimelineFollowUpStatus.open) {
+      throw const FormatException(
+        'Tracked subjects cannot own a follow-up status.',
+      );
+    }
+
+    final seenTagIds = <String>{};
+    for (final tagId in item.tagIds) {
+      if (tagId.isEmpty || !seenTagIds.add(tagId)) {
+        throw const FormatException(
+          'Tracked subject tag references must be non-empty and unique.',
+        );
+      }
+    }
+
+    if (item.medicationAmount != null &&
+        (!item.medicationAmount!.isFinite || item.medicationAmount! <= 0)) {
+      throw const FormatException(
+        'Medication amount must be positive when provided.',
+      );
+    }
+    if (item.medicationInterval != null &&
+        item.medicationInterval!.inMilliseconds <= 0) {
+      throw const FormatException(
+        'Medication interval must be positive when provided.',
+      );
+    }
+
+    final seenConsumptionIds = <String>{};
+    for (final record in item.medicationConsumptionHistory) {
+      if (record.id.isEmpty || !seenConsumptionIds.add(record.id)) {
+        throw const FormatException(
+          'Medication consumption record ids must be non-empty and unique.',
+        );
+      }
+      if (record.medicationName.isEmpty) {
+        throw const FormatException(
+          'Medication consumption name must be non-empty.',
+        );
+      }
+      if (record.medicationAmount != null &&
+          (!record.medicationAmount!.isFinite ||
+              record.medicationAmount! <= 0)) {
+        throw const FormatException(
+          'Medication consumption amount must be positive when provided.',
+        );
+      }
+      if (record.medicationUnit != null && record.medicationUnit!.isEmpty) {
+        throw const FormatException(
+          'Medication consumption unit must be non-empty when provided.',
+        );
       }
     }
   }
