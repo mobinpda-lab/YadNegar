@@ -35,7 +35,7 @@ class TimelineToolsHub extends StatelessWidget {
             ),
           ),
           Card(
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.surfaceContainerLow,
             child: ListTile(
               leading: const Icon(Icons.tune),
               title: const Text('ابزارهای خط زمانی'),
