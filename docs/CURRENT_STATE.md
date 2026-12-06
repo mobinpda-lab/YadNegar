@@ -135,3 +135,11 @@ Closed as non-canonical, not merged: #209, #210, #211, #213, #214, #217, #222, #
 - Test commit: `ea0f29fb4b6598da834cc3f6eafb3bc9bcaa8b52`.
 - Combined with the preceding migration fixture correction, the new candidate requires fresh Quality, UI Evidence and Android runs. Existing runs on earlier SHAs are historical only.
 - Product model remains Schema v11; no destructive migration or data rewrite was introduced.
+
+
+## CI trigger root-cause checkpoint — 2026-12-06T15:58Z
+- A second real delivery defect was found in `.github/workflows/android-build.yml`: the `push` path filter included `test/**`, but the `pull_request` path filter did not. This contradicted the documented requirement that test-only PR changes must run the full Android proof chain.
+- Fixed the pull_request path filter to include `test/**`; no workflow stages or acceptance criteria were bypassed.
+- Workflow fix commit: `3c7ed2e1af349491d974674a887f15bffb167e01`.
+- The current exact candidate is advanced by this change; all prior workflow evidence is stale for merge and new exact-head Quality/UI/Android runs are required.
+- The Android workflow includes debug APK, release-mode candidate, emulator startup/storage recovery, readiness, release draft and approval/rollback evidence. The release candidate is explicitly debug-key signed and cannot satisfy production signing.
