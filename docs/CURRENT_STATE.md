@@ -167,3 +167,16 @@ Closed as non-canonical, not merged: #209, #210, #211, #213, #214, #217, #222, #
 - The earlier fixture correction adds canonical v10 serialized defaults to the parent Subject; decoder validation remains strict.
 - Follow-up test commit: `4da974434411fe386155020694cb1e66ab77ff74`.
 - The workflow run on the prior fixture-only commit was cancelled after the subsequent checkpoint commit advanced the PR head. Do not treat it as a pass; latest-head Quality/Android/UI proof is still required.
+
+
+## TimeJot home UX consolidation checkpoint — 2026-12-06
+- Owner request implemented on `canonical-development`: bottom navigation labels are Persian («موضوعات»، «خط زمانی»، «بیشتر»); bottom navigation hides while the vertical list scrolls upward and returns while the user scrolls toward the top.
+- Removed Home dashboard statistics, next-action filter strip and project quick-filter strip. The three-line menu now owns next-action, project, category and tag filters. Search remains the primary visible find control; filter selections compose with search.
+- The Home remains list-first: subject rows, latest follow-up context, no-date subject visibility and quick capture are retained. No schema, repository, scheduler or data migration change.
+- Reused the product lessons from Arvin's filter-sheet and primary-navigation patterns without importing Arvin models or coupling the repositories.
+- Regression coverage updated for Persian labels, menu-based filtering, undated subjects and bottom-navigation auto-hide/show. The obsolete Today Center UI test was converted to verify the new menu behavior.
+- Code candidate SHA: `f311a42b8edb550497100f8c5574ce3c12da474c`.
+- Exact-candidate evidence on that SHA: Quality run #848 passed (Analyze, dependency vulnerability scan and 249 Flutter tests); UI Evidence run #304 passed; Android Build run #490 passed with verified/uploaded Debug APK and release-mode candidate manifest/checksum. The release-mode candidate is explicitly debug-key signed and is NOT production-signed.
+- Official PR #339 remains open Draft and unmerged. No merge or production release performed.
+- Remaining blockers: real Android device acceptance (Issue #16/A-16), production signing secrets (Issue #185/A-20), required status-check enforcement (Issue #19/A-19), accessibility and broader acceptance gates, and safe audit of old branches.
+- This checkpoint documentation commit advances HEAD; all exact-SHA evidence above is for the preceding code candidate. Fresh Quality/UI/Android checks are required on the resulting documentation SHA before any merge decision.

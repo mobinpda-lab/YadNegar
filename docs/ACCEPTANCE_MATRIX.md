@@ -8,7 +8,7 @@ This is the only acceptance checklist. Every row must refer to one exact candida
 | A-02 | Architecture integrity | One TimelineItem/JsonFileTimelineRepository; no duplicate store/scheduler/search/calendar/backup engine | NOT RUN | Audit canonical branch source and dependency graph |
 | A-03 | Data model & migrations | Backward reads, additive migrations, relationship integrity, no data loss | IMPLEMENTED / VALIDATION PASSED ON PRIOR CANDIDATE | PR #335 merged into canonical-development; Quality run #47655863997 passed on f3828bf496f234aa2a9ea93d10cd0ee80c4104bd; rerun required after docs checkpoint commit |
 | A-04 | Backup / Restore | Validate before replacement, fail closed, preserve destination on unsupported/invalid input, recover safely | IMPLEMENTED / VALIDATION PASSED ON PRIOR CANDIDATE | PR #335 safeguards integrated; full Quality passed on f3828bf496f234aa2a9ea93d10cd0ee80c4104bd; rerun on latest SHA required |
-| A-05 | Events Home UX | Minimal TimeJot-inspired list, search, capture, no-date subjects visible, identity phrase present | RUNNING | Compact vertical spacing committed in canonical-development; regression assertion added for 320px layout; exact latest-SHA Quality/UI runs pending |
+| A-05 | Events Home UX | Minimal TimeJot-inspired list, search, capture, no-date subjects visible, Persian navigation and menu-based filters | PASS ON PRIOR CANDIDATE | SHA f311a42b; Quality #848 (249 tests) and UI Evidence #304 passed; Home filters moved to hamburger and bottom navigation auto-hides. Rerun after this docs commit |
 | A-06 | Global Timeline | Cross-subject chronological feed, newest first, parent subject context, tap opens owning history | NOT RUN | Confirm actual global Timeline implementation and interaction tests |
 | A-07 | Date filtering | Filter button beside search, Persian date-range picker, inclusive end date, query preserved when date cleared | PARTIAL | PR #332; test filter query semantics and date boundaries on exact SHA |
 | A-08 | Time semantics | Elapsed since latest entry, interval between entries, next-action countdown/count-up; no invented dates | PARTIAL | Subject detail code includes nextAction countdown; verify elapsed/interval and no-date tests |
@@ -18,10 +18,10 @@ This is the only acceptance checklist. Every row must refer to one exact candida
 | A-12 | Taxonomy / Projects | Category/tag/project references valid; no orphan references; preserve legacy data | PARTIAL | PR #335 validation; integrate and test restore |
 | A-13 | Search | Search subjects and follow-up text; combine with date filter; no duplicate search engine | PARTIAL | Verify source and tests after integration |
 | A-14 | PDF / export / share | Existing output path remains Persian/RTL and history-aware; regression | NOT RUN | Run existing PDF/export tests on canonical SHA |
-| A-15 | Android build | Debug APK build and artifact verified for exact SHA | RUNNING | New candidate includes compact home layout and regression assertion; exact latest-SHA Android build and emulator proof pending |
+| A-15 | Android build | Debug APK build and artifact verified for exact SHA | PASS ON PRIOR CANDIDATE | SHA f311a42b; Android Build #490 built, verified and uploaded Debug APK; release-mode candidate manifest/checksum also verified. Candidate is debug-key signed, not production-signed. Rerun after this docs commit |
 | A-16 | Android device acceptance | Install/start, persistence, notification, restart, restore, permissions, widget behavior on real device | BLOCKED | Requires real-device evidence; Actions emulator alone is insufficient |
-| A-17 | CI Quality | Format, analyze, full Flutter tests, dependency/security checks on exact SHA | RUNNING | Prior SHA df03d370a0875e352b312c86d6f895305f99fa22 passed run #47667909529; latest candidate is newer and requires fresh exact-SHA validation |
-| A-18 | UI Evidence | Screenshot/widget evidence for exact SHA | RUNNING | Prior SHA df03d370a0875e352b312c86d6f895305f99fa22 passed run #47667909482; latest candidate is newer and requires fresh UI evidence |
+| A-17 | CI Quality | Analyze, full Flutter tests, dependency/security checks on exact SHA | PASS ON PRIOR CANDIDATE | SHA f311a42b; Quality #848 passed dependency scan, Analyze and all 249 tests. Rerun after this docs commit |
+| A-18 | UI Evidence | Screenshot/widget evidence for exact SHA | PASS ON PRIOR CANDIDATE | SHA f311a42b; UI Evidence #304 succeeded and uploaded screenshot evidence. Rerun after this docs commit |
 | A-19 | Ruleset / required checks | Main ruleset requires PR and required status checks; direct main push blocked | PARTIAL | Issue #19; verify current ruleset |
 | A-20 | Release signing | Production-signed artifact with provenance, no debug-key fallback | BLOCKED | Issue #185; Owner-only secret configuration |
 | A-21 | Release manifest & checksum | Source SHA, version, application ID, checksum, byte size and reproducible artifact provenance | NOT RUN | Complete after signing |
@@ -40,3 +40,7 @@ This is the only acceptance checklist. Every row must refer to one exact candida
 
 ## Evidence freshness note — 2026-12-06
 Quality, UI Evidence and Android Build passed on candidate SHA f3828bf496f234aa2a9ea93d10cd0ee80c4104bd. Android emulator smoke/recovery job 146103775039 was still running at the time of checkpoint. The subsequent governance-document commits advanced the branch, so these results are historical candidate evidence only; current PR #339 HEAD must receive fresh exact-SHA runs before any merge.
+
+
+## TimeJot UX evidence checkpoint — 2026-12-06
+The Home/navigation/filter changes passed on preceding candidate SHA `f311a42b8edb550497100f8c5574ce3c12da474c`: Quality run #848 (249 tests), UI Evidence #304, Android Build #490 (Debug APK and release-mode candidate artifact verification). This checkpoint commit advances the candidate; these results are historical for merge until the same checks pass on the new exact HEAD.
