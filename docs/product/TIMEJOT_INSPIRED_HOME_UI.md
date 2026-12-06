@@ -1,3 +1,5 @@
+> **Current authority notice (2026-12-06):** This document contains historical proposal sections that may conflict with later Owner decisions. The authoritative navigation is exactly three destinations — «موضوعات»، «خط زمانی»، «بیشتر» — and date filtering belongs inside Timeline; there is no separate Calendar bottom tab. Home filters belong in the three-line menu; the visible Home remains list-first. These rules are governed by `docs/CANONICAL_GOVERNANCE.md` and Decisions D-006/D-007 plus the 2026-12-06 Owner UX decision in `docs/DECISION_LOG.md`. Any earlier four-tab / standalone Calendar requirement below is **SUPERSEDED** and must not be implemented.
+
 # YadNegar Home UI — TimeJot-inspired Product Direction
 
 Status: PROPOSAL FOR IMPLEMENTATION
