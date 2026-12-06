@@ -143,3 +143,10 @@ Closed as non-canonical, not merged: #209, #210, #211, #213, #214, #217, #222, #
 - Workflow fix commit: `3c7ed2e1af349491d974674a887f15bffb167e01`.
 - The current exact candidate is advanced by this change; all prior workflow evidence is stale for merge and new exact-head Quality/UI/Android runs are required.
 - The Android workflow includes debug APK, release-mode candidate, emulator startup/storage recovery, readiness, release draft and approval/rollback evidence. The release candidate is explicitly debug-key signed and cannot satisfy production signing.
+
+
+## Failed-restore data preservation checkpoint — 2026-12-06T16:02Z
+- Audited encrypted restore call chain: ciphertext authentication/decryption and full snapshot validation happen before the target repository write. Added a regression test that starts with existing target data, attempts restore using an incorrect password, and verifies the existing subject remains unchanged and source-backup data was not partially imported.
+- Test commit: `dd8cd9b19397f56ce08128d9cba015db2360c4fc`.
+- This test-only commit advances canonical-development; previous Quality/Android run results on SHA `88376906da18d3114bfc9d587bd5b021cc1e3865` are historical for merge purposes. UI Evidence on that prior SHA succeeded; its result does not certify this new commit.
+- Latest exact-head CI/Android/UI must be observed before any readiness or merge decision.
