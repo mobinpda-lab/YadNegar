@@ -432,9 +432,9 @@ void main() {
 
   test('rejects duplicate medication history ids before persistence', () async {
     final consumedAt = DateTime.utc(2026, 8, 26, 11);
-    const record = MedicationConsumptionRecord(
+    final record = MedicationConsumptionRecord(
       id: 'dose-1',
-      actualTakenAt: DateTime.utc(2026, 8, 26, 11),
+      actualTakenAt: consumedAt,
       medicationName: 'دارو',
     );
 
@@ -445,7 +445,7 @@ void main() {
           type: TimelineItemType.activity,
           text: 'یادآور مصرف',
           createdAt: DateTime.utc(2026, 8, 26, 10),
-          medicationConsumptionHistory: const <MedicationConsumptionRecord>[
+          medicationConsumptionHistory: <MedicationConsumptionRecord>[
             record,
             record,
           ],
