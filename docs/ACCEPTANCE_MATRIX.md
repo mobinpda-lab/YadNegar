@@ -29,7 +29,7 @@ This is the only acceptance checklist. Every row must refer to one exact candida
 | A-23 | Post-main proof | CI + relevant Android checks on exact merged main SHA | NOT RUN | Mandatory after single official PR merge |
 | A-24 | Owner acceptance | Product Owner explicitly accepts the candidate after all required gates pass | NOT RUN | Final approval recorded in PR/Decision Log |
 
-| A-26 | Full-app unified TimeJot-inspired UI | Every user-facing screen, form, list, overlay and system state follows one shared Persian RTL/Jalali design system; light/dark, accessibility and existing behavior verified | PARTIAL — INITIAL IMPLEMENTATION, NOT ACCEPTED | D-020 and full-app specification are approved. Shared semantic light/dark ThemeData is implemented and wired app-wide; Tools, Taxonomy, Projects and the first Home palette/surface migration now consume it. Home visual refinement, Subject Detail, focused Follow-up flow, Timeline, remaining overlays/states, cross-screen RTL/accessibility regression and exact-head CI/UI/Android evidence remain outstanding. See `docs/product/TIMEJOT_UI_IMPLEMENTATION_AUDIT_2026-12-06.md` and the latest continuation checkpoint in `docs/CURRENT_STATE.md`. No visual acceptance or PASS claimed. |
+| A-26 | Full-app unified TimeJot-inspired UI | Every user-facing screen, form, list, overlay and system state follows one shared Persian RTL/Jalali design system; light/dark, accessibility and existing behavior verified | PARTIAL — INITIAL IMPLEMENTATION, NOT ACCEPTED | Shared semantic light/dark theme is wired app-wide; Tools, Taxonomy, Projects and initial Home migration consume it. Subject Detail section/history typography now uses shared text styles. Follow-up editor, Timeline, Home visual refinement, remaining overlays/states, cross-screen RTL/accessibility regression and exact-head CI/UI/Android evidence remain outstanding. Full visual acceptance not claimed. |
 
 ## Acceptance law
 - Evidence is SHA-bound. A new commit invalidates previous exact-head acceptance evidence.
@@ -67,3 +67,4 @@ The Home/navigation/filter changes passed on preceding candidate SHA `f311a42b8e
 - Quality #880 on predecessor `ce322373467e317f4d7e74eee2ff98cec5675336` failed at Analyze on invalid test access to `ThemeData.fontFamily`; the test was corrected on `80cb4e1a0c5d45f92b9a504c073a66d1c54a9ccc`.
 - Home theme migration is included in latest candidate `7a480c0...`; no new exact-head workflows were observed at checkpoint. Previous UI Evidence success / Android Build in progress on `ce322...` are not transferable.
 - A-26 remains PARTIAL. No PASS or merge readiness is inferred from this candidate until exact-head Quality, UI Evidence and Android Build complete successfully.
+

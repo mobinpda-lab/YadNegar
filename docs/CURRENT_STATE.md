@@ -308,3 +308,11 @@ Use the live PR #339 head as the canonical SHA after this checkpoint documentati
 - Home migration was then committed at `7a480c0cfdb3bcd83c258852d83f93d9bf51e67c`. No workflow run has yet been recorded for this latest SHA. Earlier UI Evidence success and Android Build activity on `ce322...` do not validate the latest candidate. No exact-head PASS is claimed.
 - Next: trigger/obtain exact-head Quality, UI Evidence and Android Build; resolve any analyzer/test/build findings; then continue Home card/filters and Subject Detail/Follow-up/Timeline migration. A-26 remains PARTIAL until screen-family visual and functional acceptance.
 - No schema/storage changes, no direct main write, no merge or release authorization.
+
+
+## Subject Detail UI migration — 2026-12-06
+- Latest source candidate: `3c1b8c04e0979ba6a179891a193f1e5e9ff256c4` on `canonical-development`.
+- Subject Detail typography now consumes shared semantic text styles for section labels and the follow-up history heading. Existing detail content, keys, reminder display, elapsed-time display, medication consumption history, and navigation/save flows were intentionally left unchanged.
+- Follow-up creation/editing remains a full-page route. Existing widget flow test `test/features/timeline/presentation/tracked_subject_follow_up_flow_test.dart` covers creation, editing, canonical parent linkage, timestamp values and preservation of the subject's follow-ups. Do not convert it to a sheet until equivalent route/result and persistence behavior is preserved and test coverage is adapted.
+- Current candidate has no exact-head Quality, UI Evidence or Android Build runs/check-runs recorded at checkpoint. UNVERIFIED; prior SHA evidence is not transferable.
+- Next: migrate Follow-up editor typography/surfaces without changing picker or save behavior; then decide/implement focused modal presentation with explicit test parity. Continue Timeline shared-component migration and verify all screens in light/dark and RTL. A-26 remains PARTIAL.
