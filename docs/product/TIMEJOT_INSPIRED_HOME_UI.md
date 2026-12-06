@@ -57,3 +57,55 @@ The subject detail is the primary history view, not merely a list of follow-up c
 
 ## Non-removable identity mark
 «بسم الله الرحمن الرحیم» is a mandatory, permanent part of the home-screen identity. Keep it visible in every home-screen redesign and protect it with a widget test using `tracked-subject-bismillah`. It must not be removed during visual simplification or future refactoring.
+## Events and Timeline — two primary destinations
+
+The home navigation must make these two destinations explicit and equally understandable, following the reference screenshot:
+
+### Events
+- The default landing destination is a clean list of tracked subjects (Events in TimeJot terminology).
+- Each row prioritizes the subject title and a compact time indicator. Show the latest-entry elapsed time when an entry exists; show the next-action date/countdown separately when one exists.
+- Keep optional category/project labels subtle and secondary. Avoid large cards, excessive metadata, dashboard tiles, and decorative empty space.
+- Search, sort, and filters remain accessible from the top app bar or a compact control surface. Sorting must support last activity, subject name, and creation date where the current data supports it.
+- A subject with no follow-up and no next-action date remains visible. Do not substitute its creation date as an event occurrence or due date.
+- The primary add action creates a subject. A subject-row quick action may add a follow-up only if it is discoverable and does not make accidental writes likely.
+
+### Timeline
+- The second primary destination is a unified chronological feed of existing follow-up/timeline records across subjects, newest first.
+- Each row identifies its parent subject, the entry text, Persian date/time, and a compact relative-time or interval indicator where meaningful.
+- Tapping an entry opens its owning subject at the corresponding history context; it must not create a second copy of the entry.
+- Filters should include date range and searchable note/text content, reusing existing search/domain capabilities where possible.
+- Keep subject-specific history in the subject detail as the focused timeline; the global Timeline tab is the cross-subject view.
+- Preserve the mandatory «بسم الله الرحمن الرحیم» identity mark on the home experience; it must not be hidden or removed by tab navigation or visual simplification.
+
+## TimeJot capability adaptation matrix
+
+| TimeJot capability | YadNegar product behavior | Current implementation boundary |
+| --- | --- | --- |
+| Events list | Tracked subjects list | Existing canonical subject records |
+| Per-event timeline | Subject follow-up history | Existing FollowUp / TimelineItem records |
+| Global Timeline tab | Cross-subject chronological feed | Verify/reuse existing timeline view and repository query before implementing |
+| Time since latest entry | Live elapsed-since-latest indicator | Existing formatter and timeline timestamps |
+| Time between entries | Interval between consecutive follow-ups | Preserve/use existing interval logic; add focused tests |
+| Count-up / count-down | Time since latest entry or until next action | Existing duration formatter and nextActionAt; never conflate reminder |
+| Search by note/date | Search subjects and timeline entries, date-range filter | Audit current query support; do not duplicate search services |
+| Event categories | Subject categories/projects/tags | Existing taxonomy and project model |
+| Smart/adaptive reminders | Reminders tied to a subject or follow-up | Existing reminders stay independent; adaptive behavior requires separate design and acceptance |
+| Photos on entries | Attachments associated with a follow-up | Not supported by confirmed current canonical model; future schema/product decision |
+| Numeric variables | Typed per-subject measurements recorded per entry | Not supported by confirmed current canonical model; future schema/product decision |
+| Dashboard charts | Trends derived from numeric history | Blocked until typed variables and aggregation rules are approved |
+| Home-screen widgets | Quick glance and quick capture | Existing Android widget code requires real-device acceptance; do not duplicate |
+| Automated actions | External automation creating a canonical follow-up | Future scope; requires explicit product and security review |
+
+## UX acceptance checklist
+
+- [ ] Bottom navigation exposes **Events** and **Timeline** as the two primary destinations.
+- [ ] Events opens by default and visually follows the supplied TimeJot screenshot: simple toolbar, compact list rows, restrained separators, one clear add action.
+- [ ] Timeline is a real cross-subject chronological feed, not merely a renamed Events list.
+- [ ] The user can distinguish latest historical activity from the planned next action at a glance.
+- [ ] Elapsed-since and between-entry durations are correct, Persian-localized, and testable with an injected clock.
+- [ ] Search and date-range filters operate on actual subject/follow-up data.
+- [ ] Tapping a Timeline entry opens the correct subject/history without duplicating data.
+- [ ] Empty, loading, error, and no-date states remain clear and useful.
+- [ ] «بسم الله الرحمن الرحیم» remains visible and its existing widget test continues to pass.
+- [ ] Existing medication history, reminders, backup/restore, PDF export, taxonomy, projects, and quick-capture flows remain intact.
+- [ ] No schema migration, duplicate store, or unsupported photo/variable simulation is introduced as part of the UI work.
