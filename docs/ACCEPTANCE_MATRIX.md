@@ -4,7 +4,7 @@ This is the only acceptance checklist. Every row must refer to one exact candida
 
 | ID | Gate | Acceptance evidence required | Current status | Evidence / next action |
 |---|---|---|---|---|
-| A-01 | Canonical branch & PR | One `canonical-development` branch and one official PR to main; no parallel active PRs | BLOCKED | Consolidation started; finish transferring PR #331/#335 changes and close all extra PRs |
+| A-01 | Canonical branch & PR | One `canonical-development` branch and one official PR to main; no parallel active PRs | BLOCKED | Official PR #339 exists; #331/#335 remain temporary staging PRs; 219 branch refs and 14 open PRs at audit, classify and retire safely |
 | A-02 | Architecture integrity | One TimelineItem/JsonFileTimelineRepository; no duplicate store/scheduler/search/calendar/backup engine | NOT RUN | Audit canonical branch source and dependency graph |
 | A-03 | Data model & migrations | Backward reads, additive migrations, relationship integrity, no data loss | PARTIAL | PR #335 contains safeguards; integrate and run all migration tests |
 | A-04 | Backup / Restore | Validate before replacement, fail closed, preserve destination on unsupported/invalid input, recover safely | PARTIAL | Main has encrypted backup restore fail-closed tests; incorporate #335 and run complete regression |
@@ -18,10 +18,10 @@ This is the only acceptance checklist. Every row must refer to one exact candida
 | A-12 | Taxonomy / Projects | Category/tag/project references valid; no orphan references; preserve legacy data | PARTIAL | PR #335 validation; integrate and test restore |
 | A-13 | Search | Search subjects and follow-up text; combine with date filter; no duplicate search engine | PARTIAL | Verify source and tests after integration |
 | A-14 | PDF / export / share | Existing output path remains Persian/RTL and history-aware; regression | NOT RUN | Run existing PDF/export tests on canonical SHA |
-| A-15 | Android build | Debug APK build and artifact verified for exact SHA | NOT RUN | Run Android Build after consolidation |
+| A-15 | Android build | Debug APK build and artifact verified for exact SHA | RUNNING | PR #339 run 47653091641 on exact head ed660bec037fe5938c8346cd23e490fa40ba5b2e; debug APK build running, release artifact pending |
 | A-16 | Android device acceptance | Install/start, persistence, notification, restart, restore, permissions, widget behavior on real device | BLOCKED | Requires real-device evidence; Actions emulator alone is insufficient |
-| A-17 | CI Quality | Format, analyze, full Flutter tests, dependency/security checks on exact SHA | RUNNING | PR #332 run 47652265829 currently in progress; rerun after final consolidation |
-| A-18 | UI Evidence | Screenshot/widget evidence for exact SHA | PARTIAL | PR #332 run 47652265885 succeeded at 2551efb10db6587fd563bfc638cc6bbfd4930b90; must rerun final SHA |
+| A-17 | CI Quality | Format, analyze, full Flutter tests, dependency/security checks on exact SHA | RUNNING | PR #339 head ed660bec037fe5938c8346cd23e490fa40ba5b2e; Analyze and dependency scan pass; full Flutter Test running (run 47653091634) |
+| A-18 | UI Evidence | Screenshot/widget evidence for exact SHA | PASS (UI ONLY) | PR #339 run 47653091685 succeeded on exact head ed660bec037fe5938c8346cd23e490fa40ba5b2e; does not replace other gates |
 | A-19 | Ruleset / required checks | Main ruleset requires PR and required status checks; direct main push blocked | PARTIAL | Issue #19; verify current ruleset |
 | A-20 | Release signing | Production-signed artifact with provenance, no debug-key fallback | BLOCKED | Issue #185; Owner-only secret configuration |
 | A-21 | Release manifest & checksum | Source SHA, version, application ID, checksum, byte size and reproducible artifact provenance | NOT RUN | Complete after signing |
