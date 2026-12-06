@@ -94,3 +94,14 @@ Closed as non-canonical, not merged: #209, #210, #211, #213, #214, #217, #222, #
 - Exact-SHA evidence is invalidated by this checkpoint commit; fresh workflows must pass on the resulting latest PR #339 HEAD.
 - PR #339 remains Draft; merge is blocked until latest SHA gates, device acceptance, branch hygiene and Owner approval are resolved.
 - Open PR inventory: only #339. Non-main/non-canonical branch refs remain 217 at last inventory; safe branch deletion not performed because provenance/unique commits need review and no delete operation is exposed in the available GitHub connector.
+
+## Product-first execution checkpoint — 2026-12-06 (latest)
+- Latest canonical UI change: Events home vertical spacing tightened to reduce the dashboard feel and bring the subject list higher on screen; existing stats, next-action filters, project access, search and subject actions are retained.
+- Regression guard added: on a 320px-wide home viewport, the «موضوعات» list heading must begin before 560 logical pixels; existing bismillah, navigation, no-date and history checks remain.
+- Source commit: `9f546d90f2d7cdc5229feb23a66e347f1d41ab0d`.
+- UI test commit: `611ce0e4284d8660605d88776f4ef218c3f91c39`.
+- Previous exact candidate `df03d370a0875e352b312c86d6f895305f99fa22`: Quality run #47667909529 SUCCESS; UI Evidence #47667909482 SUCCESS; Android Build run #47667909523 build stage SUCCESS, including Debug and release-candidate APK artifact verification/upload. Android emulator storage-recovery proof was still running at last live read; do not mark complete.
+- The two commits above advance the candidate beyond those successful runs. All exact-head checks must rerun on the new current SHA before integration.
+- Latest UX evidence screenshot confirms the list-first Events direction, but physical-device acceptance is still required.
+- Current delivery blockers remain: physical Android acceptance; required-check enforcement (Issue #19); Owner-managed production signing (Issue #185); native calendar synchronization decision (Issue #292); safe audit of legacy branch refs. No production release can be claimed until all gates pass.
+- No main merge or release performed in this checkpoint.
