@@ -116,7 +116,7 @@ void main() {
     await tester.tap(find.text('Timeline'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('home-timeline-destination')), findsOneWidget);
-    await tester.pageBack();
+    Navigator.of(tester.element(find.byKey(const Key('home-timeline-destination')))).pop();
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('بیشتر'));
