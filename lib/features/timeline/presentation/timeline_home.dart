@@ -11,6 +11,7 @@ import 'package:yadnegar/features/timeline/application/timeline_reminder_schedul
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
+import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_screen.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_snapshot_restore_action.dart';
 
@@ -247,80 +248,21 @@ class _TimelineHomeState extends State<TimelineHome> {
     BuildContext context,
     DateTimeRange? initialRange,
   ) {
-    return showDateRangePicker(
-      context: context,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-      initialDateRange: initialRange,
-      helpText: 'انتخاب بازه زمانی',
-      cancelText: 'انصراف',
-      confirmText: 'اعمال',
-      saveText: 'اعمال',
-    );
+    return pickPersianTimelineDateRange(context, initialRange);
   }
 
   Future<DateTime?> _showOccurredAtPicker(
     BuildContext context,
     DateTime initialDateTime,
-  ) async {
-    final date = await showDatePicker(
-      context: context,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-      initialDate: initialDateTime,
-      helpText: 'تاریخ رویداد یا فعالیت',
-      cancelText: 'انصراف',
-      confirmText: 'بعدی',
-    );
-    if (date == null || !context.mounted) {
-      return null;
-    }
-
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(initialDateTime),
-      helpText: 'زمان رویداد یا فعالیت',
-      cancelText: 'انصراف',
-      confirmText: 'اعمال',
-    );
-    if (time == null) {
-      return null;
-    }
-
-    return DateTime(date.year, date.month, date.day, time.hour, time.minute);
+  ) {
+    return pickPersianTimelineDateTime(context, initialDateTime);
   }
 
   Future<DateTime?> _showReminderAtPicker(
     BuildContext context,
     DateTime initialDateTime,
-  ) async {
-    final now = DateTime.now();
-    final initialDate = initialDateTime.isBefore(now) ? now : initialDateTime;
-    final date = await showDatePicker(
-      context: context,
-      firstDate: DateTime(now.year, now.month, now.day),
-      lastDate: DateTime(2100),
-      initialDate: initialDate,
-      helpText: 'تاریخ یادآور',
-      cancelText: 'انصراف',
-      confirmText: 'بعدی',
-    );
-    if (date == null || !context.mounted) {
-      return null;
-    }
-
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(initialDateTime),
-      helpText: 'زمان یادآور',
-      cancelText: 'انصراف',
-      confirmText: 'اعمال',
-    );
-    if (time == null) {
-      return null;
-    }
-
-    return DateTime(date.year, date.month, date.day, time.hour, time.minute);
+  ) {
+    return pickPersianFutureReminderDateTime(context, initialDateTime);
   }
 
   DateTime _startOfDay(DateTime value) {
