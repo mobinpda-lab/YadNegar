@@ -8,15 +8,17 @@ Owner: Mobin
 - main SHA: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`
 - Canonical consolidation branch created from the latest TimeJot UI candidate: `canonical-development`
 - Initial canonical branch SHA: `2551efb10db6587fd563bfc638cc6bbfd4930b90`
-- The source commit is PR #332 head. The canonical branch currently contains its changes as its starting point; PR #332 must be closed only after the new official PR and branch ancestry are verified.
+- Current canonical branch SHA at checkpoint authoring: `c8e3b6e10738d6476658941af31552de54e9cb1a`
+- Sole official PR to main: [#339](https://github.com/mobinpda-lab/YadNegar/pull/339), open draft; latest base main SHA `bc97f20525d56dfadd5bb17914b728c11d3fdc30`.
+- The source commit is PR #332 head. Its full change set is preserved as the canonical branch starting point. PR #332 was closed as superseded after creating official PR #339; no code was discarded.
 - Main was not modified by this consolidation checkpoint.
 
 ## Live open PRs at audit
 | PR | Head branch | Head SHA | Role / disposition |
 |---|---|---|---|
-| #335 | fix/timeline-reference-integrity-2026-12-06 | e1faa814a7880fad31a69b4f8899213b25734572 | Data-integrity/restore consolidation input; must be incorporated and retested |
-| #332 | feat/timejot-inspired-home-ui-2026-12-06 | 2551efb10db6587fd563bfc638cc6bbfd4930b90 | Canonical branch starting point; close after verified transfer into official PR |
-| #331 | fix/android-build-on-test-changes-2026-12-06 | f26c84cca235b2255ed6745981bb943a71e691fd | CI workflow consolidation input; must be incorporated and retested |
+| #335 | fix/timeline-reference-integrity-2026-12-06 | e1faa814a7880fad31a69b4f8899213b25734572 | Temporarily retargeted to canonical-development as a consolidation input; not an independent main PR |
+| #332 | feat/timejot-inspired-home-ui-2026-12-06 | 2551efb10db6587fd563bfc638cc6bbfd4930b90 | CLOSED / SUPERSEDED; source changes preserved in canonical-development and official PR #339 |
+| #331 | fix/android-build-on-test-changes-2026-12-06 | f26c84cca235b2255ed6745981bb943a71e691fd | Temporarily retargeted to canonical-development as a consolidation input; not an independent main PR |
 | #283, #245, #242, #240 | docs/* | see GitHub PRs | Historical documentation proposals; reconcile unique content into canonical docs, then close as superseded |
 | #223, #222, #217, #214, #213, #211, #210, #209 | factory/docs/automation | see GitHub PRs | Legacy automation/governance work; classify by current product value and dependencies; no separate product-development route |
 
@@ -26,6 +28,12 @@ Candidate SHA: `2551efb10db6587fd563bfc638cc6bbfd4930b90`
 - Android Build run #47652265871: in progress at last live check; NOT PASS.
 - UI Evidence run #47652265885: success; this evidence applies only to the stated SHA.
 No exact-head final acceptance is claimed.
+
+## Consolidation PR state
+- Official PR #339: `canonical-development` → `main`; draft and open. It is the only PR authorized to integrate product development into main.
+- PR #332: closed as superseded; canonical branch starts from its exact head.
+- PR #331 and #335: temporarily retargeted to `canonical-development` to transfer their unique CI and data-integrity changes. They are staging/consolidation inputs only and must be merged serially into canonical-development, then closed. They must never be merged to main independently.
+- PR #339 was initially reported `mergeable=false`; recheck live mergeability after branch updates and workflow recalculation.
 
 ## Current product implementation carried into canonical branch
 - TimeJot-inspired minimal subject home.
@@ -48,7 +56,7 @@ No exact-head final acceptance is claimed.
 - Crash-recovery and fail-closed restore regression coverage.
 
 ## Remaining work — execution order
-1. Complete canonicalization of PRs #331 and #335: transfer unique changes into canonical-development; do not merge them to main separately.
+1. Complete canonicalization of PRs #331 and #335: transfer unique changes into canonical-development serially; do not merge them to main separately.
 2. Retest the combined candidate SHA: formatter, analyze, full Flutter test, migration/backup/restore, dependency/security, UI Evidence and Android Build.
 3. Audit old open PRs #209–#283 and all branch pages; classify every branch as source to preserve, duplicate, stale/historical, or safely disposable. Never delete before compare and provenance review.
 4. Close/mark superseded all extra PRs after their unique content is incorporated or explicitly rejected; maintain only one official PR from canonical-development to main.
