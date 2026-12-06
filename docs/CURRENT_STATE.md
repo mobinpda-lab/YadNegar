@@ -316,3 +316,12 @@ Use the live PR #339 head as the canonical SHA after this checkpoint documentati
 - Follow-up creation/editing remains a full-page route. Existing widget flow test `test/features/timeline/presentation/tracked_subject_follow_up_flow_test.dart` covers creation, editing, canonical parent linkage, timestamp values and preservation of the subject's follow-ups. Do not convert it to a sheet until equivalent route/result and persistence behavior is preserved and test coverage is adapted.
 - Current candidate has no exact-head Quality, UI Evidence or Android Build runs/check-runs recorded at checkpoint. UNVERIFIED; prior SHA evidence is not transferable.
 - Next: migrate Follow-up editor typography/surfaces without changing picker or save behavior; then decide/implement focused modal presentation with explicit test parity. Continue Timeline shared-component migration and verify all screens in light/dark and RTL. A-26 remains PARTIAL.
+
+
+## Follow-up editor UI checkpoint — 2026-12-06
+- Candidate: `40d752f2584f7c53df7c4f1ac31d1abc7f62488a` on `canonical-development`.
+- Follow-up editor reminder section heading now uses the shared semantic text theme. Existing Persian date/time picker calls, date/time side-by-side layout, reminder controls, medication fields, save/edit use cases and route result contract remain unchanged.
+- Corrected lifecycle cleanup: all three medication text controllers are now disposed alongside the title controller when the editor closes.
+- The editor remains a full-page route; no sheet conversion was made in this slice. This avoids changing Navigator result handling until a separate focused presentation change has equivalent regression coverage.
+- Exact-head Quality/UI Evidence/Android Build checks have not been obtained for this candidate. UNVERIFIED; do not infer PASS from predecessor commits.
+- Next: add/extend widget tests for editor disposal-safe create/edit flows and medication reminder validation, then implement modal presentation in an isolated slice if behavior parity is demonstrated. Continue Timeline screen shared UI migration. A-26 remains PARTIAL.
