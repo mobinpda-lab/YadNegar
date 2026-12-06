@@ -113,6 +113,13 @@ void main() {
     expect(find.text('بیشتر'), findsOneWidget);
     expect(find.text('تقویم'), findsNothing);
 
+    expect(
+      find.text('آخرین پیگیری: ۱۴۰۵/۰۶/۰۶ ۱۲:۲۰'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('۱۴۰۵/۰۶/۰۶ - ۱۲:۲۰'), findsNothing);
+    expect(tester.takeException(), isNull);
+
     await tester.tap(find.text('Timeline'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('home-timeline-destination')), findsOneWidget);
@@ -126,11 +133,5 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('home-legacy-tools-destination')), findsOneWidget);
 
-    expect(
-      find.text('آخرین پیگیری: ۱۴۰۵/۰۶/۰۶ ۱۲:۲۰'),
-      findsOneWidget,
-    );
-    expect(find.textContaining('۱۴۰۵/۰۶/۰۶ - ۱۲:۲۰'), findsNothing);
-    expect(tester.takeException(), isNull);
   });
 }
