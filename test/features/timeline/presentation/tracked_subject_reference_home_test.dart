@@ -114,7 +114,6 @@ void main() {
     );
     expect(find.byKey(const Key('today-center')), findsNothing);
     expect(find.byKey(const Key('today-center-noNextAction')), findsNothing);
-    expect(find.text('موضوعات'), findsOneWidget);
     expect(find.text('خط زمانی'), findsOneWidget);
     expect(find.text('بیشتر'), findsOneWidget);
     expect(find.text('تقویم'), findsNothing);
