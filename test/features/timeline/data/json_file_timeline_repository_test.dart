@@ -403,6 +403,61 @@ void main() {
     expect(await storageFile.exists(), isFalse);
   });
 
+  test('rejects follow-up-only fields on a follow-up before persistence', () async {
+    await repository.upsert(
+      TimelineItem(
+        id: 'subject-1',
+        type: TimelineItemType.note,
+        text: 'موضوع',
+        createdAt: DateTime.utc(2026, 8, 26, 10),
+      ),
+    );
+
+    await expectLater(
+      repository.upsert(
+        TimelineItem(
+          id: 'follow-up-invalid',
+          parentId: 'subject-1',
+          projectId: 'project-x',
+          type: TimelineItemType.activity,
+          text: 'پیگیری نامعتبر',
+          createdAt: DateTime.utc(2026, 8, 26, 11),
+        ),
+      ),
+      throwsFormatException,
+    );
+
+    expect(await repository.findById('follow-up-invalid'), isNull);
+  });
+
+  test('rejects duplicate medication history ids before persistence', () async {
+    final consumedAt = DateTime.utc(2026, 8, 26, 11);
+    const record = MedicationConsumptionRecord(
+      id: 'dose-1',
+      actualTakenAt: DateTime.utc(2026, 8, 26, 11),
+      medicationName: 'دارو',
+    );
+
+    await expectLater(
+      repository.upsert(
+        TimelineItem(
+          id: 'medication-1',
+          type: TimelineItemType.activity,
+          text: 'یادآور مصرف',
+          createdAt: DateTime.utc(2026, 8, 26, 10),
+          medicationConsumptionHistory: const <MedicationConsumptionRecord>[
+            record,
+            record,
+          ],
+          actualTakenAt: consumedAt,
+        ),
+      ),
+      throwsFormatException,
+    );
+
+    expect(await repository.findById('medication-1'), isNull);
+  });
+
   test('accepts root references only when their canonical entities exist', () async {
     await repository.upsertProject(
       const YadNegarProject(id: 'project-1', title: 'پروژه', colorValue: 1),
