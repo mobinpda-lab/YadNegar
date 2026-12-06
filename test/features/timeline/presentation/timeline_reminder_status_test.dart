@@ -36,7 +36,7 @@ void main() {
 
     expect(find.byKey(const Key('timeline-reminder-none')), findsNothing);
     expect(find.text('یادداشت'), findsOneWidget);
-    expect(find.text('زمان ثبت: 2026/08/27 - 08:15'), findsOneWidget);
+    expect(find.text('زمان ثبت: ۱۴۰۵/۰۶/۰۵ - ۰۸:۱۵'), findsOneWidget);
   });
 
   testWidgets('one-shot reminder shows its date and time', (tester) async {
@@ -52,7 +52,7 @@ void main() {
       find.byKey(const Key('timeline-reminder-one-shot')),
       findsOneWidget,
     );
-    expect(find.text('یادآور: 2026/08/28 - 09:30'), findsOneWidget);
+    expect(find.text('یادآور: ۱۴۰۵/۰۶/۰۶ - ۰۹:۳۰'), findsOneWidget);
   });
 
   testWidgets('daily reminder shows recurrence and local clock time', (tester) async {
@@ -65,7 +65,7 @@ void main() {
       ),
     );
 
-    expect(find.text('یادآور: روزانه - 10:05'), findsOneWidget);
+    expect(find.text('یادآور: روزانه - ۱۰:۰۵'), findsOneWidget);
   });
 
   testWidgets('weekly reminder shows Persian weekday and clock time', (tester) async {
@@ -78,7 +78,7 @@ void main() {
       ),
     );
 
-    expect(find.text('یادآور: هفتگی - جمعه - 18:45'), findsOneWidget);
-    expect(find.text('زمان ثبت: 2026/08/27 - 08:15'), findsOneWidget);
+    expect(find.text('یادآور: هفتگی - جمعه - ۱۸:۴۵'), findsOneWidget);
+    expect(find.text('زمان ثبت: ۱۴۰۵/۰۶/۰۵ - ۰۸:۱۵'), findsOneWidget);
   });
 }
