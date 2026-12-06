@@ -898,17 +898,17 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
             ),
           ),
           _buildHeader(),
-          const SizedBox(height: 22),
+          const SizedBox(height: 12),
           _buildSearch(),
-          const SizedBox(height: 18),
+          const SizedBox(height: 10),
           _buildStats(),
-          const SizedBox(height: 22),
+          const SizedBox(height: 12),
           _buildTodayCenter(),
           if (_projects.isNotEmpty) ...[
-            const SizedBox(height: 22),
+            const SizedBox(height: 12),
             _buildProjectsStrip(),
           ],
-          const SizedBox(height: 24),
+          const SizedBox(height: 14),
           Row(
             children: [
               const Expanded(
