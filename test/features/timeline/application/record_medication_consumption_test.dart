@@ -6,7 +6,8 @@ import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.da
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 
-class _MemoryTimelineRepository implements TimelineRepository {
+class _MemoryTimelineRepository
+    implements TimelineRepository, AtomicTimelineItemRepository {
   TimelineItem? item;
 
   @override
@@ -21,6 +22,18 @@ class _MemoryTimelineRepository implements TimelineRepository {
 
   @override
   Future<List<TimelineItem>> listNewestFirst() async => item == null ? const [] : [item!];
+
+  @override
+  Future<TimelineItem?> updateById(
+    String id,
+    TimelineItem Function(TimelineItem current) update,
+  ) async {
+    final current = item;
+    if (current == null || current.id != id) return null;
+    final updated = update(current);
+    item = updated;
+    return updated;
+  }
 
   @override
   Future<void> upsert(TimelineItem value) async => item = value;
