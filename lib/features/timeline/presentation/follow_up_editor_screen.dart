@@ -71,6 +71,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   @override
   void dispose() {
     _titleController.dispose();
+    _medicationNameController.dispose();
+    _medicationAmountController.dispose();
+    _medicationUnitController.dispose();
     super.dispose();
   }
 
@@ -397,7 +400,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text('یادآور', style: TextStyle(fontWeight: FontWeight.w700)),
+                    Text('یادآور', style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 6),
                     Text(
                       _reminderAt == null
