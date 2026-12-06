@@ -44,3 +44,16 @@ The current home entry point is `lib/features/timeline/presentation/tracked_subj
 - Search, filtering, quick capture, subject detail and existing follow-up flows continue to work.
 - No parallel data store or duplicate feature is introduced.
 - All CI evidence is tied to the exact PR head SHA.
+
+## Timeline detail — living history
+The subject detail is the primary history view, not merely a list of follow-up cards. Keep the existing canonical TimelineItem and FollowUp records; do not add a parallel Entry store or schema for this visual evolution.
+
+- Render follow-ups newest-first on a clear vertical chronological rail.
+- Show the latest-entry elapsed counter and the existing interval between consecutive entries.
+- Show a count-up when the scheduled next-action time has passed and a countdown while it is in the future. This is informational; it must not change reminders or create calendar events.
+- Keep event text, Persian date/time, waiting-for-response status, reminder details and medication-consumption history attached to their existing records.
+- Subjects without a next-action date remain valid; never infer a next-action date from their creation timestamp.
+- Photos and user-defined numeric variables are future scope because the current canonical model does not yet support them. Do not simulate these with unstructured text or add fields without a separate product/data decision.
+
+## Non-removable identity mark
+«بسم الله الرحمن الرحیم» is a mandatory, permanent part of the home-screen identity. Keep it visible in every home-screen redesign and protect it with a widget test using `tracked-subject-bismillah`. It must not be removed during visual simplification or future refactoring.
