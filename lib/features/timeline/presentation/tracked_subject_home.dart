@@ -890,6 +890,20 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
         children: [
+          const Padding(
+            padding: EdgeInsets.only(bottom: 6),
+            child: Center(
+              child: Text(
+                'بسم الله الرحمن الرحیم',
+                key: Key('tracked-subject-bismillah'),
+                style: TextStyle(
+                  color: _muted,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
           _buildHeader(),
           const SizedBox(height: 22),
           _buildSearch(),
@@ -1077,12 +1091,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
             const Expanded(
               child: Text('اقدام بعدی', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
             ),
-            if (_selectedNextActionBucket != null)
-              TextButton(
-                key: const Key('today-center-clear-filter'),
-                onPressed: () => setState(() => _selectedNextActionBucket = null),
-                child: const Text('پاک‌کردن فیلتر'),
-              ),
           ],
         ),
         const SizedBox(height: 6),
