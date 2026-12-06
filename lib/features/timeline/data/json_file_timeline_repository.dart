@@ -52,6 +52,11 @@ class MissingTagReferenceException extends FormatException {
       : super('Tracked subject references a missing Tag: $id.');
 }
 
+class TrackedSubjectCannotBecomeFollowUpException extends FormatException {
+  TrackedSubjectCannotBecomeFollowUpException(String id)
+      : super('A Timeline item with existing FollowUps cannot become a FollowUp: $id.');
+}
+
 class JsonFileTimelineRepository
     implements TimelineRepository, ProjectRepository, TaxonomyRepository {
   JsonFileTimelineRepository(this.file);
@@ -77,6 +82,10 @@ class JsonFileTimelineRepository
   @override
   Future<void> upsert(TimelineItem item) async {
     final storage = await _readStorage();
+    if (item.isFollowUp &&
+        storage.items.any((candidate) => candidate.parentId == item.id)) {
+      throw TrackedSubjectCannotBecomeFollowUpException(item.id);
+    }
     _validateItemReferences(item, storage);
     final items = List<TimelineItem>.of(storage.items);
     final existingIndex = items.indexWhere((candidate) => candidate.id == item.id);
