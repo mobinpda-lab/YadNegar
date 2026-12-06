@@ -18,7 +18,7 @@ void main() {
       final theme = YadNegarTheme.dark(fontFamily: 'TestPersianFont');
 
       expect(theme.brightness, Brightness.dark);
-      expect(theme.fontFamily, 'TestPersianFont');
+      expect(theme.textTheme.bodyMedium?.fontFamily, 'TestPersianFont');
       expect(theme.scaffoldBackgroundColor, theme.colorScheme.surface);
       expect(theme.cardTheme.color, theme.colorScheme.surfaceContainerLow);
       expect(theme.bottomSheetTheme.backgroundColor, theme.colorScheme.surface);
