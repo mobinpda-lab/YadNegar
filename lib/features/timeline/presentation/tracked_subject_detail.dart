@@ -7,7 +7,7 @@ import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.
 import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
 import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
-import 'package:yadnegar/features/timeline/presentation/follow_up_editor_screen.dart';
+import 'package:yadnegar/features/timeline/presentation/follow_up_editor_sheet.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_edit_screen.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_pdf_actions.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_pdf_scope.dart';
@@ -95,16 +95,13 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   }
 
   Future<void> _addFollowUp() async {
-    final saved = await Navigator.of(context).push<TimelineItem>(
-      MaterialPageRoute<TimelineItem>(
-        builder: (context) => FollowUpEditorScreen(
-          subject: _subject,
-          addFollowUp: widget.addFollowUp,
-          editTimelineItem: widget.editTimelineItem,
-          clock: widget.clock,
-          dateTimeFormatter: widget.dateTimeFormatter,
-        ),
-      ),
+    final saved = await showFollowUpEditorSheet(
+      context,
+      subject: _subject,
+      addFollowUp: widget.addFollowUp,
+      editTimelineItem: widget.editTimelineItem,
+      clock: widget.clock,
+      dateTimeFormatter: widget.dateTimeFormatter,
     );
     if (saved != null && mounted) {
       await _syncReminder(saved);
@@ -165,17 +162,14 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   }
 
   Future<void> _editFollowUp(TimelineItem followUp) async {
-    final updated = await Navigator.of(context).push<TimelineItem>(
-      MaterialPageRoute<TimelineItem>(
-        builder: (context) => FollowUpEditorScreen(
-          subject: _subject,
-          existing: followUp,
-          addFollowUp: widget.addFollowUp,
-          editTimelineItem: widget.editTimelineItem,
-          clock: widget.clock,
-          dateTimeFormatter: widget.dateTimeFormatter,
-        ),
-      ),
+    final updated = await showFollowUpEditorSheet(
+      context,
+      subject: _subject,
+      existing: followUp,
+      addFollowUp: widget.addFollowUp,
+      editTimelineItem: widget.editTimelineItem,
+      clock: widget.clock,
+      dateTimeFormatter: widget.dateTimeFormatter,
     );
     if (updated != null && mounted) {
       await _syncReminder(updated);
