@@ -285,3 +285,15 @@ Use the live PR #339 head as the canonical SHA after this checkpoint documentati
 - No branding/assets copying, fake attachment controls, duplicate repositories, schema changes for visual-only work, or parallel UI rebuilds.
 - Next implementation sequence: inventory all routes and shared widgets; audit current theme/components; define common tokens/primitives; migrate existing screens in vertical slices; add cross-screen widget/accessibility regression tests; run exact-SHA Quality, UI Evidence and Android Build.
 - This is an approved design direction and governance checkpoint, NOT a claim that the full UI has already been implemented. PR #339 remains the only official integration route.
+
+
+## Full-app TimeJot UI source audit — 2026-12-06T19:18Z
+- Audited canonical-development exact SHA `47c93f7e18a89b3ea3ca0422d7cd992e7b7924b6`; main remains `bc97f20525d56dfadd5bb17914b728c11d3fdc30`.
+- D-020 and the full-app TimeJot design specification are confirmed present and approved.
+- Source-level inventory covers app shell, Subjects/Home, Subject Detail/history, Add/Edit Follow-up, Timeline, Subject Editor, More/Tools, Taxonomy and Projects.
+- Confirmed UI fragmentation: app-wide ThemeData is incomplete; Home owns local palette and navigation theme; Tools/Taxonomy/Projects hard-code white surfaces; detail, Timeline and editors use inconsistent Card/ListTile/form compositions; Follow-up create remains a full-page form rather than the focused sheet/modal specified by D-020.
+- Audit artifact: `docs/product/TIMEJOT_UI_IMPLEMENTATION_AUDIT_2026-12-06.md`.
+- A-26 updated to PARTIAL — SOURCE AUDIT. This is not visual acceptance and does not mean full-app UI implementation is complete.
+- Exact-head workflows on audited SHA `47c93f7e18a89b3ea3ca0422d7cd992e7b7924b6`: CI #47688876353 SUCCESS; UI Evidence #47688876344 SUCCESS; Android Build #47688876395 SUCCESS. These results validate pipeline execution only; they do not prove D-020 screen-family acceptance or physical-device readiness.
+- Next implementation slice: establish one semantic light/dark theme and shared UI primitives; migrate Tools, Taxonomy and Projects first to remove explicit white-only surfaces, then migrate Home/detail/follow-up and Timeline in coherent vertical slices.
+- Governance unchanged: work only on `canonical-development`; PR #339 remains the sole official integration PR and remains Draft; no direct main write, merge, release or mass branch deletion.
