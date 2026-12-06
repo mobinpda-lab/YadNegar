@@ -85,7 +85,7 @@ class ProjectManagementSheet {
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
                     child: Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
