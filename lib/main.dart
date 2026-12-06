@@ -327,6 +327,7 @@ Future<void> main() async {
     manageTaxonomy: manageTaxonomy,
     reminderScheduler: reminderScheduler,
     recordMedicationConsumption: recordMedicationConsumption,
+    timeline: legacyTimelineHome,
     legacyTimeline: toolsHub,
   );
 
