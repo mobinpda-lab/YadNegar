@@ -69,3 +69,13 @@ The Home/navigation/filter changes passed on preceding candidate SHA `f311a42b8e
 - A-26 remains PARTIAL. No PASS or merge readiness is inferred from this candidate until exact-head Quality, UI Evidence and Android Build complete successfully.
 
 
+
+
+## Timeline Jalali picker default-path correction — 2026-12-07
+- Candidate SHA: `6518f80faf579c04c9fd52da45bd972009506c67`.
+- D-007 discrepancy found and corrected: Timeline's default date-range, quick-capture occurred-at and quick-capture reminder flows previously used Flutter Gregorian pickers; they now reuse the canonical Persian/Jalali picker functions in `timeline_persian_pickers.dart`.
+- Injected picker callbacks are unchanged; no storage or date-filter semantics changed.
+- A-07 remains PARTIAL / PENDING exact-head validation. Verify Jalali range selection, inclusive end-date, query+date composition, clear-date-preserves-query, and default quick-capture date/time flows.
+- A-11 remains PARTIAL: Persian/Jalali behavior improved in Timeline defaults; full RTL/accessibility/light-dark/narrow-screen acceptance remains outstanding.
+- Quality, UI Evidence and Android Build exact-head runs were not returned for this SHA. Do not mark PASS or carry forward predecessor evidence.
+- PR #339 remains Draft/open/unmerged with hold; no release authorization.
