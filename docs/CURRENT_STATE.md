@@ -342,3 +342,9 @@ Use the live PR #339 head as the canonical SHA after this checkpoint documentati
 - Corrected the assertions to verify the effective TextTheme/control font family; changed UI Evidence to load the actual bundled Vazirmatn family and use it in fixture themes.
 - Removed the Android workflow's legacy IRANSansX secret injection step. It was no longer used by the app and contradicted the one-font product rule.
 - Re-run all workflows on the next exact HEAD; do not carry the previous failed evidence forward.
+
+
+## Exact-head test root cause — 2026-12-07
+- Candidate 68d7895d1183c7aebded436b37d2ac372e36588f: Analyze PASS and UI Evidence PASS; full Flutter Test FAILED with 255 passed / 1 failed.
+- The single failure was the PDF document test still loading old VazirHarf asset paths, while production PDF generation already loads bundled Vazirmatn. Updated the PDF regression fixture to use the exact same bundled Vazirmatn regular/bold assets and corrected its test description.
+- No production PDF implementation change was needed. Run full exact-head CI/UI/Android again after this correction.
