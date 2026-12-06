@@ -136,7 +136,7 @@ void main() {
     expect(updated!.occurredAt, replacementOccurredAt);
     expect(updated.createdAt, createdAt);
     expect(updated.text, 'جلسه تیم');
-    expect(find.textContaining('زمان رخداد: 2026/08/28 - 10:30'), findsOneWidget);
+    expect(find.textContaining('زمان رخداد: ۱۴۰۵/۰۶/۰۶ - ۱۰:۳۰'), findsOneWidget);
   });
 
   testWidgets('Activity edit can clear occurredAt', (tester) async {
@@ -182,7 +182,7 @@ void main() {
     expect(updated, isNotNull);
     expect(updated!.occurredAt, isNull);
     expect(updated.createdAt, createdAt);
-    expect(find.textContaining('زمان ثبت: 2026/08/26 - 18:00'), findsOneWidget);
+    expect(find.textContaining('زمان ثبت: ۱۴۰۵/۰۶/۰۴ - ۱۸:۰۰'), findsOneWidget);
   });
 
   testWidgets('Note can change to Event and select occurredAt', (tester) async {
@@ -279,7 +279,7 @@ void main() {
     expect(updated, isNotNull);
     expect(updated!.type, TimelineItemType.idea);
     expect(updated.occurredAt, isNull);
-    expect(find.textContaining('زمان ثبت: 2026/08/26 - 18:00'), findsOneWidget);
+    expect(find.textContaining('زمان ثبت: ۱۴۰۵/۰۶/۰۴ - ۱۸:۰۰'), findsOneWidget);
   });
 
   testWidgets('empty edit keeps item unchanged and shows feedback', (tester) async {
