@@ -82,11 +82,18 @@ class JsonFileTimelineRepository
   @override
   Future<void> upsert(TimelineItem item) async {
     final storage = await _readStorage();
+    TimelineItem? existing;
+    for (final candidate in storage.items) {
+      if (candidate.id == item.id) {
+        existing = candidate;
+        break;
+      }
+    }
     if (item.isFollowUp &&
         storage.items.any((candidate) => candidate.parentId == item.id)) {
       throw TrackedSubjectCannotBecomeFollowUpException(item.id);
     }
-    _validateItemReferences(item, storage);
+    _validateItemReferences(item, storage, existing: existing);
     final items = List<TimelineItem>.of(storage.items);
     final existingIndex = items.indexWhere((candidate) => candidate.id == item.id);
     if (existingIndex == -1) {
@@ -407,7 +414,11 @@ class JsonFileTimelineRepository
     return storage;
   }
 
-  void _validateItemReferences(TimelineItem item, _TimelineStorage storage) {
+  void _validateItemReferences(
+    TimelineItem item,
+    _TimelineStorage storage, {
+    TimelineItem? existing,
+  }) {
     _validateItemShape(item);
     if (item.parentId != null) {
       final parentId = item.parentId!;
@@ -418,22 +429,26 @@ class JsonFileTimelineRepository
           break;
         }
       }
-      if (parent == null || !parent.isTrackedSubject || parent.id == item.id) {
+      if ((parent == null || !parent.isTrackedSubject || parent.id == item.id) &&
+          existing?.parentId != parentId) {
         throw MissingFollowUpParentReferenceException(parentId);
       }
       return;
     }
 
     if (item.projectId != null &&
-        !storage.projects.any((project) => project.id == item.projectId)) {
+        !storage.projects.any((project) => project.id == item.projectId) &&
+        existing?.projectId != item.projectId) {
       throw MissingProjectReferenceException(item.projectId!);
     }
     if (item.categoryId != null &&
-        !storage.categories.any((category) => category.id == item.categoryId)) {
+        !storage.categories.any((category) => category.id == item.categoryId) &&
+        existing?.categoryId != item.categoryId) {
       throw MissingCategoryReferenceException(item.categoryId!);
     }
     for (final tagId in item.tagIds) {
-      if (!storage.tags.any((tag) => tag.id == tagId)) {
+      if (!storage.tags.any((tag) => tag.id == tagId) &&
+          !(existing?.tagIds.contains(tagId) ?? false)) {
         throw MissingTagReferenceException(tagId);
       }
     }
