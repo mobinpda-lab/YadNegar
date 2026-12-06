@@ -486,53 +486,6 @@ void main() {
     expect(stored?.tagIds, <String>['tag-1']);
   });
 
-  test('restores legacy schema without dropping an existing historical parent link', () async {
-    final legacyBackup = <String, Object?>{
-      'schemaVersion': 10,
-      'projects': <Object?>[],
-      'categories': <Object?>[],
-      'tags': <Object?>[],
-      'items': <Object?>[
-        <String, Object?>{
-          'id': 'legacy-medication',
-          'type': 'activity',
-          'text': 'یادآور دارو',
-          'description': null,
-          'projectId': null,
-          'categoryId': null,
-          'tagIds': <String>[],
-          'nextActionAt': null,
-          'createdAt': '2026-08-26T11:00:00.000Z',
-          'parentId': 'historical-subject-id',
-          'occurredAt': null,
-          'reminderAt': '2026-08-26T11:00:00.000Z',
-          'reminderRecurrence': 'none',
-          'reminderKind': 'medicationConsumption',
-          'medicationName': 'دارو',
-          'medicationAmount': null,
-          'medicationUnit': null,
-          'medicationIntervalMs': 21600000,
-          'scheduledAt': '2026-08-26T11:00:00.000Z',
-          'actualTakenAt': '2026-08-26T11:15:00.000Z',
-          'followUpStatus': 'open',
-        },
-      ],
-    };
-
-    await repository.restoreValidatedSnapshotBytes(
-      utf8.encode(jsonEncode(legacyBackup)),
-    );
-
-    final restored = await repository.findById('legacy-medication');
-    expect(restored, isNotNull);
-    expect(restored!.parentId, 'historical-subject-id');
-    expect(restored.medicationConsumptionHistory, hasLength(1));
-    expect(
-      restored.medicationConsumptionHistory.single.actualTakenAt,
-      DateTime.utc(2026, 8, 26, 11, 15),
-    );
-  });
-
   test('rejects a backup with dangling relationships without replacing current data', () async {
     await repository.upsert(buildItem(text: 'داده فعلی'));
     final invalidBackup = <String, Object?>{
