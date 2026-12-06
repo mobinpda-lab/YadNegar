@@ -257,6 +257,15 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                         ),
                       ],
                     ),
+                    if (nextActionAt != null) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        nextActionAt.isAfter(widget.clock())
+                            ? 'تا اقدام بعدی: ${widget.durationFormatter.format(nextActionAt.difference(widget.clock()))} مانده'
+                            : 'از موعد اقدام بعدی: ${widget.durationFormatter.format(widget.clock().difference(nextActionAt))} گذشته',
+                        key: const Key('tracked-subject-next-action-countdown'),
+                      ),
+                    ],
                     const SizedBox(height: 14),
                     const Text('یادآور', style: TextStyle(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 6),
@@ -322,13 +331,43 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         final followUp = _followUps[index];
         final previous = index + 1 < _followUps.length ? _followUps[index + 1] : null;
         final reminderAt = followUp.reminderAt;
-        return Card(
-          key: Key('follow-up-${followUp.id}'),
-          child: ListTile(
-            onTap: _recordingMedicationIds.contains(followUp.id) ? null : () => _editFollowUp(followUp),
-            leading: const Icon(Icons.history),
-            title: Text(followUp.text),
-            subtitle: Column(
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                width: 22,
+                child: Column(
+                  children: [
+                    Container(
+                      key: Key('timeline-entry-marker-${followUp.id}'),
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                    if (index < _followUps.length - 1)
+                      Expanded(
+                        child: Container(
+                          width: 2,
+                          margin: const EdgeInsets.only(top: 4),
+                          color: Theme.of(context).colorScheme.outlineVariant,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Card(
+                  key: Key('follow-up-${followUp.id}'),
+                  margin: EdgeInsets.zero,
+                  child: ListTile(
+                    onTap: _recordingMedicationIds.contains(followUp.id) ? null : () => _editFollowUp(followUp),
+                    leading: const Icon(Icons.history),
+                    title: Text(followUp.text),
+                    subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(widget.dateTimeFormatter.formatDateTime(followUp.timelineAt), key: Key('follow-up-time-${followUp.id}')),
@@ -380,7 +419,11 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                 ],
               ],
             ),
-            trailing: const Icon(Icons.edit_outlined),
+                    trailing: const Icon(Icons.edit_outlined),
+                  ),
+                ),
+              ),
+            ],
           ),
         );
       },
