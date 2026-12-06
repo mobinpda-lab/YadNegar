@@ -38,6 +38,7 @@ class TrackedSubjectHome extends StatefulWidget {
     this.reminderScheduler,
     this.recordMedicationConsumption,
     this.legacyTimeline,
+    this.timeline,
     this.clock = DateTime.now,
     this.dateTimeFormatter = const PersianDateTimeFormatter(),
     this.durationFormatter = const PersianDurationFormatter(),
@@ -52,6 +53,7 @@ class TrackedSubjectHome extends StatefulWidget {
   final TimelineReminderScheduler? reminderScheduler;
   final RecordMedicationConsumption? recordMedicationConsumption;
   final Widget? legacyTimeline;
+  final Widget? timeline;
   final TrackedSubjectHomeClock clock;
   final PersianDateTimeFormatter dateTimeFormatter;
   final PersianDurationFormatter durationFormatter;
@@ -716,6 +718,12 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     }
   }
 
+  void _openTimeline() {
+    final timeline = widget.timeline;
+    if (timeline == null) return;
+    Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => timeline));
+  }
+
   void _openLegacyTools() {
     final legacyTimeline = widget.legacyTimeline;
     if (legacyTimeline == null) {
@@ -844,8 +852,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           backgroundColor: Colors.white,
           elevation: 1,
           destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'خانه'),
-            NavigationDestination(icon: Icon(Icons.check_circle_outline), label: 'موضوعات'),
+            NavigationDestination(icon: Icon(Icons.event_note_outlined), selectedIcon: Icon(Icons.event_note), label: 'Events'),
+            NavigationDestination(icon: Icon(Icons.timeline_outlined), selectedIcon: Icon(Icons.timeline), label: 'Timeline'),
             NavigationDestination(icon: Icon(Icons.calendar_month_outlined), label: 'تقویم'),
             NavigationDestination(icon: Icon(Icons.more_horiz), label: 'بیشتر'),
           ],
@@ -854,7 +862,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
               case 0:
                 return;
               case 1:
-                _scrollToTasks();
+                _openTimeline();
                 return;
               case 2:
                 _openLegacyTools();
