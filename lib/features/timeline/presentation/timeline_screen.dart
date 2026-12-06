@@ -326,15 +326,22 @@ class _TimelineScreenState extends State<TimelineScreen> {
         if (widget.dateRangeLabel != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: InputChip(
-                key: const Key('timeline-date-filter-active'),
-                avatar: const Icon(Icons.date_range, size: 18),
-                label: Text(widget.dateRangeLabel!),
-                onDeleted: widget.onDateRangeClear,
-                deleteIcon: const Icon(Icons.close, size: 18),
-              ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                InputChip(
+                  key: const Key('timeline-date-filter-active'),
+                  avatar: const Icon(Icons.date_range, size: 18),
+                  label: Text(widget.dateRangeLabel!),
+                ),
+                if (widget.onDateRangeClear != null)
+                  IconButton(
+                    key: const Key('timeline-date-filter-clear'),
+                    tooltip: 'پاک کردن بازه زمانی',
+                    onPressed: widget.onDateRangeClear,
+                    icon: const Icon(Icons.close),
+                  ),
+              ],
             ),
           ),
         Expanded(child: _buildContent()),
