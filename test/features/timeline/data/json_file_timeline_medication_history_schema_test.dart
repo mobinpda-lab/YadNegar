@@ -27,6 +27,13 @@ void main() {
       'tags': <Object>[],
       'items': <Object?>[
         <String, Object?>{
+          'id': 'subject-1',
+          'type': 'note',
+          'text': 'موضوع دارو',
+          'createdAt': DateTime.utc(2026, 12, 3, 8).toIso8601String(),
+          'occurredAt': null,
+        },
+        <String, Object?>{
           'id': 'medication-v10',
           'type': 'activity',
           'text': 'یادآور دارو',
