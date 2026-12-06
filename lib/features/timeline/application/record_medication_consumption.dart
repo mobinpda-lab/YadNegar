@@ -6,31 +6,20 @@ import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 class RecordMedicationConsumption {
   const RecordMedicationConsumption(this.repository);
 
-  final TimelineRepository repository;
+  final AtomicTimelineItemRepository repository;
 
   Future<TimelineItem> call({
     required TimelineItem reminder,
     DateTime? actualTakenAt,
   }) async {
     final takenAt = actualTakenAt ?? DateTime.now();
-    final currentRepository = repository;
-    if (currentRepository is AtomicTimelineItemRepository) {
-      final updated = await currentRepository.updateById(
-        reminder.id,
-        (current) => _updatedAfterConsumption(current, takenAt),
-      );
-      if (updated == null) {
-        throw StateError('Medication reminder "${reminder.id}" was not found.');
-      }
-      return updated;
-    }
-
-    final currentReminder = await currentRepository.findById(reminder.id);
-    if (currentReminder == null) {
+    final updated = await repository.updateById(
+      reminder.id,
+      (current) => _updatedAfterConsumption(current, takenAt),
+    );
+    if (updated == null) {
       throw StateError('Medication reminder "${reminder.id}" was not found.');
     }
-    final updated = _updatedAfterConsumption(currentReminder, takenAt);
-    await currentRepository.upsert(updated);
     return updated;
   }
 
