@@ -150,3 +150,13 @@ Closed as non-canonical, not merged: #209, #210, #211, #213, #214, #217, #222, #
 - Test commit: `dd8cd9b19397f56ce08128d9cba015db2360c4fc`.
 - This test-only commit advances canonical-development; previous Quality/Android run results on SHA `88376906da18d3114bfc9d587bd5b021cc1e3865` are historical for merge purposes. UI Evidence on that prior SHA succeeded; its result does not certify this new commit.
 - Latest exact-head CI/Android/UI must be observed before any readiness or merge decision.
+
+
+## Schema v10 migration fixture correction — 2026-12-06T16:08Z
+- Fresh exact-head Quality run #47670139576 on SHA 2fe6474bbd5ffeaff0866df878906268b8467cda failed: 247 tests passed and one failed.
+- Root cause isolated from test logs: the Schema v10 migration fixture added a valid parent Subject for its medication FollowUp, but the parent record omitted required v10 serialized defaults `reminderRecurrence`, `reminderKind`, and `followUpStatus`. The decoder correctly rejected the malformed fixture; this was not evidence that valid v10 data migration failed.
+- Corrected only the fixture by adding the canonical root defaults (`none`, `standard`, `open`). No production decoder validation was weakened and no schema version changed.
+- Fixture correction commit: `3d43ee22a8ec113f06ae9e85be501a6f63d1651e`.
+- On the previous SHA, analysis and dependency vulnerability scan passed; 247 tests passed, one failed on this fixture. UI Evidence succeeded. Android debug APK build and artifact verification succeeded; release-candidate APK build was still running at last poll.
+- All evidence above belongs to SHA 2fe6474... and is historical after the fixture commit. Fresh exact-head Quality/UI/Android runs are required on the new HEAD before merge.
+- Next action: verify the corrected migration test and complete full Flutter suite, then inspect Android release-candidate/emulator recovery result. PR #339 remains Draft; no merge or release.
