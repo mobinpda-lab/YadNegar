@@ -335,3 +335,10 @@ Use the live PR #339 head as the canonical SHA after this checkpoint documentati
 - This is a source-level correction, not yet accepted until exact-HEAD CI, UI Evidence and Android build/smoke pass. Device acceptance remains separate.
 - Next comprehensive batch after this gate: continue full-app TimeJot screen-family audit/migration (D-020/A-26), then data/backup/reminder device acceptance and release gates.
 - Never infer completion from historical green workflows; all evidence must match the new exact SHA.
+
+
+## D-021 CI root-cause correction — follow-up batch
+- First exact-head CI on 61d4a583f98262739c173ded492527154837b5b5 exposed two test-only issues, not application runtime failures: ThemeData has no public fontFamily getter; UI Evidence still loaded the retired Vazirharf asset path.
+- Corrected the assertions to verify the effective TextTheme/control font family; changed UI Evidence to load the actual bundled Vazirmatn family and use it in fixture themes.
+- Removed the Android workflow's legacy IRANSansX secret injection step. It was no longer used by the app and contradicted the one-font product rule.
+- Re-run all workflows on the next exact HEAD; do not carry the previous failed evidence forward.

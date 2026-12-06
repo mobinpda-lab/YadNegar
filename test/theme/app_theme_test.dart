@@ -13,7 +13,6 @@ void main() {
       final theme = YadNegarTheme.light();
 
       expect(theme.brightness, Brightness.light);
-      expect(theme.fontFamily, 'Vazirmatn');
       expect(theme.textTheme.bodyMedium?.fontFamily, 'Vazirmatn');
       expect(theme.textTheme.titleLarge?.fontFamily, 'Vazirmatn');
       expect(theme.appBarTheme.titleTextStyle?.fontFamily, 'Vazirmatn');
@@ -31,7 +30,6 @@ void main() {
       final theme = YadNegarTheme.dark();
 
       expect(theme.brightness, Brightness.dark);
-      expect(theme.fontFamily, 'Vazirmatn');
       expect(theme.textTheme.bodyMedium?.fontFamily, 'Vazirmatn');
       expect(theme.textTheme.titleLarge?.fontFamily, 'Vazirmatn');
       expect(theme.appBarTheme.titleTextStyle?.fontFamily, 'Vazirmatn');
