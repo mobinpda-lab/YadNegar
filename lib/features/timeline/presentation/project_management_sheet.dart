@@ -29,7 +29,7 @@ class ProjectManagementSheet {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) {
           Future<void> reload() async {
@@ -150,9 +150,7 @@ class ProjectManagementSheet {
                                   ),
                                   title: Text(
                                     project.title,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w800,
-                                    ),
+                                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                                   ),
                                   subtitle: const Text('گروه کارها'),
                                   trailing: PopupMenuButton<String>(
@@ -235,7 +233,7 @@ class ProjectManagementSheet {
                           color: Color(value),
                           shape: BoxShape.circle,
                           border: selectedColor == value
-                              ? Border.all(color: Colors.black87, width: 3)
+                              ? Border.all(color: Theme.of(context).colorScheme.onSurface, width: 3)
                               : null,
                         ),
                       ),

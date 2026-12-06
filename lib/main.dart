@@ -43,6 +43,7 @@ import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dar
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_pdf_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/widget_task_router.dart';
 import 'package:yadnegar/theme/app_fonts.dart';
+import 'package:yadnegar/theme/app_theme.dart';
 
 final Random _secureRandom = Random.secure();
 const MethodChannel _widgetChannel = MethodChannel('com.mobinpda.lab.yadnegar/widget');
@@ -489,13 +490,9 @@ class YadNegarApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'یادنگار',
       locale: const Locale('fa'),
-      theme: ThemeData(
-        useMaterial3: true,
-        fontFamily: fontFamily,
-        dialogTheme: const DialogThemeData(
-          insetPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-        ),
-      ),
+      theme: YadNegarTheme.light(fontFamily: fontFamily),
+      darkTheme: YadNegarTheme.dark(fontFamily: fontFamily),
+      themeMode: ThemeMode.system,
       builder: (context, child) => Directionality(
         textDirection: TextDirection.rtl,
         child: child ?? const SizedBox.shrink(),

@@ -109,8 +109,8 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(title: const Text('دسته‌بندی‌ها و تگ‌ها'), backgroundColor: Colors.white),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: AppBar(title: const Text('دسته‌بندی‌ها و تگ‌ها')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -131,16 +131,15 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
   Widget _header(String title, String subtitle, VoidCallback add) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: Row(children: [
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)), Text(subtitle, style: const TextStyle(color: Color(0xFF77788A)))])),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)), Text(subtitle, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant))])),
           FilledButton.icon(onPressed: add, icon: const Icon(Icons.add), label: const Text('افزودن')),
         ]),
       );
 
   Widget _row(String title, int color, VoidCallback edit, VoidCallback delete) => Card(
-        color: Colors.white,
         child: ListTile(
           leading: CircleAvatar(backgroundColor: Color(color), radius: 9),
-          title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+          title: Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
           trailing: PopupMenuButton<String>(
             onSelected: (value) => value == 'edit' ? edit() : delete(),
             itemBuilder: (_) => const [PopupMenuItem(value: 'edit', child: Text('ویرایش')), PopupMenuItem(value: 'delete', child: Text('حذف'))],

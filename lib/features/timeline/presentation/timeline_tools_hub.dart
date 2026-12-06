@@ -15,13 +15,12 @@ class TimelineToolsHub extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(title: const Text('ابزارها و تنظیمات'), backgroundColor: Colors.white),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: AppBar(title: const Text('ابزارها و تنظیمات')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Card(
-            color: Colors.white,
             child: ListTile(
               key: const Key('taxonomy-management-entry'),
               leading: const Icon(Icons.sell_outlined),
