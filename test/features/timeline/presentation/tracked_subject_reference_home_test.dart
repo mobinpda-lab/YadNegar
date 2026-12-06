@@ -47,6 +47,55 @@ class _MemoryTimelineRepository implements TimelineRepository {
       items[index] = item;
     }
   }
+  testWidgets('bottom navigation hides while scrolling down and returns while scrolling up', (tester) async {
+    final subjects = List<TimelineItem>.generate(
+      24,
+      (index) => TimelineItem(
+        id: 'scroll-subject-$index',
+        type: TimelineItemType.note,
+        text: 'موضوع شماره $index',
+        createdAt: DateTime(2026, 8, 20 + index, 9),
+      ),
+    );
+    final repository = _MemoryTimelineRepository(subjects);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(
+              repository: repository,
+              clock: () => DateTime(2026, 9, 20),
+              idGenerator: () => 'new-subject',
+            ),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => DateTime(2026, 9, 20),
+              idGenerator: () => 'new-follow-up',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final navigation = find.byKey(const Key('tracked-subject-bottom-navigation-container'));
+    expect(tester.getSize(navigation).height, 80);
+
+    await tester.drag(find.byKey(const Key('tracked-subject-home-scroll')), const Offset(0, -500));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(navigation).height, 0);
+
+    await tester.drag(find.byKey(const Key('tracked-subject-home-scroll')), const Offset(0, 500));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(navigation).height, 80);
+    expect(tester.takeException(), isNull);
+  });
+
 }
 
 void main() {
@@ -103,7 +152,7 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-bismillah')), findsOneWidget);
     expect(find.text('ثبت اتفاق‌ها و پیگیری موضوعات'), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-search')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-stats')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-stats')), findsNothing);
     expect(find.text('موضوعات'), findsWidgets);
     expect(find.text('تماس با علی'), findsOneWidget);
     expect(
@@ -111,10 +160,10 @@ void main() {
       lessThan(560),
       reason: 'The Events list should start early enough to keep the home screen content-first.',
     );
-    expect(find.byKey(const Key('today-center')), findsOneWidget);
-    expect(find.byKey(const Key('today-center-noNextAction')), findsOneWidget);
-    expect(find.text('Events'), findsOneWidget);
-    expect(find.text('Timeline'), findsOneWidget);
+    expect(find.byKey(const Key('today-center')), findsNothing);
+    expect(find.byKey(const Key('today-center-noNextAction')), findsNothing);
+    expect(find.text('موضوعات'), findsOneWidget);
+    expect(find.text('خط زمانی'), findsOneWidget);
     expect(find.text('بیشتر'), findsOneWidget);
     expect(find.text('تقویم'), findsNothing);
 
@@ -125,7 +174,7 @@ void main() {
     expect(find.textContaining('۱۴۰۵/۰۶/۰۶ - ۱۲:۲۰'), findsNothing);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('Timeline'));
+    await tester.tap(find.text('خط زمانی'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('home-timeline-destination')), findsOneWidget);
     Navigator.of(tester.element(find.byKey(const Key('home-timeline-destination')))).pop();
@@ -181,9 +230,13 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-last-undated-subject')), findsNothing);
     expect(find.text('پیگیری پرونده بدون موعد'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('today-center-noNextAction')));
+    await tester.tap(find.byKey(const Key('tracked-subject-menu')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-filter-next-action-noNextAction')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('tracked-subject-filter-next-action-noNextAction')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('tracked-subject-undated-subject')), findsOneWidget);
+    expect(find.byKey(const Key('today-center')), findsNothing);
 
     await tester.enterText(
       find.byKey(const Key('tracked-subject-search')),

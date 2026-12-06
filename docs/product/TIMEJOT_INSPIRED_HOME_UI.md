@@ -142,3 +142,13 @@ The product owner clarified that the required Calendar capability is filtering t
 The global Timeline screen owns date filtering. Put a compact filter icon button immediately beside the Timeline search field. Tapping it opens the existing Persian date-range picker. The selected range is shown as a compact removable chip, and the date filter combines with text search and type filters. It filters actual timeline records by their canonical `timelineAt` timestamp, inclusive of the selected end date, without changing stored data. Keep the existing clear action so the date range can be removed without clearing the search text.
 
 The More destination continues to expose existing tools, taxonomy management, backup/restore and other secondary actions. Do not retain a redundant Calendar tab solely to access date filters. Acceptance requires a three-destination bottom bar, date-filter icon beside search, combined text+date filtering, clear-date behavior, Persian date selection, and preservation of the mandatory «بسم الله الرحمن الرحیم» mark.
+
+
+## Owner decision — Persian navigation, menu-based filters and auto-hiding navigation (2026-12-06)
+
+- All three bottom destinations use Persian labels: «موضوعات»، «خط زمانی»، «بیشتر».
+- All home-list filters are accessed from the three-line menu, not displayed as filter chips/strips on the home surface. This includes next-action buckets, project, category and tag filters. The search field remains visible as a primary find action, not as a filter panel.
+- The home list no longer shows dashboard statistics, next-action filter chips or the projects quick-filter strip. Keep the identity phrase, search, compact subject rows and quick-add action.
+- Bottom navigation hides while the user scrolls the vertical content upward (content moves up) and reappears when the user scrolls back toward the top. Horizontal scrolling inside nested controls must not toggle it.
+- Reuse the current TimelineItem, search, taxonomy, project and repository services. No parallel data store, schema change or TimeJot branding/assets.
+- Acceptance: Persian labels, no filter controls on the home canvas, all filters reachable in the menu, project/category/tag/next-action filtering combines with search, and bottom navigation hides/shows on the appropriate scroll direction.
