@@ -38,7 +38,8 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
   Future<_Draft?> _draftDialog(String title, {String initial = '', int? color}) async {
     final controller = TextEditingController(text: initial);
     var selected = color ?? _palette.first;
-    return showDialog<_Draft>(
+    try {
+      return await showDialog<_Draft>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
@@ -63,7 +64,10 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
           ],
         ),
       ),
-    );
+      );
+    } finally {
+      controller.dispose();
+    }
   }
 
   Future<void> _category([YadNegarCategory? existing]) async {
