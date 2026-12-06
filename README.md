@@ -39,13 +39,22 @@ Foundation موازی برای Timeline Model / Repository / Storage / App Shell
 
 Ruleset فعلی Pull Request را الزام می‌کند، اما required status check هنوز Platform-level فعال نشده است؛ Issue #19 این Gap را دنبال می‌کند.
 
-## مستندات اصلی
-- `docs/YADNEGAR_PROJECT_OPERATING_PACKAGE.md` — Canonical governance
-- `docs/YADNEGAR_OPERATION_PLAN.md` — برنامه عملیاتی فعال
-- `docs/AI_CONTINUATION_STATE.md` — نقطه ادامه زنده
-- `docs/AI_HANDOFF_CURRENT_FA.md` — Handoff فشرده
-- `docs/YADNEGAR_COMPREHENSIVE_PROJECT_DOCUMENT_FA.md` — مرجع جامع/تاریخی؛ برای وضعیت جاری به Current State رجوع شود
-- `PROJECT_DOCUMENTATION_FA.md` — جزئیات فنی/محصولی
+## Canonical governance — مرجع واحد و لازم‌الاجرا
+- `docs/CANONICAL_GOVERNANCE.md` — تنها مرجع معماری و قواعد توسعه
+- `docs/DECISION_LOG.md` — تنها دفتر تصمیمات
+- `docs/DEFECT_REGISTER.md` — تنها فهرست عیب‌ها و موانع
+- `docs/ACCEPTANCE_MATRIX.md` — تنها ماتریس پذیرش
+- `docs/RELEASE_PIPELINE.md` — تنها خط لوله انتشار
+- `docs/CURRENT_STATE.md` — نقطه ادامه زنده با SHA و شواهد دقیق
+- مسیر رسمی توسعه: `canonical-development` → [PR #339](https://github.com/mobinpda-lab/YadNegar/pull/339) → `main`
+
+اسناد قدیمی‌تر زیر فقط برای تاریخچه/جزئیات تکمیلی هستند و در تعارض با مرجع Canonical اعتبار ندارند:
+- `docs/YADNEGAR_PROJECT_OPERATING_PACKAGE.md`
+- `docs/YADNEGAR_OPERATION_PLAN.md`
+- `docs/AI_CONTINUATION_STATE.md`
+- `docs/AI_HANDOFF_CURRENT_FA.md`
+- `docs/YADNEGAR_COMPREHENSIVE_PROJECT_DOCUMENT_FA.md`
+- `PROJECT_DOCUMENTATION_FA.md`
 
 ## مدل توسعه
 `Audit → Reuse → Decompose → Parallelize → Execute → Validate → Document → Integrate → Report`
