@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'lib/**'
+      - 'test/**'
       - 'tool/ui_evidence/**'
       - 'pubspec.yaml'
       - '.github/workflows/ui-evidence.yml'
