@@ -288,9 +288,22 @@ class JsonFileTimelineRepository
     if (raw.trim().isEmpty) {
       throw const FormatException('Timeline backup cannot be empty.');
     }
+    final envelope = jsonDecode(raw);
+    final sourceSchemaVersion = envelope is Map<String, dynamic>
+        ? envelope['schemaVersion']
+        : null;
     final storage = _decodeStorage(raw);
     _validateUniqueIds(storage);
-    _validateRelationships(storage);
+    if (sourceSchemaVersion is int && sourceSchemaVersion < schemaVersion) {
+      // Preserve historical links in older backups during migration. The
+      // migration must not silently detach legacy records; new/current-schema
+      // backups are held to strict reference integrity.
+      for (final item in storage.items) {
+        _validateItemShape(item);
+      }
+    } else {
+      _validateRelationships(storage);
+    }
     final items = List<TimelineItem>.of(storage.items);
     _sortNewestFirst(items);
     await _writeStorage(storage.copyWith(items: items));
