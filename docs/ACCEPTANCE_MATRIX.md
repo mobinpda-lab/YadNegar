@@ -45,9 +45,15 @@ Quality, UI Evidence and Android Build passed on candidate SHA f3828bf496f234aa2
 ## TimeJot UX evidence checkpoint — 2026-12-06
 The Home/navigation/filter changes passed on preceding candidate SHA `f311a42b8edb550497100f8c5574ce3c12da474c`: Quality run #848 (249 tests), UI Evidence #304, Android Build #490 (Debug APK and release-mode candidate artifact verification). This checkpoint commit advances the candidate; these results are historical for merge until the same checks pass on the new exact HEAD.
 
-| A-25 | Concurrent storage transactions | Concurrent reads/writes from multiple repository instances sharing one file must not lose updates or observe an in-progress file rotation | NOT RUN | Implemented static per-file operation queue and 40-write/two-instance regression test; execute on exact candidate SHA before PASS |
+| A-25 | Concurrent storage transactions | Concurrent reads/writes and multi-step updates from multiple repository instances sharing one file must not lose updates or history events | NOT RUN | Implemented shared per-file operation queue, atomic updateById, 40 concurrent upserts and two concurrent medication consumption regression tests; exact-head full Flutter execution required before PASS |
 
 ## Current exact-head checkpoint — 2026-12-06
 - Source candidate before checkpoint register updates: `d4a0fa58cf797b994e58873532e9457f3ea22318`.
 - The current exact candidate has no completed CI/Android workflow runs recorded. UI Evidence #312 passed on the preceding SHA `b304360a8e4de5b23e9afd86b9b39a67c61c9a01`; Android Build #498 and Quality #856 on that preceding SHA were cancelled after later branch updates. Their results are not carried forward.
 - No A-row is accepted merely because code or tests exist; exact-head execution remains mandatory.
+
+## Persian Timeline expectation reconciliation — 2026-12-06
+- Quality #866 on candidate `31b1ea6200d0f215799454c96803d38cd4fdf9d6`: Analyze PASS, dependency scan PASS, Flutter Test FAIL (240 passed, 12 failed).
+- All 12 failures were stale widget assertions expecting Gregorian/Latin Timeline labels; the actual product output is Jalali/Persian. Updated the existing assertions in date context, edit, date filter clear, delete/undo, query clear and reminder status tests. No production behavior was reverted and no tests were removed.
+- Added `test/**` to UI Evidence pull_request paths so test-only candidate changes also receive screenshot/compile evidence.
+- These corrections require a new exact-head Quality, UI Evidence and Android Build cycle; no PASS is carried forward from the failing candidate.
