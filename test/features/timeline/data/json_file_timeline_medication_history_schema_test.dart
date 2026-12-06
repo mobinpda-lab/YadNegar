@@ -32,6 +32,9 @@ void main() {
           'text': 'موضوع دارو',
           'createdAt': DateTime.utc(2026, 12, 3, 8).toIso8601String(),
           'occurredAt': null,
+          'reminderRecurrence': 'none',
+          'reminderKind': 'standard',
+          'followUpStatus': 'open',
         },
         <String, Object?>{
           'id': 'medication-v10',
