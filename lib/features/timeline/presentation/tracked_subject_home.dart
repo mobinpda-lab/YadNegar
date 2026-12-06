@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:yadnegar/core/presentation/persian_date_picker.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
@@ -792,6 +793,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     ListTile(
                       key: Key('tracked-subject-filter-next-action-${filter.bucket.name}'),
                       dense: true,
+                      tileColor: _selectedNextActionBucket == filter.bucket
+                          ? filter.tint
+                          : null,
                       leading: Icon(filter.icon, color: filter.color),
                       title: Text(filter.label),
                       trailing: _selectedNextActionBucket == filter.bucket
