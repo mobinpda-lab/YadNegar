@@ -807,3 +807,12 @@ Latest PR #302 head after integrating the build fixes:
 - وضعیت انتشار: GitHub Release وجود ندارد. Issue #185 برای Production Signing باز است؛ APK فعلی candidate با امضای آزمایشی، Production-signed نیست.
 - آزمون گوشی واقعی، اعلان پس از Restart و بازیابی واقعی روی دستگاه هنوز اثبات نشده‌اند.
 - اقدام بعدی: تکمیل Checkpoint در همین شاخه، بازبینی سه آزمون، اجرای CI/UI/Android روی SHA جدید؛ سپس بستن PR #278 به‌عنوان superseded فقط پس از ایجاد PR جایگزین و حفظ شواهد.
+## 25. پس از ادغام آزمون‌های حفاظت Restore — ۱۴ آذر ۱۴۰۵
+- main: a7ea86677d5eaeba06d68c3e4093c6254cc6e059 (ادغام PR #329 در 2026-12-05T06:53Z).
+- PR #329 روی SHA 1e328c056fffecf1cd1207ea5719c52d37950b70: CI run 47491066931 / job quality SUCCESS؛ شامل Analyze و تمام Testها. سه آزمون جدید رمز اشتباه، ciphertext دستکاری‌شده و KDF ناشناخته را بررسی می‌کنند و حفظ داده مقصد را assert می‌کنند.
+- Post-main CI run 47491288146 روی main جدید هنگام ثبت در حال اجراست؛ نتیجه نهایی هنوز معلوم نیست.
+- PR #278 هنوز باز و روی base قدیمی d7085d76... است. ممیزی diff چهار فایل نشان داد تغییر UI هشدار همگام‌سازی در main با متن دقیق‌تر موجود است؛ تست‌های رمز اشتباه و tamper در PR #329/main پوشش دارند؛ تست restore تاریخچه دارو در main با آزمون قوی‌تر حفظ همه رخدادها پوشش دارد. تنها پوشش اضافه PR #278 برای رد cipher algorithm ناشناخته بود.
+- برای حفظ همان edge case بدون ادغام PR قدیمی و متداخل، شاخه test/unsupported-cipher-restore-preserves-data-2026-12-05 از main ساخته شد و یک آزمون مستقل به تست موجود افزوده شد؛ هیچ کد محصول یا معماری موازی اضافه نشده است.
+- اقدام بعدی: اجرای CI دقیق روی شاخه آزمون cipher؛ پس از موفقیت، PR کوچک مستقل بساز و PR #278 را به‌عنوان superseded ببند. PR #278 پیش از آن merge نمی‌شود.
+- Schema همچنان v11؛ Timeline و JsonFileTimelineRepository منبع واحد داده‌اند. تاریخچه مصرف دارو در همان aggregate است.
+- GitHub Release هنوز وجود ندارد؛ Production signing issue #185 باز است؛ UAT روی گوشی واقعی و آزمون اعلان پس از Restart هنوز اثبات نشده‌اند.
