@@ -510,17 +510,11 @@ class _TimelineScreenState extends State<TimelineScreen> {
     };
   }
 
-  String _formatDateTime(DateTime value) {
-    final month = value.month.toString().padLeft(2, '0');
-    final day = value.day.toString().padLeft(2, '0');
-    return '${value.year}/$month/$day - ${_formatTime(value)}';
-  }
+  String _formatDateTime(DateTime value) =>
+      widget.dateTimeFormatter.formatDateTime(value);
 
-  String _formatTime(DateTime value) {
-    final hour = value.hour.toString().padLeft(2, '0');
-    final minute = value.minute.toString().padLeft(2, '0');
-    return '$hour:$minute';
-  }
+  String _formatTime(DateTime value) =>
+      widget.dateTimeFormatter.formatTime(value);
 
   String _weekdayLabel(int weekday) {
     return switch (weekday) {
