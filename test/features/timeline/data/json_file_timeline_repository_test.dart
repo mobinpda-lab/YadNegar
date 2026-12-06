@@ -289,6 +289,43 @@ void main() {
     expect(await storageFile.exists(), isFalse);
   });
 
+  test('prevents a tracked subject with follow-ups from becoming a follow-up', () async {
+    await repository.upsert(
+      TimelineItem(
+        id: 'subject-1',
+        type: TimelineItemType.note,
+        text: 'موضوع والد',
+        createdAt: DateTime.utc(2026, 8, 26, 10),
+      ),
+    );
+    await repository.upsert(
+      TimelineItem(
+        id: 'follow-up-1',
+        parentId: 'subject-1',
+        type: TimelineItemType.activity,
+        text: 'پیگیری وابسته',
+        createdAt: DateTime.utc(2026, 8, 26, 11),
+      ),
+    );
+
+    await expectLater(
+      repository.upsert(
+        TimelineItem(
+          id: 'subject-1',
+          parentId: 'other-subject',
+          type: TimelineItemType.activity,
+          text: 'تبدیل نامعتبر',
+          createdAt: DateTime.utc(2026, 8, 26, 10),
+        ),
+      ),
+      throwsA(isA<TrackedSubjectCannotBecomeFollowUpException>()),
+    );
+
+    final items = await repository.listNewestFirst();
+    expect(items.map((item) => item.id).toSet(), <String>{'subject-1', 'follow-up-1'});
+    expect((await repository.findById('follow-up-1'))?.parentId, 'subject-1');
+  });
+
   test('rejects nested follow-ups instead of creating an invalid parent chain', () async {
     await repository.upsert(
       TimelineItem(
