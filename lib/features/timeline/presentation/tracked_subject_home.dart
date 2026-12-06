@@ -4,7 +4,6 @@ import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_time_picker.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
-import 'package:yadnegar/features/timeline/application/classify_tracked_subject_next_action.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
 import 'package:yadnegar/features/timeline/application/load_tracked_subjects.dart';
@@ -80,7 +79,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   bool _isLoading = true;
   String? _errorMessage;
   String _query = '';
-  TrackedSubjectNextActionBucket? _selectedNextActionBucket;
 
   @override
   void initState() {
@@ -108,51 +106,17 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   }
 
   List<TimelineItem> get _visibleSubjects {
-    var visible = _subjects;
-    if (_selectedNextActionBucket != null) {
-      visible = visible
-          .where((subject) =>
-              _classifyNextAction(subject: subject, now: widget.clock()) ==
-              _selectedNextActionBucket)
-          .toList(growable: false);
-    }
     if (_query.trim().isEmpty) {
-      return visible;
+      return _subjects;
     }
     return _searchTrackedSubjects.search(
-      subjects: visible,
+      subjects: _subjects,
       followUpsBySubject: _followUps,
       projects: _projects,
       categories: _categories,
       tags: _tags,
       query: _query,
     );
-  }
-  int get _withFollowUpCount => _subjects
-      .where((subject) => (_followUps[subject.id] ?? const <TimelineItem>[]).isNotEmpty)
-      .length;
-
-  int get _needsFollowUpCount => _subjects.length - _withFollowUpCount;
-
-  int get _todayFollowUpCount {
-    final now = widget.clock();
-    return _subjects.where((subject) {
-      final followUps = _followUps[subject.id] ?? const <TimelineItem>[];
-      if (followUps.isEmpty) {
-        return false;
-      }
-      final latest = followUps.first.timelineAt;
-      return latest.year == now.year &&
-          latest.month == now.month &&
-          latest.day == now.day;
-    }).length;
-  }
-
-  int _nextActionBucketCount(TrackedSubjectNextActionBucket bucket) {
-    final now = widget.clock();
-    return _subjects
-        .where((subject) => _classifyNextAction(subject: subject, now: now) == bucket)
-        .length;
   }
 
   YadNegarProject? _projectFor(String? projectId) {
@@ -916,12 +880,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
                 ),
               ),
-              if (_selectedNextActionBucket != null)
-                TextButton(
-                  key: const Key('today-center-clear-filter'),
-                  onPressed: () => setState(() => _selectedNextActionBucket = null),
-                  child: const Text('همه موضوعات'),
-                ),
               Text(
                 widget.dateTimeFormatter.persianDigits('${visibleSubjects.length}'),
                 style: const TextStyle(color: _muted, fontWeight: FontWeight.w600),
@@ -1016,224 +974,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
           borderSide: const BorderSide(color: Color(0xFFEEEFFA)),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStats() {
-    final stats = [
-      _StatData('همه کارها', _subjects.length, Icons.work_outline_rounded, const Color(0xFF5B4BDB), const Color(0xFFF0EDFF)),
-      _StatData('نیازمند پیگیری', _needsFollowUpCount, Icons.schedule_rounded, const Color(0xFFE69A17), const Color(0xFFFFF4DF)),
-      _StatData('دارای پیگیری', _withFollowUpCount, Icons.check_circle_outline_rounded, const Color(0xFF25A55A), const Color(0xFFEAF8EF)),
-      _StatData('پیگیری امروز', _todayFollowUpCount, Icons.calendar_today_outlined, const Color(0xFF3176D5), const Color(0xFFEAF2FF)),
-    ];
-
-    return SingleChildScrollView(
-      key: const Key('tracked-subject-stats'),
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (var index = 0; index < stats.length; index++) ...[
-            _buildStatCard(stats[index]),
-            if (index != stats.length - 1) const SizedBox(width: 10),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatCard(_StatData stat) {
-    return Container(
-      width: 112,
-      padding: const EdgeInsets.fromLTRB(12, 14, 12, 13),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: const [
-          BoxShadow(color: Color(0x10000000), blurRadius: 18, offset: Offset(0, 6)),
-        ],
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(color: stat.tint, borderRadius: BorderRadius.circular(14)),
-            child: Icon(stat.icon, color: stat.color, size: 23),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            widget.dateTimeFormatter.persianDigits(stat.value.toString()),
-            style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: Color(0xFF28254A)),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            stat.label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: _muted, fontSize: 11.5, fontWeight: FontWeight.w600),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTodayCenter() {
-    const buckets = <_TodayBucketData>[
-      _TodayBucketData(TrackedSubjectNextActionBucket.today, 'امروز', Icons.today_outlined, Color(0xFF3176D5), Color(0xFFEAF2FF)),
-      _TodayBucketData(TrackedSubjectNextActionBucket.overdue, 'عقب‌افتاده', Icons.warning_amber_rounded, Color(0xFFD9516A), Color(0xFFFFEDEF)),
-      _TodayBucketData(TrackedSubjectNextActionBucket.upcoming, 'آینده', Icons.upcoming_outlined, Color(0xFF25A55A), Color(0xFFEAF8EF)),
-      _TodayBucketData(TrackedSubjectNextActionBucket.noNextAction, 'بدون اقدام', Icons.event_busy_outlined, Color(0xFF77788A), Color(0xFFF0F0F4)),
-    ];
-    return Column(
-      key: const Key('today-center'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('مرکز امروز', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 4),
-        const Text('اقدام بعدی مستقل از یادآوری و اعلان است.', style: TextStyle(color: _muted, fontSize: 12.5)),
-        const SizedBox(height: 10),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (var index = 0; index < buckets.length; index++) ...[
-                _buildTodayBucketCard(buckets[index]),
-                if (index != buckets.length - 1) const SizedBox(width: 10),
-              ],
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTodayBucketCard(_TodayBucketData data) {
-    final selected = _selectedNextActionBucket == data.bucket;
-    final count = _nextActionBucketCount(data.bucket);
-    return InkWell(
-      key: Key('today-center-${data.bucket.name}'),
-      borderRadius: BorderRadius.circular(16),
-      onTap: () {
-        setState(() {
-          _selectedNextActionBucket = selected ? null : data.bucket;
-        });
-      },
-      child: Container(
-        width: 122,
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: selected ? data.tint : Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: selected ? data.color : const Color(0xFFEEEFFA), width: selected ? 1.5 : 1),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(color: data.tint, borderRadius: BorderRadius.circular(11)),
-              child: Icon(data.icon, color: data.color, size: 19),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.dateTimeFormatter.persianDigits(count.toString()),
-                    style: TextStyle(color: data.color, fontSize: 18, fontWeight: FontWeight.w900),
-                  ),
-                  Text(data.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildProjectsStrip() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            const Expanded(
-              child: Text(
-                'پروژه‌ها',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-              ),
-            ),
-            TextButton.icon(
-              key: const Key('projects-manage-inline'),
-              onPressed: _openProjects,
-              icon: const Icon(Icons.settings_outlined, size: 18),
-              label: const Text('مدیریت'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        SingleChildScrollView(
-          key: const Key('projects-colored-boxes'),
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (var index = 0; index < _projects.length; index++) ...[
-                _buildProjectBox(_projects[index]),
-                if (index != _projects.length - 1) const SizedBox(width: 10),
-              ],
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildProjectBox(YadNegarProject project) {
-    final color = Color(project.colorValue);
-    final taskCount = _subjects.where((subject) => subject.projectId == project.id).length;
-    return InkWell(
-      key: Key('home-project-${project.id}'),
-      borderRadius: BorderRadius.circular(18),
-      onTap: () {
-        _searchController.text = project.title;
-        setState(() => _query = project.title);
-      },
-      child: Container(
-        width: 154,
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.13),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: color.withValues(alpha: 0.35)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 34,
-              height: 8,
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(99),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              project.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
-            ),
-            const SizedBox(height: 5),
-            Text(
-              '${widget.dateTimeFormatter.persianDigits(taskCount.toString())} کار',
-              style: const TextStyle(color: _muted, fontSize: 12),
-            ),
-          ],
         ),
       ),
     );
@@ -1515,24 +1255,4 @@ class _TrackedSubjectDraft {
   final DateTime? reminderAt;
   final TimelineReminderRecurrence reminderRecurrence;
   final TimelineItemType type;
-}
-
-class _StatData {
-  const _StatData(this.label, this.value, this.icon, this.color, this.tint);
-
-  final String label;
-  final int value;
-  final IconData icon;
-  final Color color;
-  final Color tint;
-}
-
-class _TodayBucketData {
-  const _TodayBucketData(this.bucket, this.label, this.icon, this.color, this.tint);
-
-  final TrackedSubjectNextActionBucket bucket;
-  final String label;
-  final IconData icon;
-  final Color color;
-  final Color tint;
 }
