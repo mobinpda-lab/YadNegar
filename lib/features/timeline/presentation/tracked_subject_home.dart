@@ -927,7 +927,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       ),
                   ],
                   const Divider(height: 16),
-                  if (ProjectScope.maybeOf(this.context) != null)
+                  if (ProjectScope.maybeOf(context) != null)
                     ListTile(
                       key: const Key('tracked-subject-projects-menu'),
                       leading: const Icon(Icons.folder_copy_outlined, color: _primary),
@@ -937,7 +937,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                         _openProjects();
                       },
                     ),
-                  if (TimelineBackupScope.maybeOf(this.context) != null)
+                  if (TimelineBackupScope.maybeOf(context) != null)
                     ListTile(
                       key: const Key('tracked-subject-backup'),
                       leading: const Icon(Icons.backup_outlined, color: _primary),
@@ -947,7 +947,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                         _runBackup();
                       },
                     ),
-                  if (TimelineBackupScope.maybeOf(this.context)?.encryptedBackupAction != null)
+                  if (TimelineBackupScope.maybeOf(context)?.encryptedBackupAction != null)
                     ListTile(
                       key: const Key('tracked-subject-encrypted-backup'),
                       leading: const Icon(Icons.lock_outline, color: _primary),
@@ -958,7 +958,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                         _runEncryptedBackup();
                       },
                     ),
-                  if (TimelineBackupScope.maybeOf(this.context)?.encryptedRestoreAction != null)
+                  if (TimelineBackupScope.maybeOf(context)?.encryptedRestoreAction != null)
                     ListTile(
                       key: const Key('tracked-subject-encrypted-restore'),
                       leading: const Icon(Icons.lock_open_outlined, color: _primary),
