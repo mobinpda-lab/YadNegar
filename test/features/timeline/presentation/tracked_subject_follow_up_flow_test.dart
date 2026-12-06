@@ -119,6 +119,7 @@ void main() {
     await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
     await tester.pumpAndSettle();
 
+    expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.text('ثبت پیگیری'), findsOneWidget);
     expect(find.text('۱۴۰۵/۰۶/۰۶'), findsOneWidget);
     expect(find.text('۱۱:۳۰'), findsOneWidget);
