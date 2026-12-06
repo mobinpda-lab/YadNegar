@@ -615,4 +615,41 @@ void main() {
   });
 
 
+  test('atomic update preserves stable identity and returns null for missing items', () async {
+    await repository.upsert(buildItem());
+    final updated = await repository.updateById(
+      'note-1',
+      (current) => TimelineItem(
+        id: current.id,
+        type: current.type,
+        text: 'به‌روزرسانی اتمی',
+        createdAt: current.createdAt,
+        occurredAt: current.occurredAt,
+      ),
+    );
+
+    expect(updated?.id, 'note-1');
+    expect(updated?.text, 'به‌روزرسانی اتمی');
+    expect((await repository.findById('note-1'))?.text, 'به‌روزرسانی اتمی');
+    expect(
+      await repository.updateById('missing-item', (current) => current),
+      isNull,
+    );
+
+    await expectLater(
+      repository.updateById(
+        'note-1',
+        (current) => TimelineItem(
+          id: 'different-id',
+          type: current.type,
+          text: current.text,
+          createdAt: current.createdAt,
+        ),
+      ),
+      throwsFormatException,
+    );
+    expect((await repository.findById('note-1'))?.id, 'note-1');
+  });
+
+
 }
