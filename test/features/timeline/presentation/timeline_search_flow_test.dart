@@ -379,6 +379,61 @@ void main() {
     expect(find.byKey(const Key('timeline-date-filter-active')), findsNothing);
   });
 
+  testWidgets('clearing date range preserves active text search', (tester) async {
+    final repository = _MemoryTimelineRepository([
+      _item(
+        id: 'inside-match',
+        type: TimelineItemType.note,
+        text: 'جلسه پروژه داخل بازه',
+        day: 25,
+        hour: 9,
+      ),
+      _item(
+        id: 'inside-other',
+        type: TimelineItemType.note,
+        text: 'خرید شیر داخل بازه',
+        day: 26,
+        hour: 9,
+      ),
+      _item(
+        id: 'outside-match',
+        type: TimelineItemType.note,
+        text: 'جلسه پروژه بیرون بازه',
+        day: 27,
+        hour: 9,
+      ),
+    ]);
+
+    await tester.pumpWidget(
+      _buildApp(repository, dateRangePicker: _pickRange(25, 26)),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('timeline-date-filter')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('timeline-search-input')),
+      'جلسه',
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('timeline-item-inside-match')), findsOneWidget);
+    expect(find.byKey(const Key('timeline-item-outside-match')), findsNothing);
+    expect(find.byKey(const Key('timeline-item-inside-other')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('timeline-date-filter-clear')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('timeline-item-inside-match')), findsOneWidget);
+    expect(find.byKey(const Key('timeline-item-outside-match')), findsOneWidget);
+    expect(find.byKey(const Key('timeline-item-inside-other')), findsNothing);
+    expect(
+      tester.widget<TextField>(find.byKey(const Key('timeline-search-input'))).controller!.text,
+      'جلسه',
+    );
+    expect(find.byKey(const Key('timeline-date-filter-active')), findsNothing);
+  });
+
   testWidgets('date-only empty result uses filtered empty state', (tester) async {
     final repository = _MemoryTimelineRepository([
       _item(
