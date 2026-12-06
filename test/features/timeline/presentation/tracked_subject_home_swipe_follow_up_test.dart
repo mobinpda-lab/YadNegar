@@ -70,6 +70,7 @@ void main() {
 
     await tester.drag(swipe, const Offset(-320, 0));
     await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.byKey(const Key('follow-up-editor-subject')), findsOneWidget);
     expect(find.text('کار پروژه'), findsWidgets);
     await tester.tap(find.byKey(const Key('follow-up-editor-cancel')));
