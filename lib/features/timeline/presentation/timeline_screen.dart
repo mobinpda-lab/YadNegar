@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:flutter/services.dart';
 import 'package:yadnegar/features/timeline/application/export_timeline_text.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
@@ -32,6 +33,7 @@ class TimelineScreen extends StatefulWidget {
     this.onDateRangeTap,
     this.onDateRangeClear,
     this.onRestoreSnapshot,
+    this.dateTimeFormatter = const PersianDateTimeFormatter(),
   });
 
   final List<TimelineItem> items;
@@ -50,6 +52,7 @@ class TimelineScreen extends StatefulWidget {
   final VoidCallback? onDateRangeTap;
   final VoidCallback? onDateRangeClear;
   final VoidCallback? onRestoreSnapshot;
+  final PersianDateTimeFormatter dateTimeFormatter;
 
   @override
   State<TimelineScreen> createState() => _TimelineScreenState();
@@ -480,7 +483,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
 
   String _timelineTimeLabel(TimelineItem item) {
     final prefix = item.occurredAt == null ? 'زمان ثبت' : 'زمان رخداد';
-    return '$prefix: ${_formatDateTime(item.timelineAt)}';
+    return '$prefix: ${widget.dateTimeFormatter.formatDateTime(item.timelineAt)}';
   }
 
   String? _reminderLabel(TimelineItem item) {
