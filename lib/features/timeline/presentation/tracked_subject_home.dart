@@ -64,7 +64,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   static const _surfaceTint = Color(0xFFF4F2FF);
   static const _background = Color(0xFFF8F8FC);
   static const _muted = Color(0xFF77788A);
-  static const _classifyNextAction = ClassifyTrackedSubjectNextAction();
   static const _searchTrackedSubjects = SearchTrackedSubjects();
 
   final TextEditingController _searchController = TextEditingController();
