@@ -105,3 +105,13 @@ Closed as non-canonical, not merged: #209, #210, #211, #213, #214, #217, #222, #
 - Latest UX evidence screenshot confirms the list-first Events direction, but physical-device acceptance is still required.
 - Current delivery blockers remain: physical Android acceptance; required-check enforcement (Issue #19); Owner-managed production signing (Issue #185); native calendar synchronization decision (Issue #292); safe audit of legacy branch refs. No production release can be claimed until all gates pass.
 - No main merge or release performed in this checkpoint.
+
+## Execution checkpoint — 2026-12-06T15:46Z
+- Canonical head: `1272f49ffd31f3a42e66fa99620c23e6538e5257`; canonical branch: `canonical-development`; official integration PR: #339 (open, Draft); main base: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`.
+- Exact-head UI Evidence run #47668763806: SUCCESS. Deterministic UI evidence rendered and uploaded.
+- Exact-head Quality run #47668763733: IN_PROGRESS at Test step. Dependency vulnerability scan and Analyze completed successfully; test suite not yet concluded.
+- Exact-head Android Build run #47668763760: IN_PROGRESS at Debug APK build. Java/Flutter toolchain, font restoration step, and dependency resolution completed successfully; release candidate not yet built/verified.
+- Previous candidate `df03d370a0875e352b312c86d6f895305f99fa22` had Quality and UI Evidence SUCCESS and Android build stage SUCCESS, but emulator storage-recovery proof was cancelled. These results are not substituted for exact-head validation.
+- Latest UX change remains the compact Events home spacing and 320px list-position regression assertion. No feature removal or data-model rewrite was made in this cycle.
+- Current top delivery gates: exact-head full test result; Android debug and release-candidate artifact verification; emulator/physical-device recovery acceptance; owner-configured production signing (Issue #185); required CI checks (Issue #19); calendar-sync product contract (Issue #292); safe legacy-branch audit.
+- No merge, release, or destructive branch cleanup performed.
