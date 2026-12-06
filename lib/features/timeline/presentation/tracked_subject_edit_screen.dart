@@ -185,7 +185,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text('اقدام بعدی', style: TextStyle(fontWeight: FontWeight.w700)),
+                    Text('اقدام بعدی', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 6),
                     Text(
                       _nextActionAt == null
@@ -232,7 +232,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text('یادآور', style: TextStyle(fontWeight: FontWeight.w700)),
+                    Text('یادآور', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 6),
                     Text(
                       _reminderAt == null

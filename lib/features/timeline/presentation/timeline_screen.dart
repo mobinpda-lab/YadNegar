@@ -394,7 +394,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                 'نتیجه‌ای پیدا نشد',
                 key: Key('timeline-search-empty-state'),
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
               ),
               SizedBox(height: 8),
               Text(
@@ -420,7 +420,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                 'هنوز چیزی ثبت نشده',
                 key: Key('timeline-empty-state'),
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
               ),
               SizedBox(height: 8),
               Text(

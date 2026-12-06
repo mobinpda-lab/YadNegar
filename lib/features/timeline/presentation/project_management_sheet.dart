@@ -99,7 +99,9 @@ class ProjectManagementSheet {
                               SizedBox(height: 3),
                               Text(
                                 'پروژه با تگ متفاوت است و گروهی از کارها را نگه می‌دارد.',
-                                style: TextStyle(color: Color(0xFF77788A)),
+                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                ),
                               ),
                             ],
                           ),
