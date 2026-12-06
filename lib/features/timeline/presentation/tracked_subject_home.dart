@@ -734,17 +734,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     );
   }
 
-  void _scrollToTasks() {
-    if (!_scrollController.hasClients) {
-      return;
-    }
-    _scrollController.animateTo(
-      360,
-      duration: const Duration(milliseconds: 280),
-      curve: Curves.easeOutCubic,
-    );
-  }
-
   Future<void> _showMore() async {
     await showModalBottomSheet<void>(
       context: context,
