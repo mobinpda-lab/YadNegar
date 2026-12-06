@@ -58,7 +58,7 @@ class TrackedSubjectCannotBecomeFollowUpException extends FormatException {
 }
 
 class JsonFileTimelineRepository
-    implements TimelineRepository, ProjectRepository, TaxonomyRepository {
+    implements TimelineRepository, AtomicTimelineItemRepository, ProjectRepository, TaxonomyRepository {
   JsonFileTimelineRepository(this.file);
 
   static const int schemaVersion = 11;
@@ -120,6 +120,36 @@ class JsonFileTimelineRepository
       }
       _sortNewestFirst(items);
       await _writeStorage(storage.copyWith(items: items));
+    });
+  }
+
+  @override
+  Future<TimelineItem?> updateById(
+    String id,
+    TimelineItem Function(TimelineItem current) update,
+  ) async {
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      final items = List<TimelineItem>.of(storage.items);
+      final index = items.indexWhere((item) => item.id == id);
+      if (index == -1) return null;
+
+      final current = items[index];
+      final updated = update(current);
+      if (updated.id != id) {
+        throw const FormatException(
+          'An atomic Timeline update cannot change the item id.',
+        );
+      }
+      if (updated.isFollowUp &&
+          items.any((candidate) => candidate.parentId == updated.id)) {
+        throw TrackedSubjectCannotBecomeFollowUpException(updated.id);
+      }
+      _validateItemReferences(updated, storage, existing: current);
+      items[index] = updated;
+      _sortNewestFirst(items);
+      await _writeStorage(storage.copyWith(items: items));
+      return updated;
     });
   }
 
