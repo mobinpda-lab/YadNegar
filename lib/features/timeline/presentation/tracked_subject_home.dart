@@ -843,7 +843,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           destinations: const [
             NavigationDestination(icon: Icon(Icons.event_note_outlined), selectedIcon: Icon(Icons.event_note), label: 'Events'),
             NavigationDestination(icon: Icon(Icons.timeline_outlined), selectedIcon: Icon(Icons.timeline), label: 'Timeline'),
-            NavigationDestination(icon: Icon(Icons.calendar_month_outlined), label: 'تقویم'),
             NavigationDestination(icon: Icon(Icons.more_horiz), label: 'بیشتر'),
           ],
           onDestinationSelected: (index) {
@@ -854,9 +853,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                 _openTimeline();
                 return;
               case 2:
-                _openLegacyTools();
-                return;
-              case 3:
                 _showMore();
                 return;
             }
