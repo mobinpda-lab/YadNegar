@@ -905,38 +905,30 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
             ),
           ),
           _buildHeader(),
-          const SizedBox(height: 22),
-          _buildSearch(),
           const SizedBox(height: 18),
-          _buildStats(),
+          _buildSearch(),
           const SizedBox(height: 22),
-          _buildTodayCenter(),
-          if (_projects.isNotEmpty) ...[
-            const SizedBox(height: 22),
-            _buildProjectsStrip(),
-          ],
-          const SizedBox(height: 24),
           Row(
             children: [
               const Expanded(
                 child: Text(
-                  'کارهای من',
-                  style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
+                  'موضوعات',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
                 ),
               ),
               if (_selectedNextActionBucket != null)
                 TextButton(
                   key: const Key('today-center-clear-filter'),
                   onPressed: () => setState(() => _selectedNextActionBucket = null),
-                  child: const Text('نمایش همه'),
+                  child: const Text('همه موضوعات'),
                 ),
               Text(
-                widget.dateTimeFormatter.persianDigits('${visibleSubjects.length} مورد'),
-                style: const TextStyle(color: _primary, fontWeight: FontWeight.w600),
+                widget.dateTimeFormatter.persianDigits('${visibleSubjects.length}'),
+                style: const TextStyle(color: _muted, fontWeight: FontWeight.w600),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           if (_subjects.isEmpty)
             _buildEmptyState()
           else if (visibleSubjects.isEmpty)
@@ -978,7 +970,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
               ),
               SizedBox(height: 4),
               Text(
-                'مدیریت کارها و پیگیری‌ها',
+                'ثبت اتفاق‌ها و پیگیری موضوعات',
                 style: TextStyle(color: _muted, fontSize: 14, fontWeight: FontWeight.w500),
               ),
             ],
@@ -1296,19 +1288,15 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     return Material(
       color: Colors.white,
       elevation: 0,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
         key: Key('tracked-subject-${subject.id}'),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(12),
         onTap: () => _openSubject(subject),
         child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFEEEFFA)),
-            boxShadow: const [
-              BoxShadow(color: Color(0x0D000000), blurRadius: 14, offset: Offset(0, 5)),
-            ],
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 13),
+          decoration: const BoxDecoration(
+            border: Border(bottom: BorderSide(color: Color(0xFFECECF2))),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
