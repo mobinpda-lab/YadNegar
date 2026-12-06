@@ -108,7 +108,7 @@ void main() {
     expect(find.text('موضوعات'), findsWidgets);
     expect(find.text('تماس با علی'), findsOneWidget);
     expect(
-      tester.getTopLeft(find.text('موضوعات')).dy,
+      tester.getTopLeft(find.byKey(const Key('tracked-subject-section-title'))).dy,
       lessThan(560),
       reason: 'The Events list should start early enough to keep the home screen content-first.',
     );
