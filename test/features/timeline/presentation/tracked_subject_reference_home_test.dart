@@ -97,13 +97,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('یادنگار'), findsOneWidget);
-    expect(find.text('مدیریت کارها و پیگیری‌ها'), findsOneWidget);
+    expect(find.text('ثبت اتفاق‌ها و پیگیری موضوعات'), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-search')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-stats')), findsOneWidget);
-    expect(find.text('همه کارها'), findsOneWidget);
-    expect(find.text('نیازمند پیگیری'), findsWidgets);
-    expect(find.text('دارای پیگیری'), findsOneWidget);
-    expect(find.text('پیگیری امروز'), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-stats')), findsNothing);
+    expect(find.text('موضوعات'), findsOneWidget);
+    expect(find.text('تماس با علی'), findsOneWidget);
+    expect(find.byKey(const Key('today-center')), findsNothing);
     expect(find.text('خانه'), findsOneWidget);
     expect(find.text('کارها'), findsOneWidget);
     expect(find.text('تقویم'), findsOneWidget);
