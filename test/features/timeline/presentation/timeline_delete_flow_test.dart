@@ -214,7 +214,7 @@ void main() {
     expect(await repository.findById('outside-range'), isNotNull);
     expect(find.byKey(const Key('timeline-search-empty-state')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-outside-range')), findsNothing);
-    expect(find.text('2026/08/27 تا 2026/08/27'), findsOneWidget);
+    expect(find.text('۱۴۰۵/۰۶/۰۵ تا ۱۴۰۵/۰۶/۰۵'), findsOneWidget);
     expect(
       tester
           .widget<TextField>(find.byKey(const Key('timeline-search-input')))
