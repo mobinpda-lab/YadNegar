@@ -58,6 +58,7 @@ void main() {
       type: TimelineItemType.activity,
       text: 'سرویس خودرو',
       createdAt: DateTime(2026, 8, 27, 8),
+      nextActionAt: DateTime(2026, 8, 30, 11, 30),
     );
     final existingFollowUp = TimelineItem(
       id: 'car-f1',
@@ -112,6 +113,8 @@ void main() {
 
     expect(find.text('بررسی روغن انجام شد'), findsOneWidget);
     expect(find.text('۱۴۰۵/۰۶/۰۶ - ۰۹:۱۵'), findsWidgets);
+    expect(find.text('تا اقدام بعدی: ۲ روز مانده'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-entry-marker-car-f1')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
     await tester.pumpAndSettle();
