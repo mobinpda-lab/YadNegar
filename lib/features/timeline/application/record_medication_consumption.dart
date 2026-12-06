@@ -13,8 +13,9 @@ class RecordMedicationConsumption {
     DateTime? actualTakenAt,
   }) async {
     final takenAt = actualTakenAt ?? DateTime.now();
-    if (repository is AtomicTimelineItemRepository) {
-      final updated = await repository.updateById(
+    final currentRepository = repository;
+    if (currentRepository is AtomicTimelineItemRepository) {
+      final updated = await currentRepository.updateById(
         reminder.id,
         (current) => _updatedAfterConsumption(current, takenAt),
       );
@@ -24,12 +25,12 @@ class RecordMedicationConsumption {
       return updated;
     }
 
-    final currentReminder = await repository.findById(reminder.id);
+    final currentReminder = await currentRepository.findById(reminder.id);
     if (currentReminder == null) {
       throw StateError('Medication reminder "${reminder.id}" was not found.');
     }
     final updated = _updatedAfterConsumption(currentReminder, takenAt);
-    await repository.upsert(updated);
+    await currentRepository.upsert(updated);
     return updated;
   }
 
