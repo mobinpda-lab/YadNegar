@@ -38,3 +38,7 @@ This is the only canonical defect/blocker register. Keep one row per independent
 - DEF-015: RESOLVED — both staging PRs closed; only official PR #339 remains open.
 - DEF-014: OPEN — branch cleanup and provenance audit remain incomplete.
 - DEF-005, DEF-006, DEF-007, DEF-008, DEF-011: remain open/blocked as described above.
+
+
+## Data-integrity execution — concurrent repository access
+- DEF-016 | P1 | Concurrent storage transactions | Public repository operations previously performed independent read-modify-write sequences without a shared per-file transaction queue. Concurrent writes from separate JsonFileTimelineRepository instances targeting the same file could interleave and overwrite one another. | Implemented on canonical-development: all public read and mutation operations now share a static per-absolute-file-path queue; regression test submits 40 concurrent upserts through two repository instances and asserts all 40 stable IDs survive. Source commit: `82bbc64937ef1b57d4881c00da4d2c5327c0299d`; test commit: `d4a0fa58cf797b994e58873532e9457f3ea22318`. | IMPLEMENTED / NOT VERIFIED BY EXECUTED TEST | Run full exact-head Flutter tests and add concurrency acceptance evidence; do not mark resolved until test passes.
