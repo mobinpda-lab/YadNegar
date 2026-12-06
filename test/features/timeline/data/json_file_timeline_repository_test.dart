@@ -182,6 +182,56 @@ void main() {
     expect(await temporaryFile.exists(), isFalse);
   });
 
+  test('recovers a valid backup when primary has dangling follow-up reference', () async {
+    await repository.upsert(buildItem(text: 'نسخه پشتیبان سالم'));
+    final validSnapshot = await storageFile.readAsString();
+
+    await storageFile.writeAsString(
+      jsonEncode(<String, Object?>{
+        'schemaVersion': JsonFileTimelineRepository.schemaVersion,
+        'projects': <Object?>[],
+        'categories': <Object?>[],
+        'tags': <Object?>[],
+        'items': <Object?>[
+          <String, Object?>{
+            'id': 'orphan-follow-up',
+            'type': 'activity',
+            'text': 'پیگیری بدون والد',
+            'description': null,
+            'projectId': null,
+            'categoryId': null,
+            'tagIds': <String>[],
+            'nextActionAt': null,
+            'createdAt': '2026-08-26T11:00:00.000Z',
+            'parentId': 'missing-subject',
+            'occurredAt': null,
+            'reminderAt': null,
+            'reminderRecurrence': 'none',
+            'reminderKind': 'standard',
+            'medicationName': null,
+            'medicationAmount': null,
+            'medicationUnit': null,
+            'medicationIntervalMs': null,
+            'scheduledAt': null,
+            'actualTakenAt': null,
+            'medicationConsumptionHistory': <Object?>[],
+            'followUpStatus': 'open',
+          },
+        ],
+      }),
+      flush: true,
+    );
+    await backupFile.writeAsString(validSnapshot, flush: true);
+
+    final recovered = await JsonFileTimelineRepository(storageFile).listNewestFirst();
+
+    expect(recovered, hasLength(1));
+    expect(recovered.single.id, 'note-1');
+    expect(recovered.single.text, 'نسخه پشتیبان سالم');
+    expect(await storageFile.exists(), isTrue);
+    expect(await backupFile.exists(), isFalse);
+  });
+
   test('does not promote a corrupt backup when no valid staged snapshot exists', () async {
     await repository.upsert(buildItem(text: 'نسخه قبلی'));
     await storageFile.delete();
