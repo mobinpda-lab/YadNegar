@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
+import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 
@@ -192,5 +195,59 @@ void main() {
     expect(event.medicationAmount, 2);
     expect(event.medicationUnit, 'کپسول');
   });
+
+  test('concurrent medication consumption appends both events atomically', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'yadnegar-medication-concurrent-',
+    );
+    addTearDown(() async => directory.delete(recursive: true));
+    final file = File('${directory.path}/timeline.json');
+    final firstRepository = JsonFileTimelineRepository(file);
+    final secondRepository = JsonFileTimelineRepository(file);
+    final scheduled = DateTime.utc(2026, 9, 7, 8);
+    final interval = const Duration(hours: 6);
+    final reminder = TimelineItem(
+      id: 'med-concurrent',
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: scheduled,
+      reminderAt: scheduled,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: interval,
+      scheduledAt: scheduled,
+    );
+    await firstRepository.upsert(reminder);
+
+    final firstTaken = DateTime.utc(2026, 9, 7, 8, 30);
+    final secondTaken = DateTime.utc(2026, 9, 7, 9);
+    await Future.wait([
+      RecordMedicationConsumption(firstRepository)(
+        reminder: reminder,
+        actualTakenAt: firstTaken,
+      ),
+      RecordMedicationConsumption(secondRepository)(
+        reminder: reminder,
+        actualTakenAt: secondTaken,
+      ),
+    ]);
+
+    final stored = await firstRepository.findById(reminder.id);
+    expect(stored, isNotNull);
+    expect(stored!.medicationConsumptionHistory, hasLength(2));
+    expect(
+      stored.medicationConsumptionHistory
+          .map((record) => record.actualTakenAt)
+          .toSet(),
+      <DateTime>{firstTaken, secondTaken},
+    );
+    expect(
+      stored.reminderAt,
+      stored.actualTakenAt!.add(interval),
+    );
+  });
+
 
 }
