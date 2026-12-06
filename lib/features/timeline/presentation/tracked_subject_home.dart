@@ -68,6 +68,10 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   Color get _surfaceTint => Theme.of(context).colorScheme.surfaceContainerHighest;
   Color get _background => Theme.of(context).scaffoldBackgroundColor;
   Color get _muted => Theme.of(context).colorScheme.onSurfaceVariant;
+  Color get _outline => Theme.of(context).colorScheme.outlineVariant;
+  Color get _onSurface => Theme.of(context).colorScheme.onSurface;
+  Color get _error => Theme.of(context).colorScheme.error;
+  Color get _errorContainer => Theme.of(context).colorScheme.errorContainer;
   static const _classifyNextAction = ClassifyTrackedSubjectNextAction();
   static const _searchTrackedSubjects = SearchTrackedSubjects();
 
@@ -732,11 +736,12 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   }
 
   Future<void> _showMore() async {
-    const nextActionFilters = <_TodayBucketData>[
-      _TodayBucketData(TrackedSubjectNextActionBucket.today, 'امروز', Icons.today_outlined, Color(0xFF3176D5), Color(0xFFEAF2FF)),
-      _TodayBucketData(TrackedSubjectNextActionBucket.overdue, 'عقب‌افتاده', Icons.warning_amber_rounded, Color(0xFFD9516A), Color(0xFFFFEDEF)),
-      _TodayBucketData(TrackedSubjectNextActionBucket.upcoming, 'آینده', Icons.upcoming_outlined, Color(0xFF25A55A), Color(0xFFEAF8EF)),
-      _TodayBucketData(TrackedSubjectNextActionBucket.noNextAction, 'بدون اقدام', Icons.event_busy_outlined, Color(0xFF77788A), Color(0xFFF0F0F4)),
+    final scheme = Theme.of(context).colorScheme;
+    final nextActionFilters = <_TodayBucketData>[
+      _TodayBucketData(TrackedSubjectNextActionBucket.today, 'امروز', Icons.today_outlined, scheme.primary, scheme.primaryContainer),
+      _TodayBucketData(TrackedSubjectNextActionBucket.overdue, 'عقب‌افتاده', Icons.warning_amber_rounded, scheme.error, scheme.errorContainer),
+      _TodayBucketData(TrackedSubjectNextActionBucket.upcoming, 'آینده', Icons.upcoming_outlined, scheme.tertiary, scheme.tertiaryContainer),
+      _TodayBucketData(TrackedSubjectNextActionBucket.noNextAction, 'بدون اقدام', Icons.event_busy_outlined, scheme.onSurfaceVariant, scheme.surfaceContainerHighest),
     ];
 
     await showModalBottomSheet<void>(
@@ -1009,7 +1014,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
             ignoring: !_isBottomNavigationVisible,
             child: NavigationBarTheme(
         data: NavigationBarThemeData(
-          indicatorColor: const Color(0xFFE8E4FF),
+          indicatorColor: Theme.of(context).colorScheme.secondaryContainer,
           labelTextStyle: WidgetStateProperty.resolveWith(
             (states) => TextStyle(
               color: states.contains(WidgetState.selected) ? _primary : _muted,
@@ -1154,7 +1159,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   top: -2,
                   left: -2,
                   child: DecoratedBox(
-                    decoration: BoxDecoration(color: Color(0xFFE05A67), shape: BoxShape.circle),
+                    decoration: BoxDecoration(color: _error, shape: BoxShape.circle),
                     child: SizedBox(width: 8, height: 8),
                   ),
                 ),
@@ -1170,7 +1175,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
               Text(
                 'یادنگار',
                 style: TextStyle(
-                  color: Color(0xFF242044),
+                  color: _onSurface,
                   fontSize: 27,
                   fontWeight: FontWeight.w900,
                   height: 1.1,
@@ -1202,7 +1207,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       onChanged: (value) => setState(() => _query = value),
       decoration: InputDecoration(
         hintText: 'جستجو در موضوعات و پیگیری‌ها...',
-        hintStyle: const TextStyle(color: Color(0xFF9A9BAA)),
+        hintStyle: TextStyle(color: _muted),
         prefixIcon: Icon(Icons.search_rounded, color: _muted),
         suffixIcon: _query.isEmpty
             ? null
@@ -1223,7 +1228,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
-          borderSide: const BorderSide(color: Color(0xFFEEEFFA)),
+          borderSide: BorderSide(color: _outline),
         ),
       ),
     );
@@ -1248,7 +1253,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       alignment: alignment,
       padding: const EdgeInsets.symmetric(horizontal: 22),
       decoration: BoxDecoration(
-        color: const Color(0xFFE6E4FF),
+        color: Theme.of(context).colorScheme.secondaryContainer,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -1269,8 +1274,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     final followUps = _followUps[subject.id] ?? const <TimelineItem>[];
     final latest = followUps.isEmpty ? null : followUps.first;
     final hasFollowUp = latest != null;
-    final statusColor = hasFollowUp ? const Color(0xFF3176D5) : const Color(0xFFE69A17);
-    final statusTint = hasFollowUp ? const Color(0xFFEAF2FF) : const Color(0xFFFFF4DF);
+    final scheme = Theme.of(context).colorScheme;
+    final statusColor = hasFollowUp ? scheme.primary : scheme.tertiary;
+    final statusTint = hasFollowUp ? scheme.primaryContainer : scheme.tertiaryContainer;
     final statusText = hasFollowUp ? 'در حال پیگیری' : 'نیازمند پیگیری';
     final project = _projectFor(subject.projectId);
     final nextActionAt = subject.nextActionAt;
@@ -1285,7 +1291,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 11),
           decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: Color(0xFFEEEFFA))),
+            border: Border(bottom: BorderSide(color: _outline)),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1315,7 +1321,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: Color(0xFF242044),
+                        color: _onSurface,
                         fontSize: 15.5,
                         fontWeight: FontWeight.w700,
                       ),
@@ -1390,7 +1396,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                                 maxLines: 1,
                                 softWrap: false,
                                 style: const TextStyle(
-                                  color: Color(0xFF5F6072),
+                                  color: _muted,
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -1435,7 +1441,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
               const SizedBox(width: 6),
               const Padding(
                 padding: EdgeInsets.only(top: 13),
-                child: Icon(Icons.chevron_left_rounded, color: Color(0xFFAAAABC)),
+                child: Icon(Icons.chevron_left_rounded, color: _muted),
               ),
             ],
           ),
