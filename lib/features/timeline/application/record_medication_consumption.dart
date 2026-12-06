@@ -12,35 +12,64 @@ class RecordMedicationConsumption {
     required TimelineItem reminder,
     DateTime? actualTakenAt,
   }) async {
+    final takenAt = actualTakenAt ?? DateTime.now();
+    if (repository is AtomicTimelineItemRepository) {
+      final updated = await repository.updateById(
+        reminder.id,
+        (current) => _updatedAfterConsumption(current, takenAt),
+      );
+      if (updated == null) {
+        throw StateError('Medication reminder "${reminder.id}" was not found.');
+      }
+      return updated;
+    }
+
     final currentReminder = await repository.findById(reminder.id);
     if (currentReminder == null) {
       throw StateError('Medication reminder "${reminder.id}" was not found.');
     }
+    final updated = _updatedAfterConsumption(currentReminder, takenAt);
+    await repository.upsert(updated);
+    return updated;
+  }
+
+  TimelineItem _updatedAfterConsumption(
+    TimelineItem currentReminder,
+    DateTime takenAt,
+  ) {
     if (!currentReminder.isMedicationConsumptionReminder) {
-      throw ArgumentError.value(reminder.id, 'reminder', 'Not a medication reminder.');
+      throw ArgumentError.value(
+        currentReminder.id,
+        'reminder',
+        'Not a medication reminder.',
+      );
     }
-    if (currentReminder.medicationInterval == null ||
-        currentReminder.medicationInterval! <= Duration.zero) {
+    final interval = currentReminder.medicationInterval;
+    if (interval == null || interval <= Duration.zero) {
       throw StateError('Medication reminder must have a positive interval.');
     }
 
-    final takenAt = actualTakenAt ?? DateTime.now();
-    final nextDueAt = takenAt.add(currentReminder.medicationInterval!);
+    final nextDueAt = takenAt.add(interval);
     final eventId = 'dose-${takenAt.toUtc().microsecondsSinceEpoch}';
-    final history = List<MedicationConsumptionRecord>.of(currentReminder.medicationConsumptionHistory);
+    final history = List<MedicationConsumptionRecord>.of(
+      currentReminder.medicationConsumptionHistory,
+    );
     if (!history.any((record) => record.id == eventId)) {
       history.add(
         MedicationConsumptionRecord(
           id: eventId,
-          scheduledAt: currentReminder.reminderAt ?? currentReminder.scheduledAt ?? takenAt,
+          scheduledAt:
+              currentReminder.reminderAt ?? currentReminder.scheduledAt ?? takenAt,
           actualTakenAt: takenAt,
-          medicationName: currentReminder.medicationName ?? currentReminder.text,
+          medicationName:
+              currentReminder.medicationName ?? currentReminder.text,
           medicationAmount: currentReminder.medicationAmount,
           medicationUnit: currentReminder.medicationUnit,
         ),
       );
     }
-    final updated = TimelineItem(
+
+    return TimelineItem(
       id: currentReminder.id,
       type: currentReminder.type,
       text: currentReminder.text,
@@ -58,12 +87,11 @@ class RecordMedicationConsumption {
       medicationName: currentReminder.medicationName,
       medicationAmount: currentReminder.medicationAmount,
       medicationUnit: currentReminder.medicationUnit,
-      medicationInterval: currentReminder.medicationInterval,
+      medicationInterval: interval,
       scheduledAt: currentReminder.scheduledAt ?? currentReminder.reminderAt,
       actualTakenAt: takenAt,
-      medicationConsumptionHistory: List<MedicationConsumptionRecord>.unmodifiable(history),
+      medicationConsumptionHistory:
+          List<MedicationConsumptionRecord>.unmodifiable(history),
     );
-    await repository.upsert(updated);
-    return updated;
   }
 }
