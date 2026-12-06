@@ -4,10 +4,10 @@ This is the only acceptance checklist. Every row must refer to one exact candida
 
 | ID | Gate | Acceptance evidence required | Current status | Evidence / next action |
 |---|---|---|---|---|
-| A-01 | Canonical branch & PR | One `canonical-development` branch and one official PR to main; no parallel active PRs | BLOCKED | Official PR #339 exists; #331/#335 are temporary staging PRs; exactly 3 PRs open after 12 legacy PR closures; 217 non-main/non-canonical branch refs still require safe audit/cleanup |
+| A-01 | Canonical branch & PR | One `canonical-development` branch and one official PR to main; no parallel active PRs | PARTIAL | Exactly one open PR (#339) and one canonical branch. 217 non-main/non-canonical branch refs still require safe audit/cleanup; no mass deletion performed |
 | A-02 | Architecture integrity | One TimelineItem/JsonFileTimelineRepository; no duplicate store/scheduler/search/calendar/backup engine | NOT RUN | Audit canonical branch source and dependency graph |
-| A-03 | Data model & migrations | Backward reads, additive migrations, relationship integrity, no data loss | PARTIAL | PR #335 contains safeguards; integrate and run all migration tests |
-| A-04 | Backup / Restore | Validate before replacement, fail closed, preserve destination on unsupported/invalid input, recover safely | PARTIAL | Main has encrypted backup restore fail-closed tests; incorporate #335 and run complete regression |
+| A-03 | Data model & migrations | Backward reads, additive migrations, relationship integrity, no data loss | IMPLEMENTED / VALIDATION PASSED ON PRIOR CANDIDATE | PR #335 merged into canonical-development; Quality run #47655863997 passed on f3828bf496f234aa2a9ea93d10cd0ee80c4104bd; rerun required after docs checkpoint commit |
+| A-04 | Backup / Restore | Validate before replacement, fail closed, preserve destination on unsupported/invalid input, recover safely | IMPLEMENTED / VALIDATION PASSED ON PRIOR CANDIDATE | PR #335 safeguards integrated; full Quality passed on f3828bf496f234aa2a9ea93d10cd0ee80c4104bd; rerun on latest SHA required |
 | A-05 | Events Home UX | Minimal TimeJot-inspired list, search, capture, no-date subjects visible, identity phrase present | PARTIAL | PR #332; verify on exact canonical SHA; bismillah test required |
 | A-06 | Global Timeline | Cross-subject chronological feed, newest first, parent subject context, tap opens owning history | NOT RUN | Confirm actual global Timeline implementation and interaction tests |
 | A-07 | Date filtering | Filter button beside search, Persian date-range picker, inclusive end date, query preserved when date cleared | PARTIAL | PR #332; test filter query semantics and date boundaries on exact SHA |
@@ -20,7 +20,7 @@ This is the only acceptance checklist. Every row must refer to one exact candida
 | A-14 | PDF / export / share | Existing output path remains Persian/RTL and history-aware; regression | NOT RUN | Run existing PDF/export tests on canonical SHA |
 | A-15 | Android build | Debug APK build and artifact verified for exact SHA | RUNNING | PR #339 run 47653091641 on exact head ed660bec037fe5938c8346cd23e490fa40ba5b2e; debug APK build running, release artifact pending |
 | A-16 | Android device acceptance | Install/start, persistence, notification, restart, restore, permissions, widget behavior on real device | BLOCKED | Requires real-device evidence; Actions emulator alone is insufficient |
-| A-17 | CI Quality | Format, analyze, full Flutter tests, dependency/security checks on exact SHA | RUNNING | PR #339 head ed660bec037fe5938c8346cd23e490fa40ba5b2e; Analyze and dependency scan pass; full Flutter Test running (run 47653091634) |
+| A-17 | CI Quality | Format, analyze, full Flutter tests, dependency/security checks on exact SHA | PASS ON PRIOR CANDIDATE | Run #47655863997 passed full Quality on f3828bf496f234aa2a9ea93d10cd0ee80c4104bd; rerun required after checkpoint commit |
 | A-18 | UI Evidence | Screenshot/widget evidence for exact SHA | PASS (UI ONLY) | PR #339 run 47653091685 succeeded on exact head ed660bec037fe5938c8346cd23e490fa40ba5b2e; does not replace other gates |
 | A-19 | Ruleset / required checks | Main ruleset requires PR and required status checks; direct main push blocked | PARTIAL | Issue #19; verify current ruleset |
 | A-20 | Release signing | Production-signed artifact with provenance, no debug-key fallback | BLOCKED | Issue #185; Owner-only secret configuration |
@@ -36,3 +36,7 @@ This is the only acceptance checklist. Every row must refer to one exact candida
 - Test count is not acceptance; assertions must remain meaningful.
 - Release acceptance is distinct from product feature implementation.
 - No row may be marked PASS based solely on a plan, a workflow YAML file, or an old report.
+
+
+## Evidence freshness note — 2026-12-06
+Quality, UI Evidence and Android Build passed on candidate SHA f3828bf496f234aa2a9ea93d10cd0ee80c4104bd. Android emulator smoke/recovery job 146103775039 was still running at the time of checkpoint. The subsequent governance-document commits advanced the branch, so these results are historical candidate evidence only; current PR #339 HEAD must receive fresh exact-SHA runs before any merge.
