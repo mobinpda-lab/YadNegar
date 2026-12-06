@@ -240,3 +240,36 @@ Closed as non-canonical, not merged: #209, #210, #211, #213, #214, #217, #222, #
 
 ### Continuation rule
 Use the live PR #339 head as the canonical SHA after this checkpoint documentation commit. Read this latest section first, then fresh-read PR, main, workflows and exact-head checks. Continue only on `canonical-development`; no duplicate PR or branch.
+
+
+## Atomic history and Persian Timeline test reconciliation — 2026-12-06
+
+### Source candidate before this checkpoint update
+- Latest candidate before register refresh: `29e35caafcd7308b01332c5b40e03a438acfe82c`.
+- Main remains `bc97f20525d56dfadd5bb17914b728c11d3fdc30`; only official PR #339 remains open/Draft to main. Main has not been changed.
+
+### Expanded transaction integrity fix
+- In addition to serializing all public operations by absolute storage path, added `AtomicTimelineItemRepository.updateById` to perform a read-modify-write update under the same per-file queue.
+- Medication consumption now requires the atomic capability; the previous non-atomic fallback was removed. It reads the latest stored reminder, appends the consumption event, recalculates next due from actualTakenAt, and persists in one transaction.
+- Added concurrent medication test: two repository instances record two separate actualTakenAt events at the same time; both events must survive and the active reminder remains one item.
+- The 40-concurrent-upsert test across two repository instances remains in place.
+- Schema remains v11; no new data store, schema migration or second reminder engine was introduced.
+
+### Exact-head evidence and failure diagnosis
+- UI Evidence #322 succeeded on candidate `31b1ea6200d0f215799454c96803d38cd4fdf9d6`; artifact `16001156970`.
+- Quality #866 on the same candidate: dependency scan PASS, Analyze PASS, Flutter Test FAIL (240 passed, 12 failed).
+- All 12 test failures were old UI assertions expecting Gregorian dates/Latin digits, while current Timeline correctly emits Jalali dates/Persian digits. The affected existing assertions were updated; no tests were removed or weakened.
+- UI Evidence workflow now includes `test/**` in its PR path filter so test-only changes receive exact-candidate evidence too.
+- The candidate above is historical after subsequent test/doc commits. The current live PR #339 head must receive fresh Quality, UI Evidence and Android Build runs.
+
+### Entity model status
+- Tracked Subject and FollowUp remain the root/child forms of TimelineItem, linked by parentId.
+- Project, Category and Tag remain optional root references, validated on read and restore.
+- Reminder and Next Action remain separate; medication consumption records remain nested in the same canonical item.
+- Schema v11 and one JSON repository remain canonical.
+- Photos, typed numeric variables and native calendar synchronization remain unimplemented/future or awaiting a product decision; do not infer them from the TimeJot reference.
+
+### Next execution
+1. Run Quality on the corrected test set and confirm the two concurrency regressions pass.
+2. Verify UI Evidence and Android Build on the same exact SHA; download/verify the debug APK artifact if the build succeeds.
+3. Continue the unified acceptance matrix; physical-device notification/restart/restore acceptance, required checks, production signing and release proof remain separate blockers.
