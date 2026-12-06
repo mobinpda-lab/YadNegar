@@ -382,9 +382,9 @@ class _TimelineScreenState extends State<TimelineScreen> {
     final visibleItems = _visibleItems;
 
     if (visibleItems.isEmpty && _hasActiveSearch) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -408,9 +408,9 @@ class _TimelineScreenState extends State<TimelineScreen> {
     }
 
     if (visibleItems.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
