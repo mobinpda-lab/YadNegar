@@ -135,3 +135,59 @@ void main() {
 
   });
 }
+
+
+  testWidgets('undated subject stays visible, searchable and has no invented action date', (tester) async {
+    final subject = TimelineItem(
+      id: 'undated-subject',
+      type: TimelineItemType.activity,
+      text: 'پیگیری پرونده بدون موعد',
+      createdAt: DateTime(2026, 8, 20, 9),
+    );
+    final repository = _MemoryTimelineRepository([subject]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(
+              repository: repository,
+              clock: () => DateTime(2026, 8, 28, 14),
+              idGenerator: () => 'new-root',
+            ),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => DateTime(2026, 8, 28, 14),
+              idGenerator: () => 'new-follow',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            timeline: const Scaffold(key: Key('home-timeline-destination')),
+            legacyTimeline: const Scaffold(key: Key('home-legacy-tools-destination')),
+            clock: () => DateTime(2026, 8, 28, 14),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tracked-subject-undated-subject')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-next-action-undated-subject')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-last-undated-subject')), findsNothing);
+    expect(find.text('پیگیری پرونده بدون موعد'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('today-center-noNextAction')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-undated-subject')), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('tracked-subject-search')),
+      'پرونده بدون موعد',
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-undated-subject')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-next-action-undated-subject')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
