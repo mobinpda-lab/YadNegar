@@ -154,3 +154,10 @@ Implemented on `canonical-development`:
 - `tool/ui_evidence/yadnegar_ui_evidence.dart`: asserts Home Bismillah is visible and both removed strings are absent.
 
 Source commits in the same canonical branch: `2a465edf3d39d96d84516e63db368ffc4d8f65ac`, `6636a8ef708546ff3dd65b9098215dae1fd91589`, `cb433138c8cf3439ca3fe183ea4b99b2da65f96c`, `b1c140842734e1ef6ab87da9d66cf1e93a83da34`. Workflow verification for the latest candidate `b1c140842734e1ef6ab87da9d66cf1e93a83da34` is pending; available workflow-run lookup returned no runs. Golden images must be regenerated and visually inspected before acceptance. No merge or release performed.
+
+
+## Header UI verification failure and harness path correction — 2026-12-07
+
+- Exact candidate `b1c140842734e1ef6ab87da9d66cf1e93a83da34`: UI Evidence run `47808854336` failed during `setUpAll` before any screenshot test executed. The log proves the explicit asset key `packages/flutter/src/material/fonts/MaterialIcons-Regular.otf` is absent from the root asset bundle; this is a harness asset-key error, not evidence that the new Bismillah header layout failed.
+- Corrected the loader to use Flutter's bundled app asset key `fonts/MaterialIcons-Regular.otf` in commit `c4199539849a94fbf253d2c49414e97dbc6606d5`. This remains a test/evidence harness change only; no runtime app code changed in this correction.
+- Fresh exact-candidate CI/UI Evidence/Android Build results must be checked on the new commit. Do not mark the icon defect or header UI acceptance resolved until the screenshot workflow succeeds, screenshots are visually inspected, and Quality + Android Build pass on the same candidate SHA.
