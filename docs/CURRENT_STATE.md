@@ -389,3 +389,16 @@ Use the live PR #339 head as the canonical SHA after this checkpoint documentati
 - Android Build #557 / run `47719941755`: SUCCESS; Android build, debug/release-candidate artifact verification, emulator storage recovery, release-readiness, release draft and approval/rollback evidence jobs all completed successfully.
 - All three workflow runs are associated with canonical HEAD `6fe6ed9094e585a34d1296ab08a37984c668caf7`; app source under test includes subject detail fix/test from `f0ed0ac7fa20abaf503992c4743b5a4845296ece`. Intervening changes were documentation-only.
 - DEF-020 narrow defect: RESOLVED / AUTOMATED VALIDATION PASSED. Full-app D-020/A-26 remains PARTIAL. Physical-device acceptance, required-check enforcement, production signing and explicit Owner acceptance remain open; PR #339 stays Draft/open/unmerged and release is NOT AUTHORIZED.
+
+
+## Critical data-recovery root fix — 2026-12-07
+- Latest canonical branch SHA: e10cc01441fe76c0304d7f18f606477a39bd8c8b; official PR #339 remains the only open integration route to main.
+- Root defect found in JsonFileTimelineRepository._readStorage(): UnsupportedTimelineStorageSchemaException inherits FormatException, so generic backup recovery treated a newer/unknown schema as ordinary corruption and could replace the only newer user-data snapshot with an older .bak file.
+- Fixed by catching and rethrowing UnsupportedTimelineStorageSchemaException before the generic FormatException recovery path. The app now fails closed and preserves both the unsupported primary and backup.
+- Added regression test: seed older backup, place schemaVersion 99 in primary, assert the specific exception, and assert byte-for-byte preservation of both files.
+- Source commit: 6781e8330565ebc5664d1ae3b790533e437d7ae9; regression-test commit/current HEAD: e10cc01441fe76c0304d7f18f606477a39bd8c8b.
+- New exact-head CI / Android / UI workflows have started for SHA e10cc014...; first observed UI Evidence run #47758328463 is IN PROGRESS; CI run #47758328428 and Android Build #47758328537 are IN PROGRESS. No pass is claimed yet.
+- DEF-021 and Acceptance A-28 record this data-loss prevention gate. Full migration, backup/restore and concurrent transaction acceptance remains exact-SHA bound.
+- No main merge, tag or release performed. Branch hygiene remains 217 noncanonical refs pending provenance review; only PR #339 remains open.
+
+**Checkpoint: FORWARD-SCHEMA DOWNGRADE ROOT CAUSE FIXED IN SOURCE + REGRESSION ADDED; EXACT-HEAD VALIDATION RUNNING; MERGE/RELEASE BLOCKED.**

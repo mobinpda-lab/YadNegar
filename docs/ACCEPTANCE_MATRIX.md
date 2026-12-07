@@ -110,3 +110,6 @@ The Home/navigation/filter changes passed on preceding candidate SHA `f311a42b8e
 
 
 | A-27 | Native Android Calendar Provider sync | Only explicitly eligible canonical Task items sync to the user-selected destination; one auto-sync toggle; stable mapping; idempotent create/update/delete; manual actions share the same adapter; permission/no-destination handling; restart/restore and real-device proof | APPROVED SCOPE / BLOCKED ON TYPE MAPPING | Issue #292 is the approved contract. Current `TimelineItemType` is note/event/call/idea/activity and has no Task type. Owner mapping decision is required before implementation; do not infer eligibility or create a parallel Task/calendar store. |
+
+
+| A-28 | Forward-schema preservation | If primary storage uses a schema newer than this app supports and an older backup exists, the app must fail closed without replacing, deleting or mutating either snapshot; compatible version must be able to reopen the preserved primary | RUNNING / EXACT-HEAD VALIDATION PENDING | Regression added in test/features/timeline/data/json_file_timeline_repository_test.dart; fix at 6781e8330565ebc5664d1ae3b790533e437d7ae9, test at e10cc01441fe76c0304d7f18f606477a39bd8c8b. Require exact-head Quality PASS and inspect persisted primary/backup preservation assertion. |
