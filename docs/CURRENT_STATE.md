@@ -803,3 +803,12 @@ Exact-HEAD CI, UI Evidence and Android Build must be checked for this final SHA 
 - New exact-head CI runs started on `789419b7e5770a8f6185b162c1b59784b411ae56`: UI Evidence `47883134032`, Quality `47883133979`, Android Build `47883133957`. All were IN_PROGRESS at checkpoint; results pending.
 - Prior Android Build `47881495981` and emulator startup/storage recovery job completed SUCCESS. This is emulator evidence, not physical-device notification acceptance.
 - Visual review of Home and Follow-up Editor screenshots from artifact `16086368775`: Home is clean and legible with RTL list, search and bottom navigation; editor is a centered compact dialog with date/time controls side-by-side and reminder/status/recurrence fields preserved. Full TimeJot parity is not yet accepted.
+
+
+## Follow-up dialog contract regression — 2026-12-07
+
+- Exact-head Quality run `47883133979` completed an attempt with 269 passing tests and 1 failure in `tracked_subject_follow_up_flow_test.dart`. The remaining failure was a stale BottomSheet assertion in the existing tracked-subject follow-up flow test; the product code already uses the centered Dialog contract.
+- Corrected that test to assert Dialog and absence of BottomSheet, commit `137bb848de83f685face3c965c8ebd1d1f3ec797`.
+- Latest PR head is now `137bb848de83f685face3c965c8ebd1d1f3ec797`; fresh CI runs not yet visible at checkpoint. Earlier UI Evidence `47883134032` succeeded. Earlier Quality attempt had 269 passed / 1 failed. Android build run `47883133957` was still running when last checked; do not treat it as final.
+- Reviewed Timeline tab golden: Persian event list and quick-capture action render, but the quick-capture button shows an unusually thick black outline. The subject-detail FAB also shows a similar outline. The evidence test captures these screens without tapping the controls; therefore do not assume it is a post-tap focus state. Root cause remains unverified; inspect Flutter Material button/focus/contrast rendering and the test harness before changing app styling.
+- Full UI acceptance remains PARTIAL / NOT ACCEPTED. Emulator smoke evidence is not physical-device acceptance.
