@@ -584,3 +584,16 @@ Do not claim these changes passed until all relevant runs finish successfully.
 - PR #339 remains the sole official path: OPEN, DRAFT, UNMERGED; head points to this exact SHA.
 - Main merge and publication remain unauthorized until the established acceptance gates pass.
 - Continue full-app UI audit by screen family; physical-device acceptance, signing, required-check enforcement and branch retirement remain unresolved blockers.
+
+
+## UI consistency continuation — 2026-12-07
+
+Additional changes after the prior checkpoint:
+- `23f6a4e116f2d2e9ffecd182a76a2a86f98e1304`: Tools & Settings navigation changed from separate cards to a compact, divider-separated list, consistent with the approved full-app UI direction.
+- `c386d0170469ae860459e9ac72a43c3a07d447cc`: Project deletion now asks for confirmation before attempting deletion; the existing non-empty-project protection remains.
+- `03fa30092573148ae86f4ad9d9c3eed9d631c6f0`: corrected and verified the Tools Hub list structure after the first edit.
+- No domain, persistence, schema, or reminder behavior was changed.
+
+Latest canonical HEAD at this checkpoint: `03fa30092573148ae86f4ad9d9c3eed9d631c6f0`.
+PR #339 remains the only official integration PR and remains OPEN / DRAFT / UNMERGED.
+Exact-HEAD CI, UI Evidence and Android Build must be checked for this final SHA before claiming validation. Earlier SHA runs do not validate this latest commit.
