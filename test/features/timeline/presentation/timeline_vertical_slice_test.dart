@@ -117,7 +117,7 @@ void main() {
   });
 
   testWidgets('global Timeline shows follow-up owner and opens subject history', (tester) async {
-    print('[GLOBAL-TIMELINE-DIAG] stage 1: begin and seed root');
+    debugPrint('[GLOBAL-TIMELINE-DIAG] stage 1: begin and seed root');
     final subject = TimelineItem(
       id: 'subject-1',
       type: TimelineItemType.activity,
@@ -136,7 +136,7 @@ void main() {
       occurredAt: DateTime(2026, 8, 28, 9),
     );
 
-    print('[GLOBAL-TIMELINE-DIAG] stage 2: root and follow-up persisted');
+    debugPrint('[GLOBAL-TIMELINE-DIAG] stage 2: root and follow-up persisted');
     await tester.pumpWidget(
       MaterialApp(
         home: Directionality(
@@ -156,20 +156,20 @@ void main() {
         ),
       ),
     );
-    print('[GLOBAL-TIMELINE-DIAG] stage 3: TimelineHome mounted');
+    debugPrint('[GLOBAL-TIMELINE-DIAG] stage 3: TimelineHome mounted');
     await _pumpUntilVisible(tester, find.byKey(Key('timeline-item-${followUp.id}')));
-    print('[GLOBAL-TIMELINE-DIAG] stage 4: global follow-up row visible');
+    debugPrint('[GLOBAL-TIMELINE-DIAG] stage 4: global follow-up row visible');
 
     expect(find.text('موضوع: سرویس خودرو'), findsOneWidget);
     await tester.tap(find.byKey(Key('timeline-item-${followUp.id}')));
-    print('[GLOBAL-TIMELINE-DIAG] stage 5: follow-up tapped');
+    debugPrint('[GLOBAL-TIMELINE-DIAG] stage 5: follow-up tapped');
     await _pumpUntilVisible(
       tester,
       find.byKey(const Key('tracked-subject-detail-title')),
     );
-    print('[GLOBAL-TIMELINE-DIAG] stage 6: subject detail title visible');
+    debugPrint('[GLOBAL-TIMELINE-DIAG] stage 6: subject detail title visible');
     await _pumpUntilVisible(tester, find.text('بررسی روغن انجام شد'));
-    print('[GLOBAL-TIMELINE-DIAG] stage 7: follow-up history row visible');
+    debugPrint('[GLOBAL-TIMELINE-DIAG] stage 7: follow-up history row visible');
 
     expect(find.text('سرویس خودرو'), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-add-follow-up')), findsOneWidget);
