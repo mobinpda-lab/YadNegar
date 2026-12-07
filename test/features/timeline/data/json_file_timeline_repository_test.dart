@@ -582,6 +582,23 @@ void main() {
     expect(current?.text, 'داده فعلی');
   });
 
+  test('preserves unsupported newer primary and older backup without downgrade', () async {
+    await repository.upsert(buildItem(text: 'نسخه پشتیبان قدیمی'));
+    final olderBackupBytes = await storageFile.readAsBytes();
+    await storageFile.copy(backupFile.path);
+
+    const newerPrimary = '{"schemaVersion":99,"items":[{"id":"newer-data"}]}';
+    await storageFile.writeAsString(newerPrimary, flush: true);
+
+    await expectLater(
+      repository.listNewestFirst(),
+      throwsA(isA<UnsupportedTimelineStorageSchemaException>()),
+    );
+
+    expect(await storageFile.readAsString(), newerPrimary);
+    expect(await backupFile.readAsBytes(), olderBackupBytes);
+  });
+
   test('fails fast for an unsupported storage schema version', () async {
     await storageFile.writeAsString(
       '{"schemaVersion":99,"items":[]}',
