@@ -91,3 +91,10 @@ The Home/navigation/filter changes passed on preceding candidate SHA `f311a42b8e
 - Subject title is now rendered only in the AppBar; summary content begins with description and next-action/reminder context.
 - Added regression coverage for one title instance and continued description visibility.
 - D-020 / A-26 remains PARTIAL until exact-head Quality, UI Evidence and Android Build pass and the full screen-family migration is accepted. No merge/release authorization.
+
+## Subject Detail duplicate-title correction — exact-source evidence (2026-12-07)
+- Source/test SHA: `f0ed0ac7fa20abaf503992c4743b5a4845296ece`; canonical HEAD at workflow execution: `6fe6ed9094e585a34d1296ab08a37984c668caf7` (subsequent commits were documentation-only).
+- Quality #917 / run `47719941728`: SUCCESS; Analyze and full Flutter Test completed.
+- UI Evidence #371 / run `47719941829`: SUCCESS.
+- Android Build #557 / run `47719941755`: SUCCESS; all Android build, artifact verification, emulator recovery and release evidence jobs passed.
+- DEF-020 narrow defect is RESOLVED by automated evidence. A-26 remains PARTIAL / NOT ACCEPTED because the complete screen-family migration, accessibility, light/dark and physical-device UI acceptance are not complete. Emulator evidence is not physical-device acceptance.
