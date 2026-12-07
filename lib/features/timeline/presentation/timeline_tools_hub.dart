@@ -21,25 +21,28 @@ class TimelineToolsHub extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           ListTile(
-              key: const Key('taxonomy-management-entry'),
-              leading: const Icon(Icons.sell_outlined),
-              title: const Text('دسته‌بندی‌ها و تگ‌ها'),
-              subtitle: const Text('افزودن، ویرایش و حذف دسته‌بندی‌ها و تگ‌ها'),
-              trailing: const Icon(Icons.chevron_left),
-              onTap: () => Navigator.of(context).push<void>(
-                MaterialPageRoute<void>(
-                  builder: (_) => TaxonomyManagementScreen(manageTaxonomy: manageTaxonomy),
-                ),
+            key: const Key('taxonomy-management-entry'),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            leading: const Icon(Icons.sell_outlined),
+            title: const Text('دسته‌بندی‌ها و تگ‌ها'),
+            subtitle: const Text('افزودن، ویرایش و حذف دسته‌بندی‌ها و تگ‌ها'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => TaxonomyManagementScreen(manageTaxonomy: manageTaxonomy),
               ),
+            ),
+          ),
           const Divider(height: 1, indent: 56),
           ListTile(
-              leading: const Icon(Icons.tune),
-              title: const Text('ابزارهای خط زمانی'),
-              subtitle: const Text('فیلترها و ابزارهای قدیمی یادنگار'),
-              trailing: const Icon(Icons.chevron_left),
-              onTap: () => Navigator.of(context).push<void>(
-                MaterialPageRoute<void>(builder: (_) => legacyTimeline),
-              ),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            leading: const Icon(Icons.tune),
+            title: const Text('ابزارهای خط زمانی'),
+            subtitle: const Text('فیلترها و ابزارهای قدیمی یادنگار'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(builder: (_) => legacyTimeline),
+            ),
           ),
         ],
       ),
