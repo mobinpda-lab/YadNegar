@@ -171,3 +171,15 @@ This is the only canonical defect/blocker register. Keep one row per independent
 - DEF-005 is no longer an uncorrected source-ordering defect: desired reminders are scheduled before stale cleanup, and an existing reminder is not pre-cancelled before replacement. Physical notification delivery/restart/restore remains OPEN under Issue #224 / A-16.
 - DEF-008 remains DEFERRED / OUT OF CURRENT SCOPE under D-024. Historical references to approved calendar scope or Task mapping do not apply to this phase.
 - PR #339 remains OPEN / DRAFT / UNMERGED; production signing remains blocked by Issue #185; required checks remain a platform gap under Issue #19; full UI and physical-device acceptance remain outstanding.
+
+
+## بازبینی وضعیت عیب‌ها و موانع — 2026-12-07
+
+- Issue #398 (مربع‌های خالی آیکون Material) اکنون CLOSED است؛ از فهرست blockerهای باز خارج شود. بسته‌شدن آن A-26 را به‌تنهایی PASS نمی‌کند.
+- A-26 / DEF-004 همچنان PARTIAL: کل رابط باید با مرجع ۹ تصویر TimeJot، همه خانواده صفحه‌ها و وضعیت‌ها، RTL، Light/Dark، اندازه باریک و دسترس‌پذیری بررسی شود. outline ضخیم مشکی FAB/quick-capture هنوز نیازمند ریشه‌یابی است؛ آن را بی‌بررسی با حذف focus indicator اصلاح نکنید.
+- A-16 / Issue #224: پذیرش گوشی واقعی برای اعلان‌ها، یادآور دارو، permission، restart/reboot، recurrence، ویرایش/لغو، restore و جلوگیری از اعلان تکراری باز است.
+- A-19 / Issue #19: required status checks در ruleset اصلی هنوز enforce نشده؛ اقدام مدیریتی لازم است.
+- A-20 / Issue #185: production signing باز و وابسته به اقدام امن مالک است.
+- Issue #292 / A-27: DEFERRED طبق D-024؛ نه defect باز فاز جاری است و نه مانع release فعلی.
+- DEF-001/DEF-014: ممیزی کامل ancestry و محتوای یکتای branch refهای غیرcanonical انجام نشده است. عدد 217 ref غیرcanonical فقط snapshot قبلی است؛ حذف گروهی ممنوع.
+- Exact-head جاری در زمان ثبت: Quality و UI Evidence موفق؛ Android Build در حال اجرا روی `45c2d06...`. نتیجه نهایی Android بعد از اتمام run ثبت شود.
