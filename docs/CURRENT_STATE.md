@@ -1,10 +1,12 @@
 # YadNegar — Current State & Continuation Checkpoint
-Last reconciled: 2026-12-06 (GitHub live audit)
+Last reconciled: 2026-12-07 15:00 UTC — live exact-head reconciliation
 Repository: mobinpda-lab/YadNegar
 Default branch: main
 Owner: Mobin
 
 ## Exact repository baseline
+
+> Historical details below are retained for audit. The authoritative live candidate and gate results are in the final “Live exact-head reconciliation” section; older SHAs/statuses are not current.
 - main SHA: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`
 - Canonical consolidation branch created from the latest TimeJot UI candidate: `canonical-development`
 - Initial canonical branch SHA: `2551efb10db6587fd563bfc638cc6bbfd4930b90`
@@ -730,3 +732,14 @@ Exact-HEAD CI, UI Evidence and Android Build must be checked for this final SHA 
 - Application/test evidence remains bound to source/test SHA `727ded45a7107d620f274d3de85d03904c4bb643`; the later `ffc3094...` commit was documentation-only. Do not claim Android Build ran on `ffc3094...`.
 - Owner decision D-024: Android Calendar synchronization is not required in the current phase. Issue #292 is deferred to a future phase. No calendar implementation, permission, type mapping, Task entity, storage or migration work is in scope.
 - Current active product work should continue on reminder safety/delivery, full-app TimeJot-inspired UI acceptance, Persian date/time UX, physical-device verification, signing and release governance. No merge or release authorization is implied.
+
+
+## Live exact-head reconciliation — 2026-12-07 15:00 UTC
+
+- Canonical branch HEAD: `5ab04214de11008d26dc0d2045ca61dae8e0cf7d`; main: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`; compare: 303 commits ahead / 0 behind. PR #339 is OPEN / DRAFT / UNMERGED, head matches this SHA. No main write, merge, tag or release occurred.
+- Exact-head Quality run `47843032621`: SUCCESS; 270 Flutter tests passed, Analyze clean, dependency/security scan passed. Exact-head UI Evidence `47843032619`: SUCCESS. Exact-head Android Build `47843032655`: SUCCESS; debug APK and release-mode candidate built and verified; emulator startup/storage-recovery job succeeded; release-readiness, release-draft and approval-evidence jobs succeeded.
+- Exact-run artifacts: debug APK `16069433644`; release candidate `16071475569`; emulator evidence `16071387102`; release approval evidence `16071322410`. Approval evidence is a gate artifact only: production signing remains blocked because the candidate is debug-key signed. No production release is authorized.
+- Scheduler source audit: the earlier destructive cancel-before-reschedule ordering has been corrected in canonical source. Reconciliation schedules desired notifications first and only then removes stale/duplicate YadNegar requests; a failed replacement does not pre-cancel the existing notification. Automated coverage is included in the 270-test exact-head pass. Actual notification delivery, permission-denied/granted behavior, reboot/restart and restore remain unaccepted until physical Android testing (Issue #224 / A-16).
+- D-024 is authoritative: Android Calendar synchronization is deferred outside this phase. Issue #292 is future-scope only; no permission, adapter, mapping, Task entity or calendar storage is to be implemented now. Any older D-012 / Task-mapping / calendar-approval text in historical sections is superseded for the current phase.
+- Current blockers: A-16 physical-device acceptance; A-26 full-app TimeJot-style visual/accessibility acceptance; Issue #185 production signing; Issue #19 required-check enforcement; safe provenance audit/retirement of noncanonical refs; explicit final Owner acceptance. Emulator proof is not physical-device proof.
+- Important documentation debt found and corrected in this reconciliation: older checkpoint sections and the master remaining-work list contained stale candidate SHAs and pre-D-024 calendar instructions. This live block supersedes those historical snapshots. Keep PR #339 Draft/open/unmerged until all required gates pass.
