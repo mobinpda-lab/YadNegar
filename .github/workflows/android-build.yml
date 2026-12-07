@@ -8,6 +8,8 @@ on:
     paths:
       - 'lib/**'
       - 'test/**'
+      - 'tool/ui_evidence/**'
+      - '.github/workflows/ui-evidence.yml'
       - 'android/**'
       - 'assets/**'
       - 'pubspec.yaml'
@@ -24,6 +26,8 @@ on:
     paths:
       - 'lib/**'
       - 'test/**'
+      - 'tool/ui_evidence/**'
+      - '.github/workflows/ui-evidence.yml'
       - 'android/**'
       - 'assets/**'
       - 'pubspec.yaml'
