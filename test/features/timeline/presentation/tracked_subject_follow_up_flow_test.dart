@@ -105,7 +105,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(rootCard, findsOneWidget);
-    expect(find.text('۱ پیگیری'), findsOneWidget);
+    expect(find.text('۱ پیگیری'), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-relative-car')), findsOneWidget);
     expect(find.textContaining('۱۴۰۵/۰۶/۰۶'), findsWidgets);
 
     await tester.tap(rootCard);
