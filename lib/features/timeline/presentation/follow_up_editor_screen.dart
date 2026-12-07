@@ -265,6 +265,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                 padding: const EdgeInsets.all(8),
                 child: DropdownButtonFormField<TimelineReminderKind>(
                   key: const Key('follow-up-reminder-kind-field'),
+                  isExpanded: true,
                   initialValue: _reminderKind,
                   decoration: const InputDecoration(
                     labelText: 'نوع یادآور',
