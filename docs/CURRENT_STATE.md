@@ -377,8 +377,15 @@ Use the live PR #339 head as the canonical SHA after this checkpoint documentati
 - Root cause: subject title was rendered both in the AppBar and again as the first heading inside the summary card. This duplicated the primary information and weakened the compact, content-first D-020 hierarchy.
 - Fix: keep the canonical subject title in the AppBar; summary surface now starts with the optional description and the next-action/reminder metadata. No data, navigation, history, or persistence behavior changed.
 - Regression test added in `tracked_subject_description_ui_test.dart`: title appears once in the detail screen while description remains visible.
-- Latest code/test candidate: `f0ed0ac7fa20abaf503992c4743b5a4845296ece`. Exact-source candidate workflows: UI Evidence #370 / run `47719799027` SUCCESS on `f0ed0ac7fa20abaf503992c4743b5a4845296ece`; Quality #914 / run `47719799066` and Android Build #556 / run `47719799062` were cancelled by subsequent checkpoint commits, then successfully queued for rerun on the same exact source SHA. Their reruns are now pending/queued; this is not yet a complete green gate. Accept DEF-020 only after both reruns pass.
+- Latest code/test source SHA: `f0ed0ac7fa20abaf503992c4743b5a4845296ece`. Exact-source workflows completed successfully: Quality #917 / run `47719941728` SUCCESS (Analyze and full Flutter Test); UI Evidence #371 / run `47719941829` SUCCESS; Android Build #557 / run `47719941755` SUCCESS across all jobs, including emulator startup/storage recovery and release evidence packaging. These workflows were triggered for canonical HEAD `6fe6ed9094e585a34d1296ab08a37984c668caf7`; changes after the tested source commit were documentation-only. DEF-020 narrow defect is RESOLVED / AUTOMATED VALIDATION PASSED. This does not complete whole-app D-020/A-26 or physical-device acceptance.
 - Previous source commit `30f04ce680ba81eac72562006920c93ea2a07d7e` passed Quality #911, UI Evidence #367 and Android Build #553, including emulator storage recovery smoke. Those results do not validate this new subject-detail change.
 - PR #339 remains Draft/open/unmerged. No merge or release.
 
 **Checkpoint: SUBJECT DETAIL TITLE DUPLICATION FIX COMMITTED; REGRESSION TEST ADDED; EXACT-HEAD VALIDATION RUNNING; D-020 PARTIAL.**
+
+## Subject detail exact-source acceptance — 2026-12-07
+- Quality #917 / run `47719941728`: SUCCESS; all steps completed, including full Flutter Test.
+- UI Evidence #371 / run `47719941829`: SUCCESS.
+- Android Build #557 / run `47719941755`: SUCCESS; Android build, debug/release-candidate artifact verification, emulator storage recovery, release-readiness, release draft and approval/rollback evidence jobs all completed successfully.
+- All three workflow runs are associated with canonical HEAD `6fe6ed9094e585a34d1296ab08a37984c668caf7`; app source under test includes subject detail fix/test from `f0ed0ac7fa20abaf503992c4743b5a4845296ece`. Intervening changes were documentation-only.
+- DEF-020 narrow defect: RESOLVED / AUTOMATED VALIDATION PASSED. Full-app D-020/A-26 remains PARTIAL. Physical-device acceptance, required-check enforcement, production signing and explicit Owner acceptance remain open; PR #339 stays Draft/open/unmerged and release is NOT AUTHORIZED.
