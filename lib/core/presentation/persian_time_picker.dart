@@ -160,7 +160,7 @@ class _UniversalArvinTimePickerDialogState
                 alignment: Alignment.centerRight,
                 child: Text(
                   widget.title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
