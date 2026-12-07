@@ -895,3 +895,16 @@ Latest PR #302 head after integrating the build fixes:
 - Android Build run `47820858053` was still RUNNING at checkpoint; job `146634679302` remained on `Build debug APK`. Do not claim Android build pass until its final status is fetched.
 - Current PR #339 head at candidate check: `28744f1676c608e76730ea79b62545ddfe8c444b`; base `bc97f20525d56dfadd5bb17914b728c11d3fdc30`; OPEN / DRAFT / UNMERGED.
 - No physical-device test, merge, production signing, tag or release occurred.
+
+
+## 31. Android build and emulator gate — 2026-12-07
+
+- Exact source/test SHA: `e14a81dc41fc620073ae23660afe0df95fc9368a` on `canonical-development`; PR #339 remains OPEN / DRAFT / UNMERGED, base `bc97f20525d56dfadd5bb17914b728c11d3fdc30`.
+- Quality run `47821508584`: SUCCESS.
+- UI Evidence run `47821508558`: SUCCESS (generation pass only; visual issue #398 remains open).
+- Android Build run `47821508730`: SUCCESS. Jobs succeeded: Android APK build, emulator startup/storage recovery, release readiness, release draft and release approval evidence generation.
+- Exact-run artifacts: Debug APK `16060339090`; release-candidate APK + manifest `16061965015`; emulator smoke/recovery evidence `16060708505`; release readiness `16060618691`; release draft `16060519322`; release approval/rollback evidence `16060673755`.
+- Workflow source explicitly marks the release-mode APK as `debug-key-release-mode-not-production-signed`. Readiness is `candidate-ready-production-release-blocked`; approval state is `blocked-production-signing`; `mutation_performed=none`. A successful workflow means the fail-closed approval evidence was generated, not that production release was approved.
+- Emulator smoke/recovery passed in CI. This is emulator evidence only; it does not replace physical-device notification, restart, backup/restore or full UI acceptance.
+- No tag, GitHub Release, merge, production signing, or physical-device acceptance is claimed.
+- The checkpoint documentation update itself will create a new branch HEAD. The exact-SHA gates above belong to the source/test SHA above and must not be silently transferred to the resulting documentation commit.
