@@ -41,8 +41,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: yadnegar-android-build-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: true
+  group: yadnegar-android-build-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   android-build:
