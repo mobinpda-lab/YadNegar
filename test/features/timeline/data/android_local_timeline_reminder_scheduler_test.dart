@@ -141,7 +141,12 @@ void main() {
       ..add(stored(51, 'wanted', 'old wanted'))
       ..add(stored(52, 'wanted', 'duplicate wanted'))
       ..add(stored(53, 'stale', 'stale reminder'))
-      ..add(stored(54, 'other-app', 'unrelated notification'));
+      ..add(<String, Object?>{
+        'id': 54,
+        'title': 'Other app',
+        'body': 'unrelated notification',
+        'payload': 'other-app:notification',
+      });
 
     await scheduler().reconcile(<TimelineItem>[
       item('wanted', 'updated wanted'),
@@ -158,7 +163,12 @@ void main() {
     expect(
       calls
           .where((call) => call.method == 'cancel')
-          .map((call) => call.arguments)
+          .map((call) {
+            final arguments = call.arguments;
+            return arguments is int
+                ? arguments
+                : (arguments as Map<dynamic, dynamic>)['id'] as int;
+          })
           .toSet(),
       <int>{52, 53},
     );
