@@ -10,6 +10,7 @@ import 'package:yadnegar/features/timeline/application/quick_capture.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
+import 'package:yadnegar/features/timeline/presentation/timeline_screen.dart';
 import 'package:yadnegar/theme/app_theme.dart';
 
 class _MemoryTimelineRepository implements TimelineRepository {
@@ -175,6 +176,54 @@ void main() {
     await expectLater(
       find.byKey(const Key('tracked-subject-ali')),
       matchesGoldenFile('goldens/yadnegar_latest_followup_card.png'),
+    );
+  });
+
+  testWidgets('render Timeline tab header and content evidence', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: YadNegarTheme.light(),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TimelineScreen(
+            items: [
+              TimelineItem(
+                id: 'timeline-call',
+                type: TimelineItemType.call,
+                text: 'تماس با علی',
+                createdAt: DateTime(2026, 8, 28, 12, 20),
+              ),
+              TimelineItem(
+                id: 'timeline-meeting',
+                type: TimelineItemType.event,
+                text: 'جلسه هماهنگی تیم',
+                createdAt: DateTime(2026, 8, 27, 9, 30),
+              ),
+            ],
+            subjectTitlesById: const {
+              'timeline-call': 'تماس با علی',
+              'timeline-meeting': 'جلسه هماهنگی تیم',
+            },
+            onQuickCapture: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('بسم الله الرحمن الرحیم'), findsOneWidget);
+    expect(find.text('یادنگار'), findsNothing);
+    expect(find.text('ثبت اتفاق‌ها و پیگیری موضوعات'), findsNothing);
+
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/yadnegar_timeline_tab.png'),
     );
   });
 
