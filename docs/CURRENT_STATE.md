@@ -870,3 +870,9 @@ P2: تکمیل ماتریس پذیرش و پذیرش صریح مالک؛ سپس 
 - آخرین head شاخه پس از این چهار commit مستنداتی: `c3305ffa04bd35a3a5da6bcbae966b4a4fe39263`. این چهار commit فقط مستندات را تغییر داده‌اند؛ candidate سورس/آزمون که workflowهای تازه روی آن اجرا شده‌اند `45c2d06b620c1c2853484bd19185c143f399178f` است.
 - روی candidate سورس/آزمون `45c2d06...`: Quality `47883785455` و UI Evidence `47883785390` موفق‌اند؛ Android Build `47883785533` هنوز در حال اجراست و در آخرین بررسی مرحله ساخت Release-candidate APK را اجرا می‌کرد. پس هنوز سه‌گانه کامل نیست.
 - PR #339 همچنان OPEN / DRAFT / UNMERGED؛ 334 commits پس از ثبت چهار commit مستنداتی. هیچ merge، tag، release یا انتشار انجام نشده است.
+
+
+## تصحیح شناسه آخرین commit مستندات — 2026-12-07
+- پس از ثبت زنجیره چهار سند، این یادداشت نهایی در commit `661d9023fc43da4cd8fa2ca69985ed69c3203b5e` اضافه شد.
+- بنابراین head فعلی شاخه `canonical-development` و PR #339 برابر `661d9023fc43da4cd8fa2ca69985ed69c3203b5e` است؛ PR در این لحظه OPEN / DRAFT / UNMERGED و دارای 335 commit است.
+- این commit فقط مستندات را تغییر می‌دهد. candidate سورس/آزمون `45c2d06b620c1c2853484bd19185c143f399178f` باقی می‌ماند؛ Quality و UI Evidence روی همان candidate موفق‌اند و Android Build `47883785533` در آخرین بررسی هنوز در حال اجرا بود.
