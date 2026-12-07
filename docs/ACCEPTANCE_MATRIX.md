@@ -196,3 +196,24 @@ Candidate source/test SHA: `d42656aedc6de57053e0bfdb274f80ddcded5405`.
 - A-18 UI Evidence: RUNNING — `47797230668`.
 - A-15 Android Build: RUNNING — `47797230669`.
 - The preceding candidate `08f1db5...` remains validated but cannot be used to mark this new candidate's gates PASS.
+
+
+## Latest exact-head evidence reconciliation — 2026-12-07 10:58 UTC
+
+Candidate source/test SHA: `11f6bdcb17b38132f882a2d25fae8e64b6cd229f`.
+
+- A-17 Quality: PASS — run `47802968041`; Analyze and dependency/security checks passed; 264 Flutter tests passed.
+- A-18 UI Evidence: workflow PASS — run `47802967645`, artifact `16051098249`. **This is evidence generation only, not full visual acceptance.** Screenshot review found empty-square icon glyphs on Home and calendar; tracked by Issue #398 / DEF-024.
+- A-15 Android Build: PASS — run `47802967514`; Debug APK artifact `16051378232`; release-candidate artifact `16051408837`.
+- Emulator smoke/recovery: PASS — job `146577624626`. This is emulator-only, not A-16 physical-device acceptance.
+- Release approval: BLOCKED — job `146578939062` explicitly reports `production_signing=blocked`, `approval_state=blocked-production-signing`, debug-key candidate not production-signed, `mutation_performed=none`.
+- A-26 full-app unified UI: PARTIAL / NOT ACCEPTED. The screenshot defect in Issue #398 must be fixed; evidence coverage for every screen family, Light/Dark, RTL, narrow layouts, accessibility and system states is still incomplete.
+- A-16: BLOCKED pending physical Android device acceptance, including reminder/medication notifications, restart, permissions, widget and backup/restore.
+- A-19: PARTIAL — Issue #19 required status checks are not enforced by the current main ruleset.
+- A-20: BLOCKED — Issue #185 production signing remains Owner action.
+- A-22/A-23/A-24: BLOCKED or NOT RUN — no release, no post-main proof, no final Owner acceptance.
+- A-27: APPROVED SCOPE / BLOCKED — Issue #292 awaits explicit canonical Task type eligibility mapping.
+- A-01/DEF-014: PARTIAL/BLOCKED — 217 noncanonical refs still require ancestry/content review and safe retirement.
+- A-03/A-04: current full Quality suite passed on this candidate; migration, relationship, backup/restore and fail-closed regression coverage is included in the 264-test suite. Device-level restore acceptance remains under A-16.
+
+Continuation checklist: [YADNEGAR_MASTER_REMAINING_WORK.md](YADNEGAR_MASTER_REMAINING_WORK.md). Do not treat any RUNNING, historical, emulator-only or workflow-artifact result as a substitute for the gate explicitly described above.
