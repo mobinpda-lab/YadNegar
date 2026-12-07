@@ -140,3 +140,22 @@ This is the only canonical defect/blocker register. Keep one row per independent
 - DEF-004 / A-26 remains PARTIAL. A further coherent slice on `d42656aedc6de57053e0bfdb274f80ddcded5405` removes the Timeline's per-row Card treatment and removes the Subject Home's feature-local NavigationBar theme override, returning both to the shared list and app-theme language.
 - A targeted regression assertion protects the no-Card Timeline row contract while preserving the row key.
 - Exact-head Quality `47797230731`, UI Evidence `47797230668` and Android Build `47797230669` were RUNNING when recorded. Do not mark the slice verified until all three finish successfully.
+
+
+## Master continuation reconciliation — 2026-12-07
+
+- Canonical remaining-work register: [YADNEGAR_MASTER_REMAINING_WORK.md](YADNEGAR_MASTER_REMAINING_WORK.md). Use it as the execution checklist; this Defect Register remains the defect/blocker authority.
+- Latest exact candidate `11f6bdcb17b38132f882a2d25fae8e64b6cd229f`: Quality run `47802968041` PASS (264 tests); UI Evidence `47802967645` PASS; Android Build `47802967514` PASS; emulator smoke/recovery job `146577624626` PASS.
+- Release approval evidence on this candidate explicitly blocks production signing (`debug-key-release-mode-not-production-signed`); no release mutation occurred.
+- DEF-004 / A-26 remains PARTIAL. The actual UI Evidence screenshot shows empty-square glyphs for visible app icons; successful screenshot generation does not establish visual acceptance.
+
+- DEF-024 | P1 | UI / icon rendering | Material/icon glyphs appear as empty square placeholders across Home (search, subject type, navigation, add) and Jalali calendar in the exact UI Evidence screenshots. Source uses Flutter `Icons.*` and `uses-material-design: true`; root cause is not yet isolated. | Issue #398; exact screenshot artifact `16051098249`, UI Evidence run `47802967645`, source/test SHA `11f6bdcb17b38132f882a2d25fae8e64b6cd229f`. | OPEN / BLOCKS A-26 | Reproduce on exact Android APK/emulator; inspect icon font asset packaging, Theme/IconTheme/font-family leakage and evidence renderer; fix root cause without violating D-021 Vazirmatn text font; add icon rendering regression and inspect fresh Android screenshots; run exact-head Quality/UI/Android gates. |
+
+## Live blockers re-confirmed — 2026-12-07
+
+- A-16 / Issue #224: real-device notification, medication reminder, restart, permission and backup/restore acceptance remains outstanding; emulator evidence is not a substitute.
+- A-19 / Issue #19: main ruleset does not enforce required CI status checks; ruleset write capability unavailable in connected tools.
+- A-20 / Issue #185: production signing remains blocked pending Owner-managed secret configuration.
+- A-27 / Issue #292: approved calendar contract remains blocked until canonical Task eligibility is explicitly mapped by Owner.
+- DEF-001 / DEF-014: 217 noncanonical refs remain; provenance buckets are not full ancestry/content audit. No bulk deletion; current connected tooling has no safe branch-delete operation.
+- A-26: full-app TimeJot-inspired screen-family, light/dark, narrow-layout, accessibility and system-state acceptance remains PARTIAL.
