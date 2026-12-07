@@ -120,10 +120,11 @@ void main() {
     await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
     await tester.pumpAndSettle();
 
-    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.byType(BottomSheet), findsNothing);
     expect(
       find.descendant(
-        of: find.byType(BottomSheet),
+        of: find.byType(Dialog),
         matching: find.byType(Card),
       ),
       findsNothing,
@@ -140,7 +141,7 @@ void main() {
     expect(find.text(root.text), findsNWidgets(2));
     expect(
       find.descendant(
-        of: find.byType(BottomSheet),
+        of: find.byType(Dialog),
         matching: find.byType(Scaffold),
       ),
       findsNothing,
