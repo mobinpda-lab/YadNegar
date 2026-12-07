@@ -122,3 +122,15 @@ This is the only canonical defect/blocker register. Keep one row per independent
 - DEF-004 / A-26 remains PARTIAL. The 3c583 UI slice removed Cards and converted history to compact rows. UI evidence passed; Analyze passed.
 - CI failure: `tracked_subject_medication_consumption_test.dart:205` could not find a ListTile descendant under `follow-up-med-1` because the stable key was moved onto ListTile during wrapper removal.
 - Fix committed `08f1db5090cf9824b10009aac1ddab0cf2f9c097`: keep the stable key on the parent Padding wrapper. This preserves existing test and interaction contract; full CI revalidation remains mandatory.
+
+## Follow-up row-key regression — exact-head closure 2026-12-07
+
+- DEF-022: RESOLVED / VERIFIED on source/test SHA `08f1db5090cf9824b10009aac1ddab0cf2f9c097`. Quality run `47792605260` passed the full 264-test suite; UI Evidence `47792605354` and Android Build `47792605374` also passed on the same SHA.
+- Root cause was a widget test's stable row-key descendant contract. The key was restored to the Padding ancestor; no production persistence or medication-history logic was altered.
+- Android emulator smoke/recovery passed on the same SHA. Physical-device acceptance remains separately blocked.
+- DEF-004 / A-26 remains PARTIAL: full-app TimeJot-style acceptance across all screens, light/dark, accessibility and narrow layouts is not complete.
+- DEF-005 / A-16 remains BLOCKED pending physical-device acceptance.
+- DEF-006 / Issue #185 remains BLOCKED pending Owner-managed production signing.
+- DEF-007 / Issue #19 remains OPEN pending required-check enforcement.
+- DEF-014 remains BLOCKED pending safe provenance/content audit and retirement of noncanonical branch refs.
+- DEF-008 / Issue #292 remains blocked pending canonical TimelineItem/Task eligibility decision; no auto-sync inferred.
