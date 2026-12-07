@@ -239,3 +239,59 @@ Source commits in the same canonical branch: `2a465edf3d39d96d84516e63db368ffc4d
 - D-024 is authoritative: Android Calendar synchronization is deferred outside this phase. Issue #292 is future-scope only; no permission, adapter, mapping, Task entity or calendar storage is to be implemented now. Any older D-012 / Task-mapping / calendar-approval text in historical sections is superseded for the current phase.
 - Current blockers: A-16 physical-device acceptance; A-26 full-app TimeJot-style visual/accessibility acceptance; Issue #185 production signing; Issue #19 required-check enforcement; safe provenance audit/retirement of noncanonical refs; explicit final Owner acceptance. Emulator proof is not physical-device proof.
 - Important documentation debt found and corrected in this reconciliation: older checkpoint sections and the master remaining-work list contained stale candidate SHAs and pre-D-024 calendar instructions. This live block supersedes those historical snapshots. Keep PR #339 Draft/open/unmerged until all required gates pass.
+
+
+## بازبینی جامع و اصلاح اولویت‌ها — 2026-12-07
+
+این بخش وضعیت جاری را نسبت به متن تاریخی ابتدای سند اصلاح می‌کند.
+
+### وضعیت دقیق
+- Branch: `canonical-development`; PR یگانه #339 → `main`.
+- PR #339: OPEN / DRAFT / UNMERGED؛ head `45c2d06b620c1c2853484bd19185c143f399178f`؛ base `bc97f20525d56dfadd5bb17914b728c11d3fdc30`; 330 commits؛ 65 changed files.
+- Quality `47883785455` SUCCESS و UI Evidence `47883785390` SUCCESS روی head دقیق.
+- Android Build `47883785533` هنوز IN_PROGRESS؛ job `146855257644` در Build debug APK. بنابراین gate سه‌گانه هنوز کامل نیست.
+- Issue #398 بسته شده؛ آیکون مربعی دیگر blocker باز نیست، اما A-26 هنوز کامل نیست.
+- D-024: تقویم Android در فاز فعلی DEFERRED؛ Issue #292 از کارهای اجرایی فعلی و gateهای پذیرش خارج است.
+- A-26 full-app TimeJot UI = PARTIAL / NOT ACCEPTED.
+- A-16/Issue #224 گوشی واقعی = BLOCKED.
+- Issue #19 required checks = نیازمند اقدام مدیر.
+- Issue #185 production signing = نیازمند اقدام امن مالک.
+- ممیزی provenance تمام branch refهای قدیمی و پذیرش صریح مالک باقی است.
+
+### تصمیمات ثابت؛ تکرار/بازطراحی ممنوع مگر defect جدید
+- مدل داده یکپارچه TimelineItem و JsonFileTimelineRepository؛ یک TimelineReminderScheduler؛ بدون Task DB، repository، scheduler، search یا theme موازی.
+- UI فارسی RTL با Vazirmatn؛ TimeJot فقط مرجع بصری/تعامل، نه کپی برند/دارایی/قابلیت.
+- ناوبری موضوعات/خط زمانی/بیشتر؛ بدون تب مستقل تقویم.
+- تاریخ جلالی و ساعت ۲۴ ساعته بر مبنای تجربه آروین، مستقل در معماری YadNegar.
+- Reminder با Next Action یکی نیست.
+- هیچ توسعه تقویم Android در این فاز.
+- فقط canonical-development و PR #339؛ بدون main مستقیم یا PR موازی.
+- هر ادعای PASS باید به همان SHA و run ID متصل باشد.
+
+### فهرست کارهای باقی‌مانده با اولویت
+**P0 — همین حالا**
+1. صبر و بررسی نهایی تمام jobها و artifactهای Android Build `47883785533` روی SHA `45c2d06...`; ثبت نتیجه فقط پس از conclusion نهایی.
+2. دانلود و بازبینی واقعی artifact UI Evidence `16087777883` و تکمیل بازبینی تصاویر screen familyها؛ تولید golden به‌تنهایی قبول نیست.
+3. ریشه‌یابی outline مشکی ضخیم روی FAB و quick-capture؛ حفظ دسترس‌پذیری و focus indication.
+4. تکمیل A-26: Home/موضوعات، جزئیات و ویرایش موضوع، Follow-up، Timeline، search/sort/filter، taxonomy/projects، reminder/medication، More/settings، backup/restore/export، همه dialog/sheet/menu/snackbar و loading/empty/error/success؛ Light/Dark، RTL، viewport باریک و screen reader/keyboard.
+
+**P1 — پذیرش عملی**
+5. اجرای سناریوهای A-16 روی گوشی واقعی، شامل permission grant/denial، اعلان و تأخیر، مصرف دارو با actualTakenAt، recurrence، edit/cancel، restart/reboot، app update، timezone و restore؛ Issue #224 تا آن زمان باز.
+6. تأیید روزمره‌بودن جریان‌های CRUD، search/filter، پروژه/دسته/برچسب، تاریخچه و خروجی PDF/Share بر اساس Acceptance Matrix.
+
+**P1 — موانع مدیریتی**
+7. مدیر GitHub، required status checks را در ruleset main enforce کند (Issue #19).
+8. مالک، signing را فقط از مسیر امن GitHub Secrets/secret manager تنظیم کند (Issue #185). هیچ secret در chat یا repo قرار نگیرد.
+
+**P2 — حاکمیت و تحویل**
+9. ممیزی ancestry و commitهای یکتای همه branch refهای غیرcanonical؛ فقط پس از اثبات حفظ محتوا و داشتن ابزار/مجوز امن archive/delete. inventory تاریخی 219/217 به‌روزرسانی تازه نشده و مبنای حذف نیست.
+10. Acceptance Matrix، Defect Register، Current State و این سند را با exact-SHA evidence به‌روز نگه دارید.
+11. پذیرش صریح مالک روی تمام ردیف‌های لازم ثبت شود.
+12. فقط بعد از عبور تمام gateها: بازبینی base/head/mergeability، ادغام کنترل‌شده PR #339، Post-main Quality/Android روی SHA جدید main، سپس production signing، manifest/checksum و release فقط با مجوز.
+
+### موارد خارج از محدوده فاز فعلی
+- Android Calendar Sync / Issue #292: DEFERRED طبق D-024؛ هیچ permission، adapter، mapping، Task entity، persistence یا sync.
+- Photos و typed numeric variables: تا تصمیم مستقل محصول/داده پیاده‌سازی نشوند.
+
+### ضدفراموشی
+با «ادامه یادنگار»، اول همین بخش و اسناد Canonical را بخوان، سپس head زنده GitHub و workflowها را تازه‌سازی کن؛ از روی snapshot قدیمی کدنویسی نکن. هیچ branch/PR موازی نساز، هیچ کار deferred را وارد scope نکن و گزارش را فقط بر اساس شواهد تازه بنویس.
