@@ -129,3 +129,13 @@ This addendum supersedes the older opening snapshot above where its SHA/status d
 - Physical-device acceptance A-16, medication reminder/restart acceptance #224, product decision for calendar Task mapping #292, production signing #185, Required Checks #19, safe branch retirement and explicit Owner acceptance remain outstanding.
 - The previous master-register snapshot at `11f6bdc...` is historical for source/test evidence; do not carry its 264-test result forward to `344fae4...` or vice versa. Always bind claims to the exact SHA and run IDs above.
 - No direct main write, merge, tag, release, publication or branch deletion is authorized by this checkpoint.
+
+
+---
+
+## Material icon evidence investigation — 2026-12-07
+
+- Downloaded and inspected UI Evidence artifact from run `47771094927` (artifact `16037962806`). Empty-square glyphs are visibly present in Home and Jalali calendar screenshots.
+- Source diagnosis: `tool/ui_evidence/yadnegar_ui_evidence.dart` loaded Vazirmatn but did not explicitly load the Flutter framework MaterialIcons font; screenshot scenarios also used generic ThemeData instead of canonical `YadNegarTheme`. Production `pubspec.yaml` already declares `uses-material-design: true`; app theme applies Vazirmatn as text font.
+- Harness-only candidate correction committed on canonical-development: `66c17d4c12961da080e769d3c2d0f9500a707fb5`. It explicitly loads `packages/flutter/src/material/fonts/MaterialIcons-Regular.otf` as `MaterialIcons` and uses `YadNegarTheme.light()` in both screenshot scenarios. No production runtime source or data model changed.
+- Verification is PENDING, not PASS: available GitHub workflow-run lookup currently returns no runs for this commit. Trigger/obtain UI Evidence, inspect regenerated PNGs, and run Quality + Android Build on the same candidate SHA. Keep Issue #398 OPEN until visual and exact-SHA checks prove the glyphs render correctly. Do not claim APK/runtime repair from a golden-test-only change.
