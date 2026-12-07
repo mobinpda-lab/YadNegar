@@ -250,4 +250,57 @@ void main() {
   });
 
 
+
+  testWidgets('bottom navigation stays above Android system navigation inset',
+      (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    tester.view.viewPadding = const FakeViewPadding(bottom: 24);
+    tester.view.viewInsets = FakeViewPadding.zero;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetViewPadding);
+    addTearDown(tester.view.resetViewInsets);
+
+    final repository = _MemoryTimelineRepository(<TimelineItem>[]);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(
+              repository: repository,
+              clock: () => DateTime(2026, 9, 20),
+              idGenerator: () => 'new-subject',
+            ),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => DateTime(2026, 9, 20),
+              idGenerator: () => 'new-follow-up',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final navigation = find.byKey(
+      const Key('tracked-subject-bottom-navigation'),
+    );
+    final container = find.byKey(
+      const Key('tracked-subject-bottom-navigation-container'),
+    );
+
+    expect(tester.getSize(container).height, 104);
+    expect(tester.getBottomLeft(navigation).dy, 891);
+    expect(find.text('موضوعات'), findsWidgets);
+    expect(find.text('خط زمانی'), findsOneWidget);
+    expect(find.text('بیشتر'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
