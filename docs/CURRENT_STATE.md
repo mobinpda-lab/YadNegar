@@ -409,3 +409,16 @@ Use the live PR #339 head as the canonical SHA after this checkpoint documentati
 - Fixed with a dedicated UnsupportedTimelineStorageSchemaException rethrow before the generic invalid-stage cleanup. Both the staged newer snapshot and older backup are preserved; recovery fails closed.
 - Source commit: ceca5622d6138c12ae052078ad66293c0256e823. Regression test commit/current code-test SHA: 986eeb2dadd75366f9f5e32e402d169709ac3761.
 - A-28 and DEF-021 now cover both unsupported primary and unsupported staged snapshots. Exact-head validation required on the current source/test SHA.
+
+
+## Live execution checkpoint — 2026-12-07 06:25 UTC
+- Reconciled live refs: `canonical-development` HEAD is `9d00b5ab894871a097c4d0192126447cca2470a8`; `main` is `bc97f20525d56dfadd5bb17914b728c11d3fdc30`; compare is 209 commits ahead / 0 behind. PR #339 is the sole open PR, remains Draft/open/unmerged.
+- Exact-head UI Evidence run `47758571727`: SUCCESS. Exact-head Android Build run `47758571728`: SUCCESS. These do not replace the quality gate.
+- Exact-head Quality run `47758571798` (job `146436643203`, attempt 3): FAILURE. Credential guard, dependency/security scan and Analyze passed; Flutter test stage completed with 259 passed and 1 failed. The sole failure was `test/features/timeline/presentation/timeline_vertical_slice_test.dart`: “global Timeline shows follow-up owner and opens subject history”, timed out after 10 minutes. No Quality PASS is claimed.
+- Log inspection shows the test successfully seeds a root subject and child follow-up, mounts TimelineHome, waits for the follow-up row, taps it, then expects Subject Detail and the history row. The failure is a timeout, not an assertion mismatch. The current test helper uses bounded polling; production flow loads subjects and timeline from the same JsonFileTimelineRepository and navigates to TrackedSubjectDetail. Exact hang point still requires a focused rerun/diagnostic; do not guess a production defect or weaken the assertion.
+- Immediate action: GitHub rerun of the failed Quality job was requested successfully for the same SHA; inspect its new run/job result before changing source. If it reproduces, add stage-level diagnostics and isolate the blocked await; preserve the end-to-end assertion.
+- Data recovery: source now explicitly fails closed for unsupported future schemas in both primary and staged `.tmp` snapshots; regression tests assert preservation of the newer snapshot and older backup. Exact-head test acceptance is still pending because the Quality gate above failed.
+- Branch hygiene: repository branch inventory spans three pages; many noncanonical refs remain. No mass deletion or force-move was performed. Keep them until ancestry/content provenance is reviewed and a branch-retirement-capable operation is available.
+- Product architecture remains Schema v11, one `TimelineItem` / `JsonFileTimelineRepository`, root subjects plus child follow-ups via `parentId`; no parallel store. Migration/restore, concurrent writes, full-app TimeJot-style UI and device acceptance remain separate gates.
+
+**Checkpoint: EXACT-HEAD UI + ANDROID PASS; QUALITY FAILS ON ONE 10-MINUTE GLOBAL-TIMELINE TEST; FAILED JOB RETRIED; DATA-LOSS FIXES IMPLEMENTED BUT NOT YET ACCEPTED; PR #339 HOLD; NO MERGE/RELEASE.**
