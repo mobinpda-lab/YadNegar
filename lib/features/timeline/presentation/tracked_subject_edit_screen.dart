@@ -177,9 +177,9 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            Card(
+            Padding(
               key: const Key('tracked-subject-edit-next-action'),
-              margin: EdgeInsets.zero,
+              padding: EdgeInsets.zero,
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: Column(
@@ -224,9 +224,9 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            Card(
+            Padding(
               key: const Key('tracked-subject-edit-reminder'),
-              margin: EdgeInsets.zero,
+              padding: EdgeInsets.zero,
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: Column(

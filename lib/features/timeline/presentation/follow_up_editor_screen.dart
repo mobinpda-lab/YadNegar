@@ -258,9 +258,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               ],
             ),
             const SizedBox(height: 20),
-            Card(
+            Padding(
               key: const Key('follow-up-reminder-kind'),
-              margin: EdgeInsets.zero,
+              padding: EdgeInsets.zero,
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: DropdownButtonFormField<TimelineReminderKind>(
@@ -346,9 +346,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               ),
             ],
             const SizedBox(height: 12),
-            Card(
+            Padding(
               key: const Key('follow-up-status'),
-              margin: EdgeInsets.zero,
+              padding: EdgeInsets.zero,
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: DropdownButtonFormField<TimelineFollowUpStatus>(
@@ -375,9 +375,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            Card(
+            Padding(
               key: const Key('follow-up-reminder'),
-              margin: EdgeInsets.zero,
+              padding: EdgeInsets.zero,
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: Column(

@@ -120,6 +120,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(BottomSheet), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.byType(Card),
+      ),
+      findsNothing,
+    );
     expect(find.text('ثبت پیگیری'), findsOneWidget);
     expect(
       find.byKey(const Key('tracked-subject-detail-title')),
