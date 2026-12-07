@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/application/filter_timeline_by_date_range.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline.dart';
 import 'package:yadnegar/features/timeline/application/quick_capture.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_home.dart';
@@ -52,8 +53,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('persian-date-range-dialog')), findsOneWidget);
-    expect(find.text('انتخاب بازه تاریخ'), findsOneWidget);
-    expect(find.text('تأیید'), findsOneWidget);
+    expect(find.text('انتخاب بازه زمانی'), findsOneWidget);
+    final currentJalali = const PersianDateTimeFormatter().toJalali(DateTime.now());
+    await tester.tap(find.byKey(Key('persian-calendar-day-${currentJalali.year}-${currentJalali.month}-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('اعمال'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('persian-date-range-confirm')));
     await tester.pumpAndSettle();
