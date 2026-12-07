@@ -186,3 +186,12 @@ Source commits in the same canonical branch: `2a465edf3d39d96d84516e63db368ffc4d
 - No workflow run was returned for `faae6ce6...` at the time of this checkpoint. The new Timeline screenshot is therefore PENDING and must not be described as visually verified. Re-run UI Evidence and inspect the new PNG; run Quality and Android Build on the exact candidate before using it as a promotion checkpoint.
 - Issue #398 remains OPEN / P1. The Home and calendar screenshots in this artifact no longer show square fallback glyphs, but the original defect is not closed until the complete app's Material icon rendering path is reproduced/validated on Android and all required visual acceptance is complete.
 - PR #339 remains OPEN / DRAFT / UNMERGED on `canonical-development`; no merge, tag, release, or publication.
+
+
+## Timeline-tab visual evidence review — 2026-12-07 12:02 UTC
+
+- UI Evidence run `47815125783` on evidence-harness candidate `faae6ce6b63490711d734ba42e2182e2ee54db15`: SUCCESS; artifact `16058175056`.
+- Artifact now includes `yadnegar_timeline_tab.png` in addition to Home, Jalali calendar and latest-follow-up card.
+- Timeline screenshot visually inspected: Bismillah is at the top; removed `یادنگار` app title and Home tagline are absent; Timeline items and Material icons render. This is a focused TimelineScreen scenario, not yet proof of the complete tab shell or all app-wide visual states.
+- Exact-candidate Quality run `47815125693` and Android Build run `47815125710` are still running at this checkpoint. Do not mark the candidate gate complete until both conclude successfully.
+- Issue #398 remains OPEN / P1, and A-26 full-app acceptance remains pending.
