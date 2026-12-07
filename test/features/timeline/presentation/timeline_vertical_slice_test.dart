@@ -124,17 +124,23 @@ void main() {
       text: 'سرویس خودرو',
       createdAt: DateTime(2026, 8, 27, 8),
     );
-    await repository.upsert(subject);
     final addFollowUp = AddTimelineFollowUp(
       repository: repository,
       clock: () => DateTime(2026, 8, 28, 9),
       idGenerator: () => 'follow-up-1',
     );
-    final followUp = await addFollowUp.add(
-      subject: subject,
-      text: 'بررسی روغن انجام شد',
-      occurredAt: DateTime(2026, 8, 28, 9),
-    );
+    late final TimelineItem followUp;
+    // File-backed repository operations must run outside testWidgets' fake
+    // async clock; otherwise real dart:io futures never complete and the test
+    // times out before it reaches the Timeline UI.
+    await tester.runAsync(() async {
+      await repository.upsert(subject);
+      followUp = await addFollowUp.add(
+        subject: subject,
+        text: 'بررسی روغن انجام شد',
+        occurredAt: DateTime(2026, 8, 28, 9),
+      );
+    });
 
     debugPrint('[GLOBAL-TIMELINE-DIAG] stage 2: root and follow-up persisted');
     await tester.pumpWidget(
