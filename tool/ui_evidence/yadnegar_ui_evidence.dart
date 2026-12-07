@@ -10,6 +10,7 @@ import 'package:yadnegar/features/timeline/application/quick_capture.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
+import 'package:yadnegar/theme/app_theme.dart';
 
 class _MemoryTimelineRepository implements TimelineRepository {
   _MemoryTimelineRepository(this.items);
@@ -59,6 +60,17 @@ void main() {
       ..addFont(rootBundle.load('assets/fonts/vazirmatn/Vazirmatn-UI-FD-SemiBold.ttf'))
       ..addFont(rootBundle.load('assets/fonts/vazirmatn/Vazirmatn-UI-FD-Bold.ttf'));
     await fontLoader.load();
+
+    // Golden tests do not guarantee that the framework's bundled Material
+    // icon font is registered. Load it explicitly so icons are rendered with
+    // their production glyphs instead of tofu/square fallback glyphs.
+    final materialIconsLoader = FontLoader('MaterialIcons')
+      ..addFont(
+        rootBundle.load(
+          'packages/flutter/src/material/fonts/MaterialIcons-Regular.otf',
+        ),
+      );
+    await materialIconsLoader.load();
   });
 
   testWidgets('render Home and latest-follow-up card evidence', (tester) async {
@@ -128,7 +140,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(useMaterial3: true, fontFamily: 'Vazirmatn'),
+        theme: YadNegarTheme.light(),
         home: Directionality(
           textDirection: TextDirection.rtl,
           child: TrackedSubjectHome(
@@ -171,7 +183,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(useMaterial3: true, fontFamily: 'Vazirmatn'),
+        theme: YadNegarTheme.light(),
         home: Builder(
           builder: (context) => Directionality(
             textDirection: TextDirection.rtl,
