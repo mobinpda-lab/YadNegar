@@ -692,3 +692,11 @@ Exact-HEAD CI, UI Evidence and Android Build must be checked for this final SHA 
 - Current acceptance: DEF-005 OPEN / NOT VERIFIED; A-09 and A-10 PARTIAL; A-16 BLOCKED pending physical-device acceptance. Issue #224 remains open. Exact-vs-inexact delivery, special-access UX and any full-screen/alarm-like behavior must be decided only after Android policy review and physical-device evidence.
 - Durable comparative findings: `docs/product/ARVIN_YADNEGAR_REMINDER_COMPARATIVE_AUDIT.md`.
 - Next: trace YadNegar notification initialization/permission flow and every create/edit/delete/restore scheduling call; inspect tests for permission denial and reconciliation failure; then define a minimal physical-device acceptance matrix. Any runtime change must be on this branch and validated on the exact new SHA.
+
+
+## Reminder reconciliation failure-safety finding — 2026-12-07
+
+- Follow-up source trace confirmed `AndroidLocalTimelineReminderScheduler.reconcile()` cancels every pending YadNegar notification before attempting to schedule the persisted reminders again. `_scheduleWithoutPermission()` also cancels the existing matching payload before scheduling its replacement.
+- If a scheduling call fails part-way through reconciliation, the existing set may already have been removed and the new set may be incomplete. The application correctly surfaces a reconciliation failure, but the prior notification set is not transactionally preserved.
+- This is a source-level failure-safety risk, not yet a reproduced physical-device incident. DEF-005 and A-09 were updated; proposed fix and test requirements are in the comparative audit section 9.
+- No runtime change was made in this checkpoint. Do not claim the risk fixed. Next implementation slice: add failure-safe reconcile ordering and tests without introducing a second scheduler, then run exact-head Quality/UI/Android checks.
