@@ -395,62 +395,72 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                     subtitle: Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(widget.dateTimeFormatter.formatDateTime(followUp.timelineAt), key: Key('follow-up-time-${followUp.id}')),
-                if (followUp.isWaitingForResponse)
-                  Text(
-                    _followUpStatusLabel(followUp.followUpStatus),
-                    key: Key('follow-up-status-${followUp.id}'),
-                  ),
-                if (followUp.isMedicationConsumptionReminder) ...[
-                  Text(
-                    'دارو: ${followUp.medicationName ?? followUp.text} • ${followUp.medicationAmount ?? ''} ${followUp.medicationUnit ?? ''}',
-                    key: Key('follow-up-medication-${followUp.id}'),
-                  ),
-                  if (followUp.actualTakenAt != null)
-                    Text(
-                      'آخرین مصرف: ${widget.dateTimeFormatter.formatDateTime(followUp.actualTakenAt!)}',
-                      key: Key('follow-up-medication-taken-${followUp.id}'),
-                    ),
-                  if (followUp.medicationConsumptionHistory.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    const Text('سوابق مصرف:'),
-                    ...followUp.medicationConsumptionHistory.reversed.map(
-                      (record) => Text(
-                        '${widget.dateTimeFormatter.formatDateTime(record.actualTakenAt)} • ${record.medicationAmount == null ? '' : '${record.medicationAmount} '}${record.medicationUnit ?? ''}',
-                        key: Key('follow-up-medication-history-${followUp.id}-${record.id}'),
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.dateTimeFormatter.formatDateTime(followUp.timelineAt),
+                            key: Key('follow-up-time-${followUp.id}'),
+                          ),
+                          if (followUp.isWaitingForResponse)
+                            Text(
+                              _followUpStatusLabel(followUp.followUpStatus),
+                              key: Key('follow-up-status-${followUp.id}'),
+                            ),
+                          if (followUp.isMedicationConsumptionReminder) ...[
+                            Text(
+                              'دارو: ${followUp.medicationName ?? followUp.text} • ${followUp.medicationAmount ?? ''} ${followUp.medicationUnit ?? ''}',
+                              key: Key('follow-up-medication-${followUp.id}'),
+                            ),
+                            if (followUp.actualTakenAt != null)
+                              Text(
+                                'آخرین مصرف: ${widget.dateTimeFormatter.formatDateTime(followUp.actualTakenAt!)}',
+                                key: Key('follow-up-medication-taken-${followUp.id}'),
+                              ),
+                            if (followUp.medicationConsumptionHistory.isNotEmpty) ...[
+                              const SizedBox(height: 6),
+                              const Text('سوابق مصرف:'),
+                              ...followUp.medicationConsumptionHistory.reversed.map(
+                                (record) => Text(
+                                  '${widget.dateTimeFormatter.formatDateTime(record.actualTakenAt)} • ${record.medicationAmount == null ? '' : '${record.medicationAmount} '}${record.medicationUnit ?? ''}',
+                                  key: Key('follow-up-medication-history-${followUp.id}-${record.id}'),
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 6),
+                            OutlinedButton(
+                              key: Key('follow-up-medication-take-${followUp.id}'),
+                              onPressed: _recordingMedicationIds.contains(followUp.id)
+                                  ? null
+                                  : () => _recordMedicationConsumption(followUp),
+                              child: Text(
+                                _recordingMedicationIds.contains(followUp.id)
+                                    ? 'در حال ثبت...'
+                                    : 'مصرف کردم',
+                              ),
+                            ),
+                          ],
+                          if (reminderAt != null)
+                            Text(
+                              'یادآور: ${widget.dateTimeFormatter.formatDateTime(reminderAt)} • ${_recurrenceLabel(followUp.reminderRecurrence)}',
+                              key: Key('follow-up-reminder-${followUp.id}'),
+                            ),
+                          if (previous != null) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              widget.durationFormatter.intervalBetween(
+                                newer: followUp.timelineAt,
+                                older: previous.timelineAt,
+                              ),
+                              key: Key('follow-up-interval-${followUp.id}'),
+                            ),
+                          ],
+                        ],
                       ),
-                    ),
-                  ],
-                  const SizedBox(height: 6),
-                  OutlinedButton(
-                    key: Key('follow-up-medication-take-${followUp.id}'),
-                    onPressed: _recordingMedicationIds.contains(followUp.id)
-                        ? null
-                        : () => _recordMedicationConsumption(followUp),
-                    child: Text(_recordingMedicationIds.contains(followUp.id) ? 'در حال ثبت...' : 'مصرف کردم'),
-                  ),
-                ],
-                if (reminderAt != null)
-                  Text(
-                    'یادآور: ${widget.dateTimeFormatter.formatDateTime(reminderAt)} • ${_recurrenceLabel(followUp.reminderRecurrence)}',
-                    key: Key('follow-up-reminder-${followUp.id}'),
-                  ),
-                if (previous != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    widget.durationFormatter.intervalBetween(newer: followUp.timelineAt, older: previous.timelineAt),
-                    key: Key('follow-up-interval-${followUp.id}'),
-                  ),
-                ],
-                      ],
                     ),
                     trailing: Icon(
                       Icons.edit_outlined,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
+                    ),                  ),
                 ),
               ),
             ],
