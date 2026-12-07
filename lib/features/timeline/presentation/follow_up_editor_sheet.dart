@@ -18,7 +18,7 @@ Future<TimelineItem?> showFollowUpEditorSheet(
   PersianDateTimeFormatter dateTimeFormatter = const PersianDateTimeFormatter(),
 }) {
   final viewport = MediaQuery.sizeOf(context);
-  final dialogHeight = (viewport.height * 0.76).clamp(320.0, 680.0);
+  final dialogHeight = (viewport.height * 0.76).clamp(320.0, 680.0).toDouble();
 
   return showDialog<TimelineItem>(
     context: context,
