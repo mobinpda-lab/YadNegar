@@ -857,3 +857,16 @@ P2: تکمیل ماتریس پذیرش و پذیرش صریح مالک؛ سپس 
 
 ### فرمان ادامه برای هر گفتگو/حساب
 با عبارت «ادامه یادنگار»: ابتدا این بخش و `docs/YADNEGAR_MASTER_REMAINING_WORK.md`، `docs/CANONICAL_GOVERNANCE.md`، `docs/DECISION_LOG.md`، `docs/DEFECT_REGISTER.md`، `docs/ACCEPTANCE_MATRIX.md` و `docs/RELEASE_PIPELINE.md` خوانده شود؛ سپس وضعیت زنده PR #339، branch head و workflowها تازه‌سازی شود. از SHA قدیمی ادامه نده؛ هیچ شاخه/PR موازی نساز؛ تقویم Android را وارد فاز فعلی نکن؛ و فقط اقدام واقعی و مدرک‌دار را گزارش کن.
+
+
+
+## ثبت نهایی ممیزی و زنجیره مستندات — 2026-12-07
+
+- چهار سند مرجع در همین ممیزی به‌روزرسانی شدند:
+  - `docs/CURRENT_STATE.md` — `bc8aaf97c2a855529b8a32b49319ef4bac89c131`
+  - `docs/ACCEPTANCE_MATRIX.md` — `2dc02ca3139e6d43b2d1ce9c0c83e5bb1e81be9d`
+  - `docs/DEFECT_REGISTER.md` — `7812791847b3b1374e4d4ceaa45c39e8c7bfbfae`
+  - `docs/YADNEGAR_MASTER_REMAINING_WORK.md` — `c3305ffa04bd35a3a5da6bcbae966b4a4fe39263`
+- آخرین head شاخه پس از این چهار commit مستنداتی: `c3305ffa04bd35a3a5da6bcbae966b4a4fe39263`. این چهار commit فقط مستندات را تغییر داده‌اند؛ candidate سورس/آزمون که workflowهای تازه روی آن اجرا شده‌اند `45c2d06b620c1c2853484bd19185c143f399178f` است.
+- روی candidate سورس/آزمون `45c2d06...`: Quality `47883785455` و UI Evidence `47883785390` موفق‌اند؛ Android Build `47883785533` هنوز در حال اجراست و در آخرین بررسی مرحله ساخت Release-candidate APK را اجرا می‌کرد. پس هنوز سه‌گانه کامل نیست.
+- PR #339 همچنان OPEN / DRAFT / UNMERGED؛ 334 commits پس از ثبت چهار commit مستنداتی. هیچ merge، tag، release یا انتشار انجام نشده است.
