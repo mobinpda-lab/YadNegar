@@ -183,3 +183,8 @@ This is the only canonical defect/blocker register. Keep one row per independent
 - Issue #292 / A-27: DEFERRED طبق D-024؛ نه defect باز فاز جاری است و نه مانع release فعلی.
 - DEF-001/DEF-014: ممیزی کامل ancestry و محتوای یکتای branch refهای غیرcanonical انجام نشده است. عدد 217 ref غیرcanonical فقط snapshot قبلی است؛ حذف گروهی ممنوع.
 - Exact-head جاری در زمان ثبت: Quality و UI Evidence موفق؛ Android Build در حال اجرا روی `45c2d06...`. نتیجه نهایی Android بعد از اتمام run ثبت شود.
+
+
+## مشاهده تازه — FAB outline در سه صفحه
+
+Artifact UI Evidence `16090360069` روی head `87b0dee71e6dcc6eb35a1e826bf5a3cbd8da882f` باز و بررسی شد. outline مشکی ضخیم در Home، Subject Detail و Timeline دیده می‌شود. منبع سه کنترل از FloatingActionButton استاندارد Flutter استفاده می‌کند؛ تم مشترک `YadNegarTheme` تنظیم `floatingActionButtonTheme` اختصاصی ندارد. این شواهد وجود مسئله بصری مشترک را تأیید می‌کنند، اما علت را مشخص نمی‌کنند. Focus/highlight mode، ThemeData defaults و تفاوت renderer باید جداگانه بررسی شوند. نشانه focus را کورکورانه حذف نکنید. A-26 همچنان PARTIAL.
