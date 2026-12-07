@@ -774,3 +774,13 @@ Exact-HEAD CI, UI Evidence and Android Build must be checked for this final SHA 
 - The same artifact's Home, subject-detail and Timeline screenshots were also opened. They show a shared light/lavender RTL language and distinct screen structures. Remaining visual audit observations include checking focus/outline appearance on add actions and reviewing list/detail density, chronology, metadata and responsive states against the owner TimeJot reference pack. Do not infer accessibility or dark-mode acceptance from these screenshots.
 - Exact-head Quality run `47879591004` and Android Build run `47879590985` were still IN_PROGRESS at this checkpoint. Their outcomes must be polled; no pass claim is made.
 - The prior visual-inspection note above describes the pre-dialog candidate and is historical; this section supersedes it for the latest form presentation. A-26 remains PARTIAL / NOT ACCEPTED. Physical-device notification proof, production signing (Issue #185), required-check enforcement (Issue #19), and owner acceptance remain open gates.
+
+
+## Live UI and workflow checkpoint — 2026-12-07 17:36 UTC
+
+- Exact PR #339 head: `a8585b2eef22b5d9dbe43aeb4ff35c977d20b5e7` on `canonical-development`; PR remains OPEN / DRAFT / UNMERGED, base `main`. No merge, tag or release.
+- UI Evidence run `47880380545`: SUCCESS. Artifact `16088285724` was downloaded and opened. The follow-up editor image was visually inspected: compact centered dialog; description field reduced; Jalali date and 24-hour time controls remain adjacent; reminder kind, status, reminder time, recurrence and Cancel/Save remain present. This confirms only the captured form state, not full UI acceptance.
+- The same artifact's Home and subject-detail screenshots were also opened. Initial review: Home keeps the RTL lavender visual language and readable subject rows; subject detail presents next action, reminder, latest follow-up and a chronological history. Detail-page vertical spacing and the add-action focus/outline appearance merit a targeted source-level review against the supplied TimeJot references. These observations are not accessibility or responsive acceptance.
+- Exact-head Quality run `47880380466`: still IN_PROGRESS; dependency resolution, vulnerability scan and Analyze completed successfully; Test step still running.
+- Exact-head Android Build run `47880380482`: still IN_PROGRESS; dependency resolution completed; debug APK build still running.
+- Do not claim exact-head CI or Android success until the runs reach terminal success. A-26 remains PARTIAL / NOT ACCEPTED; physical-device acceptance, production signing (Issue #185), required-check enforcement (Issue #19), and Owner acceptance remain open.
