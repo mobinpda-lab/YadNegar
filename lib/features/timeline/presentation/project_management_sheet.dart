@@ -125,56 +125,55 @@ class ProjectManagementSheet {
                             ),
                           )
                         : ListView.separated(
-                            padding: const EdgeInsets.all(16),
+                            padding: const EdgeInsets.symmetric(vertical: 8),
                             itemCount: projects.length,
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(height: 10),
+                            separatorBuilder: (_, __) => const Divider(
+                              height: 1,
+                              indent: 20,
+                              endIndent: 20,
+                            ),
                             itemBuilder: (context, index) {
                               final project = projects[index];
                               final color = Color(project.colorValue);
-                              return Container(
+                              return ListTile(
                                 key: Key('project-card-${project.id}'),
-                                decoration: BoxDecoration(
-                                  color: color.withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(18),
-                                  border: Border.all(
-                                    color: color.withValues(alpha: 0.34),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 20,
+                                  vertical: 2,
+                                ),
+                                leading: Container(
+                                  width: 10,
+                                  height: 10,
+                                  decoration: BoxDecoration(
+                                    color: color,
+                                    shape: BoxShape.circle,
                                   ),
                                 ),
-                                child: ListTile(
-                                  leading: Container(
-                                    width: 14,
-                                    height: 42,
-                                    decoration: BoxDecoration(
-                                      color: color,
-                                      borderRadius: BorderRadius.circular(999),
+                                title: Text(
+                                  project.title,
+                                  style: Theme.of(context).textTheme.titleMedium
+                                      ?.copyWith(fontWeight: FontWeight.w600),
+                                ),
+                                trailing: PopupMenuButton<String>(
+                                  key: Key('project-menu-${project.id}'),
+                                  tooltip: 'عملیات پروژه',
+                                  onSelected: (value) {
+                                    if (value == 'edit') {
+                                      editProject(project);
+                                    } else if (value == 'delete') {
+                                      deleteProject(project);
+                                    }
+                                  },
+                                  itemBuilder: (context) => const [
+                                    PopupMenuItem(
+                                      value: 'edit',
+                                      child: Text('ویرایش پروژه'),
                                     ),
-                                  ),
-                                  title: Text(
-                                    project.title,
-                                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-                                  ),
-                                  subtitle: const Text('گروه کارها'),
-                                  trailing: PopupMenuButton<String>(
-                                    key: Key('project-menu-${project.id}'),
-                                    onSelected: (value) {
-                                      if (value == 'edit') {
-                                        editProject(project);
-                                      } else if (value == 'delete') {
-                                        deleteProject(project);
-                                      }
-                                    },
-                                    itemBuilder: (context) => const [
-                                      PopupMenuItem(
-                                        value: 'edit',
-                                        child: Text('ویرایش پروژه'),
-                                      ),
-                                      PopupMenuItem(
-                                        value: 'delete',
-                                        child: Text('حذف پروژه'),
-                                      ),
-                                    ],
-                                  ),
+                                    PopupMenuItem(
+                                      value: 'delete',
+                                      child: Text('حذف پروژه'),
+                                    ),
+                                  ],
                                 ),
                               );
                             },
