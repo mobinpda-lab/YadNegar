@@ -110,3 +110,22 @@
 7. بازبینی نهایی PR #339، عبور از تمام gateها، پذیرش مالک، ادغام کنترل‌شده و Post-main proof؛ سپس انتشار فقط با مجوز جداگانه.
 
 **معیار پایان:** یادنگار زمانی COMPLETE / ACCEPTED است که تمام ردیف‌های لازم Acceptance Matrix روی یک candidate SHA معتبر PASS باشند، پذیرش دستگاه واقعی و مالک ثبت شده باشد، و هیچ blocker انتشار/امنیتی باز نمانده باشد. موفقیت CI یا وجود APK به‌تنهایی معیار پایان نیست.
+
+
+---
+
+## Live continuation reconciliation — 2026-12-07 11:08 UTC
+
+This addendum supersedes the older opening snapshot above where its SHA/status differs. It does not erase historical evidence.
+
+- Canonical branch: `canonical-development`; sole official PR #339 → `main`, OPEN / DRAFT / UNMERGED with label `orchestrator:hold`.
+- Latest documented branch checkpoint: `651c4bbde769ec40bd29593ab73f837fe1059395`, a documentation-only commit changing five canonical governance/acceptance documents. The validated source/test candidate remains `344fae412d8ed1ae855edb0b99b238d619990003`.
+- Exact source/test SHA `344fae4...`: Quality run `47771094934` SUCCESS (260 tests, Analyze and dependency/security checks pass); UI Evidence `47771094927` SUCCESS; Android Build `47771094980` SUCCESS including release-mode candidate and emulator storage recovery. These exact-run results do not validate later source changes; no later source change is recorded in this checkpoint.
+- Global Timeline vertical slice passed all seven diagnostic stages; DEF-022 was closed as a test-harness-only issue. Migration/relationship, concurrent-write, medication history, encrypted backup/restore and forward-schema preservation regressions passed on that exact source/test SHA.
+- Release artifact `16038317169` is debug-key signed. Release approval explicitly blocks publication (`blocked-production-signing`); no tag, release, merge or publication.
+- Branch inventory at checkpoint: 219 refs, 217 noncanonical; only PR #339 open. The inventory is provenance triage, not proof that all unique branch content has been preserved. Connected tools do not expose safe branch deletion; do not bulk-delete or force-move refs.
+- Issue #398 remains OPEN / P1 and is the next source-level priority: reproduce the empty-square Material icon glyphs on Android, isolate whether the fault is icon font packaging, theme/font-family leakage, or evidence renderer, fix without changing D-021 Vazirmatn text typography, add regression coverage, then rerun Quality/UI Evidence/Android Build on the same corrected SHA and inspect the screenshots.
+- After #398: complete A-26 full-app TimeJot-inspired UI acceptance across every screen family, Light/Dark, RTL, narrow layouts, accessibility and empty/error/loading states. Home-only evidence is insufficient.
+- Physical-device acceptance A-16, medication reminder/restart acceptance #224, product decision for calendar Task mapping #292, production signing #185, Required Checks #19, safe branch retirement and explicit Owner acceptance remain outstanding.
+- The previous master-register snapshot at `11f6bdc...` is historical for source/test evidence; do not carry its 264-test result forward to `344fae4...` or vice versa. Always bind claims to the exact SHA and run IDs above.
+- No direct main write, merge, tag, release, publication or branch deletion is authorized by this checkpoint.
