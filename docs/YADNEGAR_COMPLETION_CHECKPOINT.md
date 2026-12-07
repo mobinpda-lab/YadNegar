@@ -908,3 +908,17 @@ Latest PR #302 head after integrating the build fixes:
 - Emulator smoke/recovery passed in CI. This is emulator evidence only; it does not replace physical-device notification, restart, backup/restore or full UI acceptance.
 - No tag, GitHub Release, merge, production signing, or physical-device acceptance is claimed.
 - The checkpoint documentation update itself will create a new branch HEAD. The exact-SHA gates above belong to the source/test SHA above and must not be silently transferred to the resulting documentation commit.
+
+## 128. Scheduler verification and Material icon defect closure — 2026-12-07
+
+- Exact source/test candidate SHA: `727ded45a7107d620f274d3de85d03904c4bb643` on `canonical-development`; PR #339 remains OPEN / DRAFT / UNMERGED, base `bc97f20525d56dfadd5bb17914b728c11d3fdc30`.
+- Scheduler test-fixture correction: the unrelated-app notification fixture now uses a non-YadNegar payload; the cancel-call assertion accepts both plugin argument encodings. This fixes the prior false failure in the test setup without weakening the scheduler ownership assertion.
+- Quality run `47827218441`: SUCCESS; Analyze reported `No issues found`; full suite `270 tests passed`.
+- UI Evidence run `47827218405`: SUCCESS; artifact `16063675191` downloaded and visually inspected. Home and Jalali date-picker evidence show Material icons correctly rendered.
+- Android Build run `47827218343`: SUCCESS. Debug APK artifact `16062454021` and release-mode candidate artifact `16064146492` were generated. Debug APK archive was inspected; `assets/flutter_assets/fonts/MaterialIcons-Regular.otf` is packaged (1,645,184 bytes). Production `pubspec.yaml` retains `uses-material-design: true`.
+- Android emulator smoke/recovery job `146661336959`: SUCCESS. Artifact `16064581617` downloaded and inspected. Captured emulator screenshot shows correctly rendered search, menu, subject-type, navigation, calendar and add icons. Startup and recovery markers report passed.
+- Issue #398 (Material icons rendered as empty squares) was closed as COMPLETED after adding evidence comment `7483811944`. Closure is limited to this verified candidate and the reproduced Home/calendar icon defect; it does not mean every screen has passed full UI acceptance.
+- The evidence harness uses canonical `YadNegarTheme.light()` and explicitly registers MaterialIcons for Flutter golden rendering. The app text font remains Vazirmatn; no font-policy change was made.
+- Release readiness is still `candidate-ready-production-release-blocked`; signing is `debug-key-release-mode-not-production-signed`; approval evidence states `blocked-production-signing` and `mutation_performed=none`.
+- Emulator evidence is not physical-device acceptance. Real-phone notification delivery, restart/restore and full UI acceptance remain open. No merge, production signing, tag or GitHub Release occurred.
+- This checkpoint documentation commit creates a new HEAD. The exact-SHA workflow evidence above belongs only to `727ded45...`; rerun and verify all gates on the new documentation HEAD before claiming it is fully green.
