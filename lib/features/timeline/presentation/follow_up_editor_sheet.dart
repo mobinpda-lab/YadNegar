@@ -31,6 +31,7 @@ Future<TimelineItem?> showFollowUpEditorSheet(
         addFollowUp: addFollowUp,
         editTimelineItem: editTimelineItem,
         existing: existing,
+        embeddedInSheet: true,
         clock: clock ?? DateTime.now,
         dateTimeFormatter: dateTimeFormatter,
       ),
