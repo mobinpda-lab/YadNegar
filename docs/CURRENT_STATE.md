@@ -700,3 +700,13 @@ Exact-HEAD CI, UI Evidence and Android Build must be checked for this final SHA 
 - If a scheduling call fails part-way through reconciliation, the existing set may already have been removed and the new set may be incomplete. The application correctly surfaces a reconciliation failure, but the prior notification set is not transactionally preserved.
 - This is a source-level failure-safety risk, not yet a reproduced physical-device incident. DEF-005 and A-09 were updated; proposed fix and test requirements are in the comparative audit section 9.
 - No runtime change was made in this checkpoint. Do not claim the risk fixed. Next implementation slice: add failure-safe reconcile ordering and tests without introducing a second scheduler, then run exact-head Quality/UI/Android checks.
+
+
+## Arvin-style Persian calendar and clock — 2026-12-07
+
+- Owner explicitly approved using Arvin's calendar and clock model for YadNegar (D-023).
+- Replaced YadNegar's basic Jalali date dialog with the Arvin interaction model: selected-date summary, month navigation, year dropdown, Persian day labels, today/selected states, bounded dates and responsive dialog. Kept YadNegar's `PersianDateTimeFormatter` and `DateTime` contract.
+- Replaced the Material time dialog with the Arvin 24-hour clock model: selectable hour/minute stages, 24-hour inner ring, Persian digits, manual Persian/Arabic/Latin `HH:mm` entry, validation, cancel/save and responsive scrollable dialog. Colors come from YadNegar Theme; no Arvin package or palette dependency.
+- Existing call sites continue through YadNegar's current picker APIs. No TimelineItem schema, reminder engine, persistence or recurrence behavior changed.
+- Implementation source/test SHA: `9060f6a48d9eefd2e81569e0993936f6d200923f`. Added focused clock widget test; date-picker regression test and exact-head CI evidence are pending this checkpoint.
+- PR #339 remains the only integration path and is OPEN / DRAFT / UNMERGED. No merge or release action.

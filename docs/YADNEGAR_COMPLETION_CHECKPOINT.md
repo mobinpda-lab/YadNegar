@@ -867,3 +867,13 @@ Latest PR #302 head after integrating the build fixes:
 - Outstanding: A-16 physical-device acceptance; A-26 full-app UI; Issue #224 medication reminder/restart/restore acceptance; Issue #292 calendar mapping owner decision; Issue #185 production signing; Issue #19 required-check enforcement; safe noncanonical branch audit; explicit owner acceptance.
 - Next action: address the highest-risk remaining product acceptance gap (#224: trace medication reminder schedule → notification → consumption event → restart → encrypted backup/restore, add/fix real-path regression tests, then run exact-SHA gates). Do not merge or publish while release blockers remain.
 - No direct main write, merge, tag, release, branch deletion or user-data mutation performed.
+
+
+## 28. Arvin-style Persian calendar and clock — 2026-12-07
+- Owner decision D-023: use Arvin's Jalali calendar and universal 24-hour clock interaction model as YadNegar's canonical picker UX.
+- Runtime files changed on `canonical-development`: `lib/core/presentation/persian_date_picker.dart` and `lib/core/presentation/persian_time_picker.dart`. Added `test/core/presentation/persian_time_picker_test.dart`; the follow-up commit adds the date picker regression test.
+- Date picker: selected-date summary, month navigation, year dropdown, Persian digits, today/selected indicators, first/last date bounds and responsive layout.
+- Time picker: 24-hour dial, outer/inner hour ring (00–23 with 24 representing midnight), hour/minute stages, Persian and Arabic digit manual entry, validation and cancel/confirm actions.
+- Both use YadNegar's own `PersianDateTimeFormatter` and Theme. Existing DateTime/TimeOfDay contracts and all YadNegar TimelineItem, reminder and persistence semantics are preserved. No Arvin runtime dependency was added.
+- Implementation candidate SHA: `9060f6a48d9eefd2e81569e0993936f6d200923f`. Focused widget tests are present; exact-head Quality/UI Evidence/Android Build results must be reconciled before acceptance. No physical-device claim.
+- PR #339 remains OPEN / DRAFT / UNMERGED. No merge, release, signing or tag.
