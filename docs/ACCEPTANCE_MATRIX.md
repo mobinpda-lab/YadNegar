@@ -285,3 +285,18 @@ Latest follow-up editor evidence candidate: `86fd949d9c8e1ff4e00a1f2b1f59cfd17b4
 - Quality `47880380466`: IN_PROGRESS (Analyze passed; Test still running). Android Build `47880380482`: IN_PROGRESS (debug APK build still running). These are not pass results yet.
 
 **A-26 remains PARTIAL / NOT ACCEPTED.** Full screen-family, state, accessibility and responsive acceptance remains open.
+
+
+## بازبینی زنده پذیرش — 2026-12-07
+
+- PR #339 head دقیق: `45c2d06b620c1c2853484bd19185c143f399178f`.
+- Quality run `47883785455`: SUCCESS.
+- UI Evidence run `47883785390`: SUCCESS.
+- Android Build run `47883785533`: IN_PROGRESS؛ job `146855257644` در مرحله Build debug APK متوقف/در حال اجرا است. تا اتمام تمام jobهای Android، A-15/A-17/A-18 را روی این head PASS نکنید.
+- A-26: PARTIAL / NOT ACCEPTED؛ موفقیت UI Evidence فقط تولید شواهد است، نه پذیرش بصری تمام صفحه‌ها و وضعیت‌ها. بازبینی واقعی تصاویر جدید، screen familyهای باقیمانده، دسترس‌پذیری، Light/Dark و اندازه باریک لازم است.
+- A-16: BLOCKED تا پذیرش گوشی واقعی.
+- A-19: PARTIAL / BLOCKED تا enforce شدن required checks در ruleset (Issue #19).
+- A-20: BLOCKED تا تنظیم امضای production توسط مالک (Issue #185).
+- A-27 / Issue #292: DEFERRED / OUT OF CURRENT PHASE طبق D-024؛ این مورد gate فاز فعلی نیست و mapping تقویم نباید توسعه یابد.
+- Issue #398 بسته شده است؛ این بسته‌شدن به معنی تکمیل A-26 نیست.
+- PR #339 همچنان OPEN / DRAFT / UNMERGED؛ هیچ ادغام یا انتشار مجاز نیست.
