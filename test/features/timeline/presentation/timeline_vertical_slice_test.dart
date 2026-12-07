@@ -177,7 +177,10 @@ void main() {
     await _pumpUntilVisible(tester, find.text('بررسی روغن انجام شد'));
     debugPrint('[GLOBAL-TIMELINE-DIAG] stage 7: follow-up history row visible');
 
-    expect(find.text('سرویس خودرو'), findsOneWidget);
+    final detailTitle = tester.widget<Text>(
+      find.byKey(const Key('tracked-subject-detail-title')),
+    );
+    expect(detailTitle.data, 'سرویس خودرو');
     expect(find.byKey(const Key('tracked-subject-add-follow-up')), findsOneWidget);
   });
 
