@@ -2,7 +2,11 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
+import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline.dart';
+import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
+import 'package:yadnegar/features/timeline/application/load_tracked_subjects.dart';
 import 'package:yadnegar/features/timeline/application/quick_capture.dart';
 import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
@@ -110,6 +114,56 @@ void main() {
     expect(reloadedItems!, hasLength(1));
     expect(reloadedItems.single.id, 'capture-1');
     expect(reloadedItems.single.text, 'خرید شیر');
+  });
+
+  testWidgets('global Timeline shows follow-up owner and opens subject history', (tester) async {
+    final subject = TimelineItem(
+      id: 'subject-1',
+      type: TimelineItemType.activity,
+      text: 'سرویس خودرو',
+      createdAt: DateTime(2026, 8, 27, 8),
+    );
+    await repository.upsert(subject);
+    final addFollowUp = AddTimelineFollowUp(
+      repository: repository,
+      clock: () => DateTime(2026, 8, 28, 9),
+      idGenerator: () => 'follow-up-1',
+    );
+    final followUp = await addFollowUp.add(
+      subject: subject,
+      text: 'بررسی روغن انجام شد',
+      occurredAt: DateTime(2026, 8, 28, 9),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TimelineHome(
+            quickCapture: QuickCapture(
+              repository: repository,
+              clock: () => DateTime(2026, 8, 28, 9),
+              idGenerator: () => 'unused',
+            ),
+            loadTimeline: LoadTimeline(repository: repository),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            loadTrackedSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: addFollowUp,
+          ),
+        ),
+      ),
+    );
+    await _pumpUntilVisible(tester, find.byKey(Key('timeline-item-${followUp.id}')));
+
+    expect(find.text('موضوع: سرویس خودرو'), findsOneWidget);
+    await tester.tap(find.byKey(Key('timeline-item-${followUp.id}')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
+    expect(find.text('سرویس خودرو'), findsOneWidget);
+    expect(find.text('بررسی روغن انجام شد'), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-add-follow-up')), findsOneWidget);
   });
 
   testWidgets('empty Quick Capture stays on the empty Timeline', (tester) async {
