@@ -170,3 +170,19 @@ Source commits in the same canonical branch: `2a465edf3d39d96d84516e63db368ffc4d
 - Quality run `47809182400` failed with 263 tests passed and one failed: `tracked_subject_reference_home_test.dart` still expected the removed Home title and tagline. This was an obsolete test assertion contradicting the explicit owner UI decision, not a runtime failure.
 - Updated that test to expect both strings absent while retaining Bismillah and the other Home behavior assertions. Commit: `3aef0f7abfdd390360f5a5b2424be97fe99f6648`.
 - Re-run Quality, UI Evidence, and Android Build on the new exact head SHA. Timeline-tab Bismillah has source-level evidence in `timeline_screen.dart`; a dedicated Timeline-tab screenshot should be added/inspected before full two-tab visual acceptance. Issue #398 remains open pending full visual and same-SHA verification.
+
+
+---
+
+## Live continuation checkpoint — 2026-12-07 12:00 UTC
+
+- Exact source/test candidate `3aef0f7abfdd390360f5a5b2424be97fe99f6648` completed all three required workflows successfully:
+  - Quality `47812735055`: SUCCESS.
+  - UI Evidence `47812735105`: SUCCESS; artifact `16055194338`.
+  - Android Build `47812735094`: SUCCESS; Android smoke/recovery job `146611094252` SUCCESS.
+- The UI artifact was downloaded and visually inspected. Home screenshot confirms the Bismillah-only header, removal of the old title/tagline, and visible Material icon glyphs. The Jalali calendar screenshot also renders icons correctly. The artifact contains Home, Jalali calendar, and latest-follow-up card images only; it does not contain a dedicated Timeline-tab screenshot.
+- Android release approval artifact `16056667954` explicitly records source SHA `3aef0f7...`, `production_signing=blocked`, `approval_state=blocked-production-signing`, reason `debug-key-release-mode-not-production-signed`, and `mutation_performed=none`. No tag, release, signing mutation or publication occurred.
+- Added a dedicated Timeline-tab visual evidence scenario to `tool/ui_evidence/yadnegar_ui_evidence.dart` in commit `faae6ce6b63490711d734ba42e2182e2ee54db15`. It asserts the Bismillah header, absence of the removed app title/tagline, and captures `yadnegar_timeline_tab.png`. This is a test/evidence-harness-only change; no runtime app code or data model changed.
+- No workflow run was returned for `faae6ce6...` at the time of this checkpoint. The new Timeline screenshot is therefore PENDING and must not be described as visually verified. Re-run UI Evidence and inspect the new PNG; run Quality and Android Build on the exact candidate before using it as a promotion checkpoint.
+- Issue #398 remains OPEN / P1. The Home and calendar screenshots in this artifact no longer show square fallback glyphs, but the original defect is not closed until the complete app's Material icon rendering path is reproduced/validated on Android and all required visual acceptance is complete.
+- PR #339 remains OPEN / DRAFT / UNMERGED on `canonical-development`; no merge, tag, release, or publication.
