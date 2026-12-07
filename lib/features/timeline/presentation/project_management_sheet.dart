@@ -60,6 +60,29 @@ class ProjectManagementSheet {
           }
 
           Future<void> deleteProject(YadNegarProject project) async {
+            final confirmed = await showDialog<bool>(
+              context: context,
+              builder: (dialogContext) => AlertDialog(
+                title: const Text('تأیید حذف پروژه'),
+                content: Text('پروژه «${project.title}» حذف شود؟'),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialogContext, false),
+                    child: const Text('انصراف'),
+                  ),
+                  FilledButton(
+                    key: const Key('project-delete-confirm'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Theme.of(dialogContext).colorScheme.error,
+                      foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+                    ),
+                    onPressed: () => Navigator.pop(dialogContext, true),
+                    child: const Text('حذف'),
+                  ),
+                ],
+              ),
+            );
+            if (confirmed != true || !context.mounted) return;
             try {
               await manageProjects.delete(project.id);
               await reload();
