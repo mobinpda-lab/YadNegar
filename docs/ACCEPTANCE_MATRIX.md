@@ -187,3 +187,12 @@ Candidate source/test SHA: `08f1db5090cf9824b10009aac1ddab0cf2f9c097`. Current d
 - A-26 full-app UI acceptance: PARTIAL; this one follow-up UI slice and screenshot evidence do not establish every screen family, theme, accessibility and narrow-screen state.
 - A-01 branch hygiene: PARTIAL; one canonical branch and one official PR are established, but noncanonical refs still require ancestry/content audit and safe retirement.
 - No overall ACCEPTED status; PR #339 remains Draft/open/unmerged and no release is authorized.
+
+## Shared UI convergence candidate — 2026-12-07
+
+Candidate source/test SHA: `d42656aedc6de57053e0bfdb274f80ddcded5405`.
+- A-06 Global Timeline: targeted UI convergence change removes per-row Cards and uses restrained dividers; row identity/navigation regression assertion added. Full exact-head validation pending.
+- A-17 Quality: RUNNING — `47797230731`.
+- A-18 UI Evidence: RUNNING — `47797230668`.
+- A-15 Android Build: RUNNING — `47797230669`.
+- The preceding candidate `08f1db5...` remains validated but cannot be used to mark this new candidate's gates PASS.
