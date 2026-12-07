@@ -9,6 +9,7 @@ on:
       - 'tool/ui_evidence/**'
       - 'pubspec.yaml'
       - '.github/workflows/ui-evidence.yml'
+      - '.github/workflows/android-build.yml'
   workflow_dispatch:
 
 permissions:
