@@ -1017,29 +1017,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
             child: SafeArea(
               top: false,
               maintainBottomViewPadding: true,
-              child: NavigationBarTheme(
-                data: NavigationBarThemeData(
-                  indicatorColor:
-                      Theme.of(context).colorScheme.secondaryContainer,
-                  labelTextStyle: WidgetStateProperty.resolveWith(
-                    (states) => TextStyle(
-                      color: states.contains(WidgetState.selected)
-                          ? _primary
-                          : _muted,
-                      fontWeight: states.contains(WidgetState.selected)
-                          ? FontWeight.w700
-                          : FontWeight.w500,
-                    ),
-                  ),
-                  iconTheme: WidgetStateProperty.resolveWith(
-                    (states) => IconThemeData(
-                      color: states.contains(WidgetState.selected)
-                          ? _primary
-                          : _muted,
-                    ),
-                  ),
-                ),
-                child: NavigationBar(
+              child: NavigationBar(
                   key: const Key('tracked-subject-bottom-navigation'),
                   selectedIndex: 0,
                   backgroundColor: Theme.of(context).colorScheme.surface,
@@ -1073,7 +1051,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     }
                   },
                 ),
-              ),
             ),
           ),
         ),

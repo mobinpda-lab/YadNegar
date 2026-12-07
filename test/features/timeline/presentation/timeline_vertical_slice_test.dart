@@ -166,6 +166,9 @@ void main() {
     await _pumpUntilVisible(tester, find.byKey(Key('timeline-item-${followUp.id}')));
     debugPrint('[GLOBAL-TIMELINE-DIAG] stage 4: global follow-up row visible');
 
+    final timelineRow = find.byKey(Key('timeline-item-${followUp.id}'));
+    expect(find.descendant(of: timelineRow, matching: find.byType(Card)), findsNothing);
+    expect(timelineRow, findsOneWidget);
     expect(find.text('موضوع: سرویس خودرو'), findsOneWidget);
     await tester.tap(find.byKey(Key('timeline-item-${followUp.id}')));
     debugPrint('[GLOBAL-TIMELINE-DIAG] stage 5: follow-up tapped');

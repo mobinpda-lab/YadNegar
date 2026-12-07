@@ -439,16 +439,15 @@ class _TimelineScreenState extends State<TimelineScreen> {
       key: const Key('timeline-list'),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
       itemCount: visibleItems.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 8),
+      separatorBuilder: (context, index) => const Divider(indent: 72, height: 1),
       itemBuilder: (context, index) {
         final item = visibleItems[index];
         final reminderLabel = _reminderLabel(item);
         final subjectTitle = item.parentId == null
             ? null
             : widget.subjectTitlesById[item.parentId];
-        return Card(
-          key: Key('timeline-item-${item.id}'),
-          child: ListTile(
+        return ListTile(
+            key: Key('timeline-item-${item.id}'),
             leading: Icon(
               timelineItemTypeIcon(item.type),
               key: Key('timeline-type-icon-${item.id}'),
@@ -487,7 +486,6 @@ class _TimelineScreenState extends State<TimelineScreen> {
             onTap: widget.onItemTap == null
                 ? null
                 : () => widget.onItemTap!(item),
-          ),
         );
       },
     );
