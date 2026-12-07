@@ -562,3 +562,25 @@ This section supersedes earlier live counts and run references above where they 
 2. Complete real physical Android acceptance, especially notifications/reminders across restart, permission denial, restore and RTL.
 3. Keep production signing, required-check enforcement, branch retirement and calendar eligibility as explicit blockers; do not bypass them.
 4. Keep PR #339 Draft/open/hold until every required gate and Owner acceptance are satisfied.
+
+
+## Continuation checkpoint — 2026-12-07 (latest live GitHub pass)
+
+Latest canonical-development HEAD: `d4b152b09712dd608836202e87738616d513159d`.
+
+### Code changes in this continuation
+- `2bc2365f2ea9f5b01a00abfd952a5bb6c1f3a476`: simplified Project Management list presentation to compact TimeJot-style rows while preserving create/edit/delete behavior.
+- `d4b152b09712dd608836202e87738616d513159d`: aligned Category/Tag management with compact divider-separated rows; added stable row keys; destructive deletion now requires explicit confirmation. Existing in-use protection remains in place.
+- These are presentation/interaction changes only. No schema, repository, scheduler, or canonical data-store changes.
+
+### Exact-HEAD validation
+Three GitHub Actions runs were triggered for `d4b152b...`:
+- CI: run #47790257478 — IN PROGRESS at checkpoint.
+- UI Evidence: run #47790257518 — IN PROGRESS at checkpoint.
+- Android Build: run #47790257521 — IN PROGRESS at checkpoint.
+Do not claim these changes passed until all relevant runs finish successfully.
+
+### Governance
+- PR #339 remains the sole official path: OPEN, DRAFT, UNMERGED; head points to this exact SHA.
+- Main merge and publication remain unauthorized until the established acceptance gates pass.
+- Continue full-app UI audit by screen family; physical-device acceptance, signing, required-check enforcement and branch retirement remain unresolved blockers.
