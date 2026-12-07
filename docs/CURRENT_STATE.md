@@ -755,3 +755,12 @@ Exact-HEAD CI, UI Evidence and Android Build must be checked for this final SHA 
 - Design-system documentation commit: `ee95225b6d427761763565dbbd84aac3ea91d6af`; acceptance-matrix documentation commit: `bc0dcddf6a7a696095f9ce7cafff4ff5c62ae4bc`. The latter is the current canonical branch/PR head at this checkpoint. Exact-head CI/UI/Android evidence for this final documentation head must be reconciled before using it as a validated checkpoint.
 - Remaining visual coverage includes subject edit, taxonomy/project screens, More/settings and the remaining screen/overlay/system states. Every capture must be opened and visually inspected; a passing golden workflow alone does not close A-26.
 - PR #339 remains OPEN / DRAFT / UNMERGED, base `main`. No merge, tag or release.
+
+
+## Visual inspection — follow-up editor compared with TimeJot reference (2026-12-07)
+
+- UI Evidence artifact `16082494676` from run `47874955437` was downloaded and opened; `yadnegar_follow_up_editor.png` is now visually inspected (not merely generated).
+- Observed YadNegar candidate: a nearly full-height editor surface with large vertical gaps, filled grey dropdown fields, a large multiline description field, and a full-width bottom action area.
+- Compared with the Owner's TimeJot Add Entry reference: TimeJot uses a compact centered dialog, a clearly grouped date/time summary surface, a compact type/note row, and tightly grouped Cancel/Save actions. The current YadNegar editor is functionally readable but is not yet visually close to that interaction pattern.
+- Required next UI slice: redesign the follow-up create/edit presentation toward a compact TimeJot-like centered dialog or appropriately constrained responsive sheet, preserving the existing fields and behavior (date/time, reminder, recurrence, status and medication fields). Keep date and clock controls adjacent. Do not remove YadNegar capabilities or force all advanced fields into the initial compact view; use clear progressive grouping/scrolling.
+- This is a concrete visual gap, not an accepted redesign. No code change for this visual correction has been made yet. A-26 remains PARTIAL.
