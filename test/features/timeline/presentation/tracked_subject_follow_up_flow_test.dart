@@ -121,17 +121,20 @@ void main() {
 
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.text('ثبت پیگیری'), findsOneWidget);
+    expect(find.text(root.text), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.byType(Scaffold),
+      ),
+      findsNothing,
+    );
     expect(find.text('۱۴۰۵/۰۶/۰۶'), findsOneWidget);
     expect(find.text('۱۱:۳۰'), findsOneWidget);
 
     final confirmButton = find.byKey(const Key('follow-up-editor-confirm'));
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
-    await tester.dragUntilVisible(
-      confirmButton,
-      find.byType(ListView).last,
-      const Offset(0, -400),
-    );
     await tester.pumpAndSettle();
     await tester.tap(confirmButton);
     await tester.pumpAndSettle();
@@ -154,11 +157,6 @@ void main() {
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
     final editConfirmButton = find.byKey(const Key('follow-up-editor-confirm'));
-    await tester.dragUntilVisible(
-      editConfirmButton,
-      find.byType(ListView).last,
-      const Offset(0, -400),
-    );
     await tester.pumpAndSettle();
     await tester.tap(editConfirmButton);
     await tester.pumpAndSettle();
