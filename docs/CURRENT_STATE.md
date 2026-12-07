@@ -633,3 +633,17 @@ Exact-HEAD CI, UI Evidence and Android Build must be checked for this final SHA 
 - Android build #47792099139 on 3c583 remains in progress; it does not validate the key correction. Earlier debug APK artifact from 911f6d2 is not evidence for the corrected source.
 - The corrected source still has no domain/repository/schema/persistence changes. PR #339 remains the only open official route and stays Draft/open/unmerged.
 - Release remains BLOCKED: exact-head full test pass, Android artifact verification, physical-device acceptance, A-26 full-app UI acceptance, signing, required-check enforcement, safe retirement of 217 noncanonical refs, Issue #292 mapping and Owner acceptance are still required.
+
+## Exact-head validation — 2026-12-07 09:51 UTC (13:21 Iran)
+
+- Corrected source/test SHA: `08f1db5090cf9824b10009aac1ddab0cf2f9c097`.
+- Documentation-only child checkpoint: `b66e7c4c26fd989095d6f31bd9d780d058350812`; GitHub commit inspection confirms its parent is `08f1db5...` and it changes only four governance documents (28 insertions, no source/test changes).
+- Quality run `47792605260`: SUCCESS on exact source/test SHA `08f1db5...`; dependency/security scan PASS, Analyze clean, full Flutter suite **264 tests passed**.
+- UI Evidence run `47792605354`: SUCCESS on the same exact source/test SHA.
+- Android Build run `47792605374`: SUCCESS on the same exact source/test SHA. Debug APK artifact `16046983648`; release-mode candidate artifact `16047746867`; release candidate APK SHA-256 `3791ce13425b265ae3f7d2e019037eee2800db0f79a4ad59e8b66b40575ca9ee`.
+- Android emulator smoke/recovery job `146542351342`: startup PASS, recovery PASS, storage marker preserved, staging cleanup PASS. This is emulator evidence only, not physical-device acceptance.
+- Release-readiness, release-draft and release-approval jobs all completed. Approval artifact `16048905637` explicitly reports `approval_state=blocked-production-signing`, `production_signing=blocked`, `blocker=debug-key-release-mode-not-production-signed`, `mutation_performed=none`. No tag, release, signing mutation or publication occurred.
+- Canonical branch HEAD is docs-only descendant `b66e7c4...`; PR #339 remains OPEN / DRAFT / UNMERGED, base main `bc97f205...`, compare is 240 commits ahead / 0 behind. No merge.
+- The validated change in `08f1db5...` restores the stable follow-up row key to the Padding ancestor. This resolves the prior widget-test regression without changing domain, repository, schema or persistence behavior.
+- Next product work: finish full-app UI acceptance A-26 (all screen families, light/dark, accessibility and narrow widths), then verify the remaining product/data contracts against current source and tests. Do not re-open already-green CI/Android gates without a source change.
+- Remaining blockers: physical-device acceptance; production signing (Issue #185); required-check enforcement (Issue #19); safe retirement of noncanonical branch refs; canonical calendar eligibility/type decision (Issue #292); full-app UI acceptance and Owner acceptance.
