@@ -94,3 +94,14 @@ This is the only release pipeline. No alternate release branch or independent co
 - UI source candidate 3c583: UI Evidence PASS, Analyze PASS, 263 tests PASS / 1 FAIL due stable follow-up row key ancestor contract. No release approval.
 - Corrective commit 08f1db5 restores the ancestor key; full suite and Android evidence must be rerun on corrected source.
 - PR #339 remains Draft/open/unmerged. All device, signing, branch-retirement, required-check and Owner-acceptance gates remain.
+
+## Exact candidate gate — 2026-12-07 09:51 UTC
+
+- Source/test SHA: `08f1db5090cf9824b10009aac1ddab0cf2f9c097`.
+- Quality `47792605260`: PASS (264 tests, Analyze clean, dependency/security scan PASS).
+- UI Evidence `47792605354`: PASS.
+- Android Build `47792605374`: PASS; debug APK artifact `16046983648`, release-mode candidate artifact `16047746867`; candidate APK SHA-256 `3791ce13425b265ae3f7d2e019037eee2800db0f79a4ad59e8b66b40575ca9ee`.
+- Emulator smoke/recovery job `146542351342`: startup/recovery PASS; storage marker preserved; staging cleanup PASS.
+- Approval artifact `16048905637`: `approval_state=blocked-production-signing`; `production_signing=blocked`; debug-key release-mode artifact is not production-signed; `mutation_performed=none`.
+- This validates the tested source/test SHA only. The current branch HEAD `b66e7c4...` is a documentation-only child, confirmed by GitHub commit metadata. PR #339 remains Draft/open/unmerged. No tag or GitHub Release was created.
+- Physical-device acceptance, production signing (Issue #185), required-check enforcement (Issue #19), full-app UI acceptance, safe branch retirement and Owner acceptance remain hard blockers.
