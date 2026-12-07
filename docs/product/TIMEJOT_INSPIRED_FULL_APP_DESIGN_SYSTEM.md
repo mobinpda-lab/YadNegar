@@ -138,3 +138,7 @@ The screenshot supplied by the Owner on 2026-12-06 is a concrete interaction ref
 - The currently bundled weights are Regular 400, Medium 500, SemiBold 600 and Bold 700. Use the closest bundled weight; do not silently substitute another font.
 - PDF/export must continue using the bundled Vazirmatn assets. The UI font law does not permit weakening PDF RTL/font embedding.
 - See docs/DECISION_LOG.md D-021. A code change that violates D-021 is a release-blocking defect.
+
+
+## Official reference-source audit
+The source-grounded reference and current implementation findings are maintained in [TIMEJOT_SOURCE_REFERENCE_AUDIT.md](TIMEJOT_SOURCE_REFERENCE_AUDIT.md). Use it with this full-app system and D-020. It distinguishes official TimeJot public product evidence from unavailable app source code and records the current YadNegar screen-family gaps at an exact SHA.
