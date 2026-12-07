@@ -12,6 +12,7 @@ import 'package:yadnegar/features/timeline/application/quick_capture.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
+import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_screen.dart';
 import 'package:yadnegar/theme/app_theme.dart';
 
@@ -179,6 +180,74 @@ void main() {
     await expectLater(
       find.byKey(const Key('tracked-subject-ali')),
       matchesGoldenFile('goldens/yadnegar_latest_followup_card.png'),
+    );
+  });
+
+
+  testWidgets('render subject detail and follow-up history evidence', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final subject = TimelineItem(
+      id: 'subject-detail',
+      type: TimelineItemType.activity,
+      text: 'پیگیری قرارداد همکاری',
+      description: 'هماهنگی و بررسی نسخه نهایی قرارداد با طرف مقابل',
+      createdAt: DateTime(2026, 8, 20, 9),
+      nextActionAt: DateTime(2026, 8, 30, 10),
+      reminderAt: DateTime(2026, 8, 29, 9),
+      reminderRecurrence: TimelineReminderRecurrence.none,
+    );
+    final followUps = <TimelineItem>[
+      TimelineItem(
+        id: 'subject-detail-f2',
+        parentId: subject.id,
+        type: TimelineItemType.call,
+        text: 'نسخه اصلاح‌شده دریافت شد',
+        createdAt: DateTime(2026, 8, 28, 12, 20),
+      ),
+      TimelineItem(
+        id: 'subject-detail-f1',
+        parentId: subject.id,
+        type: TimelineItemType.note,
+        text: 'پیش‌نویس اولیه برای بررسی ارسال شد',
+        createdAt: DateTime(2026, 8, 25, 9, 20),
+      ),
+    ];
+    final repository = _MemoryTimelineRepository([subject, ...followUps]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: YadNegarTheme.light(),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectDetail(
+            subject: subject,
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'new-detail-follow-up',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('پیگیری قرارداد همکاری'), findsOneWidget);
+    expect(find.text('تاریخچه پیگیری‌ها'), findsOneWidget);
+    expect(find.text('نسخه اصلاح‌شده دریافت شد'), findsOneWidget);
+    expect(find.text('پیش‌نویس اولیه برای بررسی ارسال شد'), findsOneWidget);
+
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/yadnegar_subject_detail.png'),
     );
   });
 
