@@ -359,9 +359,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
               ),
               Expanded(
                 child: Padding(
+                  key: Key('follow-up-${followUp.id}'),
                   padding: EdgeInsets.zero,
                   child: ListTile(
-                    key: Key('follow-up-${followUp.id}'),
                     onTap: _recordingMedicationIds.contains(followUp.id) ? null : () => _editFollowUp(followUp),
                     leading: const Icon(Icons.history),
                     title: Text(followUp.text),
