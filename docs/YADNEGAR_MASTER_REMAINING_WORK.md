@@ -139,3 +139,18 @@ This addendum supersedes the older opening snapshot above where its SHA/status d
 - Source diagnosis: `tool/ui_evidence/yadnegar_ui_evidence.dart` loaded Vazirmatn but did not explicitly load the Flutter framework MaterialIcons font; screenshot scenarios also used generic ThemeData instead of canonical `YadNegarTheme`. Production `pubspec.yaml` already declares `uses-material-design: true`; app theme applies Vazirmatn as text font.
 - Harness-only candidate correction committed on canonical-development: `66c17d4c12961da080e769d3c2d0f9500a707fb5`. It explicitly loads `packages/flutter/src/material/fonts/MaterialIcons-Regular.otf` as `MaterialIcons` and uses `YadNegarTheme.light()` in both screenshot scenarios. No production runtime source or data model changed.
 - Verification is PENDING, not PASS: available GitHub workflow-run lookup currently returns no runs for this commit. Trigger/obtain UI Evidence, inspect regenerated PNGs, and run Quality + Android Build on the same candidate SHA. Keep Issue #398 OPEN until visual and exact-SHA checks prove the glyphs render correctly. Do not claim APK/runtime repair from a golden-test-only change.
+
+
+---
+
+## Owner UI request — Bismillah-only headers on both primary tabs — 2026-12-07
+
+Product instruction: show `بسم الله الرحمن الرحیم` at the highest visible header area on both primary tabs (موضوعات and خط زمانی); remove the Home header title `یادنگار` and tagline `ثبت اتفاق‌ها و پیگیری موضوعات`, and remove the `یادنگار` title from the Timeline app bar. Preserve the existing menu/backup actions and all tab navigation/content.
+
+Implemented on `canonical-development`:
+- `lib/features/timeline/presentation/tracked_subject_home.dart`: retained the Bismillah line as the first Home content; removed product title/tagline from the header while retaining menu and backup controls.
+- `lib/features/timeline/presentation/timeline_screen.dart`: app bar now contains only the Bismillah line; toolbar height reduced to 56dp.
+- `test/widget_test.dart`: asserts Bismillah is visible and the old app-bar title is absent.
+- `tool/ui_evidence/yadnegar_ui_evidence.dart`: asserts Home Bismillah is visible and both removed strings are absent.
+
+Source commits in the same canonical branch: `2a465edf3d39d96d84516e63db368ffc4d8f65ac`, `6636a8ef708546ff3dd65b9098215dae1fd91589`, `cb433138c8cf3439ca3fe183ea4b99b2da65f96c`, `b1c140842734e1ef6ab87da9d66cf1e93a83da34`. Workflow verification for the latest candidate `b1c140842734e1ef6ab87da9d66cf1e93a83da34` is pending; available workflow-run lookup returned no runs. Golden images must be regenerated and visually inspected before acceptance. No merge or release performed.
