@@ -214,3 +214,17 @@ Source commits in the same canonical branch: `2a465edf3d39d96d84516e63db368ffc4d
 - Signing is explicitly `debug-key-release-mode-not-production-signed`; this is a release-mode candidate only, not a production-signed release. Production signing remains blocked.
 - Android emulator smoke/recovery job `146618891907` is still IN_PROGRESS at this checkpoint; emulator storage recovery step is running and evidence upload is pending. Therefore Android Build workflow overall is not complete yet.
 - No merge, tag, production signing, release, or publication occurred. PR #339 remains OPEN / DRAFT / UNMERGED.
+
+
+## Final Android candidate gate reconciliation — 2026-12-07 12:10 UTC
+
+- Exact candidate source/test/evidence-harness SHA: `faae6ce6b63490711d734ba42e2182e2ee54db15`.
+- Quality run `47815125693`: SUCCESS.
+- UI Evidence run `47815125783`: SUCCESS; artifact `16058175056`; Home, Jalali calendar, latest-follow-up card and focused Timeline-tab screenshot were produced. Timeline screenshot visually reviewed. This is not full-app A-26 acceptance.
+- Android Build run `47815125710`: all jobs SUCCESS: Android build `146615224436`, emulator smoke/recovery `146618891907`, release-readiness `146619994351`, release-draft `146620075914`, release-approval gate `146620283011`.
+- Release candidate artifact `16058082608`; manifest binds version `0.1.0+1`, app ID `com.mobinpda.lab.yadnegar`, source SHA above, APK SHA-256 `0cb792717c2ff98a437bb08a9a9542629b04f55c5ec3abb95a06c019a5d5f464`; independent hash check matched.
+- Emulator evidence artifact `16058571593`: RESULT.txt reports startup=passed, recovery=passed, storage_marker=preserved, staging_cleanup=passed; recovered synthetic marker is present after relaunch. This proves the workflow's emulator startup/storage-recovery scenario, not physical-device acceptance or a full user-data backup/restore test.
+- Release approval artifact `16058246415` explicitly says `production_signing=blocked`, `approval_state=blocked-production-signing`, reason `debug-key-release-mode-not-production-signed`, and `mutation_performed=none`. No tag, release, signing mutation or publication occurred.
+- PR #339 at reconciliation: OPEN / DRAFT / UNMERGED; head `66f10f477d03daf0216c802046328d40655404b5`, base `bc97f20525d56dfadd5bb17914b728c11d3fdc30`. Head is a documentation descendant; validated app/test candidate remains `faae6ce...`.
+- Remaining promotion blockers: production signing #185, physical-device A-16, full-app UI A-26, medication notification/restart acceptance #224, calendar mapping decision #292, required checks #19, safe branch provenance/retirement and explicit final owner acceptance. Issue #398 remains open pending full-app icon-path acceptance; focused screenshots alone do not close it.
+- No merge, tag, release, publication, branch deletion or data mutation was performed.
