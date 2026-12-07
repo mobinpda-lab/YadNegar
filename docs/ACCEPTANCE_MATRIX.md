@@ -264,3 +264,14 @@ Evidence rule: generated golden/UI artifacts are not visually accepted until ope
 Latest follow-up editor evidence candidate: `86fd949d9c8e1ff4e00a1f2b1f59cfd17b498a28`; Quality and UI Evidence passed; Android Build was still running at checkpoint. Its golden asserts paired date/time controls, status and reminder fields, but artifact visual inspection is still required. Subject edit, taxonomy/project, More/settings and remaining states are not yet fully evidenced.
 
 **A-26 status: PARTIAL / NOT ACCEPTED.** Passing workflows or a subset of screenshots do not close this full-app gate.
+
+
+## A-26 live evidence update — follow-up editor candidate (2026-12-07 17:33 UTC)
+
+- Candidate SHA: `12a26f7cdac3e86aaea76b6abe980b273d4bd7da` on canonical-development.
+- UI Evidence run `47879590990`: SUCCESS. Artifact `16085554071` downloaded and visually inspected. Follow-up editor screenshot confirms a compact centered dialog, adjacent Jalali date/time controls, reminder kind, status, reminder time, recurrence and Cancel/Save in the captured state.
+- Home, subject detail and Timeline captures from the same artifact were also opened for initial visual audit. These are inspection samples, not acceptance of those complete screen families or their states.
+- Quality `47879591004` and Android Build `47879590985` were IN_PROGRESS at the time of this checkpoint; poll exact-head outcomes before asserting candidate-wide validation.
+- [ ] Remaining A-26 families and states listed above remain open, including subject edit, search/sort/filter, taxonomy/projects, medication history, More/settings/backup/export, dialogs, narrow layouts, accessibility and dark mode where supported.
+
+**A-26 remains PARTIAL / NOT ACCEPTED.** A passing UI Evidence run and one reviewed dialog do not satisfy full-app visual acceptance.
