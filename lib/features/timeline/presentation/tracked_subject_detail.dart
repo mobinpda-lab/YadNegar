@@ -226,8 +226,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(_subject.text, style: Theme.of(context).textTheme.titleLarge),
-                    const SizedBox(height: 10),
                     Text('شرح کار', style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 4),
                     Text(
