@@ -31,7 +31,8 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
 
     if (item.reminderRecurrence != TimelineReminderRecurrence.none &&
         !_localTimezoneReady) {
-      await cancel(item.id);
+      // Keep any previously scheduled reminder until the replacement can be
+      // calculated safely.
       throw StateError('Local timezone is required for recurring reminders.');
     }
 
@@ -266,8 +267,6 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
       matchDateTimeComponents: _matchDateTimeComponents(item.reminderRecurrence),
       payload: payload,
     );
-
-    return;
   }
 
   DateTimeComponents? _matchDateTimeComponents(
