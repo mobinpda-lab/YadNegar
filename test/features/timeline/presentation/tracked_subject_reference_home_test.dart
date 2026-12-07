@@ -122,6 +122,12 @@ void main() {
       find.text('آخرین پیگیری: ۱۴۰۵/۰۶/۰۶ ۱۲:۲۰'),
       findsOneWidget,
     );
+    expect(find.text('در حال پیگیری'), findsNothing);
+    expect(find.text('۱ پیگیری'), findsNothing);
+    expect(
+      find.byKey(const Key('tracked-subject-relative-ali')),
+      findsOneWidget,
+    );
     expect(find.textContaining('۱۴۰۵/۰۶/۰۶ - ۱۲:۲۰'), findsNothing);
     expect(tester.takeException(), isNull);
 
