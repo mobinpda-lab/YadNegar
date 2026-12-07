@@ -363,9 +363,38 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                   padding: EdgeInsets.zero,
                   child: ListTile(
                     onTap: _recordingMedicationIds.contains(followUp.id) ? null : () => _editFollowUp(followUp),
-                    leading: const Icon(Icons.history),
-                    title: Text(followUp.text),
-                    subtitle: Column(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    minLeadingWidth: 40,
+                    horizontalTitleGap: 12,
+                    minVerticalPadding: 10,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    tileColor: Theme.of(context).colorScheme.surfaceContainerLow,
+                    leading: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.secondaryContainer,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        Icons.history,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                    title: Text(
+                      followUp.text,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                    subtitle: Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(widget.dateTimeFormatter.formatDateTime(followUp.timelineAt), key: Key('follow-up-time-${followUp.id}')),
@@ -415,9 +444,12 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                     key: Key('follow-up-interval-${followUp.id}'),
                   ),
                 ],
-              ],
-            ),
-                    trailing: const Icon(Icons.edit_outlined),
+                      ],
+                    ),
+                    trailing: Icon(
+                      Icons.edit_outlined,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
               ),
