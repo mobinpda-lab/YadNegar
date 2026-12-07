@@ -56,7 +56,7 @@
 
 ### P1 — تصمیم‌های محصول و حاکمیت انتشار
 
-- [ ] **Issue #292 / تقویم Android:** قرارداد محصول تأیید شده، اما نوع Task canonical هنوز مشخص نیست. در مدل فعلی `TimelineItemType` مقادیر note/event/call/idea/activity دارد و نوع Task مستقل ندارد. مالک باید صریحاً تعیین کند کدام نوع/انواع واجد شرایط همگام‌سازی‌اند. تا آن زمان پیاده‌سازی sync یا حدس‌زدن صلاحیت ممنوع است. بعد از تصمیم، یک Calendar Provider adapter با mapping پایدار، idempotent create/update/delete، مقصد انتخابی، یک تنظیم auto-sync و تست دستگاه واقعی لازم است؛ بدون Store/Engine موازی.
+- [x] **Issue #292 / تقویم Android:** خارج از محدوده فاز فعلی و DEFERRED طبق تصمیم مالک D-024. هیچ permission، adapter، mapping، Task entity، storage یا sync توسعه داده نشود. فقط با دستور صریح مالک در فاز آینده بازبینی شود.nonical هنوز مشخص نیست. در مدل فعلی `TimelineItemType` مقادیر note/event/call/idea/activity دارد و نوع Task مستقل ندارد. مالک باید صریحاً تعیین کند کدام نوع/انواع واجد شرایط همگام‌سازی‌اند. تا آن زمان پیاده‌سازی sync یا حدس‌زدن صلاحیت ممنوع است. بعد از تصمیم، یک Calendar Provider adapter با mapping پایدار، idempotent create/update/delete، مقصد انتخابی، یک تنظیم auto-sync و تست دستگاه واقعی لازم است؛ بدون Store/Engine موازی.
 - [ ] **Issue #19 / Required Checks:** ruleset فعلی main الزام PR و جلوگیری از حذف/force-push را دارد، اما Required CI Status Checks را enforce نمی‌کند. قابلیت نوشتن ruleset در ابزار متصل موجود نیست؛ این کار به دسترسی مدیریتی واقعی نیاز دارد. تا آن زمان operational gate دقیق و SHA-bound رعایت شود.
 - [ ] **Issue #185 / امضای تولید:** مالک باید signing material را فقط در GitHub Secrets یا secret manager امن تنظیم کند. هیچ credential یا keystore نباید در گفتگو، Issue، PR یا سورس قرار گیرد. APK فعلی debug-key signed است و Production نیست.
 - [ ] **DEF-001 / DEF-014 / پاک‌سازی شاخه‌ها:** آخرین inventory ثبت‌شده 219 ref، شامل 217 ref غیرcanonical است. دسته‌بندی تطبیق head با PR به‌تنهایی ancestry یا حفظ همه محتوای یکتا را ثابت نمی‌کند. هر شاخه باید از نظر ancestry و commitهای منحصربه‌فرد بررسی شود؛ سپس با مجوز و ابزار امن archive/delete شود. bulk-delete ممنوع؛ ابزار فعلی عملیات حذف شاخه را عرضه نمی‌کند.
@@ -105,7 +105,7 @@
 2. A-26: تکمیل یکپارچگی UI در همه خانواده‌های صفحه و تهیه بسته تصویری کامل Light/Dark/RTL/Accessibility/narrow layouts.
 3. A-16 و Issue #224: پذیرش واقعی روی گوشی Android برای اعلان، دارو، Restart، مجوز و Restore.
 4. تکمیل A-08 تا A-14 و به‌روزرسانی ماتریس بر اساس شواهد.
-5. اخذ تصمیم مالک برای mapping تقویم Issue #292؛ سپس اجرای آن فقط در صورت تأیید mapping.
+5. تقویم Android در فاز فعلی DEFERRED است؛ هیچ mapping یا اجرای تقویمی انجام نشود.
 6. تکمیل دسترسی مدیریتی Issue #19، تنظیم امضای تولید Issue #185 و ممیزی امن شاخه‌های قدیمی.
 7. بازبینی نهایی PR #339، عبور از تمام gateها، پذیرش مالک، ادغام کنترل‌شده و Post-main proof؛ سپس انتشار فقط با مجوز جداگانه.
 
@@ -228,3 +228,14 @@ Source commits in the same canonical branch: `2a465edf3d39d96d84516e63db368ffc4d
 - PR #339 at reconciliation: OPEN / DRAFT / UNMERGED; head `66f10f477d03daf0216c802046328d40655404b5`, base `bc97f20525d56dfadd5bb17914b728c11d3fdc30`. Head is a documentation descendant; validated app/test candidate remains `faae6ce...`.
 - Remaining promotion blockers: production signing #185, physical-device A-16, full-app UI A-26, medication notification/restart acceptance #224, calendar mapping decision #292, required checks #19, safe branch provenance/retirement and explicit final owner acceptance. Issue #398 remains open pending full-app icon-path acceptance; focused screenshots alone do not close it.
 - No merge, tag, release, publication, branch deletion or data mutation was performed.
+
+
+## Live exact-head reconciliation — 2026-12-07 15:00 UTC
+
+- Canonical branch HEAD: `5ab04214de11008d26dc0d2045ca61dae8e0cf7d`; main: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`; compare: 303 commits ahead / 0 behind. PR #339 is OPEN / DRAFT / UNMERGED, head matches this SHA. No main write, merge, tag or release occurred.
+- Exact-head Quality run `47843032621`: SUCCESS; 270 Flutter tests passed, Analyze clean, dependency/security scan passed. Exact-head UI Evidence `47843032619`: SUCCESS. Exact-head Android Build `47843032655`: SUCCESS; debug APK and release-mode candidate built and verified; emulator startup/storage-recovery job succeeded; release-readiness, release-draft and approval-evidence jobs succeeded.
+- Exact-run artifacts: debug APK `16069433644`; release candidate `16071475569`; emulator evidence `16071387102`; release approval evidence `16071322410`. Approval evidence is a gate artifact only: production signing remains blocked because the candidate is debug-key signed. No production release is authorized.
+- Scheduler source audit: the earlier destructive cancel-before-reschedule ordering has been corrected in canonical source. Reconciliation schedules desired notifications first and only then removes stale/duplicate YadNegar requests; a failed replacement does not pre-cancel the existing notification. Automated coverage is included in the 270-test exact-head pass. Actual notification delivery, permission-denied/granted behavior, reboot/restart and restore remain unaccepted until physical Android testing (Issue #224 / A-16).
+- D-024 is authoritative: Android Calendar synchronization is deferred outside this phase. Issue #292 is future-scope only; no permission, adapter, mapping, Task entity or calendar storage is to be implemented now. Any older D-012 / Task-mapping / calendar-approval text in historical sections is superseded for the current phase.
+- Current blockers: A-16 physical-device acceptance; A-26 full-app TimeJot-style visual/accessibility acceptance; Issue #185 production signing; Issue #19 required-check enforcement; safe provenance audit/retirement of noncanonical refs; explicit final Owner acceptance. Emulator proof is not physical-device proof.
+- Important documentation debt found and corrected in this reconciliation: older checkpoint sections and the master remaining-work list contained stale candidate SHAs and pre-D-024 calendar instructions. This live block supersedes those historical snapshots. Keep PR #339 Draft/open/unmerged until all required gates pass.
