@@ -623,3 +623,13 @@ Exact-HEAD CI, UI Evidence and Android Build must be checked for this final SHA 
 - Earlier source candidate `911f6d2...` has 264 Flutter tests passed, clean Analyze, dependency/security scan PASS, UI Evidence PASS and a successful debug APK artifact; its release-candidate build remains in progress. This older evidence does not replace validation of the current UI candidate.
 - Official route remains canonical-development → PR #339 → main. PR #339 is OPEN / DRAFT / UNMERGED. No merge, tag, release or publication.
 - Overall product remains NOT ACCEPTED / NOT RELEASE-READY pending exact-head CI/Android, physical-device acceptance, A-26 full-app UI acceptance, production signing (Issue #185), required-check enforcement (Issue #19), safe retirement of 217 noncanonical refs, Issue #292 Task-type mapping and Owner acceptance.
+
+
+## Follow-up UI regression checkpoint — 2026-12-07 09:44 UTC (12:14 Iran)
+
+- UI source candidate: `3c583ca8df676f1cb1c1bf731b5f5d2368967e09`; follow-up row identity contract fix: `08f1db5090cf9824b10009aac1ddab0cf2f9c097`.
+- The 3c583 candidate's UI Evidence passed. Analyze passed. Flutter test suite reported 263 passed / 1 failed. Failure: `tracked_subject_medication_consumption_test.dart:205` expected the stable `follow-up-<id>` key to remain on an ancestor containing the ListTile; the UI simplification had moved the key onto ListTile itself. This is an existing interaction/test contract, not a medication persistence failure.
+- Root-cause correction committed as `08f1db5...`: stable row key restored to the Padding ancestor, preserving descendant lookup and row identity while keeping Card removed. The test suite must be rerun against the corrected candidate before claiming acceptance.
+- Android build #47792099139 on 3c583 remains in progress; it does not validate the key correction. Earlier debug APK artifact from 911f6d2 is not evidence for the corrected source.
+- The corrected source still has no domain/repository/schema/persistence changes. PR #339 remains the only open official route and stays Draft/open/unmerged.
+- Release remains BLOCKED: exact-head full test pass, Android artifact verification, physical-device acceptance, A-26 full-app UI acceptance, signing, required-check enforcement, safe retirement of 217 noncanonical refs, Issue #292 mapping and Owner acceptance are still required.

@@ -168,3 +168,9 @@ Candidate source/test SHA: `911f6d2e41a6fad1d1e53e18fc62d7593eabae1d` (docs-only
 - CI #47792099151: RUNNING; Analyze PASS, Flutter Test RUNNING. Do not mark A-17 PASS until complete.
 - Android #47792099139: RUNNING at debug APK build. Do not mark A-15 PASS until debug and release-candidate artifact verification complete.
 - No persistence/schema change. Full application A-26 remains PARTIAL; physical device and release gates remain separate.
+
+
+## Follow-up UI candidate correction — 2026-12-07
+- Candidate `3c583ca...`: UI Evidence PASS; Analyze PASS; Flutter tests 263 PASS / 1 FAIL. Failure is the existing descendant finder contract for `follow-up-<id>` at medication-consumption test line 205.
+- Correction `08f1db5...`: restored the stable key to the ancestor Padding around ListTile. Revalidation on corrected source is required; A-17 is NOT PASS for this slice until full suite passes.
+- Android #47792099139 on 3c583 remains in progress and does not validate corrected source.

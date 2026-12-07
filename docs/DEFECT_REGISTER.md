@@ -116,3 +116,9 @@ This is the only canonical defect/blocker register. Keep one row per independent
 - DEF-005 / A-16: BLOCKED pending physical-device acceptance.
 - Exact-head CI #47792099151: Analyze PASS; Flutter Test still RUNNING. Do not claim test suite passed.
 - Exact-head Android #47792099139: debug APK build RUNNING. No APK artifact verified yet.
+
+
+## Regression root cause and correction — 2026-12-07
+- DEF-004 / A-26 remains PARTIAL. The 3c583 UI slice removed Cards and converted history to compact rows. UI evidence passed; Analyze passed.
+- CI failure: `tracked_subject_medication_consumption_test.dart:205` could not find a ListTile descendant under `follow-up-med-1` because the stable key was moved onto ListTile during wrapper removal.
+- Fix committed `08f1db5090cf9824b10009aac1ddab0cf2f9c097`: keep the stable key on the parent Padding wrapper. This preserves existing test and interaction contract; full CI revalidation remains mandatory.

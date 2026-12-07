@@ -88,3 +88,9 @@ This is the only release pipeline. No alternate release branch or independent co
 - CI #47792099151 remains in progress (Analyze PASS; tests running).
 - Android Build #47792099139 remains in progress at debug APK build.
 - No release authorization. PR #339 remains Draft/open/unmerged. Physical device, production signing, full-app UI acceptance, branch retirement, required status-check enforcement and Owner acceptance remain gates.
+
+
+## Regression correction checkpoint — 2026-12-07
+- UI source candidate 3c583: UI Evidence PASS, Analyze PASS, 263 tests PASS / 1 FAIL due stable follow-up row key ancestor contract. No release approval.
+- Corrective commit 08f1db5 restores the ancestor key; full suite and Android evidence must be rerun on corrected source.
+- PR #339 remains Draft/open/unmerged. All device, signing, branch-retirement, required-check and Owner-acceptance gates remain.
