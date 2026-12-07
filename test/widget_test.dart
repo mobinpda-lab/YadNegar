@@ -9,7 +9,8 @@ void main() {
     final emptyState = find.byKey(const Key('timeline-empty-state'));
     final quickCaptureAction = find.byKey(const Key('quick-capture-action'));
 
-    expect(find.text('یادنگار'), findsOneWidget);
+    expect(find.text('بسم الله الرحمن الرحیم'), findsOneWidget);
+    expect(find.text('یادنگار'), findsNothing);
     expect(emptyState, findsOneWidget);
     expect(find.byIcon(Icons.timeline), findsOneWidget);
     expect(find.text('ثبت سریع'), findsOneWidget);
