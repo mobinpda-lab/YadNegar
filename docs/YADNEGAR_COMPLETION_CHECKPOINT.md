@@ -853,3 +853,17 @@ Latest PR #302 head after integrating the build fixes:
 - Product source and tests remain identical to parent source/test SHA `242719a08f9ae5a88f5402b7c9ef272e8376c0cc`. Workflow evidence recorded above belongs to that source/test SHA, not a claim that the documentation commit itself was tested.
 - Acceptance Matrix table rows A-05, A-06, A-15, A-17, A-18 and A-25 have been reconciled with the exact available evidence. A-17/A-25 remain RUNNING; historical Home evidence is no longer presented as current-head PASS.
 - Current canonical branch HEAD after this docs commit: `8c90bfa7d2dd78d683a889c2d4767a93c482fcb4`. No source code or user data was changed.
+
+
+## Autonomous completion checkpoint — 2026-12-07 15:40 +03:30
+
+- Canonical branch: `canonical-development`; official PR #339 → `main` remains OPEN / DRAFT / UNMERGED.
+- PR head before this checkpoint update: `66f10f477d03daf0216c802046328d40655404b5`; main/base SHA: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`. The branch head was a documentation descendant; the validated app/test candidate is `faae6ce6b63490711d734ba42e2182e2ee54db15`.
+- Exact candidate checks: Quality `47815125693` SUCCESS; UI Evidence `47815125783` SUCCESS; Android Build `47815125710` SUCCESS. The Android workflow's build, emulator smoke/recovery, readiness, draft and approval jobs all completed successfully.
+- Emulator artifact `16058571593`: startup and recovery passed; synthetic storage marker preserved after relaunch. This is emulator workflow evidence only, not physical-device acceptance or full backup/restore acceptance.
+- Release candidate artifact `16058082608`, version `0.1.0+1`, application ID `com.mobinpda.lab.yadnegar`; SHA-256 `0cb792717c2ff98a437bb08a9a9542629b04f55c5ec3abb95a06c019a5d5f464` verified against manifest. Candidate is debug-key signed.
+- Release approval artifact `16058246415`: `production_signing=blocked`, `approval_state=blocked-production-signing`, `mutation_performed=none`. No tag or GitHub Release exists from this run.
+- Focused UI Evidence artifact `16058175056` includes Home, Jalali calendar, follow-up card and Timeline tab screenshot. It does not satisfy full-app A-26 acceptance. Issue #398 remains open.
+- Outstanding: A-16 physical-device acceptance; A-26 full-app UI; Issue #224 medication reminder/restart/restore acceptance; Issue #292 calendar mapping owner decision; Issue #185 production signing; Issue #19 required-check enforcement; safe noncanonical branch audit; explicit owner acceptance.
+- Next action: address the highest-risk remaining product acceptance gap (#224: trace medication reminder schedule → notification → consumption event → restart → encrypted backup/restore, add/fix real-path regression tests, then run exact-SHA gates). Do not merge or publish while release blockers remain.
+- No direct main write, merge, tag, release, branch deletion or user-data mutation performed.
