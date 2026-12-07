@@ -134,3 +134,9 @@ This is the only canonical defect/blocker register. Keep one row per independent
 - DEF-007 / Issue #19 remains OPEN pending required-check enforcement.
 - DEF-014 remains BLOCKED pending safe provenance/content audit and retirement of noncanonical branch refs.
 - DEF-008 / Issue #292 remains blocked pending canonical TimelineItem/Task eligibility decision; no auto-sync inferred.
+
+## Shared UI consistency follow-up — 2026-12-07
+
+- DEF-004 / A-26 remains PARTIAL. A further coherent slice on `d42656aedc6de57053e0bfdb274f80ddcded5405` removes the Timeline's per-row Card treatment and removes the Subject Home's feature-local NavigationBar theme override, returning both to the shared list and app-theme language.
+- A targeted regression assertion protects the no-Card Timeline row contract while preserving the row key.
+- Exact-head Quality `47797230731`, UI Evidence `47797230668` and Android Build `47797230669` were RUNNING when recorded. Do not mark the slice verified until all three finish successfully.
