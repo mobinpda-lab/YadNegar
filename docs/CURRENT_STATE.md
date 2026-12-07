@@ -715,3 +715,9 @@ Exact-HEAD CI, UI Evidence and Android Build must be checked for this final SHA 
 ## Arvin-style picker candidate exact-SHA note — 2026-12-07
 - Final candidate SHA after picker implementation, focused date/time widget tests and documentation reconciliation: `74e4685c59c0920dbc4d39e881cbb26d896de473`.
 - The candidate has not yet produced a visible GitHub Actions run in the current check. Treat picker Quality/UI/Android acceptance as NOT VERIFIED until runs are available and inspected.
+
+
+## Arvin-style picker gate results — 2026-12-07
+- Exact source/test/evidence-harness SHA `28744f1676c608e76730ea79b62545ddfe8c444b`: Quality `47820857869` SUCCESS (Analyze clean; 266 tests passed); UI Evidence `47820857910` SUCCESS (artifact `16059673111`, six screenshots including new Jalali date and 24-hour time picker captures; visually reviewed).
+- Android Build `47820858053` was still in progress at checkpoint. No Android build pass is claimed yet.
+- Picker UI and tests are integrated into the canonical branch; physical-device acceptance remains outside this widget/UI evidence and is not claimed.

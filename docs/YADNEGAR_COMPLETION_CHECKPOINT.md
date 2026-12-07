@@ -885,3 +885,13 @@ Latest PR #302 head after integrating the build fixes:
 - Static source review confirms no `ArvinColors`, `PersianDateFormatter`, or Arvin-specific date conversion dependency remains in YadNegar picker source; the implementation uses `PersianDateTimeFormatter` and YadNegar Theme.
 - No new GitHub Actions run was returned for this SHA when checked. Therefore Quality, focused tests, UI Evidence and Android Build are NOT VERIFIED on this candidate. Do not treat source review or tests added as a passing run.
 - PR #339 remains the only integration path, OPEN / DRAFT / UNMERGED. No merge or release.
+
+
+## 30. Arvin-style picker exact-head gate results — 2026-12-07
+- Source/test/UI-evidence candidate SHA: `28744f1676c608e76730ea79b62545ddfe8c444b` on `canonical-development`.
+- Quality run `47820857869`: SUCCESS. Analyze: `No issues found`; full Flutter test suite: `266 tests passed`. This includes the focused Jalali date picker and 24-hour clock widget tests.
+- UI Evidence run `47820857910`: SUCCESS. Artifact `16059673111` contains six screenshots, including `yadnegar_arvin_date_picker.png` and `yadnegar_arvin_time_picker.png`. Both new picker screenshots were visually reviewed: RTL layout, Persian numerals, Jalali year/month/day controls, 24-hour dial and manual-entry affordance are visible without overflow in the 412×915 evidence viewport.
+- An earlier candidate (`859a36e...`) failed UI evidence due a `const TextStyle` using a runtime Theme color. Fixed in source before this candidate; current exact-head Analyze/Test and UI Evidence are green.
+- Android Build run `47820858053` was still RUNNING at checkpoint; job `146634679302` remained on `Build debug APK`. Do not claim Android build pass until its final status is fetched.
+- Current PR #339 head at candidate check: `28744f1676c608e76730ea79b62545ddfe8c444b`; base `bc97f20525d56dfadd5bb17914b728c11d3fdc30`; OPEN / DRAFT / UNMERGED.
+- No physical-device test, merge, production signing, tag or release occurred.
