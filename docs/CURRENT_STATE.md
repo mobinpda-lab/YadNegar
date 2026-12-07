@@ -611,3 +611,15 @@ Exact-HEAD CI, UI Evidence and Android Build must be checked for this final SHA 
 - Live branch/PR inventory: 219 branch refs total; 217 are noncanonical. 171 PRs total; exactly one is open (#339). Among noncanonical branch heads, 136 exactly match merged PR heads, 34 match closed-unmerged PR heads, and 48 have no exact PR-head match. These are provenance buckets only—not proof of ancestry or content equivalence. The connected GitHub tools expose no branch/ref deletion or ruleset-write operation; no refs were deleted, force-moved or falsely marked archived. Canonical-development is not protected by the currently observed main-only ruleset.
 - Active `main-protection` ruleset applies to `main` and enforces PRs, deletion blocking and non-fast-forward blocking; it does **not** require status checks. Issue #19 remains open. Production signing remains blocked by Owner-managed credentials in Issue #185. Physical-device acceptance remains outstanding. Full-app UI acceptance A-26 remains PARTIAL. Calendar Provider contract Issue #292 remains blocked until canonical Task eligibility is explicitly resolved.
 - No merge, tag, GitHub Release or publication was performed. PR #339 remains on hold pending remaining gates and Owner acceptance.
+
+
+## Checkpoint — 2026-12-07 09:42 UTC (12:12 Iran)
+
+- Latest product-code/test candidate: `3c583ca8df676f1cb1c1bf731b5f5d2368967e09`.
+- One coherent UI vertical slice was changed across subject detail, follow-up editor, subject edit form and the follow-up-flow widget test. Decorative Cards were replaced with simple padding/list rows and dividers; follow-up row identity key was retained. A regression assertion now verifies the focused follow-up BottomSheet has no Card widgets. No domain model, repository, schema or persistence logic changed.
+- Exact-candidate UI Evidence run `47792099133`: SUCCESS; screenshot artifact `yadnegar-ui-evidence` uploaded.
+- Exact-candidate CI run `47792099151`: IN PROGRESS; Analyze completed successfully; full Flutter Test step is running. No test count/pass claim for this candidate yet.
+- Exact-candidate Android Build run `47792099139`: IN PROGRESS; toolchain/dependency setup completed; debug APK build running. No artifact pass claim for this candidate yet.
+- Earlier source candidate `911f6d2...` has 264 Flutter tests passed, clean Analyze, dependency/security scan PASS, UI Evidence PASS and a successful debug APK artifact; its release-candidate build remains in progress. This older evidence does not replace validation of the current UI candidate.
+- Official route remains canonical-development → PR #339 → main. PR #339 is OPEN / DRAFT / UNMERGED. No merge, tag, release or publication.
+- Overall product remains NOT ACCEPTED / NOT RELEASE-READY pending exact-head CI/Android, physical-device acceptance, A-26 full-app UI acceptance, production signing (Issue #185), required-check enforcement (Issue #19), safe retirement of 217 noncanonical refs, Issue #292 Task-type mapping and Owner acceptance.

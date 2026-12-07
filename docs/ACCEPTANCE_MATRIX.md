@@ -161,3 +161,10 @@ Candidate source/test SHA: `911f6d2e41a6fad1d1e53e18fc62d7593eabae1d` (docs-only
 - A-26: PARTIAL — recent compact-list improvements are not full-app acceptance; dark/light, accessibility, narrow-screen and all screen-family evidence remain.
 - A-27: BLOCKED ON TYPE MAPPING — Issue #292 is approved, but current TimelineItemType has no Task type; no inferred calendar eligibility.
 - No overall ACCEPTED status; PR #339 remains Draft/open/unmerged.
+
+
+## Candidate 2026-12-07 — 3c583ca8df676f1cb1c1bf731b5f5d2368967e09
+- Subject → follow-up UI vertical slice: source and widget regression updated. UI Evidence #47792099133 PASS (artifact uploaded).
+- CI #47792099151: RUNNING; Analyze PASS, Flutter Test RUNNING. Do not mark A-17 PASS until complete.
+- Android #47792099139: RUNNING at debug APK build. Do not mark A-15 PASS until debug and release-candidate artifact verification complete.
+- No persistence/schema change. Full application A-26 remains PARTIAL; physical device and release gates remain separate.

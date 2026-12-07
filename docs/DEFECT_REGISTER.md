@@ -109,3 +109,10 @@ This is the only canonical defect/blocker register. Keep one row per independent
 - DEF-008 / A-27 remains APPROVED SCOPE / BLOCKED: TimelineItemType has no Task type; owner mapping decision is required before calendar sync implementation.
 - DEF-011 / A-20/A-22 remain NOT RELEASED / BLOCKED pending production signing, device acceptance, final manifest/approval and Owner acceptance.
 - Data core audit: Schema v11 single TimelineItem/JsonFileTimelineRepository; root subjects + FollowUps, optional Project/Category/Tag links; no independent Task entity or parallel store. Relationship, concurrent-write and fail-closed recovery protections are present in source and covered by automated tests.
+
+
+## 2026-12-07 candidate update — 3c583ca8df676f1cb1c1bf731b5f5d2368967e09
+- DEF-004 / A-26: PARTIAL. The subject detail, follow-up editor and subject edit forms received one consistent lower-noise UI slice; UI Evidence #47792099133 PASS. This is not full-app acceptance.
+- DEF-005 / A-16: BLOCKED pending physical-device acceptance.
+- Exact-head CI #47792099151: Analyze PASS; Flutter Test still RUNNING. Do not claim test suite passed.
+- Exact-head Android #47792099139: debug APK build RUNNING. No APK artifact verified yet.

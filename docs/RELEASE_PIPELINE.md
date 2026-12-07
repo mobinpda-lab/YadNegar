@@ -81,3 +81,10 @@ This is the only release pipeline. No alternate release branch or independent co
 - Production signing remains BLOCKED pending Owner-managed signing secrets (Issue #185). Never substitute debug signing or request secret material in chat.
 - Physical-device acceptance, A-26 full-app UI acceptance, branch/ref retirement, Issue #292 Task-type mapping and explicit Owner acceptance remain outstanding.
 - No merge, tag, GitHub Release, signing or publication performed. PR #339 remains Draft/open/unmerged.
+
+
+## 2026-12-07 candidate update — 3c583ca8df676f1cb1c1bf731b5f5d2368967e09
+- UI Evidence #47792099133 PASS.
+- CI #47792099151 remains in progress (Analyze PASS; tests running).
+- Android Build #47792099139 remains in progress at debug APK build.
+- No release authorization. PR #339 remains Draft/open/unmerged. Physical device, production signing, full-app UI acceptance, branch retirement, required status-check enforcement and Owner acceptance remain gates.
