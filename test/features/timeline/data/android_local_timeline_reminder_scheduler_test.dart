@@ -161,6 +161,26 @@ void main() {
     );
   });
 
+  test('does not cancel an existing reminder when direct rescheduling lacks timezone',
+      () async {
+    pending.add(stored(62, 'daily-direct', 'existing daily reminder'));
+
+    await expectLater(
+      scheduler().schedule(
+        item(
+          'daily-direct',
+          'replacement daily reminder',
+          recurrence: TimelineReminderRecurrence.daily,
+        ),
+      ),
+      throwsA(isA<StateError>()),
+    );
+
+    expect(pending.single['id'], 62);
+    expect(calls.where((call) => call.method == 'cancel'), isEmpty);
+    expect(calls.where((call) => call.method == 'zonedSchedule'), isEmpty);
+  });
+
   test('validates recurring timezone before mutating pending reminders',
       () async {
     pending.add(stored(61, 'existing', 'existing reminder'));
