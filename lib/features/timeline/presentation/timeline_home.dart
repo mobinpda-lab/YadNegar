@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
+import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
+import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
+import 'package:yadnegar/features/timeline/application/load_tracked_subjects.dart';
+import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/filter_timeline_by_date_range.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline.dart';
@@ -14,6 +18,7 @@ import 'package:yadnegar/features/timeline/presentation/timeline_item_type_prese
 import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_screen.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_snapshot_restore_action.dart';
+import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 
 typedef TimelineDateRangePicker = Future<DateTimeRange?> Function(
   BuildContext context,
@@ -85,6 +90,10 @@ class TimelineHome extends StatefulWidget {
     this.occurredAtPicker,
     this.reminderAtPicker,
     this.reminderScheduler,
+    this.loadTrackedSubjects,
+    this.loadFollowUps,
+    this.addFollowUp,
+    this.recordMedicationConsumption,
   });
 
   final QuickCapture quickCapture;
@@ -99,6 +108,10 @@ class TimelineHome extends StatefulWidget {
   final TimelineOccurredAtPicker? occurredAtPicker;
   final TimelineReminderAtPicker? reminderAtPicker;
   final TimelineReminderScheduler? reminderScheduler;
+  final LoadTrackedSubjects? loadTrackedSubjects;
+  final LoadTimelineFollowUps? loadFollowUps;
+  final AddTimelineFollowUp? addFollowUp;
+  final RecordMedicationConsumption? recordMedicationConsumption;
 
   @override
   State<TimelineHome> createState() => _TimelineHomeState();
@@ -108,6 +121,7 @@ class _TimelineHomeState extends State<TimelineHome> {
   final TextEditingController _searchController = TextEditingController();
 
   List<TimelineItem> _items = const <TimelineItem>[];
+  Map<String, TimelineItem> _subjectsById = const <String, TimelineItem>{};
   bool _isLoading = true;
   String? _errorMessage;
   String _query = '';
@@ -168,6 +182,8 @@ class _TimelineHomeState extends State<TimelineHome> {
     try {
       final searchTimeline = widget.searchTimeline;
       final dateFilter = widget.filterTimelineByDateRange;
+      final trackedSubjects = await widget.loadTrackedSubjects?.load() ??
+          const <TimelineItem>[];
       late final List<TimelineItem> items;
 
       if (_hasDateRange && dateFilter != null) {
@@ -199,6 +215,9 @@ class _TimelineHomeState extends State<TimelineHome> {
       }
       setState(() {
         _items = items;
+        _subjectsById = <String, TimelineItem>{
+          for (final subject in trackedSubjects) subject.id: subject,
+        };
         _isLoading = false;
       });
     } catch (_) {
@@ -603,6 +622,43 @@ class _TimelineHomeState extends State<TimelineHome> {
     }
   }
 
+  Future<void> _openTimelineItem(TimelineItem item) async {
+    final parentId = item.parentId;
+    if (parentId == null) {
+      await _openEdit(item);
+      return;
+    }
+
+    final subject = _subjectsById[parentId];
+    final loadFollowUps = widget.loadFollowUps;
+    final addFollowUp = widget.addFollowUp;
+    final editTimelineItem = widget.editTimelineItem;
+    if (subject == null ||
+        loadFollowUps == null ||
+        addFollowUp == null ||
+        editTimelineItem == null) {
+      _showMessage('موضوع اصلی این پیگیری در دسترس نیست. اطلاعات را دوباره بارگذاری کنید.');
+      await _reload();
+      return;
+    }
+
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => TrackedSubjectDetail(
+          subject: subject,
+          loadFollowUps: loadFollowUps,
+          addFollowUp: addFollowUp,
+          editTimelineItem: editTimelineItem,
+          reminderScheduler: widget.reminderScheduler,
+          recordMedicationConsumption: widget.recordMedicationConsumption,
+        ),
+      ),
+    );
+    if (mounted) {
+      await _reload();
+    }
+  }
+
   Future<void> _openEdit(TimelineItem item) async {
     final editTimelineItem = widget.editTimelineItem;
     if (editTimelineItem == null) {
@@ -935,7 +991,10 @@ class _TimelineHomeState extends State<TimelineHome> {
       isLoading: _isLoading,
       errorMessage: _errorMessage,
       onQuickCapture: _isLoading ? null : _openQuickCapture,
-      onItemTap: widget.editTimelineItem == null ? null : _openEdit,
+      onItemTap: widget.editTimelineItem == null ? null : _openTimelineItem,
+      subjectTitlesById: <String, String>{
+        for (final entry in _subjectsById.entries) entry.key: entry.value.text,
+      },
       searchController: widget.searchTimeline == null ? null : _searchController,
       selectedFilterType: _filterType,
       hasActiveSearch: _hasActiveSearch,
