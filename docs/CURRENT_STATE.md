@@ -539,3 +539,26 @@ Repository: mobinpda-lab/YadNegar — YadNegar only.
 7. Keep PR #339 Draft/open/unmerged until all required gates pass. No merge or release now.
 
 Current product state: the automated candidate is green and a release-mode APK candidate exists, but it is debug-key signed. Product-wide acceptance and production release remain blocked by physical-device, full-app UX, governance and signing gates.
+
+
+## Live continuation checkpoint — 2026-12-07 12:52 Iran time
+
+This section supersedes earlier live counts and run references above where they differ. Fresh GitHub reads were performed for this continuation.
+
+- `main`: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`.
+- `canonical-development`: `f2840dd60cb20177d92212066f6b9157f4fc526d`.
+- Official PR #339: OPEN, DRAFT, UNMERGED, base `main`, head `canonical-development`; `orchestrator:hold` remains. Compare is 227 commits ahead / 0 behind, 55 changed files.
+- Current exact-HEAD workflows on `f2840dd...`: Quality run #47787064331 SUCCESS (Analyze clean; dependency/security scan successful; **264 Flutter tests passed**); UI Evidence #47787064316 SUCCESS; Android Build #47787064334 SUCCESS. Android Build's five jobs all succeeded, including emulator startup/storage-recovery, readiness, release-draft and approval-evidence generation.
+- Android artifacts from run #47787064334: debug APK artifact `16044827397`; release-mode candidate artifact `16045965862`; emulator evidence `16046385267`; readiness `16046380806`; release draft `16045992762`; approval evidence `16044524231`. The candidate is not production-signed; successful generation of approval evidence is not permission to publish.
+- Physical-device acceptance remains BLOCKED/not evidenced. Full-app UI acceptance A-26 remains PARTIAL: shared theme migration and focused follow-up sheet exist, but UI Evidence does not yet cover every screen family, light/dark states, accessibility and narrow layouts.
+- Issue #19 remains open: main requires PRs, but platform-level required status-check enforcement is not verified; available connection has no ruleset write capability.
+- Issue #185 remains open: production signing secrets are Owner-managed; do not request or expose signing credentials.
+- No GitHub Release exists. No tag, merge, production signing, or publication was performed.
+- Branch inventory remains 219 refs total / 217 noncanonical at the last full inventory; safe retirement is incomplete and no branch deletion was attempted. Exact branch-head provenance is not a full ancestry/content audit.
+- Product decisions remain binding: TimeJot-inspired unified UI across the whole app; exactly three bottom destinations; Persian/Jalali presentation; Vazirmatn-only global font; one TimelineItem / JsonFileTimelineRepository data core; no parallel stores/schedulers; no native calendar auto-sync until Task eligibility is explicitly resolved under Issue #292.
+
+### Next execution order
+1. Continue the D-020/A-26 full-app UI audit and acceptance by screen family; add evidence for dark/light, accessibility and narrow layouts without duplicating theme/components.
+2. Complete real physical Android acceptance, especially notifications/reminders across restart, permission denial, restore and RTL.
+3. Keep production signing, required-check enforcement, branch retirement and calendar eligibility as explicit blockers; do not bypass them.
+4. Keep PR #339 Draft/open/hold until every required gate and Owner acceptance are satisfied.
