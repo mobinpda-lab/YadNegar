@@ -9,6 +9,31 @@ import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.d
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_edit_screen.dart';
 
 void main() {
+  testWidgets('detail keeps the subject title in the app bar without duplicating it in the summary', (tester) async {
+    final subject = _subject(description: 'شرح کوتاه');
+    final repository = _MemoryRepository(<TimelineItem>[subject]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectDetail(
+          subject: subject,
+          loadFollowUps: LoadTimelineFollowUps(repository: repository),
+          addFollowUp: AddTimelineFollowUp(
+            repository: repository,
+            clock: () => DateTime(2026, 8, 28, 12),
+            idGenerator: () => 'follow-up',
+          ),
+          editTimelineItem: EditTimelineItem(repository: repository),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
+    expect(find.text('پیگیری قرارداد'), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-description')), findsOneWidget);
+  });
+
   testWidgets('detail renders tracked-task description', (tester) async {
     final subject = _subject(description: 'خلاصه قرارداد و نکات تماس بعدی');
     final repository = _MemoryRepository(<TimelineItem>[subject]);
