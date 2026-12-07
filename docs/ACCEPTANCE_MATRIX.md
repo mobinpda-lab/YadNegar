@@ -113,3 +113,5 @@ The Home/navigation/filter changes passed on preceding candidate SHA `f311a42b8e
 
 
 | A-28 | Forward-schema preservation | If primary storage uses a schema newer than this app supports and an older backup exists, the app must fail closed without replacing, deleting or mutating either snapshot; compatible version must be able to reopen the preserved primary | RUNNING / EXACT-HEAD VALIDATION PENDING | Regression added in test/features/timeline/data/json_file_timeline_repository_test.dart; fix at 6781e8330565ebc5664d1ae3b790533e437d7ae9, test at e10cc01441fe76c0304d7f18f606477a39bd8c8b. Require exact-head Quality PASS and inspect persisted primary/backup preservation assertion. |
+
+| A-28 extension | Staged forward-schema preservation | When primary is missing but .tmp contains a newer unsupported schema and .bak contains an older valid schema, recovery must fail closed and preserve the staged and backup files byte-for-byte | IMPLEMENTED / EXACT-HEAD TEST PENDING | Regression in test/features/timeline/data/json_file_timeline_repository_test.dart; source ceca5622d6138c12ae052078ad66293c0256e823, test 986eeb2dadd75366f9f5e32e402d169709ac3761. |

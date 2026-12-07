@@ -402,3 +402,10 @@ Use the live PR #339 head as the canonical SHA after this checkpoint documentati
 - No main merge, tag or release performed. Branch hygiene remains 217 noncanonical refs pending provenance review; only PR #339 remains open.
 
 **Checkpoint: FORWARD-SCHEMA DOWNGRADE ROOT CAUSE FIXED IN SOURCE + REGRESSION ADDED; EXACT-HEAD VALIDATION RUNNING; MERGE/RELEASE BLOCKED.**
+
+
+## Recovery path extension — staged snapshot downgrade prevention — 2026-12-07
+- A second instance of the same root defect was found in _recoverMissingPrimary(): if the primary file was absent, an unsupported newer schema in .tmp was caught as FormatException, deleted, and replaced by an older .bak.
+- Fixed with a dedicated UnsupportedTimelineStorageSchemaException rethrow before the generic invalid-stage cleanup. Both the staged newer snapshot and older backup are preserved; recovery fails closed.
+- Source commit: ceca5622d6138c12ae052078ad66293c0256e823. Regression test commit/current code-test SHA: 986eeb2dadd75366f9f5e32e402d169709ac3761.
+- A-28 and DEF-021 now cover both unsupported primary and unsupported staged snapshots. Exact-head validation required on the current source/test SHA.
