@@ -107,3 +107,6 @@ The Home/navigation/filter changes passed on preceding candidate SHA `f311a42b8e
 - A-05 historical candidate PASS is no longer treated as current-head acceptance. A-06 and A-25 remain PARTIAL/RUNNING pending full test completion. A-15 and A-18 are PASS on the exact candidate SHA only. A-17 is RUNNING.
 - No acceptance is inferred for migration/restore, physical-device UAT, production signing, release or Owner acceptance from these three workflows alone.
 - The documentation reconciliation itself creates a new commit SHA; re-check the branch head and run list after commit. No merge or release is authorized by this checkpoint.
+
+
+| A-27 | Native Android Calendar Provider sync | Only explicitly eligible canonical Task items sync to the user-selected destination; one auto-sync toggle; stable mapping; idempotent create/update/delete; manual actions share the same adapter; permission/no-destination handling; restart/restore and real-device proof | APPROVED SCOPE / BLOCKED ON TYPE MAPPING | Issue #292 is the approved contract. Current `TimelineItemType` is note/event/call/idea/activity and has no Task type. Owner mapping decision is required before implementation; do not infer eligibility or create a parallel Task/calendar store. |

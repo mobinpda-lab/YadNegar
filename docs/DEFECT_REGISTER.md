@@ -11,7 +11,7 @@ This is the only canonical defect/blocker register. Keep one row per independent
 | DEF-005 | P1 | Notifications | Reminder/medication reminder physical-device restart and restore acceptance incomplete | Issues #224 and prior reminder contracts; no fresh physical-device proof in this audit | OPEN / NOT VERIFIED | Device test scheduling, restart, permission denial, recurrence, restore reconciliation, duplicate prevention, durable history |
 | DEF-006 | P1 | Android release | Production signing credentials not confirmed | Issue #185 open | BLOCKED / OWNER ACTION | Owner configures signing material in GitHub Secrets; no secrets pasted into chat |
 | DEF-007 | P1 | Release governance | Required status checks not platform-enforced in main ruleset | Issue #19 open; repository ruleset/write capability must be rechecked | OPEN / PLATFORM GAP | Required checks enforced by ruleset, or documented verified alternative with explicit risk acceptance |
-| DEF-008 | P2 | Calendar | Native Android calendar sync not verified | Issue #292 open; previous audit found no integration/manifest permissions | NEEDS OWNER DECISION / NOT IMPLEMENTED | Product scope decision, privacy/permission contract, sync direction, conflict/deletion behavior, then implementation and tests |
+| DEF-008 | P1 | Calendar | Owner-approved native Android calendar sync is not implemented; canonical Task eligibility is undefined | Issue #292 contains the approved destination, auto-sync toggle, idempotent create/update/delete, stable mapping and manual-action contract. Source `TimelineItemType` currently defines note/event/call/idea/activity; no Task type exists. | APPROVED SCOPE / BLOCKED ON CANONICAL TYPE MAPPING | Owner confirms which existing TimelineItem types are eligible; then implement one shared Calendar Provider adapter/mapping, permission and missing-destination states, duplicate prevention, edit/delete semantics, backup/restart behavior, automated tests and real-device acceptance. No parallel store/engine. |
 | DEF-009 | P2 | Attachments | Per-entry photos/attachments not supported in confirmed canonical model | TimeJot adaptation matrix | FUTURE SCOPE | Approved attachment model, storage limits, backup/export policy, migration and tests |
 | DEF-010 | P2 | Measurements | Typed numeric variables and charts not supported in confirmed canonical model | TimeJot adaptation matrix | FUTURE SCOPE | Approved typed-variable schema, units, validation, history and aggregation semantics |
 | DEF-011 | P1 | Delivery | No verified official production release in current audit | Release blockers #185/#19; release API not yet checked in this checkpoint | NOT VERIFIED | Production signed artifact, provenance, checksum, release manifest, GitHub Release and rollback monitoring evidence |
@@ -37,7 +37,7 @@ This is the only canonical defect/blocker register. Keep one row per independent
 - DEF-002: test/** Android workflow path filter incorporated in canonical-development; exact SHA Android workflow validation is running.
 - DEF-015: RESOLVED — both staging PRs closed; only official PR #339 remains open.
 - DEF-014: OPEN — branch cleanup and provenance audit remain incomplete.
-- DEF-005, DEF-006, DEF-007, DEF-008, DEF-011: remain open/blocked as described above.
+- DEF-005, DEF-006, DEF-007, DEF-008, DEF-011: remain open/blocked as described above; DEF-008 scope is approved but implementation is blocked on the canonical Task mapping.
 
 
 ## Data-integrity execution — concurrent repository access

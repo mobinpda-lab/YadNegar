@@ -83,7 +83,7 @@ Older docs that require four bottom tabs or a separate Calendar destination are 
 
 ## 8. Scope boundaries
 Confirmed current model does not provide per-entry photo attachments or typed user-defined numeric variables. These are future scope and require explicit product/data decisions, schema design, migration and acceptance before implementation. Do not simulate them with free text.
-Native Android calendar read/write synchronization is not verified as implemented. Issue #292 remains a separate unresolved product request; no calendar events are created automatically and no permission is requested unless the Owner approves the feature contract.
+Issue #292 is an approved product contract for native Android Calendar Provider synchronization: user-selected destination, one auto-sync setting, stable item↔event mapping, idempotent create/update/delete, and shared manual/automatic behavior. It is not implemented yet. Before coding, resolve which existing `TimelineItemType` values count as canonical Tasks (the current enum has note/event/call/idea/activity and no Task type). Do not sync every subject/follow-up by assumption and do not create a parallel calendar store/engine. Permission and missing-destination states plus real-device acceptance are required.
 Android widget/notification behavior must not be declared accepted without real-device evidence.
 
 ## 9. Development and integration law
