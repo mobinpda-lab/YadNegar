@@ -647,3 +647,13 @@ Exact-HEAD CI, UI Evidence and Android Build must be checked for this final SHA 
 - The validated change in `08f1db5...` restores the stable follow-up row key to the Padding ancestor. This resolves the prior widget-test regression without changing domain, repository, schema or persistence behavior.
 - Next product work: finish full-app UI acceptance A-26 (all screen families, light/dark, accessibility and narrow widths), then verify the remaining product/data contracts against current source and tests. Do not re-open already-green CI/Android gates without a source change.
 - Remaining blockers: physical-device acceptance; production signing (Issue #185); required-check enforcement (Issue #19); safe retirement of noncanonical branch refs; canonical calendar eligibility/type decision (Issue #292); full-app UI acceptance and Owner acceptance.
+
+## Shared UI convergence — 2026-12-07 10:00 UTC
+
+- UI source/test candidate: `d42656aedc6de57053e0bfdb274f80ddcded5405`.
+- Timeline rows now use plain ListTile rows with restrained dividers instead of individual Cards; the stable `timeline-item-<id>` key remains on the interactive row.
+- Subject Home bottom navigation now inherits the shared app NavigationBar theme; the duplicate feature-local NavigationBarTheme override was removed. Existing three destinations, safe-area reservation, scroll hide/show behavior and navigation callbacks are preserved.
+- Regression guard added to the global Timeline vertical-slice test: the keyed row must not contain a Card and remains discoverable/tappable.
+- Exact-head workflows triggered on `d42656a...`: Quality `47797230731`, UI Evidence `47797230668`, Android Build `47797230669`. All were IN_PROGRESS at this checkpoint; no test/build pass is claimed yet.
+- Prior exact-head validation `08f1db5...` remains green (264 tests, UI Evidence, Android Build and emulator recovery), but it does not validate this new UI change.
+- Next: wait for all three exact-head workflows; if any fail, inspect logs and fix the root cause without weakening tests. Then continue the full-app UI inventory against the approved design-system acceptance criteria.
