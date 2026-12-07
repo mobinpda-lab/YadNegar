@@ -92,7 +92,34 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
     await _reload();
   }
 
+  Future<bool> _confirmDelete(String title) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('تأیید حذف'),
+        content: Text('«$title» حذف شود؟ این کار قابل بازگشت نیست.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('انصراف'),
+          ),
+          FilledButton(
+            key: const Key('taxonomy-delete-confirm'),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(dialogContext).colorScheme.error,
+              foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('حذف'),
+          ),
+        ],
+      ),
+    );
+    return confirmed ?? false;
+  }
+
   Future<void> _deleteCategory(YadNegarCategory value) async {
+    if (!await _confirmDelete(value.title)) return;
     try {
       await widget.manageTaxonomy.deleteCategory(value.id);
       await _reload();
@@ -102,6 +129,7 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
   }
 
   Future<void> _deleteTag(YadNegarTag value) async {
+    if (!await _confirmDelete(value.title)) return;
     try {
       await widget.manageTaxonomy.deleteTag(value.id);
       await _reload();
@@ -122,11 +150,31 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
               children: [
                 _header('دسته‌بندی‌ها', 'هر کار حداکثر یک دسته‌بندی دارد', () => _category()),
                 if (_categories.isEmpty) const _Empty('هنوز دسته‌بندی ساخته نشده است.'),
-                for (final value in _categories) _row(value.title, value.colorValue, () => _category(value), () => _deleteCategory(value)),
-                const SizedBox(height: 24),
+                for (var index = 0; index < _categories.length; index++) ...[
+                  _row(
+                    key: Key('category-row-${_categories[index].id}'),
+                    title: _categories[index].title,
+                    color: _categories[index].colorValue,
+                    edit: () => _category(_categories[index]),
+                    delete: () => _deleteCategory(_categories[index]),
+                  ),
+                  if (index < _categories.length - 1)
+                    const Divider(height: 1, indent: 20, endIndent: 20),
+                ],
+                const SizedBox(height: 28),
                 _header('تگ‌ها', 'هر کار می‌تواند چند تگ داشته باشد', () => _tag()),
                 if (_tags.isEmpty) const _Empty('هنوز تگی ساخته نشده است.'),
-                for (final value in _tags) _row(value.title, value.colorValue, () => _tag(value), () => _deleteTag(value)),
+                for (var index = 0; index < _tags.length; index++) ...[
+                  _row(
+                    key: Key('tag-row-${_tags[index].id}'),
+                    title: _tags[index].title,
+                    color: _tags[index].colorValue,
+                    edit: () => _tag(_tags[index]),
+                    delete: () => _deleteTag(_tags[index]),
+                  ),
+                  if (index < _tags.length - 1)
+                    const Divider(height: 1, indent: 20, endIndent: 20),
+                ],
               ],
             ),
     );
@@ -140,14 +188,34 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
         ]),
       );
 
-  Widget _row(String title, int color, VoidCallback edit, VoidCallback delete) => Card(
-        child: ListTile(
-          leading: CircleAvatar(backgroundColor: Color(color), radius: 9),
-          title: Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-          trailing: PopupMenuButton<String>(
-            onSelected: (value) => value == 'edit' ? edit() : delete(),
-            itemBuilder: (_) => const [PopupMenuItem(value: 'edit', child: Text('ویرایش')), PopupMenuItem(value: 'delete', child: Text('حذف'))],
-          ),
+  Widget _row({
+    required Key key,
+    required String title,
+    required int color,
+    required VoidCallback edit,
+    required VoidCallback delete,
+  }) =>
+      ListTile(
+        key: key,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+        leading: Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(color: Color(color), shape: BoxShape.circle),
+        ),
+        title: Text(
+          title,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+        ),
+        trailing: PopupMenuButton<String>(
+          tooltip: 'عملیات $title',
+          onSelected: (value) => value == 'edit' ? edit() : delete(),
+          itemBuilder: (_) => const [
+            PopupMenuItem(value: 'edit', child: Text('ویرایش')),
+            PopupMenuItem(value: 'delete', child: Text('حذف')),
+          ],
         ),
       );
 }
