@@ -74,7 +74,7 @@ class _UniversalArvinTimePickerDialogState
   String get _clockText =>
       '${_hour.toString().padLeft(2, '0')}:${_minute.toString().padLeft(2, '0')}';
 
-  String get _persianClockText => formatter.persianDigits(_clockText);
+  String get _persianClockText => widget.formatter.persianDigits(_clockText);
 
   int? _readDigits(String value) {
     final normalized = value
