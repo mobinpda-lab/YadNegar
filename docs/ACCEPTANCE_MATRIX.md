@@ -1,5 +1,5 @@
-# YadNegar — Unified Acceptance Matrix
-Version: 1.0 | Date: 2026-12-06
+# YadNegar — Unified Acceptan| A-05 | Events Home UX | Minimal TimeJot-inspired list, search, capture, no-date subjects visible, Persian navigation and menu-based filters | PARTIAL — HISTORICAL CANDIDATE PASS | Previous PASS on `8c3fb60...` / Quality #849 and UI #305 is not current-head acceptance. Re-run Home-specific regression and full screen/state acceptance on the current can| A-06 | Global Timeline | Cross-subject chronological feed, newest first, parent subject context, tap opens owning history | PARTIAL — IMPLEMENTED, FULL ACCEPTANCE PENDING | Parent context and follow-up navigation are implemented with regression coverage. Quality run `47751318066` on `242719a...` was still running at checkpoint; inspect full test result before promotion| A-15 | Android build | Debug APK build and artifact verified for exact SHA | PASS ON `242719a...` | Android Build run `47751318040`: SUCCESS on exact SHA `242719a08f9ae5a88f5402b7c9ef272e8376c0cc`; Android build and artifact verification passed. Debug-key candidate only; not production-sign| A-17 | CI Quality | Analyze, full Flutter tests, dependency/security checks on exact SHA | RUNNING ON `242719a...` | Quality run `47751318066`: dependency/security scan and Analyze PASS; full Flutter Test still RUNNING at checkpoint. Do not mark PASS un| A-18 | UI Evidence | Screenshot/widget evidence for exact SHA | PASS ON `242719a...` | UI Evidence run `47751318054`: SUCCESS on| A-25 | Concurrent storage transactions | Concurrent reads/writes and multi-step updates from multiple repository instances sharing one file must not lose updates or history events | RUNNING ON `242719a...` | Regression tests are included in the current candidate; full Flutter Test is still running in Quality run `47751318066`. Mark PASS only after exact-head test completion. |
+Version: 1.1 | Date: 2026-12-07
 This is the only acceptance checklist. Every row must refer to one exact candidate SHA. Status options: NOT RUN, RUNNING, PASS, FAIL, BLOCKED, NOT APPLICABLE (with reason). No overall ACCEPTED status while any required row is not PASS.
 
 | ID | Gate | Acceptance evidence required | Current status | Evidence / next action |
@@ -98,3 +98,12 @@ The Home/navigation/filter changes passed on preceding candidate SHA `f311a42b8e
 - UI Evidence #371 / run `47719941829`: SUCCESS.
 - Android Build #557 / run `47719941755`: SUCCESS; all Android build, artifact verification, emulator recovery and release evidence jobs passed.
 - DEF-020 narrow defect is RESOLVED by automated evidence. A-26 remains PARTIAL / NOT ACCEPTED because the complete screen-family migration, accessibility, light/dark and physical-device UI acceptance are not complete. Emulator evidence is not physical-device acceptance.
+
+
+## Current canonical checkpoint — 2026-12-07
+- Canonical source/test SHA: `242719a08f9ae5a88f5402b7c9ef272e8376c0cc`; main SHA: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`; official PR #339 remains Draft/open/unmerged.
+- Exact-head UI Evidence #47751318054: PASS. Android Build #47751318040: PASS, including emulator smoke/recovery and release evidence jobs; artifact is debug-key signed and does not satisfy production signing or physical-device acceptance.
+- Exact-head Quality #47751318066: RUNNING; Analyze and dependency/security checks passed; full Flutter tests had not completed at checkpoint.
+- A-05 historical candidate PASS is no longer treated as current-head acceptance. A-06 and A-25 remain PARTIAL/RUNNING pending full test completion. A-15 and A-18 are PASS on the exact candidate SHA only. A-17 is RUNNING.
+- No acceptance is inferred for migration/restore, physical-device UAT, production signing, release or Owner acceptance from these three workflows alone.
+- The documentation reconciliation itself creates a new commit SHA; re-check the branch head and run list after commit. No merge or release is authorized by this checkpoint.

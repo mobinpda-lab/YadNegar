@@ -399,7 +399,6 @@ Latest PR #302 head after integrating the build fixes:
 - PR #302 remains open/unmerged. Main unchanged. No release.
 - Next: collect all three exact-head gate results; if CI passes, continue auditing legacy schema migration and repository recovery edge cases without changing production data semantics.
 
-
 ## 34. Current gate poll — 2026-12-04 18:18 UTC
 - Current PR #302 head remains `30b001cde57147229ad09e85dac6fd50b3db7283`.
 - UI Evidence #186 / run `47392800102`: SUCCESS on exact head.
@@ -816,3 +815,36 @@ Latest PR #302 head after integrating the build fixes:
 - اقدام بعدی: اجرای CI دقیق روی شاخه آزمون cipher؛ پس از موفقیت، PR کوچک مستقل بساز و PR #278 را به‌عنوان superseded ببند. PR #278 پیش از آن merge نمی‌شود.
 - Schema همچنان v11؛ Timeline و JsonFileTimelineRepository منبع واحد داده‌اند. تاریخچه مصرف دارو در همان aggregate است.
 - GitHub Release هنوز وجود ندارد؛ Production signing issue #185 باز است؛ UAT روی گوشی واقعی و آزمون اعلان پس از Restart هنوز اثبات نشده‌اند.
+
+## 26. Canonical documentation reconciliation — 2026-12-07
+
+### Verified repository checkpoint
+- Repository: `mobinpda-lab/YadNegar`; canonical branch: `canonical-development`; official integration PR: #339 → `main`.
+- Main SHA at reconciliation: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`.
+- Canonical source/test SHA before this documentation-only commit: `242719a08f9ae5a88f5402b7c9ef272e8376c0cc`.
+- PR #339 is OPEN / DRAFT / UNMERGED; head matches canonical-development; base is main. PR metadata reports 192 commits ahead / 0 behind at this checkpoint. No merge or release performed.
+- Only one official PR is open (#339). Noncanonical branch refs still require a provenance/content audit; do not bulk-delete.
+
+### Exact-SHA validation (source/test SHA above)
+- UI Evidence run `47751318054`: SUCCESS.
+- Android Build run `47751318040`: SUCCESS. Jobs succeeded for Android build, emulator smoke/recovery, release-readiness evidence, release-draft evidence and release-approval evidence. The APK is a debug-key candidate; this is not production signing or an actual release approval.
+- Quality/CI run `47751318066`: IN PROGRESS at checkpoint. Dependency resolution, credential guard, vulnerability scan and Analyze succeeded; full Flutter Test was still running. No full Quality PASS is claimed.
+- The test-only correction in `242719a08f9ae5a88f5402b7c9ef272e8376c0cc` replaces the deadlocking `pumpAndSettle()` in the global Timeline navigation test with the existing bounded async-aware visibility wait. No production code, schema, persisted data or repository behavior changed in that correction.
+- These workflow results are bound to `242719a08f9ae5a88f5402b7c9ef272e8376c0cc`. The documentation reconciliation creates a new SHA; any subsequent acceptance/merge decision must use exact-head runs for the new SHA, not carry forward stale evidence.
+
+### Canonical product/data facts retained
+- Schema version: v11. One canonical `TimelineItem` / `JsonFileTimelineRepository` data core; root subjects and child follow-ups are related through `parentId`.
+- Project, Category and Tag remain metadata records in the same repository with optional validated subject references.
+- Reminder scheduling remains separate from `nextActionAt`; medication consumption history is stored as `MedicationConsumptionRecord` in the canonical Timeline aggregate. No parallel medication store or scheduler is approved.
+- Attachments/photos and typed numeric variables remain NOT IMPLEMENTED / decision-gated. Native Android calendar synchronization remains BLOCKED pending explicit owner decision.
+
+### Acceptance status reconciliation
+- UI Evidence is PASS only for the exact source/test SHA above; Android Build is PASS only for that SHA and remains a debug/emulator candidate, not physical-device acceptance.
+- Full Quality is RUNNING, not PASS. The complete migration/restore acceptance, full-app TimeJot UI acceptance and physical-device acceptance remain incomplete.
+- Release blockers remain: production signing (Issue #185), required-check enforcement (Issue #19), physical-device UAT, safe branch-ref retirement audit, post-main proof and explicit final owner acceptance.
+- PR #339 remains Draft/open/unmerged. No GitHub Release exists and no production-signed artifact is claimed.
+
+### Next action
+1. Finish and inspect Quality run `47751318066`; if it fails, fix the root cause without weakening tests.
+2. Reconcile this documentation commit against the resulting new canonical SHA and rerun required exact-head gates if triggered.
+3. Continue the highest-risk remaining acceptance work: migration/Backup/Restore and relationship preservation, then daily-use UI/device acceptance and production release prerequisites.
