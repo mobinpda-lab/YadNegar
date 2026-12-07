@@ -194,31 +194,37 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                       key: const Key('tracked-subject-edit-next-action-value'),
                     ),
                     const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
+                    Row(
                       children: [
-                        OutlinedButton.icon(
-                          key: const Key('tracked-subject-edit-next-action-date'),
-                          onPressed: _pickNextActionDate,
-                          icon: const Icon(Icons.calendar_month_outlined),
-                          label: const Text('تاریخ'),
-                        ),
-                        OutlinedButton.icon(
-                          key: const Key('tracked-subject-edit-next-action-time'),
-                          onPressed: _pickNextActionTime,
-                          icon: const Icon(Icons.schedule_outlined),
-                          label: const Text('ساعت'),
-                        ),
-                        if (_nextActionAt != null)
-                          TextButton.icon(
-                            key: const Key('tracked-subject-edit-next-action-clear'),
-                            onPressed: () => setState(() => _nextActionAt = null),
-                            icon: const Icon(Icons.close),
-                            label: const Text('پاک کردن'),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            key: const Key('tracked-subject-edit-next-action-date'),
+                            onPressed: _pickNextActionDate,
+                            icon: const Icon(Icons.calendar_month_outlined),
+                            label: const Text('تاریخ'),
                           ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            key: const Key('tracked-subject-edit-next-action-time'),
+                            onPressed: _pickNextActionTime,
+                            icon: const Icon(Icons.schedule_outlined),
+                            label: const Text('ساعت'),
+                          ),
+                        ),
                       ],
                     ),
+                    if (_nextActionAt != null)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          key: const Key('tracked-subject-edit-next-action-clear'),
+                          onPressed: () => setState(() => _nextActionAt = null),
+                          icon: const Icon(Icons.close),
+                          label: const Text('پاک کردن'),
+                        ),
+                      ),
                   ],
                 ),
               ),
