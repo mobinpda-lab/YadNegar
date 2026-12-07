@@ -377,7 +377,7 @@ Use the live PR #339 head as the canonical SHA after this checkpoint documentati
 - Root cause: subject title was rendered both in the AppBar and again as the first heading inside the summary card. This duplicated the primary information and weakened the compact, content-first D-020 hierarchy.
 - Fix: keep the canonical subject title in the AppBar; summary surface now starts with the optional description and the next-action/reminder metadata. No data, navigation, history, or persistence behavior changed.
 - Regression test added in `tracked_subject_description_ui_test.dart`: title appears once in the detail screen while description remains visible.
-- Latest code/test candidate: `f0ed0ac7fa20abaf503992c4743b5a4845296ece`. Exact-head CI #? / UI Evidence #? / Android Build #? are running; update with final run IDs and outcomes before acceptance.
+- Latest code/test candidate: `f0ed0ac7fa20abaf503992c4743b5a4845296ece`. Exact-source candidate workflows: UI Evidence #370 / run `47719799027` SUCCESS on `f0ed0ac7fa20abaf503992c4743b5a4845296ece`; Quality #? / run `47719799066` was interrupted during dependency scanning before Analyze/Test; Android Build #? / run `47719799062` was still running at checkpoint. These are not yet a complete green gate. Re-run/complete Quality and Android on this exact source SHA before accepting DEF-020.
 - Previous source commit `30f04ce680ba81eac72562006920c93ea2a07d7e` passed Quality #911, UI Evidence #367 and Android Build #553, including emulator storage recovery smoke. Those results do not validate this new subject-detail change.
 - PR #339 remains Draft/open/unmerged. No merge or release.
 
