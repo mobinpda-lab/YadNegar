@@ -666,3 +666,17 @@ Exact-HEAD CI, UI Evidence and Android Build must be checked for this final SHA 
 - The audit records a prioritized full-app implementation sequence and separates observed source facts from proposed visual refinements. It introduces no data/schema changes and does not change product scope or authorize merge/release.
 - Exact SHA `690d89d...` workflows: Quality `47797403985` SUCCESS; UI Evidence `47797403916` SUCCESS; Android Build `47797404070` SUCCESS including emulator smoke/recovery. These runs validate that candidate only; the new documentation commit does not change application source.
 - PR #339 remains Draft/open/unmerged with hold. Full-app UI acceptance, physical-device acceptance, signing, required-check enforcement, branch retirement and Owner acceptance remain outstanding.
+
+
+## Master remaining-work reconciliation — 2026-12-07 10:58 UTC
+
+- Durable execution register created: [YADNEGAR_MASTER_REMAINING_WORK.md](YADNEGAR_MASTER_REMAINING_WORK.md). It is the continuation entry point after conversation/account changes and lists remaining work, priority, acceptance gates, and anti-rework rules.
+- Audited exact current product/test SHA: `11f6bdcb17b38132f882a2d25fae8e64b6cd229f`.
+- Exact-head Quality run `47802968041`: SUCCESS; 264 Flutter tests passed, Analyze and dependency/security checks passed.
+- Exact-head UI Evidence run `47802967645`: SUCCESS; artifact `16051098249`. Screenshot review found Material/icon glyphs displayed as empty squares on Home and calendar. This is a visible UI defect despite workflow success.
+- Exact-head Android Build run `47802967514`: SUCCESS; debug APK artifact `16051378232`, release-candidate artifact `16051408837`; emulator smoke/recovery job `146577624626` SUCCESS.
+- Release approval job `146578939062` generated an explicit BLOCKED decision: `production_signing=blocked`, `approval_state=blocked-production-signing`, debug-key release candidate is not production-signed, `mutation_performed=none`. No tag, release, signing mutation or publication.
+- New defect Issue #398 records the empty-square icon rendering and its required root-cause investigation, fix, regression test and exact-head validation.
+- PR #339 remains the sole official integration route, OPEN / DRAFT / UNMERGED, head `11f6bdcb...`, base main `bc97f205...`. No merge.
+- Product status remains NOT ACCEPTED / RELEASE BLOCKED. Full-app UI acceptance A-26, real-device acceptance A-16, medication notification/restart/restore acceptance #224, production signing #185, required-check enforcement #19, calendar type mapping #292, safe audit/retirement of 217 noncanonical refs, and explicit Owner acceptance remain outstanding.
+- The previous acceptance/current-state documents contained stale checkpoint statuses; the master register explicitly supersedes their older continuation snapshots while preserving historical evidence. Exact-SHA rules remain mandatory.
