@@ -295,3 +295,31 @@ Source commits in the same canonical branch: `2a465edf3d39d96d84516e63db368ffc4d
 
 ### ضدفراموشی
 با «ادامه یادنگار»، اول همین بخش و اسناد Canonical را بخوان، سپس head زنده GitHub و workflowها را تازه‌سازی کن؛ از روی snapshot قدیمی کدنویسی نکن. هیچ branch/PR موازی نساز، هیچ کار deferred را وارد scope نکن و گزارش را فقط بر اساس شواهد تازه بنویس.
+
+
+## آخرین ممیزی اجرایی و بازبینی واقعی UI — 2026-12-07
+
+### وضعیت معتبر جدید
+- PR #339 همچنان تنها PR ادغام، OPEN / DRAFT / UNMERGED.
+- آخرین head هنگام این ثبت: `2ee4f0a7233445f42c85dbe0e30abb07f50141f2`؛ commitهای اخیر مستنداتی هستند.
+- آخرین candidate سورس/آزمون که UI و Quality آن بررسی شده: `87b0dee71e6dcc6eb35a1e826bf5a3cbd8da882f`.
+- Quality run `47884823881` روی candidate `87b0dee...`: SUCCESS.
+- UI Evidence run `47884823802`: SUCCESS؛ artifact `16090360069` دریافت و هر ۸ تصویر آن بازبینی شد.
+- Android Build run `47884824363` روی `87b0dee...` در آخرین بررسی هنوز در حال اجرا بود.
+- به‌دلیل تغییرات مستنداتی بعدی، سه workflow تازه روی head `2ee4f0a...` آغاز شده‌اند: UI Evidence `47885600326`، Quality `47885600357`، Android Build `47885600339`. همگی در مرحله آماده‌سازی Flutter بودند؛ نتیجه نهایی باید جداگانه poll شود.
+
+### نتیجه بصری تازه
+- هشت تصویر بررسی‌شده: Home، Subject Detail، latest-follow-up card، Timeline، Follow-up editor، Jalali calendar، Arvin date picker و 24-hour time picker.
+- موارد مثبت: Vazirmatn/RTL، ناوبری سه‌گانه، ساختار تاریخچه و اقدام بعدی، Dialog جمع‌وجور پیگیری با تاریخ و ساعت کنار هم و کنترل‌های یادآور.
+- defect بصری مشترک: outline مشکی ضخیم روی FAB در Home و Subject Detail و quick-capture در Timeline. کد هر سه از FloatingActionButton استاندارد استفاده می‌کند و theme مشترک floatingActionButtonTheme سفارشی ندارد. علت هنوز ثابت نشده؛ focus/highlight و رندر Android را بررسی کن و focus accessibility را کورکورانه حذف نکن.
+- حاشیه مشکی اطراف بعضی dialog/picker captures احتمالاً مربوط به crop/alpha شواهد است؛ آن را به‌عنوان پس‌زمینه واقعی محصول فرض نکن.
+- A-26 همچنان PARTIAL / NOT ACCEPTED؛ این artifact فقط چند نمونه را پوشش می‌دهد.
+
+### ادامه اجرایی
+1. Poll سه workflow جدید روی head `2ee4f0a...` تا terminal result و بررسی artifactها.
+2. ریشه‌یابی FAB outline با یک آزمون تفکیکی focus/highlight در harness و مقایسه capture؛ سپس فقط در صورت اثبات علت، اصلاح کوچک و مشترک با regression test.
+3. توسعه و بازبینی باقیمانده A-26 در دسته‌های صفحه‌ای، نه فقط تولید golden.
+4. سپس A-16 و Issue #224 روی گوشی واقعی؛ Issue #19 و #185 نیازمند اقدام مدیر/مالک.
+5. Issue #398 بسته است؛ D-024 همچنان Android Calendar Sync را از فاز جاری خارج می‌کند.
+
+این بخش snapshot قبلی P0 را به‌روز می‌کند؛ هر SHA و run قدیمی‌تر صرفاً تاریخچه است و وضعیت زنده نیست.
