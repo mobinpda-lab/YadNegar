@@ -51,86 +51,8 @@ class _MemoryTimelineRepository implements TimelineRepository {
       items[index] = item;
     }
   }
-  testWidgets('render Arvin-inspired Jalali date picker evidence', (tester) async {
-    tester.view.physicalSize = const Size(412, 915);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: YadNegarTheme.light(),
-        home: Builder(
-          builder: (context) => Directionality(
-            textDirection: TextDirection.rtl,
-            child: Scaffold(
-              body: Center(
-                child: FilledButton(
-                  onPressed: () => showYadNegarPersianDatePicker(
-                    context: context,
-                    initialDate: DateTime(2026, 8, 28, 14, 30),
-                    firstDate: DateTime(2020, 1, 1),
-                    lastDate: DateTime(2030, 12, 31),
-                    helpText: 'انتخاب تاریخ پیگیری',
-                  ),
-                  child: const Text('انتخاب تاریخ'),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    await tester.tap(find.text('انتخاب تاریخ'));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('jalali-calendar-dialog')), findsOneWidget);
-    await expectLater(
-      find.byKey(const Key('jalali-calendar-dialog')),
-      matchesGoldenFile('goldens/yadnegar_arvin_date_picker.png'),
-    );
-  });
-
-  testWidgets('render Arvin-inspired 24-hour clock picker evidence', (tester) async {
-    tester.view.physicalSize = const Size(412, 915);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: YadNegarTheme.light(),
-        home: Builder(
-          builder: (context) => Directionality(
-            textDirection: TextDirection.rtl,
-            child: Scaffold(
-              body: Center(
-                child: FilledButton(
-                  onPressed: () => showYadNegarPersianTimePicker(
-                    context: context,
-                    initialTime: const TimeOfDay(hour: 14, minute: 30),
-                  ),
-                  child: const Text('انتخاب ساعت'),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    await tester.tap(find.text('انتخاب ساعت'));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('universal-time-picker-dialog')), findsOneWidget);
-    await expectLater(
-      find.byKey(const Key('universal-time-picker-dialog')),
-      matchesGoldenFile('goldens/yadnegar_arvin_time_picker.png'),
-    );
-  });
-
 }
+
 
 void main() {
   final now = DateTime(2026, 8, 28, 14, 30);
@@ -348,4 +270,85 @@ void main() {
       matchesGoldenFile('goldens/yadnegar_jalali_calendar.png'),
     );
   });
+
+  testWidgets('render Arvin-inspired Jalali date picker evidence', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: YadNegarTheme.light(),
+        home: Builder(
+          builder: (context) => Directionality(
+            textDirection: TextDirection.rtl,
+            child: Scaffold(
+              body: Center(
+                child: FilledButton(
+                  onPressed: () => showYadNegarPersianDatePicker(
+                    context: context,
+                    initialDate: DateTime(2026, 8, 28, 14, 30),
+                    firstDate: DateTime(2020, 1, 1),
+                    lastDate: DateTime(2030, 12, 31),
+                    helpText: 'انتخاب تاریخ پیگیری',
+                  ),
+                  child: const Text('انتخاب تاریخ'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('انتخاب تاریخ'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('jalali-calendar-dialog')), findsOneWidget);
+    await expectLater(
+      find.byKey(const Key('jalali-calendar-dialog')),
+      matchesGoldenFile('goldens/yadnegar_arvin_date_picker.png'),
+    );
+  });
+
+  testWidgets('render Arvin-inspired 24-hour clock picker evidence', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: YadNegarTheme.light(),
+        home: Builder(
+          builder: (context) => Directionality(
+            textDirection: TextDirection.rtl,
+            child: Scaffold(
+              body: Center(
+                child: FilledButton(
+                  onPressed: () => showYadNegarPersianTimePicker(
+                    context: context,
+                    initialTime: const TimeOfDay(hour: 14, minute: 30),
+                  ),
+                  child: const Text('انتخاب ساعت'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('انتخاب ساعت'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('universal-time-picker-dialog')), findsOneWidget);
+    await expectLater(
+      find.byKey(const Key('universal-time-picker-dialog')),
+      matchesGoldenFile('goldens/yadnegar_arvin_time_picker.png'),
+    );
+  });
+
+
 }
