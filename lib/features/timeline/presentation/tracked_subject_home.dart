@@ -1016,6 +1016,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
             ignoring: !_isBottomNavigationVisible,
             child: SafeArea(
               top: false,
+              maintainBottomViewPadding: true,
               child: NavigationBarTheme(
                 data: NavigationBarThemeData(
                   indicatorColor:
