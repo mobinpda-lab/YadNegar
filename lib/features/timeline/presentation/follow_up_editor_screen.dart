@@ -16,12 +16,14 @@ class FollowUpEditorScreen extends StatefulWidget {
     required this.addFollowUp,
     required this.editTimelineItem,
     this.existing,
+    this.embeddedInSheet = false,
     this.clock = DateTime.now,
     this.dateTimeFormatter = const PersianDateTimeFormatter(),
   });
 
   final TimelineItem subject;
   final TimelineItem? existing;
+  final bool embeddedInSheet;
   final AddTimelineFollowUp addFollowUp;
   final EditTimelineItem editTimelineItem;
   final FollowUpEditorClock clock;
@@ -205,39 +207,20 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(_isEditing ? 'ویرایش پیگیری' : 'ثبت پیگیری')),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('برای کار'),
-                    const SizedBox(height: 4),
-                    Text(
-                      widget.subject.text,
-                      key: const Key('follow-up-editor-subject'),
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
+  Widget _buildFields() {
+    return ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+      children: [
             TextField(
               key: const Key('follow-up-title-input'),
               controller: _titleController,
               autofocus: !_isEditing,
+              minLines: 2,
+              maxLines: 4,
               decoration: const InputDecoration(
-                labelText: 'عنوان پیگیری (اختیاری)',
-                hintText: 'مثلاً تماس تلفنی اول',
+                labelText: 'شرح پیگیری (اختیاری)',
+                hintText: 'نتیجه گفتگو، تماس یا اقدام انجام‌شده را بنویسید…',
                 helperText: 'اگر خالی بگذارید، «پیگیری» ثبت می‌شود.',
                 border: OutlineInputBorder(),
               ),
@@ -454,27 +437,96 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 28),
-            Row(
+      ],
+    );
+  }
+
+  Widget _buildActions() {
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+        child: Row(
+          children: [
+            Expanded(
+              child: OutlinedButton(
+                key: const Key('follow-up-editor-cancel'),
+                onPressed: _saving ? null : () => Navigator.of(context).pop(),
+                child: const Text('لغو'),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              flex: 2,
+              child: FilledButton(
+                key: const Key('follow-up-editor-confirm'),
+                onPressed: _saving ? null : _save,
+                child: Text(_saving ? 'در حال ذخیره…' : 'ذخیره'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSheetHeader() {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 12, 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: OutlinedButton(
-                    key: const Key('follow-up-editor-cancel'),
-                    onPressed: _saving ? null : () => Navigator.of(context).pop(),
-                    child: const Text('لغو'),
-                  ),
+                Text(
+                  _isEditing ? 'ویرایش پیگیری' : 'ثبت پیگیری',
+                  style: theme.textTheme.titleLarge,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  flex: 2,
-                  child: FilledButton(
-                    key: const Key('follow-up-editor-confirm'),
-                    onPressed: _saving ? null : _save,
-                    child: Text(_saving ? 'در حال ذخیره…' : 'تأیید'),
+                const SizedBox(height: 4),
+                Text(
+                  widget.subject.text,
+                  key: const Key('follow-up-editor-subject'),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
+          ),
+          IconButton(
+            tooltip: 'بستن',
+            onPressed: _saving ? null : () => Navigator.of(context).pop(),
+            icon: const Icon(Icons.close),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.embeddedInSheet) {
+      return Column(
+        children: [
+          _buildSheetHeader(),
+          const Divider(height: 1),
+          Expanded(child: _buildFields()),
+          _buildActions(),
+        ],
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(title: Text(_isEditing ? 'ویرایش پیگیری' : 'ثبت پیگیری')),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(child: _buildFields()),
+            _buildActions(),
           ],
         ),
       ),
