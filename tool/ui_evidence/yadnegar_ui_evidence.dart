@@ -67,7 +67,7 @@ void main() {
     final materialIconsLoader = FontLoader('MaterialIcons')
       ..addFont(
         rootBundle.load(
-          'packages/flutter/src/material/fonts/MaterialIcons-Regular.otf',
+          'fonts/MaterialIcons-Regular.otf',
         ),
       );
     await materialIconsLoader.load();
