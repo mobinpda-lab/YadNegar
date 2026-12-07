@@ -5,9 +5,9 @@ import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/presentation/follow_up_editor_screen.dart';
 
-/// Opens the canonical follow-up editor in the same focused surface from
-/// both Home and Subject Detail. The editor itself remains the single source
-/// of validation, persistence and medication/reminder behavior.
+/// Opens the canonical follow-up editor in a focused, compact dialog from
+/// both Home and Subject Detail. The editor remains the single source of
+/// validation, persistence and medication/reminder behavior.
 Future<TimelineItem?> showFollowUpEditorSheet(
   BuildContext context, {
   required TimelineItem subject,
@@ -17,23 +17,26 @@ Future<TimelineItem?> showFollowUpEditorSheet(
   DateTime Function()? clock,
   PersianDateTimeFormatter dateTimeFormatter = const PersianDateTimeFormatter(),
 }) {
-  return showModalBottomSheet<TimelineItem>(
+  final viewport = MediaQuery.sizeOf(context);
+  final dialogHeight = (viewport.height * 0.76).clamp(320.0, 680.0);
+
+  return showDialog<TimelineItem>(
     context: context,
-    isScrollControlled: true,
     useSafeArea: true,
-    showDragHandle: true,
-    backgroundColor: Theme.of(context).colorScheme.surface,
-    constraints: const BoxConstraints(maxWidth: 640),
-    builder: (sheetContext) => SizedBox(
-      height: MediaQuery.sizeOf(sheetContext).height * 0.9,
-      child: FollowUpEditorScreen(
-        subject: subject,
-        addFollowUp: addFollowUp,
-        editTimelineItem: editTimelineItem,
-        existing: existing,
-        embeddedInSheet: true,
-        clock: clock ?? DateTime.now,
-        dateTimeFormatter: dateTimeFormatter,
+    builder: (dialogContext) => Dialog(
+      clipBehavior: Clip.antiAlias,
+      child: SizedBox(
+        width: 520,
+        height: dialogHeight,
+        child: FollowUpEditorScreen(
+          subject: subject,
+          addFollowUp: addFollowUp,
+          editTimelineItem: editTimelineItem,
+          existing: existing,
+          embeddedInSheet: true,
+          clock: clock ?? DateTime.now,
+          dateTimeFormatter: dateTimeFormatter,
+        ),
       ),
     ),
   );
