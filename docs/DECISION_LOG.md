@@ -34,7 +34,7 @@ This is the only authoritative decision register. New decisions are appended; do
 - Older flat-Timeline or Task-centric wording is historical where it conflicts with the current Tracked Subject → FollowUps product model.
 
 ## Open decisions (must not be guessed)
-1. Which existing `TimelineItemType` values qualify as the “canonical Task” for Issue #292 calendar sync; do not add a new Task entity/store without a separate architecture decision.
+1. زمان و محدوده احتمالی همگام‌سازی تقویم در فاز آینده؛ فعلاً Issue #292 deferred است و هیچ mapping نوعی لازم نیست.
 2. Whether/when photos per follow-up are required and their storage/backup/export limits.
 3. Whether/when typed numeric variables per subject/entry are required, including units, validation and chart semantics.
 4. Whether medication reminder end-to-end scheduling/restart/restore is accepted on physical Android devices (Issue #224 and Acceptance Matrix).
@@ -44,3 +44,7 @@ This is the only authoritative decision register. New decisions are appended; do
 
 | D-022 | 2026-12-07 | Reminder/alarm comparative audit and reuse boundary | APPROVED | Keep YadNegar's `TimelineItem` / `JsonFileTimelineRepository` and its single `TimelineReminderScheduler` as the only source of truth. Audit Arvin's AlarmManager, delivery-state, reboot and Persian time-picker patterns as references only; do not copy a second scheduler, store, or app-specific UI code. The current YadNegar Android scheduler uses `inexactAllowWhileIdle`; exact-alarm behavior, permission UX, notification sound/importance and reboot/restore delivery must be evaluated against Android policy and physical-device evidence before changing scheduling mode. Track acceptance under DEF-005 / A-09 / A-10 / A-16 and Issue #224. |
 | D-023 | 2026-12-07 | Arvin-style Persian Jalali calendar and 24-hour clock UI in YadNegar | APPROVED | Adopt Arvin's Jalali calendar interaction model (selected-date summary, bounded month navigation, year dropdown, today/selected states) and universal 24-hour clock dial (hour/minute stages, inner 24-hour ring, Persian manual HH:mm entry, responsive dialog) as YadNegar's canonical date/time picker UX. Implement against YadNegar's own PersianDateTimeFormatter and Theme; preserve DateTime/TimeOfDay return contracts, TimelineItem, reminder engine, persistence and recurrence semantics. No Arvin package dependency or second date/time data model. Test on current UI flows and exact SHA before acceptance. |
+
+| D-024 | 2026-12-07 | همگام‌سازی تقویم اندروید خارج از محدوده فاز فعلی است | APPROVED / DEFERRED TO FUTURE PHASE | به تصمیم صریح مالک محصول، در این فاز هیچ همگام‌سازی خودکار یا دستی با Android Calendar توسعه داده نمی‌شود؛ هیچ permission، adapter، mapping، نوع Task یا تغییر مدل داده برای تقویم ایجاد نشود. Issue #292 فقط به‌عنوان پیشنهاد/نیاز فاز آینده نگه داشته شود و تا بازگشایی صریح مالک، مسیری برای اجرا یا تصمیم‌گیری درباره eligibility نوع‌ها نیست. |
+
+- هر متن قدیمی که Issue #292 را قرارداد مصوب برای اجرای فعلی یا درخواست mapping نوع Task معرفی کند، برای فاز فعلی SUPERSEDED است؛ D-024 مرجع معتبر است.

@@ -721,3 +721,12 @@ Exact-HEAD CI, UI Evidence and Android Build must be checked for this final SHA 
 - Exact source/test/evidence-harness SHA `28744f1676c608e76730ea79b62545ddfe8c444b`: Quality `47820857869` SUCCESS (Analyze clean; 266 tests passed); UI Evidence `47820857910` SUCCESS (artifact `16059673111`, six screenshots including new Jalali date and 24-hour time picker captures; visually reviewed).
 - Android Build `47820858053` was still in progress at checkpoint. No Android build pass is claimed yet.
 - Picker UI and tests are integrated into the canonical branch; physical-device acceptance remains outside this widget/UI evidence and is not claimed.
+
+
+## Owner decision update — 2026-12-07 17:18 +03:30
+- Latest live canonical branch HEAD at reconciliation start: `ffc3094874b8ffd007ba4a3abb2c4b0bfa9ef163`; official PR #339 remains open, Draft, unmerged, base `main`.
+- Quality run `47833030406` on exact docs HEAD `ffc3094874b8ffd007ba4a3abb2c4b0bfa9ef163`: SUCCESS.
+- UI Evidence run `47833030650` on the same exact docs HEAD: SUCCESS.
+- Application/test evidence remains bound to source/test SHA `727ded45a7107d620f274d3de85d03904c4bb643`; the later `ffc3094...` commit was documentation-only. Do not claim Android Build ran on `ffc3094...`.
+- Owner decision D-024: Android Calendar synchronization is not required in the current phase. Issue #292 is deferred to a future phase. No calendar implementation, permission, type mapping, Task entity, storage or migration work is in scope.
+- Current active product work should continue on reminder safety/delivery, full-app TimeJot-inspired UI acceptance, Persian date/time UX, physical-device verification, signing and release governance. No merge or release authorization is implied.

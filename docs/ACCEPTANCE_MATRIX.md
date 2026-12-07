@@ -230,3 +230,7 @@ Continuation checklist: [YADNEGAR_MASTER_REMAINING_WORK.md](YADNEGAR_MASTER_REMA
 - Integration: all existing YadNegar date/time entry points continue to use `showYadNegarPersianDatePicker` / `showYadNegarPersianTimePicker`; returned DateTime/TimeOfDay values feed existing YadNegar models without schema or scheduler changes.
 - Source/test candidate: `74e4685c59c0920dbc4d39e881cbb26d896de473` (Arvin-style date and time picker implementation plus focused Jalali date and 24-hour clock widget tests).
 - Current status: PARTIAL — QUALITY + UI EVIDENCE PASS ON `28744f1676c608e76730ea79b62545ddfe8c444b`; Android Build `47820858053` is still RUNNING at checkpoint. Quality `47820857869` passed Analyze and all 266 Flutter tests, including the new picker tests. UI Evidence `47820857910` passed; artifact `16059673111` includes the new date and time picker screenshots, visually reviewed. Reconcile Android Build before marking full candidate acceptance; physical-device acceptance is separate under A-16.
+
+
+## Scope exclusion — 2026-12-07
+- Native Android Calendar synchronization (Issue #292) is DEFERRED by explicit Owner decision D-024. It is not a required acceptance gate for the current phase. Do not implement calendar permissions, adapters, type mapping, Task entities, persistence or sync behavior in this phase.
