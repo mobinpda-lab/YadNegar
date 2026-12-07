@@ -599,6 +599,25 @@ void main() {
     expect(await backupFile.readAsBytes(), olderBackupBytes);
   });
 
+  test('preserves unsupported newer staged snapshot and older backup without downgrade', () async {
+    await repository.upsert(buildItem(text: 'نسخه پشتیبان قدیمی'));
+    final olderBackupBytes = await storageFile.readAsBytes();
+    await storageFile.copy(backupFile.path);
+    await storageFile.delete();
+
+    const newerStaged = '{"schemaVersion":99,"items":[{"id":"newer-staged-data"}]}';
+    await temporaryFile.writeAsString(newerStaged, flush: true);
+
+    await expectLater(
+      repository.listNewestFirst(),
+      throwsA(isA<UnsupportedTimelineStorageSchemaException>()),
+    );
+
+    expect(await storageFile.exists(), isFalse);
+    expect(await temporaryFile.readAsString(), newerStaged);
+    expect(await backupFile.readAsBytes(), olderBackupBytes);
+  });
+
   test('fails fast for an unsupported storage schema version', () async {
     await storageFile.writeAsString(
       '{"schemaVersion":99,"items":[]}',
