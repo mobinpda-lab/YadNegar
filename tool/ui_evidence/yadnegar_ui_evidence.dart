@@ -164,6 +164,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.text('بسم الله الرحمن الرحیم'), findsOneWidget);
+    expect(find.text('یادنگار'), findsNothing);
+    expect(find.text('ثبت اتفاق‌ها و پیگیری موضوعات'), findsNothing);
+
     await expectLater(
       find.byKey(const Key('tracked-subject-home-scroll')),
       matchesGoldenFile('goldens/yadnegar_home.png'),
