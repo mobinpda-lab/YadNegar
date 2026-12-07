@@ -388,6 +388,11 @@ class JsonFileTimelineRepository
       );
       await _cleanupStagingFiles();
       return storage;
+    } on UnsupportedTimelineStorageSchemaException {
+      // A newer/unknown schema may contain the only copy of newer user data.
+      // Never replace it with an older backup: fail closed and preserve both
+      // files so a compatible app version can reopen the primary snapshot.
+      rethrow;
     } on FormatException {
       if (!await _backupFile.exists()) rethrow;
       final backupStorage = await _readStorageFrom(_backupFile);
