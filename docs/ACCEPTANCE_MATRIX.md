@@ -174,3 +174,16 @@ Candidate source/test SHA: `911f6d2e41a6fad1d1e53e18fc62d7593eabae1d` (docs-only
 - Candidate `3c583ca...`: UI Evidence PASS; Analyze PASS; Flutter tests 263 PASS / 1 FAIL. Failure is the existing descendant finder contract for `follow-up-<id>` at medication-consumption test line 205.
 - Correction `08f1db5...`: restored the stable key to the ancestor Padding around ListTile. Revalidation on corrected source is required; A-17 is NOT PASS for this slice until full suite passes.
 - Android #47792099139 on 3c583 remains in progress and does not validate corrected source.
+
+## Exact-head acceptance update — corrected follow-up candidate 2026-12-07
+
+Candidate source/test SHA: `08f1db5090cf9824b10009aac1ddab0cf2f9c097`. Current docs-only branch HEAD: `b66e7c4c26fd989095d6f31bd9d780d058350812` (parented directly on the tested source SHA; no source/test changes).
+- A-17 CI Quality: PASS — run `47792605260`; dependency/security scan PASS, Analyze clean, 264 Flutter tests passed.
+- A-18 UI Evidence: PASS — run `47792605354`.
+- A-15 Android Build: PASS — run `47792605374`; debug APK and release-mode candidate APK artifacts uploaded; candidate SHA-256 `3791ce13425b265ae3f7d2e019037eee2800db0f79a4ad59e8b66b40575ca9ee`.
+- Android emulator smoke/recovery: PASS — job `146542351342`; startup/recovery passed, storage marker preserved, cleanup passed.
+- A-16 physical-device acceptance: BLOCKED / NOT EVIDENCED. Emulator is not a physical device.
+- A-20 production signing: BLOCKED — approval artifact `16048905637` states debug-key signing and `approval_state=blocked-production-signing`.
+- A-26 full-app UI acceptance: PARTIAL; this one follow-up UI slice and screenshot evidence do not establish every screen family, theme, accessibility and narrow-screen state.
+- A-01 branch hygiene: PARTIAL; one canonical branch and one official PR are established, but noncanonical refs still require ancestry/content audit and safe retirement.
+- No overall ACCEPTED status; PR #339 remains Draft/open/unmerged and no release is authorized.
