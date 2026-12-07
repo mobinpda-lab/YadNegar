@@ -71,3 +71,13 @@ This is the only release pipeline. No alternate release branch or independent co
 - Release candidate artifact ID 16044022466; version 0.1.0+1; application ID com.mobinpda.lab.yadnegar; APK size 57,190,911 bytes; SHA-256 dafc9386cb786b4315bcd5ee298ffcc88ef868a8d778c9d4a04f9199e3413f9d.
 - Proposed tag v0.1.0 is available but NOT created. No GitHub Release, store publication, signing mutation, or ref mutation. Rollback state remains pre-release/no mutation; no verified previous production artifact exists as rollback target.
 - This exact candidate does not satisfy physical-device acceptance, production signing, ruleset enforcement, full-app UI acceptance or Owner approval.
+
+
+## Live release gate — 2026-12-07 09:33 UTC
+- Candidate source/test SHA: `911f6d2e41a6fad1d1e53e18fc62d7593eabae1d`.
+- Quality #47790619107 PASS (264 tests, Analyze clean, dependency/security scan PASS); UI Evidence #47790619140 PASS.
+- Android Build #47790619282 remains IN PROGRESS at debug APK build. No artifact or emulator-smoke result is yet accepted for this SHA.
+- Main-protection ruleset is active for main but only enforces pull request, deletion block and non-fast-forward block; required CI status checks are not enforced (Issue #19).
+- Production signing remains BLOCKED pending Owner-managed signing secrets (Issue #185). Never substitute debug signing or request secret material in chat.
+- Physical-device acceptance, A-26 full-app UI acceptance, branch/ref retirement, Issue #292 Task-type mapping and explicit Owner acceptance remain outstanding.
+- No merge, tag, GitHub Release, signing or publication performed. PR #339 remains Draft/open/unmerged.

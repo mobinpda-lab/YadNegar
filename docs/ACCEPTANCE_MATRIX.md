@@ -145,3 +145,19 @@ The Home/navigation/filter changes passed on preceding candidate SHA `f311a42b8e
 - The emulator screenshot confirms the three Home navigation labels now remain above the Android system navigation region. This is automated/emulator evidence, not physical-device acceptance.
 
 | A-29 | Home bottom navigation system inset | On Android devices with a nonzero bottom system navigation inset, all three NavigationBar icons and labels remain fully visible above the system area; hide/show on scroll remains intact | PASS ON 3a6ecaee54a629005d604ae6fa18aa97d28161ce | Widget regression test simulates a 24px viewPadding; exact-head Quality passed 264 tests. Android emulator smoke/recovery 146516628865 passed and the screenshot was visually inspected; all three labels are unobstructed. Physical-device acceptance remains separate. |
+
+
+## Exact-head acceptance update — 2026-12-07 09:33 UTC
+Candidate source/test SHA: `911f6d2e41a6fad1d1e53e18fc62d7593eabae1d` (docs-only descendants must continue to identify this source/test SHA explicitly).
+- A-01: PARTIAL — one official branch/PR route; 217 noncanonical refs remain. 136 branch heads match merged PR heads, 34 match closed-unmerged PR heads, 48 have no exact PR-head match; ancestry/content audit and safe retirement are incomplete.
+- A-02: PASS FOR SOURCE AUDIT / BROADER ACCEPTANCE PARTIAL — one Schema v11 TimelineItem/JsonFileTimelineRepository data core; root subjects and FollowUps share TimelineItem; Projects/Categories/Tags are in the same storage envelope; no separate Task entity or parallel store. Relationship checks and serialized file transactions are present.
+- A-05: PARTIAL — Home UI has existing functional and widget coverage; complete current-head screen/state and Owner acceptance remain open.
+- A-15: RUNNING — Android Build #47790619282 on exact SHA `911f6d2e41a6fad1d1e53e18fc62d7593eabae1d`; debug APK build is in progress. No artifact pass yet.
+- A-17: PASS — Quality #47790619107 on exact SHA `911f6d2e41a6fad1d1e53e18fc62d7593eabae1d`; Analyze clean, dependency/security scan PASS, 264 Flutter tests PASS.
+- A-18: PASS — UI Evidence #47790619140 on exact SHA `911f6d2e41a6fad1d1e53e18fc62d7593eabae1d`.
+- A-16: BLOCKED — real physical-device acceptance is not supplied by emulator/widget evidence.
+- A-19: PARTIAL — active main-protection ruleset requires PR and blocks deletion/non-fast-forward, but does not require CI status checks (Issue #19).
+- A-20/A-22: BLOCKED — production signing is not configured/verified (Issue #185); no release is authorized.
+- A-26: PARTIAL — recent compact-list improvements are not full-app acceptance; dark/light, accessibility, narrow-screen and all screen-family evidence remain.
+- A-27: BLOCKED ON TYPE MAPPING — Issue #292 is approved, but current TimelineItemType has no Task type; no inferred calendar eligibility.
+- No overall ACCEPTED status; PR #339 remains Draft/open/unmerged.

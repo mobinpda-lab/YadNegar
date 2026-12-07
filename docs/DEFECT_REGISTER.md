@@ -95,3 +95,17 @@ This is the only canonical defect/blocker register. Keep one row per independent
 - DEF-023 bottom-navigation system inset: RESOLVED.
 - DEF-016/017/021/022 remain RESOLVED on the broader exact test suite.
 - Release approval remains blocked by debug-key signing; physical-device acceptance, A-26 full UI acceptance, Issue #19 ruleset enforcement, Issue #292 calendar mapping and safe retirement of 217 noncanonical refs remain open.
+
+
+## Live reconciliation — 2026-12-07 09:33 UTC
+- Canonical HEAD: `911f6d2e41a6fad1d1e53e18fc62d7593eabae1d`; sole open PR: #339 (Draft, unmerged); total refs: 219, noncanonical refs: 217; total PRs: 171, open PRs: 1.
+- Branch-head provenance: 136 exact matches to merged PR heads; 34 exact matches to closed-unmerged PR heads; 48 no exact PR-head match. This does not establish ancestry or preservation of unique content. Branch deletion/archive mutation is unavailable in the connected GitHub toolset; do not bulk-delete or claim archival.
+- Latest exact-head gates: Quality #47790619107 PASS (264 tests; Analyze clean; dependency/security scan PASS); UI Evidence #47790619140 PASS; Android Build #47790619282 IN PROGRESS at debug APK build. Do not mark Android build complete until all jobs and artifacts are verified.
+- DEF-001 / DEF-014 remain PARTIAL / BLOCKED: one official development route and one open PR are established, but 217 noncanonical refs remain and have not all received ancestry/content review or safe retirement.
+- DEF-004 / A-26 remain PARTIAL: full-app TimeJot-style migration, light/dark, accessibility, narrow layouts and all screen-family evidence are not fully accepted.
+- DEF-005 / A-16 remain OPEN / BLOCKED pending physical Android tests for reminders, medication consumption, restart, permission denial and restore.
+- DEF-006 / Issue #185 remains BLOCKED pending Owner-managed production signing; debug-key artifacts are not production releases.
+- DEF-007 / Issue #19 remains OPEN: active main-protection ruleset requires PRs and blocks deletion/non-fast-forward, but does not enforce required CI status checks; ruleset write is unavailable.
+- DEF-008 / A-27 remains APPROVED SCOPE / BLOCKED: TimelineItemType has no Task type; owner mapping decision is required before calendar sync implementation.
+- DEF-011 / A-20/A-22 remain NOT RELEASED / BLOCKED pending production signing, device acceptance, final manifest/approval and Owner acceptance.
+- Data core audit: Schema v11 single TimelineItem/JsonFileTimelineRepository; root subjects + FollowUps, optional Project/Category/Tag links; no independent Task entity or parallel store. Relationship, concurrent-write and fail-closed recovery protections are present in source and covered by automated tests.
