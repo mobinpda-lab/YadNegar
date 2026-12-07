@@ -275,3 +275,13 @@ Latest follow-up editor evidence candidate: `86fd949d9c8e1ff4e00a1f2b1f59cfd17b4
 - [ ] Remaining A-26 families and states listed above remain open, including subject edit, search/sort/filter, taxonomy/projects, medication history, More/settings/backup/export, dialogs, narrow layouts, accessibility and dark mode where supported.
 
 **A-26 remains PARTIAL / NOT ACCEPTED.** A passing UI Evidence run and one reviewed dialog do not satisfy full-app visual acceptance.
+
+
+## A-26 live evidence checkpoint — 2026-12-07 17:36 UTC
+
+- Exact PR #339 head reviewed: `a8585b2eef22b5d9dbe43aeb4ff35c977d20b5e7`.
+- UI Evidence `47880380545`: SUCCESS; artifact `16088285724` downloaded and opened. Follow-up editor capture visually reviewed: compact centered dialog, adjacent Jalali date/time, reminder kind/status/time, recurrence and Cancel/Save remain visible. Home and subject-detail captures also received an initial visual review; neither complete screen family is accepted by this sample.
+- Initial detail-screen observations: chronology and latest-follow-up context are visible; vertical density and add-action focus/outline appearance need a focused review. No accessibility, dark-mode or narrow-layout claims are made.
+- Quality `47880380466`: IN_PROGRESS (Analyze passed; Test still running). Android Build `47880380482`: IN_PROGRESS (debug APK build still running). These are not pass results yet.
+
+**A-26 remains PARTIAL / NOT ACCEPTED.** Full screen-family, state, accessibility and responsive acceptance remains open.
