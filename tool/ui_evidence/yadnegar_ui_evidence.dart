@@ -13,6 +13,7 @@ import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
+import 'package:yadnegar/features/timeline/presentation/follow_up_editor_screen.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_screen.dart';
 import 'package:yadnegar/theme/app_theme.dart';
 
@@ -419,5 +420,70 @@ void main() {
     );
   });
 
+
+  testWidgets('render follow-up editor form and paired Jalali date/time controls', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final subject = TimelineItem(
+      id: 'editor-subject',
+      type: TimelineItemType.activity,
+      text: 'پیگیری قرارداد همکاری',
+      createdAt: DateTime(2026, 8, 20, 9),
+    );
+    final existing = TimelineItem(
+      id: 'editor-follow-up',
+      parentId: subject.id,
+      type: TimelineItemType.call,
+      text: 'نسخه اصلاح‌شده دریافت شد',
+      createdAt: DateTime(2026, 8, 28, 12, 20),
+      reminderAt: DateTime(2026, 8, 29, 9),
+      reminderRecurrence: TimelineReminderRecurrence.daily,
+      followUpStatus: TimelineFollowUpStatus.waitingForResponse,
+    );
+    final repository = _MemoryTimelineRepository([subject, existing]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: YadNegarTheme.light(),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            body: SizedBox(
+              height: 850,
+              child: FollowUpEditorScreen(
+                subject: subject,
+                existing: existing,
+                embeddedInSheet: true,
+                addFollowUp: AddTimelineFollowUp(
+                  repository: repository,
+                  clock: () => now,
+                  idGenerator: () => 'new-editor-follow-up',
+                ),
+                editTimelineItem: EditTimelineItem(repository: repository),
+                clock: () => now,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('ویرایش پیگیری'), findsOneWidget);
+    expect(find.text('پیگیری قرارداد همکاری'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-reminder')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-status-field')), findsOneWidget);
+
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/yadnegar_follow_up_editor.png'),
+    );
+  });
 
 }
