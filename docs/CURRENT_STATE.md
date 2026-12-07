@@ -422,3 +422,13 @@ Use the live PR #339 head as the canonical SHA after this checkpoint documentati
 - Product architecture remains Schema v11, one `TimelineItem` / `JsonFileTimelineRepository`, root subjects plus child follow-ups via `parentId`; no parallel store. Migration/restore, concurrent writes, full-app TimeJot-style UI and device acceptance remain separate gates.
 
 **Checkpoint: EXACT-HEAD UI + ANDROID PASS; QUALITY FAILS ON ONE 10-MINUTE GLOBAL-TIMELINE TEST; FAILED JOB RETRIED; DATA-LOSS FIXES IMPLEMENTED BUT NOT YET ACCEPTED; PR #339 HOLD; NO MERGE/RELEASE.**
+
+
+## Latest live ref after governance-record commits — 2026-12-07 06:45 UTC
+- Current canonical HEAD: `48b7411e7f2f384affc71b44ce32f7a0efeba78f`; main: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`; compare: 212 ahead / 0 behind. The three commits after source/test candidate `9d00b5a...` update the checkpoint, defect register and acceptance matrix only; no application source/test files changed.
+- Fresh exact-HEAD workflows for `48b7411...`: CI `47766041474` IN PROGRESS; UI Evidence `47766041377` QUEUED; Android Build `47766041406` QUEUED. No result is claimed yet.
+- The failed Quality job for source/test SHA `9d00b5a...` was rerun successfully requested. Run `47758571798` is now attempt 4, IN PROGRESS (job `146451137068`). Its earlier attempt 3 failed only at the 10-minute global Timeline follow-up navigation test; retry has not completed.
+- Branch inventory reconciled across all three pages: 219 branch refs total = `main` + `canonical-development` + 217 noncanonical refs. No bulk deletion/force update was performed; full provenance review and safe retirement remain outstanding.
+- PR #339 remains the only open PR, Draft/open/unmerged. The current branch is 212 commits ahead / 0 behind main. Do not merge until the exact-current-SHA gates pass and all data recovery/migration and acceptance requirements are satisfied.
+
+**Checkpoint: DOCUMENTATION + REGISTERS UPDATED; CURRENT-SHA VALIDATION RUNNING; RETRY OF FAILED TEST RUNNING; 217 NONCANONICAL BRANCHES STILL TO AUDIT; NO MERGE/RELEASE.**
