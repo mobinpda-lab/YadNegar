@@ -210,14 +210,14 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   Widget _buildFields() {
     return ListView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       children: [
             TextField(
               key: const Key('follow-up-title-input'),
               controller: _titleController,
               autofocus: !_isEditing,
-              minLines: 2,
-              maxLines: 4,
+              minLines: 1,
+              maxLines: 3,
               decoration: const InputDecoration(
                 labelText: 'شرح پیگیری (اختیاری)',
                 hintText: 'نتیجه گفتگو، تماس یا اقدام انجام‌شده را بنویسید…',
@@ -225,7 +225,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                 border: OutlineInputBorder(),
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 12),
             Row(
               children: [
                 Expanded(
@@ -262,7 +262,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               key: const Key('follow-up-reminder-kind'),
               padding: EdgeInsets.zero,
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(8),
                 child: DropdownButtonFormField<TimelineReminderKind>(
                   key: const Key('follow-up-reminder-kind-field'),
                   initialValue: _reminderKind,
