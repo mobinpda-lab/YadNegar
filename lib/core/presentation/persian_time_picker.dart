@@ -138,6 +138,7 @@ class _UniversalArvinTimePickerDialogState
   @override
   Widget build(BuildContext context) {
     return Dialog(
+      key: const ValueKey('universal-time-picker-dialog'),
       backgroundColor: Theme.of(context).colorScheme.surface,
       surfaceTintColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
