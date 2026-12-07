@@ -1,0 +1,183 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/features/timeline/data/android_local_timeline_reminder_scheduler.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  const channel = MethodChannel('dexterous.com/flutter/local_notifications');
+  final pending = <Map<String, Object?>>[];
+  final calls = <MethodCall>[];
+  String? failingBody;
+
+  setUp(() {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    AndroidFlutterLocalNotificationsPlugin.registerWith();
+    pending.clear();
+    calls.clear();
+    failingBody = null;
+
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      calls.add(call);
+      switch (call.method) {
+        case 'areNotificationsEnabled':
+          return true;
+        case 'pendingNotificationRequests':
+          return pending.map((entry) => Map<String, Object?>.from(entry)).toList();
+        case 'cancel':
+          final id = call.arguments as int;
+          pending.removeWhere((entry) => entry['id'] == id);
+          return null;
+        case 'zonedSchedule':
+          final args = Map<dynamic, dynamic>.from(call.arguments as Map);
+          final body = args['body'] as String?;
+          if (body == failingBody) {
+            throw PlatformException(
+              code: 'test_schedule_failure',
+              message: 'Simulated Android scheduling failure',
+            );
+          }
+          final entry = <String, Object?>{
+            'id': args['id'] as int,
+            'title': args['title'] as String?,
+            'body': body,
+            'payload': args['payload'] as String?,
+          };
+          final index = pending.indexWhere((value) => value['id'] == entry['id']);
+          if (index == -1) {
+            pending.add(entry);
+          } else {
+            pending[index] = entry;
+          }
+          return null;
+        default:
+          return null;
+      }
+    });
+  });
+
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, null);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  AndroidLocalTimelineReminderScheduler scheduler({
+    bool localTimezoneReady = false,
+  }) {
+    return AndroidLocalTimelineReminderScheduler(
+      notifications: FlutterLocalNotificationsPlugin(),
+      clock: () => DateTime.utc(2026, 12, 7, 10),
+      localTimezoneReady: localTimezoneReady,
+    );
+  }
+
+  TimelineItem item(
+    String id,
+    String text, {
+    TimelineReminderRecurrence recurrence = TimelineReminderRecurrence.none,
+  }) {
+    return TimelineItem(
+      id: id,
+      type: TimelineItemType.note,
+      text: text,
+      createdAt: DateTime.utc(2026, 12, 1),
+      reminderAt: DateTime.utc(2027, 1, 2, 9),
+      reminderRecurrence: recurrence,
+    );
+  }
+
+  Map<String, Object?> stored(
+    int id,
+    String timelineId,
+    String body,
+  ) {
+    return <String, Object?>{
+      'id': id,
+      'title': 'یادآور یادنگار',
+      'body': body,
+      'payload': 'yadnegar:timeline:$timelineId',
+    };
+  }
+
+  test(
+    'keeps unscheduled old reminders when a later schedule fails',
+    () async {
+      pending
+        ..add(stored(41, 'first', 'old first'))
+        ..add(stored(42, 'second', 'old second'));
+      failingBody = 'fail second';
+
+      await expectLater(
+        scheduler().reconcile(<TimelineItem>[
+          item('first', 'updated first'),
+          item('second', 'fail second'),
+        ]),
+        throwsA(isA<PlatformException>()),
+      );
+
+      expect(
+        pending.singleWhere((entry) => entry['id'] == 41)['body'],
+        'updated first',
+      );
+      expect(
+        pending.singleWhere((entry) => entry['id'] == 42)['body'],
+        'old second',
+      );
+      expect(calls.where((call) => call.method == 'cancel'), isEmpty);
+    },
+  );
+
+  test('cleans stale and duplicate reminders only after all schedules succeed',
+      () async {
+    pending
+      ..add(stored(51, 'wanted', 'old wanted'))
+      ..add(stored(52, 'wanted', 'duplicate wanted'))
+      ..add(stored(53, 'stale', 'stale reminder'))
+      ..add(stored(54, 'other-app', 'unrelated notification'));
+
+    await scheduler().reconcile(<TimelineItem>[
+      item('wanted', 'updated wanted'),
+    ]);
+
+    expect(
+      pending.map((entry) => entry['id']).toSet(),
+      <int>{51, 54},
+    );
+    expect(
+      pending.singleWhere((entry) => entry['id'] == 51)['body'],
+      'updated wanted',
+    );
+    expect(
+      calls
+          .where((call) => call.method == 'cancel')
+          .map((call) => call.arguments)
+          .toSet(),
+      <int>{52, 53},
+    );
+  });
+
+  test('validates recurring timezone before mutating pending reminders',
+      () async {
+    pending.add(stored(61, 'existing', 'existing reminder'));
+
+    await expectLater(
+      scheduler().reconcile(<TimelineItem>[
+        item(
+          'daily',
+          'daily reminder',
+          recurrence: TimelineReminderRecurrence.daily,
+        ),
+      ]),
+      throwsA(isA<StateError>()),
+    );
+
+    expect(pending.single['id'], 61);
+    expect(calls.where((call) => call.method == 'cancel'), isEmpty);
+    expect(calls.where((call) => call.method == 'zonedSchedule'), isEmpty);
+  });
+}
