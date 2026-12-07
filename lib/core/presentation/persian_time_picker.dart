@@ -182,9 +182,9 @@ class _UniversalArvinTimePickerDialogState
                   mainAxisAlignment: MainAxisAlignment.center,
                   textDirection: TextDirection.ltr,
                   children: [
-                    _digitalSegment(context, widget.formatter, widget.formatter.persianDigits(_hour.toString().padLeft(2, '0')), segmentKey: 'universal-time-hour-value', selected: !_choosingMinute && !_manualEntry, onTap: () => setState(() { _choosingMinute = false; _manualEntry = false; })),
+                    _digitalSegment(context, widget.formatter.persianDigits(_hour.toString().padLeft(2, '0')), segmentKey: 'universal-time-hour-value', selected: !_choosingMinute && !_manualEntry, onTap: () => setState(() { _choosingMinute = false; _manualEntry = false; })),
                     const Padding(padding: EdgeInsets.symmetric(horizontal: 3), child: Text(':', style: TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w700))),
-                    _digitalSegment(context, widget.formatter, widget.formatter.persianDigits(_minute.toString().padLeft(2, '0')), segmentKey: 'universal-time-minute-value', selected: _choosingMinute && !_manualEntry, onTap: () => setState(() { _choosingMinute = true; _manualEntry = false; })),
+                    _digitalSegment(context, widget.formatter.persianDigits(_minute.toString().padLeft(2, '0')), segmentKey: 'universal-time-minute-value', selected: _choosingMinute && !_manualEntry, onTap: () => setState(() { _choosingMinute = true; _manualEntry = false; })),
                   ],
                 ),
                 ),
@@ -302,7 +302,7 @@ class _UniversalArvinTimePickerDialogState
     );
   }
 
-  Widget _digitalSegment(BuildContext context, PersianDateTimeFormatter formatter, String value, {required String segmentKey, required bool selected, required VoidCallback onTap}) {
+  Widget _digitalSegment(BuildContext context, String value, {required String segmentKey, required bool selected, required VoidCallback onTap}) {
     return Semantics(
       button: true,
       selected: selected,
