@@ -204,3 +204,13 @@ Source commits in the same canonical branch: `2a465edf3d39d96d84516e63db368ffc4d
 - UI Evidence run `47815125783`: SUCCESS; artifact `16058175056`; Timeline screenshot visually inspected.
 - Android Build run `47815125710`: still IN_PROGRESS. Debug APK build, verification and upload completed successfully. Release-candidate APK build is still running; artifact verification/upload remain pending.
 - Therefore the three-workflow exact-SHA gate is not yet complete. Do not mark the candidate fully verified until Android Build concludes SUCCESS and its release-readiness evidence is reviewed.
+
+
+## Release-candidate artifact inspection — 2026-12-07 12:06 UTC
+
+- Exact candidate source SHA: `faae6ce6b63490711d734ba42e2182e2ee54db15`; Android Build run `47815125710` build job `146615224436` completed SUCCESS.
+- Release-candidate artifact `16058082608` downloaded and inspected. It contains `app-release.apk` (57,092,711 bytes), `RELEASE_MANIFEST.txt`, `ARTIFACT_INFO.txt`, and `SHA256SUMS.txt`.
+- Manifest binds the APK to source SHA `faae6ce...`, validation SHA `3b28c01d86535716bf0bb41ee9ff4f91297574fd`, version `0.1.0+1`, application ID `com.mobinpda.lab.yadnegar`, and APK SHA-256 `0cb792717c2ff98a437bb08a9a9542629b04f55c5ec3abb95a06c019a5d5f464`; independently recomputed SHA-256 matches.
+- Signing is explicitly `debug-key-release-mode-not-production-signed`; this is a release-mode candidate only, not a production-signed release. Production signing remains blocked.
+- Android emulator smoke/recovery job `146618891907` is still IN_PROGRESS at this checkpoint; emulator storage recovery step is running and evidence upload is pending. Therefore Android Build workflow overall is not complete yet.
+- No merge, tag, production signing, release, or publication occurred. PR #339 remains OPEN / DRAFT / UNMERGED.
