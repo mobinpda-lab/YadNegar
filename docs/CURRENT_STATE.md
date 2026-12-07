@@ -680,3 +680,15 @@ Exact-HEAD CI, UI Evidence and Android Build must be checked for this final SHA 
 - PR #339 remains the sole official integration route, OPEN / DRAFT / UNMERGED, head `11f6bdcb...`, base main `bc97f205...`. No merge.
 - Product status remains NOT ACCEPTED / RELEASE BLOCKED. Full-app UI acceptance A-26, real-device acceptance A-16, medication notification/restart/restore acceptance #224, production signing #185, required-check enforcement #19, calendar type mapping #292, safe audit/retirement of 217 noncanonical refs, and explicit Owner acceptance remain outstanding.
 - The previous acceptance/current-state documents contained stale checkpoint statuses; the master register explicitly supersedes their older continuation snapshots while preserving historical evidence. Exact-SHA rules remain mandatory.
+
+
+## Reminder / alarm comparative audit — 2026-12-07
+
+- Owner approved the comparative audit and reuse boundary (D-022). Work remains on `canonical-development`; PR #339 is the sole official integration route.
+- Live PR #339 baseline before this documentation-only checkpoint: head `9ed28ae502e2288d73c962fe96781bb78970272e`, base main `bc97f20525d56dfadd5bb17914b728c11d3fdc30`, OPEN / DRAFT / UNMERGED.
+- YadNegar has one existing scheduler: `TimelineReminderScheduler` / `AndroidLocalTimelineReminderScheduler`, backed by canonical `TimelineItem` and `JsonFileTimelineRepository`. It schedules through `flutter_local_notifications.zonedSchedule` using `AndroidScheduleMode.inexactAllowWhileIdle`; startup reconciliation is wired in `main.dart`. Android manifest declares `RECEIVE_BOOT_COMPLETED` and the plugin's `ScheduledNotificationBootReceiver` for BOOT_COMPLETED / MY_PACKAGE_REPLACED.
+- Arvin's current main source has an independent app-specific pattern: one `AndroidFollowUpReminderScheduler` alarm (`oneShotAt`, exact + wakeup + reboot reschedule), a background delivery runner, and persisted delivery identities. Current Arvin manifest includes `SCHEDULE_EXACT_ALARM`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, and an enabled AlarmManager reboot receiver. A historical Arvin document records an earlier manifest mismatch; current manifest was inspected and contains the enabled receiver. This is reference evidence only, not YadNegar device acceptance.
+- No runtime source, schema, storage, dependency or notification behavior changed in this audit. No second scheduler/store was created.
+- Current acceptance: DEF-005 OPEN / NOT VERIFIED; A-09 and A-10 PARTIAL; A-16 BLOCKED pending physical-device acceptance. Issue #224 remains open. Exact-vs-inexact delivery, special-access UX and any full-screen/alarm-like behavior must be decided only after Android policy review and physical-device evidence.
+- Durable comparative findings: `docs/product/ARVIN_YADNEGAR_REMINDER_COMPARATIVE_AUDIT.md`.
+- Next: trace YadNegar notification initialization/permission flow and every create/edit/delete/restore scheduling call; inspect tests for permission denial and reconciliation failure; then define a minimal physical-device acceptance matrix. Any runtime change must be on this branch and validated on the exact new SHA.
