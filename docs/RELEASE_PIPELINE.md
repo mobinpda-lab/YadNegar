@@ -43,3 +43,20 @@ This is the only release pipeline. No alternate release branch or independent co
 - Required status-check enforcement: Issue #19.
 - Real-device reminder/restart/restore acceptance: Issues #224 and device gate.
 - Release controller/production worker maturity and rollback evidence must be verified, not assumed.
+
+
+## Exact candidate evidence — 2026-12-07
+- Source/test SHA: `344fae412d8ed1ae855edb0b99b238d619990003`.
+- Quality run `47771094934`: PASS — dependency/security scan, Analyze (no issues), full Flutter tests (260 passed).
+- UI Evidence run `47771094927`: PASS.
+- Android Build run `47771094980`: PASS — debug APK and release-mode candidate APK built and verified; release candidate artifact ID `16038317169`; APK SHA-256 `7f40bb7edc08604adfed0847f1cf9aa4f0dc0301805b262161582e93c5b4ea13`.
+- Android emulator smoke/recovery job `146469984031`: startup and recovery passed; storage marker preserved; staging cleanup passed.
+- The release-approval artifact is BLOCKED: `production_signing=blocked`, `blocker=debug-key-release-mode-not-production-signed`, `approval_state=blocked-production-signing`. Successful workflow/job completion means the gate packaged its evidence, not that it authorized production publication.
+- No tag, GitHub Release, store publication, signing mutation or repository ref mutation occurred. Proposed version is `0.1.0+1` / tag `v0.1.0` only. No verified previous production release exists as rollback target.
+
+## Remaining hard blockers
+- Real-device acceptance for reminders/notifications, restart, restore, permissions, RTL and critical daily flows.
+- Owner-managed production signing configuration in GitHub Secrets (Issue #185); never request secret values in chat.
+- Main branch required-check/ruleset enforcement (Issue #19); platform API access was not available to verify or mutate rulesets in this run.
+- Full ancestry/content audit and safe archival/deletion of 217 noncanonical branch refs. No branch-delete operation is exposed by the connected GitHub tools.
+- Complete full-app UI acceptance and open product decisions, including calendar-eligible canonical type mapping.

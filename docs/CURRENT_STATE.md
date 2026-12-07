@@ -442,3 +442,47 @@ Use the live PR #339 head as the canonical SHA after this checkpoint documentati
 - No merge, tag or release. PR #339 remains the sole official integration route and remains Draft/open/unmerged. Noncanonical branch provenance audit and product/device acceptance remain open.
 
 **Checkpoint: ANALYZER-ONLY FAILURE ROOT CAUSE CORRECTED; DIAGNOSTIC TEST READY FOR EXACT-SHA RERUN; DEF-022 OPEN; MERGE/RELEASE HOLD.**
+
+
+## Latest live execution checkpoint — 2026-12-07 07:34 UTC
+Repository: `mobinpda-lab/YadNegar` — this checkpoint is YadNegar-only.
+
+### Exact candidate and CI evidence
+- Tested source/test SHA: `344fae412d8ed1ae855edb0b99b238d619990003` on `canonical-development`.
+- Main SHA: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`; compare: 219 commits ahead / 0 behind.
+- Quality run `47771094934`: SUCCESS. Dependency/security scan passed; Flutter Analyze reported no issues; full Flutter Test passed 260 tests. The previously blocked Global Timeline vertical slice completed all seven diagnostic stages, including navigation into Subject Detail and visibility of the owning follow-up history row.
+- UI Evidence run `47771094927`: SUCCESS on the exact candidate SHA.
+- Android Build run `47771094980`: SUCCESS. Debug APK and release-mode candidate APK built and verified. Android emulator smoke/recovery job `146469984031`: startup PASS, recovery PASS, storage marker preserved, staging cleanup PASS.
+- Data evidence from the exact Quality run includes schema migration compatibility (v4/v7/v10 and taxonomy/reminder/medication), relationship validation, concurrent writes across repository instances, unsupported newer primary and staged snapshot preservation, encrypted backup/restore, wrong-password/tamper/unsupported-cipher fail-closed behavior, medication history round-trips and destination-byte preservation on failed restore.
+
+### Candidate artifacts and release state
+- Release candidate artifact ID: `16038317169`; APK SHA-256: `7f40bb7edc08604adfed0847f1cf9aa4f0dc0301805b262161582e93c5b4ea13`.
+- Proposed version `0.1.0+1`, proposed tag `v0.1.0` only.
+- Release approval artifact says `candidate-ready-production-release-blocked`, `production_signing=blocked`, `blocker=debug-key-release-mode-not-production-signed`, `approval_state=blocked-production-signing`.
+- No tag, GitHub Release, store publication, signing mutation, or repository ref mutation occurred. The approval workflow job being green only means the blocked approval evidence was successfully packaged.
+- Emulator evidence is not physical-device acceptance. No claim of production release or executable rollback readiness.
+
+### Canonical path and branch inventory
+- Exactly one open PR: #339, `canonical-development → main`; Draft, unmerged, label `orchestrator:hold`; current tested head `344fae4...`; live mergeability reported `clean`. This does not override outstanding acceptance/release gates.
+- Total PR inventory: 171; only #339 open. Total branch refs: 219 = main + canonical-development + 217 noncanonical.
+- Exact branch-head provenance buckets: 136 refs match merged PR heads; 33 match closed-unmerged PR heads; 49 have no exact PR-head match. This is not a full ancestry/content audit; unique content in the latter groups still requires review.
+- No safe branch deletion/archival operation is exposed by the connected GitHub tool set. Do not force-move refs or mass-delete as a workaround.
+- Ruleset/branch-protection endpoint returned 403 (integration permission unavailable); required-check enforcement is not verified or changed.
+
+### Defect and acceptance changes
+- DEF-016 concurrent storage transactions: verified resolved by full tests.
+- DEF-017 Jalali/Persian date test expectations: verified resolved.
+- DEF-021 unsupported forward-schema primary/staged snapshot preservation: verified resolved.
+- DEF-022 Global Timeline test: verified resolved; root cause was fake-async file seeding plus ambiguous global finder. No production Timeline code was changed for this test-only issue.
+- A-03 migration/relationship suite, A-04 backup/restore, A-15 Android candidate build, A-17 Quality, A-18 UI Evidence, A-21 candidate manifest/checksum, A-25 concurrent storage and A-28 forward-schema preservation have exact-candidate PASS evidence.
+- Still PARTIAL/BLOCKED: full-app TimeJot-style UI acceptance, Persian RTL/accessibility on physical device, default Jalali picker widget acceptance (DEF-018), reminders after restart on real hardware, native calendar sync type mapping, production signing, ruleset enforcement, branch retirement, owner acceptance.
+
+### Next execution order
+1. Commit this unified documentation/checkpoint reconciliation as one tree/commit; then rerun exact-head workflows for the new documentation descendant before merge.
+2. Continue default Jalali picker acceptance and full-app UX regression without creating a parallel picker or changing data semantics.
+3. Run real-device acceptance for daily capture/follow-up, reminder notifications, restart, restore, permissions, RTL and date/time flows.
+4. Complete branch ancestry/content audit and safe retirement only when a deletion-capable authorized operation is available.
+5. Resolve Issue #19 ruleset enforcement and Issue #185 production signing through Owner-managed GitHub settings/secrets.
+6. Keep PR #339 Draft/open/unmerged until all required gates and Owner acceptance pass. No merge or release now.
+
+**Current product state: the 260-test exact candidate is green and a debug-key release-mode candidate exists; product-wide acceptance and production release remain blocked by real-device, full-app UX, governance and signing gates.**
