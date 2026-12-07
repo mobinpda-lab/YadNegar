@@ -195,3 +195,12 @@ Source commits in the same canonical branch: `2a465edf3d39d96d84516e63db368ffc4d
 - Timeline screenshot visually inspected: Bismillah is at the top; removed `یادنگار` app title and Home tagline are absent; Timeline items and Material icons render. This is a focused TimelineScreen scenario, not yet proof of the complete tab shell or all app-wide visual states.
 - Exact-candidate Quality run `47815125693` and Android Build run `47815125710` are still running at this checkpoint. Do not mark the candidate gate complete until both conclude successfully.
 - Issue #398 remains OPEN / P1, and A-26 full-app acceptance remains pending.
+
+
+## Exact candidate gate update — 2026-12-07 12:03 UTC
+
+- Candidate source/test/evidence-harness SHA: `faae6ce6b63490711d734ba42e2182e2ee54db15`.
+- Quality run `47815125693`: SUCCESS.
+- UI Evidence run `47815125783`: SUCCESS; artifact `16058175056`; Timeline screenshot visually inspected.
+- Android Build run `47815125710`: still IN_PROGRESS. Debug APK build, verification and upload completed successfully. Release-candidate APK build is still running; artifact verification/upload remain pending.
+- Therefore the three-workflow exact-SHA gate is not yet complete. Do not mark the candidate fully verified until Android Build concludes SUCCESS and its release-readiness evidence is reviewed.
