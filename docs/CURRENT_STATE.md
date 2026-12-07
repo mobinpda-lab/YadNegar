@@ -794,3 +794,12 @@ Exact-HEAD CI, UI Evidence and Android Build must be checked for this final SHA 
 - Shared theme `lib/theme/app_theme.dart` has no explicit `floatingActionButtonTheme`; this is a lead for investigation, not yet a proven root cause.
 - On exact head `f3b3ea1616d89ad78a020396fc2b96fa39c165a9`, UI Evidence run `47881495888` completed SUCCESS. Quality `47881496064` remains IN_PROGRESS at Test; Android Build `47881495981` remains IN_PROGRESS at debug APK build. No final pass claim for these two.
 - PR #339 remains OPEN / DRAFT / UNMERGED, base `main`. A-26 remains PARTIAL / NOT ACCEPTED.
+
+
+## CI regression triage — 2026-12-07
+
+- Quality run `47881496064` completed FAILURE: 268 tests passed, 2 failures were reported in the Home swipe-to-follow-up test. The actionable causes were (1) a 4 px horizontal RenderFlex overflow in the reminder-kind dropdown at `follow_up_editor_screen.dart:266`, and (2) a stale test expectation for a BottomSheet after the editor had intentionally moved to a centered Dialog.
+- Fix committed on `canonical-development`: `bd35beeded46f82aff97164f72fdaddb6021762f` sets the reminder-kind dropdown to expand within available width; `789419b7e5770a8f6185b162c1b59784b411ae56` updates the Home swipe test to assert the current Dialog contract.
+- New exact-head CI runs started on `789419b7e5770a8f6185b162c1b59784b411ae56`: UI Evidence `47883134032`, Quality `47883133979`, Android Build `47883133957`. All were IN_PROGRESS at checkpoint; results pending.
+- Prior Android Build `47881495981` and emulator startup/storage recovery job completed SUCCESS. This is emulator evidence, not physical-device notification acceptance.
+- Visual review of Home and Follow-up Editor screenshots from artifact `16086368775`: Home is clean and legible with RTL list, search and bottom navigation; editor is a centered compact dialog with date/time controls side-by-side and reminder/status/recurrence fields preserved. Full TimeJot parity is not yet accepted.
