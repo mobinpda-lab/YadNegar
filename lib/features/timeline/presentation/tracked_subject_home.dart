@@ -1167,27 +1167,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           style: IconButton.styleFrom(backgroundColor: _surfaceTint),
         ),
         const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'یادنگار',
-                style: TextStyle(
-                  color: _onSurface,
-                  fontSize: 27,
-                  fontWeight: FontWeight.w900,
-                  height: 1.1,
-                ),
-              ),
-              SizedBox(height: 4),
-              Text(
-                'ثبت اتفاق‌ها و پیگیری موضوعات',
-                style: TextStyle(color: _muted, fontSize: 14, fontWeight: FontWeight.w500),
-              ),
-            ],
-          ),
-        ),
+        const Spacer(),
         if (hasBackup)
           IconButton(
             key: const Key('tracked-subject-backup'),
