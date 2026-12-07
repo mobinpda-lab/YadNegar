@@ -300,3 +300,15 @@ Latest follow-up editor evidence candidate: `86fd949d9c8e1ff4e00a1f2b1f59cfd17b4
 - A-27 / Issue #292: DEFERRED / OUT OF CURRENT PHASE طبق D-024؛ این مورد gate فاز فعلی نیست و mapping تقویم نباید توسعه یابد.
 - Issue #398 بسته شده است؛ این بسته‌شدن به معنی تکمیل A-26 نیست.
 - PR #339 همچنان OPEN / DRAFT / UNMERGED؛ هیچ ادغام یا انتشار مجاز نیست.
+
+
+## بازبینی تصویری artifact — head 87b0dee (2026-12-07)
+
+- UI Evidence run `47884823802`، artifact `16090360069`؛ ۸ PNG واقعی استخراج و بازبینی شدند.
+- Home: جست‌وجو، فهرست موضوعات و bottom navigation سه‌گانه دیده می‌شوند؛ FAB دارای outline مشکی ضخیم است.
+- Subject Detail: شرح، اقدام بعدی، یادآور، آخرین پیگیری و timeline history دیده می‌شوند؛ FAB همین outline را دارد.
+- Timeline: آیتم‌ها و «ثبت سریع» دیده می‌شوند؛ دکمه ثبت سریع همان outline را دارد.
+- Follow-up editor: Dialog جمع‌وجور، کنترل تاریخ/ساعت کنار هم، نوع و وضعیت یادآور، زمان و تکرار و دکمه‌های لغو/ذخیره دیده می‌شوند.
+- Jalali calendar و 24-hour time picker در artifact حاضرند و خوانا هستند.
+- این تصاویر نمونه‌اند؛ پوشش همه صفحه‌ها/حالت‌ها، responsive، دسترس‌پذیری و Light/Dark انجام نشده است. A-26 همچنان PARTIAL / NOT ACCEPTED.
+- Quality روی همین head SUCCESS؛ Android Build هنوز در حال اجرا هنگام ثبت این بازبینی بود.
