@@ -1008,49 +1008,71 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           key: const Key('tracked-subject-bottom-navigation-container'),
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOutCubic,
-          height: _isBottomNavigationVisible ? 80 : 0,
+          height: _isBottomNavigationVisible
+              ? 80 + MediaQuery.viewPaddingOf(context).bottom
+              : 0,
+          color: Theme.of(context).colorScheme.surface,
           child: IgnorePointer(
             ignoring: !_isBottomNavigationVisible,
-            child: NavigationBarTheme(
-        data: NavigationBarThemeData(
-          indicatorColor: Theme.of(context).colorScheme.secondaryContainer,
-          labelTextStyle: WidgetStateProperty.resolveWith(
-            (states) => TextStyle(
-              color: states.contains(WidgetState.selected) ? _primary : _muted,
-              fontWeight: states.contains(WidgetState.selected)
-                  ? FontWeight.w700
-                  : FontWeight.w500,
-            ),
-          ),
-          iconTheme: WidgetStateProperty.resolveWith(
-            (states) => IconThemeData(
-              color: states.contains(WidgetState.selected) ? _primary : _muted,
-            ),
-          ),
-        ),
-        child: NavigationBar(
-          key: const Key('tracked-subject-bottom-navigation'),
-          selectedIndex: 0,
-          backgroundColor: Theme.of(context).colorScheme.surface,
-          elevation: 1,
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.event_note_outlined), selectedIcon: Icon(Icons.event_note), label: 'موضوعات'),
-            NavigationDestination(icon: Icon(Icons.timeline_outlined), selectedIcon: Icon(Icons.timeline), label: 'خط زمانی'),
-            NavigationDestination(icon: Icon(Icons.more_horiz), label: 'بیشتر'),
-          ],
-          onDestinationSelected: (index) {
-            switch (index) {
-              case 0:
-                return;
-              case 1:
-                _openTimeline();
-                return;
-              case 2:
-                _showMore();
-                return;
-            }
-          },
-        ),
+            child: SafeArea(
+              top: false,
+              child: NavigationBarTheme(
+                data: NavigationBarThemeData(
+                  indicatorColor:
+                      Theme.of(context).colorScheme.secondaryContainer,
+                  labelTextStyle: WidgetStateProperty.resolveWith(
+                    (states) => TextStyle(
+                      color: states.contains(WidgetState.selected)
+                          ? _primary
+                          : _muted,
+                      fontWeight: states.contains(WidgetState.selected)
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                    ),
+                  ),
+                  iconTheme: WidgetStateProperty.resolveWith(
+                    (states) => IconThemeData(
+                      color: states.contains(WidgetState.selected)
+                          ? _primary
+                          : _muted,
+                    ),
+                  ),
+                ),
+                child: NavigationBar(
+                  key: const Key('tracked-subject-bottom-navigation'),
+                  selectedIndex: 0,
+                  backgroundColor: Theme.of(context).colorScheme.surface,
+                  elevation: 1,
+                  destinations: const [
+                    NavigationDestination(
+                      icon: Icon(Icons.event_note_outlined),
+                      selectedIcon: Icon(Icons.event_note),
+                      label: 'موضوعات',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.timeline_outlined),
+                      selectedIcon: Icon(Icons.timeline),
+                      label: 'خط زمانی',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.more_horiz),
+                      label: 'بیشتر',
+                    ),
+                  ],
+                  onDestinationSelected: (index) {
+                    switch (index) {
+                      case 0:
+                        return;
+                      case 1:
+                        _openTimeline();
+                        return;
+                      case 2:
+                        _showMore();
+                        return;
+                    }
+                  },
+                ),
+              ),
             ),
           ),
         ),
