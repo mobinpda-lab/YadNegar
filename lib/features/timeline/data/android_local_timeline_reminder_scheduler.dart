@@ -69,13 +69,11 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
       return;
     }
 
-    final pending = await _notifications.pendingNotificationRequests();
-    for (final request in pending) {
-      if (request.payload?.startsWith(_payloadPrefix) ?? false) {
-        await _notifications.cancel(request.id);
-      }
-    }
-
+    // Validate and calculate the complete desired set before mutating any
+    // pending notification. A timezone/configuration error must not erase the
+    // reminders that are already scheduled.
+    final desired = <({TimelineItem item, tz.TZDateTime scheduledAt})>[];
+    final desiredPayloads = <String>{};
     for (final item in items) {
       if (item.reminderAt == null) {
         continue;
@@ -86,7 +84,36 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
       }
       final scheduledAt = _nextScheduledAt(item);
       if (scheduledAt != null) {
-        await _scheduleWithoutPermission(item, scheduledAt: scheduledAt);
+        desired.add((item: item, scheduledAt: scheduledAt));
+        desiredPayloads.add(_payloadFor(item.id));
+      }
+    }
+
+    // Schedule/update every desired reminder first. With the locked
+    // flutter_local_notifications 19.5.0 Android implementation, scheduling
+    // with an existing notification ID updates its PendingIntent and cached
+    // scheduled notification; do not cancel that ID before the replacement
+    // succeeds.
+    for (final entry in desired) {
+      await _scheduleWithoutPermission(
+        entry.item,
+        scheduledAt: entry.scheduledAt,
+      );
+    }
+
+    // Only after every desired schedule succeeded, remove stale notifications
+    // and duplicate payloads. If scheduling throws above, this cleanup is not
+    // reached and the old pending reminders remain available.
+    final reconciledPending = await _notifications.pendingNotificationRequests();
+    final retainedPayloads = <String>{};
+    for (final request in reconciledPending) {
+      final payload = request.payload;
+      if (payload == null || !payload.startsWith(_payloadPrefix)) {
+        continue;
+      }
+      if (!desiredPayloads.contains(payload) ||
+          !retainedPayloads.add(payload)) {
+        await _notifications.cancel(request.id);
       }
     }
   }
@@ -216,10 +243,9 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
       }
     }
 
-    if (existingId != null) {
-      await _notifications.cancel(existingId);
-    }
-
+    // Reusing the existing ID is an update in flutter_local_notifications
+    // 19.5.0 on Android (PendingIntent.FLAG_UPDATE_CURRENT). Cancelling first
+    // would lose the old reminder if zonedSchedule fails.
     final notificationId = existingId ?? _allocateNotificationId(item.id, usedIds);
 
     await _notifications.zonedSchedule(
@@ -240,6 +266,8 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
       matchDateTimeComponents: _matchDateTimeComponents(item.reminderRecurrence),
       payload: payload,
     );
+
+    return;
   }
 
   DateTimeComponents? _matchDateTimeComponents(
