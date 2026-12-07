@@ -784,3 +784,13 @@ Exact-HEAD CI, UI Evidence and Android Build must be checked for this final SHA 
 - Exact-head Quality run `47880380466`: still IN_PROGRESS; dependency resolution, vulnerability scan and Analyze completed successfully; Test step still running.
 - Exact-head Android Build run `47880380482`: still IN_PROGRESS; dependency resolution completed; debug APK build still running.
 - Do not claim exact-head CI or Android success until the runs reach terminal success. A-26 remains PARTIAL / NOT ACCEPTED; physical-device acceptance, production signing (Issue #185), required-check enforcement (Issue #19), and Owner acceptance remain open.
+
+
+## Subject-detail visual inspection — 2026-12-07
+
+- Reviewed the actual UI Evidence artifact `16086368775` from run `47881495888`; screenshot `yadnegar_subject_detail.png` opened at 412×915.
+- Confirmed visible content hierarchy: subject title, description, next action, reminder, latest follow-up, elapsed time and chronological follow-up history.
+- The captured floating add button has a conspicuous thick black rounded outline. The golden test builds the detail screen and captures it without tapping/focusing the FAB, so a simple post-tap focus explanation is not supported by this evidence. Do not remove focus indication blindly; inspect FAB/theme/rendering behavior and preserve keyboard accessibility before changing it.
+- Shared theme `lib/theme/app_theme.dart` has no explicit `floatingActionButtonTheme`; this is a lead for investigation, not yet a proven root cause.
+- On exact head `f3b3ea1616d89ad78a020396fc2b96fa39c165a9`, UI Evidence run `47881495888` completed SUCCESS. Quality `47881496064` remains IN_PROGRESS at Test; Android Build `47881495981` remains IN_PROGRESS at debug APK build. No final pass claim for these two.
+- PR #339 remains OPEN / DRAFT / UNMERGED, base `main`. A-26 remains PARTIAL / NOT ACCEPTED.
