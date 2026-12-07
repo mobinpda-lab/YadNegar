@@ -115,3 +115,13 @@ The Home/navigation/filter changes passed on preceding candidate SHA `f311a42b8e
 | A-28 | Forward-schema preservation | If primary storage uses a schema newer than this app supports and an older backup exists, the app must fail closed without replacing, deleting or mutating either snapshot; compatible version must be able to reopen the preserved primary | RUNNING / EXACT-HEAD VALIDATION PENDING | Regression added in test/features/timeline/data/json_file_timeline_repository_test.dart; fix at 6781e8330565ebc5664d1ae3b790533e437d7ae9, test at e10cc01441fe76c0304d7f18f606477a39bd8c8b. Require exact-head Quality PASS and inspect persisted primary/backup preservation assertion. |
 
 | A-28 extension | Staged forward-schema preservation | When primary is missing but .tmp contains a newer unsupported schema and .bak contains an older valid schema, recovery must fail closed and preserve the staged and backup files byte-for-byte | IMPLEMENTED / EXACT-HEAD TEST PENDING | Regression in test/features/timeline/data/json_file_timeline_repository_test.dart; source ceca5622d6138c12ae052078ad66293c0256e823, test 986eeb2dadd75366f9f5e32e402d169709ac3761. |
+
+
+## Exact-head reconciliation — 2026-12-07 06:25 UTC
+- Candidate SHA at execution: `9d00b5ab894871a097c4d0192126447cca2470a8`.
+- A-17 Quality: FAIL. Run `47758571798`, job `146436643203`, attempt 3; 259 tests passed, one global Timeline follow-up navigation test timed out after 10 minutes. A retry of the failed job was requested; pending.
+- A-18 UI Evidence: PASS on this SHA, run `47758571727`.
+- A-15 Android Build: PASS on this SHA, run `47758571728`; emulator/build evidence only, not physical-device acceptance or production signing.
+- A-03 migration and A-04 backup/restore remain NOT RUN / NOT ACCEPTED on this exact SHA. Forward-schema primary and staged-snapshot regression tests exist but are not accepted until exact-head Quality passes.
+- A-01 remains PARTIAL: only PR #339 is open, but noncanonical branches still require provenance audit and safe retirement.
+- Do not promote this candidate. Re-evaluate the rerun and create a new exact-head validation set after any source change.
