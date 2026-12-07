@@ -158,11 +158,13 @@ void main() {
 
     expect(find.text('موضوع: سرویس خودرو'), findsOneWidget);
     await tester.tap(find.byKey(Key('timeline-item-${followUp.id}')));
-    await tester.pumpAndSettle();
+    await _pumpUntilVisible(
+      tester,
+      find.byKey(const Key('tracked-subject-detail-title')),
+    );
+    await _pumpUntilVisible(tester, find.text('بررسی روغن انجام شد'));
 
-    expect(find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
     expect(find.text('سرویس خودرو'), findsOneWidget);
-    expect(find.text('بررسی روغن انجام شد'), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-add-follow-up')), findsOneWidget);
   });
 
