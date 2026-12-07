@@ -86,7 +86,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: 88,
+        toolbarHeight: 56,
         title: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -100,8 +100,6 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
             ),
-            const SizedBox(height: 6),
-            const Text('یادنگار'),
           ],
         ),
         centerTitle: true,
