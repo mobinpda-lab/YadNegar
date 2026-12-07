@@ -657,3 +657,12 @@ Exact-HEAD CI, UI Evidence and Android Build must be checked for this final SHA 
 - Exact-head workflows triggered on `d42656a...`: Quality `47797230731`, UI Evidence `47797230668`, Android Build `47797230669`. All were IN_PROGRESS at this checkpoint; no test/build pass is claimed yet.
 - Prior exact-head validation `08f1db5...` remains green (264 tests, UI Evidence, Android Build and emulator recovery), but it does not validate this new UI change.
 - Next: wait for all three exact-head workflows; if any fail, inspect logs and fix the root cause without weakening tests. Then continue the full-app UI inventory against the approved design-system acceptance criteria.
+
+
+## Official TimeJot source-reference audit — 2026-12-07
+- Added `docs/product/TIMEJOT_SOURCE_REFERENCE_AUDIT.md` in commit `d0b8ad622313149c0eeac39f2774a2b259203141`.
+- Audit uses TimeJot's official website, official download/Google Play listing, official changelog and help pages. No public repository containing the TimeJot app source was identified; the unrelated `kizitonwose/Time` Kotlin time-calculation library is explicitly excluded as an app-source reference.
+- Current YadNegar UI source was inspected at SHA `690d89d20f367f6227f5c5661c9eef71f455e85c`: Home is list-first but subject rows still expose many metadata layers; Timeline uses plain rows after the shared-UI convergence; a shared Follow-up Editor Sheet exists; global theme and Vazirmatn font are centralized, while several feature rows/forms remain inline.
+- The audit records a prioritized full-app implementation sequence and separates observed source facts from proposed visual refinements. It introduces no data/schema changes and does not change product scope or authorize merge/release.
+- Exact SHA `690d89d...` workflows: Quality `47797403985` SUCCESS; UI Evidence `47797403916` SUCCESS; Android Build `47797404070` SUCCESS including emulator smoke/recovery. These runs validate that candidate only; the new documentation commit does not change application source.
+- PR #339 remains Draft/open/unmerged with hold. Full-app UI acceptance, physical-device acceptance, signing, required-check enforcement, branch retirement and Owner acceptance remain outstanding.
