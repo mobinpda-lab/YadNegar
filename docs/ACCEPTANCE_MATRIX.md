@@ -85,3 +85,9 @@ The Home/navigation/filter changes passed on preceding candidate SHA `f311a42b8e
 - Category/tag draft dialog controller now disposes in `finally` on save, cancel and error paths.
 - DEF-019 remains OPEN until exact-head Quality, UI Evidence and Android Build complete successfully.
 - No persistence, taxonomy relationships, navigation or schema behavior changed. PR #339 remains Draft/open/unmerged; release is not authorized.
+
+## Subject detail title hierarchy correction — 2026-12-07
+- Source SHA: `d7cf50c5cd9879f20c73db2bef9ba67cc951b363`; regression-test SHA: `f0ed0ac7fa20abaf503992c4743b5a4845296ece`.
+- Subject title is now rendered only in the AppBar; summary content begins with description and next-action/reminder context.
+- Added regression coverage for one title instance and continued description visibility.
+- D-020 / A-26 remains PARTIAL until exact-head Quality, UI Evidence and Android Build pass and the full screen-family migration is accepted. No merge/release authorization.
