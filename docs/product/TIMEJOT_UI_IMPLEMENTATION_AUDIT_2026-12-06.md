@@ -69,3 +69,13 @@ Read the live canonical branch, the approved full-app design specification, the 
 
 ## Status
 Source audit completed. Full-app implementation is PARTIAL and A-26 must not be marked PASS. The next code change should implement the shared theme/token foundation, then migrate screens vertically. No merge, release or direct main write is authorized by this audit.
+
+
+## Live source re-audit — 2026-12-07
+Audited source/test candidate: 3a6ecaee54a629005d604ae6fa18aa97d28161ce; D-020 / A-26 remains PARTIAL.
+- A shared semantic theme now exists in lib/theme/app_theme.dart and is used by the app shell and the main Home, Subject Detail, Follow-up Editor, Timeline, Subject Editor, More/Tools, Taxonomy and Project surfaces.
+- Current source no longer shows the former Home-owned local color palette; sampled Tools, Taxonomy and Project files no longer hard-code white surfaces. These findings supersede the 2026-12-06 source inventory above; retain it as historical evidence of the original defect.
+- Follow-up creation now enters through showFollowUpEditorSheet, which hosts the canonical FollowUpEditorScreen in a focused scroll-controlled sheet. Date and time controls are grouped side-by-side. The editor remains the single validation/persistence path; no parallel record/store was introduced.
+- Android emulator screenshot on exact candidate 3a6ecaee54a629005d604ae6fa18aa97d28161ce exposed a separate bottom-navigation inset defect. Root fix reserves 80 + viewPadding.bottom and uses SafeArea(maintainBottomViewPadding: true); regression test covers a 24px bottom inset. Exact Quality passed 264 tests, UI Evidence passed, Android Build and emulator smoke/recovery passed. The exact screenshot was inspected and all three labels are visible above the system navigation bar.
+- Current UI Evidence workflow renders Home and Jalali calendar goldens; it does not yet capture every screen family, both themes, accessibility states or narrow/wide layouts.
+- A-26 remains PARTIAL until full screen-family visual evidence, light/dark, accessibility, state overlays and physical-device UI acceptance are completed. Do not mark the full app visually accepted from the Home screenshot or emulator smoke alone.

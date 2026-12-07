@@ -1,5 +1,5 @@
 # YadNegar — Defect Register
-Last reconciled: 2026-12-06
+Last reconciled: 2026-12-07
 This is the only canonical defect/blocker register. Keep one row per independently verifiable defect or release blocker. Link evidence and update status only after verification.
 
 | ID | Severity | Area | Defect / gap | Current evidence / tracking | Status | Exit criteria |
@@ -46,7 +46,7 @@ This is the only canonical defect/blocker register. Keep one row per independent
 - DEF-017 | P2 | Timeline date/time test expectations | Twelve existing widget tests expected Gregorian/Latin dates after Timeline labels were localized to Jalali/Persian digits. Assertions were corrected without changing production behavior or removing tests. | Exact-head Quality `47771094934` and UI Evidence `47771094927` passed on `344fae412d8ed1ae855edb0b99b238d619990003`; full suite 260 passed. | RESOLVED / VERIFIED ON EXACT HEAD |
 
 
-- DEF-018 | P1 | Timeline Jalali default picker contract | `TimelineHome` default callbacks used Flutter Gregorian date/date-range/time pickers for Timeline range filtering, quick-capture occurred-at and quick-capture reminders, despite D-007 requiring the shared Persian/Jalali picker. | FIX IMPLEMENTED on canonical-development in `6518f80faf579c04c9fd52da45bd972009506c67`: delegate to existing `pickPersianTimelineDateRange`, `pickPersianTimelineDateTime`, and `pickPersianFutureReminderDateTime`; injectable callbacks preserved; no parallel picker or storage changes. | OPEN — exact-head Quality/UI Evidence/Android validation and widget coverage of default picker paths required before RESOLVED.
+- DEF-018 | P1 | Timeline Jalali default picker contract | `TimelineHome` default callbacks used Flutter Gregorian date/date-range/time pickers for Timeline range filtering, quick-capture occurred-at and quick-capture reminders, despite D-007 requiring the shared Persian/Jalali picker. | FIX IMPLEMENTED on canonical-development in `6518f80faf579c04c9fd52da45bd972009506c67`: delegate to existing `pickPersianTimelineDateRange`, `pickPersianTimelineDateTime`, and `pickPersianFutureReminderDateTime`; injectable callbacks preserved; no parallel picker or storage changes. | RESOLVED / VERIFIED on exact SHA 3a6ecaee54a629005d604ae6fa18aa97d28161ce: Quality 47785032552 passed 264 tests, UI Evidence 47785032380 passed, Android Build 47785032512 and emulator smoke/recovery 146516628865 passed.
 
 - DEF-019 | P2 | Taxonomy dialog controller lifecycle | `TaxonomyManagementScreen._draftDialog` created a `TextEditingController` but did not dispose it when category/tag create/edit dialog closed, including cancel. | FIX IMPLEMENTED on canonical-development in `30f04ce680ba81eac72562006920c93ea2a07d7e`: await `showDialog` within `try/finally` and always dispose controller; persistence behavior unchanged. | RESOLVED / AUTOMATED VALIDATION PASSED — exact-source SHA `f0ed0ac7fa20abaf503992c4743b5a4845296ece`; Quality #917 / run `47719941728` SUCCESS, UI Evidence #371 / run `47719941829` SUCCESS, Android Build #557 / run `47719941755` SUCCESS (all jobs, including emulator storage recovery, release-readiness evidence and release-draft/rollback evidence). Physical-device and full-app D-020 acceptance remain separate gates.
 
@@ -79,5 +79,19 @@ This is the only canonical defect/blocker register. Keep one row per independent
 - DEF-018 Persian/Jalali default picker coverage remains OPEN pending explicit default-path widget acceptance. Product/device, release signing and governance blockers remain open.
 
 ## Branch inventory — provenance only, not deletion authorization
-- Live inventory: 219 refs; 217 are non-main/non-canonical. Across 171 PRs, only #339 is open. Exact branch-head matches: 136 branches match merged PR heads, 33 match closed-unmerged PR heads, 49 have no exact PR-head match.
+- Live inventory: 219 refs; 217 are non-main/non-canonical. Across 171 PRs, only #339 is open. Exact branch-head matches: 136 branches match merged PR heads, 33 match closed-unmerged PR heads, 48 have no exact PR-head match.
 - These are provenance buckets only; they do not prove each branch full ancestry or that all unique content was preserved. Continue compare/content review before retirement. The connected GitHub tools currently expose no branch-delete operation; do not rewrite refs as a substitute for safe deletion.
+
+## Android bottom navigation safe-area defect — 2026-12-07
+- DEF-023 | P2 | Home / Android system navigation inset | Emulator screenshot showed the Home bottom NavigationBar labels behind the Android system navigation bar. Root cause: the Scaffold bottomNavigationBar subtree had its ordinary bottom padding removed; a standard SafeArea therefore saw zero inset.
+- Production correction: 03a3cf9f7c08323c8b1145ce2b4604d11e5e7155 reserves 80 + viewPadding.bottom; 3a6ecaee54a629005d604ae6fa18aa97d28161ce sets SafeArea(maintainBottomViewPadding: true) so system viewPadding is respected.
+- Regression test: 9963c934297d4630f02bc2bdd80fc78dd64a07c2 simulates a 24px bottom system inset and asserts the NavigationBar remains 80px tall and ends above the system region.
+- Exact candidate 3a6ecaee54a629005d604ae6fa18aa97d28161ce: Quality 47785032552 PASS (264 tests); UI Evidence 47785032380 PASS; Android Build 47785032512 PASS; emulator startup/storage recovery 146516628865 PASS. Exact-run screenshot inspected; all three labels are fully visible above the Android system navigation bar.
+- Status: RESOLVED / VERIFIED on exact candidate. Physical-device acceptance remains separate.
+
+## Exact candidate closure — 2026-12-07 09:06 UTC
+- Candidate SHA 3a6ecaee54a629005d604ae6fa18aa97d28161ce: Quality 264/264 PASS; UI Evidence PASS; Android Build PASS; emulator startup/recovery PASS.
+- DEF-018 Persian/Jalali default picker coverage: RESOLVED.
+- DEF-023 bottom-navigation system inset: RESOLVED.
+- DEF-016/017/021/022 remain RESOLVED on the broader exact test suite.
+- Release approval remains blocked by debug-key signing; physical-device acceptance, A-26 full UI acceptance, Issue #19 ruleset enforcement, Issue #292 calendar mapping and safe retirement of 217 noncanonical refs remain open.

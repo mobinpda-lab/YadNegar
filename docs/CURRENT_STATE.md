@@ -486,3 +486,56 @@ Repository: `mobinpda-lab/YadNegar` — this checkpoint is YadNegar-only.
 6. Keep PR #339 Draft/open/unmerged until all required gates and Owner acceptance pass. No merge or release now.
 
 **Current product state: the 260-test exact candidate is green and a debug-key release-mode candidate exists; product-wide acceptance and production release remain blocked by real-device, full-app UX, governance and signing gates.**
+
+## Live delivery checkpoint — 2026-12-07 09:06 UTC
+Repository: mobinpda-lab/YadNegar — YadNegar only.
+- Validated source/test SHA: 3a6ecaee54a629005d604ae6fa18aa97d28161ce; main SHA: bc97f20525d56dfadd5bb17914b728c11d3fdc30.
+- Quality run 47785032552: PASS — Flutter Analyze clean, dependency/security scan PASS, 264 Flutter tests PASS.
+- UI Evidence run 47785032380: PASS on the same exact SHA.
+- Android Build run 47785032512: PASS. Debug APK and release-mode candidate APK built and verified.
+- Android emulator smoke/recovery job 146516628865: PASS. App startup, storage recovery and preserved storage marker verified. The exact-run screenshot was inspected: all three Home navigation labels now sit fully above the Android system navigation bar.
+- Release-readiness job 146517663685, release-draft job 146517737770, and release-approval job 146517806296: all jobs completed as evidence-generation steps. The approval artifact is explicitly BLOCKED on production signing; successful packaging is not release authorization.
+- Release candidate artifact 16044022466; version 0.1.0+1; application ID com.mobinpda.lab.yadnegar; APK size 57,190,911 bytes; SHA-256 dafc9386cb786b4315bcd5ee298ffcc88ef868a8d778c9d4a04f9199e3413f9d; signing debug-key-release-mode-not-production-signed.
+- No tag, GitHub Release, store publication, signing mutation or main merge occurred. There is no verified previous production release to serve as a rollback target.
+- Official PR #339 remains the only open PR: canonical-development → main, Draft, unmerged, label orchestrator:hold. Live comparison: 226 commits ahead / 0 behind. Main remains unchanged.
+
+### Entity and relationship state
+- Subject/root record: TimelineItem with parentId == null; no separate Subject/Entry database.
+- Follow-up: child TimelineItem linked by parentId; history uses the same canonical repository and stable identities.
+- Project, Category, Tag: separate metadata records in the same JsonFileTimelineRepository; root items may reference optional project/category and multiple tags. Child follow-ups cannot own these root-level relations.
+- Reminder: persisted reminder metadata and daily/weekly recurrence; independent from Next Action.
+- Next Action: nextActionAt on the root record; not a reminder and not a separate scheduler.
+- Medication consumption: durable append-only MedicationConsumptionRecord history; actual consumption time anchors the next interval.
+- Timeline and Search: derived views/use cases over the same repository, not parallel stores.
+- Storage schema remains v11. Relationship validation, serialized writes, migrations, encrypted backup/restore, wrong-password/tamper rejection and forward-schema fail-closed preservation are covered by the exact-head 264-test suite.
+- Not implemented / decision-gated: per-follow-up photos/attachments and typed numeric custom variables. Native Android Calendar Provider sync is approved scope but blocked on the Owner's canonical Task-eligibility mapping; current item types are note/event/call/idea/activity and there is no explicit Task type.
+
+### Full-app UI source re-audit
+- A shared app theme now exists in lib/theme/app_theme.dart; the app shell and Home, Subject Detail, Follow-up Editor, Timeline, Subject Editor, More/Tools, Taxonomy and Project surfaces use the shared semantic theme.
+- The previous audit's claims that Tools/Taxonomy/Projects still hard-code white surfaces and that Home owns a local palette are superseded by current source: sampled files no longer contain those hard-coded white surfaces/local Home palette.
+- Follow-up creation uses the shared focused bottom-sheet entry point; date and time controls are adjacent.
+- D-020/A-26 remains PARTIAL: current golden UI Evidence covers Home and Jalali calendar, not every screen family, dark/light states, accessibility and narrow layouts. Emulator screenshot is not physical-device acceptance.
+
+### Canonical branch and legacy branch audit
+- Live inventory: 219 branch refs; 217 noncanonical. PR inventory: 171 total, 136 merged, 34 closed-unmerged, exactly one open (#339).
+- Exact branch-head provenance among noncanonical refs: 136 match merged PR heads, 33 match closed-unmerged PR heads, 48 have no exact PR-head match. This is provenance, not full ancestry/content proof.
+- 25 stale feature/widget/taxonomy refs share commit 3211ebed6b554e0cd7b233b0b163cf6f80c247b0, 271 commits behind canonical. Two refs share 46fa1f6c9027383aa02c6d19e0d8f0eecee40ed9, 253 commits behind. Two picker/export refs share d1a5ee09406310881265ec831f15a5a7bccdd3c5, diverged by 5 commits ahead / 296 behind; their formatter and formatter test match current canonical, while current Jalali date picker is more complete and the old custom time picker is superseded by the current 24-hour RTL picker.
+- Sampled closed-unmerged PR content: #163 next-action regression test is byte-identical to canonical; #150 home-data loader source is byte-identical; #278 backup tests have evolved into broader canonical coverage; #164 Today Center presentation is superseded by the current approved list-first Home direction. No old branch was merged blindly.
+- All 217 noncanonical refs still exist. The connected GitHub tools expose no safe branch-delete operation; full per-ref review and retirement remain incomplete. Do not force-move refs or bulk-delete.
+
+### Latest defects and acceptance
+- DEF-018 default Persian/Jalali picker paths: RESOLVED / VERIFIED on 3a6ecaee54a629005d604ae6fa18aa97d28161ce (default Timeline range, Quick Capture event date/time and reminder date tests).
+- DEF-023 Android Home bottom navigation overlap: RESOLVED / VERIFIED on 3a6ecaee54a629005d604ae6fa18aa97d28161ce; see exact safe-area test and emulator screenshot evidence.
+- A-03, A-04, A-06 automated vertical slice, A-07, A-15, A-17, A-18, A-21, A-25 and A-28 have current exact-candidate automated evidence.
+- Still blocked/partial: physical-device acceptance; full-app UI acceptance (A-26); main ruleset/required-check enforcement (A-19 / Issue #19); production signing and publication (A-20/A-22 / Issue #185); calendar type mapping (A-27 / Issue #292); full branch retirement (A-01); Owner acceptance (A-24).
+
+### Next execution order
+1. Continue D-020 full-app screenshot/accessibility acceptance across all screen families, light/dark and narrow layouts; do not mark A-26 PASS from Home-only evidence.
+2. Complete real-device installation and daily-flow acceptance, especially reminders/notifications after restart, restore, permissions and RTL.
+3. Obtain Owner-managed production signing setup in GitHub Secrets; never paste secret values into chat.
+4. Verify required-check ruleset on main and resolve Issue #19.
+5. Finish full ancestry/content review of all 217 noncanonical refs and retire only with an authorized delete/archive operation.
+6. Obtain the Owner's Task-to-calendar eligibility decision before implementing calendar sync.
+7. Keep PR #339 Draft/open/unmerged until all required gates pass. No merge or release now.
+
+Current product state: the automated candidate is green and a release-mode APK candidate exists, but it is debug-key signed. Product-wide acceptance and production release remain blocked by physical-device, full-app UX, governance and signing gates.

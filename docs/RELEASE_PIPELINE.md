@@ -60,3 +60,14 @@ This is the only release pipeline. No alternate release branch or independent co
 - Main branch required-check/ruleset enforcement (Issue #19); platform API access was not available to verify or mutate rulesets in this run.
 - Full ancestry/content audit and safe archival/deletion of 217 noncanonical branch refs. No branch-delete operation is exposed by the connected GitHub tools.
 - Complete full-app UI acceptance and open product decisions, including calendar-eligible canonical type mapping.
+
+## Exact candidate evidence — 2026-12-07 09:06 UTC
+- Source/test SHA: 3a6ecaee54a629005d604ae6fa18aa97d28161ce.
+- Quality 47785032552: PASS — 264 Flutter tests; Analyze clean; dependency/security scan PASS.
+- UI Evidence 47785032380: PASS.
+- Android Build 47785032512: PASS; debug APK and release-mode candidate built and verified.
+- Emulator smoke/recovery 146516628865: PASS; startup, storage recovery and marker preservation verified.
+- Release-readiness 146517663685, release-draft 146517737770, release-approval 146517806296: evidence packaging jobs completed. Approval content remains production_signing=blocked, blocker=debug-key-release-mode-not-production-signed, approval_state=blocked-production-signing.
+- Release candidate artifact ID 16044022466; version 0.1.0+1; application ID com.mobinpda.lab.yadnegar; APK size 57,190,911 bytes; SHA-256 dafc9386cb786b4315bcd5ee298ffcc88ef868a8d778c9d4a04f9199e3413f9d.
+- Proposed tag v0.1.0 is available but NOT created. No GitHub Release, store publication, signing mutation, or ref mutation. Rollback state remains pre-release/no mutation; no verified previous production artifact exists as rollback target.
+- This exact candidate does not satisfy physical-device acceptance, production signing, ruleset enforcement, full-app UI acceptance or Owner approval.
