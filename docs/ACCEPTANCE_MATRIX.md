@@ -241,3 +241,26 @@ Continuation checklist: [YADNEGAR_MASTER_REMAINING_WORK.md](YADNEGAR_MASTER_REMA
 - A-15/A-17/A-18 are PASS on this exact SHA. A-16 remains BLOCKED pending physical device. A-26 remains PARTIAL pending full-app visual, accessibility, light/dark and narrow-layout acceptance. A-20 production signing remains BLOCKED (Issue #185); A-19 required-check enforcement remains PARTIAL (Issue #19); A-01 branch retirement remains PARTIAL.
 - A-09 failure-safe scheduler ordering is now verified by exact-head automated tests; actual notification delivery remains unaccepted on physical Android. A-27 / Issue #292 is DEFERRED by D-024 and is not a current gate.
 - PR #339 remains Draft/open/unmerged. No merge or release.
+
+
+## A-26 — Full-app TimeJot visual acceptance: owner reference pack update (2026-12-07)
+
+The Owner supplied nine TimeJot screenshots and explicitly confirmed that maximum practical visual similarity is required across **all** existing YadNegar sections, not only Home. The binding detailed contract is `docs/product/TIMEJOT_INSPIRED_FULL_APP_DESIGN_SYSTEM.md` section 9 and D-020.
+
+Required screen-family evidence:
+- [ ] Events/home: search, sort, overflow, list rows, add action, selected bottom navigation.
+- [ ] Timeline: date-grouped chronology, date filtering, row metadata and empty/loading/error states.
+- [ ] Subject detail: title hierarchy, history chronology, next action and reminder separation, add/edit actions.
+- [ ] Follow-up create/edit: compact modal/sheet, paired Jalali date/time controls, status, reminder and medication-specific states where supported.
+- [ ] Search, sort, category/tag filters and archive modes.
+- [ ] Project/category/tag management, including create/edit/delete and in-use protections.
+- [ ] Reminders and medication history, including truthful pending/saved/error states.
+- [ ] More/settings/help, backup/restore, export/PDF and their confirmation/progress/result states.
+- [ ] All relevant dialogs, sheets, menus, popups, snackbars, keyboard/scroll behavior and destructive confirmations.
+- [ ] Light/dark where supported, RTL, narrow viewport, accessibility and system states.
+
+Evidence rule: generated golden/UI artifacts are not visually accepted until opened and inspected. Compare each YadNegar capture to the corresponding supplied TimeJot pattern at a comparable viewport. Do not copy TimeJot branding, English labels, unsupported fields, its two-tab navigation or incompatible data semantics. Preserve YadNegar's Events/Timeline/More navigation, Vazirmatn D-021, Arvin-derived Jalali/24-hour picker D-023, existing shared theme and canonical data core. No new schema/storage/scheduler/theme or Android Calendar sync; D-024 remains authoritative.
+
+Latest follow-up editor evidence candidate: `86fd949d9c8e1ff4e00a1f2b1f59cfd17b498a28`; Quality and UI Evidence passed; Android Build was still running at checkpoint. Its golden asserts paired date/time controls, status and reminder fields, but artifact visual inspection is still required. Subject edit, taxonomy/project, More/settings and remaining states are not yet fully evidenced.
+
+**A-26 status: PARTIAL / NOT ACCEPTED.** Passing workflows or a subset of screenshots do not close this full-app gate.
