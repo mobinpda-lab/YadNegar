@@ -1272,11 +1272,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   Widget _buildSubjectCardBody(TimelineItem subject) {
     final followUps = _followUps[subject.id] ?? const <TimelineItem>[];
     final latest = followUps.isEmpty ? null : followUps.first;
-    final hasFollowUp = latest != null;
-    final scheme = Theme.of(context).colorScheme;
-    final statusColor = hasFollowUp ? scheme.primary : scheme.tertiary;
-    final statusTint = hasFollowUp ? scheme.primaryContainer : scheme.tertiaryContainer;
-    final statusText = hasFollowUp ? 'در حال پیگیری' : 'نیازمند پیگیری';
     final project = _projectFor(subject.projectId);
     final nextActionAt = subject.nextActionAt;
 
@@ -1325,31 +1320,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    if (project != null) ...[
-                      const SizedBox(height: 5),
-                      Container(
-                        key: Key('tracked-subject-project-${subject.id}'),
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: Color(project.colorValue).withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border(
-                            right: BorderSide(
-                              color: Color(project.colorValue),
-                              width: 4,
-                            ),
-                          ),
-                        ),
-                        child: Text(
-                          'پروژه: ${project.title}',
-                          style: TextStyle(
-                            color: Color(project.colorValue),
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                    ],
                     if (nextActionAt != null) ...[
                       const SizedBox(height: 6),
                       Row(
@@ -1362,78 +1332,67 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                               'اقدام بعدی: ${_compactDateTime(nextActionAt)}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: _primary, fontSize: 12, fontWeight: FontWeight.w700),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                    const SizedBox(height: 5),
-                    Text(
-                      '${widget.dateTimeFormatter.persianDigits(followUps.length.toString())} پیگیری',
-                      style: TextStyle(color: _muted, fontSize: 12.5, fontWeight: FontWeight.w500),
-                    ),
-                    const SizedBox(height: 7),
-                    if (latest == null)
-                      Text(
-                        'هنوز پیگیری ثبت نشده است',
-                        key: Key('tracked-subject-no-follow-up'),
-                        style: TextStyle(color: _muted, fontSize: 12.5),
-                      )
-                    else ...[
-                      Row(
-                        children: [
-                          Icon(Icons.calendar_today_outlined, size: 15, color: _muted),
-                          const SizedBox(width: 5),
-                          Expanded(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerRight,
-                              child: Text(
-                                'آخرین پیگیری: ${_compactDateTime(latest.timelineAt)}',
-                                key: Key('tracked-subject-last-${subject.id}'),
-                                maxLines: 1,
-                                softWrap: false,
-                                style: TextStyle(
-                                  color: _muted,
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                              style: TextStyle(
+                                color: _primary,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
                     ],
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                            decoration: BoxDecoration(color: statusTint, borderRadius: BorderRadius.circular(999)),
-                            child: Text(
-                              statusText,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: statusColor, fontSize: 11.5, fontWeight: FontWeight.w700),
-                            ),
-                          ),
-                        ),
-                        if (latest != null) ...[
-                          const SizedBox(width: 8),
+                    if (latest == null) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        'هنوز پیگیری ثبت نشده است',
+                        key: const Key('tracked-subject-no-follow-up'),
+                        style: TextStyle(color: _muted, fontSize: 12.5),
+                      ),
+                    ] else ...[
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Icon(Icons.history_rounded, size: 14, color: _muted),
+                          const SizedBox(width: 5),
                           Expanded(
                             child: Text(
-                              widget.durationFormatter.relativeAgo(now: widget.clock(), value: latest.timelineAt),
-                              key: Key('tracked-subject-relative-${subject.id}'),
+                              'آخرین پیگیری: ${_compactDateTime(latest.timelineAt)}',
+                              key: Key('tracked-subject-last-${subject.id}'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: _muted, fontSize: 11.5),
+                              style: TextStyle(
+                                color: _muted,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ),
                         ],
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: 3),
+                      Padding(
+                        padding: const EdgeInsets.only(right: 19),
+                        child: Text(
+                          widget.durationFormatter.relativeAgo(
+                            now: widget.clock(),
+                            value: latest.timelineAt,
+                          ),
+                          key: Key('tracked-subject-relative-${subject.id}'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: _muted, fontSize: 11.5),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              Padding(
+                padding: const EdgeInsets.only(top: 7),
+                child: Icon(Icons.chevron_left_rounded, color: _muted),
+              ),
                   ],
                 ),
               ),
