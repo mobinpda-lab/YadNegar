@@ -14,6 +14,7 @@ import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 import 'package:yadnegar/features/timeline/presentation/follow_up_editor_screen.dart';
+import 'package:yadnegar/features/timeline/presentation/follow_up_editor_sheet.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_screen.dart';
 import 'package:yadnegar/theme/app_theme.dart';
 
@@ -451,28 +452,35 @@ void main() {
         theme: YadNegarTheme.light(),
         home: Directionality(
           textDirection: TextDirection.rtl,
-          child: Scaffold(
-            body: SizedBox(
-              height: 850,
-              child: FollowUpEditorScreen(
-                subject: subject,
-                existing: existing,
-                embeddedInSheet: true,
-                addFollowUp: AddTimelineFollowUp(
-                  repository: repository,
-                  clock: () => now,
-                  idGenerator: () => 'new-editor-follow-up',
+          child: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: FilledButton(
+                  key: const Key('open-follow-up-editor'),
+                  onPressed: () => showFollowUpEditorSheet(
+                    context,
+                    subject: subject,
+                    existing: existing,
+                    addFollowUp: AddTimelineFollowUp(
+                      repository: repository,
+                      clock: () => now,
+                      idGenerator: () => 'new-editor-follow-up',
+                    ),
+                    editTimelineItem: EditTimelineItem(repository: repository),
+                    clock: () => now,
+                  ),
+                  child: const Text('باز کردن فرم'),
                 ),
-                editTimelineItem: EditTimelineItem(repository: repository),
-                clock: () => now,
               ),
             ),
           ),
         ),
       ),
     );
+    await tester.tap(find.byKey(const Key('open-follow-up-editor')));
     await tester.pumpAndSettle();
 
+    expect(find.byType(Dialog), findsOneWidget);
     expect(find.text('ویرایش پیگیری'), findsOneWidget);
     expect(find.text('پیگیری قرارداد همکاری'), findsOneWidget);
     expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
@@ -481,7 +489,7 @@ void main() {
     expect(find.byKey(const Key('follow-up-status-field')), findsOneWidget);
 
     await expectLater(
-      find.byType(Scaffold),
+      find.byType(Dialog),
       matchesGoldenFile('goldens/yadnegar_follow_up_editor.png'),
     );
   });
