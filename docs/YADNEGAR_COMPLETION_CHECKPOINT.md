@@ -877,3 +877,11 @@ Latest PR #302 head after integrating the build fixes:
 - Both use YadNegar's own `PersianDateTimeFormatter` and Theme. Existing DateTime/TimeOfDay contracts and all YadNegar TimelineItem, reminder and persistence semantics are preserved. No Arvin runtime dependency was added.
 - Implementation candidate SHA: `9060f6a48d9eefd2e81569e0993936f6d200923f`. Focused widget tests are present; exact-head Quality/UI Evidence/Android Build results must be reconciled before acceptance. No physical-device claim.
 - PR #339 remains OPEN / DRAFT / UNMERGED. No merge, release, signing or tag.
+
+
+## 29. Picker candidate reconciliation — 2026-12-07
+- Final source/test candidate for the Arvin-style Persian date and clock UI: `74e4685c59c0920dbc4d39e881cbb26d896de473` on `canonical-development`.
+- The candidate includes the Jalali date picker and universal 24-hour clock implementation, the focused time-picker test, the focused date-picker test, and the D-023 / A-28 documentation updates.
+- Static source review confirms no `ArvinColors`, `PersianDateFormatter`, or Arvin-specific date conversion dependency remains in YadNegar picker source; the implementation uses `PersianDateTimeFormatter` and YadNegar Theme.
+- No new GitHub Actions run was returned for this SHA when checked. Therefore Quality, focused tests, UI Evidence and Android Build are NOT VERIFIED on this candidate. Do not treat source review or tests added as a passing run.
+- PR #339 remains the only integration path, OPEN / DRAFT / UNMERGED. No merge or release.

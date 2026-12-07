@@ -228,5 +228,5 @@ Continuation checklist: [YADNEGAR_MASTER_REMAINING_WORK.md](YADNEGAR_MASTER_REMA
 ## A-28 — Canonical Persian date/time picker UX
 - Required behavior: Arvin-style Jalali month navigation with year selector, selected/today indication, valid date bounds, Persian digits and RTL; Arvin-style 24-hour clock dial with hour/minute stages, 24-hour inner ring, Persian manual HH:mm input, validation, cancel/save, and short-screen/landscape resilience.
 - Integration: all existing YadNegar date/time entry points continue to use `showYadNegarPersianDatePicker` / `showYadNegarPersianTimePicker`; returned DateTime/TimeOfDay values feed existing YadNegar models without schema or scheduler changes.
-- Source candidate: `9060f6a48d9eefd2e81569e0993936f6d200923f` (picker implementation and clock widget test); follow-up date picker test is added in the next documentation/test checkpoint commit.
+- Source/test candidate: `74e4685c59c0920dbc4d39e881cbb26d896de473` (Arvin-style date and time picker implementation plus focused Jalali date and 24-hour clock widget tests).
 - Current status: IMPLEMENTED / NOT VERIFIED ON EXACT HEAD. Run Quality, focused picker tests, UI Evidence and Android build on the final candidate SHA; physical-device acceptance remains separate under A-16.

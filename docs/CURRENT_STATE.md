@@ -710,3 +710,8 @@ Exact-HEAD CI, UI Evidence and Android Build must be checked for this final SHA 
 - Existing call sites continue through YadNegar's current picker APIs. No TimelineItem schema, reminder engine, persistence or recurrence behavior changed.
 - Implementation source/test SHA: `9060f6a48d9eefd2e81569e0993936f6d200923f`. Added focused clock widget test; date-picker regression test and exact-head CI evidence are pending this checkpoint.
 - PR #339 remains the only integration path and is OPEN / DRAFT / UNMERGED. No merge or release action.
+
+
+## Arvin-style picker candidate exact-SHA note — 2026-12-07
+- Final candidate SHA after picker implementation, focused date/time widget tests and documentation reconciliation: `74e4685c59c0920dbc4d39e881cbb26d896de473`.
+- The candidate has not yet produced a visible GitHub Actions run in the current check. Treat picker Quality/UI/Android acceptance as NOT VERIFIED until runs are available and inspected.
