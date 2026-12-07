@@ -20,8 +20,7 @@ class TimelineToolsHub extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Card(
-            child: ListTile(
+          ListTile(
               key: const Key('taxonomy-management-entry'),
               leading: const Icon(Icons.sell_outlined),
               title: const Text('دسته‌بندی‌ها و تگ‌ها'),
@@ -32,11 +31,8 @@ class TimelineToolsHub extends StatelessWidget {
                   builder: (_) => TaxonomyManagementScreen(manageTaxonomy: manageTaxonomy),
                 ),
               ),
-            ),
-          ),
-          Card(
-            color: Theme.of(context).colorScheme.surfaceContainerLow,
-            child: ListTile(
+          const Divider(height: 1, indent: 56),
+          ListTile(
               leading: const Icon(Icons.tune),
               title: const Text('ابزارهای خط زمانی'),
               subtitle: const Text('فیلترها و ابزارهای قدیمی یادنگار'),
@@ -44,7 +40,6 @@ class TimelineToolsHub extends StatelessWidget {
               onTap: () => Navigator.of(context).push<void>(
                 MaterialPageRoute<void>(builder: (_) => legacyTimeline),
               ),
-            ),
           ),
         ],
       ),
