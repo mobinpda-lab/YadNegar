@@ -812,3 +812,48 @@ Exact-HEAD CI, UI Evidence and Android Build must be checked for this final SHA 
 - Latest PR head is now `137bb848de83f685face3c965c8ebd1d1f3ec797`; fresh CI runs not yet visible at checkpoint. Earlier UI Evidence `47883134032` succeeded. Earlier Quality attempt had 269 passed / 1 failed. Android build run `47883133957` was still running when last checked; do not treat it as final.
 - Reviewed Timeline tab golden: Persian event list and quick-capture action render, but the quick-capture button shows an unusually thick black outline. The subject-detail FAB also shows a similar outline. The evidence test captures these screens without tapping the controls; therefore do not assume it is a post-tap focus state. Root cause remains unverified; inspect Flutter Material button/focus/contrast rendering and the test harness before changing app styling.
 - Full UI acceptance remains PARTIAL / NOT ACCEPTED. Emulator smoke evidence is not physical-device acceptance.
+
+
+
+## موضع بازبینی جامع و نقطه ادامه ضدفراموشی — 2026-12-07
+
+این بخش بر تمام snapshotهای قدیمی‌تر همین سند اولویت دارد و وضعیت زنده PR و Actions را در زمان بازبینی ثبت می‌کند.
+
+### وضعیت دقیق مخزن
+- شاخه توسعه یگانه: `canonical-development`.
+- مسیر رسمی ادغام: [PR #339](https://github.com/mobinpda-lab/YadNegar/pull/339) به `main`.
+- PR #339 در زمان بازبینی: OPEN / DRAFT / UNMERGED؛ head برابر `45c2d06b620c1c2853484bd19185c143f399178f`؛ base برابر `bc97f20525d56dfadd5bb17914b728c11d3fdc30`؛ 330 commit و 65 فایل تغییرکرده. هیچ merge، tag، release یا انتشار انجام نشود.
+- Actions دقیق همین head: Quality run `47883785455` = SUCCESS؛ UI Evidence run `47883785390` = SUCCESS؛ Android Build run `47883785533` = IN_PROGRESS، job `146855257644` هنوز در Build debug APK است. بنابراین مجموعه سه‌گانه روی این head هنوز کامل نیست و هیچ نتیجه Android PASS ثبت نمی‌شود.
+- UI artifact جدید run `47883134032` با شناسه `16087777883` موجود است؛ وجود artifact به معنی بازبینی بصری آن نیست.
+- یک آزمون قدیمی در run `47883133979` ابتدا 269 موفق / 1 ناموفق داشت؛ علت، انتظار قدیمی BottomSheet در برابر Dialog جدید بود. آزمون در commit `137bb848de83f685face3c965c8ebd1d1f3ec797` اصلاح شد و این موضوع باید با نتیجه Quality روی head فعلی سنجیده شود؛ سبز بودن run فعلی Quality تأیید می‌کند آزمون‌های جاری عبور کرده‌اند.
+
+### تصمیمات الزام‌آور و تثبیت‌شده
+1. محصول مستقل YadNegar با مدل canonical `TimelineItem`، مخزن `JsonFileTimelineRepository` و یک Scheduler؛ نه fork اجرایی آروین و نه معماری/ذخیره‌سازی موازی.
+2. اولویت PRODUCT FIRST + Factory Minimal؛ تکمیل محدوده مصوب پیش از افزودن قابلیت تازه؛ تغییرات هم‌بسته در بسته‌های منسجم، بدون ریزکاری تکراری و بدون ادعای بی‌مدرک.
+3. تمام رابط کاربری باید تا بیشترین شباهت عملی به بسته ۹ تصویری TimeJot یکپارچه شود؛ هویت فارسی، RTL، قابلیت‌های فعلی، ناوبری سه‌گانه موضوعات/خط زمانی/بیشتر و مدل داده YadNegar حفظ شوند. A-26 همچنان PARTIAL / NOT ACCEPTED است.
+4. فونت یگانه و اجباری UI: Vazirmatn طبق D-021؛ VazirHarf، IRANSansX و fallback ناخواسته دستگاه ممنوع.
+5. تقویم جلالی و ساعت ۲۴ ساعته با الگوی تجربه آروین، اما پیاده‌سازی مستقل و با API/مدل/تم YadNegar طبق D-023.
+6. Reminder از Next Action مستقل است؛ Scheduler فعلی حفظ شود. تغییر exact/inexact یا مجوز ویژه بدون بررسی سیاست Android و آزمون گوشی واقعی انجام نشود.
+7. D-024 حاکم است: همگام‌سازی Android Calendar در فاز فعلی DEFERRED است؛ Issue #292 فقط آینده‌نگر است و هیچ permission، adapter، mapping، Task entity، storage یا sync نباید اکنون ساخته شود. هر متن قدیمی A-27 یا D-012 درباره mapping تقویم برای فاز جاری SUPERSEDED است.
+8. تاریخچه مصرف دارو و زمان واقعی مصرف باید حفظ شوند؛ هیچ موفقیت ظاهری پیش از ذخیره پایدار نشان داده نشود. اعلان و restart/restore هنوز پذیرش گوشی واقعی می‌خواهد.
+9. تنها مسیر توسعه `canonical-development` و تنها PR ادغام #339 است. main مستقیم تغییر نکند؛ PR باز و Draft بماند تا تمام gateها و پذیرش مالک کامل شوند.
+10. هیچ PASS از SHA قبلی به SHA جدید منتقل نمی‌شود؛ هر تغییر سورس/تست، سه workflow روی همان SHA می‌خواهد.
+
+### اصلاحات وضعیت که در بازبینی کشف شد
+- Issue #398 مربوط به نمایش مربع‌های خالی آیکون‌ها اکنون CLOSED (به‌روزرسانی 2026-12-07 13:39 UTC) است؛ دیگر نباید به‌عنوان blocker باز یا اولویت جاری معرفی شود. با این حال A-26 مستقل از آن همچنان ناقص است.
+- اسناد قبلی هنوز در بخش‌هایی Issue #398 را OPEN، Issue #292 را مانع تصمیم mapping، و snapshotهای قدیمی SHA/run را وضعیت زنده معرفی می‌کنند. این addendum آن موارد را برای ادامه فعلی supersede می‌کند.
+- فهرست قبلی 219 branch ref / 217 ref غیرcanonical، snapshot تاریخی است؛ در این بازبینی شمارش تازه یا ممیزی ancestry تمام شاخه‌ها انجام نشده است. تا انجام ممیزی provenance، حذف گروهی ممنوع است.
+- Issue #19: الزام required status checks در ruleset اصلی هنوز نیازمند اقدام مدیر مخزن است.
+- Issue #185: امضای تولید باید توسط مالک در GitHub Secrets/secret manager تنظیم شود؛ هیچ کلید یا رمز در گفتگو/سورس/Issue درج نشود.
+- Issue #224: پذیرش واقعی اعلان، مصرف دارو، مجوز، ویرایش/لغو، recurrence، reboot/restart و restore روی گوشی واقعی باز است.
+- تصمیم نهایی مالک برای پذیرش محصول هنوز ثبت نشده است.
+
+### ترتیب اجرایی از این نقطه
+P0: (الف) منتظر پایان Android Build run `47883785533` و بررسی همه jobها/artifactها روی SHA دقیق `45c2d06...`؛ (ب) دانلود و بازبینی تصاویر run `47883134032` و تکمیل بررسی باقیمانده screen familyها؛ (ج) بررسی ریشه‌ای outline ضخیم مشکی دکمه‌های FAB/quick-capture بدون حذف نشانه focus یا تضعیف دسترس‌پذیری؛ (د) ادامه A-26 با پوشش موضوعات، ویرایش موضوع، تاریخچه، Timeline، جست‌وجو/مرتب‌سازی/فیلتر، پروژه/دسته/برچسب، یادآور/دارو، بیشتر/تنظیمات/پشتیبان‌گیری/خروجی، دیالوگ‌ها و وضعیت‌های سیستم، RTL، Light/Dark و viewport باریک.
+P1: آزمون روی گوشی واقعی برای A-16 و Issue #224؛ بررسی backup/restore و مجوزها و اعلان‌ها.
+P1: اقدام مدیر مخزن برای Issue #19 و اقدام امن مالک برای Issue #185.
+P2: ممیزی ancestry و محتوای یکتای تمام refهای غیرcanonical، سپس فقط با ابزار/مجوز امن آرشیو یا حذف؛ شمارش قبلی به‌تنهایی مجوز حذف نیست.
+P2: تکمیل ماتریس پذیرش و پذیرش صریح مالک؛ سپس بررسی mergeability و base/head تازه، ادغام کنترل‌شده، Post-main CI/Android و تنها در صورت مجوز، انتشار production-signed.
+
+### فرمان ادامه برای هر گفتگو/حساب
+با عبارت «ادامه یادنگار»: ابتدا این بخش و `docs/YADNEGAR_MASTER_REMAINING_WORK.md`، `docs/CANONICAL_GOVERNANCE.md`، `docs/DECISION_LOG.md`، `docs/DEFECT_REGISTER.md`، `docs/ACCEPTANCE_MATRIX.md` و `docs/RELEASE_PIPELINE.md` خوانده شود؛ سپس وضعیت زنده PR #339، branch head و workflowها تازه‌سازی شود. از SHA قدیمی ادامه نده؛ هیچ شاخه/PR موازی نساز؛ تقویم Android را وارد فاز فعلی نکن؛ و فقط اقدام واقعی و مدرک‌دار را گزارش کن.
