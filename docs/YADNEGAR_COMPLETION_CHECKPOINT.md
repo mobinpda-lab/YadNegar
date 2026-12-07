@@ -398,7 +398,6 @@ Latest PR #302 head after integrating the build fixes:
 - Prior exact-head UI Evidence #184 succeeded on older SHA `1ab9aed...`; CI #677 and Android #366 were still in progress at last poll and do not validate the current head.
 - PR #302 remains open/unmerged. Main unchanged. No release.
 - Next: collect all three exact-head gate results; if CI passes, continue auditing legacy schema migration and repository recovery edge cases without changing production data semantics.
-
 ## 34. Current gate poll — 2026-12-04 18:18 UTC
 - Current PR #302 head remains `30b001cde57147229ad09e85dac6fd50b3db7283`.
 - UI Evidence #186 / run `47392800102`: SUCCESS on exact head.
@@ -848,3 +847,9 @@ Latest PR #302 head after integrating the build fixes:
 1. Finish and inspect Quality run `47751318066`; if it fails, fix the root cause without weakening tests.
 2. Reconcile this documentation commit against the resulting new canonical SHA and rerun required exact-head gates if triggered.
 3. Continue the highest-risk remaining acceptance work: migration/Backup/Restore and relationship preservation, then daily-use UI/device acceptance and production release prerequisites.
+
+## 27. Documentation commit identity — 2026-12-07
+- The documentation reconciliation commit is `8c90bfa7d2dd78d683a889c2d4767a93c482fcb4`; it changes only `docs/YADNEGAR_COMPLETION_CHECKPOINT.md` and `docs/ACCEPTANCE_MATRIX.md`.
+- Product source and tests remain identical to parent source/test SHA `242719a08f9ae5a88f5402b7c9ef272e8376c0cc`. Workflow evidence recorded above belongs to that source/test SHA, not a claim that the documentation commit itself was tested.
+- Acceptance Matrix table rows A-05, A-06, A-15, A-17, A-18 and A-25 have been reconciled with the exact available evidence. A-17/A-25 remain RUNNING; historical Home evidence is no longer presented as current-head PASS.
+- Current canonical branch HEAD after this docs commit: `8c90bfa7d2dd78d683a889c2d4767a93c482fcb4`. No source code or user data was changed.
