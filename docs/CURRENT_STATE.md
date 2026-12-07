@@ -432,3 +432,13 @@ Use the live PR #339 head as the canonical SHA after this checkpoint documentati
 - PR #339 remains the only open PR, Draft/open/unmerged. The current branch is 212 commits ahead / 0 behind main. Do not merge until the exact-current-SHA gates pass and all data recovery/migration and acceptance requirements are satisfied.
 
 **Checkpoint: DOCUMENTATION + REGISTERS UPDATED; CURRENT-SHA VALIDATION RUNNING; RETRY OF FAILED TEST RUNNING; 217 NONCANONICAL BRANCHES STILL TO AUDIT; NO MERGE/RELEASE.**
+
+
+## Live continuation checkpoint — 2026-12-07 07:00 UTC
+- Current source/test candidate: `540c0c008fbe3a2e537439a3447783617210092e` on `canonical-development`; latest main remains `bc97f20525d56dfadd5bb17914b728c11d3fdc30`.
+- Root-cause clarification for DEF-022: CI run `47766380323` on prior diagnostic SHA `b05e06f72d2dcdd94dfe8a4c771a3104092380b8` failed at `flutter analyze`, not at the Timeline test. Seven temporary `print` calls triggered `avoid_print`; Flutter Test was skipped. UI Evidence `47766380393` passed. Android Build `47766380365` passed, including Android build, emulator storage-recovery smoke and release evidence packaging.
+- Corrective test-only commit `540c0c008fbe3a2e537439a3447783617210092e` changes the seven diagnostic calls to `debugPrint`. No production code, assertions, polling thresholds or timeout settings were changed. This preserves stage-level evidence while complying with lint rules.
+- Exact-head Quality/UI/Android validation for `540c0c0...` is pending; do not infer test outcome from the previous run. If Quality reaches Test, inspect the seven stage markers to identify the precise blocked await. DEF-022 remains OPEN until full Flutter Test passes.
+- No merge, tag or release. PR #339 remains the sole official integration route and remains Draft/open/unmerged. Noncanonical branch provenance audit and product/device acceptance remain open.
+
+**Checkpoint: ANALYZER-ONLY FAILURE ROOT CAUSE CORRECTED; DIAGNOSTIC TEST READY FOR EXACT-SHA RERUN; DEF-022 OPEN; MERGE/RELEASE HOLD.**
