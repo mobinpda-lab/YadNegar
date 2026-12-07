@@ -29,7 +29,10 @@ void main() {
         case 'pendingNotificationRequests':
           return pending.map((entry) => Map<String, Object?>.from(entry)).toList();
         case 'cancel':
-          final id = call.arguments as int;
+          final arguments = call.arguments;
+          final id = arguments is int
+              ? arguments
+              : (arguments as Map<dynamic, dynamic>)['id'] as int;
           pending.removeWhere((entry) => entry['id'] == id);
           return null;
         case 'zonedSchedule':
