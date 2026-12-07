@@ -18,6 +18,7 @@ class TimelineScreen extends StatefulWidget {
   const TimelineScreen({
     super.key,
     this.items = const <TimelineItem>[],
+    this.subjectTitlesById = const <String, String>{},
     this.isLoading = false,
     this.errorMessage,
     this.onQuickCapture,
@@ -37,6 +38,7 @@ class TimelineScreen extends StatefulWidget {
   });
 
   final List<TimelineItem> items;
+  final Map<String, String> subjectTitlesById;
   final bool isLoading;
   final String? errorMessage;
   final VoidCallback? onQuickCapture;
@@ -441,6 +443,9 @@ class _TimelineScreenState extends State<TimelineScreen> {
       itemBuilder: (context, index) {
         final item = visibleItems[index];
         final reminderLabel = _reminderLabel(item);
+        final subjectTitle = item.parentId == null
+            ? null
+            : widget.subjectTitlesById[item.parentId];
         return Card(
           key: Key('timeline-item-${item.id}'),
           child: ListTile(
@@ -453,6 +458,13 @@ class _TimelineScreenState extends State<TimelineScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (subjectTitle != null) ...[
+                  Text(
+                    'موضوع: $subjectTitle',
+                    key: Key('timeline-subject-${item.id}'),
+                  ),
+                  const SizedBox(height: 2),
+                ],
                 Text(timelineItemTypeLabel(item.type)),
                 const SizedBox(height: 2),
                 Text(
