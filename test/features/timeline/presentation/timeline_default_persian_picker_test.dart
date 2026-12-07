@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/application/filter_timeline_by_date_range.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline.dart';
 import 'package:yadnegar/features/timeline/application/quick_capture.dart';
+import 'package:yadnegar/features/timeline/application/search_timeline.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
@@ -35,6 +36,7 @@ Widget _buildTimeline(_MemoryTimelineRepository repository) {
           idGenerator: () => 'default-picker-test-item',
         ),
         loadTimeline: LoadTimeline(repository: repository),
+        searchTimeline: SearchTimeline(repository: repository),
         filterTimelineByDateRange: FilterTimelineByDateRange(
           repository: repository,
         ),
