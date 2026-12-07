@@ -413,6 +413,10 @@ class JsonFileTimelineRepository
         await _readStorageFrom(_temporaryFile);
         await _temporaryFile.rename(file.path);
         return;
+      } on UnsupportedTimelineStorageSchemaException {
+        // Do not discard a staged snapshot written by a newer app version.
+        // Keep it and the older backup intact; fail closed for a compatible app.
+        rethrow;
       } on FormatException {
         await _tryDelete(_temporaryFile);
       }
