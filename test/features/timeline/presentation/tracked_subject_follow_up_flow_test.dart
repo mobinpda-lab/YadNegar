@@ -121,7 +121,15 @@ void main() {
 
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.text('ثبت پیگیری'), findsOneWidget);
-    expect(find.text(root.text), findsOneWidget);
+    expect(
+      find.byKey(const Key('tracked-subject-detail-title')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('follow-up-editor-subject')),
+      findsOneWidget,
+    );
+    expect(find.text(root.text), findsNWidgets(2));
     expect(
       find.descendant(
         of: find.byType(BottomSheet),
