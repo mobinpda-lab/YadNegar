@@ -142,3 +142,54 @@ The screenshot supplied by the Owner on 2026-12-06 is a concrete interaction ref
 
 ## Official reference-source audit
 The source-grounded reference and current implementation findings are maintained in [TIMEJOT_SOURCE_REFERENCE_AUDIT.md](TIMEJOT_SOURCE_REFERENCE_AUDIT.md). Use it with this full-app system and D-020. It distinguishes official TimeJot public product evidence from unavailable app source code and records the current YadNegar screen-family gaps at an exact SHA.
+
+
+## 9. Owner-supplied TimeJot reference pack — full-app visual contract (2026-12-07)
+
+The Owner supplied a nine-screenshot TimeJot reference pack on 2026-12-07. This pack is now the primary visual reference for the whole YadNegar application, together with D-020. The requirement is **maximum practical similarity across every existing YadNegar area**, not a Home-only resemblance. Reproduce interaction patterns and visual hierarchy, not TimeJot branding, proprietary assets, English labels, or unsupported product semantics.
+
+### 9.1 Visual language observed in the supplied screenshots
+- Light, quiet surfaces; restrained grey/lavender backgrounds and selection fills; thin separators and subtle outlines; rounded search bars, fields, dialogs and list surfaces.
+- Strong but compact hierarchy: clear screen title, concise section/date labels, readable content, and small secondary metadata.
+- List-first presentation with generous breathing room and separators. Avoid wrapping every row in a heavy elevated card.
+- Small, consistent icon buttons for search, sort, overflow and navigation; one clear floating add action where the screen needs it.
+- Rounded, compact bottom navigation with a clear selected destination. Preserve YadNegar's approved three destinations (Events, Timeline, More); do not copy TimeJot's two-tab structure if it conflicts with D-006.
+- Modal forms are focused and compact, with clear field grouping, simple segmented choices where appropriate, category chips, and visible Cancel/Save actions.
+- Category/filter navigation is a dedicated, easy-to-scan panel with clear selected state and explicit archive modes.
+- Detail/history screens use a prominent title and chronological entries grouped by date; each entry exposes its date/time and concise elapsed-time/context metadata without visual clutter.
+- Search, sort and overflow actions are discoverable and short. Menus must not obscure the core content unnecessarily.
+
+### 9.2 TimeJot screen patterns mapped to YadNegar
+| Supplied reference pattern | YadNegar application target | Adaptation rule |
+|---|---|---|
+| Events list with search, sort, overflow and add FAB | Events / tracked-subject home | Preserve subject semantics, persistent identity phrase, Persian RTL and current data model. |
+| Timeline tab with date-grouped entry rows | Timeline | Keep chronological history and approved date filtering; no Android Calendar synchronization. |
+| Subject title with chronological history | Tracked subject detail | Make history the visual focus; keep next action and reminder distinct. |
+| Compact Add Entry dialog | Follow-up create/edit flow | Use a focused modal/sheet with paired date/time controls, status and reminder sections; retain existing persistence behavior. |
+| Add Event dialog with name, description, single/range date style, precision and categories | Only the corresponding supported YadNegar subject/event fields | Do not add unsupported fields, precision semantics or schema merely to imitate a screenshot. |
+| Category panel with selection, edit, new category and archive modes | Category/tag management and list filters | Reuse current taxonomy and filter contracts; destructive actions require confirmation. |
+| Sort menu (last entry, due date, name, creation) | Relevant Events/Timeline sort controls | Offer only sort keys that have valid canonical data; never invent due dates. |
+| Settings/About/Help overflow | More/settings/help | Use the same menu, spacing, icon and surface language. |
+
+### 9.3 Localization and product constraints
+- All labels and interaction remain Persian-first, RTL, and use the binding Vazirmatn rule D-021. English text in the screenshots is not a localization requirement.
+- Preserve YadNegar's approved Events / Timeline / More navigation and all current domain semantics. TimeJot's two-tab navigation, event schema, category/archive behavior or timing precision must not be copied where it conflicts with YadNegar decisions.
+- Keep the existing shared YadNegar Theme and reusable components. Do not introduce a second theme, parallel component library, duplicate picker, new storage, schema or scheduler for visual imitation.
+- Keep Arvin-style Persian Jalali date and 24-hour time pickers already approved by D-023; align their surrounding fields, dialogs and buttons with this TimeJot visual language.
+- Preserve reminder vs next-action distinction, medication history truthfulness, data safety, search/filter semantics and D-024 calendar-sync deferral.
+
+### 9.4 Required implementation order and visual proof
+1. Establish a screenshot inventory for every current screen family and overlay; map each to the patterns above.
+2. Compare the actual YadNegar screenshot against its corresponding TimeJot reference at the same viewport and theme. Record concrete differences before changing code.
+3. Consolidate shared app bar, search/sort/overflow, list row, date-group header, detail history row, form field, segmented control, category chip, dialog/sheet, bottom navigation and FAB styling in the existing theme/components.
+4. Migrate coherent screen families in this order: app shell/navigation; Events and Timeline lists; subject detail/history; follow-up create/edit; search/sort/filter and taxonomy; reminders/medication; More/settings/backup/export.
+5. For each family capture and visually inspect screenshots; test Persian RTL, narrow viewport, keyboard/scroll behavior, empty/loading/error/confirmation states, and light/dark where supported.
+6. Treat a passing golden test as evidence that the test rendered, not as visual acceptance by itself. A screenshot is visually accepted only after the actual artifact is opened and inspected.
+7. Keep A-26 PARTIAL until every existing screen family has been reviewed and the complete UI acceptance checklist passes.
+
+### 9.5 Current coverage checkpoint
+- Existing shared theme: `YadNegarTheme` in `lib/theme/app_theme.dart`; extend it rather than creating another theme.
+- Existing UI evidence includes Home and subject detail. A follow-up editor visual-evidence test was added on candidate `86fd949d9c8e1ff4e00a1f2b1f59cfd17b498a28`; its Quality and UI Evidence workflows passed, while Android Build was still running at this checkpoint.
+- The follow-up editor test asserts paired Jalali date and time controls, status and reminder fields and generates `goldens/yadnegar_follow_up_editor.png`. This is coverage evidence only until the screenshot artifact is opened and visually reviewed.
+- Subject edit, taxonomy/project management, More/settings and the remaining screen/overlay states still require inventory, capture and review.
+- No full-app visual acceptance is claimed. A-26 remains PARTIAL.
