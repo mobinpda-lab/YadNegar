@@ -69,7 +69,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   Color get _background => Theme.of(context).scaffoldBackgroundColor;
   Color get _muted => Theme.of(context).colorScheme.onSurfaceVariant;
   Color get _outline => Theme.of(context).colorScheme.outlineVariant;
-  Color get _onSurface => Theme.of(context).colorScheme.onSurface;
   Color get _error => Theme.of(context).colorScheme.error;
   static const _classifyNextAction = ClassifyTrackedSubjectNextAction();
   static const _searchTrackedSubjects = SearchTrackedSubjects();
