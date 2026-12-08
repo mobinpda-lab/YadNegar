@@ -7,6 +7,8 @@ import 'package:yadnegar/core/presentation/persian_time_picker.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/classify_tracked_subject_next_action.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
+import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
+import 'package:yadnegar/features/timeline/application/restore_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
 import 'package:yadnegar/features/timeline/application/load_tracked_subjects.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
@@ -35,6 +37,8 @@ class TrackedSubjectHome extends StatefulWidget {
     required this.loadFollowUps,
     required this.addFollowUp,
     required this.editTimelineItem,
+    this.deleteTimelineItem,
+    this.restoreTimelineItem,
     this.manageTaxonomy,
     this.reminderScheduler,
     this.recordMedicationConsumption,
@@ -50,6 +54,8 @@ class TrackedSubjectHome extends StatefulWidget {
   final LoadTimelineFollowUps loadFollowUps;
   final AddTimelineFollowUp addFollowUp;
   final EditTimelineItem editTimelineItem;
+  final DeleteTimelineItem? deleteTimelineItem;
+  final RestoreTimelineItem? restoreTimelineItem;
   final ManageTaxonomy? manageTaxonomy;
   final TimelineReminderScheduler? reminderScheduler;
   final RecordMedicationConsumption? recordMedicationConsumption;
@@ -632,6 +638,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           loadFollowUps: widget.loadFollowUps,
           addFollowUp: widget.addFollowUp,
           editTimelineItem: widget.editTimelineItem,
+          deleteTimelineItem: widget.deleteTimelineItem,
+          restoreTimelineItem: widget.restoreTimelineItem,
           reminderScheduler: widget.reminderScheduler,
           recordMedicationConsumption: widget.recordMedicationConsumption,
           clock: widget.clock,
