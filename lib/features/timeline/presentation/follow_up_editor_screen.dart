@@ -16,6 +16,8 @@ class FollowUpEditorScreen extends StatefulWidget {
     required this.addFollowUp,
     required this.editTimelineItem,
     this.existing,
+    this.initialType,
+    this.initialReminderKind = TimelineReminderKind.standard,
     this.embeddedInSheet = false,
     this.clock = DateTime.now,
     this.dateTimeFormatter = const PersianDateTimeFormatter(),
@@ -23,6 +25,8 @@ class FollowUpEditorScreen extends StatefulWidget {
 
   final TimelineItem subject;
   final TimelineItem? existing;
+  final TimelineItemType? initialType;
+  final TimelineReminderKind initialReminderKind;
   final bool embeddedInSheet;
   final AddTimelineFollowUp addFollowUp;
   final EditTimelineItem editTimelineItem;
@@ -172,6 +176,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           replaceFollowUpStatus: true,
           followUpStatus: _followUpStatus,
           replaceMedication: true,
+          type: widget.initialType,
           reminderKind: _reminderKind,
           medicationName: _medicationNameController.text,
           medicationAmount: medicationAmount,
