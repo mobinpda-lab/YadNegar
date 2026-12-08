@@ -245,7 +245,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       }
       setState(() {
         _isLoading = false;
-        _errorMessage = 'بارگذاری کارها و پیگیری‌ها انجام نشد.';
+        _errorMessage = 'بارگذاری موضوعات و ثبت‌ها انجام نشد.';
       });
     }
   }
@@ -1192,7 +1192,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       controller: _searchController,
       onChanged: (value) => setState(() => _query = value),
       decoration: InputDecoration(
-        hintText: 'جستجو در موضوعات و پیگیری‌ها...',
+        hintText: 'جستجو در موضوعات و ثبت‌ها...',
         hintStyle: TextStyle(color: _muted),
         prefixIcon: Icon(Icons.search_rounded, color: _muted),
         suffixIcon: _query.isEmpty
@@ -1321,7 +1321,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
               ),
             if (latest == null)
               Text(
-                'هنوز پیگیری ثبت نشده است',
+                'هنوز موردی ثبت نشده است',
                 key: const Key('tracked-subject-no-follow-up'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -1336,7 +1336,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   const SizedBox(width: 5),
                   Expanded(
                     child: Text(
-                      'آخرین پیگیری: ${_compactDateTime(latest.timelineAt)}',
+                      'آخرین ثبت: ${_compactDateTime(latest.timelineAt)}',
                       key: Key('tracked-subject-last-${subject.id}'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1383,13 +1383,13 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           Icon(Icons.add_task_rounded, color: _primary, size: 42),
           SizedBox(height: 12),
           Text(
-            'هنوز کاری ثبت نشده است',
+            'هنوز موضوعی ثبت نشده است',
             key: Key('tracked-subject-empty'),
             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
           ),
           SizedBox(height: 6),
           Text(
-            'اولین کار را بسازید و پیگیری‌های بعدی را داخل همان کار ثبت کنید.',
+            'اولین موضوع را بسازید و یادداشت‌ها، رویدادها و پیگیری‌های بعدی را در همان موضوع نگه دارید.',
             textAlign: TextAlign.center,
             style: TextStyle(color: _muted),
           ),
