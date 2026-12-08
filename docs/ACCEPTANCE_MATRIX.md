@@ -346,3 +346,20 @@ Product source/test SHA: d2f319453083d1f011678523a1ac5c214123cfcf.
 | A-26 Unified TimeJot UI | PARTIAL | Category UI and FAB outline correction verified on exact SHA; eight light-theme screenshots are insufficient for full-app acceptance. |
 
 No merge, tag, release or main write is authorized by this checkpoint.
+
+
+## Exact-head acceptance refresh — 2026-12-08 21:04 UTC
+Product source/test SHA: `f11b039aeed1b4b40b2f186a284fb37a34a83183`.
+
+| Gate | Status | Evidence / remaining work |
+|---|---|---|
+| A-15 Android build | RUNNING | Android Build `48160266178` on exact SHA f11b039...; debug and release-candidate build plus emulator startup/recovery chain still running. |
+| A-16 Physical device | BLOCKED | Physical notification permission revoke/restore, delivery, reboot, recurrence and restore checks. |
+| A-17 Quality | PASS | Quality `48160266152`: Analyze clean; 288 passed / 0 failed; dependency/security scan success. |
+| A-18 UI Evidence | PASS — SAMPLE ONLY | UI Evidence `48160266223`; artifact `16213978547`; eight images opened and reviewed, light theme only. |
+| A-19 Required checks | PARTIAL | Issue #19; owner/admin ruleset configuration and read-back required. |
+| A-20 Production signing | BLOCKED | Issue #185; secure owner-managed signing credentials required. |
+| A-26 Unified TimeJot UI | PARTIAL | Eight sampled screens reviewed; remaining screen families, dark theme, narrow viewports, accessibility and states remain. |
+| A-27 Android Calendar sync | DEFERRED / OUT OF SCOPE | D-024 and D-025; no calendar permission, adapter or synchronization. |
+
+Earlier A-15/A-17/A-18 results for prior SHAs are historical and are not transferred to this exact candidate.

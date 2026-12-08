@@ -1174,3 +1174,29 @@ This checkpoint supersedes older status snapshots above. The product source/test
 
 ### Disposition
 PRODUCT: PARTIAL — not complete. Quality: PASS. UI Evidence: PASS (sample only). Android Build: RUNNING. Device acceptance: BLOCKED. Production signing: BLOCKED. PR #339: DRAFT / UNMERGED. RELEASE: NOT AUTHORIZED.
+
+
+## Live exact-head checkpoint — 2026-12-08 21:04 UTC
+
+**Product source/test SHA:** `f11b039aeed1b4b40b2f186a284fb37a34a83183`  
+**Canonical documentation parent SHA:** `f11b039aeed1b4b40b2f186a284fb37a34a83183`  
+**PR #339:** OPEN / DRAFT / UNMERGED / `orchestrator:hold`  
+**main:** `bc97f20525d56dfadd5bb17914b728c11d3fdc30` (unchanged)
+
+### Exact-SHA evidence
+- Quality run `48160266152`: SUCCESS; Analyze clean; **288 passed / 0 failed**; dependency/security scan passed. This run includes the new regression for editing an old entry with `occurredAt == null` while retaining its independent `reminderAt`.
+- UI Evidence run `48160266223`: SUCCESS; artifact `16213978547`; eight screenshots downloaded and opened: Home, Subject Detail, Timeline, follow-up editor, latest-entry card, Jalali calendar, date picker and time picker. The sampled FAB dark rim is absent. This is sampled light-theme evidence, not full-app acceptance.
+- Android Build run `48160266178`: RUNNING at this checkpoint on the same exact product source/test SHA. No exact-head APK or emulator result is claimed yet.
+
+### Product work added in this continuation
+- General reminder edit test now clears `reminderAt`, proves `occurredAt` remains unchanged, checks scheduler cancellation, and proves Undo does not recreate the notification.
+- Legacy empty-date edit regression proves `occurredAt` remains null while the independent reminder time is retained and scheduled.
+- Existing Add Entry test continues to cover all seven entry choices and matching edit forms.
+
+### Remaining acceptance
+- A-15 Android build + emulator recovery chain pending on exact SHA.
+- A-16 physical-device permission/delivery/reboot/restore checks BLOCKED pending owner/device.
+- A-19 required-check enforcement PARTIAL; Issue #19 requires owner/admin ruleset capability.
+- A-20 production signing BLOCKED; Issue #185 requires owner-managed signing credentials.
+- A-26 full TimeJot-inspired UI acceptance PARTIAL; remaining screens, dark theme, responsive layouts, accessibility and empty/loading/error states still need review.
+- No merge, main write, tag, release or public publication.

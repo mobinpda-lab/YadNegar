@@ -219,3 +219,11 @@ Artifact UI Evidence `16090360069` روی head `87b0dee71e6dcc6eb35a1e826bf5a3cb
 - Issue #451 — SOURCE + AUTOMATED TESTS VERIFIED on d2f319...; keep OPEN for real-device notification permission and delivery acceptance.
 - Android Build 48155159296 — RUNNING on d2f319... at this checkpoint; no exact-head APK/smoke pass claimed.
 - Product remains PARTIAL. A-16 device acceptance, A-19 required-check enforcement, A-20 production signing and A-26 full UI acceptance remain open. PR #339 remains draft/open/unmerged.
+
+
+## Exact-head regression update — 2026-12-08 21:04 UTC
+- New regression commit `f11b039aeed1b4b40b2f186a284fb37a34a83183` adds a widget flow for editing a legacy child record with null `occurredAt` and a future `reminderAt`; it asserts the date/time remain blank, the reminder remains unchanged, and scheduler reconciliation schedules only the reminder.
+- The same test file now covers clearing a general reminder, preserving `occurredAt`, cancelling the old schedule and preventing rescheduling after Undo.
+- Quality run `48160266152` on exact SHA f11b039...: SUCCESS, Analyze clean, 288 passed / 0 failed. UI Evidence `48160266223`: SUCCESS; eight screenshots opened/reviewed. Android Build `48160266178` still running at this checkpoint.
+- Issue #451 source and automated resume tests remain verified; physical-device permission/delivery validation remains open. Issue #224 remains open for physical-device medication reminder acceptance.
+- No source evidence justifies closing the full UI acceptance gate A-26. Product remains PARTIAL.

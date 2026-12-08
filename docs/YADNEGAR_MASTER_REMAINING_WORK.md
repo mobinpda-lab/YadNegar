@@ -345,3 +345,9 @@ Product status: PARTIAL — do not label complete.
 5. Owner final UX acceptance and explicit merge/release authorization.
 
 Do not carry predecessor evidence forward to a newer source SHA. No merge, tag, release or direct main write.
+
+
+## Owner command reconciliation — 2026-12-08
+D-025 is now the binding scope boundary for the current phase. Do not implement record attachments, photo/image/document selection, Android Calendar synchronization, new Single/Range date-picker mode, Minutes/Seconds precision selector, or display “Iran Standard Time”. Preserve existing Timeline date-range filtering, Persian 24-hour hour/minute picker, and backup/import/export flows. Reuse the single TimelineItem/TimelineRepository and existing reminder scheduler. Keep occurredAt independent from reminderAt; new reminders default to now, clearing reminderAt cancels and stays cleared, and legacy null occurredAt stays null on edit.
+
+Current exact product source/test SHA: `f11b039aeed1b4b40b2f186a284fb37a34a83183`. Quality `48160266152` PASS (288/0); UI Evidence `48160266223` PASS (eight sampled screenshots reviewed); Android Build `48160266178` RUNNING at this checkpoint. PR #339 remains OPEN/DRAFT/UNMERGED/hold; main remains unchanged. See `docs/CURRENT_STATE.md` and `docs/ACCEPTANCE_MATRIX.md` for exact evidence and remaining gates.

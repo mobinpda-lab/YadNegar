@@ -141,3 +141,13 @@ The following TimeJot capabilities or UI patterns are explicitly NOT to be impor
 - The newly introduced reminder semantic discriminator and v12 storage schema are YadNegar-specific; they reuse TimelineItem/TimelineRepository and do not copy TimeJot's internal data model.
 
 This refresh updates the reference evidence only; it does not accept D-020. D-020 remains PARTIAL until the complete screen-family, light/dark, narrow-screen, accessibility and physical-device checks pass on a single validated source SHA.
+
+
+## Official TimeJot source refresh — 2026-12-08
+Reviewed current official sources: https://timejot.app/ and https://timejot.app/changelog/ (latest listed version 2.10.2).
+
+Newly confirmed interaction details relevant to YadNegar: filter chips on Timeline, entry count in the bottom sheet, a clearer/larger sheet drag handle, predictive Back, and moving low-frequency actions into overflow menus. Earlier versions also document persistent bottom sheets and search by date range or notes.
+
+Adoption boundary: retain YadNegar's three-destination navigation, TimelineItem/TimelineRepository, Persian RTL/Vazirmatn, existing Jalali date and 24-hour hour/minute pickers, and its approved backup/export. TimeJot's photo entries, date-range event creation mode, precision controls, widgets, automation integrations and event schema are not copied. In particular, D-025 prohibits attachment/file/image/document selection for records, Single/Range picker-mode additions, Minutes/Seconds precision controls and Android Calendar sync. Existing Timeline date-range filtering remains; no new date mode selector is added.
+
+This source refresh does not itself constitute full-app UI acceptance. A-26 remains PARTIAL pending all screen families, dark theme, narrow layouts, accessibility and behavior/state review.
