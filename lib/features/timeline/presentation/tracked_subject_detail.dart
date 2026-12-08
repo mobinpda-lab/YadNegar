@@ -173,6 +173,10 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       editTimelineItem: widget.editTimelineItem,
       initialType: type,
       initialReminderKind: reminderKind,
+      initialReminderAt: choice == _AddEntryChoice.reminder ||
+              choice == _AddEntryChoice.medicationReminder
+          ? widget.clock()
+          : null,
       clock: widget.clock,
       dateTimeFormatter: widget.dateTimeFormatter,
     );
