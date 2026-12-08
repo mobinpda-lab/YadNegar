@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/restore_timeline_item.dart';
+import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
@@ -35,6 +36,25 @@ class _MemoryTimelineRepository implements TimelineRepository {
   }
 }
 
+class _RecordingReminderScheduler implements TimelineReminderScheduler {
+  final List<String> scheduledIds = <String>[];
+  final List<String> cancelledIds = <String>[];
+
+  @override
+  Future<TimelineReminderScheduleResult> schedule(TimelineItem item) async {
+    scheduledIds.add(item.id);
+    return TimelineReminderScheduleResult.scheduled;
+  }
+
+  @override
+  Future<void> cancel(String timelineItemId) async {
+    cancelledIds.add(timelineItemId);
+  }
+
+  @override
+  Future<void> reconcile(Iterable<TimelineItem> items) async {}
+}
+
 void main() {
   testWidgets(
     'Add Entry persists each selected type and reopens it with the matching editor',
@@ -52,6 +72,7 @@ void main() {
         createdAt: now,
       );
       final repository = _MemoryTimelineRepository(subject);
+      final scheduler = _RecordingReminderScheduler();
       var nextId = 0;
 
       await tester.pumpWidget(
@@ -69,6 +90,7 @@ void main() {
               editTimelineItem: EditTimelineItem(repository: repository),
               deleteTimelineItem: DeleteTimelineItem(repository: repository),
               restoreTimelineItem: RestoreTimelineItem(repository: repository),
+              reminderScheduler: scheduler,
               clock: () => now,
             ),
           ),
@@ -237,6 +259,7 @@ void main() {
         if (entryCase.choice == 'medicationReminder') {
           expect(persisted.reminderAt, isNull);
           expect(persisted.scheduledAt, isNull);
+          expect(scheduler.cancelledIds, contains(saved.id));
         }
       }
 
