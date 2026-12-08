@@ -657,6 +657,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           restoreTimelineItem: widget.restoreTimelineItem,
           reminderScheduler: widget.reminderScheduler,
           recordMedicationConsumption: widget.recordMedicationConsumption,
+          manageTaxonomy: widget.manageTaxonomy,
           clock: widget.clock,
           dateTimeFormatter: widget.dateTimeFormatter,
           durationFormatter: widget.durationFormatter,
