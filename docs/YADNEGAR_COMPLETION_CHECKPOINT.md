@@ -1136,3 +1136,21 @@ Latest PR #302 head after integrating the build fixes:
 - PR #339 remains OPEN / DRAFT / UNMERGED. No direct main mutation, merge, tag or release.
 - Remaining gates: reproduce and identify the FAB edge on the pinned Flutter version with a focused regression test; complete full screen-family/accessibility/responsive UI acceptance; physical-device acceptance (#224/#451); owner/admin required-check enforcement (#19); secure production signing (#185); safe noncanonical-branch provenance/retirement audit; explicit Owner acceptance.
 - This section records evidence for `be319f6...`. Any new checkpoint commit must receive its own exact-head validation; never transfer these results to a later SHA.
+
+
+## 28. Exact-head checkpoint — 2026-12-08 (fresh live audit)
+
+- Live PR #339 head: `8a5d35096b087d9509850ec2dece4371b4ecee99`; base/main: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`.
+- PR #339 is OPEN / DRAFT / UNMERGED; GitHub reports `mergeable=true`. It remains the sole official integration route. No main mutation, merge, tag, release or publication occurred.
+- Fresh compare: `canonical-development` is 367 commits ahead and 0 behind `main`. This is a commit-count comparison, not acceptance of the full diff.
+- Exact live-head workflows for `8a5d350...`:
+  - Quality/CI run `48043586141`: SUCCESS; credential leakage guard, dependency vulnerability scan, Analyze and Test all completed successfully.
+  - UI Evidence run `48043586444`: SUCCESS; deterministic screenshot generation and upload completed.
+  - Android Build run `48043586197`: SUCCESS; all five jobs passed — debug/release-candidate APK build and verification, emulator startup/storage recovery, release-readiness, release-draft and release-approval evidence generation.
+- This is the first fresh validation of the current documentation HEAD after section 27. It supersedes the older instruction that the new documentation HEAD still required validation. The successful approval-evidence job does not mean production release approval.
+- DEF-025 / Issue #453 remains OPEN: the dark outline around floating actions is still visually unresolved; do not remove keyboard/focus/accessibility behavior without a reproduced cause and regression proof. A-26 remains PARTIAL / NOT ACCEPTED.
+- Physical-device acceptance remains outstanding under Issues #224 and #451. Emulator success is not physical-device proof.
+- Issue #19 still needs owner/admin configuration and read-back of required status checks in the main ruleset. Issue #185 still needs secure production-signing configuration by the owner/admin; debug-key candidate APKs are not production releases.
+- Full-app screen-family/accessibility/responsive acceptance, safe provenance audit/retirement of noncanonical refs, and explicit Owner acceptance remain open. The historical 217 noncanonical-ref count is not a fresh inventory and does not authorize deletion.
+- D-024 remains binding: Android Calendar synchronization is deferred and excluded from this phase.
+- No source/test files changed in this checkpoint update. Since this section is documentation-only, fresh exact-head workflows must run again on the resulting new HEAD before reporting that new HEAD as validated.
