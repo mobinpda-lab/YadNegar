@@ -70,6 +70,8 @@ void main() {
       const cases = <({
         String choice,
         String formTitle,
+        String dateLabel,
+        String timeLabel,
         String defaultText,
         TimelineItemType type,
         TimelineReminderKind reminderKind,
@@ -77,6 +79,8 @@ void main() {
         (
           choice: 'note',
           formTitle: 'ثبت یادداشت',
+          dateLabel: 'تاریخ ثبت',
+          timeLabel: 'ساعت ثبت',
           defaultText: 'یادداشت',
           type: TimelineItemType.note,
           reminderKind: TimelineReminderKind.standard,
@@ -84,6 +88,8 @@ void main() {
         (
           choice: 'followUp',
           formTitle: 'ثبت پیگیری',
+          dateLabel: 'تاریخ پیگیری',
+          timeLabel: 'ساعت پیگیری',
           defaultText: 'پیگیری',
           type: TimelineItemType.activity,
           reminderKind: TimelineReminderKind.standard,
@@ -91,6 +97,8 @@ void main() {
         (
           choice: 'reminder',
           formTitle: 'ثبت یادآور',
+          dateLabel: 'تاریخ ثبت',
+          timeLabel: 'ساعت ثبت',
           defaultText: 'یادآور',
           type: TimelineItemType.activity,
           reminderKind: TimelineReminderKind.general,
@@ -98,6 +106,8 @@ void main() {
         (
           choice: 'medicationReminder',
           formTitle: 'ثبت یادآور دارو',
+          dateLabel: 'تاریخ ثبت',
+          timeLabel: 'ساعت ثبت',
           defaultText: 'یادآور دارو',
           type: TimelineItemType.activity,
           reminderKind: TimelineReminderKind.medicationConsumption,
@@ -105,6 +115,8 @@ void main() {
         (
           choice: 'call',
           formTitle: 'ثبت تماس',
+          dateLabel: 'تاریخ تماس',
+          timeLabel: 'ساعت تماس',
           defaultText: 'تماس',
           type: TimelineItemType.call,
           reminderKind: TimelineReminderKind.standard,
@@ -112,6 +124,8 @@ void main() {
         (
           choice: 'event',
           formTitle: 'ثبت رویداد / جلسه',
+          dateLabel: 'تاریخ رویداد',
+          timeLabel: 'ساعت رویداد',
           defaultText: 'رویداد',
           type: TimelineItemType.event,
           reminderKind: TimelineReminderKind.standard,
@@ -119,6 +133,8 @@ void main() {
         (
           choice: 'idea',
           formTitle: 'ثبت ایده',
+          dateLabel: 'تاریخ ثبت',
+          timeLabel: 'ساعت ثبت',
           defaultText: 'ایده',
           type: TimelineItemType.idea,
           reminderKind: TimelineReminderKind.standard,
@@ -136,15 +152,8 @@ void main() {
         expect(find.text(entryCase.formTitle), findsOneWidget);
         expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
         expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
-        expect(
-          find.text('تاریخ ثبت'),
-          entryCase.type == TimelineItemType.note ||
-                  entryCase.type == TimelineItemType.call ||
-                  entryCase.type == TimelineItemType.idea ||
-                  entryCase.reminderKind != TimelineReminderKind.standard
-              ? findsOneWidget
-              : findsNothing,
-        );
+        expect(find.text(entryCase.dateLabel), findsOneWidget);
+        expect(find.text(entryCase.timeLabel), findsOneWidget);
 
         if (entryCase.choice == 'medicationReminder') {
           await tester.enterText(
