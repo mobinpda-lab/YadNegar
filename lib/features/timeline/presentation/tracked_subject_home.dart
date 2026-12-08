@@ -1333,7 +1333,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           children: [
             if (category != null)
               Row(
-                key: Key('tracked-subject-category-' + subject.id),
+                key: Key('tracked-subject-category-${subject.id}'),
                 children: [
                   Container(
                     width: 7,
