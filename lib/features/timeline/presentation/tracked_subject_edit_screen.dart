@@ -164,7 +164,6 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
             TextField(
               key: const Key('tracked-subject-edit-title'),
               controller: _titleController,
-              autofocus: true,
               decoration: const InputDecoration(
                 labelText: 'عنوان کار',
                 border: OutlineInputBorder(),
