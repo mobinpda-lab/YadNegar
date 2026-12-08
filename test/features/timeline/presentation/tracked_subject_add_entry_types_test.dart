@@ -266,7 +266,7 @@ void main() {
         expect(persisted.reminderKind, entryCase.reminderKind);
         if (entryCase.choice == 'medicationReminder') {
           expect(persisted.reminderAt, isNull);
-          expect(persisted.scheduledAt, isNull);
+          expect(persisted.scheduledAt, saved.scheduledAt);
           expect(scheduler.cancelledIds, contains(saved.id));
         }
       }
