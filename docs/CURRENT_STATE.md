@@ -961,3 +961,14 @@ The owner explicitly rejected attachments. This decision supersedes all earlier 
 - Do not include attachments in scope, implementation plans, acceptance criteria, progress reports or future suggestions unless the owner explicitly reverses this decision.
 - Keep the Add Entry activity chooser focused on supported non-attachment activities: Note, Follow-up, Reminder, Medication reminder/intake, Call, Event/Meeting and Idea, subject to real form/persistence support.
 - Issue #454 and Draft PR #455 descriptions were updated to reflect this decision. No attachment implementation had been made in the current feature slice.
+
+
+## Add Entry type propagation fix — 2026-12-08
+
+- On branch `feat/add-entry-activity-chooser`, source review found that the selected `initialType` was used on the edit path but omitted from the new-entry call to `AddTimelineFollowUp.add`. Added `type: widget.initialType` to the create path so the selected type reaches canonical persistence.
+- Removed `const` from the dynamic `InputDecoration` whose label uses the selected entry type, avoiding a compile-time constant-expression error.
+- The earlier chooser-key interpolation issue was also corrected in commit `f3066662c73cdfbe74ffeb4882c1c6931fa18a67`.
+- Latest source fix commit: `6e36bfa8b2cfa6270917746179b3cdb9849a9490`.
+- These are source-level corrections only. No Flutter test, analyzer, UI evidence or Android build result is available for this exact head; do not mark the slice verified.
+- Next product gap: the chooser's Reminder and Follow-up choices currently share the same `TimelineItemType.activity` representation and common editor; the generic reminder path still needs explicit required-time behavior and type-specific form presentation before acceptance.
+- No main merge or release.
