@@ -66,6 +66,8 @@ class _FakeReminderScheduler implements TimelineReminderScheduler {
   TimelineItem? scheduledItem;
   String? cancelledId;
   bool failScheduling = false;
+  TimelineReminderScheduleResult scheduleResult =
+      TimelineReminderScheduleResult.scheduled;
   int scheduleCalls = 0;
 
   @override
@@ -73,7 +75,7 @@ class _FakeReminderScheduler implements TimelineReminderScheduler {
     scheduleCalls++;
     if (failScheduling) throw StateError('scheduler unavailable');
     scheduledItem = item;
-    return TimelineReminderScheduleResult.scheduled;
+    return scheduleResult;
   }
 
   @override
@@ -273,4 +275,96 @@ void main() {
     expect(find.text('اطلاعات ذخیره شد؛ همگام‌سازی یادآور انجام نشد.'), findsOneWidget);
     expect(find.text('مصرف ثبت شد و نوبت بعدی زمان‌بندی شد.'), findsNothing);
   });
+  testWidgets('permission denial records consumption without claiming the next reminder was scheduled', (
+    tester,
+  ) async {
+    final scheduledAt = DateTime(2026, 9, 27, 8);
+    final takenAt = DateTime(2026, 9, 27, 9, 17);
+    final nextDueAt = takenAt.add(const Duration(hours: 8));
+    final subject = TimelineItem(
+      id: 'permission-subject',
+      type: TimelineItemType.activity,
+      text: 'پیگیری درمان',
+      createdAt: scheduledAt,
+    );
+    final medication = TimelineItem(
+      id: 'permission-medication',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'یادآور مصرف',
+      createdAt: scheduledAt,
+      reminderAt: scheduledAt,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      scheduledAt: scheduledAt,
+    );
+    final updated = TimelineItem(
+      id: medication.id,
+      parentId: medication.parentId,
+      type: medication.type,
+      text: medication.text,
+      createdAt: medication.createdAt,
+      reminderAt: nextDueAt,
+      reminderKind: medication.reminderKind,
+      medicationName: medication.medicationName,
+      medicationAmount: medication.medicationAmount,
+      medicationUnit: medication.medicationUnit,
+      medicationInterval: medication.medicationInterval,
+      scheduledAt: medication.scheduledAt,
+      actualTakenAt: takenAt,
+      medicationConsumptionHistory: <MedicationConsumptionRecord>[
+        MedicationConsumptionRecord(
+          id: 'dose-permission',
+          scheduledAt: scheduledAt,
+          actualTakenAt: takenAt,
+          medicationName: 'نمونه',
+          medicationAmount: 1,
+          medicationUnit: 'قرص',
+        ),
+      ],
+    );
+    final repository = _MemoryTimelineRepository([subject, medication]);
+    final recorder = _FakeMedicationRecorder(updated, repository);
+    final scheduler = _FakeReminderScheduler()
+      ..scheduleResult = TimelineReminderScheduleResult.permissionDenied;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectDetail(
+            subject: subject,
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => scheduledAt,
+              idGenerator: () => 'unused',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            reminderScheduler: scheduler,
+            recordMedicationConsumption: recorder,
+            clock: () => takenAt,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('follow-up-medication-take-permission-medication')));
+    await tester.pumpAndSettle();
+
+    final persisted = await repository.findById(medication.id);
+    expect(persisted?.medicationConsumptionHistory, hasLength(1));
+    expect(persisted?.reminderAt, nextDueAt);
+    expect(scheduler.scheduleCalls, 1);
+    expect(
+      find.text('اطلاعات ذخیره شد؛ اجازه نمایش اعلان یادآور داده نشد.'),
+      findsOneWidget,
+    );
+    expect(find.text('مصرف ثبت شد و نوبت بعدی زمان‌بندی شد.'), findsNothing);
+  });
+
 }

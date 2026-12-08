@@ -81,8 +81,35 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     try {
       if (item.reminderAt == null) {
         await widget.reminderScheduler?.cancel(item.id);
-      } else {
-        await widget.reminderScheduler?.schedule(item);
+        return true;
+      }
+
+      final scheduler = widget.reminderScheduler;
+      if (scheduler == null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('اطلاعات ذخیره شد؛ سرویس یادآور در دسترس نیست.')),
+          );
+        }
+        return false;
+      }
+
+      final result = await scheduler.schedule(item);
+      if (result == TimelineReminderScheduleResult.permissionDenied) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('اطلاعات ذخیره شد؛ اجازه نمایش اعلان یادآور داده نشد.')),
+          );
+        }
+        return false;
+      }
+      if (result == TimelineReminderScheduleResult.skippedPast) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('اطلاعات ذخیره شد؛ زمان یادآور گذشته و اعلان زمان‌بندی نشد.')),
+          );
+        }
+        return false;
       }
       return true;
     } catch (_) {
