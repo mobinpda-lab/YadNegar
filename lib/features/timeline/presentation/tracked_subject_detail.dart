@@ -6,6 +6,7 @@ import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/restore_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
+import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
 import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
@@ -29,6 +30,7 @@ class TrackedSubjectDetail extends StatefulWidget {
     this.restoreTimelineItem,
     this.reminderScheduler,
     this.recordMedicationConsumption,
+    this.manageTaxonomy,
     this.clock = DateTime.now,
     this.dateTimeFormatter = const PersianDateTimeFormatter(),
     this.durationFormatter = const PersianDurationFormatter(),
@@ -42,6 +44,7 @@ class TrackedSubjectDetail extends StatefulWidget {
   final RestoreTimelineItem? restoreTimelineItem;
   final TimelineReminderScheduler? reminderScheduler;
   final RecordMedicationConsumption? recordMedicationConsumption;
+  final ManageTaxonomy? manageTaxonomy;
   final TrackedSubjectDetailClock clock;
   final PersianDateTimeFormatter dateTimeFormatter;
   final PersianDurationFormatter durationFormatter;
@@ -216,6 +219,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         builder: (context) => TrackedSubjectEditScreen(
           subject: _subject,
           editTimelineItem: widget.editTimelineItem,
+          manageTaxonomy: widget.manageTaxonomy,
         ),
       ),
     );
