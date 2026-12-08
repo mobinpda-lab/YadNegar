@@ -81,7 +81,7 @@ void main() {
 
     await repository.upsert(restored);
     final migrated = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
-    expect(migrated['schemaVersion'], 11);
+    expect(migrated['schemaVersion'], JsonFileTimelineRepository.schemaVersion);
     final items = migrated['items'] as List<dynamic>;
     final item = items.cast<Map<String, dynamic>>().singleWhere((entry) => entry['id'] == 'medication-v10');
     expect(item['id'], 'medication-v10');
