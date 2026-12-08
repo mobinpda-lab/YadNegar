@@ -129,12 +129,16 @@ class _TimelineScreenState extends State<TimelineScreen> {
         ],
       ),
       body: _buildPageBody(),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('quick-capture-action'),
-        onPressed: widget.onQuickCapture,
-        tooltip: 'ثبت سریع',
-        icon: const Icon(Icons.add),
-        label: const Text('ثبت سریع'),
+      floatingActionButton: Theme(
+        // Match the circular FABs without removing focus or splash feedback.
+        data: Theme.of(context).copyWith(shadowColor: Colors.transparent),
+        child: FloatingActionButton.extended(
+          key: const Key('quick-capture-action'),
+          onPressed: widget.onQuickCapture,
+          tooltip: 'ثبت سریع',
+          icon: const Icon(Icons.add),
+          label: const Text('ثبت سریع'),
+        ),
       ),
     );
   }
