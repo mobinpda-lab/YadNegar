@@ -245,7 +245,8 @@ void main() {
           expect(find.byKey(const Key('follow-up-status-field')), findsNothing);
         }
 
-        if (entryCase.choice == 'medicationReminder') {
+        if (entryCase.choice == 'reminder' ||
+            entryCase.choice == 'medicationReminder') {
           final clearReminderButton =
               find.byKey(const Key('follow-up-reminder-clear'));
           await tester.ensureVisible(clearReminderButton);
@@ -268,10 +269,14 @@ void main() {
         final persisted = repository.items[saved.id]!;
         expect(persisted.type, entryCase.type);
         expect(persisted.reminderKind, entryCase.reminderKind);
-        if (entryCase.choice == 'medicationReminder') {
+        if (entryCase.choice == 'reminder' ||
+            entryCase.choice == 'medicationReminder') {
           expect(persisted.reminderAt, isNull);
-          expect(persisted.scheduledAt, saved.scheduledAt);
+          expect(persisted.occurredAt, saved.occurredAt);
           expect(scheduler.cancelledIds, contains(saved.id));
+        }
+        if (entryCase.choice == 'medicationReminder') {
+          expect(persisted.scheduledAt, saved.scheduledAt);
         }
       }
 
