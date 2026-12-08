@@ -439,3 +439,22 @@ Product status remains PARTIAL. No merge, tag, release or direct main write is a
 
 ### Evidence correction
 The seven-choice widget test remains in-memory; do not describe it as an end-to-end JSON persistence test. The production JSON repository tests independently cover reopen, schema v1–v11 migration, recovery and referential integrity. These two green test families do not yet replace a direct UI-to-file-backed integration test.
+
+
+## Live exact-head acceptance — 2026-12-09
+| Gate | Status | Exact evidence / remaining gap |
+|---|---|---|
+| Canonical branch and sole PR | PASS WITH GOVERNANCE HOLD | `f3884877ae5fe7f533263a944e8f1f31da62ae2a`; PR #339 open/draft/unmerged; main untouched. Canonical branch itself is not protected. |
+| CI quality | PASS | Run `48180594205`, job `147882185795`; Analyze PASS; 289 passed, 0 failed; dependency/security checks passed. |
+| Android build | PASS — CANDIDATE ONLY | Run `48180594252`, job `147882185546`; debug and release-mode candidate APKs built and verified. Not production-signed. |
+| Emulator smoke / recovery | PASS — EMULATOR ONLY | Job `147885535904`; no physical-device inference. |
+| UI evidence capture | PASS — CAPTURE ONLY | Run `48180594226`, job `147882185349`, artifact `16226850976`, 13 screenshots. Full screen/state/accessibility acceptance remains partial. |
+| Add-entry follow-up flow | PASS — IN-MEMORY UI TEST | Target test now covers chooser → follow-up → form → save/display/edit; repository is in-memory. |
+| File persistence and schema | PASS — REPOSITORY TEST SUITE | Separate JSON repository tests cover reopen, schema v1–v11 migration, recovery and relationships. Direct UI-to-file-backed widget integration remains partial. |
+| Settings / theme preference | PARTIAL | Tools hub has taxonomy and legacy tools; no persistent user theme preference is evidenced. |
+| Production signing / release | BLOCKED | Approval artifact `16228176054`: debug-key release candidate, production signing blocked; no mutation performed. |
+| Physical device / notifications | NOT RUN / OWNER DEVICE NEEDED | Emulator does not substitute for device acceptance. |
+| Branch protection / required checks | NEEDS OWNER ADMIN | Integration returned 403 for branch-protection details; canonical branch currently reports unprotected. |
+| Owner UX acceptance / merge | NEEDS OWNER APPROVAL | PR #339 remains draft/open/unmerged; no tag or release. |
+
+**Exact SHA:** `f3884877ae5fe7f533263a944e8f1f31da62ae2a`. Test count is bound to this exact PR head; do not carry forward to later commits without fresh runs.
