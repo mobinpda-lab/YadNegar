@@ -239,3 +239,9 @@ Artifact UI Evidence `16090360069` روی head `87b0dee71e6dcc6eb35a1e826bf5a3cb
 - DEF-014: OPEN — noncanonical branch provenance audit and safe retirement remain incomplete; do not bulk-delete refs.
 - A-26 / DEF-004: PARTIAL — generated UI evidence is not full TimeJot acceptance; remaining screen families, dark theme, narrow viewports, accessibility and empty/loading/error states remain.
 - Product remains PARTIAL; PR #339 remains OPEN / DRAFT / UNMERGED. No merge, tag, release or main write.
+
+
+## Source-level UI / persistence audit findings — 2026-12-09
+- A-26 remains PARTIAL. Inspection of `lib/features/timeline/presentation/timeline_tools_hub.dart` at product source SHA `f11b039aeed1b4b40b2f186a284fb37a34a83183` shows the More hub currently exposes only two destinations: taxonomy management and legacy Timeline tools. This does not yet demonstrate the requested complete More/settings/help experience; inventory and consolidate the actual reachable backup/export/settings routes before designing new navigation.
+- The seven-choice Add Entry widget test and the tracked-subject follow-up flow test use in-memory repositories. They validate choice/form/type semantics and edit behavior, but do not alone prove the entire UI-to-file-backed JSON persistence/reopen/global-Timeline path. Acceptance Matrix now records this as an explicit remaining verification requirement.
+- No code was changed as part of this source audit; no source behavior is claimed fixed. Reuse existing TimelineItem, JsonFileTimelineRepository, TimelineToolsHub and current backup/export flows; do not create a second store or duplicate tools.
