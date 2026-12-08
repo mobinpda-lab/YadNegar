@@ -209,6 +209,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
             double.tryParse(_medicationAmountController.text.trim());
         saved = await widget.addFollowUp.add(
           subject: widget.subject,
+          type: widget.initialType,
           text: rawTitle,
           occurredAt: _selectedDateTime,
           reminderAt: _reminderAt,
@@ -242,7 +243,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               autofocus: !_isEditing,
               minLines: 1,
               maxLines: 3,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: '$_entryTextLabel (اختیاری)',
                 hintText: 'توضیحات را وارد کنید…',
                 helperText: 'در صورت خالی بودن، عنوان پیش‌فرض ثبت می‌شود.',
