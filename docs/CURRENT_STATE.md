@@ -1233,3 +1233,13 @@ This checkpoint supersedes the 2026-12-08 21:04 status above. Live branch ref, P
 
 ### Disposition
 PRODUCT: PARTIAL — not complete. Exact-head Quality: PASS (288/288). UI Evidence: PASS (generation only; A-26 remains PARTIAL). Android Build + emulator recovery: PASS. Production release: BLOCKED by signing. Physical-device acceptance: BLOCKED. PR #339: OPEN / DRAFT / UNMERGED. RELEASE: NOT AUTHORIZED.
+
+
+## 2026-12-09 execution — file-backed Add Entry regression and UI evidence
+- Product/test commit: `9c5024617763b35833f186aa2b8634e877701d42` on `canonical-development`; sole changed file is `test/features/timeline/presentation/tracked_subject_add_entry_types_test.dart` (29 additions / 36 deletions).
+- The seven-choice subject-detail widget test now uses the production `JsonFileTimelineRepository` against a temporary JSON file instead of an in-memory fake. It seeds the subject in the real store, saves each semantic choice, opens a fresh repository instance to verify persisted type and parent relation, edits reminder state, then checks persisted clear/cancel, delete and undo. Legacy-null occurredAt plus independent reminderAt is also exercised against a fresh repository instance.
+- Exact-head Quality run `48164722776`: dependency/security scan PASS; Flutter Analyze PASS; full Flutter tests still running at the time of this checkpoint. No test count or pass is claimed until the run completes.
+- Exact-head UI Evidence run `48164722786`: SUCCESS; artifact `16220072646`, eight PNGs. The eight screens were downloaded and visually inspected: Home, Subject Detail, Timeline, follow-up editor, Jalali date picker, time picker, date range picker and latest-follow-up card. Sampled light-mode RTL layout is coherent and date/time controls remain side-by-side. This does not prove dark mode, all screens, accessibility or narrow-screen behavior.
+- Exact-head Android Build run `48164722736`: IN_PROGRESS at checkpoint; no APK/emulator result claimed yet.
+- Live source inventory correction: More bottom sheet in `tracked_subject_home.dart` already exposes project management, plain backup, encrypted backup, encrypted restore and tools. The separate `TimelineToolsHub` exposes taxonomy management and legacy Timeline tools. Do not duplicate backup/export. A dedicated general Settings/preferences page is not present; current app theme mode is hardcoded to system. This is an open A-26 product gap, not a reason to introduce a parallel store without design review.
+- TimeJot official product page, changelog and Google Play listing were rechecked. Current UX references include minimal list, light/dark themes, timeline, relative time-between/since, search, reminders, categories, filter chips and overflow actions. Owner exclusions remain binding.
