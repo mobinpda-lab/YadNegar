@@ -17,6 +17,7 @@ class AddTimelineFollowUp {
 
   Future<TimelineItem> add({
     required TimelineItem subject,
+    TimelineItemType? type,
     String text = '',
     DateTime? occurredAt,
     bool clearOccurredAt = false,
@@ -36,6 +37,14 @@ class AddTimelineFollowUp {
 
     final normalized = text.trim();
     final now = clock();
+    final selectedType = type ?? subject.type;
+    final defaultText = switch (selectedType) {
+      TimelineItemType.note => 'یادداشت',
+      TimelineItemType.event => 'رویداد',
+      TimelineItemType.call => 'تماس',
+      TimelineItemType.idea => 'ایده',
+      TimelineItemType.activity => 'پیگیری',
+    };
     if (reminderKind == TimelineReminderKind.medicationConsumption) {
       final normalizedMedicationName = medicationName?.trim();
       final normalizedMedicationUnit = medicationUnit?.trim();
@@ -59,8 +68,8 @@ class AddTimelineFollowUp {
     final followUp = TimelineItem(
       id: idGenerator(),
       parentId: subject.id,
-      type: subject.type,
-      text: normalized.isEmpty ? 'پیگیری' : normalized,
+      type: selectedType,
+      text: normalized.isEmpty ? defaultText : normalized,
       createdAt: now,
       occurredAt: clearOccurredAt ? null : occurredAt ?? now,
       reminderAt: reminderAt,
