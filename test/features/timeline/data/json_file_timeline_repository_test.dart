@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
+import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
+import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
@@ -749,6 +751,131 @@ void main() {
       throwsFormatException,
     );
     expect((await repository.findById('note-1'))?.id, 'note-1');
+  });
+
+
+
+  test('persists all seven subject entry types across repository reconstruction', () async {
+    final now = DateTime.utc(2026, 12, 9, 8, 30);
+    final subject = TimelineItem(
+      id: 'subject-all-entry-types',
+      type: TimelineItemType.activity,
+      text: 'موضوع اصلی',
+      createdAt: now,
+    );
+    await repository.upsert(subject);
+
+    var nextId = 0;
+    final add = AddTimelineFollowUp(
+      repository: repository,
+      clock: () => now,
+      idGenerator: () => 'semantic-entry-${nextId++}',
+    );
+
+    final note = await add.add(
+      subject: subject,
+      type: TimelineItemType.note,
+      text: 'یادداشت مستقل',
+      occurredAt: now,
+    );
+    final followUp = await add.add(
+      subject: subject,
+      type: TimelineItemType.activity,
+      text: 'پیگیری مستقل',
+      occurredAt: now.add(const Duration(minutes: 1)),
+    );
+    final reminder = await add.add(
+      subject: subject,
+      type: TimelineItemType.activity,
+      text: 'یادآور مستقل',
+      occurredAt: now.add(const Duration(minutes: 2)),
+      reminderAt: now.add(const Duration(hours: 2)),
+      reminderKind: TimelineReminderKind.general,
+    );
+    final medication = await add.add(
+      subject: subject,
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      occurredAt: now.add(const Duration(minutes: 3)),
+      reminderAt: now.add(const Duration(hours: 8)),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+    final call = await add.add(
+      subject: subject,
+      type: TimelineItemType.call,
+      text: 'تماس ثبت‌شده',
+      occurredAt: now.add(const Duration(minutes: 4)),
+    );
+    final event = await add.add(
+      subject: subject,
+      type: TimelineItemType.event,
+      text: 'جلسه ثبت‌شده',
+      occurredAt: now.add(const Duration(minutes: 5)),
+    );
+    final idea = await add.add(
+      subject: subject,
+      type: TimelineItemType.idea,
+      text: 'ایده ثبت‌شده',
+      occurredAt: now.add(const Duration(minutes: 6)),
+    );
+
+    final reopened = JsonFileTimelineRepository(storageFile);
+    final expected = <TimelineItem>[
+      note,
+      followUp,
+      reminder,
+      medication,
+      call,
+      event,
+      idea,
+    ];
+    for (final created in expected) {
+      final persisted = await reopened.findById(created.id);
+      expect(persisted, isNotNull, reason: 'Missing ${created.text} after reopen');
+      expect(persisted!.parentId, subject.id);
+      expect(persisted.type, created.type);
+      expect(persisted.reminderKind, created.reminderKind);
+      expect(persisted.occurredAt, created.occurredAt);
+      expect(persisted.reminderAt, created.reminderAt);
+    }
+    expect((await reopened.findById(medication.id))!.scheduledAt, medication.reminderAt);
+    expect(
+      (await reopened.findById(medication.id))!.medicationName,
+      'داروی نمونه',
+    );
+
+    final edit = EditTimelineItem(repository: reopened);
+    final editedCall = await edit.update(
+      id: call.id,
+      text: 'تماس ویرایش‌شده',
+    );
+    expect(editedCall.type, TimelineItemType.call);
+    expect(editedCall.parentId, subject.id);
+
+    final clearedReminder = await edit.update(
+      id: reminder.id,
+      text: reminder.text,
+      replaceReminderAt: true,
+      reminderAt: null,
+    );
+    expect(clearedReminder.reminderAt, isNull);
+    expect(clearedReminder.occurredAt, reminder.occurredAt);
+    expect(clearedReminder.reminderKind, TimelineReminderKind.general);
+
+    final afterEdit = JsonFileTimelineRepository(storageFile);
+    expect((await afterEdit.findById(call.id))!.text, 'تماس ویرایش‌شده');
+    expect((await afterEdit.findById(call.id))!.type, TimelineItemType.call);
+    expect((await afterEdit.findById(reminder.id))!.reminderAt, isNull);
+    expect((await afterEdit.findById(reminder.id))!.occurredAt, reminder.occurredAt);
+
+    expect(await afterEdit.deleteById(idea.id), isTrue);
+    final afterDelete = JsonFileTimelineRepository(storageFile);
+    expect(await afterDelete.findById(idea.id), isNull);
+    expect((await afterDelete.findById(subject.id))!.text, subject.text);
   });
 
 
