@@ -1154,3 +1154,15 @@ Latest PR #302 head after integrating the build fixes:
 - Full-app screen-family/accessibility/responsive acceptance, safe provenance audit/retirement of noncanonical refs, and explicit Owner acceptance remain open. The historical 217 noncanonical-ref count is not a fresh inventory and does not authorize deletion.
 - D-024 remains binding: Android Calendar synchronization is deferred and excluded from this phase.
 - No source/test files changed in this checkpoint update. Since this section is documentation-only, fresh exact-head workflows must run again on the resulting new HEAD before reporting that new HEAD as validated.
+
+## 29. Focused FAB source investigation — 2026-12-08
+
+- Investigation base before this documentation checkpoint: `9922d7d56ccd90ab191efe054c0500b6997f5cc7`.
+- Fresh exact-head validation on that base: Quality/CI `48058166603` SUCCESS; UI Evidence `48058166342` SUCCESS; Android Build `48058166351` SUCCESS. These results validate that base only.
+- Inspected current source files on `canonical-development`: `lib/theme/app_theme.dart`, `timeline_screen.dart`, `tracked_subject_home.dart`, `tracked_subject_detail.dart`, and `test/theme/app_theme_test.dart`.
+- Confirmed source facts: shared `floatingActionButtonTheme` sets elevations only; it does not set shape or stroke. Home, Subject Detail and Timeline use standard/extended Flutter FABs. No explicit stroke/side is supplied at those call sites. Home also sets elevation explicitly to 2.
+- Inspected the pinned Flutter stable `3.35.0` framework implementation used by UI Evidence. The Material 3 FAB default resolves a shape by FAB type; the framework FAB path passes that shape to `RawMaterialButton`, with no explicit outline/stroke parameter in the FAB configuration reviewed. This narrows the source-level suspects but does NOT identify the rendered edge's cause.
+- No production source, tests, or styling were changed in this investigation. No focus, hover, pressed, or accessibility indication was disabled.
+- Next experiment remains a minimal widget test plus matching Android capture that records resolved FAB shape, effective Material/Ink decoration, state/focus, and renderer; compare circular and extended FABs. Only after that comparison identifies the drawing layer should a narrow fix and regression tests be added.
+- DEF-025 / Issue #453 remains OPEN; A-26 remains PARTIAL. No merge, main mutation, tag, release, or publication.
+- This entry is documentation-only. Its new HEAD must receive fresh exact-head Quality, UI Evidence and Android Build workflows before being called validated.
