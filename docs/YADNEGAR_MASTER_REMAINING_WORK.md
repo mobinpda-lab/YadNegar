@@ -382,3 +382,11 @@ No record attachments or file pickers; no Android Calendar sync; no parallel dat
 3. UI Evidence run `48164722786` passed and artifact `16220072646` was visually sampled (8 PNGs). Extend A-26 evidence to dark theme, narrow viewport and missing screen families; no full UI acceptance yet.
 4. Preserve existing More actions: project management, plain backup, encrypted backup/restore and Tools are already reachable. Do not duplicate them. Plan the missing Settings/preferences surface only after selecting a storage approach compatible with one data core and owner constraints.
 5. Continue file-backed Global Timeline end-to-end acceptance, backup/restore regression, and physical-device notification acceptance.
+
+
+## Final checkpoint — 2026-12-09
+- Exact source/test SHA `1e854a9b8cfda3b29a703b05fee581b1fe1ea497`: Quality PASS, 289/289; UI Evidence PASS (8 light-mode screenshots); Android debug/release candidate builds PASS; emulator startup/storage recovery PASS.
+- Release gate successfully emitted candidate and rollback evidence but is explicitly BLOCKED by production signing. No tag, GitHub Release, store publication or ref mutation occurred.
+- Current canonical branch includes documentation-only updates after the tested source SHA; PR #339 head must be read live before the next code change.
+- Next work: (1) expand UI evidence/acceptance to dark mode, narrow widths, More/filter/taxonomy/project/backup/settings states and accessibility; (2) decide and implement a dedicated Settings/preferences surface without a parallel store; (3) close direct widget-to-file-backed repository acceptance using a deterministic app-level harness; (4) run real-device notification permission/delivery/reboot/restore tests; (5) complete branch provenance and required-check owner verification; (6) obtain production signing credentials securely and Owner UX approval.
+- Do not merge, tag or release until all acceptance gates pass and Mobin explicitly authorizes publication.
