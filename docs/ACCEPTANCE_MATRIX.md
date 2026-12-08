@@ -380,3 +380,9 @@ Current canonical HEAD at the start of this documentation refresh: `5bcb9135f9c8
 | A-27 Android Calendar sync | DEFERRED / OUT OF SCOPE | D-024/D-025 remain binding; no calendar permission, adapter or synchronization. |
 
 Product status remains PARTIAL. No merge, tag, release or direct main write is authorized by this checkpoint.
+
+
+## Source-level acceptance gap confirmed during 2026-12-09 continuation audit
+- `test/features/timeline/presentation/tracked_subject_add_entry_types_test.dart` covers all seven Add Entry choices, matching editor reopening, type/reminder-kind preservation, clearing/cancellation, and delete/undo. Its test repository is in-memory; it does not itself prove the complete UI flow against the file-backed JSON repository across app restart or prove every child record's global Timeline presentation.
+- `test/features/timeline/presentation/tracked_subject_follow_up_flow_test.dart` also uses an in-memory repository. Its chooser → Follow-up form → save/display/edit assertions are useful UI-flow evidence, not restart-persistence evidence.
+- Therefore, do not close the end-to-end persistence/display acceptance solely from these widget tests. Add an integrated file-backed UI/repository test (or equivalent deterministic application-level test) that saves representative records of all seven semantic choices, reconstructs the repository/application, and verifies type, parent link, occurredAt/reminderAt, timeline rendering, edit and delete/undo. Reuse the existing JSON repository; do not create a second store.
