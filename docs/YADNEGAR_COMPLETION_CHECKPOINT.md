@@ -1004,3 +1004,30 @@ Latest PR #302 head after integrating the build fixes:
 - Android workflow run `48005132392` targets documentation checkpoint commit `60bdd848257e2486d422ddc986d76ca5c3037f5f`; at checkpoint update time it was still in progress. Its final result must be checked separately.
 - PR #339 remains OPEN / DRAFT / UNMERGED. No merge, tag, or release was performed. Android Calendar integration remains out of scope (D-024).
 - This is an evidence/checkpoint update only; it does not claim lifecycle resume behavior is fixed or physical-device acceptance is complete.
+
+
+## 21. App-resume reminder reconciliation — exact-head gates passed — 2026-12-08
+
+- Implementation and lifecycle tests are on canonical-development; exact validated code/test SHA: 54bcc6b29fac09614a3e0ec472c6fba6b6dbe06b.
+- The app now reconciles persisted reminders when lifecycle returns to resumed, using the existing canonical reminder scheduler and repository. Concurrent resume calls are guarded; failures are reported without claiming successful scheduling.
+- Added lifecycle tests for resume reconciliation, overlap prevention, and failure feedback. The initial CI failure on ef585d45... was traced to the test harness mounting a bare SizedBox while exercising a Snackbar; test homes now include a Scaffold. Product behavior and assertions were not weakened.
+- Exact-head CI run 48008160090: SUCCESS; Flutter Analyze clean; full Flutter suite: **274 tests passed**. Quality artifact: 16144646194.
+- Exact-head UI Evidence run 48008160004: SUCCESS; artifact 16144880888.
+- Exact-head Android Build run 48008159969: SUCCESS; all five jobs passed:
+  - Android debug and release-mode candidate APK build/artifact verification.
+  - Emulator startup/storage recovery smoke.
+  - Release-readiness evidence.
+  - Release-draft evidence.
+  - Release-approval/rollback evidence generation.
+- Android candidate artifact: 16144792977; emulator smoke/recovery artifact: 16144861133; release-readiness artifact: 16144629054. These are CI artifacts, not proof of production signing or physical-device acceptance.
+- PR #339 remains OPEN / DRAFT / UNMERGED; exact head 54bcc6b29fac09614a3e0ec472c6fba6b6dbe06b; base/main remains bc97f20525d56dfadd5bb17914b728c11d3fdc30; GitHub currently reports mergeable=true. No direct main mutation, merge, tag, or release occurred.
+- Issue #451 remains OPEN. Automated and emulator evidence does not replace physical Android verification of notification permission changes, app resume, actual notification delivery, restart/reboot, and restore.
+- Other external gates remain: #19 (admin required-check ruleset) and #185 (secure production-signing credentials). Do not request or store signing secrets in chat or repository. Debug-key candidate is not a production release.
+- The three green runs above apply to source/test SHA 54bcc6b... This checkpoint update creates a new documentation commit; its new HEAD must receive its own exact-head workflow validation before claiming the updated HEAD is green.
+
+### ادامه اجرایی
+1. اجرای مجدد Quality، UI Evidence و Android Build پس از ثبت این Checkpoint و بررسی exact-head نتیجه‌ها.
+2. تکمیل آزمون گوشی واقعی برای مسیر resume و سناریوهای اعلان/مصرف/restart/restore؛ Issue #451 و #224 تا آن زمان باز بمانند.
+3. تکمیل پذیرش تمام خانواده‌های UI مطابق Acceptance Matrix؛ screenshot generation به‌تنهایی کافی نیست.
+4. رفع #19 و #185 از مسیر مدیر/مالک، سپس بازبینی نهایی diff و base/head در PR #339.
+5. تا عبور همه gates: بدون Merge، Tag یا انتشار.
