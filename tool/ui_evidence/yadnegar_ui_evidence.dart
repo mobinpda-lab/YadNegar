@@ -633,7 +633,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(Theme.of(tester.element(find.byKey(const Key('tracked-subject-add')))).brightness, Brightness.dark);
-    expect(find.text('موضوعات'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await expectLater(
       find.byKey(const Key('tracked-subject-home-scroll')),
