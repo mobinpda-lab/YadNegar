@@ -227,3 +227,15 @@ Artifact UI Evidence `16090360069` روی head `87b0dee71e6dcc6eb35a1e826bf5a3cb
 - Quality run `48160266152` on exact SHA f11b039...: SUCCESS, Analyze clean, 288 passed / 0 failed. UI Evidence `48160266223`: SUCCESS; eight screenshots opened/reviewed. Android Build `48160266178` still running at this checkpoint.
 - Issue #451 source and automated resume tests remain verified; physical-device permission/delivery validation remains open. Issue #224 remains open for physical-device medication reminder acceptance.
 - No source evidence justifies closing the full UI acceptance gate A-26. Product remains PARTIAL.
+
+
+## Live exact-head defect / blocker reconciliation — 2026-12-09 00:48 Iran time
+- Exact current canonical HEAD at checkpoint start: `5bcb9135f9c8f33945d5d255b10263a6156e7f6e`; product source/test SHA `f11b039aeed1b4b40b2f186a284fb37a34a83183` is its source/test ancestor. The current head differs only by documentation changes.
+- Quality `48161106503`: SUCCESS, Analyze clean, 288 passed / 0 failed. UI Evidence `48161106487`: SUCCESS (generation only). Android Build `48161106492`: SUCCESS including debug/release-candidate verification and emulator startup/storage recovery.
+- Release approval evidence from job `147819629733` explicitly blocks production publication: `approval_state=blocked-production-signing`; `production_signing=blocked`; blocker `debug-key-release-mode-not-production-signed`. No release mutation occurred.
+- DEF-005 / A-09 / A-10: source-side scheduler cancellation and reminder-history regressions are included in the 288-pass suite; real-device delivery, permission, reboot/restart and restore acceptance remain OPEN.
+- DEF-006 / Issue #185: BLOCKED — production signing requires owner-managed credentials.
+- DEF-007 / Issue #19: PARTIAL — platform-enforced required checks still require owner/admin verification.
+- DEF-014: OPEN — noncanonical branch provenance audit and safe retirement remain incomplete; do not bulk-delete refs.
+- A-26 / DEF-004: PARTIAL — generated UI evidence is not full TimeJot acceptance; remaining screen families, dark theme, narrow viewports, accessibility and empty/loading/error states remain.
+- Product remains PARTIAL; PR #339 remains OPEN / DRAFT / UNMERGED. No merge, tag, release or main write.
