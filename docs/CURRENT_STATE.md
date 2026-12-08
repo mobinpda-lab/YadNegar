@@ -1006,3 +1006,12 @@ This checkpoint supersedes older status statements above where they conflict wit
 - Physical-device notification and restart/restore verification remain Owner/device-dependent.
 - Production signing and required-check enforcement remain separate Owner/admin tasks (Issues #185 and #19).
 - PR #339 remains Draft/open; merge and release are not authorized by this execution checkpoint.
+
+
+### Validation feedback and corrective changes — 2026-12-08 17:23 UTC
+- Exact source SHA `1412c90cfe0a307961f7aa06e68155ce9f5b2b13`: Analyze SUCCESS; Flutter tests reported 282 passed / 2 failed.
+- Failure 1: the schema-v10 migration test still hard-coded schema v11. Corrected to assert the repository's current schema version (v12) in commit `8e93c4f52b0f341cfe19dc08ec046a8778eea1ab`.
+- Failure 2: the new seven-choice widget flow used a 600px default test viewport; the chooser sheet overflowed and the follow-on edit tap was off-screen. Corrected the test viewport to a full-height 1080×1920 test surface in commit `e9fd5edc95906281c2d62f4d6d1d1ac81d608caf`. This is a test harness correction, not a change that suppresses layout assertions.
+- UI Evidence run `48116918921`: SUCCESS, 7/7 on source SHA `1412c90cfe0a307961f7aa06e68155ce9f5b2b13`.
+- Android Build run `48116918742` was still executing the debug APK step at last check; no build pass is claimed.
+- Fresh exact-head Quality, UI Evidence and Android Build are required after the two corrective commits. The failures above remain recorded as historical failures, not silently erased.
