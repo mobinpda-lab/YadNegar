@@ -1050,3 +1050,14 @@ This checkpoint supersedes older status statements above where they conflict wit
 - The medication-reminder edit flow asserts that clearing the reminder time invokes cancellation for that exact TimelineItem ID; the same test still verifies the persisted `reminderAt` and `scheduledAt` are null.
 - This verifies the application-level cancellation call; Android notification delivery and cancellation still require the Android Build/emulator and physical-device checks.
 - Latest source/test checkpoint: `b61b69cc2b9e74e655f98af38a842eb7dfd9a96b`. Fresh exact-head workflows are still required.
+
+
+### FAB dark-edge root-cause fix — 2026-12-08
+- Reviewed the exact Flutter SDK source used by CI (Flutter 3.35.0), rather than guessing from the screenshot.
+- `FloatingActionButton` delegates to `RawMaterialButton`; Flutter 3.35.0 `RawMaterialButton` passes `Theme.of(context).shadowColor` to its Material when Material 3 is enabled:
+  - https://github.com/flutter/flutter/blob/3.35.0/packages/flutter/lib/src/material/floating_action_button.dart
+  - https://github.com/flutter/flutter/blob/3.35.0/packages/flutter/lib/src/material/button.dart
+- YadNegar had no explicit FAB border side; it set elevations but inherited the app-wide dark Material shadow color. The visible rim was therefore the FAB Material shadow, not a custom outline.
+- Applied a local Theme override with transparent `shadowColor` around both Subject Home and Subject Detail FABs. The override is local to the two FABs; it does not flatten cards/dialogs or change global shadows, focus feedback, splash feedback or tap-target sizing.
+- UI Evidence now asserts the local shadow color for both FABs and will regenerate the screenshots.
+- Implementation checkpoint: `d9fdd4ce4fc55293318955e10563df8b293b3374`. Fresh exact-head Quality, UI Evidence and Android Build are still required before marking DEF-025 resolved.
