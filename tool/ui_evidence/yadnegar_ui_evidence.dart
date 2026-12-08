@@ -14,6 +14,7 @@ import 'package:yadnegar/features/timeline/application/quick_capture.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
+import 'package:yadnegar/features/timeline/presentation/timeline_backup_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 import 'package:yadnegar/features/timeline/presentation/follow_up_editor_sheet.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_screen.dart';
@@ -94,6 +95,75 @@ void main() {
       );
     await materialIconsLoader.load();
   });
+
+  Widget buildHomeEvidenceApp({
+    required ThemeData theme,
+    required List<TimelineItem> items,
+    Widget? legacyTimeline,
+    bool withBackupActions = false,
+  }) {
+    final repository = _MemoryTimelineRepository(List<TimelineItem>.of(items));
+    final home = Directionality(
+      textDirection: TextDirection.rtl,
+      child: TrackedSubjectHome(
+        quickCapture: QuickCapture(
+          repository: repository,
+          clock: () => now,
+          idGenerator: () => 'ui-evidence-new-root',
+        ),
+        loadSubjects: LoadTrackedSubjects(repository: repository),
+        loadFollowUps: LoadTimelineFollowUps(repository: repository),
+        addFollowUp: AddTimelineFollowUp(
+          repository: repository,
+          clock: () => now,
+          idGenerator: () => 'ui-evidence-new-follow-up',
+        ),
+        editTimelineItem: EditTimelineItem(repository: repository),
+        clock: () => now,
+        legacyTimeline: legacyTimeline,
+      ),
+    );
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: theme,
+      home: withBackupActions
+          ? TimelineBackupScope(
+              backupAction: () async {},
+              encryptedBackupAction: (_) async => false,
+              encryptedRestoreAction: (_) async => false,
+              child: home,
+            )
+          : home,
+    );
+  }
+
+  Widget buildDetailEvidenceApp({
+    required ThemeData theme,
+    required TimelineItem subject,
+    List<TimelineItem> followUps = const <TimelineItem>[],
+  }) {
+    final repository = _MemoryTimelineRepository([subject, ...followUps]);
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: theme,
+      home: Directionality(
+        textDirection: TextDirection.rtl,
+        child: TrackedSubjectDetail(
+          subject: subject,
+          loadFollowUps: LoadTimelineFollowUps(repository: repository),
+          addFollowUp: AddTimelineFollowUp(
+            repository: repository,
+            clock: () => now,
+            idGenerator: () => 'ui-evidence-new-detail-follow-up',
+          ),
+          editTimelineItem: EditTimelineItem(repository: repository),
+          deleteTimelineItem: DeleteTimelineItem(repository: repository),
+          restoreTimelineItem: RestoreTimelineItem(repository: repository),
+          clock: () => now,
+        ),
+      ),
+    );
+  }
 
   testWidgets('render Home and latest-follow-up card evidence', (tester) async {
     tester.view.physicalSize = const Size(412, 915);
@@ -533,5 +603,228 @@ void main() {
       matchesGoldenFile('goldens/yadnegar_follow_up_editor.png'),
     );
   });
+
+
+  testWidgets('render Home in dark theme evidence', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      buildHomeEvidenceApp(
+        theme: YadNegarTheme.dark(),
+        items: [
+          TimelineItem(
+            id: 'dark-home-call',
+            type: TimelineItemType.call,
+            text: 'تماس با علی',
+            createdAt: DateTime(2026, 8, 28, 12, 20),
+          ),
+          TimelineItem(
+            id: 'dark-home-event',
+            type: TimelineItemType.event,
+            text: 'جلسه هماهنگی تیم',
+            createdAt: DateTime(2026, 8, 27, 9, 30),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(Theme.of(tester.element(find.byKey(const Key('tracked-subject-add')))).brightness, Brightness.dark);
+    expect(find.text('موضوعات'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(const Key('tracked-subject-home-scroll')),
+      matchesGoldenFile('goldens/yadnegar_home_dark.png'),
+    );
+  });
+
+  testWidgets('render Home at narrow phone width without overflow', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      buildHomeEvidenceApp(
+        theme: YadNegarTheme.light(),
+        items: [
+          TimelineItem(
+            id: 'narrow-home-call',
+            type: TimelineItemType.call,
+            text: 'تماس با علی',
+            createdAt: DateTime(2026, 8, 28, 12, 20),
+          ),
+          TimelineItem(
+            id: 'narrow-home-event',
+            type: TimelineItemType.event,
+            text: 'جلسه هماهنگی تیم توسعه',
+            createdAt: DateTime(2026, 8, 27, 9, 30),
+          ),
+          TimelineItem(
+            id: 'narrow-home-note',
+            type: TimelineItemType.note,
+            text: 'ارسال فاکتور به مشتری',
+            createdAt: DateTime(2026, 8, 26, 9, 30),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tracked-subject-add')), findsOneWidget);
+    expect(find.text('موضوعات'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(const Key('tracked-subject-home-scroll')),
+      matchesGoldenFile('goldens/yadnegar_home_narrow.png'),
+    );
+  });
+
+  testWidgets('render More sheet with existing backup and tools actions', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      buildHomeEvidenceApp(
+        theme: YadNegarTheme.light(),
+        items: [
+          TimelineItem(
+            id: 'more-home-call',
+            type: TimelineItemType.call,
+            text: 'تماس با علی',
+            createdAt: DateTime(2026, 8, 28, 12, 20),
+          ),
+        ],
+        legacyTimeline: const Scaffold(body: Center(child: Text('ابزارهای بیشتر'))),
+        withBackupActions: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('بیشتر'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('فیلتر موضوعات'), findsOneWidget);
+    expect(find.text('پشتیبان‌گیری'), findsOneWidget);
+    expect(find.text('پشتیبان رمزگذاری‌شده'), findsOneWidget);
+    expect(find.text('بازیابی پشتیبان رمزگذاری‌شده'), findsOneWidget);
+    expect(find.text('ابزارهای بیشتر'), findsOneWidget);
+    await expectLater(
+      find.byType(BottomSheet),
+      matchesGoldenFile('goldens/yadnegar_more_sheet.png'),
+    );
+  });
+
+  testWidgets('render Subject Detail in dark theme evidence', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final subject = TimelineItem(
+      id: 'dark-detail-subject',
+      type: TimelineItemType.activity,
+      text: 'پیگیری قرارداد همکاری',
+      description: 'هماهنگی و بررسی نسخه نهایی قرارداد با طرف مقابل',
+      createdAt: DateTime(2026, 8, 20, 9),
+      nextActionAt: DateTime(2026, 8, 30, 10),
+    );
+    final followUp = TimelineItem(
+      id: 'dark-detail-follow-up',
+      parentId: subject.id,
+      type: TimelineItemType.call,
+      text: 'نسخه اصلاح‌شده دریافت شد',
+      createdAt: DateTime(2026, 8, 28, 12, 20),
+    );
+
+    await tester.pumpWidget(
+      buildDetailEvidenceApp(
+        theme: YadNegarTheme.dark(),
+        subject: subject,
+        followUps: [followUp],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(Theme.of(tester.element(find.text('پیگیری قرارداد همکاری'))).brightness, Brightness.dark);
+    expect(find.text('نسخه اصلاح‌شده دریافت شد'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/yadnegar_subject_detail_dark.png'),
+    );
+  });
+
+  testWidgets('render follow-up editor in dark theme evidence', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final subject = TimelineItem(
+      id: 'dark-editor-subject',
+      type: TimelineItemType.activity,
+      text: 'پیگیری قرارداد همکاری',
+      createdAt: DateTime(2026, 8, 20, 9),
+    );
+    final existing = TimelineItem(
+      id: 'dark-editor-follow-up',
+      parentId: subject.id,
+      type: TimelineItemType.call,
+      text: 'نسخه اصلاح‌شده دریافت شد',
+      createdAt: DateTime(2026, 8, 28, 12, 20),
+      reminderAt: DateTime(2026, 8, 29, 9),
+      reminderRecurrence: TimelineReminderRecurrence.daily,
+      followUpStatus: TimelineFollowUpStatus.waitingForResponse,
+    );
+    final repository = _MemoryTimelineRepository([subject, existing]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: YadNegarTheme.dark(),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: FilledButton(
+                  key: const Key('open-follow-up-editor-dark'),
+                  onPressed: () => showFollowUpEditorSheet(
+                    context,
+                    subject: subject,
+                    existing: existing,
+                    addFollowUp: AddTimelineFollowUp(
+                      repository: repository,
+                      clock: () => now,
+                      idGenerator: () => 'dark-editor-new-follow-up',
+                    ),
+                    editTimelineItem: EditTimelineItem(repository: repository),
+                    clock: () => now,
+                  ),
+                  child: const Text('باز کردن فرم'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('open-follow-up-editor-dark')));
+    await tester.pumpAndSettle();
+
+    expect(Theme.of(tester.element(find.byType(Dialog))).brightness, Brightness.dark);
+    expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
+    await expectLater(
+      find.byType(Dialog),
+      matchesGoldenFile('goldens/yadnegar_follow_up_editor_dark.png'),
+    );
+  });
+
 
 }
