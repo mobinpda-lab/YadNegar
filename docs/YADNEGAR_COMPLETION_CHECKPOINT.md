@@ -1123,3 +1123,16 @@ Latest PR #302 head after integrating the build fixes:
 - Outstanding gates: physical Android acceptance (#224/#451), complete screen-family/light-dark/narrow/accessibility UI acceptance, main required-check enforcement (#19), production signing (#185), safe provenance audit/retirement of noncanonical refs, and explicit Owner acceptance.
 - PR #339 remains OPEN / DRAFT / UNMERGED. No direct main mutation, merge, tag or release.
 - This evidence is bound to `da76c7f...`; any new documentation HEAD requires its own validation. Do not transfer these results to a later SHA.
+
+## 27. Exact-head validation and renewed FAB investigation — 2026-12-08
+
+- Exact documentation HEAD: `be319f60218554a7663e218339cb94d9e174f79b`; all three workflows completed successfully on this exact SHA:
+  - Quality/CI run `48034822879`: SUCCESS; Flutter Analyze `No issues found`; full Flutter suite: **275 tests passed**; artifact `16156268000`.
+  - UI Evidence run `48034822858`: SUCCESS; all 8 screenshot files generated; artifact `16155158268`.
+  - Android Build run `48034822885`: SUCCESS; all five jobs passed: Android build, emulator smoke/recovery, release-readiness, release-draft and release-approval evidence generation.
+- The workflow pins Flutter stable `3.35.0`. Emulator smoke/recovery artifact: `16154954098`; debug APK: `16155412809`; release-mode candidate APK: `16156553106`; release-readiness: `16156697849`; release-draft: `16155403561`; release-approval: `16155118814`.
+- Fresh UI artifact was downloaded and reviewed. The black/dark edge remains visible on the Home floating action; the screenshot set is still only 8 captures and does not establish full-app UI acceptance. DEF-025 / Issue #453 remains OPEN. Source review confirms the Home, Subject Detail and Timeline actions use standard/extended Flutter FABs; no explicit stroke is configured in their call sites. The shared theme currently sets elevation only. The responsible rendering layer is still NOT IDENTIFIED; no speculative styling or accessibility-focus change was made.
+- Release job logs explicitly report `production_signing=blocked`, `blocker=debug-key-release-mode-not-production-signed`, `release_status=candidate-ready-production-release-blocked`, `approval_state=blocked-production-signing`, and `mutation_performed=none`. The successful job means the gate evidence was generated, not that publication was approved. No tag/release/publication occurred.
+- PR #339 remains OPEN / DRAFT / UNMERGED. No direct main mutation, merge, tag or release.
+- Remaining gates: reproduce and identify the FAB edge on the pinned Flutter version with a focused regression test; complete full screen-family/accessibility/responsive UI acceptance; physical-device acceptance (#224/#451); owner/admin required-check enforcement (#19); secure production signing (#185); safe noncanonical-branch provenance/retirement audit; explicit Owner acceptance.
+- This section records evidence for `be319f6...`. Any new checkpoint commit must receive its own exact-head validation; never transfer these results to a later SHA.
