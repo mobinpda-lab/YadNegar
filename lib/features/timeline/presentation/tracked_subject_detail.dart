@@ -498,11 +498,15 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           Expanded(child: _buildFollowUpList()),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        key: const Key('tracked-subject-add-follow-up'),
-        tooltip: 'ثبت مورد جدید',
-        onPressed: _addFollowUp,
-        child: const Icon(Icons.add),
+      floatingActionButton: Theme(
+        // Keep the FAB surface flat without changing focus or splash feedback.
+        data: Theme.of(context).copyWith(shadowColor: Colors.transparent),
+        child: FloatingActionButton(
+          key: const Key('tracked-subject-add-follow-up'),
+          tooltip: 'ثبت مورد جدید',
+          onPressed: _addFollowUp,
+          child: const Icon(Icons.add),
+        ),
       ),
     );
   }
