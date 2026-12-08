@@ -9,7 +9,7 @@ void main() {
     var calls = 0;
     await tester.pumpWidget(
       YadNegarApp(
-        home: const SizedBox(),
+        home: const Scaffold(body: SizedBox()),
         reconcileReminders: () async {
           calls++;
           return true;
@@ -29,7 +29,7 @@ void main() {
     var calls = 0;
     await tester.pumpWidget(
       YadNegarApp(
-        home: const SizedBox(),
+        home: const Scaffold(body: SizedBox()),
         reconcileReminders: () {
           calls++;
           return completer.future;
@@ -49,7 +49,7 @@ void main() {
   testWidgets('shows a warning when resume reconciliation fails', (tester) async {
     await tester.pumpWidget(
       YadNegarApp(
-        home: const SizedBox(),
+        home: const Scaffold(body: SizedBox()),
         reconcileReminders: () async => false,
       ),
     );
