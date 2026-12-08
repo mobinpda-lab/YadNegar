@@ -889,3 +889,17 @@ P2: تکمیل ماتریس پذیرش و پذیرش صریح مالک؛ سپس 
 - Quality run `47884823881` روی همین SHA: SUCCESS؛ Analyze، تست‌ها و بررسی وابستگی‌ها موفق.
 - Android Build run `47884824363` در زمان ثبت هنوز IN_PROGRESS؛ بنابراین gate سه‌گانه کامل نیست.
 - A-26 همچنان PARTIAL / NOT ACCEPTED.
+
+
+## TimeJot Add Event / Add Entry parity — owner direction 2026-12-08
+
+- The owner supplied `time.zip` (9 screenshots; ZIP integrity PASS) and explicitly directed that YadNegar's new Subject form match TimeJot Add Event and its child-entry/FollowUp form match TimeJot Add Entry, while removing `Iran Standard Time` entirely from YadNegar's user-facing product.
+- Requirement tracked in Issue #454: https://github.com/mobinpda-lab/YadNegar/issues/454.
+- Source audit baseline: PR #339 / `canonical-development` HEAD `1702804513e2cccad37033469277be2175436516`.
+- Existing root Subject dialog is `_createSubject()` in `tracked_subject_home.dart`; it currently has title, description, next action, reminder/recurrence, project and type. It lacks Add Event's Single/Range date-entry style, Minutes/Seconds precision and inline Category selection.
+- Existing child-entry editor is `follow_up_editor_screen.dart`; it has title, date/time, reminder, status and medication fields. It lacks the Add Entry Note and durable image attachment flow.
+- Existing canonical `TimelineItem` has one `occurredAt` value; no range end, event-level date-entry style, time precision or attachment metadata exists. Do not ship a cosmetic Single/Range switch that loses data. Extend the existing canonical model/repository and schema/JSON/backup contract backward-compatibly; do not create a parallel Entry store.
+- Product interpretation: Add Event configuration belongs to the root Subject; Add Entry uses that parent's date/precision configuration and stores one instant or a start/end range on the child FollowUp. Preserve Project, Next Action, Reminder, recurrence, status, medication history, Jalali picker, 24-hour time and RTL.
+- The inspected shared Persian formatter emits Jalali date/time without a timezone-name label. `Iran Standard Time` appears in the supplied TimeJot Add Entry screenshot only and must not be copied. Keep timestamp/scheduler correctness while ensuring the phrase never appears in YadNegar UI, exports or reports.
+- This latest owner request explicitly brings durable entry attachments into the requested scope, superseding the older future-scope deferral for this Add Entry parity. Attachments must survive restart and encrypted backup/restore; no paperclip-only UI.
+- No source or schema changes have been made for this request yet. No merge, main write, tag or release. Required next work: design the additive model/migration and attachment storage contract, then implement both dialogs and full regression/backup tests, compare fresh screenshots with the archive, and run exact-HEAD Quality/UI Evidence/Android Build.
