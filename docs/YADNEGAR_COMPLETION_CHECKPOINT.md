@@ -1074,3 +1074,22 @@ Latest PR #302 head after integrating the build fixes:
 - Current PR #339: OPEN / DRAFT / UNMERGED; head `b3e3169d65b529436c3e6da44d9cb411eaa9de1c`; base `bc97f20525d56dfadd5bb17914b728c11d3fdc30`; GitHub reports `mergeable=true`. No direct main mutation, merge, tag, or release.
 - Physical-device acceptance remains outstanding for reminder permission changes/resume, actual notification delivery, restart/reboot, medication consumption, and backup/restore. Issues #224 and #451 remain open. Admin required-check configuration (#19) and secure production signing (#185) remain external gates.
 - These runs validate the code and checkpoint HEAD above. This new documentation commit will have a different HEAD and must receive its own exact-head workflow validation; do not transfer these results to that new SHA.
+
+
+## 24. Exact-head validation and visual artifact inspection — 2026-12-08
+
+- Exact checkpoint HEAD: `fe80b11b502872a9a01be7a33d66d82537a949b5`.
+- Quality/CI run `48021002886`: SUCCESS. Flutter Analyze: `No issues found`; full Flutter suite: **275 tests passed**; dependency resolution, inventory and vulnerability scan completed. Artifact `16150645418`.
+- UI Evidence run `48021002891`: SUCCESS; 7 evidence tests passed; artifact `16150490587`. All 8 PNG files were extracted and visually opened, not merely generated.
+- Visual review confirms the current RTL home, subject detail, timeline, follow-up editor, Jalali date picker and 24-hour time picker render with their intended Persian content and layout at the evidence viewport. The thick black outline around the Home and Subject Detail floating actions remains visibly present. This is still an unresolved visual defect; the recent elevation adjustment did not establish its root cause or remove it. Do not remove focus/accessibility indication without a reproduced cause and regression proof.
+- Android Build run `48021002937`: SUCCESS; all five jobs passed, including debug APK, release-mode candidate APK, emulator startup/storage recovery, release-readiness, release-draft and release-approval evidence.
+- Emulator smoke result: `startup=passed`, `recovery=passed`, `staging_cleanup=passed`; artifact `16150336860`. This remains emulator-only evidence, not physical-device acceptance.
+- Android artifacts: debug APK `16149896613`; release-mode candidate APK `16150366402`; release approval/rollback evidence `16150970563`.
+- Release approval remains blocked: `production_signing=blocked`, `blocker=debug-key-release-mode-not-production-signed`, `approval_state=blocked-production-signing`, `mutation_performed=none`. No production release was created.
+- PR #339 remains OPEN / DRAFT / UNMERGED; exact head `fe80b11b502872a9a01be7a33d66d82537a949b5`; base `bc97f20525d56dfadd5bb17914b728c11d3fdc30`. No direct main mutation, merge, tag, or release.
+- Remaining acceptance: A-26 full-app visual/accessibility/responsive review and FAB outline root cause; A-16 physical-device notification, permission, restart/reboot, medication and restore tests (#224/#451); required-check enforcement (#19); secure production signing (#185); safe review/retirement of 217 noncanonical refs; final owner acceptance.
+
+### Next engineering action
+1. Reproduce the FAB outline in a focused widget test and compare the actual Material/FAB shape, theme, state and screenshot renderer. Fix only after the responsible layer is identified; preserve keyboard/accessibility focus behavior and add a regression test.
+2. Expand the inspected UI evidence beyond the current 8 captures to the remaining A-26 screen families and states (subject edit, search/filter, taxonomy/projects, medication history, More/settings, backup/restore/export, dialogs, narrow layouts and supported light/dark states).
+3. Keep the physical-device and owner/admin gates open. Do not merge or release until every required gate is evidenced.
