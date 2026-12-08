@@ -1275,3 +1275,29 @@ PRODUCT remains PARTIAL. A direct widget-to-file-backed repository integration t
 - Release approval gate: SUCCESS as a verification job, but its explicit result is `approval_state=blocked-production-signing`, `production_signing=blocked`, `debug-key-release-mode-not-production-signed`, `mutation_performed=none`. No tag, Release, publication or repository ref mutation occurred.
 - Current product status remains PARTIAL: direct UI-widget-to-file-backed repository integration remains a gap (separate widget and JSON persistence contracts are green); full A-26 UI acceptance, physical-device notifications, dedicated Settings/preferences, required-check enforcement, branch provenance audit and Owner UX acceptance remain open.
 - PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`. main remains unchanged. RELEASE remains NOT AUTHORIZED.
+
+
+## 2026-12-09 latest canonical execution checkpoint — `573ad6192274fd05ba68437607c300324d29b13a`
+
+### Exact-head evidence
+- `canonical-development` head: `573ad6192274fd05ba68437607c300324d29b13a`.
+- Quality / CI run `48168794834`, job `147840810660`: SUCCESS. Flutter Analyze PASS; **289 tests passed, 0 failed**; dependency vulnerability scan and credential-leakage guard passed.
+- Android Build run `48168794798`, job `147840810647`: SUCCESS. Debug APK and release-mode candidate APK were built. Artifacts: debug `16221612704`; release candidate `16222520754`.
+- Emulator smoke/recovery job `147844996420`: SUCCESS; artifact `16220957707`. This is emulator-only evidence, not physical-device notification acceptance.
+- Release readiness job `147846221254`: SUCCESS. Release draft job `147846325936`: SUCCESS; draft artifact `16222008171`. Release approval job `147846465610`: verification job SUCCESS, but its explicit decision is BLOCKED because release-mode candidate is debug-key signed. Artifact `16221278989` states `approval_state=blocked-production-signing`, `production_signing=blocked`, `mutation_performed=none`. No tag, GitHub Release, publication, signing mutation or ref mutation occurred.
+- UI Evidence run `48168794828`, job `147840811252`: SUCCESS; artifact `16220444650`, 13 screenshots. Evidence includes light/dark Home, light/dark Subject Detail, light/dark follow-up editor, narrow Home, More sheet, Timeline, Jalali/date/time pickers and latest-follow-up card. The montage was visually reviewed: Persian RTL hierarchy is coherent, dark/light variants are consistent, narrow layout remains legible, and calendar/time controls remain adjacent in the editor. This is sampled screenshot review, not full accessibility or all-screen acceptance.
+
+### Important correction to prior checkpoint wording
+- `tracked_subject_add_entry_types_test.dart` still uses `_MemoryTimelineRepository` for the seven-choice widget flow. It verifies chooser → correct editor → save → type-specific edit/clear/delete/undo behavior, but **does not itself exercise the production JSON repository**.
+- `json_file_timeline_repository_test.dart` separately exercises real file persistence, reopen, migration from schema v1 through canonical v11, backup/staging recovery, corrupt-primary fallback, relationship constraints, ordering and delete behavior. These are separate green contracts, not one end-to-end widget-to-file integration test.
+- A direct UI-widget-to-file-backed-repository test remains a verification gap. Do not report it as completed or silently equate the separate tests.
+
+### Current product disposition
+- Product status: PARTIAL / NOT YET COMPLETE.
+- A-06: PARTIAL — seven-choice widget behavior and JSON repository persistence/migration are separately covered; direct integration and full semantic type persistence through the UI remain to prove.
+- A-15: PASS — Android debug and release-mode candidate builds exist; production signing remains blocked.
+- A-17: PASS — 289 passed / 0 failed on this exact SHA.
+- A-18: PASS — 13 screenshot evidence generated and sampled visually reviewed.
+- A-26: PARTIAL — sampled dark/light and narrow UI evidence improved, but dedicated Settings/preferences remains absent; complete screen-family review, accessibility and owner UX acceptance remain open.
+- Physical-device notification behavior, production signing credentials, required-check enforcement/branch protection and owner acceptance remain separate gates.
+- PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`; main remains unchanged. No merge, tag, release or publication is authorized.
