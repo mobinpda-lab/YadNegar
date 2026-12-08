@@ -363,3 +363,20 @@ Product source/test SHA: `f11b039aeed1b4b40b2f186a284fb37a34a83183`.
 | A-27 Android Calendar sync | DEFERRED / OUT OF SCOPE | D-024 and D-025; no calendar permission, adapter or synchronization. |
 
 Earlier A-15/A-17/A-18 results for prior SHAs are historical and are not transferred to this exact candidate.
+
+
+## Live exact-head acceptance refresh — 2026-12-09 00:48 Iran time
+Current canonical HEAD at the start of this documentation refresh: `5bcb9135f9c8f33945d5d255b10263a6156e7f6e`. Product source/test SHA: `f11b039aeed1b4b40b2f186a284fb37a34a83183`; current head is a docs-only descendant. Exact-head workflow evidence is bound to the current documentation HEAD below.
+
+| Gate | Status | Exact evidence / remaining work |
+|---|---|---|
+| A-15 Android build | PASS — candidate only | Android Build `48161106492` SUCCESS on exact HEAD; debug and release-candidate APK verification passed; emulator startup/storage-recovery proof passed. Candidate is not production-signed. |
+| A-16 Physical device | BLOCKED | Physical Android permission grant/denial, notification delivery, restart/reboot, cancellation, recurrence and restore acceptance still require a real device. |
+| A-17 Quality | PASS | Quality `48161106503` SUCCESS on exact HEAD; Analyze clean; job log confirms 288 passed / 0 failed; dependency/security scan passed. |
+| A-18 UI Evidence | PASS — GENERATION ONLY | UI Evidence `48161106487` SUCCESS on exact HEAD. Generated screenshots do not complete the full screen-family, responsive, dark-theme or accessibility review. |
+| A-19 Required checks | PARTIAL | Issue #19; owner/admin ruleset enforcement and live read-back remain required. |
+| A-20 Production signing | BLOCKED | Android release-approval job emitted `approval_state=blocked-production-signing` and `debug-key-release-mode-not-production-signed`; Issue #185 requires owner-managed signing credentials. |
+| A-26 Unified TimeJot UI | PARTIAL / NOT ACCEPTED | Seven-choice entry flow and shared design work are implemented, but full-app screen/state coverage, dark theme, narrow layouts and accessibility remain outstanding. |
+| A-27 Android Calendar sync | DEFERRED / OUT OF SCOPE | D-024/D-025 remain binding; no calendar permission, adapter or synchronization. |
+
+Product status remains PARTIAL. No merge, tag, release or direct main write is authorized by this checkpoint.
