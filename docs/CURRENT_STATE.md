@@ -952,3 +952,21 @@ No application source, schema or tests were changed in this checkpoint. Issue #4
 - No GitHub Actions runs or commit statuses were returned for this candidate at the time of inspection. Do not claim analyzer, test-suite, UI evidence or Android build success until exact-candidate checks are available.
 - PR #339 remains the sole official integration PR to main and remains Draft/open/unmerged. PR #455 is a separate staging PR and is not the canonical integration route; reconcile its unique work into the canonical path before any promotion.
 - No main merge or release was performed.
+
+
+## Owner decision correction and Add Entry integration — 2026-12-08
+
+- **Attachment scope is explicitly NONE.** The owner rejected attachments and said they do not want them. This later decision supersedes any older paragraph in this historical document that says attachments should be added or brought into scope. Do not implement file/image/document attachments, pickers, attachment persistence, or attachment backup flows.
+- No Android calendar synchronization in this phase. No Single/Range date-entry mode, no Minutes/Seconds precision selector, and no user-facing "Iran Standard Time" wording.
+- New entry date/time (`occurredAt`) defaults to the current date/time. The user can change it or clear it; clearing persists null and must not silently refill it on save/edit.
+- For the Add Entry chooser, the generic Reminder and Medication Reminder options prefill their reminder schedule (`reminderAt`) with the current date/time. The user can change or clear the reminder schedule. Follow-up, note, call, event and idea do not receive an alarm schedule unless the user explicitly sets one.
+- Ported the unique Add Entry chooser slice from staging PR #455 into the single canonical branch:
+  - Subject + now opens a chooser for Note, Follow-up, Reminder, Medication Reminder, Call, Event/Meeting and Idea.
+  - The chosen child type is now passed through the existing editor and persisted on the canonical TimelineItem child; default titles are type-specific.
+  - Medication Reminder preselects the existing medication reminder kind and preserves existing medication validation/scheduling.
+  - Existing `occurredAt` clear behavior is preserved while the chooser was integrated.
+- Source/test commits in this slice: `f0501394e07098f21533430011237054f808f9a9`, `902e236056c94081b097d3c55980a779f83503eb`, `10add8dabc6a99dca96ec476fc13b33e9e6eada0`, `fa4e11c02fad791696ec8ac116a9f29d9a986d95`, `76db98a1e08e30b65d334c6f1d58fe11a98532af`, `6de67f16b899ea918c1f4d8dccb36186fca1314f`, `41c8642a36c90a6ad82ee26eb3bbe040fa2c083d`, `6edaf43fdfb1507cbc45498d4d36399b507b3237`.
+- Added an application test that verifies selected child activity type and type-specific default title are persisted. Existing test also covers clearing `occurredAt`.
+- **Known remaining gap:** Reminder and Follow-up currently both use `TimelineItemType.activity`; the chooser is implemented, but their semantic distinction is still based on reminder scheduling rather than a dedicated independent activity type. Verify whether a distinct model concept is necessary before introducing a schema change.
+- Latest candidate at checkpoint before this documentation commit: `6edaf43fdfb1507cbc45498d4d36399b507b3237`. No exact-head Quality, UI Evidence, Android Build, or physical-device results have been observed for this candidate. Do not claim the new code compiles or tests pass until fresh evidence is available.
+- PR #339 remains the sole official PR to main and is Draft/open/unmerged. PR #455 is a staging branch only; its unique chooser changes are now ported into canonical-development, but its branch/PR still needs reconciliation and retirement after verification. No merge to main, tag, or release.
