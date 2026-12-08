@@ -239,11 +239,10 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               autofocus: !_isEditing,
               minLines: 1,
               maxLines: 3,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: '$_entryTextLabel (اختیاری)',
-                hintText: 'نتیجه گفتگو، تماس یا اقدام انجام‌شده را بنویسید…',
-                helperText: 'اگر خالی بگذارید، «پیگیری» ثبت می‌شود.',
-                border: OutlineInputBorder(),
+                hintText: 'شرح یا جزئیات را بنویسید…',
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
