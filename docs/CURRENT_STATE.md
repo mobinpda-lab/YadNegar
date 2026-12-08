@@ -938,3 +938,16 @@ Implementation direction:
 7. Add widget/application/storage/backup tests for each chooser option and verify exact-head Quality/UI Evidence/Android Build.
 
 No application source, schema or tests were changed in this checkpoint. Issue #454 is the active implementation contract; PR #339 remains Draft/open/unmerged and no release or main merge is authorized.
+
+
+## Add Entry activity chooser — implementation checkpoint 2026-12-08
+
+- Working branch: `feat/add-entry-activity-chooser`; Draft PR #455 targets `canonical-development` (not main): https://github.com/mobinpda-lab/YadNegar/pull/455.
+- Subject Detail `+` now opens an activity chooser with Note, Follow-up, Reminder, Medication reminder, Call, Event/Meeting and Idea.
+- Selected `TimelineItemType` is passed through `showFollowUpEditorSheet` / `FollowUpEditorScreen` into `AddTimelineFollowUp` and persisted on the child record in the existing Timeline repository. Empty entry titles use the selected type's Persian label.
+- Medication reminder selection preselects the existing `TimelineReminderKind.medicationConsumption`; existing medication validation, scheduler and consumption history remain the source of truth.
+- Added an application test for persistence of selected child type and its default title. Test file: `test/features/timeline/application/add_medication_follow_up_test.dart`.
+- This is a first implementation slice only. Dedicated required-time validation for generic reminders, a separate medication-intake entry type, note body/attachments and attachment backup/restore are not yet implemented. The chooser must not be described as complete TimeJot parity.
+- Explicitly excluded: Single/Range and Minutes/Seconds. No user-facing `Iran Standard Time` label was added.
+- CI limitation: existing Flutter/UI/Android workflows target PRs into `main`; PR #455 targets `canonical-development` to avoid pulling the entire canonical branch history into a feature PR. Therefore no CI run is currently available for this branch/PR. Do not report tests or Android build as passed until exact-HEAD evidence exists.
+- No merge to main, no release, and no claim of final acceptance.
