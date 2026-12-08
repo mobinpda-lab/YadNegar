@@ -201,3 +201,12 @@ Artifact UI Evidence `16090360069` روی head `87b0dee71e6dcc6eb35a1e826bf5a3cb
 - Issue #451 resume reconciliation source and widget tests are present in canonical-development; physical permission round-trip and actual notification behavior remain open under A-16 / Issue #224.
 - Latest source/test candidate SHA 4f748816f037dec2083a2a0ca4687f492bdc43c4; docs-only descendant currently advances the PR head. Exact-head Quality 48123739216, UI Evidence 48123739217 and Android Build 48123739273 were QUEUED at the last source/test checkpoint. A docs-only update does not validate the source/test candidate.
 - Product status remains PARTIAL; A-26 PARTIAL; physical-device acceptance BLOCKED; production signing Issue #185 BLOCKED; required-check enforcement Issue #19 PARTIAL; PR #339 Draft/open/unmerged; no release.
+
+
+## Live disposition refresh — 2026-12-08 22:00 Iran time
+- Current canonical HEAD before this register refresh: `34d592c85f47d0f56cdd77bca1e081b81b183abb`; latest source/test candidate: `f7bc52f245ffcedd00d20bf2558fda5c91a0dfb0` (documentation-only descendants do not alter product source).
+- DEF-025 / Issue #453: source fix applied on Home, Subject Detail and Timeline quick-capture; predecessor UI artifact `16196255893` inspected and the former dark rim is absent in those three captures. Keep PARTIAL until latest exact-head gates and broader light/dark + accessibility review.
+- Entry-type test: 283 passed / 1 failed on predecessor `8fc735ca...`; failure was a wrong expected call count (3 legitimate schedule upserts for create, edit and Undo). Updated expected count and explanatory comment in `f7bc52f...`; exact-head validation is pending.
+- Subject category selection and inline category creation are implemented for create/edit using existing ManageTaxonomy; widget tests added. Exact-head validation pending.
+- Exact-head workflow run set on `4361f636...`: Quality `48124277675`, UI Evidence `48124277759`, Android Build `48124277620`; queued/in progress at last check. The branch has since received documentation-only checkpoint commits; fresh runs for the current docs head are required.
+- PRODUCT remains PARTIAL; A-26 remains PARTIAL. Physical-device reminder acceptance, production signing (#185), required-check enforcement (#19), owner UX approval and explicit merge/release authorization remain open. PR #339 remains the only open PR, Draft and unmerged.
