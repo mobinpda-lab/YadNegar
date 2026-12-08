@@ -327,6 +327,8 @@ Future<void> main() async {
     loadFollowUps: loadFollowUps,
     addFollowUp: addFollowUp,
     editTimelineItem: editTimelineItem,
+    deleteTimelineItem: deleteTimelineItem,
+    restoreTimelineItem: restoreTimelineItem,
     manageTaxonomy: manageTaxonomy,
     reminderScheduler: reminderScheduler,
     recordMedicationConsumption: recordMedicationConsumption,
