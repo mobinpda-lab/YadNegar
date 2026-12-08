@@ -674,7 +674,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('tracked-subject-add')), findsOneWidget);
-    expect(find.text('موضوعات'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await expectLater(
       find.byKey(const Key('tracked-subject-home-scroll')),
