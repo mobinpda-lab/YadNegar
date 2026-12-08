@@ -903,3 +903,14 @@ P2: تکمیل ماتریس پذیرش و پذیرش صریح مالک؛ سپس 
 - The inspected shared Persian formatter emits Jalali date/time without a timezone-name label. `Iran Standard Time` appears in the supplied TimeJot Add Entry screenshot only and must not be copied. Keep timestamp/scheduler correctness while ensuring the phrase never appears in YadNegar UI, exports or reports.
 - This latest owner request explicitly brings durable entry attachments into the requested scope, superseding the older future-scope deferral for this Add Entry parity. Attachments must survive restart and encrypted backup/restore; no paperclip-only UI.
 - No source or schema changes have been made for this request yet. No merge, main write, tag or release. Required next work: design the additive model/migration and attachment storage contract, then implement both dialogs and full regression/backup tests, compare fresh screenshots with the archive, and run exact-HEAD Quality/UI Evidence/Android Build.
+
+
+## Owner clarification — Add Entry activity types (2026-12-08)
+
+- Supersedes the earlier Issue #454 interpretation: do NOT implement Single/Range date-entry mode or Minutes/Seconds time precision. The owner explicitly rejected both options.
+- Correct requirement: when the user presses the `+` Add action within a subject, present an activity-type chooser / Add Entry flow modeled on the supplied TimeJot Add Entry interaction. It must allow multiple kinds of work/activity to be added, including ordinary note/follow-up and medication reminder/activity, plus other relevant supported YadNegar activity types.
+- Each selected activity type opens an appropriate form with its own fields. Medication uses existing medication-specific behavior (including taken/amount where supported); ordinary entries support note content and requested attachments.
+- New Subject form remains visually aligned with TimeJot Add Event as appropriate, without the rejected date-mode or precision options.
+- Keep date/time controls simple and use existing Jalali date/time controls. The literal phrase `Iran Standard Time` must not appear in any YadNegar UI, helper text, exports or reports; retain correct underlying timestamp handling.
+- Preserve canonical FollowUp/TimelineItem storage and existing reminder/medication behavior; no parallel Entry database.
+- This clarification is recorded in Issue #454 and supersedes its earlier Single/Range, Minutes/Seconds, range-end and precision-metadata requirements. No code implementation is claimed by this clarification alone.
