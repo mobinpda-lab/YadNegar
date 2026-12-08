@@ -351,3 +351,26 @@ Do not carry predecessor evidence forward to a newer source SHA. No merge, tag, 
 D-025 is now the binding scope boundary for the current phase. Do not implement record attachments, photo/image/document selection, Android Calendar synchronization, new Single/Range date-picker mode, Minutes/Seconds precision selector, or display “Iran Standard Time”. Preserve existing Timeline date-range filtering, Persian 24-hour hour/minute picker, and backup/import/export flows. Reuse the single TimelineItem/TimelineRepository and existing reminder scheduler. Keep occurredAt independent from reminderAt; new reminders default to now, clearing reminderAt cancels and stays cleared, and legacy null occurredAt stays null on edit.
 
 Current exact product source/test SHA: `f11b039aeed1b4b40b2f186a284fb37a34a83183`. Quality `48160266152` PASS (288/0); UI Evidence `48160266223` PASS (eight sampled screenshots reviewed); Android Build `48160266178` RUNNING at this checkpoint. PR #339 remains OPEN/DRAFT/UNMERGED/hold; main remains unchanged. See `docs/CURRENT_STATE.md` and `docs/ACCEPTANCE_MATRIX.md` for exact evidence and remaining gates.
+
+
+## Live execution continuation — 2026-12-09 00:48 Iran time
+
+### Latest verified checkpoint
+- Canonical branch HEAD at checkpoint start: `5bcb9135f9c8f33945d5d255b10263a6156e7f6e`; product source/test SHA: `f11b039aeed1b4b40b2f186a284fb37a34a83183` (docs-only descendants only).
+- Quality `48161106503`: PASS, 288 tests passed / 0 failed, Analyze clean, dependency/security scan passed.
+- UI Evidence `48161106487`: PASS as evidence generation; full-app UI acceptance remains open.
+- Android Build `48161106492`: PASS, debug/release-candidate verification and emulator startup/storage-recovery proof passed.
+- Release approval is explicitly BLOCKED by debug-key signing. Do not create tag/release or treat candidate APK as production artifact.
+- PR #339 remains OPEN / DRAFT / UNMERGED; main unchanged.
+
+### Next execution order
+1. Continue A-26 by auditing and validating the remaining TimeJot-aligned screen families in grouped end-to-end flows: subject create/edit and category display; taxonomy/projects; More/settings; backup/restore; PDF/export; overlays; empty/loading/error states; narrow layouts; dark theme; accessibility. Reuse existing components and storage.
+2. Run physical-device acceptance for notification permission grant/denial, actual delivery, clear/cancel, app resume, restart/reboot, recurrence and backup/restore reconciliation (A-16 / Issue #224).
+3. Recheck branch inventory and ancestry/content provenance for every noncanonical ref; do not delete or force-move any branch without safe evidence and capability (DEF-014).
+4. Owner/admin verifies required-check enforcement (Issue #19) and configures production signing securely (Issue #185); never request secret values in chat.
+5. Obtain explicit Owner UX acceptance. Merge/release remain separately gated and unauthorized until the Owner explicitly approves them after all acceptance criteria pass.
+
+### Product boundary reminders
+No record attachments or file pickers; no Android Calendar sync; no parallel database/repository/scheduler/search/backup; no new Single/Range mode; no Minutes/Seconds precision; never display “Iran Standard Time”. Preserve D-025, existing Jalali/24-hour pickers, independent occurredAt/reminderAt and legacy-null behavior.
+
+**Current disposition: PRODUCT PARTIAL; Quality PASS; UI full acceptance PARTIAL; Android candidate build PASS; physical device BLOCKED; production signing BLOCKED; PR #339 DRAFT/UNMERGED; release NOT AUTHORIZED.**
