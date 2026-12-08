@@ -79,4 +79,29 @@ void main() {
     expect(created.createdAt, now);
     expect(repository.items['entry-without-time']?.occurredAt, isNull);
   });
+
+  test('persists the selected child activity type and its default title', () async {
+    final repository = _MemoryTimelineRepository();
+    final now = DateTime(2026, 12, 8, 20);
+    final subject = TimelineItem(
+      id: 'subject-3',
+      type: TimelineItemType.activity,
+      text: 'موضوع اصلی',
+      createdAt: now,
+    );
+
+    final created = await AddTimelineFollowUp(
+      repository: repository,
+      clock: () => now,
+      idGenerator: () => 'note-entry-1',
+    ).add(
+      subject: subject,
+      type: TimelineItemType.note,
+    );
+
+    expect(created.parentId, subject.id);
+    expect(created.type, TimelineItemType.note);
+    expect(created.text, 'یادداشت');
+    expect(repository.items['note-entry-1']?.type, TimelineItemType.note);
+  });
 }
