@@ -14,6 +14,8 @@ Future<TimelineItem?> showFollowUpEditorSheet(
   required AddTimelineFollowUp addFollowUp,
   required EditTimelineItem editTimelineItem,
   TimelineItem? existing,
+  TimelineItemType? initialType,
+  TimelineReminderKind initialReminderKind = TimelineReminderKind.standard,
   DateTime Function()? clock,
   PersianDateTimeFormatter dateTimeFormatter = const PersianDateTimeFormatter(),
 }) {
@@ -33,6 +35,8 @@ Future<TimelineItem?> showFollowUpEditorSheet(
           addFollowUp: addFollowUp,
           editTimelineItem: editTimelineItem,
           existing: existing,
+          initialType: initialType,
+          initialReminderKind: initialReminderKind,
           embeddedInSheet: true,
           clock: clock ?? DateTime.now,
           dateTimeFormatter: dateTimeFormatter,
