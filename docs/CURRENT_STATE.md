@@ -1043,3 +1043,10 @@ This checkpoint supersedes older status statements above where they conflict wit
 - Updated elapsed-time and interval wording to «از آخرین ثبت» and «فاصله از ثبت قبلی»; Follow-up status labels remain specific to actual Follow-ups.
 - Updated UI Evidence assertion for the Subject Detail timeline heading.
 - Source/test checkpoint: `e435551636dc032eb1ce11220181af327e09f34e`. Exact-head Quality, UI Evidence and Android Build remain pending for this later change set.
+
+
+### Reminder scheduler regression coverage — 2026-12-08
+- The seven-choice Subject Detail widget test now injects a recording implementation of the existing `TimelineReminderScheduler`.
+- The medication-reminder edit flow asserts that clearing the reminder time invokes cancellation for that exact TimelineItem ID; the same test still verifies the persisted `reminderAt` and `scheduledAt` are null.
+- This verifies the application-level cancellation call; Android notification delivery and cancellation still require the Android Build/emulator and physical-device checks.
+- Latest source/test checkpoint: `b61b69cc2b9e74e655f98af38a842eb7dfd9a96b`. Fresh exact-head workflows are still required.
