@@ -107,3 +107,37 @@ PR #339 در زمان بررسی OPEN / DRAFT / UNMERGED و تنها مسیر ر
 ## 7. معیار پایان D-020
 
 D-020 فقط وقتی ACCEPTED می‌شود که تمام خانواده‌های صفحه و حالت‌های تعاملی در ماتریس پذیرش پوشش داده شوند؛ یکپارچگی Light/Dark و RTL تأیید شود؛ قابلیت‌های قبلی و داده‌ها حفظ شوند؛ و شواهد تصویری و آزمون‌ها برای یک SHA واحد موفق باشند. سبز بودن Build یا UI Evidence به‌تنهایی اثبات‌کننده تکمیل Enterprise UI نیست.
+
+
+## 8. Live official-source refresh — 2026-12-08
+
+Official sources rechecked:
+- https://timejot.app/
+- https://timejot.app/changelog/
+- https://timejot.app/help/
+
+The current official changelog shows TimeJot 2.10.2 as the latest release. Relevant recent UX patterns include:
+- 2.10.1: periodic reminder type, clearer snooze-duration selection and weekday context in fixed-date reminder selection.
+- 2.10.0: timeline filter chips, predictive-back transitions, entry count in the bottom sheet, and a more prominent bottom-sheet drag handle.
+- 2.8.0: moving less-frequent actions into overflow menus.
+- 2.1.0: a dedicated timeline page and persistent bottom sheet on the detail page.
+
+The official product page continues to describe the core experience as a simple, minimal interface with light/dark themes, an event timeline, time-between/last-entry context, search and reminders. These are reference principles, not a mandate to clone every TimeJot feature.
+
+### Owner constraints override the reference
+The following TimeJot capabilities or UI patterns are explicitly NOT to be imported into YadNegar in this mission:
+- Entry photos or attachments, file pickers or attachment storage.
+- Android Calendar synchronization.
+- Single/Range date mode.
+- Minutes/Seconds precision selector.
+- User-facing “Iran Standard Time” label.
+- Any additional data store, scheduler or search engine.
+
+### Current implementation mapping
+- Keep the YadNegar Home list-first and focused on subjects; do not add a TimeJot-style dashboard merely because TimeJot has one.
+- Use overflow for infrequent row actions such as edit/delete; the new Subject Detail row menu follows this principle.
+- Keep the timeline filter chips and the existing Bottom Sheet selection flow; validate drag handle, entry count and narrow-screen behavior without adding unrelated controls.
+- Preserve Persian RTL, Vazirmatn, local-only storage and YadNegar's own subject/follow-up model.
+- The newly introduced reminder semantic discriminator and v12 storage schema are YadNegar-specific; they reuse TimelineItem/TimelineRepository and do not copy TimeJot's internal data model.
+
+This refresh updates the reference evidence only; it does not accept D-020. D-020 remains PARTIAL until the complete screen-family, light/dark, narrow-screen, accessibility and physical-device checks pass on a single validated source SHA.
