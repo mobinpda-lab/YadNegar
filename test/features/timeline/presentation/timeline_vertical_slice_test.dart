@@ -73,6 +73,12 @@ void main() {
       find.byKey(const Key('timeline-empty-state')),
     );
 
+    expect(
+      Theme.of(tester.element(find.byKey(const Key('quick-capture-action'))))
+          .shadowColor,
+      Colors.transparent,
+    );
+
     await tester.tap(find.byKey(const Key('quick-capture-action')));
     await _pumpUntilVisible(
       tester,
