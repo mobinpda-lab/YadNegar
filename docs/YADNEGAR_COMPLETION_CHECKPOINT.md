@@ -938,3 +938,14 @@ Latest PR #302 head after integrating the build fixes:
 - Issue #185: production signing نیازمند credential امن مالک/مدیر.
 - اقدام بعدی: رفع شکست FocusScope در UI Evidence، سپس Quality/UI Evidence/Android Build روی یک SHA دقیق؛ پس از آن اجرای گیت‌های P0 مهاجرت و Backup/Restore و پذیرش دارو.
 - این commit فقط مستندات برنامه و checkpoint را تغییر می‌دهد؛ هیچ قابلیت محصولی، تست یا gate را PASS نمی‌کند و هیچ ادعای Merge/Release ندارد.
+
+
+## UI Evidence focus-scope correction — 2026-12-08
+- Live PR #339 head before correction: `324f24a45500eae16a3c90a3d1b2d317c21090ee`; merge candidate `a63a05e28dd551927d086f5a7fef63fb68061e15`.
+- Exact-head Quality run `47993073902`: SUCCESS; Analyze and full test job passed.
+- Exact-head Android Build run `47993073904`: SUCCESS; APK build, emulator startup/storage recovery, and fail-closed release evidence jobs passed.
+- Exact-head UI Evidence run `47993073940`: FAILURE; job `147230627830`; four evidence tests passed and three failed.
+- Root cause proven by logs: the harness incorrectly required `FocusManager.instance.primaryFocus` to equal the global root scope. Flutter correctly assigns the route's `_ModalScopeState` FocusScopeNode as primary focus, with no focused descendant control. This is a harness assumption defect, not evidence of a production focus/accessibility defect.
+- Corrected only the harness assertions: verify primary focus is a FocusScopeNode and its `focusedChild` is null. No production code, focus behavior, accessibility semantics, screenshots, or test scenarios were weakened or removed.
+- Correction commit: `961c5cf9de7df85b658c706575230293b2f5208e`; file blob `fae5722579fd87ab73e48efeb31b481ee98c8277`. Exact-head workflow results for the correction and subsequent checkpoint commit are required before closing this blocker.
+- PR #339 remains the only integration path; no merge, tag, or release.
