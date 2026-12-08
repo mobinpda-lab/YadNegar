@@ -12,6 +12,32 @@ import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 
+class _FileBackedTimelineRepository implements TimelineRepository {
+  _FileBackedTimelineRepository(this.tester, File file)
+      : _delegate = JsonFileTimelineRepository(file);
+
+  final WidgetTester tester;
+  final JsonFileTimelineRepository _delegate;
+
+  @override
+  Future<bool> deleteById(String id) async =>
+      await tester.runAsync(() => _delegate.deleteById(id)) ?? false;
+
+  @override
+  Future<TimelineItem?> findById(String id) async =>
+      await tester.runAsync(() => _delegate.findById(id));
+
+  @override
+  Future<List<TimelineItem>> listNewestFirst() async =>
+      await tester.runAsync(() => _delegate.listNewestFirst()) ??
+      const <TimelineItem>[];
+
+  @override
+  Future<void> upsert(TimelineItem item) async {
+    await tester.runAsync(() => _delegate.upsert(item));
+  }
+}
+
 class _RecordingReminderScheduler implements TimelineReminderScheduler {
   final List<String> scheduledIds = <String>[];
   final List<String> cancelledIds = <String>[];
@@ -41,12 +67,16 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       final now = DateTime(2026, 12, 8, 20, 30);
-      final tempDirectory = await Directory.systemTemp.createTemp('yadnegar_add_entry_ui_');
+      final tempDirectory = (await tester.runAsync(
+        () => Directory.systemTemp.createTemp('yadnegar_add_entry_ui_'),
+      ))!;
       addTearDown(() async {
-        if (await tempDirectory.exists()) await tempDirectory.delete(recursive: true);
+        await tester.runAsync(() async {
+          if (await tempDirectory.exists()) await tempDirectory.delete(recursive: true);
+        });
       });
       final storageFile = File('${tempDirectory.path}/timeline.json');
-      final repository = JsonFileTimelineRepository(storageFile);
+      final repository = _FileBackedTimelineRepository(tester, storageFile);
       final subject = TimelineItem(
         id: 'subject-entry-types',
         type: TimelineItemType.activity,
@@ -200,14 +230,14 @@ void main() {
         await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
         await tester.pumpAndSettle();
 
-        final saved = (await JsonFileTimelineRepository(storageFile).listNewestFirst()).singleWhere(
+        final saved = (await _FileBackedTimelineRepository(tester, storageFile).listNewestFirst()).singleWhere(
           (item) =>
               item.parentId == subject.id &&
               item.text == entryCase.defaultText &&
               item.type == entryCase.type &&
               item.reminderKind == entryCase.reminderKind,
         );
-        final reopenedSaved = await JsonFileTimelineRepository(storageFile).findById(saved.id);
+        final reopenedSaved = await _FileBackedTimelineRepository(tester, storageFile).findById(saved.id);
         expect(reopenedSaved, isNotNull);
         expect(reopenedSaved!.parentId, subject.id);
         expect(reopenedSaved.type, entryCase.type);
@@ -253,7 +283,7 @@ void main() {
         await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
         await tester.pumpAndSettle();
 
-        final persisted = (await JsonFileTimelineRepository(storageFile).findById(saved.id))!;
+        final persisted = (await _FileBackedTimelineRepository(tester, storageFile).findById(saved.id))!;
         expect(persisted.type, entryCase.type);
         expect(persisted.reminderKind, entryCase.reminderKind);
         if (entryCase.choice == 'reminder' ||
@@ -267,7 +297,7 @@ void main() {
         }
       }
 
-      final reminder = (await JsonFileTimelineRepository(storageFile).findById('entry-2'))!;
+      final reminder = (await _FileBackedTimelineRepository(tester, storageFile).findById('entry-2'))!;
       await tester.tap(find.byKey(Key('follow-up-actions-${reminder.id}')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('حذف').last);
@@ -275,12 +305,12 @@ void main() {
       expect(find.byKey(const Key('follow-up-delete-confirm')), findsOneWidget);
       await tester.tap(find.byKey(const Key('follow-up-delete-confirm')));
       await tester.pumpAndSettle();
-      expect(await JsonFileTimelineRepository(storageFile).findById(reminder.id), isNull);
+      expect(await _FileBackedTimelineRepository(tester, storageFile).findById(reminder.id), isNull);
       expect(find.text('رکورد حذف شد.'), findsOneWidget);
 
       await tester.tap(find.text('بازگردانی'));
       await tester.pumpAndSettle();
-      expect(await JsonFileTimelineRepository(storageFile).findById(reminder.id), isNotNull);
+      expect(await _FileBackedTimelineRepository(tester, storageFile).findById(reminder.id), isNotNull);
       expect(scheduler.cancelledIds, contains(reminder.id));
       // The reminder was scheduled once, then explicitly cleared during
       // editing. Undo restores the record without recreating its notification.
@@ -300,12 +330,16 @@ void main() {
 
       final now = DateTime(2026, 12, 8, 20, 30);
       final reminderAt = now.add(const Duration(days: 1));
-      final tempDirectory = await Directory.systemTemp.createTemp('yadnegar_legacy_entry_ui_');
+      final tempDirectory = (await tester.runAsync(
+        () => Directory.systemTemp.createTemp('yadnegar_legacy_entry_ui_'),
+      ))!;
       addTearDown(() async {
-        if (await tempDirectory.exists()) await tempDirectory.delete(recursive: true);
+        await tester.runAsync(() async {
+          if (await tempDirectory.exists()) await tempDirectory.delete(recursive: true);
+        });
       });
       final storageFile = File('${tempDirectory.path}/timeline.json');
-      final repository = JsonFileTimelineRepository(storageFile);
+      final repository = _FileBackedTimelineRepository(tester, storageFile);
       final subject = TimelineItem(
         id: 'subject-legacy-empty-date',
         type: TimelineItemType.activity,
@@ -362,7 +396,7 @@ void main() {
       await tester.tap(confirm);
       await tester.pumpAndSettle();
 
-      final persisted = (await JsonFileTimelineRepository(storageFile).findById(legacyEntry.id))!;
+      final persisted = (await _FileBackedTimelineRepository(tester, storageFile).findById(legacyEntry.id))!;
       expect(persisted.occurredAt, isNull);
       expect(persisted.reminderAt, reminderAt);
       expect(scheduler.scheduledIds, contains(legacyEntry.id));
