@@ -1200,3 +1200,36 @@ PRODUCT: PARTIAL — not complete. Quality: PASS. UI Evidence: PASS (sample only
 - A-20 production signing BLOCKED; Issue #185 requires owner-managed signing credentials.
 - A-26 full TimeJot-inspired UI acceptance PARTIAL; remaining screens, dark theme, responsive layouts, accessibility and empty/loading/error states still need review.
 - No merge, main write, tag, release or public publication.
+
+
+## Live exact-head reconciliation — 2026-12-09 00:48 Iran time
+This checkpoint supersedes the 2026-12-08 21:04 status above. Live branch ref, PR metadata, exact-head workflow records and Quality job log were re-read.
+
+### Canonical refs and governance
+- canonical-development HEAD: `5bcb9135f9c8f33945d5d255b10263a6156e7f6e`.
+- The latest product source/test SHA remains `f11b039aeed1b4b40b2f186a284fb37a34a83183`; compare confirms the sole commit between it and current HEAD changes governance/acceptance documentation only (six docs; no application or test source changes).
+- main remains `bc97f20525d56dfadd5bb17914b728c11d3fdc30`.
+- PR #339 is OPEN / DRAFT / UNMERGED, canonical-development → main, mergeable=true. It remains the only official integration route. No merge, tag, release or direct main write was performed.
+
+### Exact current-head CI evidence — SHA `5bcb9135f9c8f33945d5d255b10263a6156e7f6e`
+- Quality run `48161106503`: SUCCESS; Analyze clean; full Flutter suite **288 passed / 0 failed** (confirmed from the job log); dependency/security scan passed.
+- UI Evidence run `48161106487`: SUCCESS; screenshot artifact generated. This is evidence generation, not full-app visual/accessibility acceptance.
+- Android Build run `48161106492`: SUCCESS. Debug APK and release-candidate APK built and verified; emulator startup/storage-recovery proof passed; release-readiness and draft evidence jobs completed.
+- Release approval job explicitly emitted `approval_state=blocked-production-signing`, `production_signing=blocked`, `blocker=debug-key-release-mode-not-production-signed`, and `rollback_state=pre-release-no-mutation`. Therefore this is a candidate-ready build, NOT a production-approved release. No tag or release was created.
+
+### Product source/test work carried by the exact validated source SHA
+- Seven-choice Add Entry flow and matching child record type persistence remain in the shared TimelineItem / TimelineRepository path.
+- Reminder clearing, notification cancellation/no recreation, and legacy null occurredAt preservation are covered by the 288-test suite.
+- The tracked-subject follow-up widget flow now exercises the type chooser → Follow-up form → save/display/edit path.
+- The current source candidate is validated by the exact-head Quality/UI/Android workflow set above; this does not by itself establish complete product acceptance.
+
+### Remaining acceptance and owner dependencies
+- A-26 full TimeJot UI remains PARTIAL: all screen families, full dialog/state coverage, dark theme, narrow layouts and accessibility still require review.
+- A-16 physical-device notification permission/delivery/reboot/restore acceptance remains BLOCKED.
+- A-19 required-check enforcement remains PARTIAL pending owner/admin ruleset verification (Issue #19).
+- A-20 production signing remains BLOCKED pending owner-managed credentials (Issue #185).
+- Branch provenance/retirement audit and final Owner UX acceptance remain open.
+- Explicit exclusions in D-025 remain binding: record attachments/file pickers, Android Calendar sync, parallel storage/repository/scheduler/search/backup, new Single/Range date mode, Minutes/Seconds precision and user-facing “Iran Standard Time”.
+
+### Disposition
+PRODUCT: PARTIAL — not complete. Exact-head Quality: PASS (288/288). UI Evidence: PASS (generation only; A-26 remains PARTIAL). Android Build + emulator recovery: PASS. Production release: BLOCKED by signing. Physical-device acceptance: BLOCKED. PR #339: OPEN / DRAFT / UNMERGED. RELEASE: NOT AUTHORIZED.
