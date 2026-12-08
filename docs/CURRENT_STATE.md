@@ -1136,3 +1136,11 @@ This section supersedes the 21:50 checkpoint above. Authority remains canonical-
 
 ### Disposition
 PRODUCT: PARTIAL. A-26: PARTIAL. Current-head exact Quality/UI/Android: PENDING. Device acceptance: BLOCKED. Production signing: BLOCKED. PR #339: DRAFT / UNMERGED. RELEASE: NOT AUTHORIZED.
+
+
+### Dashboard head refresh — 2026-12-08 22:02 Iran time
+- Current canonical HEAD: `90fbe80b04f1777db756d1dea23f55c247d8d14b`; this is a documentation-only descendant of the implementation/test candidate `f7bc52f245ffcedd00d20bf2558fda5c91a0dfb0`.
+- PR #339 head matches canonical-development; OPEN / DRAFT / UNMERGED. main remains `bc97f20525d56dfadd5bb17914b728c11d3fdc30`.
+- Exact-head workflows on current HEAD: Quality `48125270087`, UI Evidence `48125270029`, Android Build `48125270008`; all queued at the latest live read.
+- The most recent executed full Quality run is still predecessor `8fc735ca...` (283 passed / 1 failed); the one failure was corrected in `f7bc52f...` but has not yet been rerun on an exact current head.
+- No merge, tag, release or direct main write.
