@@ -263,20 +263,22 @@ void main() {
         }
       }
 
-      final note = repository.items['entry-0']!;
-      await tester.tap(find.byKey(Key('follow-up-actions-${note.id}')));
+      final reminder = repository.items['entry-2']!;
+      await tester.tap(find.byKey(Key('follow-up-actions-${reminder.id}')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('حذف').last);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('follow-up-delete-confirm')), findsOneWidget);
       await tester.tap(find.byKey(const Key('follow-up-delete-confirm')));
       await tester.pumpAndSettle();
-      expect(repository.items.containsKey(note.id), isFalse);
+      expect(repository.items.containsKey(reminder.id), isFalse);
       expect(find.text('رکورد حذف شد.'), findsOneWidget);
 
       await tester.tap(find.text('بازگردانی'));
       await tester.pumpAndSettle();
-      expect(repository.items.containsKey(note.id), isTrue);
+      expect(repository.items.containsKey(reminder.id), isTrue);
+      expect(scheduler.cancelledIds, contains(reminder.id));
+      expect(scheduler.scheduledIds.where((id) => id == reminder.id), hasLength(2));
     },
   );
 }
