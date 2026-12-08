@@ -35,7 +35,7 @@ class FollowUpEditorScreen extends StatefulWidget {
 
 class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   late final TextEditingController _titleController;
-  late DateTime _selectedDateTime;
+  late DateTime? _selectedDateTime;
   late DateTime? _reminderAt;
   late TimelineReminderRecurrence _reminderRecurrence;
   late TimelineFollowUpStatus _followUpStatus;
@@ -52,7 +52,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   void initState() {
     super.initState();
     _titleController = TextEditingController(text: widget.existing?.text ?? '');
-    _selectedDateTime = widget.existing?.timelineAt ?? widget.clock();
+    _selectedDateTime = widget.existing == null
+        ? widget.clock()
+        : widget.existing!.occurredAt;
     _reminderAt = widget.existing?.reminderAt;
     _reminderRecurrence =
         widget.existing?.reminderRecurrence ?? TimelineReminderRecurrence.none;
@@ -82,7 +84,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   Future<void> _pickDate() async {
     final selected = await showYadNegarPersianDatePicker(
       context: context,
-      initialDate: _selectedDateTime,
+      initialDate: _selectedDateTime ?? widget.clock(),
       formatter: widget.dateTimeFormatter,
     );
     if (selected == null || !mounted) return;
@@ -91,8 +93,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         selected.year,
         selected.month,
         selected.day,
-        _selectedDateTime.hour,
-        _selectedDateTime.minute,
+        (_selectedDateTime ?? widget.clock()).hour,
+        (_selectedDateTime ?? widget.clock()).minute,
       );
     });
   }
@@ -100,15 +102,15 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   Future<void> _pickTime() async {
     final selected = await showYadNegarPersianTimePicker(
       context: context,
-      initialTime: TimeOfDay.fromDateTime(_selectedDateTime),
+      initialTime: TimeOfDay.fromDateTime(_selectedDateTime ?? widget.clock()),
       formatter: widget.dateTimeFormatter,
     );
     if (selected == null || !mounted) return;
     setState(() {
       _selectedDateTime = DateTime(
-        _selectedDateTime.year,
-        _selectedDateTime.month,
-        _selectedDateTime.day,
+        (_selectedDateTime ?? widget.clock()).year,
+        (_selectedDateTime ?? widget.clock()).month,
+        (_selectedDateTime ?? widget.clock()).day,
         selected.hour,
         selected.minute,
       );
@@ -187,6 +189,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           subject: widget.subject,
           text: rawTitle,
           occurredAt: _selectedDateTime,
+          clearOccurredAt: _selectedDateTime == null,
           reminderAt: _reminderAt,
           reminderRecurrence: _reminderRecurrence,
           reminderKind: _reminderKind,
@@ -236,7 +239,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                     label: Column(
                       children: [
                         const Text('تاریخ پیگیری'),
-                        Text(widget.dateTimeFormatter.formatDate(_selectedDateTime)),
+                        Text(_selectedDateTime == null
+                            ? 'بدون تاریخ'
+                            : widget.dateTimeFormatter.formatDate(_selectedDateTime!)),
                       ],
                     ),
                   ),
@@ -250,11 +255,20 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                     label: Column(
                       children: [
                         const Text('ساعت پیگیری'),
-                        Text(widget.dateTimeFormatter.formatTime(_selectedDateTime)),
+                        Text(_selectedDateTime == null
+                            ? 'بدون ساعت'
+                            : widget.dateTimeFormatter.formatTime(_selectedDateTime!)),
                       ],
                     ),
                   ),
                 ),
+                if (_selectedDateTime != null)
+                  IconButton(
+                    key: const Key('follow-up-datetime-clear'),
+                    tooltip: 'حذف تاریخ و ساعت',
+                    onPressed: () => setState(() => _selectedDateTime = null),
+                    icon: const Icon(Icons.clear),
+                  ),
               ],
             ),
             const SizedBox(height: 20),
