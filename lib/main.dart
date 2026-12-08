@@ -342,6 +342,10 @@ Future<void> main() async {
         printPdf: printTrackedSubjectPdf,
         loadSubjects: loadSubjects.load,
         child: YadNegarApp(
+          reconcileReminders: () => reconcileTimelineReminders(
+            scheduler: reminderScheduler,
+            loadItems: repository.listNewestFirst,
+          ),
           home: TimelineBackupScope(
             backupAction: () async {
               final temporaryDirectory = await getTemporaryDirectory();
@@ -473,12 +477,69 @@ String _generateTimelineId() {
   return '$timestamp-$randomPart';
 }
 
-class YadNegarApp extends StatelessWidget {
+class YadNegarApp extends StatefulWidget {
   const YadNegarApp({
     super.key,
     this.home = const TimelineScreen(),
+    this.reconcileReminders,
   });
+
   final Widget home;
+  final Future<bool> Function()? reconcileReminders;
+
+  @override
+  State<YadNegarApp> createState() => _YadNegarAppState();
+}
+
+class _YadNegarAppState extends State<YadNegarApp>
+    with WidgetsBindingObserver {
+  bool _isReconcilingReminders = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _reconcileRemindersOnResume();
+    }
+  }
+
+  Future<void> _reconcileRemindersOnResume() async {
+    final reconcile = widget.reconcileReminders;
+    if (reconcile == null || _isReconcilingReminders) return;
+
+    _isReconcilingReminders = true;
+    try {
+      final succeeded = await reconcile();
+      if (!succeeded && mounted) {
+        _appScaffoldMessengerKey.currentState?.showSnackBar(
+          const SnackBar(
+            content: Text('همگام‌سازی یادآورها با اطلاعات ذخیره‌شده انجام نشد.'),
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        _appScaffoldMessengerKey.currentState?.showSnackBar(
+          const SnackBar(
+            content: Text('همگام‌سازی یادآورها با اطلاعات ذخیره‌شده انجام نشد.'),
+          ),
+        );
+      }
+    } finally {
+      _isReconcilingReminders = false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -494,7 +555,7 @@ class YadNegarApp extends StatelessWidget {
         textDirection: TextDirection.rtl,
         child: child ?? const SizedBox.shrink(),
       ),
-      home: home,
+      home: widget.home,
     );
   }
 }
