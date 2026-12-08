@@ -1263,3 +1263,15 @@ PRODUCT: PARTIAL — not complete. Exact-head Quality: PASS (288/288). UI Eviden
 
 ### Disposition
 PRODUCT remains PARTIAL. A direct widget-to-file-backed repository integration test remains a verification gap; the UI widget contract and JSON persistence contract now have separate green coverage. PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`; no merge, tag, release or main write.
+
+
+## 2026-12-09 final exact-source Android / quality checkpoint — SHA `1e854a9b8cfda3b29a703b05fee581b1fe1ea497`
+- Quality `48166385988`: SUCCESS; Analyze clean; **289 passed / 0 failed**; dependency/security scan passed.
+- UI Evidence `48166386112`: SUCCESS; eight PNG artifact `16219289800` generated and reviewed as a light-mode sample.
+- Android Build `48166386075`: SUCCESS; debug APK and release-mode candidate APK built and verified. Artifacts: debug `16220238630`, release candidate `16221610811`.
+- Android emulator smoke/recovery: SUCCESS. Job `147837458696`; artifact `16221671107`. Exact-run evidence confirms startup, storage recovery, marker preservation and staging cleanup. This is emulator evidence, not physical-device notification acceptance.
+- Release readiness: SUCCESS; artifact `16219519245`; candidate and smoke/recovery verified.
+- Release draft: SUCCESS; artifact `16221066742`; proposed version `0.1.0+1`, proposed tag `v0.1.0` (available, NOT created).
+- Release approval gate: SUCCESS as a verification job, but its explicit result is `approval_state=blocked-production-signing`, `production_signing=blocked`, `debug-key-release-mode-not-production-signed`, `mutation_performed=none`. No tag, Release, publication or repository ref mutation occurred.
+- Current product status remains PARTIAL: direct UI-widget-to-file-backed repository integration remains a gap (separate widget and JSON persistence contracts are green); full A-26 UI acceptance, physical-device notifications, dedicated Settings/preferences, required-check enforcement, branch provenance audit and Owner UX acceptance remain open.
+- PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`. main remains unchanged. RELEASE remains NOT AUTHORIZED.
