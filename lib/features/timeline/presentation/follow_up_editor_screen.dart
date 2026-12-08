@@ -18,6 +18,7 @@ class FollowUpEditorScreen extends StatefulWidget {
     this.existing,
     this.initialType,
     this.initialReminderKind = TimelineReminderKind.standard,
+    this.initialReminderAt,
     this.embeddedInSheet = false,
     this.clock = DateTime.now,
     this.dateTimeFormatter = const PersianDateTimeFormatter(),
@@ -27,6 +28,7 @@ class FollowUpEditorScreen extends StatefulWidget {
   final TimelineItem? existing;
   final TimelineItemType? initialType;
   final TimelineReminderKind initialReminderKind;
+  final DateTime? initialReminderAt;
   final bool embeddedInSheet;
   final AddTimelineFollowUp addFollowUp;
   final EditTimelineItem editTimelineItem;
@@ -70,7 +72,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     _selectedDateTime = widget.existing == null
         ? widget.clock()
         : widget.existing!.occurredAt;
-    _reminderAt = widget.existing?.reminderAt;
+    _reminderAt = widget.existing?.reminderAt ?? widget.initialReminderAt;
     _reminderRecurrence =
         widget.existing?.reminderRecurrence ?? TimelineReminderRecurrence.none;
     _followUpStatus =
@@ -135,7 +137,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   Future<void> _pickReminder() async {
     final selected = await pickPersianFutureReminderDateTime(
       context,
-      _reminderAt ?? widget.clock().add(const Duration(hours: 1)),
+      _reminderAt ?? widget.clock(),
     );
     if (selected == null || !mounted) return;
     setState(() => _reminderAt = selected);
