@@ -36,6 +36,70 @@ void main() {
     }
   });
 
+  test('migrates every supported schema version through canonical v11 and survives reopen', () async {
+    for (var version = 1; version <= JsonFileTimelineRepository.schemaVersion; version++) {
+      final legacyFile = File('${tempDirectory.path}/schema-v$version.json');
+      final item = <String, Object?>{
+        'id': 'legacy-note-$version',
+        'type': 'note',
+        'text': 'یادداشت نسخه $version',
+        'createdAt': DateTime.utc(2026, 8, 26, 10).toIso8601String(),
+        'occurredAt': null,
+      };
+      if (version >= 2) item['reminderAt'] = null;
+      if (version >= 3) item['reminderRecurrence'] = 'none';
+      if (version >= 4) item['parentId'] = null;
+      if (version >= 5) item['description'] = null;
+      if (version >= 6) item['projectId'] = null;
+      if (version >= 7) item['nextActionAt'] = null;
+      if (version >= 8) {
+        item['categoryId'] = null;
+        item['tagIds'] = <String>[];
+      }
+      if (version >= 9) {
+        item['reminderKind'] = 'standard';
+        item['medicationName'] = null;
+        item['medicationAmount'] = null;
+        item['medicationUnit'] = null;
+        item['medicationIntervalMs'] = null;
+        item['scheduledAt'] = null;
+        item['actualTakenAt'] = null;
+      }
+      if (version >= 10) item['followUpStatus'] = 'open';
+      if (version >= 11) item['medicationConsumptionHistory'] = <Object>[];
+
+      final snapshot = <String, Object?>{
+        'schemaVersion': version,
+        'items': <Object?>[item],
+        if (version >= 6) 'projects': <Object>[],
+        if (version >= 8) 'categories': <Object>[],
+        if (version >= 8) 'tags': <Object>[],
+      };
+      await legacyFile.writeAsString(jsonEncode(snapshot), flush: true);
+
+      final legacyRepository = JsonFileTimelineRepository(legacyFile);
+      final migrated = await legacyRepository.findById('legacy-note-$version');
+      expect(migrated, isNotNull, reason: 'schema v$version must remain readable');
+      expect(migrated!.text, 'یادداشت نسخه $version');
+      expect(migrated.medicationConsumptionHistory, isEmpty);
+
+      // The next successful write upgrades the snapshot to the current schema.
+      await legacyRepository.upsert(migrated);
+      final upgraded = jsonDecode(await legacyFile.readAsString()) as Map<String, dynamic>;
+      expect(
+        upgraded['schemaVersion'],
+        JsonFileTimelineRepository.schemaVersion,
+        reason: 'schema v$version must upgrade to the canonical schema',
+      );
+
+      final reopened = JsonFileTimelineRepository(legacyFile);
+      final reloaded = await reopened.findById('legacy-note-$version');
+      expect(reloaded, isNotNull, reason: 'upgraded schema v$version must survive reopen');
+      expect(reloaded!.text, 'یادداشت نسخه $version');
+      expect(reloaded.medicationConsumptionHistory, isEmpty);
+    }
+  });
+
   test('persists an item and reloads it from disk', () async {
     final item = buildItem();
 
