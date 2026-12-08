@@ -949,3 +949,32 @@ Latest PR #302 head after integrating the build fixes:
 - Corrected only the harness assertions: verify primary focus is a FocusScopeNode and its `focusedChild` is null. No production code, focus behavior, accessibility semantics, screenshots, or test scenarios were weakened or removed.
 - Correction commit: `961c5cf9de7df85b658c706575230293b2f5208e`; file blob `fae5722579fd87ab73e48efeb31b481ee98c8277`. Exact-head workflow results for the correction and subsequent checkpoint commit are required before closing this blocker.
 - PR #339 remains the only integration path; no merge, tag, or release.
+
+
+## ممیزی داده و تکمیل گیت‌های CI — 2026-12-08
+
+- SHA دقیق کد/آزمون تأییدشده: `131f3149e194ccb4d368a4dbb24b473044665aae`؛ PR #339 همچنان OPEN / DRAFT / UNMERGED و تنها مسیر ادغام است.
+- Quality run `47994660445`: SUCCESS؛ `flutter analyze` بدون خطا؛ کل مجموعه `270 tests passed`. شامل تست‌های Repository، مهاجرت Schema، رخدادهای مصرف، Backup/Restore عادی و رمزگذاری‌شده.
+- UI Evidence run `47994660455`: SUCCESS؛ هر ۷ تست شواهد تصویری موفق و artifact `16137887917` تولید شد.
+- Android Build run `47994660498`: تمام ۵ job موفق:
+  - ساخت و بررسی APK آزمایشی و کاندید Release؛ artifactهای `16137869529` و `16138302469`.
+  - Emulator startup/storage recovery: `startup=passed`، `recovery=passed`، `storage_marker=preserved`، `staging_cleanup=passed`؛ artifact `16138931369`.
+  - Release-readiness، release draft و release-approval evidence نیز تولید شدند.
+- بررسی کد Repository در همین SHA:
+  - Schema جاری v11 است و decoder نسخه‌های v1 تا v11 را از مسیرهای نسخه‌ای تعریف‌شده می‌پذیرد؛ نسخه ناشناخته fail-closed می‌شود.
+  - شناسه‌های تکراری، ارجاع‌های یتیم FollowUp و ارجاع‌های نامعتبر Project/Category/Tag در خواندن و Restore اعتبارسنجی می‌شوند.
+  - نوشتن با فایل موقت، اعتبارسنجی snapshot، جابه‌جایی فایل اصلی به backup و بازیابی staging/backup انجام می‌شود؛ قفل نوشتن بر اساس مسیر فایل بین instanceهای Repository مشترک است.
+  - مهاجرت v10 به v11 آخرین `actualTakenAt` قابل بازیابی را نگه می‌دارد؛ زمان برنامه‌ریزی/مقدار/واحد ناموجود را جعل نمی‌کند. دوزهایی که پیش از مهاجرت بازنویسی شده‌اند قابل بازسازی نیستند.
+  - رمزگذاری پشتیبان از Argon2id و AES-256-GCM با اعتبارسنجی envelope و احراز اصالت استفاده می‌کند؛ پیش از Restore، snapshot در Repository موقت اعتبارسنجی می‌شود.
+- این ممیزی اولیه کد، نقص قطعی تازه‌ای را نشان نداد؛ بااین‌حال PASS بودن CI معادل اثبات همه سناریوهای دستگاه واقعی یا ممیزی مستقل تمام داده‌های کاربر نیست.
+- Issue #278 بسته است. Issue #224 باز می‌ماند تا پذیرش کامل جریان اعلان/مصرف/زمان‌بندی/Restore روی گوشی واقعی تکمیل شود. Issue #19 و #185 همچنان باز و نیازمند اختیار/اطلاعات امن مدیر هستند.
+- Release approval عمداً `blocked-production-signing` است؛ `production_signing=blocked` و `mutation_performed=none`. APK کاندید با Debug key امضا شده و Production نیست.
+- PR #339 در زمان بررسی OPEN / DRAFT / UNMERGED؛ base SHA `bc97f20525d56dfadd5bb17914b728c11d3fdc30`؛ head SHA بالا. هیچ Merge، Tag یا GitHub Release انجام نشد.
+- این مدخل فقط گزارش ممیزی و شواهد است؛ تغییر کد محصولی ندارد. چون Checkpoint یک commit مستنداتی جدید می‌سازد، SHA جدید آن جای SHA کد/آزمون بالا را نمی‌گیرد و برای ادعای gate روی HEAD جدید باید وضعیت workflow همان HEAD جداگانه بررسی شود.
+
+### ادامه اجرایی
+1. تکمیل ممیزی ریزِ بازیابی پس از crash و ماتریس مهاجرت با شمارش رکورد/روابط.
+2. پذیرش کامل UI تمام صفحات در برابر Acceptance Matrix و بازبینی واقعی تصاویر.
+3. آزمون روی گوشی Android واقعی برای اعلان، مصرف، restart/reboot و Backup/Restore.
+4. رفع موانع #19 و #185 فقط از مسیر مجاز مدیر؛ سپس ممیزی شاخه‌ها و بررسی مجدد PR #339.
+5. تا عبور همه gates: بدون Merge، Tag یا انتشار.
