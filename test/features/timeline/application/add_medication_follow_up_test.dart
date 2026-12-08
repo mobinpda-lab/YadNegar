@@ -17,6 +17,31 @@ class _MemoryTimelineRepository implements TimelineRepository {
 
   @override
   Future<void> upsert(TimelineItem item) async => items[item.id] = item;
+  test('stores the selected activity type on the child entry', () async {
+    final repository = _MemoryTimelineRepository();
+    final now = DateTime(2026, 12, 8, 10);
+    final subject = TimelineItem(
+      id: 'subject-typed',
+      type: TimelineItemType.activity,
+      text: 'موضوع اصلی',
+      createdAt: now,
+    );
+
+    final created = await AddTimelineFollowUp(
+      repository: repository,
+      clock: () => now,
+      idGenerator: () => 'entry-call',
+    ).add(
+      subject: subject,
+      type: TimelineItemType.call,
+      text: 'تماس با مخاطب',
+    );
+
+    expect(created.parentId, subject.id);
+    expect(created.type, TimelineItemType.call);
+    expect(repository.items['entry-call']?.type, TimelineItemType.call);
+  });
+
 }
 
 void main() {
