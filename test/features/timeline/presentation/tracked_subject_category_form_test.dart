@@ -209,7 +209,15 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('دسته دوم').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('tracked-subject-edit-confirm')));
+    final saveButton = find.byKey(
+      const Key('tracked-subject-edit-confirm'),
+    );
+    await tester.scrollUntilVisible(
+      saveButton,
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(saveButton);
     await tester.pumpAndSettle();
 
     final updated = await repository.findById(subject.id);
