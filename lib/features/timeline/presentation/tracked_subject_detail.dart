@@ -80,7 +80,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _errorMessage = 'بارگذاری پیگیری‌ها انجام نشد.';
+        _errorMessage = 'بارگذاری اطلاعات انجام نشد.';
       });
     }
   }
@@ -468,10 +468,10 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       key: const Key('tracked-subject-reminder-value'),
                     ),
                     const SizedBox(height: 14),
-                    Text('آخرین پیگیری', style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
+                    Text('آخرین ثبت', style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 6),
                     Text(
-                      latest == null ? 'هنوز پیگیری ثبت نشده است' : widget.dateTimeFormatter.formatDateTime(latest.timelineAt),
+                      latest == null ? 'هنوز موردی ثبت نشده است' : widget.dateTimeFormatter.formatDateTime(latest.timelineAt),
                       key: const Key('tracked-subject-last-follow-up'),
                     ),
                     if (latest != null) ...[
@@ -489,7 +489,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: Text(
-              'تاریخچه پیگیری‌ها',
+              'خط زمانی موضوع',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -500,7 +500,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       ),
       floatingActionButton: FloatingActionButton(
         key: const Key('tracked-subject-add-follow-up'),
-        tooltip: 'ثبت پیگیری جدید',
+        tooltip: 'ثبت مورد جدید',
         onPressed: _addFollowUp,
         child: const Icon(Icons.add),
       ),
@@ -514,7 +514,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       return const Center(
         child: Padding(
           padding: EdgeInsets.all(24),
-          child: Text('هنوز پیگیری ثبت نشده است', key: Key('tracked-subject-follow-up-empty'), textAlign: TextAlign.center),
+          child: Text('هنوز موردی ثبت نشده است', key: Key('tracked-subject-follow-up-empty'), textAlign: TextAlign.center),
         ),
       );
     }
