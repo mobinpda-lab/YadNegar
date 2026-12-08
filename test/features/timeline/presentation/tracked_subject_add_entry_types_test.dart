@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
+import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
+import 'package:yadnegar/features/timeline/application/restore_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
@@ -65,6 +67,8 @@ void main() {
                 idGenerator: () => 'entry-${nextId++}',
               ),
               editTimelineItem: EditTimelineItem(repository: repository),
+              deleteTimelineItem: DeleteTimelineItem(repository: repository),
+              restoreTimelineItem: RestoreTimelineItem(repository: repository),
               clock: () => now,
             ),
           ),
@@ -235,6 +239,21 @@ void main() {
           expect(persisted.scheduledAt, isNull);
         }
       }
+
+      final note = repository.items['entry-0']!;
+      await tester.tap(find.byKey(Key('follow-up-actions-${note.id}')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('حذف').last);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('follow-up-delete-confirm')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('follow-up-delete-confirm')));
+      await tester.pumpAndSettle();
+      expect(repository.items.containsKey(note.id), isFalse);
+      expect(find.text('رکورد حذف شد.'), findsOneWidget);
+
+      await tester.tap(find.text('بازگردانی'));
+      await tester.pumpAndSettle();
+      expect(repository.items.containsKey(note.id), isTrue);
     },
   );
 }
