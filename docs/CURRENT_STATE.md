@@ -938,3 +938,17 @@ Implementation direction:
 7. Add widget/application/storage/backup tests for each chooser option and verify exact-head Quality/UI Evidence/Android Build.
 
 No application source, schema or tests were changed in this checkpoint. Issue #454 is the active implementation contract; PR #339 remains Draft/open/unmerged and no release or main merge is authorized.
+
+
+## Date/time default and clear behavior — execution checkpoint (2026-12-08)
+
+- Owner-confirmed behavior: new entry forms prefill the current date and time automatically; the user may change them or clear them. The default is a convenience, not a required field.
+- Implemented on `canonical-development`:
+  - `AddTimelineFollowUp.add` now accepts `clearOccurredAt`; this preserves an explicit user clear instead of silently replacing it with the current time.
+  - The FollowUp editor initializes new entries with the current date/time, preserves an existing null `occurredAt` when editing, and exposes a clear action for the combined date/time value.
+  - Added an application test asserting that an explicitly cleared date/time persists as null while `createdAt` remains recorded.
+- Source commits: `5f37fcf0fb0aedcc54f08b4510234d56aa5eabb6` and `a4261a34adef82788ba4a65f7f913fee08a3dcd9`; test commit: `c0b258e63b5726bb4dead546ec02999b76738435`.
+- Current canonical candidate at this checkpoint: `c0b258e63b5726bb4dead546ec02999b76738435`.
+- No GitHub Actions runs or commit statuses were returned for this candidate at the time of inspection. Do not claim analyzer, test-suite, UI evidence or Android build success until exact-candidate checks are available.
+- PR #339 remains the sole official integration PR to main and remains Draft/open/unmerged. PR #455 is a separate staging PR and is not the canonical integration route; reconcile its unique work into the canonical path before any promotion.
+- No main merge or release was performed.
