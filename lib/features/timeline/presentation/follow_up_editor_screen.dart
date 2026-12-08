@@ -63,7 +63,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     _followUpStatus =
         widget.existing?.followUpStatus ?? TimelineFollowUpStatus.open;
     _reminderKind =
-        widget.existing?.reminderKind ?? TimelineReminderKind.standard;
+        widget.existing?.reminderKind ?? widget.initialReminderKind;
     _medicationNameController =
         TextEditingController(text: widget.existing?.medicationName ?? '');
     _medicationAmountController = TextEditingController(
