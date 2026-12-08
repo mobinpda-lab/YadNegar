@@ -188,3 +188,7 @@ This is the only canonical defect/blocker register. Keep one row per independent
 ## مشاهده تازه — FAB outline در سه صفحه
 
 Artifact UI Evidence `16090360069` روی head `87b0dee71e6dcc6eb35a1e826bf5a3cbd8da882f` باز و بررسی شد. outline مشکی ضخیم در Home، Subject Detail و Timeline دیده می‌شود. منبع سه کنترل از FloatingActionButton استاندارد Flutter استفاده می‌کند؛ تم مشترک `YadNegarTheme` تنظیم `floatingActionButtonTheme` اختصاصی ندارد. این شواهد وجود مسئله بصری مشترک را تأیید می‌کنند، اما علت را مشخص نمی‌کنند. Focus/highlight mode، ThemeData defaults و تفاوت renderer باید جداگانه بررسی شوند. نشانه focus را کورکورانه حذف نکنید. A-26 همچنان PARTIAL.
+
+
+## DEF-025 — dark outline on floating actions — 2026-12-08
+- DEF-025 | P2 | UI / FloatingActionButton rendering | A thick dark outline is visibly rendered around Home and Subject Detail floating actions; similar appearance was previously observed on Timeline quick-capture. | Issue #453; UI Evidence run `48021002891`, artifact `16150490587`, exact SHA `fe80b11b502872a9a01be7a33d66d825159a01b5`. | OPEN / BLOCKS A-26 | Reproduce in a focused widget test and Android capture; inspect FAB shape/theme/state/renderer; identify the responsible layer before changing code; preserve keyboard/accessibility focus; add regression tests for circular and extended FABs; inspect fresh screenshots at matching viewport. Do not treat #398 icon-glyph closure as resolving this separate issue.
