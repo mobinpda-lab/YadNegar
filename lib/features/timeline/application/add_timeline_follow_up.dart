@@ -19,6 +19,7 @@ class AddTimelineFollowUp {
     required TimelineItem subject,
     String text = '',
     DateTime? occurredAt,
+    bool clearOccurredAt = false,
     DateTime? reminderAt,
     TimelineReminderRecurrence reminderRecurrence = TimelineReminderRecurrence.none,
     TimelineFollowUpStatus followUpStatus = TimelineFollowUpStatus.open,
@@ -61,7 +62,7 @@ class AddTimelineFollowUp {
       type: subject.type,
       text: normalized.isEmpty ? 'پیگیری' : normalized,
       createdAt: now,
-      occurredAt: occurredAt ?? now,
+      occurredAt: clearOccurredAt ? null : occurredAt ?? now,
       reminderAt: reminderAt,
       reminderRecurrence: reminderKind == TimelineReminderKind.medicationConsumption
           ? TimelineReminderRecurrence.none
