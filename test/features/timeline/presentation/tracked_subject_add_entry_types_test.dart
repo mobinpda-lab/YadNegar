@@ -1,0 +1,226 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
+import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
+import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
+import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
+
+class _MemoryTimelineRepository implements TimelineRepository {
+  _MemoryTimelineRepository(TimelineItem subject) {
+    items[subject.id] = subject;
+  }
+
+  final Map<String, TimelineItem> items = <String, TimelineItem>{};
+
+  @override
+  Future<bool> deleteById(String id) async => items.remove(id) != null;
+
+  @override
+  Future<TimelineItem?> findById(String id) async => items[id];
+
+  @override
+  Future<List<TimelineItem>> listNewestFirst() async {
+    final result = items.values.toList()
+      ..sort((left, right) => right.timelineAt.compareTo(left.timelineAt));
+    return result;
+  }
+
+  @override
+  Future<void> upsert(TimelineItem item) async {
+    items[item.id] = item;
+  }
+}
+
+void main() {
+  testWidgets(
+    'Add Entry persists each selected type and reopens it with the matching editor',
+    (tester) async {
+      final now = DateTime(2026, 12, 8, 20, 30);
+      final subject = TimelineItem(
+        id: 'subject-entry-types',
+        type: TimelineItemType.activity,
+        text: 'موضوع آزمایشی',
+        createdAt: now,
+      );
+      final repository = _MemoryTimelineRepository(subject);
+      var nextId = 0;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: TrackedSubjectDetail(
+              subject: subject,
+              loadFollowUps: LoadTimelineFollowUps(repository: repository),
+              addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'entry-${nextId++}',
+              ),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      const cases = <({
+        String choice,
+        String formTitle,
+        String defaultText,
+        TimelineItemType type,
+        TimelineReminderKind reminderKind,
+      })>[
+        (
+          choice: 'note',
+          formTitle: 'ثبت یادداشت',
+          defaultText: 'یادداشت',
+          type: TimelineItemType.note,
+          reminderKind: TimelineReminderKind.standard,
+        ),
+        (
+          choice: 'followUp',
+          formTitle: 'ثبت پیگیری',
+          defaultText: 'پیگیری',
+          type: TimelineItemType.activity,
+          reminderKind: TimelineReminderKind.standard,
+        ),
+        (
+          choice: 'reminder',
+          formTitle: 'ثبت یادآور',
+          defaultText: 'یادآور',
+          type: TimelineItemType.activity,
+          reminderKind: TimelineReminderKind.general,
+        ),
+        (
+          choice: 'medicationReminder',
+          formTitle: 'ثبت یادآور دارو',
+          defaultText: 'یادآور دارو',
+          type: TimelineItemType.activity,
+          reminderKind: TimelineReminderKind.medicationConsumption,
+        ),
+        (
+          choice: 'call',
+          formTitle: 'ثبت تماس',
+          defaultText: 'تماس',
+          type: TimelineItemType.call,
+          reminderKind: TimelineReminderKind.standard,
+        ),
+        (
+          choice: 'event',
+          formTitle: 'ثبت رویداد / جلسه',
+          defaultText: 'رویداد',
+          type: TimelineItemType.event,
+          reminderKind: TimelineReminderKind.standard,
+        ),
+        (
+          choice: 'idea',
+          formTitle: 'ثبت ایده',
+          defaultText: 'ایده',
+          type: TimelineItemType.idea,
+          reminderKind: TimelineReminderKind.standard,
+        ),
+      ];
+
+      for (final entryCase in cases) {
+        await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(Key('add-entry-choice-${entryCase.choice}')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text(entryCase.formTitle), findsOneWidget);
+        expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
+        expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
+        expect(
+          find.text('تاریخ ثبت'),
+          entryCase.type == TimelineItemType.note ||
+                  entryCase.type == TimelineItemType.call ||
+                  entryCase.type == TimelineItemType.idea ||
+                  entryCase.reminderKind != TimelineReminderKind.standard
+              ? findsOneWidget
+              : findsNothing,
+        );
+
+        if (entryCase.choice == 'medicationReminder') {
+          await tester.enterText(
+            find.byKey(const Key('medication-name')),
+            'نمونه',
+          );
+          await tester.enterText(
+            find.byKey(const Key('medication-amount')),
+            '1',
+          );
+          await tester.enterText(
+            find.byKey(const Key('medication-unit')),
+            'قرص',
+          );
+          await tester.tap(find.byKey(const Key('medication-interval')));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('8 ساعت').last);
+          await tester.pumpAndSettle();
+        }
+
+        if (entryCase.choice == 'reminder') {
+          expect(find.text('ثبت یادآور'), findsOneWidget);
+          expect(find.byKey(const Key('follow-up-reminder-kind-field')), findsNothing);
+          expect(find.byKey(const Key('follow-up-status-field')), findsNothing);
+          expect(
+            find.textContaining('۱۴۰۵/۰۹/۱۷'),
+            findsWidgets,
+          );
+        }
+
+        await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
+        await tester.pumpAndSettle();
+
+        final saved = repository.items.values.singleWhere(
+          (item) =>
+              item.parentId == subject.id &&
+              item.text == entryCase.defaultText &&
+              item.type == entryCase.type &&
+              item.reminderKind == entryCase.reminderKind,
+        );
+        expect(saved.occurredAt, now);
+        expect(
+          saved.reminderAt,
+          entryCase.reminderKind == TimelineReminderKind.general ||
+                  entryCase.reminderKind ==
+                      TimelineReminderKind.medicationConsumption
+              ? now
+              : isNull,
+        );
+
+        await tester.tap(find.byKey(Key('follow-up-${saved.id}')));
+        await tester.pumpAndSettle();
+        expect(find.text('ویرایش ${entryCase.formTitle.substring(4)}'), findsOneWidget);
+        expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);
+
+        if (entryCase.choice == 'reminder') {
+          expect(find.byKey(const Key('follow-up-reminder-kind-field')), findsNothing);
+          expect(find.byKey(const Key('follow-up-status-field')), findsNothing);
+        }
+
+        if (entryCase.choice == 'medicationReminder') {
+          await tester.tap(find.byKey(const Key('follow-up-reminder-clear')));
+          await tester.pumpAndSettle();
+        }
+
+        await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
+        await tester.pumpAndSettle();
+
+        final persisted = repository.items[saved.id]!;
+        expect(persisted.type, entryCase.type);
+        expect(persisted.reminderKind, entryCase.reminderKind);
+        if (entryCase.choice == 'medicationReminder') {
+          expect(persisted.reminderAt, isNull);
+          expect(persisted.scheduledAt, isNull);
+        }
+      }
+    },
+  );
+}
