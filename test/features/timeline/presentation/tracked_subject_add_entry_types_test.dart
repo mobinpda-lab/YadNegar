@@ -246,8 +246,16 @@ void main() {
         }
 
         if (entryCase.choice == 'medicationReminder') {
-          await tester.tap(find.byKey(const Key('follow-up-reminder-clear')));
+          final clearReminderButton =
+              find.byKey(const Key('follow-up-reminder-clear'));
+          await tester.ensureVisible(clearReminderButton);
           await tester.pumpAndSettle();
+          await tester.tap(clearReminderButton);
+          await tester.pumpAndSettle();
+          expect(
+            find.text('یادآوری تعیین نشده است'),
+            findsOneWidget,
+          );
         }
 
         await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
