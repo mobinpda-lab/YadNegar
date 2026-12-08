@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
@@ -8,16 +6,113 @@ import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.
 import 'package:yadnegar/features/timeline/application/load_tracked_subjects.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/application/quick_capture.dart';
-import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
+import 'package:yadnegar/features/timeline/domain/taxonomy_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_edit_screen.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
 
+class _MemoryTimelineRepository
+    implements TimelineRepository, TaxonomyRepository {
+  final List<TimelineItem> items = <TimelineItem>[];
+  final List<YadNegarCategory> categories = <YadNegarCategory>[];
+  final List<YadNegarTag> tags = <YadNegarTag>[];
+
+  @override
+  Future<void> upsert(TimelineItem item) async {
+    final index = items.indexWhere((candidate) => candidate.id == item.id);
+    if (index == -1) {
+      items.add(item);
+    } else {
+      items[index] = item;
+    }
+  }
+
+  @override
+  Future<TimelineItem?> findById(String id) async {
+    for (final item in items) {
+      if (item.id == id) return item;
+    }
+    return null;
+  }
+
+  @override
+  Future<List<TimelineItem>> listNewestFirst() async {
+    final result = List<TimelineItem>.of(items)
+      ..sort((left, right) => right.timelineAt.compareTo(left.timelineAt));
+    return result;
+  }
+
+  @override
+  Future<bool> deleteById(String id) async {
+    final before = items.length;
+    items.removeWhere((item) => item.id == id);
+    return items.length != before;
+  }
+
+  @override
+  Future<List<YadNegarCategory>> listCategories() async =>
+      List<YadNegarCategory>.of(categories);
+
+  @override
+  Future<List<YadNegarTag>> listTags() async =>
+      List<YadNegarTag>.of(tags);
+
+  @override
+  Future<YadNegarCategory?> findCategoryById(String id) async {
+    for (final category in categories) {
+      if (category.id == id) return category;
+    }
+    return null;
+  }
+
+  @override
+  Future<YadNegarTag?> findTagById(String id) async {
+    for (final tag in tags) {
+      if (tag.id == id) return tag;
+    }
+    return null;
+  }
+
+  @override
+  Future<void> upsertCategory(YadNegarCategory category) async {
+    final index = categories.indexWhere((item) => item.id == category.id);
+    if (index == -1) {
+      categories.add(category);
+    } else {
+      categories[index] = category;
+    }
+  }
+
+  @override
+  Future<void> upsertTag(YadNegarTag tag) async {
+    final index = tags.indexWhere((item) => item.id == tag.id);
+    if (index == -1) {
+      tags.add(tag);
+    } else {
+      tags[index] = tag;
+    }
+  }
+
+  @override
+  Future<bool> deleteCategoryById(String id) async {
+    final before = categories.length;
+    categories.removeWhere((item) => item.id == id);
+    return categories.length != before;
+  }
+
+  @override
+  Future<bool> deleteTagById(String id) async {
+    final before = tags.length;
+    tags.removeWhere((item) => item.id == id);
+    return tags.length != before;
+  }
+}
+
 void main() {
   testWidgets('new subject can create and select a category inline', (tester) async {
-    final directory = await Directory.systemTemp.createTemp('yadnegar-category-create-');
-    addTearDown(() async => directory.delete(recursive: true));
-    final repository = JsonFileTimelineRepository(File('${directory.path}/timeline.json'));
+    final repository = _MemoryTimelineRepository();
     var categorySequence = 0;
     final taxonomy = ManageTaxonomy(
       taxonomyRepository: repository,
@@ -75,9 +170,7 @@ void main() {
   });
 
   testWidgets('editing a subject can change its existing category', (tester) async {
-    final directory = await Directory.systemTemp.createTemp('yadnegar-category-edit-');
-    addTearDown(() async => directory.delete(recursive: true));
-    final repository = JsonFileTimelineRepository(File('${directory.path}/timeline.json'));
+    final repository = _MemoryTimelineRepository();
     var categorySequence = 0;
     final taxonomy = ManageTaxonomy(
       taxonomyRepository: repository,
