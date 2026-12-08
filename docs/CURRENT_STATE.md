@@ -1061,3 +1061,10 @@ This checkpoint supersedes older status statements above where they conflict wit
 - Applied a local Theme override with transparent `shadowColor` around both Subject Home and Subject Detail FABs. The override is local to the two FABs; it does not flatten cards/dialogs or change global shadows, focus feedback, splash feedback or tap-target sizing.
 - UI Evidence now asserts the local shadow color for both FABs and will regenerate the screenshots.
 - Implementation checkpoint: `d9fdd4ce4fc55293318955e10563df8b293b3374`. Fresh exact-head Quality, UI Evidence and Android Build are still required before marking DEF-025 resolved.
+
+
+### Delete-flow analyzer correction — 2026-12-08
+- Quality run on source SHA `b61b69cc2b9e74e655f98af38a842eb7dfd9a96b` reached Analyze and failed on one `use_build_context_synchronously` lint after the asynchronous delete call.
+- Added an explicit `mounted` guard immediately after the delete await in `_deleteFollowUp` (commit `50221060bdb6a8e12e7659195668d0d96f042024`).
+- Strengthened the delete/undo widget test to delete a scheduled general Reminder rather than a Note, assert cancellation for its exact ID, and assert Undo re-schedules that same reminder (commit `7658c4fd28b364097c7feeaca5995c96a1375c8a`).
+- Fresh exact-source Quality, UI Evidence and Android Build are required after these fixes; the b61 Analyze failure remains historical evidence.
