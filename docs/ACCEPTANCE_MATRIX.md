@@ -458,3 +458,18 @@ The seven-choice widget test remains in-memory; do not describe it as an end-to-
 | Owner UX acceptance / merge | NEEDS OWNER APPROVAL | PR #339 remains draft/open/unmerged; no tag or release. |
 
 **Exact SHA:** `f3884877ae5fe7f533263a944e8f1f31da62ae2a`. Test count is bound to this exact PR head; do not carry forward to later commits without fresh runs.
+
+
+## Exact-head CI/build/UI closure — 2026-12-09
+| Gate | Status | Exact evidence |
+|---|---|---|
+| CI | PASS | SHA `9d7777e4726e95e5a8cea4d6022f4fd24ab60405`; run `48182125808`, job `147887596122`; Analyze PASS; 289 tests passed, 0 failed. |
+| Android Build | PASS — CANDIDATE ONLY | Run `48182126017`, job `147887596492`; debug and release-candidate APKs verified. |
+| Emulator smoke/recovery | PASS — EMULATOR ONLY | Job `147892435421`. |
+| UI evidence | PASS — CAPTURE ONLY | Run `48182126338`, job `147887597508`; artifact `16227626426`, 13 screenshots. |
+| Production signing | BLOCKED | Approval artifact `16228411432`; debug-key release candidate, no production signing. |
+| Persistent settings/theme | PARTIAL | No persistent user theme selector evidenced. |
+| UI-to-disk integration | PARTIAL | UI test uses memory repository; JSON persistence tests are separate. |
+| Device UX/notifications | NEEDS OWNER DEVICE | Emulator is not physical-device acceptance. |
+
+TimeJot reference principles were reviewed from https://timejot.app/ and https://timejot.app/changelog/: minimal UI, light/dark themes, timeline/search/reminders/categories, visible filter chips and concise bottom sheets. These principles do not override YadNegar's scope restrictions.
