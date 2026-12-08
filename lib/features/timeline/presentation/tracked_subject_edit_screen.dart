@@ -3,8 +3,10 @@ import 'package:yadnegar/core/presentation/persian_date_picker.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_time_picker.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
+import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
+import 'package:yadnegar/features/timeline/presentation/category_selection_field.dart';
 import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers.dart';
 
@@ -13,10 +15,12 @@ class TrackedSubjectEditScreen extends StatefulWidget {
     super.key,
     required this.subject,
     required this.editTimelineItem,
+    this.manageTaxonomy,
   });
 
   final TimelineItem subject;
   final EditTimelineItem editTimelineItem;
+  final ManageTaxonomy? manageTaxonomy;
 
   @override
   State<TrackedSubjectEditScreen> createState() => _TrackedSubjectEditScreenState();
@@ -28,6 +32,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
   late final TextEditingController _titleController;
   late final TextEditingController _descriptionController;
   late String? _projectId;
+  late String? _categoryId;
   late DateTime? _nextActionAt;
   late DateTime? _reminderAt;
   late TimelineReminderRecurrence _reminderRecurrence;
@@ -41,6 +46,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
       text: widget.subject.description ?? '',
     );
     _projectId = widget.subject.projectId;
+    _categoryId = widget.subject.categoryId;
     _nextActionAt = widget.subject.nextActionAt;
     _reminderAt = widget.subject.reminderAt;
     _reminderRecurrence = widget.subject.reminderRecurrence;
@@ -127,6 +133,8 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
         description: _descriptionController.text,
         replaceProjectId: ProjectScope.maybeOf(context) != null,
         projectId: _projectId,
+        replaceCategoryId: widget.manageTaxonomy != null,
+        categoryId: _categoryId,
         replaceNextActionAt: true,
         nextActionAt: _nextActionAt,
         replaceReminderAt: true,
@@ -176,6 +184,15 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                 border: OutlineInputBorder(),
               ),
             ),
+            if (widget.manageTaxonomy != null) ...[
+              const SizedBox(height: 16),
+              CategorySelectionField(
+                key: const Key('tracked-subject-edit-category-field'),
+                manageTaxonomy: widget.manageTaxonomy!,
+                value: _categoryId,
+                onChanged: (value) => setState(() => _categoryId = value),
+              ),
+            ],
             const SizedBox(height: 16),
             Padding(
               key: const Key('tracked-subject-edit-next-action'),
