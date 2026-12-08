@@ -423,3 +423,19 @@ Product status remains PARTIAL. No merge, tag, release or direct main write is a
 | A-20 production signing | BLOCKED | Owner-managed production signing credentials/configuration required; never request secrets in chat. |
 | A-26 unified UI/settings | PARTIAL | Eight light-mode screenshots reviewed; dedicated Settings/preferences absent; dark theme, narrow viewports, accessibility and all screen families still open. |
 
+
+
+## Latest exact-head acceptance reconciliation — `573ad6192274fd05ba68437607c300324d29b13a`
+| Gate | Status | Evidence / remaining proof |
+|---|---|---|
+| A-06 seven semantic entry flows | PARTIAL | CI `48168794834`: 289 passed / 0 failed. Seven-choice widget test uses `_MemoryTimelineRepository`; JSON repository/migration/recovery tests are separate. Direct widget-to-production-JSON integration is still unproven. |
+| A-15 Android build | PASS — CANDIDATE ONLY | Build run `48168794798`; debug APK artifact `16221612704`; release-mode candidate artifact `16222520754`. Candidate is not production-signed. |
+| Android emulator startup/recovery | PASS — EMULATOR ONLY | Job `147844996420`, artifact `16220957707`. Physical-device notification/reboot acceptance remains open. |
+| A-17 Quality | PASS | Run `48168794834`, job `147840810660`: Analyze PASS, 289 passed / 0 failed, dependency scan PASS, credential leakage guard PASS. |
+| A-18 UI evidence | PASS — SAMPLED REVIEW | Run `48168794828`, artifact `16220444650`, 13 PNGs including dark/light, narrow Home, More sheet, Timeline and editor/date/time controls. Screenshots sampled and visually reviewed; not full accessibility or every screen acceptance. |
+| A-20 production signing | BLOCKED | Exact-source approval artifact `16221278989`: debug-key release candidate; production signing blocked; no mutation. Owner-managed production signing configuration required. |
+| A-26 unified TimeJot UI/settings | PARTIAL | Dark/light and narrow screenshot coverage now exists. Dedicated Settings/preferences is still absent; complete screen-family review, accessibility and owner UX acceptance remain open. |
+| PR / release governance | HOLD | PR #339 open, draft, unmerged, `orchestrator:hold`; no tag/release/main mutation. |
+
+### Evidence correction
+The seven-choice widget test remains in-memory; do not describe it as an end-to-end JSON persistence test. The production JSON repository tests independently cover reopen, schema v1–v11 migration, recovery and referential integrity. These two green test families do not yet replace a direct UI-to-file-backed integration test.
