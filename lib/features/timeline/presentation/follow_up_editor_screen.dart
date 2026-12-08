@@ -227,7 +227,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           medicationAmount: medicationAmount,
           medicationUnit: _medicationUnitController.text,
           medicationInterval: _medicationInterval,
-          scheduledAt: _reminderAt,
+          // Keep the planned dose timestamp separate from the optional notification time.
+          scheduledAt: widget.existing?.scheduledAt ?? _reminderAt,
           actualTakenAt: widget.existing?.actualTakenAt,
         );
       } else {
