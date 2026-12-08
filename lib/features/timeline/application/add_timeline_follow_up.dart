@@ -17,6 +17,7 @@ class AddTimelineFollowUp {
 
   Future<TimelineItem> add({
     required TimelineItem subject,
+    TimelineItemType? type,
     String text = '',
     DateTime? occurredAt,
     DateTime? reminderAt,
@@ -58,7 +59,7 @@ class AddTimelineFollowUp {
     final followUp = TimelineItem(
       id: idGenerator(),
       parentId: subject.id,
-      type: subject.type,
+      type: type ?? subject.type,
       text: normalized.isEmpty ? 'پیگیری' : normalized,
       createdAt: now,
       occurredAt: occurredAt ?? now,
