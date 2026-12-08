@@ -914,3 +914,27 @@ P2: تکمیل ماتریس پذیرش و پذیرش صریح مالک؛ سپس 
 - Keep date/time controls simple and use existing Jalali date/time controls. The literal phrase `Iran Standard Time` must not appear in any YadNegar UI, helper text, exports or reports; retain correct underlying timestamp handling.
 - Preserve canonical FollowUp/TimelineItem storage and existing reminder/medication behavior; no parallel Entry database.
 - This clarification is recorded in Issue #454 and supersedes its earlier Single/Range, Minutes/Seconds, range-end and precision-metadata requirements. No code implementation is claimed by this clarification alone.
+
+
+## Add Entry chooser — source-grounded implementation checkpoint (2026-12-08)
+
+Issue #454 body was rewritten to the owner's clarified requirement. The rejected Single/Range and Minutes/Seconds controls are explicitly out of scope. Pressing + inside a Subject must open a chooser for activity kinds, then the matching form; the user-facing phrase `Iran Standard Time` is prohibited.
+
+Live source inspection on canonical-development:
+- `TimelineItemType` currently has only `note`, `event`, `call`, `idea`, `activity`.
+- `TimelineReminderKind` currently has `standard` and `medicationConsumption`; medication details and consumption history already persist on the canonical TimelineItem, and `RecordMedicationConsumption` updates the same aggregate.
+- The existing FollowUp editor already exposes a reminder-kind selector (standard vs medication consumption) and medication name/amount/unit/interval fields. It uses the existing Jalali date and time pickers and saves through `AddTimelineFollowUp` into the canonical repository.
+- New FollowUp currently inherits the parent's `TimelineItemType`; it does not yet carry an independent activity kind. The existing type presentation labels only Note, Event, Call, Idea and Activity.
+- The Subject create dialog currently has title/description, next action and reminder/recurrence. The subject edit screen has title/description, project, next action and reminder/recurrence. Taxonomy repositories and category CRUD already exist, but inline category selection/creation is not yet wired into the Subject create dialog.
+- The current FollowUp editor has no dedicated note body/description field and no durable attachment field/flow. Do not expose a fake attachment action.
+
+Implementation direction:
+1. First build the + activity chooser using only options that route to real persisted workflows. Initial safe set: Note, Follow-up, Reminder, Medication reminder / intake, Call and Event/Meeting (using existing event/call support where semantics fit). Task and attachment must not be presented as working until their own required fields/storage/backup flows exist.
+2. Add an explicit child activity-kind representation compatibly to the canonical TimelineItem model and JSON serializer/parser, preserving old records and not changing parent-child identity. Review backup/restore schema compatibility before adding fields.
+3. Keep medication reminder and medication intake behavior on the existing medication model/history; do not duplicate medication storage or create a second reminder engine.
+4. Add Note content and durable attachment persistence only with restart + encrypted backup/restore tests.
+5. Wire existing taxonomy/category selection and inline category creation into the New Subject flow.
+6. Preserve existing Jalali picker and reminder scheduling semantics. No Single/Range, no Minutes/Seconds, no user-facing timezone label.
+7. Add widget/application/storage/backup tests for each chooser option and verify exact-head Quality/UI Evidence/Android Build.
+
+No application source, schema or tests were changed in this checkpoint. Issue #454 is the active implementation contract; PR #339 remains Draft/open/unmerged and no release or main merge is authorized.
