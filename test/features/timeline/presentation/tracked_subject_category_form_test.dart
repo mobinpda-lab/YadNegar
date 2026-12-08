@@ -205,6 +205,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    // The edit form autofocuses its title field. Dismiss the keyboard before
+    // opening the category menu so this test exercises the normal visible
+    // form interaction rather than leaving a stale text-input focus scope.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+
     await tester.tap(find.byType(DropdownButtonFormField<String?>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('دسته دوم').last);

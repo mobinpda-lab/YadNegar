@@ -38,47 +38,13 @@ class _CategorySelectionFieldState extends State<CategorySelectionField> {
   }
 
   Future<void> _createCategory() async {
-    final controller = TextEditingController();
+    final title = await showDialog<String>(
+      context: context,
+      builder: (_) => const _CreateCategoryDialog(),
+    );
+    if (title == null || title.trim().isEmpty || !mounted) return;
+
     try {
-      final title = await showDialog<String>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('دسته‌بندی جدید'),
-          content: TextField(
-            key: const Key('category-inline-title'),
-            controller: controller,
-            autofocus: true,
-            textDirection: TextDirection.rtl,
-            decoration: const InputDecoration(
-              labelText: 'عنوان دسته‌بندی',
-              border: OutlineInputBorder(),
-            ),
-            onSubmitted: (value) {
-              final normalized = value.trim();
-              if (normalized.isNotEmpty) {
-                Navigator.of(dialogContext).pop(normalized);
-              }
-            },
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('لغو'),
-            ),
-            FilledButton(
-              key: const Key('category-inline-save'),
-              onPressed: () {
-                final normalized = controller.text.trim();
-                if (normalized.isNotEmpty) {
-                  Navigator.of(dialogContext).pop(normalized);
-                }
-              },
-              child: const Text('ذخیره'),
-            ),
-          ],
-        ),
-      );
-      if (title == null || title.trim().isEmpty || !mounted) return;
       final created = await widget.manageTaxonomy.createCategory(
         title: title,
         colorValue: 0xFF5B4BDB,
@@ -93,8 +59,6 @@ class _CategorySelectionFieldState extends State<CategorySelectionField> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('ساخت دسته‌بندی انجام نشد.')),
       );
-    } finally {
-      controller.dispose();
     }
   }
 
@@ -158,6 +122,66 @@ class _CategorySelectionFieldState extends State<CategorySelectionField> {
           ],
         );
       },
+    );
+  }
+}
+
+
+class _CreateCategoryDialog extends StatefulWidget {
+  const _CreateCategoryDialog();
+
+  @override
+  State<_CreateCategoryDialog> createState() => _CreateCategoryDialogState();
+}
+
+class _CreateCategoryDialogState extends State<_CreateCategoryDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final normalized = _controller.text.trim();
+    if (normalized.isNotEmpty) {
+      Navigator.of(context).pop(normalized);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('دسته‌بندی جدید'),
+      content: TextField(
+        key: const Key('category-inline-title'),
+        controller: _controller,
+        autofocus: true,
+        textDirection: TextDirection.rtl,
+        decoration: const InputDecoration(
+          labelText: 'عنوان دسته‌بندی',
+          border: OutlineInputBorder(),
+        ),
+        onSubmitted: (_) => _submit(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('لغو'),
+        ),
+        FilledButton(
+          key: const Key('category-inline-save'),
+          onPressed: _submit,
+          child: const Text('ذخیره'),
+        ),
+      ],
     );
   }
 }
