@@ -1031,3 +1031,32 @@ Latest PR #302 head after integrating the build fixes:
 3. تکمیل پذیرش تمام خانواده‌های UI مطابق Acceptance Matrix؛ screenshot generation به‌تنهایی کافی نیست.
 4. رفع #19 و #185 از مسیر مدیر/مالک، سپس بازبینی نهایی diff و base/head در PR #339.
 5. تا عبور همه gates: بدون Merge، Tag یا انتشار.
+
+
+## 22. Schema migration coverage, shared UI polish, and exact-head Android gates — 2026-12-08
+
+- Exact product/source/test SHA: `ab6272240643df3ab9e1eaea4793bd2e33a726f6`; branch `canonical-development`; PR #339 remains OPEN / DRAFT / UNMERGED.
+- Added a repository migration regression test that exercises every supported schema version v1 through v11, verifies the record remains readable, upgrades through a successful write to the current schema, and reopens the upgraded file to verify persistence.
+- Added shared `FloatingActionButtonThemeData` elevations (default 2; focus/hover/highlight 4) to reduce the heavy shadow on floating actions consistently, with explicit theme regression assertions. This does not disable focus indicators or keyboard accessibility.
+- Exact-head CI run `48016204394`: SUCCESS; `flutter analyze` reported `No issues found`; full Flutter suite: **275 tests passed**.
+- Exact-head UI Evidence run `48016204410`: SUCCESS; artifact `16148050478`.
+- Exact-head Android Build run `48016204263`: SUCCESS; all five jobs passed:
+  - Android build and artifact verification.
+  - Emulator startup/storage recovery smoke.
+  - Release-readiness evidence.
+  - Release-draft evidence.
+  - Release-approval evidence generation.
+- Android artifacts: debug APK `16148600797`; release-mode candidate `16146868955`; emulator recovery evidence `16148465718`; release-readiness `16147462933`; release-draft `16148900437`; release-approval `16147668425`.
+- Release approval remains explicitly blocked: `production_signing=blocked`, `blocker=debug-key-release-mode-not-production-signed`, `approval_state=blocked-production-signing`, `mutation_performed=none`. These artifacts are not a production-signed release.
+- Issue #19 was rechecked against active ruleset `main-protection` (ID `20952887`): enforcement is active for `refs/heads/main`, but required status checks are absent. An evidence comment was added to #19; owner/admin must add the exact Quality, UI Evidence, and Android Build contexts and verify read-back.
+- Issue #185 received a release-gate evidence comment: production signing must be configured only through GitHub Actions Secrets or an approved secret manager. No secret was requested, read, or exposed.
+- Issues #224 and #451 remain OPEN pending physical Android acceptance. CI/emulator evidence does not establish real-device notification delivery, app-resume permission reconciliation, restart/reboot behavior, or backup/restore acceptance.
+- PR #339 base remains `bc97f20525d56dfadd5bb17914b728c11d3fdc30`; no direct main mutation, merge, tag, or release was performed.
+- This checkpoint commit changes documentation only. Its resulting HEAD must receive its own exact-head workflow validation; the green runs above apply to source/test SHA `ab627224...`.
+
+### Next executable gates
+1. Validate all three workflows on the new checkpoint HEAD.
+2. Complete real-device acceptance for reminder permission changes/resume, delivery, restart/reboot, medication consumption, and backup/restore; keep #224 and #451 open until evidence exists.
+3. Complete end-to-end UI acceptance across all screens, not only screenshot generation.
+4. Have repository owner/admin configure and verify required status checks (#19), and configure production signing securely (#185).
+5. Recheck PR #339 diff/base/head and all required gates. No merge, tag, or release before every gate is proven.
