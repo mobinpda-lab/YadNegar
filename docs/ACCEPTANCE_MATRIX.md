@@ -386,3 +386,13 @@ Product status remains PARTIAL. No merge, tag, release or direct main write is a
 - `test/features/timeline/presentation/tracked_subject_add_entry_types_test.dart` covers all seven Add Entry choices, matching editor reopening, type/reminder-kind preservation, clearing/cancellation, and delete/undo. Its test repository is in-memory; it does not itself prove the complete UI flow against the file-backed JSON repository across app restart or prove every child record's global Timeline presentation.
 - `test/features/timeline/presentation/tracked_subject_follow_up_flow_test.dart` also uses an in-memory repository. Its chooser → Follow-up form → save/display/edit assertions are useful UI-flow evidence, not restart-persistence evidence.
 - Therefore, do not close the end-to-end persistence/display acceptance solely from these widget tests. Add an integrated file-backed UI/repository test (or equivalent deterministic application-level test) that saves representative records of all seven semantic choices, reconstructs the repository/application, and verifies type, parent link, occurredAt/reminderAt, timeline rendering, edit and delete/undo. Reuse the existing JSON repository; do not create a second store.
+
+
+## 2026-12-09 exact-source execution update
+| Gate | Status | Evidence |
+|---|---|---|
+| A-06 / Add Entry file-backed UI flow | RUNNING — NOT YET PASS | Commit `9c5024617763b35833f186aa2b8634e877701d42`; seven-choice widget test switched from memory fake to production JSON file repository. It reopens fresh repository instances to verify persisted type and parent relation, edit/clear/cancel, delete/undo and legacy-null date behavior. Quality run `48164722776` Analyze PASS; full tests pending at checkpoint. |
+| A-18 UI evidence | PASS — EVIDENCE GENERATED / VISUAL SAMPLE REVIEWED | UI run `48164722786`, artifact `16220072646`, eight PNGs on exact source/test SHA. Home, Subject Detail, Timeline, editor, Jalali date/time/date-range pickers and latest-follow-up card reviewed. Light mode only; full A-26 remains PARTIAL. |
+| A-15 Android build | RUNNING | Android Build run `48164722736` on exact source/test SHA; await APK verification and emulator recovery jobs. |
+| A-26 Unified UI / Settings | PARTIAL | Source inventory correction: More bottom sheet already includes project management, plain backup, encrypted backup, encrypted restore and tools. TimelineToolsHub includes taxonomy and legacy Timeline. No dedicated general Settings/preferences screen exists; ThemeMode is hardcoded to system. Do not duplicate existing backup/export. Dark theme, narrow layouts, accessibility and full screen-family behavior remain open. |
+
