@@ -1000,14 +1000,19 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     return Scaffold(
       backgroundColor: _background,
       body: SafeArea(child: _buildBody()),
-      floatingActionButton: FloatingActionButton(
-        key: const Key('tracked-subject-add'),
-        tooltip: 'موضوع جدید',
-        onPressed: _createSubject,
-        backgroundColor: _primary,
-        foregroundColor: Theme.of(context).colorScheme.surface,
-        elevation: 2,
-        child: const Icon(Icons.add),
+      floatingActionButton: Theme(
+        // Flutter 3.35 RawMaterialButton uses Theme.shadowColor for the M3
+        // FAB Material shadow; keep this local so other surfaces retain depth.
+        data: Theme.of(context).copyWith(shadowColor: Colors.transparent),
+        child: FloatingActionButton(
+          key: const Key('tracked-subject-add'),
+          tooltip: 'موضوع جدید',
+          onPressed: _createSubject,
+          backgroundColor: _primary,
+          foregroundColor: Theme.of(context).colorScheme.surface,
+          elevation: 2,
+          child: const Icon(Icons.add),
+        ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
       bottomNavigationBar: ClipRect(
