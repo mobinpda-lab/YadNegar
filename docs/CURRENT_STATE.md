@@ -1243,3 +1243,23 @@ PRODUCT: PARTIAL — not complete. Exact-head Quality: PASS (288/288). UI Eviden
 - Exact-head Android Build run `48164722736`: IN_PROGRESS at checkpoint; no APK/emulator result claimed yet.
 - Live source inventory correction: More bottom sheet in `tracked_subject_home.dart` already exposes project management, plain backup, encrypted backup, encrypted restore and tools. The separate `TimelineToolsHub` exposes taxonomy management and legacy Timeline tools. Do not duplicate backup/export. A dedicated general Settings/preferences page is not present; current app theme mode is hardcoded to system. This is an open A-26 product gap, not a reason to introduce a parallel store without design review.
 - TimeJot official product page, changelog and Google Play listing were rechecked. Current UX references include minimal list, light/dark themes, timeline, relative time-between/since, search, reminders, categories, filter chips and overflow actions. Owner exclusions remain binding.
+
+
+## 2026-12-09 verified execution checkpoint — source/test SHA 1e854a9
+
+### Current validated source/test state
+- Product/test SHA: `1e854a9b8cfda3b29a703b05fee581b1fe1ea497` on `canonical-development`.
+- The existing seven-choice widget test remains on its deterministic in-memory repository. A file-backed widget-test experiment was attempted, but real file I/O during initial widget loading caused `pumpAndSettle timed out`; that experiment was reverted. Its failures are retained as historical evidence, not hidden.
+- A separate production-JSON repository test now creates all seven semantic entry types through `AddTimelineFollowUp`, reconstructs the repository, verifies type/parent/occurredAt/reminderAt/medication schedule, edits a call, clears a general reminder without changing occurredAt, and deletes an idea.
+- Exact-head Quality run `48166385988`: SUCCESS; Analyze PASS; **289 tests passed / 0 failed**; dependency/security scan PASS.
+- Exact-head UI Evidence run `48166386112`: SUCCESS; artifact `16219289800`, eight PNGs. The set includes Home, Subject Detail, Timeline, editor, Jalali date picker, time picker, date-range picker and latest-follow-up card. The light-mode sample was reviewed; full dark-mode, narrow-screen and accessibility acceptance remains open.
+- Exact-head Android Build run `48166386075`: IN PROGRESS at this checkpoint; debug APK build step not yet completed. No APK or emulator result is claimed for this SHA yet.
+
+### Product/UI inventory correction
+- More bottom sheet in `tracked_subject_home.dart` already exposes project management, plain backup, encrypted backup, encrypted restore and Tools. Do not duplicate these flows.
+- `TimelineToolsHub` exposes taxonomy management and legacy Timeline tools.
+- A dedicated general Settings/preferences page is absent; `YadNegarApp` currently fixes `ThemeMode.system`. This remains an A-26 gap; no parallel preference store has been introduced.
+- Official TimeJot product page, changelog and current screenshots were rechecked. Reference principles include minimal list, light/dark themes, timeline, relative intervals, search, reminders, categories, filter chips and overflow actions. Owner exclusions remain binding.
+
+### Disposition
+PRODUCT remains PARTIAL. A direct widget-to-file-backed repository integration test remains a verification gap; the UI widget contract and JSON persistence contract now have separate green coverage. PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`; no merge, tag, release or main write.
