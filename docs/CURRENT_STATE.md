@@ -1015,3 +1015,13 @@ This checkpoint supersedes older status statements above where they conflict wit
 - UI Evidence run `48116918921`: SUCCESS, 7/7 on source SHA `1412c90cfe0a307961f7aa06e68155ce9f5b2b13`.
 - Android Build run `48116918742` was still executing the debug APK step at last check; no build pass is claimed.
 - Fresh exact-head Quality, UI Evidence and Android Build are required after the two corrective commits. The failures above remain recorded as historical failures, not silently erased.
+
+
+### Subject-history deletion completion work — 2026-12-08
+- The Subject Detail history previously exposed edit but no delete action. This did not satisfy the owner’s explicit create/edit/delete contract.
+- Reused the existing `DeleteTimelineItem` and `RestoreTimelineItem` use cases; no parallel repository or delete service was created.
+- Wired those existing use cases from `main.dart` through `TrackedSubjectHome` into `TrackedSubjectDetail`.
+- Added a compact overflow menu on each history row with Edit and Delete; deletion requires confirmation, cancels any existing reminder schedule, and offers undo through the existing restore use case. Undo only reschedules when the restored record still has a non-null reminder time.
+- Added widget-flow coverage for deleting a saved child record and restoring it from the undo action.
+- Commits: `aed2ae861de1528ba11cf39c86bc7e94806acafa` (implementation), `92ae6421772ae9afa7a049bb6fe897cd0e1ab701` (delete/undo widget test).
+- These changes are not yet verified by CI. Exact-head Quality, UI Evidence and Android Build must run after this change; do not reuse the older `e9fd5edc` run results.
