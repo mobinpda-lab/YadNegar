@@ -263,4 +263,35 @@ void main() {
   });
 
 
+  test('recording consumption does not recreate a reminder the user cleared', () async {
+    final repository = _MemoryTimelineRepository();
+    final createdAt = DateTime(2026, 12, 8, 8);
+    final takenAt = DateTime(2026, 12, 8, 10, 15);
+    final reminder = TimelineItem(
+      id: 'med-reminder-disabled',
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      createdAt: createdAt,
+      reminderAt: null,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      scheduledAt: null,
+    );
+    repository.item = reminder;
+
+    final updated = await RecordMedicationConsumption(repository)(
+      reminder: reminder,
+      actualTakenAt: takenAt,
+    );
+
+    expect(updated.actualTakenAt, takenAt);
+    expect(updated.reminderAt, isNull);
+    expect(updated.scheduledAt, isNull);
+    expect(updated.medicationNextDueAt, takenAt.add(const Duration(hours: 8)));
+    expect(updated.medicationConsumptionHistory, hasLength(1));
+  });
+
 }

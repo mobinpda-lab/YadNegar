@@ -71,7 +71,9 @@ class RecordMedicationConsumption {
       parentId: currentReminder.parentId,
       occurredAt: currentReminder.occurredAt,
       createdAt: currentReminder.createdAt,
-      reminderAt: nextDueAt,
+      // A cleared reminder remains disabled after recording consumption.
+      // Only an already-enabled reminder advances to the next scheduled dose.
+      reminderAt: currentReminder.reminderAt == null ? null : nextDueAt,
       reminderRecurrence: TimelineReminderRecurrence.none,
       reminderKind: TimelineReminderKind.medicationConsumption,
       medicationName: currentReminder.medicationName,

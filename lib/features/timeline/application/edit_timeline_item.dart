@@ -111,8 +111,7 @@ class EditTimelineItem {
           targetMedicationAmount <= 0 ||
           targetMedicationUnit == null || targetMedicationUnit.isEmpty ||
           targetMedicationInterval == null ||
-          targetMedicationInterval <= Duration.zero ||
-          targetReminderAt == null) {
+          targetMedicationInterval <= Duration.zero) {
         throw const FormatException('Medication reminder fields are incomplete.');
       }
     }

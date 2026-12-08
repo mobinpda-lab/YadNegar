@@ -64,9 +64,6 @@ class AddTimelineFollowUp {
       if (medicationInterval == null || medicationInterval <= Duration.zero) {
         throw ArgumentError.value(medicationInterval, 'medicationInterval', 'Medication interval must be positive.');
       }
-      if (reminderAt == null) {
-        throw ArgumentError.value(reminderAt, 'reminderAt', 'Medication reminder requires a first scheduled time.');
-      }
     }
 
     final followUp = TimelineItem(

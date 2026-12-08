@@ -136,4 +136,33 @@ void main() {
         TimelineReminderKind.general);
   });
 
+  test('allows a medication reminder without a scheduled notification time', () async {
+    final repository = _MemoryTimelineRepository();
+    final now = DateTime(2026, 12, 8, 21);
+    final subject = TimelineItem(
+      id: 'subject-med-no-time',
+      type: TimelineItemType.activity,
+      text: 'موضوع درمان',
+      createdAt: now,
+    );
+
+    final created = await AddTimelineFollowUp(
+      repository: repository,
+      clock: () => now,
+      idGenerator: () => 'med-no-time',
+    ).add(
+      subject: subject,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+
+    expect(created.isMedicationConsumptionReminder, isTrue);
+    expect(created.reminderAt, isNull);
+    expect(created.scheduledAt, isNull);
+    expect(created.medicationInterval, const Duration(hours: 8));
+  });
+
 }

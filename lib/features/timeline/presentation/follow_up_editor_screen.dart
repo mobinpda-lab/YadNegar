@@ -204,8 +204,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               medicationAmount == null ||
               medicationAmount <= 0 ||
               _medicationUnitController.text.trim().isEmpty ||
-              _medicationInterval == null ||
-              _reminderAt == null) {
+              _medicationInterval == null) {
             throw const FormatException('Medication reminder fields are incomplete.');
           }
         }
