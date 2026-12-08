@@ -324,6 +324,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(
+      Theme.of(tester.element(find.byKey(const Key('quick-capture-action'))))
+          .shadowColor,
+      Colors.transparent,
+    );
     expect(find.text('بسم الله الرحمن الرحیم'), findsOneWidget);
     expect(find.text('یادنگار'), findsNothing);
     expect(find.text('ثبت اتفاق‌ها و پیگیری موضوعات'), findsNothing);
