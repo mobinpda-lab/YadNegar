@@ -61,7 +61,8 @@ class JsonFileTimelineRepository
     implements TimelineRepository, AtomicTimelineItemRepository, ProjectRepository, TaxonomyRepository {
   JsonFileTimelineRepository(this.file);
 
-  static const int schemaVersion = 11;
+  static const int schemaVersion = 12;
+  static const int generalReminderSchemaVersion = 12;
   static const int medicationHistorySchemaVersion = 11;
   static const int medicationSchemaVersion = 9;
   static const int followUpStatusSchemaVersion = 10;
@@ -450,6 +451,7 @@ class JsonFileTimelineRepository
     final version = decoded['schemaVersion'];
     if (version is! int ||
         (version != schemaVersion &&
+            version != medicationHistorySchemaVersion &&
             version != medicationSchemaVersion &&
             version != followUpStatusSchemaVersion &&
             version != taxonomySchemaVersion &&
@@ -718,6 +720,12 @@ class JsonFileTimelineRepository
     final reminderKind = sourceSchemaVersion >= medicationSchemaVersion
         ? _requiredReminderKind(value, 'reminderKind')
         : TimelineReminderKind.standard;
+    if (reminderKind == TimelineReminderKind.general &&
+        sourceSchemaVersion < generalReminderSchemaVersion) {
+      throw const FormatException(
+        'General reminder entries require Timeline schema v12 or newer.',
+      );
+    }
     final medicationName = sourceSchemaVersion >= medicationSchemaVersion ? _optionalString(value, 'medicationName') : null;
     final medicationAmount = sourceSchemaVersion >= medicationSchemaVersion ? _optionalDouble(value, 'medicationAmount') : null;
     final medicationUnit = sourceSchemaVersion >= medicationSchemaVersion ? _optionalString(value, 'medicationUnit') : null;

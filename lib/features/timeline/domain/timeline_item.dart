@@ -15,6 +15,7 @@ enum TimelineReminderRecurrence {
 enum TimelineReminderKind {
   standard,
   medicationConsumption,
+  general,
 }
 
 enum TimelineFollowUpStatus {
@@ -98,6 +99,7 @@ class TimelineItem {
       isFollowUp && followUpStatus == TimelineFollowUpStatus.waitingForResponse;
   bool get isMedicationConsumptionReminder =>
       reminderKind == TimelineReminderKind.medicationConsumption;
+  bool get isGeneralReminder => reminderKind == TimelineReminderKind.general;
 
   DateTime? get medicationNextDueAt =>
       actualTakenAt != null && medicationInterval != null

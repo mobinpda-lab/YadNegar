@@ -57,12 +57,44 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   TimelineItemType get _entryType =>
       widget.existing?.type ?? widget.initialType ?? widget.subject.type;
 
+  String get _entryLabel => switch (_entryType) {
+        TimelineItemType.note => 'یادداشت',
+        TimelineItemType.event => 'رویداد / جلسه',
+        TimelineItemType.call => 'تماس',
+        TimelineItemType.idea => 'ایده',
+        TimelineItemType.activity => switch (_reminderKind) {
+            TimelineReminderKind.general => 'یادآور',
+            TimelineReminderKind.medicationConsumption => 'یادآور دارو',
+            TimelineReminderKind.standard => 'پیگیری',
+          },
+      };
+
   String get _entryTextLabel => switch (_entryType) {
         TimelineItemType.note => 'متن یادداشت',
         TimelineItemType.event => 'شرح رویداد',
         TimelineItemType.call => 'نتیجه تماس',
         TimelineItemType.idea => 'شرح ایده',
-        TimelineItemType.activity => 'شرح پیگیری',
+        TimelineItemType.activity => switch (_reminderKind) {
+            TimelineReminderKind.general => 'شرح یادآور',
+            TimelineReminderKind.medicationConsumption => 'جزئیات یادآور دارو',
+            TimelineReminderKind.standard => 'شرح پیگیری',
+          },
+      };
+
+  String get _occurredDateLabel => switch (_entryType) {
+        TimelineItemType.activity =>
+          _reminderKind == TimelineReminderKind.standard ? 'تاریخ پیگیری' : 'تاریخ ثبت',
+        TimelineItemType.event => 'تاریخ رویداد',
+        TimelineItemType.call => 'تاریخ تماس',
+        TimelineItemType.note || TimelineItemType.idea => 'تاریخ ثبت',
+      };
+
+  String get _occurredTimeLabel => switch (_entryType) {
+        TimelineItemType.activity =>
+          _reminderKind == TimelineReminderKind.standard ? 'ساعت پیگیری' : 'ساعت ثبت',
+        TimelineItemType.event => 'ساعت رویداد',
+        TimelineItemType.call => 'ساعت تماس',
+        TimelineItemType.note || TimelineItemType.idea => 'ساعت ثبت',
       };
 
   @override
@@ -223,7 +255,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ذخیره پیگیری انجام نشد.')),
+        const SnackBar(content: Text('ذخیره اطلاعات انجام نشد.')),
       );
     }
   }
@@ -255,7 +287,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                     icon: const Icon(Icons.calendar_month_outlined),
                     label: Column(
                       children: [
-                        const Text('تاریخ پیگیری'),
+                        Text(_occurredDateLabel),
                         Text(_selectedDateTime == null
                             ? 'بدون تاریخ'
                             : widget.dateTimeFormatter.formatDate(_selectedDateTime!)),
@@ -271,7 +303,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                     icon: const Icon(Icons.schedule_outlined),
                     label: Column(
                       children: [
-                        const Text('ساعت پیگیری'),
+                        Text(_occurredTimeLabel),
                         Text(_selectedDateTime == null
                             ? 'بدون ساعت'
                             : widget.dateTimeFormatter.formatTime(_selectedDateTime!)),
@@ -289,7 +321,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               ],
             ),
             const SizedBox(height: 20),
-            Padding(
+            if (_entryType == TimelineItemType.activity &&
+                _reminderKind != TimelineReminderKind.general)
+              Padding(
               key: const Key('follow-up-reminder-kind'),
               padding: EdgeInsets.zero,
               child: Padding(
@@ -378,7 +412,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               ),
             ],
             const SizedBox(height: 12),
-            Padding(
+            if (_entryType == TimelineItemType.activity &&
+                _reminderKind == TimelineReminderKind.standard)
+              Padding(
               key: const Key('follow-up-status'),
               padding: EdgeInsets.zero,
               child: Padding(
@@ -513,7 +549,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _isEditing ? 'ویرایش پیگیری' : 'ثبت پیگیری',
+                  _isEditing ? 'ویرایش $_entryLabel' : 'ثبت $_entryLabel',
                   style: theme.textTheme.titleLarge,
                 ),
                 const SizedBox(height: 4),
@@ -553,7 +589,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(_isEditing ? 'ویرایش پیگیری' : 'ثبت پیگیری')),
+      appBar: AppBar(title: Text(_isEditing ? 'ویرایش $_entryLabel' : 'ثبت $_entryLabel')),
       body: SafeArea(
         child: Column(
           children: [

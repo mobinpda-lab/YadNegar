@@ -38,12 +38,16 @@ class AddTimelineFollowUp {
     final normalized = text.trim();
     final now = clock();
     final selectedType = type ?? subject.type;
-    final defaultText = switch (selectedType) {
-      TimelineItemType.note => 'یادداشت',
-      TimelineItemType.event => 'رویداد',
-      TimelineItemType.call => 'تماس',
-      TimelineItemType.idea => 'ایده',
-      TimelineItemType.activity => 'پیگیری',
+    final defaultText = switch (reminderKind) {
+      TimelineReminderKind.general => 'یادآور',
+      TimelineReminderKind.medicationConsumption => 'یادآور دارو',
+      TimelineReminderKind.standard => switch (selectedType) {
+          TimelineItemType.note => 'یادداشت',
+          TimelineItemType.event => 'رویداد',
+          TimelineItemType.call => 'تماس',
+          TimelineItemType.idea => 'ایده',
+          TimelineItemType.activity => 'پیگیری',
+        },
     };
     if (reminderKind == TimelineReminderKind.medicationConsumption) {
       final normalizedMedicationName = medicationName?.trim();

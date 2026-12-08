@@ -104,4 +104,36 @@ void main() {
     expect(created.text, 'یادداشت');
     expect(repository.items['note-entry-1']?.type, TimelineItemType.note);
   });
+  test('creates a standalone general reminder using the canonical Timeline item', () async {
+    final repository = _MemoryTimelineRepository();
+    final now = DateTime(2026, 12, 8, 20, 30);
+    final subject = TimelineItem(
+      id: 'subject-general-reminder',
+      type: TimelineItemType.activity,
+      text: 'موضوع اصلی',
+      createdAt: now,
+    );
+
+    final created = await AddTimelineFollowUp(
+      repository: repository,
+      clock: () => now,
+      idGenerator: () => 'general-reminder-1',
+    ).add(
+      subject: subject,
+      type: TimelineItemType.activity,
+      reminderKind: TimelineReminderKind.general,
+      reminderAt: now,
+    );
+
+    expect(created.parentId, subject.id);
+    expect(created.type, TimelineItemType.activity);
+    expect(created.isGeneralReminder, isTrue);
+    expect(created.isMedicationConsumptionReminder, isFalse);
+    expect(created.text, 'یادآور');
+    expect(created.occurredAt, now);
+    expect(created.reminderAt, now);
+    expect(repository.items['general-reminder-1']?.reminderKind,
+        TimelineReminderKind.general);
+  });
+
 }

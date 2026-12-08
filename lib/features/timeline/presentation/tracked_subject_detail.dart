@@ -163,9 +163,12 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       _AddEntryChoice.event => TimelineItemType.event,
       _AddEntryChoice.idea => TimelineItemType.idea,
     };
-    final reminderKind = choice == _AddEntryChoice.medicationReminder
-        ? TimelineReminderKind.medicationConsumption
-        : TimelineReminderKind.standard;
+    final reminderKind = switch (choice) {
+      _AddEntryChoice.reminder => TimelineReminderKind.general,
+      _AddEntryChoice.medicationReminder =>
+        TimelineReminderKind.medicationConsumption,
+      _ => TimelineReminderKind.standard,
+    };
     final saved = await showFollowUpEditorSheet(
       context,
       subject: _subject,

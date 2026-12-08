@@ -44,7 +44,20 @@ class EditTimelineItem {
     if (existing == null) throw StateError('Timeline item "$normalizedId" was not found.');
 
     final normalizedText = text.trim();
-    final targetText = existing.isFollowUp && normalizedText.isEmpty ? 'پیگیری' : normalizedText;
+    final defaultFollowUpText = switch (existing.reminderKind) {
+      TimelineReminderKind.general => 'یادآور',
+      TimelineReminderKind.medicationConsumption => 'یادآور دارو',
+      TimelineReminderKind.standard => switch (existing.type) {
+          TimelineItemType.note => 'یادداشت',
+          TimelineItemType.event => 'رویداد',
+          TimelineItemType.call => 'تماس',
+          TimelineItemType.idea => 'ایده',
+          TimelineItemType.activity => 'پیگیری',
+        },
+    };
+    final targetText = existing.isFollowUp && normalizedText.isEmpty
+        ? defaultFollowUpText
+        : normalizedText;
     if (targetText.isEmpty) throw ArgumentError.value(text, 'text', 'Timeline item text cannot be empty.');
 
     final normalizedDescription = description?.trim();
