@@ -326,3 +326,23 @@ Latest follow-up editor evidence candidate: `86fd949d9c8e1ff4e00a1f2b1f59cfd17b4
 - A-16 BLOCKED pending physical device; A-19 PARTIAL pending Required Checks enforcement; A-20 BLOCKED pending production signing; A-01 PARTIAL pending fresh provenance review of noncanonical refs.
 - A-27 / Issue #292 remains DEFERRED by D-024 and is not a current gate. No attachment feature or Android Calendar sync is authorized.
 - PR #339 remains OPEN / DRAFT / UNMERGED. No merge, tag or release.
+
+
+## Exact-head refresh — 2026-12-08 20:37 UTC
+Product source/test SHA: d2f319453083d1f011678523a1ac5c214123cfcf.
+
+| Gate | Current status | Exact evidence / next action |
+|---|---|---|
+| A-01 Canonical branch and PR | PARTIAL | One open official PR #339; canonical branch is 451 commits ahead of main and 0 behind. 217 noncanonical branch refs remain to be provenance-audited/retired; no bulk deletion. |
+| A-02 Architecture integrity | PARTIAL | Single TimelineItem/TimelineRepository and existing taxonomy/scheduler paths retained. Continue dependency-graph review; no parallel store introduced by category UI. |
+| A-05 Home / subject UX | PARTIAL | Category now shown in subject Home card; Quality 48155159292 passed 287 tests; UI Evidence is sampled only. Full screen-family acceptance remains open. |
+| A-12 Taxonomy / Projects | PARTIAL | Category create/edit/display uses ManageTaxonomy; Home and Detail display tests included in 287-pass suite. Tag/project full interaction and orphan/restore checks remain in wider acceptance. |
+| A-15 Android build | RUNNING | Android Build 48155159296 on exact SHA d2f319...; await APK, emulator smoke/recovery and readiness chain. Previous SHA pass is not transferable. |
+| A-16 Physical device | BLOCKED | Real-device notification permission revoke/restore, delivery, reboot, recurrence and restore checks required. |
+| A-17 Quality | PASS | 48155159292 exact SHA: Analyze clean, 287 passed / 0 failed, dependency/security scan success. |
+| A-18 UI Evidence | PASS — SAMPLE ONLY | 48155159318 exact SHA; eight screenshots reviewed. Full dark-theme, accessibility, narrow-screen and remaining-screen coverage still required. |
+| A-19 Required checks | PARTIAL | Issue #19; owner/admin ruleset configuration and verification required. |
+| A-20 Production signing | BLOCKED | Issue #185; secure owner-managed signing secrets required. |
+| A-26 Unified TimeJot UI | PARTIAL | Category UI and FAB outline correction verified on exact SHA; eight light-theme screenshots are insufficient for full-app acceptance. |
+
+No merge, tag, release or main write is authorized by this checkpoint.

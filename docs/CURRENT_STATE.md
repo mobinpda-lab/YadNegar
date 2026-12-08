@@ -1144,3 +1144,33 @@ PRODUCT: PARTIAL. A-26: PARTIAL. Current-head exact Quality/UI/Android: PENDING.
 - Exact-head workflows on current HEAD: Quality `48125270087`, UI Evidence `48125270029`, Android Build `48125270008`; all queued at the latest live read.
 - The most recent executed full Quality run is still predecessor `8fc735ca...` (283 passed / 1 failed); the one failure was corrected in `f7bc52f...` but has not yet been rerun on an exact current head.
 - No merge, tag, release or direct main write.
+
+
+## Live exact-head reconciliation — 2026-12-08 20:37 UTC
+This checkpoint supersedes older status snapshots above. The product source/test SHA is exact and distinct from later documentation-only descendants.
+
+### Canonical governance
+- Product source/test SHA: d2f319453083d1f011678523a1ac5c214123cfcf.
+- canonical-development is the only active product-development branch.
+- PR #339 head matches the source/test SHA; target main at bc97f20525d56dfadd5bb17914b728c11d3fdc30; OPEN / DRAFT / UNMERGED with orchestrator:hold.
+- main remains unchanged. No merge, tag, release or publication.
+
+### Newly verified product change
+- Commit a602df75ff66fcfc1ce23e92daa36d5ff407aadb displays a subject's category in Home and Subject Detail using existing ManageTaxonomy; Home refreshes the same taxonomy after a new subject is saved. Widget coverage was added for both screens.
+- Commit d2f319453083d1f011678523a1ac5c214123cfcf corrects the single analyzer style diagnostic in the new category-row key. No test was removed or weakened.
+
+### Exact-head validation on the product source/test SHA
+- Quality run 48155159292: SUCCESS; Flutter Analyze clean; full Flutter suite 287 passed / 0 failed; dependency/security scan passed.
+- UI Evidence run 48155159318: SUCCESS; artifact 16212476619; eight screenshots generated and opened: Home, Subject Detail, Timeline, follow-up editor, latest-entry card, Jalali calendar, date picker and time picker. The prior dark FAB rim is absent in Home, Detail and Timeline at this SHA. Evidence is light-theme and sampled-screen only.
+- Android Build run 48155159296: RUNNING at this checkpoint. Do not carry forward predecessor APK evidence. Previous full Android pipeline success on 3ef36ee783d9679c3c8ee42e8a2153cf2c149336 is historical, not current-head acceptance.
+
+### Defect and owner disposition
+- Issue #521: CLOSED / SUPERSEDED after the older category-edit test failure was corrected and the newer exact-head Quality run passed.
+- Issue #453: CLOSED / VERIFIED for the narrow FAB dark-outline defect on this exact SHA; full A-26 remains PARTIAL.
+- Issue #451: source and automated resume-reconciliation tests VERIFIED on this SHA; physical notification permission round-trip and delivery remain open under A-16.
+- Issue #19: main required-check enforcement PARTIAL / owner-admin capability required.
+- Issue #185: production signing BLOCKED pending owner-managed secure signing credentials.
+- Full TimeJot screen-family review, dark theme, accessibility, narrow layouts, physical-device checks and owner UX acceptance remain outstanding.
+
+### Disposition
+PRODUCT: PARTIAL — not complete. Quality: PASS. UI Evidence: PASS (sample only). Android Build: RUNNING. Device acceptance: BLOCKED. Production signing: BLOCKED. PR #339: DRAFT / UNMERGED. RELEASE: NOT AUTHORIZED.

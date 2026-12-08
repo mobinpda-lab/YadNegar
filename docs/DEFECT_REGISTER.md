@@ -210,3 +210,12 @@ Artifact UI Evidence `16090360069` روی head `87b0dee71e6dcc6eb35a1e826bf5a3cb
 - Subject category selection and inline category creation are implemented for create/edit using existing ManageTaxonomy; widget tests added. Exact-head validation pending.
 - Exact-head workflow run set on `4361f636...`: Quality `48124277675`, UI Evidence `48124277759`, Android Build `48124277620`; queued/in progress at last check. The branch has since received documentation-only checkpoint commits; fresh runs for the current docs head are required.
 - PRODUCT remains PARTIAL; A-26 remains PARTIAL. Physical-device reminder acceptance, production signing (#185), required-check enforcement (#19), owner UX approval and explicit merge/release authorization remain open. PR #339 remains the only open PR, Draft and unmerged.
+
+
+## Exact-head defect disposition — 2026-12-08 20:37 UTC
+- DEF-025 / Issue #453 — CLOSED / VERIFIED on source/test SHA d2f319453083d1f011678523a1ac5c214123cfcf. UI Evidence 48155159318, artifact 16212476619, eight images reviewed; former dark FAB rim absent in Home, Subject Detail and Timeline. The narrow defect is resolved; A-26 remains PARTIAL.
+- Category presentation gap — IMPLEMENTED, automated verification PASS on exact SHA d2f319...: category labels are now shown in Home and Subject Detail using existing ManageTaxonomy. Quality 48155159292: 287 passed / 0 failed.
+- Recovery escalation Issue #521 — CLOSED / SUPERSEDED by exact-head Quality PASS; no tests removed or weakened.
+- Issue #451 — SOURCE + AUTOMATED TESTS VERIFIED on d2f319...; keep OPEN for real-device notification permission and delivery acceptance.
+- Android Build 48155159296 — RUNNING on d2f319... at this checkpoint; no exact-head APK/smoke pass claimed.
+- Product remains PARTIAL. A-16 device acceptance, A-19 required-check enforcement, A-20 production signing and A-26 full UI acceptance remain open. PR #339 remains draft/open/unmerged.

@@ -323,3 +323,25 @@ Source commits in the same canonical branch: `2a465edf3d39d96d84516e63db368ffc4d
 5. Issue #398 بسته است؛ D-024 همچنان Android Calendar Sync را از فاز جاری خارج می‌کند.
 
 این بخش snapshot قبلی P0 را به‌روز می‌کند؛ هر SHA و run قدیمی‌تر صرفاً تاریخچه است و وضعیت زنده نیست.
+
+
+## Live execution checkpoint — 2026-12-08 20:37 UTC
+
+Latest product source/test SHA: d2f319453083d1f011678523a1ac5c214123cfcf  
+Official PR: #339, OPEN / DRAFT / UNMERGED  
+Product status: PARTIAL — do not label complete.
+
+### Verified in this checkpoint
+- Category labels are now visible in Home and Subject Detail, backed by existing ManageTaxonomy and covered by widget tests.
+- Quality run 48155159292: Analyze clean; 287 tests passed, 0 failed; dependency/security scan passed.
+- UI Evidence run 48155159318: eight screenshots generated and visually reviewed; dark FAB outline is absent in Home, Subject Detail and Timeline.
+- Issue #521 closed as superseded; Issue #453 closed for the narrow FAB defect; Issue #451 updated to distinguish verified source/tests from still-open physical-device acceptance.
+
+### Still required
+1. Finish Android Build 48155159296 on this exact SHA, including debug/release-candidate artifact verification and emulator startup/storage-recovery chain.
+2. Continue full TimeJot screen-family acceptance: all forms, dialogs, More/settings, backup/restore, export, dark theme, narrow layouts, accessibility and error/loading/empty states.
+3. Perform real-device notification permission, delivery, reboot and restore acceptance.
+4. Owner/admin action for main required-check enforcement (Issue #19) and secure production signing (Issue #185).
+5. Owner final UX acceptance and explicit merge/release authorization.
+
+Do not carry predecessor evidence forward to a newer source SHA. No merge, tag, release or direct main write.
