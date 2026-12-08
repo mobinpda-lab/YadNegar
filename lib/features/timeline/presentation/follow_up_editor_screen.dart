@@ -52,6 +52,25 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
 
   bool get _isEditing => widget.existing != null;
 
+  TimelineItemType get _entryType =>
+      widget.existing?.type ?? widget.initialType ?? widget.subject.type;
+
+  String get _entryLabel => switch (_entryType) {
+        TimelineItemType.note => 'یادداشت',
+        TimelineItemType.event => 'رویداد',
+        TimelineItemType.call => 'تماس',
+        TimelineItemType.idea => 'ایده',
+        TimelineItemType.activity => 'پیگیری',
+      };
+
+  String get _entryTextLabel => switch (_entryType) {
+        TimelineItemType.note => 'متن یادداشت',
+        TimelineItemType.event => 'شرح رویداد',
+        TimelineItemType.call => 'نتیجه تماس',
+        TimelineItemType.idea => 'شرح ایده',
+        TimelineItemType.activity => 'شرح پیگیری',
+      };
+
   @override
   void initState() {
     super.initState();
@@ -224,9 +243,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               minLines: 1,
               maxLines: 3,
               decoration: const InputDecoration(
-                labelText: 'شرح پیگیری (اختیاری)',
-                hintText: 'نتیجه گفتگو، تماس یا اقدام انجام‌شده را بنویسید…',
-                helperText: 'اگر خالی بگذارید، «پیگیری» ثبت می‌شود.',
+                labelText: '$_entryTextLabel (اختیاری)',
+                hintText: 'توضیحات را وارد کنید…',
+                helperText: 'در صورت خالی بودن، عنوان پیش‌فرض ثبت می‌شود.',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -487,7 +506,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _isEditing ? 'ویرایش پیگیری' : 'ثبت پیگیری',
+                  _isEditing ? 'ویرایش $_entryLabel' : 'ثبت $_entryLabel',
                   style: theme.textTheme.titleLarge,
                 ),
                 const SizedBox(height: 4),
