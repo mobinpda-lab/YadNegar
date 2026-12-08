@@ -185,7 +185,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     IconData icon,
   ) {
     return ListTile(
-      key: Key('add-entry-choice-\${choice.name}'),
+      key: Key('add-entry-choice-${choice.name}'),
       leading: Icon(icon),
       title: Text(title),
       trailing: const Icon(Icons.chevron_left),
