@@ -9,6 +9,7 @@ import 'package:yadnegar/features/timeline/application/timeline_reminder_schedul
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 
@@ -25,7 +26,7 @@ class _FileBackedTimelineRepository implements TimelineRepository {
 
   @override
   Future<TimelineItem?> findById(String id) async =>
-      await tester.runAsync(() => _delegate.findById(id));
+      await tester.runAsync<TimelineItem?>(() => _delegate.findById(id));
 
   @override
   Future<List<TimelineItem>> listNewestFirst() async =>
