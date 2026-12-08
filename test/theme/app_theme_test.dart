@@ -24,6 +24,10 @@ void main() {
       expect(theme.scaffoldBackgroundColor, theme.colorScheme.surface);
       expect(theme.cardTheme.color, theme.colorScheme.surfaceContainerLow);
       expect(theme.dialogTheme.backgroundColor, theme.colorScheme.surface);
+      expect(theme.floatingActionButtonTheme.elevation, 2);
+      expect(theme.floatingActionButtonTheme.focusElevation, 4);
+      expect(theme.floatingActionButtonTheme.hoverElevation, 4);
+      expect(theme.floatingActionButtonTheme.highlightElevation, 4);
     });
 
     test('dark theme also fixes Vazirmatn across global typography', () {
