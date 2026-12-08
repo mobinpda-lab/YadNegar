@@ -978,3 +978,17 @@ Latest PR #302 head after integrating the build fixes:
 3. آزمون روی گوشی Android واقعی برای اعلان، مصرف، restart/reboot و Backup/Restore.
 4. رفع موانع #19 و #185 فقط از مسیر مجاز مدیر؛ سپس ممیزی شاخه‌ها و بررسی مجدد PR #339.
 5. تا عبور همه gates: بدون Merge، Tag یا انتشار.
+
+
+## 19. Exact-head Android candidate verification — 2026-12-08
+- Canonical integration PR: #339; branch `canonical-development`; current product source SHA validated by this section: `b9c217d7cef53192ae48345171b0794ea80e82fd`.
+- PR #339 is OPEN / DRAFT / unmerged; base SHA: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`. No merge, tag, or GitHub Release was performed.
+- Exact-head CI run `48003103184`: SUCCESS; 271 Flutter tests passed and analyze reported no issues.
+- Exact-head UI Evidence run `48003103218`: SUCCESS.
+- Exact-head Android Build run `48003103126`: SUCCESS; all five jobs passed, including Android build, emulator startup/storage recovery, release-readiness evidence, release draft, and release-approval evidence.
+- Release-readiness artifact `16142656712` binds to source SHA above and records version `0.1.0+1`, application ID `com.mobinpda.lab.yadnegar`, candidate verified, smoke/recovery verified, and `production_signing=blocked`.
+- Candidate APK artifact `16142438436`; extracted APK SHA-256 verified locally as `b93c86e2cf4e7bf2dabb72d398e690d5e17995d9428cda806350227c28892fed`; size 56,715,903 bytes. Manifest explicitly states `debug-key-release-mode-not-production-signed`. This is a test-installable candidate only, not a production-signed release.
+- Emulator recovery evidence is not physical-device acceptance. Real Android device verification remains outstanding.
+- External gates remain: issue #19 required-check ruleset administration, issue #185 secure production signing setup, and real-device acceptance. Do not request or store signing secrets in chat or repository.
+- No Android Calendar integration is in scope for this phase (D-024). No merge or release authorization is implied by successful CI/build workflows.
+- Next: use the candidate only for controlled test installation; complete the real-device acceptance matrix; reconcile owner/admin gates; then recheck PR base/head and required checks before any release decision.
