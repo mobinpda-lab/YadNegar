@@ -374,3 +374,11 @@ Current exact product source/test SHA: `f11b039aeed1b4b40b2f186a284fb37a34a83183
 No record attachments or file pickers; no Android Calendar sync; no parallel database/repository/scheduler/search/backup; no new Single/Range mode; no Minutes/Seconds precision; never display “Iran Standard Time”. Preserve D-025, existing Jalali/24-hour pickers, independent occurredAt/reminderAt and legacy-null behavior.
 
 **Current disposition: PRODUCT PARTIAL; Quality PASS; UI full acceptance PARTIAL; Android candidate build PASS; physical device BLOCKED; production signing BLOCKED; PR #339 DRAFT/UNMERGED; release NOT AUTHORIZED.**
+
+
+## 2026-12-09 next execution checkpoint
+1. Complete exact-head CI run `48164722776` on `9c5024617763b35833f186aa2b8634e877701d42`; inspect the file-backed widget test result and extract real passed/failed/skipped counts.
+2. Complete Android Build run `48164722736` on the same SHA; inspect APK verification, emulator startup/storage recovery and release-approval artifact. Keep production signing separate.
+3. UI Evidence run `48164722786` passed and artifact `16220072646` was visually sampled (8 PNGs). Extend A-26 evidence to dark theme, narrow viewport and missing screen families; no full UI acceptance yet.
+4. Preserve existing More actions: project management, plain backup, encrypted backup/restore and Tools are already reachable. Do not duplicate them. Plan the missing Settings/preferences surface only after selecting a storage approach compatible with one data core and owner constraints.
+5. Continue file-backed Global Timeline end-to-end acceptance, backup/restore regression, and physical-device notification acceptance.
