@@ -119,7 +119,7 @@ void main() {
     expect(find.text('تقویم'), findsNothing);
 
     expect(
-      find.text('آخرین پیگیری: ۱۴۰۵/۰۶/۰۶ ۱۲:۲۰'),
+      find.text('آخرین ثبت: ۱۴۰۵/۰۶/۰۶ ۱۲:۲۰'),
       findsOneWidget,
     );
     expect(find.text('در حال پیگیری'), findsNothing);
