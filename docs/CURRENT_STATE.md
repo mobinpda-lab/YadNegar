@@ -970,3 +970,39 @@ No application source, schema or tests were changed in this checkpoint. Issue #4
 - **Known remaining gap:** Reminder and Follow-up currently both use `TimelineItemType.activity`; the chooser is implemented, but their semantic distinction is still based on reminder scheduling rather than a dedicated independent activity type. Verify whether a distinct model concept is necessary before introducing a schema change.
 - Latest candidate at checkpoint before this documentation commit: `6edaf43fdfb1507cbc45498d4d36399b507b3237`. No exact-head Quality, UI Evidence, Android Build, or physical-device results have been observed for this candidate. Do not claim the new code compiles or tests pass until fresh evidence is available.
 - PR #339 remains the sole official PR to main and is Draft/open/unmerged. PR #455 was closed as SUPERSEDED / PORTED after its unique chooser changes were transferred into canonical-development. Its branch ref is retained for audit; no branch deletion was performed. PR #339 remains the only open integration PR. No merge to main, tag, or release.
+
+
+## Live execution checkpoint — 2026-12-08 17:20 UTC
+
+This checkpoint supersedes older status statements above where they conflict with the fresh GitHub state or the owner's latest execution command.
+
+### Canonical authority and exact source checkpoint
+- Repository: `mobinpda-lab/YadNegar`
+- Development branch: `canonical-development` only.
+- Sole integration PR: #339, target `main`, open / Draft / unmerged.
+- `main` remains `bc97f20525d56dfadd5bb17914b728c11d3fdc30`; no main write, merge, tag or release was performed.
+- Source checkpoint before this documentation update: `1412c90cfe0a307961f7aa06e68155ce9f5b2b13`.
+- Compare against main at the previous source checkpoint: canonical branch was ahead and not behind; refresh the count before any integration decision.
+
+### Implementation changes in this execution
+- Added `TimelineReminderKind.general` as a persisted semantic discriminator for standalone reminders. Follow-up remains `standard`; medication reminder remains `medicationConsumption`. All continue to use the canonical TimelineItem / TimelineRepository / existing scheduler.
+- Bumped JSON storage schema from v11 to v12. v11 remains explicitly accepted and is read as its existing standard reminder kind; old records are not reinterpreted.
+- Generic reminder creation now persists its distinct kind and default title «یادآور».
+- Entry editor titles and occurrence date/time labels now reflect Note, Follow-up, Reminder, Medication Reminder, Call, Event/Meeting and Idea. Follow-up-only status and reminder-kind controls are hidden for unrelated entry types.
+- Medication reminder schedule time is optional. Clearing it is allowed on create/edit, and recording a dose does not reactivate a reminder that was already cleared. The next due time can still be calculated for medication history, while notification scheduling remains disabled when `reminderAt == null`.
+- Added repository/schema tests for v12 general-reminder round-trip, backup/restore and v11 compatibility; added medication schedule-clear tests; added a widget flow test covering all seven Add Entry choices and reopening their saved editors.
+- Updated UI evidence expectations so a Call entry is shown as «ویرایش تماس» and does not display Follow-up-only controls.
+
+### Exact-head verification status
+- The previous verified source SHA `d81081adf8fd757ee7fbb2001858750a354af55d` had Quality SUCCESS (277 tests) and UI Evidence SUCCESS (7 tests). Its Android Build was still running at the last recorded check; those results do not verify the new implementation.
+- An intermediate run on SHA `62718a0cb71a53d61a96047c046ded4791d46d34` failed Analyze because the newly added edit-clear test was placed outside `main()`, and UI Evidence because an old screenshot assertion still expected «ویرایش پیگیری» for an item whose persisted type is Call. Both defects were corrected in later commits before source checkpoint `1412c90cfe0a307961f7aa06e68155ce9f5b2b13`.
+- No Quality, UI Evidence or Android Build result is yet accepted for source checkpoint `1412c90cfe0a307961f7aa06e68155ce9f5b2b13`. Do not infer a pass from earlier runs. Fresh exact-head runs are required.
+
+### Remaining acceptance gaps
+- Fresh exact-head Quality, UI Evidence and full Android Build are mandatory.
+- Add Entry delete/reopen/persistence coverage still needs review beyond the newly added create/edit flows.
+- TimeJot UI is only partially accepted. Fresh screenshot evidence still shows the unwanted dark FAB edge; DEF-025 / Issue #453 remains OPEN. Do not disable keyboard/focus/accessibility indication as a shortcut.
+- Full-screen-family review, narrow viewport, dark theme and accessibility checks remain incomplete.
+- Physical-device notification and restart/restore verification remain Owner/device-dependent.
+- Production signing and required-check enforcement remain separate Owner/admin tasks (Issues #185 and #19).
+- PR #339 remains Draft/open; merge and release are not authorized by this execution checkpoint.
