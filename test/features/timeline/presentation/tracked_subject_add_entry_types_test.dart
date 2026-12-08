@@ -301,4 +301,79 @@ void main() {
       expect(scheduler.cancelledIds, contains(reminder.id));
     },
   );
+
+
+  testWidgets(
+    'editing a legacy entry with no occurredAt preserves the blank value and independent reminder',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 1920);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final now = DateTime(2026, 12, 8, 20, 30);
+      final reminderAt = now.add(const Duration(days: 1));
+      final subject = TimelineItem(
+        id: 'subject-legacy-empty-date',
+        type: TimelineItemType.activity,
+        text: 'موضوع قدیمی',
+        createdAt: now,
+      );
+      final legacyEntry = TimelineItem(
+        id: 'legacy-empty-date',
+        parentId: subject.id,
+        type: TimelineItemType.activity,
+        text: 'یادآور قدیمی',
+        createdAt: now.subtract(const Duration(days: 4)),
+        occurredAt: null,
+        reminderAt: reminderAt,
+        reminderKind: TimelineReminderKind.general,
+      );
+      final repository = _MemoryTimelineRepository(subject)
+        ..items[legacyEntry.id] = legacyEntry;
+      final scheduler = _RecordingReminderScheduler();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: TrackedSubjectDetail(
+              subject: subject,
+              loadFollowUps: LoadTimelineFollowUps(repository: repository),
+              addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'unused',
+              ),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              deleteTimelineItem: DeleteTimelineItem(repository: repository),
+              restoreTimelineItem: RestoreTimelineItem(repository: repository),
+              reminderScheduler: scheduler,
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('follow-up-legacy-empty-date')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('بدون تاریخ'), findsOneWidget);
+      expect(find.text('بدون ساعت'), findsOneWidget);
+      expect(find.byKey(const Key('follow-up-reminder-clear')), findsOneWidget);
+
+      final confirm = find.byKey(const Key('follow-up-editor-confirm'));
+      await tester.ensureVisible(confirm);
+      await tester.pumpAndSettle();
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
+
+      final persisted = repository.items[legacyEntry.id]!;
+      expect(persisted.occurredAt, isNull);
+      expect(persisted.reminderAt, reminderAt);
+      expect(scheduler.scheduledIds, contains(legacyEntry.id));
+      expect(scheduler.cancelledIds, isNot(contains(legacyEntry.id)));
+    },
+  );
 }
