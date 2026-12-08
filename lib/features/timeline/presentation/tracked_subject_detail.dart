@@ -304,6 +304,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
 
     try {
       final deleted = await deleteAction.delete(id: followUp.id);
+      if (!mounted) return;
       if (!deleted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('رکورد برای حذف پیدا نشد.')),
