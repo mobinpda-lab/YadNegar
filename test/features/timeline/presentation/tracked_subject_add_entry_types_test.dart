@@ -253,8 +253,12 @@ void main() {
           await tester.tap(clearReminderButton);
           await tester.pumpAndSettle();
           expect(
-            find.text('یادآوری تعیین نشده است'),
-            findsOneWidget,
+            tester
+                .widget<Text>(
+                  find.byKey(const Key('follow-up-reminder-value')),
+                )
+                .data,
+            'یادآوری تعیین نشده است',
           );
         }
 
