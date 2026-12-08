@@ -56,11 +56,19 @@ class AddTimelineFollowUp {
       }
     }
 
+    final selectedType = type ?? subject.type;
+    final defaultText = switch (selectedType) {
+      TimelineItemType.note => 'یادداشت',
+      TimelineItemType.event => 'رویداد',
+      TimelineItemType.call => 'تماس',
+      TimelineItemType.idea => 'ایده',
+      TimelineItemType.activity => 'پیگیری',
+    };
     final followUp = TimelineItem(
       id: idGenerator(),
       parentId: subject.id,
-      type: type ?? subject.type,
-      text: normalized.isEmpty ? 'پیگیری' : normalized,
+      type: selectedType,
+      text: normalized.isEmpty ? defaultText : normalized,
       createdAt: now,
       occurredAt: occurredAt ?? now,
       reminderAt: reminderAt,
