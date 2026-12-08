@@ -73,11 +73,11 @@ void main() {
     ).add(
       subject: subject,
       type: TimelineItemType.call,
-      text: 'تماس با مخاطب',
     );
 
     expect(created.parentId, subject.id);
     expect(created.type, TimelineItemType.call);
+    expect(created.text, 'تماس');
     expect(repository.items['entry-call']?.type, TimelineItemType.call);
   });
 }
