@@ -396,3 +396,14 @@ Product status remains PARTIAL. No merge, tag, release or direct main write is a
 | A-15 Android build | RUNNING | Android Build run `48164722736` on exact source/test SHA; await APK verification and emulator recovery jobs. |
 | A-26 Unified UI / Settings | PARTIAL | Source inventory correction: More bottom sheet already includes project management, plain backup, encrypted backup, encrypted restore and tools. TimelineToolsHub includes taxonomy and legacy Timeline. No dedicated general Settings/preferences screen exists; ThemeMode is hardcoded to system. Do not duplicate existing backup/export. Dark theme, narrow layouts, accessibility and full screen-family behavior remain open. |
 
+
+
+## 2026-12-09 exact-source acceptance update — `1e854a9b8cfda3b29a703b05fee581b1fe1ea497`
+| Gate | Status | Evidence |
+|---|---|---|
+| A-06 semantic entry UI + persistence | PARTIAL — SEPARATE CONTRACTS PASS | Existing seven-choice widget test remains deterministic/in-memory. New JSON repository test covers all seven semantic record types through AddTimelineFollowUp, fresh repository reconstruction, type/parent/time semantics, medication schedule, call edit, general reminder clear and delete. Quality `48166385988`: Analyze PASS, 289/289 tests PASS. Direct widget-to-file-backed integration remains unproven: the attempted widget file-I/O approach timed out during initial pump and was reverted without weakening assertions. |
+| A-15 Android build | RUNNING | Android Build `48166386075` on exact SHA; debug APK build step still in progress. No build success claimed yet. |
+| A-17 Quality | PASS | Quality `48166385988`: Analyze clean; 289 passed / 0 failed; dependency/security scan passed. |
+| A-18 UI Evidence | PASS — GENERATION + SAMPLE REVIEW | UI Evidence `48166386112`, artifact `16219289800`, eight PNGs on exact SHA. Light-mode sample reviewed; A-26 remains partial. |
+| A-26 TimeJot unified UI/settings | PARTIAL | More sheet already has projects, plain/encrypted backup, encrypted restore and Tools; no duplicate flows. No dedicated general Settings/preferences page; system-only ThemeMode. Dark theme, narrow viewports, accessibility and full screen-family acceptance remain open. |
+
