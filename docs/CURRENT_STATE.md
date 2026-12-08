@@ -1025,3 +1025,13 @@ This checkpoint supersedes older status statements above where they conflict wit
 - Added widget-flow coverage for deleting a saved child record and restoring it from the undo action.
 - Commits: `aed2ae861de1528ba11cf39c86bc7e94806acafa` (implementation), `92ae6421772ae9afa7a049bb6fe897cd0e1ab701` (delete/undo widget test).
 - These changes are not yet verified by CI. Exact-head Quality, UI Evidence and Android Build must run after this change; do not reuse the older `e9fd5edc` run results.
+
+
+### Final verification preparation — 2026-12-08
+- Corrected the v10 migration test to expect the current schema v12 rather than the former v11.
+- Expanded the new Add Entry widget test viewport to 1080×1920 so the seven-choice sheet and editor are tested without a test-harness-induced viewport overflow; no production overflow checks were disabled.
+- Added Subject Detail row overflow actions for Edit/Delete. Delete is confirmed, uses the existing `DeleteTimelineItem`, cancels the item's scheduled notification, and offers Undo through the existing `RestoreTimelineItem`; Undo only reschedules when the restored item's reminder time is still set.
+- Wired the existing delete/restore actions from `main.dart` through the subject list into Subject Detail.
+- Added a widget test for delete and undo. Updated UI Evidence setup to inject the same delete/restore actions as production, so screenshots reflect the actual Subject Detail controls.
+- Source implementation/test checkpoint: `92ae6421772ae9afa7a049bb6fe897cd0e1ab701`; UI Evidence harness update: `6f78d884190ae46919fa6234c7f8da072af8b242`.
+- These latest changes remain unverified until the fresh exact-head Quality, UI Evidence and Android Build workflows complete. The older failed run on SHA `1412c90c` is retained as historical evidence and must not be presented as a pass.
