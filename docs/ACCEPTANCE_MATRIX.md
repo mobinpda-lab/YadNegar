@@ -312,3 +312,17 @@ Latest follow-up editor evidence candidate: `86fd949d9c8e1ff4e00a1f2b1f59cfd17b4
 - Jalali calendar و 24-hour time picker در artifact حاضرند و خوانا هستند.
 - این تصاویر نمونه‌اند؛ پوشش همه صفحه‌ها/حالت‌ها، responsive، دسترس‌پذیری و Light/Dark انجام نشده است. A-26 همچنان PARTIAL / NOT ACCEPTED.
 - Quality روی همین head SUCCESS؛ Android Build هنوز در حال اجرا هنگام ثبت این بازبینی بود.
+
+ 
+## Exact-head continuation — 2026-12-08 21:50 Iran time
+- Candidate source/test SHA: 4f748816f037dec2083a2a0ca4687f492bdc43c4 on canonical-development; only PR #339 remains open/draft/unmerged.
+- Quality run 48123130786 on predecessor f9c12534c024b2e6e3b8b91cdbe867e575493dc3 failed 283 passed / 1 failed because the test's text finder matched both parent and child reminder values. The assertion was corrected to use the child field key; latest exact-head Quality is queued.
+- UI Evidence run 48123130733 on predecessor f9c1 passed; artifact 16196255893 was opened and visually reviewed (8 PNGs). Dark FAB rim is absent on Home, Subject Detail and Timeline. This does not close full-app A-26.
+- Android Build run 48123130713 on predecessor f9c1 was queued. Latest exact-head runs: Quality 48123739216 QUEUED, UI Evidence 48123739217 QUEUED, Android Build 48123739273 QUEUED.
+- Add Entry medication reminder clearing now verifies the correct child field by stable key. reminderAt remains the notification switch and cancellation target; scheduledAt is retained as planned-dose/history metadata; actualTakenAt remains separate.
+- New Subject and Subject Edit forms now include category selection; New Subject also supports inline category creation. Reuses ManageTaxonomy and canonical TimelineItem persistence. New tests cover inline category creation and category edit. These changes are not accepted until the queued exact-head workflows pass.
+- App-resume reminder reconciliation and lifecycle tests are present; real notification permission/resume/device verification remains under A-16 / Issue #224.
+- A-26 remains PARTIAL / NOT ACCEPTED: subject create/edit, category display, taxonomy/projects, More/settings, backup/restore, PDF/export, remaining overlays/states, narrow viewport, accessibility and dark mode still need evidence and review.
+- A-16 BLOCKED pending physical device; A-19 PARTIAL pending Required Checks enforcement; A-20 BLOCKED pending production signing; A-01 PARTIAL pending fresh provenance review of noncanonical refs.
+- A-27 / Issue #292 remains DEFERRED by D-024 and is not a current gate. No attachment feature or Android Calendar sync is authorized.
+- PR #339 remains OPEN / DRAFT / UNMERGED. No merge, tag or release.
