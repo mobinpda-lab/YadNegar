@@ -55,4 +55,28 @@ void main() {
     expect(created.reminderRecurrence, TimelineReminderRecurrence.none);
     expect(repository.items, contains('med-1'));
   });
+
+  test('allows a user-cleared default occurrence date and time', () async {
+    final repository = _MemoryTimelineRepository();
+    final now = DateTime(2026, 12, 8, 14, 30);
+    final subject = TimelineItem(
+      id: 'subject-2',
+      type: TimelineItemType.activity,
+      text: 'موضوع بدون زمان',
+      createdAt: now,
+    );
+
+    final created = await AddTimelineFollowUp(
+      repository: repository,
+      clock: () => now,
+      idGenerator: () => 'entry-without-time',
+    ).add(
+      subject: subject,
+      clearOccurredAt: true,
+    );
+
+    expect(created.occurredAt, isNull);
+    expect(created.createdAt, now);
+    expect(repository.items['entry-without-time']?.occurredAt, isNull);
+  });
 }
