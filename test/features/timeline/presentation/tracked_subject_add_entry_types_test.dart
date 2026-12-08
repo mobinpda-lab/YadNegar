@@ -290,7 +290,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(repository.items.containsKey(reminder.id), isTrue);
       expect(scheduler.cancelledIds, contains(reminder.id));
-      expect(scheduler.scheduledIds.where((id) => id == reminder.id), hasLength(2));
+      // Initial save, unchanged reminder edit, and Undo each reconcile
+      // this same ID; scheduling is an upsert, not a duplicate record.
+      expect(scheduler.scheduledIds.where((id) => id == reminder.id), hasLength(3));
     },
   );
 }
