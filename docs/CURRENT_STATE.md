@@ -1099,3 +1099,40 @@ This block supersedes older checkpoints above where they conflict. GitHub PR #33
 - Attachments, image/document pickers for subject attachments, attachment storage, Single/Range date mode, Minutes/Seconds precision and user-facing “Iran Standard Time” remain explicitly out of scope under Issue #454.
 ### Current disposition
 PRODUCT: PARTIAL. A-26: PARTIAL. Exact-head Quality/UI/Android: PENDING. Device acceptance: BLOCKED. Production signing: BLOCKED. PR #339: DRAFT / UNMERGED. RELEASE: NOT AUTHORIZED.
+
+
+## Live execution reconciliation — 2026-12-08 21:58 Iran time
+This section supersedes the 21:50 checkpoint above. Authority remains canonical-development + sole PR #339; no merge, tag, release or direct main write.
+
+### Exact refs
+- Current canonical HEAD at this docs update: `4361f6367dd6ffd36a9b4f9d180208194f0697c7`.
+- Latest implementation/test candidate: `f7bc52f245ffcedd00d20bf2558fda5c91a0dfb0`; current HEAD is its docs-only descendant.
+- main: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`.
+- PR #339: OPEN / DRAFT / UNMERGED, canonical-development → main; only open PR. No main write or release.
+
+### Newly reconciled product work
+- Add Entry seven-choice flow remains on canonical TimelineItem / TimelineRepository.
+- New Subject supports existing category selection and inline category creation; Subject Edit supports category selection/change. Reuses ManageTaxonomy and existing canonical persistence; no second taxonomy store/schema.
+- Home and Subject Detail timeline copy uses neutral «آخرین ثبت» / «فاصله از ثبت قبلی» rather than labeling all activity as Follow-up.
+- Subject history supports confirmed delete and Undo via existing DeleteTimelineItem / RestoreTimelineItem; deletion cancels the exact reminder schedule and Undo re-schedules only when reminderAt remains set.
+- Medication reminder clearing: the test scrolls to the actual editor control, asserts its keyed cleared value, and checks cancellation. reminderAt controls notification scheduling; scheduledAt remains planned-dose/history metadata and actualTakenAt remains consumption history.
+- FAB dark-edge fix: Flutter 3.35.0 inherited Material 3 shadowColor was the cause. Local transparent shadowColor overrides exist on Home and Subject Detail FABs; Timeline quick-capture FAB has the same treatment. UI Evidence artifact `16196255893` was opened and Home, Subject Detail and Timeline captures showed no previous dark rim. This does not equal full A-26 acceptance.
+- Existing app-resume reminder reconciliation and lifecycle tests are present; physical notification permission round-trip remains device-only.
+
+### Exact-head validation evidence
+- UI Evidence run `48123526839` on `8fc735ca17cdc26acd745aab31a3892a1747cad5`: SUCCESS; eight screenshots generated. The screenshot artifact was downloaded and inspected.
+- Quality run `48123526782` on the same source candidate: Analyze SUCCESS; 283 tests passed / 1 failed. Remaining failure was an incorrect expected schedule-call count: the same general reminder is scheduled on initial save, rescheduled on edit, and scheduled after Undo (three legitimate upserts). Test expectation corrected in commit `f7bc52f245ffcedd00d20bf2558fda5c91a0dfb0`.
+- Earlier exact-source Android Build on `12777669b349222900285e03a6b770558392450e`: debug APK and release-candidate APK built and verified; Android emulator startup/storage-recovery smoke succeeded. This is not the current source SHA.
+- Current-head workflows for `4361f6367dd6ffd36a9b4f9d180208194f0697c7`: Quality `48124277675`, UI Evidence `48124277759`, Android Build `48124277620` were queued at this checkpoint. Do not transfer predecessor passes to this head.
+- Historical intermediate Analyze failure on `4c4bd071650d136a4022eaf5753679ea2ea24619` was an ordering issue while taxonomy injection was being wired; subsequent commits added the editor constructor parameter and category tests. Current exact-head Analyze still must pass.
+
+### Open acceptance / owner dependencies
+- A-26 full-app TimeJot UI remains PARTIAL: screenshots do not yet cover Subject create/edit, category display, taxonomy/project management, More/settings, backup/restore, export/PDF, all dialogs and system states, narrow layouts, accessibility and dark theme.
+- A-16 physical-device acceptance remains BLOCKED: notification permission revoke/restore, foreground resume, reboot, delivery, cancellation, recurrence and restore reconciliation.
+- Issue #19: main required-check ruleset enforcement remains PARTIAL; the connected GitHub integration cannot verify/write required checks.
+- Issue #185: production signing remains BLOCKED pending Owner-managed secure signing credentials.
+- Owner final UX acceptance and explicit merge/release authorization remain required.
+- Explicit exclusions remain: subject attachments/file pickers/storage, Android calendar sync, parallel database/repository/scheduler/search, Single/Range date mode, Minutes/Seconds precision and user-facing “Iran Standard Time”.
+
+### Disposition
+PRODUCT: PARTIAL. A-26: PARTIAL. Current-head exact Quality/UI/Android: PENDING. Device acceptance: BLOCKED. Production signing: BLOCKED. PR #339: DRAFT / UNMERGED. RELEASE: NOT AUTHORIZED.
