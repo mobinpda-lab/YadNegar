@@ -252,3 +252,13 @@ Artifact UI Evidence `16090360069` روی head `87b0dee71e6dcc6eb35a1e826bf5a3cb
 - A dedicated Settings/preferences page is absent. `YadNegarApp` currently sets `themeMode: ThemeMode.system`; user-selectable theme preferences are not implemented. Keep this in A-26 and do not add a second preference store without a data/architecture decision.
 - A-26 still open: dark-mode evidence, all screen families and states, narrow viewport behavior, semantics/accessibility, and complete interactive acceptance are not proven by the eight light-mode screenshots.
 - File-backed Add Entry UI regression coverage was added in commit `9c5024617763b35833f186aa2b8634e877701d42`; quality Analyze passes, full tests pending. Do not close the gap until exact-head Quality completes successfully and confirms test totals.
+
+
+## Final exact-source status — 2026-12-09 / SHA `1e854a9b8cfda3b29a703b05fee581b1fe1ea497`
+- A-15: PASS — debug APK and release-mode candidate verified (Android run `48166386075`).
+- Emulator startup/storage recovery: PASS — `147837458696`; marker preserved and staging files cleaned. This is not physical-device notification proof.
+- A-17: PASS — 289 passed / 0 failed, Analyze clean (`48166385988`).
+- A-18: PASS as eight light-mode screenshot artifacts (`48166386112`); full A-26 remains PARTIAL.
+- Production release: BLOCKED — release approval artifact `16221465792` explicitly says `approval_state=blocked-production-signing`; debug-key candidate is not production-signed; no mutation performed.
+- A-06: PARTIAL — widget UI contract and file-backed JSON persistence contract pass separately. Direct widget-to-production-file repository integration is still unproven; prior widget file-I/O attempt timed out during initial pump and was reverted.
+- Remaining: A-16 physical-device notification/reboot/restore, A-19 required checks/branch protection owner verification, A-20 production signing, A-26 dark/narrow/accessibility/full screens and dedicated Settings/preferences, DEF-014 branch provenance audit, Owner UX acceptance.
