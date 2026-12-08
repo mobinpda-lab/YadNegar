@@ -37,6 +37,11 @@ void main() {
   testWidgets(
     'Add Entry persists each selected type and reopens it with the matching editor',
     (tester) async {
+      tester.view.physicalSize = const Size(1080, 1920);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       final now = DateTime(2026, 12, 8, 20, 30);
       final subject = TimelineItem(
         id: 'subject-entry-types',
