@@ -3,6 +3,8 @@ import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
+import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
+import 'package:yadnegar/features/timeline/application/restore_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
 import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
 import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
@@ -23,6 +25,8 @@ class TrackedSubjectDetail extends StatefulWidget {
     required this.loadFollowUps,
     required this.addFollowUp,
     required this.editTimelineItem,
+    this.deleteTimelineItem,
+    this.restoreTimelineItem,
     this.reminderScheduler,
     this.recordMedicationConsumption,
     this.clock = DateTime.now,
@@ -34,6 +38,8 @@ class TrackedSubjectDetail extends StatefulWidget {
   final LoadTimelineFollowUps loadFollowUps;
   final AddTimelineFollowUp addFollowUp;
   final EditTimelineItem editTimelineItem;
+  final DeleteTimelineItem? deleteTimelineItem;
+  final RestoreTimelineItem? restoreTimelineItem;
   final TimelineReminderScheduler? reminderScheduler;
   final RecordMedicationConsumption? recordMedicationConsumption;
   final TrackedSubjectDetailClock clock;
@@ -269,6 +275,104 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     if (updated != null && mounted) {
       await _syncReminder(updated);
       await _reload();
+    }
+  }
+
+  Future<void> _deleteFollowUp(TimelineItem followUp) async {
+    final deleteAction = widget.deleteTimelineItem;
+    if (deleteAction == null) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('حذف رکورد؟'),
+        content: const Text('این رکورد از تاریخچه موضوع حذف شود؟'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('انصراف'),
+          ),
+          FilledButton(
+            key: const Key('follow-up-delete-confirm'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('حذف'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    try {
+      final deleted = await deleteAction.delete(id: followUp.id);
+      if (!deleted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('رکورد برای حذف پیدا نشد.')),
+        );
+        return;
+      }
+
+      String? reminderWarning;
+      try {
+        // Cancel unconditionally so a stale notification cannot outlive the entry.
+        await widget.reminderScheduler?.cancel(followUp.id);
+      } catch (_) {
+        reminderWarning = 'رکورد حذف شد؛ لغو اعلان انجام نشد.';
+      }
+
+      await _reload();
+      if (!mounted) return;
+      final restoreAction = widget.restoreTimelineItem;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(reminderWarning ?? 'رکورد حذف شد.'),
+          action: restoreAction == null
+              ? null
+              : SnackBarAction(
+                  label: 'بازگردانی',
+                  onPressed: () async {
+                    try {
+                      final restored = await restoreAction.restore(followUp);
+                      if (!restored) {
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('این رکورد دیگر قابل بازگردانی نیست.')),
+                          );
+                        }
+                        return;
+                      }
+                      String? restoreWarning;
+                      if (followUp.reminderAt != null) {
+                        final scheduler = widget.reminderScheduler;
+                        if (scheduler == null) {
+                          restoreWarning = 'رکورد بازگردانده شد؛ سرویس یادآور در دسترس نیست.';
+                        } else {
+                          final result = await scheduler.schedule(followUp);
+                          if (result == TimelineReminderScheduleResult.permissionDenied) {
+                            restoreWarning = 'رکورد بازگردانده شد؛ اجازه اعلان داده نشد.';
+                          }
+                        }
+                      }
+                      await _reload();
+                      if (!mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(restoreWarning ?? 'رکورد بازگردانده شد.')),
+                      );
+                    } catch (_) {
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('بازگردانی رکورد انجام نشد.')),
+                        );
+                      }
+                    }
+                  },
+                ),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('حذف رکورد انجام نشد.')),
+      );
     }
   }
 
@@ -552,10 +656,36 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                         ],
                       ),
                     ),
-                    trailing: Icon(
-                      Icons.edit_outlined,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),                  ),
+                    trailing: widget.deleteTimelineItem == null
+                        ? Icon(
+                            Icons.edit_outlined,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          )
+                        : PopupMenuButton<String>(
+                            key: Key('follow-up-actions-${followUp.id}'),
+                            tooltip: 'عملیات رکورد',
+                            onSelected: (action) {
+                              if (action == 'edit') {
+                                _editFollowUp(followUp);
+                              } else if (action == 'delete') {
+                                _deleteFollowUp(followUp);
+                              }
+                            },
+                            itemBuilder: (context) => const [
+                              PopupMenuItem<String>(
+                                value: 'edit',
+                                child: Text('ویرایش'),
+                              ),
+                              PopupMenuItem<String>(
+                                value: 'delete',
+                                child: Text('حذف'),
+                              ),
+                            ],
+                            child: Icon(
+                              Icons.more_vert,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            ),
+                          ),                  ),
                 ),
               ),
             ],
