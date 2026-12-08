@@ -1060,3 +1060,17 @@ Latest PR #302 head after integrating the build fixes:
 3. Complete end-to-end UI acceptance across all screens, not only screenshot generation.
 4. Have repository owner/admin configure and verify required status checks (#19), and configure production signing securely (#185).
 5. Recheck PR #339 diff/base/head and all required gates. No merge, tag, or release before every gate is proven.
+
+
+## 23. Checkpoint-head workflow results — 2026-12-08
+
+- Documentation checkpoint source SHA: `b3e3169d65b529436c3e6da44d9cb411eaa9de1c`.
+- Exact-head Quality/CI run `48019317250`: SUCCESS; Flutter Analyze clean; full Flutter suite: **275 tests passed**; dependency inventory and vulnerability scan completed successfully. Quality artifact: `16148832614`.
+- Exact-head UI Evidence run `48019317212`: SUCCESS (recorded in section 22 continuation context).
+- Exact-head Android Build run `48019317390`: SUCCESS; all five jobs passed: debug/release-mode candidate build, emulator startup/storage recovery, release-readiness, release-draft, and release-approval evidence generation.
+- Emulator evidence reports `startup=passed`, `recovery=passed`, and `staging_cleanup=passed`; artifact `16149676230`.
+- Android artifacts from this run: debug APK `16148084822`; release-mode candidate APK `16149053287`; release-readiness `16148639952`; release-draft `16149977096`; release-approval/rollback `16150385023`.
+- Release approval remains explicitly blocked: `production_signing=blocked`, `blocker=debug-key-release-mode-not-production-signed`, `approval_state=blocked-production-signing`, `mutation_performed=none`. No production release was created.
+- Current PR #339: OPEN / DRAFT / UNMERGED; head `b3e3169d65b529436c3e6da44d9cb411eaa9de1c`; base `bc97f20525d56dfadd5bb17914b728c11d3fdc30`; GitHub reports `mergeable=true`. No direct main mutation, merge, tag, or release.
+- Physical-device acceptance remains outstanding for reminder permission changes/resume, actual notification delivery, restart/reboot, medication consumption, and backup/restore. Issues #224 and #451 remain open. Admin required-check configuration (#19) and secure production signing (#185) remain external gates.
+- These runs validate the code and checkpoint HEAD above. This new documentation commit will have a different HEAD and must receive its own exact-head workflow validation; do not transfer these results to that new SHA.
