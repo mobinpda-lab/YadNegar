@@ -19,6 +19,7 @@ import 'package:yadnegar/features/timeline/application/record_medication_consump
 import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
+import 'package:yadnegar/features/timeline/presentation/category_selection_field.dart';
 import 'package:yadnegar/features/timeline/presentation/follow_up_editor_sheet.dart';
 import 'package:yadnegar/features/timeline/presentation/project_management_sheet.dart';
 import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
@@ -255,6 +256,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     var descriptionDraft = '';
     var selectedType = TimelineItemType.activity;
     String? selectedProjectId;
+    String? selectedCategoryId;
     DateTime? selectedNextActionAt;
     DateTime? selectedReminderAt;
     var selectedReminderRecurrence = TimelineReminderRecurrence.none;
@@ -303,6 +305,17 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   ),
                   onChanged: (value) => descriptionDraft = value,
                 ),
+                if (widget.manageTaxonomy != null) ...[
+                  const SizedBox(height: 12),
+                  CategorySelectionField(
+                    key: const Key('tracked-subject-category-field'),
+                    manageTaxonomy: widget.manageTaxonomy!,
+                    value: selectedCategoryId,
+                    onChanged: (value) => setDialogState(
+                      () => selectedCategoryId = value,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 Container(
                   key: const Key('tracked-subject-next-action-input'),
@@ -553,6 +566,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                         ? null
                         : normalizedDescription,
                     projectId: selectedProjectId,
+                    categoryId: selectedCategoryId,
                     nextActionAt: selectedNextActionAt,
                     reminderAt: selectedReminderAt,
                     reminderRecurrence: selectedReminderRecurrence,
@@ -576,6 +590,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         text: result.text,
         description: result.description,
         projectId: result.projectId,
+        categoryId: result.categoryId,
         nextActionAt: result.nextActionAt,
         reminderAt: result.reminderAt,
         reminderRecurrence: result.reminderRecurrence,
@@ -1423,6 +1438,7 @@ class _TrackedSubjectDraft {
     required this.type,
     this.description,
     this.projectId,
+    this.categoryId,
     this.nextActionAt,
     this.reminderAt,
     this.reminderRecurrence = TimelineReminderRecurrence.none,
@@ -1431,6 +1447,7 @@ class _TrackedSubjectDraft {
   final String text;
   final String? description;
   final String? projectId;
+  final String? categoryId;
   final DateTime? nextActionAt;
   final DateTime? reminderAt;
   final TimelineReminderRecurrence reminderRecurrence;
