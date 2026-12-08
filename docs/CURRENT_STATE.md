@@ -1035,3 +1035,11 @@ This checkpoint supersedes older status statements above where they conflict wit
 - Added a widget test for delete and undo. Updated UI Evidence setup to inject the same delete/restore actions as production, so screenshots reflect the actual Subject Detail controls.
 - Source implementation/test checkpoint: `92ae6421772ae9afa7a049bb6fe897cd0e1ab701`; UI Evidence harness update: `6f78d884190ae46919fa6234c7f8da072af8b242`.
 - These latest changes remain unverified until the fresh exact-head Quality, UI Evidence and Android Build workflows complete. The older failed run on SHA `1412c90c` is retained as historical evidence and must not be presented as a pass.
+
+
+### Subject timeline terminology alignment — 2026-12-08
+- Home and Subject Detail previously called every child TimelineItem a «پیگیری», even when it was a note, call, event, idea or standalone reminder.
+- Updated user-facing labels to neutral «ثبت‌ها / آخرین ثبت / خط زمانی موضوع / هنوز موردی ثبت نشده است» and corrected the empty Home copy to say «موضوع» rather than «کار».
+- Updated elapsed-time and interval wording to «از آخرین ثبت» and «فاصله از ثبت قبلی»; Follow-up status labels remain specific to actual Follow-ups.
+- Updated UI Evidence assertion for the Subject Detail timeline heading.
+- Source/test checkpoint: `e435551636dc032eb1ce11220181af327e09f34e`. Exact-head Quality, UI Evidence and Android Build remain pending for this later change set.
