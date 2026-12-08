@@ -951,3 +951,13 @@ No application source, schema or tests were changed in this checkpoint. Issue #4
 - Explicitly excluded: Single/Range and Minutes/Seconds. No user-facing `Iran Standard Time` label was added.
 - CI limitation: existing Flutter/UI/Android workflows target PRs into `main`; PR #455 targets `canonical-development` to avoid pulling the entire canonical branch history into a feature PR. Therefore no CI run is currently available for this branch/PR. Do not report tests or Android build as passed until exact-HEAD evidence exists.
 - No merge to main, no release, and no claim of final acceptance.
+
+
+## Owner decision — attachments explicitly removed (2026-12-08)
+
+The owner explicitly rejected attachments. This decision supersedes all earlier mentions of image/document attachments, attachment persistence, attachment backup/restore, and attachment options in Issue #454, PR #455 and historical planning notes.
+
+- YadNegar must have NO attachment feature: no image/file/document picker, no attachment entry type, no attachment storage, no attachment backup/restore work, and no paperclip UI.
+- Do not include attachments in scope, implementation plans, acceptance criteria, progress reports or future suggestions unless the owner explicitly reverses this decision.
+- Keep the Add Entry activity chooser focused on supported non-attachment activities: Note, Follow-up, Reminder, Medication reminder/intake, Call, Event/Meeting and Idea, subject to real form/persistence support.
+- Issue #454 and Draft PR #455 descriptions were updated to reflect this decision. No attachment implementation had been made in the current feature slice.
