@@ -1093,3 +1093,18 @@ Latest PR #302 head after integrating the build fixes:
 1. Reproduce the FAB outline in a focused widget test and compare the actual Material/FAB shape, theme, state and screenshot renderer. Fix only after the responsible layer is identified; preserve keyboard/accessibility focus behavior and add a regression test.
 2. Expand the inspected UI evidence beyond the current 8 captures to the remaining A-26 screen families and states (subject edit, search/filter, taxonomy/projects, medication history, More/settings, backup/restore/export, dialogs, narrow layouts and supported light/dark states).
 3. Keep the physical-device and owner/admin gates open. Do not merge or release until every required gate is evidenced.
+
+
+## 25. Exact-head validation — DEF-025 and current candidate — 2026-12-08
+
+- Exact source/test candidate `dad12d74fbe3734ee253879845c7a90bc7434ed3` passed all three gates:
+  - Quality/CI `48023124774`: SUCCESS; Flutter Analyze `No issues found`; **275 tests passed**; dependency inventory and vulnerability scan completed; artifact `16151725808`.
+  - UI Evidence `48023124781`: SUCCESS; **7 evidence tests passed**; screenshot artifact `16151321327`.
+  - Android Build `48023124755`: SUCCESS; all five jobs passed, including Android APK build, emulator startup/storage recovery, release-readiness, release-draft and release-approval evidence.
+- Emulator smoke job `147332862943`: `startup=passed`, `recovery=passed`, `staging_cleanup=passed`; artifact `16150632627`.
+- Android artifacts: debug APK `16149918598`; release-mode candidate `16151537754`; release-readiness `16151498286`; release-draft `16149794352`; release-approval `16150987846`.
+- Release approval remains blocked by production signing: `production_signing=blocked`, `blocker=debug-key-release-mode-not-production-signed`, `approval_state=blocked-production-signing`, `mutation_performed=none`. No production release/tag was created.
+- DEF-025 is OPEN in Issue #453. The observed thick dark FAB outline is not fixed; elevation-only styling did not establish root cause. Preserve accessibility/focus behavior. A-26 remains PARTIAL.
+- Physical-device acceptance (#224/#451), main required-check enforcement (#19), production signing (#185), complete UI-family review, branch provenance/retirement audit, and final Owner acceptance remain open. Emulator success is not real-device acceptance.
+- PR #339 remains OPEN / DRAFT / UNMERGED; no direct main mutation, merge, tag, or release.
+- This section is recorded after exact-head candidate `dad12d74...`. The resulting documentation-only HEAD must be validated independently; these results must not be attributed to its new SHA.
