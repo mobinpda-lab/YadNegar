@@ -992,3 +992,15 @@ Latest PR #302 head after integrating the build fixes:
 - External gates remain: issue #19 required-check ruleset administration, issue #185 secure production signing setup, and real-device acceptance. Do not request or store signing secrets in chat or repository.
 - No Android Calendar integration is in scope for this phase (D-024). No merge or release authorization is implied by successful CI/build workflows.
 - Next: use the candidate only for controlled test installation; complete the real-device acceptance matrix; reconcile owner/admin gates; then recheck PR base/head and required checks before any release decision.
+
+
+## 20. Reminder lifecycle audit — 2026-12-08
+- Audited source at integration branch commit `60bdd848257e2486d422ddc986d76ca5c3037f5f`.
+- Confirmed the single canonical scheduler remains `AndroidLocalTimelineReminderScheduler`; startup reconciliation is invoked from `main.dart`, and both plain and encrypted snapshot restore paths reconcile reminders after restoring data.
+- Confirmed Android boot rescheduling receiver and `RECEIVE_BOOT_COMPLETED` permission are present in `android/app/src/main/AndroidManifest.xml`; the scheduler uses inexact scheduling, so exact-alarm permission is not required by its current implementation.
+- Verified scheduler safety behavior: desired reminders are scheduled before stale/duplicate cleanup; timezone validation occurs before destructive reconciliation; failed replacement scheduling leaves the previous pending reminder intact. Existing automated tests cover these cases.
+- Verified gap: `main.dart` has no `WidgetsBindingObserver` / `didChangeAppLifecycleState` handling. After a user changes notification permission in Android Settings and returns to an already-running process, there is no explicit foreground-resume reconciliation. This can leave persisted reminders unsynchronized until process restart or another explicit schedule/restore operation.
+- Recorded the gap as issue #451: https://github.com/mobinpda-lab/YadNegar/issues/451. It requires a lifecycle observer using the existing scheduler, overlap protection, automated tests, and Android device verification. No duplicate scheduler or storage path is authorized.
+- Android workflow run `48005132392` targets documentation checkpoint commit `60bdd848257e2486d422ddc986d76ca5c3037f5f`; at checkpoint update time it was still in progress. Its final result must be checked separately.
+- PR #339 remains OPEN / DRAFT / UNMERGED. No merge, tag, or release was performed. Android Calendar integration remains out of scope (D-024).
+- This is an evidence/checkpoint update only; it does not claim lifecycle resume behavior is fixed or physical-device acceptance is complete.
