@@ -1108,3 +1108,18 @@ Latest PR #302 head after integrating the build fixes:
 - Physical-device acceptance (#224/#451), main required-check enforcement (#19), production signing (#185), complete UI-family review, branch provenance/retirement audit, and final Owner acceptance remain open. Emulator success is not real-device acceptance.
 - PR #339 remains OPEN / DRAFT / UNMERGED; no direct main mutation, merge, tag, or release.
 - This section is recorded after exact-head candidate `dad12d74...`. The resulting documentation-only HEAD must be validated independently; these results must not be attributed to its new SHA.
+
+
+## 26. Exact-head validation and refreshed visual review — 2026-12-08
+
+- Documentation candidate `da76c7f616f4d18edfdb6341423b8b8a25c00e7c` passed all three exact-head workflows:
+  - Quality/CI `48025346745`: SUCCESS; Flutter Analyze `No issues found`; **275 tests passed**; artifact `16151739237`.
+  - UI Evidence `48025346734`: SUCCESS; artifact `16150359881`; all 8 PNGs downloaded and visually inspected (Home, Subject Detail, Timeline, Follow-up editor, Jalali calendar, date/time pickers and latest-follow-up card).
+  - Android Build `48025346743`: SUCCESS; all five jobs passed.
+- Android artifacts: debug APK `16152501443`; release-mode candidate APK `16151874628`; emulator smoke/recovery `16152850367`; release readiness `16151638870`; release draft `16152990514`; release approval `16152069049`.
+- Emulator smoke job `147340621476`: `startup=passed`, `recovery=passed`, `staging_cleanup=passed`. This is emulator-only evidence, not physical-device acceptance.
+- Release approval remains explicitly blocked: `production_signing=blocked`, `blocker=debug-key-release-mode-not-production-signed`, `approval_state=blocked-production-signing`, `mutation_performed=none`. The release-mode APK is a candidate artifact, not a production-signed release. No tag/release/publication occurred.
+- Fresh visual review of all 8 screenshots confirms the dark outline persists around Home, Subject Detail and Timeline floating/quick-capture actions. It is not resolved by elevation styling. DEF-025 / Issue #453 remains OPEN; preserve focus/accessibility behavior until the responsible layer is reproduced and identified. A-26 remains PARTIAL / NOT ACCEPTED.
+- Outstanding gates: physical Android acceptance (#224/#451), complete screen-family/light-dark/narrow/accessibility UI acceptance, main required-check enforcement (#19), production signing (#185), safe provenance audit/retirement of noncanonical refs, and explicit Owner acceptance.
+- PR #339 remains OPEN / DRAFT / UNMERGED. No direct main mutation, merge, tag or release.
+- This evidence is bound to `da76c7f...`; any new documentation HEAD requires its own validation. Do not transfer these results to a later SHA.
