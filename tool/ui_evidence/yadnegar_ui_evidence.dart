@@ -56,6 +56,20 @@ class _MemoryTimelineRepository implements TimelineRepository {
 }
 
 
+void _expectNoFocusedControl(String surface) {
+  final primaryFocus = FocusManager.instance.primaryFocus;
+  expect(
+    primaryFocus,
+    isA<FocusScopeNode>(),
+    reason: '$surface evidence must not focus an interactive control.',
+  );
+  expect(
+    (primaryFocus! as FocusScopeNode).focusedChild,
+    isNull,
+    reason: '$surface evidence must not contain a focused descendant control.',
+  );
+}
+
 void main() {
   final now = DateTime(2026, 8, 28, 14, 30);
 
@@ -177,11 +191,7 @@ void main() {
     // The screenshot must not inherit a keyboard/accessibility focus ring
     // from a focused descendant. Keep the production focus indicator intact;
     // this assertion only makes the evidence harness state explicit.
-    expect(
-      FocusManager.instance.primaryFocus,
-      same(FocusManager.instance.rootScope),
-      reason: 'Home evidence must be captured without a focused control.',
-    );
+    _expectNoFocusedControl('Home');
     await expectLater(
       find.byKey(const Key('tracked-subject-home-scroll')),
       matchesGoldenFile('goldens/yadnegar_home.png'),
@@ -254,11 +264,7 @@ void main() {
     expect(find.text('نسخه اصلاح‌شده دریافت شد'), findsOneWidget);
     expect(find.text('پیش‌نویس اولیه برای بررسی ارسال شد'), findsOneWidget);
 
-    expect(
-      FocusManager.instance.primaryFocus,
-      same(FocusManager.instance.rootScope),
-      reason: 'Subject detail evidence must be captured without a focused control.',
-    );
+    _expectNoFocusedControl('Subject detail');
     await expectLater(
       find.byType(Scaffold),
       matchesGoldenFile('goldens/yadnegar_subject_detail.png'),
@@ -307,11 +313,7 @@ void main() {
     expect(find.text('یادنگار'), findsNothing);
     expect(find.text('ثبت اتفاق‌ها و پیگیری موضوعات'), findsNothing);
 
-    expect(
-      FocusManager.instance.primaryFocus,
-      same(FocusManager.instance.rootScope),
-      reason: 'Timeline evidence must be captured without a focused control.',
-    );
+    _expectNoFocusedControl('Timeline');
     await expectLater(
       find.byType(Scaffold),
       matchesGoldenFile('goldens/yadnegar_timeline_tab.png'),
