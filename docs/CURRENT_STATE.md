@@ -1068,3 +1068,34 @@ This checkpoint supersedes older status statements above where they conflict wit
 - Added an explicit `mounted` guard immediately after the delete await in `_deleteFollowUp` (commit `50221060bdb6a8e12e7659195668d0d96f042024`).
 - Strengthened the delete/undo widget test to delete a scheduled general Reminder rather than a Note, assert cancellation for its exact ID, and assert Undo re-schedules that same reminder (commit `7658c4fd28b364097c7feeaca5995c96a1375c8a`).
 - Fresh exact-source Quality, UI Evidence and Android Build are required after these fixes; the b61 Analyze failure remains historical evidence.
+
+ 
+## Live continuation checkpoint — 2026-12-08 21:50 Iran time
+This block supersedes older checkpoints above where they conflict. GitHub PR #339 is the only official integration route; branch canonical-development remains the only development branch.
+### Exact repository state
+- Canonical source/test head: 4f748816f037dec2083a2a0ca4687f492bdc43c4.
+- PR #339: OPEN / DRAFT / UNMERGED; base main; no merge, tag, release or publication.
+- No direct main writes and no parallel product PR were created.
+- No schema or migration change was introduced by this checkpoint.
+### Implemented on canonical-development; exact-head verification pending
+- Timeline extended Quick Capture FAB now has the same local transparent-shadow treatment as the circular Home and Subject Detail FABs. The override is local and preserves focus/splash behavior.
+- UI Evidence artifact 16196255893 from predecessor 4081abe5f2759f60ea7119adf4fb0c00afd08e26 was downloaded; all eight PNGs were opened. The former dark rim is absent on Home, Subject Detail and Timeline. Follow-up editor and Jalali/24-hour pickers are visible. This is visual evidence on the predecessor, not full-app A-26 acceptance.
+- Add Entry flow has seven choices and child record type persistence. The medication reminder edit test now scrolls to the clear control and checks the child reminder field by stable key.
+- Reminder semantics: reminderAt controls notification scheduling. Clearing it must cancel the existing notification and not recreate it. scheduledAt is separate planned-dose/history metadata and is intentionally preserved; actualTakenAt remains the real consumption time. Do not conflate these three values.
+- App-resume reconciliation already exists in main.dart through WidgetsBindingObserver, with overlap protection and error feedback; dedicated lifecycle widget tests cover resume, repeated resume and failure. Physical permission round-trip still requires device/emulator acceptance.
+- New Subject form now includes category selection and inline category creation. Subject Edit now includes category selection/change. Both reuse ManageTaxonomy and TimelineItem/JsonFileTimelineRepository; no parallel store or schema was added. New widget tests cover inline category creation and changing a subject category. Exact-head CI is pending.
+### Exact-head workflow status
+- Previous Quality run 48123130786 on predecessor f9c12534c024b2e6e3b8b91cdbe867e575493dc3: FAIL, 283 passed / 1 failed. The failure was a test selector matching both subject-level and child-level “یادآوری تعیین نشده است” text; the test now targets follow-up-reminder-value by key.
+- Previous UI Evidence run 48123130733 on f9c1: SUCCESS; artifact 16196255893 visually reviewed.
+- Previous Android Build run 48123130713: QUEUED at last check.
+- Latest exact-head workflows on 4f748816f037dec2083a2a0ca4687f492bdc43c4: Quality 48123739216 QUEUED; UI Evidence 48123739217 QUEUED; Android Build 48123739273 QUEUED. Do not transfer predecessor results to this head.
+### Remaining product and acceptance gaps
+- A-26 full-app TimeJot UI remains PARTIAL / NOT ACCEPTED. Current eight-image artifact does not cover Subject create/edit, category display, taxonomy/project management, More/settings, backup/restore, export/PDF, all dialogs/states, narrow layouts, accessibility and dark mode. Selected category display in Home/Detail still needs visual review.
+- A-16 physical-device acceptance remains BLOCKED: notification permission grant/denial, resume, reboot, delivery, cancellation, recurrence and restore reconciliation.
+- Issue #185 production signing remains BLOCKED pending Owner-managed secure signing credentials.
+- Issue #19 required-check enforcement remains PARTIAL; the main ruleset does not yet prove platform-enforced required status checks.
+- A-01 remains PARTIAL; the last known inventory listed 217 noncanonical refs, but a fresh ancestry/content audit and safe retirement were not completed in this checkpoint.
+- Issue #292 / Android Calendar Sync remains DEFERRED by D-024 and is not a current acceptance gate.
+- Attachments, image/document pickers for subject attachments, attachment storage, Single/Range date mode, Minutes/Seconds precision and user-facing “Iran Standard Time” remain explicitly out of scope under Issue #454.
+### Current disposition
+PRODUCT: PARTIAL. A-26: PARTIAL. Exact-head Quality/UI/Android: PENDING. Device acceptance: BLOCKED. Production signing: BLOCKED. PR #339: DRAFT / UNMERGED. RELEASE: NOT AUTHORIZED.
