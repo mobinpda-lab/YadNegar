@@ -407,3 +407,19 @@ Product status remains PARTIAL. No merge, tag, release or direct main write is a
 | A-18 UI Evidence | PASS — GENERATION + SAMPLE REVIEW | UI Evidence `48166386112`, artifact `16219289800`, eight PNGs on exact SHA. Light-mode sample reviewed; A-26 remains partial. |
 | A-26 TimeJot unified UI/settings | PARTIAL | More sheet already has projects, plain/encrypted backup, encrypted restore and Tools; no duplicate flows. No dedicated general Settings/preferences page; system-only ThemeMode. Dark theme, narrow viewports, accessibility and full screen-family acceptance remain open. |
 
+
+
+## Final 2026-12-09 exact-source gate results — `1e854a9b8cfda3b29a703b05fee581b1fe1ea497`
+| Gate | Status | Exact evidence |
+|---|---|---|
+| A-15 Android build | PASS — CANDIDATE ONLY | Run `48166386075`; debug APK `16220238630` and release-mode candidate `16221610811` built and verified. |
+| Android emulator startup/recovery | PASS — EMULATOR ONLY | Job `147837458696`, artifact `16221671107`; startup, recovery, storage marker and staging cleanup passed. Physical-device testing remains separate. |
+| A-17 Quality | PASS | Run `48166385988`; Analyze clean; 289 passed / 0 failed; dependency/security scan passed. |
+| A-18 UI Evidence | PASS — LIGHT-MODE SAMPLE | Run `48166386112`, artifact `16219289800`, eight screenshots. Dark mode, narrow viewports and full screen-family accessibility remain unverified. |
+| Release readiness | PASS — PRODUCTION BLOCKED | Artifact `16219519245` confirms candidate and smoke/recovery verified, but production signing blocked. |
+| Release approval | BLOCKED — NO MUTATION | Artifact `16221465792`: `approval_state=blocked-production-signing`; debug-key release candidate not production-signed; no tag or release mutation. |
+| A-06 semantic entry | PARTIAL | 289 tests green; widget type-selection test and JSON persistence test pass separately. Direct UI-widget-to-file-backed repository integration remains unproven after the real-I/O widget attempt timed out and was reverted. |
+| A-16 physical device | BLOCKED | Real device notification permissions/delivery/reboot/restore acceptance remains owner/device-dependent. |
+| A-20 production signing | BLOCKED | Owner-managed production signing credentials/configuration required; never request secrets in chat. |
+| A-26 unified UI/settings | PARTIAL | Eight light-mode screenshots reviewed; dedicated Settings/preferences absent; dark theme, narrow viewports, accessibility and all screen families still open. |
+
