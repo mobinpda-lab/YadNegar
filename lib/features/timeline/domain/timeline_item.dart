@@ -15,6 +15,7 @@ enum TimelineReminderRecurrence {
 enum TimelineReminderKind {
   standard,
   medicationConsumption,
+  /// A standalone reminder entry, distinct from a follow-up with an optional reminder.
   general,
 }
 
