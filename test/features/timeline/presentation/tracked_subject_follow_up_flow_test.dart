@@ -164,7 +164,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('پیگیری'), findsOneWidget);
-    expect(find.text('فاصله از پیگیری قبلی: ۲ ساعت و ۱۵ دقیقه'), findsOneWidget);
+    expect(find.text('فاصله از ثبت قبلی: ۲ ساعت و ۱۵ دقیقه'), findsOneWidget);
     expect(find.text('● ۰ دقیقه از آخرین ثبت گذشته'), findsOneWidget);
 
     final newFollowUp = repository.items.singleWhere((item) => item.id == 'follow-0');
