@@ -120,6 +120,13 @@ void main() {
     await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
     await tester.pumpAndSettle();
 
+    // The add action now opens the shared entry-type chooser before the editor.
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.text('چه چیزی می‌خواهید اضافه کنید؟'), findsOneWidget);
+    expect(find.byKey(const Key('add-entry-choice-followUp')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('add-entry-choice-followUp')));
+    await tester.pumpAndSettle();
+
     expect(find.byType(Dialog), findsOneWidget);
     expect(find.byType(BottomSheet), findsNothing);
     expect(
