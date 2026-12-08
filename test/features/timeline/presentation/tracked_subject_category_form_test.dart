@@ -10,6 +10,7 @@ import 'package:yadnegar/features/timeline/domain/taxonomy_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
+import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_edit_screen.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
 
@@ -167,6 +168,54 @@ void main() {
     expect(saved, isNotNull);
     expect(saved!.categoryId, 'category-0');
     expect((await repository.listCategories()).single.title, 'پیگیری مالی');
+    expect(
+      find.byKey(const Key('tracked-subject-category-subject-1')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('subject detail displays its assigned category', (tester) async {
+    final repository = _MemoryTimelineRepository();
+    final taxonomy = ManageTaxonomy(
+      taxonomyRepository: repository,
+      timelineRepository: repository,
+      idGenerator: () => 'category-0',
+    );
+    final category = await taxonomy.createCategory(
+      title: 'پیگیری مالی',
+      colorValue: 0xFF5B4BDB,
+    );
+    final subject = TimelineItem(
+      id: 'subject-detail-category',
+      type: TimelineItemType.activity,
+      text: 'موضوع دسته‌دار',
+      createdAt: DateTime(2026, 12, 8, 12),
+      categoryId: category.id,
+    );
+    await repository.upsert(subject);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectDetail(
+          subject: subject,
+          loadFollowUps: LoadTimelineFollowUps(repository: repository),
+          addFollowUp: AddTimelineFollowUp(
+            repository: repository,
+            clock: () => DateTime(2026, 12, 8, 12),
+            idGenerator: () => 'follow-up-1',
+          ),
+          editTimelineItem: EditTimelineItem(repository: repository),
+          manageTaxonomy: taxonomy,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const Key('tracked-subject-detail-category')),
+      findsOneWidget,
+    );
+    expect(find.text('پیگیری مالی'), findsOneWidget);
   });
 
   testWidgets('editing a subject can change its existing category', (tester) async {

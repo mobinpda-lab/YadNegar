@@ -178,6 +178,14 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     return null;
   }
 
+  YadNegarCategory? _categoryFor(String? categoryId) {
+    if (categoryId == null) return null;
+    for (final category in _categories) {
+      if (category.id == categoryId) return category;
+    }
+    return null;
+  }
+
   Future<void> _reloadTaxonomy() async {
     try {
       final manageTaxonomy = widget.manageTaxonomy;
@@ -608,6 +616,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         }
       }
       await _reload();
+      await _reloadTaxonomy();
     } catch (_) {
       if (!mounted) {
         return;
@@ -1281,6 +1290,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     final followUps = _followUps[subject.id] ?? const <TimelineItem>[];
     final latest = followUps.isEmpty ? null : followUps.first;
     final project = _projectFor(subject.projectId);
+    final category = _categoryFor(subject.categoryId);
     final nextActionAt = subject.nextActionAt;
     final colors = Theme.of(context).colorScheme;
 
@@ -1321,6 +1331,29 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (category != null)
+              Row(
+                key: Key('tracked-subject-category-' + subject.id),
+                children: [
+                  Container(
+                    width: 7,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      color: Color(category.colorValue),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    category.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
             if (nextActionAt != null)
               Row(
                 key: Key('tracked-subject-next-action-${subject.id}'),

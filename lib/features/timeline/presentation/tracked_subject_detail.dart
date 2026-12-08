@@ -10,6 +10,7 @@ import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
 import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 import 'package:yadnegar/features/timeline/presentation/follow_up_editor_sheet.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_edit_screen.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_pdf_actions.dart';
@@ -56,6 +57,7 @@ class TrackedSubjectDetail extends StatefulWidget {
 class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   late TimelineItem _subject;
   List<TimelineItem> _followUps = const <TimelineItem>[];
+  YadNegarCategory? _category;
   bool _isLoading = true;
   final Set<String> _recordingMedicationIds = <String>{};
   String? _errorMessage;
@@ -65,6 +67,30 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     super.initState();
     _subject = widget.subject;
     _reload();
+    _reloadCategory();
+  }
+
+  Future<void> _reloadCategory() async {
+    final categoryId = _subject.categoryId;
+    final taxonomy = widget.manageTaxonomy;
+    if (categoryId == null || taxonomy == null) {
+      if (mounted) setState(() => _category = null);
+      return;
+    }
+    try {
+      final categories = await taxonomy.listCategories();
+      if (!mounted) return;
+      YadNegarCategory? match;
+      for (final category in categories) {
+        if (category.id == categoryId) {
+          match = category;
+          break;
+        }
+      }
+      setState(() => _category = match);
+    } catch (_) {
+      // Category metadata must never block the subject history.
+    }
   }
 
   Future<void> _reload() async {
@@ -225,7 +251,10 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     );
     if (updated != null && mounted) {
       await _syncReminder(updated);
-      if (mounted) setState(() => _subject = updated);
+      if (mounted) {
+        setState(() => _subject = updated);
+        await _reloadCategory();
+      }
     }
   }
 
@@ -438,6 +467,17 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       key: const Key('tracked-subject-description'),
                       softWrap: true,
                     ),
+                    if (_category != null) ...[
+                      const SizedBox(height: 12),
+                      Row(
+                        key: const Key('tracked-subject-detail-category'),
+                        children: [
+                          Icon(Icons.label_outline, size: 16, color: Color(_category!.colorValue)),
+                          const SizedBox(width: 6),
+                          Text(_category!.title),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: 14),
                     Text('اقدام بعدی', style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 6),
