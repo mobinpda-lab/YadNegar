@@ -922,3 +922,19 @@ Latest PR #302 head after integrating the build fixes:
 - Release readiness is still `candidate-ready-production-release-blocked`; signing is `debug-key-release-mode-not-production-signed`; approval evidence states `blocked-production-signing` and `mutation_performed=none`.
 - Emulator evidence is not physical-device acceptance. Real-phone notification delivery, restart/restore and full UI acceptance remain open. No merge, production signing, tag or GitHub Release occurred.
 - This checkpoint documentation commit creates a new HEAD. The exact-SHA workflow evidence above belongs only to `727ded45...`; rerun and verify all gates on the new documentation HEAD before claiming it is fully green.
+
+
+## برنامه اجرایی موانع — 2026-12-08
+
+- برنامه مرحله‌ای و معیارهای خروج در `docs/YADNEGAR_EXECUTION_PLAN_2026-12-08.md` ثبت شد.
+- SHA مبنای برنامه: `2a9538a782ca9f56fd144235591f036fa34ca3d1`; main: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`.
+- PR #339: OPEN / DRAFT / UNMERGED؛ تنها مسیر ادغام.
+- Exact-head Quality run `47886767091`: SUCCESS.
+- Exact-head Android Build run `47886767025`: SUCCESS.
+- Exact-head UI Evidence run `47886767105`: FAILURE؛ job `146867422101`، چهار سناریو PASS و سه سناریو FAIL. علت مشاهده‌شده: assertionهای FocusScope در captureهای Home، Subject Detail و Timeline؛ باید harness بدون حذف semantics/focus accessibility اصلاح شود.
+- Issue #398 بسته است و blocker باز محسوب نمی‌شود.
+- Issue #224 باز است؛ رخدادهای مصرف در Timeline/Schema v11 پیاده‌سازی شده‌اند، اما پذیرش end-to-end و فیزیکی باقی است.
+- Issue #19: required-check ruleset نیازمند دسترسی مدیر.
+- Issue #185: production signing نیازمند credential امن مالک/مدیر.
+- اقدام بعدی: رفع شکست FocusScope در UI Evidence، سپس Quality/UI Evidence/Android Build روی یک SHA دقیق؛ پس از آن اجرای گیت‌های P0 مهاجرت و Backup/Restore و پذیرش دارو.
+- این commit فقط مستندات برنامه و checkpoint را تغییر می‌دهد؛ هیچ قابلیت محصولی، تست یا gate را PASS نمی‌کند و هیچ ادعای Merge/Release ندارد.
