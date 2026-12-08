@@ -24,26 +24,7 @@ void main() {
     expect(updated.reminderAt, reminderAt);
     expect(repository.item.reminderAt, reminderAt);
   });
-}
 
-class _MemoryTimelineRepository implements TimelineRepository {
-  _MemoryTimelineRepository(this.item);
-
-  TimelineItem item;
-
-  @override
-  Future<bool> deleteById(String id) async => false;
-
-  @override
-  Future<TimelineItem?> findById(String id) async => id == item.id ? item : null;
-
-  @override
-  Future<List<TimelineItem>> listNewestFirst() async => <TimelineItem>[item];
-
-  @override
-  Future<void> upsert(TimelineItem item) async {
-    this.item = item;
-  }
   test('allows clearing the notification time of a medication reminder', () async {
     final scheduled = DateTime.utc(2026, 12, 9, 8);
     final original = TimelineItem(
@@ -82,5 +63,24 @@ class _MemoryTimelineRepository implements TimelineRepository {
     expect(updated.reminderRecurrence, TimelineReminderRecurrence.none);
     expect(updated.isMedicationConsumptionReminder, isTrue);
   });
+}
 
+class _MemoryTimelineRepository implements TimelineRepository {
+  _MemoryTimelineRepository(this.item);
+
+  TimelineItem item;
+
+  @override
+  Future<bool> deleteById(String id) async => false;
+
+  @override
+  Future<TimelineItem?> findById(String id) async => id == item.id ? item : null;
+
+  @override
+  Future<List<TimelineItem>> listNewestFirst() async => <TimelineItem>[item];
+
+  @override
+  Future<void> upsert(TimelineItem item) async {
+    this.item = item;
+  }
 }
