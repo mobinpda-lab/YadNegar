@@ -94,6 +94,14 @@ abstract final class YadNegarTheme {
           textStyle: TextStyle(fontFamily: AppFonts.vazirmatnFamily, fontWeight: FontWeight.w600),
         ),
       ),
+      // Keep primary floating actions visually quiet and consistent across screens.
+      // Explicit elevations avoid the heavy Material 3 default shadow in dense RTL layouts.
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        elevation: 2,
+        focusElevation: 4,
+        hoverElevation: 4,
+        highlightElevation: 4,
+      ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           minimumSize: const Size(44, 44),
