@@ -16,6 +16,8 @@ class FollowUpEditorScreen extends StatefulWidget {
     required this.addFollowUp,
     required this.editTimelineItem,
     this.existing,
+    this.initialType,
+    this.initialReminderKind = TimelineReminderKind.standard,
     this.embeddedInSheet = false,
     this.clock = DateTime.now,
     this.dateTimeFormatter = const PersianDateTimeFormatter(),
@@ -23,6 +25,8 @@ class FollowUpEditorScreen extends StatefulWidget {
 
   final TimelineItem subject;
   final TimelineItem? existing;
+  final TimelineItemType? initialType;
+  final TimelineReminderKind initialReminderKind;
   final bool embeddedInSheet;
   final AddTimelineFollowUp addFollowUp;
   final EditTimelineItem editTimelineItem;
@@ -48,6 +52,17 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
 
   bool get _isEditing => widget.existing != null;
 
+  TimelineItemType get _entryType =>
+      widget.existing?.type ?? widget.initialType ?? widget.subject.type;
+
+  String get _entryTextLabel => switch (_entryType) {
+        TimelineItemType.note => 'متن یادداشت',
+        TimelineItemType.event => 'شرح رویداد',
+        TimelineItemType.call => 'نتیجه تماس',
+        TimelineItemType.idea => 'شرح ایده',
+        TimelineItemType.activity => 'شرح پیگیری',
+      };
+
   @override
   void initState() {
     super.initState();
@@ -61,7 +76,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     _followUpStatus =
         widget.existing?.followUpStatus ?? TimelineFollowUpStatus.open;
     _reminderKind =
-        widget.existing?.reminderKind ?? TimelineReminderKind.standard;
+        widget.existing?.reminderKind ?? widget.initialReminderKind;
     _medicationNameController =
         TextEditingController(text: widget.existing?.medicationName ?? '');
     _medicationAmountController = TextEditingController(
@@ -187,6 +202,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
             double.tryParse(_medicationAmountController.text.trim());
         saved = await widget.addFollowUp.add(
           subject: widget.subject,
+          type: widget.initialType,
           text: rawTitle,
           occurredAt: _selectedDateTime,
           clearOccurredAt: _selectedDateTime == null,
@@ -222,7 +238,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               minLines: 1,
               maxLines: 3,
               decoration: const InputDecoration(
-                labelText: 'شرح پیگیری (اختیاری)',
+                labelText: '$_entryTextLabel (اختیاری)',
                 hintText: 'نتیجه گفتگو، تماس یا اقدام انجام‌شده را بنویسید…',
                 helperText: 'اگر خالی بگذارید، «پیگیری» ثبت می‌شود.',
                 border: OutlineInputBorder(),
