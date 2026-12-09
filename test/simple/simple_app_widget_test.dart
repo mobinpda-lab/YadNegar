@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/simple/data/simple_event_repository.dart';
 import 'package:yadnegar/simple/presentation/simple_app.dart';
