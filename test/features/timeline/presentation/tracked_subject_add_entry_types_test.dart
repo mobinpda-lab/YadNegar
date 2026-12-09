@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
@@ -8,6 +10,7 @@ import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
+import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 
 class _MemoryTimelineRepository implements TimelineRepository {
@@ -71,7 +74,13 @@ void main() {
         text: 'موضوع آزمایشی',
         createdAt: now,
       );
-      final repository = _MemoryTimelineRepository(subject);
+      final directory = await Directory.systemTemp.createTemp(
+        'yadnegar-add-entry-widget-json-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final file = File('${directory.path}/timeline.json');
+      final repository = JsonFileTimelineRepository(file);
+      await repository.upsert(subject);
       final scheduler = _RecordingReminderScheduler();
       var nextId = 0;
 
@@ -218,7 +227,7 @@ void main() {
         await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
         await tester.pumpAndSettle();
 
-        final saved = repository.items.values.singleWhere(
+        final saved = (await JsonFileTimelineRepository(file).listNewestFirst()).singleWhere(
           (item) =>
               item.parentId == subject.id &&
               item.text == entryCase.defaultText &&
@@ -266,7 +275,7 @@ void main() {
         await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
         await tester.pumpAndSettle();
 
-        final persisted = repository.items[saved.id]!;
+        final persisted = (await JsonFileTimelineRepository(file).findById(saved.id))!;
         expect(persisted.type, entryCase.type);
         expect(persisted.reminderKind, entryCase.reminderKind);
         if (entryCase.choice == 'reminder' ||
@@ -280,7 +289,7 @@ void main() {
         }
       }
 
-      final reminder = repository.items['entry-2']!;
+      final reminder = (await JsonFileTimelineRepository(file).findById('entry-2'))!;
       await tester.tap(find.byKey(Key('follow-up-actions-${reminder.id}')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('حذف').last);
@@ -288,12 +297,12 @@ void main() {
       expect(find.byKey(const Key('follow-up-delete-confirm')), findsOneWidget);
       await tester.tap(find.byKey(const Key('follow-up-delete-confirm')));
       await tester.pumpAndSettle();
-      expect(repository.items.containsKey(reminder.id), isFalse);
+      expect(await JsonFileTimelineRepository(file).findById(reminder.id), isNull);
       expect(find.text('رکورد حذف شد.'), findsOneWidget);
 
       await tester.tap(find.text('بازگردانی'));
       await tester.pumpAndSettle();
-      expect(repository.items.containsKey(reminder.id), isTrue);
+      expect(await JsonFileTimelineRepository(file).findById(reminder.id), isNotNull);
       expect(scheduler.cancelledIds, contains(reminder.id));
       // The reminder was scheduled once, then explicitly cleared during
       // editing. Undo restores the record without recreating its notification.
