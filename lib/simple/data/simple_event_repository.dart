@@ -92,25 +92,17 @@ class SimpleEntryDraft {
 }
 
 abstract interface class SimpleEventStore {
-  @override
   Future<List<SimpleEvent>> listEvents();
-  @override
   Future<SimpleEvent?> getEvent(String eventId);
-  @override
   Future<SimpleEvent> addEvent(String title);
-  @override
   Future<void> renameEvent(String eventId, String title);
-  @override
   Future<void> deleteEvent(String eventId);
-  @override
   Future<void> addEntry(String eventId, SimpleEntryDraft draft);
-  @override
   Future<void> updateEntry(
     String eventId,
     String entryId,
     SimpleEntryDraft draft,
   );
-  @override
   Future<void> deleteEntry(String eventId, String entryId);
 }
 
@@ -135,12 +127,14 @@ class SimpleEventRepository implements SimpleEventStore {
     return completer.future;
   }
 
+  @override
   Future<List<SimpleEvent>> listEvents() => _serialized(() async {
         final events = await _read();
         events.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
         return List<SimpleEvent>.unmodifiable(events);
       });
 
+  @override
   Future<SimpleEvent?> getEvent(String eventId) => _serialized(() async {
         for (final event in await _read()) {
           if (event.id == eventId) return event;
@@ -148,6 +142,7 @@ class SimpleEventRepository implements SimpleEventStore {
         return null;
       });
 
+  @override
   Future<SimpleEvent> addEvent(String title) {
     if (title.trim().isEmpty) {
       throw ArgumentError.value(title, 'title', 'must not be empty');
@@ -167,6 +162,7 @@ class SimpleEventRepository implements SimpleEventStore {
       });
   }
 
+  @override
   Future<void> renameEvent(String eventId, String title) {
     if (title.trim().isEmpty) {
       throw ArgumentError.value(title, 'title', 'must not be empty');
@@ -183,12 +179,14 @@ class SimpleEventRepository implements SimpleEventStore {
       });
   }
 
+  @override
   Future<void> deleteEvent(String eventId) => _serialized(() async {
         final events = await _read();
         events.removeWhere((event) => event.id == eventId);
         await _write(events);
       });
 
+  @override
   Future<void> addEntry(String eventId, SimpleEntryDraft draft) {
     if (draft.text.trim().isEmpty) {
       throw ArgumentError.value(draft.text, 'text', 'must not be empty');
@@ -213,6 +211,7 @@ class SimpleEventRepository implements SimpleEventStore {
       });
   }
 
+  @override
   Future<void> updateEntry(
     String eventId,
     String entryId,
@@ -246,6 +245,7 @@ class SimpleEventRepository implements SimpleEventStore {
       });
   }
 
+  @override
   Future<void> deleteEntry(String eventId, String entryId) =>
       _serialized(() async {
         final events = await _read();
