@@ -511,3 +511,24 @@ Schema clarification: current `JsonFileTimelineRepository.schemaVersion = 12`; h
 | Merge / publication | NOT AUTHORIZED | PR #339 open, Draft, unmerged; no merge/tag/release/publication. |
 
 These checks are exact-head evidence for the candidate above. A successful release-mode build is not production signing, device acceptance or release authorization.
+
+
+## Exact-head checkpoint — 2026-12-09 — live reconciliation on PR #339 head 67ce3c55a0f3f0dcb177a806490d2a25fa224a23
+
+| Gate | Exact-head result | Evidence / remaining work |
+|---|---|---|
+| Add-entry Follow-up route | IMPLEMENTED; current full-suite verification pending | Updated regression verifies chooser → Follow-up → editor → save/display/edit. |
+| Add Entry type coverage | IMPLEMENTED; current full-suite verification pending | Separate widget test covers note, follow-up, general reminder, medication reminder, call, event and idea; memory repository only. |
+| Persistent theme preference | IMPLEMENTED; current full-suite verification pending | App-wide light/dark/system preference, separate settings file, visible Persian selector; no schema migration. |
+| Flutter Analyze | PASS | CI `48245332747`, exact source SHA `67ce3c55a0f3f0dcb177a806490d2a25fa224a23`. |
+| Flutter full tests | RUNNING | CI `48245332747`; no count or PASS claim until completion. |
+| UI Evidence | PASS — ARTIFACT GENERATED AND VISUALLY SAMPLED | Run `48245332741`, artifact `16256695214`, 13 images. Full all-page/state/accessibility acceptance remains PARTIAL. |
+| Android build | PASS | Run `48245332820`; debug APK and release-mode candidate verified. |
+| Emulator smoke/recovery | PASS — CI EMULATOR ONLY | Job `148105153556`; physical device remains NOT RUN. |
+| Release readiness / draft / approval evidence | PASS — EVIDENCE ONLY | Jobs `148105923898`, `148105975737`, `148106025053`; release approval explicitly blocked by production signing. No tag or release mutation. |
+| Production signing | BLOCKED | Debug-key candidate only; Issue #185. |
+| Main required checks | BLOCKED / OWNER ADMIN | Issue #19; no platform-level enforcement claimed. |
+| Direct widget-to-file-backed integration | NOT PASS | Widget flow and JSON persistence tests are separate; A-06 remains open. |
+| Physical-device notifications/storage | NOT RUN | Owner/device gate A-16. |
+| Final UX acceptance | NOT ACCEPTED | Sampled 13 screenshots; comprehensive screen/state/accessibility review remains open. |
+| Merge / release / publication | NOT AUTHORIZED | PR #339 remains OPEN / DRAFT / UNMERGED; no tag, release or main write. |
