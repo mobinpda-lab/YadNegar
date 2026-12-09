@@ -289,5 +289,78 @@ void main() {
     expect(find.byIcon(Icons.access_time), findsOneWidget);
     expect(find.text('Iran Standard Time'), findsNothing);
   });
+  testWidgets('home shows the Bismillah heading and sorts Events by work date, title and creation date', (tester) async {
+    final store = _MemorySimpleEventStore();
+    store.events.addAll([
+      SimpleEvent(
+        id: 'alpha',
+        title: 'الف',
+        createdAt: DateTime(2026, 12, 9),
+        updatedAt: DateTime(2026, 12, 9),
+        entries: [
+          SimpleEntry(
+            id: 'alpha-entry',
+            text: 'قدیمی',
+            occurredAt: DateTime(2026, 12, 7),
+            createdAt: DateTime(2026, 12, 9),
+          ),
+        ],
+      ),
+      SimpleEvent(
+        id: 'beta',
+        title: 'ب',
+        createdAt: DateTime(2026, 12, 7),
+        updatedAt: DateTime(2026, 12, 8),
+        entries: [
+          SimpleEntry(
+            id: 'beta-entry',
+            text: 'جدید',
+            occurredAt: DateTime(2026, 12, 8),
+            createdAt: DateTime(2026, 12, 8),
+          ),
+        ],
+      ),
+      SimpleEvent(
+        id: 'gamma',
+        title: 'پ',
+        createdAt: DateTime(2026, 12, 8),
+        updatedAt: DateTime(2026, 12, 7),
+      ),
+    ]);
+
+    await tester.pumpWidget(SimpleYadNegarApp(repository: store));
+    await tester.pumpAndSettle();
+
+    expect(find.text('بسم الله الرحمن الرحیم'), findsOneWidget);
+    expect(tester.getTopLeft(find.text('بسم الله الرحمن الرحیم')).dy,
+        lessThan(tester.getTopLeft(find.byType(TextField)).dy));
+
+    void expectOrder(List<String> titles) {
+      final positions = titles.map((title) => tester.getTopLeft(find.text(title)).dy).toList();
+      for (var i = 1; i < positions.length; i++) {
+        expect(positions[i - 1], lessThan(positions[i]));
+      }
+    }
+
+    expectOrder(['ب', 'الف', 'پ']);
+
+    await tester.tap(find.textContaining('مرتب‌سازی:'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('عنوان · از اول به آخر'));
+    await tester.pumpAndSettle();
+    expectOrder(['الف', 'ب', 'پ']);
+
+    await tester.tap(find.textContaining('مرتب‌سازی:'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تاریخ ایجاد · از اول به آخر'));
+    await tester.pumpAndSettle();
+    expectOrder(['ب', 'پ', 'الف']);
+
+    await tester.tap(find.textContaining('مرتب‌سازی:'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تاریخ کار · از اول به آخر'));
+    await tester.pumpAndSettle();
+    expectOrder(['الف', 'ب', 'پ']);
+  });
 
 }
