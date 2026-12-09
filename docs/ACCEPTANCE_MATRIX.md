@@ -701,3 +701,14 @@ A-06 is still PARTIAL until the newly added direct widget-to-file test passes on
 | Release readiness evidence | PASS — candidate readiness only | Android run `48257645796`, release-readiness job successful. Candidate is still debug-key signed; production signing blocked. |
 | Release draft / approval evidence | RUNNING at last read | Remaining workflow jobs not yet complete; no tag, GitHub Release or publication. |
 | Full Flutter tests | RUNNING | CI run `48257645820` remains at Test; no current-head count. |
+
+ 
+## Final Android workflow result — 2026-12-09 — source/test SHA `d24b01ee3d9e29583ef1ceeec3bad518c2c71912`
+| Gate | Final status | Evidence |
+|---|---|---|
+| Android Build workflow | PASS | Run `48257645796`, conclusion SUCCESS. |
+| APK build / artifact verification | PASS | Debug and release-mode candidate artifacts uploaded. |
+| Emulator startup / storage recovery | PASS — CI emulator only | Job `android-smoke-recovery` SUCCESS. Physical-device acceptance remains NOT RUN. |
+| Release readiness / draft / approval evidence | PASS — evidence only | Jobs `release-readiness`, `release-draft`, `release-approval` SUCCESS. No tag/release/publication. |
+| Production signing | BLOCKED | Candidate APK is debug-key signed; Issue #185 remains open. |
+| Full Flutter tests | RUNNING | CI `48257645820` still at Test; do not claim current-head test count. |
