@@ -135,7 +135,7 @@ assert_store 1 2
 sleep 2
 tap_text "گزینه‌ها"
 tap_text "ویرایش"
-assert_text "عنوان کار"
+assert_text "ویرایش کار"
 tap_edit_field
 adb shell input keyevent 123
 for _ in $(seq 1 20); do adb shell input keyevent 67; done
