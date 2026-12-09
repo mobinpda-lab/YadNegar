@@ -142,12 +142,24 @@ void main() {
     await tester.drag(find.text('کار سمت چپ'), const Offset(-500, 0));
     await tester.pumpAndSettle();
     expect(find.text('پیگیری جدید'), findsOneWidget);
+    expect(find.byIcon(Icons.calendar_month_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.access_time), findsOneWidget);
+    expect(
+      tester.getCenter(find.byIcon(Icons.calendar_month_outlined)).dy,
+      closeTo(tester.getCenter(find.byIcon(Icons.access_time)).dy, 1),
+    );
     await tester.tap(find.text('ذخیره'));
     await tester.pumpAndSettle();
 
     await tester.drag(find.text('کار سمت راست'), const Offset(500, 0));
     await tester.pumpAndSettle();
     expect(find.text('پیگیری جدید'), findsOneWidget);
+    expect(find.byIcon(Icons.calendar_month_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.access_time), findsOneWidget);
+    expect(
+      tester.getCenter(find.byIcon(Icons.calendar_month_outlined)).dy,
+      closeTo(tester.getCenter(find.byIcon(Icons.access_time)).dy, 1),
+    );
     await tester.tap(find.text('ذخیره'));
     await tester.pumpAndSettle();
 
