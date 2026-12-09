@@ -106,6 +106,30 @@ void main() {
     expect(loaded.entries.map((entry) => entry.id).toSet(), hasLength(12));
   });
 
+
+  test('Event can be renamed and deleted', () async {
+    final event = await repository.addEvent('عنوان اولیه');
+    await repository.renameEvent(event.id, 'عنوان تازه');
+
+    expect((await repository.getEvent(event.id))!.title, 'عنوان تازه');
+
+    await repository.deleteEvent(event.id);
+    expect(await repository.getEvent(event.id), isNull);
+    expect(await repository.listEvents(), isEmpty);
+  });
+
+  test('Empty Event and Entry text is rejected', () async {
+    expect(() => repository.addEvent('   '), throwsArgumentError);
+    final event = await repository.addEvent('کار معتبر');
+    expect(
+      () => repository.addEntry(
+        event.id,
+        SimpleEntryDraft(text: '  ', occurredAt: DateTime(2026, 12, 9)),
+      ),
+      throwsArgumentError,
+    );
+  });
+
   test('Unsupported data is rejected without silently resetting it', () async {
     await repository.file.parent.create(recursive: true);
     await repository.file.writeAsString('{"schemaVersion":99,"events":[]}');
