@@ -1,6 +1,15 @@
 name: YadNegar UI Evidence
 
 on:
+  push:
+    branches: [canonical-development]
+    paths:
+      - 'lib/**'
+      - 'test/**'
+      - 'tool/ui_evidence/**'
+      - 'pubspec.yaml'
+      - '.github/workflows/ui-evidence.yml'
+      - '.github/workflows/android-build.yml'
   pull_request:
     branches: [main]
     paths:
