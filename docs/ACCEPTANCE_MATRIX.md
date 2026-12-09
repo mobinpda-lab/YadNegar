@@ -623,3 +623,20 @@ Reviewed the official product page, official changelog and publicly available An
 | Device acceptance | NOT RUN | Physical storage and real notification delivery/cancel/restart need owner device. |
 | Full UI/accessibility | PARTIAL | 15 screenshot evidence files; complete screen/state/accessibility and owner acceptance remain open. |
 | Merge/release | BLOCKED | PR #339 open/draft/unmerged with hold; no publication. |
+
+## Current acceptance checkpoint — 2026-12-09 — `b6fbc19d00175b5d137f045e4fa8da68db6dec97`
+
+| Gate | Result | Evidence / qualification |
+|---|---|---|
+| Known-good Flutter test baseline | PASS on prior code/test-equivalent SHA | Run `48251111143`, 293 tests passed on `1e0d30a36b94abf01f7c3be1fd5b20a8ccbe9468`. Fresh exact-head run `48253799891` was queued. |
+| Experimental widget-to-file test | NOT ACCEPTED | Runs `48252675193` and `48253161374`: 292 pass / 1 fail due pumpAndSettle timeout. Experiment reverted; no test weakened or removed from the original baseline. |
+| UI Add Entry flow | PASS at widget layer | Known-good seven-choice widget test restored to its previous in-memory test harness. |
+| Seven-type JSON persistence | PASS at repository/use-case layer | Separate integration test remains; production `main.dart` uses same canonical JSON repository. Direct widget-to-file test remains PARTIAL. |
+| UI Evidence | PASS | Run `48253161408`; artifact `16258379773`, 15 PNGs. |
+| Android build / emulator recovery | PASS on source SHA `989d70e...` | Debug and release-mode candidate verified; emulator startup/storage recovery passed. |
+| Production signing | BLOCKED | Readiness artifact `16259593207`; debug-key signed candidate; Issue #185 open. |
+| Theme setting | IMPLEMENTED | Persistent system/light/dark selector and tests exist. Broader settings acceptance partial. |
+| Required checks | BLOCKED | Main ruleset only, no required checks; Issue #19 open. |
+| Physical-device acceptance | NOT RUN | Owner device required for real notifications/storage/reboot. |
+| Full UX/accessibility | PARTIAL | 15 screenshot artifacts; complete screen/state/accessibility and owner acceptance remain open. |
+| Merge/release | BLOCKED | PR #339 open/draft/unmerged with hold; no publication. |

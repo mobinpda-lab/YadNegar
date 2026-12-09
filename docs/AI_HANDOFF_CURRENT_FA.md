@@ -1,4 +1,14 @@
 
+## Latest continuation handoff — 2026-12-09 — `b6fbc19d00175b5d137f045e4fa8da68db6dec97`
+
+- Widget Add Entry test restored to known-good in-memory UI harness. Experimental real JSON I/O in widget tests timed out at pumpAndSettle; commits/runs and failure evidence are in PR #339 comments. Do not reintroduce without a reliable real-async test harness.
+- Separate file-backed use-case integration test remains and covers all seven semantic types with fresh repository reconstruction, edit/delete/restore. Production main wiring uses the same canonical JSON repository. A-06 direct widget-to-file proof remains PARTIAL.
+- Fresh exact-head CI `48253799891` was QUEUED at last read; prior known-good source/test baseline SHA `1e0d30a36b94abf01f7c3be1fd5b20a8ccbe9468` passed 293 tests.
+- UI Evidence `48253161408` success, artifact `16258379773`, 15 PNGs.
+- Android source SHA `989d70e247cbdc41ed736f95d8e03954db107bba`: debug/release-candidate builds and emulator recovery pass; release readiness explicitly blocked by debug-key signing. Candidate SHA-256 `db6f37f11573d27debcb31fceb34b4ff915f0a4613f8e83916d216e025d34716`.
+- Theme preference exists and persists system/light/dark; broader Settings/A-26 remains partial. Main ruleset has no required checks (Issue #19); signing Issue #185 open; A-16 physical-device and DEF-014 provenance audit open.
+- PR #339 is sole open PR, draft, unmerged, hold. Product remains PARTIAL. No merge/tag/release.
+
 ## Latest continuation handoff — 2026-12-09 — source/test SHA `385c6ea6f1371f7c5c58e47c0d2f3637001d466c`
 
 - A-06 widget test uses `JsonFileTimelineRepository` via a test adapter that routes file I/O through `WidgetTester.runAsync`; no production architecture or schema changed.

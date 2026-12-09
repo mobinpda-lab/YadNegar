@@ -329,3 +329,11 @@ No merge, tag, release, signing mutation, or public publication was performed.
 - Latest UI Evidence `48252675224` succeeded with artifact `16259776911` (15 PNGs). Latest Android Build `48252675545` was still running at last read.
 - Prior candidate `1e0d30a36b94abf01f7c3be1fd5b20a8ccbe9468`: CI 293 tests passed; Android build and emulator startup/storage-recovery passed. Production release approval explicitly blocked by debug-key signing.
 - A-16 physical-device tests, A-19 required-check administration (Issue #19), A-20 production signing (Issue #185), A-26 full UX/accessibility and DEF-014 branch provenance remain open.
+
+## Live correction — 2026-12-09 — `b6fbc19d00175b5d137f045e4fa8da68db6dec97`
+
+- **DEF-ENTRY-INTEGRATION / A-06:** the attempted widget-to-production-file test was not reliable under Flutter fake-async. Exact runs `48252675193` and `48253161374` each reported 292 passed / 1 failed due to pumpAndSettle timeout in the experimental test. The experimental test code was reverted in `b6fbc19d00175b5d137f045e4fa8da68db6dec97` to the known-green UI widget harness. The separate JSON repository/use-case integration test remains intact for all seven semantic types and fresh repository reconstruction/edit/delete/restore. Production main.dart wiring uses the canonical JSON repository. Keep A-06 PARTIAL; do not claim a direct widget-to-file test.
+- **DEF-UI-SETTINGS / A-26:** previous claim that persistent theme selection was absent is superseded. TimelineToolsHub has a persisted system/light/dark selector via ThemeModePreference with unit/widget tests. Broader settings and full screen/state/accessibility review remain PARTIAL.
+- UI evidence `48253161408` PASS; artifact `16258379773`, 15 PNGs. Android `48252079511` PASS for build/candidate/emulator recovery on SHA `989d70e...`; release readiness blocks production signing, artifact `16259593207`.
+- Exact-head CI for restored test baseline `48253799891` was queued at last read. Earlier known-good baseline run `48251111143`: 293 passed.
+- A-16 device acceptance, A-19 required-check administration (Issue #19), A-20 production signing (Issue #185), A-26 full UX/accessibility and DEF-014 branch provenance remain open.
