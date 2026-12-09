@@ -691,3 +691,13 @@ A-06 is still PARTIAL until the newly added direct widget-to-file test passes on
 | A-26 full UX/accessibility | PARTIAL | Screenshot evidence is not full-screen, state, accessibility or owner acceptance. |
 | DEF-014 branch provenance | OPEN | Noncanonical branch audit remains separate. |
 | Merge / tag / release | BLOCKED / NOT AUTHORIZED | Preserve PR draft and hold; no merge, tag, release or publication. |
+
+ 
+## Android evidence update — 2026-12-09 — exact source/test SHA `d24b01ee3d9e29583ef1ceeec3bad518c2c71912`
+| Gate | Updated status | Evidence |
+|---|---|---|
+| APK build / artifact verification | PASS | Android run `48257645796`; build job successful; candidate artifact `16261907895`. |
+| Emulator startup / storage recovery | PASS — CI emulator only | Android run `48257645796`, job `android-smoke-recovery` completed successfully. Does not close physical-device A-16. |
+| Release readiness evidence | PASS — candidate readiness only | Android run `48257645796`, release-readiness job successful. Candidate is still debug-key signed; production signing blocked. |
+| Release draft / approval evidence | RUNNING at last read | Remaining workflow jobs not yet complete; no tag, GitHub Release or publication. |
+| Full Flutter tests | RUNNING | CI run `48257645820` remains at Test; no current-head count. |
