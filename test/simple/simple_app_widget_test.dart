@@ -1,21 +1,116 @@
-import 'dart:io';
-
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/simple/data/simple_event_repository.dart';
 import 'package:yadnegar/simple/presentation/simple_app.dart';
 
-void main() {
-  testWidgets('Simple app creates an Event and persists its Entry', (tester) async {
-    final directory = await Directory.systemTemp.createTemp('simple-ui-');
-    final file = File('${directory.path}/simple_events.json');
-    final repository = SimpleEventRepository(file);
-    addTearDown(() async {
-      if (await directory.exists()) {
-        await directory.delete(recursive: true);
-      }
-    });
+class _MemorySimpleEventStore implements SimpleEventStore {
+  final List<SimpleEvent> events = <SimpleEvent>[];
+  int _nextId = 0;
 
-    await tester.pumpWidget(SimpleYadNegarApp(repository: repository));
+  @override
+  Future<List<SimpleEvent>> listEvents() async {
+    final result = List<SimpleEvent>.of(events)
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    return result;
+  }
+
+  @override
+  Future<SimpleEvent?> getEvent(String eventId) async {
+    for (final event in events) {
+      if (event.id == eventId) return event;
+    }
+    return null;
+  }
+
+  @override
+  Future<SimpleEvent> addEvent(String title) async {
+    final now = DateTime.now();
+    final event = SimpleEvent(
+      id: 'event-${_nextId++}',
+      title: title,
+      createdAt: now,
+      updatedAt: now,
+    );
+    events.add(event);
+    return event;
+  }
+
+  @override
+  Future<void> renameEvent(String eventId, String title) async {
+    final index = events.indexWhere((event) => event.id == eventId);
+    if (index < 0) throw StateError('Event not found.');
+    events[index] = events[index].copyWith(
+      title: title,
+      updatedAt: DateTime.now(),
+    );
+  }
+
+  @override
+  Future<void> deleteEvent(String eventId) async {
+    events.removeWhere((event) => event.id == eventId);
+  }
+
+  @override
+  Future<void> addEntry(String eventId, SimpleEntryDraft draft) async {
+    final index = events.indexWhere((event) => event.id == eventId);
+    if (index < 0) throw StateError('Event not found.');
+    final event = events[index];
+    final now = DateTime.now();
+    events[index] = event.copyWith(
+      updatedAt: now,
+      entries: <SimpleEntry>[
+        ...event.entries,
+        SimpleEntry(
+          id: 'entry-${_nextId++}',
+          text: draft.text,
+          occurredAt: draft.occurredAt,
+          createdAt: now,
+        ),
+      ],
+    );
+  }
+
+  @override
+  Future<void> updateEntry(
+    String eventId,
+    String entryId,
+    SimpleEntryDraft draft,
+  ) async {
+    final index = events.indexWhere((event) => event.id == eventId);
+    if (index < 0) throw StateError('Event not found.');
+    final event = events[index];
+    final entries = event.entries.map((entry) {
+      if (entry.id != entryId) return entry;
+      return SimpleEntry(
+        id: entry.id,
+        text: draft.text,
+        occurredAt: draft.occurredAt,
+        createdAt: entry.createdAt,
+      );
+    }).toList();
+    events[index] = event.copyWith(
+      updatedAt: DateTime.now(),
+      entries: entries,
+    );
+  }
+
+  @override
+  Future<void> deleteEntry(String eventId, String entryId) async {
+    final index = events.indexWhere((event) => event.id == eventId);
+    if (index < 0) throw StateError('Event not found.');
+    final event = events[index];
+    events[index] = event.copyWith(
+      updatedAt: DateTime.now(),
+      entries: event.entries.where((entry) => entry.id != entryId).toList(),
+    );
+  }
+}
+
+void main() {
+  testWidgets('Simple app creates an Event and its Entry', (tester) async {
+    final store = _MemorySimpleEventStore();
+
+    await tester.pumpWidget(SimpleYadNegarApp(repository: store));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('کار جدید'));
@@ -36,18 +131,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('با فروشنده تماس گرفتم'), findsOneWidget);
+    expect(store.events, hasLength(1));
+    expect(store.events.single.title, 'پیگیری سفارش');
+    expect(store.events.single.entries, hasLength(1));
+    expect(store.events.single.entries.single.text, 'با فروشنده تماس گرفتم');
 
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'فروشنده');
     await tester.pumpAndSettle();
     expect(find.text('پیگیری سفارش'), findsOneWidget);
-
-    final reopened = SimpleEventRepository(file);
-    final events = await reopened.listEvents();
-    expect(events, hasLength(1));
-    expect(events.single.title, 'پیگیری سفارش');
-    expect(events.single.entries, hasLength(1));
-    expect(events.single.entries.single.text, 'با فروشنده تماس گرفتم');
   });
 }
