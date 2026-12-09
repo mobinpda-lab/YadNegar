@@ -1,6 +1,6 @@
 # یادنگار نسخه ساده — YadNegar Simple
 
-**وضعیت:** APPROVED SCOPE / IMPLEMENTATION NOT STARTED  
+**وضعیت:** APPROVED SCOPE / IMPLEMENTATION PARTIAL — EXACT-SHA VALIDATION PENDING  
 **مالک محصول:** مبین  
 **مخزن:** mobinpda-lab/YadNegar  
 **Issue:** #562  
