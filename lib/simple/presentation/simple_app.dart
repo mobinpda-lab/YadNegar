@@ -266,7 +266,7 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
               controller: _searchController,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: 'جست‌وجوی کار',
+                hintText: _selectedTab == 0 ? 'جست‌وجو در موضوعات' : 'جست‌وجو در تاریخچه',
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _searchController.text.isEmpty
                     ? null
@@ -278,34 +278,36 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Row(
-              children: [
-                const Spacer(),
-                PopupMenuButton<String>(
-                  tooltip: 'مرتب‌سازی',
-                  onSelected: _selectSort,
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'workDate:asc', child: Text('تاریخ کار · از اول به آخر')),
-                    PopupMenuItem(value: 'workDate:desc', child: Text('تاریخ کار · از آخر به اول')),
-                    PopupMenuItem(value: 'title:asc', child: Text('عنوان · از اول به آخر')),
-                    PopupMenuItem(value: 'title:desc', child: Text('عنوان · از آخر به اول')),
-                    PopupMenuItem(value: 'createdAt:asc', child: Text('تاریخ ایجاد · از اول به آخر')),
-                    PopupMenuItem(value: 'createdAt:desc', child: Text('تاریخ ایجاد · از آخر به اول')),
-                  ],
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.sort),
-                      const SizedBox(width: 6),
-                      Text('مرتب‌سازی: $_sortLabel'),
+          if (_selectedTab == 0) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Row(
+                children: [
+                  const Spacer(),
+                  PopupMenuButton<String>(
+                    tooltip: 'مرتب‌سازی',
+                    onSelected: _selectSort,
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(value: 'workDate:asc', child: Text('تاریخ کار · از اول به آخر')),
+                      PopupMenuItem(value: 'workDate:desc', child: Text('تاریخ کار · از آخر به اول')),
+                      PopupMenuItem(value: 'title:asc', child: Text('عنوان · از اول به آخر')),
+                      PopupMenuItem(value: 'title:desc', child: Text('عنوان · از آخر به اول')),
+                      PopupMenuItem(value: 'createdAt:asc', child: Text('تاریخ ایجاد · از اول به آخر')),
+                      PopupMenuItem(value: 'createdAt:desc', child: Text('تاریخ ایجاد · از آخر به اول')),
                     ],
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.sort),
+                        const SizedBox(width: 6),
+                        Text('مرتب‌سازی: $_sortLabel'),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
+          ],
           Expanded(
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
