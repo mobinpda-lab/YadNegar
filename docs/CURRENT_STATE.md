@@ -1528,3 +1528,15 @@ This section supersedes prior status snapshots for the current candidate. Earlie
 - UI Evidence `48257645803`: SUCCESS on same SHA.
 - CI `48257645820`: still IN PROGRESS at Test on same SHA at last read; no current-head test count/result claimed.
 - CI emulator recovery does not replace physical-device A-16 testing.
+
+
+## Owner-approved product variant — 2026-12-09 — YadNegar Simple / Issue #562
+
+- Owner decision D-026 approves a second, separately installable app target named **یادنگار نسخه ساده (YadNegar Simple)** inside this repository.
+- Product scope: Event + Entry only; per-Event chronological Entry history; Persian/Jalali date and 24-hour time; minimal search; TimeJot-referenced UI. No projects, taxonomy, people, reminders, medication, recurrence, checklists, attachments, calendar sync, dashboards or advanced reports.
+- The simple app must have its own Android applicationId, app label, app lifecycle, preferences and local data. Its local store is isolated from the full app. This is a narrow D-026 exception for a distinct app boundary, not permission to add a parallel store inside the full app.
+- The full YadNegar app, Issue #454, canonical TimelineItem/JsonFileTimelineRepository and all existing data/workflows remain unchanged.
+- Durable scope: `docs/product/YADNEGAR_SIMPLE_PRODUCT_BRIEF.md`; decision: D-026 in `docs/DECISION_LOG.md`; governance: Section 12 in `docs/CANONICAL_GOVERNANCE.md`; acceptance: A-27 in `docs/ACCEPTANCE_MATRIX.md`.
+- Issue #562: https://github.com/mobinpda-lab/YadNegar/issues/562
+- Development remains on `canonical-development` and through the sole official PR #339. No second branch/PR, no direct main write, no merge or release authorization.
+- Current status: SCOPE APPROVED; IMPLEMENTATION NOT STARTED. Next action: inspect Flutter package layout, Android Gradle/applicationId configuration, app bootstrap, persistence and UI reference assets; design a separate app target with isolated storage before coding.
