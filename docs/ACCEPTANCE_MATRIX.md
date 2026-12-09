@@ -574,3 +574,18 @@ These checks are exact-head evidence for the candidate above. A successful relea
 | Merge / release / publication | BLOCKED / NOT AUTHORIZED | PR #339 OPEN / DRAFT / UNMERGED with `orchestrator:hold`; no main write, merge, tag or release. |
 
 Source/test parent SHA: `ab99330ef08690205fa28577a905da3374a67944`. PR docs-only head: `14d55153ca66b80b3cc4c6ce9c98a145913e7717`. The Android workflow was still in progress at the last read; refresh its status before making any build claim.
+
+
+## TimeJot reference review — official sources and observed UI — 2026-12-09
+
+Reviewed the official product page, official changelog and publicly available Android screenshots. This is a UX reference review, not a requirement to copy TimeJot's feature set.
+
+- Official product page: https://timejot.app/
+- Official changelog: https://timejot.app/changelog/
+- Official Android download page: https://timejot.app/download/
+- Public UI screenshot reference: https://pbs.twimg.com/media/GMT-t5HW0AAW5Bv.jpg (timeline cards and bottom navigation); https://pbs.twimg.com/media/GX-tyDzXQAAXw0q.jpg (event editing modal); https://pbs.twimg.com/media/GX-tyFSW4AAz4rE.jpg (time picker).
+- Official product description emphasizes a minimal interface, light/dark themes, timeline entries with relative elapsed time, date-range/note search, reminders, categories and quick home-screen entry. The changelog confirms timeline filter chips, concise bottom sheets, entry counts, and predictive-back behavior in recent releases.
+- UI observations to adapt: compact event cards with strong title/date hierarchy; elapsed-time context adjacent to entries; one obvious primary add action; quick access to timeline/search/filter; short edit surfaces; bottom sheets with clear drag handle and bounded scrolling; consistent dark/light behavior.
+- Do NOT import TimeJot features that the owner explicitly excluded: attachments/photos and their picker/storage, Android calendar synchronization, single/range date mode, seconds precision, or any parallel data engine. Numeric variables, charts, widgets and automation are not automatically in YadNegar scope; they require separate product approval.
+- These references inform the A-26 review checklist; they do not prove YadNegar's UX acceptance. YadNegar still requires visual/behavioral inspection across every named screen, responsive sizes, empty/loading/error states, and accessibility.
+
