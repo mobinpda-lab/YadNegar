@@ -248,7 +248,6 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
         .toList()
       ..sort((a, b) => _compareEntriesNewestFirst(a.entry, b.entry));
     return Scaffold(
-      appBar: AppBar(title: const Text('یادنگار نسخه ساده')),
       body: Column(
         children: [
           Padding(
