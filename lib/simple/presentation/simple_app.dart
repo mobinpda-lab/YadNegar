@@ -349,46 +349,52 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                                         const _QuickAddEntrySwipeBackground(
                                       alignment: Alignment.centerRight,
                                     ),
-                                    child: ListTile(
-                                      contentPadding: const EdgeInsets.symmetric(
-                                        horizontal: 4,
-                                        vertical: 5,
-                                      ),
-                                      title: Text(
-                                        event.title,
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(fontWeight: FontWeight.w600),
-                                      ),
-                                      subtitle: Text(
-                                        latest == null
-                                            ? 'بدون پیگیری'
-                                            : '${_formatter.formatDateTime(latest.occurredAt)}  ·  ${_formatter.persianDigits('${event.entries.length}')} پیگیری',
-                                        style: Theme.of(context).textTheme.bodySmall,
-                                      ),
-                                      trailing: Row(
-                                        mainAxisSize: MainAxisSize.min,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 4),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.stretch,
                                         children: [
-                                          TextButton.icon(
-                                            key: ValueKey<String>('add-entry-${event.id}'),
-                                            onPressed: () => _quickAddEntry(event),
-                                            icon: const Icon(Icons.add_comment_outlined, size: 18),
-                                            label: const Text('Add entry'),
+                                          ListTile(
+                                            contentPadding: const EdgeInsets.symmetric(
+                                              horizontal: 4,
+                                              vertical: 2,
+                                            ),
+                                            title: Text(
+                                              event.title,
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(fontWeight: FontWeight.w600),
+                                            ),
+                                            subtitle: Text(
+                                              latest == null
+                                                  ? 'بدون پیگیری'
+                                                  : '${_formatter.formatDateTime(latest.occurredAt)}  ·  ${_formatter.persianDigits('${event.entries.length}')} پیگیری',
+                                              style: Theme.of(context).textTheme.bodySmall,
+                                            ),
+                                            trailing: PopupMenuButton<String>(
+                                              tooltip: 'گزینه‌ها',
+                                              onSelected: (value) {
+                                                if (value == 'edit') _editEvent(event);
+                                                if (value == 'delete') _deleteEvent(event);
+                                              },
+                                              itemBuilder: (_) => const [
+                                                PopupMenuItem(value: 'edit', child: Text('ویرایش')),
+                                                PopupMenuItem(value: 'delete', child: Text('حذف')),
+                                              ],
+                                            ),
+                                            onTap: () => _openEvent(event),
                                           ),
-                                          PopupMenuButton<String>(
-                                            tooltip: 'گزینه‌ها',
-                                            onSelected: (value) {
-                                              if (value == 'edit') _editEvent(event);
-                                              if (value == 'delete') _deleteEvent(event);
-                                            },
-                                            itemBuilder: (_) => const [
-                                              PopupMenuItem(value: 'edit', child: Text('ویرایش')),
-                                              PopupMenuItem(value: 'delete', child: Text('حذف')),
-                                            ],
+                                          Align(
+                                            alignment: AlignmentDirectional.centerStart,
+                                            child: TextButton.icon(
+                                              key: ValueKey<String>('add-entry-${event.id}'),
+                                              onPressed: () => _quickAddEntry(event),
+                                              icon: const Icon(Icons.add_comment_outlined, size: 18),
+                                              label: const Text('Add entry'),
+                                            ),
                                           ),
                                         ],
                                       ),
-                                      onTap: () => _openEvent(event),
                                     ),
                                   );
                                 },
