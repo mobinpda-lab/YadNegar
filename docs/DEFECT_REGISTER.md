@@ -275,3 +275,13 @@ Artifact UI Evidence `16090360069` روی head `87b0dee71e6dcc6eb35a1e826bf5a3cb
 - A-20 / Issue #185: production signing remains blocked pending owner-managed signing credentials; no secret values should be placed in chat or repository.
 - DEF-014: legacy noncanonical branch provenance/content audit remains incomplete; prior count of 217 noncanonical refs is a historical snapshot, not a current inventory. No bulk deletion.
 - Product remains PARTIAL. PR #339 remains OPEN / DRAFT / UNMERGED; no merge, tag, release, publication or main write.
+
+
+## Updated exact-head evidence — 2026-12-09 / PR head `8d36853a4778488ceb3d4dc92ae47f195c455cd2`
+- CI `48243579280`: Analyze PASS, **289 tests passed / 0 failed**, credential guard and dependency scan PASS.
+- Android `48243579243`: debug APK and release-mode candidate APK built; candidate artifact is 56.8 MB, SHA-256 `9a289162636ce68144018372028b8a179813ec001af2f7d721ddea0336eac76f`. It is debug-key signed; production signing remains BLOCKED (Issue #185).
+- Emulator smoke/recovery job `148099697439`: startup and recovery PASS, storage marker preserved, staging cleanup PASS. Do not describe this as physical-device validation.
+- Release readiness, release draft and release approval evidence jobs succeeded. Version `0.1.0+1` / tag `v0.1.0` are proposals only; no tag or release was created.
+- UI evidence artifact `16255621607` was generated successfully. Its newest screenshots have not yet been visually reviewed; previous sampled review does not close A-26.
+- Still open: A-06 direct widget-to-disk end-to-end test; A-16 physical-device notifications/storage; A-19 admin-required checks; A-20 production signing; A-26 complete screens/states/accessibility and persistent user theme/settings; DEF-014 noncanonical branch provenance audit.
+- PR #339 remains OPEN / DRAFT / UNMERGED. No main write, merge, tag, release or publication.
