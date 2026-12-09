@@ -245,6 +245,43 @@ void main() {
       // Simulate closing the UI and reopening the app's repository from disk.
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
+
+      final reopenedDiskRepository = JsonFileTimelineRepository(file);
+      final reopenedRepository = _WidgetAsyncFileRepository(
+        tester,
+        reopenedDiskRepository,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: TrackedSubjectDetail(
+              subject: subject,
+              loadFollowUps: LoadTimelineFollowUps(
+                repository: reopenedRepository,
+              ),
+              addFollowUp: AddTimelineFollowUp(
+                repository: reopenedRepository,
+                clock: () => now,
+                idGenerator: () => 'file-entry-${nextId++}',
+              ),
+              editTimelineItem: EditTimelineItem(
+                repository: reopenedRepository,
+              ),
+              deleteTimelineItem: DeleteTimelineItem(
+                repository: reopenedRepository,
+              ),
+              restoreTimelineItem: RestoreTimelineItem(
+                repository: reopenedRepository,
+              ),
+              reminderScheduler: scheduler,
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
       final afterRestart = (await tester.runAsync(
         () => JsonFileTimelineRepository(file).listNewestFirst(),
       ))!;
