@@ -42,6 +42,7 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
   String? _error;
   _SimpleEventSort _sort = _SimpleEventSort.workDate;
   bool _ascending = false;
+  int _selectedTab = 0;
 
   @override
   void initState() {
@@ -191,6 +192,32 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
     }
   }
 
+  Future<void> _editEntryForEvent(SimpleEvent event, SimpleEntry entry) async {
+    final draft = await _showEntryEditor(context, initial: entry);
+    if (!mounted || draft == null) return;
+    try {
+      await widget.repository.updateEntry(event.id, entry.id, draft);
+      await _load();
+    } catch (_) {
+      if (mounted) _showMessage('ویرایش پیگیری انجام نشد.');
+    }
+  }
+
+  Future<void> _deleteEntryForEvent(SimpleEvent event, SimpleEntry entry) async {
+    final confirmed = await _confirm(
+      context,
+      title: 'حذف پیگیری',
+      message: 'این پیگیری حذف شود؟',
+    );
+    if (!mounted || !confirmed) return;
+    try {
+      await widget.repository.deleteEntry(event.id, entry.id);
+      await _load();
+    } catch (_) {
+      if (mounted) _showMessage('حذف پیگیری انجام نشد.');
+    }
+  }
+
   Future<void> _openEvent(SimpleEvent event) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
@@ -210,6 +237,16 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
   @override
   Widget build(BuildContext context) {
     final events = _visibleEvents;
+    final historyEntries = _events
+        .expand((event) => event.entries.map((entry) => (event: event, entry: entry)))
+        .where((item) {
+          final query = _searchController.text.trim().toLowerCase();
+          return query.isEmpty ||
+              item.entry.text.toLowerCase().contains(query) ||
+              item.event.title.toLowerCase().contains(query);
+        })
+        .toList()
+      ..sort((a, b) => _compareEntriesNewestFirst(a.entry, b.entry));
     return Scaffold(
       appBar: AppBar(title: const Text('یادنگار نسخه ساده')),
       body: Column(
@@ -279,78 +316,149 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                         actionLabel: 'تلاش دوباره',
                         onAction: _load,
                       )
-                    : events.isEmpty
-                        ? _SimpleMessageState(
-                            message: _searchController.text.isEmpty
-                                ? 'هنوز کاری ثبت نشده است.'
-                                : 'موردی پیدا نشد.',
-                          )
-                        : ListView.separated(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
-                            itemCount: events.length,
-                            separatorBuilder: (_, __) => const Divider(height: 1),
-                            itemBuilder: (context, index) {
-                              final event = events[index];
-                              final latest = event.entries.isEmpty
-                                  ? null
-                                  : (event.entries.toList()
-                                        ..sort(_compareEntriesNewestFirst))
-                                      .first;
-                              return Dismissible(
-                                key: ValueKey<String>('simple-event-${event.id}'),
-                                direction: DismissDirection.horizontal,
-                                confirmDismiss: (_) async {
-                                  await _quickAddEntry(event);
-                                  return false;
+                    : _selectedTab == 0
+                        ? events.isEmpty
+                            ? _SimpleMessageState(
+                                message: _searchController.text.isEmpty
+                                    ? 'هنوز کاری ثبت نشده است.'
+                                    : 'موردی پیدا نشد.',
+                              )
+                            : ListView.separated(
+                                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                                itemCount: events.length,
+                                separatorBuilder: (_, __) => const Divider(height: 1),
+                                itemBuilder: (context, index) {
+                                  final event = events[index];
+                                  final latest = event.entries.isEmpty
+                                      ? null
+                                      : (event.entries.toList()
+                                            ..sort(_compareEntriesNewestFirst))
+                                          .first;
+                                  return Dismissible(
+                                    key: ValueKey<String>('simple-event-${event.id}'),
+                                    direction: DismissDirection.horizontal,
+                                    confirmDismiss: (_) async {
+                                      await _quickAddEntry(event);
+                                      return false;
+                                    },
+                                    background: const _QuickAddEntrySwipeBackground(
+                                      alignment: Alignment.centerLeft,
+                                    ),
+                                    secondaryBackground:
+                                        const _QuickAddEntrySwipeBackground(
+                                      alignment: Alignment.centerRight,
+                                    ),
+                                    child: ListTile(
+                                      contentPadding: const EdgeInsets.symmetric(
+                                        horizontal: 4,
+                                        vertical: 5,
+                                      ),
+                                      title: Text(
+                                        event.title,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(fontWeight: FontWeight.w600),
+                                      ),
+                                      subtitle: Text(
+                                        latest == null
+                                            ? 'بدون پیگیری'
+                                            : '${_formatter.formatDateTime(latest.occurredAt)}  ·  ${_formatter.persianDigits('${event.entries.length}')} پیگیری',
+                                        style: Theme.of(context).textTheme.bodySmall,
+                                      ),
+                                      trailing: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          TextButton.icon(
+                                            key: ValueKey<String>('add-entry-${event.id}'),
+                                            onPressed: () => _quickAddEntry(event),
+                                            icon: const Icon(Icons.add_comment_outlined, size: 18),
+                                            label: const Text('Add entry'),
+                                          ),
+                                          PopupMenuButton<String>(
+                                            tooltip: 'گزینه‌ها',
+                                            onSelected: (value) {
+                                              if (value == 'edit') _editEvent(event);
+                                              if (value == 'delete') _deleteEvent(event);
+                                            },
+                                            itemBuilder: (_) => const [
+                                              PopupMenuItem(value: 'edit', child: Text('ویرایش')),
+                                              PopupMenuItem(value: 'delete', child: Text('حذف')),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                      onTap: () => _openEvent(event),
+                                    ),
+                                  );
                                 },
-                                background: const _QuickAddEntrySwipeBackground(
-                                  alignment: Alignment.centerLeft,
-                                ),
-                                secondaryBackground:
-                                    const _QuickAddEntrySwipeBackground(
-                                  alignment: Alignment.centerRight,
-                                ),
-                                child: ListTile(
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 4,
-                                  vertical: 5,
-                                ),
-                                title: Text(
-                                  event.title,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontWeight: FontWeight.w600),
-                                ),
-                                subtitle: Text(
-                                  latest == null
-                                      ? 'بدون پیگیری'
-                                      : '${_formatter.formatDateTime(latest.occurredAt)}  ·  ${_formatter.persianDigits('${event.entries.length}')} پیگیری',
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                ),
-                                trailing: PopupMenuButton<String>(
-                                  tooltip: 'گزینه‌ها',
-                                  onSelected: (value) {
-                                    if (value == 'edit') _editEvent(event);
-                                    if (value == 'delete') _deleteEvent(event);
-                                  },
-                                  itemBuilder: (_) => const [
-                                    PopupMenuItem(value: 'edit', child: Text('ویرایش')),
-                                    PopupMenuItem(value: 'delete', child: Text('حذف')),
-                                  ],
-                                ),
-                                onTap: () => _openEvent(event),
-                                ),
-                              );
-                            },
-                          ),
+                              )
+                        : historyEntries.isEmpty
+                            ? _SimpleMessageState(
+                                message: _searchController.text.isEmpty
+                                    ? 'هنوز پیگیری‌ای ثبت نشده است.'
+                                    : 'موردی پیدا نشد.',
+                              )
+                            : ListView.separated(
+                                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                                itemCount: historyEntries.length,
+                                separatorBuilder: (_, __) => const Divider(height: 1),
+                                itemBuilder: (context, index) {
+                                  final item = historyEntries[index];
+                                  return ListTile(
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 5,
+                                    ),
+                                    title: Text(item.entry.text),
+                                    subtitle: Text(
+                                      '${item.event.title}  ·  ${_formatter.formatDateTime(item.entry.occurredAt)}',
+                                      style: Theme.of(context).textTheme.bodySmall,
+                                    ),
+                                    trailing: PopupMenuButton<String>(
+                                      tooltip: 'گزینه‌های پیگیری',
+                                      onSelected: (value) {
+                                        if (value == 'edit') {
+                                          _editEntryForEvent(item.event, item.entry);
+                                        }
+                                        if (value == 'delete') {
+                                          _deleteEntryForEvent(item.event, item.entry);
+                                        }
+                                      },
+                                      itemBuilder: (_) => const [
+                                        PopupMenuItem(value: 'edit', child: Text('ویرایش')),
+                                        PopupMenuItem(value: 'delete', child: Text('حذف')),
+                                      ],
+                                    ),
+                                    onTap: () => _openEvent(item.event),
+                                  );
+                                },
+                              ),
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _addEvent,
-        icon: const Icon(Icons.add),
-        label: const Text('کار جدید'),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedTab,
+        onDestinationSelected: (index) => setState(() => _selectedTab = index),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.topic_outlined),
+            selectedIcon: Icon(Icons.topic),
+            label: 'موضوعات',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.history),
+            selectedIcon: Icon(Icons.history_toggle_off),
+            label: 'تاریخچه',
+          ),
+        ],
       ),
+      floatingActionButton: _selectedTab == 0
+          ? FloatingActionButton.extended(
+              onPressed: _addEvent,
+              icon: const Icon(Icons.add),
+              label: const Text('کار جدید'),
+            )
+          : null,
     );
   }
 }
