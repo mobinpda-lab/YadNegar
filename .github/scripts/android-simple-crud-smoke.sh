@@ -38,7 +38,7 @@ for node in matches:
             y=(nums[1]+nums[3])//2
             nav=[n for n in root.iter("node") if n.attrib.get("resource-id")=="android:id/navigationBarBackground"]
             if nav:
-                nav_nums=list(map(int,re.findall(r"\\d+",nav[0].attrib.get("bounds",""))))
+                nav_nums=list(map(int,re.findall(r"\d+",nav[0].attrib.get("bounds",""))))
                 if y >= nav_nums[1]:
                     raise SystemExit(f"Tap target {wanted!r} overlaps Android navigation area: y={y}, top={nav_nums[1]}")
             print(x, y)
