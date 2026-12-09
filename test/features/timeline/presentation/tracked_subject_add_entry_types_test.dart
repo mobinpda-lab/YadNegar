@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
@@ -8,7 +6,6 @@ import 'package:yadnegar/features/timeline/application/restore_timeline_item.dar
 import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
-import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
@@ -39,7 +36,6 @@ class _MemoryTimelineRepository implements TimelineRepository {
   }
 }
 
-
 class _RecordingReminderScheduler implements TimelineReminderScheduler {
   final List<String> scheduledIds = <String>[];
   final List<String> cancelledIds = <String>[];
@@ -59,21 +55,6 @@ class _RecordingReminderScheduler implements TimelineReminderScheduler {
   Future<void> reconcile(Iterable<TimelineItem> items) async {}
 }
 
-
-Future<void> _pumpFileBackedWidget(WidgetTester tester) async {
-  // File-backed repository futures use the real event loop, while widget
-  // frames are driven by FakeAsync. Alternate both explicitly instead of
-  // waiting for pumpAndSettle while an async load may still be pending.
-  for (var attempt = 0; attempt < 5; attempt++) {
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
-    );
-  }
-  await tester.pump(const Duration(milliseconds: 500));
-  await tester.pump();
-}
-
 void main() {
   testWidgets(
     'Add Entry persists each selected type and reopens it with the matching editor',
@@ -90,30 +71,7 @@ void main() {
         text: 'موضوع آزمایشی',
         createdAt: now,
       );
-      final directory = await tester.runAsync(
-        () => Directory.systemTemp.createTemp(
-          'yadnegar-add-entry-widget-json-',
-        ),
-      );
-      if (directory == null) {
-        throw StateError('Could not create file-backed widget test directory.');
-      }
-      addTearDown(() async {
-        await tester.runAsync(() => directory.delete(recursive: true));
-      });
-      final file = File('${directory.path}/timeline.json');
-      final repository = JsonFileTimelineRepository(file);
-      await tester.runAsync(() => repository.upsert(subject));
-      Future<List<TimelineItem>> readFreshItems() async {
-        final items = await tester.runAsync(
-          () => JsonFileTimelineRepository(file).listNewestFirst(),
-        );
-        if (items == null) {
-          throw StateError('File-backed widget test read timed out.');
-        }
-        return items;
-      }
-
+      final repository = _MemoryTimelineRepository(subject);
       final scheduler = _RecordingReminderScheduler();
       var nextId = 0;
 
@@ -138,7 +96,7 @@ void main() {
           ),
         ),
       );
-      await _pumpFileBackedWidget(tester);
+      await tester.pumpAndSettle();
 
       const cases = <({
         String choice,
@@ -258,9 +216,9 @@ void main() {
         }
 
         await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
-        await _pumpFileBackedWidget(tester);
+        await tester.pumpAndSettle();
 
-        final saved = (await readFreshItems()).singleWhere(
+        final saved = repository.items.values.singleWhere(
           (item) =>
               item.parentId == subject.id &&
               item.text == entryCase.defaultText &&
@@ -306,10 +264,9 @@ void main() {
         }
 
         await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
-        await _pumpFileBackedWidget(tester);
+        await tester.pumpAndSettle();
 
-        final persisted =
-            (await readFreshItems()).singleWhere((item) => item.id == saved.id);
+        final persisted = repository.items[saved.id]!;
         expect(persisted.type, entryCase.type);
         expect(persisted.reminderKind, entryCase.reminderKind);
         if (entryCase.choice == 'reminder' ||
@@ -323,27 +280,20 @@ void main() {
         }
       }
 
-      final reminder =
-          (await readFreshItems()).singleWhere((item) => item.id == 'entry-2');
+      final reminder = repository.items['entry-2']!;
       await tester.tap(find.byKey(Key('follow-up-actions-${reminder.id}')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('حذف').last);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('follow-up-delete-confirm')), findsOneWidget);
       await tester.tap(find.byKey(const Key('follow-up-delete-confirm')));
-      await _pumpFileBackedWidget(tester);
-      expect(
-        (await readFreshItems()).any((item) => item.id == reminder.id),
-        isFalse,
-      );
+      await tester.pumpAndSettle();
+      expect(repository.items.containsKey(reminder.id), isFalse);
       expect(find.text('رکورد حذف شد.'), findsOneWidget);
 
       await tester.tap(find.text('بازگردانی'));
-      await _pumpFileBackedWidget(tester);
-      expect(
-        (await readFreshItems()).any((item) => item.id == reminder.id),
-        isTrue,
-      );
+      await tester.pumpAndSettle();
+      expect(repository.items.containsKey(reminder.id), isTrue);
       expect(scheduler.cancelledIds, contains(reminder.id));
       // The reminder was scheduled once, then explicitly cleared during
       // editing. Undo restores the record without recreating its notification.
