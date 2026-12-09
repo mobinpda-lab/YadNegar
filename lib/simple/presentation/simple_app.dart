@@ -476,35 +476,62 @@ class _SimpleMessageState extends StatelessWidget {
 Future<String?> _showEventTitleDialog(
   BuildContext context, {
   String initial = '',
-}) async {
-  final controller = TextEditingController(text: initial);
-  try {
-    return await showDialog<String>(
+}) =>
+    showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(initial.isEmpty ? 'کار جدید' : 'ویرایش کار'),
+      builder: (_) => _SimpleEventTitleDialog(initial: initial),
+    );
+
+class _SimpleEventTitleDialog extends StatefulWidget {
+  const _SimpleEventTitleDialog({required this.initial});
+
+  final String initial;
+
+  @override
+  State<_SimpleEventTitleDialog> createState() =>
+      _SimpleEventTitleDialogState();
+}
+
+class _SimpleEventTitleDialogState extends State<_SimpleEventTitleDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initial);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    Navigator.of(context).pop(_controller.text.trim());
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: Text(widget.initial.isEmpty ? 'کار جدید' : 'ویرایش کار'),
         content: TextField(
-          controller: controller,
+          controller: _controller,
           autofocus: true,
           textCapitalization: TextCapitalization.sentences,
           decoration: const InputDecoration(hintText: 'عنوان کار'),
-          onSubmitted: (value) => Navigator.of(dialogContext).pop(value.trim()),
+          onSubmitted: (_) => _submit(),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
+            onPressed: () => Navigator.of(context).pop(),
             child: const Text('لغو'),
           ),
           FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(controller.text.trim()),
+            onPressed: _submit,
             child: const Text('ذخیره'),
           ),
         ],
-      ),
-    );
-  } finally {
-    controller.dispose();
-  }
+      );
 }
 
 Future<SimpleEntryDraft?> _showEntryEditor(
