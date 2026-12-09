@@ -1540,3 +1540,16 @@ This section supersedes prior status snapshots for the current candidate. Earlie
 - Issue #562: https://github.com/mobinpda-lab/YadNegar/issues/562
 - Development remains on `canonical-development` and through the sole official PR #339. No second branch/PR, no direct main write, no merge or release authorization.
 - Current status: SCOPE APPROVED; IMPLEMENTATION NOT STARTED. Next action: inspect Flutter package layout, Android Gradle/applicationId configuration, app bootstrap, persistence and UI reference assets; design a separate app target with isolated storage before coding.
+
+
+## YadNegar Simple technical audit — canonical PR head `616a7f5ab50d0bc2108c8a25f9482759b4cd44be` — 2026-12-09
+
+- Current Android app ID: `com.mobinpda.lab.yadnegar`; Android configuration is currently one Flutter target (`:app`) and one entry point (`lib/main.dart`).
+- Full-app bootstrap initializes notifications, widget integration, backup/export and the canonical `JsonFileTimelineRepository` at `timeline.json` in the app support directory.
+- Shared Vazirmatn theme/font assets and Persian Jalali date/time pickers already exist. These are candidate neutral utilities for reuse after dependency review.
+- Do not import the full app's TimelineItem/repository, notification scheduler, widget, backup or export runtime into Simple.
+- The existing Android manifest declares full-app widgets and notification receivers. The Simple target must not inherit/activate those app-specific behaviors.
+- Architecture direction: distinct Android flavor/applicationId and app label; dedicated Simple Flutter entry point; isolated local JSON storage in the Simple application's private support directory; full app remains the default target.
+- Next action: inspect picker/formatter dependencies and Android manifest merging, then implement the flavor/entry point and minimal Event/Entry vertical slice. Extend CI to build and verify both APKs and test side-by-side installation.
+- PR #339 remains OPEN / DRAFT / UNMERGED; current canonical HEAD at this audit is `616a7f5ab50d0bc2108c8a25f9482759b4cd44be`. No merge, tag or release.
+- Status: scope and architecture direction APPROVED; implementation NOT STARTED; A-27 NOT STARTED.
