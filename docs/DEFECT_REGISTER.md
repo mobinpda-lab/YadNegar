@@ -262,3 +262,16 @@ Artifact UI Evidence `16090360069` روی head `87b0dee71e6dcc6eb35a1e826bf5a3cb
 - Production release: BLOCKED — release approval artifact `16221465792` explicitly says `approval_state=blocked-production-signing`; debug-key candidate is not production-signed; no mutation performed.
 - A-06: PARTIAL — widget UI contract and file-backed JSON persistence contract pass separately. Direct widget-to-production-file repository integration is still unproven; prior widget file-I/O attempt timed out during initial pump and was reverted.
 - Remaining: A-16 physical-device notification/reboot/restore, A-19 required checks/branch protection owner verification, A-20 production signing, A-26 dark/narrow/accessibility/full screens and dedicated Settings/preferences, DEF-014 branch provenance audit, Owner UX acceptance.
+
+
+## Live blocker reconciliation — 2026-12-09 / source-test SHA `6671172b701ac5a96110eb98fb4745d9b866ddcc`
+- Quality is verified on this SHA: CI `48243092709`, Analyze PASS, 289 tests passed / 0 failed; dependency/security and credential checks passed.
+- UI Evidence is verified on this SHA: run `48243092744`, artifact `16255242611`, 13 PNGs. Sampled current screenshots show consistent Vazirmatn/RTL and light/dark surfaces; the former heavy FAB rim is not visible in the sampled captures. Full A-26 is not closed.
+- Android Build `48243092737` was still running at this reconciliation; no APK/emulator pass is claimed for this SHA.
+- DEF-UI-SETTINGS / A-26: dedicated persistent user-selectable theme/settings remains absent; complete screen-family, empty/loading/error and accessibility acceptance remains open. Existing More sheet already provides project management, plain backup, encrypted backup/restore and Tools; do not duplicate these.
+- DEF-ENTRY-INTEGRATION / A-06: production `main.dart` wires the same `JsonFileTimelineRepository` into the Add Entry UI use cases. Seven-choice widget coverage and seven-type JSON reconstruction coverage pass separately; direct widget-to-file-backed automated integration remains unproven. Do not weaken tests or create a second store.
+- A-16 / Issue #224 and #451: scheduler reconciliation and automated lifecycle/reminder tests exist; physical-device permission, actual notification delivery, reboot/restart and restore acceptance remain owner-device tasks.
+- A-19 / Issue #19: required status checks are not platform-enforced; owner/admin ruleset action required.
+- A-20 / Issue #185: production signing remains blocked pending owner-managed signing credentials; no secret values should be placed in chat or repository.
+- DEF-014: legacy noncanonical branch provenance/content audit remains incomplete; prior count of 217 noncanonical refs is a historical snapshot, not a current inventory. No bulk deletion.
+- Product remains PARTIAL. PR #339 remains OPEN / DRAFT / UNMERGED; no merge, tag, release, publication or main write.
