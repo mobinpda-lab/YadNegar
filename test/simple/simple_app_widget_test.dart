@@ -218,7 +218,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('پیگیری اصلاح‌شده'), findsOneWidget);
 
-    await tester.tap(find.byType(PopupMenuButton<String>).first);
+    final renamedEventRow = find.ancestor(
+      of: find.text('عنوان اصلاح‌شده'),
+      matching: find.byType(ListTile),
+    ).first;
+    await tester.tap(
+      find.descendant(
+        of: renamedEventRow,
+        matching: find.byType(PopupMenuButton<String>),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('حذف').last);
     await tester.pumpAndSettle();
