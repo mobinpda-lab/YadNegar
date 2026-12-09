@@ -218,13 +218,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('پیگیری اصلاح‌شده'), findsOneWidget);
 
-    final renamedEventRow = find.ancestor(
-      of: find.text('عنوان اصلاح‌شده'),
+    final entryRow = find.ancestor(
+      of: find.text('پیگیری اصلاح‌شده'),
       matching: find.byType(ListTile),
     ).first;
     await tester.tap(
       find.descendant(
-        of: renamedEventRow,
+        of: entryRow,
         matching: find.byType(PopupMenuButton<String>),
       ),
     );
