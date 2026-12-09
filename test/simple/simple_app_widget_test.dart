@@ -249,4 +249,45 @@ void main() {
     expect(store.events, isEmpty);
   });
 
+
+  testWidgets('Entry history is newest-first and edit opens saved Jalali date and 24-hour time', (tester) async {
+    final store = _MemorySimpleEventStore();
+    final event = await store.addEvent('تاریخچه قرارداد');
+    await store.addEntry(
+      event.id,
+      SimpleEntryDraft(
+        text: 'پیگیری قدیمی‌تر',
+        occurredAt: DateTime(2026, 12, 8, 8, 5),
+      ),
+    );
+    await store.addEntry(
+      event.id,
+      SimpleEntryDraft(
+        text: 'پیگیری جدیدتر',
+        occurredAt: DateTime(2026, 12, 9, 9, 15),
+      ),
+    );
+
+    await tester.pumpWidget(SimpleYadNegarApp(repository: store));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تاریخچه قرارداد'));
+    await tester.pumpAndSettle();
+
+    final newerY = tester.getTopLeft(find.text('پیگیری جدیدتر')).dy;
+    final olderY = tester.getTopLeft(find.text('پیگیری قدیمی‌تر')).dy;
+    expect(newerY, lessThan(olderY));
+
+    await tester.tap(find.byType(PopupMenuButton<String>).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('ویرایش پیگیری'), findsOneWidget);
+    expect(find.text('۱۴۰۵/۰۹/۱۸'), findsOneWidget);
+    expect(find.text('۰۹:۱۵'), findsOneWidget);
+    expect(find.byIcon(Icons.calendar_month_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.access_time), findsOneWidget);
+    expect(find.text('Iran Standard Time'), findsNothing);
+  });
+
 }
