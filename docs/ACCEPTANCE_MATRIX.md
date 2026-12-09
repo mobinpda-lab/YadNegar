@@ -712,3 +712,14 @@ A-06 is still PARTIAL until the newly added direct widget-to-file test passes on
 | Release readiness / draft / approval evidence | PASS — evidence only | Jobs `release-readiness`, `release-draft`, `release-approval` SUCCESS. No tag/release/publication. |
 | Production signing | BLOCKED | Candidate APK is debug-key signed; Issue #185 remains open. |
 | Full Flutter tests | RUNNING | CI `48257645820` still at Test; do not claim current-head test count. |
+
+
+## YadNegar Simple acceptance addendum — D-026 / Issue #562
+
+The following acceptance gate applies only to the separately installable **یادنگار نسخه ساده** app target. It does not replace or reduce any acceptance requirement for the full YadNegar application.
+
+| ID | Gate | Acceptance evidence required | Current status | Evidence / next action |
+|---|---|---|---|---|
+| A-27 | YadNegar Simple standalone app | Separate applicationId/app label; isolated local data/preferences; Event + Entry CRUD; Jalali date and 24-hour time; chronological per-Event history; simple search; TimeJot-referenced UI; side-by-side install with full YadNegar; exact-SHA tests, Android build and APK verification | NOT STARTED | Scope approved in D-026, product brief and Issue #562. First inspect repository structure and current Android/Flutter entry points; then implement on canonical-development. Existing full-app Issue #454 and its data/flows must remain unchanged. |
+
+A-27 is not PASS until the full YadNegar app and YadNegar Simple both build and install side-by-side, their local data remains isolated across restart, all Event/Entry acceptance tests pass, and UI evidence is reviewed on the exact candidate SHA.
