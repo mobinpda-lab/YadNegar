@@ -1410,8 +1410,15 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final emptyStore = _MemorySimpleEventStore(<SimpleEvent>[]);
-    await tester.pumpWidget(SimpleYadNegarApp(repository: emptyStore));
+    final store = _MemorySimpleEventStore([
+      SimpleEvent(
+        id: 'simple-event-form',
+        title: 'موضوع نمونه',
+        createdAt: DateTime(2026, 8, 28, 9),
+        updatedAt: DateTime(2026, 8, 28, 9),
+      ),
+    ]);
+    await tester.pumpWidget(SimpleYadNegarApp(repository: store));
     await tester.pumpAndSettle();
     await tester.tap(find.text('کار جدید'));
     await tester.pumpAndSettle();
@@ -1426,7 +1433,6 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    final event = await emptyStore.addEvent('موضوع نمونه');
     await tester.tap(find.text('موضوع نمونه'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('ثبت پیگیری'));
