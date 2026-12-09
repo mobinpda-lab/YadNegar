@@ -299,6 +299,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('تماس انجام شد'), findsOneWidget);
     expect(find.textContaining('موضوع نمونه'), findsOneWidget);
+    expect(find.textContaining('مرتب‌سازی:'), findsNothing);
+    expect(find.text('جست‌وجو در تاریخچه'), findsOneWidget);
   });
 
   testWidgets('Entry history is newest-first and edit opens saved Jalali date and 24-hour time', (tester) async {
