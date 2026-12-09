@@ -331,7 +331,7 @@ void main() {
     expect(find.text('Add entry'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.byKey(const ValueKey<String>('add-entry-${store.events.last.id}')));
+    await tester.tap(find.byKey(ValueKey<String>('add-entry-${store.events.last.id}')));
     await tester.pumpAndSettle();
     expect(find.text('پیگیری جدید'), findsOneWidget);
     await tester.enterText(find.byType(TextField).last, 'پیگیری موضوع دوم');
