@@ -550,6 +550,7 @@ class _SimpleEntryEditorSheetState extends State<_SimpleEntryEditorSheet> {
               autofocus: true,
               minLines: 3,
               maxLines: 5,
+              onChanged: (_) => setState(() {}),
               decoration: const InputDecoration(
                 hintText: 'متن پیگیری را بنویسید',
                 alignLabelWithHint: true,
