@@ -837,7 +837,9 @@ class _SimpleEntryEditorSheetState extends State<_SimpleEntryEditorSheet> {
           20,
           16,
           20,
-          MediaQuery.viewInsetsOf(context).bottom + 20,
+          MediaQuery.viewInsetsOf(context).bottom +
+              MediaQuery.paddingOf(context).bottom +
+              20,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
