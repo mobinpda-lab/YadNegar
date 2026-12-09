@@ -285,3 +285,15 @@ Artifact UI Evidence `16090360069` روی head `87b0dee71e6dcc6eb35a1e826bf5a3cb
 - UI evidence artifact `16255621607` was generated successfully. Its newest screenshots have not yet been visually reviewed; previous sampled review does not close A-26.
 - Still open: A-06 direct widget-to-disk end-to-end test; A-16 physical-device notifications/storage; A-19 admin-required checks; A-20 production signing; A-26 complete screens/states/accessibility and persistent user theme/settings; DEF-014 noncanonical branch provenance audit.
 - PR #339 remains OPEN / DRAFT / UNMERGED. No main write, merge, tag, release or publication.
+
+
+## Live checkpoint — 2026-12-09 — live reconciliation on PR #339 head 67ce3c55a0f3f0dcb177a806490d2a25fa224a23
+
+- Current PR head is `67ce3c55a0f3f0dcb177a806490d2a25fa224a23`. PR #339 is OPEN / DRAFT / UNMERGED; main SHA remains `bc97f20525d56dfadd5bb17914b728c11d3fdc30`.
+- Theme preference is implemented app-wide with a Persian selector and tests; current exact-head full CI is still running, so do not mark it verified until run `48245332747` completes.
+- Add-entry chooser regression and seven-type Add Entry coverage are present. The seven-type widget test uses an in-memory repository; direct widget-to-JSON-file integration remains open (A-06).
+- UI Evidence `48245332741` succeeded; artifact `16256695214` contains 13 screenshots and has been visually sampled. It does not close full UI/accessibility acceptance (A-26).
+- Android run `48245332820` completed all jobs successfully, including emulator startup/recovery, release-readiness, release-draft and release-approval evidence. Emulator job `148105153556` is CI-only, not a physical-device test.
+- Release candidate is debug-key signed: APK SHA-256 `9f98b9c4c8891f2abfc06b313fd99c3d992e2f516c154f409cccf847ce48f764`; production signing blocked (A-20 / Issue #185). Approval evidence job `148106025053` reports `blocked-production-signing`; no tag, release or other mutation occurred.
+- A-19 remains open because required checks are not platform-enforced and Ruleset write access is unavailable. A-16 physical-device notification/storage acceptance remains open. DEF-014 noncanonical branch provenance audit remains incomplete.
+- Product status remains PARTIAL. No merge, tag, release, publication or main write.
