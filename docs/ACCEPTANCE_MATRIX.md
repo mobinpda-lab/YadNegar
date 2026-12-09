@@ -495,3 +495,19 @@ Direct Add Entry widget-to-production-JSON integration remains PARTIAL: the seve
 | Owner UX acceptance / merge | NEEDS OWNER APPROVAL | PR #339 remains Draft/open/unmerged; no merge, tag or publication. |
 
 Schema clarification: current `JsonFileTimelineRepository.schemaVersion = 12`; historical “v11 current” entries are superseded. v11 introduced medication history; v12 added general-reminder persistence. This checkpoint made no schema migration.
+
+
+## Exact candidate CI + Android evidence — 2026-12-09 / PR head `8d36853a4778488ceb3d4dc92ae47f195c455cd2`
+| Gate | Result | Evidence |
+|---|---|---|
+| Flutter Analyze + tests | PASS | CI `48243579280`, job `148096394827`; Analyze PASS; **289 passed / 0 failed**; credential and dependency checks passed. |
+| UI capture | PASS — ARTIFACT GENERATED | `48243579220`, artifact `16255621607` (399,940 bytes). New artifact visual review remains pending; earlier 13-image sample is historical. |
+| Android debug APK | PASS | Android run `48243579243`, job `148096394626`; artifact `16256036567`. |
+| Android release-mode candidate APK | PASS — NOT PRODUCTION SIGNED | Artifact `16255772467`; 56.8 MB; SHA-256 `9a289162636ce68144018372028b8a179813ec001af2f7d721ddea0336eac76f`. Uses debug key; production signing blocked. |
+| Emulator startup/recovery/storage smoke | PASS — CI EMULATOR ONLY | Job `148099697439`: startup/recovery passed; storage marker preserved; staging cleanup passed. Physical device not tested. |
+| Release readiness evidence | PASS | Job `148100480388`. |
+| Release draft / approval evidence | PASS — PROPOSAL ONLY | Jobs `148100568134` / `148100674264`; proposed version `0.1.0+1`, proposed tag `v0.1.0`; no tag or release created. |
+| Owner production signing | BLOCKED | Release log explicitly states debug-key candidate / production signing blocked; Issue #185. |
+| Merge / publication | NOT AUTHORIZED | PR #339 open, Draft, unmerged; no merge/tag/release/publication. |
+
+These checks are exact-head evidence for the candidate above. A successful release-mode build is not production signing, device acceptance or release authorization.
