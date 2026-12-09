@@ -8,7 +8,7 @@ import 'package:yadnegar/theme/app_theme.dart';
 class SimpleYadNegarApp extends StatelessWidget {
   const SimpleYadNegarApp({super.key, required this.repository});
 
-  final SimpleEventRepository repository;
+  final SimpleEventStore repository;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -28,7 +28,7 @@ class SimpleYadNegarApp extends StatelessWidget {
 class SimpleEventsScreen extends StatefulWidget {
   const SimpleEventsScreen({super.key, required this.repository});
 
-  final SimpleEventRepository repository;
+  final SimpleEventStore repository;
 
   @override
   State<SimpleEventsScreen> createState() => _SimpleEventsScreenState();
@@ -247,7 +247,7 @@ class SimpleEventDetailScreen extends StatefulWidget {
     required this.eventId,
   });
 
-  final SimpleEventRepository repository;
+  final SimpleEventStore repository;
   final String eventId;
 
   @override
