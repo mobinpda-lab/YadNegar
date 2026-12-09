@@ -255,7 +255,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('عنوان اصلاح‌شده'), findsOneWidget);
 
-    await tester.tap(find.byType(PopupMenuButton<String>).first);
+    final eventRowForDelete = find.ancestor(
+      of: find.text('عنوان اصلاح‌شده'),
+      matching: find.byType(ListTile),
+    ).first;
+    await tester.tap(
+      find.descendant(
+        of: eventRowForDelete,
+        matching: find.byType(PopupMenuButton<String>),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('حذف').last);
     await tester.pumpAndSettle();
@@ -267,6 +276,30 @@ void main() {
     expect(store.events, isEmpty);
   });
 
+
+  testWidgets('home Add entry button opens the shared editor and History tab lists saved Entries', (tester) async {
+    final store = _MemorySimpleEventStore();
+    await store.addEvent('موضوع نمونه');
+
+    await tester.pumpWidget(SimpleYadNegarApp(repository: store));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add entry'), findsOneWidget);
+    await tester.tap(find.text('Add entry'));
+    await tester.pumpAndSettle();
+    expect(find.text('پیگیری جدید'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, 'تماس انجام شد');
+    await tester.tap(find.text('ذخیره'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('پیگیری جدید'), findsNothing);
+    expect(store.events.single.entries.single.text, 'تماس انجام شد');
+
+    await tester.tap(find.text('تاریخچه'));
+    await tester.pumpAndSettle();
+    expect(find.text('تماس انجام شد'), findsOneWidget);
+    expect(find.textContaining('موضوع نمونه'), findsOneWidget);
+  });
 
   testWidgets('Entry history is newest-first and edit opens saved Jalali date and 24-hour time', (tester) async {
     final store = _MemorySimpleEventStore();
