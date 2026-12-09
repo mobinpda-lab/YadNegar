@@ -15,6 +15,7 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
   List<YadNegarCategory> _categories = const [];
   List<YadNegarTag> _tags = const [];
   bool _loading = true;
+  String? _errorMessage;
 
   @override
   void initState() {
@@ -23,16 +24,31 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
   }
 
   Future<void> _reload() async {
-    final values = await Future.wait<Object>([
-      widget.manageTaxonomy.listCategories(),
-      widget.manageTaxonomy.listTags(),
-    ]);
-    if (!mounted) return;
-    setState(() {
-      _categories = values[0] as List<YadNegarCategory>;
-      _tags = values[1] as List<YadNegarTag>;
-      _loading = false;
-    });
+    if (mounted) {
+      setState(() {
+        _loading = true;
+        _errorMessage = null;
+      });
+    }
+    try {
+      final values = await Future.wait<Object>([
+        widget.manageTaxonomy.listCategories(),
+        widget.manageTaxonomy.listTags(),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _categories = values[0] as List<YadNegarCategory>;
+        _tags = values[1] as List<YadNegarTag>;
+        _loading = false;
+        _errorMessage = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _errorMessage = 'بارگذاری دسته‌بندی‌ها و تگ‌ها انجام نشد.';
+      });
+    }
   }
 
   Future<_Draft?> _draftDialog(String title, {String initial = '', int? color}) async {
@@ -145,9 +161,32 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
       appBar: AppBar(title: const Text('دسته‌بندی‌ها و تگ‌ها')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
+          : _errorMessage != null
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _errorMessage!,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodyLarge,
+                        ),
+                        const SizedBox(height: 16),
+                        OutlinedButton.icon(
+                          key: const Key('taxonomy-retry'),
+                          onPressed: _reload,
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('تلاش دوباره'),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
                 _header('دسته‌بندی‌ها', 'هر کار حداکثر یک دسته‌بندی دارد', () => _category()),
                 if (_categories.isEmpty) const _Empty('هنوز دسته‌بندی ساخته نشده است.'),
                 for (var index = 0; index < _categories.length; index++) ...[

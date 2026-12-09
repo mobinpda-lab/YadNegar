@@ -113,6 +113,18 @@ class _MemoryTaxonomyRepository implements TaxonomyRepository {
   }
 }
 
+class _FailingTaxonomyRepository extends _MemoryTaxonomyRepository {
+  bool failCategoryRead = true;
+
+  @override
+  Future<List<YadNegarCategory>> listCategories() async {
+    if (failCategoryRead) {
+      throw StateError('temporary taxonomy read failure');
+    }
+    return super.listCategories();
+  }
+}
+
 void main() {
   late _MemoryTimelineRepository timelineRepository;
   late _MemoryTaxonomyRepository taxonomyRepository;
@@ -246,4 +258,30 @@ void main() {
     expect(find.text('دسته‌بندی جدید'), findsOneWidget);
     expect(taxonomyRepository.categories, isEmpty);
   });
+  testWidgets('taxonomy loading failure offers a working retry', (tester) async {
+    final failingRepository = _FailingTaxonomyRepository();
+    manageTaxonomy = ManageTaxonomy(
+      taxonomyRepository: failingRepository,
+      timelineRepository: timelineRepository,
+      idGenerator: () => 'unused',
+    );
+
+    await pumpScreen(tester);
+    expect(
+      find.text('بارگذاری دسته‌بندی‌ها و تگ‌ها انجام نشد.'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('taxonomy-retry')), findsOneWidget);
+
+    failingRepository.failCategoryRead = false;
+    await tester.tap(find.byKey(const Key('taxonomy-retry')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('بارگذاری دسته‌بندی‌ها و تگ‌ها انجام نشد.'),
+      findsNothing,
+    );
+    expect(find.text('هنوز دسته‌بندی ساخته نشده است.'), findsOneWidget);
+  });
+
 }
