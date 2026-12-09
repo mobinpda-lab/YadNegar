@@ -40,6 +40,8 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
   List<SimpleEvent> _events = const <SimpleEvent>[];
   bool _loading = true;
   String? _error;
+  _SimpleEventSort _sort = _SimpleEventSort.workDate;
+  bool _ascending = false;
 
   @override
   void initState() {
@@ -80,16 +82,65 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
 
   List<SimpleEvent> get _visibleEvents {
     final query = _searchController.text.trim().toLowerCase();
-    if (query.isEmpty) return _events;
-    return _events
-        .where(
-          (event) =>
-              event.title.toLowerCase().contains(query) ||
-              event.entries.any(
-                (entry) => entry.text.toLowerCase().contains(query),
-              ),
-        )
-        .toList(growable: false);
+    final visible = _events.where(
+      (event) =>
+          query.isEmpty ||
+          event.title.toLowerCase().contains(query) ||
+          event.entries.any((entry) => entry.text.toLowerCase().contains(query)),
+    ).toList();
+    visible.sort(_compareEvents);
+    return visible;
+  }
+
+  int _compareEvents(SimpleEvent a, SimpleEvent b) {
+    int result;
+    switch (_sort) {
+      case _SimpleEventSort.workDate:
+        final aDate = _latestWorkDate(a);
+        final bDate = _latestWorkDate(b);
+        if (aDate == null && bDate == null) {
+          result = 0;
+        } else if (aDate == null) {
+          return 1;
+        } else if (bDate == null) {
+          return -1;
+        } else {
+          result = aDate.compareTo(bDate);
+        }
+      case _SimpleEventSort.title:
+        result = a.title.toLowerCase().compareTo(b.title.toLowerCase());
+      case _SimpleEventSort.createdAt:
+        result = a.createdAt.compareTo(b.createdAt);
+    }
+    return _ascending ? result : -result;
+  }
+
+  DateTime? _latestWorkDate(SimpleEvent event) {
+    if (event.entries.isEmpty) return null;
+    return event.entries
+        .map((entry) => entry.occurredAt)
+        .reduce((a, b) => a.isAfter(b) ? a : b);
+  }
+
+  String get _sortLabel {
+    final key = switch (_sort) {
+      _SimpleEventSort.workDate => 'تاریخ کار',
+      _SimpleEventSort.title => 'عنوان',
+      _SimpleEventSort.createdAt => 'تاریخ ایجاد',
+    };
+    final direction = _ascending ? 'از اول به آخر' : 'از آخر به اول';
+    return '$key · $direction';
+  }
+
+  void _selectSort(String value) {
+    setState(() {
+      _sort = switch (value.split(':').first) {
+        'title' => _SimpleEventSort.title,
+        'createdAt' => _SimpleEventSort.createdAt,
+        _ => _SimpleEventSort.workDate,
+      };
+      _ascending = value.endsWith(':asc');
+    });
   }
 
   Future<void> _addEvent() async {
@@ -164,6 +215,16 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
       body: Column(
         children: [
           Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+            child: Text(
+              'بسم الله الرحمن الرحیم',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+          ),
+          Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
             child: TextField(
               controller: _searchController,
@@ -179,6 +240,34 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                         icon: const Icon(Icons.close),
                       ),
               ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Row(
+              children: [
+                const Spacer(),
+                PopupMenuButton<String>(
+                  tooltip: 'مرتب‌سازی',
+                  onSelected: _selectSort,
+                  itemBuilder: (_) => const [
+                    PopupMenuItem(value: 'workDate:asc', child: Text('تاریخ کار · از اول به آخر')),
+                    PopupMenuItem(value: 'workDate:desc', child: Text('تاریخ کار · از آخر به اول')),
+                    PopupMenuItem(value: 'title:asc', child: Text('عنوان · از اول به آخر')),
+                    PopupMenuItem(value: 'title:desc', child: Text('عنوان · از آخر به اول')),
+                    PopupMenuItem(value: 'createdAt:asc', child: Text('تاریخ ایجاد · از اول به آخر')),
+                    PopupMenuItem(value: 'createdAt:desc', child: Text('تاریخ ایجاد · از آخر به اول')),
+                  ],
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.sort),
+                      const SizedBox(width: 6),
+                      Text('مرتب‌سازی: $_sortLabel'),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
           Expanded(
@@ -415,6 +504,8 @@ class _SimpleEventDetailScreenState extends State<SimpleEventDetailScreen> {
     );
   }
 }
+
+enum _SimpleEventSort { workDate, title, createdAt }
 
 int _compareEntriesNewestFirst(SimpleEntry a, SimpleEntry b) {
   final byOccurredAt = b.occurredAt.compareTo(a.occurredAt);
