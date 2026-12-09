@@ -191,4 +191,62 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('پیگیری سفارش'), findsOneWidget);
   });
+
+  testWidgets('Event and Entry can be edited and deleted through the UI', (tester) async {
+    final store = _MemorySimpleEventStore();
+    final event = await store.addEvent('عنوان اولیه');
+    await store.addEntry(
+      event.id,
+      SimpleEntryDraft(
+        text: 'پیگیری اولیه',
+        occurredAt: DateTime(2026, 12, 9, 9),
+      ),
+    );
+
+    await tester.pumpWidget(SimpleYadNegarApp(repository: store));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('عنوان اولیه'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(PopupMenuButton<String>).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'پیگیری اصلاح‌شده');
+    await tester.tap(find.widgetWithText(FilledButton, 'ذخیره'));
+    await tester.pumpAndSettle();
+    expect(find.text('پیگیری اصلاح‌شده'), findsOneWidget);
+
+    await tester.tap(find.byType(PopupMenuButton<String>).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حذف').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'حذف'));
+    await tester.pumpAndSettle();
+    expect(find.text('هنوز پیگیری‌ای ثبت نشده است.'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PopupMenuButton<String>).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'عنوان اصلاح‌شده');
+    await tester.tap(find.widgetWithText(FilledButton, 'ذخیره'));
+    await tester.pumpAndSettle();
+    expect(find.text('عنوان اصلاح‌شده'), findsOneWidget);
+
+    await tester.tap(find.byType(PopupMenuButton<String>).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حذف').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'حذف'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('عنوان اصلاح‌شده'), findsNothing);
+    expect(find.text('هنوز کاری ثبت نشده است.'), findsOneWidget);
+    expect(store.events, isEmpty);
+  });
+
 }
