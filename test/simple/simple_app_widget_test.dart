@@ -36,6 +36,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('با فروشنده تماس گرفتم'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'فروشنده');
+    await tester.pumpAndSettle();
+    expect(find.text('پیگیری سفارش'), findsOneWidget);
+
     final reopened = SimpleEventRepository(file);
     final events = await reopened.listEvents();
     expect(events, hasLength(1));
