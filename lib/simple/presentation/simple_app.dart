@@ -281,9 +281,9 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
           if (_selectedTab == 0) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  const Spacer(),
                   PopupMenuButton<String>(
                     tooltip: 'مرتب‌سازی',
                     onSelected: _selectSort,
@@ -295,13 +295,21 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                       PopupMenuItem(value: 'createdAt:asc', child: Text('تاریخ ایجاد · از اول به آخر')),
                       PopupMenuItem(value: 'createdAt:desc', child: Text('تاریخ ایجاد · از آخر به اول')),
                     ],
-                    child: Row(
+                    child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.sort),
-                        const SizedBox(width: 6),
-                        Text('مرتب‌سازی: $_sortLabel'),
+                        Icon(Icons.sort),
+                        SizedBox(width: 6),
+                        Text('مرتب‌سازی'),
                       ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 12, top: 2),
+                    child: Text(
+                      _sortLabel,
+                      style: Theme.of(context).textTheme.bodySmall,
+                      textAlign: TextAlign.end,
                     ),
                   ),
                 ],
