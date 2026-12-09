@@ -437,37 +437,37 @@ void main() {
 
     expectOrder(['ب', 'الف', 'پ']);
 
-    await tester.tap(find.textContaining('مرتب‌سازی:'));
+    await tester.tap(find.text('مرتب‌سازی'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('عنوان · از اول به آخر'));
     await tester.pumpAndSettle();
     expectOrder(['الف', 'ب', 'پ']);
 
-    await tester.tap(find.textContaining('مرتب‌سازی:'));
+    await tester.tap(find.text('مرتب‌سازی'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('تاریخ ایجاد · از اول به آخر'));
     await tester.pumpAndSettle();
     expectOrder(['ب', 'پ', 'الف']);
 
-    await tester.tap(find.textContaining('مرتب‌سازی:'));
+    await tester.tap(find.text('مرتب‌سازی'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('تاریخ کار · از اول به آخر'));
     await tester.pumpAndSettle();
     expectOrder(['الف', 'ب', 'پ']);
 
-    await tester.tap(find.textContaining('مرتب‌سازی:'));
+    await tester.tap(find.text('مرتب‌سازی'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('تاریخ کار · از آخر به اول'));
     await tester.pumpAndSettle();
     expectOrder(['ب', 'الف', 'پ']);
 
-    await tester.tap(find.textContaining('مرتب‌سازی:'));
+    await tester.tap(find.text('مرتب‌سازی'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('عنوان · از آخر به اول'));
     await tester.pumpAndSettle();
     expectOrder(['پ', 'ب', 'الف']);
 
-    await tester.tap(find.textContaining('مرتب‌سازی:'));
+    await tester.tap(find.text('مرتب‌سازی'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('تاریخ ایجاد · از آخر به اول'));
     await tester.pumpAndSettle();
