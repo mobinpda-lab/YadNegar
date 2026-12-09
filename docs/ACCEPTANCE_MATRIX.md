@@ -658,3 +658,19 @@ Reviewed the official product page, official changelog and publicly available An
 | Merge / release | BLOCKED / NOT AUTHORIZED | PR #339 remains draft and held; no main write, merge, tag, or release. |
 
 Historical failed candidate `4f8e245b641d96476f53aa4e00cfd5538f26fc07` recorded 294 passed / 5 failed because dialog text controllers were disposed before the route transition completed. This was fixed; `bb7fe8454d6a66ce49c048048b45649c803a1474` and `e4351e619e2461a918227968874c5fa181933b14` each passed 299 tests. Keep those failures in history and do not treat them as current-head results.
+
+
+## Live evidence refresh — 2026-12-09 — `28613d49b41249a6a3bcbfbaa2259ff3c1673d29`
+
+| Gate | Status | Evidence |
+|---|---|---|
+| Canonical branch / PR | PASS for route shape; release blocked | HEAD `28613d49b41249a6a3bcbfbaa2259ff3c1673d29`; only open PR #339 → main, OPEN / DRAFT / UNMERGED, `orchestrator:hold`; 542 ahead / 0 behind. |
+| Taxonomy and project UI | IMPLEMENTED; exact-head CI pending | CRUD, in-use deletion protection, blank title and retry tests; dialog lifecycle and edit prefill fixed. |
+| UI Evidence | PASS | Run `48257128257`; 17 tests passed; artifact `16261371883`, 528,015 bytes. |
+| Direct Add Entry UI → JSON | PENDING | New widget integration test writes all seven entry types to the actual JSON file and reopens it; exact-head CI run `48257128351` still running. |
+| Analyze / full suite | RUNNING | Exact-head run `48257128351`; parent SHA `226117732e4554cdc731c7fb4db922ea1cda114d` passed Analyze and 299 tests in `48256678821`. |
+| Android Build | RUNNING | Exact-head run `48257128543`; no APK result claimed. |
+| A-16 / A-19 / A-20 / A-26 / DEF-014 | OPEN / OWNER GATES | Physical device, notification acceptance, Required Checks, production signing, complete UX/accessibility acceptance and branch provenance audit remain open. |
+| Merge / release | BLOCKED / NOT AUTHORIZED | No main write, merge, tag or public release. |
+
+A-06 is still PARTIAL until the newly added direct widget-to-file test passes on this exact SHA. Keep parent SHA results distinct from exact-head evidence.
