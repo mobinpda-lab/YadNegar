@@ -1,5 +1,5 @@
 # YadNegar — Current State & Continuation Checkpoint
-Last reconciled: 2026-12-07 15:00 UTC — live exact-head reconciliation
+Last reconciled: 2026-12-09 08:14 UTC — live exact-head reconciliation
 Repository: mobinpda-lab/YadNegar
 Default branch: main
 Owner: Mobin
@@ -1492,3 +1492,21 @@ This section supersedes prior status snapshots for the current candidate. Earlie
 - Android Build run `48257128543` on this exact SHA is IN PROGRESS. No APK, release manifest, smoke/recovery pass or hash is claimed yet.
 - A-06 remains PARTIAL / PENDING exact-head evidence until the direct widget-to-JSON test passes. A-16 physical-device storage and notification acceptance, A-19 Required Checks administration, A-20 production signing (Issue #185), A-26 complete UX/accessibility and owner acceptance, and DEF-014 noncanonical branch provenance audit remain open.
 - Overall product status remains PARTIAL. Build, UI evidence, owner acceptance, merge authorization and production release are separate gates.
+
+ 
+## Live exact-head reconciliation — 2026-12-09 08:14 UTC
+**Canonical source/test SHA:** `d24b01ee3d9e29583ef1ceeec3bad518c2c71912`
+**Canonical branch:** `canonical-development`
+**Official PR:** #339 → `main`; OPEN / DRAFT / UNMERGED; label `orchestrator:hold`.
+**Main SHA:** `bc97f20525d56dfadd5bb17914b728c11d3fdc30`. No main write, merge, tag, release, or public publication occurred.
+- **CI run 48257645820:** still IN PROGRESS at Test on the exact source/test SHA. Credential guard, dependency scan, dependency inventory, and Flutter Analyze steps completed successfully. Full test count/result is NOT YET AVAILABLE; do not inherit counts from parent SHAs.
+- **UI Evidence run 48257645803:** SUCCESS on the exact SHA; artifact `16261277755`, 528,015 bytes. 17 screenshots were generated in the artifact and visually inspected; narrow home, light/dark home/detail, type chooser, follow-up editor, Persian date/time pickers, taxonomy and project screens are included.
+- **Android Build run 48257645796:** APK build job SUCCESS on exact SHA. Debug APK artifact `16262475590`; release-mode candidate artifact `16261907895`. Emulator startup/storage-recovery job remained IN PROGRESS at reconciliation; do not call the full Android workflow complete yet.
+- **Release candidate verification:** APK `app-release.apk`, version `0.1.0+1`, application ID `com.mobinpda.lab.yadnegar`, 56,848,155 bytes; SHA-256 `3b5726041468fbd96bae3ddccf7cbda04f9250b833ece8a05de406a29f16bc96`. Manifest explicitly says debug-key signed / NOT production-signed. This is not a public-release APK.
+- **A-06 direct Add Entry persistence:** the new test `tracked_subject_add_entry_widget_json_integration_test.dart` exercises all seven Add Entry choices through the actual JSON repository and reopens the file. Status remains PENDING exact-head CI until run 48257645820 completes.
+- **A-16:** physical-device storage and real notification delivery/cancel/restart acceptance NOT RUN.
+- **A-19:** required checks are not enforced; branch protection/ruleset administration remains an owner/admin gate.
+- **A-20:** production signing credentials and production-signed APK remain blocked (Issue #185).
+- **A-26:** full-screen/state/accessibility and final owner UX acceptance remain PARTIAL; UI screenshot evidence is not full acceptance.
+- **DEF-014:** noncanonical branch provenance/content audit remains OPEN.
+**Overall product status: PARTIAL.** Build job and UI evidence are successful; full CI, emulator recovery, direct persistence acceptance, device tests, UX acceptance, signing, owner approval and release gates are not all complete.
