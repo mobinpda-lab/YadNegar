@@ -477,3 +477,21 @@ TimeJot reference principles were reviewed from https://timejot.app/ and https:/
 ## 2026-12-09 source/schema reconciliation
 The current application source at `9d7777e4726e95e5a8cea4d6022f4fd24ab60405` declares `JsonFileTimelineRepository.schemaVersion = 12` and `generalReminderSchemaVersion = 12`. Historical rows referring to Schema v11 are historical checkpoints; they must not be interpreted as the current schema. Medication-history support was introduced at v11; general-reminder persistence advanced the canonical repository to v12. No schema migration or data-model change was made by this reconciliation.
 Direct Add Entry widget-to-production-JSON integration remains PARTIAL: the seven-choice UI contract and JSON persistence/reopen/migration contract are separately tested, not yet proven as one integrated UI-to-disk flow.
+
+
+## Exact candidate acceptance — 2026-12-09 / source-test SHA `6671172b701ac5a96110eb98fb4745d9b866ddcc`
+| Gate | Status | Exact evidence / remaining proof |
+|---|---|---|
+| Quality / Flutter tests | PASS | CI `48243092709`, job `148094754056`; Analyze PASS; **289 passed / 0 failed**; credential guard and dependency/security scan succeeded. |
+| UI evidence | PASS — CAPTURE + SAMPLED REVIEW | UI run `48243092744`, job `148094753720`, artifact `16255242611`; 13 PNGs. Light/dark Home, narrow Home, Detail, editor, More, Timeline and date/time pickers sampled. Full A-26 remains PARTIAL. |
+| Android debug/release-candidate build | RUNNING AT CHECKPOINT | Android run `48243092737`; no APK pass claimed yet for this SHA. |
+| Add Entry semantic UI | PASS — IN-MEMORY WIDGET CONTRACT | Seven choices, correct forms/semantic type, save, reopen editor, reminder clearing/cancellation and delete/undo are covered. |
+| File persistence / schema | PASS — JSON REPOSITORY CONTRACT | All seven semantic types are written through `AddTimelineFollowUp`, reopened through a reconstructed `JsonFileTimelineRepository`, and type/parent/time/reminder semantics verified; edit, clear and delete covered. Schema v12. |
+| UI-to-file-backed end-to-end widget test | PARTIAL | Production `main.dart` injects the single canonical JSON repository into UI use cases, but widget tests use memory repository; a direct widget-to-disk integration test is not yet proven. |
+| TimeJot unified UI / Settings / accessibility | PARTIAL | 13 screenshot artifacts reviewed, including dark and narrow layouts. Persistent user-selectable theme/settings, all screen families, empty/loading/error states and full accessibility remain open. |
+| Physical Android device / notifications | NEEDS OWNER DEVICE | Emulator evidence is not physical-device acceptance. |
+| Required checks / branch rules | NEEDS OWNER ADMIN | Issue #19; connected integration cannot write/read all admin-level ruleset settings. |
+| Production signing / release | BLOCKED | Issue #185; release candidate uses debug signing. No tag/release mutation. |
+| Owner UX acceptance / merge | NEEDS OWNER APPROVAL | PR #339 remains Draft/open/unmerged; no merge, tag or publication. |
+
+Schema clarification: current `JsonFileTimelineRepository.schemaVersion = 12`; historical “v11 current” entries are superseded. v11 introduced medication history; v12 added general-reminder persistence. This checkpoint made no schema migration.
