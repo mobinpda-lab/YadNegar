@@ -3,6 +3,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/main.dart';
+import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
+import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
+import 'package:yadnegar/features/timeline/presentation/timeline_tools_hub.dart';
 import 'package:yadnegar/theme/theme_mode_preference.dart';
 
 void main() {
@@ -52,4 +55,42 @@ void main() {
     );
     expect(Theme.of(tester.element(find.text('یادنگار'))).brightness, Brightness.dark);
   });
+  testWidgets('tools settings selector persists the selected appearance', (tester) async {
+    final directory = await Directory.systemTemp.createTemp('yadnegar-theme-settings-');
+    addTearDown(() => directory.delete(recursive: true));
+    final preferenceFile = File('${directory.path}/settings/theme_mode');
+    final preference = await ThemeModePreference.load(preferenceFile);
+    addTearDown(preference.dispose);
+    final repository = JsonFileTimelineRepository(
+      File('${directory.path}/timeline.json'),
+    );
+    final manageTaxonomy = ManageTaxonomy(
+      taxonomyRepository: repository,
+      timelineRepository: repository,
+      idGenerator: () => 'unused',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TimelineToolsHub(
+          manageTaxonomy: manageTaxonomy,
+          legacyTimeline: const Scaffold(body: Text('ابزار خط زمانی')),
+          themePreference: preference,
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('تاریک'));
+    await tester.pumpAndSettle();
+
+    expect(preference.themeMode, ThemeMode.dark);
+    expect(await preferenceFile.readAsString(), 'dark');
+    expect(
+      tester.widget<SegmentedButton<ThemeMode>>(
+        find.byKey(const Key('theme-mode-preference')),
+      ).selected,
+      {ThemeMode.dark},
+    );
+  });
+
 }
