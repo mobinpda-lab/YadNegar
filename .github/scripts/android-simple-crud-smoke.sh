@@ -34,7 +34,14 @@ for node in matches:
         if bounds:
             import re
             nums=list(map(int,re.findall(r"\d+",bounds)))
-            print((nums[0]+nums[2])//2, (nums[1]+nums[3])//2)
+            x=(nums[0]+nums[2])//2
+            y=(nums[1]+nums[3])//2
+            nav=[n for n in root.iter("node") if n.attrib.get("resource-id")=="android:id/navigationBarBackground"]
+            if nav:
+                nav_nums=list(map(int,re.findall(r"\\d+",nav[0].attrib.get("bounds",""))))
+                if y >= nav_nums[1]:
+                    raise SystemExit(f"Tap target {wanted!r} overlaps Android navigation area: y={y}, top={nav_nums[1]}")
+            print(x, y)
             raise SystemExit(0)
 raise SystemExit("UI text not found: "+wanted)
 PY
@@ -110,6 +117,7 @@ tap_text "ثبت پیگیری"
 assert_text "پیگیری جدید"
 tap_edit_field
 type_ascii "First%sfollowup"
+assert_text "First followup"
 hide_keyboard
 tap_text "ذخیره"
 sleep 2
@@ -118,6 +126,7 @@ assert_text "First followup"
 tap_text "ثبت پیگیری"
 tap_edit_field
 type_ascii "Second%sfollowup"
+assert_text "Second followup"
 hide_keyboard
 tap_text "ذخیره"
 sleep 2
