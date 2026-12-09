@@ -303,6 +303,34 @@ void main() {
     expect(find.text('جست‌وجو در تاریخچه'), findsOneWidget);
   });
 
+  testWidgets('Simple topic rows keep Add entry usable on a narrow phone width', (tester) async {
+    tester.view.physicalSize = const Size(320, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final store = _MemorySimpleEventStore();
+    await store.addEvent('موضوع اول با عنوان نسبتاً طولانی');
+    await store.addEvent('موضوع دوم');
+
+    await tester.pumpWidget(SimpleYadNegarApp(repository: store));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add entry'), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byKey(const ValueKey<String>('add-entry-${store.events.last.id}')));
+    await tester.pumpAndSettle();
+    expect(find.text('پیگیری جدید'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, 'پیگیری موضوع دوم');
+    await tester.tap(find.text('ذخیره'));
+    await tester.pumpAndSettle();
+
+    expect(store.events.last.entries.single.text, 'پیگیری موضوع دوم');
+    expect(store.events.first.entries, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Entry history is newest-first and edit opens saved Jalali date and 24-hour time', (tester) async {
     final store = _MemorySimpleEventStore();
     final event = await store.addEvent('تاریخچه قرارداد');
