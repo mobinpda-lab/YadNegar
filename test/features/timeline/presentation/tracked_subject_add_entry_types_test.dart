@@ -39,6 +39,46 @@ class _MemoryTimelineRepository implements TimelineRepository {
   }
 }
 
+
+class _WidgetFileTimelineRepository implements TimelineRepository {
+  _WidgetFileTimelineRepository(this.tester, this.delegate);
+
+  final WidgetTester tester;
+  final JsonFileTimelineRepository delegate;
+
+  @override
+  Future<bool> deleteById(String id) async {
+    final deleted = await tester.runAsync(() => delegate.deleteById(id));
+    if (deleted == null) {
+      throw StateError('File-backed widget test delete timed out.');
+    }
+    return deleted;
+  }
+
+  @override
+  Future<TimelineItem?> findById(String id) async {
+    final items = await listNewestFirst();
+    for (final item in items) {
+      if (item.id == id) return item;
+    }
+    return null;
+  }
+
+  @override
+  Future<List<TimelineItem>> listNewestFirst() async {
+    final items = await tester.runAsync(delegate.listNewestFirst);
+    if (items == null) {
+      throw StateError('File-backed widget test read timed out.');
+    }
+    return items;
+  }
+
+  @override
+  Future<void> upsert(TimelineItem item) async {
+    await tester.runAsync(() => delegate.upsert(item));
+  }
+}
+
 class _RecordingReminderScheduler implements TimelineReminderScheduler {
   final List<String> scheduledIds = <String>[];
   final List<String> cancelledIds = <String>[];
@@ -74,12 +114,22 @@ void main() {
         text: 'موضوع آزمایشی',
         createdAt: now,
       );
-      final directory = await Directory.systemTemp.createTemp(
-        'yadnegar-add-entry-widget-json-',
+      final directory = await tester.runAsync(
+        () => Directory.systemTemp.createTemp(
+          'yadnegar-add-entry-widget-json-',
+        ),
       );
-      addTearDown(() => directory.delete(recursive: true));
+      if (directory == null) {
+        throw StateError('Could not create file-backed widget test directory.');
+      }
+      addTearDown(() async {
+        await tester.runAsync(() => directory.delete(recursive: true));
+      });
       final file = File('${directory.path}/timeline.json');
-      final repository = JsonFileTimelineRepository(file);
+      final repository = _WidgetFileTimelineRepository(
+        tester,
+        JsonFileTimelineRepository(file),
+      );
       await repository.upsert(subject);
       final scheduler = _RecordingReminderScheduler();
       var nextId = 0;
@@ -227,9 +277,10 @@ void main() {
         await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
         await tester.pumpAndSettle();
 
-        final saved = (await JsonFileTimelineRepository(file)
-                .listNewestFirst())
-            .singleWhere(
+        final saved = (await _WidgetFileTimelineRepository(
+          tester,
+          JsonFileTimelineRepository(file),
+        ).listNewestFirst()).singleWhere(
           (item) =>
               item.parentId == subject.id &&
               item.text == entryCase.defaultText &&
@@ -278,7 +329,10 @@ void main() {
         await tester.pumpAndSettle();
 
         final persisted =
-            (await JsonFileTimelineRepository(file).findById(saved.id))!;
+            (await _WidgetFileTimelineRepository(
+              tester,
+              JsonFileTimelineRepository(file),
+            ).findById(saved.id))!;
         expect(persisted.type, entryCase.type);
         expect(persisted.reminderKind, entryCase.reminderKind);
         if (entryCase.choice == 'reminder' ||
@@ -293,7 +347,10 @@ void main() {
       }
 
       final reminder =
-          (await JsonFileTimelineRepository(file).findById('entry-2'))!;
+          (await _WidgetFileTimelineRepository(
+            tester,
+            JsonFileTimelineRepository(file),
+          ).findById('entry-2'))!;
       await tester.tap(find.byKey(Key('follow-up-actions-${reminder.id}')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('حذف').last);
@@ -302,7 +359,10 @@ void main() {
       await tester.tap(find.byKey(const Key('follow-up-delete-confirm')));
       await tester.pumpAndSettle();
       expect(
-        await JsonFileTimelineRepository(file).findById(reminder.id),
+        await _WidgetFileTimelineRepository(
+          tester,
+          JsonFileTimelineRepository(file),
+        ).findById(reminder.id),
         isNull,
       );
       expect(find.text('رکورد حذف شد.'), findsOneWidget);
@@ -310,7 +370,10 @@ void main() {
       await tester.tap(find.text('بازگردانی'));
       await tester.pumpAndSettle();
       expect(
-        await JsonFileTimelineRepository(file).findById(reminder.id),
+        await _WidgetFileTimelineRepository(
+          tester,
+          JsonFileTimelineRepository(file),
+        ).findById(reminder.id),
         isNotNull,
       );
       expect(scheduler.cancelledIds, contains(reminder.id));
