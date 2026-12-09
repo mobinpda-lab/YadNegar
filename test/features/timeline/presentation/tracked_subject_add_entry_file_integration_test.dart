@@ -263,6 +263,33 @@ void main() {
           hasLength(1),
         );
       }
+
+      final note = persistedEntries.singleWhere(
+        (item) => item.type == TimelineItemType.note,
+      );
+      await tester.tap(find.byKey(Key('follow-up-actions-${note.id}')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('حذف').last);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('follow-up-delete-confirm')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('follow-up-delete-confirm')));
+      await tester.pumpAndSettle();
+      expect(
+        await tester.runAsync(
+          () => JsonFileTimelineRepository(file).findById(note.id),
+        ),
+        isNull,
+      );
+
+      await tester.tap(find.text('بازگردانی'));
+      await tester.pumpAndSettle();
+      final restored = await tester.runAsync(
+        () => JsonFileTimelineRepository(file).findById(note.id),
+      );
+      expect(restored, isNotNull);
+      expect(restored!.type, TimelineItemType.note);
+      expect(restored.parentId, subject.id);
+      expect(restored.text, 'یادداشت ویرایش‌شده');
     },
   );
 }
