@@ -29,6 +29,8 @@ import 'package:yadnegar/features/timeline/presentation/follow_up_editor_sheet.d
 import 'package:yadnegar/features/timeline/presentation/timeline_screen.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_tools_hub.dart';
 import 'package:yadnegar/features/timeline/presentation/taxonomy_management_screen.dart';
+import 'package:yadnegar/simple/data/simple_event_repository.dart';
+import 'package:yadnegar/simple/presentation/simple_app.dart';
 import 'package:yadnegar/theme/app_theme.dart';
 import 'package:yadnegar/theme/theme_mode_preference.dart';
 
@@ -169,6 +171,102 @@ class _MemoryProjectRepository implements ProjectRepository {
     final before = projects.length;
     projects.removeWhere((project) => project.id == id);
     return projects.length != before;
+  }
+}
+
+class _MemorySimpleEventStore implements SimpleEventStore {
+  _MemorySimpleEventStore(this.events);
+
+  final List<SimpleEvent> events;
+  static final DateTime _now = DateTime(2026, 8, 28, 14, 30);
+  int _nextId = 0;
+
+  @override
+  Future<List<SimpleEvent>> listEvents() async {
+    final result = List<SimpleEvent>.of(events)
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    return result;
+  }
+
+  @override
+  Future<SimpleEvent?> getEvent(String eventId) async {
+    for (final event in events) {
+      if (event.id == eventId) return event;
+    }
+    return null;
+  }
+
+  @override
+  Future<SimpleEvent> addEvent(String title) async {
+    final event = SimpleEvent(
+      id: 'simple-event-${_nextId++}',
+      title: title,
+      createdAt: _now,
+      updatedAt: _now,
+    );
+    events.add(event);
+    return event;
+  }
+
+  @override
+  Future<void> renameEvent(String eventId, String title) async {
+    final index = events.indexWhere((event) => event.id == eventId);
+    if (index < 0) throw StateError('Event not found.');
+    events[index] = events[index].copyWith(title: title, updatedAt: _now);
+  }
+
+  @override
+  Future<void> deleteEvent(String eventId) async {
+    events.removeWhere((event) => event.id == eventId);
+  }
+
+  @override
+  Future<void> addEntry(String eventId, SimpleEntryDraft draft) async {
+    final index = events.indexWhere((event) => event.id == eventId);
+    if (index < 0) throw StateError('Event not found.');
+    final event = events[index];
+    final entry = SimpleEntry(
+      id: 'simple-entry-${_nextId++}',
+      text: draft.text,
+      occurredAt: draft.occurredAt,
+      createdAt: _now,
+    );
+    events[index] = event.copyWith(
+      updatedAt: _now,
+      entries: <SimpleEntry>[...event.entries, entry],
+    );
+  }
+
+  @override
+  Future<void> updateEntry(
+    String eventId,
+    String entryId,
+    SimpleEntryDraft draft,
+  ) async {
+    final index = events.indexWhere((event) => event.id == eventId);
+    if (index < 0) throw StateError('Event not found.');
+    final event = events[index];
+    final entries = event.entries.map((entry) {
+      if (entry.id != entryId) return entry;
+      return SimpleEntry(
+        id: entry.id,
+        text: draft.text,
+        occurredAt: draft.occurredAt,
+        createdAt: entry.createdAt,
+      );
+    }).toList();
+    events[index] = event.copyWith(updatedAt: _now, entries: entries);
+  }
+
+  @override
+  Future<void> deleteEntry(String eventId, String entryId) async {
+    final index = events.indexWhere((event) => event.id == eventId);
+    if (index < 0) throw StateError('Event not found.');
+    final event = events[index];
+    events[index] = event.copyWith(
+      updatedAt: _now,
+      entries: event.entries.where((entry) => entry.id != entryId).toList(),
+    );
   }
 }
 
@@ -1252,6 +1350,97 @@ void main() {
     await expectLater(
       find.byType(Scaffold),
       matchesGoldenFile('goldens/yadnegar_taxonomy_management.png'),
+    );
+  });
+
+
+  testWidgets('render YadNegar Simple Event list and Entry history', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final event = SimpleEvent(
+      id: 'simple-event-evidence',
+      title: 'پیگیری قرارداد همکاری',
+      createdAt: DateTime(2026, 8, 20, 9),
+      updatedAt: DateTime(2026, 8, 28, 12, 20),
+      entries: [
+        SimpleEntry(
+          id: 'simple-entry-latest',
+          text: 'نسخه اصلاح‌شده دریافت شد',
+          occurredAt: DateTime(2026, 8, 28, 12, 20),
+          createdAt: DateTime(2026, 8, 28, 12, 20),
+        ),
+        SimpleEntry(
+          id: 'simple-entry-first',
+          text: 'پیش‌نویس اولیه ارسال شد',
+          occurredAt: DateTime(2026, 8, 25, 9, 20),
+          createdAt: DateTime(2026, 8, 25, 9, 20),
+        ),
+      ],
+    );
+    final store = _MemorySimpleEventStore([event]);
+
+    await tester.pumpWidget(SimpleYadNegarApp(repository: store));
+    await tester.pumpAndSettle();
+
+    expect(find.text('یادنگار نسخه ساده'), findsOneWidget);
+    expect(find.text('پیگیری قرارداد همکاری'), findsOneWidget);
+    _expectNoFocusedControl('YadNegar Simple Event list');
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/yadnegar_simple_home.png'),
+    );
+
+    await tester.tap(find.text('پیگیری قرارداد همکاری'));
+    await tester.pumpAndSettle();
+    expect(find.text('نسخه اصلاح‌شده دریافت شد'), findsOneWidget);
+    expect(find.text('پیش‌نویس اولیه ارسال شد'), findsOneWidget);
+    _expectNoFocusedControl('YadNegar Simple Event detail');
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/yadnegar_simple_event_detail.png'),
+    );
+  });
+
+  testWidgets('render YadNegar Simple Event and Entry forms', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final emptyStore = _MemorySimpleEventStore(<SimpleEvent>[]);
+    await tester.pumpWidget(SimpleYadNegarApp(repository: emptyStore));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('کار جدید'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsOneWidget);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(AlertDialog),
+      matchesGoldenFile('goldens/yadnegar_simple_new_event.png'),
+    );
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    final event = await emptyStore.addEvent('موضوع نمونه');
+    await tester.tap(find.text('موضوع نمونه'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ثبت پیگیری'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.text('پیگیری جدید'), findsOneWidget);
+    expect(find.byIcon(Icons.calendar_month_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.access_time), findsOneWidget);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(BottomSheet),
+      matchesGoldenFile('goldens/yadnegar_simple_new_entry.png'),
     );
   });
 
