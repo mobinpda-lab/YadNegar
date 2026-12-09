@@ -674,3 +674,20 @@ Historical failed candidate `4f8e245b641d96476f53aa4e00cfd5538f26fc07` recorded 
 | Merge / release | BLOCKED / NOT AUTHORIZED | No main write, merge, tag or public release. |
 
 A-06 is still PARTIAL until the newly added direct widget-to-file test passes on this exact SHA. Keep parent SHA results distinct from exact-head evidence.
+
+ 
+## Exact-head refresh — 2026-12-09 — source/test SHA `d24b01ee3d9e29583ef1ceeec3bad518c2c71912`
+| Gate | Status | Exact evidence / next action |
+|---|---|---|
+| Canonical route / PR #339 | PASS for route shape; merge/release BLOCKED | #339 OPEN / DRAFT / UNMERGED / `orchestrator:hold`; canonical-development → main; no main write. |
+| Flutter Analyze / security | PASS | CI `48257645820`: credential guard, dependency scan and Analyze completed successfully. |
+| Full Flutter tests / A-06 | RUNNING / PENDING | CI `48257645820` still at Test; no current-head count. Direct Add Entry widget→JSON test is included and must pass on this SHA. |
+| UI Evidence | PASS | Run `48257645803`; artifact `16261277755`, 528,015 bytes; 17 screenshot files visually sampled. |
+| Android APK build | PASS — build job only | Run `48257645796`; debug and release-mode candidate artifacts uploaded. Emulator startup/storage recovery job still running at this checkpoint. |
+| Release candidate | VERIFIED CANDIDATE ONLY | Version 0.1.0+1; APK SHA-256 `3b5726041468fbd96bae3ddccf7cbda04f9250b833ece8a05de406a29f16bc96`; 56,848,155 bytes; debug-key signed, not production-signed. |
+| A-16 physical-device / real notifications | NOT RUN | Owner device test required. |
+| A-19 required checks | BLOCKED | Admin/ruleset action required. |
+| A-20 production signing | BLOCKED | Issue #185; production secrets/signing required. |
+| A-26 full UX/accessibility | PARTIAL | Screenshot evidence is not full-screen, state, accessibility or owner acceptance. |
+| DEF-014 branch provenance | OPEN | Noncanonical branch audit remains separate. |
+| Merge / tag / release | BLOCKED / NOT AUTHORIZED | Preserve PR draft and hold; no merge, tag, release or publication. |
