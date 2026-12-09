@@ -162,29 +162,37 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final choice = await showModalBottomSheet<_AddEntryChoice>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 4, 20, 12),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  'چه چیزی می‌خواهید اضافه کنید؟',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(sheetContext).size.height * 0.78,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(20, 4, 20, 12),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      'چه چیزی می‌خواهید اضافه کنید؟',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                    ),
+                  ),
                 ),
-              ),
+                _entryChoiceTile(sheetContext, _AddEntryChoice.note, 'یادداشت', Icons.note_add_outlined),
+                _entryChoiceTile(sheetContext, _AddEntryChoice.followUp, 'پیگیری', Icons.history_toggle_off_outlined),
+                _entryChoiceTile(sheetContext, _AddEntryChoice.reminder, 'یادآور', Icons.notifications_active_outlined),
+                _entryChoiceTile(sheetContext, _AddEntryChoice.medicationReminder, 'یادآور دارو', Icons.medication_outlined),
+                _entryChoiceTile(sheetContext, _AddEntryChoice.call, 'تماس', Icons.call_outlined),
+                _entryChoiceTile(sheetContext, _AddEntryChoice.event, 'رویداد / جلسه', Icons.event_outlined),
+                _entryChoiceTile(sheetContext, _AddEntryChoice.idea, 'ایده', Icons.lightbulb_outline),
+                const SizedBox(height: 8),
+              ],
             ),
-            _entryChoiceTile(sheetContext, _AddEntryChoice.note, 'یادداشت', Icons.note_add_outlined),
-            _entryChoiceTile(sheetContext, _AddEntryChoice.followUp, 'پیگیری', Icons.history_toggle_off_outlined),
-            _entryChoiceTile(sheetContext, _AddEntryChoice.reminder, 'یادآور', Icons.notifications_active_outlined),
-            _entryChoiceTile(sheetContext, _AddEntryChoice.medicationReminder, 'یادآور دارو', Icons.medication_outlined),
-            _entryChoiceTile(sheetContext, _AddEntryChoice.call, 'تماس', Icons.call_outlined),
-            _entryChoiceTile(sheetContext, _AddEntryChoice.event, 'رویداد / جلسه', Icons.event_outlined),
-            _entryChoiceTile(sheetContext, _AddEntryChoice.idea, 'ایده', Icons.lightbulb_outline),
-            const SizedBox(height: 8),
-          ],
+          ),
         ),
       ),
     );
