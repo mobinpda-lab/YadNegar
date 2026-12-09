@@ -10,6 +10,7 @@ import 'package:yadnegar/features/timeline/application/restore_timeline_item.dar
 import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 
 class _WidgetAsyncFileRepository implements TimelineRepository {
@@ -25,7 +26,7 @@ class _WidgetAsyncFileRepository implements TimelineRepository {
 
   @override
   Future<TimelineItem?> findById(String id) async {
-    return (await tester.runAsync(() => delegate.findById(id)))!;
+    return tester.runAsync(() => delegate.findById(id)).then((value) => value);
   }
 
   @override
