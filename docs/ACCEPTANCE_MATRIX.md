@@ -553,3 +553,24 @@ These checks are exact-head evidence for the candidate above. A successful relea
 | Merge / release / publication | NOT AUTHORIZED / BLOCKED | PR #339 OPEN / DRAFT / UNMERGED; no tag, release, main write, or public publication. |
 
 **Overall product status: PARTIAL.** Build success and green automated evidence do not close physical-device, signing, governance, and complete UX acceptance gates.
+
+
+## Live exact-head checkpoint — 2026-12-09 — PR #339 head `14d55153ca66b80b3cc4c6ce9c98a145913e7717`
+
+| Gate | Exact-head result | Evidence / remaining proof |
+|---|---|---|
+| Flutter Analyze + full test step | PASS | CI `48250334548`; all quality job steps succeeded, including Analyze and Test. Test count is not exposed by the retrieved run metadata; no count is claimed. |
+| Credential / dependency checks | PASS | CI `48250334548`; credential leakage guard and locked-dependency vulnerability scan succeeded. |
+| UI Evidence | PASS — ARTIFACT GENERATED | Run `48250334513`; artifact `16258900440`, 459,079 bytes. Full visual review and A-26 acceptance remain PARTIAL. |
+| Android build / APK evidence | IN PROGRESS AT LAST READ | Run `48250334571`; toolchain and dependency setup passed, APK build and later steps had not completed. |
+| Add Entry seven-choice UI flow | IMPLEMENTED; CI PASS | Widget flow covers note, follow-up, general reminder, medication reminder, call, event and idea, including save/edit and reminder clearing/cancellation. |
+| JSON persistence for seven semantic types | PASS AT USE-CASE/REPOSITORY LEVEL | `tracked_subject_add_entry_file_integration_test.dart` writes all seven through `JsonFileTimelineRepository`, reconstructs repository, verifies type/parent/time/reminder, edit, delete and restore. |
+| Widget-to-production-file integration | PARTIAL | UI widget tests use an in-memory repository; the JSON integration test is separate. A single widget-to-file-backed end-to-end proof is still absent. |
+| Theme preference | IMPLEMENTED; CI PASS | Light/dark/system preference persists separately from timeline data; no timeline schema migration. |
+| Physical-device storage/notifications | NEEDS OWNER DEVICE | No physical-device delivery/cancel/restart acceptance evidenced. |
+| Required checks / branch protection | NEEDS OWNER ADMIN | `canonical-development` remains unprotected; Issue #19. |
+| Production signing | BLOCKED | Owner-managed production signing required; Issue #185. Prior candidate uses debug signing. |
+| Full UI/accessibility acceptance | PARTIAL | New UI evidence artifact generated; complete screen/state/accessibility review and owner acceptance remain open. |
+| Merge / release / publication | BLOCKED / NOT AUTHORIZED | PR #339 OPEN / DRAFT / UNMERGED with `orchestrator:hold`; no main write, merge, tag or release. |
+
+Source/test parent SHA: `ab99330ef08690205fa28577a905da3374a67944`. PR docs-only head: `14d55153ca66b80b3cc4c6ce9c98a145913e7717`. The Android workflow was still in progress at the last read; refresh its status before making any build claim.
