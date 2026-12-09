@@ -82,7 +82,13 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
     final query = _searchController.text.trim().toLowerCase();
     if (query.isEmpty) return _events;
     return _events
-        .where((event) => event.title.toLowerCase().contains(query))
+        .where(
+          (event) =>
+              event.title.toLowerCase().contains(query) ||
+              event.entries.any(
+                (entry) => entry.text.toLowerCase().contains(query),
+              ),
+        )
         .toList(growable: false);
   }
 
@@ -188,7 +194,7 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                               final latest = event.entries.isEmpty
                                   ? null
                                   : (event.entries.toList()
-                                        ..sort((a, b) => b.occurredAt.compareTo(a.occurredAt)))
+                                        ..sort(_compareEntriesNewestFirst))
                                       .first;
                               return ListTile(
                                 contentPadding: const EdgeInsets.symmetric(
@@ -323,7 +329,7 @@ class _SimpleEventDetailScreenState extends State<SimpleEventDetailScreen> {
   Widget build(BuildContext context) {
     final event = _event;
     final entries = event?.entries.toList()
-      ?..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
+      ?..sort(_compareEntriesNewestFirst);
     return Scaffold(
       appBar: AppBar(
         title: Text(event?.title ?? 'کار'),
@@ -382,6 +388,13 @@ class _SimpleEventDetailScreenState extends State<SimpleEventDetailScreen> {
             ),
     );
   }
+}
+
+int _compareEntriesNewestFirst(SimpleEntry a, SimpleEntry b) {
+  final byOccurredAt = b.occurredAt.compareTo(a.occurredAt);
+  return byOccurredAt != 0
+      ? byOccurredAt
+      : b.createdAt.compareTo(a.createdAt);
 }
 
 class _SimpleMessageState extends StatelessWidget {
