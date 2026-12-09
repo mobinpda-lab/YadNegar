@@ -131,7 +131,6 @@ assert_text "Smoke event"
 assert_store 1 2
 
 # Exercise Event rename through its overflow menu.
-adb shell input keyevent 4
 sleep 2
 tap_text "گزینه‌ها"
 tap_text "ویرایش"
