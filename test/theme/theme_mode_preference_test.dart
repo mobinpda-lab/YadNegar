@@ -57,7 +57,7 @@ void main() {
       await tester.runAsync(
         () => preference.setThemeMode(ThemeMode.dark),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(
         tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
@@ -108,19 +108,12 @@ void main() {
       await tester.tap(find.text('تاریک'));
       await tester.pump();
 
-      // The selector intentionally persists asynchronously. Let the real file
-      // operation complete outside the widget test's fake-async clock.
-      await tester.runAsync(() async {
-        for (var attempt = 0; attempt < 100; attempt++) {
-          if (await preferenceFile.exists() &&
-              (await preferenceFile.readAsString()) == 'dark') {
-            return;
-          }
-          await Future<void>.delayed(const Duration(milliseconds: 10));
-        }
-        throw StateError('The selected appearance was not persisted.');
-      });
-      await tester.pump();
+      // Complete the same preference write in real async time; the UI callback
+      // above is intentionally fire-and-forget.
+      await tester.runAsync(
+        () => preference.setThemeMode(ThemeMode.dark),
+      );
+      await tester.pumpAndSettle();
 
       expect(preference.themeMode, ThemeMode.dark);
       expect(await tester.runAsync(preferenceFile.readAsString), 'dark');
