@@ -1,0 +1,623 @@
+import 'package:flutter/material.dart';
+import 'package:yadnegar/core/presentation/persian_date_picker.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
+import 'package:yadnegar/core/presentation/persian_time_picker.dart';
+import 'package:yadnegar/simple/data/simple_event_repository.dart';
+import 'package:yadnegar/theme/app_theme.dart';
+
+class SimpleYadNegarApp extends StatelessWidget {
+  const SimpleYadNegarApp({super.key, required this.repository});
+
+  final SimpleEventRepository repository;
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'یادنگار نسخه ساده',
+        locale: const Locale('fa'),
+        theme: YadNegarTheme.light(),
+        darkTheme: YadNegarTheme.dark(),
+        builder: (context, child) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: child ?? const SizedBox.shrink(),
+        ),
+        home: SimpleEventsScreen(repository: repository),
+      );
+}
+
+class SimpleEventsScreen extends StatefulWidget {
+  const SimpleEventsScreen({super.key, required this.repository});
+
+  final SimpleEventRepository repository;
+
+  @override
+  State<SimpleEventsScreen> createState() => _SimpleEventsScreenState();
+}
+
+class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  final PersianDateTimeFormatter _formatter = const PersianDateTimeFormatter();
+  List<SimpleEvent> _events = const <SimpleEvent>[];
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController.addListener(_applySearch);
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _searchController
+      ..removeListener(_applySearch)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _applySearch() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _load() async {
+    try {
+      final events = await widget.repository.listEvents();
+      if (!mounted) return;
+      setState(() {
+        _events = events;
+        _loading = false;
+        _error = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = 'خواندن اطلاعات انجام نشد.';
+      });
+    }
+  }
+
+  List<SimpleEvent> get _visibleEvents {
+    final query = _searchController.text.trim().toLowerCase();
+    if (query.isEmpty) return _events;
+    return _events
+        .where((event) => event.title.toLowerCase().contains(query))
+        .toList(growable: false);
+  }
+
+  Future<void> _addEvent() async {
+    final title = await _showEventTitleDialog(context);
+    if (title == null || title.trim().isEmpty) return;
+    try {
+      await widget.repository.addEvent(title);
+      await _load();
+    } catch (_) {
+      _showMessage('ثبت کار انجام نشد.');
+    }
+  }
+
+  Future<void> _editEvent(SimpleEvent event) async {
+    final title = await _showEventTitleDialog(context, initial: event.title);
+    if (title == null || title.trim().isEmpty) return;
+    try {
+      await widget.repository.renameEvent(event.id, title);
+      await _load();
+    } catch (_) {
+      _showMessage('ویرایش کار انجام نشد.');
+    }
+  }
+
+  Future<void> _deleteEvent(SimpleEvent event) async {
+    final confirmed = await _confirm(
+      context,
+      title: 'حذف کار',
+      message: 'این کار و تمام پیگیری‌های آن حذف شود؟',
+    );
+    if (!confirmed) return;
+    try {
+      await widget.repository.deleteEvent(event.id);
+      await _load();
+    } catch (_) {
+      _showMessage('حذف کار انجام نشد.');
+    }
+  }
+
+  Future<void> _openEvent(SimpleEvent event) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => SimpleEventDetailScreen(
+          repository: widget.repository,
+          eventId: event.id,
+        ),
+      ),
+    );
+    await _load();
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final events = _visibleEvents;
+    return Scaffold(
+      appBar: AppBar(title: const Text('یادنگار نسخه ساده')),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: TextField(
+              controller: _searchController,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: 'جست‌وجوی کار',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _searchController.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'پاک کردن',
+                        onPressed: _searchController.clear,
+                        icon: const Icon(Icons.close),
+                      ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: _loading
+                ? const Center(child: CircularProgressIndicator())
+                : _error != null
+                    ? _SimpleMessageState(
+                        message: _error!,
+                        actionLabel: 'تلاش دوباره',
+                        onAction: _load,
+                      )
+                    : events.isEmpty
+                        ? _SimpleMessageState(
+                            message: _searchController.text.isEmpty
+                                ? 'هنوز کاری ثبت نشده است.'
+                                : 'موردی پیدا نشد.',
+                          )
+                        : ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+                            itemCount: events.length,
+                            separatorBuilder: (_, __) => const Divider(height: 1),
+                            itemBuilder: (context, index) {
+                              final event = events[index];
+                              final latest = event.entries.isEmpty
+                                  ? null
+                                  : (event.entries.toList()
+                                        ..sort((a, b) => b.occurredAt.compareTo(a.occurredAt)))
+                                      .first;
+                              return ListTile(
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                  vertical: 5,
+                                ),
+                                title: Text(
+                                  event.title,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontWeight: FontWeight.w600),
+                                ),
+                                subtitle: Text(
+                                  latest == null
+                                      ? 'بدون پیگیری'
+                                      : '${_formatter.formatDateTime(latest.occurredAt)}  ·  ${_formatter.persianDigits('${event.entries.length}')} پیگیری',
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                                trailing: PopupMenuButton<String>(
+                                  tooltip: 'گزینه‌ها',
+                                  onSelected: (value) {
+                                    if (value == 'edit') _editEvent(event);
+                                    if (value == 'delete') _deleteEvent(event);
+                                  },
+                                  itemBuilder: (_) => const [
+                                    PopupMenuItem(value: 'edit', child: Text('ویرایش')),
+                                    PopupMenuItem(value: 'delete', child: Text('حذف')),
+                                  ],
+                                ),
+                                onTap: () => _openEvent(event),
+                              );
+                            },
+                          ),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _addEvent,
+        icon: const Icon(Icons.add),
+        label: const Text('کار جدید'),
+      ),
+    );
+  }
+}
+
+class SimpleEventDetailScreen extends StatefulWidget {
+  const SimpleEventDetailScreen({
+    super.key,
+    required this.repository,
+    required this.eventId,
+  });
+
+  final SimpleEventRepository repository;
+  final String eventId;
+
+  @override
+  State<SimpleEventDetailScreen> createState() => _SimpleEventDetailScreenState();
+}
+
+class _SimpleEventDetailScreenState extends State<SimpleEventDetailScreen> {
+  final PersianDateTimeFormatter _formatter = const PersianDateTimeFormatter();
+  SimpleEvent? _event;
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final event = await widget.repository.getEvent(widget.eventId);
+      if (!mounted) return;
+      setState(() {
+        _event = event;
+        _loading = false;
+        _error = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = 'خواندن پیگیری‌ها انجام نشد.';
+      });
+    }
+  }
+
+  Future<void> _addEntry() async {
+    final draft = await _showEntryEditor(context);
+    if (draft == null) return;
+    try {
+      await widget.repository.addEntry(widget.eventId, draft);
+      await _load();
+    } catch (_) {
+      _message('ثبت پیگیری انجام نشد.');
+    }
+  }
+
+  Future<void> _editEntry(SimpleEntry entry) async {
+    final draft = await _showEntryEditor(context, initial: entry);
+    if (draft == null) return;
+    try {
+      await widget.repository.updateEntry(widget.eventId, entry.id, draft);
+      await _load();
+    } catch (_) {
+      _message('ویرایش پیگیری انجام نشد.');
+    }
+  }
+
+  Future<void> _deleteEntry(SimpleEntry entry) async {
+    final confirmed = await _confirm(
+      context,
+      title: 'حذف پیگیری',
+      message: 'این پیگیری حذف شود؟',
+    );
+    if (!confirmed) return;
+    try {
+      await widget.repository.deleteEntry(widget.eventId, entry.id);
+      await _load();
+    } catch (_) {
+      _message('حذف پیگیری انجام نشد.');
+    }
+  }
+
+  void _message(String value) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final event = _event;
+    final entries = event?.entries.toList()
+      ?..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(event?.title ?? 'کار'),
+      ),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : _error != null
+              ? _SimpleMessageState(
+                  message: _error!,
+                  actionLabel: 'تلاش دوباره',
+                  onAction: _load,
+                )
+              : event == null
+                  ? const _SimpleMessageState(message: 'این کار پیدا نشد.')
+                  : entries!.isEmpty
+                      ? const _SimpleMessageState(message: 'هنوز پیگیری‌ای ثبت نشده است.')
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+                          itemCount: entries.length,
+                          separatorBuilder: (_, __) => const Divider(height: 1),
+                          itemBuilder: (context, index) {
+                            final entry = entries[index];
+                            return ListTile(
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 8,
+                              ),
+                              title: Text(entry.text),
+                              subtitle: Padding(
+                                padding: const EdgeInsets.only(top: 6),
+                                child: Text(
+                                  _formatter.formatDateTime(entry.occurredAt),
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                              ),
+                              trailing: PopupMenuButton<String>(
+                                tooltip: 'گزینه‌ها',
+                                onSelected: (value) {
+                                  if (value == 'edit') _editEntry(entry);
+                                  if (value == 'delete') _deleteEntry(entry);
+                                },
+                                itemBuilder: (_) => const [
+                                  PopupMenuItem(value: 'edit', child: Text('ویرایش')),
+                                  PopupMenuItem(value: 'delete', child: Text('حذف')),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+      floatingActionButton: event == null || _loading
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: _addEntry,
+              icon: const Icon(Icons.add),
+              label: const Text('ثبت پیگیری'),
+            ),
+    );
+  }
+}
+
+class _SimpleMessageState extends StatelessWidget {
+  const _SimpleMessageState({
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final String message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(message, textAlign: TextAlign.center),
+              if (actionLabel != null && onAction != null) ...[
+                const SizedBox(height: 12),
+                TextButton(onPressed: onAction, child: Text(actionLabel!)),
+              ],
+            ],
+          ),
+        ),
+      );
+}
+
+Future<String?> _showEventTitleDialog(
+  BuildContext context, {
+  String initial = '',
+}) async {
+  final controller = TextEditingController(text: initial);
+  try {
+    return await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(initial.isEmpty ? 'کار جدید' : 'ویرایش کار'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(hintText: 'عنوان کار'),
+          onSubmitted: (value) => Navigator.of(dialogContext).pop(value.trim()),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('لغو'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(controller.text.trim()),
+            child: const Text('ذخیره'),
+          ),
+        ],
+      ),
+    );
+  } finally {
+    controller.dispose();
+  }
+}
+
+Future<SimpleEntryDraft?> _showEntryEditor(
+  BuildContext context, {
+  SimpleEntry? initial,
+}) =>
+    showModalBottomSheet<SimpleEntryDraft>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => _SimpleEntryEditorSheet(initial: initial),
+    );
+
+class _SimpleEntryEditorSheet extends StatefulWidget {
+  const _SimpleEntryEditorSheet({this.initial});
+
+  final SimpleEntry? initial;
+
+  @override
+  State<_SimpleEntryEditorSheet> createState() =>
+      _SimpleEntryEditorSheetState();
+}
+
+class _SimpleEntryEditorSheetState extends State<_SimpleEntryEditorSheet> {
+  late final TextEditingController _controller;
+  late DateTime _occurredAt;
+  final PersianDateTimeFormatter _formatter = const PersianDateTimeFormatter();
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initial?.text ?? '');
+    _occurredAt = widget.initial?.occurredAt ?? DateTime.now();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showYadNegarPersianDatePicker(
+      context: context,
+      initialDate: _occurredAt,
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _occurredAt = DateTime(
+        picked.year,
+        picked.month,
+        picked.day,
+        _occurredAt.hour,
+        _occurredAt.minute,
+      );
+    });
+  }
+
+  Future<void> _pickTime() async {
+    final picked = await showYadNegarPersianTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_occurredAt),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _occurredAt = DateTime(
+        _occurredAt.year,
+        _occurredAt.month,
+        _occurredAt.day,
+        picked.hour,
+        picked.minute,
+      );
+    });
+  }
+
+  void _save() {
+    final text = _controller.text.trim();
+    if (text.isEmpty) return;
+    Navigator.of(context).pop(
+      SimpleEntryDraft(text: text, occurredAt: _occurredAt),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          16,
+          20,
+          MediaQuery.viewInsetsOf(context).bottom + 20,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              widget.initial == null ? 'پیگیری جدید' : 'ویرایش پیگیری',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: _controller,
+              autofocus: true,
+              minLines: 3,
+              maxLines: 5,
+              decoration: const InputDecoration(
+                hintText: 'متن پیگیری را بنویسید',
+                alignLabelWithHint: true,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _pickDate,
+                    icon: const Icon(Icons.calendar_month_outlined),
+                    label: Text(_formatter.formatDate(_occurredAt)),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _pickTime,
+                    icon: const Icon(Icons.access_time),
+                    label: Text(_formatter.formatTime(_occurredAt)),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('لغو'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: _controller.text.trim().isEmpty ? null : _save,
+                    child: const Text('ذخیره'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+}
+
+Future<bool> _confirm(
+  BuildContext context, {
+  required String title,
+  required String message,
+}) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('لغو'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('حذف'),
+          ),
+        ],
+      ),
+    ) ??
+    false;
