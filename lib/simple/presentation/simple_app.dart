@@ -103,6 +103,17 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
     }
   }
 
+  Future<void> _quickAddEntry(SimpleEvent event) async {
+    final draft = await _showEntryEditor(context);
+    if (!mounted || draft == null) return;
+    try {
+      await widget.repository.addEntry(event.id, draft);
+      await _load();
+    } catch (_) {
+      if (mounted) _showMessage('ثبت پیگیری انجام نشد.');
+    }
+  }
+
   Future<void> _editEvent(SimpleEvent event) async {
     final title = await _showEventTitleDialog(context, initial: event.title);
     if (!mounted || title == null || title.trim().isEmpty) return;
@@ -196,7 +207,21 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                                   : (event.entries.toList()
                                         ..sort(_compareEntriesNewestFirst))
                                       .first;
-                              return ListTile(
+                              return Dismissible(
+                                key: ValueKey<String>('simple-event-${event.id}'),
+                                direction: DismissDirection.horizontal,
+                                confirmDismiss: (_) async {
+                                  await _quickAddEntry(event);
+                                  return false;
+                                },
+                                background: const _QuickAddEntrySwipeBackground(
+                                  alignment: Alignment.centerLeft,
+                                ),
+                                secondaryBackground:
+                                    const _QuickAddEntrySwipeBackground(
+                                  alignment: Alignment.centerRight,
+                                ),
+                                child: ListTile(
                                 contentPadding: const EdgeInsets.symmetric(
                                   horizontal: 4,
                                   vertical: 5,
@@ -225,6 +250,7 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                                   ],
                                 ),
                                 onTap: () => _openEvent(event),
+                                ),
                               );
                             },
                           ),
@@ -397,6 +423,27 @@ int _compareEntriesNewestFirst(SimpleEntry a, SimpleEntry b) {
       : b.createdAt.compareTo(a.createdAt);
 }
 
+class _QuickAddEntrySwipeBackground extends StatelessWidget {
+  const _QuickAddEntrySwipeBackground({required this.alignment});
+
+  final Alignment alignment;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        alignment: alignment,
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        color: Theme.of(context).colorScheme.secondaryContainer,
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.add_comment_outlined),
+            SizedBox(width: 8),
+            Text('ثبت پیگیری'),
+          ],
+        ),
+      );
+}
+
 class _SimpleMessageState extends StatelessWidget {
   const _SimpleMessageState({
     required this.message,
@@ -535,9 +582,11 @@ class _SimpleEntryEditorSheetState extends State<_SimpleEntryEditorSheet> {
 
   void _save() {
     final text = _controller.text.trim();
-    if (text.isEmpty) return;
     Navigator.of(context).pop(
-      SimpleEntryDraft(text: text, occurredAt: _occurredAt),
+      SimpleEntryDraft(
+        text: text.isEmpty ? 'پیگیری' : text,
+        occurredAt: _occurredAt,
+      ),
     );
   }
 
@@ -601,7 +650,7 @@ class _SimpleEntryEditorSheetState extends State<_SimpleEntryEditorSheet> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: FilledButton(
-                    onPressed: _controller.text.trim().isEmpty ? null : _save,
+                    onPressed: _save,
                     child: const Text('ذخیره'),
                   ),
                 ),
