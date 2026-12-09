@@ -66,7 +66,8 @@ sleep 5
 adb shell pidof "$simple_package" | tee "$evidence/simple-pid.txt"
 adb shell dumpsys activity activities | grep -F "$simple_package" > "$evidence/simple-activity.txt"
 
-# Exercise the actual Simple UI, JSON persistence, rename/delete, and cold relaunch.
+# Validate and exercise the actual Simple UI, JSON persistence, rename/delete, and cold relaunch.
+bash -n .github/scripts/android-simple-crud-smoke.sh
 bash .github/scripts/android-simple-crud-smoke.sh
 
 simple_seed='{"schemaVersion":1,"events":[]}'
