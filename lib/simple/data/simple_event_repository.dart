@@ -125,7 +125,11 @@ class SimpleEventRepository {
         return null;
       });
 
-  Future<SimpleEvent> addEvent(String title) => _serialized(() async {
+  Future<SimpleEvent> addEvent(String title) {
+    if (title.trim().isEmpty) {
+      throw ArgumentError.value(title, 'title', 'must not be empty');
+    }
+    return _serialized(() async {
         final now = DateTime.now();
         final event = SimpleEvent(
           id: _newId(),
@@ -138,9 +142,13 @@ class SimpleEventRepository {
         await _write(events);
         return event;
       });
+  }
 
-  Future<void> renameEvent(String eventId, String title) =>
-      _serialized(() async {
+  Future<void> renameEvent(String eventId, String title) {
+    if (title.trim().isEmpty) {
+      throw ArgumentError.value(title, 'title', 'must not be empty');
+    }
+    return _serialized(() async {
         final events = await _read();
         final index = events.indexWhere((event) => event.id == eventId);
         if (index < 0) throw StateError('Event not found.');
@@ -150,6 +158,7 @@ class SimpleEventRepository {
         );
         await _write(events);
       });
+  }
 
   Future<void> deleteEvent(String eventId) => _serialized(() async {
         final events = await _read();
@@ -157,8 +166,11 @@ class SimpleEventRepository {
         await _write(events);
       });
 
-  Future<void> addEntry(String eventId, SimpleEntryDraft draft) =>
-      _serialized(() async {
+  Future<void> addEntry(String eventId, SimpleEntryDraft draft) {
+    if (draft.text.trim().isEmpty) {
+      throw ArgumentError.value(draft.text, 'text', 'must not be empty');
+    }
+    return _serialized(() async {
         final events = await _read();
         final index = events.indexWhere((event) => event.id == eventId);
         if (index < 0) throw StateError('Event not found.');
@@ -176,13 +188,17 @@ class SimpleEventRepository {
         );
         await _write(events);
       });
+  }
 
   Future<void> updateEntry(
     String eventId,
     String entryId,
     SimpleEntryDraft draft,
-  ) =>
-      _serialized(() async {
+  ) {
+    if (draft.text.trim().isEmpty) {
+      throw ArgumentError.value(draft.text, 'text', 'must not be empty');
+    }
+    return _serialized(() async {
         final events = await _read();
         final eventIndex = events.indexWhere((event) => event.id == eventId);
         if (eventIndex < 0) throw StateError('Event not found.');
@@ -205,6 +221,7 @@ class SimpleEventRepository {
         );
         await _write(events);
       });
+  }
 
   Future<void> deleteEntry(String eventId, String entryId) =>
       _serialized(() async {
