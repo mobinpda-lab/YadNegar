@@ -278,6 +278,7 @@ jobs:
           apk_sha=$(sed -n 's/^apk_sha256=//p' "$manifest" | head -n1)
           simple_apk_sha=$(sed -n 's/^simple_apk_sha256=//p' "$manifest" | head -n1)
 
+          mkdir -p build/release-readiness
           cat > build/release-readiness/RELEASE_READINESS.txt <<EOF
           format=yadnegar-release-readiness-v2
           source_sha=$SOURCE_SHA
