@@ -1444,3 +1444,15 @@ This section supersedes prior status snapshots for the current candidate. Earlie
 - A-06 has moved from PARTIAL to IMPLEMENTED AT WIDGET-TO-JSON REPOSITORY TEST LEVEL, pending green CI on the latest head. Full physical-app restart and device persistence remain part of A-16.
 - A-16 physical-device storage and real notification delivery/cancel/restart acceptance remains NOT RUN. A-19 required-check enforcement remains OWNER/ADMIN BLOCKED; `canonical-development` is unprotected. A-20 production signing remains BLOCKED pending owner-managed signing configuration (Issue #185). A-26 full screen/state/accessibility review and owner UX acceptance remain PARTIAL. DEF-014 noncanonical branch provenance audit remains open.
 - No merge, tag, release or public publication was performed. Product status remains PARTIAL until the remaining acceptance gates pass.
+
+## Follow-up after A-06 fake-async hardening — 2026-12-09 — source/test SHA `385c6ea6f1371f7c5c58e47c0d2f3637001d466c`
+
+- The widget-level seven-type Add Entry test now delegates to the production `JsonFileTimelineRepository` through a test adapter that runs real filesystem operations with `WidgetTester.runAsync`. This avoids blocking file I/O inside Flutter's fake-async widget zone; no production repository, database, schema, or migration was added.
+- Exact-source CI run `48252675193`: Analyze PASS; full Test still IN PROGRESS at last live read.
+- Exact-source Android run `48252675545`: Java/Flutter setup and dependencies PASS; debug APK build still IN PROGRESS at last read.
+- Exact-source UI Evidence run `48252675224`: SUCCESS; artifact `16259776911`, 459,079 bytes, 15 PNGs.
+- Earlier source SHA `1e0d30a36b94abf01f7c3be1fd5b20a8ccbe9468` had 293 Flutter tests pass and Android debug/release-candidate + emulator startup/storage-recovery workflows pass. Its release approval artifact explicitly blocks production release because the candidate is debug-key signed. These results are historical for that SHA and are not attributed to `385c6ea6f1371f7c5c58e47c0d2f3637001d466c`.
+- Theme preference is implemented: `TimelineToolsHub` exposes persistent system/light/dark selection through `ThemeModePreference`, with unit/widget coverage. Broader Settings and full A-26 screen/state/accessibility acceptance remain PARTIAL; do not describe theme settings as absent.
+- Main-protection ruleset `20952887` is active for `refs/heads/main` only and has no required-status-check rule. Issue #19 remains OPEN. Production signing Issue #185 remains OPEN.
+- PR #339 remains the only open PR, OPEN / DRAFT / UNMERGED with `orchestrator:hold`. No merge, main write, tag, release, or public publication.
+- Product status remains PARTIAL. A-06 code is implemented at widget-to-JSON test level, pending exact-head CI success. A-16 physical-device acceptance, A-19 required-check administration, A-20 production signing, A-26 full UX/accessibility acceptance, and DEF-014 branch provenance audit remain open.

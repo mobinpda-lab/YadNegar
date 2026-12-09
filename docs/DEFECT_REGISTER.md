@@ -321,3 +321,11 @@ Artifact UI Evidence `16090360069` روی head `87b0dee71e6dcc6eb35a1e826bf5a3cb
 - Candidate APK SHA-256: `5544094d9ae917a1887ba2f197531f1f937b88ce513a024432cf7e23368befeb`; debug-key signed, not production-signed.
 
 No merge, tag, release, signing mutation, or public publication was performed.
+
+## Live correction — 2026-12-09 — `385c6ea6f1371f7c5c58e47c0d2f3637001d466c`
+
+- **DEF-ENTRY-INTEGRATION / A-06:** implementation advanced from separate UI and repository tests to a widget-level seven-choice Add Entry flow backed by `JsonFileTimelineRepository`. The test adapter uses `WidgetTester.runAsync` for file I/O. It verifies fresh-repository reads after save/edit, delete and undo restore. Exact-head CI `48252675193` was still running; keep status IMPLEMENTED / CI PENDING until it completes successfully.
+- **DEF-UI-SETTINGS / A-26:** previous notes saying persistent theme selection was absent are superseded. `TimelineToolsHub` has a persisted system/light/dark selector backed by `ThemeModePreference`; unit/widget tests cover persistence and app-wide theme update. A broader Settings surface and complete screen/state/accessibility review remain PARTIAL.
+- Latest UI Evidence `48252675224` succeeded with artifact `16259776911` (15 PNGs). Latest Android Build `48252675545` was still running at last read.
+- Prior candidate `1e0d30a36b94abf01f7c3be1fd5b20a8ccbe9468`: CI 293 tests passed; Android build and emulator startup/storage-recovery passed. Production release approval explicitly blocked by debug-key signing.
+- A-16 physical-device tests, A-19 required-check administration (Issue #19), A-20 production signing (Issue #185), A-26 full UX/accessibility and DEF-014 branch provenance remain open.

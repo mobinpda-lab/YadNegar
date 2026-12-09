@@ -607,3 +607,19 @@ Reviewed the official product page, official changelog and publicly available An
 | Production signing | BLOCKED | Owner-managed signing configuration required; Issue #185. |
 | Full UX/accessibility acceptance | PARTIAL | Focused screenshots reviewed; all listed screens, states, accessibility and owner acceptance not yet closed. |
 | Merge / release / publication | BLOCKED / NOT AUTHORIZED | PR #339 OPEN / DRAFT / UNMERGED with `orchestrator:hold`; no main write, tag or release. |
+
+## Exact source checkpoint — 2026-12-09 — `385c6ea6f1371f7c5c58e47c0d2f3637001d466c`
+
+| Gate | Result at last live read | Evidence |
+|---|---|---|
+| Flutter Analyze | PASS | CI `48252675193`. |
+| Full Flutter tests | IN PROGRESS | CI `48252675193`; no current test count claimed. |
+| A-06 widget-to-file integration | IMPLEMENTED; CI PENDING | Seven-choice UI test uses production JSON repository through a test adapter; fresh repository reads verify save/edit/delete/restore. |
+| UI Evidence | PASS | Run `48252675224`; artifact `16259776911`, 15 PNGs. |
+| Android build | IN PROGRESS | Run `48252675545`; toolchain/dependencies passed, debug APK build running. |
+| Theme setting | IMPLEMENTED | Persistent system/light/dark preference and widget/unit tests exist. Broader Settings acceptance remains partial. |
+| Required checks | BLOCKED | Ruleset `20952887` protects main only and has no required-status-check rule; Issue #19 open. |
+| Production signing | BLOCKED | Issue #185 open; prior candidate debug-key signed. |
+| Device acceptance | NOT RUN | Physical storage and real notification delivery/cancel/restart need owner device. |
+| Full UI/accessibility | PARTIAL | 15 screenshot evidence files; complete screen/state/accessibility and owner acceptance remain open. |
+| Merge/release | BLOCKED | PR #339 open/draft/unmerged with hold; no publication. |

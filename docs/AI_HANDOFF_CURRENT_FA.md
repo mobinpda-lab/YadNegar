@@ -1,4 +1,13 @@
 
+## Latest continuation handoff — 2026-12-09 — source/test SHA `385c6ea6f1371f7c5c58e47c0d2f3637001d466c`
+
+- A-06 widget test uses `JsonFileTimelineRepository` via a test adapter that routes file I/O through `WidgetTester.runAsync`; no production architecture or schema changed.
+- CI `48252675193`: Analyze PASS; Test still running at last read. Android `48252675545`: debug build running. UI Evidence `48252675224`: PASS, artifact `16259776911`, 15 PNGs.
+- Prior SHA `1e0d30a36b94abf01f7c3be1fd5b20a8ccbe9468`: 293 tests passed; Android candidate and emulator recovery passed; release gate blocked by debug signing. Do not carry that result forward as exact-head evidence.
+- Persistent system/light/dark preference exists in TimelineToolsHub and is covered by tests. Broader settings and A-26 remain partial.
+- Ruleset protects main only and has no required checks; Issue #19 open. Issue #185 signing open. A-16 device acceptance and DEF-014 provenance audit open.
+- PR #339 remains sole open PR, draft, unmerged, hold. Product remains PARTIAL. No merge/tag/release.
+
 ## Latest continuation handoff — 2026-12-09 07:26 UTC
 
 - Canonical HEAD: `e4171615c30e337d8d33386b648ac74daa4ef021`; sole PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`.
