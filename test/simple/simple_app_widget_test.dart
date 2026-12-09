@@ -228,7 +228,16 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(PopupMenuButton<String>).first);
+    final eventRow = find.ancestor(
+      of: find.text('عنوان اولیه'),
+      matching: find.byType(ListTile),
+    ).first;
+    await tester.tap(
+      find.descendant(
+        of: eventRow,
+        matching: find.byType(PopupMenuButton<String>),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('ویرایش').last);
     await tester.pumpAndSettle();
