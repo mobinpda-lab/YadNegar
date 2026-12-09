@@ -12,6 +12,33 @@ import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.da
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 
+class _WidgetAsyncFileRepository implements TimelineRepository {
+  _WidgetAsyncFileRepository(this.tester, this.delegate);
+
+  final WidgetTester tester;
+  final JsonFileTimelineRepository delegate;
+
+  @override
+  Future<void> upsert(TimelineItem item) async {
+    await tester.runAsync(() => delegate.upsert(item));
+  }
+
+  @override
+  Future<TimelineItem?> findById(String id) async {
+    return (await tester.runAsync(() => delegate.findById(id)))!;
+  }
+
+  @override
+  Future<List<TimelineItem>> listNewestFirst() async {
+    return (await tester.runAsync(delegate.listNewestFirst))!;
+  }
+
+  @override
+  Future<bool> deleteById(String id) async {
+    return (await tester.runAsync(() => delegate.deleteById(id)))!;
+  }
+}
+
 class _RecordingReminderScheduler implements TimelineReminderScheduler {
   final List<String> scheduledIds = <String>[];
   final List<String> cancelledIds = <String>[];
@@ -40,17 +67,18 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      final directory = await Directory.systemTemp.createTemp(
-        'yadnegar-add-entry-integration-',
-      );
+      final directory = (await tester.runAsync(
+        () => Directory.systemTemp.createTemp(
+          'yadnegar-add-entry-integration-',
+        ),
+      ))!;
       addTearDown(() async {
-        if (await directory.exists()) {
-          await directory.delete(recursive: true);
-        }
+        await tester.runAsync(() => directory.delete(recursive: true));
       });
 
       final file = File('${directory.path}/timeline.json');
-      final repository = JsonFileTimelineRepository(file);
+      final diskRepository = JsonFileTimelineRepository(file);
+      final repository = _WidgetAsyncFileRepository(tester, diskRepository);
       final now = DateTime(2026, 12, 8, 20, 30);
       final subject = TimelineItem(
         id: 'subject-file-integration',
@@ -58,7 +86,7 @@ void main() {
         text: 'موضوع ذخیره‌سازی واقعی',
         createdAt: now,
       );
-      await repository.upsert(subject);
+      await tester.runAsync(() => diskRepository.upsert(subject));
 
       final scheduler = _RecordingReminderScheduler();
       var nextId = 0;
@@ -174,7 +202,9 @@ void main() {
         await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
         await tester.pumpAndSettle();
 
-        final saved = (await JsonFileTimelineRepository(file).listNewestFirst())
+        final saved = (await tester.runAsync(
+          () => JsonFileTimelineRepository(file).listNewestFirst(),
+        ))!
             .singleWhere(
           (item) =>
               item.parentId == subject.id &&
@@ -200,7 +230,9 @@ void main() {
         await tester.pumpAndSettle();
 
         final reopened = JsonFileTimelineRepository(file);
-        final persisted = await reopened.findById(saved.id);
+        final persisted = (await tester.runAsync(
+          () => reopened.findById(saved.id),
+        ))!;
         expect(persisted, isNotNull);
         expect(persisted!.parentId, subject.id);
         expect(persisted.type, entryCase.type);
@@ -212,7 +244,9 @@ void main() {
       // Simulate closing the UI and reopening the app's repository from disk.
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
-      final afterRestart = await JsonFileTimelineRepository(file).listNewestFirst();
+      final afterRestart = (await tester.runAsync(
+        () => JsonFileTimelineRepository(file).listNewestFirst(),
+      ))!;
       final persistedEntries = afterRestart
           .where((item) => item.parentId == subject.id)
           .toList(growable: false);
