@@ -1519,3 +1519,12 @@ This section supersedes prior status snapshots for the current candidate. Earlie
 - UI Evidence run `48257645803` remains SUCCESS with artifact `16261277755`.
 - Emulator proof is CI-emulator evidence only; it does not replace A-16 physical-device storage and real-notification acceptance.
 - Overall product remains PARTIAL; PR #339 remains OPEN / DRAFT / UNMERGED / held; no merge, tag or release.
+
+ 
+## Full Android workflow completed — 2026-12-09
+- Android Build workflow `48257645796` on source/test SHA `d24b01ee3d9e29583ef1ceeec3bad518c2c71912`: **SUCCESS**, all five jobs successful: APK build, emulator startup/storage recovery, release readiness, release draft evidence, and release approval/rollback evidence.
+- This is CI evidence generation only. It did not create a Git tag, GitHub Release, or public publication; production signing remains blocked.
+- Candidate APK manifest: version `0.1.0+1`, app ID `com.mobinpda.lab.yadnegar`, 56,848,155 bytes, SHA-256 `3b5726041468fbd96bae3ddccf7cbda04f9250b833ece8a05de406a29f16bc96`, debug-key signed / NOT production-signed.
+- UI Evidence `48257645803`: SUCCESS on same SHA.
+- CI `48257645820`: still IN PROGRESS at Test on same SHA at last read; no current-head test count/result claimed.
+- CI emulator recovery does not replace physical-device A-16 testing.
