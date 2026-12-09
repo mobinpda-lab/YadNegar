@@ -589,3 +589,21 @@ Reviewed the official product page, official changelog and publicly available An
 - Do NOT import TimeJot features that the owner explicitly excluded: attachments/photos and their picker/storage, Android calendar synchronization, single/range date mode, seconds precision, or any parallel data engine. Numeric variables, charts, widgets and automation are not automatically in YadNegar scope; they require separate product approval.
 - These references inform the A-26 review checklist; they do not prove YadNegar's UX acceptance. YadNegar still requires visual/behavioral inspection across every named screen, responsive sizes, empty/loading/error states, and accessibility.
 
+
+## Live exact-head checkpoint — 2026-12-09 — `e4171615c30e337d8d33386b648ac74daa4ef021`
+
+| Gate | Exact result | Evidence / qualification |
+|---|---|---|
+| Flutter Analyze | PASS | Run `48251676113`, Analyze step succeeded. |
+| Flutter full test suite | IN PROGRESS | Same run; Test step still running at checkpoint. The prior 293-pass result belongs to SHA `1e0d30a36b94abf01f7c3be1fd5b20a8ccbe9468`, not this head. |
+| A-06 widget-to-JSON persistence | IMPLEMENTED; CI PENDING | Functional test commit `8e174f5ae25f38f5251c796e30e6d798a67ffdbb`; widget flow uses `JsonFileTimelineRepository`, and fresh repository instances verify save/edit/delete/restore. Latest descendant `e4171615c30e337d8d33386b648ac74daa4ef021` is formatting-only. |
+| Seven semantic types in JSON | IMPLEMENTED; PRIOR CI PASS | Separate repository integration test verifies seven types, type/parent/reminder semantics, reconstruction, edit/delete/restore. Re-run is in progress on latest head. |
+| UI evidence | PASS — GENERATED AND VISUALLY REVIEWED | Run `48251676126`; artifact `16259371253`, 459,079 bytes. Fifteen screens include light/dark, 320px narrow home, detail, chooser, editor, More sheet and Jalali pickers. Full A-26 acceptance remains partial. |
+| Android build | IN PROGRESS | Run `48251676086`; toolchain/dependency setup passed, debug APK build still running. |
+| Date/time controls | PASS IN CAPTURED FORMS | Calendar and clock controls remain adjacent in editor screenshots. Full behavior tests remain governed by CI. |
+| Attachments restriction | PASS IN SOURCE SPOT-CHECK | File picker is used only for JSON/YDB backup restoration; no subject attachment picker/storage found in inspected app composition. |
+| Physical-device storage/notifications | NOT RUN | Owner device required. |
+| Required checks / branch protection | BLOCKED — OWNER ADMIN | Issue #19; canonical-development remains unprotected. |
+| Production signing | BLOCKED | Owner-managed signing configuration required; Issue #185. |
+| Full UX/accessibility acceptance | PARTIAL | Focused screenshots reviewed; all listed screens, states, accessibility and owner acceptance not yet closed. |
+| Merge / release / publication | BLOCKED / NOT AUTHORIZED | PR #339 OPEN / DRAFT / UNMERGED with `orchestrator:hold`; no main write, tag or release. |

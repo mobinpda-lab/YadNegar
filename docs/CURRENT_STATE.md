@@ -1430,3 +1430,17 @@ This checkpoint supersedes the earlier 06:35 UTC dashboard checkpoint for the cu
 - No main write, merge, tag, GitHub Release, or public publication occurred.
 
 **Overall product status: PARTIAL.** Latest CI and UI evidence are green on the docs-only PR head; Android is still running at the last read, and A-06/A-16/A-19/A-20/A-26 remain open or partial.
+
+## Live execution checkpoint — 2026-12-09 07:26 UTC — latest canonical SHA at checkpoint `e4171615c30e337d8d33386b648ac74daa4ef021`
+
+This section supersedes prior status snapshots for the current candidate. Earlier records remain historical evidence.
+
+- Canonical branch HEAD: `e4171615c30e337d8d33386b648ac74daa4ef021`; PR #339 points to this exact head, base `main` remains `bc97f20525d56dfadd5bb17914b728c11d3fdc30`. PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`; no main write, merge, tag, release or public publication.
+- New A-06 improvement: `test/features/timeline/presentation/tracked_subject_add_entry_types_test.dart` now drives the seven-choice Add Entry widget flow against `JsonFileTimelineRepository` rather than the in-memory fake. It reopens a fresh repository instance after writes/edits and verifies persistence, deletion and undo restoration. Functional test change: `8e174f5ae25f38f5251c796e30e6d798a67ffdbb`; latest descendant `e4171615c30e337d8d33386b648ac74daa4ef021` only formats that test. The separate use-case integration test continues to cover all seven semantic types across repository reconstruction.
+- Exact latest-head CI run `48251676113`: Analyze PASS; full Flutter Test still IN PROGRESS at last read. Do not copy the 293-pass result from the prior SHA `1e0d30a36b94abf01f7c3be1fd5b20a8ccbe9468` onto this head. That prior run `48251111143` did report 293 passed.
+- Exact latest-head UI Evidence run `48251676126`: SUCCESS; artifact `16259371253`, 459,079 bytes, generated from `e4171615c30e337d8d33386b648ac74daa4ef021`. The related 15-screen evidence set was visually inspected at 412x915 and 320x640 in light/dark modes: home, subject detail, Add Entry chooser, editor, More sheet and Persian pickers. No obvious narrow-screen clipping or heavy FAB outline was observed; date and time controls remain adjacent. This is a focused screenshot review, not full A-26 acceptance.
+- Exact latest-head Android Build run `48251676086`: IN PROGRESS at last read. Java/Flutter setup and dependency resolution passed; debug APK build was still running. No APK success/hash is claimed yet.
+- Scope check: `FilePicker` occurrences in `lib/main.dart` are confined to selecting JSON/YDB backup files for restore; no subject attachment/photo/document picker or attachment storage was found in the inspected app composition.
+- A-06 has moved from PARTIAL to IMPLEMENTED AT WIDGET-TO-JSON REPOSITORY TEST LEVEL, pending green CI on the latest head. Full physical-app restart and device persistence remain part of A-16.
+- A-16 physical-device storage and real notification delivery/cancel/restart acceptance remains NOT RUN. A-19 required-check enforcement remains OWNER/ADMIN BLOCKED; `canonical-development` is unprotected. A-20 production signing remains BLOCKED pending owner-managed signing configuration (Issue #185). A-26 full screen/state/accessibility review and owner UX acceptance remain PARTIAL. DEF-014 noncanonical branch provenance audit remains open.
+- No merge, tag, release or public publication was performed. Product status remains PARTIAL until the remaining acceptance gates pass.

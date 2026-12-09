@@ -1,4 +1,15 @@
 
+## Latest continuation handoff — 2026-12-09 07:26 UTC
+
+- Canonical HEAD: `e4171615c30e337d8d33386b648ac74daa4ef021`; sole PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`.
+- A-06 widget flow was upgraded from memory fake to `JsonFileTimelineRepository` in `8e174f5ae25f38f5251c796e30e6d798a67ffdbb`; latest descendant `e4171615c30e337d8d33386b648ac74daa4ef021` is test formatting only. It checks all seven entry choices, save/edit, clearing reminder, delete/undo, and fresh-repository reads.
+- CI exact latest head: run `48251676113`; Analyze passed, full Test still running at checkpoint. Do not reuse the previous SHA's 293 test count.
+- UI Evidence exact latest head: run `48251676126` success, artifact `16259371253`, 459,079 bytes. Fifteen images reviewed; narrow home, dark mode, subject detail, Add Entry chooser, editor, More sheet and Jalali pickers are captured. A-26 still partial.
+- Android Build exact latest head: run `48251676086` in progress; debug APK step not complete at last read.
+- File picker source spot-check: only JSON/YDB backup restore; no subject attachments implementation found in main app composition.
+- A-16 device acceptance, A-19 admin required checks, A-20 production signing, A-26 complete UX/accessibility and DEF-014 branch provenance audit remain open.
+- Product remains PARTIAL. No merge, tag, release or publication. Continue only on canonical-development and keep PR #339 as sole integration PR.
+
 > ## آخرین وضعیت زنده — ۹ دسامبر ۲۰۲۶، ساعت ۱۰:۴۷ آلمان
 > این بخش بر وضعیت زنده GitHub اولویت دارد و جایگزین شواهد قدیمی‌تر پایین سند است.
 > - HEAD پیش از همین به‌روزرسانی handoff: `cca797d491acbe90b2af1d216cbfb6e5617404fc`؛ این commit نیز فقط مستندات را تغییر می‌دهد. برای SHA جاری، همیشه ref زنده `canonical-development` را از GitHub بخوانید.
