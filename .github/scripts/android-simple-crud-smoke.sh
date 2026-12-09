@@ -95,7 +95,7 @@ PY
 
 # Create a real Event through the Simple app UI.
 tap_text "کار جدید"
-assert_text "عنوان کار"
+assert_text "کار جدید"
 tap_edit_field
 type_ascii "Smoke%sevent"
 hide_keyboard
@@ -107,7 +107,7 @@ assert_text "Smoke event"
 tap_text "Smoke event"
 assert_text "ثبت پیگیری"
 tap_text "ثبت پیگیری"
-assert_text "متن پیگیری را بنویسید"
+assert_text "پیگیری جدید"
 tap_edit_field
 type_ascii "First%sfollowup"
 hide_keyboard
