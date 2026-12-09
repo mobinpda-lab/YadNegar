@@ -40,45 +40,6 @@ class _MemoryTimelineRepository implements TimelineRepository {
 }
 
 
-class _WidgetFileTimelineRepository implements TimelineRepository {
-  _WidgetFileTimelineRepository(this.tester, this.delegate);
-
-  final WidgetTester tester;
-  final JsonFileTimelineRepository delegate;
-
-  @override
-  Future<bool> deleteById(String id) async {
-    final deleted = await tester.runAsync(() => delegate.deleteById(id));
-    if (deleted == null) {
-      throw StateError('File-backed widget test delete timed out.');
-    }
-    return deleted;
-  }
-
-  @override
-  Future<TimelineItem?> findById(String id) async {
-    final items = await listNewestFirst();
-    for (final item in items) {
-      if (item.id == id) return item;
-    }
-    return null;
-  }
-
-  @override
-  Future<List<TimelineItem>> listNewestFirst() async {
-    final items = await tester.runAsync(delegate.listNewestFirst);
-    if (items == null) {
-      throw StateError('File-backed widget test read timed out.');
-    }
-    return items;
-  }
-
-  @override
-  Future<void> upsert(TimelineItem item) async {
-    await tester.runAsync(() => delegate.upsert(item));
-  }
-}
-
 class _RecordingReminderScheduler implements TimelineReminderScheduler {
   final List<String> scheduledIds = <String>[];
   final List<String> cancelledIds = <String>[];
@@ -96,6 +57,15 @@ class _RecordingReminderScheduler implements TimelineReminderScheduler {
 
   @override
   Future<void> reconcile(Iterable<TimelineItem> items) async {}
+}
+
+
+Future<void> _pumpFileBackedWidget(WidgetTester tester) async {
+  await tester.pump();
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 100)),
+  );
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -126,11 +96,18 @@ void main() {
         await tester.runAsync(() => directory.delete(recursive: true));
       });
       final file = File('${directory.path}/timeline.json');
-      final repository = _WidgetFileTimelineRepository(
-        tester,
-        JsonFileTimelineRepository(file),
-      );
-      await repository.upsert(subject);
+      final repository = JsonFileTimelineRepository(file);
+      await tester.runAsync(() => repository.upsert(subject));
+      Future<List<TimelineItem>> readFreshItems() async {
+        final items = await tester.runAsync(
+          () => JsonFileTimelineRepository(file).listNewestFirst(),
+        );
+        if (items == null) {
+          throw StateError('File-backed widget test read timed out.');
+        }
+        return items;
+      }
+
       final scheduler = _RecordingReminderScheduler();
       var nextId = 0;
 
@@ -155,7 +132,7 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await _pumpFileBackedWidget(tester);
 
       const cases = <({
         String choice,
@@ -275,12 +252,9 @@ void main() {
         }
 
         await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
-        await tester.pumpAndSettle();
+        await _pumpFileBackedWidget(tester);
 
-        final saved = (await _WidgetFileTimelineRepository(
-          tester,
-          JsonFileTimelineRepository(file),
-        ).listNewestFirst()).singleWhere(
+        final saved = (await readFreshItems()).singleWhere(
           (item) =>
               item.parentId == subject.id &&
               item.text == entryCase.defaultText &&
@@ -326,13 +300,10 @@ void main() {
         }
 
         await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
-        await tester.pumpAndSettle();
+        await _pumpFileBackedWidget(tester);
 
         final persisted =
-            (await _WidgetFileTimelineRepository(
-              tester,
-              JsonFileTimelineRepository(file),
-            ).findById(saved.id))!;
+            (await readFreshItems()).singleWhere((item) => item.id == saved.id);
         expect(persisted.type, entryCase.type);
         expect(persisted.reminderKind, entryCase.reminderKind);
         if (entryCase.choice == 'reminder' ||
@@ -347,34 +318,25 @@ void main() {
       }
 
       final reminder =
-          (await _WidgetFileTimelineRepository(
-            tester,
-            JsonFileTimelineRepository(file),
-          ).findById('entry-2'))!;
+          (await readFreshItems()).singleWhere((item) => item.id == 'entry-2');
       await tester.tap(find.byKey(Key('follow-up-actions-${reminder.id}')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('حذف').last);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('follow-up-delete-confirm')), findsOneWidget);
       await tester.tap(find.byKey(const Key('follow-up-delete-confirm')));
-      await tester.pumpAndSettle();
+      await _pumpFileBackedWidget(tester);
       expect(
-        await _WidgetFileTimelineRepository(
-          tester,
-          JsonFileTimelineRepository(file),
-        ).findById(reminder.id),
-        isNull,
+        (await readFreshItems()).any((item) => item.id == reminder.id),
+        isFalse,
       );
       expect(find.text('رکورد حذف شد.'), findsOneWidget);
 
       await tester.tap(find.text('بازگردانی'));
-      await tester.pumpAndSettle();
+      await _pumpFileBackedWidget(tester);
       expect(
-        await _WidgetFileTimelineRepository(
-          tester,
-          JsonFileTimelineRepository(file),
-        ).findById(reminder.id),
-        isNotNull,
+        (await readFreshItems()).any((item) => item.id == reminder.id),
+        isTrue,
       );
       expect(scheduler.cancelledIds, contains(reminder.id));
       // The reminder was scheduled once, then explicitly cleared during
