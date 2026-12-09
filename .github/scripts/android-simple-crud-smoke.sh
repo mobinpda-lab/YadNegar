@@ -19,10 +19,11 @@ import sys, xml.etree.ElementTree as ET
 root=ET.parse(sys.argv[1]).getroot()
 wanted=sys.argv[2]
 nodes=list(root.iter("node"))
-for node in nodes:
-    text=node.attrib.get("text","")
-    desc=node.attrib.get("content-desc","")
-    if wanted in text or wanted in desc:
+# Prefer exact labels so a dialog title such as "حذف کار" is not
+# mistaken for the actual "حذف" confirmation button.
+exact=[node for node in nodes if node.attrib.get("text","")==wanted or node.attrib.get("content-desc","")==wanted]
+matches=exact or [node for node in nodes if wanted in node.attrib.get("text","") or wanted in node.attrib.get("content-desc","")]
+for node in matches:
         target=node
         # Prefer the nearest clickable ancestor.
         parent_map={child:parent for parent in root.iter() for child in parent}
