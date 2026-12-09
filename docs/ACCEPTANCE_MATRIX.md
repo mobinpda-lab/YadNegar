@@ -640,3 +640,21 @@ Reviewed the official product page, official changelog and publicly available An
 | Physical-device acceptance | NOT RUN | Owner device required for real notifications/storage/reboot. |
 | Full UX/accessibility | PARTIAL | 15 screenshot artifacts; complete screen/state/accessibility and owner acceptance remain open. |
 | Merge/release | BLOCKED | PR #339 open/draft/unmerged with hold; no publication. |
+
+
+## Exact-head refresh — 2026-12-09 — `226117732e4554cdc731c7fb4db922ea1cda114d`
+
+| Gate | Exact result | Evidence / qualification |
+|---|---|---|
+| Canonical branch / sole PR | PASS for route shape; cleanup PARTIAL | Current head `226117732e4554cdc731c7fb4db922ea1cda114d`; only open PR #339 → main, OPEN / DRAFT / UNMERGED, `orchestrator:hold`; main remains `bc97f20525d56dfadd5bb17914b728c11d3fdc30`. |
+| Taxonomy UI behavior | IMPLEMENTED; exact-head CI PENDING | Widget tests cover category/tag create, edit, delete, empty title, in-use category protection and load-failure retry. |
+| Project UI behavior | IMPLEMENTED; exact-head CI PENDING | Widget tests cover project create/edit/delete and refusal to delete a project containing tracked subjects. |
+| Taxonomy / project edit-dialog lifecycle | FIX IMPLEMENTED | Text input now uses form initial values and local change state; no controller is disposed while its exit transition is active. |
+| Flutter Analyze / full test suite | RUNNING ON CURRENT SHA | Current CI `48256678821`; parent SHA `e4351e619e2461a918227968874c5fa181933b14` passed Analyze and 299 tests in `48256248882`. Do not promote parent count to current SHA until exact run completes. |
+| UI Evidence | PASS | Run `48256678865` on current SHA; 17 tests passed; artifact `16261261663`, 528,015 bytes. |
+| Android Build | RUNNING | Run `48256678745` on current SHA; no build or APK pass claimed yet. |
+| A-06 widget-to-file | PARTIAL | Seven-type UI flow and JSON repository integration remain separately tested; no direct single widget-to-production-file proof claimed. |
+| A-16 / A-19 / A-20 / A-26 / DEF-014 | OPEN / PARTIAL / OWNER GATES | Physical-device acceptance, required-check administration, production signing, complete UX/accessibility acceptance, and noncanonical branch provenance audit remain open. |
+| Merge / release | BLOCKED / NOT AUTHORIZED | PR #339 remains draft and held; no main write, merge, tag, or release. |
+
+Historical failed candidate `4f8e245b641d96476f53aa4e00cfd5538f26fc07` recorded 294 passed / 5 failed because dialog text controllers were disposed before the route transition completed. This was fixed; `bb7fe8454d6a66ce49c048048b45649c803a1474` and `e4351e619e2461a918227968874c5fa181933b14` each passed 299 tests. Keep those failures in history and do not treat them as current-head results.
