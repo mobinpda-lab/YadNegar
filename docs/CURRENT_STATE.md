@@ -1345,3 +1345,19 @@ PRODUCT remains PARTIAL. A direct widget-to-file-backed repository integration t
 - Live governance: PR #339 remains OPEN / DRAFT / UNMERGED, `canonical-development` → `main`; main remains `bc97f20525d56dfadd5bb17914b728c11d3fdc30`. Compare reports 490 commits ahead / 0 behind. Open-PR search returns only the official PR.
 - Product remains PARTIAL. A-16 physical-device notification/storage acceptance, A-19 required-check enforcement/admin confirmation, A-20 production signing, A-26 complete screen/state/accessibility acceptance and persistent user theme/settings remain open. Production signing issue #185 requires owner-managed credentials; ruleset issue #19 requires admin capability.
 - No merge, tag, GitHub Release, publication, or main write was performed. The Android workflow’s release-draft/approval jobs only produce evidence artifacts; scripts explicitly state no tag/release/ref mutation and fail closed while production signing is blocked.
+
+
+## Android + release-readiness evidence — 2026-12-09 06:35 UTC
+- Exact PR candidate at verification: `8d36853a4778488ceb3d4dc92ae47f195c455cd2` (`canonical-development` → PR #339 → `main`). PR is OPEN / DRAFT / UNMERGED.
+- Exact candidate workflows all COMPLETED / SUCCESS:
+  - CI run `48243579280`, job `148096394827`: Analyze PASS; **289 Flutter tests passed, 0 failed**; credential guard and locked-dependency security scan succeeded.
+  - UI Evidence run `48243579220`: success; artifact `16255621607` (`yadnegar-ui-evidence`, 399,940 bytes). Artifact generated; visual review of this newer capture set remains separate from previous 13-image sampled review.
+  - Android Build run `48243579243`: all five jobs succeeded: Android build, emulator smoke/recovery, release-readiness evidence, release-draft evidence and release-approval evidence.
+- Android build evidence:
+  - Debug APK built: `build/app/outputs/flutter-apk/app-debug.apk`; artifact `16256036567`.
+  - Release-mode candidate APK built: `build/app/outputs/flutter-apk/app-release.apk`, 56.8 MB; artifact `16255772467`; SHA-256 `9a289162636ce68144018372028b8a179813ec001af2f7d721ddea0336eac76f`.
+  - This release-mode APK is NOT production-signed. Workflow explicitly records `production_signing=blocked`, `blocker=debug-key-release-mode-not-production-signed`.
+- Emulator smoke/recovery: job `148099697439` SUCCESS; log evidence `startup=passed`, `recovery=passed`, `storage_marker=preserved`, `staging_cleanup=passed`. This is CI emulator evidence, not physical-device acceptance.
+- Release readiness job `148100480388` SUCCESS. Release draft job `148100568134` SUCCESS and artifact `16255039193`; proposal is version `0.1.0+1`, proposed tag `v0.1.0`; tag was not created or uniqueness-checked. Release approval job `148100674264` SUCCESS means evidence/policy gate generated, not owner authorization or production release.
+- No tag, GitHub Release, main write, merge or public publication occurred.
+- Product remains PARTIAL: A-06 direct UI-to-file-backed integration, A-16 physical device, A-19 admin-enforced required checks, A-20 production signing, A-26 complete screen/state/accessibility and persistent theme/settings remain open. Existing JSON schema remains v12; no migration in this checkpoint.
