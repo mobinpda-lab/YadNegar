@@ -1,0 +1,255 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+
+class SimpleEntry {
+  const SimpleEntry({
+    required this.id,
+    required this.text,
+    required this.occurredAt,
+    required this.createdAt,
+  });
+
+  final String id;
+  final String text;
+  final DateTime occurredAt;
+  final DateTime createdAt;
+
+  factory SimpleEntry.fromJson(Map<String, dynamic> json) => SimpleEntry(
+        id: json['id'] as String,
+        text: json['text'] as String,
+        occurredAt: DateTime.parse(json['occurredAt'] as String),
+        createdAt: DateTime.parse(json['createdAt'] as String),
+      );
+
+  Map<String, Object?> toJson() => <String, Object?>{
+        'id': id,
+        'text': text,
+        'occurredAt': occurredAt.toIso8601String(),
+        'createdAt': createdAt.toIso8601String(),
+      };
+}
+
+class SimpleEvent {
+  const SimpleEvent({
+    required this.id,
+    required this.title,
+    required this.createdAt,
+    required this.updatedAt,
+    this.entries = const <SimpleEntry>[],
+  });
+
+  final String id;
+  final String title;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final List<SimpleEntry> entries;
+
+  factory SimpleEvent.fromJson(Map<String, dynamic> json) {
+    final rawEntries = json['entries'];
+    if (rawEntries is! List) {
+      throw const FormatException('Simple event entries must be a list.');
+    }
+    return SimpleEvent(
+      id: json['id'] as String,
+      title: json['title'] as String,
+      createdAt: DateTime.parse(json['createdAt'] as String),
+      updatedAt: DateTime.parse(json['updatedAt'] as String),
+      entries: rawEntries
+          .map((value) => SimpleEntry.fromJson(value as Map<String, dynamic>))
+          .toList(growable: false),
+    );
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+        'id': id,
+        'title': title,
+        'createdAt': createdAt.toIso8601String(),
+        'updatedAt': updatedAt.toIso8601String(),
+        'entries': entries.map((entry) => entry.toJson()).toList(),
+      };
+
+  SimpleEvent copyWith({
+    String? title,
+    DateTime? updatedAt,
+    List<SimpleEntry>? entries,
+  }) =>
+      SimpleEvent(
+        id: id,
+        title: title ?? this.title,
+        createdAt: createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+        entries: entries ?? this.entries,
+      );
+}
+
+class SimpleEntryDraft {
+  const SimpleEntryDraft({required this.text, required this.occurredAt});
+
+  final String text;
+  final DateTime occurredAt;
+}
+
+/// A file-backed store used only by the separately installed YadNegar Simple app.
+/// Android gives the full and Simple application IDs different private directories.
+class SimpleEventRepository {
+  SimpleEventRepository(this.file);
+
+  final File file;
+  Future<void> _tail = Future<void>.value();
+  final Random _random = Random.secure();
+
+  Future<T> _serialized<T>(Future<T> Function() action) {
+    final completer = Completer<T>();
+    _tail = _tail.then((_) async {
+      try {
+        completer.complete(await action());
+      } catch (error, stackTrace) {
+        completer.completeError(error, stackTrace);
+      }
+    });
+    return completer.future;
+  }
+
+  Future<List<SimpleEvent>> listEvents() => _serialized(() async {
+        final events = await _read();
+        events.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+        return List<SimpleEvent>.unmodifiable(events);
+      });
+
+  Future<SimpleEvent?> getEvent(String eventId) => _serialized(() async {
+        for (final event in await _read()) {
+          if (event.id == eventId) return event;
+        }
+        return null;
+      });
+
+  Future<SimpleEvent> addEvent(String title) => _serialized(() async {
+        final now = DateTime.now();
+        final event = SimpleEvent(
+          id: _newId(),
+          title: title.trim(),
+          createdAt: now,
+          updatedAt: now,
+        );
+        final events = await _read();
+        events.add(event);
+        await _write(events);
+        return event;
+      });
+
+  Future<void> renameEvent(String eventId, String title) =>
+      _serialized(() async {
+        final events = await _read();
+        final index = events.indexWhere((event) => event.id == eventId);
+        if (index < 0) throw StateError('Event not found.');
+        events[index] = events[index].copyWith(
+          title: title.trim(),
+          updatedAt: DateTime.now(),
+        );
+        await _write(events);
+      });
+
+  Future<void> deleteEvent(String eventId) => _serialized(() async {
+        final events = await _read();
+        events.removeWhere((event) => event.id == eventId);
+        await _write(events);
+      });
+
+  Future<void> addEntry(String eventId, SimpleEntryDraft draft) =>
+      _serialized(() async {
+        final events = await _read();
+        final index = events.indexWhere((event) => event.id == eventId);
+        if (index < 0) throw StateError('Event not found.');
+        final now = DateTime.now();
+        final entry = SimpleEntry(
+          id: _newId(),
+          text: draft.text.trim(),
+          occurredAt: draft.occurredAt,
+          createdAt: now,
+        );
+        final current = events[index];
+        events[index] = current.copyWith(
+          updatedAt: now,
+          entries: <SimpleEntry>[...current.entries, entry],
+        );
+        await _write(events);
+      });
+
+  Future<void> updateEntry(
+    String eventId,
+    String entryId,
+    SimpleEntryDraft draft,
+  ) =>
+      _serialized(() async {
+        final events = await _read();
+        final eventIndex = events.indexWhere((event) => event.id == eventId);
+        if (eventIndex < 0) throw StateError('Event not found.');
+        final event = events[eventIndex];
+        final entryIndex =
+            event.entries.indexWhere((entry) => entry.id == entryId);
+        if (entryIndex < 0) throw StateError('Entry not found.');
+        final oldEntry = event.entries[entryIndex];
+        final updated = SimpleEntry(
+          id: oldEntry.id,
+          text: draft.text.trim(),
+          occurredAt: draft.occurredAt,
+          createdAt: oldEntry.createdAt,
+        );
+        final entries = event.entries.toList();
+        entries[entryIndex] = updated;
+        events[eventIndex] = event.copyWith(
+          updatedAt: DateTime.now(),
+          entries: entries,
+        );
+        await _write(events);
+      });
+
+  Future<void> deleteEntry(String eventId, String entryId) =>
+      _serialized(() async {
+        final events = await _read();
+        final eventIndex = events.indexWhere((event) => event.id == eventId);
+        if (eventIndex < 0) throw StateError('Event not found.');
+        final event = events[eventIndex];
+        final entries =
+            event.entries.where((entry) => entry.id != entryId).toList();
+        events[eventIndex] = event.copyWith(
+          updatedAt: DateTime.now(),
+          entries: entries,
+        );
+        await _write(events);
+      });
+
+  Future<List<SimpleEvent>> _read() async {
+    if (!await file.exists()) return <SimpleEvent>[];
+    final decoded = jsonDecode(await file.readAsString());
+    if (decoded is! Map<String, dynamic> || decoded['schemaVersion'] != 1) {
+      throw const FormatException('Unsupported YadNegar Simple data file.');
+    }
+    final rawEvents = decoded['events'];
+    if (rawEvents is! List) {
+      throw const FormatException('YadNegar Simple events must be a list.');
+    }
+    return rawEvents
+        .map((value) => SimpleEvent.fromJson(value as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<void> _write(List<SimpleEvent> events) async {
+    await file.parent.create(recursive: true);
+    final temporary = File('${file.path}.tmp');
+    final json = jsonEncode(<String, Object?>{
+      'schemaVersion': 1,
+      'events': events.map((event) => event.toJson()).toList(),
+    });
+    await temporary.writeAsString(json, flush: true);
+    await temporary.rename(file.path);
+  }
+
+  String _newId() {
+    final time = DateTime.now().toUtc().microsecondsSinceEpoch;
+    final random = _random.nextInt(1 << 32).toRadixString(16).padLeft(8, '0');
+    return '$time-$random';
+  }
+}
