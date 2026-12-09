@@ -1385,8 +1385,14 @@ void main() {
     await tester.pumpWidget(SimpleYadNegarApp(repository: store));
     await tester.pumpAndSettle();
 
-    expect(find.text('یادنگار نسخه ساده'), findsOneWidget);
+    expect(find.text('یادنگار نسخه ساده'), findsNothing);
+    expect(find.text('بسم الله الرحمن الرحیم'), findsOneWidget);
     expect(find.text('پیگیری قرارداد همکاری'), findsOneWidget);
+    expect(find.text('Add entry'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('بسم الله الرحمن الرحیم')).dy,
+      lessThan(tester.getTopLeft(find.text('جست‌وجو در موضوعات')).dy),
+    );
     _expectNoFocusedControl('YadNegar Simple Event list');
     await expectLater(
       find.byType(Scaffold),
