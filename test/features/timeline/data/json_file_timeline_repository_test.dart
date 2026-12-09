@@ -38,7 +38,7 @@ void main() {
     }
   });
 
-  test('migrates every supported schema version through canonical v11 and survives reopen', () async {
+  test('migrates every supported schema version through canonical v12 and survives reopen', () async {
     for (var version = 1; version <= JsonFileTimelineRepository.schemaVersion; version++) {
       final legacyFile = File('${tempDirectory.path}/schema-v$version.json');
       final item = <String, Object?>{
