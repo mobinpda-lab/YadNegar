@@ -531,6 +531,50 @@ void main() {
   });
 
 
+  testWidgets('render the complete Add Entry type chooser', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final subject = TimelineItem(
+      id: 'add-entry-chooser-subject',
+      type: TimelineItemType.activity,
+      text: 'موضوع نمونه',
+      createdAt: now,
+    );
+    await tester.pumpWidget(
+      buildDetailEvidenceApp(
+        theme: YadNegarTheme.light(),
+        subject: subject,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.byKey(const Key('tracked-subject-add-follow-up')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.text('چه چیزی می‌خواهید اضافه کنید؟'), findsOneWidget);
+    for (final choice in const [
+      'note',
+      'followUp',
+      'reminder',
+      'medicationReminder',
+      'call',
+      'event',
+      'idea',
+    ]) {
+      expect(find.byKey(Key('add-entry-choice-$choice')), findsOneWidget);
+    }
+    await expectLater(
+      find.byType(BottomSheet),
+      matchesGoldenFile('goldens/yadnegar_add_entry_type_chooser.png'),
+    );
+  });
+
   testWidgets('render follow-up editor form and paired Jalali date/time controls', (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
