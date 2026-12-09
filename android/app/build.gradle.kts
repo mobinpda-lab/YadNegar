@@ -45,7 +45,7 @@ android {
         create("full") {
             dimension = "edition"
             applicationId = "com.mobinpda.lab.yadnegar"
-            manifestPlaceholders["appLabel"] = "یادنگار"
+            manifestPlaceholders["appLabel"] = "yadnegar"
         }
         create("simple") {
             dimension = "edition"
