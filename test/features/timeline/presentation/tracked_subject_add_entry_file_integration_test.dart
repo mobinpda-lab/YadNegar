@@ -235,7 +235,7 @@ void main() {
           () => reopened.findById(saved.id),
         ))!;
         expect(persisted, isNotNull);
-        expect(persisted!.parentId, subject.id);
+        expect(persisted.parentId, subject.id);
         expect(persisted.type, entryCase.type);
         expect(persisted.reminderKind, entryCase.reminderKind);
         expect(persisted.text, '${entryCase.defaultText} ویرایش‌شده');
