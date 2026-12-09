@@ -1410,3 +1410,23 @@ This section is the current authoritative checkpoint for the product state. It s
 
 ### Current product and release decision
 Product status remains PARTIAL, not COMPLETE. The code/test/UI/Android candidate evidence is green on the exact source SHA, but production release remains blocked by signing, physical-device acceptance, required-check administration, remaining UX acceptance, and final owner approval. Do not merge, tag, publish, or claim production readiness until those gates are explicitly satisfied.
+
+
+## Live execution reconciliation — 2026-12-09 07:14 UTC — PR #339 head `14d55153ca66b80b3cc4c6ce9c98a145913e7717`
+
+This checkpoint supersedes the earlier 06:35 UTC dashboard checkpoint for the current PR head. The latest commit is documentation-only, parent source SHA `ab99330ef08690205fa28577a905da3374a67944`.
+
+- Canonical branch HEAD: `14d55153ca66b80b3cc4c6ce9c98a145913e7717`; PR #339 head matches it. PR #339 remains OPEN / DRAFT / UNMERGED, base `main` at `bc97f20525d56dfadd5bb17914b728c11d3fdc30`, label `orchestrator:hold`; mergeable state reported as `unstable`.
+- Exact-head CI run `48250334548`: SUCCESS; credential guard, dependency vulnerability scan, Analyze and Test steps all succeeded. The available run/job metadata does not expose the Flutter test count; do not copy the prior 293 count onto this run.
+- Exact-head UI Evidence run `48250334513`: SUCCESS; screenshot-generation and upload steps succeeded; artifact `16258900440` (`yadnegar-ui-evidence`, 459,079 bytes). The artifact is generated; this checkpoint does not claim full visual/accessibility acceptance.
+- Exact-head Android Build run `48250334571`: IN PROGRESS at last live read. Java/Flutter setup and dependency resolution succeeded; debug APK build and all subsequent artifact/release-evidence steps had not completed. No Android build pass or APK hash is claimed for this head yet.
+- Latest source implementation remains the parent source SHA `ab99330ef08690205fa28577a905da3374a67944`. It includes the Add Entry chooser and seven semantic UI choices; updated follow-up chooser regression; a JSON repository integration test for all seven semantic types with fresh-repository reopen/edit/delete/restore; and app-wide persisted light/dark/system preference.
+- A-06 remains PARTIAL: widget-level Add Entry flow uses an in-memory repository, while the separate JSON integration test exercises use cases/repository directly. A single widget-to-production-file end-to-end test is not evidenced.
+- UI Evidence is not full A-26 acceptance. Complete Settings/search/filter/backup-restore/error-empty/loading/accessibility review and owner UX acceptance remain open.
+- A-16 physical-device storage and real notification delivery/cancel/restart acceptance remains NOT RUN. CI emulator evidence from the prior exact source candidate is not a physical-device substitute.
+- A-19 required-check enforcement remains OWNER/ADMIN BLOCKED; `main` is protected but `canonical-development` is not.
+- A-20 production signing remains BLOCKED pending owner-managed signing configuration (Issue #185). The prior APK candidate is debug-key signed and cannot be called a production release.
+- DEF-014 noncanonical branch provenance/content audit remains open.
+- No main write, merge, tag, GitHub Release, or public publication occurred.
+
+**Overall product status: PARTIAL.** Latest CI and UI evidence are green on the docs-only PR head; Android is still running at the last read, and A-06/A-16/A-19/A-20/A-26 remain open or partial.
