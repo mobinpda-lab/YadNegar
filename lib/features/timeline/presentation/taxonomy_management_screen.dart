@@ -52,16 +52,23 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
   }
 
   Future<_Draft?> _draftDialog(String title, {String initial = '', int? color}) async {
-    final controller = TextEditingController(text: initial);
+    var draftTitle = initial;
     var selected = color ?? _palette.first;
-    try {
-      return await showDialog<_Draft>(
+    return showDialog<_Draft>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
           title: Text(title),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(controller: controller, autofocus: true, textDirection: TextDirection.rtl, decoration: const InputDecoration(labelText: 'عنوان', border: OutlineInputBorder())),
+            TextField(
+              autofocus: true,
+              textDirection: TextDirection.rtl,
+              onChanged: (value) => draftTitle = value,
+              decoration: const InputDecoration(
+                labelText: 'عنوان',
+                border: OutlineInputBorder(),
+              ),
+            ),
             const SizedBox(height: 14),
             Wrap(spacing: 10, runSpacing: 10, children: [
               for (final value in _palette)
@@ -72,18 +79,23 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
             ]),
           ]),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('لغو')),
-            FilledButton(onPressed: () {
-              final value = controller.text.trim();
-              if (value.isNotEmpty) Navigator.pop(dialogContext, _Draft(value, selected));
-            }, child: const Text('ذخیره')),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('لغو'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final value = draftTitle.trim();
+                if (value.isNotEmpty) {
+                  Navigator.pop(dialogContext, _Draft(value, selected));
+                }
+              },
+              child: const Text('ذخیره'),
+            ),
           ],
         ),
       ),
-      );
-    } finally {
-      controller.dispose();
-    }
+    );
   }
 
   Future<void> _category([YadNegarCategory? existing]) async {

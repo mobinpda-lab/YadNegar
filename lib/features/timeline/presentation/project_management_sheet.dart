@@ -215,7 +215,7 @@ class ProjectManagementSheet {
     BuildContext context, {
     YadNegarProject? existing,
   }) async {
-    final controller = TextEditingController(text: existing?.title ?? '');
+    var draftTitle = existing?.title ?? '';
     var selectedColor = existing?.colorValue ?? palette.first;
     final result = await showDialog<_ProjectDraft>(
       context: context,
@@ -228,8 +228,8 @@ class ProjectManagementSheet {
             children: [
               TextField(
                 key: const Key('project-title-input'),
-                controller: controller,
                 autofocus: true,
+                onChanged: (value) => draftTitle = value,
                 decoration: const InputDecoration(
                   labelText: 'عنوان پروژه',
                   border: OutlineInputBorder(),
@@ -274,7 +274,7 @@ class ProjectManagementSheet {
             FilledButton(
               key: const Key('project-save'),
               onPressed: () {
-                final title = controller.text.trim();
+                final title = draftTitle.trim();
                 if (title.isEmpty) {
                   return;
                 }
@@ -288,7 +288,6 @@ class ProjectManagementSheet {
         ),
       ),
     );
-    controller.dispose();
     return result;
   }
 }
