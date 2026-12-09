@@ -91,9 +91,24 @@ class SimpleEntryDraft {
   final DateTime occurredAt;
 }
 
+abstract interface class SimpleEventStore {
+  Future<List<SimpleEvent>> listEvents();
+  Future<SimpleEvent?> getEvent(String eventId);
+  Future<SimpleEvent> addEvent(String title);
+  Future<void> renameEvent(String eventId, String title);
+  Future<void> deleteEvent(String eventId);
+  Future<void> addEntry(String eventId, SimpleEntryDraft draft);
+  Future<void> updateEntry(
+    String eventId,
+    String entryId,
+    SimpleEntryDraft draft,
+  );
+  Future<void> deleteEntry(String eventId, String entryId);
+}
+
 /// A file-backed store used only by the separately installed YadNegar Simple app.
 /// Android gives the full and Simple application IDs different private directories.
-class SimpleEventRepository {
+class SimpleEventRepository implements SimpleEventStore {
   SimpleEventRepository(this.file);
 
   final File file;
