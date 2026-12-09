@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,7 +23,10 @@ import 'package:yadnegar/features/timeline/presentation/timeline_backup_scope.da
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 import 'package:yadnegar/features/timeline/presentation/follow_up_editor_sheet.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_screen.dart';
+import 'package:yadnegar/features/timeline/presentation/timeline_tools_hub.dart';
+import 'package:yadnegar/features/timeline/presentation/taxonomy_management_screen.dart';
 import 'package:yadnegar/theme/app_theme.dart';
+import 'package:yadnegar/theme/theme_mode_preference.dart';
 
 class _MemoryTimelineRepository implements TimelineRepository {
   _MemoryTimelineRepository(this.items);
@@ -1024,5 +1029,132 @@ void main() {
     );
   });
 
+
+
+  testWidgets('render Tools and Settings with persistent appearance options', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final directory = await tester.runAsync(
+      () => Directory.systemTemp.createTemp('yadnegar-tools-evidence-'),
+    );
+    if (directory == null) {
+      throw StateError('Could not create Tools evidence directory.');
+    }
+    addTearDown(() async {
+      await tester.runAsync(() => directory.delete(recursive: true));
+    });
+    final preference = await tester.runAsync(
+      () => ThemeModePreference.load(File('${directory.path}/theme_mode')),
+    );
+    if (preference == null) {
+      throw StateError('Could not load Tools evidence theme preference.');
+    }
+    addTearDown(preference.dispose);
+
+    final timelineRepository = _MemoryTimelineRepository(<TimelineItem>[]);
+    final taxonomyRepository = _MemoryTaxonomyRepository([
+      const YadNegarCategory(
+        id: 'work',
+        title: 'کاری',
+        colorValue: 0xFF3176D5,
+      ),
+    ]);
+    final manageTaxonomy = ManageTaxonomy(
+      taxonomyRepository: taxonomyRepository,
+      timelineRepository: timelineRepository,
+      idGenerator: () => 'tools-evidence-id',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: YadNegarTheme.light(),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TimelineToolsHub(
+            manageTaxonomy: manageTaxonomy,
+            legacyTimeline: const Scaffold(
+              body: Center(child: Text('ابزارهای خط زمانی')),
+            ),
+            themePreference: preference,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('ابزارها و تنظیمات'), findsOneWidget);
+    expect(find.byKey(const Key('theme-mode-preference')), findsOneWidget);
+    expect(find.text('نمایش برنامه'), findsOneWidget);
+    expect(find.text('دسته‌بندی‌ها و تگ‌ها'), findsOneWidget);
+    expect(find.text('ابزارهای خط زمانی'), findsOneWidget);
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/yadnegar_tools_settings.png'),
+    );
+  });
+
+  testWidgets('render taxonomy management with categories and tags', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final timelineRepository = _MemoryTimelineRepository(<TimelineItem>[]);
+    final taxonomyRepository = _MemoryTaxonomyRepository([
+      const YadNegarCategory(
+        id: 'work',
+        title: 'کاری',
+        colorValue: 0xFF3176D5,
+      ),
+      const YadNegarCategory(
+        id: 'personal',
+        title: 'شخصی',
+        colorValue: 0xFF25A55A,
+      ),
+    ])
+      ..tags.addAll([
+        const YadNegarTag(
+          id: 'urgent',
+          title: 'فوری',
+          colorValue: 0xFFD9516A,
+        ),
+        const YadNegarTag(
+          id: 'waiting',
+          title: 'در انتظار',
+          colorValue: 0xFFE69A17,
+        ),
+      ]);
+    final manageTaxonomy = ManageTaxonomy(
+      taxonomyRepository: taxonomyRepository,
+      timelineRepository: timelineRepository,
+      idGenerator: () => 'taxonomy-evidence-id',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: YadNegarTheme.light(),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TaxonomyManagementScreen(manageTaxonomy: manageTaxonomy),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('دسته‌بندی‌ها و تگ‌ها'), findsOneWidget);
+    expect(find.text('کاری'), findsOneWidget);
+    expect(find.text('شخصی'), findsOneWidget);
+    expect(find.text('فوری'), findsOneWidget);
+    expect(find.text('در انتظار'), findsOneWidget);
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/yadnegar_taxonomy_management.png'),
+    );
+  });
 
 }
