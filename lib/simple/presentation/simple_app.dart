@@ -88,23 +88,23 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
 
   Future<void> _addEvent() async {
     final title = await _showEventTitleDialog(context);
-    if (title == null || title.trim().isEmpty) return;
+    if (!mounted || title == null || title.trim().isEmpty) return;
     try {
       await widget.repository.addEvent(title);
       await _load();
     } catch (_) {
-      _showMessage('ثبت کار انجام نشد.');
+      if (mounted) _showMessage('ثبت کار انجام نشد.');
     }
   }
 
   Future<void> _editEvent(SimpleEvent event) async {
     final title = await _showEventTitleDialog(context, initial: event.title);
-    if (title == null || title.trim().isEmpty) return;
+    if (!mounted || title == null || title.trim().isEmpty) return;
     try {
       await widget.repository.renameEvent(event.id, title);
       await _load();
     } catch (_) {
-      _showMessage('ویرایش کار انجام نشد.');
+      if (mounted) _showMessage('ویرایش کار انجام نشد.');
     }
   }
 
@@ -114,12 +114,12 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
       title: 'حذف کار',
       message: 'این کار و تمام پیگیری‌های آن حذف شود؟',
     );
-    if (!confirmed) return;
+    if (!mounted || !confirmed) return;
     try {
       await widget.repository.deleteEvent(event.id);
       await _load();
     } catch (_) {
-      _showMessage('حذف کار انجام نشد.');
+      if (mounted) _showMessage('حذف کار انجام نشد.');
     }
   }
 
@@ -280,23 +280,23 @@ class _SimpleEventDetailScreenState extends State<SimpleEventDetailScreen> {
 
   Future<void> _addEntry() async {
     final draft = await _showEntryEditor(context);
-    if (draft == null) return;
+    if (!mounted || draft == null) return;
     try {
       await widget.repository.addEntry(widget.eventId, draft);
       await _load();
     } catch (_) {
-      _message('ثبت پیگیری انجام نشد.');
+      if (mounted) _message('ثبت پیگیری انجام نشد.');
     }
   }
 
   Future<void> _editEntry(SimpleEntry entry) async {
     final draft = await _showEntryEditor(context, initial: entry);
-    if (draft == null) return;
+    if (!mounted || draft == null) return;
     try {
       await widget.repository.updateEntry(widget.eventId, entry.id, draft);
       await _load();
     } catch (_) {
-      _message('ویرایش پیگیری انجام نشد.');
+      if (mounted) _message('ویرایش پیگیری انجام نشد.');
     }
   }
 
@@ -306,12 +306,12 @@ class _SimpleEventDetailScreenState extends State<SimpleEventDetailScreen> {
       title: 'حذف پیگیری',
       message: 'این پیگیری حذف شود؟',
     );
-    if (!confirmed) return;
+    if (!mounted || !confirmed) return;
     try {
       await widget.repository.deleteEntry(widget.eventId, entry.id);
       await _load();
     } catch (_) {
-      _message('حذف پیگیری انجام نشد.');
+      if (mounted) _message('حذف پیگیری انجام نشد.');
     }
   }
 
