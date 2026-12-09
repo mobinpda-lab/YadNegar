@@ -12,13 +12,17 @@ import 'package:yadnegar/features/timeline/application/restore_timeline_item.dar
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
 import 'package:yadnegar/features/timeline/application/load_tracked_subjects.dart';
+import 'package:yadnegar/features/timeline/application/manage_projects.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/application/quick_capture.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
+import 'package:yadnegar/features/timeline/domain/project_repository.dart';
 import 'package:yadnegar/features/timeline/domain/taxonomy_repository.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
+import 'package:yadnegar/features/timeline/presentation/project_management_sheet.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_backup_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 import 'package:yadnegar/features/timeline/presentation/follow_up_editor_sheet.dart';
@@ -132,6 +136,41 @@ class _MemoryTaxonomyRepository implements TaxonomyRepository {
   }
 }
 
+
+class _MemoryProjectRepository implements ProjectRepository {
+  _MemoryProjectRepository(this.projects);
+
+  final List<YadNegarProject> projects;
+
+  @override
+  Future<List<YadNegarProject>> listProjects() async =>
+      List<YadNegarProject>.of(projects);
+
+  @override
+  Future<YadNegarProject?> findProjectById(String id) async {
+    for (final project in projects) {
+      if (project.id == id) return project;
+    }
+    return null;
+  }
+
+  @override
+  Future<void> upsertProject(YadNegarProject project) async {
+    final index = projects.indexWhere((value) => value.id == project.id);
+    if (index < 0) {
+      projects.add(project);
+    } else {
+      projects[index] = project;
+    }
+  }
+
+  @override
+  Future<bool> deleteProjectById(String id) async {
+    final before = projects.length;
+    projects.removeWhere((project) => project.id == id);
+    return projects.length != before;
+  }
+}
 
 void _expectNoFocusedControl(String surface) {
   final primaryFocus = FocusManager.instance.primaryFocus;
@@ -1094,6 +1133,65 @@ void main() {
     await expectLater(
       find.byType(Scaffold),
       matchesGoldenFile('goldens/yadnegar_tools_settings.png'),
+    );
+  });
+
+  testWidgets('render project management sheet with existing projects', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final timelineRepository = _MemoryTimelineRepository(<TimelineItem>[]);
+    final projectRepository = _MemoryProjectRepository([
+      const YadNegarProject(
+        id: 'project-ui-evidence',
+        title: 'پروژه مشتریان',
+        colorValue: 0xFF3176D5,
+      ),
+      const YadNegarProject(
+        id: 'project-ui-evidence-2',
+        title: 'پروژه شخصی',
+        colorValue: 0xFF25A55A,
+      ),
+    ]);
+    final manageProjects = ManageProjects(
+      projectRepository: projectRepository,
+      timelineRepository: timelineRepository,
+      idGenerator: () => 'unused-project-evidence',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: YadNegarTheme.light(),
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: FilledButton(
+                onPressed: () => ProjectManagementSheet.open(
+                  context,
+                  manageProjects: manageProjects,
+                ),
+                child: const Text('نمایش پروژه‌ها'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('نمایش پروژه‌ها'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('پروژه‌ها'), findsOneWidget);
+    expect(find.text('پروژه مشتریان'), findsOneWidget);
+    expect(find.text('پروژه شخصی'), findsOneWidget);
+    expect(find.byKey(const Key('project-card-project-ui-evidence')), findsOneWidget);
+    _expectNoFocusedControl('Project management');
+
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/yadnegar_project_management.png'),
     );
   });
 
