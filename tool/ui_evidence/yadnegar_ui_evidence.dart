@@ -720,6 +720,15 @@ void main() {
       find.byType(BottomSheet),
       matchesGoldenFile('goldens/yadnegar_add_entry_type_chooser.png'),
     );
+
+    tester.view.physicalSize = const Size(320, 640);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(const Key('add-entry-choice-idea')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('add-entry-choice-idea')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('render follow-up editor form and paired Jalali date/time controls', (tester) async {
