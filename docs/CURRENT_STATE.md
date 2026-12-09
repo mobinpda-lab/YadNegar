@@ -1376,3 +1376,37 @@ PRODUCT remains PARTIAL. A direct widget-to-file-backed repository integration t
 - Current schema source is v12; historical references that describe v11 as current are superseded. No schema migration was introduced for theme settings.
 - Remaining product gaps: A-06 direct UI-to-file-backed integration; A-16 physical-device and real notification acceptance; A-19 administrator-enforced required checks; A-20 production signing; A-26 full screen/state/accessibility acceptance. DEF-014 noncanonical branch provenance audit remains separate.
 - Owner actions: production signing secrets for Issue #185; Ruleset write/required checks for Issue #19; physical-device notification/storage test; final UX acceptance and explicit merge/release approval.
+
+
+## Live exact-head reconciliation — 2026-12-09
+
+This section is the current authoritative checkpoint for the product state. It supersedes earlier run IDs, screenshot counts, APK hashes, and pending-test notes in historical sections below. Source validation SHA: `ab99330ef08690205fa28577a905da3374a67944`.
+
+### Repository and governance
+- Canonical development branch: `canonical-development`; current validated source SHA: `ab99330ef08690205fa28577a905da3374a67944`.
+- Main SHA at reconciliation: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`; compare: 509 commits ahead, 0 behind.
+- The only open PR is #339, targeting `main`; it remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. No main write, merge, tag, GitHub Release, or public publication occurred.
+- GitHub reports `main` protected and `canonical-development` unprotected. Required-check enforcement and branch-rule administration remain owner/admin work (Issue #19).
+
+### Exact-head quality evidence
+- CI run `48248595317`: SUCCESS on `ab99330ef08690205fa28577a905da3374a67944`; Flutter Analyze passed; 293 tests passed, 0 failed, 0 skipped; credential scan and dependency vulnerability scan passed.
+- UI Evidence run `48248595374`: SUCCESS on `ab99330ef08690205fa28577a905da3374a67944`; 14 evidence tests passed; artifact `16258305465` contains 15 screenshots. Captures include Home, subject detail, timeline, Jalali date/time pickers, new-subject form, Add Entry chooser, follow-up editor, dark theme, and narrow-phone Home. The Add Entry bottom sheet overflow was fixed and verified at 320×640.
+- Android Build run `48248595325`: SUCCESS on `ab99330ef08690205fa28577a905da3374a67944`; all five jobs passed: Android build `148113108286`, emulator smoke/recovery `148117140391`, release readiness `148117913874`, release draft `148118003395`, release approval evidence `148118104130`.
+- Emulator evidence: `startup=passed`, `recovery=passed`, `storage_marker=preserved`, `staging_cleanup=passed`. This is CI-emulator evidence only, not physical-device acceptance.
+
+### Android candidate
+- Version `0.1.0+1`; application ID `com.mobinpda.lab.yadnegar`.
+- Release-mode candidate: 56,864,455 bytes; SHA-256 `5544094d9ae917a1887ba2f197531f1f937b88ce513a024432cf7e23368befeb`.
+- Signing is `debug-key-release-mode-not-production-signed`. Readiness and approval evidence state `candidate-ready-production-release-blocked` / `blocked-production-signing`.
+- Proposed tag `v0.1.0` is available but remains proposal-only; no tag or release was created; `mutation_performed=none`.
+
+### Acceptance status and remaining gates
+- Add Entry: UI type-choice/form flows are covered by widget tests; the JSON use-case integration test covers seven record types plus file-backed reopen, edit, delete, and restore. Direct single-test widget-to-file integration remains separate, so A-06 is PARTIAL rather than fully closed.
+- A-16: CI emulator startup/storage recovery passed; physical-device storage and actual notification delivery/cancel/restart remain NOT RUN.
+- A-19: required-check enforcement remains BLOCKED / OWNER ADMIN; `canonical-development` is not protected.
+- A-20: production signing remains BLOCKED pending owner-provided production signing configuration (Issue #185).
+- A-26: 15 screenshot artifacts and 14 UI evidence tests exist, but full Settings/search/filter/backup-restore/error-empty-state/accessibility and owner UX acceptance are not all complete. Status PARTIAL.
+- DEF-014 noncanonical branch provenance/content audit remains separate and open.
+
+### Current product and release decision
+Product status remains PARTIAL, not COMPLETE. The code/test/UI/Android candidate evidence is green on the exact source SHA, but production release remains blocked by signing, physical-device acceptance, required-check administration, remaining UX acceptance, and final owner approval. Do not merge, tag, publish, or claim production readiness until those gates are explicitly satisfied.

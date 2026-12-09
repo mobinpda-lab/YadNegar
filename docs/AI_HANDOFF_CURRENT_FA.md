@@ -1,113 +1,66 @@
-# YadNegar — Live AI Handoff
+# یادنگار — Current AI Handoff
 
-## مرجع حقیقت
-`GitHub Reality > قرارداد تأییدشده مالک > Governance > اسناد canonical > حافظه گفتگو`
+**آخرین تطبیق زنده:** ۱۸ آذر ۱۴۰۵ / 2026-12-09  
+**مالک محصول:** مبین  
+**مخزن رسمی:** `mobinpda-lab/YadNegar`  
+**شاخه توسعه Canonical:** `canonical-development`  
+**تنها PR رسمی:** [#339](https://github.com/mobinpda-lab/YadNegar/pull/339) → `main`  
+**شناسه مأموریت:** `YADNEGAR-FINALIZATION-001`
 
-قبل از هر Write/Merge/گزارش وضعیت، Fresh Audit الزامی است و Green تاریخی برای Head جدید معتبر نیست.
+## وضعیت جاری
 
-Repository: `mobinpda-lab/YadNegar`  
-Default branch: `main`  
-Current merged product main: `64460c5cb0cf1e70f6361a32acf9e77a6bfdfdfe`
+**محصول: PARTIAL — شواهد کد، تست، UI و ساخت اندروید سبز؛ انتشار تولیدی مسدود.**
 
-## وضعیت محصول
-یادنگار بر مدل «یک کار ثابت + تاریخچه پیگیری‌های فرزند» استوار است. هر FollowUp به همان root متصل می‌شود. Repository/JSON/Reminder/PDF foundation موجود reuse شده و Store موازی ساخته نشده است.
+- Source SHA تأییدشده: `ab99330ef08690205fa28577a905da3374a67944`
+- Main SHA هنگام تطبیق: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`
+- شاخه نسبت به main: 509 جلو / 0 عقب
+- PR #339: باز، Draft، ادغام‌نشده، دارای برچسب `orchestrator:hold`
+- تنها PR باز مخزن همین #339 است.
+- `main` محافظت‌شده است؛ `canonical-development` محافظت‌نشده است. تغییرات همچنان فقط روی شاخه Canonical انجام شود؛ برای حفاظت و Required Checks اقدام مدیر مخزن لازم است.
 
-قابلیت‌های فعلی:
-- Home فقط rootها را نشان می‌دهد و با **یک repository snapshot** بارگذاری می‌شود.
-- Search روی title + description + FollowUp text کار می‌کند.
-- description اختیاری روی root وجود دارد.
-- Project اختیاری روی root وجود دارد؛ FollowUp Project مستقل ندارد.
-- Projects در همان فایل JSON ذخیره می‌شوند.
-- Home بالای صفحه «بسم الله الرحمن الرحیم» دارد.
-- Swipe چپ یا راست هر task، فرم FollowUp همان root را باز می‌کند و هرگز task را حذف/Dismiss نمی‌کند.
-- Date Picker ماهانه/جدولی جلالی و Time Picker ساعت‌گرد ۲۴ساعته فعال‌اند.
-- PDF فارسی RTL، Share و Print برای همه/انتخاب‌شده/یک کار فعال‌اند.
-- گزارش یک روز یا بازه جلالی روی FollowUpهای واقعی فعال است.
-- Backup/Restore و Reminder none/daily/weekly برقرارند.
+## شواهد دقیق آخرین SHA
 
-## Data Safety
-Storage schema فعلی: **v6**  
-Backward reads: **v1 تا v5**
+- CI run `48248595317`: موفق؛ Flutter Analyze موفق؛ 293 تست موفق، صفر ناموفق، صفر ردشده؛ اسکن اسرار و وابستگی‌ها موفق.
+- UI Evidence run `48248595374`: موفق؛ 14 تست تصویری/رابط کاربری؛ 15 تصویر در artifact `16258305465`. فرم موضوع جدید، انتخابگر هفت‌گانه Add Entry، Home، جزئیات، Timeline، فرم ثبت، تاریخ/ساعت شمسی، تم تاریک و صفحه باریک پوشش دارند.
+- Android Build run `48248595325`: هر پنج job موفق — build، emulator smoke/recovery، release readiness، release draft، release approval evidence.
+- Emulator: startup، recovery، حفظ storage marker و staging cleanup موفق. این آزمون CI emulator است، نه دستگاه فیزیکی.
+- Release Candidate: نسخه `0.1.0+1`، شناسه `com.mobinpda.lab.yadnegar`، حجم 56,864,455 بایت، SHA-256 `5544094d9ae917a1887ba2f197531f1f937b88ce513a024432cf7e23368befeb`.
+- Candidate با debug key امضا شده است؛ وضعیت رسمی `candidate-ready-production-release-blocked`. تگ پیشنهادی `v0.1.0` ایجاد نشده؛ GitHub Release یا انتشار عمومی انجام نشده است.
 
-- v4: `parentId`
-- v5: root `description`
-- v6: Projects + root `projectId`
-- no destructive migration
-- no read-time rewrite
-- safe write + tmp/bak recovery
-- validated Backup/Restore
-- newer unsupported schema => fail-closed
+## اصلاحات اخیر
 
-## آخرین موج‌ها
-### #149 / PR #157
-Home از N+1 repository read به یک snapshot در هر reload تبدیل شد. Post-main CI و Android full chain Green و Issue بسته است.
+1. Bottom Sheet انتخاب نوع ثبت برای صفحه‌های کوچک اصلاح شد؛ اسکرول در ارتفاع محدود و آزمون 320×640 موفق.
+2. تست تنظیم تم از I/O واقعی فایل در fake-async widget tests جدا شد.
+3. تست JSON واقعی برای هفت نوع ثبت، بازخوانی با Repository تازه، ویرایش، حذف و بازگردانی اضافه شد.
+4. 14 آزمون UI و 15 تصویر شواهد به‌روزرسانی شد.
 
-### #153
-گزارش تاریخ‌محور یک‌روزه/بازه‌ای با reuse مسیر PDF/Print/Share تکمیل و بسته شده است.
+## موارد باز و غیرقابل ادعای تکمیل
 
-### #151 / PR #159
-Final PR head:
-`0e27cfd8083ca5428b1fb7a321982cc6d4b7f936`
+- **A-06 — PARTIAL:** UI flow و JSON persistence هر دو تست شده‌اند، اما تست واحد مستقیم widget-to-file هنوز کامل نیست.
+- **A-16 — NEEDS OWNER/DEVICE:** تست روی گوشی واقعی و اعلان واقعی (تحویل، لغو، راه‌اندازی مجدد) انجام نشده است.
+- **A-19 — BLOCKED / ADMIN:** Required Checks و حفاظت شاخه Canonical نیازمند دسترسی مدیر مخزن است؛ شاخه Canonical فعلاً محافظت‌نشده است.
+- **A-20 — BLOCKED / OWNER:** کلیدها و اسرار امضای تولیدی ارائه نشده؛ APK فعلی انتشار رسمی نیست.
+- **A-26 — PARTIAL:** بررسی کامل Settings، Search/Filter، Backup/Restore، وضعیت‌های خالی/خطا/بارگذاری، دسترس‌پذیری و تأیید نهایی UX باقی است.
+- **DEF-014:** ممیزی منشأ و استخراج تغییرات شاخه‌های غیرCanonical باز است.
 
-Exact-head:
-- CI #396 `33209126088`: success
-- UI Evidence #39 `33209126046`: success
-- Android #169 `33209126028`: full chain success
+## محدودیت‌های قطعی مالک
 
-Merged main:
-`64460c5cb0cf1e70f6361a32acf9e77a6bfdfdfe`
+- بدون پیوست/فایل مرتبط با موضوع و بدون file picker برای پیوست.
+- بدون همگام‌سازی تقویم اندروید.
+- بدون DB، Repository، Scheduler یا موتور جست‌وجوی موازی.
+- بدون انتخابگر Single/Range یا Minutes/Seconds.
+- عبارت «Iran Standard Time» در UI ممنوع.
+- بدون Migration یا تغییر Schema غیرضروری؛ Schema جاری v12 است.
+- فونت سراسری Vazirmatn؛ رابط فارسی و RTL.
 
-Post-main:
-- CI #397 `33209875036`: success
-- Android #170 `33209875095`: **در حال اجرا** در لحظه آماده‌سازی این سند
+## گام بعدی
 
-#151 تا پایان Green کامل Android #170 عمداً باز نگه داشته می‌شود. این docs branch نیز قبل از آن Merge نمی‌شود.
+1. تکمیل A-06 و ممیزی باقی صفحات/حالت‌های UI.
+2. دریافت تأیید و دسترسی مالک برای آزمون فیزیکی، Required Checks و امضای تولیدی.
+3. فقط پس از تکمیل معیارهای پذیرش و مجوز صریح مالک، بازبینی PR #339 برای merge و انتشار.
 
-## Release Safety
-Automation:
-`Fast CI → Android Build → Candidate → Smoke/Recovery → Readiness → Release Draft → Approval/Rollback`
+**قانون:** محصول کامل، تأیید مالک و آمادگی انتشار سه وضعیت مستقل‌اند. تا رفع موانع بالا هیچ merge، tag، release یا انتشار عمومی انجام نشود.
 
-وضعیت:
-`candidate verified / governance verified / production signing blocked / not Play-Store-ready`
+## ادامه
 
-Production key/secret، Tag واقعی، GitHub Release و Play Store publish بدون تصمیم صریح ساخته نمی‌شوند.
-
-## Issue #19
-#19 مستقل و Platform-limited است. Ruleset فعلی PR را الزام می‌کند و deletion/non-fast-forward را می‌بندد؛ اما Ruleset Write برای required status checks در ابزار متصل موجود نیست.
-
-Merge operational contract:
-`exact head + exact-head gates + fresh scope + live mergeability + expected_head_sha + post-main proof`
-
-## قدم محصول بعدی — #160
-Today Center بر پایه فیلد اختیاری root-only به نام `nextActionAt` ساخته می‌شود؛ این فیلد با Reminder متفاوت است.
-
-Bucket contract:
-- Today: هر زمان در روز تقویمی محلی امروز
-- Overdue: قبل از شروع امروز
-- Upcoming: بعد از پایان امروز
-- No Next Action: null
-
-Implementation آماده دو Slice است:
-1. Data/Application — schema v7 + mutations + buckets + tests
-2. Product/UI — create/edit/detail + Home Today Center با reuse pickerهای فعلی
-
-هیچ DB/Store/Calendar/Reminder موازی ساخته نمی‌شود.
-
-## Documentation Lane
-Branch:
-`docs/current-state-after-151`
-
-Scope نهایی فقط چهار سند canonical است. قبل از Merge، وضعیت Android #170 باید به Evidence نهایی Green تبدیل شود.
-
-## Maximum Parallel
-- Product / Release / Automation / Docs مستقل و موازی
-- Reuse قبل از Rebuild
-- کوچک‌ترین Slice برگشت‌پذیر
-- stale evidence ممنوع
-- main فقط از PR و exact-head merge
-
-## Trigger
-`ادامه یادنگار`
-
-## گزارش مالک
-`کجا هستیم | انجام شد | وضعیت | مانع | قدم بعد`
+عبارت ادامه پروژه: **ادامه یادنگار**

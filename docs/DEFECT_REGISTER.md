@@ -297,3 +297,27 @@ Artifact UI Evidence `16090360069` روی head `87b0dee71e6dcc6eb35a1e826bf5a3cb
 - Release candidate is debug-key signed: APK SHA-256 `9f98b9c4c8891f2abfc06b313fd99c3d992e2f516c154f409cccf847ce48f764`; production signing blocked (A-20 / Issue #185). Approval evidence job `148106025053` reports `blocked-production-signing`; no tag, release or other mutation occurred.
 - A-19 remains open because required checks are not platform-enforced and Ruleset write access is unavailable. A-16 physical-device notification/storage acceptance remains open. DEF-014 noncanonical branch provenance audit remains incomplete.
 - Product status remains PARTIAL. No merge, tag, release, publication or main write.
+
+
+## Live defect and blocker reconciliation — 2026-12-09 — `ab99330ef08690205fa28577a905da3374a67944`
+
+### Resolved with exact evidence
+- **DEF-ADD-ENTRY-SHEET-OVERFLOW:** FIXED. The seven-choice Add Entry bottom sheet now uses scroll-controlled bounded height and a scroll view. UI evidence at 412×915 and narrow 320×640 passed; exact-head UI run `48248595374`.
+- **DEF-THEME-WIDGET-FAKE-ASYNC:** TEST-HARNESS FIXED. Theme preference file I/O now runs outside widget fake-async; exact-head CI `48248595317` is green.
+- **DEF-ADD-ENTRY-JSON-PERSISTENCE:** VERIFIED at use-case/repository layer. Seven record types preserve type, parent, occurredAt/reminderAt semantics, medication metadata, and JSON persistence across fresh repository instances; edit/delete/restore included. This does not claim a single widget-to-file integration test; A-06 remains partial.
+
+### Open / owner or broader acceptance gates
+- **A-06:** PARTIAL — UI flow and JSON persistence verified separately; direct widget-to-file integration proof remains open.
+- **A-16:** PARTIAL — CI emulator startup/recovery passed; physical device and real notification delivery/cancel/restart remain untested.
+- **A-19 / Issue #19:** BLOCKED — required checks/branch rules require administrator action; canonical-development is unprotected.
+- **A-20 / Issue #185:** BLOCKED — production signing configuration/secrets not supplied; candidate is debug-key signed.
+- **A-26:** PARTIAL — 14 UI evidence tests and 15 screenshots; comprehensive settings, search/filter, backup/restore, error/empty/loading states, accessibility and owner UX review remain open.
+- **DEF-014:** OPEN — noncanonical branch provenance/content audit remains separate.
+
+### Exact-head evidence
+- CI `48248595317`: 293 passed, 0 failed, 0 skipped; Analyze and security scans passed.
+- UI `48248595374`: 14 tests passed, 15 screenshots; artifact `16258305465`.
+- Android `48248595325`: all five jobs passed; release candidate built and emulator smoke/recovery passed.
+- Candidate APK SHA-256: `5544094d9ae917a1887ba2f197531f1f937b88ce513a024432cf7e23368befeb`; debug-key signed, not production-signed.
+
+No merge, tag, release, signing mutation, or public publication was performed.

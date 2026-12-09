@@ -532,3 +532,24 @@ These checks are exact-head evidence for the candidate above. A successful relea
 | Physical-device notifications/storage | NOT RUN | Owner/device gate A-16. |
 | Final UX acceptance | NOT ACCEPTED | Sampled 13 screenshots; comprehensive screen/state/accessibility review remains open. |
 | Merge / release / publication | NOT AUTHORIZED | PR #339 remains OPEN / DRAFT / UNMERGED; no tag, release or main write. |
+
+
+## Exact-head acceptance checkpoint — 2026-12-09 — `ab99330ef08690205fa28577a905da3374a67944`
+
+| Area | Current status | Exact evidence / remaining condition |
+|---|---|---|
+| Flutter analysis and unit/widget suite | PASS | CI `48248595317`: 293 passed, 0 failed, 0 skipped; Analyze, credential scan, dependency scan passed. |
+| UI evidence | PASS for captured surfaces | UI run `48248595374`: 14 tests, 15 screenshots, artifact `16258305465`; full screen/state/accessibility review remains PARTIAL (A-26). |
+| Add Entry chooser | PASS for captured flow | Seven choices captured; 320×640 scroll/overflow check passed after bottom-sheet constraint fix. |
+| New subject form | PASS for captured surface | TimeJot-inspired form screenshot and field-presence assertions included in UI evidence. |
+| JSON persistence | PASS at use-case/repository layer | Seven types; fresh repository reopen; edit; delete; restore. UI widget flow remains a separate test, so direct widget-to-file end-to-end A-06 remains PARTIAL. |
+| Android debug build | PASS | Android run `48248595325`, job `148113108286`. |
+| Android release-mode candidate | PASS — not production-signed | 56,864,455 bytes; SHA-256 `5544094d9ae917a1887ba2f197531f1f937b88ce513a024432cf7e23368befeb`; debug signing configuration. |
+| Emulator startup/storage recovery | PASS — CI emulator only | Job `148117140391`: startup, recovery, storage marker preservation, staging cleanup passed. Physical device remains NOT RUN (A-16). |
+| Release readiness / draft / approval evidence | PASS — evidence only | Jobs `148117913874`, `148118003395`, `148118104130`; production signing explicitly blocked. No tag/release mutation. |
+| Production signing | BLOCKED | Owner signing configuration required; Issue #185. |
+| Required checks / branch protection | BLOCKED / OWNER ADMIN | Issue #19; main protected, canonical-development unprotected, required-check enforcement not established. |
+| Full UI/accessibility acceptance | PARTIAL | 15 screenshot assets; Settings/search/filter/backup-restore/empty-error/loading/accessibility and owner acceptance remain open. |
+| Merge / release / publication | NOT AUTHORIZED / BLOCKED | PR #339 OPEN / DRAFT / UNMERGED; no tag, release, main write, or public publication. |
+
+**Overall product status: PARTIAL.** Build success and green automated evidence do not close physical-device, signing, governance, and complete UX acceptance gates.
