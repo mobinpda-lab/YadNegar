@@ -473,3 +473,7 @@ The seven-choice widget test remains in-memory; do not describe it as an end-to-
 | Device UX/notifications | NEEDS OWNER DEVICE | Emulator is not physical-device acceptance. |
 
 TimeJot reference principles were reviewed from https://timejot.app/ and https://timejot.app/changelog/: minimal UI, light/dark themes, timeline/search/reminders/categories, visible filter chips and concise bottom sheets. These principles do not override YadNegar's scope restrictions.
+
+## 2026-12-09 source/schema reconciliation
+The current application source at `9d7777e4726e95e5a8cea4d6022f4fd24ab60405` declares `JsonFileTimelineRepository.schemaVersion = 12` and `generalReminderSchemaVersion = 12`. Historical rows referring to Schema v11 are historical checkpoints; they must not be interpreted as the current schema. Medication-history support was introduced at v11; general-reminder persistence advanced the canonical repository to v12. No schema migration or data-model change was made by this reconciliation.
+Direct Add Entry widget-to-production-JSON integration remains PARTIAL: the seven-choice UI contract and JSON persistence/reopen/migration contract are separately tested, not yet proven as one integrated UI-to-disk flow.
