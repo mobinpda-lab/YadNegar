@@ -92,17 +92,25 @@ class SimpleEntryDraft {
 }
 
 abstract interface class SimpleEventStore {
+  @override
   Future<List<SimpleEvent>> listEvents();
+  @override
   Future<SimpleEvent?> getEvent(String eventId);
+  @override
   Future<SimpleEvent> addEvent(String title);
+  @override
   Future<void> renameEvent(String eventId, String title);
+  @override
   Future<void> deleteEvent(String eventId);
+  @override
   Future<void> addEntry(String eventId, SimpleEntryDraft draft);
+  @override
   Future<void> updateEntry(
     String eventId,
     String entryId,
     SimpleEntryDraft draft,
   );
+  @override
   Future<void> deleteEntry(String eventId, String entryId);
 }
 
