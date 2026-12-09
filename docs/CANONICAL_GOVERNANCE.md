@@ -1,12 +1,11 @@
 # YadNegar — Canonical Governance & Architecture
-Version: 1.0
-Date: 2026-12-06
+Version: 1.1
+Date: 2026-12-09
 Owner: Product Owner (Mobin)
 Status: ACTIVE GOVERNANCE BASELINE — implementation consolidation in progress
 
 ## 1. Single source of truth
-This repository is the durable memory of YadNegar. Conversation memory is advisory only.
-Authority order:
+This repository is the durable memory of YadNegar. Conversation memory is advisory only. Authority order:
 1. Latest explicit Product Owner decision recorded in Decision Log.
 2. This Canonical Governance & Architecture reference.
 3. Decision Log and Defect Register.
@@ -28,6 +27,7 @@ Every continuation must read this file and `docs/CURRENT_STATE.md` first. Every 
 - One live continuation checkpoint: `docs/CURRENT_STATE.md`.
 No parallel PR, alternate development branch, or independent delivery chain may remain an active route to product development. Temporary consolidation PRs are permitted only as migration inputs, must target `canonical-development`, and must be closed immediately after their changes are safely incorporated and verified. They are not independent product lanes.
 No direct commits to `main`. All product changes flow through the one official PR after consolidation.
+The separately installable YadNegar Simple app defined by D-026 is a second app target inside this same repository, not a second development lane or integration route.
 
 ## 3. Product identity and purpose
 YadNegar is an independent Persian, RTL-first Android/Flutter application for tracking subjects, events and follow-ups over time. Its purpose is to keep the subject, its evolving history, latest status and next action together and searchable. It is inspired by TimeJot's clean Events/Timeline experience, but remains YadNegar in identity, terminology, behavior and capabilities.
@@ -36,9 +36,9 @@ Permanent home identity:
 **«بسم الله الرحمن الرحیم» must never be removed, hidden, or omitted.** Every home redesign must retain it and retain a widget test asserting it.
 
 ## 4. Canonical product model
-The canonical aggregate is a tracked subject/root and its persistent follow-up history, implemented on the existing TimelineItem / JsonFileTimelineRepository foundation. Reuse the current model and repository; do not create a second Event store, Entry store, Task database, FollowUp store, Reminder scheduler, search index/service, calendar store, backup engine or report engine without a separate approved architecture decision.
+The canonical aggregate of the full YadNegar application is a tracked subject/root and its persistent follow-up history, implemented on the existing TimelineItem / JsonFileTimelineRepository foundation. Reuse the current model and repository; do not create a second Event store, Entry store, Task database, FollowUp store, Reminder scheduler, search index/service, calendar store, backup engine or report engine inside the full application without a separate approved architecture decision.
 
-Concept mapping:
+Concept mapping for the full application:
 - TimeJot Event → YadNegar Tracked Subject / موضوع
 - TimeJot Entry → YadNegar FollowUp / Timeline record
 - Per-subject timeline → follow-up history of that subject
@@ -52,16 +52,17 @@ Concept mapping:
 FollowUps remain attached to their owning subject. Preserve IDs, parent relationships, history ordering, statuses, occurredAt/createdAt semantics, medication history and backup compatibility. A follow-up must not become an independent subject or duplicate entry.
 
 ## 5. Storage and schema rules
-- One canonical JSON timeline repository and one canonical persisted data core.
+- The full YadNegar application uses one canonical JSON timeline repository and one canonical persisted data core.
 - Current model/schema references must be verified from source and migrations at the exact SHA before schema changes. The medication-history implementation introduced Schema v11; do not infer later schema versions from old documents.
 - Backward compatibility is mandatory.
 - No destructive migration, read-time rewrite, silent data loss, fabricated timestamps or inferred next actions.
 - Safe-write and crash-recovery behavior must be preserved.
 - Backup/Restore must validate before replacing destination data and fail closed for unsupported/invalid data.
 - Any schema change requires migration tests, round-trip backup/restore tests, and an explicit Decision Log entry.
+- YadNegar Simple is governed by its own narrow app-data boundary under D-026; it must not read, write, migrate or share the full app's local data.
 
 ## 6. Home and navigation contract — latest owner decision
-Exactly three bottom destinations:
+Exactly three bottom destinations in the full YadNegar application:
 1. **Events / موضوعات** — default landing page, minimal content-first subject list.
 2. **Timeline / خط زمانی** — global cross-subject chronological feed.
 3. **More / بیشتر** — tools, settings, taxonomy, backup/restore and secondary capabilities.
@@ -115,3 +116,15 @@ Android widget/notification behavior must not be declared accepted without real-
 5. Update the registers and checkpoint with every material change.
 6. Keep exactly one official PR to main.
 7. Do not report accepted/released unless the exact acceptance and release gates are satisfied.
+
+## 12. YadNegar Simple — separate application target (D-026)
+- Product name: **یادنگار نسخه ساده**.
+- It is a second, separately installable Android application target inside this repository, not a mode or feature toggle inside the full app.
+- Its entire product scope is Event + Entry, Jalali date, 24-hour time, per-Event chronological Entry history, simple search, and a minimal TimeJot-referenced UI. The detailed contract is `docs/product/YADNEGAR_SIMPLE_PRODUCT_BRIEF.md` and Issue #562.
+- It must have a distinct Android applicationId, app label, app lifecycle, preferences and local data. Its local store is intentionally independent from the full app; no cross-app reads, writes, migrations or implicit imports.
+- The separate store is a narrow explicit exception to the single-data-core rule for the full app. It does not authorize a second store, repository, scheduler, search engine or backup engine inside the full app.
+- Keep implementation boundaries clear. Reuse only neutral utilities that do not couple the two apps' models, persistence, routing or runtime behavior.
+- The full app's home identity, three-tab navigation, Issue #454 scope, existing TimelineItem/JsonFileTimelineRepository, data and user workflows must remain intact.
+- Both app targets are developed through the one canonical-development branch and the one official PR #339. Do not create a parallel branch or PR for this variant.
+- Acceptance requires both targets to build, the two apps to install side-by-side, isolated data to survive restart, exact-SHA tests and Android artifact verification, and visual review against TimeJot references.
+- No merge, tag, release or publication without the existing governance gates and explicit Owner authorization.
