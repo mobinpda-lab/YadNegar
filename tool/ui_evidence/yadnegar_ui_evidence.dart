@@ -1431,7 +1431,7 @@ void main() {
       matchesGoldenFile('goldens/yadnegar_simple_new_event.png'),
     );
 
-    await tester.pageBack();
+    await tester.tap(find.text('لغو'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('موضوع نمونه'));
     await tester.pumpAndSettle();
