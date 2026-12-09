@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/presentation/taxonomy_management_screen.dart';
+import 'package:yadnegar/theme/theme_mode_preference.dart';
 
 class TimelineToolsHub extends StatelessWidget {
   const TimelineToolsHub({
     super.key,
     required this.manageTaxonomy,
     required this.legacyTimeline,
+    required this.themePreference,
   });
 
   final ManageTaxonomy manageTaxonomy;
   final Widget legacyTimeline;
+  final ThemeModePreference themePreference;
 
   @override
   Widget build(BuildContext context) {
@@ -20,6 +23,46 @@ class TimelineToolsHub extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          const ListTile(
+            contentPadding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            leading: Icon(Icons.palette_outlined),
+            title: Text('نمایش برنامه'),
+            subtitle: Text('انتخاب حالت روشن، تاریک یا هماهنگ با دستگاه'),
+          ),
+          AnimatedBuilder(
+            animation: themePreference,
+            builder: (context, _) => Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
+              child: SegmentedButton<ThemeMode>(
+                key: const Key('theme-mode-preference'),
+                segments: const [
+                  ButtonSegment(
+                    value: ThemeMode.system,
+                    icon: Icon(Icons.settings_suggest_outlined),
+                    label: Text('دستگاه'),
+                  ),
+                  ButtonSegment(
+                    value: ThemeMode.light,
+                    icon: Icon(Icons.light_mode_outlined),
+                    label: Text('روشن'),
+                  ),
+                  ButtonSegment(
+                    value: ThemeMode.dark,
+                    icon: Icon(Icons.dark_mode_outlined),
+                    label: Text('تاریک'),
+                  ),
+                ],
+                selected: {themePreference.themeMode},
+                onSelectionChanged: (selection) {
+                  if (selection.isNotEmpty) {
+                    themePreference.setThemeMode(selection.first);
+                  }
+                },
+              ),
+            ),
+          ),
+          const Divider(height: 1),
+
           ListTile(
             key: const Key('taxonomy-management-entry'),
             contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
