@@ -107,6 +107,55 @@ class _MemorySimpleEventStore implements SimpleEventStore {
 }
 
 void main() {
+  testWidgets('blank Entry saves as پیگیری and closes immediately', (tester) async {
+    final store = _MemorySimpleEventStore();
+    await store.addEvent('قرارداد احسان');
+
+    await tester.pumpWidget(SimpleYadNegarApp(repository: store));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('قرارداد احسان'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ثبت پیگیری'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('پیگیری جدید'), findsOneWidget);
+    expect(find.text('Iran Standard Time'), findsNothing);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'ذخیره')).onPressed, isNotNull);
+
+    await tester.tap(find.text('ذخیره'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('پیگیری جدید'), findsNothing);
+    expect(store.events.single.entries, hasLength(1));
+    expect(store.events.single.entries.single.text, 'پیگیری');
+    expect(find.text('پیگیری'), findsOneWidget);
+  });
+
+  testWidgets('swiping an Event row in either direction opens quick Entry', (tester) async {
+    final store = _MemorySimpleEventStore();
+    await store.addEvent('کار سمت چپ');
+    await store.addEvent('کار سمت راست');
+
+    await tester.pumpWidget(SimpleYadNegarApp(repository: store));
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.text('کار سمت چپ'), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('پیگیری جدید'), findsOneWidget);
+    await tester.tap(find.text('ذخیره'));
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.text('کار سمت راست'), const Offset(500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('پیگیری جدید'), findsOneWidget);
+    await tester.tap(find.text('ذخیره'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('پیگیری جدید'), findsNothing);
+    expect(store.events.every((event) => event.entries.length == 1), isTrue);
+    expect(store.events.every((event) => event.entries.single.text == 'پیگیری'), isTrue);
+  });
+
   testWidgets('Simple app creates an Event and its Entry', (tester) async {
     final store = _MemorySimpleEventStore();
 
