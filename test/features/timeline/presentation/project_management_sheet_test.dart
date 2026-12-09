@@ -1,0 +1,209 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/features/timeline/application/manage_projects.dart';
+import 'package:yadnegar/features/timeline/domain/project_repository.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
+import 'package:yadnegar/features/timeline/presentation/project_management_sheet.dart';
+
+class _MemoryTimelineRepository implements TimelineRepository {
+  _MemoryTimelineRepository(this.items);
+
+  final List<TimelineItem> items;
+
+  @override
+  Future<bool> deleteById(String id) async {
+    final before = items.length;
+    items.removeWhere((item) => item.id == id);
+    return items.length != before;
+  }
+
+  @override
+  Future<TimelineItem?> findById(String id) async {
+    for (final item in items) {
+      if (item.id == id) return item;
+    }
+    return null;
+  }
+
+  @override
+  Future<List<TimelineItem>> listNewestFirst() async {
+    final result = List<TimelineItem>.of(items)
+      ..sort((left, right) => right.timelineAt.compareTo(left.timelineAt));
+    return result;
+  }
+
+  @override
+  Future<void> upsert(TimelineItem item) async {
+    final index = items.indexWhere((candidate) => candidate.id == item.id);
+    if (index < 0) {
+      items.add(item);
+    } else {
+      items[index] = item;
+    }
+  }
+}
+
+class _MemoryProjectRepository implements ProjectRepository {
+  _MemoryProjectRepository([List<YadNegarProject> projects = const []])
+      : projects = List<YadNegarProject>.of(projects);
+
+  final List<YadNegarProject> projects;
+
+  @override
+  Future<List<YadNegarProject>> listProjects() async =>
+      List<YadNegarProject>.of(projects);
+
+  @override
+  Future<YadNegarProject?> findProjectById(String id) async {
+    for (final project in projects) {
+      if (project.id == id) return project;
+    }
+    return null;
+  }
+
+  @override
+  Future<void> upsertProject(YadNegarProject project) async {
+    final index = projects.indexWhere((value) => value.id == project.id);
+    if (index < 0) {
+      projects.add(project);
+    } else {
+      projects[index] = project;
+    }
+  }
+
+  @override
+  Future<bool> deleteProjectById(String id) async {
+    final before = projects.length;
+    projects.removeWhere((project) => project.id == id);
+    return projects.length != before;
+  }
+}
+
+void main() {
+  late _MemoryTimelineRepository timelineRepository;
+  late _MemoryProjectRepository projectRepository;
+  late ManageProjects manageProjects;
+  var nextId = 0;
+
+  Future<void> pumpProjectLauncher(WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => Center(
+              child: FilledButton(
+                key: const Key('open-projects'),
+                onPressed: () => ProjectManagementSheet.open(
+                  context,
+                  manageProjects: manageProjects,
+                ),
+                child: const Text('پروژه‌ها'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('open-projects')));
+    await tester.pumpAndSettle();
+  }
+
+  setUp(() {
+    timelineRepository = _MemoryTimelineRepository([]);
+    projectRepository = _MemoryProjectRepository();
+    nextId = 0;
+    manageProjects = ManageProjects(
+      projectRepository: projectRepository,
+      timelineRepository: timelineRepository,
+      idGenerator: () => 'project-${nextId++}',
+    );
+  });
+
+  testWidgets('project can be created, edited and deleted', (tester) async {
+    await pumpProjectLauncher(tester);
+
+    expect(find.text('هنوز پروژه‌ای ساخته نشده است.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('project-add')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('project-title-input')),
+      'پروژه شخصی',
+    );
+    await tester.tap(find.byKey(const Key('project-save')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('پروژه شخصی'), findsOneWidget);
+    expect(projectRepository.projects.single.id, 'project-0');
+
+    await tester.tap(find.byKey(const Key('project-menu-project-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش پروژه'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('project-title-input')),
+      'پروژه کاری',
+    );
+    await tester.tap(find.byKey(const Key('project-save')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('پروژه کاری'), findsOneWidget);
+    expect(find.text('پروژه شخصی'), findsNothing);
+    expect(projectRepository.projects.single.id, 'project-0');
+
+    await tester.tap(find.byKey(const Key('project-menu-project-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حذف پروژه'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('project-delete-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(projectRepository.projects, isEmpty);
+    expect(find.text('هنوز پروژه‌ای ساخته نشده است.'), findsOneWidget);
+  });
+
+  testWidgets('a project with tracked subjects cannot be deleted', (
+    tester,
+  ) async {
+    projectRepository = _MemoryProjectRepository([
+      const YadNegarProject(
+        id: 'active',
+        title: 'پروژه فعال',
+        colorValue: 0xFF3176D5,
+      ),
+    ]);
+    timelineRepository = _MemoryTimelineRepository([
+      TimelineItem(
+        id: 'subject',
+        type: TimelineItemType.activity,
+        text: 'کار وابسته',
+        createdAt: DateTime(2026, 12, 9),
+        projectId: 'active',
+      ),
+    ]);
+    manageProjects = ManageProjects(
+      projectRepository: projectRepository,
+      timelineRepository: timelineRepository,
+      idGenerator: () => 'unused',
+    );
+
+    await pumpProjectLauncher(tester);
+    await tester.tap(find.byKey(const Key('project-menu-active')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حذف پروژه'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('project-delete-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(projectRepository.projects, hasLength(1));
+    expect(find.text('پروژه فعال'), findsOneWidget);
+    expect(
+      find.text(
+        'این پروژه دارای کار است و تا زمانی که کارهای آن منتقل یا خارج نشوند قابل حذف نیست.',
+      ),
+      findsOneWidget,
+    );
+  });
+}
