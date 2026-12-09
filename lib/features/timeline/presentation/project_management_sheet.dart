@@ -226,8 +226,9 @@ class ProjectManagementSheet {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextField(
+              TextFormField(
                 key: const Key('project-title-input'),
+                initialValue: existing?.title ?? '',
                 autofocus: true,
                 onChanged: (value) => draftTitle = value,
                 decoration: const InputDecoration(

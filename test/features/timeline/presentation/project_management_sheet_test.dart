@@ -142,6 +142,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('ویرایش پروژه'));
     await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextFormField>(
+        find.byKey(const Key('project-title-input')),
+      ).initialValue,
+      'پروژه شخصی',
+    );
     await tester.enterText(
       find.byKey(const Key('project-title-input')),
       'پروژه کاری',

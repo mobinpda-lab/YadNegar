@@ -177,6 +177,10 @@ void main() {
     await tester.tap(find.text('ویرایش'));
     await tester.pumpAndSettle();
     expect(find.text('ویرایش دسته‌بندی'), findsOneWidget);
+    expect(
+      tester.widget<TextFormField>(find.byType(TextFormField)).initialValue,
+      'کاری',
+    );
     await tester.enterText(find.byType(TextField), 'شغلی');
     await tester.tap(find.text('ذخیره'));
     await tester.pumpAndSettle();

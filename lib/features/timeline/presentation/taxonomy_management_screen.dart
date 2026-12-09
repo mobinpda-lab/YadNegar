@@ -60,7 +60,8 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
         builder: (context, setDialogState) => AlertDialog(
           title: Text(title),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(
+            TextFormField(
+              initialValue: initial,
               autofocus: true,
               textDirection: TextDirection.rtl,
               onChanged: (value) => draftTitle = value,
