@@ -61,11 +61,17 @@ class _RecordingReminderScheduler implements TimelineReminderScheduler {
 
 
 Future<void> _pumpFileBackedWidget(WidgetTester tester) async {
+  // File-backed repository futures use the real event loop, while widget
+  // frames are driven by FakeAsync. Alternate both explicitly instead of
+  // waiting for pumpAndSettle while an async load may still be pending.
+  for (var attempt = 0; attempt < 5; attempt++) {
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+  }
+  await tester.pump(const Duration(milliseconds: 500));
   await tester.pump();
-  await tester.runAsync(
-    () => Future<void>.delayed(const Duration(milliseconds: 100)),
-  );
-  await tester.pumpAndSettle();
 }
 
 void main() {
