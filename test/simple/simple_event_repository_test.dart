@@ -1,0 +1,116 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/simple/data/simple_event_repository.dart';
+
+void main() {
+  late Directory temporaryDirectory;
+  late SimpleEventRepository repository;
+
+  setUp(() async {
+    temporaryDirectory = await Directory.systemTemp.createTemp('yadnegar-simple-');
+    repository = SimpleEventRepository(
+      File('${temporaryDirectory.path}/simple_events.json'),
+    );
+  });
+
+  tearDown(() async {
+    if (await temporaryDirectory.exists()) {
+      await temporaryDirectory.delete(recursive: true);
+    }
+  });
+
+  test('Event and Entry survive repository recreation', () async {
+    final event = await repository.addEvent('پیگیری قرارداد');
+    final occurredAt = DateTime(2026, 12, 9, 14, 35);
+    await repository.addEntry(
+      event.id,
+      SimpleEntryDraft(text: 'با واحد مالی تماس گرفتم', occurredAt: occurredAt),
+    );
+
+    final reopened = SimpleEventRepository(repository.file);
+    final events = await reopened.listEvents();
+
+    expect(events, hasLength(1));
+    expect(events.single.title, 'پیگیری قرارداد');
+    expect(events.single.entries, hasLength(1));
+    expect(events.single.entries.single.text, 'با واحد مالی تماس گرفتم');
+    expect(events.single.entries.single.occurredAt, occurredAt);
+  });
+
+  test('Entry remains attached to its owning Event', () async {
+    final first = await repository.addEvent('کار اول');
+    final second = await repository.addEvent('کار دوم');
+
+    await repository.addEntry(
+      first.id,
+      SimpleEntryDraft(
+        text: 'پیگیری اول',
+        occurredAt: DateTime(2026, 12, 9, 8),
+      ),
+    );
+
+    final events = await repository.listEvents();
+    final firstReloaded = events.singleWhere((event) => event.id == first.id);
+    final secondReloaded = events.singleWhere((event) => event.id == second.id);
+
+    expect(firstReloaded.entries.map((entry) => entry.text), ['پیگیری اول']);
+    expect(secondReloaded.entries, isEmpty);
+  });
+
+  test('Entry can be edited and deleted without losing its identity', () async {
+    final event = await repository.addEvent('کار');
+    await repository.addEntry(
+      event.id,
+      SimpleEntryDraft(
+        text: 'متن اولیه',
+        occurredAt: DateTime(2026, 12, 9, 9),
+      ),
+    );
+    var loaded = (await repository.getEvent(event.id))!;
+    final entryId = loaded.entries.single.id;
+
+    await repository.updateEntry(
+      event.id,
+      entryId,
+      SimpleEntryDraft(
+        text: 'متن اصلاح‌شده',
+        occurredAt: DateTime(2026, 12, 9, 10),
+      ),
+    );
+    loaded = (await repository.getEvent(event.id))!;
+
+    expect(loaded.entries.single.id, entryId);
+    expect(loaded.entries.single.text, 'متن اصلاح‌شده');
+    expect(loaded.entries.single.occurredAt, DateTime(2026, 12, 9, 10));
+
+    await repository.deleteEntry(event.id, entryId);
+    expect((await repository.getEvent(event.id))!.entries, isEmpty);
+  });
+
+  test('Concurrent writes do not lose Events or Entries', () async {
+    final event = await repository.addEvent('کار هم‌زمان');
+    await Future.wait([
+      for (var index = 0; index < 12; index++)
+        repository.addEntry(
+          event.id,
+          SimpleEntryDraft(
+            text: 'پیگیری $index',
+            occurredAt: DateTime(2026, 12, 9, 12, index),
+          ),
+        ),
+    ]);
+
+    final loaded = (await repository.getEvent(event.id))!;
+    expect(loaded.entries, hasLength(12));
+    expect(loaded.entries.map((entry) => entry.id).toSet(), hasLength(12));
+  });
+
+  test('Unsupported data is rejected without silently resetting it', () async {
+    await repository.file.parent.create(recursive: true);
+    await repository.file.writeAsString('{"schemaVersion":99,"events":[]}');
+
+    await expectLater(repository.listEvents(), throwsFormatException);
+    expect(await repository.file.readAsString(), '{"schemaVersion":99,"events":[]}');
+  });
+}
