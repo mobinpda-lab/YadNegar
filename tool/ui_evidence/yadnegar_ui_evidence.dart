@@ -10,9 +10,12 @@ import 'package:yadnegar/features/timeline/application/restore_timeline_item.dar
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
 import 'package:yadnegar/features/timeline/application/load_tracked_subjects.dart';
+import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/application/quick_capture.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
+import 'package:yadnegar/features/timeline/domain/taxonomy_repository.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_backup_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
@@ -56,6 +59,66 @@ class _MemoryTimelineRepository implements TimelineRepository {
       items[index] = item;
     }
   }
+}
+
+
+class _MemoryTaxonomyRepository implements TaxonomyRepository {
+  _MemoryTaxonomyRepository(this.categories);
+
+  final List<YadNegarCategory> categories;
+  final List<YadNegarTag> tags = <YadNegarTag>[];
+
+  @override
+  Future<List<YadNegarCategory>> listCategories() async =>
+      List<YadNegarCategory>.of(categories);
+
+  @override
+  Future<List<YadNegarTag>> listTags() async =>
+      List<YadNegarTag>.of(tags);
+
+  @override
+  Future<YadNegarCategory?> findCategoryById(String id) async {
+    for (final category in categories) {
+      if (category.id == id) return category;
+    }
+    return null;
+  }
+
+  @override
+  Future<YadNegarTag?> findTagById(String id) async {
+    for (final tag in tags) {
+      if (tag.id == id) return tag;
+    }
+    return null;
+  }
+
+  @override
+  Future<void> upsertCategory(YadNegarCategory category) async {
+    final index = categories.indexWhere((item) => item.id == category.id);
+    if (index < 0) {
+      categories.add(category);
+    } else {
+      categories[index] = category;
+    }
+  }
+
+  @override
+  Future<void> upsertTag(YadNegarTag tag) async {
+    final index = tags.indexWhere((item) => item.id == tag.id);
+    if (index < 0) {
+      tags.add(tag);
+    } else {
+      tags[index] = tag;
+    }
+  }
+
+  @override
+  Future<bool> deleteCategoryById(String id) async =>
+      categories.removeWhere((item) => item.id == id) > 0;
+
+  @override
+  Future<bool> deleteTagById(String id) async =>
+      tags.removeWhere((item) => item.id == id) > 0;
 }
 
 
@@ -530,6 +593,84 @@ void main() {
     );
   });
 
+
+  testWidgets('render the TimeJot-inspired new subject form', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final repository = _MemoryTimelineRepository(<TimelineItem>[]);
+    final taxonomyRepository = _MemoryTaxonomyRepository([
+      const YadNegarCategory(
+        id: 'personal',
+        title: 'شخصی',
+        colorValue: 0xFF6750A4,
+      ),
+    ]);
+    final manageTaxonomy = ManageTaxonomy(
+      taxonomyRepository: taxonomyRepository,
+      timelineRepository: repository,
+      idGenerator: () => 'ui-evidence-category',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: YadNegarTheme.light(),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'ui-evidence-new-subject',
+            ),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'ui-evidence-new-subject-follow-up',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            manageTaxonomy: manageTaxonomy,
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tracked-subject-add')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text('موضوع جدید'), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-input')), findsOneWidget);
+    expect(
+      find.byKey(const Key('tracked-subject-description-input')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('tracked-subject-category-field')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('tracked-subject-next-action-input')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('tracked-subject-reminder-input')),
+      findsOneWidget,
+    );
+
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(AlertDialog),
+      matchesGoldenFile('goldens/yadnegar_new_subject_form.png'),
+    );
+  });
 
   testWidgets('render the complete Add Entry type chooser', (tester) async {
     tester.view.physicalSize = const Size(412, 915);
