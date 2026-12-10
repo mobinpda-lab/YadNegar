@@ -5,6 +5,12 @@ import 'package:yadnegar/simple/data/simple_event_repository.dart';
 import 'package:yadnegar/simple/presentation/simple_app.dart';
 
 class _MemorySimpleEventStore implements SimpleEventStore {
+  @override
+  Future<String> createBackup() async => 'test-backup';
+
+  @override
+  Future<void> restoreBackup(String backupJson) async {}
+
   final List<SimpleEvent> events = <SimpleEvent>[];
   int _nextId = 0;
 
