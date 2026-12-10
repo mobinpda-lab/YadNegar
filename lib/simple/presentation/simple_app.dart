@@ -8,9 +8,11 @@ import 'package:yadnegar/simple/data/simple_event_repository.dart';
 import 'package:yadnegar/theme/app_theme.dart';
 
 class SimpleYadNegarApp extends StatelessWidget {
-  const SimpleYadNegarApp({super.key, required this.repository});
+  SimpleYadNegarApp({super.key, required this.repository, DateTime Function()? now})
+      : now = now ?? DateTime.now;
 
   final SimpleEventStore repository;
+  final DateTime Function() now;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -23,14 +25,15 @@ class SimpleYadNegarApp extends StatelessWidget {
           textDirection: TextDirection.rtl,
           child: child ?? const SizedBox.shrink(),
         ),
-        home: SimpleEventsScreen(repository: repository),
+        home: SimpleEventsScreen(repository: repository, now: now),
       );
 }
 
 class SimpleEventsScreen extends StatefulWidget {
-  const SimpleEventsScreen({super.key, required this.repository});
+  const SimpleEventsScreen({super.key, required this.repository, this.now = DateTime.now});
 
   final SimpleEventStore repository;
+  final DateTime Function() now;
 
   @override
   State<SimpleEventsScreen> createState() => _SimpleEventsScreenState();
@@ -226,6 +229,7 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
         builder: (_) => SimpleEventDetailScreen(
           repository: widget.repository,
           eventId: event.id,
+          now: widget.now,
         ),
       ),
     );
@@ -395,7 +399,7 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                                                           time: _formatter.formatTime(latest.occurredAt),
                                                           onTap: () => _quickAddEntry(event),
                                                         ),
-                                                        _ElapsedSinceLabel(occurredAt: latest.occurredAt, formatter: _formatter),
+                                                        _ElapsedSinceLabel(occurredAt: latest.occurredAt, formatter: _formatter, now: widget.now),
                                                         Text(
                                                           '${_formatter.persianDigits('${event.entries.length}')} پیگیری',
                                                           style: Theme.of(context).textTheme.bodySmall,
@@ -461,6 +465,7 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                                           _ElapsedSinceLabel(
                                             occurredAt: item.entry.occurredAt,
                                             formatter: _formatter,
+                                            now: widget.now,
                                           ),
                                           Text(
                                             _formatter.formatDate(item.entry.occurredAt),
@@ -527,10 +532,12 @@ class SimpleEventDetailScreen extends StatefulWidget {
     super.key,
     required this.repository,
     required this.eventId,
+    this.now = DateTime.now,
   });
 
   final SimpleEventStore repository;
   final String eventId;
+  final DateTime Function() now;
 
   @override
   State<SimpleEventDetailScreen> createState() => _SimpleEventDetailScreenState();
@@ -809,10 +816,12 @@ class _ElapsedSinceLabel extends StatefulWidget {
   const _ElapsedSinceLabel({
     required this.occurredAt,
     required this.formatter,
+    required this.now,
   });
 
   final DateTime occurredAt;
   final PersianDateTimeFormatter formatter;
+  final DateTime Function() now;
 
   @override
   State<_ElapsedSinceLabel> createState() => _ElapsedSinceLabelState();
@@ -837,7 +846,7 @@ class _ElapsedSinceLabelState extends State<_ElapsedSinceLabel> {
 
   @override
   Widget build(BuildContext context) {
-    final elapsed = DateTime.now().difference(widget.occurredAt);
+    final elapsed = widget.now().difference(widget.occurredAt);
     if (elapsed.isNegative || elapsed.inHours >= 24) {
       return const SizedBox.shrink();
     }
