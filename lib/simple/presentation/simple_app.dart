@@ -379,10 +379,8 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                                                       ),
                                                     )
                                                   else ...[
-                                                    Text(
-                                                      latest.text.split(RegExp(r'\r?\n')).first,
-                                                      maxLines: 1,
-                                                      overflow: TextOverflow.ellipsis,
+                                                    _ExpandableHistoryText(
+                                                      text: latest.text,
                                                       style: Theme.of(context).textTheme.bodySmall,
                                                     ),
                                                     const SizedBox(height: 4),
@@ -708,9 +706,10 @@ class _TimeCapsule extends StatelessWidget {
 }
 
 class _ExpandableHistoryText extends StatefulWidget {
-  const _ExpandableHistoryText({required this.text});
+  const _ExpandableHistoryText({required this.text, this.style});
 
   final String text;
+  final TextStyle? style;
 
   @override
   State<_ExpandableHistoryText> createState() => _ExpandableHistoryTextState();
@@ -721,7 +720,7 @@ class _ExpandableHistoryTextState extends State<_ExpandableHistoryText> {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodyLarge;
+    final style = widget.style ?? Theme.of(context).textTheme.bodyLarge;
     final direction = Directionality.of(context);
     return LayoutBuilder(
       builder: (context, constraints) {
