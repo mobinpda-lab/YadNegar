@@ -679,6 +679,7 @@ class _TimeCapsule extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
+        key: const ValueKey('simple-time-capsule'),
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
         shape: const StadiumBorder(),
         child: InkWell(
