@@ -251,7 +251,7 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+            padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
             child: Text(
               'بسم الله الرحمن الرحیم',
               textAlign: TextAlign.center,
@@ -262,31 +262,30 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-            child: TextField(
-              controller: _searchController,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: _selectedTab == 0 ? 'جست‌وجو در موضوعات' : 'جست‌وجو در تاریخچه',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _searchController.text.isEmpty
-                    ? null
-                    : IconButton(
-                        tooltip: 'پاک کردن',
-                        onPressed: _searchController.clear,
-                        icon: const Icon(Icons.close),
-                      ),
-              ),
-            ),
-          ),
-          if (_selectedTab == 0) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _searchController,
+                    textInputAction: TextInputAction.search,
+                    decoration: InputDecoration(
+                      hintText: _selectedTab == 0 ? 'جست‌وجو در موضوعات' : 'جست‌وجو در تاریخچه',
+                      prefixIcon: const Icon(Icons.search),
+                      suffixIcon: _searchController.text.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: 'پاک کردن',
+                              onPressed: _searchController.clear,
+                              icon: const Icon(Icons.close),
+                            ),
+                    ),
+                  ),
+                ),
+                if (_selectedTab == 0)
                   PopupMenuButton<String>(
-                    tooltip: 'مرتب‌سازی',
+                    tooltip: _sortLabel,
                     onSelected: _selectSort,
+                    icon: const Icon(Icons.sort),
                     itemBuilder: (_) => const [
                       PopupMenuItem(value: 'workDate:asc', child: Text('تاریخ کار · از اول به آخر')),
                       PopupMenuItem(value: 'workDate:desc', child: Text('تاریخ کار · از آخر به اول')),
@@ -295,27 +294,10 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                       PopupMenuItem(value: 'createdAt:asc', child: Text('تاریخ ایجاد · از اول به آخر')),
                       PopupMenuItem(value: 'createdAt:desc', child: Text('تاریخ ایجاد · از آخر به اول')),
                     ],
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.sort),
-                        SizedBox(width: 6),
-                        Text('مرتب‌سازی'),
-                      ],
-                    ),
                   ),
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 12, top: 2),
-                    child: Text(
-                      _sortLabel,
-                      style: Theme.of(context).textTheme.bodySmall,
-                      textAlign: TextAlign.end,
-                    ),
-                  ),
-                ],
-              ),
+              ],
             ),
-          ],
+          ),
           Expanded(
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
@@ -373,11 +355,54 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                                               overflow: TextOverflow.ellipsis,
                                               style: const TextStyle(fontWeight: FontWeight.w600),
                                             ),
-                                            subtitle: Text(
-                                              latest == null
-                                                  ? 'بدون پیگیری'
-                                                  : '${_formatter.formatDateTime(latest.occurredAt)}  ·  ${_formatter.persianDigits('${event.entries.length}')} پیگیری',
-                                              style: Theme.of(context).textTheme.bodySmall,
+                                            subtitle: Padding(
+                                              padding: const EdgeInsets.only(top: 5),
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  if (latest == null)
+                                                    TextButton.icon(
+                                                      key: ValueKey<String>('add-entry-${event.id}'),
+                                                      onPressed: () => _quickAddEntry(event),
+                                                      icon: const Icon(Icons.add_comment_outlined, size: 18),
+                                                      label: const Text('افزودن پیگیری'),
+                                                      style: TextButton.styleFrom(
+                                                        padding: EdgeInsets.zero,
+                                                        minimumSize: const Size(0, 32),
+                                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                      ),
+                                                    )
+                                                  else ...[
+                                                    Wrap(
+                                                      crossAxisAlignment: WrapCrossAlignment.center,
+                                                      spacing: 8,
+                                                      runSpacing: 4,
+                                                      children: [
+                                                        Text(
+                                                          '${_formatter.persianDigits('${event.entries.length}')} پیگیری',
+                                                          style: Theme.of(context).textTheme.bodySmall,
+                                                        ),
+                                                        _ElapsedSinceLabel(occurredAt: latest.occurredAt, formatter: _formatter),
+                                                        Text(
+                                                          _formatter.formatDate(latest.occurredAt),
+                                                          style: Theme.of(context).textTheme.bodySmall,
+                                                        ),
+                                                        _TimeCapsule(
+                                                          time: _formatter.formatTime(latest.occurredAt),
+                                                          onTap: () => _quickAddEntry(event),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    const SizedBox(height: 4),
+                                                    Text(
+                                                      latest.text.split(RegExp(r'\\r?\\n')).first,
+                                                      maxLines: 1,
+                                                      overflow: TextOverflow.ellipsis,
+                                                      style: Theme.of(context).textTheme.bodySmall,
+                                                    ),
+                                                  ],
+                                                ],
+                                              ),
                                             ),
                                             trailing: PopupMenuButton<String>(
                                               tooltip: 'گزینه‌ها',
@@ -391,15 +416,6 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                                               ],
                                             ),
                                             onTap: () => _openEvent(event),
-                                          ),
-                                          Align(
-                                            alignment: AlignmentDirectional.centerStart,
-                                            child: TextButton.icon(
-                                              key: ValueKey<String>('add-entry-${event.id}'),
-                                              onPressed: () => _quickAddEntry(event),
-                                              icon: const Icon(Icons.add_comment_outlined, size: 18),
-                                              label: const Text('Add entry'),
-                                            ),
                                           ),
                                         ],
                                       ),
@@ -425,9 +441,35 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                                       vertical: 5,
                                     ),
                                     title: Text(item.entry.text),
-                                    subtitle: Text(
-                                      '${item.event.title}  ·  ${_formatter.formatDateTime(item.entry.occurredAt)}',
-                                      style: Theme.of(context).textTheme.bodySmall,
+                                    subtitle: Padding(
+                                      padding: const EdgeInsets.only(top: 5),
+                                      child: Wrap(
+                                        crossAxisAlignment: WrapCrossAlignment.center,
+                                        spacing: 8,
+                                        runSpacing: 4,
+                                        children: [
+                                          Text(
+                                            item.event.title,
+                                            style: Theme.of(context).textTheme.bodySmall,
+                                          ),
+                                          Text(
+                                            '${_formatter.persianDigits('${item.event.entries.length}')} پیگیری',
+                                            style: Theme.of(context).textTheme.bodySmall,
+                                          ),
+                                          _ElapsedSinceLabel(
+                                            occurredAt: item.entry.occurredAt,
+                                            formatter: _formatter,
+                                          ),
+                                          Text(
+                                            _formatter.formatDate(item.entry.occurredAt),
+                                            style: Theme.of(context).textTheme.bodySmall,
+                                          ),
+                                          _TimeCapsule(
+                                            time: _formatter.formatTime(item.entry.occurredAt),
+                                            onTap: () => _openEvent(item.event),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                     trailing: PopupMenuButton<String>(
                                       tooltip: 'گزینه‌های پیگیری',
@@ -624,6 +666,61 @@ class _SimpleEventDetailScreenState extends State<SimpleEventDetailScreen> {
               icon: const Icon(Icons.add),
               label: const Text('ثبت پیگیری'),
             ),
+    );
+  }
+}
+
+
+class _TimeCapsule extends StatelessWidget {
+  const _TimeCapsule({required this.time, required this.onTap});
+
+  final String time;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        shape: const StadiumBorder(),
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const StadiumBorder(),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
+            child: Text(
+              time,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+          ),
+        ),
+      );
+}
+
+class _ElapsedSinceLabel extends StatelessWidget {
+  const _ElapsedSinceLabel({
+    required this.occurredAt,
+    required this.formatter,
+  });
+
+  final DateTime occurredAt;
+  final PersianDateTimeFormatter formatter;
+
+  @override
+  Widget build(BuildContext context) {
+    final elapsed = DateTime.now().difference(occurredAt);
+    if (elapsed.isNegative || elapsed.inHours >= 24) {
+      return const SizedBox.shrink();
+    }
+    final label = elapsed.inHours == 0
+        ? 'کمتر از ۱ ساعت گذشته'
+        : '${formatter.persianDigits('${elapsed.inHours}')} ساعت گذشته';
+    return Text(
+      label,
+      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Colors.green.shade700,
+            fontWeight: FontWeight.w600,
+          ),
     );
   }
 }
