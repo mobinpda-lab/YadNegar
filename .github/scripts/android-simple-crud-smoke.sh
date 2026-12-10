@@ -7,26 +7,15 @@ evidence="build/android-smoke-evidence"
 mkdir -p "$evidence"
 
 dump_ui() {
-  # The API 35 emulator can briefly show a system ANR dialog for Quickstep
-  # while the launcher is transitioning. This is not an app ANR. Wait for
-  # the launcher to recover, but never dismiss an ANR dialog owned by YadNegar.
+  # API 35 emulator can briefly show a system ANR dialog for Quickstep
+  # during launcher transitions. Wait for the launcher to recover; never
+  # dismiss an ANR dialog owned by either YadNegar application.
   for attempt in 1 2 3; do
     adb shell uiautomator dump /sdcard/yadnegar-window.xml >/dev/null 2>&1
     adb shell cat /sdcard/yadnegar-window.xml | tr -d '\r' > "$evidence/simple-window.xml"
-    if ! grep -Fq 'text="Quickstep isn\x27t responding"' "$evidence/simple-window.xml"; then
+    if ! grep -Fq 'Quickstep isn' "$evidence/simple-window.xml"; then
       break
     fi
-    python3 - "$evidence/simple-window.xml" <<'PY'
-import sys, re, xml.etree.ElementTree as ET
-root=ET.parse(sys.argv[1]).getroot()
-for node in root.iter("node"):
-    if node.attrib.get("resource-id") == "android:id/aerr_wait":
-        nums=list(map(int,re.findall(r"\d+",node.attrib.get("bounds",""))))
-        if len(nums)==4:
-            print((nums[0]+nums[2])//2, (nums[1]+nums[3])//2)
-            raise SystemExit(0)
-raise SystemExit("Quickstep ANR dialog has no Wait control")
-PY
     read -r x y < <(python3 - "$evidence/simple-window.xml" <<'PY'
 import sys, re, xml.etree.ElementTree as ET
 root=ET.parse(sys.argv[1]).getroot()
@@ -42,7 +31,7 @@ PY
     adb shell input tap "$x" "$y"
     sleep 5
   done
-  if grep -Fq 'text="Quickstep isn\x27t responding"' "$evidence/simple-window.xml"; then
+  if grep -Fq 'Quickstep isn' "$evidence/simple-window.xml"; then
     echo "Android emulator launcher (Quickstep) remained unresponsive; YadNegar UI smoke cannot proceed." >&2
     exit 1
   fi
