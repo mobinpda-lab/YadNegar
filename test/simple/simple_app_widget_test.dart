@@ -418,6 +418,31 @@ void main() {
     expect(find.text('پیگیری جدید'), findsOneWidget);
   });
 
+  testWidgets('history follow-up text expands from two lines with ellipsis tap', (tester) async {
+    final store = _MemorySimpleEventStore();
+    final event = await store.addEvent('موضوع متن بلند');
+    const longText = 'خط اول متن پیگیری\nخط دوم متن پیگیری\nخط سوم متن پیگیری که باید پس از لمس سه نقطه دیده شود';
+    await store.addEntry(
+      event.id,
+      SimpleEntryDraft(
+        text: longText,
+        occurredAt: DateTime.now().subtract(const Duration(minutes: 10)),
+      ),
+    );
+
+    await tester.pumpWidget(SimpleYadNegarApp(repository: store));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تاریخچه'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('خط سوم متن پیگیری'), findsNothing);
+    expect(find.text('...'), findsOneWidget);
+    await tester.tap(find.text('...'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('خط سوم متن پیگیری'), findsOneWidget);
+    expect(find.text('بستن'), findsOneWidget);
+  });
+
   testWidgets('elapsed time under one hour is shown in minutes', (tester) async {
     final store = _MemorySimpleEventStore();
     final event = await store.addEvent('موضوع با زمان کوتاه');
