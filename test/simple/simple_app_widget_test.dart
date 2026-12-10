@@ -418,6 +418,38 @@ void main() {
     expect(find.text('پیگیری جدید'), findsOneWidget);
   });
 
+  testWidgets('home latest follow-up text expands from two lines with ellipsis tap', (tester) async {
+    final store = _MemorySimpleEventStore();
+    final event = await store.addEvent('موضوع صفحه اصلی');
+    const longText = 'خط اول پیگیری صفحه اصلی\nخط دوم پیگیری صفحه اصلی\nخط سوم پیگیری که باید با لمس سه نقطه نمایش داده شود';
+    await store.addEntry(
+      event.id,
+      SimpleEntryDraft(
+        text: longText,
+        occurredAt: DateTime.now().subtract(const Duration(minutes: 10)),
+      ),
+    );
+
+    await tester.pumpWidget(SimpleYadNegarApp(repository: store));
+    await tester.pumpAndSettle();
+
+    final collapsedPreview = tester.widget<RichText>(
+      find.ancestor(
+        of: find.byKey(const ValueKey('simple-history-expand')),
+        matching: find.byType(RichText),
+      ).first,
+    );
+    expect(collapsedPreview.maxLines, 2);
+    expect(find.text('...'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('simple-history-expand')));
+    await tester.pumpAndSettle();
+    expect(find.text(longText), findsOneWidget);
+    expect(find.byKey(const ValueKey('simple-history-collapse')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('simple-history-collapse')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('simple-history-expand')), findsOneWidget);
+  });
+
   testWidgets('history follow-up text expands from two lines with ellipsis tap', (tester) async {
     final store = _MemorySimpleEventStore();
     final event = await store.addEvent('موضوع متن بلند');
