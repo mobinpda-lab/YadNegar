@@ -453,15 +453,24 @@ void main() {
     expect(elapsedStyle.fontSize, lessThan(bodySmallSize));
   });
 
-  testWidgets('elapsed time includes calendar months, days, hours and minutes', (tester) async {
+  testWidgets('elapsed time includes Jalali calendar months, days, hours and minutes', (tester) async {
     final store = _MemorySimpleEventStore();
-    final now = DateTime(2026, 12, 10, 12);
+    const formatter = PersianDateTimeFormatter();
+    final occurredAt = formatter.toGregorian(
+      const JalaliDate(1405, 7, 15),
+      hour: 8,
+      minute: 45,
+    );
+    final now = formatter.toGregorian(
+      const JalaliDate(1405, 9, 19),
+      hour: 12,
+    );
     final event = await store.addEvent('فاصله چندماهه');
     await store.addEntry(
       event.id,
       SimpleEntryDraft(
         text: 'آخرین پیگیری',
-        occurredAt: DateTime(2026, 10, 6, 8, 45),
+        occurredAt: occurredAt,
       ),
     );
 
