@@ -1,6 +1,12 @@
 import 'dart:async';
+import 'dart:io';
+
+import 'package:cross_file/cross_file.dart';
+import 'package:file_picker/file_picker.dart';
 
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:yadnegar/core/presentation/persian_date_picker.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_time_picker.dart';
@@ -149,6 +155,51 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
     });
   }
 
+  Future<void> _exportBackup() async {
+    try {
+      final backup = await widget.repository.createBackup();
+      final directory = await getTemporaryDirectory();
+      final timestamp = DateTime.now().toIso8601String().replaceAll(':', '-');
+      final backupFile = File(
+        '${directory.path}/yadnegar-simple-backup-$timestamp.json',
+      );
+      await backupFile.writeAsString(backup, flush: true);
+      await Share.shareXFiles(
+        <XFile>[XFile(backupFile.path)],
+        text: 'نسخه پشتیبان یادنگار ساده',
+      );
+    } catch (_) {
+      if (mounted) _showMessage('تهیه نسخه پشتیبان انجام نشد.');
+    }
+  }
+
+  Future<void> _restoreBackup() async {
+    try {
+      final selection = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: <String>['json'],
+      );
+      if (!mounted || selection == null || selection.files.isEmpty) return;
+      final path = selection.files.single.path;
+      if (path == null) {
+        _showMessage('خواندن فایل انتخاب‌شده ممکن نیست.');
+        return;
+      }
+      final confirmed = await _confirm(
+        context,
+        title: 'بازیابی نسخه پشتیبان',
+        message: 'اطلاعات فعلی با اطلاعات نسخه پشتیبان جایگزین می‌شود. ادامه می‌دهید؟',
+      );
+      if (!mounted || !confirmed) return;
+      final backup = await File(path).readAsString();
+      await widget.repository.restoreBackup(backup);
+      await _load();
+      if (mounted) _showMessage('اطلاعات با موفقیت بازیابی شد.');
+    } catch (_) {
+      if (mounted) _showMessage('فایل پشتیبان معتبر نیست یا بازیابی انجام نشد؛ اطلاعات قبلی حفظ شد.');
+    }
+  }
+
   Future<void> _addEvent() async {
     final title = await _showEventTitleDialog(context);
     if (!mounted || title == null || title.trim().isEmpty) return;
@@ -258,12 +309,39 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
-            child: Text(
-              'بسم الله الرحمن الرحیم',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+            child: Row(
+              children: [
+                const SizedBox(width: 48),
+                Expanded(
+                  child: Text(
+                    'بسم الله الرحمن الرحیم',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                   ),
+                ),
+                PopupMenuButton<String>(
+                  tooltip: 'پشتیبان‌گیری',
+                  onSelected: (value) {
+                    if (value == 'export') {
+                      _exportBackup();
+                    } else if (value == 'restore') {
+                      _restoreBackup();
+                    }
+                  },
+                  itemBuilder: (_) => const [
+                    PopupMenuItem(
+                      value: 'export',
+                      child: Text('تهیه نسخه پشتیبان'),
+                    ),
+                    PopupMenuItem(
+                      value: 'restore',
+                      child: Text('بازیابی نسخه پشتیبان'),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
           Padding(
