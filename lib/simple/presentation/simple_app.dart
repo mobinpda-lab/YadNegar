@@ -12,12 +12,22 @@ import 'package:yadnegar/core/presentation/persian_time_picker.dart';
 import 'package:yadnegar/simple/data/simple_event_repository.dart';
 import 'package:yadnegar/theme/app_theme.dart';
 
+typedef SimpleBackupExportHandler = Future<void> Function(String backupJson);
+typedef SimpleBackupImportHandler = Future<String?> Function();
+
 class SimpleYadNegarApp extends StatelessWidget {
-  const SimpleYadNegarApp({super.key, required this.repository, DateTime Function()? now})
-      : now = now ?? DateTime.now;
+  const SimpleYadNegarApp({
+    super.key,
+    required this.repository,
+    DateTime Function()? now,
+    this.backupExporter,
+    this.backupImporter,
+  }) : now = now ?? DateTime.now;
 
   final SimpleEventStore repository;
   final DateTime Function() now;
+  final SimpleBackupExportHandler? backupExporter;
+  final SimpleBackupImportHandler? backupImporter;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -30,15 +40,28 @@ class SimpleYadNegarApp extends StatelessWidget {
           textDirection: TextDirection.rtl,
           child: child ?? const SizedBox.shrink(),
         ),
-        home: SimpleEventsScreen(repository: repository, now: now),
+        home: SimpleEventsScreen(
+          repository: repository,
+          now: now,
+          backupExporter: backupExporter,
+          backupImporter: backupImporter,
+        ),
       );
 }
 
 class SimpleEventsScreen extends StatefulWidget {
-  const SimpleEventsScreen({super.key, required this.repository, this.now = DateTime.now});
+  const SimpleEventsScreen({
+    super.key,
+    required this.repository,
+    this.now = DateTime.now,
+    this.backupExporter,
+    this.backupImporter,
+  });
 
   final SimpleEventStore repository;
   final DateTime Function() now;
+  final SimpleBackupExportHandler? backupExporter;
+  final SimpleBackupImportHandler? backupImporter;
 
   @override
   State<SimpleEventsScreen> createState() => _SimpleEventsScreenState();
@@ -157,40 +180,53 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
   Future<void> _exportBackup() async {
     try {
       final backup = await widget.repository.createBackup();
-      final directory = await getTemporaryDirectory();
-      final timestamp = DateTime.now().toIso8601String().replaceAll(':', '-');
-      final backupFile = File(
-        '${directory.path}/yadnegar-simple-backup-$timestamp.json',
-      );
-      await backupFile.writeAsString(backup, flush: true);
-      await Share.shareXFiles(
-        <XFile>[XFile(backupFile.path)],
-        text: 'نسخه پشتیبان یادنگار ساده',
-      );
+      final exporter = widget.backupExporter;
+      if (exporter != null) {
+        await exporter(backup);
+      } else {
+        final directory = await getTemporaryDirectory();
+        final timestamp = DateTime.now().toIso8601String().replaceAll(':', '-');
+        final backupFile = File(
+          '${directory.path}/yadnegar-simple-backup-$timestamp.json',
+        );
+        await backupFile.writeAsString(backup, flush: true);
+        await Share.shareXFiles(
+          <XFile>[XFile(backupFile.path)],
+          text: 'نسخه پشتیبان یادنگار ساده',
+        );
+      }
     } catch (_) {
       if (mounted) _showMessage('تهیه نسخه پشتیبان انجام نشد.');
     }
   }
 
+
+  Future<String?> _pickBackupContents() async {
+    final selection = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: <String>['json'],
+    );
+    if (selection == null || selection.files.isEmpty) return null;
+    final path = selection.files.single.path;
+    if (path == null) {
+      throw StateError('Selected backup file has no readable path.');
+    }
+    return File(path).readAsString();
+  }
+
   Future<void> _restoreBackup() async {
     try {
-      final selection = await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: <String>['json'],
-      );
-      if (!mounted || selection == null || selection.files.isEmpty) return;
-      final path = selection.files.single.path;
-      if (path == null) {
-        _showMessage('خواندن فایل انتخاب‌شده ممکن نیست.');
-        return;
-      }
+      final importer = widget.backupImporter;
+      final backup = importer != null
+          ? await importer()
+          : await _pickBackupContents();
+      if (!mounted || backup == null) return;
       final confirmed = await _confirm(
         context,
         title: 'بازیابی نسخه پشتیبان',
         message: 'اطلاعات فعلی با اطلاعات نسخه پشتیبان جایگزین می‌شود. ادامه می‌دهید؟',
       );
       if (!mounted || !confirmed) return;
-      final backup = await File(path).readAsString();
       await widget.repository.restoreBackup(backup);
       await _load();
       if (mounted) _showMessage('اطلاعات با موفقیت بازیابی شد.');
