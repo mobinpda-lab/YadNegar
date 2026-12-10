@@ -395,7 +395,7 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                                                     ),
                                                     const SizedBox(height: 4),
                                                     Text(
-                                                      latest.text.split(RegExp(r'\\r?\\n')).first,
+                                                      latest.text.split(RegExp(r'\r?\n')).first,
                                                       maxLines: 1,
                                                       overflow: TextOverflow.ellipsis,
                                                       style: Theme.of(context).textTheme.bodySmall,
