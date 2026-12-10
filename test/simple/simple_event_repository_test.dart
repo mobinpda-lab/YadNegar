@@ -130,6 +130,47 @@ void main() {
     );
   });
 
+  test('Recovers a valid orphaned temporary file when canonical data is absent', () async {
+    const recoveredJson =
+        '{"schemaVersion":1,"events":[{"id":"recovered-event","title":"کار بازیابی‌شده","createdAt":"2026-12-10T10:00:00.000Z","updatedAt":"2026-12-10T10:05:00.000Z","entries":[{"id":"recovered-entry","text":"پیگیری بازیابی‌شده","occurredAt":"2026-12-10T10:03:00.000Z","createdAt":"2026-12-10T10:04:00.000Z"}]}]}';
+    final temporary = File('${repository.file.path}.tmp');
+    await temporary.parent.create(recursive: true);
+    await temporary.writeAsString(recoveredJson, flush: true);
+
+    final events = await repository.listEvents();
+
+    expect(events, hasLength(1));
+    expect(events.single.id, 'recovered-event');
+    expect(events.single.entries.single.id, 'recovered-entry');
+    expect(await repository.file.readAsString(), recoveredJson);
+    expect(await temporary.exists(), isFalse);
+  });
+
+  test('Preserves an invalid orphaned temporary file instead of resetting to empty', () async {
+    const invalidJson = '{"schemaVersion":99,"events":[]}';
+    final temporary = File('${repository.file.path}.tmp');
+    await temporary.parent.create(recursive: true);
+    await temporary.writeAsString(invalidJson, flush: true);
+
+    await expectLater(repository.listEvents(), throwsFormatException);
+
+    expect(await repository.file.exists(), isFalse);
+    expect(await temporary.readAsString(), invalidJson);
+  });
+
+  test('Canonical data wins over a stale or invalid temporary file', () async {
+    const canonicalJson = '{"schemaVersion":1,"events":[]}';
+    const staleTemporaryJson = '{"schemaVersion":99,"events":[]}';
+    await repository.file.parent.create(recursive: true);
+    await repository.file.writeAsString(canonicalJson, flush: true);
+    final temporary = File('${repository.file.path}.tmp');
+    await temporary.writeAsString(staleTemporaryJson, flush: true);
+
+    expect(await repository.listEvents(), isEmpty);
+    expect(await repository.file.readAsString(), canonicalJson);
+    expect(await temporary.readAsString(), staleTemporaryJson);
+  });
+
   test('Unsupported data is rejected without silently resetting it', () async {
     await repository.file.parent.create(recursive: true);
     await repository.file.writeAsString('{"schemaVersion":99,"events":[]}');
