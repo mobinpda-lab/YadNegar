@@ -433,6 +433,39 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('each follow-up in work detail shows its own elapsed time', (tester) async {
+    final store = _MemorySimpleEventStore();
+    final now = DateTime(2026, 12, 10, 12);
+    final event = await store.addEvent('فاصله مستقل پیگیری‌ها');
+    await store.addEntry(
+      event.id,
+      SimpleEntryDraft(
+        text: 'پیگیری یک ساعت و هفده دقیقه‌ای',
+        occurredAt: now.subtract(const Duration(hours: 1, minutes: 17)),
+      ),
+    );
+    await store.addEntry(
+      event.id,
+      SimpleEntryDraft(
+        text: 'پیگیری دو ساعت و پنج دقیقه‌ای',
+        occurredAt: now.subtract(const Duration(hours: 2, minutes: 5)),
+      ),
+    );
+
+    await tester.pumpWidget(
+      SimpleYadNegarApp(repository: store, now: () => now),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('فاصله مستقل پیگیری‌ها'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('۱ ساعت، ۱۷ دقیقه'), findsOneWidget);
+    expect(find.text('۲ ساعت، ۵ دقیقه'), findsOneWidget);
+    expect(find.text('۱ ساعت، ۱۷ دقیقه'), findsOneWidget);
+    expect(find.text('پیگیری یک ساعت و هفده دقیقه‌ای'), findsOneWidget);
+    expect(find.text('پیگیری دو ساعت و پنج دقیقه‌ای'), findsOneWidget);
+  });
+
   testWidgets('Entry history is newest-first and edit opens saved Jalali date and 24-hour time', (tester) async {
     final store = _MemorySimpleEventStore();
     final event = await store.addEvent('تاریخچه قرارداد');
