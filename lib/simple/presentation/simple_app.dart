@@ -767,9 +767,21 @@ class _SimpleEventDetailScreenState extends State<SimpleEventDetailScreen> {
                               title: _ExpandableHistoryText(text: entry.text),
                               subtitle: Padding(
                                 padding: const EdgeInsets.only(top: 6),
-                                child: Text(
-                                  _formatter.formatDateTime(entry.occurredAt),
-                                  style: Theme.of(context).textTheme.bodySmall,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      _formatter.formatDateTime(entry.occurredAt),
+                                      style: Theme.of(context).textTheme.bodySmall,
+                                    ),
+                                    const SizedBox(height: 2),
+                                    _ElapsedSinceLabel(
+                                      occurredAt: entry.occurredAt,
+                                      formatter: _formatter,
+                                      now: widget.now,
+                                    ),
+                                  ],
                                 ),
                               ),
                               trailing: PopupMenuButton<String>(
