@@ -1456,4 +1456,26 @@ void main() {
     );
   });
 
+
+  testWidgets('render YadNegar Simple empty home state', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final store = _MemorySimpleEventStore([]);
+    await tester.pumpWidget(SimpleYadNegarApp(repository: store));
+    await tester.pumpAndSettle();
+
+    expect(find.text('بسم الله الرحمن الرحیم'), findsOneWidget);
+    expect(find.text('هنوز کاری ثبت نشده است.'), findsOneWidget);
+    expect(find.text('کار جدید'), findsOneWidget);
+    expect(find.text('Add entry'), findsNothing);
+    _expectNoFocusedControl('YadNegar Simple empty home');
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/yadnegar_simple_empty_state.png'),
+    );
+  });
+
 }
