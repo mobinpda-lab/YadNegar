@@ -182,6 +182,36 @@ class _MemorySimpleEventStore implements SimpleEventStore {
   int _nextId = 0;
 
   @override
+  Future<String> createBackup() async => jsonEncode(<String, Object?>{
+        'format': 'yadnegar-simple-backup',
+        'formatVersion': 1,
+        'createdAt': _now.toIso8601String(),
+        'data': <String, Object?>{
+          'schemaVersion': 1,
+          'events': events.map((event) => event.toJson()).toList(),
+        },
+      });
+
+  @override
+  Future<void> restoreBackup(String backupJson) async {
+    final decoded = jsonDecode(backupJson) as Map<String, dynamic>;
+    if (decoded['format'] != 'yadnegar-simple-backup' ||
+        decoded['formatVersion'] != 1) {
+      throw const FormatException('Unsupported Simple backup.');
+    }
+    final data = decoded['data'] as Map<String, dynamic>;
+    if (data['schemaVersion'] != 1 || data['events'] is! List) {
+      throw const FormatException('Invalid Simple backup.');
+    }
+    final restored = (data['events'] as List)
+        .map((value) => SimpleEvent.fromJson(value as Map<String, dynamic>))
+        .toList();
+    events
+      ..clear()
+      ..addAll(restored);
+  }
+
+  @override
   Future<List<SimpleEvent>> listEvents() async {
     final result = List<SimpleEvent>.of(events)
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
