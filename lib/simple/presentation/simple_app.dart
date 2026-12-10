@@ -447,8 +447,13 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                                                     TextButton.icon(
                                                       key: ValueKey<String>('add-entry-${event.id}'),
                                                       onPressed: () => _quickAddEntry(event),
-                                                      icon: const Icon(Icons.add_comment_outlined, size: 18),
-                                                      label: const Text('افزودن پیگیری'),
+                                                      icon: const Icon(Icons.add_comment_outlined, size: 16),
+                                                      label: const Text(
+                                                        'افزودن پیگیری',
+                                                        maxLines: 1,
+                                                        softWrap: false,
+                                                        overflow: TextOverflow.ellipsis,
+                                                      ),
                                                       style: TextButton.styleFrom(
                                                         padding: EdgeInsets.zero,
                                                         minimumSize: const Size(0, 32),
@@ -472,7 +477,7 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                                                               _formatter.formatDate(latest.occurredAt),
                                                               style: Theme.of(context).textTheme.bodySmall,
                                                             ),
-                                                            const SizedBox(width: 8),
+                                                            const SizedBox(width: 4),
                                                             _TimeCapsule(
                                                               time: _formatter.formatTime(latest.occurredAt),
                                                               onTap: () => _quickAddEntry(event),
