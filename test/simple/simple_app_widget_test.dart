@@ -656,4 +656,28 @@ void main() {
     expect(find.text('قرارداد آلفا'), findsNothing);
   });
 
+
+  testWidgets('elapsed minutes refresh at the one-hour boundary', (tester) async {
+    final store = _MemorySimpleEventStore();
+    final event = await store.addEvent('مرز یک ساعت');
+    await store.addEntry(
+      event.id,
+      SimpleEntryDraft(
+        text: 'پیگیری نزدیک یک ساعت',
+        occurredAt: DateTime.now().subtract(const Duration(minutes: 59)),
+      ),
+    );
+
+    await tester.pumpWidget(SimpleYadNegarApp(repository: store));
+    await tester.pumpAndSettle();
+
+    expect(find.text('۵۹ دقیقه گذشته'), findsOneWidget);
+    expect(find.text('۱ ساعت گذشته'), findsNothing);
+
+    await tester.pump(const Duration(minutes: 1));
+
+    expect(find.text('۱ ساعت گذشته'), findsOneWidget);
+    expect(find.text('۵۹ دقیقه گذشته'), findsNothing);
+  });
+
 }
