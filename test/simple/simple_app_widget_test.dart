@@ -388,7 +388,7 @@ void main() {
     await store.addEntry(
       event.id,
       SimpleEntryDraft(
-        text: 'خط اول پیگیری\\nخط دوم پیگیری',
+        text: 'خط اول پیگیری\nخط دوم پیگیری',
         occurredAt: DateTime.now().subtract(const Duration(hours: 3)),
       ),
     );
@@ -472,6 +472,10 @@ void main() {
     expect(find.text('بسم الله الرحمن الرحیم'), findsOneWidget);
     expect(tester.getTopLeft(find.text('بسم الله الرحمن الرحیم')).dy,
         lessThan(tester.getTopLeft(find.byType(TextField)).dy));
+    expect(
+      tester.getCenter(find.byIcon(Icons.sort)).dx,
+      lessThan(tester.getTopLeft(find.byType(TextField)).dx),
+    );
 
     void expectOrder(List<String> titles) {
       final positions = titles.map((title) => tester.getTopLeft(find.text(title)).dy).toList();
