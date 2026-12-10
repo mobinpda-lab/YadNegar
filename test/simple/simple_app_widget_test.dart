@@ -489,11 +489,37 @@ void main() {
     await tester.tap(find.text('تاریخچه قرارداد'));
     await tester.pumpAndSettle();
 
+    expect(find.byTooltip('تاریخچه · جدیدتر به قدیمی‌تر'), findsOneWidget);
+    expect(find.byIcon(Icons.sort), findsOneWidget);
+
     final newerY = tester.getTopLeft(find.text('پیگیری جدیدتر')).dy;
     final olderY = tester.getTopLeft(find.text('پیگیری قدیمی‌تر')).dy;
     expect(newerY, lessThan(olderY));
 
-    await tester.tap(find.byType(PopupMenuButton<String>).first);
+    await tester.tap(find.byTooltip('تاریخچه · جدیدتر به قدیمی‌تر'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تاریخ پیگیری · قدیمی‌تر به جدیدتر'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.text('پیگیری قدیمی‌تر')).dy,
+      lessThan(tester.getTopLeft(find.text('پیگیری جدیدتر')).dy),
+    );
+
+    await tester.tap(find.byTooltip('تاریخچه · قدیمی‌تر به جدیدتر'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تاریخ پیگیری · جدیدتر به قدیمی‌تر'));
+    await tester.pumpAndSettle();
+
+    final entryRow = find.ancestor(
+      of: find.text('پیگیری جدیدتر'),
+      matching: find.byType(ListTile),
+    ).first;
+    await tester.tap(
+      find.descendant(
+        of: entryRow,
+        matching: find.byType(PopupMenuButton<String>),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('ویرایش').last);
     await tester.pumpAndSettle();
