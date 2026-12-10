@@ -538,8 +538,8 @@ void main() {
     await tester.pumpWidget(SimpleYadNegarApp(repository: store));
     await tester.pumpAndSettle();
 
-    expect(find.text('۱۷ دقیقه گذشته'), findsOneWidget);
-    expect(find.text('کمتر از ۱ ساعت گذشته'), findsNothing);
+    expect(find.text('۱۷ دقیقه'), findsOneWidget);
+    expect(find.text('کمتر از ۱ ساعت'), findsNothing);
   });
 
   testWidgets('history shows green elapsed time under 24 hours', (tester) async {
@@ -558,7 +558,7 @@ void main() {
     await tester.tap(find.text('تاریخچه'));
     await tester.pumpAndSettle();
 
-    expect(find.text('۵ ساعت گذشته'), findsOneWidget);
+    expect(find.text('۵ ساعت'), findsOneWidget);
     expect(find.text('موضوع تاریخچه'), findsOneWidget);
     final capsule = find.byKey(const ValueKey('simple-time-capsule'));
     expect(capsule, findsOneWidget);
@@ -725,13 +725,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('۵۹ دقیقه گذشته'), findsOneWidget);
-    expect(find.text('۱ ساعت گذشته'), findsNothing);
+    expect(find.text('۵۹ دقیقه'), findsOneWidget);
+    expect(find.text('۱ ساعت'), findsNothing);
 
     await tester.pump(const Duration(minutes: 1, seconds: 1));
 
-    expect(find.text('۱ ساعت گذشته'), findsOneWidget);
-    expect(find.text('۵۹ دقیقه گذشته'), findsNothing);
+    expect(find.text('۱ ساعت'), findsOneWidget);
+    expect(find.text('۵۹ دقیقه'), findsNothing);
   });
 
   testWidgets('elapsed label includes remaining minutes after one hour', (tester) async {
@@ -754,8 +754,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('۱ ساعت و ۱۷ دقیقه گذشته'), findsOneWidget);
-    expect(find.text('۱ ساعت گذشته'), findsNothing);
+    expect(find.text('۱ ساعت و ۱۷ دقیقه'), findsOneWidget);
+    expect(find.text('۱ ساعت'), findsNothing);
   });
 
   testWidgets('elapsed label shows full hours and remaining minutes', (tester) async {
@@ -778,8 +778,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('۲ ساعت و ۵ دقیقه گذشته'), findsOneWidget);
-    expect(find.text('۱ ساعت گذشته'), findsNothing);
+    expect(find.text('۲ ساعت و ۵ دقیقه'), findsOneWidget);
+    expect(find.text('۱ ساعت'), findsNothing);
   });
 
 }
