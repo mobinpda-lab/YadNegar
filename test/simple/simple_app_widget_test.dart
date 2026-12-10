@@ -400,21 +400,11 @@ void main() {
     expect(find.text('خط دوم پیگیری'), findsNothing);
     expect(find.text('۳ ساعت گذشته'), findsOneWidget);
     expect(find.text('افزودن پیگیری'), findsNothing);
-    expect(find.byType(_TimeCapsule), findsNothing);
-
-    final timeText = find.text('۰۳:۰۰');
-    if (timeText.evaluate().isNotEmpty) {
-      await tester.tap(timeText);
-      await tester.pumpAndSettle();
-      expect(find.text('پیگیری جدید'), findsOneWidget);
-    } else {
-      final capsule = find.byWidgetPredicate((widget) =>
-          widget is Material && widget.shape == const StadiumBorder());
-      expect(capsule, findsWidgets);
-      await tester.tap(capsule.first);
-      await tester.pumpAndSettle();
-      expect(find.text('پیگیری جدید'), findsOneWidget);
-    }
+    final capsule = find.byKey(const ValueKey('simple-time-capsule'));
+    expect(capsule, findsOneWidget);
+    await tester.tap(capsule);
+    await tester.pumpAndSettle();
+    expect(find.text('پیگیری جدید'), findsOneWidget);
   });
 
   testWidgets('history shows green elapsed time under 24 hours', (tester) async {
