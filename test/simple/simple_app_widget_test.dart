@@ -734,4 +734,52 @@ void main() {
     expect(find.text('۵۹ دقیقه گذشته'), findsNothing);
   });
 
+  testWidgets('elapsed label includes remaining minutes after one hour', (tester) async {
+    final store = _MemorySimpleEventStore();
+    final now = tester.binding.clock.now();
+    final event = await store.addEvent('زمان دقیق بیش از یک ساعت');
+    await store.addEntry(
+      event.id,
+      SimpleEntryDraft(
+        text: 'پیگیری یک ساعت و هفده دقیقه قبل',
+        occurredAt: now.subtract(const Duration(hours: 1, minutes: 17)),
+      ),
+    );
+
+    await tester.pumpWidget(
+      SimpleYadNegarApp(
+        repository: store,
+        now: () => tester.binding.clock.now(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('۱ ساعت و ۱۷ دقیقه گذشته'), findsOneWidget);
+    expect(find.text('۱ ساعت گذشته'), findsNothing);
+  });
+
+  testWidgets('elapsed label shows full hours and remaining minutes', (tester) async {
+    final store = _MemorySimpleEventStore();
+    final now = tester.binding.clock.now();
+    final event = await store.addEvent('زمان دقیق بیش از دو ساعت');
+    await store.addEntry(
+      event.id,
+      SimpleEntryDraft(
+        text: 'پیگیری دو ساعت و پنج دقیقه قبل',
+        occurredAt: now.subtract(const Duration(hours: 2, minutes: 5)),
+      ),
+    );
+
+    await tester.pumpWidget(
+      SimpleYadNegarApp(
+        repository: store,
+        now: () => tester.binding.clock.now(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('۲ ساعت و ۵ دقیقه گذشته'), findsOneWidget);
+    expect(find.text('۱ ساعت گذشته'), findsNothing);
+  });
+
 }
