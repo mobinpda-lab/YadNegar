@@ -684,7 +684,7 @@ void main() {
     expect(find.text('۵۹ دقیقه گذشته'), findsOneWidget);
     expect(find.text('۱ ساعت گذشته'), findsNothing);
 
-    await tester.pump(const Duration(minutes: 1));
+    await tester.pump(const Duration(minutes: 1, seconds: 1));
 
     expect(find.text('۱ ساعت گذشته'), findsOneWidget);
     expect(find.text('۵۹ دقیقه گذشته'), findsNothing);
