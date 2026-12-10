@@ -802,7 +802,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('۱ ساعت و ۱۷ دقیقه'), findsOneWidget);
+    expect(find.text('۱ ساعت، ۱۷ دقیقه'), findsOneWidget);
     expect(find.text('۱ ساعت'), findsNothing);
   });
 
@@ -826,7 +826,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('۲ ساعت و ۵ دقیقه'), findsOneWidget);
+    expect(find.text('۲ ساعت، ۵ دقیقه'), findsOneWidget);
     expect(find.text('۱ ساعت'), findsNothing);
   });
 
