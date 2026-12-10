@@ -435,16 +435,18 @@ void main() {
     await tester.tap(find.text('تاریخچه'));
     await tester.pumpAndSettle();
 
-    final collapsedHistoryText = tester.widget<Text>(find.text(longText));
+    final collapsedHistoryText =
+        tester.widget<RichText>(find.byKey(const ValueKey('simple-history-expand')));
     expect(collapsedHistoryText.maxLines, 2);
-    expect(collapsedHistoryText.overflow, TextOverflow.ellipsis);
-    expect(find.text('...'), findsOneWidget);
-    await tester.tap(find.text('...'));
+    expect(collapsedHistoryText.text.toPlainText().endsWith('...'), isTrue);
+    expect(collapsedHistoryText.text.toPlainText(), isNot(longText));
+    await tester.tap(find.byKey(const ValueKey('simple-history-expand')));
     await tester.pumpAndSettle();
-    final expandedHistoryText = tester.widget<Text>(find.text(longText));
-    expect(expandedHistoryText.maxLines, isNull);
-    expect(expandedHistoryText.overflow, TextOverflow.visible);
-    expect(find.text('بستن'), findsOneWidget);
+    expect(find.text(longText), findsOneWidget);
+    expect(find.byKey(const ValueKey('simple-history-collapse')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('simple-history-collapse')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('simple-history-expand')), findsOneWidget);
   });
 
   testWidgets('work detail follow-up text expands from two lines with ellipsis tap', (tester) async {
@@ -464,16 +466,18 @@ void main() {
     await tester.tap(find.text('کار با متن بلند'));
     await tester.pumpAndSettle();
 
-    final collapsedDetailText = tester.widget<Text>(find.text(longText));
+    final collapsedDetailText =
+        tester.widget<RichText>(find.byKey(const ValueKey('simple-history-expand')));
     expect(collapsedDetailText.maxLines, 2);
-    expect(collapsedDetailText.overflow, TextOverflow.ellipsis);
-    expect(find.text('...'), findsOneWidget);
-    await tester.tap(find.text('...'));
+    expect(collapsedDetailText.text.toPlainText().endsWith('...'), isTrue);
+    expect(collapsedDetailText.text.toPlainText(), isNot(longText));
+    await tester.tap(find.byKey(const ValueKey('simple-history-expand')));
     await tester.pumpAndSettle();
-    final expandedDetailText = tester.widget<Text>(find.text(longText));
-    expect(expandedDetailText.maxLines, isNull);
-    expect(expandedDetailText.overflow, TextOverflow.visible);
-    expect(find.text('بستن'), findsOneWidget);
+    expect(find.text(longText), findsOneWidget);
+    expect(find.byKey(const ValueKey('simple-history-collapse')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('simple-history-collapse')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('simple-history-expand')), findsOneWidget);
   });
 
   testWidgets('elapsed time under one hour is shown in minutes', (tester) async {
