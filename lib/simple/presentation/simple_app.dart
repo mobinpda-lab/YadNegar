@@ -466,7 +466,7 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                                           ),
                                           _TimeCapsule(
                                             time: _formatter.formatTime(item.entry.occurredAt),
-                                            onTap: () => _openEvent(item.event),
+                                            onTap: () => _quickAddEntry(item.event),
                                           ),
                                         ],
                                       ),
