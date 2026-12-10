@@ -445,7 +445,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(longText), findsOneWidget);
     expect(find.byKey(const ValueKey('simple-history-collapse')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('simple-history-collapse')));
+    await tester.tap(find.text(longText));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('simple-history-expand')), findsOneWidget);
   });
@@ -479,7 +479,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(longText), findsOneWidget);
     expect(find.byKey(const ValueKey('simple-history-collapse')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('simple-history-collapse')));
+    await tester.tap(find.text(longText));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('simple-history-expand')), findsOneWidget);
   });
@@ -513,7 +513,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(longText), findsOneWidget);
     expect(find.byKey(const ValueKey('simple-history-collapse')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('simple-history-collapse')));
+    await tester.tap(find.text(longText));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('simple-history-expand')), findsOneWidget);
   });
