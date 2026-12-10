@@ -783,7 +783,8 @@ class _ExpandableHistoryTextState extends State<_ExpandableHistoryText> {
         final visibleText = widget.text.substring(0, low).trimRight();
         final ellipsisStyle = style?.copyWith(
           color: Theme.of(context).colorScheme.primary,
-          fontWeight: FontWeight.w700,
+          fontSize: (style.fontSize ?? 14) + 5,
+          fontWeight: FontWeight.w900,
         );
         return RichText(
           textDirection: direction,
