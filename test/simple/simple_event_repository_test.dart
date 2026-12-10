@@ -171,6 +171,61 @@ void main() {
     expect(await temporary.readAsString(), staleTemporaryJson);
   });
 
+  test('Simple backup restores Events and Entries and replaces current data', () async {
+    final original = await repository.addEvent('موضوع پشتیبان');
+    await repository.addEntry(
+      original.id,
+      SimpleEntryDraft(
+        text: 'پیگیری داخل نسخه پشتیبان',
+        occurredAt: DateTime(2026, 12, 10, 9, 30),
+      ),
+    );
+    final backup = await repository.createBackup();
+    await repository.deleteEvent(original.id);
+    await repository.addEvent('اطلاعات موقت جدید');
+
+    await repository.restoreBackup(backup);
+
+    final restored = await repository.listEvents();
+    expect(restored, hasLength(1));
+    expect(restored.single.title, 'موضوع پشتیبان');
+    expect(restored.single.entries.single.text, 'پیگیری داخل نسخه پشتیبان');
+  });
+
+  test('Malformed or unsupported backup never changes existing data', () async {
+    await repository.addEvent('اطلاعات اصلی');
+    final original = await repository.file.readAsString();
+
+    await expectLater(
+      repository.restoreBackup('{not-json'),
+      throwsFormatException,
+    );
+    await expectLater(
+      repository.restoreBackup(
+        '{"format":"yadnegar-simple-backup","formatVersion":99,"data":{"schemaVersion":1,"events":[]}}',
+      ),
+      throwsFormatException,
+    );
+
+    expect(await repository.file.readAsString(), original);
+    expect((await repository.listEvents()).single.title, 'اطلاعات اصلی');
+  });
+
+  test('Backup with duplicate Event IDs is rejected without replacing data', () async {
+    await repository.addEvent('اطلاعات اصلی');
+    final original = await repository.file.readAsString();
+    const duplicateBackup =
+        '{"format":"yadnegar-simple-backup","formatVersion":1,"createdAt":"2026-12-10T10:00:00.000Z","data":{"schemaVersion":1,"events":[{"id":"same","title":"اول","createdAt":"2026-12-10T10:00:00.000Z","updatedAt":"2026-12-10T10:00:00.000Z","entries":[]},{"id":"same","title":"دوم","createdAt":"2026-12-10T10:00:00.000Z","updatedAt":"2026-12-10T10:00:00.000Z","entries":[]}]}}';
+
+    await expectLater(
+      repository.restoreBackup(duplicateBackup),
+      throwsFormatException,
+    );
+
+    expect(await repository.file.readAsString(), original);
+    expect((await repository.listEvents()).single.title, 'اطلاعات اصلی');
+  });
+
   test('Unsupported data is rejected without silently resetting it', () async {
     await repository.file.parent.create(recursive: true);
     await repository.file.writeAsString('{"schemaVersion":99,"events":[]}');
