@@ -373,16 +373,18 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                                                       ),
                                                     )
                                                   else ...[
+                                                    Text(
+                                                      latest.text.split(RegExp(r'\r?\n')).first,
+                                                      maxLines: 1,
+                                                      overflow: TextOverflow.ellipsis,
+                                                      style: Theme.of(context).textTheme.bodySmall,
+                                                    ),
+                                                    const SizedBox(height: 4),
                                                     Wrap(
                                                       crossAxisAlignment: WrapCrossAlignment.center,
                                                       spacing: 8,
                                                       runSpacing: 4,
                                                       children: [
-                                                        Text(
-                                                          '${_formatter.persianDigits('${event.entries.length}')} پیگیری',
-                                                          style: Theme.of(context).textTheme.bodySmall,
-                                                        ),
-                                                        _ElapsedSinceLabel(occurredAt: latest.occurredAt, formatter: _formatter),
                                                         Text(
                                                           _formatter.formatDate(latest.occurredAt),
                                                           style: Theme.of(context).textTheme.bodySmall,
@@ -391,14 +393,12 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                                                           time: _formatter.formatTime(latest.occurredAt),
                                                           onTap: () => _quickAddEntry(event),
                                                         ),
+                                                        _ElapsedSinceLabel(occurredAt: latest.occurredAt, formatter: _formatter),
+                                                        Text(
+                                                          '${_formatter.persianDigits('${event.entries.length}')} پیگیری',
+                                                          style: Theme.of(context).textTheme.bodySmall,
+                                                        ),
                                                       ],
-                                                    ),
-                                                    const SizedBox(height: 4),
-                                                    Text(
-                                                      latest.text.split(RegExp(r'\r?\n')).first,
-                                                      maxLines: 1,
-                                                      overflow: TextOverflow.ellipsis,
-                                                      style: Theme.of(context).textTheme.bodySmall,
                                                     ),
                                                   ],
                                                 ],
