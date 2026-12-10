@@ -8,7 +8,7 @@ import 'package:yadnegar/simple/data/simple_event_repository.dart';
 import 'package:yadnegar/theme/app_theme.dart';
 
 class SimpleYadNegarApp extends StatelessWidget {
-  SimpleYadNegarApp({super.key, required this.repository, DateTime Function()? now})
+  const SimpleYadNegarApp({super.key, required this.repository, DateTime Function()? now})
       : now = now ?? DateTime.now;
 
   final SimpleEventStore repository;
