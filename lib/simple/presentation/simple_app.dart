@@ -637,7 +637,7 @@ class _SimpleEventDetailScreenState extends State<SimpleEventDetailScreen> {
                                 horizontal: 4,
                                 vertical: 8,
                               ),
-                              title: Text(entry.text),
+                              title: _ExpandableHistoryText(text: entry.text),
                               subtitle: Padding(
                                 padding: const EdgeInsets.only(top: 6),
                                 child: Text(
