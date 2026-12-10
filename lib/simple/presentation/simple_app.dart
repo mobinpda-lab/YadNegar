@@ -714,7 +714,9 @@ class _ElapsedSinceLabel extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final label = elapsed.inHours == 0
-        ? 'کمتر از ۱ ساعت گذشته'
+        ? elapsed.inMinutes == 0
+            ? 'کمتر از ۱ دقیقه گذشته'
+            : '${formatter.persianDigits('${elapsed.inMinutes}')} دقیقه گذشته'
         : '${formatter.persianDigits('${elapsed.inHours}')} ساعت گذشته';
     return Text(
       label,
