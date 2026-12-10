@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:yadnegar/core/presentation/persian_date_picker.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
@@ -711,45 +712,103 @@ class _ExpandableHistoryText extends StatefulWidget {
 
 class _ExpandableHistoryTextState extends State<_ExpandableHistoryText> {
   bool _expanded = false;
+  late final TapGestureRecognizer _ellipsisRecognizer;
+
+  @override
+  void initState() {
+    super.initState();
+    _ellipsisRecognizer = TapGestureRecognizer()
+      ..onTap = () => setState(() => _expanded = true);
+  }
+
+  @override
+  void dispose() {
+    _ellipsisRecognizer.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.bodyLarge;
+    final direction = Directionality.of(context);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final painter = TextPainter(
+        final fullTextPainter = TextPainter(
           text: TextSpan(text: widget.text, style: style),
-          textDirection: Directionality.of(context),
+          textDirection: direction,
           maxLines: 2,
         )..layout(maxWidth: constraints.maxWidth);
-        final hasMore = painter.didExceedMaxLines;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              widget.text,
-              style: style,
-              maxLines: _expanded ? null : 2,
-              overflow: _expanded ? TextOverflow.visible : TextOverflow.ellipsis,
-            ),
-            if (hasMore)
-              GestureDetector(
-                key: const ValueKey('simple-history-expand'),
-                behavior: HitTestBehavior.opaque,
-                onTap: () => setState(() => _expanded = !_expanded),
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 2, bottom: 2),
-                  child: Text(
-                    _expanded ? 'بستن' : '...',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
+        final hasMore = fullTextPainter.didExceedMaxLines;
+
+        if (_expanded || !hasMore) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                widget.text,
+                style: style,
+                maxLines: _expanded ? null : 2,
+                overflow: TextOverflow.clip,
+              ),
+              if (_expanded)
+                GestureDetector(
+                  key: const ValueKey('simple-history-collapse'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => setState(() => _expanded = false),
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 2, bottom: 2),
+                    child: Text(
+                      'بستن',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
                   ),
                 ),
+            ],
+          );
+        }
+
+        // Reserve room for the tappable suffix so "..." stays at the end
+        // of the second visible line instead of dropping to a separate row.
+        var low = 0;
+        var high = widget.text.length;
+        while (low < high) {
+          final middle = (low + high + 1) ~/ 2;
+          final candidatePainter = TextPainter(
+            text: TextSpan(text: '${widget.text.substring(0, middle)}...', style: style),
+            textDirection: direction,
+            maxLines: 2,
+          )..layout(maxWidth: constraints.maxWidth);
+          if (candidatePainter.didExceedMaxLines) {
+            high = middle - 1;
+          } else {
+            low = middle;
+          }
+        }
+
+        final visibleText = widget.text.substring(0, low).trimRight();
+        return RichText(
+          key: const ValueKey('simple-history-expand'),
+          textDirection: direction,
+          maxLines: 2,
+          overflow: TextOverflow.clip,
+          text: TextSpan(
+            style: style,
+            children: [
+              TextSpan(text: visibleText),
+              TextSpan(
+                text: '...',
+                style: style?.copyWith(
+                  color: Theme.of(context).colorScheme.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+                recognizer: _ellipsisRecognizer,
               ),
-          ],
+            ],
+          ),
         );
       },
     );
