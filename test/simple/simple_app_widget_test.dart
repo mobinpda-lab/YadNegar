@@ -163,9 +163,8 @@ void main() {
     await tester.tap(find.text('بازیابی نسخه پشتیبان'));
     await tester.pumpAndSettle();
 
-    expect(find.text('بازیابی نسخه پشتیبان'), findsOneWidget);
-    expect(find.textContaining('اطلاعات فعلی'), findsNothing);
-    await tester.tap(find.widgetWithText(FilledButton, 'حذف'));
+    expect(find.text('اطلاعات فعلی با اطلاعات نسخه پشتیبان جایگزین می‌شود. ادامه می‌دهید؟'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'بازیابی'));
     await tester.pumpAndSettle();
 
     expect(store.restoredBackup, 'valid-backup-json');
@@ -188,7 +187,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('بازیابی نسخه پشتیبان'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'حذف'));
+    await tester.tap(find.widgetWithText(FilledButton, 'بازیابی'));
     await tester.pumpAndSettle();
 
     expect(store.events, hasLength(1));
