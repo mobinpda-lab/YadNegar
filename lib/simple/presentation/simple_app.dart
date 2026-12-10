@@ -225,6 +225,7 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
         context,
         title: 'بازیابی نسخه پشتیبان',
         message: 'اطلاعات فعلی با اطلاعات نسخه پشتیبان جایگزین می‌شود. ادامه می‌دهید؟',
+        confirmLabel: 'بازیابی',
       );
       if (!mounted || !confirmed) return;
       await widget.repository.restoreBackup(backup);
@@ -1310,6 +1311,7 @@ Future<bool> _confirm(
   BuildContext context, {
   required String title,
   required String message,
+  String confirmLabel = 'حذف',
 }) async =>
     await showDialog<bool>(
       context: context,
@@ -1323,7 +1325,7 @@ Future<bool> _confirm(
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('حذف'),
+            child: Text(confirmLabel),
           ),
         ],
       ),
