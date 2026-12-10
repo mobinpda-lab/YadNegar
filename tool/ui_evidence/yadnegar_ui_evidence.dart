@@ -1388,10 +1388,16 @@ void main() {
     expect(find.text('یادنگار نسخه ساده'), findsNothing);
     expect(find.text('بسم الله الرحمن الرحیم'), findsOneWidget);
     expect(find.text('پیگیری قرارداد همکاری'), findsOneWidget);
-    expect(find.text('Add entry'), findsOneWidget);
+    expect(find.text('افزودن پیگیری'), findsNothing);
+    expect(find.text('نسخه اصلاح‌شده دریافت شد'), findsOneWidget);
+    expect(find.byKey(const ValueKey('simple-time-capsule')), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('بسم الله الرحمن الرحیم')).dy,
       lessThan(tester.getTopLeft(find.text('جست‌وجو در موضوعات')).dy),
+    );
+    expect(
+      tester.getCenter(find.byIcon(Icons.sort)).dx,
+      lessThan(tester.getTopLeft(find.text('جست‌وجو در موضوعات')).dx),
     );
     _expectNoFocusedControl('YadNegar Simple Event list');
     await expectLater(
