@@ -8,8 +8,16 @@ class _MemorySimpleEventStore implements SimpleEventStore {
   @override
   Future<String> createBackup() async => 'test-backup';
 
+  String? restoredBackup;
+  bool rejectBackup = false;
+
   @override
-  Future<void> restoreBackup(String backupJson) async {}
+  Future<void> restoreBackup(String backupJson) async {
+    if (rejectBackup) {
+      throw const FormatException('Invalid backup.');
+    }
+    restoredBackup = backupJson;
+  }
 
   final List<SimpleEvent> events = <SimpleEvent>[];
   int _nextId = 0;
@@ -114,6 +122,82 @@ class _MemorySimpleEventStore implements SimpleEventStore {
 }
 
 void main() {
+
+  testWidgets('backup menu exports the repository backup through the share boundary', (tester) async {
+    final store = _MemorySimpleEventStore();
+    String? exportedBackup;
+
+    await tester.pumpWidget(
+      SimpleYadNegarApp(
+        repository: store,
+        backupExporter: (backup) async {
+          exportedBackup = backup;
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('پشتیبان‌گیری'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تهیه نسخه پشتیبان'));
+    await tester.pumpAndSettle();
+
+    expect(exportedBackup, 'test-backup');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('backup restore asks for confirmation and passes the selected JSON to the store', (tester) async {
+    final store = _MemorySimpleEventStore();
+    await store.addEvent('اطلاعات فعلی');
+
+    await tester.pumpWidget(
+      SimpleYadNegarApp(
+        repository: store,
+        backupImporter: () async => 'valid-backup-json',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('پشتیبان‌گیری'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('بازیابی نسخه پشتیبان'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('بازیابی نسخه پشتیبان'), findsOneWidget);
+    expect(find.textContaining('اطلاعات فعلی'), findsNothing);
+    await tester.tap(find.widgetWithText(FilledButton, 'حذف'));
+    await tester.pumpAndSettle();
+
+    expect(store.restoredBackup, 'valid-backup-json');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('invalid backup shows an error and leaves existing Event data untouched', (tester) async {
+    final store = _MemorySimpleEventStore()..rejectBackup = true;
+    await store.addEvent('اطلاعات اصلی');
+
+    await tester.pumpWidget(
+      SimpleYadNegarApp(
+        repository: store,
+        backupImporter: () async => '{invalid-json',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('پشتیبان‌گیری'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('بازیابی نسخه پشتیبان'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'حذف'));
+    await tester.pumpAndSettle();
+
+    expect(store.events, hasLength(1));
+    expect(store.events.single.title, 'اطلاعات اصلی');
+    expect(store.restoredBackup, isNull);
+    expect(find.text('فایل پشتیبان معتبر نیست یا بازیابی انجام نشد؛ اطلاعات قبلی حفظ شد.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('blank Entry saves as پیگیری and closes immediately', (tester) async {
     final store = _MemorySimpleEventStore();
     await store.addEvent('قرارداد احسان');
