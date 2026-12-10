@@ -435,11 +435,15 @@ void main() {
     await tester.tap(find.text('تاریخچه'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('خط سوم متن پیگیری'), findsNothing);
+    final collapsedHistoryText = tester.widget<Text>(find.text(longText));
+    expect(collapsedHistoryText.maxLines, 2);
+    expect(collapsedHistoryText.overflow, TextOverflow.ellipsis);
     expect(find.text('...'), findsOneWidget);
     await tester.tap(find.text('...'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('خط سوم متن پیگیری'), findsOneWidget);
+    final expandedHistoryText = tester.widget<Text>(find.text(longText));
+    expect(expandedHistoryText.maxLines, isNull);
+    expect(expandedHistoryText.overflow, TextOverflow.visible);
     expect(find.text('بستن'), findsOneWidget);
   });
 
@@ -460,11 +464,15 @@ void main() {
     await tester.tap(find.text('کار با متن بلند'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('خط سوم جزئیات پیگیری'), findsNothing);
+    final collapsedDetailText = tester.widget<Text>(find.text(longText));
+    expect(collapsedDetailText.maxLines, 2);
+    expect(collapsedDetailText.overflow, TextOverflow.ellipsis);
     expect(find.text('...'), findsOneWidget);
     await tester.tap(find.text('...'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('خط سوم جزئیات پیگیری'), findsOneWidget);
+    final expandedDetailText = tester.widget<Text>(find.text(longText));
+    expect(expandedDetailText.maxLines, isNull);
+    expect(expandedDetailText.overflow, TextOverflow.visible);
     expect(find.text('بستن'), findsOneWidget);
   });
 
