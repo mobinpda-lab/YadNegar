@@ -425,6 +425,11 @@ void main() {
 
     expect(find.text('۵ ساعت گذشته'), findsOneWidget);
     expect(find.text('موضوع تاریخچه'), findsOneWidget);
+    final capsule = find.byKey(const ValueKey('simple-time-capsule'));
+    expect(capsule, findsOneWidget);
+    await tester.tap(capsule);
+    await tester.pumpAndSettle();
+    expect(find.text('پیگیری جدید'), findsOneWidget);
   });
 
   testWidgets('home shows the Bismillah heading and sorts Events by work date, title and creation date', (tester) async {
