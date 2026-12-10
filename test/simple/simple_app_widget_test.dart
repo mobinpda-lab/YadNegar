@@ -383,7 +383,7 @@ void main() {
     expect(find.byIcon(Icons.access_time), findsOneWidget);
     expect(find.text('Iran Standard Time'), findsNothing);
   });
-  testWidgets('topic row shows first follow-up line and time pill opens the shared editor', (tester) async {
+  testWidgets('topic row shows two follow-up lines and time pill opens the shared editor', (tester) async {
     final store = _MemorySimpleEventStore();
     final event = await store.addEvent('موضوع با پیگیری');
     await store.addEntry(
@@ -400,16 +400,16 @@ void main() {
     final formatter = const PersianDateTimeFormatter();
     final occurredAt = store.events.single.entries.single.occurredAt;
     final title = find.text('موضوع با پیگیری');
-    final firstLine = find.text('خط اول پیگیری');
+    final twoLinePreview = find.text('خط اول پیگیری\nخط دوم پیگیری');
     final date = find.text(formatter.formatDate(occurredAt));
     final elapsed = find.text('۳ ساعت گذشته');
     final count = find.text('۱ پیگیری');
-    expect(find.text('خط دوم پیگیری'), findsNothing);
+    expect(twoLinePreview, findsOneWidget);
     expect(find.text('افزودن پیگیری'), findsNothing);
     final capsule = find.byKey(const ValueKey('simple-time-capsule'));
     expect(capsule, findsOneWidget);
-    expect(tester.getTopLeft(title).dy, lessThan(tester.getTopLeft(firstLine).dy));
-    expect(tester.getTopLeft(firstLine).dy, lessThan(tester.getTopLeft(date).dy));
+    expect(tester.getTopLeft(title).dy, lessThan(tester.getTopLeft(twoLinePreview).dy));
+    expect(tester.getTopLeft(twoLinePreview).dy, lessThan(tester.getTopLeft(date).dy));
     expect((tester.getCenter(date).dy - tester.getCenter(capsule).dy).abs(), lessThanOrEqualTo(8));
     expect(tester.getTopLeft(capsule).dy, lessThanOrEqualTo(tester.getTopLeft(elapsed).dy));
     expect(tester.getTopLeft(elapsed).dy, lessThanOrEqualTo(tester.getTopLeft(count).dy));
