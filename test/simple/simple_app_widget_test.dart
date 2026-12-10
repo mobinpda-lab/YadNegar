@@ -289,15 +289,15 @@ void main() {
   });
 
 
-  testWidgets('home Add entry button opens the shared editor and History tab lists saved Entries', (tester) async {
+  testWidgets('home Persian add-follow-up action opens the shared editor and History tab lists saved Entries', (tester) async {
     final store = _MemorySimpleEventStore();
     await store.addEvent('موضوع نمونه');
 
     await tester.pumpWidget(SimpleYadNegarApp(repository: store));
     await tester.pumpAndSettle();
 
-    expect(find.text('Add entry'), findsOneWidget);
-    await tester.tap(find.text('Add entry'));
+    expect(find.text('افزودن پیگیری'), findsOneWidget);
+    await tester.tap(find.text('افزودن پیگیری'));
     await tester.pumpAndSettle();
     expect(find.text('پیگیری جدید'), findsOneWidget);
     await tester.enterText(find.byType(TextField).last, 'تماس انجام شد');
@@ -315,7 +315,7 @@ void main() {
     expect(find.text('جست‌وجو در تاریخچه'), findsOneWidget);
   });
 
-  testWidgets('Simple topic rows keep Add entry usable on a narrow phone width', (tester) async {
+  testWidgets('Simple topic rows keep Persian add-follow-up usable on a narrow phone width', (tester) async {
     tester.view.physicalSize = const Size(320, 720);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -328,7 +328,7 @@ void main() {
     await tester.pumpWidget(SimpleYadNegarApp(repository: store));
     await tester.pumpAndSettle();
 
-    expect(find.text('Add entry'), findsNWidgets(2));
+    expect(find.text('افزودن پیگیری'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.byKey(ValueKey<String>('add-entry-${store.events.last.id}')));
@@ -382,6 +382,61 @@ void main() {
     expect(find.byIcon(Icons.access_time), findsOneWidget);
     expect(find.text('Iran Standard Time'), findsNothing);
   });
+  testWidgets('topic row shows first follow-up line and time pill opens the shared editor', (tester) async {
+    final store = _MemorySimpleEventStore();
+    final event = await store.addEvent('موضوع با پیگیری');
+    await store.addEntry(
+      event.id,
+      SimpleEntryDraft(
+        text: 'خط اول پیگیری\\nخط دوم پیگیری',
+        occurredAt: DateTime.now().subtract(const Duration(hours: 3)),
+      ),
+    );
+
+    await tester.pumpWidget(SimpleYadNegarApp(repository: store));
+    await tester.pumpAndSettle();
+
+    expect(find.text('خط اول پیگیری'), findsOneWidget);
+    expect(find.text('خط دوم پیگیری'), findsNothing);
+    expect(find.text('۳ ساعت گذشته'), findsOneWidget);
+    expect(find.text('افزودن پیگیری'), findsNothing);
+    expect(find.byType(_TimeCapsule), findsNothing);
+
+    final timeText = find.text('۰۳:۰۰');
+    if (timeText.evaluate().isNotEmpty) {
+      await tester.tap(timeText);
+      await tester.pumpAndSettle();
+      expect(find.text('پیگیری جدید'), findsOneWidget);
+    } else {
+      final capsule = find.byWidgetPredicate((widget) =>
+          widget is Material && widget.shape == const StadiumBorder());
+      expect(capsule, findsWidgets);
+      await tester.tap(capsule.first);
+      await tester.pumpAndSettle();
+      expect(find.text('پیگیری جدید'), findsOneWidget);
+    }
+  });
+
+  testWidgets('history shows green elapsed time under 24 hours', (tester) async {
+    final store = _MemorySimpleEventStore();
+    final event = await store.addEvent('موضوع تاریخچه');
+    await store.addEntry(
+      event.id,
+      SimpleEntryDraft(
+        text: 'پیگیری امروز',
+        occurredAt: DateTime.now().subtract(const Duration(hours: 5)),
+      ),
+    );
+
+    await tester.pumpWidget(SimpleYadNegarApp(repository: store));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تاریخچه'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('۵ ساعت گذشته'), findsOneWidget);
+    expect(find.text('موضوع تاریخچه'), findsOneWidget);
+  });
+
   testWidgets('home shows the Bismillah heading and sorts Events by work date, title and creation date', (tester) async {
     final store = _MemorySimpleEventStore();
     store.events.addAll([
