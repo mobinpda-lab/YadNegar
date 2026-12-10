@@ -410,7 +410,7 @@ void main() {
     expect(capsule, findsOneWidget);
     expect(tester.getTopLeft(title).dy, lessThan(tester.getTopLeft(firstLine).dy));
     expect(tester.getTopLeft(firstLine).dy, lessThan(tester.getTopLeft(date).dy));
-    expect(tester.getTopLeft(date).dy, lessThanOrEqualTo(tester.getTopLeft(capsule).dy));
+    expect((tester.getCenter(date).dy - tester.getCenter(capsule).dy).abs(), lessThanOrEqualTo(8));
     expect(tester.getTopLeft(capsule).dy, lessThanOrEqualTo(tester.getTopLeft(elapsed).dy));
     expect(tester.getTopLeft(elapsed).dy, lessThanOrEqualTo(tester.getTopLeft(count).dy));
     await tester.tap(capsule);
