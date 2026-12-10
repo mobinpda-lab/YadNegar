@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:yadnegar/core/presentation/persian_date_picker.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
@@ -754,7 +756,7 @@ class _ExpandableHistoryTextState extends State<_ExpandableHistoryText> {
   }
 }
 
-class _ElapsedSinceLabel extends StatelessWidget {
+class _ElapsedSinceLabel extends StatefulWidget {
   const _ElapsedSinceLabel({
     required this.occurredAt,
     required this.formatter,
@@ -764,16 +766,40 @@ class _ElapsedSinceLabel extends StatelessWidget {
   final PersianDateTimeFormatter formatter;
 
   @override
+  State<_ElapsedSinceLabel> createState() => _ElapsedSinceLabelState();
+}
+
+class _ElapsedSinceLabelState extends State<_ElapsedSinceLabel> {
+  Timer? _minuteTicker;
+
+  @override
+  void initState() {
+    super.initState();
+    _minuteTicker = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _minuteTicker?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final elapsed = DateTime.now().difference(occurredAt);
+    final elapsed = DateTime.now().difference(widget.occurredAt);
     if (elapsed.isNegative || elapsed.inHours >= 24) {
       return const SizedBox.shrink();
     }
-    final label = elapsed.inHours == 0
-        ? elapsed.inMinutes == 0
-            ? 'کمتر از ۱ دقیقه گذشته'
-            : '${formatter.persianDigits('${elapsed.inMinutes}')} دقیقه گذشته'
-        : '${formatter.persianDigits('${elapsed.inHours}')} ساعت گذشته';
+
+    final totalMinutes = elapsed.inMinutes;
+    final label = totalMinutes < 1
+        ? 'کمتر از ۱ دقیقه گذشته'
+        : totalMinutes < 60
+            ? '${widget.formatter.persianDigits('${totalMinutes}')} دقیقه گذشته'
+            : '${widget.formatter.persianDigits('${elapsed.inHours}')} ساعت گذشته';
+
     return Text(
       label,
       style: Theme.of(context).textTheme.bodySmall?.copyWith(
