@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:yadnegar/core/presentation/persian_date_picker.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
@@ -712,20 +711,6 @@ class _ExpandableHistoryText extends StatefulWidget {
 
 class _ExpandableHistoryTextState extends State<_ExpandableHistoryText> {
   bool _expanded = false;
-  late final TapGestureRecognizer _ellipsisRecognizer;
-
-  @override
-  void initState() {
-    super.initState();
-    _ellipsisRecognizer = TapGestureRecognizer()
-      ..onTap = () => setState(() => _expanded = true);
-  }
-
-  @override
-  void dispose() {
-    _ellipsisRecognizer.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -790,8 +775,11 @@ class _ExpandableHistoryTextState extends State<_ExpandableHistoryText> {
         }
 
         final visibleText = widget.text.substring(0, low).trimRight();
+        final ellipsisStyle = style?.copyWith(
+          color: Theme.of(context).colorScheme.primary,
+          fontWeight: FontWeight.w700,
+        );
         return RichText(
-          key: const ValueKey('simple-history-expand'),
           textDirection: direction,
           maxLines: 2,
           overflow: TextOverflow.clip,
@@ -799,13 +787,15 @@ class _ExpandableHistoryTextState extends State<_ExpandableHistoryText> {
             style: style,
             children: [
               TextSpan(text: visibleText),
-              TextSpan(
-                text: '...',
-                style: style?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.w700,
+              WidgetSpan(
+                alignment: PlaceholderAlignment.baseline,
+                baseline: TextBaseline.alphabetic,
+                child: GestureDetector(
+                  key: const ValueKey('simple-history-expand'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => setState(() => _expanded = true),
+                  child: Text('...', style: ellipsisStyle),
                 ),
-                recognizer: _ellipsisRecognizer,
               ),
             ],
           ),
