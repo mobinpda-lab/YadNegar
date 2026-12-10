@@ -930,31 +930,36 @@ class _ElapsedSinceLabelState extends State<_ElapsedSinceLabel> {
     final occurredAt = widget.occurredAt;
     if (now.isBefore(occurredAt)) return const SizedBox.shrink();
 
-    DateTime addCalendarMonths(DateTime date, int count) {
-      final firstOfTargetMonth = DateTime(date.year, date.month + count, 1,
-          date.hour, date.minute, date.second, date.millisecond, date.microsecond);
-      final lastDay = DateTime(firstOfTargetMonth.year, firstOfTargetMonth.month + 1, 0).day;
-      return DateTime(
-        firstOfTargetMonth.year,
-        firstOfTargetMonth.month,
-        date.day > lastDay ? lastDay : date.day,
-        date.hour,
-        date.minute,
-        date.second,
-        date.millisecond,
-        date.microsecond,
+    final startJalali = widget.formatter.toJalali(occurredAt);
+    final nowJalali = widget.formatter.toJalali(now);
+    var totalMonths =
+        (nowJalali.year - startJalali.year) * 12 +
+        nowJalali.month -
+        startJalali.month;
+
+    DateTime jalaliMonthAnchor(int monthOffset) {
+      final absoluteMonth = startJalali.month - 1 + monthOffset;
+      final year = startJalali.year + absoluteMonth ~/ 12;
+      final month = absoluteMonth % 12 + 1;
+      final lastDay = widget.formatter.daysInJalaliMonth(year, month);
+      final day = startJalali.day > lastDay ? lastDay : startJalali.day;
+      return widget.formatter.toGregorian(
+        JalaliDate(year, month, day),
+        hour: occurredAt.hour,
+        minute: occurredAt.minute,
+        second: occurredAt.second,
+        millisecond: occurredAt.millisecond,
       );
     }
 
-    var cursor = occurredAt;
-    var totalMonths = 0;
-    while (true) {
-      final next = addCalendarMonths(occurredAt, totalMonths + 1);
-      if (next.isAfter(now)) break;
-      totalMonths++;
-      cursor = next;
+    while (totalMonths > 0 && jalaliMonthAnchor(totalMonths).isAfter(now)) {
+      totalMonths--;
     }
-
+    while (jalaliMonthAnchor(totalMonths + 1).isBefore(now) ||
+        jalaliMonthAnchor(totalMonths + 1).isAtSameMomentAs(now)) {
+      totalMonths++;
+    }
+    final cursor = jalaliMonthAnchor(totalMonths);
     final years = totalMonths ~/ 12;
     final months = totalMonths % 12;
     var remainder = now.difference(cursor);
