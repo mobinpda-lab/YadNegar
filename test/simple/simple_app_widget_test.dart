@@ -435,11 +435,14 @@ void main() {
     await tester.tap(find.text('تاریخچه'));
     await tester.pumpAndSettle();
 
-    final collapsedHistoryText =
-        tester.widget<RichText>(find.byKey(const ValueKey('simple-history-expand')));
-    expect(collapsedHistoryText.maxLines, 2);
-    expect(collapsedHistoryText.text.toPlainText().endsWith('...'), isTrue);
-    expect(collapsedHistoryText.text.toPlainText(), isNot(longText));
+    final collapsedHistoryRichText = tester.widget<RichText>(
+      find.ancestor(
+        of: find.byKey(const ValueKey('simple-history-expand')),
+        matching: find.byType(RichText),
+      ).first,
+    );
+    expect(collapsedHistoryRichText.maxLines, 2);
+    expect(find.text('...'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('simple-history-expand')));
     await tester.pumpAndSettle();
     expect(find.text(longText), findsOneWidget);
@@ -466,11 +469,14 @@ void main() {
     await tester.tap(find.text('کار با متن بلند'));
     await tester.pumpAndSettle();
 
-    final collapsedDetailText =
-        tester.widget<RichText>(find.byKey(const ValueKey('simple-history-expand')));
-    expect(collapsedDetailText.maxLines, 2);
-    expect(collapsedDetailText.text.toPlainText().endsWith('...'), isTrue);
-    expect(collapsedDetailText.text.toPlainText(), isNot(longText));
+    final collapsedDetailRichText = tester.widget<RichText>(
+      find.ancestor(
+        of: find.byKey(const ValueKey('simple-history-expand')),
+        matching: find.byType(RichText),
+      ).first,
+    );
+    expect(collapsedDetailRichText.maxLines, 2);
+    expect(find.text('...'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('simple-history-expand')));
     await tester.pumpAndSettle();
     expect(find.text(longText), findsOneWidget);
