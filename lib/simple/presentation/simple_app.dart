@@ -846,7 +846,7 @@ class _ElapsedSinceLabelState extends State<_ElapsedSinceLabel> {
     final label = totalMinutes < 1
         ? 'کمتر از ۱ دقیقه گذشته'
         : totalMinutes < 60
-            ? '${widget.formatter.persianDigits('${totalMinutes}')} دقیقه گذشته'
+            ? '${widget.formatter.persianDigits('$totalMinutes')} دقیقه گذشته'
             : '${widget.formatter.persianDigits('${elapsed.inHours}')} ساعت گذشته';
 
     return Text(
