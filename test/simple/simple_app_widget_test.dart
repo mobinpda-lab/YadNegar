@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/simple/data/simple_event_repository.dart';
 import 'package:yadnegar/simple/presentation/simple_app.dart';
 
@@ -396,12 +397,22 @@ void main() {
     await tester.pumpWidget(SimpleYadNegarApp(repository: store));
     await tester.pumpAndSettle();
 
-    expect(find.text('خط اول پیگیری'), findsOneWidget);
+    final formatter = const PersianDateTimeFormatter();
+    final occurredAt = store.events.single.entries.single.occurredAt;
+    final title = find.text('موضوع با پیگیری');
+    final firstLine = find.text('خط اول پیگیری');
+    final date = find.text(formatter.formatDate(occurredAt));
+    final elapsed = find.text('۳ ساعت گذشته');
+    final count = find.text('۱ پیگیری');
     expect(find.text('خط دوم پیگیری'), findsNothing);
-    expect(find.text('۳ ساعت گذشته'), findsOneWidget);
     expect(find.text('افزودن پیگیری'), findsNothing);
     final capsule = find.byKey(const ValueKey('simple-time-capsule'));
     expect(capsule, findsOneWidget);
+    expect(tester.getTopLeft(title).dy, lessThan(tester.getTopLeft(firstLine).dy));
+    expect(tester.getTopLeft(firstLine).dy, lessThan(tester.getTopLeft(date).dy));
+    expect(tester.getTopLeft(date).dy, lessThanOrEqualTo(tester.getTopLeft(capsule).dy));
+    expect(tester.getTopLeft(capsule).dy, lessThanOrEqualTo(tester.getTopLeft(elapsed).dy));
+    expect(tester.getTopLeft(elapsed).dy, lessThanOrEqualTo(tester.getTopLeft(count).dy));
     await tester.tap(capsule);
     await tester.pumpAndSettle();
     expect(find.text('پیگیری جدید'), findsOneWidget);
