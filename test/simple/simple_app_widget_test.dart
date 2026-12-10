@@ -615,4 +615,45 @@ void main() {
     expectOrder(['الف', 'پ', 'ب']);
   });
 
+  testWidgets('search finds Event titles and Entry text in Topics and History', (tester) async {
+    final store = _MemorySimpleEventStore();
+    final contract = await store.addEvent('قرارداد آلفا');
+    await store.addEntry(
+      contract.id,
+      SimpleEntryDraft(
+        text: 'تماس با واحد مالی',
+        occurredAt: DateTime(2026, 12, 10, 9),
+      ),
+    );
+    final purchase = await store.addEvent('خرید تجهیزات');
+    await store.addEntry(
+      purchase.id,
+      SimpleEntryDraft(
+        text: 'پیگیری ارسال',
+        occurredAt: DateTime(2026, 12, 10, 10),
+      ),
+    );
+
+    await tester.pumpWidget(SimpleYadNegarApp(repository: store));
+    await tester.pumpAndSettle();
+    final search = find.byType(TextField).first;
+
+    await tester.enterText(search, 'مالی');
+    await tester.pumpAndSettle();
+    expect(find.text('قرارداد آلفا'), findsOneWidget);
+    expect(find.text('خرید تجهیزات'), findsNothing);
+
+    await tester.enterText(search, 'عبارت ناموجود');
+    await tester.pumpAndSettle();
+    expect(find.text('موردی پیدا نشد.'), findsOneWidget);
+
+    await tester.tap(find.text('تاریخچه'));
+    await tester.pumpAndSettle();
+    await tester.enterText(search, 'ارسال');
+    await tester.pumpAndSettle();
+    expect(find.text('خرید تجهیزات'), findsOneWidget);
+    expect(find.text('پیگیری ارسال'), findsOneWidget);
+    expect(find.text('قرارداد آلفا'), findsNothing);
+  });
+
 }
