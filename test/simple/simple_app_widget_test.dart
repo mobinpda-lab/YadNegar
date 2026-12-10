@@ -669,16 +669,22 @@ void main() {
 
   testWidgets('elapsed minutes refresh at the one-hour boundary', (tester) async {
     final store = _MemorySimpleEventStore();
+    final now = tester.binding.clock.now();
     final event = await store.addEvent('مرز یک ساعت');
     await store.addEntry(
       event.id,
       SimpleEntryDraft(
         text: 'پیگیری نزدیک یک ساعت',
-        occurredAt: DateTime.now().subtract(const Duration(minutes: 59)),
+        occurredAt: now.subtract(const Duration(minutes: 59)),
       ),
     );
 
-    await tester.pumpWidget(SimpleYadNegarApp(repository: store));
+    await tester.pumpWidget(
+      SimpleYadNegarApp(
+        repository: store,
+        now: () => tester.binding.clock.now(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('۵۹ دقیقه گذشته'), findsOneWidget);
