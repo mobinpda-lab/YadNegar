@@ -449,7 +449,8 @@ void main() {
     expect(tester.getTopLeft(elapsed).dy, greaterThan(tester.getBottomLeft(date).dy - 1));
     expect(tester.getTopLeft(elapsed).dy, greaterThan(tester.getBottomLeft(capsule).dy - 1));
     final elapsedStyle = tester.widget<Text>(elapsed).style!;
-    expect(elapsedStyle.fontSize, lessThan(ThemeData().textTheme.bodySmall!.fontSize!));
+    final bodySmallSize = Theme.of(tester.element(elapsed)).textTheme.bodySmall?.fontSize ?? 14;
+    expect(elapsedStyle.fontSize, lessThan(bodySmallSize));
   });
 
   testWidgets('elapsed time includes calendar months, days, hours and minutes', (tester) async {
@@ -783,7 +784,7 @@ void main() {
 
   testWidgets('elapsed label includes remaining minutes after one hour', (tester) async {
     final store = _MemorySimpleEventStore();
-    final now = tester.binding.clock.now();
+    final now = DateTime(2026, 12, 10, 12);
     final event = await store.addEvent('زمان دقیق بیش از یک ساعت');
     await store.addEntry(
       event.id,
@@ -796,7 +797,7 @@ void main() {
     await tester.pumpWidget(
       SimpleYadNegarApp(
         repository: store,
-        now: () => tester.binding.clock.now(),
+        now: () => now,
       ),
     );
     await tester.pumpAndSettle();
@@ -807,7 +808,7 @@ void main() {
 
   testWidgets('elapsed label shows full hours and remaining minutes', (tester) async {
     final store = _MemorySimpleEventStore();
-    final now = tester.binding.clock.now();
+    final now = DateTime(2026, 12, 10, 12);
     final event = await store.addEvent('زمان دقیق بیش از دو ساعت');
     await store.addEntry(
       event.id,
@@ -820,7 +821,7 @@ void main() {
     await tester.pumpWidget(
       SimpleYadNegarApp(
         repository: store,
-        now: () => tester.binding.clock.now(),
+        now: () => now,
       ),
     );
     await tester.pumpAndSettle();
