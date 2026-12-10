@@ -418,6 +418,24 @@ void main() {
     expect(find.text('پیگیری جدید'), findsOneWidget);
   });
 
+  testWidgets('elapsed time under one hour is shown in minutes', (tester) async {
+    final store = _MemorySimpleEventStore();
+    final event = await store.addEvent('موضوع با زمان کوتاه');
+    await store.addEntry(
+      event.id,
+      SimpleEntryDraft(
+        text: 'پیگیری تازه',
+        occurredAt: DateTime.now().subtract(const Duration(minutes: 17)),
+      ),
+    );
+
+    await tester.pumpWidget(SimpleYadNegarApp(repository: store));
+    await tester.pumpAndSettle();
+
+    expect(find.text('۱۷ دقیقه گذشته'), findsOneWidget);
+    expect(find.text('کمتر از ۱ ساعت گذشته'), findsNothing);
+  });
+
   testWidgets('history shows green elapsed time under 24 hours', (tester) async {
     final store = _MemorySimpleEventStore();
     final event = await store.addEvent('موضوع تاریخچه');
