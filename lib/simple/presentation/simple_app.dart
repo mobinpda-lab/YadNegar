@@ -461,23 +461,28 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                                                       style: Theme.of(context).textTheme.bodySmall,
                                                     ),
                                                     const SizedBox(height: 4),
-                                                    Wrap(
-                                                      crossAxisAlignment: WrapCrossAlignment.center,
-                                                      spacing: 8,
-                                                      runSpacing: 4,
+                                                    Column(
+                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                      mainAxisSize: MainAxisSize.min,
                                                       children: [
-                                                        Text(
-                                                          _formatter.formatDate(latest.occurredAt),
-                                                          style: Theme.of(context).textTheme.bodySmall,
+                                                        Row(
+                                                          mainAxisSize: MainAxisSize.min,
+                                                          children: [
+                                                            Text(
+                                                              _formatter.formatDate(latest.occurredAt),
+                                                              style: Theme.of(context).textTheme.bodySmall,
+                                                            ),
+                                                            const SizedBox(width: 8),
+                                                            _TimeCapsule(
+                                                              time: _formatter.formatTime(latest.occurredAt),
+                                                              onTap: () => _quickAddEntry(event),
+                                                            ),
+                                                          ],
                                                         ),
-                                                        _TimeCapsule(
-                                                          time: _formatter.formatTime(latest.occurredAt),
-                                                          onTap: () => _quickAddEntry(event),
-                                                        ),
-                                                        _ElapsedSinceLabel(occurredAt: latest.occurredAt, formatter: _formatter, now: widget.now),
-                                                        Text(
-                                                          '${_formatter.persianDigits('${event.entries.length}')} پیگیری',
-                                                          style: Theme.of(context).textTheme.bodySmall,
+                                                        _ElapsedSinceLabel(
+                                                          occurredAt: latest.occurredAt,
+                                                          formatter: _formatter,
+                                                          now: widget.now,
                                                         ),
                                                       ],
                                                     ),
@@ -531,10 +536,6 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                                         children: [
                                           Text(
                                             item.event.title,
-                                            style: Theme.of(context).textTheme.bodySmall,
-                                          ),
-                                          Text(
-                                            '${_formatter.persianDigits('${item.event.entries.length}')} پیگیری',
                                             style: Theme.of(context).textTheme.bodySmall,
                                           ),
                                           _ElapsedSinceLabel(
@@ -920,25 +921,62 @@ class _ElapsedSinceLabelState extends State<_ElapsedSinceLabel> {
 
   @override
   Widget build(BuildContext context) {
-    final elapsed = widget.now().difference(widget.occurredAt);
-    if (elapsed.isNegative || elapsed.inHours >= 24) {
-      return const SizedBox.shrink();
+    final now = widget.now();
+    final occurredAt = widget.occurredAt;
+    if (now.isBefore(occurredAt)) return const SizedBox.shrink();
+
+    DateTime addCalendarMonths(DateTime date, int count) {
+      final firstOfTargetMonth = DateTime(date.year, date.month + count, 1,
+          date.hour, date.minute, date.second, date.millisecond, date.microsecond);
+      final lastDay = DateTime(firstOfTargetMonth.year, firstOfTargetMonth.month + 1, 0).day;
+      return DateTime(
+        firstOfTargetMonth.year,
+        firstOfTargetMonth.month,
+        date.day > lastDay ? lastDay : date.day,
+        date.hour,
+        date.minute,
+        date.second,
+        date.millisecond,
+        date.microsecond,
+      );
     }
 
-    final totalMinutes = elapsed.inMinutes;
-    final hours = totalMinutes ~/ 60;
-    final remainingMinutes = totalMinutes % 60;
-    final label = totalMinutes < 1
+    var cursor = occurredAt;
+    var totalMonths = 0;
+    while (true) {
+      final next = addCalendarMonths(occurredAt, totalMonths + 1);
+      if (next.isAfter(now)) break;
+      totalMonths++;
+      cursor = next;
+    }
+
+    final years = totalMonths ~/ 12;
+    final months = totalMonths % 12;
+    var remainder = now.difference(cursor);
+    final days = remainder.inDays;
+    remainder -= Duration(days: days);
+    final hours = remainder.inHours;
+    remainder -= Duration(hours: hours);
+    final minutes = remainder.inMinutes;
+
+    final parts = <String>[];
+    void addPart(int value, String unit) {
+      if (value > 0) parts.add('${widget.formatter.persianDigits('$value')} $unit');
+    }
+
+    addPart(years, 'سال');
+    addPart(months, 'ماه');
+    addPart(days, 'روز');
+    addPart(hours, 'ساعت');
+    addPart(minutes, 'دقیقه');
+
+    final label = parts.isEmpty
         ? 'کمتر از ۱ دقیقه'
-        : hours == 0
-            ? '${widget.formatter.persianDigits('$totalMinutes')} دقیقه'
-            : remainingMinutes == 0
-                ? '${widget.formatter.persianDigits('$hours')} ساعت'
-                : '${widget.formatter.persianDigits('$hours')} ساعت و ${widget.formatter.persianDigits('$remainingMinutes')} دقیقه';
+        : parts.join('، ');
 
     return Text(
       label,
-      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+      style: Theme.of(context).textTheme.labelSmall?.copyWith(
             color: Colors.green.shade700,
             fontWeight: FontWeight.w600,
           ),
