@@ -736,27 +736,24 @@ class _ExpandableHistoryTextState extends State<_ExpandableHistoryText> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                widget.text,
-                style: style,
-                maxLines: _expanded ? null : 2,
-                overflow: TextOverflow.clip,
-              ),
               if (_expanded)
                 GestureDetector(
                   key: const ValueKey('simple-history-collapse'),
                   behavior: HitTestBehavior.opaque,
                   onTap: () => setState(() => _expanded = false),
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 2, bottom: 2),
-                    child: Text(
-                      'بستن',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.primary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                    ),
+                  child: Text(
+                    widget.text,
+                    style: style,
+                    maxLines: null,
+                    overflow: TextOverflow.clip,
                   ),
+                )
+              else
+                Text(
+                  widget.text,
+                  style: style,
+                  maxLines: 2,
+                  overflow: TextOverflow.clip,
                 ),
             ],
           );
