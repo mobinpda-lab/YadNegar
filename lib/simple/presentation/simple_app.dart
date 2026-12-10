@@ -440,7 +440,7 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                                       horizontal: 16,
                                       vertical: 5,
                                     ),
-                                    title: Text(item.entry.text),
+                                    title: _ExpandableHistoryText(text: item.entry.text),
                                     subtitle: Padding(
                                       padding: const EdgeInsets.only(top: 5),
                                       child: Wrap(
@@ -696,6 +696,62 @@ class _TimeCapsule extends StatelessWidget {
           ),
         ),
       );
+}
+
+class _ExpandableHistoryText extends StatefulWidget {
+  const _ExpandableHistoryText({required this.text});
+
+  final String text;
+
+  @override
+  State<_ExpandableHistoryText> createState() => _ExpandableHistoryTextState();
+}
+
+class _ExpandableHistoryTextState extends State<_ExpandableHistoryText> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodyLarge;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final painter = TextPainter(
+          text: TextSpan(text: widget.text, style: style),
+          textDirection: Directionality.of(context),
+          maxLines: 2,
+        )..layout(maxWidth: constraints.maxWidth);
+        final hasMore = painter.didExceedMaxLines;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              widget.text,
+              style: style,
+              maxLines: _expanded ? null : 2,
+              overflow: _expanded ? TextOverflow.visible : TextOverflow.ellipsis,
+            ),
+            if (hasMore)
+              GestureDetector(
+                key: const ValueKey('simple-history-expand'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => setState(() => _expanded = !_expanded),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 2, bottom: 2),
+                  child: Text(
+                    _expanded ? 'بستن' : '...',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
 }
 
 class _ElapsedSinceLabel extends StatelessWidget {
