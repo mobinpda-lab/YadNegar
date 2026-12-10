@@ -929,12 +929,12 @@ class _ElapsedSinceLabelState extends State<_ElapsedSinceLabel> {
     final hours = totalMinutes ~/ 60;
     final remainingMinutes = totalMinutes % 60;
     final label = totalMinutes < 1
-        ? 'کمتر از ۱ دقیقه گذشته'
+        ? 'کمتر از ۱ دقیقه'
         : hours == 0
-            ? '${widget.formatter.persianDigits('$totalMinutes')} دقیقه گذشته'
+            ? '${widget.formatter.persianDigits('$totalMinutes')} دقیقه'
             : remainingMinutes == 0
-                ? '${widget.formatter.persianDigits('$hours')} ساعت گذشته'
-                : '${widget.formatter.persianDigits('$hours')} ساعت و ${widget.formatter.persianDigits('$remainingMinutes')} دقیقه گذشته';
+                ? '${widget.formatter.persianDigits('$hours')} ساعت'
+                : '${widget.formatter.persianDigits('$hours')} ساعت و ${widget.formatter.persianDigits('$remainingMinutes')} دقیقه';
 
     return Text(
       label,
