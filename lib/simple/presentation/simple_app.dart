@@ -75,6 +75,7 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
   String? _error;
   _SimpleEventSort _sort = _SimpleEventSort.workDate;
   bool _ascending = false;
+  bool _historyAscending = false;
   int _selectedTab = 0;
 
   @override
@@ -339,7 +340,9 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
               item.event.title.toLowerCase().contains(query);
         })
         .toList()
-      ..sort((a, b) => _compareEntriesNewestFirst(a.entry, b.entry));
+      ..sort((a, b) => _historyAscending
+          ? a.entry.occurredAt.compareTo(b.entry.occurredAt)
+          : _compareEntriesNewestFirst(a.entry, b.entry));
     return Scaffold(
       body: Column(
         children: [
@@ -413,6 +416,26 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                       PopupMenuItem(value: 'title:desc', child: Text('عنوان · از آخر به اول')),
                       PopupMenuItem(value: 'createdAt:asc', child: Text('تاریخ ایجاد · از اول به آخر')),
                       PopupMenuItem(value: 'createdAt:desc', child: Text('تاریخ ایجاد · از آخر به اول')),
+                    ],
+                  )
+                else
+                  PopupMenuButton<String>(
+                    tooltip: _historyAscending
+                        ? 'تاریخچه · قدیمی‌تر به جدیدتر'
+                        : 'تاریخچه · جدیدتر به قدیمی‌تر',
+                    onSelected: (value) => setState(
+                      () => _historyAscending = value == 'oldest',
+                    ),
+                    icon: const Icon(Icons.sort),
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(
+                        value: 'newest',
+                        child: Text('تاریخ پیگیری · جدیدتر به قدیمی‌تر'),
+                      ),
+                      PopupMenuItem(
+                        value: 'oldest',
+                        child: Text('تاریخ پیگیری · قدیمی‌تر به جدیدتر'),
+                      ),
                     ],
                   ),
               ],
