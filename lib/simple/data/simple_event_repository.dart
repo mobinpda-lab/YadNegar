@@ -262,8 +262,26 @@ class SimpleEventRepository implements SimpleEventStore {
       });
 
   Future<List<SimpleEvent>> _read() async {
-    if (!await file.exists()) return <SimpleEvent>[];
-    final decoded = jsonDecode(await file.readAsString());
+    if (!await file.exists()) {
+      // A process may stop after the flushed temporary file is written but
+      // before it is renamed to the canonical data file. Recover that first
+      // successful write instead of silently treating the store as empty.
+      final temporary = File('${file.path}.tmp');
+      if (!await temporary.exists()) return <SimpleEvent>[];
+
+      final recovered = _decodeEvents(await temporary.readAsString());
+      await file.parent.create(recursive: true);
+      await temporary.rename(file.path);
+      return recovered;
+    }
+
+    // When the canonical file exists it always wins. A stale or incomplete
+    // temporary file must never replace a known-good data file.
+    return _decodeEvents(await file.readAsString());
+  }
+
+  List<SimpleEvent> _decodeEvents(String contents) {
+    final decoded = jsonDecode(contents);
     if (decoded is! Map<String, dynamic> || decoded['schemaVersion'] != 1) {
       throw const FormatException('Unsupported YadNegar Simple data file.');
     }
