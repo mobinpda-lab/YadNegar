@@ -408,8 +408,7 @@ void main() {
     final title = find.text('موضوع با پیگیری');
     final twoLinePreview = find.text('خط اول پیگیری\nخط دوم پیگیری');
     final date = find.text(formatter.formatDate(occurredAt));
-    final elapsed = find.text('۳ ساعت گذشته');
-    final count = find.text('۱ پیگیری');
+    final elapsed = find.text('۳ ساعت');
     expect(twoLinePreview, findsOneWidget);
     expect(find.text('افزودن پیگیری'), findsNothing);
     final capsule = find.byKey(const ValueKey('simple-time-capsule'));
@@ -418,10 +417,58 @@ void main() {
     expect(tester.getTopLeft(twoLinePreview).dy, lessThan(tester.getTopLeft(date).dy));
     expect((tester.getCenter(date).dy - tester.getCenter(capsule).dy).abs(), lessThanOrEqualTo(8));
     expect(tester.getTopLeft(capsule).dy, lessThanOrEqualTo(tester.getTopLeft(elapsed).dy));
-    expect(tester.getTopLeft(elapsed).dy, lessThanOrEqualTo(tester.getTopLeft(count).dy));
+    expect(find.text('۱ پیگیری'), findsNothing);
+    expect(tester.getTopLeft(elapsed).dy, greaterThanOrEqualTo(tester.getBottomLeft(capsule).dy - 2));
     await tester.tap(capsule);
     await tester.pumpAndSettle();
     expect(find.text('پیگیری جدید'), findsOneWidget);
+  });
+
+  testWidgets('elapsed time includes days and is placed below date and time without follow-up count', (tester) async {
+    final store = _MemorySimpleEventStore();
+    final now = DateTime(2026, 12, 10, 12);
+    final event = await store.addEvent('فاصله چندروزه');
+    await store.addEntry(
+      event.id,
+      SimpleEntryDraft(
+        text: 'آخرین پیگیری',
+        occurredAt: DateTime(2026, 12, 5, 9, 45),
+      ),
+    );
+
+    await tester.pumpWidget(SimpleYadNegarApp(repository: store, now: () => now));
+    await tester.pumpAndSettle();
+
+    expect(find.text('۵ روز، ۲ ساعت، ۱۵ دقیقه'), findsOneWidget);
+    expect(find.textContaining('پیگیری', skipOffstage: false), findsOneWidget);
+    expect(find.text('۱ پیگیری'), findsNothing);
+
+    final date = find.text(const PersianDateTimeFormatter().formatDate(DateTime(2026, 12, 5, 9, 45)));
+    final capsule = find.byKey(const ValueKey('simple-time-capsule'));
+    final elapsed = find.text('۵ روز، ۲ ساعت، ۱۵ دقیقه');
+    expect(tester.getTopLeft(elapsed).dy, greaterThan(tester.getBottomLeft(date).dy - 1));
+    expect(tester.getTopLeft(elapsed).dy, greaterThan(tester.getBottomLeft(capsule).dy - 1));
+    final elapsedStyle = tester.widget<Text>(elapsed).style!;
+    expect(elapsedStyle.fontSize, lessThan(ThemeData().textTheme.bodySmall!.fontSize!));
+  });
+
+  testWidgets('elapsed time includes calendar months, days, hours and minutes', (tester) async {
+    final store = _MemorySimpleEventStore();
+    final now = DateTime(2026, 12, 10, 12);
+    final event = await store.addEvent('فاصله چندماهه');
+    await store.addEntry(
+      event.id,
+      SimpleEntryDraft(
+        text: 'آخرین پیگیری',
+        occurredAt: DateTime(2026, 10, 6, 8, 45),
+      ),
+    );
+
+    await tester.pumpWidget(SimpleYadNegarApp(repository: store, now: () => now));
+    await tester.pumpAndSettle();
+
+    expect(find.text('۲ ماه، ۴ روز، ۳ ساعت، ۱۵ دقیقه'), findsOneWidget);
+    expect(find.text('۱ پیگیری'), findsNothing);
   });
 
   testWidgets('home latest follow-up text expands from two lines with ellipsis tap', (tester) async {
