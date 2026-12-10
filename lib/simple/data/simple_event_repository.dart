@@ -92,6 +92,8 @@ class SimpleEntryDraft {
 }
 
 abstract interface class SimpleEventStore {
+  Future<String> createBackup();
+  Future<void> restoreBackup(String backupJson);
   Future<List<SimpleEvent>> listEvents();
   Future<SimpleEvent?> getEvent(String eventId);
   Future<SimpleEvent> addEvent(String title);
@@ -243,6 +245,76 @@ class SimpleEventRepository implements SimpleEventStore {
         );
         await _write(events);
       });
+  }
+
+  @override
+  Future<String> createBackup() => _serialized(() async {
+        final events = await _read();
+        _validateEvents(events);
+        return jsonEncode(<String, Object?>{
+          'format': 'yadnegar-simple-backup',
+          'formatVersion': 1,
+          'createdAt': DateTime.now().toIso8601String(),
+          'data': <String, Object?>{
+            'schemaVersion': 1,
+            'events': events.map((event) => event.toJson()).toList(),
+          },
+        });
+      });
+
+  @override
+  Future<void> restoreBackup(String backupJson) => _serialized(() async {
+        final events = _decodeBackupEvents(backupJson);
+        final originalBytes = await file.exists() ? await file.readAsBytes() : null;
+        final temporary = File('${file.path}.tmp');
+        try {
+          await _write(events);
+        } catch (_) {
+          // A failed restore must never leave the user's previous data replaced.
+          if (originalBytes != null) {
+            await file.parent.create(recursive: true);
+            await file.writeAsBytes(originalBytes, flush: true);
+          } else if (await file.exists()) {
+            await file.delete();
+          }
+          if (await temporary.exists()) await temporary.delete();
+          rethrow;
+        }
+      });
+
+  List<SimpleEvent> _decodeBackupEvents(String contents) {
+    final decoded = jsonDecode(contents);
+    if (decoded is! Map<String, dynamic> ||
+        decoded['format'] != 'yadnegar-simple-backup' ||
+        decoded['formatVersion'] != 1) {
+      throw const FormatException('Unsupported YadNegar Simple backup.');
+    }
+    final data = decoded['data'];
+    if (data is! Map<String, dynamic>) {
+      throw const FormatException('YadNegar Simple backup data is invalid.');
+    }
+    final events = _decodeEvents(jsonEncode(data));
+    _validateEvents(events);
+    return events;
+  }
+
+  void _validateEvents(List<SimpleEvent> events) {
+    final eventIds = <String>{};
+    for (final event in events) {
+      if (event.id.trim().isEmpty ||
+          event.title.trim().isEmpty ||
+          !eventIds.add(event.id)) {
+        throw const FormatException('YadNegar Simple backup has invalid or duplicate Events.');
+      }
+      final entryIds = <String>{};
+      for (final entry in event.entries) {
+        if (entry.id.trim().isEmpty ||
+            entry.text.trim().isEmpty ||
+            !entryIds.add(entry.id)) {
+          throw const FormatException('YadNegar Simple backup has invalid or duplicate Entries.');
+        }
+      }
+    }
   }
 
   @override
