@@ -157,20 +157,18 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   }
 
   Future<void> _addFollowUp() async {
-    final isMedicationSubject =
-        _subject.rootSubjectType == TrackedSubjectType.medicationReminder;
+    final rootType = _subject.rootSubjectType ?? TrackedSubjectType.followUp;
+    final isMedicationSubject = rootType == TrackedSubjectType.medicationReminder;
     final saved = await showFollowUpEditorSheet(
       context,
       subject: _subject,
       addFollowUp: widget.addFollowUp,
       editTimelineItem: widget.editTimelineItem,
-      initialType: TimelineItemType.activity,
-      initialReminderKind: isMedicationSubject
-          ? TimelineReminderKind.medicationConsumption
-          : TimelineReminderKind.standard,
+      initialType: rootType.defaultEntryType,
+      initialReminderKind: rootType.defaultReminderKind,
       initialReminderAt: isMedicationSubject
           ? _subject.medicationNextDueAt ?? _subject.medicationDueAfter(widget.clock()) ?? widget.clock()
-          : null,
+          : rootType == TrackedSubjectType.reminder ? _subject.reminderAt : null,
       clock: widget.clock,
       dateTimeFormatter: widget.dateTimeFormatter,
     );

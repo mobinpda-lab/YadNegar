@@ -39,6 +39,24 @@ enum TimelineFollowUpStatus {
   waitingForResponse,
 }
 
+extension TrackedSubjectTypeDefaults on TrackedSubjectType {
+  TimelineItemType get defaultEntryType => switch (this) {
+        TrackedSubjectType.followUp => TimelineItemType.activity,
+        TrackedSubjectType.medicationReminder => TimelineItemType.activity,
+        TrackedSubjectType.note => TimelineItemType.note,
+        TrackedSubjectType.reminder => TimelineItemType.activity,
+        TrackedSubjectType.contact => TimelineItemType.call,
+        TrackedSubjectType.eventMeeting => TimelineItemType.event,
+        TrackedSubjectType.idea => TimelineItemType.idea,
+      };
+
+  TimelineReminderKind get defaultReminderKind => switch (this) {
+        TrackedSubjectType.medicationReminder => TimelineReminderKind.medicationConsumption,
+        TrackedSubjectType.reminder => TimelineReminderKind.general,
+        _ => TimelineReminderKind.standard,
+      };
+}
+
 class MedicationConsumptionRecord {
   const MedicationConsumptionRecord({
     required this.id,

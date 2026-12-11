@@ -303,11 +303,18 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   }
 
   Future<void> _addFollowUpFromHome(TimelineItem subject) async {
+    final rootType = subject.rootSubjectType ?? TrackedSubjectType.followUp;
+    final isMedication = rootType == TrackedSubjectType.medicationReminder;
     final saved = await showFollowUpEditorSheet(
       context,
       subject: subject,
       addFollowUp: widget.addFollowUp,
       editTimelineItem: widget.editTimelineItem,
+      initialType: rootType.defaultEntryType,
+      initialReminderKind: rootType.defaultReminderKind,
+      initialReminderAt: isMedication
+          ? subject.medicationNextDueAt ?? subject.medicationDueAfter(widget.clock()) ?? widget.clock()
+          : rootType == TrackedSubjectType.reminder ? subject.reminderAt : null,
       clock: widget.clock,
       dateTimeFormatter: widget.dateTimeFormatter,
     );
