@@ -668,6 +668,8 @@ void main() {
           'scheduledAt': null,
           'actualTakenAt': null,
           'medicationConsumptionHistory': <Object?>[],
+          'medicationScheduleMode': null,
+          'medicationDailyTimesMinutes': <int>[],
           'followUpStatus': 'open',
         },
       ],
@@ -834,6 +836,7 @@ void main() {
       text: 'یادآور دارو',
       occurredAt: now.add(const Duration(minutes: 3)),
       reminderAt: now.add(const Duration(hours: 8)),
+      scheduledAt: now.add(const Duration(hours: 7)),
       reminderKind: TimelineReminderKind.medicationConsumption,
       medicationName: 'داروی نمونه',
       medicationAmount: 1,
@@ -878,7 +881,7 @@ void main() {
       expect(persisted.occurredAt, created.occurredAt);
       expect(persisted.reminderAt, created.reminderAt);
     }
-    expect((await reopened.findById(medication.id))!.scheduledAt, medication.reminderAt);
+    expect((await reopened.findById(medication.id))!.scheduledAt, now.add(const Duration(hours: 7)));
     expect(
       (await reopened.findById(medication.id))!.medicationName,
       'داروی نمونه',
