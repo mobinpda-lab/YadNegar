@@ -50,6 +50,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   late final TextEditingController _medicationAmountController;
   late final TextEditingController _medicationUnitController;
   late Duration? _medicationInterval;
+  late MedicationScheduleMode _medicationScheduleMode;
+  late List<int> _medicationDailyTimesMinutes;
   bool _saving = false;
 
   bool get _isEditing => widget.existing != null;
@@ -111,14 +113,25 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         widget.existing?.followUpStatus ?? TimelineFollowUpStatus.open;
     _reminderKind =
         widget.existing?.reminderKind ?? widget.initialReminderKind;
-    _medicationNameController =
-        TextEditingController(text: widget.existing?.medicationName ?? '');
+    _medicationNameController = TextEditingController(
+      text: widget.existing?.medicationName ?? widget.subject.medicationName ?? '',
+    );
     _medicationAmountController = TextEditingController(
-      text: widget.existing?.medicationAmount?.toString() ?? '',
+      text: (widget.existing?.medicationAmount ?? widget.subject.medicationAmount)?.toString() ?? '',
     );
     _medicationUnitController =
-        TextEditingController(text: widget.existing?.medicationUnit ?? '');
-    _medicationInterval = widget.existing?.medicationInterval;
+        TextEditingController(text: widget.existing?.medicationUnit ?? widget.subject.medicationUnit ?? '');
+    _medicationInterval = widget.existing?.medicationInterval ?? widget.subject.medicationInterval;
+    _medicationScheduleMode = widget.existing?.medicationScheduleMode ??
+        widget.subject.medicationScheduleMode ??
+        (widget.subject.medicationDailyTimesMinutes.isNotEmpty
+            ? MedicationScheduleMode.dailyTimes
+            : MedicationScheduleMode.fixedInterval);
+    _medicationDailyTimesMinutes = List<int>.of(
+      widget.existing?.medicationDailyTimesMinutes.isNotEmpty == true
+          ? widget.existing!.medicationDailyTimesMinutes
+          : widget.subject.medicationDailyTimesMinutes,
+    )..sort();
   }
 
   @override
@@ -190,6 +203,18 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     };
   }
 
+  String _medicationScheduleSummary() {
+    if (_medicationScheduleMode == MedicationScheduleMode.fixedInterval) {
+      return _medicationInterval == null
+          ? 'فاصله ثابت تنظیم نشده'
+          : 'هر ${_medicationInterval!.inHours} ساعت';
+    }
+    final times = _medicationDailyTimesMinutes
+        .map((minute) => '${(minute ~/ 60).toString().padLeft(2, '0')}:${(minute % 60).toString().padLeft(2, '0')}')
+        .join('، ');
+    return times.isEmpty ? 'ساعت روزانه تنظیم نشده' : times;
+  }
+
   Future<void> _save() async {
     if (_saving) return;
     setState(() => _saving = true);
@@ -200,11 +225,15 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         final medicationAmount =
             double.tryParse(_medicationAmountController.text.trim());
         if (_reminderKind == TimelineReminderKind.medicationConsumption) {
+          final invalidInterval = _medicationScheduleMode == MedicationScheduleMode.fixedInterval &&
+              (_medicationInterval == null || _medicationInterval! <= Duration.zero);
+          final invalidDailyTimes = _medicationScheduleMode == MedicationScheduleMode.dailyTimes &&
+              (_medicationDailyTimesMinutes.isEmpty ||
+                  _medicationDailyTimesMinutes.any((minute) => minute < 0 || minute >= 1440));
           if (_medicationNameController.text.trim().isEmpty ||
-              medicationAmount == null ||
-              medicationAmount <= 0 ||
+              medicationAmount == null || medicationAmount <= 0 ||
               _medicationUnitController.text.trim().isEmpty ||
-              _medicationInterval == null) {
+              invalidInterval || invalidDailyTimes) {
             throw const FormatException('Medication reminder fields are incomplete.');
           }
         }
@@ -227,6 +256,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           medicationAmount: medicationAmount,
           medicationUnit: _medicationUnitController.text,
           medicationInterval: _medicationInterval,
+          medicationScheduleMode: _medicationScheduleMode,
+          medicationDailyTimesMinutes: _medicationDailyTimesMinutes,
           // Keep the planned dose timestamp separate from the optional notification time.
           scheduledAt: widget.existing?.scheduledAt ?? _reminderAt,
           actualTakenAt: widget.existing?.actualTakenAt,
@@ -247,6 +278,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           medicationAmount: medicationAmount,
           medicationUnit: _medicationUnitController.text,
           medicationInterval: _medicationInterval,
+          medicationScheduleMode: _medicationScheduleMode,
+          medicationDailyTimesMinutes: _medicationDailyTimesMinutes,
           scheduledAt: _reminderAt,
         );
       }
@@ -321,94 +354,23 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               ],
             ),
             const SizedBox(height: 20),
-            if (_entryType == TimelineItemType.activity &&
-                _reminderKind != TimelineReminderKind.general)
-              Padding(
-              key: const Key('follow-up-reminder-kind'),
-              padding: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: DropdownButtonFormField<TimelineReminderKind>(
-                  key: const Key('follow-up-reminder-kind-field'),
-                  isExpanded: true,
-                  initialValue: _reminderKind,
-                  decoration: const InputDecoration(
-                    labelText: 'نوع یادآور',
-                    border: OutlineInputBorder(),
-                  ),
-                  items: const [
-                    DropdownMenuItem<TimelineReminderKind>(
-                      value: TimelineReminderKind.standard,
-                      child: Text('یادآور پیگیری'),
-                    ),
-                    DropdownMenuItem<TimelineReminderKind>(
-                      value: TimelineReminderKind.medicationConsumption,
-                      child: Text('یادآور مصرف'),
-                    ),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) setState(() => _reminderKind = value);
-                  },
-                ),
-              ),
-            ),
             if (_reminderKind == TimelineReminderKind.medicationConsumption) ...[
               const SizedBox(height: 12),
-              TextField(
-                key: const Key('medication-name'),
-                controller: _medicationNameController,
-                decoration: const InputDecoration(
-                  labelText: 'نام دارو',
-                  border: OutlineInputBorder(),
+              Container(
+                key: const Key('follow-up-medication-summary'),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(12),
                 ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      key: const Key('medication-amount'),
-                      controller: _medicationAmountController,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(
-                        labelText: 'میزان مصرف',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TextField(
-                      key: const Key('medication-unit'),
-                      controller: _medicationUnitController,
-                      decoration: const InputDecoration(
-                        labelText: 'واحد',
-                        hintText: 'قرص، میلی‌لیتر…',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<int>(
-                key: const Key('medication-interval'),
-                initialValue: _medicationInterval?.inHours,
-                decoration: const InputDecoration(
-                  labelText: 'فاصله مصرف',
-                  border: OutlineInputBorder(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('دارو: ${_medicationNameController.text}'),
+                    Text('مقدار: ${_medicationAmountController.text} ${_medicationUnitController.text}'),
+                    Text('برنامه مصرف: ${_medicationScheduleSummary()}'),
+                  ],
                 ),
-                items: List<int>.generate(24, (index) => index + 1)
-                    .map((hours) => DropdownMenuItem<int>(
-                          value: hours,
-                          child: Text('$hours ساعت'),
-                        ))
-                    .toList(growable: false),
-                onChanged: (hours) {
-                  if (hours != null) {
-                    setState(() => _medicationInterval = Duration(hours: hours));
-                  }
-                },
               ),
             ],
             const SizedBox(height: 12),
