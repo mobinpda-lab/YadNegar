@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
-import 'package:yadnegar/core/presentation/persian_date_picker.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
-import 'package:yadnegar/core/presentation/persian_time_picker.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/classify_tracked_subject_next_action.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
@@ -19,13 +17,11 @@ import 'package:yadnegar/features/timeline/application/record_medication_consump
 import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
-import 'package:yadnegar/features/timeline/presentation/category_selection_field.dart';
 import 'package:yadnegar/features/timeline/presentation/follow_up_editor_sheet.dart';
 import 'package:yadnegar/features/timeline/presentation/project_management_sheet.dart';
 import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_backup_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
-import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 
 typedef TrackedSubjectHomeClock = DateTime Function();
@@ -1171,38 +1167,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       ),
     );
   }
-}
-
-class _TrackedSubjectDraft {
-  const _TrackedSubjectDraft({
-    required this.text,
-    required this.type,
-    this.description,
-    this.projectId,
-    this.categoryId,
-    this.nextActionAt,
-    this.reminderAt,
-    this.reminderRecurrence = TimelineReminderRecurrence.none,
-    this.medicationName,
-    this.medicationAmount,
-    this.medicationUnit,
-    this.medicationInterval,
-    this.scheduledAt,
-  });
-
-  final String text;
-  final String? description;
-  final String? projectId;
-  final String? categoryId;
-  final DateTime? nextActionAt;
-  final DateTime? reminderAt;
-  final TimelineReminderRecurrence reminderRecurrence;
-  final String? medicationName;
-  final double? medicationAmount;
-  final String? medicationUnit;
-  final Duration? medicationInterval;
-  final DateTime? scheduledAt;
-  final TimelineItemType type;
 }
 
 class _TodayBucketData {

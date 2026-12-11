@@ -158,7 +158,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
 
   Future<void> _addFollowUp() async {
     final isMedicationSubject =
-        _subject.reminderKind == TimelineReminderKind.medicationConsumption;
+        _subject.rootSubjectType == TrackedSubjectType.medicationReminder;
     final saved = await showFollowUpEditorSheet(
       context,
       subject: _subject,
