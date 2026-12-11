@@ -3,7 +3,6 @@ import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
 import 'package:flutter/services.dart';
 import 'package:yadnegar/features/timeline/application/export_timeline_text.dart';
-import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_backup_scope.dart';
 
