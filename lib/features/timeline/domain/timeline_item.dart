@@ -149,9 +149,7 @@ class TimelineItem {
   bool get isGeneralReminder => reminderKind == TimelineReminderKind.general;
 
   DateTime? get medicationNextDueAt =>
-      actualTakenAt == null
-          ? scheduledAt ?? reminderAt
-          : medicationDueAfter(actualTakenAt!);
+      actualTakenAt == null ? scheduledAt : medicationDueAfter(actualTakenAt!);
 
   DateTime? medicationDueAfter(DateTime anchor) {
     final mode = medicationScheduleMode ??

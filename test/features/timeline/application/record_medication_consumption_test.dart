@@ -65,7 +65,7 @@ void main() {
       actualTakenAt: taken,
     );
 
-    expect(updated.scheduledAt, scheduled);
+    expect(updated.scheduledAt, DateTime(2026, 9, 7, 22));
     expect(updated.actualTakenAt, taken);
     expect(updated.reminderAt, taken.add(const Duration(hours: 8)));
     expect(updated.medicationNextDueAt, taken.add(const Duration(hours: 8)));

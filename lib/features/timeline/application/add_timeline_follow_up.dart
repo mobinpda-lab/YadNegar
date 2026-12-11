@@ -90,10 +90,10 @@ class AddTimelineFollowUp {
           ? TimelineReminderRecurrence.none
           : reminderRecurrence,
       reminderKind: reminderKind,
-      medicationName: selectedMedicationName,
-      medicationAmount: selectedMedicationAmount,
-      medicationUnit: selectedMedicationUnit,
-      medicationInterval: selectedInterval,
+      medicationName: reminderKind == TimelineReminderKind.medicationConsumption ? selectedMedicationName : null,
+      medicationAmount: reminderKind == TimelineReminderKind.medicationConsumption ? selectedMedicationAmount : null,
+      medicationUnit: reminderKind == TimelineReminderKind.medicationConsumption ? selectedMedicationUnit : null,
+      medicationInterval: reminderKind == TimelineReminderKind.medicationConsumption ? selectedInterval : null,
       medicationScheduleMode: reminderKind == TimelineReminderKind.medicationConsumption ? selectedScheduleMode : null,
       medicationDailyTimesMinutes: reminderKind == TimelineReminderKind.medicationConsumption ? selectedDailyTimes : const <int>[],
       scheduledAt: reminderKind == TimelineReminderKind.medicationConsumption
