@@ -278,6 +278,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
       appBar: AppBar(title: const Text('ویرایش کار')),
       body: SafeArea(
         child: ListView(
+          key: const Key('tracked-subject-edit-scroll'),
           padding: const EdgeInsets.all(16),
           children: [
             TextField(
