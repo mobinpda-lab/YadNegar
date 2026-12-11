@@ -448,6 +448,10 @@ void main() {
       1,
     );
     expect(find.byKey(const Key('tracked-subject-last-follow-up')), findsNothing);
+    final reminderValue = tester.widget<Text>(
+      find.byKey(const Key('tracked-subject-reminder-value')),
+    );
+    expect(reminderValue.data, isNot(contains('یادآوری تعیین نشده است')));
     expect(tester.takeException(), isNull);
   });
 
