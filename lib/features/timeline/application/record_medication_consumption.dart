@@ -87,7 +87,8 @@ class RecordMedicationConsumption {
       medicationInterval: interval,
       medicationScheduleMode: scheduleMode,
       medicationDailyTimesMinutes: currentReminder.medicationDailyTimesMinutes,
-      scheduledAt: nextDueAt,
+      // Keep the planned time of the consumed dose; nextDueAt is derived separately.
+      scheduledAt: currentReminder.scheduledAt,
       actualTakenAt: takenAt,
       medicationConsumptionHistory:
           List<MedicationConsumptionRecord>.unmodifiable(history),
