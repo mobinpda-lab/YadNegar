@@ -607,7 +607,7 @@ void main() {
   });
 
   testWidgets('render Full medication detail with history in the subject card', (tester) async {
-    tester.view.physicalSize = const Size(412, 915);
+    tester.view.physicalSize = const Size(320, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
