@@ -1,3 +1,16 @@
+double? parseMedicationAmount(String input) {
+  const persianDigits = '۰۱۲۳۴۵۶۷۸۹';
+  const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+  var normalized = input.trim();
+  for (var index = 0; index < 10; index++) {
+    normalized = normalized
+        .replaceAll(persianDigits[index], '$index')
+        .replaceAll(arabicDigits[index], '$index');
+  }
+  normalized = normalized.replaceAll('٫', '.').replaceAll('٬', '').replaceAll(',', '.');
+  return double.tryParse(normalized);
+}
+
 enum TrackedSubjectType {
   followUp,
   medicationReminder,
