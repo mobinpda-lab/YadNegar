@@ -49,6 +49,7 @@ void main() {
     expect(created!.description, isNull);
     await tester.tap(find.byKey(const Key('tracked-subject-new-root')));
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
     await tester.tap(find.byKey(const Key('tracked-subject-edit')));
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -56,6 +57,8 @@ void main() {
       '  خلاصه قرارداد و اقدام بعدی  ',
     );
     final saveEdit = find.byKey(const Key('tracked-subject-edit-confirm'));
+    await tester.drag(find.byType(ListView), const Offset(0, -600));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(saveEdit);
     await tester.tap(saveEdit);
     await tester.pumpAndSettle();
