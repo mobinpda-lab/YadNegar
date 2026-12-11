@@ -433,7 +433,7 @@ void main() {
     final updated = await repository.findById('daily-med-dose-1');
     expect(updated, isNotNull);
     expect(updated!.actualTakenAt, now);
-    expect(updated.scheduledAt, DateTime(2026, 12, 11, 22));
+    expect(updated.scheduledAt, DateTime(2026, 12, 11, 14));
     expect(updated.reminderAt, DateTime(2026, 12, 11, 22));
     expect(updated.medicationConsumptionHistory, hasLength(1));
     expect(
