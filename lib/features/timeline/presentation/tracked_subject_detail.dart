@@ -738,7 +738,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           ),
         ],
       ),
-      body: Column(
+      body: SingleChildScrollView(
+        key: const Key('tracked-subject-detail-scroll'),
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
@@ -888,8 +890,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                   ),
             ),
           ),
-          Expanded(child: _buildFollowUpList()),
+          _buildFollowUpList(),
         ],
+        ),
       ),
       floatingActionButton: Theme(
         // Keep the FAB surface flat without changing focus or splash feedback.
