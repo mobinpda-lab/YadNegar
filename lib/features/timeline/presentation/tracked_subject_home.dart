@@ -318,6 +318,17 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       dateTimeFormatter: widget.dateTimeFormatter,
     );
     if (saved != null && mounted) {
+      if (isMedication) {
+        try {
+          await widget.reminderScheduler?.cancel(subject.id);
+        } catch (_) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('یادآور قبلی لغو نشد؛ ممکن است اعلان تکراری باقی بماند.'),
+            ),
+          );
+        }
+      }
       try {
         if (saved.reminderAt == null) {
           await widget.reminderScheduler?.cancel(saved.id);
