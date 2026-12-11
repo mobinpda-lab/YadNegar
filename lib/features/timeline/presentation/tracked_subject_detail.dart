@@ -156,6 +156,26 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     }
   }
 
+  Future<bool> _setSubjectMedicationReminder(DateTime? reminderAt) async {
+    if (_subject.rootSubjectType != TrackedSubjectType.medicationReminder) {
+      return true;
+    }
+    try {
+      final updatedSubject = await widget.editTimelineItem.update(
+        id: _subject.id,
+        text: _subject.text,
+        replaceReminderAt: true,
+        reminderAt: reminderAt,
+        replaceReminderRecurrence: true,
+        reminderRecurrence: TimelineReminderRecurrence.none,
+      );
+      if (mounted) setState(() => _subject = updatedSubject);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> _addFollowUp() async {
     final rootType = _subject.rootSubjectType ?? TrackedSubjectType.followUp;
     final isMedicationSubject = rootType == TrackedSubjectType.medicationReminder;
