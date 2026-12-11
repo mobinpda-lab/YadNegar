@@ -59,6 +59,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('tracked-subject-edit-medication-custom-unit')), 'قطره');
 
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
     final save = find.byKey(const Key('tracked-subject-edit-confirm'));
     await tester.ensureVisible(save);
     await tester.tap(save);
@@ -104,7 +106,7 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-edit-occurrence-date')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-edit-occurrence-time')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-edit-next-action')), findsNothing);
-    expect(find.byKey(const Key('tracked-subject-edit-reminder')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-edit-reminder')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
