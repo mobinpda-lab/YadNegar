@@ -824,6 +824,7 @@ void main() {
     expect(find.byKey(const Key('add-entry-choice-followUp')), findsNothing);
     expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/yadnegar_direct_follow_up_add.png'));
   });
 
   testWidgets('render follow-up editor form and paired Jalali date/time controls', (tester) async {

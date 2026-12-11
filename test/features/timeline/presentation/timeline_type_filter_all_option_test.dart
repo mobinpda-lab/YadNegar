@@ -15,7 +15,12 @@ class _MemoryTimelineRepository implements TimelineRepository {
   @override
   Future<bool> deleteById(String id) async => false;
   @override
-  Future<TimelineItem?> findById(String id) async => items.where((item) => item.id == id).firstOrNull;
+  Future<TimelineItem?> findById(String id) async {
+    for (final item in items) {
+      if (item.id == id) return item;
+    }
+    return null;
+  }
   @override
   Future<List<TimelineItem>> listNewestFirst() async => List.of(items);
   @override
