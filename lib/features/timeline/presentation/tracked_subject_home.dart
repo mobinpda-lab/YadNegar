@@ -363,36 +363,44 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       );
       return;
     }
+    TimelineItem? updated;
     try {
-      final updated = await recorder.call(
+      updated = await recorder.call(
         reminder: medicationEntry,
         actualTakenAt: widget.clock(),
-      );
-      var warning = false;
-      final scheduler = widget.reminderScheduler;
-      if (updated.reminderAt == null) {
-        await scheduler?.cancel(updated.id);
-      } else if (scheduler == null) {
-        warning = true;
-      } else {
-        final result = await scheduler.schedule(updated);
-        warning = result != TimelineReminderScheduleResult.scheduled;
-      }
-      await _reload();
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(warning
-              ? 'مصرف ثبت شد؛ اما همگام‌سازی یادآور نیاز به بررسی دارد.'
-              : 'مصرف دارو ثبت شد.'),
-        ),
       );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('ثبت مصرف دارو انجام نشد.')),
       );
+      return;
     }
+
+    var reminderSynced = true;
+    try {
+      final scheduler = widget.reminderScheduler;
+      if (updated.reminderAt == null) {
+        await scheduler?.cancel(updated.id);
+      } else if (scheduler == null) {
+        reminderSynced = false;
+      } else {
+        final result = await scheduler.schedule(updated);
+        reminderSynced = result == TimelineReminderScheduleResult.scheduled;
+      }
+    } catch (_) {
+      reminderSynced = false;
+    }
+
+    await _reload();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(reminderSynced
+            ? 'مصرف دارو ثبت شد.'
+            : 'مصرف ثبت شد؛ اما همگام‌سازی یادآور انجام نشد.'),
+      ),
+    );
   }
 
   Future<void> _openSubject(TimelineItem subject) async {
