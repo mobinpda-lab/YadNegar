@@ -62,9 +62,9 @@ void main() {
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
     final save = find.byKey(const Key('tracked-subject-edit-confirm'));
-    await tester.drag(find.byType(ListView), const Offset(0, -600));
+    await tester.drag(find.byKey(const Key('tracked-subject-edit-scroll')), const Offset(0, -600));
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(ListView), const Offset(0, -600));
+    await tester.drag(find.byKey(const Key('tracked-subject-edit-scroll')), const Offset(0, -600));
     await tester.pumpAndSettle();
     await tester.ensureVisible(save);
     await tester.tap(save);
