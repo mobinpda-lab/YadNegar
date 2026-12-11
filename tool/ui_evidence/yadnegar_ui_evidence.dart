@@ -591,11 +591,90 @@ void main() {
     expect(find.text('خط زمانی موضوع'), findsOneWidget);
     expect(find.text('نسخه اصلاح‌شده دریافت شد'), findsOneWidget);
     expect(find.text('پیش‌نویس اولیه برای بررسی ارسال شد'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-subject-subject-detail-f2')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-elapsed-subject-detail-f2')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-date-subject-detail-f2')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-time-subject-detail-f2')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-time-capsule-subject-detail-f2')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-text-subject-detail-f2')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-medication-subject-detail-f2')), findsNothing);
 
     _expectNoFocusedControl('Subject detail');
     await expectLater(
       find.byType(Scaffold),
       matchesGoldenFile('goldens/yadnegar_subject_detail.png'),
+    );
+  });
+
+  testWidgets('render Full medication detail with history in the subject card', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final scheduledAt = DateTime(2026, 8, 28, 10);
+    final actualTakenAt = DateTime(2026, 8, 28, 10, 30);
+    final nextDueAt = DateTime(2026, 8, 28, 18, 30);
+    final subject = TimelineItem(
+      id: 'medication-detail-evidence',
+      type: TimelineItemType.activity,
+      text: 'داروی روزانه نمونه',
+      createdAt: DateTime(2026, 8, 20, 8),
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی نمونه',
+      medicationAmount: 2,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+    );
+    final dose = TimelineItem(
+      id: 'medication-entry-evidence',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: actualTakenAt,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      reminderAt: nextDueAt,
+      medicationName: 'داروی نمونه',
+      medicationAmount: 2,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+      scheduledAt: scheduledAt,
+      actualTakenAt: actualTakenAt,
+      medicationConsumptionHistory: <MedicationConsumptionRecord>[
+        MedicationConsumptionRecord(
+          id: 'dose-evidence',
+          scheduledAt: scheduledAt,
+          actualTakenAt: actualTakenAt,
+          medicationName: 'داروی نمونه',
+          medicationAmount: 2,
+          medicationUnit: 'قرص',
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(buildDetailEvidenceApp(
+      theme: YadNegarTheme.light(),
+      subject: subject,
+      followUps: [dose],
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tracked-subject-medication-last-taken')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-medication-next-due')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-medication-history-dose-evidence')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-reminder-value')), findsOneWidget);
+    expect(find.text('مصرف کردم'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-medication-medication-entry-evidence')), findsNothing);
+    expect(find.text('داروی نمونه'), findsWidgets);
+    expect(tester.takeException(), isNull);
+
+    _expectNoFocusedControl('Medication subject detail');
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/yadnegar_medication_subject_detail.png'),
     );
   });
 
