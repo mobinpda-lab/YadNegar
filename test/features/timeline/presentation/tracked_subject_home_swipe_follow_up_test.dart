@@ -5,6 +5,7 @@ import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
 import 'package:yadnegar/features/timeline/application/load_tracked_subjects.dart';
 import 'package:yadnegar/features/timeline/application/quick_capture.dart';
+import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
@@ -84,9 +85,100 @@ void main() {
     expect(find.byKey(const Key('follow-up-editor-subject')), findsOneWidget);
     expect(find.text('کار پروژه'), findsWidgets);
   });
+
+  testWidgets('medication Home swipe records on the existing reminder without creating another', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final now = DateTime(2026, 12, 11, 14);
+    final root = TimelineItem(
+      id: 'med-root',
+      type: TimelineItemType.activity,
+      text: 'داروی روزانه',
+      createdAt: DateTime(2026, 12, 10, 8),
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+    final reminder = TimelineItem(
+      id: 'med-entry',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: DateTime(2026, 12, 11, 8),
+      reminderAt: null,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      scheduledAt: DateTime(2026, 12, 11, 8),
+      actualTakenAt: DateTime(2026, 12, 11, 8, 15),
+    );
+    final repository = _MemoryTimelineRepository(<TimelineItem>[root, reminder]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'unused-root',
+            ),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'duplicate-med-entry',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            recordMedicationConsumption: RecordMedicationConsumption(repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final swipe = find.byKey(const Key('tracked-subject-swipe-med-root'));
+    expect(swipe, findsOneWidget);
+    final dismissible = tester.widget<Dismissible>(swipe);
+    final background = dismissible.background! as Container;
+    final backgroundRow = background.child! as Row;
+    expect(backgroundRow.children.whereType<Text>().single.data, 'ثبت مصرف دارو');
+
+    await tester.drag(swipe, const Offset(-320, 0));
+    await tester.pumpAndSettle();
+
+    final updated = await repository.findById('med-entry');
+    expect(updated, isNotNull);
+    expect(updated!.actualTakenAt, now);
+    expect(updated.scheduledAt, now.add(const Duration(hours: 8)));
+    expect(updated.reminderAt, isNull);
+    expect(updated.medicationConsumptionHistory, hasLength(1));
+    expect(await repository.findById('duplicate-med-entry'), isNull);
+    expect(
+      repository.items.where(
+        (item) => item.parentId == root.id && item.isMedicationConsumptionReminder,
+      ),
+      hasLength(1),
+    );
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.text('مصرف دارو ثبت شد.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
 
-class _MemoryTimelineRepository implements TimelineRepository {
+class _MemoryTimelineRepository implements TimelineRepository, AtomicTimelineItemRepository {
   _MemoryTimelineRepository(this.items);
 
   final List<TimelineItem> items;
@@ -111,6 +203,18 @@ class _MemoryTimelineRepository implements TimelineRepository {
     final result = List<TimelineItem>.of(items)
       ..sort((left, right) => right.timelineAt.compareTo(left.timelineAt));
     return result;
+  }
+
+  @override
+  Future<TimelineItem?> updateById(
+    String id,
+    TimelineItem Function(TimelineItem current) update,
+  ) async {
+    final index = items.indexWhere((candidate) => candidate.id == id);
+    if (index < 0) return null;
+    final updated = update(items[index]);
+    items[index] = updated;
+    return updated;
   }
 
   @override
