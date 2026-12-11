@@ -7,6 +7,7 @@ import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
 import 'package:yadnegar/features/timeline/presentation/category_selection_field.dart';
+import 'package:yadnegar/features/timeline/presentation/tag_selection_field.dart';
 import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers.dart';
 
@@ -33,6 +34,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
   late final TextEditingController _descriptionController;
   late String? _projectId;
   late String? _categoryId;
+  late List<String> _tagIds;
   late DateTime? _nextActionAt;
   late DateTime? _reminderAt;
   late TimelineReminderRecurrence _reminderRecurrence;
@@ -61,6 +63,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     );
     _projectId = widget.subject.projectId;
     _categoryId = widget.subject.categoryId;
+    _tagIds = List<String>.of(widget.subject.tagIds);
     _nextActionAt = widget.subject.nextActionAt;
     _reminderAt = widget.subject.reminderAt;
     _reminderRecurrence = widget.subject.reminderRecurrence;
@@ -236,6 +239,8 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
         projectId: _projectId,
         replaceCategoryId: widget.manageTaxonomy != null,
         categoryId: _categoryId,
+        replaceTagIds: widget.manageTaxonomy != null,
+        tagIds: _tagIds,
         replaceNextActionAt: true,
         nextActionAt: _nextActionAt,
         replaceReminderAt: true,
@@ -447,6 +452,14 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                 manageTaxonomy: widget.manageTaxonomy!,
                 value: _categoryId,
                 onChanged: (value) => setState(() => _categoryId = value),
+              ),
+            ],
+            if (widget.manageTaxonomy != null) ...[
+              const SizedBox(height: 12),
+              TagSelectionField(
+                manageTaxonomy: widget.manageTaxonomy!,
+                selectedIds: _tagIds,
+                onChanged: (value) => setState(() => _tagIds = value),
               ),
             ],
             if (_subjectType == TrackedSubjectType.followUp) ...[
