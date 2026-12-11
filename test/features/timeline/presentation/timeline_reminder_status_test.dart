@@ -55,7 +55,7 @@ void main() {
     expect(find.text('نمونه یادنگار'), findsOneWidget);
   });
 
-  testWidgets('daily reminder shows recurrence and local clock time', (tester) async {
+  testWidgets('daily reminder recurrence is not duplicated into Timeline row', (tester) async {
     await _pumpTimeline(
       tester,
       _item(
@@ -65,7 +65,8 @@ void main() {
       ),
     );
 
-    expect(find.text('یادآور: روزانه - ۱۰:۰۵'), findsOneWidget);
+    expect(find.textContaining('یادآور:'), findsNothing);
+    expect(find.text('نمونه یادنگار'), findsOneWidget);
   });
 
   testWidgets('weekly reminder shows Persian weekday and clock time', (tester) async {
