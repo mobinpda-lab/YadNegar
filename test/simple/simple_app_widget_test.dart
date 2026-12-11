@@ -258,6 +258,40 @@ void main() {
     expect(store.events.every((event) => event.entries.single.text == 'پیگیری'), isTrue);
   });
 
+  testWidgets('D-028 outlined cards wrap Home, History and Detail items', (tester) async {
+    final store = _MemorySimpleEventStore();
+    final event = await store.addEvent('موضوع کادردار');
+    await store.addEntry(
+      event.id,
+      SimpleEntryDraft(
+        text: 'پیگیری داخل کادر',
+        occurredAt: DateTime(2026, 12, 9, 9),
+      ),
+    );
+
+    await tester.pumpWidget(SimpleYadNegarApp(repository: store));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Card), findsOneWidget);
+    final theme = Theme.of(tester.element(find.byType(Card).first));
+    final cardShape = theme.cardTheme.shape! as RoundedRectangleBorder;
+    expect(cardShape.borderRadius, BorderRadius.circular(16));
+    expect(cardShape.side.width, 1);
+    expect(theme.cardTheme.margin, EdgeInsets.zero);
+
+    await tester.tap(find.text('موضوع کادردار'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Card), findsOneWidget);
+    expect(find.text('پیگیری داخل کادر'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تاریخچه'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Card), findsOneWidget);
+    expect(find.text('پیگیری داخل کادر'), findsOneWidget);
+  });
+
   testWidgets('Simple app creates an Event and its Entry', (tester) async {
     final store = _MemorySimpleEventStore();
 
