@@ -1656,3 +1656,14 @@ This is the newest operational checkpoint and supersedes stale next-action/statu
 - Exact implementation/test HEAD: 92b393a11a99021c8442c9798544a23da204cb7b. CI run 48777215277, UI Evidence run 48777215464 and Android Build run 48777215264 were IN PROGRESS at checkpoint. Do not call this verified until all three complete and the exact SHA is green.
 - Medication subject form currently identifies/persists the subject type; medication-specific dose/name/interval entry on the root subject itself is not yet implemented. Detail + routes to the existing medication follow-up editor, which contains medication fields. Review whether the owner intended additional medication setup fields at subject creation before expanding scope.
 - PR #339 remains OPEN / DRAFT / UNMERGED / hold. No merge/release.
+
+
+## D-032 medication subject form/detail completion — 2026-12-11
+
+- Medication subject creation now conditionally displays medication name, amount, unit and interval fields; validation rejects incomplete medication setup.
+- Existing QuickCapture persists these values on the root subject using the existing TimelineItem medication fields, including scheduledAt when available.
+- Medication subject detail now displays the saved medication setup summary. Detail + continues to route to the existing medication-consumption follow-up editor.
+- Added/updated widget and QuickCapture tests for both subject types, medication field persistence and invalid incomplete setup.
+- Latest source SHA at this checkpoint: 5f55b851e96ec70cb5c85920e682178e7b142165 (detail UI); related commits: 94b8a4dfe36f896c7411d034f58fa2f9ba842eb9, 85bc9a2c30815edb8032d45f620ecbf847af248d, 93240be7c9425d57a203a1a8a3c1e6d225abc622, cce8e180b7bfd8b151a6ef9791d3b5cbac4da241, 446a42c1f43dc6c245fe825dafad9946e347dbe8, ed7bfe9fb3022776e0c304e8c804c02259cd1915.
+- The latest six GitHub check runs for SHA ed7bfe9fb3022776e0c304e8c804c02259cd1915 were QUEUED at the last check; prior UI Evidence run for earlier SHA 92b393a11a99021c8442c9798544a23da204cb7b failed. Do not mark verified until new exact-SHA checks finish green.
+- PR #339 remains OPEN / DRAFT / UNMERGED / hold.
