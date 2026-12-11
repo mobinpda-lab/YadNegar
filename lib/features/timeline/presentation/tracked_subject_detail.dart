@@ -818,7 +818,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                               const Text('سوابق مصرف'),
                               ...medicationHistory.map(
                                 (record) => Text(
-                                  '${widget.dateTimeFormatter.formatDateTime(record.actualTakenAt)} • ${record.medicationAmount == null ? '' : '${record.medicationAmount} '}${record.medicationUnit ?? ''}',
+                                  '${record.scheduledAt == null ? 'برنامه: زمان ثبت نشده' : 'برنامه: ${widget.dateTimeFormatter.formatDateTime(record.scheduledAt!)}'} • مصرف واقعی: ${widget.dateTimeFormatter.formatDateTime(record.actualTakenAt)} • ${record.medicationAmount == null ? '' : '${record.medicationAmount} '}${record.medicationUnit ?? ''}',
                                   key: Key(
                                     'tracked-subject-medication-history-${record.id}',
                                   ),
