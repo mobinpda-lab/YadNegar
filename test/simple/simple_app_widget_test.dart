@@ -525,10 +525,24 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('ویرایش پیگیری'), findsOneWidget);
-    expect(find.text('۱۴۰۵/۰۹/۱۸'), findsOneWidget);
-    expect(find.text('۰۹:۱۵'), findsOneWidget);
-    expect(find.byIcon(Icons.calendar_month_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.access_time), findsOneWidget);
+    final dateButton = find.ancestor(
+      of: find.byIcon(Icons.calendar_month_outlined),
+      matching: find.byType(OutlinedButton),
+    );
+    final timeButton = find.ancestor(
+      of: find.byIcon(Icons.access_time),
+      matching: find.byType(OutlinedButton),
+    );
+    expect(dateButton, findsOneWidget);
+    expect(timeButton, findsOneWidget);
+    expect(
+      find.descendant(of: dateButton, matching: find.text('۱۴۰۵/۰۹/۱۸')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: timeButton, matching: find.text('۰۹:۱۵')),
+      findsOneWidget,
+    );
     expect(find.text('Iran Standard Time'), findsNothing);
   });
   testWidgets('topic row shows two follow-up lines and time pill opens the shared editor', (tester) async {
