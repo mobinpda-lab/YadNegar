@@ -406,6 +406,8 @@ void main() {
     await tester.pumpAndSettle();
 
     final saveButton = find.byKey(const Key('tracked-subject-edit-confirm'));
+    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(saveButton);
     await tester.tap(saveButton);
     await tester.pumpAndSettle();
