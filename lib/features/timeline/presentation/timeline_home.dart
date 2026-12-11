@@ -125,16 +125,15 @@ class _TimelineHomeState extends State<TimelineHome> {
   bool _isLoading = true;
   String? _errorMessage;
   String _query = '';
-  TimelineItemType? _filterType;
   DateTime? _dateStart;
   DateTime? _dateEndExclusive;
   int _loadGeneration = 0;
 
-  bool get _hasSearchQueryOrType => _query.trim().isNotEmpty || _filterType != null;
+  bool get _hasSearchQuery => _query.trim().isNotEmpty;
 
   bool get _hasDateRange => _dateStart != null && _dateEndExclusive != null;
 
-  bool get _hasActiveSearch => _hasSearchQueryOrType || _hasDateRange;
+  bool get _hasActiveSearch => _hasSearchQuery || _hasDateRange;
 
   DateTimeRange? get _selectedDateRange {
     if (!_hasDateRange) {
@@ -192,10 +191,9 @@ class _TimelineHomeState extends State<TimelineHome> {
           end: _dateEndExclusive,
         );
 
-        if (_hasSearchQueryOrType && searchTimeline != null) {
+        if (_hasSearchQuery && searchTimeline != null) {
           final searchItems = await searchTimeline.search(
             query: _query,
-            type: _filterType,
           );
           final dateIds = dateItems.map((item) => item.id).toSet();
           items = List<TimelineItem>.unmodifiable(
@@ -205,7 +203,7 @@ class _TimelineHomeState extends State<TimelineHome> {
           items = dateItems;
         }
       } else if (searchTimeline != null) {
-        items = await searchTimeline.search(query: _query, type: _filterType);
+        items = await searchTimeline.search(query: _query);
       } else {
         items = await widget.loadTimeline.load();
       }
@@ -233,11 +231,6 @@ class _TimelineHomeState extends State<TimelineHome> {
 
   void _onSearchChanged(String value) {
     _query = value;
-    _reload();
-  }
-
-  void _onTypeFilterChanged(TimelineItemType? type) {
-    _filterType = type;
     _reload();
   }
 
@@ -354,7 +347,6 @@ class _TimelineHomeState extends State<TimelineHome> {
   void _clearSearch() {
     _searchController.clear();
     _query = '';
-    _filterType = null;
     _dateStart = null;
     _dateEndExclusive = null;
     _reload();
@@ -996,11 +988,8 @@ class _TimelineHomeState extends State<TimelineHome> {
         for (final entry in _subjectsById.entries) entry.key: entry.value.text,
       },
       searchController: widget.searchTimeline == null ? null : _searchController,
-      selectedFilterType: _filterType,
       hasActiveSearch: _hasActiveSearch,
       onSearchChanged: widget.searchTimeline == null ? null : _onSearchChanged,
-      onTypeFilterChanged:
-          widget.searchTimeline == null ? null : _onTypeFilterChanged,
       onClearSearch: _hasActiveSearch ? _clearSearch : null,
       dateRangeLabel: _dateRangeLabel,
       onDateRangeTap:
