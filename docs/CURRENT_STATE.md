@@ -1553,3 +1553,15 @@ This section supersedes prior status snapshots for the current candidate. Earlie
 - Next action: inspect picker/formatter dependencies and Android manifest merging, then implement the flavor/entry point and minimal Event/Entry vertical slice. Extend CI to build and verify both APKs and test side-by-side installation.
 - PR #339 remains OPEN / DRAFT / UNMERGED; current canonical HEAD at this audit is `616a7f5ab50d0bc2108c8a25f9482759b4cd44be`. No merge, tag or release.
 - Status: scope and architecture direction APPROVED; implementation PARTIAL / NOT VERIFIED; A-27 PARTIAL. Entry blank-text fallback, immediate sheet dismissal, bidirectional swipe-to-add, and no-timezone-label criteria are implemented with widget tests; exact-SHA CI and visual review remain pending.
+
+
+## YadNegar Simple — durable exact-head audit — 2026-12-11
+
+- Dedicated continuation contract: `docs/AI_HANDOFF_YADNEGAR_SIMPLE_FA.md`; product scope and owner decisions remain in Issue #562 and D-026/D-027.
+- Source/test HEAD audited: `ebc57a9e95b31acd94110fafe093c512730ed5a8`. Quality run `48678051420` FAILED: 335 passed / 1 failed. The failure is a duplicate global date finder in `test/simple/simple_app_widget_test.dart:528`; two widgets display `۱۴۰۵/۰۹/۱۸` (history row and edit form), while the test expects one. Scope the finder to the edit form; preserve date/time assertions.
+- UI Evidence `48678051259`: SUCCESS. Android Build `48678051258`: SUCCESS, all five jobs; emulator side-by-side install, Simple data isolation, smoke/recovery and candidate verification passed.
+- Current exact-head Simple APK candidate SHA-256: `104ab451cd8edf54ae0d16e98682062fa7f64bcf81ec676d0d11b23a19dbd824`; full app candidate SHA-256: `e183f273f651b3f03cdb82fae937522768cf670f17ac33dbc231b0fd9430b24f`. Both release-mode candidates remain debug-key signed; production signing blocked (Issue #185).
+- Physical-device acceptance, hands-on backup/restore, full TimeJot visual/accessibility review, owner UX acceptance, Required Checks administration (Issue #19), and DEF-014 branch provenance audit remain open.
+- Simple acceptance key is `YS-01` in the unified matrix to avoid colliding with the existing deferred A-27 Android Calendar gate.
+- PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`. No merge, tag, GitHub Release or public publication.
+- This checkpoint is a documentation-only descendant of the source/test SHA above; any source/test change requires fresh exact-head CI, UI and Android evidence.
