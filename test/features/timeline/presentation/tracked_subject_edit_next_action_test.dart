@@ -34,7 +34,9 @@ void main() {
     await tester.pump();
     expect(find.text('زمانی تعیین نشده است'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('tracked-subject-edit-confirm')));
+    final save = find.byKey(const Key('tracked-subject-edit-confirm'));
+    await tester.ensureVisible(save);
+    await tester.tap(save);
     await tester.pumpAndSettle();
 
     expect(repository.item.nextActionAt, isNull);
