@@ -38,9 +38,7 @@ void main() {
       find.text('۱۴۰۵/۰۶/۰۶'),
       findsOneWidget,
     );
-    expect(find.text('۰۹:۳۰'), findsOneWidget;
-
-    );
+    expect(find.text('۰۹:۳۰'), findsOneWidget);
 
     expect(
       find.byKey(const Key('timeline-date-note-1')),
@@ -50,8 +48,6 @@ void main() {
       find.text('۱۴۰۵/۰۶/۰۴'),
       findsOneWidget,
     );
-    expect(find.text('۰۷:۰۵'), findsOneWidget;
-
-    );
+    expect(find.text('۰۷:۰۵'), findsOneWidget);
   });
 }
