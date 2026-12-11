@@ -306,6 +306,21 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   Future<void> _addFollowUpFromHome(TimelineItem subject) async {
     final rootType = subject.rootSubjectType ?? TrackedSubjectType.followUp;
     final isMedication = rootType == TrackedSubjectType.medicationReminder;
+    if (isMedication) {
+      final medicationEntries = (_followUps[subject.id] ?? const <TimelineItem>[])
+          .where((item) => item.isMedicationConsumptionReminder)
+          .toList(growable: false);
+      if (medicationEntries.length == 1) {
+        await _recordMedicationConsumptionFromHome(medicationEntries.single);
+        return;
+      }
+      if (medicationEntries.length > 1) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('چند یادآور دارو برای این موضوع وجود دارد؛ برای جلوگیری از ثبت تکراری، ابتدا جزئیات موضوع را بررسی کنید.')),
+        );
+        return;
+      }
+    }
     final saved = await showFollowUpEditorSheet(
       context,
       subject: subject,
@@ -337,6 +352,46 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         }
       }
       await _reload();
+    }
+  }
+
+  Future<void> _recordMedicationConsumptionFromHome(TimelineItem medicationEntry) async {
+    final recorder = widget.recordMedicationConsumption;
+    if (recorder == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('ثبت مصرف دارو در دسترس نیست.')),
+      );
+      return;
+    }
+    try {
+      final updated = await recorder.call(
+        reminder: medicationEntry,
+        actualTakenAt: widget.clock(),
+      );
+      var warning = false;
+      final scheduler = widget.reminderScheduler;
+      if (updated.reminderAt == null) {
+        await scheduler?.cancel(updated.id);
+      } else if (scheduler == null) {
+        warning = true;
+      } else {
+        final result = await scheduler.schedule(updated);
+        warning = result != TimelineReminderScheduleResult.scheduled;
+      }
+      await _reload();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(warning
+              ? 'مصرف ثبت شد؛ اما همگام‌سازی یادآور نیاز به بررسی دارد.'
+              : 'مصرف دارو ثبت شد.'),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('ثبت مصرف دارو انجام نشد.')),
+      );
     }
   }
 
