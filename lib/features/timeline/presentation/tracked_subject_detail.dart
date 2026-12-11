@@ -18,8 +18,6 @@ import 'package:yadnegar/features/timeline/presentation/tracked_subject_pdf_scop
 
 typedef TrackedSubjectDetailClock = DateTime Function();
 
-enum _AddEntryChoice { note, followUp, reminder, medicationReminder, call, event, idea }
-
 class TrackedSubjectDetail extends StatefulWidget {
   const TrackedSubjectDetail({
     super.key,
@@ -159,70 +157,18 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   }
 
   Future<void> _addFollowUp() async {
-    final choice = await showModalBottomSheet<_AddEntryChoice>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(sheetContext).size.height * 0.78,
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(20, 4, 20, 12),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(
-                      'چه چیزی می‌خواهید اضافه کنید؟',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                ),
-                _entryChoiceTile(sheetContext, _AddEntryChoice.note, 'یادداشت', Icons.note_add_outlined),
-                _entryChoiceTile(sheetContext, _AddEntryChoice.followUp, 'پیگیری', Icons.history_toggle_off_outlined),
-                _entryChoiceTile(sheetContext, _AddEntryChoice.reminder, 'یادآور', Icons.notifications_active_outlined),
-                _entryChoiceTile(sheetContext, _AddEntryChoice.medicationReminder, 'یادآور دارو', Icons.medication_outlined),
-                _entryChoiceTile(sheetContext, _AddEntryChoice.call, 'تماس', Icons.call_outlined),
-                _entryChoiceTile(sheetContext, _AddEntryChoice.event, 'رویداد / جلسه', Icons.event_outlined),
-                _entryChoiceTile(sheetContext, _AddEntryChoice.idea, 'ایده', Icons.lightbulb_outline),
-                const SizedBox(height: 8),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-    if (choice == null || !mounted) return;
-    final type = switch (choice) {
-      _AddEntryChoice.note => TimelineItemType.note,
-      _AddEntryChoice.followUp ||
-      _AddEntryChoice.reminder ||
-      _AddEntryChoice.medicationReminder => TimelineItemType.activity,
-      _AddEntryChoice.call => TimelineItemType.call,
-      _AddEntryChoice.event => TimelineItemType.event,
-      _AddEntryChoice.idea => TimelineItemType.idea,
-    };
-    final reminderKind = switch (choice) {
-      _AddEntryChoice.reminder => TimelineReminderKind.general,
-      _AddEntryChoice.medicationReminder =>
-        TimelineReminderKind.medicationConsumption,
-      _ => TimelineReminderKind.standard,
-    };
+    final isMedicationSubject =
+        _subject.reminderKind == TimelineReminderKind.medicationConsumption;
     final saved = await showFollowUpEditorSheet(
       context,
       subject: _subject,
       addFollowUp: widget.addFollowUp,
       editTimelineItem: widget.editTimelineItem,
-      initialType: type,
-      initialReminderKind: reminderKind,
-      initialReminderAt: choice == _AddEntryChoice.reminder ||
-              choice == _AddEntryChoice.medicationReminder
-          ? widget.clock()
-          : null,
+      initialType: TimelineItemType.activity,
+      initialReminderKind: isMedicationSubject
+          ? TimelineReminderKind.medicationConsumption
+          : TimelineReminderKind.standard,
+      initialReminderAt: isMedicationSubject ? widget.clock() : null,
       clock: widget.clock,
       dateTimeFormatter: widget.dateTimeFormatter,
     );
@@ -230,21 +176,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       await _syncReminder(saved);
       await _reload();
     }
-  }
-
-  Widget _entryChoiceTile(
-    BuildContext sheetContext,
-    _AddEntryChoice choice,
-    String title,
-    IconData icon,
-  ) {
-    return ListTile(
-      key: Key('add-entry-choice-${choice.name}'),
-      leading: Icon(icon),
-      title: Text(title),
-      trailing: const Icon(Icons.chevron_left),
-      onTap: () => Navigator.of(sheetContext).pop(choice),
-    );
   }
 
   Future<void> _editSubject() async {
