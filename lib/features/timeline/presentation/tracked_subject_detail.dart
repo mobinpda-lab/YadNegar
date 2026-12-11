@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
@@ -17,6 +18,17 @@ import 'package:yadnegar/features/timeline/presentation/tracked_subject_pdf_acti
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_pdf_scope.dart';
 
 typedef TrackedSubjectDetailClock = DateTime Function();
+
+
+class _TimelineEntrySelection {
+  const _TimelineEntrySelection({
+    required this.type,
+    this.reminderKind = TimelineReminderKind.standard,
+  });
+
+  final TimelineItemType type;
+  final TimelineReminderKind reminderKind;
+}
 
 class TrackedSubjectDetail extends StatefulWidget {
   const TrackedSubjectDetail({
@@ -176,6 +188,32 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     }
   }
 
+
+  Widget _entryTypeChoice(
+    BuildContext sheetContext,
+    String title,
+    IconData icon,
+    _TimelineEntrySelection selection,
+  ) {
+    final key = switch (selection.reminderKind) {
+      TimelineReminderKind.general => 'general-reminder',
+      TimelineReminderKind.medicationConsumption => 'medication-reminder',
+      TimelineReminderKind.standard => switch (selection.type) {
+          TimelineItemType.activity => 'follow-up',
+          TimelineItemType.note => 'note',
+          TimelineItemType.call => 'call',
+          TimelineItemType.event => 'event',
+          TimelineItemType.idea => 'idea',
+        },
+    };
+    return ListTile(
+      key: Key('timeline-entry-choice-$key'),
+      leading: Icon(icon),
+      title: Text(title),
+      onTap: () => Navigator.of(sheetContext).pop(selection),
+    );
+  }
+
   Future<void> _addFollowUp() async {
     final rootType = _subject.rootSubjectType ?? TrackedSubjectType.followUp;
     final isMedicationSubject = rootType == TrackedSubjectType.medicationReminder;
@@ -194,18 +232,58 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         return;
       }
     }
+    final selection = await showModalBottomSheet<_TimelineEntrySelection>(
+      context: context,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('نوع ثبت را انتخاب کنید', style: Theme.of(sheetContext).textTheme.titleMedium),
+              const SizedBox(height: 8),
+              _entryTypeChoice(sheetContext, 'پیگیری', Icons.checklist_outlined,
+                  const _TimelineEntrySelection(type: TimelineItemType.activity)),
+              _entryTypeChoice(sheetContext, 'یادداشت', Icons.notes_outlined,
+                  const _TimelineEntrySelection(type: TimelineItemType.note)),
+              _entryTypeChoice(sheetContext, 'یادآور', Icons.notifications_active_outlined,
+                  const _TimelineEntrySelection(type: TimelineItemType.activity, reminderKind: TimelineReminderKind.general)),
+              _entryTypeChoice(sheetContext, 'تماس', Icons.call_outlined,
+                  const _TimelineEntrySelection(type: TimelineItemType.call)),
+              _entryTypeChoice(sheetContext, 'رویداد یا جلسه', Icons.event_outlined,
+                  const _TimelineEntrySelection(type: TimelineItemType.event)),
+              _entryTypeChoice(sheetContext, 'ایده', Icons.lightbulb_outline,
+                  const _TimelineEntrySelection(type: TimelineItemType.idea)),
+              if (rootType == TrackedSubjectType.medicationReminder)
+                _entryTypeChoice(sheetContext, 'یادآور دارو', Icons.medication_outlined,
+                    const _TimelineEntrySelection(type: TimelineItemType.activity, reminderKind: TimelineReminderKind.medicationConsumption)),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (selection == null || !mounted) return;
+    final isMedicationEntry =
+        selection.reminderKind == TimelineReminderKind.medicationConsumption;
+    final isGeneralReminder =
+        selection.reminderKind == TimelineReminderKind.general;
     final saved = await showFollowUpEditorSheet(
       context,
       subject: _subject,
       addFollowUp: widget.addFollowUp,
       editTimelineItem: widget.editTimelineItem,
-      initialType: rootType.defaultEntryType,
-      initialReminderKind: rootType.defaultReminderKind,
-      initialReminderAt: isMedicationSubject || rootType == TrackedSubjectType.reminder
-          ? _subject.reminderAt
+      initialType: selection.type,
+      initialReminderKind: selection.reminderKind,
+      initialReminderAt: isMedicationEntry || isGeneralReminder
+          ? widget.clock()
           : null,
-      initialScheduledAt: isMedicationSubject
-          ? _subject.medicationNextDueAt ?? _subject.medicationDueAfter(widget.clock()) ?? widget.clock()
+      initialScheduledAt: isMedicationEntry
+          ? _subject.medicationNextDueAt ??
+              _subject.medicationDueAfter(widget.clock()) ??
+              widget.clock()
           : null,
       clock: widget.clock,
       dateTimeFormatter: widget.dateTimeFormatter,
