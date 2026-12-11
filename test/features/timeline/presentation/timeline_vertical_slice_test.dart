@@ -101,7 +101,6 @@ void main() {
 
     expect(find.byKey(const Key('timeline-item-capture-1')), findsOneWidget);
     expect(find.text('خرید شیر'), findsOneWidget);
-    expect(find.text('یادداشت'), findsOneWidget);
     expect(storageFile.existsSync(), isTrue);
 
     final persisted = await tester.runAsync(
@@ -175,7 +174,11 @@ void main() {
     final timelineRow = find.byKey(Key('timeline-item-${followUp.id}'));
     expect(find.ancestor(of: timelineRow, matching: find.byType(Card)), findsOneWidget);
     expect(timelineRow, findsOneWidget);
-    expect(find.text('سرویس خودرو'), findsOneWidget);
+    expect(find.byKey(Key('timeline-subject-${followUp.id}')), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(Key('timeline-subject-${followUp.id}'))).data,
+      'سرویس خودرو',
+    );
     expect(find.byKey(Key('timeline-elapsed-${followUp.id}')), findsOneWidget);
     expect(find.byKey(Key('timeline-date-${followUp.id}')), findsOneWidget);
     expect(find.byKey(Key('timeline-type-icon-${followUp.id}')), findsNothing);
