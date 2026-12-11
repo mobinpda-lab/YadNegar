@@ -1721,3 +1721,20 @@ Filtering:
 Architecture audit required before coding: TimelineItem currently has TimelineItemType (note/event/call/idea/activity) and TimelineReminderKind (standard/medicationConsumption/general); neither should be casually repurposed as the seven-way root subject type. Inspect persisted root-vs-entry semantics and introduce/reuse a compatible explicit root subject type mapping without parallel repositories or destructive migration. Keep reminderAt, scheduledAt and actualTakenAt distinct. Preserve legacy records/history and map them safely.
 
 Implementation checklist: persist seven-way root subject type; set default پیگیری for new subjects; type-specific Edit fields/validation; type-specific detail and Add; medication fallback and consumption timeline; optional text across all types; subject filter beside Topics search; remove type/reminder filters from Timeline; retain Timeline date filter; tests for legacy mapping, all seven types, empty text, medication elapsed time, both tab filter placements, and no regressions. PR #339 remains OPEN/DRAFT/UNMERGED/hold.
+
+
+## Full app implementation progress — 2026-12-11
+
+- Scope: Full YadNegar only. The Simple app is outside this mission and its source was not changed.
+- Canonical branch: `canonical-development`; official PR: #339 → `main`.
+- Current audited PR head at this update: `fe4428e9bd21a2e4a3e5c3912ff8f712dc4d26e2`.
+- Root subject type is now a separate persisted semantic field with deterministic legacy mapping. Seven types: follow-up (default), medication reminder, note, reminder, contact, event/meeting, idea.
+- JSON storage schema advanced to v14 for medication schedule mode and daily clock-time list; existing schema migration, backup and restore paths were extended and regression tests added.
+- Home + creates a plain follow-up subject only. Type, description, category, tags, project, next action, reminder, occurrence and medication configuration are edited in the Full Edit flow.
+- Edit now includes the seven-type selector, conditional fields, category/project/tag configuration, medication amount/unit (including custom unit), fixed-interval or daily clock-time schedules, and contact/event occurrence date/time.
+- Detail/Home Add routes to the entry type appropriate to the root subject; blank follow-up text is exactly `پیگیری`, blank medication consumption text exactly `مصرف کردم`. Medication setup is inherited from the root subject rather than re-entered in every consumption entry.
+- Medication schedule, planned dose (`scheduledAt`), notification (`reminderAt`) and actual consumption (`actualTakenAt`) remain separate. Consumption advances the planned next dose and only reschedules notifications when notifications were enabled.
+- Timeline tab no longer filters by entry type or reminder presence; the date-range filter remains. Topics tab filters by root subject type, not child entry type.
+- Tests were updated to the new D-033/D-034 behavior and new coverage was added for root type mapping, migration/backup, custom Persian numeric input, medication daily scheduling, actual-consumption history, tag assignment and type-specific Add/Edit behavior.
+- **Verification status at this update:** CI, UI Evidence and Android Build for the current head are queued; no pass claim is made yet. Previous baseline at `1f122f842aea9ce256c6739d691cf8168c9ae3c1` had 334 passed / 5 failed Flutter tests, 18 passed / 2 failed UI evidence tests, and a successful Android build. Those old results do not validate this new head.
+- PR #339 remains OPEN / DRAFT / UNMERGED. No merge, tag, production signing or release has been performed. Next gate is to obtain current-head workflow results, fix all real failures, then verify backup/restore, device behavior and production signing before any release decision.
