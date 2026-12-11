@@ -621,7 +621,7 @@ void main() {
       medicationScheduleMode: MedicationScheduleMode.fixedInterval,
       scheduledAt: plannedAt,
       actualTakenAt: takenAt,
-      medicationConsumptionHistory: const [
+      medicationConsumptionHistory: [
         MedicationConsumptionRecord(
           id: 'med-history-edit-1',
           scheduledAt: plannedAt,
