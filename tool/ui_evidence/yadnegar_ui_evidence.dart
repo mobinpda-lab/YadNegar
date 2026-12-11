@@ -26,6 +26,7 @@ import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dar
 import 'package:yadnegar/features/timeline/presentation/project_management_sheet.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_backup_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
+import 'package:yadnegar/features/timeline/presentation/tracked_subject_edit_screen.dart';
 import 'package:yadnegar/features/timeline/presentation/follow_up_editor_sheet.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_screen.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_tools_hub.dart';
@@ -825,6 +826,47 @@ void main() {
     expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);
     expect(tester.takeException(), isNull);
     await expectLater(find.byType(Overlay), matchesGoldenFile('goldens/yadnegar_direct_follow_up_add.png'));
+  });
+
+  testWidgets('render Full subject Edit with conditional medication schedule settings', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final subject = TimelineItem(
+      id: 'edit-medication-evidence',
+      type: TimelineItemType.activity,
+      text: 'داروی روزانه',
+      createdAt: now,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی نمونه',
+      medicationAmount: 2,
+      medicationUnit: 'میلی‌لیتر',
+      medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+      medicationDailyTimesMinutes: const [480, 840, 1320],
+    );
+    final repository = _MemoryTimelineRepository([subject]);
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: YadNegarTheme.light(),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectEditScreen(
+            subject: subject,
+            editTimelineItem: EditTimelineItem(repository: repository),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-edit-type')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-medication')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-medication-schedule-mode')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-medication-add-time')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-next-action')), findsNothing);
+    await expectLater(find.byType(Overlay), matchesGoldenFile('goldens/yadnegar_subject_edit_medication.png'));
   });
 
   testWidgets('render follow-up editor form and paired Jalali date/time controls', (tester) async {
