@@ -59,7 +59,7 @@ void main() {
           reminderKind: TimelineReminderKind.general,
         ),
         (
-          title: 'یادآور دارو',
+          title: 'مصرف کردم',
           type: TimelineItemType.activity,
           reminderKind: TimelineReminderKind.medicationConsumption,
         ),
