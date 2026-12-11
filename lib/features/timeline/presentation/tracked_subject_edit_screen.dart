@@ -519,7 +519,9 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
             ],
             if (_subjectType == TrackedSubjectType.followUp ||
                 _subjectType == TrackedSubjectType.reminder ||
-                _subjectType == TrackedSubjectType.medicationReminder) ...[
+                _subjectType == TrackedSubjectType.medicationReminder ||
+                _subjectType == TrackedSubjectType.contact ||
+                _subjectType == TrackedSubjectType.eventMeeting) ...[
             const SizedBox(height: 16),
             Padding(
               key: const Key('tracked-subject-edit-reminder'),
