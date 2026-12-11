@@ -108,6 +108,35 @@ void main() {
     expect(updated.medicationConsumptionHistory.single.scheduledAt, scheduled);
   });
 
+  test('scheduled dose advances even when notification reminders are disabled', () async {
+    final repository = _MemoryTimelineRepository();
+    final scheduled = DateTime(2026, 9, 7, 8);
+    final taken = DateTime(2026, 9, 7, 9);
+    final reminder = TimelineItem(
+      id: 'med-no-notification',
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: scheduled,
+      reminderAt: null,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+      scheduledAt: scheduled,
+    );
+    repository.item = reminder;
+    final updated = await RecordMedicationConsumption(repository)(
+      reminder: reminder,
+      actualTakenAt: taken,
+    );
+    expect(updated.scheduledAt, DateTime(2026, 9, 7, 17));
+    expect(updated.reminderAt, isNull);
+    expect(updated.actualTakenAt, taken);
+    expect(updated.medicationConsumptionHistory.single.scheduledAt, scheduled);
+  });
+
   test('same consumption timestamp is idempotent', () async {
     final repository = _MemoryTimelineRepository();
     final scheduled = DateTime(2026, 9, 7, 8);

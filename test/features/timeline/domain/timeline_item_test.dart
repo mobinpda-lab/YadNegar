@@ -117,6 +117,19 @@ void main() {
       expect(TrackedSubjectType.idea.defaultEntryType, TimelineItemType.idea);
     });
 
+    test('does not treat a notification reminder as the scheduled medication dose', () {
+      final item = TimelineItem(
+        id: 'scheduled-vs-reminder',
+        type: TimelineItemType.activity,
+        text: 'دارو',
+        createdAt: DateTime(2026, 12, 11, 8),
+        reminderAt: DateTime(2026, 12, 11, 10),
+        medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+        medicationDailyTimesMinutes: const [480, 840, 1320],
+      );
+      expect(item.medicationNextDueAt, isNull);
+    });
+
     test('supports the initial shared timeline item types', () {
       expect(
         TimelineItemType.values,
