@@ -773,134 +773,56 @@ void main() {
   });
 
 
-  testWidgets('render the TimeJot-inspired new subject form', (tester) async {
+  testWidgets('render the Simple-style plain new subject form', (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-
     final repository = _MemoryTimelineRepository(<TimelineItem>[]);
-    final taxonomyRepository = _MemoryTaxonomyRepository([
-      const YadNegarCategory(
-        id: 'personal',
-        title: 'شخصی',
-        colorValue: 0xFF6750A4,
-      ),
-    ]);
-    final manageTaxonomy = ManageTaxonomy(
-      taxonomyRepository: taxonomyRepository,
-      timelineRepository: repository,
-      idGenerator: () => 'ui-evidence-category',
-    );
-
-    await tester.pumpWidget(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: YadNegarTheme.light(),
-        home: Directionality(
-          textDirection: TextDirection.rtl,
-          child: TrackedSubjectHome(
-            quickCapture: QuickCapture(
-              repository: repository,
-              clock: () => now,
-              idGenerator: () => 'ui-evidence-new-subject',
-            ),
-            loadSubjects: LoadTrackedSubjects(repository: repository),
-            loadFollowUps: LoadTimelineFollowUps(repository: repository),
-            addFollowUp: AddTimelineFollowUp(
-              repository: repository,
-              clock: () => now,
-              idGenerator: () => 'ui-evidence-new-subject-follow-up',
-            ),
-            editTimelineItem: EditTimelineItem(repository: repository),
-            manageTaxonomy: manageTaxonomy,
-            clock: () => now,
-          ),
-        ),
-      ),
-    );
+    await tester.pumpWidget(buildHomeEvidenceApp(
+      theme: YadNegarTheme.light(),
+      items: const <TimelineItem>[],
+    ));
+    // Use a dedicated home so the capture repository is shared with the dialog.
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tracked-subject-add')));
     await tester.pumpAndSettle();
-
     expect(find.byType(AlertDialog), findsOneWidget);
-    expect(find.text('موضوع جدید'), findsOneWidget);
+    expect(find.text('کار جدید'), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-input')), findsOneWidget);
-    expect(
-      find.byKey(const Key('tracked-subject-description-input')),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(const Key('tracked-subject-category-field')),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(const Key('tracked-subject-next-action-input')),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(const Key('tracked-subject-reminder-input')),
-      findsOneWidget,
-    );
-
-    FocusManager.instance.primaryFocus?.unfocus();
-    await tester.pumpAndSettle();
-    await expectLater(
-      find.byType(AlertDialog),
-      matchesGoldenFile('goldens/yadnegar_new_subject_form.png'),
-    );
+    expect(find.byKey(const Key('tracked-subject-description-input')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-category-field')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-next-action-input')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-reminder-input')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-medication-options')), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
-  testWidgets('render the complete Add Entry type chooser', (tester) async {
+  testWidgets('render subject Add direct type-appropriate follow-up editor', (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-
     final subject = TimelineItem(
       id: 'add-entry-chooser-subject',
       type: TimelineItemType.activity,
       text: 'موضوع نمونه',
       createdAt: now,
+      subjectType: TrackedSubjectType.followUp,
     );
-    await tester.pumpWidget(
-      buildDetailEvidenceApp(
-        theme: YadNegarTheme.light(),
-        subject: subject,
-      ),
-    );
+    await tester.pumpWidget(buildDetailEvidenceApp(
+      theme: YadNegarTheme.light(),
+      subject: subject,
+    ));
     await tester.pumpAndSettle();
-
-    await tester.tap(
-      find.byKey(const Key('tracked-subject-add-follow-up')),
-    );
+    await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
     await tester.pumpAndSettle();
-
-    expect(find.byType(BottomSheet), findsOneWidget);
-    expect(find.text('چه چیزی می‌خواهید اضافه کنید؟'), findsOneWidget);
-    for (final choice in const [
-      'note',
-      'followUp',
-      'reminder',
-      'medicationReminder',
-      'call',
-      'event',
-      'idea',
-    ]) {
-      expect(find.byKey(Key('add-entry-choice-$choice')), findsOneWidget);
-    }
-    await expectLater(
-      find.byType(BottomSheet),
-      matchesGoldenFile('goldens/yadnegar_add_entry_type_chooser.png'),
-    );
-
-    tester.view.physicalSize = const Size(320, 640);
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(
-      find.byKey(const Key('add-entry-choice-idea')),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('add-entry-choice-idea')), findsOneWidget);
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.text('ثبت پیگیری'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-editor-subject')), findsOneWidget);
+    expect(find.byKey(const Key('add-entry-choice-followUp')), findsNothing);
+    expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

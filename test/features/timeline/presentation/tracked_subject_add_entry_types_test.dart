@@ -56,252 +56,58 @@ class _RecordingReminderScheduler implements TimelineReminderScheduler {
 }
 
 void main() {
-  testWidgets(
-    'Add Entry persists each selected type and reopens it with the matching editor',
-    (tester) async {
-      tester.view.physicalSize = const Size(1080, 1920);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      final now = DateTime(2026, 12, 8, 20, 30);
-      final subject = TimelineItem(
-        id: 'subject-entry-types',
-        type: TimelineItemType.activity,
-        text: 'موضوع آزمایشی',
-        createdAt: now,
-      );
-      final repository = _MemoryTimelineRepository(subject);
-      final scheduler = _RecordingReminderScheduler();
-      var nextId = 0;
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Directionality(
-            textDirection: TextDirection.rtl,
-            child: TrackedSubjectDetail(
-              subject: subject,
-              loadFollowUps: LoadTimelineFollowUps(repository: repository),
-              addFollowUp: AddTimelineFollowUp(
-                repository: repository,
-                clock: () => now,
-                idGenerator: () => 'entry-${nextId++}',
-              ),
-              editTimelineItem: EditTimelineItem(repository: repository),
-              deleteTimelineItem: DeleteTimelineItem(repository: repository),
-              restoreTimelineItem: RestoreTimelineItem(repository: repository),
-              reminderScheduler: scheduler,
+  testWidgets('subject Add opens its type-appropriate editor without a generic chooser', (tester) async {
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final now = DateTime(2026, 12, 8, 20, 30);
+    final subject = TimelineItem(
+      id: 'subject-entry-types',
+      type: TimelineItemType.activity,
+      text: 'موضوع آزمایشی',
+      createdAt: now,
+      subjectType: TrackedSubjectType.followUp,
+    );
+    final repository = _MemoryTimelineRepository(subject);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectDetail(
+            subject: subject,
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
               clock: () => now,
+              idGenerator: () => 'entry-1',
             ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            deleteTimelineItem: DeleteTimelineItem(repository: repository),
+            restoreTimelineItem: RestoreTimelineItem(repository: repository),
+            clock: () => now,
           ),
         ),
-      );
-      await tester.pumpAndSettle();
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
+    await tester.pumpAndSettle();
 
-      const cases = <({
-        String choice,
-        String formTitle,
-        String dateLabel,
-        String timeLabel,
-        String defaultText,
-        TimelineItemType type,
-        TimelineReminderKind reminderKind,
-      })>[
-        (
-          choice: 'note',
-          formTitle: 'ثبت یادداشت',
-          dateLabel: 'تاریخ ثبت',
-          timeLabel: 'ساعت ثبت',
-          defaultText: 'یادداشت',
-          type: TimelineItemType.note,
-          reminderKind: TimelineReminderKind.standard,
-        ),
-        (
-          choice: 'followUp',
-          formTitle: 'ثبت پیگیری',
-          dateLabel: 'تاریخ پیگیری',
-          timeLabel: 'ساعت پیگیری',
-          defaultText: 'پیگیری',
-          type: TimelineItemType.activity,
-          reminderKind: TimelineReminderKind.standard,
-        ),
-        (
-          choice: 'reminder',
-          formTitle: 'ثبت یادآور',
-          dateLabel: 'تاریخ ثبت',
-          timeLabel: 'ساعت ثبت',
-          defaultText: 'یادآور',
-          type: TimelineItemType.activity,
-          reminderKind: TimelineReminderKind.general,
-        ),
-        (
-          choice: 'medicationReminder',
-          formTitle: 'ثبت یادآور دارو',
-          dateLabel: 'تاریخ ثبت',
-          timeLabel: 'ساعت ثبت',
-          defaultText: 'یادآور دارو',
-          type: TimelineItemType.activity,
-          reminderKind: TimelineReminderKind.medicationConsumption,
-        ),
-        (
-          choice: 'call',
-          formTitle: 'ثبت تماس',
-          dateLabel: 'تاریخ تماس',
-          timeLabel: 'ساعت تماس',
-          defaultText: 'تماس',
-          type: TimelineItemType.call,
-          reminderKind: TimelineReminderKind.standard,
-        ),
-        (
-          choice: 'event',
-          formTitle: 'ثبت رویداد / جلسه',
-          dateLabel: 'تاریخ رویداد',
-          timeLabel: 'ساعت رویداد',
-          defaultText: 'رویداد',
-          type: TimelineItemType.event,
-          reminderKind: TimelineReminderKind.standard,
-        ),
-        (
-          choice: 'idea',
-          formTitle: 'ثبت ایده',
-          dateLabel: 'تاریخ ثبت',
-          timeLabel: 'ساعت ثبت',
-          defaultText: 'ایده',
-          type: TimelineItemType.idea,
-          reminderKind: TimelineReminderKind.standard,
-        ),
-      ];
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.text('ثبت پیگیری'), findsOneWidget);
+    expect(find.byKey(const Key('add-entry-choice-note')), findsNothing);
+    expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);
 
-      for (final entryCase in cases) {
-        await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
-        await tester.pumpAndSettle();
-        await tester.tap(
-          find.byKey(Key('add-entry-choice-${entryCase.choice}')),
-        );
-        await tester.pumpAndSettle();
-
-        expect(find.text(entryCase.formTitle), findsOneWidget);
-        expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
-        expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
-        expect(find.text(entryCase.dateLabel), findsOneWidget);
-        expect(find.text(entryCase.timeLabel), findsOneWidget);
-
-        if (entryCase.choice == 'medicationReminder') {
-          await tester.enterText(
-            find.byKey(const Key('medication-name')),
-            'نمونه',
-          );
-          await tester.enterText(
-            find.byKey(const Key('medication-amount')),
-            '1',
-          );
-          await tester.enterText(
-            find.byKey(const Key('medication-unit')),
-            'قرص',
-          );
-          await tester.tap(find.byKey(const Key('medication-interval')));
-          await tester.pumpAndSettle();
-          await tester.tap(find.text('8 ساعت').last);
-          await tester.pumpAndSettle();
-        }
-
-        if (entryCase.choice == 'reminder') {
-          expect(find.text('ثبت یادآور'), findsOneWidget);
-          expect(find.byKey(const Key('follow-up-reminder-kind-field')), findsNothing);
-          expect(find.byKey(const Key('follow-up-status-field')), findsNothing);
-          expect(
-            find.textContaining('۱۴۰۵/۰۹/۱۷'),
-            findsWidgets,
-          );
-        }
-
-        await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
-        await tester.pumpAndSettle();
-
-        final saved = repository.items.values.singleWhere(
-          (item) =>
-              item.parentId == subject.id &&
-              item.text == entryCase.defaultText &&
-              item.type == entryCase.type &&
-              item.reminderKind == entryCase.reminderKind,
-        );
-        expect(saved.occurredAt, now);
-        expect(
-          saved.reminderAt,
-          entryCase.reminderKind == TimelineReminderKind.general ||
-                  entryCase.reminderKind ==
-                      TimelineReminderKind.medicationConsumption
-              ? now
-              : isNull,
-        );
-
-        await tester.tap(find.byKey(Key('follow-up-${saved.id}')));
-        await tester.pumpAndSettle();
-        expect(find.text('ویرایش ${entryCase.formTitle.substring(4)}'), findsOneWidget);
-        expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);
-
-        if (entryCase.choice == 'reminder') {
-          expect(find.byKey(const Key('follow-up-reminder-kind-field')), findsNothing);
-          expect(find.byKey(const Key('follow-up-status-field')), findsNothing);
-        }
-
-        if (entryCase.choice == 'reminder' ||
-            entryCase.choice == 'medicationReminder') {
-          final clearReminderButton =
-              find.byKey(const Key('follow-up-reminder-clear'));
-          await tester.ensureVisible(clearReminderButton);
-          await tester.pumpAndSettle();
-          await tester.tap(clearReminderButton);
-          await tester.pumpAndSettle();
-          expect(
-            tester
-                .widget<Text>(
-                  find.byKey(const Key('follow-up-reminder-value')),
-                )
-                .data,
-            'یادآوری تعیین نشده است',
-          );
-        }
-
-        await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
-        await tester.pumpAndSettle();
-
-        final persisted = repository.items[saved.id]!;
-        expect(persisted.type, entryCase.type);
-        expect(persisted.reminderKind, entryCase.reminderKind);
-        if (entryCase.choice == 'reminder' ||
-            entryCase.choice == 'medicationReminder') {
-          expect(persisted.reminderAt, isNull);
-          expect(persisted.occurredAt, saved.occurredAt);
-          expect(scheduler.cancelledIds, contains(saved.id));
-        }
-        if (entryCase.choice == 'medicationReminder') {
-          expect(persisted.scheduledAt, saved.scheduledAt);
-        }
-      }
-
-      final reminder = repository.items['entry-2']!;
-      await tester.tap(find.byKey(Key('follow-up-actions-${reminder.id}')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('حذف').last);
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('follow-up-delete-confirm')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('follow-up-delete-confirm')));
-      await tester.pumpAndSettle();
-      expect(repository.items.containsKey(reminder.id), isFalse);
-      expect(find.text('رکورد حذف شد.'), findsOneWidget);
-
-      await tester.tap(find.text('بازگردانی'));
-      await tester.pumpAndSettle();
-      expect(repository.items.containsKey(reminder.id), isTrue);
-      expect(scheduler.cancelledIds, contains(reminder.id));
-      // The reminder was scheduled once, then explicitly cleared during
-      // editing. Undo restores the record without recreating its notification.
-      expect(scheduler.scheduledIds.where((id) => id == reminder.id), hasLength(1));
-      expect(scheduler.cancelledIds, contains(reminder.id));
-    },
-  );
-
+    await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
+    await tester.pumpAndSettle();
+    final saved = repository.items.values.singleWhere((item) => item.parentId == subject.id);
+    expect(saved.text, 'پیگیری');
+    expect(saved.parentId, subject.id);
+    expect(saved.reminderKind, TimelineReminderKind.standard);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'editing a legacy entry with no occurredAt preserves the blank value and independent reminder',

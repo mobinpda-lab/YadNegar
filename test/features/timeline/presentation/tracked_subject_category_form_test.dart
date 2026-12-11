@@ -112,31 +112,21 @@ class _MemoryTimelineRepository
 }
 
 void main() {
-  testWidgets('new subject can create and select a category inline', (tester) async {
+  testWidgets('plain Home create does not expose or assign a category', (tester) async {
     final repository = _MemoryTimelineRepository();
-    var categorySequence = 0;
     final taxonomy = ManageTaxonomy(
       taxonomyRepository: repository,
       timelineRepository: repository,
-      idGenerator: () => 'category-${categorySequence++}',
+      idGenerator: () => 'category-0',
     );
     final now = DateTime(2026, 12, 8, 12);
-
     await tester.pumpWidget(
       MaterialApp(
         home: TrackedSubjectHome(
-          quickCapture: QuickCapture(
-            repository: repository,
-            clock: () => now,
-            idGenerator: () => 'subject-1',
-          ),
+          quickCapture: QuickCapture(repository: repository, clock: () => now, idGenerator: () => 'subject-1'),
           loadSubjects: LoadTrackedSubjects(repository: repository),
           loadFollowUps: LoadTimelineFollowUps(repository: repository),
-          addFollowUp: AddTimelineFollowUp(
-            repository: repository,
-            clock: () => now,
-            idGenerator: () => 'follow-up-1',
-          ),
+          addFollowUp: AddTimelineFollowUp(repository: repository, clock: () => now, idGenerator: () => 'follow-up-1'),
           editTimelineItem: EditTimelineItem(repository: repository),
           manageTaxonomy: taxonomy,
           clock: () => now,
@@ -144,34 +134,16 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-
     await tester.tap(find.byKey(const Key('tracked-subject-add')));
     await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const Key('tracked-subject-input')),
-      'موضوع دسته‌دار',
-    );
-    await tester.tap(find.byKey(const Key('category-selection-create')));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const Key('category-inline-title')),
-      'پیگیری مالی',
-    );
-    await tester.tap(find.byKey(const Key('category-inline-save')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('پیگیری مالی'), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-category-field')), findsNothing);
+    await tester.enterText(find.byKey(const Key('tracked-subject-input')), 'موضوع ساده');
     await tester.tap(find.byKey(const Key('tracked-subject-save')));
     await tester.pumpAndSettle();
-
     final saved = await repository.findById('subject-1');
     expect(saved, isNotNull);
-    expect(saved!.categoryId, 'category-0');
-    expect((await repository.listCategories()).single.title, 'پیگیری مالی');
-    expect(
-      find.byKey(const Key('tracked-subject-category-subject-1')),
-      findsOneWidget,
-    );
+    expect(saved!.categoryId, isNull);
+    expect(await repository.listCategories(), isEmpty);
   });
 
   testWidgets('subject detail displays its assigned category', (tester) async {

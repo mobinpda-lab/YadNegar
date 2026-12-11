@@ -309,9 +309,8 @@ void main() {
   });
 
 
-  testWidgets('Home add offers only work and medication reminder subjects and persists the selected kind', (tester) async {
+  testWidgets('Home add creates one plain follow-up subject without advanced options', (tester) async {
     final repository = _MemoryTimelineRepository(<TimelineItem>[]);
-    var generatedId = 0;
     await tester.pumpWidget(
       MaterialApp(
         home: Directionality(
@@ -320,7 +319,7 @@ void main() {
             quickCapture: QuickCapture(
               repository: repository,
               clock: () => DateTime(2026, 12, 11, 10),
-              idGenerator: () => 'new-subject-${generatedId++}',
+              idGenerator: () => 'new-subject',
             ),
             loadSubjects: LoadTrackedSubjects(repository: repository),
             loadFollowUps: LoadTimelineFollowUps(repository: repository),
@@ -338,44 +337,24 @@ void main() {
 
     await tester.tap(find.byKey(const Key('tracked-subject-add')));
     await tester.pumpAndSettle();
-    expect(find.text('یادآور کار'), findsOneWidget);
-    expect(find.text('یادآور دارو'), findsOneWidget);
-    expect(find.text('یادداشت'), findsNothing);
-    await tester.tap(find.byKey(const Key('tracked-subject-kind-work')));
-    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text('کار جدید'), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-input')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-kind-work')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-kind-medication')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-medication-options')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-category-field')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-reminder-input')), findsNothing);
+
     await tester.enterText(find.byKey(const Key('tracked-subject-input')), 'تماس با پزشک');
     await tester.tap(find.byKey(const Key('tracked-subject-save')));
     await tester.pumpAndSettle();
-    expect(repository.items.single.reminderKind, TimelineReminderKind.standard);
 
-    await tester.tap(find.byKey(const Key('tracked-subject-add')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('tracked-subject-kind-medication')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('tracked-subject-medication-options')), findsOneWidget);
-    await tester.enterText(find.byKey(const Key('tracked-subject-input')), 'داروی روزانه');
-    await tester.enterText(find.byKey(const Key('tracked-subject-medication-name')), 'داروی الف');
-    await tester.enterText(find.byKey(const Key('tracked-subject-medication-amount')), '1');
-    await tester.enterText(find.byKey(const Key('tracked-subject-medication-unit')), 'قرص');
-    await tester.tap(find.byKey(const Key('tracked-subject-medication-interval')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('8 ساعت').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('tracked-subject-save')));
-    await tester.pumpAndSettle();
-    expect(repository.items, hasLength(2));
-    expect(
-      repository.items.singleWhere((item) => item.text == 'داروی روزانه').reminderKind,
-      TimelineReminderKind.medicationConsumption,
-    );
-    final medicationSubject = repository.items.singleWhere((item) => item.text == 'داروی روزانه');
-    expect(medicationSubject.medicationName, 'داروی الف');
-    expect(medicationSubject.medicationAmount, 1);
-    expect(medicationSubject.medicationUnit, 'قرص');
-    expect(medicationSubject.medicationInterval, const Duration(hours: 8));
+    expect(repository.items, hasLength(1));
+    expect(repository.items.single.text, 'تماس با پزشک');
+    expect(repository.items.single.rootSubjectType, TrackedSubjectType.followUp);
+    expect(repository.items.single.reminderKind, TimelineReminderKind.standard);
     expect(tester.takeException(), isNull);
   });
-
-
 
 }
