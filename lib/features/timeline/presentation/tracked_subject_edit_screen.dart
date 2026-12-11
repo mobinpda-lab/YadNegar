@@ -581,6 +581,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                       const SizedBox(height: 10),
                       DropdownButtonFormField<TimelineReminderRecurrence>(
                         key: const Key('tracked-subject-edit-reminder-recurrence'),
+                        isExpanded: true,
                         initialValue: _reminderRecurrence,
                         decoration: const InputDecoration(
                           labelText: 'تکرار یادآور',
@@ -615,6 +616,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                       : null;
                   return DropdownButtonFormField<String?>(
                     key: const Key('tracked-subject-edit-project'),
+                    isExpanded: true,
                     initialValue: validProjectId,
                     decoration: const InputDecoration(
                       labelText: 'پروژه',
@@ -640,7 +642,13 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              Text(project.title),
+                              Expanded(
+                                child: Text(
+                                  project.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
                             ],
                           ),
                         ),
