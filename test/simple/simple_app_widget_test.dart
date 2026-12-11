@@ -486,7 +486,7 @@ void main() {
 
     await tester.pumpWidget(SimpleYadNegarApp(repository: store));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('تاریخچه قرارداد'));
+    await tester.tap(find.text('تاریخچه'));
     await tester.pumpAndSettle();
 
     expect(find.byTooltip('تاریخچه · جدیدتر به قدیمی‌تر'), findsOneWidget);
