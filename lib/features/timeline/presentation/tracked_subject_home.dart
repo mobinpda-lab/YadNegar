@@ -1126,204 +1126,90 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     final followUps = _followUps[subject.id] ?? const <TimelineItem>[];
     final isMedicationSubject =
         subject.rootSubjectType == TrackedSubjectType.medicationReminder;
-    final medicationReminderEntries = followUps
-        .where((item) => item.isMedicationConsumptionReminder)
-        .toList(growable: false);
-    final activeMedicationReminder = medicationReminderEntries.length == 1
-        ? medicationReminderEntries.single
-        : null;
-    final medicationEntries = medicationReminderEntries
-        .where((item) => item.actualTakenAt != null)
+    final medicationEntries = followUps
+        .where((item) =>
+            item.isMedicationConsumptionReminder && item.actualTakenAt != null)
         .toList()
-      ..sort((left, right) => right.actualTakenAt!.compareTo(left.actualTakenAt!));
-    final latestMedication = medicationEntries.isEmpty ? null : medicationEntries.first;
+      ..sort((left, right) =>
+          right.actualTakenAt!.compareTo(left.actualTakenAt!));
     final latest = isMedicationSubject
-        ? latestMedication
+        ? medicationEntries.isEmpty
+            ? null
+            : medicationEntries.first
         : followUps.isEmpty
             ? null
             : followUps.first;
-    final reminderAt = isMedicationSubject
-        ? medicationReminderEntries.isEmpty
-            ? subject.reminderAt
-            : activeMedicationReminder?.reminderAt
-        : subject.reminderAt;
-    final project = _projectFor(subject.projectId);
-    final category = _categoryFor(subject.categoryId);
-    final nextActionAt = subject.nextActionAt;
-    final nextMedicationDueAt = latestMedication?.medicationNextDueAt ??
-        activeMedicationReminder?.scheduledAt ??
-        subject.medicationNextDueAt ??
-        (isMedicationSubject ? subject.medicationDueAfter(widget.clock()) : null);
-    final colors = Theme.of(context).colorScheme;
+    final latestAt = latest == null
+        ? null
+        : isMedicationSubject
+            ? latest.actualTakenAt!
+            : latest.timelineAt;
 
     return ListTile(
       key: Key('tracked-subject-${subject.id}'),
       onTap: () => _openSubject(subject),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
-      minLeadingWidth: 38,
-      horizontalTitleGap: 12,
-      minVerticalPadding: 8,
-      leading: Container(
-        width: 38,
-        height: 38,
-        decoration: BoxDecoration(
-          color: project == null
-              ? colors.secondaryContainer
-              : Color(project.colorValue).withValues(alpha: 0.14),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Icon(
-          timelineItemTypeIcon(subject.rootSubjectType?.defaultEntryType ?? subject.type),
-          color: project == null ? colors.primary : Color(project.colorValue),
-          size: 19,
-        ),
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
       title: Text(
         subject.text,
-        maxLines: 1,
+        maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-          fontWeight: FontWeight.w700,
-          color: colors.onSurface,
-        ),
+              fontWeight: FontWeight.w600,
+            ),
       ),
       subtitle: Padding(
-        padding: const EdgeInsets.only(top: 3),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (category != null)
-              Row(
-                key: Key('tracked-subject-category-${subject.id}'),
-                children: [
-                  Container(
-                    width: 7,
-                    height: 7,
-                    decoration: BoxDecoration(
-                      color: Color(category.colorValue),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    category.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            if (subject.rootSubjectType == TrackedSubjectType.followUp && nextActionAt != null)
-              Row(
-                key: Key('tracked-subject-next-action-${subject.id}'),
-                children: [
-                  Icon(Icons.event_available_outlined, size: 14, color: colors.primary),
-                  const SizedBox(width: 5),
-                  Expanded(
-                    child: Text(
-                      'اقدام بعدی: ${_compactDateTime(nextActionAt)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colors.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            if (subject.rootSubjectType == TrackedSubjectType.medicationReminder &&
-                nextMedicationDueAt != null)
-              Row(
-                key: Key('tracked-subject-medication-next-due-${subject.id}'),
-                children: [
-                  Icon(Icons.medication_outlined, size: 14, color: colors.primary),
-                  const SizedBox(width: 5),
-                  Expanded(
-                    child: Text(
-                      'نوبت بعدی: ${_compactDateTime(nextMedicationDueAt)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.primary),
-                    ),
-                  ),
-                ],
-              ),
-            if (reminderAt != null &&
-                (subject.rootSubjectType == TrackedSubjectType.followUp ||
-                    subject.rootSubjectType == TrackedSubjectType.reminder ||
-                    subject.rootSubjectType == TrackedSubjectType.medicationReminder))
-              Row(
-                key: Key('tracked-subject-reminder-${subject.id}'),
-                children: [
-                  Icon(Icons.notifications_active_outlined, size: 14, color: colors.primary),
-                  const SizedBox(width: 5),
-                  Expanded(
-                    child: Text(
-                      'یادآور: ${_compactDateTime(reminderAt)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.primary),
-                    ),
-                  ),
-                ],
-              ),
-            if (latest == null)
-              Text(
-                isMedicationSubject ? 'هنوز مصرفی ثبت نشده است' : 'هنوز موردی ثبت نشده است',
-                key: const Key('tracked-subject-no-follow-up'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colors.onSurfaceVariant,
+        padding: const EdgeInsets.only(top: 5),
+        child: latest == null
+            ? TextButton.icon(
+                key: Key('tracked-subject-add-first-follow-up-${subject.id}'),
+                onPressed: () => _addFollowUpFromHome(subject),
+                icon: const Icon(Icons.add_comment_outlined, size: 16),
+                label: Text(
+                  isMedicationSubject ? 'ثبت مصرف' : 'افزودن پیگیری',
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(0, 32),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
               )
-            else ...[
-              Row(
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.history_rounded, size: 14, color: colors.onSurfaceVariant),
-                  const SizedBox(width: 5),
-                  Expanded(
-                    child: Text(
-                      '${isMedicationSubject ? 'آخرین مصرف' : 'آخرین ثبت'}: ${_compactDateTime(isMedicationSubject ? latest.actualTakenAt! : latest.timelineAt)}',
-                      key: Key('tracked-subject-last-${subject.id}'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
+                  _ExpandableLatestFollowUpText(text: latest.text),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 4,
+                    runSpacing: 4,
+                    children: [
+                      Text(
+                        widget.dateTimeFormatter.formatDate(latestAt!),
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
-                    ),
+                      _FullTimeCapsule(
+                        time: widget.dateTimeFormatter.formatTime(latestAt),
+                        onTap: () => _addFollowUpFromHome(subject),
+                      ),
+                    ],
+                  ),
+                  _ElapsedSinceLatestLabel(
+                    occurredAt: latestAt,
+                    formatter: widget.durationFormatter,
+                    now: widget.clock,
                   ),
                 ],
               ),
-              Padding(
-                padding: const EdgeInsets.only(right: 19),
-                child: Text(
-                  widget.durationFormatter.relativeAgo(
-                    now: widget.clock(),
-                    value: isMedicationSubject ? latest.actualTakenAt! : latest.timelineAt,
-                  ),
-                  key: Key('tracked-subject-relative-${subject.id}'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
       ),
-      trailing: Icon(Icons.chevron_left_rounded, color: colors.onSurfaceVariant),
+      trailing: Icon(
+        Icons.chevron_left_rounded,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
     );
-  }
-
-  String _compactDateTime(DateTime value) {
-    return '${widget.dateTimeFormatter.formatDate(value)} ${widget.dateTimeFormatter.formatTime(value)}';
   }
 
   Widget _buildEmptyState() {
