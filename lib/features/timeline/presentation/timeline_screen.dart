@@ -61,24 +61,7 @@ class TimelineScreen extends StatefulWidget {
 }
 
 class _TimelineScreenState extends State<TimelineScreen> {
-  TimelineReminderPresenceFilter _reminderFilter =
-      TimelineReminderPresenceFilter.all;
-
-  bool get _hasReminderFilter =>
-      _reminderFilter != TimelineReminderPresenceFilter.all;
-
-  bool get _hasActiveSearch => widget.hasActiveSearch || _hasReminderFilter;
-
-  List<TimelineItem> get _visibleItems {
-    final matches = widget.items.where((item) {
-      return switch (_reminderFilter) {
-        TimelineReminderPresenceFilter.all => true,
-        TimelineReminderPresenceFilter.withReminder => item.reminderAt != null,
-        TimelineReminderPresenceFilter.withoutReminder => item.reminderAt == null,
-      };
-    }).toList(growable: false);
-    return List<TimelineItem>.unmodifiable(matches);
-  }
+  List<TimelineItem> get _visibleItems => widget.items;
 
   @override
   Widget build(BuildContext context) {
@@ -201,9 +184,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
     final hasSearchControls =
         widget.searchController != null && widget.onSearchChanged != null;
     final hasDateControls = widget.onDateRangeTap != null;
-    final hasReminderControls = widget.items.isNotEmpty || _hasReminderFilter;
-
-    if (!hasSearchControls && !hasDateControls && !hasReminderControls) {
+    if (!hasSearchControls && !hasDateControls) {
       return _buildContent();
     }
 
@@ -248,85 +229,6 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     icon: const Icon(Icons.filter_list),
                   ),
                 ],
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-            child: Row(
-              children: [
-                const Text('نوع:'),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: DropdownButton<TimelineItemType>(
-                    key: const Key('timeline-type-filter'),
-                    value: widget.selectedFilterType,
-                    hint: const Text('همه انواع'),
-                    isExpanded: true,
-                    items: <DropdownMenuItem<TimelineItemType>>[
-                      const DropdownMenuItem<TimelineItemType>(
-                        value: null,
-                        child: Text('همه انواع'),
-                      ),
-                      ...TimelineItemType.values.map(
-                        (type) => DropdownMenuItem<TimelineItemType>(
-                          value: type,
-                          child: TimelineItemTypeOption(type: type),
-                        ),
-                      ),
-                    ],
-                    onChanged: widget.onTypeFilterChanged,
-                  ),
-                ),
-                if (_hasActiveSearch) ...[
-                  const SizedBox(width: 8),
-                  IconButton(
-                    key: const Key('timeline-search-clear'),
-                    tooltip: 'پاک کردن جستجو و فیلترها',
-                    onPressed: _clearFilters,
-                    icon: const Icon(Icons.clear),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-        if (hasReminderControls)
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              16,
-              hasSearchControls ? 0 : 12,
-              16,
-              4,
-            ),
-            child: Row(
-              children: [
-                const Text('یادآور:'),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: DropdownButton<TimelineReminderPresenceFilter>(
-                    key: const Key('timeline-reminder-filter'),
-                    value: _reminderFilter,
-                    isExpanded: true,
-                    items: TimelineReminderPresenceFilter.values
-                        .map(
-                          (filter) => DropdownMenuItem<
-                              TimelineReminderPresenceFilter>(
-                            value: filter,
-                            child: Text(_reminderFilterLabel(filter)),
-                          ),
-                        )
-                        .toList(growable: false),
-                    onChanged: (filter) {
-                      if (filter == null) {
-                        return;
-                      }
-                      setState(() {
-                        _reminderFilter = filter;
-                      });
-                    },
-                  ),
-                ),
               ],
             ),
           ),
