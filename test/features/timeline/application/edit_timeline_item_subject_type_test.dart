@@ -187,4 +187,29 @@ void main() {
     expect(updated.medicationConsumptionHistory.single.medicationUnit, 'قرص');
   });
 
+
+  test('rejects an incomplete medication subject even when caller omits replaceMedication', () async {
+    final original = TimelineItem(
+      id: 'root-incomplete-medication',
+      type: TimelineItemType.activity,
+      text: 'موضوع',
+      createdAt: DateTime(2026, 12, 11, 8),
+      subjectType: TrackedSubjectType.followUp,
+    );
+    final repository = _MemoryTimelineRepository(original);
+
+    await expectLater(
+      EditTimelineItem(repository: repository).update(
+        id: original.id,
+        text: 'دارو',
+        subjectType: TrackedSubjectType.medicationReminder,
+      ),
+      throwsA(isA<FormatException>()),
+    );
+
+    expect(repository.item.rootSubjectType, TrackedSubjectType.followUp);
+    expect(repository.item.text, 'موضوع');
+    expect(repository.item.medicationName, isNull);
+  });
+
 }
