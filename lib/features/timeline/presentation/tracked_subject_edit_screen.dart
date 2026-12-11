@@ -255,7 +255,9 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
             ? null
             : _reminderAt,
         replaceReminderRecurrence: true,
-        reminderRecurrence: _reminderRecurrence,
+        reminderRecurrence: _subjectType == TrackedSubjectType.medicationReminder
+            ? TimelineReminderRecurrence.none
+            : _reminderRecurrence,
       );
       if (mounted) Navigator.of(context).pop(updated);
     } catch (_) {
@@ -568,7 +570,8 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                           ),
                       ],
                     ),
-                    if (_reminderAt != null) ...[
+                    if (_reminderAt != null &&
+                        _subjectType != TrackedSubjectType.medicationReminder) ...[
                       const SizedBox(height: 10),
                       DropdownButtonFormField<TimelineReminderRecurrence>(
                         key: const Key('tracked-subject-edit-reminder-recurrence'),
