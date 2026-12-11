@@ -326,3 +326,18 @@ This clarification is binding and complements D-029. The completed Simple app is
 - [ ] Preserve full-app features, data/repository model and reminderAt/occurredAt semantics.
 
 Decision D-030 is recorded in `docs/DECISION_LOG.md`. PR #339 remains the only integration route; no parallel PR/branch, direct main write, merge or release.
+
+
+---
+
+## Owner decision D-031 — Inline reminder add/edit on full-app task detail (2026-12-11)
+
+On the full YadNegar task detail page, reminder must be addable/editable directly in place:
+- No reminder: show **«یادآور: افزودن یادآور»**.
+- Tapping «افزودن یادآور» opens the existing approved Jalali date + 24-hour time picker; save attaches the reminder to the current task.
+- After save show **«یادآور: [Jalali date] - [24-hour time]»**, e.g. «یادآور: ۲۵ خرداد ۱۴۰۵ - ۱۲:۲۱».
+- Tapping the existing date/time opens edit/reschedule. Clearing it cancels the prior notification and restores «یادآور: افزودن یادآور».
+- This must work inline without opening the full task-edit form.
+- Reuse the single existing reminder repository/scheduler; no parallel engine/store. Keep reminderAt independent from occurredAt/latest follow-up. No timezone label. Preserve current picker, permission, scheduling, clear/cancel and notification lifecycle semantics.
+
+Acceptance tests: absent→add affordance; tap→picker; save→correct task/date/time and schedule; tap existing→edit; clear→prior notification cancelled and affordance restored; persistence after restart; follow-up timeline unchanged. Full details tracked in Issue #724. D-031 is recorded in `docs/DECISION_LOG.md`.
