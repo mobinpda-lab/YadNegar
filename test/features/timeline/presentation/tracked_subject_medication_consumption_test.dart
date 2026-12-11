@@ -205,6 +205,8 @@ void main() {
     expect(action, findsOneWidget);
 
     recorder.pendingResult = Completer<TimelineItem>();
+    await tester.ensureVisible(action);
+    await tester.pumpAndSettle();
     await tester.tap(action);
     await tester.pump();
     expect(find.text('در حال ثبت...'), findsOneWidget);
@@ -364,7 +366,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('follow-up-medication-take-permission-medication')));
+    final takeAction = find.byKey(const Key('follow-up-medication-take-permission-medication'));
+    await tester.ensureVisible(takeAction);
+    await tester.pumpAndSettle();
+    await tester.tap(takeAction);
     await tester.pumpAndSettle();
 
     final persisted = await repository.findById(medication.id);
