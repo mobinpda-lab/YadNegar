@@ -818,14 +818,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
     await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsNothing);
-    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.byType(Dialog), findsNothing);
     expect(find.text('ثبت پیگیری'), findsOneWidget);
     expect(find.byKey(const Key('follow-up-editor-subject')), findsOneWidget);
     expect(find.byKey(const Key('add-entry-choice-followUp')), findsNothing);
     expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);
     expect(tester.takeException(), isNull);
-    await expectLater(find.byType(Dialog), matchesGoldenFile('goldens/yadnegar_direct_follow_up_add.png'));
+    await expectLater(find.byType(BottomSheet), matchesGoldenFile('goldens/yadnegar_direct_follow_up_add.png'));
   });
 
   testWidgets('render Full subject Edit with conditional medication schedule settings', (tester) async {
@@ -927,7 +927,7 @@ void main() {
     await tester.tap(find.byKey(const Key('open-follow-up-editor')));
     await tester.pumpAndSettle();
 
-    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.text('ویرایش تماس'), findsOneWidget);
     expect(find.text('پیگیری قرارداد همکاری'), findsOneWidget);
     expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
@@ -937,7 +937,7 @@ void main() {
     expect(find.byKey(const Key('follow-up-reminder-kind-field')), findsNothing);
 
     await expectLater(
-      find.byType(Dialog),
+      find.byType(BottomSheet),
       matchesGoldenFile('goldens/yadnegar_follow_up_editor.png'),
     );
   });
@@ -1153,11 +1153,11 @@ void main() {
     await tester.tap(find.byKey(const Key('open-follow-up-editor-dark')));
     await tester.pumpAndSettle();
 
-    expect(Theme.of(tester.element(find.byType(Dialog))).brightness, Brightness.dark);
+    expect(Theme.of(tester.element(find.byType(BottomSheet))).brightness, Brightness.dark);
     expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
     await expectLater(
-      find.byType(Dialog),
+      find.byType(BottomSheet),
       matchesGoldenFile('goldens/yadnegar_follow_up_editor_dark.png'),
     );
   });

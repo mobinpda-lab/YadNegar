@@ -121,12 +121,12 @@ void main() {
     await tester.pumpAndSettle();
 
     // The subject's Add action opens its own follow-up editor directly.
-    expect(find.byType(BottomSheet), findsNothing);
-    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.byType(Dialog), findsNothing);
     expect(find.byType(BottomSheet), findsNothing);
     expect(
       find.descendant(
-        of: find.byType(Dialog),
+        of: find.byType(BottomSheet),
         matching: find.byType(Card),
       ),
       findsNothing,
