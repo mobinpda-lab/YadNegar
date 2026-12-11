@@ -159,6 +159,21 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   Future<void> _addFollowUp() async {
     final rootType = _subject.rootSubjectType ?? TrackedSubjectType.followUp;
     final isMedicationSubject = rootType == TrackedSubjectType.medicationReminder;
+    if (isMedicationSubject) {
+      final medicationEntries = _followUps
+          .where((item) => item.isMedicationConsumptionReminder)
+          .toList(growable: false);
+      if (medicationEntries.length == 1) {
+        await _recordMedicationConsumption(medicationEntries.single);
+        return;
+      }
+      if (medicationEntries.length > 1) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('چند یادآور دارو برای این موضوع وجود دارد؛ برای جلوگیری از ثبت تکراری، ابتدا خط زمانی را بررسی کنید.')),
+        );
+        return;
+      }
+    }
     final saved = await showFollowUpEditorSheet(
       context,
       subject: _subject,
@@ -205,7 +220,10 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     if (recorder == null || !_recordingMedicationIds.add(followUp.id)) return;
     if (mounted) setState(() {});
     try {
-      final updated = await recorder.call(reminder: followUp);
+      final updated = await recorder.call(
+        reminder: followUp,
+        actualTakenAt: widget.clock(),
+      );
       if (!mounted) return;
       // The recorder persists the updated canonical item before returning.
       // Replace only that item in the current list so its new history is shown
