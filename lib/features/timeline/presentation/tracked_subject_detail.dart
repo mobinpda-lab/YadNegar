@@ -1040,7 +1040,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                             ),
                             key: Key('follow-up-elapsed-${followUp.id}'),
                             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                  color: Colors.green.shade700,
+                                  color: Theme.of(context).colorScheme.tertiary,
                                   fontWeight: FontWeight.w600,
                                 ),
                           ),
