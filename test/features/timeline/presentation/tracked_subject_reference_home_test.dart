@@ -108,6 +108,14 @@ void main() {
     expect(find.text('موضوعات'), findsWidgets);
     expect(find.text('تماس با علی'), findsOneWidget);
     expect(
+      find.ancestor(
+        of: find.byKey(const Key('tracked-subject-ali')),
+        matching: find.byType(Card),
+      ),
+      findsOneWidget,
+      reason: 'Every full-app subject row must use the same outlined card as Simple.',
+    );
+    expect(
       tester.getTopLeft(find.byKey(const Key('tracked-subject-section-title'))).dy,
       lessThan(560),
       reason: 'The Events list should start early enough to keep the home screen content-first.',
