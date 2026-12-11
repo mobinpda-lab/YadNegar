@@ -62,7 +62,7 @@ void main() {
     expect(saved!.text, 'پیگیری قرارداد');
     expect(saved.description, 'خلاصه قرارداد و اقدام بعدی');
     expect(tester.takeException(), isNull);
-  });;
+  });
 }
 
 class _MemoryRepository implements TimelineRepository {

@@ -97,8 +97,13 @@ class EditTimelineItem {
         : replaceReminderRecurrence
             ? (reminderRecurrence ?? TimelineReminderRecurrence.none)
             : existing.reminderRecurrence;
-    final targetReminderKind =
-        replaceMedication ? (reminderKind ?? TimelineReminderKind.standard) : existing.reminderKind;
+    final targetReminderKind = targetSubjectType == TrackedSubjectType.medicationReminder
+        ? TimelineReminderKind.medicationConsumption
+        : existing.rootSubjectType == TrackedSubjectType.medicationReminder
+            ? TimelineReminderKind.standard
+            : replaceMedication
+                ? (reminderKind ?? TimelineReminderKind.standard)
+                : existing.reminderKind;
     final targetMedicationName =
         replaceMedication ? medicationName?.trim() : existing.medicationName;
     final targetMedicationAmount =

@@ -778,12 +778,11 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final repository = _MemoryTimelineRepository(<TimelineItem>[]);
     await tester.pumpWidget(buildHomeEvidenceApp(
       theme: YadNegarTheme.light(),
       items: const <TimelineItem>[],
     ));
-    // Use a dedicated home so the capture repository is shared with the dialog.
+    // The evidence app supplies a stable Full Home fixture.
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tracked-subject-add')));
     await tester.pumpAndSettle();
