@@ -38,7 +38,7 @@ void main() {
     }
   });
 
-  test('migrates every supported schema version through canonical v12 and survives reopen', () async {
+  test('migrates every supported schema version through canonical v13 and survives reopen', () async {
     for (var version = 1; version <= JsonFileTimelineRepository.schemaVersion; version++) {
       final legacyFile = File('${tempDirectory.path}/schema-v$version.json');
       final item = <String, Object?>{
@@ -69,6 +69,7 @@ void main() {
       }
       if (version >= 10) item['followUpStatus'] = 'open';
       if (version >= 11) item['medicationConsumptionHistory'] = <Object>[];
+      if (version >= 13) item['subjectType'] = 'note';
 
       final snapshot = <String, Object?>{
         'schemaVersion': version,
@@ -84,6 +85,7 @@ void main() {
       expect(migrated, isNotNull, reason: 'schema v$version must remain readable');
       expect(migrated!.text, 'یادداشت نسخه $version');
       expect(migrated.medicationConsumptionHistory, isEmpty);
+      expect(migrated.rootSubjectType, TrackedSubjectType.note);
 
       // The next successful write upgrades the snapshot to the current schema.
       await legacyRepository.upsert(migrated);
@@ -98,6 +100,7 @@ void main() {
       final reloaded = await reopened.findById('legacy-note-$version');
       expect(reloaded, isNotNull, reason: 'upgraded schema v$version must survive reopen');
       expect(reloaded!.text, 'یادداشت نسخه $version');
+      expect(reloaded.rootSubjectType, TrackedSubjectType.note);
       expect(reloaded.medicationConsumptionHistory, isEmpty);
     }
   });
@@ -116,6 +119,7 @@ void main() {
     expect(stored.text, 'اولین یادداشت');
     expect(stored.createdAt, item.createdAt);
     expect(stored.occurredAt, isNull);
+    expect(stored.rootSubjectType, TrackedSubjectType.note);
   });
 
   test('successful writes leave no staging files behind', () async {

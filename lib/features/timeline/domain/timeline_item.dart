@@ -1,3 +1,13 @@
+enum TrackedSubjectType {
+  followUp,
+  medicationReminder,
+  note,
+  reminder,
+  contact,
+  eventMeeting,
+  idea,
+}
+
 enum TimelineItemType {
   note,
   event,
@@ -50,6 +60,7 @@ class TimelineItem {
     required this.text,
     required this.createdAt,
     this.description,
+    this.subjectType,
     this.projectId,
     this.categoryId,
     this.tagIds = const <String>[],
@@ -76,6 +87,9 @@ class TimelineItem {
   final String text;
   final DateTime createdAt;
   final String? description;
+  /// Semantic type of a root subject; child timeline entries never own one.
+  /// Null on legacy objects is mapped deterministically by [rootSubjectType].
+  final TrackedSubjectType? subjectType;
   final String? projectId;
   final String? categoryId;
   final List<String> tagIds;
@@ -96,6 +110,10 @@ class TimelineItem {
 
   bool get isTrackedSubject => parentId == null;
   bool get isFollowUp => parentId != null;
+
+  TrackedSubjectType? get rootSubjectType => isTrackedSubject
+      ? subjectType ?? legacyTrackedSubjectType(type: type, reminderKind: reminderKind)
+      : null;
   bool get isWaitingForResponse =>
       isFollowUp && followUpStatus == TimelineFollowUpStatus.waitingForResponse;
   bool get isMedicationConsumptionReminder =>
@@ -108,4 +126,25 @@ class TimelineItem {
           : reminderAt;
 
   DateTime get timelineAt => occurredAt ?? createdAt;
+}
+
+/// Deterministic migration for records written before root subject types existed.
+/// Child entries are excluded by [TimelineItem.rootSubjectType].
+TrackedSubjectType legacyTrackedSubjectType({
+  required TimelineItemType type,
+  required TimelineReminderKind reminderKind,
+}) {
+  if (reminderKind == TimelineReminderKind.medicationConsumption) {
+    return TrackedSubjectType.medicationReminder;
+  }
+  if (reminderKind == TimelineReminderKind.general) {
+    return TrackedSubjectType.reminder;
+  }
+  return switch (type) {
+    TimelineItemType.note => TrackedSubjectType.note,
+    TimelineItemType.event => TrackedSubjectType.eventMeeting,
+    TimelineItemType.call => TrackedSubjectType.contact,
+    TimelineItemType.idea => TrackedSubjectType.idea,
+    TimelineItemType.activity => TrackedSubjectType.followUp,
+  };
 }

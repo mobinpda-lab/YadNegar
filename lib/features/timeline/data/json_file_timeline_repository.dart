@@ -61,7 +61,8 @@ class JsonFileTimelineRepository
     implements TimelineRepository, AtomicTimelineItemRepository, ProjectRepository, TaxonomyRepository {
   JsonFileTimelineRepository(this.file);
 
-  static const int schemaVersion = 12;
+  static const int schemaVersion = 13;
+  static const int trackedSubjectTypeSchemaVersion = 13;
   static const int generalReminderSchemaVersion = 12;
   static const int medicationHistorySchemaVersion = 11;
   static const int medicationSchemaVersion = 9;
@@ -451,6 +452,7 @@ class JsonFileTimelineRepository
     final version = decoded['schemaVersion'];
     if (version is! int ||
         (version != schemaVersion &&
+            version != generalReminderSchemaVersion &&
             version != medicationHistorySchemaVersion &&
             version != medicationSchemaVersion &&
             version != followUpStatusSchemaVersion &&
@@ -744,6 +746,22 @@ class JsonFileTimelineRepository
         ? _requiredFollowUpStatus(value, 'followUpStatus')
         : TimelineFollowUpStatus.open;
 
+    TrackedSubjectType? subjectType;
+    if (sourceSchemaVersion >= trackedSubjectTypeSchemaVersion) {
+      final subjectTypeName = _optionalString(value, 'subjectType');
+      if (subjectTypeName != null) {
+        for (final candidate in TrackedSubjectType.values) {
+          if (candidate.name == subjectTypeName) {
+            subjectType = candidate;
+            break;
+          }
+        }
+        if (subjectType == null) {
+          throw FormatException('Unknown tracked subject type: $subjectTypeName.');
+        }
+      }
+    }
+
     if (parentId != null && projectId != null) {
       throw const FormatException('FollowUps cannot own projectId.');
     }
@@ -765,6 +783,7 @@ class JsonFileTimelineRepository
       type: type,
       text: text,
       description: description,
+      subjectType: parentId == null ? subjectType : null,
       projectId: projectId,
       categoryId: categoryId,
       tagIds: tagIds,
@@ -791,6 +810,7 @@ class JsonFileTimelineRepository
         'type': item.type.name,
         'text': item.text,
         'description': item.description,
+        'subjectType': item.rootSubjectType?.name,
         'projectId': item.isTrackedSubject ? item.projectId : null,
         'categoryId': item.isTrackedSubject ? item.categoryId : null,
         'tagIds': item.isTrackedSubject ? item.tagIds : const <String>[],

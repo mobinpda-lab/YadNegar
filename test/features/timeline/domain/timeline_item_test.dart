@@ -29,6 +29,52 @@ void main() {
       expect(item.timelineAt, occurredAt);
     });
 
+    test('maps legacy root subject types deterministically without conflating child entries', () {
+      expect(
+        legacyTrackedSubjectType(type: TimelineItemType.note, reminderKind: TimelineReminderKind.standard),
+        TrackedSubjectType.note,
+      );
+      expect(
+        legacyTrackedSubjectType(type: TimelineItemType.event, reminderKind: TimelineReminderKind.standard),
+        TrackedSubjectType.eventMeeting,
+      );
+      expect(
+        legacyTrackedSubjectType(type: TimelineItemType.call, reminderKind: TimelineReminderKind.standard),
+        TrackedSubjectType.contact,
+      );
+      expect(
+        legacyTrackedSubjectType(type: TimelineItemType.idea, reminderKind: TimelineReminderKind.standard),
+        TrackedSubjectType.idea,
+      );
+      expect(
+        legacyTrackedSubjectType(type: TimelineItemType.activity, reminderKind: TimelineReminderKind.standard),
+        TrackedSubjectType.followUp,
+      );
+      expect(
+        legacyTrackedSubjectType(type: TimelineItemType.activity, reminderKind: TimelineReminderKind.general),
+        TrackedSubjectType.reminder,
+      );
+      expect(
+        legacyTrackedSubjectType(type: TimelineItemType.activity, reminderKind: TimelineReminderKind.medicationConsumption),
+        TrackedSubjectType.medicationReminder,
+      );
+      final child = TimelineItem(
+        id: 'child', parentId: 'root', type: TimelineItemType.activity,
+        text: 'پیگیری', createdAt: DateTime.utc(2026, 8, 26),
+        reminderKind: TimelineReminderKind.medicationConsumption,
+      );
+      expect(child.rootSubjectType, isNull);
+    });
+
+    test('explicit root subject type takes precedence over legacy entry metadata', () {
+      final item = TimelineItem(
+        id: 'root', type: TimelineItemType.activity, text: 'موضوع',
+        createdAt: DateTime.utc(2026, 8, 26),
+        subjectType: TrackedSubjectType.contact,
+      );
+      expect(item.rootSubjectType, TrackedSubjectType.contact);
+    });
+
     test('supports the initial shared timeline item types', () {
       expect(
         TimelineItemType.values,
