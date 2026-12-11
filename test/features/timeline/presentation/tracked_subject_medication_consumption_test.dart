@@ -299,6 +299,12 @@ void main() {
       type: TimelineItemType.activity,
       text: 'پیگیری درمان',
       createdAt: scheduledAt,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
     );
     final medication = TimelineItem(
       id: 'permission-medication',
