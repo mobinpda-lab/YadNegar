@@ -812,21 +812,20 @@ class _SimpleEventDetailScreenState extends State<SimpleEventDetailScreen> {
                                   ],
                                 ),
                               ),
-                              trailing: PopupMenuButton<String>(
-                                tooltip: 'گزینه‌ها',
-                                onSelected: (value) {
-                                  if (value == 'edit') _editEntry(entry);
-                                  if (value == 'delete') _deleteEntry(entry);
-                              );
-                                },
-                                itemBuilder: (_) => const [
-                                  PopupMenuItem(value: 'edit', child: Text('ویرایش')),
-                                  PopupMenuItem(value: 'delete', child: Text('حذف')),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
+                                                             trailing: PopupMenuButton<String>(
+                                 tooltip: 'گزینه‌ها',
+                                 onSelected: (value) {
+                                   if (value == 'edit') _editEntry(entry);
+                                   if (value == 'delete') _deleteEntry(entry);
+                                 },
+                                 itemBuilder: (_) => const [
+                                   PopupMenuItem(value: 'edit', child: Text('ویرایش')),
+                                   PopupMenuItem(value: 'delete', child: Text('حذف')),
+                                 ],
+                               ),
+                             );
+                           },
+                         ),
       floatingActionButton: event == null || _loading
           ? null
           : FloatingActionButton.extended(
