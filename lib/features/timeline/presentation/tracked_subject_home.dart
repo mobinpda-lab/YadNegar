@@ -1275,7 +1275,7 @@ class _ElapsedSinceLatestLabel extends StatelessWidget {
   Widget build(BuildContext context) => Text(
         formatter.relativeAgo(now: now(), value: occurredAt),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: Colors.green.shade700,
+              color: Theme.of(context).colorScheme.tertiary,
               fontWeight: FontWeight.w600,
             ),
       );
