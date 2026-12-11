@@ -1622,3 +1622,12 @@ This is the newest operational checkpoint and supersedes stale next-action/statu
 - Binding decision D-030 is in `docs/DECISION_LOG.md`; detailed checklist in Issue #724 and `docs/AI_HANDOFF_YADNEGAR_SIMPLE_FA.md`. Comments also posted to #562 and PR #339.
 - Implementation status: NOT YET IMPLEMENTED / NOT TESTED. These are approved requirements, not completion claims.
 - PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`; no parallel PR, merge, tag or release.
+
+
+## Owner UX decision D-031 — 2026-12-11
+
+- Full-app task detail reminder is inline: absent → «یادآور: افزودن یادآور»; tap opens existing Jalali date/24-hour picker; after save show «یادآور: [date] - [time]» (example «یادآور: ۲۵ خرداد ۱۴۰۵ - ۱۲:۲۱»).
+- Tap existing date/time to edit/reschedule. Clear reminder cancels prior notification and restores «افزودن یادآور». No full task-edit form required.
+- Reuse the single reminder scheduler/repository. reminderAt remains independent from occurredAt/latest follow-up; no timezone label; preserve permission and scheduling semantics.
+- Acceptance tests include add/edit/clear, notification cancellation, correct task binding, restart persistence and no timeline regression. Details: Issue #724; decision: D-031 in `docs/DECISION_LOG.md` and continuation: `docs/AI_HANDOFF_YADNEGAR_SIMPLE_FA.md`.
+- Implementation status: NOT YET IMPLEMENTED / NOT TESTED.
