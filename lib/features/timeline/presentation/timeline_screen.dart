@@ -234,6 +234,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
               ],
             ),
           ),
+        ],
         if (widget.dateRangeLabel != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
