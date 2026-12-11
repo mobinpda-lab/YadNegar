@@ -2,7 +2,7 @@ name: YadNegar UI Evidence
 
 on:
   push:
-    branches: [canonical-development]
+    branches: [main]
     paths:
       - 'lib/**'
       - 'test/**'
@@ -23,6 +23,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: yadnegar-ui-evidence-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   screenshots:

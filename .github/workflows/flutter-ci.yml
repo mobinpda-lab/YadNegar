@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - canonical-development
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -13,8 +12,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: yadnegar-ci-${{ github.run_id }}
-  cancel-in-progress: false
+  group: yadnegar-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   simple-quality:
