@@ -260,9 +260,44 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   }
 
   Future<void> _createSubject() async {
+    final selectedKind = await showModalBottomSheet<TimelineReminderKind>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 12, 20, 8),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text('نوع موضوع را انتخاب کنید',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              ),
+            ),
+            ListTile(
+              key: const Key('tracked-subject-kind-work'),
+              leading: const Icon(Icons.task_alt_outlined),
+              title: const Text('یادآور کار'),
+              trailing: const Icon(Icons.chevron_left),
+              onTap: () => Navigator.of(sheetContext).pop(TimelineReminderKind.standard),
+            ),
+            ListTile(
+              key: const Key('tracked-subject-kind-medication'),
+              leading: const Icon(Icons.medication_outlined),
+              title: const Text('یادآور دارو'),
+              trailing: const Icon(Icons.chevron_left),
+              onTap: () => Navigator.of(sheetContext).pop(TimelineReminderKind.medicationConsumption),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (selectedKind == null || !mounted) return;
     var draft = '';
     var descriptionDraft = '';
-    var selectedType = TimelineItemType.activity;
+    const selectedType = TimelineItemType.activity;
     String? selectedProjectId;
     String? selectedCategoryId;
     DateTime? selectedNextActionAt;
@@ -524,32 +559,23 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   ),
                 ],
                 const SizedBox(height: 12),
-                DropdownButtonFormField<TimelineItemType>(
-                  key: const Key('tracked-subject-type'),
-                  initialValue: selectedType,
-                  decoration: InputDecoration(
-                    labelText: 'نوع کار',
-                    filled: true,
-                    fillColor: _surfaceTint,
-                    border: OutlineInputBorder(
+                if (selectedKind == TimelineReminderKind.medicationConsumption)
+                  Container(
+                    key: const Key('tracked-subject-medication-options'),
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: _surfaceTint,
                       borderRadius: BorderRadius.circular(16),
-                      borderSide: BorderSide.none,
+                    ),
+                    child: const Row(
+                      children: [
+                        Icon(Icons.medication_outlined),
+                        SizedBox(width: 8),
+                        Expanded(child: Text('این موضوع از نوع یادآور دارو است؛ گزینه‌های دارویی در مشخصات همین موضوع نمایش داده می‌شوند.')),
+                      ],
                     ),
                   ),
-                  items: TimelineItemType.values
-                      .map(
-                        (type) => DropdownMenuItem<TimelineItemType>(
-                          value: type,
-                          child: TimelineItemTypeOption(type: type),
-                        ),
-                      )
-                      .toList(growable: false),
-                  onChanged: (type) {
-                    if (type != null) {
-                      setDialogState(() => selectedType = type);
-                    }
-                  },
-                ),
               ],
             ),
           ),
@@ -603,6 +629,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         reminderAt: result.reminderAt,
         reminderRecurrence: result.reminderRecurrence,
         type: result.type,
+        reminderKind: selectedKind,
       );
       if (saved.reminderAt != null && widget.reminderScheduler != null) {
         try {
