@@ -330,4 +330,33 @@ void main() {
     expect(pending, isEmpty);
   });
 
+
+  test('medication child under a non-medication subject is not scheduled', () async {
+    final root = TimelineItem(
+      id: 'note-root-with-old-medication',
+      type: TimelineItemType.activity,
+      text: 'یادداشت',
+      createdAt: DateTime.utc(2026, 12, 1),
+      subjectType: TrackedSubjectType.note,
+      reminderAt: null,
+    );
+    final child = TimelineItem(
+      id: 'orphaned-medication-dose',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: DateTime.utc(2026, 12, 1),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      reminderAt: DateTime.utc(2027, 1, 2, 10),
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+
+    await scheduler().reconcile(<TimelineItem>[root, child]);
+
+    expect(pending, isEmpty);
+  });
+
 }
