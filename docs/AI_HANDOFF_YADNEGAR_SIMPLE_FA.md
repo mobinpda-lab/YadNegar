@@ -179,3 +179,19 @@
 
 ## 9) رفع ابهام شناسه پذیرش
 در ممیزی `docs/ACCEPTANCE_MATRIX.md` مشخص شد شناسه `A-27` قبلاً برای همگام‌سازی تقویم اندروید (Deferred طبق D-024) استفاده شده و در الحاقیه Simple نیز دوباره برای اپ مستقل به‌کار رفته بود. برای جلوگیری از دو معنای متفاوت، معیارهای پذیرش اپ ساده با شناسه‌های `YS-01` تا `YS-09` ثبت شده‌اند؛ A-27 همان مورد تقویمِ Deferred باقی می‌ماند. مرجع جاری، ردیف‌های YS در Acceptance Matrix است.
+
+
+## Live exact-SHA checkpoint — 2026-12-11 — YadNegar Simple — `a4c2ca79cba6872e9b673f68ded83ada5862f5c6`
+
+This checkpoint supersedes older status rows above that describe the Simple CI as failing on `ebc57a9` or `d091e08`. Historical failures remain history only.
+
+- **Quality / CI:** SUCCESS, PR run `48711292755`; push run `48711283927` also SUCCESS.
+- **UI Evidence:** SUCCESS, PR run `48711292675`; artifact `16486775334`.
+- **Android Build:** SUCCESS, PR run `48711292637`; all five jobs passed: APK build, emulator smoke/recovery, release readiness, release draft evidence, release approval evidence.
+- **Emulator proof:** artifact `16486273488`; full-app startup and storage recovery passed with marker preserved; Simple app installed and launched side-by-side; data isolation passed. Simple CRUD smoke passed: Event create, two Entry creates, process force-stop/relaunch persistence, Event rename and delete.
+- **Release readiness artifact:** `16486193607`; version `0.1.0+1`; full app ID `com.mobinpda.lab.yadnegar`; Simple ID `com.mobinpda.lab.yadnegar.simple`; both candidates verified; side-by-side install, Simple data isolation and smoke/recovery verified. Simple candidate SHA-256: `2654fb9bd93bd1f8a8b3b6bed402e68e0d7be40fddf8a96ad6242a4aee4714d2`; full app candidate SHA-256: `5461b7ebc9669eb765f79f256bafc739b370f0e9cd79ffd7439d683000b8a3af`.
+- **Release approval artifact:** `16487395284`; `production_signing=blocked`, `approval_state=blocked-production-signing`; candidate remains debug-key signed. No tag, GitHub Release, publication or repository ref mutation was performed.
+- **Still open:** physical-device acceptance; hands-on backup export/import and invalid-file preservation; owner UX/accessibility acceptance; production signing provisioned by owner/admin (Issue #185); Required Checks administration (Issue #19); DEF-014 noncanonical branch provenance audit.
+- **Governance:** PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. No merge, tag or release is authorized.
+
+Overall Simple status: **AUTOMATED QUALITY + UI + EMULATOR GATES PASS; PRODUCT ACCEPTANCE PARTIAL; PRODUCTION RELEASE BLOCKED.** CI emulator evidence does not equal physical-device acceptance.
