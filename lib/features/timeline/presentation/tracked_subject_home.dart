@@ -303,6 +303,10 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     DateTime? selectedNextActionAt;
     DateTime? selectedReminderAt;
     var selectedReminderRecurrence = TimelineReminderRecurrence.none;
+    var medicationNameDraft = '';
+    var medicationAmountDraft = '';
+    var medicationUnitDraft = '';
+    int? medicationIntervalHours;
     final result = await showDialog<_TrackedSubjectDraft>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
@@ -559,7 +563,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   ),
                 ],
                 const SizedBox(height: 12),
-                if (selectedKind == TimelineReminderKind.medicationConsumption)
+                if (selectedKind == TimelineReminderKind.medicationConsumption) ...[
                   Container(
                     key: const Key('tracked-subject-medication-options'),
                     width: double.infinity,
@@ -568,14 +572,53 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       color: _surfaceTint,
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    child: const Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Icon(Icons.medication_outlined),
-                        SizedBox(width: 8),
-                        Expanded(child: Text('این موضوع از نوع یادآور دارو است؛ گزینه‌های دارویی در مشخصات همین موضوع نمایش داده می‌شوند.')),
+                        const Text('اطلاعات دارو', style: TextStyle(fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 10),
+                        TextField(
+                          key: const Key('tracked-subject-medication-name'),
+                          decoration: const InputDecoration(labelText: 'نام دارو', border: OutlineInputBorder()),
+                          onChanged: (value) => medicationNameDraft = value,
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                key: const Key('tracked-subject-medication-amount'),
+                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                decoration: const InputDecoration(labelText: 'میزان مصرف', border: OutlineInputBorder()),
+                                onChanged: (value) => medicationAmountDraft = value,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: TextField(
+                                key: const Key('tracked-subject-medication-unit'),
+                                decoration: const InputDecoration(labelText: 'واحد', hintText: 'قرص، میلی‌لیتر…', border: OutlineInputBorder()),
+                                onChanged: (value) => medicationUnitDraft = value,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        DropdownButtonFormField<int>(
+                          key: const Key('tracked-subject-medication-interval'),
+                          initialValue: medicationIntervalHours,
+                          decoration: const InputDecoration(labelText: 'فاصله مصرف', border: OutlineInputBorder()),
+                          items: List<int>.generate(24, (index) => index + 1)
+                              .map((hours) => DropdownMenuItem<int>(
+                                    value: hours,
+                                    child: Text('$hours ساعت'),
+                                  )).toList(growable: false),
+                          onChanged: (value) => setDialogState(() => medicationIntervalHours = value),
+                        ),
                       ],
                     ),
                   ),
+                ],
               ],
             ),
           ),
@@ -604,6 +647,11 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     nextActionAt: selectedNextActionAt,
                     reminderAt: selectedReminderAt,
                     reminderRecurrence: selectedReminderRecurrence,
+                    medicationName: medicationNameDraft.trim().isEmpty ? null : medicationNameDraft.trim(),
+                    medicationAmount: double.tryParse(medicationAmountDraft.trim()),
+                    medicationUnit: medicationUnitDraft.trim().isEmpty ? null : medicationUnitDraft.trim(),
+                    medicationInterval: medicationIntervalHours == null ? null : Duration(hours: medicationIntervalHours!),
+                    scheduledAt: selectedReminderAt,
                     type: selectedType,
                   ),
                 );
@@ -630,6 +678,11 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         reminderRecurrence: result.reminderRecurrence,
         type: result.type,
         reminderKind: selectedKind,
+        medicationName: result.medicationName,
+        medicationAmount: result.medicationAmount,
+        medicationUnit: result.medicationUnit,
+        medicationInterval: result.medicationInterval,
+        scheduledAt: result.scheduledAt,
       );
       if (saved.reminderAt != null && widget.reminderScheduler != null) {
         try {
@@ -1503,6 +1556,11 @@ class _TrackedSubjectDraft {
     this.nextActionAt,
     this.reminderAt,
     this.reminderRecurrence = TimelineReminderRecurrence.none,
+    this.medicationName,
+    this.medicationAmount,
+    this.medicationUnit,
+    this.medicationInterval,
+    this.scheduledAt,
   });
 
   final String text;
@@ -1512,6 +1570,11 @@ class _TrackedSubjectDraft {
   final DateTime? nextActionAt;
   final DateTime? reminderAt;
   final TimelineReminderRecurrence reminderRecurrence;
+  final String? medicationName;
+  final double? medicationAmount;
+  final String? medicationUnit;
+  final Duration? medicationInterval;
+  final DateTime? scheduledAt;
   final TimelineItemType type;
 }
 
