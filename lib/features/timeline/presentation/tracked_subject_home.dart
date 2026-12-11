@@ -259,33 +259,13 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   }
 
   Future<void> _createSubject() async {
-    final controller = TextEditingController();
     final title = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('کار جدید'),
-        content: TextField(
-          key: const Key('tracked-subject-input'),
-          controller: controller,
-          autofocus: true,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(hintText: 'عنوان کار'),
-          onSubmitted: (_) => Navigator.of(dialogContext).pop(controller.text.trim()),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('لغو'),
-          ),
-          FilledButton(
-            key: const Key('tracked-subject-save'),
-            onPressed: () => Navigator.of(dialogContext).pop(controller.text.trim()),
-            child: const Text('ذخیره'),
-          ),
-        ],
+      builder: (dialogContext) => _TrackedSubjectCreateDialog(
+        onCancel: () => Navigator.of(dialogContext).pop(),
+        onSave: (value) => Navigator.of(dialogContext).pop(value),
       ),
     );
-    controller.dispose();
     if (!mounted || title == null || title.trim().isEmpty) return;
     try {
       await widget.quickCapture.capture(
@@ -1331,3 +1311,61 @@ class _TodayBucketData {
   final Color color;
   final Color tint;
 }
+
+class _TrackedSubjectCreateDialog extends StatefulWidget {
+  const _TrackedSubjectCreateDialog({
+    required this.onCancel,
+    required this.onSave,
+  });
+
+  final VoidCallback onCancel;
+  final ValueChanged<String> onSave;
+
+  @override
+  State<_TrackedSubjectCreateDialog> createState() =>
+      _TrackedSubjectCreateDialogState();
+}
+
+class _TrackedSubjectCreateDialogState
+    extends State<_TrackedSubjectCreateDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('کار جدید'),
+      content: TextField(
+        key: const Key('tracked-subject-input'),
+        controller: _controller,
+        autofocus: true,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: const InputDecoration(hintText: 'عنوان کار'),
+        onSubmitted: (_) => widget.onSave(_controller.text.trim()),
+      ),
+      actions: [
+        TextButton(
+          onPressed: widget.onCancel,
+          child: const Text('لغو'),
+        ),
+        FilledButton(
+          key: const Key('tracked-subject-save'),
+          onPressed: () => widget.onSave(_controller.text.trim()),
+          child: const Text('ذخیره'),
+        ),
+      ],
+    );
+  }
+}
+
