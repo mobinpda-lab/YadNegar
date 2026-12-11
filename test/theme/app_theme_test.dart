@@ -23,6 +23,11 @@ void main() {
       expect(theme.navigationBarTheme.labelTextStyle?.resolve({})?.fontFamily, 'Vazirmatn');
       expect(theme.scaffoldBackgroundColor, theme.colorScheme.surface);
       expect(theme.cardTheme.color, theme.colorScheme.surfaceContainerLow);
+      expect(theme.cardTheme.margin, EdgeInsets.zero);
+      expect(theme.cardTheme.elevation, 0);
+      final cardShape = theme.cardTheme.shape! as RoundedRectangleBorder;
+      expect(cardShape.borderRadius, BorderRadius.circular(16));
+      expect(cardShape.side.width, 1);
       expect(theme.dialogTheme.backgroundColor, theme.colorScheme.surface);
       expect(theme.floatingActionButtonTheme.elevation, 2);
       expect(theme.floatingActionButtonTheme.focusElevation, 4);
