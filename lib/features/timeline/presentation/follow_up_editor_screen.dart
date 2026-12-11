@@ -250,7 +250,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               : _reminderRecurrence,
           replaceFollowUpStatus: true,
           followUpStatus: _followUpStatus,
-          replaceMedication: true,
+          replaceMedication: _reminderKind == TimelineReminderKind.medicationConsumption,
           reminderKind: _reminderKind,
           medicationName: _medicationNameController.text,
           medicationAmount: medicationAmount,
