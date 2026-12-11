@@ -1020,6 +1020,16 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     final project = _projectFor(subject.projectId);
     final category = _categoryFor(subject.categoryId);
     final nextActionAt = subject.nextActionAt;
+    final medicationEntries = followUps
+        .where((item) => item.isMedicationConsumptionReminder && item.actualTakenAt != null)
+        .toList()
+      ..sort((left, right) => right.actualTakenAt!.compareTo(left.actualTakenAt!));
+    final latestMedication = medicationEntries.isEmpty ? null : medicationEntries.first;
+    final nextMedicationDueAt = latestMedication?.medicationNextDueAt ??
+        subject.medicationNextDueAt ??
+        (subject.rootSubjectType == TrackedSubjectType.medicationReminder
+            ? subject.medicationDueAfter(widget.clock())
+            : null);
     final colors = Theme.of(context).colorScheme;
 
     return ListTile(
@@ -1097,6 +1107,23 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                         color: colors.primary,
                         fontWeight: FontWeight.w600,
                       ),
+                    ),
+                  ),
+                ],
+              ),
+            if (subject.rootSubjectType == TrackedSubjectType.medicationReminder &&
+                nextMedicationDueAt != null)
+              Row(
+                key: Key('tracked-subject-medication-next-due-${subject.id}'),
+                children: [
+                  Icon(Icons.medication_outlined, size: 14, color: colors.primary),
+                  const SizedBox(width: 5),
+                  Expanded(
+                    child: Text(
+                      'نوبت بعدی: ${_compactDateTime(nextMedicationDueAt)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.primary),
                     ),
                   ),
                 ],
