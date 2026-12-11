@@ -19,6 +19,7 @@ class FollowUpEditorScreen extends StatefulWidget {
     this.initialType,
     this.initialReminderKind = TimelineReminderKind.standard,
     this.initialReminderAt,
+    this.initialScheduledAt,
     this.embeddedInSheet = false,
     this.clock = DateTime.now,
     this.dateTimeFormatter = const PersianDateTimeFormatter(),
@@ -29,6 +30,7 @@ class FollowUpEditorScreen extends StatefulWidget {
   final TimelineItemType? initialType;
   final TimelineReminderKind initialReminderKind;
   final DateTime? initialReminderAt;
+  final DateTime? initialScheduledAt;
   final bool embeddedInSheet;
   final AddTimelineFollowUp addFollowUp;
   final EditTimelineItem editTimelineItem;
@@ -281,7 +283,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           medicationScheduleMode: _medicationScheduleMode,
           medicationDailyTimesMinutes: _medicationDailyTimesMinutes,
           scheduledAt: _reminderKind == TimelineReminderKind.medicationConsumption
-              ? widget.initialReminderAt
+              ? widget.initialScheduledAt
               : null,
         );
       }
