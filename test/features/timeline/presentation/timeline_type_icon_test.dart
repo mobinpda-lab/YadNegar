@@ -4,60 +4,36 @@ import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_screen.dart';
 
 void main() {
-  testWidgets('renders a distinct icon for each Timeline item type', (tester) async {
-    final items = <TimelineItem>[
-      TimelineItem(
-        id: 'note',
-        type: TimelineItemType.note,
-        text: 'یادداشت',
-        createdAt: DateTime(2026, 8, 27, 9),
-      ),
-      TimelineItem(
-        id: 'event',
-        type: TimelineItemType.event,
-        text: 'رویداد',
-        createdAt: DateTime(2026, 8, 27, 10),
-      ),
-      TimelineItem(
-        id: 'call',
-        type: TimelineItemType.call,
-        text: 'تماس',
-        createdAt: DateTime(2026, 8, 27, 11),
-      ),
-      TimelineItem(
-        id: 'idea',
-        type: TimelineItemType.idea,
-        text: 'ایده',
-        createdAt: DateTime(2026, 8, 27, 12),
-      ),
-      TimelineItem(
-        id: 'activity',
-        type: TimelineItemType.activity,
-        text: 'فعالیت',
-        createdAt: DateTime(2026, 8, 27, 13),
-      ),
-    ];
+  testWidgets('Timeline entries use the Simple History content order, not type cards', (tester) async {
+    final item = TimelineItem(
+      id: 'follow-up',
+      parentId: 'subject',
+      type: TimelineItemType.call,
+      text: 'تماس انجام شد',
+      createdAt: DateTime(2026, 8, 27, 9, 15),
+    );
 
-    await tester.pumpWidget(MaterialApp(home: TimelineScreen(items: items)));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TimelineScreen(
+            items: [item],
+            subjectTitlesById: const {'subject': 'پیگیری پرونده'},
+            clock: () => DateTime(2026, 8, 28, 9, 15),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
 
-    final expected = <String, IconData>{
-      'note': Icons.note_outlined,
-      'event': Icons.event_outlined,
-      'call': Icons.call_outlined,
-      'idea': Icons.lightbulb_outline,
-      'activity': Icons.check_circle_outline,
-    };
-
-    for (final entry in expected.entries) {
-      final finder = find.byKey(Key('timeline-type-icon-${entry.key}'));
-      expect(finder, findsOneWidget);
-      expect(tester.widget<Icon>(finder).icon, entry.value);
-    }
-
-    expect(find.text('یادداشت'), findsWidgets);
-    expect(find.text('رویداد'), findsWidgets);
-    expect(find.text('تماس'), findsWidgets);
-    expect(find.text('ایده'), findsWidgets);
-    expect(find.text('فعالیت'), findsWidgets);
+    expect(find.text('تماس انجام شد'), findsOneWidget);
+    expect(find.text('پیگیری پرونده'), findsOneWidget);
+    expect(find.text('۱۴۰۵/۰۶/۰۵'), findsOneWidget);
+    expect(find.text('۰۹:۱۵'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-elapsed-follow-up')), findsOneWidget);
+    expect(find.byKey(const Key('timeline-type-icon-follow-up')), findsNothing);
+    expect(find.text('تماس'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-item-follow-up')), findsOneWidget);
   });
 }
