@@ -133,6 +133,19 @@ void main() {
         medicationDailyTimesMinutes: const [8 * 60, 14 * 60, 22 * 60],
       );
       expect(afterLast.medicationNextDueAt, DateTime(2026, 12, 12, 8));
+
+      final utcLate = DateTime.utc(2026, 12, 11, 23);
+      final dailyUtc = TimelineItem(
+        id: 'daily-utc',
+        type: TimelineItemType.activity,
+        text: 'دارو',
+        createdAt: utcLate,
+        actualTakenAt: utcLate,
+        medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+        medicationDailyTimesMinutes: const [8 * 60, 14 * 60, 22 * 60],
+      );
+      expect(dailyUtc.medicationNextDueAt, DateTime.utc(2026, 12, 12, 8));
+      expect(dailyUtc.medicationNextDueAt!.isUtc, isTrue);
     });
 
     test('parses Persian and Arabic medication amounts', () {
