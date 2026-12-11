@@ -86,9 +86,10 @@ void main() {
   }) {
     return TimelineItem(
       id: id,
-      type: TimelineItemType.note,
+      type: TimelineItemType.activity,
       text: text,
       createdAt: DateTime.utc(2026, 12, 1),
+      subjectType: TrackedSubjectType.followUp,
       reminderAt: DateTime.utc(2027, 1, 2, 9),
       reminderRecurrence: recurrence,
     );
