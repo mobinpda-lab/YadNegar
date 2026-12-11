@@ -720,6 +720,27 @@ The following acceptance gate applies only to the separately installable **یا�
 
 | ID | Gate | Acceptance evidence required | Current status | Evidence / next action |
 |---|---|---|---|---|
-| A-27 | YadNegar Simple standalone app | Separate applicationId/app label; isolated local data/preferences; Event + Entry CRUD; Jalali date and 24-hour time; chronological per-Event history; blank Entry defaults to «پیگیری»; save closes the editor immediately; swipe either direction on an Event row opens quick Entry; no timezone label; simple search; TimeJot-referenced UI; side-by-side install with full YadNegar; exact-SHA tests, Android build and APK verification | PARTIAL — NOT VERIFIED | Core behavior and tests committed on canonical-development. Exact-SHA CI/UI Evidence/Android Build and visual review pending. |
+| YS-01 | YadNegar Simple standalone app | Separate applicationId/app label; isolated local data/preferences; Event + Entry CRUD; Jalali date and 24-hour time; chronological per-Event history; blank Entry defaults to «پیگیری»; save closes the editor immediately; swipe either direction on an Event row opens quick Entry; no timezone label; simple search; TimeJot-referenced UI; side-by-side install with full YadNegar; exact-SHA tests, Android build and APK verification | PARTIAL — CURRENT HEAD QUALITY FAIL (335 PASS / 1 FAIL) | Core behavior and tests committed on canonical-development. Exact-SHA CI/UI Evidence/Android Build and visual review pending. |
 
 A-27 is not PASS until the full YadNegar app and YadNegar Simple both build and install side-by-side, their local data remains isolated across restart, all Event/Entry acceptance tests pass, and UI evidence is reviewed on the exact candidate SHA.
+
+
+## YadNegar Simple — live exact-head reconciliation — 2026-12-11
+
+Simple acceptance uses the non-colliding identifier **YS-01**. Existing A-27 remains the deferred Android Calendar synchronization gate under D-024; it is not the Simple app gate.
+
+| Gate | Current status on source SHA `ebc57a9e95b31acd94110fafe093c512730ed5a8` | Evidence / next action |
+|---|---|---|
+| YS-01 scope, separate app ID and data boundary | IMPLEMENTED / EMULATOR VERIFIED | App IDs `com.mobinpda.lab.yadnegar` and `com.mobinpda.lab.yadnegar.simple`; Android smoke/recovery run `48678051258` verifies side-by-side install and Simple data isolation. Physical device remains NOT RUN. |
+| YS-02 Event/Entry CRUD and persistence | AUTOMATED / EMULATOR PASS | Android smoke/recovery job passed; widget/repository tests mostly pass on exact head. Physical-device cold restart remains NOT RUN. |
+| YS-03 Jalali date/time, edit and history order | PARTIAL — CI FAIL | One widget assertion fails because the same Jalali date text appears twice (history content and edit form); scope the finder to the edit form without weakening date/time validation. |
+| YS-04 Home elapsed-time label | IMPLEMENTED / TESTED | Persian digits; Jalali year/month/day breakdown; no «گذشته»; no count; below date/time. |
+| YS-05 Per-Entry elapsed-time in detail | IMPLEMENTED / TESTED | Each Entry uses its own timestamp and shared elapsed-time logic. |
+| YS-06 History sort control | IMPLEMENTED / UI EVIDENCE PASS; QUALITY BLOCKED | Sort icon beside History search; newest-first default and oldest-first option. Re-run full CI after fixing YS-03. |
+| YS-07 Backup export/import | AUTOMATED WIDGET COVERAGE; HANDS-ON PENDING | Export/restore boundaries covered; invalid restore must preserve existing Event data. Complete actual device export/import acceptance. |
+| YS-08 UI/UX and accessibility | PARTIAL | UI Evidence run `48678051259` SUCCESS; complete TimeJot comparison, all states, narrow screens, light/dark and accessibility review plus Owner acceptance remain open. |
+| YS-09 production artifact | CANDIDATE VERIFIED / RELEASE BLOCKED | Android Build run `48678051258` SUCCESS; Simple APK SHA-256 `104ab451cd8edf54ae0d16e98682062fa7f64bcf81ec676d0d11b23a19dbd824`; debug-key signed, not production-signed. Issue #185. |
+
+Exact-head workflows: Quality `48678051420` FAIL (335 passed / 1 failed); UI Evidence `48678051259` SUCCESS; Android Build `48678051258` SUCCESS. Do not mark YS-01 ACCEPTED or product RELEASED while any required row is partial/blocked.
+
+Repository governance blockers remain Issue #19 (Required Checks administration), Issue #185 (production signing), and DEF-014 (noncanonical branch provenance audit). PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`; no merge, tag or publication.
