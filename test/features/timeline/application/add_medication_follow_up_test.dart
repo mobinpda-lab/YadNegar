@@ -56,6 +56,43 @@ void main() {
     expect(repository.items, contains('med-1'));
   });
 
+  test('inherits medication setup from its root and uses the approved blank fallback', () async {
+    final repository = _MemoryTimelineRepository();
+    final now = DateTime(2026, 12, 11, 9);
+    final subject = TimelineItem(
+      id: 'subject-medication',
+      type: TimelineItemType.activity,
+      text: 'داروی روزانه',
+      createdAt: now,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی نمونه',
+      medicationAmount: 2,
+      medicationUnit: 'میلی‌لیتر',
+      medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+      medicationDailyTimesMinutes: const [480, 840, 1320],
+    );
+    final created = await AddTimelineFollowUp(
+      repository: repository,
+      clock: () => now,
+      idGenerator: () => 'med-dose',
+    ).add(
+      subject: subject,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      scheduledAt: DateTime(2026, 12, 11, 14),
+    );
+    expect(created.text, 'مصرف کردم');
+    expect(created.parentId, subject.id);
+    expect(created.medicationName, 'داروی نمونه');
+    expect(created.medicationAmount, 2);
+    expect(created.medicationUnit, 'میلی‌لیتر');
+    expect(created.medicationScheduleMode, MedicationScheduleMode.dailyTimes);
+    expect(created.medicationDailyTimesMinutes, [480, 840, 1320]);
+    expect(created.medicationInterval, isNull);
+    expect(created.scheduledAt, DateTime(2026, 12, 11, 14));
+    expect(created.actualTakenAt, isNull);
+  });
+
   test('allows a user-cleared default occurrence date and time', () async {
     final repository = _MemoryTimelineRepository();
     final now = DateTime(2026, 12, 8, 14, 30);
