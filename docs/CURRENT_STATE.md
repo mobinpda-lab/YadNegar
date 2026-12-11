@@ -1598,3 +1598,17 @@ This is the newest operational checkpoint and supersedes stale next-action/statu
 - Open actions: #723 implement/test card system; #719 physical-device acceptance; #720 real backup/restore acceptance; #721 UX/accessibility owner acceptance; #722 semantic review of 135 divergent branch tips after ancestry triage; #19 required checks; #185 production signing.
 - DEF-014 compare-level inventory: 220 branch refs (pages 1–3), 193 unique tip SHAs, 27 refs share duplicate tips; 56 tips are already contained in canonical history, 135 diverge with commits outside canonical ancestry. This is not semantic proof that all 135 contain unique useful product work. No branch was deleted or rewritten.
 - Overall status: automated Simple CI/UI/Android-emulator gates PASS; product acceptance PARTIAL; physical-device and owner acceptance pending; production release BLOCKED.
+
+
+---
+
+## Owner decision D-029 — full app Home/detail UX alignment (2026-12-11)
+
+- Full YadNegar must adopt the Simple-aligned Home hierarchy wherever compatible: chronological compact task/subject list, no statistical dashboard/cards or redundant Home content; each row shows title, latest activity, elapsed time, optional next action, optional reminder and date status; undated subjects remain visible; selecting a row opens its detail.
+- Preserve full-app features and create/edit/delete/follow-up/reminder behavior. Swipe-to-add-follow-up remains where compatible with existing gestures.
+- Detail: show reminder date + time distinctly; remove visible “آخرین ثبت” field (do not delete underlying data); timeline newest action first; each follow-up uses Simple's format; its elapsed-time label immediately below and inside its D-028 card.
+- D-028 shared visual treatment remains binding: 1 px quiet outline, ~16 px radius, exact 1 px gap between adjacent cards, readable internal padding, all item-owned content inside card.
+- Preserve data models, repositories, persistence and reminderAt/occurredAt semantics. Do not copy TimeJot branding/assets.
+- Simple remains Event + Entry only; no full-app-only features added to Simple.
+- Implementation/action tracking: Issue #724; design cards #723; acceptance #721; parent product register #562.
+- Governance unchanged: PR #339 OPEN/DRAFT/UNMERGED/hold; no direct main, parallel PR, merge or release.
