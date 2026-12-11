@@ -359,7 +359,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('tracked-subject-medication-unit')), 'قرص');
     await tester.tap(find.byKey(const Key('tracked-subject-medication-interval')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('۸ ساعت').last);
+    await tester.tap(find.text('8 ساعت').last);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tracked-subject-save')));
     await tester.pumpAndSettle();
