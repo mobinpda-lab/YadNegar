@@ -1765,3 +1765,15 @@ Implementation checklist: persist seven-way root subject type; set default پی�
 
 Canonical record: https://github.com/mobinpda-lab/YadNegar/issues/961
 Execution/visual acceptance: https://github.com/mobinpda-lab/YadNegar/issues/723 and https://github.com/mobinpda-lab/YadNegar/issues/724
+
+
+## D-038 continuation — exact-source UI placement audit (2026-12-12)
+
+- Audited canonical Full Home (tracked_subject_home.dart): subject card body already renders only title, latest follow-up/consumption text, Jalali date, time capsule and elapsed-since label (or the first-entry action). Subject metadata is not rendered in the card body.
+- Audited Full Timeline (timeline_screen.dart): each entry row currently renders entry text, parent subject title, elapsed-since, date and time capsule in the D-038 order.
+- Audited Full detail (tracked_subject_detail.dart): the main subject detail surface retains description, subject type, medication configuration/history, project/category/tags, next action and reminder; child timeline remains separately rendered.
+- Shared YadNegarTheme.cardTheme supplies a neutral 1px outline, 16px radius, zero elevation and quiet surface in Light/Dark.
+- Added a D-038 regression test asserting medication/subject metadata is absent from the Home card and present on the dedicated detail page. This test is committed but remains UNVERIFIED until exact-head CI runs.
+- Exact-head run status after CI trigger cleanup: CI, UI Evidence and Android Build are still QUEUED; no test count, APK or pass claim is made. GitHub Actions jobs report no assigned runner (runner_name empty), so this is currently an execution-capacity/queue blocker rather than a confirmed Flutter test failure.
+- Workflow cleanup commit: 865e3dd18568d765ca3aabf8128018cdc958c4d6. It removes redundant canonical push triggers and adds per-PR concurrency cancellation while preserving all three validation gates.
+- PR #339 remains OPEN / DRAFT / UNMERGED / hold. No merge, tag, signing or release.

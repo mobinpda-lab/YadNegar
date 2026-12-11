@@ -48,6 +48,76 @@ class _MemoryTimelineRepository implements TimelineRepository {
     }
   }
 
+
+  testWidgets('D-038 keeps subject metadata on detail, not the Full Home card', (tester) async {
+    final now = DateTime(2026, 12, 12, 10);
+    final subject = TimelineItem(
+      id: 'medication-subject',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.medicationReminder,
+      text: 'داروی روزانه',
+      description: 'شرح کامل و خصوصی موضوع',
+      createdAt: now.subtract(const Duration(days: 2)),
+      nextActionAt: now.add(const Duration(days: 2)),
+      medicationName: 'داروی نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+    final consumption = TimelineItem(
+      id: 'medication-consumption',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: now.subtract(const Duration(hours: 1)),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      actualTakenAt: now.subtract(const Duration(hours: 1)),
+      scheduledAt: now.subtract(const Duration(hours: 1)),
+      reminderAt: now.add(const Duration(hours: 7)),
+    );
+    final repository = _MemoryTimelineRepository([subject, consumption]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(repository: repository, clock: () => now, idGenerator: () => 'new-root'),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(repository: repository, clock: () => now, idGenerator: () => 'new-entry'),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final homeCard = find.byKey(const Key('tracked-subject-medication-subject'));
+    expect(homeCard, findsOneWidget);
+    expect(find.text('داروی روزانه'), findsOneWidget);
+    expect(find.text('مصرف کردم'), findsOneWidget);
+    expect(find.text('شرح کامل و خصوصی موضوع'), findsNothing);
+    expect(find.textContaining('نام دارو:'), findsNothing);
+    expect(find.textContaining('میزان مصرف:'), findsNothing);
+    expect(find.textContaining('برنامه مصرف:'), findsNothing);
+    expect(find.textContaining('اقدام بعدی'), findsNothing);
+    expect(find.textContaining('یادآور'), findsNothing);
+
+    await tester.tap(homeCard);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
+    expect(find.text('شرح کامل و خصوصی موضوع'), findsOneWidget);
+    expect(find.text('نام دارو: داروی نمونه'), findsOneWidget);
+    expect(find.textContaining('میزان مصرف:'), findsOneWidget);
+    expect(find.textContaining('برنامه مصرف:'), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-next-action-value')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-reminder-value')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
 
 void main() {
