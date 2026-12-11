@@ -191,6 +191,17 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       dateTimeFormatter: widget.dateTimeFormatter,
     );
     if (saved != null && mounted) {
+      if (isMedicationSubject) {
+        try {
+          await widget.reminderScheduler?.cancel(_subject.id);
+        } catch (_) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('یادآور قبلی لغو نشد؛ ممکن است اعلان تکراری باقی بماند.'),
+            ),
+          );
+        }
+      }
       await _syncReminder(saved);
       await _reload();
     }
