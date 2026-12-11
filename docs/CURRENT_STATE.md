@@ -1645,3 +1645,14 @@ This is the newest operational checkpoint and supersedes stale next-action/statu
 - Decision register: D-032 in `docs/DECISION_LOG.md`; execution and acceptance: Issue #724; parent product register: #562.
 - Implementation status: APPROVED REQUIREMENT / NOT YET VERIFIED AS IMPLEMENTED. Do not claim code completion without exact-SHA tests and UI evidence.
 - Governance unchanged: `canonical-development` → PR #339 only; PR remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`; no merge, tag or release.
+
+
+## D-032 implementation checkpoint — 2026-12-11
+
+- Implemented on canonical-development: Home + now opens a chooser with exactly «یادآور کار» and «یادآور دارو»; the previous free-form TimelineItemType selector was removed from subject creation.
+- The selected kind is persisted through the existing TimelineItem.reminderKind field via QuickCapture; no new schema/model/repository/scheduler was introduced.
+- Subject-detail + no longer shows the generic seven-choice sheet. It opens the standard follow-up editor for work subjects and the medication-consumption follow-up editor for medication subjects.
+- Added a widget test covering both Home choices and persisted reminderKind.
+- Exact implementation/test HEAD: 92b393a11a99021c8442c9798544a23da204cb7b. CI run 48777215277, UI Evidence run 48777215464 and Android Build run 48777215264 were IN PROGRESS at checkpoint. Do not call this verified until all three complete and the exact SHA is green.
+- Medication subject form currently identifies/persists the subject type; medication-specific dose/name/interval entry on the root subject itself is not yet implemented. Detail + routes to the existing medication follow-up editor, which contains medication fields. Review whether the owner intended additional medication setup fields at subject creation before expanding scope.
+- PR #339 remains OPEN / DRAFT / UNMERGED / hold. No merge/release.
