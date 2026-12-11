@@ -103,6 +103,13 @@ void main() {
       expect(afterLast.medicationNextDueAt, DateTime(2026, 12, 12, 8));
     });
 
+    test('parses Persian and Arabic medication amounts', () {
+      expect(parseMedicationAmount('۲٫۵'), 2.5);
+      expect(parseMedicationAmount('١٢'), 12);
+      expect(parseMedicationAmount('1,75'), 1.75);
+      expect(parseMedicationAmount(''), isNull);
+    });
+
     test('maps every root subject type to its own default child entry behavior', () {
       expect(TrackedSubjectType.followUp.defaultEntryType, TimelineItemType.activity);
       expect(TrackedSubjectType.followUp.defaultReminderKind, TimelineReminderKind.standard);

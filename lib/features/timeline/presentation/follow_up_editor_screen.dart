@@ -223,7 +223,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       final TimelineItem saved;
       if (_isEditing) {
         final medicationAmount =
-            double.tryParse(_medicationAmountController.text.trim());
+            parseMedicationAmount(_medicationAmountController.text);
         if (_reminderKind == TimelineReminderKind.medicationConsumption) {
           final invalidInterval = _medicationScheduleMode == MedicationScheduleMode.fixedInterval &&
               (_medicationInterval == null || _medicationInterval! <= Duration.zero);

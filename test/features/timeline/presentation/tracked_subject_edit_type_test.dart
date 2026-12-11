@@ -52,7 +52,7 @@ void main() {
 
     expect(find.byKey(const Key('tracked-subject-edit-medication')), findsOneWidget);
     await tester.enterText(find.byKey(const Key('tracked-subject-edit-medication-name')), 'داروی نمونه');
-    await tester.enterText(find.byKey(const Key('tracked-subject-edit-medication-amount')), '2');
+    await tester.enterText(find.byKey(const Key('tracked-subject-edit-medication-amount')), '۲');
     await tester.tap(find.byKey(const Key('tracked-subject-edit-medication-unit')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('واحد دیگر / ورود دستی').last);

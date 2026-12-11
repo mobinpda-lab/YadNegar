@@ -223,7 +223,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
         replaceMedication: _subjectType == TrackedSubjectType.medicationReminder,
         reminderKind: TimelineReminderKind.medicationConsumption,
         medicationName: _medicationNameController.text.trim(),
-        medicationAmount: double.tryParse(_medicationAmountController.text.trim()),
+        medicationAmount: parseMedicationAmount(_medicationAmountController.text),
         medicationUnit: _useCustomMedicationUnit ? _medicationCustomUnitController.text.trim() : _medicationUnitSelection,
         medicationInterval: _medicationIntervalHours == null ? null : Duration(hours: _medicationIntervalHours!),
         medicationScheduleMode: _medicationScheduleMode,
