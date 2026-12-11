@@ -11,6 +11,7 @@ class EditTimelineItem {
     required String id,
     required String text,
     TimelineItemType? type,
+    TrackedSubjectType? subjectType,
     bool replaceDescription = false,
     String? description,
     bool replaceProjectId = false,
@@ -37,6 +38,8 @@ class EditTimelineItem {
     Duration? medicationInterval,
     DateTime? scheduledAt,
     DateTime? actualTakenAt,
+    MedicationScheduleMode? medicationScheduleMode,
+    List<int>? medicationDailyTimesMinutes,
   }) async {
     final normalizedId = id.trim();
     if (normalizedId.isEmpty) throw ArgumentError.value(id, 'id', 'Timeline item id cannot be empty.');
@@ -81,6 +84,9 @@ class EditTimelineItem {
     final targetNextActionAt = existing.isFollowUp ? null : replaceNextActionAt ? nextActionAt : existing.nextActionAt;
 
     final targetType = type ?? existing.type;
+    final targetSubjectType = existing.isTrackedSubject
+        ? subjectType ?? existing.rootSubjectType
+        : null;
     final changedToTypeWithoutOccurredAt = type != null && !_supportsOccurredAt(targetType) && !existing.isFollowUp;
     final targetReminderAt = replaceReminderAt ? reminderAt : existing.reminderAt;
     final targetFollowUpStatus = existing.isFollowUp && replaceFollowUpStatus
@@ -105,14 +111,26 @@ class EditTimelineItem {
         replaceMedication ? scheduledAt : existing.scheduledAt;
     final targetActualTakenAt =
         replaceMedication ? actualTakenAt : existing.actualTakenAt;
-    if (replaceMedication && targetReminderKind == TimelineReminderKind.medicationConsumption) {
+    final targetMedicationScheduleMode = replaceMedication
+        ? medicationScheduleMode ?? existing.medicationScheduleMode
+        : existing.medicationScheduleMode;
+    final targetMedicationDailyTimes = replaceMedication
+        ? List<int>.unmodifiable(medicationDailyTimesMinutes ?? existing.medicationDailyTimesMinutes)
+        : existing.medicationDailyTimesMinutes;
+    if (replaceMedication && targetSubjectType == TrackedSubjectType.medicationReminder) {
+      final mode = targetMedicationScheduleMode ?? MedicationScheduleMode.fixedInterval;
+      final invalidInterval = mode == MedicationScheduleMode.fixedInterval &&
+          (targetMedicationInterval == null || targetMedicationInterval <= Duration.zero);
+      final invalidDailyTimes = mode == MedicationScheduleMode.dailyTimes &&
+          (targetMedicationDailyTimes.isEmpty ||
+              targetMedicationDailyTimes.any((minute) => minute < 0 || minute >= 1440) ||
+              targetMedicationDailyTimes.toSet().length != targetMedicationDailyTimes.length);
       if (targetMedicationName == null || targetMedicationName.isEmpty ||
           targetMedicationAmount == null || !targetMedicationAmount.isFinite ||
           targetMedicationAmount <= 0 ||
           targetMedicationUnit == null || targetMedicationUnit.isEmpty ||
-          targetMedicationInterval == null ||
-          targetMedicationInterval <= Duration.zero) {
-        throw const FormatException('Medication reminder fields are incomplete.');
+          invalidInterval || invalidDailyTimes) {
+        throw const FormatException('Medication subject fields are incomplete or invalid.');
       }
     }
 
@@ -122,6 +140,7 @@ class EditTimelineItem {
       type: targetType,
       text: targetText,
       description: targetDescription,
+      subjectType: targetSubjectType,
       projectId: targetProjectId,
       categoryId: targetCategoryId,
       tagIds: targetTagIds,
@@ -132,11 +151,15 @@ class EditTimelineItem {
       reminderRecurrence: targetReminderKind == TimelineReminderKind.medicationConsumption
           ? TimelineReminderRecurrence.none
           : targetReminderRecurrence,
-      reminderKind: targetReminderKind,
+      reminderKind: targetSubjectType == TrackedSubjectType.medicationReminder
+          ? TimelineReminderKind.medicationConsumption
+          : targetReminderKind,
       medicationName: targetMedicationName,
       medicationAmount: targetMedicationAmount,
       medicationUnit: targetMedicationUnit,
       medicationInterval: targetMedicationInterval,
+      medicationScheduleMode: targetMedicationScheduleMode,
+      medicationDailyTimesMinutes: targetMedicationDailyTimes,
       scheduledAt: targetScheduledAt,
       actualTakenAt: targetActualTakenAt,
       medicationConsumptionHistory: existing.medicationConsumptionHistory,
