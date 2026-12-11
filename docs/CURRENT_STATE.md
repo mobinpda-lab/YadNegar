@@ -1581,3 +1581,20 @@ This checkpoint supersedes older status rows above that describe the Simple CI a
 - **Governance:** PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. No merge, tag or release is authorized.
 
 Overall Simple status: **AUTOMATED QUALITY + UI + EMULATOR GATES PASS; PRODUCT ACCEPTANCE PARTIAL; PRODUCTION RELEASE BLOCKED.** CI emulator evidence does not equal physical-device acceptance.
+
+
+---
+
+## Live continuation audit — 2026-12-11 12:35 Iran time — Simple + cross-app UI decision
+
+This is the newest operational checkpoint and supersedes stale next-action/status statements in earlier historical sections above. See `docs/AI_HANDOFF_YADNEGAR_SIMPLE_FA.md` for the full durable action register and `docs/DECISION_LOG.md` D-028 for the owner-approved visual rule.
+
+- PR #339 is OPEN / DRAFT / UNMERGED / `orchestrator:hold`; base `main` SHA `bc97f20525d56dfaddbb17914b728c11d3fdc30`; canonical HEAD `b906faaa7cbeaf8124c7f31325a444657d05f386`. No merge/release authorized.
+- Simple source/test SHA `a4c2ca79cba6872e9b673f68ded83ada5862f5c6`: CI `48711292755` SUCCESS; UI Evidence `48711292675` SUCCESS; Android Build `48711292637` SUCCESS (all five jobs). This evidence is exact-SHA only. Emulator side-by-side install/data isolation/CRUD/restart/recovery passed; physical-device acceptance is still open.
+- Release candidate remains debug-key signed; production signing blocked (#185). Required checks are not platform-enforced (#19). No publication.
+- Product scope: Simple remains Event + Entry only under D-026; no full-app-only features are imported.
+- New visual decision D-028 / Issue #723: one rounded outlined card per item; 1px quiet outline, ~16px radius, low-contrast surface, no heavy shadow; complete item text/date/time/menu/elapsed interval inside card; no floating gap label outside; exactly 1px external gap between adjacent cards; preserve readable internal padding. Presentation-only; shared consistently wherever item cards exist in Simple and full app.
+- Scope reconciliation: applying the same card style in both apps does not expand Simple feature scope. Do not add Today/dashboard/next-action or other full-app features to Simple merely because #723's earlier wording mentioned those surfaces.
+- Open actions: #723 implement/test card system; #719 physical-device acceptance; #720 real backup/restore acceptance; #721 UX/accessibility owner acceptance; #722 semantic review of 135 divergent branch tips after ancestry triage; #19 required checks; #185 production signing.
+- DEF-014 compare-level inventory: 220 branch refs (pages 1–3), 193 unique tip SHAs, 27 refs share duplicate tips; 56 tips are already contained in canonical history, 135 diverge with commits outside canonical ancestry. This is not semantic proof that all 135 contain unique useful product work. No branch was deleted or rewritten.
+- Overall status: automated Simple CI/UI/Android-emulator gates PASS; product acceptance PARTIAL; physical-device and owner acceptance pending; production release BLOCKED.
