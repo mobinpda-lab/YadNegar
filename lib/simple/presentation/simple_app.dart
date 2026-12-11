@@ -460,7 +460,7 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                             : ListView.separated(
                                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                                 itemCount: events.length,
-                                separatorBuilder: (_, __) => const Divider(height: 1),
+                                separatorBuilder: (_, __) => const SizedBox(height: 1),
                                 itemBuilder: (context, index) {
                                   final event = events[index];
                                   final latest = event.entries.isEmpty
@@ -482,8 +482,8 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                                         const _QuickAddEntrySwipeBackground(
                                       alignment: Alignment.centerRight,
                                     ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 4),
+                                    child: Card(
+                                      clipBehavior: Clip.antiAlias,
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.stretch,
                                         children: [
@@ -583,10 +583,12 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                             : ListView.separated(
                                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                                 itemCount: historyEntries.length,
-                                separatorBuilder: (_, __) => const Divider(height: 1),
+                                separatorBuilder: (_, __) => const SizedBox(height: 1),
                                 itemBuilder: (context, index) {
                                   final item = historyEntries[index];
-                                  return ListTile(
+                                  return Card(
+                                    clipBehavior: Clip.antiAlias,
+                                    child: ListTile(
                                     contentPadding: const EdgeInsets.symmetric(
                                       horizontal: 16,
                                       vertical: 5,
@@ -635,6 +637,7 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                                       ],
                                     ),
                                     onTap: () => _openEvent(item.event),
+                                  );
                                   );
                                 },
                               ),
@@ -779,10 +782,12 @@ class _SimpleEventDetailScreenState extends State<SimpleEventDetailScreen> {
                       : ListView.separated(
                           padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
                           itemCount: entries.length,
-                          separatorBuilder: (_, __) => const Divider(height: 1),
+                          separatorBuilder: (_, __) => const SizedBox(height: 1),
                           itemBuilder: (context, index) {
                             final entry = entries[index];
-                            return ListTile(
+                            return Card(
+                              clipBehavior: Clip.antiAlias,
+                              child: ListTile(
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 4,
                                 vertical: 8,
@@ -812,6 +817,7 @@ class _SimpleEventDetailScreenState extends State<SimpleEventDetailScreen> {
                                 onSelected: (value) {
                                   if (value == 'edit') _editEntry(entry);
                                   if (value == 'delete') _deleteEntry(entry);
+                              );
                                 },
                                 itemBuilder: (_) => const [
                                   PopupMenuItem(value: 'edit', child: Text('ویرایش')),
