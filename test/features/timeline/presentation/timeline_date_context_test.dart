@@ -31,21 +31,27 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.byKey(const Key('timeline-time-event-1')),
+      find.byKey(const Key('timeline-date-event-1')),
       findsOneWidget,
     );
     expect(
-      find.text('زمان رخداد: ۱۴۰۵/۰۶/۰۶ - ۰۹:۳۰'),
+      find.text('۱۴۰۵/۰۶/۰۶'),
       findsOneWidget,
+    );
+    expect(find.text('۰۹:۳۰'), findsOneWidget;
+
     );
 
     expect(
-      find.byKey(const Key('timeline-time-note-1')),
+      find.byKey(const Key('timeline-date-note-1')),
       findsOneWidget,
     );
     expect(
-      find.text('زمان ثبت: ۱۴۰۵/۰۶/۰۴ - ۰۷:۰۵'),
+      find.text('۱۴۰۵/۰۶/۰۴'),
       findsOneWidget,
+    );
+    expect(find.text('۰۷:۰۵'), findsOneWidget;
+
     );
   });
 }
