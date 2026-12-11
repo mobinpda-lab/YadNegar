@@ -201,3 +201,24 @@
 - SHAهای مرتبط: `94b8a4dfe36f896c7411d034f58fa2f9ba842eb9`, `85bc9a2c30815edb8032d45f620ecbf847af248d`, `93240be7c9425d57a203a1a8a3c1e6d225abc622`, `cce8e180b7bfd8b151a6ef9791d3b5cbac4da241`, `446a42c1f43dc6c245fe825dafad9946e347dbe8`, `ed7bfe9fb3022776e0c304e8c804c02259cd1915`, `5f55b851e96ec70cb5c85920e682178e7b142165`.
 - شش بررسی GitHub روی SHA `ed7bfe9fb3022776e0c304e8c804c02259cd1915` در آخرین بررسی در صف بودند؛ اجرای قبلی UI Evidence برای SHA قدیمی‌تر شکست خورده بود. تا سبزشدن بررسی‌های جدید، تأیید نهایی نداریم.
 - PR #339 باز، Draft، ادغام‌نشده و در حالت hold می‌ماند.
+
+
+
+## D-033 owner correction — authoritative workflow for creating/editing subjects (2026-12-11)
+
+D-033 supersedes D-032 and the inline reminder edit portion of D-031.
+
+- Home + in Full must match Simple: create one plain subject using the Simple base form only. No multi-choice Add sheet, type selection, medication fields, category/project/tag, reminder or advanced settings in create.
+- All subject configuration belongs in subject Edit: type selector, category, project, tags, description, next action, reminder and type-specific fields.
+- New subject type defaults to «یادآور کار» in Edit; existing subject type is retained when editing. User can select/change the type there.
+- Medication type reveals medication setup fields in Edit; detail, timeline and follow-up/consumption flow become medication-specific. Other types reveal their own matching configuration/entry behavior.
+- Detail + adds content only to that subject (normal follow-up, medication-consumption entry, or matching type-specific entry); it never creates another subject and must not show the generic seven-option sheet.
+- Reminder settings are changed in subject Edit; detail may display the reminder. The inline date-picker edit behavior specified in D-031 is superseded by D-033. Preserve reminderAt / occurredAt / actualTakenAt separation.
+- Preserve historical data and reuse current model/repository/scheduler. No parallel stores or destructive migrations.
+
+### Audit finding and next implementation sequence
+Current TrackedSubjectEditScreen has title, description, category, next action, reminder and project controls, but lacks the subject-type selector and medication setup fields. Recent D-032 commits placed type/medication setup in Home create/QuickCapture instead. This is incorrect placement and must be refactored. Move selector and conditional medication setup into Edit; restore Home create to the Simple-style base form; rework QuickCapture to remain a plain create operation; connect type-specific detail and follow-up behavior; then test type changes, legacy records, medication timeline, reminders and persistence.
+
+Audit baseline at D-033: PR #339 HEAD ad702c28e1c220a06b0625ced4f6be38d287c341; Home 38a7b8aff5bb4a04a93a8397f7bd80e91ddcf544; detail f584eb0fe3edae729ad7e17d4c23a0cf8b3bcc37; subject Edit f76fea886e43ae2935f7ac9e0a8ea680a8b647c2; QuickCapture 30245d45f5c1bc423135c2265dbcbc2a07cdccd7; TimelineItem d34496d981266f45ce22b1bc6d9fae4d0f2abf32.
+
+Only canonical-development and PR #339; remain OPEN/DRAFT/UNMERGED/hold. Do not merge, tag or release.
