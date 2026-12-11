@@ -245,3 +245,48 @@ Overall Simple status: **AUTOMATED QUALITY + UI + EMULATOR GATES PASS; PRODUCT A
 
 ### فرمان ادامه در گفتگوی جدید
 با عبارت «ادامه یادنگار ساده»، ابتدا این الحاقیه، D-026 تا D-028، Issueهای #562 و #719–#723، #19 و #185 و وضعیت زنده PR #339 را بخوان؛ سپس exact HEAD و workflowها را تازه‌سازی کن. از کار انجام‌شده تکراری نساز؛ اولین کار مستقلِ قابل انجام را در canonical-development پیش ببر و نتیجه/مدرک را در GitHub ثبت کن.
+
+
+---
+
+## Owner decision D-029 — Full app Home + detail alignment with Simple (2026-12-11)
+
+The owner explicitly approved applying the Simple app's Home information hierarchy and task-detail/follow-up presentation to the full YadNegar app wherever compatible. This expands the visual/UX alignment scope to the full app; it does **not** remove full-app features or transfer them into Simple.
+
+### Full app Home
+- Home is a simple chronological task/subject list inspired by TimeJot hierarchy, not a statistical dashboard.
+- Remove statistical cards and redundant extra information from Home.
+- Compact, consistent, scannable rows/cards; no oversized cards or unnecessary whitespace.
+- Each row shows, when available: task/subject title; latest activity/follow-up; elapsed time since it; next action; reminder; date status. Undated subjects remain visible.
+- Tap row opens its own detail page.
+- Preserve all existing create/edit/delete/add-follow-up features. Preserve swipe-to-add-follow-up where compatible; explicitly resolve gesture conflicts.
+- D-028 outlined rounded cards apply.
+
+### Full app task detail
+- Show reminder date and time distinctly.
+- Remove the visible “آخرین ثبت” field/section; do not delete underlying data merely to remove the UI field.
+- Follow-up timeline newest-to-oldest.
+- Each follow-up uses the same presentation hierarchy/format as Simple.
+- Elapsed-time label appears immediately below its associated follow-up date/time/content and inside the same card.
+- Never conflate reminderAt with occurredAt/latest activity.
+
+### Guardrails
+- Preserve all full-app capabilities (projects, categories, tags, people, reminders, medication, recurrence and other approved scope).
+- Simple remains constrained by D-026; do not add full-app-only features to it.
+- Preserve data, repositories, persistence, reminder scheduling semantics and navigation unless a separately approved defect requires change.
+- TimeJot is hierarchy/interaction reference only; no branding/assets copying.
+- D-029 implementation and acceptance tracked in Issue #724: https://github.com/mobinpda-lab/YadNegar/issues/724
+- Issue #723 remains the shared D-028 card component/style implementation; #721 acceptance must cover affected Simple and full-app screens.
+
+### Remaining execution
+1. Inventory current full-app Home/detail/reminder/timeline fields and map them to D-029; identify duplicates and potential behavior conflicts before editing.
+2. Capture baseline screenshots and produce field mapping for owner review.
+3. Implement compact chronological Home, row content order and undated visibility.
+4. Remove visible “آخرین ثبت”; show reminder date/time separately.
+5. Reorder detail timeline newest-first and render each follow-up in Simple format with elapsed time immediately below, inside the card.
+6. Preserve all full-app flows and test create/edit/delete, follow-up, reminders, search/filter and navigation.
+7. Verify D-028 cards across all affected screens: 1 px outline, ~16 px radius, exactly 1 px adjacent gap, readable internal padding, no floating interval labels/nested cards.
+8. Run widget/integration tests and screenshot evidence on exact SHA for light/dark, RTL, narrow screens, long text and text scaling; obtain owner acceptance.
+
+### Durable continuation instruction
+When the user says «ادامه یادنگار ساده» or asks to continue YadNegar, refresh GitHub and read D-026–D-029, Issues #562 and #719–#724, #19/#185, PR #339 and the latest exact-SHA workflow evidence. D-029 is now binding for the full app. Do not treat older "Simple-only UI" statements as a reason to leave full-app Home/detail unchanged.
