@@ -222,6 +222,16 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           );
         }
       }
+      if (isMedicationSubject) {
+        final mirrored = await _setSubjectMedicationReminder(saved.reminderAt);
+        if (!mirrored && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('یادآور ثبت شد؛ همگام‌سازی زمان روی موضوع انجام نشد.'),
+            ),
+          );
+        }
+      }
       await _syncReminder(saved);
       await _reload();
     }
@@ -403,13 +413,19 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           _followUps = List<TimelineItem>.unmodifiable(refreshedFollowUps);
         });
       }
+      final rootMirrorSynced =
+          await _setSubjectMedicationReminder(updated.reminderAt);
       if (followUp.parentId != null) {
         await widget.reminderScheduler?.cancel(followUp.parentId!);
       }
       final reminderSynced = await _syncReminder(updated);
       if (!mounted || !reminderSynced) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('مصرف ثبت شد و نوبت بعدی زمان‌بندی شد.')),
+        SnackBar(
+          content: Text(rootMirrorSynced
+              ? 'مصرف ثبت شد و نوبت بعدی زمان‌بندی شد.'
+              : 'مصرف ثبت شد؛ همگام‌سازی زمان یادآور موضوع نیاز به بررسی دارد.'),
+        ),
       );
     } catch (_) {
       if (!mounted) return;
@@ -433,6 +449,18 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       dateTimeFormatter: widget.dateTimeFormatter,
     );
     if (updated != null && mounted) {
+      if (followUp.isMedicationConsumptionReminder &&
+          _subject.rootSubjectType == TrackedSubjectType.medicationReminder) {
+        final mirrored = await _setSubjectMedicationReminder(updated.reminderAt);
+        await widget.reminderScheduler?.cancel(_subject.id);
+        if (!mirrored && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('رکورد ویرایش شد؛ همگام‌سازی یادآور موضوع انجام نشد.'),
+            ),
+          );
+        }
+      }
       await _syncReminder(updated);
       await _reload();
     }
