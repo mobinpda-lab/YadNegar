@@ -527,11 +527,15 @@ void main() {
     expect(find.text('ویرایش پیگیری'), findsOneWidget);
     final dateButton = find.ancestor(
       of: find.byIcon(Icons.calendar_month_outlined),
-      matching: find.byType(OutlinedButton),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is OutlinedButton,
+      ),
     );
     final timeButton = find.ancestor(
       of: find.byIcon(Icons.access_time),
-      matching: find.byType(OutlinedButton),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is OutlinedButton,
+      ),
     );
     expect(dateButton, findsOneWidget);
     expect(timeButton, findsOneWidget);
