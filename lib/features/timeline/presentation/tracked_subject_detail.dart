@@ -504,6 +504,15 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       try {
         // Cancel unconditionally so a stale notification cannot outlive the entry.
         await widget.reminderScheduler?.cancel(followUp.id);
+        if (followUp.isMedicationConsumptionReminder &&
+            _subject.rootSubjectType ==
+                TrackedSubjectType.medicationReminder) {
+          final rootCleared = await _setSubjectMedicationReminder(null);
+          await widget.reminderScheduler?.cancel(_subject.id);
+          if (!rootCleared) {
+            reminderWarning = 'رکورد حذف شد؛ پاک‌سازی یادآور اصلی کامل نشد.';
+          }
+        }
       } catch (_) {
         reminderWarning = 'رکورد حذف شد؛ لغو اعلان انجام نشد.';
       }
@@ -530,6 +539,18 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                         return;
                       }
                       String? restoreWarning;
+                      if (followUp.isMedicationConsumptionReminder &&
+                          _subject.rootSubjectType ==
+                              TrackedSubjectType.medicationReminder) {
+                        final mirrored = await _setSubjectMedicationReminder(
+                          followUp.reminderAt,
+                        );
+                        await widget.reminderScheduler?.cancel(_subject.id);
+                        if (!mirrored) {
+                          restoreWarning =
+                              'رکورد بازگردانده شد؛ همگام‌سازی یادآور اصلی کامل نشد.';
+                        }
+                      }
                       if (followUp.reminderAt != null) {
                         final scheduler = widget.reminderScheduler;
                         if (scheduler == null) {
