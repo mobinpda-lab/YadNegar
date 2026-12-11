@@ -126,6 +126,14 @@ void main() {
       type: TimelineItemType.activity,
       text: 'پیگیری درمان',
       createdAt: scheduledAt,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      reminderAt: scheduledAt,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.fixedInterval,
     );
     final medication = TimelineItem(
       id: 'med-1',
@@ -153,7 +161,8 @@ void main() {
       medicationAmount: medication.medicationAmount,
       medicationUnit: medication.medicationUnit,
       medicationInterval: medication.medicationInterval,
-      scheduledAt: medication.scheduledAt,
+      medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+      scheduledAt: nextDueAt,
       actualTakenAt: takenAt,
       medicationConsumptionHistory: <MedicationConsumptionRecord>[
         MedicationConsumptionRecord(
@@ -223,6 +232,8 @@ void main() {
     expect(loadedFollowUps.single.medicationConsumptionHistory.map((record) => record.id), contains('dose-1'),
         reason: 'The canonical follow-up loader must return the persisted medication history.');
     expect(repository.items.singleWhere((item) => item.id == medication.id).reminderAt, nextDueAt);
+    expect(repository.items.singleWhere((item) => item.id == subject.id).reminderAt, nextDueAt);
+    expect(scheduler.cancelledId, subject.id);
     expect(scheduler.scheduledItem?.id, medication.id);
     expect(scheduler.scheduledItem?.reminderAt, nextDueAt);
     expect(find.text('مصرف ثبت شد و نوبت بعدی زمان‌بندی شد.'), findsOneWidget);
