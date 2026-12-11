@@ -17,11 +17,15 @@ class TrackedSubjectEditScreen extends StatefulWidget {
     required this.subject,
     required this.editTimelineItem,
     this.manageTaxonomy,
+    this.initialReminderAt,
+    this.useInitialReminderAt = false,
   });
 
   final TimelineItem subject;
   final EditTimelineItem editTimelineItem;
   final ManageTaxonomy? manageTaxonomy;
+  final DateTime? initialReminderAt;
+  final bool useInitialReminderAt;
 
   @override
   State<TrackedSubjectEditScreen> createState() => _TrackedSubjectEditScreenState();
@@ -65,7 +69,9 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     _categoryId = widget.subject.categoryId;
     _tagIds = List<String>.of(widget.subject.tagIds);
     _nextActionAt = widget.subject.nextActionAt;
-    _reminderAt = widget.subject.reminderAt;
+    _reminderAt = widget.useInitialReminderAt
+        ? widget.initialReminderAt
+        : widget.subject.reminderAt;
     _reminderRecurrence = widget.subject.reminderRecurrence;
     _subjectType = widget.subject.rootSubjectType ?? TrackedSubjectType.followUp;
     _occurredAt = widget.subject.occurredAt;
