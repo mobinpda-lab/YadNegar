@@ -823,6 +823,7 @@ class _SimpleEventDetailScreenState extends State<SimpleEventDetailScreen> {
                                    PopupMenuItem(value: 'delete', child: Text('حذف')),
                                  ],
                                ),
+                               ),
                              );
                            },
                          ),
