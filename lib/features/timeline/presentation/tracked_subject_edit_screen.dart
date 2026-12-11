@@ -292,6 +292,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
             DropdownButtonFormField<TrackedSubjectType>(
               key: const Key('tracked-subject-edit-type'),
               initialValue: _subjectType,
+              isExpanded: true,
               decoration: const InputDecoration(labelText: 'نوع موضوع', border: OutlineInputBorder()),
               items: TrackedSubjectType.values.map((type) => DropdownMenuItem<TrackedSubjectType>(
                 value: type, child: Text(_subjectTypeLabel(type)),
@@ -328,10 +329,11 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                     DropdownButtonFormField<String>(
                       key: const Key('tracked-subject-edit-medication-unit'),
                       initialValue: _useCustomMedicationUnit ? 'custom' : _medicationUnitSelection,
+                      isExpanded: true,
                       decoration: const InputDecoration(labelText: 'واحد مقدار', border: OutlineInputBorder()),
                       items: [
-                        ..._medicationUnits.map((unit) => DropdownMenuItem(value: unit, child: Text(unit))),
-                        const DropdownMenuItem(value: 'custom', child: Text('واحد دیگر / ورود دستی')),
+                        ..._medicationUnits.map((unit) => DropdownMenuItem(value: unit, child: Text(unit, maxLines: 1, overflow: TextOverflow.ellipsis))),
+                        const DropdownMenuItem(value: 'custom', child: Text('واحد دیگر / ورود دستی', maxLines: 1, overflow: TextOverflow.ellipsis)),
                       ],
                       onChanged: (value) {
                         if (value == null) return;
@@ -353,10 +355,11 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                     DropdownButtonFormField<MedicationScheduleMode>(
                       key: const Key('tracked-subject-edit-medication-schedule-mode'),
                       initialValue: _medicationScheduleMode,
+                      isExpanded: true,
                       decoration: const InputDecoration(labelText: 'روش برنامه‌ریزی مصرف', border: OutlineInputBorder()),
                       items: const [
-                        DropdownMenuItem(value: MedicationScheduleMode.fixedInterval, child: Text('فاصله زمانی ثابت')),
-                        DropdownMenuItem(value: MedicationScheduleMode.dailyTimes, child: Text('ساعت‌های مشخص روزانه')),
+                        DropdownMenuItem(value: MedicationScheduleMode.fixedInterval, child: Text('فاصله زمانی ثابت', maxLines: 1, overflow: TextOverflow.ellipsis)),
+                        DropdownMenuItem(value: MedicationScheduleMode.dailyTimes, child: Text('ساعت‌های مشخص روزانه', maxLines: 1, overflow: TextOverflow.ellipsis)),
                       ],
                       onChanged: (value) { if (value != null) setState(() => _medicationScheduleMode = value); },
                     ),
@@ -365,6 +368,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                       DropdownButtonFormField<int>(
                         key: const Key('tracked-subject-edit-medication-interval'),
                         initialValue: _medicationIntervalHours,
+                        isExpanded: true,
                         decoration: const InputDecoration(labelText: 'فاصله مصرف', border: OutlineInputBorder()),
                         items: _medicationIntervalOptions
                             .map((hours) => DropdownMenuItem(value: hours, child: Text('$hours ساعت')))
