@@ -383,4 +383,25 @@ void main() {
     expect(pending, isEmpty);
   });
 
+
+  test('orphaned medication entry is not scheduled', () async {
+    final orphan = TimelineItem(
+      id: 'orphaned-medication-entry',
+      parentId: 'missing-medication-subject',
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: DateTime.utc(2026, 12, 1),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      reminderAt: DateTime.utc(2027, 1, 2, 10),
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+
+    await scheduler().reconcile(<TimelineItem>[orphan]);
+
+    expect(pending, isEmpty);
+  });
+
 }
