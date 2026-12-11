@@ -155,6 +155,11 @@ void main() {
     expect(find.text('پیگیری'), findsOneWidget);
     expect(find.byKey(const Key('follow-up-elapsed-car-f1')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-elapsed-follow-0')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-subject-follow-0')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-date-follow-0')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-time-follow-0')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-time-capsule-follow-0')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-text-follow-0')), findsOneWidget);
 
     final newFollowUp = repository.items.singleWhere((item) => item.id == 'follow-0');
     expect(newFollowUp.parentId, root.id);
