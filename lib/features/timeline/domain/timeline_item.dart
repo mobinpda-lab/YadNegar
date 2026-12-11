@@ -130,35 +130,38 @@ class TimelineItem {
       reminderKind == TimelineReminderKind.medicationConsumption;
   bool get isGeneralReminder => reminderKind == TimelineReminderKind.general;
 
-  DateTime? get medicationNextDueAt {
-    final lastTaken = actualTakenAt;
-    if (lastTaken == null) return scheduledAt ?? reminderAt;
+  DateTime? get medicationNextDueAt =>
+      actualTakenAt == null
+          ? scheduledAt ?? reminderAt
+          : medicationDueAfter(actualTakenAt!);
+
+  DateTime? medicationDueAfter(DateTime anchor) {
     final mode = medicationScheduleMode ??
         (medicationDailyTimesMinutes.isNotEmpty
             ? MedicationScheduleMode.dailyTimes
             : MedicationScheduleMode.fixedInterval);
     if (mode == MedicationScheduleMode.fixedInterval) {
       return medicationInterval == null
-          ? scheduledAt ?? reminderAt
-          : lastTaken.add(medicationInterval!);
+          ? null
+          : anchor.add(medicationInterval!);
     }
     final times = medicationDailyTimesMinutes.toList()..sort();
-    if (times.isEmpty) return scheduledAt ?? reminderAt;
+    if (times.isEmpty) return null;
     for (final minute in times) {
       final candidate = DateTime(
-        lastTaken.year,
-        lastTaken.month,
-        lastTaken.day,
+        anchor.year,
+        anchor.month,
+        anchor.day,
         minute ~/ 60,
         minute % 60,
       );
-      if (candidate.isAfter(lastTaken)) return candidate;
+      if (candidate.isAfter(anchor)) return candidate;
     }
     final first = times.first;
     return DateTime(
-      lastTaken.year,
-      lastTaken.month,
-      lastTaken.day + 1,
+      anchor.year,
+      anchor.month,
+      anchor.day + 1,
       first ~/ 60,
       first % 60,
     );

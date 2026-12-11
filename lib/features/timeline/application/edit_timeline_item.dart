@@ -49,7 +49,7 @@ class EditTimelineItem {
     final normalizedText = text.trim();
     final defaultFollowUpText = switch (existing.reminderKind) {
       TimelineReminderKind.general => 'یادآور',
-      TimelineReminderKind.medicationConsumption => 'یادآور دارو',
+      TimelineReminderKind.medicationConsumption => 'مصرف کردم',
       TimelineReminderKind.standard => switch (existing.type) {
           TimelineItemType.note => 'یادداشت',
           TimelineItemType.event => 'رویداد',

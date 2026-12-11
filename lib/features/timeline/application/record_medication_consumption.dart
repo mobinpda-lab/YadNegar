@@ -34,12 +34,15 @@ class RecordMedicationConsumption {
         'Not a medication reminder.',
       );
     }
-    final interval = currentReminder.medicationInterval;
-    if (interval == null || interval <= Duration.zero) {
-      throw StateError('Medication reminder must have a positive interval.');
+    final scheduleMode = currentReminder.medicationScheduleMode ??
+        (currentReminder.medicationDailyTimesMinutes.isNotEmpty
+            ? MedicationScheduleMode.dailyTimes
+            : MedicationScheduleMode.fixedInterval);
+    final nextDueAt = currentReminder.medicationDueAfter(takenAt);
+    if (nextDueAt == null) {
+      throw StateError('Medication reminder schedule is incomplete.');
     }
-
-    final nextDueAt = takenAt.add(interval);
+    final interval = currentReminder.medicationInterval;
     final eventId = 'dose-${takenAt.toUtc().microsecondsSinceEpoch}';
     final history = List<MedicationConsumptionRecord>.of(
       currentReminder.medicationConsumptionHistory,
@@ -62,6 +65,7 @@ class RecordMedicationConsumption {
     return TimelineItem(
       id: currentReminder.id,
       type: currentReminder.type,
+      subjectType: currentReminder.subjectType,
       text: currentReminder.text,
       description: currentReminder.description,
       projectId: currentReminder.projectId,
@@ -80,6 +84,8 @@ class RecordMedicationConsumption {
       medicationAmount: currentReminder.medicationAmount,
       medicationUnit: currentReminder.medicationUnit,
       medicationInterval: interval,
+      medicationScheduleMode: scheduleMode,
+      medicationDailyTimesMinutes: currentReminder.medicationDailyTimesMinutes,
       scheduledAt: currentReminder.scheduledAt ?? currentReminder.reminderAt,
       actualTakenAt: takenAt,
       medicationConsumptionHistory:

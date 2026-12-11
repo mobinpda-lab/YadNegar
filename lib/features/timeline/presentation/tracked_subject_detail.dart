@@ -168,7 +168,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       initialReminderKind: isMedicationSubject
           ? TimelineReminderKind.medicationConsumption
           : TimelineReminderKind.standard,
-      initialReminderAt: isMedicationSubject ? widget.clock() : null,
+      initialReminderAt: isMedicationSubject
+          ? _subject.medicationNextDueAt ?? _subject.medicationDueAfter(widget.clock()) ?? widget.clock()
+          : null,
       clock: widget.clock,
       dateTimeFormatter: widget.dateTimeFormatter,
     );

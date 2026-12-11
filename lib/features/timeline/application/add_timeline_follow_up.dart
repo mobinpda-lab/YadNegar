@@ -29,6 +29,8 @@ class AddTimelineFollowUp {
     double? medicationAmount,
     String? medicationUnit,
     Duration? medicationInterval,
+    MedicationScheduleMode? medicationScheduleMode,
+    List<int>? medicationDailyTimesMinutes,
     DateTime? scheduledAt,
   }) async {
     if (!subject.isTrackedSubject) {
@@ -40,7 +42,7 @@ class AddTimelineFollowUp {
     final selectedType = type ?? subject.type;
     final defaultText = switch (reminderKind) {
       TimelineReminderKind.general => 'یادآور',
-      TimelineReminderKind.medicationConsumption => 'یادآور دارو',
+      TimelineReminderKind.medicationConsumption => 'مصرف کردم',
       TimelineReminderKind.standard => switch (selectedType) {
           TimelineItemType.note => 'یادداشت',
           TimelineItemType.event => 'رویداد',
@@ -49,20 +51,30 @@ class AddTimelineFollowUp {
           TimelineItemType.activity => 'پیگیری',
         },
     };
+    final selectedMedicationName = medicationName?.trim() ?? subject.medicationName;
+    final selectedMedicationUnit = medicationUnit?.trim() ?? subject.medicationUnit;
+    final selectedMedicationAmount = medicationAmount ?? subject.medicationAmount;
+    final selectedScheduleMode = medicationScheduleMode ??
+        subject.medicationScheduleMode ??
+        (medicationDailyTimesMinutes?.isNotEmpty == true
+            ? MedicationScheduleMode.dailyTimes
+            : MedicationScheduleMode.fixedInterval);
+    final selectedDailyTimes = medicationDailyTimesMinutes ??
+        subject.medicationDailyTimesMinutes;
+    final selectedInterval = medicationInterval ?? subject.medicationInterval;
     if (reminderKind == TimelineReminderKind.medicationConsumption) {
-      final normalizedMedicationName = medicationName?.trim();
-      final normalizedMedicationUnit = medicationUnit?.trim();
-      if (normalizedMedicationName == null || normalizedMedicationName.isEmpty) {
-        throw ArgumentError.value(medicationName, 'medicationName', 'Medication name is required.');
-      }
-      if (medicationAmount == null || !medicationAmount.isFinite || medicationAmount <= 0) {
-        throw ArgumentError.value(medicationAmount, 'medicationAmount', 'Medication amount must be positive.');
-      }
-      if (normalizedMedicationUnit == null || normalizedMedicationUnit.isEmpty) {
-        throw ArgumentError.value(medicationUnit, 'medicationUnit', 'Medication unit is required.');
-      }
-      if (medicationInterval == null || medicationInterval <= Duration.zero) {
-        throw ArgumentError.value(medicationInterval, 'medicationInterval', 'Medication interval must be positive.');
+      final invalidInterval = selectedScheduleMode == MedicationScheduleMode.fixedInterval &&
+          (selectedInterval == null || selectedInterval <= Duration.zero);
+      final invalidDailyTimes = selectedScheduleMode == MedicationScheduleMode.dailyTimes &&
+          (selectedDailyTimes.isEmpty ||
+              selectedDailyTimes.any((minute) => minute < 0 || minute >= 1440) ||
+              selectedDailyTimes.toSet().length != selectedDailyTimes.length);
+      if (selectedMedicationName == null || selectedMedicationName.isEmpty ||
+          selectedMedicationAmount == null || !selectedMedicationAmount.isFinite ||
+          selectedMedicationAmount <= 0 ||
+          selectedMedicationUnit == null || selectedMedicationUnit.isEmpty ||
+          invalidInterval || invalidDailyTimes) {
+        throw const FormatException('Medication subject setup is incomplete.');
       }
     }
 
@@ -78,10 +90,12 @@ class AddTimelineFollowUp {
           ? TimelineReminderRecurrence.none
           : reminderRecurrence,
       reminderKind: reminderKind,
-      medicationName: medicationName?.trim(),
-      medicationAmount: medicationAmount,
-      medicationUnit: medicationUnit?.trim(),
-      medicationInterval: medicationInterval,
+      medicationName: selectedMedicationName,
+      medicationAmount: selectedMedicationAmount,
+      medicationUnit: selectedMedicationUnit,
+      medicationInterval: selectedInterval,
+      medicationScheduleMode: reminderKind == TimelineReminderKind.medicationConsumption ? selectedScheduleMode : null,
+      medicationDailyTimesMinutes: reminderKind == TimelineReminderKind.medicationConsumption ? selectedDailyTimes : const <int>[],
       scheduledAt: reminderKind == TimelineReminderKind.medicationConsumption
           ? (scheduledAt ?? reminderAt)
           : null,
