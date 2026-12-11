@@ -417,12 +417,13 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final medicationReminderEntries = _followUps
         .where((item) => item.isMedicationConsumptionReminder)
         .toList(growable: false);
+    final activeMedicationReminder = medicationReminderEntries.length == 1
+        ? medicationReminderEntries.single
+        : null;
     final reminderAt = rootType == TrackedSubjectType.medicationReminder
         ? medicationReminderEntries.isEmpty
             ? _subject.reminderAt
-            : medicationReminderEntries.length == 1
-                ? medicationReminderEntries.single.reminderAt
-                : null
+            : activeMedicationReminder?.reminderAt
         : _subject.reminderAt;
     final medicationEntries = medicationReminderEntries
         .where((item) => item.actualTakenAt != null)
@@ -430,6 +431,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       ..sort((left, right) => right.actualTakenAt!.compareTo(left.actualTakenAt!));
     final latestMedication = medicationEntries.isEmpty ? null : medicationEntries.first;
     final nextMedicationDueAt = latestMedication?.medicationNextDueAt ??
+        activeMedicationReminder?.scheduledAt ??
         _subject.medicationNextDueAt ??
         _subject.medicationDueAfter(widget.clock());
     return Scaffold(
