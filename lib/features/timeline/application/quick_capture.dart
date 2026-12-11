@@ -22,6 +22,7 @@ class QuickCapture {
     DateTime? occurredAt,
     DateTime? reminderAt,
     TimelineReminderRecurrence reminderRecurrence = TimelineReminderRecurrence.none,
+    TimelineReminderKind reminderKind = TimelineReminderKind.standard,
   }) async {
     final normalizedText = text.trim();
     if (normalizedText.isEmpty) {
@@ -49,6 +50,7 @@ class QuickCapture {
       occurredAt: occurredAt,
       reminderAt: reminderAt,
       reminderRecurrence: reminderRecurrence,
+      reminderKind: reminderKind,
     );
     await repository.upsert(item);
     return item;
