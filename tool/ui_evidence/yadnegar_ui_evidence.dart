@@ -795,7 +795,7 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-reminder-input')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-medication-options')), findsNothing);
     expect(tester.takeException(), isNull);
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/yadnegar_new_subject_form.png'));
+    await expectLater(find.byType(Overlay), matchesGoldenFile('goldens/yadnegar_new_subject_form.png'));
   });
 
   testWidgets('render subject Add direct type-appropriate follow-up editor', (tester) async {
@@ -824,7 +824,7 @@ void main() {
     expect(find.byKey(const Key('add-entry-choice-followUp')), findsNothing);
     expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);
     expect(tester.takeException(), isNull);
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/yadnegar_direct_follow_up_add.png'));
+    await expectLater(find.byType(Overlay), matchesGoldenFile('goldens/yadnegar_direct_follow_up_add.png'));
   });
 
   testWidgets('render follow-up editor form and paired Jalali date/time controls', (tester) async {
