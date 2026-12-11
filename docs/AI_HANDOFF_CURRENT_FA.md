@@ -222,3 +222,19 @@ Current TrackedSubjectEditScreen has title, description, category, next action, 
 Audit baseline at D-033: PR #339 HEAD ad702c28e1c220a06b0625ced4f6be38d287c341; Home 38a7b8aff5bb4a04a93a8397f7bd80e91ddcf544; detail f584eb0fe3edae729ad7e17d4c23a0cf8b3bcc37; subject Edit f76fea886e43ae2935f7ac9e0a8ea680a8b647c2; QuickCapture 30245d45f5c1bc423135c2265dbcbc2a07cdccd7; TimelineItem d34496d981266f45ce22b1bc6d9fae4d0f2abf32.
 
 Only canonical-development and PR #339; remain OPEN/DRAFT/UNMERGED/hold. Do not merge, tag or release.
+
+
+## D-034 — seven-way subject type and filtering continuation (2026-12-11)
+
+D-034 extends D-033. Do not bring the old multi-choice Home Add sheet back.
+
+Seven subject types (chosen only in Edit Subject): پیگیری (default), یادآور دارو، یادداشت، یادآور، تماس، رویداد/جلسه، ایده. These are root subject classifications, not necessarily the same as child TimelineItemType or ReminderKind. The current model enums are TimelineItemType {note,event,call,idea,activity} and TimelineReminderKind {standard,medicationConsumption,general}; audit root-vs-entry persistence and add a compatible explicit root classification mapping rather than repurposing enums blindly or creating a parallel repository.
+
+- Edit form displays only fields relevant to selected type; detail/Add/timeline use matching behavior.
+- Medication edit exposes medication setup; blank medication-consumption description becomes exactly «مصرف کردم». Ordinary blank follow-up keeps «پیگیری». No type requires manual entry of follow-up/description text; all types accept blank text and use an appropriate system fallback.
+- Medication timeline shows consumption events, time of latest consumption, and elapsed time since it; apply existing interval/next-due medication rules. Keep reminderAt, scheduledAt and actualTakenAt separate.
+- Topics tab: a subject-type filter button sits immediately LEFT of search, following the Simple control pattern; options are all + the seven root subject types.
+- Timeline tab: remove type dropdown and reminder-presence dropdown. Keep the existing date-range filter button immediately LEFT of search. Date filtering remains based on timeline event dates; subject type filter applies only to root subjects.
+- Preserve old records and provide deterministic legacy mapping. No destructive migration.
+
+Implementation and acceptance: seven-way type persistence/default; conditional Edit fields; detail and Add behavior for all types; blank-text behavior; medication interval/elapsed timeline; Topics type filter; remove two Timeline filters but retain date-range control; tests for legacy mapping and all type flows; RTL/light/dark UI evidence. PR #339 remains held.
