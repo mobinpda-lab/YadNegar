@@ -66,7 +66,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         TimelineItemType.idea => 'ایده',
         TimelineItemType.activity => switch (_reminderKind) {
             TimelineReminderKind.general => 'یادآور',
-            TimelineReminderKind.medicationConsumption => 'یادآور دارو',
+            TimelineReminderKind.medicationConsumption => 'مصرف دارو',
             TimelineReminderKind.standard => 'پیگیری',
           },
       };
@@ -78,7 +78,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         TimelineItemType.idea => 'شرح ایده',
         TimelineItemType.activity => switch (_reminderKind) {
             TimelineReminderKind.general => 'شرح یادآور',
-            TimelineReminderKind.medicationConsumption => 'جزئیات یادآور دارو',
+            TimelineReminderKind.medicationConsumption => 'شرح مصرف دارو',
             TimelineReminderKind.standard => 'شرح پیگیری',
           },
       };
@@ -280,7 +280,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           medicationInterval: _medicationInterval,
           medicationScheduleMode: _medicationScheduleMode,
           medicationDailyTimesMinutes: _medicationDailyTimesMinutes,
-          scheduledAt: _reminderAt,
+          scheduledAt: widget.initialReminderAt ?? _reminderAt,
         );
       }
       if (mounted) Navigator.of(context).pop(saved);
