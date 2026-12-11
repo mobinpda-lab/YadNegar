@@ -751,7 +751,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       body: SingleChildScrollView(
         key: const Key('tracked-subject-detail-scroll'),
         child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
@@ -1019,13 +1020,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                         color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
-                    title: Text(
-                      followUp.text,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
+                    title: _ExpandableFollowUpText(
+                      key: Key('follow-up-text-${followUp.id}'),
+                      text: followUp.text,
                     ),
                     subtitle: Padding(
                       padding: const EdgeInsets.only(top: 4),
@@ -1139,4 +1136,36 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       },
     );
   }
+}
+
+
+class _ExpandableFollowUpText extends StatefulWidget {
+  const _ExpandableFollowUpText({
+    super.key,
+    required this.text,
+  });
+
+  final String text;
+
+  @override
+  State<_ExpandableFollowUpText> createState() =>
+      _ExpandableFollowUpTextState();
+}
+
+class _ExpandableFollowUpTextState extends State<_ExpandableFollowUpText> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => setState(() => _expanded = !_expanded),
+        child: Text(
+          widget.text,
+          maxLines: _expanded ? null : 2,
+          overflow: _expanded ? TextOverflow.visible : TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+        ),
+      );
 }
