@@ -760,3 +760,6 @@ This checkpoint supersedes older status rows above that describe the Simple CI a
 - **Governance:** PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. No merge, tag or release is authorized.
 
 Overall Simple status: **AUTOMATED QUALITY + UI + EMULATOR GATES PASS; PRODUCT ACCEPTANCE PARTIAL; PRODUCTION RELEASE BLOCKED.** CI emulator evidence does not equal physical-device acceptance.
+
+
+| A-29 | هر دو الگوی برنامه مصرف دارو | در فرم ویرایش نوع دارویی، فاصله ثابت و ساعت‌های مشخص روزانه قابل انتخاب/ذخیره باشند؛ محاسبه موعد بعدی، ثبت مصرف واقعی، عبور از نیمه‌شب، اعلان، restart/restore و حفظ تاریخچه با یک مدل/مخزن/زمان‌بند canonical آزموده شوند | NOT RUN — OWNER DECISION D-035 APPROVED; IMPLEMENTATION/VERIFICATION PENDING | آزمون‌های الزامی: interval بعد از actualTakenAt؛ چند زمان روزانه؛ مصرف زودهنگام/دیرهنگام؛ نزدیک‌ترین نوبت آینده؛ مرز نیمه‌شب؛ تغییر الگو بدون حذف داده؛ تمایز scheduledAt/actualTakenAt/reminderAt؛ اتمیک بودن تاریخچه و موعد؛ لغو/جایگزینی اعلان. شواهد فقط روی exact SHA معتبرند. |
