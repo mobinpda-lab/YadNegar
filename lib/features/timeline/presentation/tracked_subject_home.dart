@@ -343,7 +343,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       );
       return;
     }
-    TimelineItem? updated;
+    late final TimelineItem updated;
     try {
       updated = await recorder.call(
         reminder: medicationEntry,
