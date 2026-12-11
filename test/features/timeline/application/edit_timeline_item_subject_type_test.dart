@@ -125,4 +125,66 @@ void main() {
     expect(repository.item.rootSubjectType, TrackedSubjectType.followUp);
     expect(repository.item.text, 'موضوع');
   });
+
+  test('changing medication schedule preserves every recorded dose', () async {
+    final scheduledAt = DateTime(2026, 12, 11, 8);
+    final actualTakenAt = DateTime(2026, 12, 11, 8, 20);
+    final history = <MedicationConsumptionRecord>[
+      MedicationConsumptionRecord(
+        id: 'dose-history-1',
+        scheduledAt: scheduledAt,
+        actualTakenAt: actualTakenAt,
+        medicationName: 'داروی قدیمی',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+      ),
+    ];
+    final original = TimelineItem(
+      id: 'med-schedule-edit',
+      type: TimelineItemType.activity,
+      text: 'دارو',
+      createdAt: DateTime(2026, 12, 10, 8),
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی قدیمی',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+      scheduledAt: scheduledAt,
+      actualTakenAt: actualTakenAt,
+      medicationConsumptionHistory: history,
+    );
+    final repository = _MemoryTimelineRepository(original);
+
+    final updated = await EditTimelineItem(repository: repository).update(
+      id: original.id,
+      text: 'داروی جدید',
+      replaceMedication: true,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی جدید',
+      medicationAmount: 2,
+      medicationUnit: 'drops',
+      medicationInterval: null,
+      medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+      medicationDailyTimesMinutes: const <int>[480, 840, 1320],
+      scheduledAt: DateTime(2026, 12, 11, 14),
+      actualTakenAt: actualTakenAt,
+    );
+
+    expect(updated.medicationScheduleMode, MedicationScheduleMode.dailyTimes);
+    expect(updated.medicationDailyTimesMinutes, <int>[480, 840, 1320]);
+    expect(updated.medicationName, 'داروی جدید');
+    expect(updated.medicationAmount, 2);
+    expect(updated.medicationUnit, 'drops');
+    expect(updated.actualTakenAt, actualTakenAt);
+    expect(updated.medicationConsumptionHistory, hasLength(1));
+    expect(updated.medicationConsumptionHistory.single.id, 'dose-history-1');
+    expect(updated.medicationConsumptionHistory.single.scheduledAt, scheduledAt);
+    expect(updated.medicationConsumptionHistory.single.actualTakenAt, actualTakenAt);
+    expect(updated.medicationConsumptionHistory.single.medicationName, 'داروی قدیمی');
+    expect(updated.medicationConsumptionHistory.single.medicationAmount, 1);
+    expect(updated.medicationConsumptionHistory.single.medicationUnit, 'قرص');
+  });
+
 }
