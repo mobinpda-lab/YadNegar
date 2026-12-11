@@ -415,8 +415,10 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
             ),
             if (_reminderKind == TimelineReminderKind.general ||
                 _reminderKind == TimelineReminderKind.medicationConsumption ||
-                (_entryType == TimelineItemType.activity &&
-                    _reminderKind == TimelineReminderKind.standard)) ...[
+                (_reminderKind == TimelineReminderKind.standard &&
+                    (_entryType == TimelineItemType.activity ||
+                        _entryType == TimelineItemType.call ||
+                        _entryType == TimelineItemType.event))) ...[
             const SizedBox(height: 12),
             Padding(
               key: const Key('follow-up-reminder'),
