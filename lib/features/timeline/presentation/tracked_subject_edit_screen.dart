@@ -72,7 +72,9 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     _reminderAt = widget.useInitialReminderAt
         ? widget.initialReminderAt
         : widget.subject.reminderAt;
-    _reminderRecurrence = widget.subject.reminderRecurrence;
+    _reminderRecurrence = widget.useInitialReminderAt
+        ? TimelineReminderRecurrence.none
+        : widget.subject.reminderRecurrence;
     _subjectType = widget.subject.rootSubjectType ?? TrackedSubjectType.followUp;
     _occurredAt = widget.subject.occurredAt;
     _medicationNameController = TextEditingController(text: widget.subject.medicationName ?? '');
