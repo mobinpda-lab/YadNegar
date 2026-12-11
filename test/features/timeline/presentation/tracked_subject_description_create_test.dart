@@ -55,7 +55,9 @@ void main() {
       find.byKey(const Key('tracked-subject-edit-description')),
       '  خلاصه قرارداد و اقدام بعدی  ',
     );
-    await tester.tap(find.byKey(const Key('tracked-subject-edit-confirm')));
+    final saveEdit = find.byKey(const Key('tracked-subject-edit-confirm'));
+    await tester.ensureVisible(saveEdit);
+    await tester.tap(saveEdit);
     await tester.pumpAndSettle();
 
     final saved = await repository.findById('new-root');
