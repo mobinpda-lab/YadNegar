@@ -293,8 +293,11 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         break;
       }
     }
-    if (parent == null ||
-        parent.rootSubjectType != TrackedSubjectType.medicationReminder) {
+    if (parent == null) {
+      // Do not report a successful mirror when the owning subject is absent.
+      return false;
+    }
+    if (parent.rootSubjectType != TrackedSubjectType.medicationReminder) {
       return true;
     }
     try {
