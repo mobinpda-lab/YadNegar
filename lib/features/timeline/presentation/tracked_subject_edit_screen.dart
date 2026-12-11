@@ -36,7 +36,20 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
   late DateTime? _nextActionAt;
   late DateTime? _reminderAt;
   late TimelineReminderRecurrence _reminderRecurrence;
+  late TrackedSubjectType _subjectType;
+  late final TextEditingController _medicationNameController;
+  late final TextEditingController _medicationAmountController;
+  late final TextEditingController _medicationCustomUnitController;
+  late String _medicationUnitSelection;
+  late bool _useCustomMedicationUnit;
+  late MedicationScheduleMode _medicationScheduleMode;
+  late int? _medicationIntervalHours;
+  late List<int> _medicationDailyTimesMinutes;
   bool _saving = false;
+
+  static const _medicationUnits = <String>[
+    'عدد', 'قرص', 'میلی‌لیتر', 'قاشق غذاخوری', 'قاشق چای‌خوری',
+  ];
 
   @override
   void initState() {
@@ -50,12 +63,27 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     _nextActionAt = widget.subject.nextActionAt;
     _reminderAt = widget.subject.reminderAt;
     _reminderRecurrence = widget.subject.reminderRecurrence;
+    _subjectType = widget.subject.rootSubjectType ?? TrackedSubjectType.followUp;
+    _medicationNameController = TextEditingController(text: widget.subject.medicationName ?? '');
+    _medicationAmountController = TextEditingController(text: widget.subject.medicationAmount?.toString() ?? '');
+    final storedUnit = widget.subject.medicationUnit ?? '';
+    _useCustomMedicationUnit = storedUnit.isNotEmpty && !_medicationUnits.contains(storedUnit);
+    _medicationUnitSelection = _useCustomMedicationUnit ? 'custom' : storedUnit.isEmpty ? 'قرص' : storedUnit;
+    _medicationCustomUnitController = TextEditingController(text: _useCustomMedicationUnit ? storedUnit : '');
+    _medicationScheduleMode = widget.subject.medicationScheduleMode ??
+        (widget.subject.medicationDailyTimesMinutes.isNotEmpty ? MedicationScheduleMode.dailyTimes : MedicationScheduleMode.fixedInterval);
+    final intervalHours = widget.subject.medicationInterval?.inHours;
+    _medicationIntervalHours = intervalHours == null || intervalHours <= 0 ? 8 : intervalHours;
+    _medicationDailyTimesMinutes = List<int>.of(widget.subject.medicationDailyTimesMinutes)..sort();
   }
 
   @override
   void dispose() {
     _titleController.dispose();
     _descriptionController.dispose();
+    _medicationNameController.dispose();
+    _medicationAmountController.dispose();
+    _medicationCustomUnitController.dispose();
     super.dispose();
   }
 
@@ -121,6 +149,30 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     };
   }
 
+  String _subjectTypeLabel(TrackedSubjectType type) => switch (type) {
+        TrackedSubjectType.followUp => 'پیگیری',
+        TrackedSubjectType.medicationReminder => 'یادآور دارو',
+        TrackedSubjectType.note => 'یادداشت',
+        TrackedSubjectType.reminder => 'یادآور',
+        TrackedSubjectType.contact => 'تماس',
+        TrackedSubjectType.eventMeeting => 'رویداد/جلسه',
+        TrackedSubjectType.idea => 'ایده',
+      };
+
+  String _formatDailyMinute(int minute) =>
+      '${(minute ~/ 60).toString().padLeft(2, '0')}:${(minute % 60).toString().padLeft(2, '0')}';
+
+  Future<void> _addMedicationDailyTime() async {
+    final selected = await showYadNegarPersianTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
+    if (selected == null || !mounted) return;
+    final minute = selected.hour * 60 + selected.minute;
+    if (_medicationDailyTimesMinutes.contains(minute)) return;
+    setState(() => _medicationDailyTimesMinutes = [..._medicationDailyTimesMinutes, minute]..sort());
+  }
+
   Future<void> _save() async {
     final title = _titleController.text.trim();
     if (title.isEmpty || _saving) return;
@@ -129,6 +181,17 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
       final updated = await widget.editTimelineItem.update(
         id: widget.subject.id,
         text: title,
+        subjectType: _subjectType,
+        replaceMedication: _subjectType == TrackedSubjectType.medicationReminder,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: _medicationNameController.text.trim(),
+        medicationAmount: double.tryParse(_medicationAmountController.text.trim()),
+        medicationUnit: _useCustomMedicationUnit ? _medicationCustomUnitController.text.trim() : _medicationUnitSelection,
+        medicationInterval: _medicationIntervalHours == null ? null : Duration(hours: _medicationIntervalHours!),
+        medicationScheduleMode: _medicationScheduleMode,
+        medicationDailyTimesMinutes: _medicationDailyTimesMinutes,
+        scheduledAt: widget.subject.scheduledAt,
+        actualTakenAt: widget.subject.actualTakenAt,
         replaceDescription: true,
         description: _descriptionController.text,
         replaceProjectId: ProjectScope.maybeOf(context) != null,
@@ -165,10 +228,119 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
               key: const Key('tracked-subject-edit-title'),
               controller: _titleController,
               decoration: const InputDecoration(
-                labelText: 'عنوان کار',
+                labelText: 'عنوان موضوع',
                 border: OutlineInputBorder(),
               ),
             ),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<TrackedSubjectType>(
+              key: const Key('tracked-subject-edit-type'),
+              initialValue: _subjectType,
+              decoration: const InputDecoration(labelText: 'نوع موضوع', border: OutlineInputBorder()),
+              items: TrackedSubjectType.values.map((type) => DropdownMenuItem<TrackedSubjectType>(
+                value: type, child: Text(_subjectTypeLabel(type)),
+              )).toList(growable: false),
+              onChanged: (value) { if (value != null) setState(() => _subjectType = value); },
+            ),
+            if (_subjectType == TrackedSubjectType.medicationReminder) ...[
+              const SizedBox(height: 16),
+              Container(
+                key: const Key('tracked-subject-edit-medication'),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text('اطلاعات دارو', style: Theme.of(context).textTheme.titleSmall),
+                    const SizedBox(height: 12),
+                    TextField(
+                      key: const Key('tracked-subject-edit-medication-name'),
+                      controller: _medicationNameController,
+                      decoration: const InputDecoration(labelText: 'نام دارو', border: OutlineInputBorder()),
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      key: const Key('tracked-subject-edit-medication-amount'),
+                      controller: _medicationAmountController,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      decoration: const InputDecoration(labelText: 'مقدار مصرف', border: OutlineInputBorder()),
+                    ),
+                    const SizedBox(height: 10),
+                    DropdownButtonFormField<String>(
+                      key: const Key('tracked-subject-edit-medication-unit'),
+                      initialValue: _useCustomMedicationUnit ? 'custom' : _medicationUnitSelection,
+                      decoration: const InputDecoration(labelText: 'واحد مقدار', border: OutlineInputBorder()),
+                      items: [
+                        ..._medicationUnits.map((unit) => DropdownMenuItem(value: unit, child: Text(unit))),
+                        const DropdownMenuItem(value: 'custom', child: Text('واحد دیگر / ورود دستی')),
+                      ],
+                      onChanged: (value) {
+                        if (value == null) return;
+                        setState(() {
+                          _useCustomMedicationUnit = value == 'custom';
+                          if (!_useCustomMedicationUnit) _medicationUnitSelection = value;
+                        });
+                      },
+                    ),
+                    if (_useCustomMedicationUnit) ...[
+                      const SizedBox(height: 10),
+                      TextField(
+                        key: const Key('tracked-subject-edit-medication-custom-unit'),
+                        controller: _medicationCustomUnitController,
+                        decoration: const InputDecoration(labelText: 'واحد دلخواه', border: OutlineInputBorder()),
+                      ),
+                    ],
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<MedicationScheduleMode>(
+                      key: const Key('tracked-subject-edit-medication-schedule-mode'),
+                      initialValue: _medicationScheduleMode,
+                      decoration: const InputDecoration(labelText: 'روش برنامه‌ریزی مصرف', border: OutlineInputBorder()),
+                      items: const [
+                        DropdownMenuItem(value: MedicationScheduleMode.fixedInterval, child: Text('فاصله زمانی ثابت')),
+                        DropdownMenuItem(value: MedicationScheduleMode.dailyTimes, child: Text('ساعت‌های مشخص روزانه')),
+                      ],
+                      onChanged: (value) { if (value != null) setState(() => _medicationScheduleMode = value); },
+                    ),
+                    if (_medicationScheduleMode == MedicationScheduleMode.fixedInterval) ...[
+                      const SizedBox(height: 10),
+                      DropdownButtonFormField<int>(
+                        key: const Key('tracked-subject-edit-medication-interval'),
+                        initialValue: _medicationIntervalHours,
+                        decoration: const InputDecoration(labelText: 'فاصله مصرف', border: OutlineInputBorder()),
+                        items: List<int>.generate(168, (index) => index + 1)
+                            .map((hours) => DropdownMenuItem(value: hours, child: Text('$hours ساعت')))
+                            .toList(growable: false),
+                        onChanged: (value) => setState(() => _medicationIntervalHours = value),
+                      ),
+                    ],
+                    if (_medicationScheduleMode == MedicationScheduleMode.dailyTimes) ...[
+                      const SizedBox(height: 10),
+                      const Text('ساعت‌های مصرف روزانه'),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: [
+                          ..._medicationDailyTimesMinutes.map((minute) => InputChip(
+                            key: Key('medication-daily-time-$minute'),
+                            label: Text(_formatDailyMinute(minute)),
+                            onDeleted: () => setState(() => _medicationDailyTimesMinutes.remove(minute)),
+                          )),
+                          ActionChip(
+                            key: const Key('tracked-subject-edit-medication-add-time'),
+                            avatar: const Icon(Icons.add, size: 18),
+                            label: const Text('افزودن ساعت'),
+                            onPressed: _addMedicationDailyTime,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             TextField(
               key: const Key('tracked-subject-edit-description'),
