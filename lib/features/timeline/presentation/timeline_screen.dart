@@ -398,7 +398,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
             ),
             trailing: widget.onItemTap == null
                 ? null
-                : Icon(Icons.more_vert, color: colors.onSurfaceVariant),
+                : Icon(Icons.chevron_left_rounded, color: colors.onSurfaceVariant),
             onTap: widget.onItemTap == null
                 ? null
                 : () => widget.onItemTap!(item),
@@ -408,43 +408,57 @@ class _TimelineScreenState extends State<TimelineScreen> {
     );
   }
 
-  String _timelineTimeLabel(TimelineItem item) {
-    final prefix = item.occurredAt == null ? 'زمان ثبت' : 'زمان رخداد';
-    return '$prefix: ${widget.dateTimeFormatter.formatDateTime(item.timelineAt)}';
-  }
+}
 
-  String? _reminderLabel(TimelineItem item) {
-    final reminderAt = item.reminderAt;
-    if (reminderAt == null) {
-      return null;
-    }
+class _TimelineTimeCapsule extends StatelessWidget {
+  const _TimelineTimeCapsule({required this.time, this.onTap});
 
-    return switch (item.reminderRecurrence) {
-      TimelineReminderRecurrence.none =>
-        'یادآور: ${_formatDateTime(reminderAt)}',
-      TimelineReminderRecurrence.daily =>
-        'یادآور: روزانه - ${_formatTime(reminderAt)}',
-      TimelineReminderRecurrence.weekly =>
-        'یادآور: هفتگی - ${_weekdayLabel(reminderAt.weekday)} - ${_formatTime(reminderAt)}',
-    };
-  }
+  final String time;
+  final VoidCallback? onTap;
 
-  String _formatDateTime(DateTime value) =>
-      widget.dateTimeFormatter.formatDateTime(value);
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        shape: const StadiumBorder(),
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const StadiumBorder(),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
+            child: Text(
+              time,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+          ),
+        ),
+      );
+}
 
-  String _formatTime(DateTime value) =>
-      widget.dateTimeFormatter.formatTime(value);
+class _ExpandableTimelineEntryText extends StatefulWidget {
+  const _ExpandableTimelineEntryText({required this.text});
 
-  String _weekdayLabel(int weekday) {
-    return switch (weekday) {
-      DateTime.monday => 'دوشنبه',
-      DateTime.tuesday => 'سه‌شنبه',
-      DateTime.wednesday => 'چهارشنبه',
-      DateTime.thursday => 'پنجشنبه',
-      DateTime.friday => 'جمعه',
-      DateTime.saturday => 'شنبه',
-      DateTime.sunday => 'یکشنبه',
-      _ => '',
-    };
-  }
+  final String text;
+
+  @override
+  State<_ExpandableTimelineEntryText> createState() =>
+      _ExpandableTimelineEntryTextState();
+}
+
+class _ExpandableTimelineEntryTextState
+    extends State<_ExpandableTimelineEntryText> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        key: const Key('full-timeline-entry-text'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => setState(() => _expanded = !_expanded),
+        child: Text(
+          widget.text,
+          maxLines: _expanded ? null : 2,
+          overflow: _expanded ? TextOverflow.visible : TextOverflow.ellipsis,
+        ),
+      );
 }
