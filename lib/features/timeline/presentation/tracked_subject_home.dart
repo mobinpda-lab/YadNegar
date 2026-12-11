@@ -313,9 +313,12 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       editTimelineItem: widget.editTimelineItem,
       initialType: rootType.defaultEntryType,
       initialReminderKind: rootType.defaultReminderKind,
-      initialReminderAt: isMedication
+      initialReminderAt: isMedication || rootType == TrackedSubjectType.reminder
+          ? subject.reminderAt
+          : null,
+      initialScheduledAt: isMedication
           ? subject.medicationNextDueAt ?? subject.medicationDueAfter(widget.clock()) ?? widget.clock()
-          : rootType == TrackedSubjectType.reminder ? subject.reminderAt : null,
+          : null,
       clock: widget.clock,
       dateTimeFormatter: widget.dateTimeFormatter,
     );
