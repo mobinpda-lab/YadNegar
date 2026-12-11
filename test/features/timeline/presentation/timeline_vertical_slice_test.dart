@@ -173,7 +173,7 @@ void main() {
     debugPrint('[GLOBAL-TIMELINE-DIAG] stage 4: global follow-up row visible');
 
     final timelineRow = find.byKey(Key('timeline-item-${followUp.id}'));
-    expect(find.descendant(of: timelineRow, matching: find.byType(Card)), findsNothing);
+    expect(find.ancestor(of: timelineRow, matching: find.byType(Card)), findsOneWidget);
     expect(timelineRow, findsOneWidget);
     expect(find.text('سرویس خودرو'), findsOneWidget);
     expect(find.byKey(Key('timeline-elapsed-${followUp.id}')), findsOneWidget);
