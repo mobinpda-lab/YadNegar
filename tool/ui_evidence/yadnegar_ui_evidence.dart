@@ -665,6 +665,8 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-medication-last-taken')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-medication-next-due')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-medication-history-dose-evidence')), findsOneWidget);
+    expect(find.textContaining('برنامه:'), findsOneWidget);
+    expect(find.textContaining('مصرف واقعی:'), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-reminder-value')), findsOneWidget);
     expect(find.text('مصرف کردم'), findsNWidgets(2));
     expect(find.byKey(const Key('follow-up-medication-medication-entry-evidence')), findsNothing);
