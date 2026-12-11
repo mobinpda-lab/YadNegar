@@ -923,7 +923,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       separatorBuilder: (context, index) => const SizedBox(height: 1),
       itemBuilder: (context, index) {
         final followUp = _followUps[index];
-        final previous = index + 1 < _followUps.length ? _followUps[index + 1] : null;
         final reminderAt = followUp.reminderAt;
         return IntrinsicHeight(
           child: Row(
@@ -997,6 +996,17 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                             widget.dateTimeFormatter.formatDateTime(followUp.timelineAt),
                             key: Key('follow-up-time-${followUp.id}'),
                           ),
+                          Text(
+                            widget.durationFormatter.elapsedSince(
+                              now: widget.clock(),
+                              latest: followUp.timelineAt,
+                            ),
+                            key: Key('follow-up-elapsed-${followUp.id}'),
+                            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                  color: Colors.green.shade700,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                          ),
                           if (followUp.isWaitingForResponse)
                             Text(
                               _followUpStatusLabel(followUp.followUpStatus),
@@ -1042,16 +1052,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                               'یادآور: ${widget.dateTimeFormatter.formatDateTime(reminderAt)} • ${_recurrenceLabel(followUp.reminderRecurrence)}',
                               key: Key('follow-up-reminder-${followUp.id}'),
                             ),
-                          if (previous != null) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              widget.durationFormatter.intervalBetween(
-                                newer: followUp.timelineAt,
-                                older: previous.timelineAt,
-                              ),
-                              key: Key('follow-up-interval-${followUp.id}'),
-                            ),
-                          ],
                         ],
                       ),
                     ),
