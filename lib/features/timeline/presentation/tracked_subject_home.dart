@@ -371,6 +371,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     var reminderSynced = true;
     try {
       final scheduler = widget.reminderScheduler;
+      if (medicationEntry.parentId != null) {
+        await scheduler?.cancel(medicationEntry.parentId!);
+      }
       if (updated.reminderAt == null) {
         await scheduler?.cancel(updated.id);
       } else if (scheduler == null) {
