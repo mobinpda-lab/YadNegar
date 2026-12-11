@@ -443,6 +443,13 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       'نوع موضوع: ${_subjectTypeLabel(rootType)}',
                       key: const Key('tracked-subject-root-type'),
                     ),
+                    if ((rootType == TrackedSubjectType.contact ||
+                            rootType == TrackedSubjectType.eventMeeting) &&
+                        _subject.occurredAt != null)
+                      Text(
+                        'زمان تماس / رویداد: ${widget.dateTimeFormatter.formatDateTime(_subject.occurredAt!)}',
+                        key: const Key('tracked-subject-root-occurred-at'),
+                      ),
                     if (rootType == TrackedSubjectType.medicationReminder) ...[
                       const SizedBox(height: 14),
                       Container(

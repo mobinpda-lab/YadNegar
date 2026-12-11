@@ -968,13 +968,31 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         await _addFollowUpFromHome(subject);
         return false;
       },
-      background: _buildFollowUpSwipeBackground(Alignment.centerRight),
-      secondaryBackground: _buildFollowUpSwipeBackground(Alignment.centerLeft),
+      background: _buildFollowUpSwipeBackground(
+        Alignment.centerRight,
+        subject.rootSubjectType ?? TrackedSubjectType.followUp,
+      ),
+      secondaryBackground: _buildFollowUpSwipeBackground(
+        Alignment.centerLeft,
+        subject.rootSubjectType ?? TrackedSubjectType.followUp,
+      ),
       child: _buildSubjectCardBody(subject),
     );
   }
 
-  Widget _buildFollowUpSwipeBackground(Alignment alignment) {
+  Widget _buildFollowUpSwipeBackground(
+    Alignment alignment,
+    TrackedSubjectType subjectType,
+  ) {
+    final label = switch (subjectType) {
+      TrackedSubjectType.followUp => 'افزودن پیگیری',
+      TrackedSubjectType.medicationReminder => 'ثبت مصرف دارو',
+      TrackedSubjectType.note => 'افزودن یادداشت',
+      TrackedSubjectType.reminder => 'افزودن یادآور',
+      TrackedSubjectType.contact => 'ثبت تماس',
+      TrackedSubjectType.eventMeeting => 'ثبت رویداد',
+      TrackedSubjectType.idea => 'افزودن ایده',
+    };
     return Container(
       alignment: alignment,
       padding: const EdgeInsets.symmetric(horizontal: 22),
@@ -988,7 +1006,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           Icon(Icons.add_comment_outlined, color: _primary),
           SizedBox(width: 8),
           Text(
-            'افزودن پیگیری',
+            label,
             style: TextStyle(color: _primary, fontWeight: FontWeight.w800),
           ),
         ],
@@ -1021,7 +1039,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           borderRadius: BorderRadius.circular(10),
         ),
         child: Icon(
-          timelineItemTypeIcon(subject.type),
+          timelineItemTypeIcon(subject.rootSubjectType?.defaultEntryType ?? subject.type),
           color: project == null ? colors.primary : Color(project.colorValue),
           size: 19,
         ),
@@ -1064,7 +1082,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   ),
                 ],
               ),
-            if (nextActionAt != null)
+            if (subject.rootSubjectType == TrackedSubjectType.followUp && nextActionAt != null)
               Row(
                 key: Key('tracked-subject-next-action-${subject.id}'),
                 children: [
@@ -1079,6 +1097,25 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                         color: colors.primary,
                         fontWeight: FontWeight.w600,
                       ),
+                    ),
+                  ),
+                ],
+              ),
+            if (subject.reminderAt != null &&
+                (subject.rootSubjectType == TrackedSubjectType.followUp ||
+                    subject.rootSubjectType == TrackedSubjectType.reminder ||
+                    subject.rootSubjectType == TrackedSubjectType.medicationReminder))
+              Row(
+                key: Key('tracked-subject-reminder-${subject.id}'),
+                children: [
+                  Icon(Icons.notifications_active_outlined, size: 14, color: colors.primary),
+                  const SizedBox(width: 5),
+                  Expanded(
+                    child: Text(
+                      'یادآور: ${_compactDateTime(subject.reminderAt!)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.primary),
                     ),
                   ),
                 ],
