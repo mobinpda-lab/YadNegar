@@ -1000,8 +1000,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                   child: ListTile(
                     onTap: _recordingMedicationIds.contains(followUp.id) ? null : () => _editFollowUp(followUp),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    minLeadingWidth: 40,
-                    horizontalTitleGap: 12,
                     minVerticalPadding: 10,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
