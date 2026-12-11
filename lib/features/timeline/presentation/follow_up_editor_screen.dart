@@ -259,7 +259,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           medicationScheduleMode: _medicationScheduleMode,
           medicationDailyTimesMinutes: _medicationDailyTimesMinutes,
           // Keep the planned dose timestamp separate from the optional notification time.
-          scheduledAt: widget.existing?.scheduledAt ?? _reminderAt,
+          scheduledAt: widget.existing?.scheduledAt,
           actualTakenAt: widget.existing?.actualTakenAt,
         );
       } else {
@@ -280,7 +280,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           medicationInterval: _medicationInterval,
           medicationScheduleMode: _medicationScheduleMode,
           medicationDailyTimesMinutes: _medicationDailyTimesMinutes,
-          scheduledAt: widget.initialReminderAt ?? _reminderAt,
+          scheduledAt: _reminderKind == TimelineReminderKind.medicationConsumption
+              ? widget.initialReminderAt
+              : null,
         );
       }
       if (mounted) Navigator.of(context).pop(saved);
