@@ -172,6 +172,20 @@ void main() {
     debugPrint('[GLOBAL-TIMELINE-DIAG] stage 4: global follow-up row visible');
 
     final timelineRow = find.byKey(Key('timeline-item-${followUp.id}'));
+
+    final rowTile = tester.widget<ListTile>(timelineRow);
+    final rowSubtitle = rowTile.subtitle! as Padding;
+    final rowMetadata = rowSubtitle.child as Wrap;
+    expect(
+      rowMetadata.children.map((child) => child.key).toList(),
+      <Key>[
+        Key('timeline-subject-${followUp.id}'),
+        Key('timeline-elapsed-${followUp.id}'),
+        Key('timeline-date-${followUp.id}'),
+        Key('timeline-time-${followUp.id}'),
+      ],
+      reason: 'D-038 requires entry text, parent subject, elapsed time, date, then time capsule.',
+    );
     expect(find.ancestor(of: timelineRow, matching: find.byType(Card)), findsOneWidget);
     expect(timelineRow, findsOneWidget);
     expect(find.byKey(Key('timeline-subject-${followUp.id}')), findsOneWidget);

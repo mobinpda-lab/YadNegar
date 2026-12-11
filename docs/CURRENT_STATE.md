@@ -1777,3 +1777,5 @@ Execution/visual acceptance: https://github.com/mobinpda-lab/YadNegar/issues/723
 - Exact-head run status after CI trigger cleanup: CI, UI Evidence and Android Build are still QUEUED; no test count, APK or pass claim is made. GitHub Actions jobs report no assigned runner (runner_name empty), so this is currently an execution-capacity/queue blocker rather than a confirmed Flutter test failure.
 - Workflow cleanup commit: 865e3dd18568d765ca3aabf8128018cdc958c4d6. It removes redundant canonical push triggers and adds per-PR concurrency cancellation while preserving all three validation gates.
 - PR #339 remains OPEN / DRAFT / UNMERGED / hold. No merge, tag, signing or release.
+
+- Added a structural order assertion to the real file-backed Global Timeline vertical-slice test: parent subject, elapsed-since, date and time capsule must remain in D-038 order after entry text. This supplements the D-038 Home/detail metadata-placement regression test; both await exact-head CI.
