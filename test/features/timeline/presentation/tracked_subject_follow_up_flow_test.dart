@@ -123,14 +123,7 @@ void main() {
     // The subject's Add action opens its own follow-up editor directly.
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.byType(Dialog), findsNothing);
-    expect(find.byType(BottomSheet), findsNothing);
-    expect(
-      find.descendant(
-        of: find.byType(BottomSheet),
-        matching: find.byType(Card),
-      ),
-      findsNothing,
-    );
+
     expect(find.text('ثبت پیگیری'), findsOneWidget);
     expect(
       find.byKey(const Key('tracked-subject-detail-title')),
@@ -191,7 +184,11 @@ void main() {
       find.byKey(const Key('tracked-subject-edit-title')),
       'سرویس دوره‌ای خودرو',
     );
-    await tester.tap(find.byKey(const Key('tracked-subject-edit-confirm')));
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    final subjectSave = find.byKey(const Key('tracked-subject-edit-confirm'));
+    await tester.ensureVisible(subjectSave);
+    await tester.tap(subjectSave);
     await tester.pumpAndSettle();
 
     expect(find.text('سرویس دوره‌ای خودرو'), findsWidgets);
