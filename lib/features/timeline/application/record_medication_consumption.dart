@@ -51,8 +51,9 @@ class RecordMedicationConsumption {
       history.add(
         MedicationConsumptionRecord(
           id: eventId,
-          scheduledAt:
-              currentReminder.reminderAt ?? currentReminder.scheduledAt ?? takenAt,
+          // A notification time is not proof of the planned dose time.
+          // Preserve only the explicit scheduledAt value; unknown stays null.
+          scheduledAt: currentReminder.scheduledAt,
           actualTakenAt: takenAt,
           medicationName:
               currentReminder.medicationName ?? currentReminder.text,
