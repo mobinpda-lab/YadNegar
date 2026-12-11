@@ -37,6 +37,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
   late DateTime? _reminderAt;
   late TimelineReminderRecurrence _reminderRecurrence;
   late TrackedSubjectType _subjectType;
+  DateTime? _occurredAt;
   late final TextEditingController _medicationNameController;
   late final TextEditingController _medicationAmountController;
   late final TextEditingController _medicationCustomUnitController;
@@ -64,6 +65,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     _reminderAt = widget.subject.reminderAt;
     _reminderRecurrence = widget.subject.reminderRecurrence;
     _subjectType = widget.subject.rootSubjectType ?? TrackedSubjectType.followUp;
+    _occurredAt = widget.subject.occurredAt;
     _medicationNameController = TextEditingController(text: widget.subject.medicationName ?? '');
     _medicationAmountController = TextEditingController(text: widget.subject.medicationAmount?.toString() ?? '');
     final storedUnit = widget.subject.medicationUnit ?? '';
@@ -159,6 +161,40 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
         TrackedSubjectType.idea => 'ایده',
       };
 
+  List<int> get _medicationIntervalOptions {
+    final options = List<int>.generate(168, (index) => index + 1);
+    final current = _medicationIntervalHours;
+    if (current != null && !options.contains(current)) options.add(current);
+    options.sort();
+    return options;
+  }
+
+  Future<void> _pickOccurredAtDate() async {
+    final initial = _occurredAt ?? DateTime.now();
+    final selected = await showYadNegarPersianDatePicker(
+      context: context,
+      initialDate: initial,
+    );
+    if (selected == null) return;
+    final current = _occurredAt ?? initial;
+    setState(() => _occurredAt = DateTime(
+      selected.year, selected.month, selected.day, current.hour, current.minute,
+    ));
+  }
+
+  Future<void> _pickOccurredAtTime() async {
+    final initial = _occurredAt ?? DateTime.now();
+    final selected = await showYadNegarPersianTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(initial),
+    );
+    if (selected == null) return;
+    final current = _occurredAt ?? initial;
+    setState(() => _occurredAt = DateTime(
+      current.year, current.month, current.day, selected.hour, selected.minute,
+    ));
+  }
+
   String _formatDailyMinute(int minute) =>
       '${(minute ~/ 60).toString().padLeft(2, '0')}:${(minute % 60).toString().padLeft(2, '0')}';
 
@@ -182,6 +218,8 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
         id: widget.subject.id,
         text: title,
         subjectType: _subjectType,
+        replaceOccurredAt: _subjectType == TrackedSubjectType.contact || _subjectType == TrackedSubjectType.eventMeeting,
+        occurredAt: _occurredAt,
         replaceMedication: _subjectType == TrackedSubjectType.medicationReminder,
         reminderKind: TimelineReminderKind.medicationConsumption,
         medicationName: _medicationNameController.text.trim(),
@@ -310,7 +348,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                         key: const Key('tracked-subject-edit-medication-interval'),
                         initialValue: _medicationIntervalHours,
                         decoration: const InputDecoration(labelText: 'فاصله مصرف', border: OutlineInputBorder()),
-                        items: List<int>.generate(168, (index) => index + 1)
+                        items: _medicationIntervalOptions
                             .map((hours) => DropdownMenuItem(value: hours, child: Text('$hours ساعت')))
                             .toList(growable: false),
                         onChanged: (value) => setState(() => _medicationIntervalHours = value),
@@ -355,6 +393,53 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                 border: OutlineInputBorder(),
               ),
             ),
+            if (_subjectType == TrackedSubjectType.contact ||
+                _subjectType == TrackedSubjectType.eventMeeting) ...[
+              const SizedBox(height: 16),
+              Container(
+                key: const Key('tracked-subject-edit-occurrence-input'),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('زمان تماس / رویداد'),
+                    const SizedBox(height: 6),
+                    Text(
+                      _occurredAt == null ? 'زمانی تعیین نشده است' : _formatter.formatDateTime(_occurredAt!),
+                      key: const Key('tracked-subject-edit-occurrence-value'),
+                    ),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        OutlinedButton.icon(
+                          key: const Key('tracked-subject-edit-occurrence-date'),
+                          onPressed: _pickOccurredAtDate,
+                          icon: const Icon(Icons.calendar_month_outlined),
+                          label: const Text('تاریخ'),
+                        ),
+                        OutlinedButton.icon(
+                          key: const Key('tracked-subject-edit-occurrence-time'),
+                          onPressed: _pickOccurredAtTime,
+                          icon: const Icon(Icons.schedule_outlined),
+                          label: const Text('ساعت'),
+                        ),
+                        if (_occurredAt != null)
+                          TextButton.icon(
+                            key: const Key('tracked-subject-edit-occurrence-clear'),
+                            onPressed: () => setState(() => _occurredAt = null),
+                            icon: const Icon(Icons.close),
+                            label: const Text('پاک کردن'),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
             if (widget.manageTaxonomy != null) ...[
               const SizedBox(height: 16),
               CategorySelectionField(
@@ -364,6 +449,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                 onChanged: (value) => setState(() => _categoryId = value),
               ),
             ],
+            if (_subjectType == TrackedSubjectType.followUp) ...[
             const SizedBox(height: 16),
             Padding(
               key: const Key('tracked-subject-edit-next-action'),
@@ -417,6 +503,10 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                 ),
               ),
             ),
+            ],
+            if (_subjectType == TrackedSubjectType.followUp ||
+                _subjectType == TrackedSubjectType.reminder ||
+                _subjectType == TrackedSubjectType.medicationReminder) ...[
             const SizedBox(height: 16),
             Padding(
               key: const Key('tracked-subject-edit-reminder'),
@@ -480,6 +570,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                 ),
               ),
             ),
+            ],
             if (projectScope != null) ...[
               const SizedBox(height: 16),
               FutureBuilder<List<YadNegarProject>>(
