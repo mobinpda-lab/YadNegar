@@ -283,4 +283,51 @@ void main() {
     expect(pending, isEmpty);
   });
 
+
+  test('duplicate medication entries for one subject are not scheduled', () async {
+    final root = TimelineItem(
+      id: 'med-root-duplicate',
+      type: TimelineItemType.activity,
+      text: 'داروی دارای تعارض',
+      createdAt: DateTime.utc(2026, 12, 1),
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      reminderAt: DateTime.utc(2027, 1, 2, 9),
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+    final first = TimelineItem(
+      id: 'med-dose-duplicate-1',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: DateTime.utc(2026, 12, 1),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      reminderAt: DateTime.utc(2027, 1, 2, 10),
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+    final second = TimelineItem(
+      id: 'med-dose-duplicate-2',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: DateTime.utc(2026, 12, 2),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      reminderAt: DateTime.utc(2027, 1, 2, 11),
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+
+    await scheduler().reconcile(<TimelineItem>[root, first, second]);
+
+    expect(pending, isEmpty);
+  });
+
 }
