@@ -958,7 +958,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           else
             for (final subject in visibleSubjects) ...[
               _buildSubjectCard(subject),
-              const SizedBox(height: 10),
+              const SizedBox(height: 1),
             ],
         ],
         ),
@@ -1066,7 +1066,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   }
 
   Widget _buildSubjectCard(TimelineItem subject) {
-    return Dismissible(
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Dismissible(
       key: Key('tracked-subject-swipe-${subject.id}'),
       direction: DismissDirection.horizontal,
       confirmDismiss: (_) async {
@@ -1082,6 +1084,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         subject.rootSubjectType ?? TrackedSubjectType.followUp,
       ),
       child: _buildSubjectCardBody(subject),
+      ),
     );
   }
 
