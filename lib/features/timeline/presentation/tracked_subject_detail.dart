@@ -406,6 +406,32 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       key: const Key('tracked-subject-description'),
                       softWrap: true,
                     ),
+                    if (_subject.isMedicationConsumptionReminder) ...[
+                      const SizedBox(height: 14),
+                      Container(
+                        key: const Key('tracked-subject-medication-summary'),
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(children: [
+                              const Icon(Icons.medication_outlined, size: 18),
+                              const SizedBox(width: 8),
+                              Text('اطلاعات دارو', style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
+                            ]),
+                            const SizedBox(height: 8),
+                            Text('نام دارو: ${_subject.medicationName ?? 'ثبت نشده'}', key: const Key('tracked-subject-medication-name-value')),
+                            Text('میزان مصرف: ${_subject.medicationAmount ?? 'ثبت نشده'} ${_subject.medicationUnit ?? ''}', key: const Key('tracked-subject-medication-dose-value')),
+                            Text('فاصله مصرف: ${_subject.medicationInterval == null ? 'ثبت نشده' : '${_subject.medicationInterval!.inHours} ساعت'}', key: const Key('tracked-subject-medication-interval-value')),
+                          ],
+                        ),
+                      ),
+                    ],
                     if (_category != null) ...[
                       const SizedBox(height: 12),
                       Row(
