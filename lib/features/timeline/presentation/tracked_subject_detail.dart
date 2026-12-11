@@ -399,6 +399,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         .toList()
       ..sort((left, right) => right.actualTakenAt!.compareTo(left.actualTakenAt!));
     final latestMedication = medicationEntries.isEmpty ? null : medicationEntries.first;
+    final nextMedicationDueAt = latestMedication?.medicationNextDueAt ??
+        _subject.medicationNextDueAt ??
+        _subject.medicationDueAfter(widget.clock());
     final rootType = _subject.rootSubjectType ?? TrackedSubjectType.followUp;
     return Scaffold(
       appBar: AppBar(
@@ -472,6 +475,11 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                             Text('نام دارو: ${_subject.medicationName ?? 'ثبت نشده'}', key: const Key('tracked-subject-medication-name-value')),
                             Text('میزان مصرف: ${_subject.medicationAmount ?? 'ثبت نشده'} ${_subject.medicationUnit ?? ''}', key: const Key('tracked-subject-medication-dose-value')),
                             Text('برنامه مصرف: ${_medicationScheduleLabel(_subject)}', key: const Key('tracked-subject-medication-interval-value')),
+                            if (nextMedicationDueAt != null)
+                              Text(
+                                'نوبت بعدی: ${widget.dateTimeFormatter.formatDateTime(nextMedicationDueAt)}',
+                                key: const Key('tracked-subject-medication-next-due'),
+                              ),
                             if (latestMedication != null) ...[
                               Text(
                                 'آخرین مصرف: ${widget.dateTimeFormatter.formatDateTime(latestMedication.actualTakenAt!)}',
