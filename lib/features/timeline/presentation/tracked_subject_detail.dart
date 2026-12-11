@@ -330,7 +330,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           editTimelineItem: widget.editTimelineItem,
           manageTaxonomy: widget.manageTaxonomy,
           initialReminderAt: useActiveMedicationReminder
-              ? activeMedicationEntry!.reminderAt
+              ? activeMedicationEntry.reminderAt
               : null,
           useInitialReminderAt: useActiveMedicationReminder,
         ),
