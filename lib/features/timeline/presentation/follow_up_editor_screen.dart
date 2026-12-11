@@ -310,6 +310,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                 border: const OutlineInputBorder(),
               ),
             ),
+            if (_entryType == TimelineItemType.activity ||
+                _entryType == TimelineItemType.call ||
+                _entryType == TimelineItemType.event) ...[
             const SizedBox(height: 12),
             Row(
               children: [
@@ -354,6 +357,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               ],
             ),
             const SizedBox(height: 20),
+            ],
+
             if (_reminderKind == TimelineReminderKind.medicationConsumption) ...[
               const SizedBox(height: 12),
               Container(
@@ -404,6 +409,10 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                 ),
               ),
             ),
+            if (_reminderKind == TimelineReminderKind.general ||
+                _reminderKind == TimelineReminderKind.medicationConsumption ||
+                (_entryType == TimelineItemType.activity &&
+                    _reminderKind == TimelineReminderKind.standard)) ...[
             const SizedBox(height: 12),
             Padding(
               key: const Key('follow-up-reminder'),
@@ -467,6 +476,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                 ),
               ),
             ),
+
+            ],
       ],
     );
   }
