@@ -413,16 +413,25 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final hasPdfActions = TrackedSubjectPdfScope.maybeOf(context) != null;
     final description = _subject.description;
     final nextActionAt = _subject.nextActionAt;
-    final reminderAt = _subject.reminderAt;
-    final medicationEntries = _followUps
-        .where((item) => item.isMedicationConsumptionReminder && item.actualTakenAt != null)
+    final rootType = _subject.rootSubjectType ?? TrackedSubjectType.followUp;
+    final medicationReminderEntries = _followUps
+        .where((item) => item.isMedicationConsumptionReminder)
+        .toList(growable: false);
+    final reminderAt = rootType == TrackedSubjectType.medicationReminder
+        ? medicationReminderEntries.isEmpty
+            ? _subject.reminderAt
+            : medicationReminderEntries.length == 1
+                ? medicationReminderEntries.single.reminderAt
+                : null
+        : _subject.reminderAt;
+    final medicationEntries = medicationReminderEntries
+        .where((item) => item.actualTakenAt != null)
         .toList()
       ..sort((left, right) => right.actualTakenAt!.compareTo(left.actualTakenAt!));
     final latestMedication = medicationEntries.isEmpty ? null : medicationEntries.first;
     final nextMedicationDueAt = latestMedication?.medicationNextDueAt ??
         _subject.medicationNextDueAt ??
         _subject.medicationDueAfter(widget.clock());
-    final rootType = _subject.rootSubjectType ?? TrackedSubjectType.followUp;
     return Scaffold(
       appBar: AppBar(
         title: Text(_subject.text, key: const Key('tracked-subject-detail-title')),
