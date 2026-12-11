@@ -339,7 +339,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
       key: const Key('timeline-list'),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
       itemCount: visibleItems.length,
-      separatorBuilder: (context, index) => const Divider(indent: 72, height: 1),
+      separatorBuilder: (context, index) => const SizedBox(height: 1),
       itemBuilder: (context, index) {
         final item = visibleItems[index];
         final reminderLabel = _reminderLabel(item);
@@ -347,7 +347,9 @@ class _TimelineScreenState extends State<TimelineScreen> {
             ? null
             : widget.subjectTitlesById[item.parentId];
         final colors = Theme.of(context).colorScheme;
-        return ListTile(
+        return Card(
+          clipBehavior: Clip.antiAlias,
+          child: ListTile(
           key: Key('timeline-item-${item.id}'),
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           minLeadingWidth: 40,
@@ -435,6 +437,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
           onTap: widget.onItemTap == null
               ? null
               : () => widget.onItemTap!(item),
+          ),
         );
       },
     );
