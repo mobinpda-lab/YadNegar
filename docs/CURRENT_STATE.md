@@ -1612,3 +1612,13 @@ This is the newest operational checkpoint and supersedes stale next-action/statu
 - Simple remains Event + Entry only; no full-app-only features added to Simple.
 - Implementation/action tracking: Issue #724; design cards #723; acceptance #721; parent product register #562.
 - Governance unchanged: PR #339 OPEN/DRAFT/UNMERGED/hold; no direct main, parallel PR, merge or release.
+
+
+## Owner UX clarification D-030 — 2026-12-11
+
+- Full-app Topics tab + must create a new topic. Detail-page Add must add content to the selected topic (especially a follow-up), not create a topic or contain actions belonging to Topics home. Audit and move misplaced topic-level actions from detail Add to Topics tab.
+- All follow-up creation routes must save exactly «پیگیری» for null/empty/whitespace-only description; successful save closes the form; verify correct parent topic and persistence.
+- Full-app Add New Topic dialog must match Simple's corresponding dialog in field order, base fields, RTL/date-time controls, validation, save and dismissal. Add only essential Full-specific fields without disrupting the Simple pattern.
+- Binding decision D-030 is in `docs/DECISION_LOG.md`; detailed checklist in Issue #724 and `docs/AI_HANDOFF_YADNEGAR_SIMPLE_FA.md`. Comments also posted to #562 and PR #339.
+- Implementation status: NOT YET IMPLEMENTED / NOT TESTED. These are approved requirements, not completion claims.
+- PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`; no parallel PR, merge, tag or release.
