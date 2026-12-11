@@ -77,6 +77,66 @@ void main() {
     expect(updated.medicationConsumptionHistory.single.medicationUnit, 'قرص');
   });
 
+
+  test('dose history keeps planned schedule independent from notification time', () async {
+    final repository = _MemoryTimelineRepository();
+    final scheduled = DateTime(2026, 9, 7, 8);
+    final notification = DateTime(2026, 9, 7, 7, 45);
+    final taken = DateTime(2026, 9, 7, 9, 17);
+    final reminder = TimelineItem(
+      id: 'med-distinct-times',
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: scheduled,
+      reminderAt: notification,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      scheduledAt: scheduled,
+    );
+    repository.item = reminder;
+
+    final updated = await RecordMedicationConsumption(repository)(
+      reminder: reminder,
+      actualTakenAt: taken,
+    );
+
+    expect(updated.medicationConsumptionHistory.single.scheduledAt, scheduled);
+    expect(updated.medicationConsumptionHistory.single.actualTakenAt, taken);
+    expect(updated.scheduledAt, DateTime(2026, 9, 7, 17, 17));
+    expect(updated.reminderAt, DateTime(2026, 9, 7, 17, 17));
+  });
+
+  test('does not invent a planned dose time from notification or actual consumption', () async {
+    final repository = _MemoryTimelineRepository();
+    final notification = DateTime(2026, 9, 7, 8);
+    final taken = DateTime(2026, 9, 7, 9);
+    final reminder = TimelineItem(
+      id: 'med-unknown-scheduled-time',
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: notification,
+      reminderAt: notification,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      scheduledAt: null,
+    );
+    repository.item = reminder;
+
+    final updated = await RecordMedicationConsumption(repository)(
+      reminder: reminder,
+      actualTakenAt: taken,
+    );
+
+    expect(updated.medicationConsumptionHistory.single.scheduledAt, isNull);
+    expect(updated.medicationConsumptionHistory.single.actualTakenAt, taken);
+  });
+
   test('daily clock schedule selects the next configured time after actual consumption', () async {
     final repository = _MemoryTimelineRepository();
     final scheduled = DateTime(2026, 9, 7, 8);
