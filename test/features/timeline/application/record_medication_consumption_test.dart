@@ -77,6 +77,37 @@ void main() {
     expect(updated.medicationConsumptionHistory.single.medicationUnit, 'قرص');
   });
 
+  test('daily clock schedule selects the next configured time after actual consumption', () async {
+    final repository = _MemoryTimelineRepository();
+    final scheduled = DateTime(2026, 9, 7, 8);
+    final taken = DateTime(2026, 9, 7, 14, 10);
+    final reminder = TimelineItem(
+      id: 'med-daily',
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: scheduled,
+      reminderAt: scheduled,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+      medicationDailyTimesMinutes: const [480, 840, 1320],
+      scheduledAt: scheduled,
+    );
+    repository.item = reminder;
+    final updated = await RecordMedicationConsumption(repository)(
+      reminder: reminder,
+      actualTakenAt: taken,
+    );
+    expect(updated.reminderAt, DateTime(2026, 9, 7, 22));
+    expect(updated.scheduledAt, scheduled);
+    expect(updated.actualTakenAt, taken);
+    expect(updated.medicationScheduleMode, MedicationScheduleMode.dailyTimes);
+    expect(updated.medicationDailyTimesMinutes, [480, 840, 1320]);
+    expect(updated.medicationConsumptionHistory.single.scheduledAt, scheduled);
+  });
+
   test('same consumption timestamp is idempotent', () async {
     final repository = _MemoryTimelineRepository();
     final scheduled = DateTime(2026, 9, 7, 8);
