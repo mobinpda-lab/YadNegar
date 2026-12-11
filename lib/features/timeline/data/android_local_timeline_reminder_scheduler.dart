@@ -96,7 +96,10 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
     final medicationParentsWithWrongType = medicationParentsWithEntries
         .where((parentId) {
           final parent = trackedSubjectsById[parentId];
-          return parent != null &&
+          // A missing parent is an orphaned historical record. Preserve it,
+          // but never deliver a medication notification without a valid
+          // medication subject owning the entry.
+          return parent == null ||
               parent.rootSubjectType != TrackedSubjectType.medicationReminder;
         })
         .toSet();
