@@ -87,8 +87,9 @@ class RecordMedicationConsumption {
       medicationInterval: interval,
       medicationScheduleMode: scheduleMode,
       medicationDailyTimesMinutes: currentReminder.medicationDailyTimesMinutes,
-      // Keep the planned time of the consumed dose; nextDueAt is derived separately.
-      scheduledAt: currentReminder.scheduledAt,
+      // Advance the active reminder to the next planned dose. The consumed
+      // dose's original scheduledAt is preserved in the append-only history.
+      scheduledAt: nextDueAt,
       actualTakenAt: takenAt,
       medicationConsumptionHistory:
           List<MedicationConsumptionRecord>.unmodifiable(history),
