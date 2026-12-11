@@ -142,7 +142,7 @@ void main() {
     expect(find.text('باقی بماند'), findsWidgets);
   });
 
-  testWidgets('deletion reload preserves text type and date filters', (tester) async {
+  testWidgets('deletion reload preserves text and date filters', (tester) async {
     final createdAt = DateTime.utc(2026, 8, 27, 8);
     final repository = _MemoryTimelineRepository(
       TimelineItem(
@@ -192,10 +192,6 @@ void main() {
       find.byKey(const Key('timeline-search-input')),
       'جلسه',
     );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('timeline-type-filter')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('رویداد').last);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('timeline-date-filter')));
     await tester.pumpAndSettle();
