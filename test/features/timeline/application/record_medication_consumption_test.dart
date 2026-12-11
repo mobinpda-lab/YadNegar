@@ -40,7 +40,7 @@ class _MemoryTimelineRepository
 }
 
 void main() {
-  test('anchors next due time to actual consumption and keeps scheduled time', () async {
+  test('anchors next due to actual consumption and preserves the consumed dose time in history', () async {
     final repository = _MemoryTimelineRepository();
     final scheduled = DateTime(2026, 9, 7, 8);
     final taken = DateTime(2026, 9, 7, 9, 17);
@@ -65,7 +65,7 @@ void main() {
       actualTakenAt: taken,
     );
 
-    expect(updated.scheduledAt, DateTime(2026, 9, 7, 22));
+    expect(updated.scheduledAt, DateTime(2026, 9, 7, 17, 17));
     expect(updated.actualTakenAt, taken);
     expect(updated.reminderAt, taken.add(const Duration(hours: 8)));
     expect(updated.medicationNextDueAt, taken.add(const Duration(hours: 8)));
@@ -409,7 +409,7 @@ void main() {
 
     expect(updated.actualTakenAt, takenAt);
     expect(updated.reminderAt, isNull);
-    expect(updated.scheduledAt, isNull);
+    expect(updated.scheduledAt, takenAt.add(const Duration(hours: 8)));
     expect(updated.medicationNextDueAt, takenAt.add(const Duration(hours: 8)));
     expect(updated.medicationConsumptionHistory, hasLength(1));
   });
