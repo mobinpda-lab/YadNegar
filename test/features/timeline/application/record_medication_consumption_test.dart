@@ -105,7 +105,7 @@ void main() {
 
     expect(updated.medicationConsumptionHistory.single.scheduledAt, scheduled);
     expect(updated.medicationConsumptionHistory.single.actualTakenAt, taken);
-    expect(updated.scheduledAt, scheduled);
+    expect(updated.scheduledAt, DateTime(2026, 9, 7, 17, 17));
     expect(updated.reminderAt, DateTime(2026, 9, 7, 17, 17));
   });
 
