@@ -351,6 +351,33 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     }
   }
 
+  String _subjectTypeLabel(TrackedSubjectType type) => switch (type) {
+        TrackedSubjectType.followUp => 'پیگیری',
+        TrackedSubjectType.medicationReminder => 'یادآور دارو',
+        TrackedSubjectType.note => 'یادداشت',
+        TrackedSubjectType.reminder => 'یادآور',
+        TrackedSubjectType.contact => 'تماس',
+        TrackedSubjectType.eventMeeting => 'رویداد/جلسه',
+        TrackedSubjectType.idea => 'ایده',
+      };
+
+  String _medicationScheduleLabel(TimelineItem subject) {
+    final mode = subject.medicationScheduleMode ??
+        (subject.medicationDailyTimesMinutes.isNotEmpty
+            ? MedicationScheduleMode.dailyTimes
+            : MedicationScheduleMode.fixedInterval);
+    if (mode == MedicationScheduleMode.fixedInterval) {
+      return subject.medicationInterval == null
+          ? 'تنظیم نشده'
+          : 'هر ${subject.medicationInterval!.inHours} ساعت';
+    }
+    final times = subject.medicationDailyTimesMinutes.toList()..sort();
+    if (times.isEmpty) return 'تنظیم نشده';
+    return times.map((minute) =>
+      '${(minute ~/ 60).toString().padLeft(2, '0')}:${(minute % 60).toString().padLeft(2, '0')}',
+    ).join('، ');
+  }
+
   String _followUpStatusLabel(TimelineFollowUpStatus status) => switch (status) {
         TimelineFollowUpStatus.open => 'پیگیری باز',
         TimelineFollowUpStatus.waitingForResponse => 'منتظر پاسخ',
@@ -369,6 +396,12 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final description = _subject.description;
     final nextActionAt = _subject.nextActionAt;
     final reminderAt = _subject.reminderAt;
+    final medicationEntries = _followUps
+        .where((item) => item.isMedicationConsumptionReminder && item.actualTakenAt != null)
+        .toList()
+      ..sort((left, right) => right.actualTakenAt!.compareTo(left.actualTakenAt!));
+    final latestMedication = medicationEntries.isEmpty ? null : medicationEntries.first;
+    final rootType = _subject.rootSubjectType ?? TrackedSubjectType.followUp;
     return Scaffold(
       appBar: AppBar(
         title: Text(_subject.text, key: const Key('tracked-subject-detail-title')),
@@ -408,7 +441,11 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       key: const Key('tracked-subject-description'),
                       softWrap: true,
                     ),
-                    if (_subject.isMedicationConsumptionReminder) ...[
+                    Text(
+                      'نوع موضوع: ${_subjectTypeLabel(rootType)}',
+                      key: const Key('tracked-subject-root-type'),
+                    ),
+                    if (rootType == TrackedSubjectType.medicationReminder) ...[
                       const SizedBox(height: 14),
                       Container(
                         key: const Key('tracked-subject-medication-summary'),
@@ -429,7 +466,17 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                             const SizedBox(height: 8),
                             Text('نام دارو: ${_subject.medicationName ?? 'ثبت نشده'}', key: const Key('tracked-subject-medication-name-value')),
                             Text('میزان مصرف: ${_subject.medicationAmount ?? 'ثبت نشده'} ${_subject.medicationUnit ?? ''}', key: const Key('tracked-subject-medication-dose-value')),
-                            Text('فاصله مصرف: ${_subject.medicationInterval == null ? 'ثبت نشده' : '${_subject.medicationInterval!.inHours} ساعت'}', key: const Key('tracked-subject-medication-interval-value')),
+                            Text('برنامه مصرف: ${_medicationScheduleLabel(_subject)}', key: const Key('tracked-subject-medication-interval-value')),
+                            if (latestMedication != null) ...[
+                              Text(
+                                'آخرین مصرف: ${widget.dateTimeFormatter.formatDateTime(latestMedication.actualTakenAt!)}',
+                                key: const Key('tracked-subject-medication-last-taken'),
+                              ),
+                              Text(
+                                'از آخرین مصرف: ${widget.durationFormatter.elapsedSince(now: widget.clock(), latest: latestMedication.actualTakenAt!)}',
+                                key: const Key('tracked-subject-medication-elapsed'),
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -515,7 +562,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         data: Theme.of(context).copyWith(shadowColor: Colors.transparent),
         child: FloatingActionButton(
           key: const Key('tracked-subject-add-follow-up'),
-          tooltip: 'ثبت مورد جدید',
+          tooltip: rootType == TrackedSubjectType.medicationReminder ? 'ثبت مصرف دارو' : 'ثبت مورد جدید',
           onPressed: _addFollowUp,
           child: const Icon(Icons.add),
         ),
