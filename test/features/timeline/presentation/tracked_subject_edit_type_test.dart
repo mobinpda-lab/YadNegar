@@ -145,4 +145,88 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('medication unit picker exposes every approved preset and manual entry',
+      (tester) async {
+    final subject = TimelineItem(
+      id: 'edit-unit-options',
+      type: TimelineItemType.activity,
+      text: 'دارو',
+      createdAt: DateTime(2026, 12, 11, 9),
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'دارو',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectEditScreen(
+          subject: subject,
+          editTimelineItem: EditTimelineItem(
+            repository: _MemoryTimelineRepository(subject),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tracked-subject-edit-medication-unit')));
+    await tester.pumpAndSettle();
+
+    for (final label in <String>[
+      'عدد',
+      'قرص',
+      'میلی‌لیتر',
+      'قاشق غذاخوری',
+      'قاشق چای‌خوری',
+      'واحد دیگر / ورود دستی',
+    ]) {
+      expect(find.text(label), findsWidgets);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('medication accepts and saves a Latin custom unit', (tester) async {
+    final subject = TimelineItem(
+      id: 'edit-latin-unit',
+      type: TimelineItemType.activity,
+      text: 'دارو',
+      createdAt: DateTime(2026, 12, 11, 9),
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'دارو',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+    final repository = _MemoryTimelineRepository(subject);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectEditScreen(
+          subject: subject,
+          editTimelineItem: EditTimelineItem(repository: repository),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tracked-subject-edit-medication-unit')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('واحد دیگر / ورود دستی').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('tracked-subject-edit-medication-custom-unit')),
+      'drops',
+    );
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    final save = find.byKey(const Key('tracked-subject-edit-confirm'));
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    expect(repository.item.medicationUnit, 'drops');
+    expect(tester.takeException(), isNull);
+  });
+
 }
