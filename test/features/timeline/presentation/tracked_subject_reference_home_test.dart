@@ -357,4 +357,58 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Topics filter uses the root subject type, not child entry types', (tester) async {
+    final now = DateTime(2026, 12, 11, 10);
+    final note = TimelineItem(
+      id: 'note-root',
+      type: TimelineItemType.note,
+      text: 'یادداشت اصلی',
+      createdAt: now,
+      subjectType: TrackedSubjectType.note,
+    );
+    final followUp = TimelineItem(
+      id: 'follow-root',
+      type: TimelineItemType.activity,
+      text: 'موضوع پیگیری',
+      createdAt: now,
+      subjectType: TrackedSubjectType.followUp,
+    );
+    final childNote = TimelineItem(
+      id: 'child-note',
+      parentId: followUp.id,
+      type: TimelineItemType.note,
+      text: 'یادداشت داخل پیگیری',
+      createdAt: now,
+    );
+    final repository = _MemoryTimelineRepository([note, followUp, childNote]);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(repository: repository, clock: () => now, idGenerator: () => 'new'),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(repository: repository, clock: () => now, idGenerator: () => 'new-entry'),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-note-root')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-follow-root')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('tracked-subject-type-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('یادداشت').last);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tracked-subject-note-root')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-follow-root')), findsNothing);
+    expect(find.text('یادداشت داخل پیگیری'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
 }
