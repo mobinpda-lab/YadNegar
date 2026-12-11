@@ -77,7 +77,7 @@ void main() {
     await tester.tap(find.byKey(const Key('quick-capture-action')));
     await tester.pumpAndSettle();
 
-    expect(find.text('یادداشت'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-item-note-1')), findsOneWidget);
     expect(find.byKey(const Key('quick-capture-occurred-at')), findsNothing);
 
     await _selectType(tester, 'ایده');
@@ -92,7 +92,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('ایده برای صفحه جستجو'), findsOneWidget);
-    expect(find.text('ایده'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-item-idea-1')), findsOneWidget);
 
     final stored = await repository.findById('idea-1');
     expect(stored, isNotNull);
