@@ -25,6 +25,10 @@ class _MemoryTimelineRepository implements TimelineRepository {
 
 void main() {
   testWidgets('Edit selects medication type and saves a custom unit', (tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     final subject = TimelineItem(
       id: 'edit-type-root',
       type: TimelineItemType.activity,
@@ -190,6 +194,10 @@ void main() {
   });
 
   testWidgets('medication accepts and saves a Latin custom unit', (tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     final subject = TimelineItem(
       id: 'edit-latin-unit',
       type: TimelineItemType.activity,
