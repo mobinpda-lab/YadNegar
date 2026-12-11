@@ -1,0 +1,107 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
+
+class _MemoryTimelineRepository implements TimelineRepository {
+  _MemoryTimelineRepository(this.item);
+
+  TimelineItem item;
+
+  @override
+  Future<bool> deleteById(String id) async {
+    if (item.id != id) return false;
+    return true;
+  }
+
+  @override
+  Future<TimelineItem?> findById(String id) async => item.id == id ? item : null;
+
+  @override
+  Future<List<TimelineItem>> listNewestFirst() async => [item];
+
+  @override
+  Future<void> upsert(TimelineItem value) async => item = value;
+}
+
+void main() {
+  test('root type can change to medication with a daily schedule and later change back without losing setup', () async {
+    final repository = _MemoryTimelineRepository(
+      TimelineItem(
+        id: 'root-1',
+        type: TimelineItemType.activity,
+        text: 'موضوع',
+        createdAt: DateTime(2026, 12, 11, 8),
+        subjectType: TrackedSubjectType.followUp,
+      ),
+    );
+    final edit = EditTimelineItem(repository: repository);
+
+    final medication = await edit.update(
+      id: 'root-1',
+      text: 'داروی روزانه',
+      subjectType: TrackedSubjectType.medicationReminder,
+      replaceMedication: true,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی نمونه',
+      medicationAmount: 2,
+      medicationUnit: 'میلی‌لیتر',
+      medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+      medicationDailyTimesMinutes: const [480, 840, 1320],
+      medicationInterval: null,
+    );
+
+    expect(medication.rootSubjectType, TrackedSubjectType.medicationReminder);
+    expect(medication.reminderKind, TimelineReminderKind.medicationConsumption);
+    expect(medication.medicationScheduleMode, MedicationScheduleMode.dailyTimes);
+    expect(medication.medicationDailyTimesMinutes, [480, 840, 1320]);
+    expect(medication.medicationInterval, isNull);
+
+    final changedBack = await edit.update(
+      id: 'root-1',
+      text: 'یادداشت بعدی',
+      subjectType: TrackedSubjectType.note,
+      replaceDescription: true,
+      description: 'اطلاعات قدیمی دارو باید باقی بماند',
+    );
+
+    expect(changedBack.rootSubjectType, TrackedSubjectType.note);
+    expect(changedBack.reminderKind, TimelineReminderKind.standard);
+    expect(changedBack.medicationName, 'داروی نمونه');
+    expect(changedBack.medicationAmount, 2);
+    expect(changedBack.medicationUnit, 'میلی‌لیتر');
+    expect(changedBack.medicationScheduleMode, MedicationScheduleMode.dailyTimes);
+    expect(changedBack.medicationDailyTimesMinutes, [480, 840, 1320]);
+    expect(changedBack.description, 'اطلاعات قدیمی دارو باید باقی بماند');
+  });
+
+  test('rejects an empty daily schedule without changing the stored subject', () async {
+    final original = TimelineItem(
+      id: 'root-2',
+      type: TimelineItemType.activity,
+      text: 'موضوع',
+      createdAt: DateTime(2026, 12, 11, 8),
+      subjectType: TrackedSubjectType.followUp,
+    );
+    final repository = _MemoryTimelineRepository(original);
+    final edit = EditTimelineItem(repository: repository);
+
+    await expectLater(
+      edit.update(
+        id: original.id,
+        text: 'دارو',
+        subjectType: TrackedSubjectType.medicationReminder,
+        replaceMedication: true,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'نمونه',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+        medicationDailyTimesMinutes: const [],
+      ),
+      throwsA(isA<FormatException>()),
+    );
+    expect(repository.item.rootSubjectType, TrackedSubjectType.followUp);
+    expect(repository.item.text, 'موضوع');
+  });
+}
