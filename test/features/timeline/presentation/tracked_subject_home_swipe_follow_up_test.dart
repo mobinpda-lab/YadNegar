@@ -147,7 +147,7 @@ void main() {
     // D-038 keeps the Home card concise; medication metadata belongs to Detail.
     expect(find.byKey(const Key('tracked-subject-reminder-med-display-root')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-last-med-display-root')), findsNothing);
-    await tester.tap(find.byKey(const Key('tracked-subject-med-display-root')));
+    await tester.tap(find.byKey(const Key('tracked-subject-root')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('tracked-subject-reminder-value')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-medication-last-taken')), findsOneWidget);
