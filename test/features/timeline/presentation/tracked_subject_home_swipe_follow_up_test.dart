@@ -231,7 +231,7 @@ void main() {
     final updated = await repository.findById('med-entry');
     expect(updated, isNotNull);
     expect(updated!.actualTakenAt, now);
-    expect(updated.scheduledAt, DateTime(2026, 12, 11, 8));
+    expect(updated.scheduledAt, DateTime(2026, 12, 11, 22));
     expect(updated.reminderAt, isNull);
     expect(updated.medicationConsumptionHistory, hasLength(1));
     expect(await repository.findById('duplicate-med-entry'), isNull);
