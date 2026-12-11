@@ -116,6 +116,7 @@ void main() {
     expect(find.text('۱۴۰۵/۰۶/۰۶ - ۰۹:۱۵'), findsWidgets);
     expect(find.text('تا اقدام بعدی: ۲ روز مانده'), findsOneWidget);
     expect(find.byKey(const Key('timeline-entry-marker-car-f1')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-elapsed-car-f1')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
     await tester.pumpAndSettle();
