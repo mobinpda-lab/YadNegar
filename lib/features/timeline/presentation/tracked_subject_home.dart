@@ -283,6 +283,35 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     }
   }
 
+  Future<bool> _mirrorMedicationReminderToRoot(TimelineItem entry) async {
+    final parentId = entry.parentId;
+    if (parentId == null) return true;
+    TimelineItem? parent;
+    for (final subject in _subjects) {
+      if (subject.id == parentId) {
+        parent = subject;
+        break;
+      }
+    }
+    if (parent == null ||
+        parent.rootSubjectType != TrackedSubjectType.medicationReminder) {
+      return true;
+    }
+    try {
+      await widget.editTimelineItem.update(
+        id: parent.id,
+        text: parent.text,
+        replaceReminderAt: true,
+        reminderAt: entry.reminderAt,
+        replaceReminderRecurrence: true,
+        reminderRecurrence: TimelineReminderRecurrence.none,
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> _addFollowUpFromHome(TimelineItem subject) async {
     final rootType = subject.rootSubjectType ?? TrackedSubjectType.followUp;
     final isMedication = rootType == TrackedSubjectType.medicationReminder;
@@ -318,6 +347,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       dateTimeFormatter: widget.dateTimeFormatter,
     );
     if (saved != null && mounted) {
+      final rootMirrorSynced = isMedication
+          ? await _mirrorMedicationReminderToRoot(saved)
+          : true;
       if (isMedication) {
         try {
           await widget.reminderScheduler?.cancel(subject.id);
@@ -341,6 +373,13 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
             const SnackBar(content: Text('پیگیری ذخیره شد؛ همگام‌سازی یادآور انجام نشد.')),
           );
         }
+      }
+      if (!rootMirrorSynced && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('پیگیری ذخیره شد؛ همگام‌سازی زمان یادآور موضوع انجام نشد.'),
+          ),
+        );
       }
       await _reload();
     }
@@ -368,7 +407,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       return;
     }
 
-    var reminderSynced = true;
+    var reminderSynced =
+        await _mirrorMedicationReminderToRoot(updated);
     try {
       final scheduler = widget.reminderScheduler;
       if (medicationEntry.parentId != null) {
