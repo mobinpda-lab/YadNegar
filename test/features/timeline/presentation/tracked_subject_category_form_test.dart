@@ -5,14 +5,51 @@ import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
 import 'package:yadnegar/features/timeline/application/load_tracked_subjects.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
+import 'package:yadnegar/features/timeline/application/manage_projects.dart';
 import 'package:yadnegar/features/timeline/application/quick_capture.dart';
+import 'package:yadnegar/features/timeline/domain/project_repository.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
 import 'package:yadnegar/features/timeline/domain/taxonomy_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
+import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_edit_screen.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
+
+class _MemoryProjectRepository implements ProjectRepository {
+  final List<YadNegarProject> projects = <YadNegarProject>[];
+
+  @override
+  Future<List<YadNegarProject>> listProjects() async =>
+      List<YadNegarProject>.of(projects);
+
+  @override
+  Future<YadNegarProject?> findProjectById(String id) async {
+    for (final project in projects) {
+      if (project.id == id) return project;
+    }
+    return null;
+  }
+
+  @override
+  Future<void> upsertProject(YadNegarProject project) async {
+    final index = projects.indexWhere((item) => item.id == project.id);
+    if (index == -1) {
+      projects.add(project);
+    } else {
+      projects[index] = project;
+    }
+  }
+
+  @override
+  Future<bool> deleteProjectById(String id) async {
+    final before = projects.length;
+    projects.removeWhere((item) => item.id == id);
+    return projects.length != before;
+  }
+}
 
 class _MemoryTimelineRepository
     implements TimelineRepository, TaxonomyRepository {
@@ -188,6 +225,92 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('پیگیری مالی'), findsOneWidget);
+  });
+
+  testWidgets('subject detail keeps project, category, tags, reminder and medication inside one card', (tester) async {
+    final repository = _MemoryTimelineRepository();
+    final taxonomy = ManageTaxonomy(
+      taxonomyRepository: repository,
+      timelineRepository: repository,
+      idGenerator: () => 'taxonomy-id',
+    );
+    final category = await taxonomy.createCategory(
+      title: 'سلامت',
+      colorValue: 0xFF5B4BDB,
+    );
+    final tag = await taxonomy.createTag(
+      title: 'مهم',
+      colorValue: 0xFF3176D5,
+    );
+    final projectRepository = _MemoryProjectRepository();
+    final projects = ManageProjects(
+      projectRepository: projectRepository,
+      timelineRepository: repository,
+      idGenerator: () => 'project-health',
+    );
+    final project = await projects.create(
+      title: 'برنامه سلامت',
+      colorValue: 0xFF3176D5,
+    );
+    final subject = TimelineItem(
+      id: 'subject-detail-all-metadata',
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: DateTime(2026, 12, 8, 12),
+      subjectType: TrackedSubjectType.medicationReminder,
+      projectId: project.id,
+      categoryId: category.id,
+      tagIds: [tag.id],
+      reminderAt: DateTime(2026, 12, 9, 8),
+      reminderRecurrence: TimelineReminderRecurrence.daily,
+      medicationName: 'ویتامین',
+      medicationAmount: 2,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+    await repository.upsert(subject);
+
+    await tester.pumpWidget(
+      ProjectScope(
+        manageProjects: projects,
+        child: MaterialApp(
+          home: TrackedSubjectDetail(
+            subject: subject,
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => DateTime(2026, 12, 8, 12),
+              idGenerator: () => 'follow-up-1',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            manageTaxonomy: taxonomy,
+            clock: () => DateTime(2026, 12, 8, 12),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final metadataKeys = [
+      const Key('tracked-subject-detail-project'),
+      const Key('tracked-subject-detail-category'),
+      const Key('tracked-subject-detail-tags'),
+      const Key('tracked-subject-reminder-value'),
+      const Key('tracked-subject-medication-summary'),
+    ];
+    for (final key in metadataKeys) {
+      expect(find.byKey(key), findsOneWidget);
+      expect(
+        find.ancestor(of: find.byKey(key), matching: find.byType(Card)),
+        findsOneWidget,
+        reason: 'All subject metadata must stay inside the single Simple-style card.',
+      );
+    }
+    expect(find.text('برنامه سلامت'), findsOneWidget);
+    expect(find.text('سلامت'), findsOneWidget);
+    expect(find.text('مهم'), findsOneWidget);
+    expect(find.textContaining('ویتامین'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('editing a subject can change its existing category', (tester) async {
