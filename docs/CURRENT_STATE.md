@@ -1698,3 +1698,26 @@ This is the newest operational checkpoint and supersedes stale next-action/statu
 Source audit baseline at correction: PR #339 HEAD ad702c28e1c220a06b0625ced4f6be38d287c341; Home 38a7b8aff5bb4a04a93a8397f7bd80e91ddcf544; detail f584eb0fe3edae729ad7e17d4c23a0cf8b3bcc37; subject Edit f76fea886e43ae2935f7ac9e0a8ea680a8b647c2; QuickCapture 30245d45f5c1bc423135c2265dbcbc2a07cdccd7; TimelineItem d34496d981266f45ce22b1bc6d9fae4d0f2abf32.
 
 Governance: canonical-development → PR #339 only. PR remains OPEN / DRAFT / UNMERGED / hold. No merge/tag/release.
+
+
+## D-034 — seven subject types, type-aware timeline and tab filters — 2026-12-11
+
+D-034 extends D-033; it does not restore the old Home Add chooser. The seven subject types are selected only in Edit Subject and then used for subject filtering:
+1. پیگیری (default)
+2. یادآور دارو
+3. یادداشت
+4. یادآور
+5. تماس
+6. رویداد/جلسه
+7. ایده
+
+The Edit form conditionally shows only fields appropriate to the selected type. Subject detail, its Add action, and its timeline/entry behavior follow the selected type. Medication subjects use medication-specific setup and timeline: show consumption events, latest taken time and elapsed time since last consumption, applying existing medication interval/due rules. Blank follow-up text is never a required-field error. For ordinary follow-up, preserve the existing automatic «پیگیری» fallback; for a medication consumption entry, blank text is stored as «مصرف کردم». Other types must also allow empty description/text and use an appropriate system fallback without forcing user input.
+
+Filtering:
+- Topics tab: add a subject-type filter button immediately to the LEFT of the search field, following the Simple UI control pattern. It filters root subjects by the seven types plus «همه انواع».
+- Timeline tab: remove the current «نوع» dropdown and «یادآور» presence dropdown. Preserve the existing timeline date-range filter button to the LEFT of search.
+- Subject-type filtering operates on root subject classification, not child entry type. Timeline date filtering remains event/time based.
+
+Architecture audit required before coding: TimelineItem currently has TimelineItemType (note/event/call/idea/activity) and TimelineReminderKind (standard/medicationConsumption/general); neither should be casually repurposed as the seven-way root subject type. Inspect persisted root-vs-entry semantics and introduce/reuse a compatible explicit root subject type mapping without parallel repositories or destructive migration. Keep reminderAt, scheduledAt and actualTakenAt distinct. Preserve legacy records/history and map them safely.
+
+Implementation checklist: persist seven-way root subject type; set default پیگیری for new subjects; type-specific Edit fields/validation; type-specific detail and Add; medication fallback and consumption timeline; optional text across all types; subject filter beside Topics search; remove type/reminder filters from Timeline; retain Timeline date filter; tests for legacy mapping, all seven types, empty text, medication elapsed time, both tab filter placements, and no regressions. PR #339 remains OPEN/DRAFT/UNMERGED/hold.
