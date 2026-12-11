@@ -5,7 +5,7 @@ import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/presentation/follow_up_editor_screen.dart';
 
-/// Opens the canonical follow-up editor in a focused, compact dialog from
+/// Opens the canonical follow-up editor in a focused bottom sheet from
 /// both Home and Subject Detail. The editor remains the single source of
 /// validation, persistence and medication/reminder behavior.
 Future<TimelineItem?> showFollowUpEditorSheet(
@@ -21,27 +21,33 @@ Future<TimelineItem?> showFollowUpEditorSheet(
   PersianDateTimeFormatter dateTimeFormatter = const PersianDateTimeFormatter(),
 }) {
   final viewport = MediaQuery.sizeOf(context);
-  final dialogHeight = (viewport.height * 0.76).clamp(320.0, 680.0).toDouble();
+  final sheetHeight = (viewport.height * 0.82).clamp(280.0, 680.0).toDouble();
 
-  return showDialog<TimelineItem>(
+  return showModalBottomSheet<TimelineItem>(
     context: context,
+    isScrollControlled: true,
     useSafeArea: true,
-    builder: (dialogContext) => Dialog(
-      clipBehavior: Clip.antiAlias,
-      child: SizedBox(
-        width: 520,
-        height: dialogHeight,
-        child: FollowUpEditorScreen(
-          subject: subject,
-          addFollowUp: addFollowUp,
-          editTimelineItem: editTimelineItem,
-          existing: existing,
-          initialType: initialType,
-          initialReminderKind: initialReminderKind,
-          initialReminderAt: initialReminderAt,
-          embeddedInSheet: true,
-          clock: clock ?? DateTime.now,
-          dateTimeFormatter: dateTimeFormatter,
+    showDragHandle: true,
+    builder: (sheetContext) => Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 520,
+          maxHeight: sheetHeight,
+        ),
+        child: SizedBox(
+          height: sheetHeight,
+          child: FollowUpEditorScreen(
+            subject: subject,
+            addFollowUp: addFollowUp,
+            editTimelineItem: editTimelineItem,
+            existing: existing,
+            initialType: initialType,
+            initialReminderKind: initialReminderKind,
+            initialReminderAt: initialReminderAt,
+            embeddedInSheet: true,
+            clock: clock ?? DateTime.now,
+            dateTimeFormatter: dateTimeFormatter,
+          ),
         ),
       ),
     ),
