@@ -407,8 +407,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       return;
     }
 
-    var reminderSynced =
+    final rootMirrorSynced =
         await _mirrorMedicationReminderToRoot(updated);
+    var reminderSynced = true;
     try {
       final scheduler = widget.reminderScheduler;
       if (medicationEntry.parentId != null) {
@@ -425,6 +426,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     } catch (_) {
       reminderSynced = false;
     }
+    reminderSynced = reminderSynced && rootMirrorSynced;
 
     await _reload();
     if (!mounted) return;
