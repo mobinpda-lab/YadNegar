@@ -29,6 +29,38 @@ void main() {
       expect(item.timelineAt, occurredAt);
     });
 
+    test('uses actual consumption time for a medication entry in the global timeline', () {
+      final createdAt = DateTime(2026, 12, 11, 8);
+      final takenAt = DateTime(2026, 12, 11, 9, 15);
+      final item = TimelineItem(
+        id: 'med-timeline-actual',
+        type: TimelineItemType.activity,
+        text: 'مصرف کردم',
+        createdAt: createdAt,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        scheduledAt: DateTime(2026, 12, 11, 17),
+        actualTakenAt: takenAt,
+      );
+
+      expect(item.timelineAt, takenAt);
+    });
+
+    test('uses planned dose time for a medication reminder not yet consumed', () {
+      final createdAt = DateTime(2026, 12, 11, 8);
+      final scheduledAt = DateTime(2026, 12, 11, 17);
+      final item = TimelineItem(
+        id: 'med-timeline-planned',
+        type: TimelineItemType.activity,
+        text: 'مصرف کردم',
+        createdAt: createdAt,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        scheduledAt: scheduledAt,
+        actualTakenAt: null,
+      );
+
+      expect(item.timelineAt, scheduledAt);
+    });
+
     test('maps legacy root subject types deterministically without conflating child entries', () {
       expect(
         legacyTrackedSubjectType(type: TimelineItemType.note, reminderKind: TimelineReminderKind.standard),
