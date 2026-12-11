@@ -56,6 +56,8 @@ void main() {
       find.byKey(const Key('tracked-subject-edit-description')),
       '  خلاصه قرارداد و اقدام بعدی  ',
     );
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
     final saveEdit = find.byKey(const Key('tracked-subject-edit-confirm'));
     await tester.drag(find.byKey(const Key('tracked-subject-edit-scroll')), const Offset(0, -600));
     await tester.pumpAndSettle();
