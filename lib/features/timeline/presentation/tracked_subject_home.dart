@@ -92,6 +92,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   bool _isLoading = true;
   String? _errorMessage;
   String _query = '';
+  TrackedSubjectType? _selectedSubjectType;
   TrackedSubjectNextActionBucket? _selectedNextActionBucket;
   String? _selectedProjectId;
   String? _selectedCategoryId;
@@ -99,6 +100,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   bool _isBottomNavigationVisible = true;
 
   bool get _hasActiveFilters =>
+      _selectedSubjectType != null ||
       _selectedNextActionBucket != null ||
       _selectedProjectId != null ||
       _selectedCategoryId != null ||
@@ -131,6 +133,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
   List<TimelineItem> get _visibleSubjects {
     final visible = _subjects.where((subject) {
+      if (_selectedSubjectType != null && subject.rootSubjectType != _selectedSubjectType) return false;
       if (_selectedNextActionBucket != null &&
           _classifyNextAction(subject: subject, now: widget.clock()) !=
               _selectedNextActionBucket) {
@@ -260,449 +263,46 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   }
 
   Future<void> _createSubject() async {
-    final selectedKind = await showModalBottomSheet<TimelineReminderKind>(
+    final controller = TextEditingController();
+    final title = await showDialog<String>(
       context: context,
-      showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 12, 20, 8),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Text('نوع موضوع را انتخاب کنید',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-              ),
-            ),
-            ListTile(
-              key: const Key('tracked-subject-kind-work'),
-              leading: const Icon(Icons.task_alt_outlined),
-              title: const Text('یادآور کار'),
-              trailing: const Icon(Icons.chevron_left),
-              onTap: () => Navigator.of(sheetContext).pop(TimelineReminderKind.standard),
-            ),
-            ListTile(
-              key: const Key('tracked-subject-kind-medication'),
-              leading: const Icon(Icons.medication_outlined),
-              title: const Text('یادآور دارو'),
-              trailing: const Icon(Icons.chevron_left),
-              onTap: () => Navigator.of(sheetContext).pop(TimelineReminderKind.medicationConsumption),
-            ),
-            const SizedBox(height: 8),
-          ],
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('کار جدید'),
+        content: TextField(
+          key: const Key('tracked-subject-input'),
+          controller: controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(hintText: 'عنوان کار'),
+          onSubmitted: (_) => Navigator.of(dialogContext).pop(controller.text.trim()),
         ),
-      ),
-    );
-    if (selectedKind == null || !mounted) return;
-    var draft = '';
-    var descriptionDraft = '';
-    const selectedType = TimelineItemType.activity;
-    String? selectedProjectId;
-    String? selectedCategoryId;
-    DateTime? selectedNextActionAt;
-    DateTime? selectedReminderAt;
-    var selectedReminderRecurrence = TimelineReminderRecurrence.none;
-    var medicationNameDraft = '';
-    var medicationAmountDraft = '';
-    var medicationUnitDraft = '';
-    int? medicationIntervalHours;
-    final result = await showDialog<_TrackedSubjectDraft>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: Theme.of(context).colorScheme.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-          title: const Text('موضوع جدید'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  key: const Key('tracked-subject-input'),
-                  autofocus: true,
-                  decoration: InputDecoration(
-                    labelText: 'عنوان موضوع',
-                    hintText: 'مثلاً تماس با علی',
-                    filled: true,
-                    fillColor: _surfaceTint,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                  onChanged: (value) => draft = value,
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  key: const Key('tracked-subject-description-input'),
-                  minLines: 2,
-                  maxLines: 4,
-                  textInputAction: TextInputAction.newline,
-                  decoration: InputDecoration(
-                    labelText: 'شرح یا خلاصه (اختیاری)',
-                    hintText: 'جزئیات مهم این موضوع',
-                    alignLabelWithHint: true,
-                    filled: true,
-                    fillColor: _surfaceTint,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                  onChanged: (value) => descriptionDraft = value,
-                ),
-                if (widget.manageTaxonomy != null) ...[
-                  const SizedBox(height: 12),
-                  CategorySelectionField(
-                    key: const Key('tracked-subject-category-field'),
-                    manageTaxonomy: widget.manageTaxonomy!,
-                    value: selectedCategoryId,
-                    onChanged: (value) => setDialogState(
-                      () => selectedCategoryId = value,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 12),
-                Container(
-                  key: const Key('tracked-subject-next-action-input'),
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: _surfaceTint,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('اقدام بعدی (اختیاری)', style: TextStyle(fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 6),
-                      Text(
-                        selectedNextActionAt == null
-                            ? 'زمانی تعیین نشده است'
-                            : widget.dateTimeFormatter.formatDateTime(selectedNextActionAt!),
-                        key: const Key('tracked-subject-next-action-input-value'),
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          OutlinedButton.icon(
-                            key: const Key('tracked-subject-next-action-date'),
-                            onPressed: () async {
-                              final initial = selectedNextActionAt ?? widget.clock();
-                              final selected = await showYadNegarPersianDatePicker(
-                                context: dialogContext,
-                                initialDate: initial,
-                              );
-                              if (selected == null) return;
-                              final current = selectedNextActionAt ?? initial;
-                              setDialogState(() {
-                                selectedNextActionAt = DateTime(
-                                  selected.year,
-                                  selected.month,
-                                  selected.day,
-                                  current.hour,
-                                  current.minute,
-                                );
-                              });
-                            },
-                            icon: const Icon(Icons.calendar_month_outlined),
-                            label: const Text('تاریخ'),
-                          ),
-                          OutlinedButton.icon(
-                            key: const Key('tracked-subject-next-action-time'),
-                            onPressed: () async {
-                              final initial = selectedNextActionAt ?? widget.clock();
-                              final selected = await showYadNegarPersianTimePicker(
-                                context: dialogContext,
-                                initialTime: TimeOfDay.fromDateTime(initial),
-                              );
-                              if (selected == null) return;
-                              final current = selectedNextActionAt ?? initial;
-                              setDialogState(() {
-                                selectedNextActionAt = DateTime(
-                                  current.year,
-                                  current.month,
-                                  current.day,
-                                  selected.hour,
-                                  selected.minute,
-                                );
-                              });
-                            },
-                            icon: const Icon(Icons.schedule_outlined),
-                            label: const Text('ساعت'),
-                          ),
-                          if (selectedNextActionAt != null)
-                            TextButton.icon(
-                              key: const Key('tracked-subject-next-action-clear'),
-                              onPressed: () => setDialogState(() => selectedNextActionAt = null),
-                              icon: const Icon(Icons.close),
-                              label: const Text('پاک کردن'),
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  key: const Key('tracked-subject-reminder-input'),
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: _surfaceTint,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('یادآور (اختیاری)', style: TextStyle(fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 6),
-                      Text(
-                        selectedReminderAt == null
-                            ? 'یادآوری تعیین نشده است'
-                            : widget.dateTimeFormatter.formatDateTime(selectedReminderAt!),
-                        key: const Key('tracked-subject-reminder-input-value'),
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          OutlinedButton.icon(
-                            key: const Key('tracked-subject-reminder-pick'),
-                            onPressed: () async {
-                              final selected = await pickPersianFutureReminderDateTime(
-                                dialogContext,
-                                selectedReminderAt ?? widget.clock().add(const Duration(hours: 1)),
-                              );
-                              if (selected == null) return;
-                              setDialogState(() => selectedReminderAt = selected);
-                            },
-                            icon: const Icon(Icons.notifications_active_outlined),
-                            label: Text(selectedReminderAt == null ? 'تنظیم یادآور' : 'تغییر زمان'),
-                          ),
-                          if (selectedReminderAt != null)
-                            TextButton.icon(
-                              key: const Key('tracked-subject-reminder-clear'),
-                              onPressed: () => setDialogState(() {
-                                selectedReminderAt = null;
-                                selectedReminderRecurrence = TimelineReminderRecurrence.none;
-                              }),
-                              icon: const Icon(Icons.notifications_off_outlined),
-                              label: const Text('پاک کردن'),
-                            ),
-                        ],
-                      ),
-                      if (selectedReminderAt != null) ...[
-                        const SizedBox(height: 10),
-                        DropdownButtonFormField<TimelineReminderRecurrence>(
-                          key: const Key('tracked-subject-reminder-recurrence'),
-                          initialValue: selectedReminderRecurrence,
-                          decoration: const InputDecoration(
-                            labelText: 'تکرار یادآور',
-                            border: OutlineInputBorder(),
-                          ),
-                          items: const [
-                            DropdownMenuItem(value: TimelineReminderRecurrence.none, child: Text('بدون تکرار')),
-                            DropdownMenuItem(value: TimelineReminderRecurrence.daily, child: Text('روزانه')),
-                            DropdownMenuItem(value: TimelineReminderRecurrence.weekly, child: Text('هفتگی')),
-                          ],
-                          onChanged: (value) {
-                            if (value != null) setDialogState(() => selectedReminderRecurrence = value);
-                          },
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                if (_projects.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<String?>(
-                    key: const Key('tracked-subject-project'),
-                    initialValue: selectedProjectId,
-                    decoration: InputDecoration(
-                      labelText: 'پروژه',
-                      helperText: 'پروژه با تگ متفاوت است',
-                      filled: true,
-                      fillColor: _surfaceTint,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
-                    items: <DropdownMenuItem<String?>>[
-                      const DropdownMenuItem<String?>(
-                        value: null,
-                        child: Text('بدون پروژه'),
-                      ),
-                      ..._projects.map(
-                        (project) => DropdownMenuItem<String?>(
-                          value: project.id,
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 12,
-                                height: 12,
-                                decoration: BoxDecoration(
-                                  color: Color(project.colorValue),
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Text(project.title),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                    onChanged: (value) =>
-                        setDialogState(() => selectedProjectId = value),
-                  ),
-                ],
-                const SizedBox(height: 12),
-                if (selectedKind == TimelineReminderKind.medicationConsumption) ...[
-                  Container(
-                    key: const Key('tracked-subject-medication-options'),
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: _surfaceTint,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const Text('اطلاعات دارو', style: TextStyle(fontWeight: FontWeight.w700)),
-                        const SizedBox(height: 10),
-                        TextField(
-                          key: const Key('tracked-subject-medication-name'),
-                          decoration: const InputDecoration(labelText: 'نام دارو', border: OutlineInputBorder()),
-                          onChanged: (value) => medicationNameDraft = value,
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                key: const Key('tracked-subject-medication-amount'),
-                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                decoration: const InputDecoration(labelText: 'میزان مصرف', border: OutlineInputBorder()),
-                                onChanged: (value) => medicationAmountDraft = value,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: TextField(
-                                key: const Key('tracked-subject-medication-unit'),
-                                decoration: const InputDecoration(labelText: 'واحد', hintText: 'قرص، میلی‌لیتر…', border: OutlineInputBorder()),
-                                onChanged: (value) => medicationUnitDraft = value,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        DropdownButtonFormField<int>(
-                          key: const Key('tracked-subject-medication-interval'),
-                          initialValue: medicationIntervalHours,
-                          decoration: const InputDecoration(labelText: 'فاصله مصرف', border: OutlineInputBorder()),
-                          items: List<int>.generate(24, (index) => index + 1)
-                              .map((hours) => DropdownMenuItem<int>(
-                                    value: hours,
-                                    child: Text('$hours ساعت'),
-                                  )).toList(growable: false),
-                          onChanged: (value) => setDialogState(() => medicationIntervalHours = value),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
-            ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('لغو'),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('لغو'),
-            ),
-            FilledButton(
-              key: const Key('tracked-subject-save'),
-              style: FilledButton.styleFrom(backgroundColor: _primary),
-              onPressed: () {
-                final normalized = draft.trim();
-                if (normalized.isEmpty) {
-                  return;
-                }
-                final normalizedDescription = descriptionDraft.trim();
-                Navigator.of(dialogContext).pop(
-                  _TrackedSubjectDraft(
-                    text: normalized,
-                    description: normalizedDescription.isEmpty
-                        ? null
-                        : normalizedDescription,
-                    projectId: selectedProjectId,
-                    categoryId: selectedCategoryId,
-                    nextActionAt: selectedNextActionAt,
-                    reminderAt: selectedReminderAt,
-                    reminderRecurrence: selectedReminderRecurrence,
-                    medicationName: medicationNameDraft.trim().isEmpty ? null : medicationNameDraft.trim(),
-                    medicationAmount: double.tryParse(medicationAmountDraft.trim()),
-                    medicationUnit: medicationUnitDraft.trim().isEmpty ? null : medicationUnitDraft.trim(),
-                    medicationInterval: medicationIntervalHours == null ? null : Duration(hours: medicationIntervalHours!),
-                    scheduledAt: selectedReminderAt,
-                    type: selectedType,
-                  ),
-                );
-              },
-              child: const Text('ذخیره'),
-            ),
-          ],
-        ),
+          FilledButton(
+            key: const Key('tracked-subject-save'),
+            onPressed: () => Navigator.of(dialogContext).pop(controller.text.trim()),
+            child: const Text('ذخیره'),
+          ),
+        ],
       ),
     );
-
-    if (result == null || !mounted) {
-      return;
-    }
-
+    controller.dispose();
+    if (!mounted || title == null || title.trim().isEmpty) return;
     try {
-      final saved = await widget.quickCapture.capture(
-        text: result.text,
-        description: result.description,
-        projectId: result.projectId,
-        categoryId: result.categoryId,
-        nextActionAt: result.nextActionAt,
-        reminderAt: result.reminderAt,
-        reminderRecurrence: result.reminderRecurrence,
-        type: result.type,
-        reminderKind: selectedKind,
-        medicationName: result.medicationName,
-        medicationAmount: result.medicationAmount,
-        medicationUnit: result.medicationUnit,
-        medicationInterval: result.medicationInterval,
-        scheduledAt: result.scheduledAt,
+      await widget.quickCapture.capture(
+        text: title.trim(),
+        type: TimelineItemType.activity,
+        subjectType: TrackedSubjectType.followUp,
+        reminderKind: TimelineReminderKind.standard,
       );
-      if (saved.reminderAt != null && widget.reminderScheduler != null) {
-        try {
-          await widget.reminderScheduler!.schedule(saved);
-        } catch (_) {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('کار ذخیره شد؛ همگام‌سازی یادآور انجام نشد.')),
-            );
-          }
-        }
-      }
       await _reload();
-      await _reloadTaxonomy();
     } catch (_) {
-      if (!mounted) {
-        return;
-      }
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ایجاد کار انجام نشد.')),
+        const SnackBar(content: Text('ایجاد موضوع انجام نشد.')),
       );
     }
   }
@@ -1296,18 +896,29 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     );
   }
 
+  String _subjectTypeLabel(TrackedSubjectType type) => switch (type) {
+        TrackedSubjectType.followUp => 'پیگیری',
+        TrackedSubjectType.medicationReminder => 'یادآور دارو',
+        TrackedSubjectType.note => 'یادداشت',
+        TrackedSubjectType.reminder => 'یادآور',
+        TrackedSubjectType.contact => 'تماس',
+        TrackedSubjectType.eventMeeting => 'رویداد/جلسه',
+        TrackedSubjectType.idea => 'ایده',
+      };
+
   Widget _buildSearch() {
-    return TextField(
-      key: const Key('tracked-subject-search'),
-      controller: _searchController,
-      onChanged: (value) => setState(() => _query = value),
-      decoration: InputDecoration(
-        hintText: 'جستجو در موضوعات و ثبت‌ها...',
-        hintStyle: TextStyle(color: _muted),
-        prefixIcon: Icon(Icons.search_rounded, color: _muted),
-        suffixIcon: _query.isEmpty
-            ? null
-            : IconButton(
+    return Row(
+      children: [
+        Expanded(
+          child: TextField(
+            key: const Key('tracked-subject-search'),
+            controller: _searchController,
+            onChanged: (value) => setState(() => _query = value),
+            decoration: InputDecoration(
+              hintText: 'جستجو در موضوعات و ثبت‌ها...',
+              hintStyle: TextStyle(color: _muted),
+              prefixIcon: Icon(Icons.search_rounded, color: _muted),
+              suffixIcon: _query.isEmpty ? null : IconButton(
                 key: const Key('tracked-subject-search-clear'),
                 onPressed: () {
                   _searchController.clear();
@@ -1315,18 +926,34 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                 },
                 icon: const Icon(Icons.close_rounded),
               ),
-        filled: true,
-        fillColor: Theme.of(context).colorScheme.surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide.none,
+              filled: true,
+              fillColor: Theme.of(context).colorScheme.surface,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(18),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(18),
+                borderSide: BorderSide(color: _outline),
+              ),
+            ),
+          ),
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide(color: _outline),
+        const SizedBox(width: 8),
+        PopupMenuButton<TrackedSubjectType?>(
+          key: const Key('tracked-subject-type-filter'),
+          tooltip: 'فیلتر نوع موضوع',
+          onSelected: (value) => setState(() => _selectedSubjectType = value),
+          icon: Icon(Icons.filter_alt_outlined, color: _selectedSubjectType == null ? _muted : _primary),
+          itemBuilder: (_) => <PopupMenuEntry<TrackedSubjectType?>>[
+            const PopupMenuItem<TrackedSubjectType?>(value: null, child: Text('همه انواع')),
+            ...TrackedSubjectType.values.map(
+              (type) => PopupMenuItem<TrackedSubjectType?>(value: type, child: Text(_subjectTypeLabel(type))),
+            ),
+          ],
         ),
-      ),
+      ],
     );
   }
 
