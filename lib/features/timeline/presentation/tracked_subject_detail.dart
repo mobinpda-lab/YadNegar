@@ -514,6 +514,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     setState(() => _subject = updated);
     await _reload();
     await _reloadCategory();
+    await _reloadProject();
   }
 
   Future<void> _recordMedicationConsumption(TimelineItem followUp) async {
