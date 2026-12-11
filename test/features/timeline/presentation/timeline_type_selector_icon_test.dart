@@ -125,7 +125,7 @@ void main() {
     await tester.pumpWidget(_buildHome(repository));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('مورد قابل ویرایش'));
+    await tester.tap(find.byKey(const Key('timeline-item-edit-item')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('timeline-edit-type')));
     await tester.pumpAndSettle();
