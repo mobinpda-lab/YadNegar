@@ -31,12 +31,15 @@ Future<void> _pumpTimeline(WidgetTester tester, TimelineItem item) async {
 }
 
 void main() {
-  testWidgets('item without reminder keeps existing card content only', (tester) async {
+  testWidgets('timeline row follows Simple History and keeps reminder details off the row', (tester) async {
     await _pumpTimeline(tester, _item(id: 'none'));
 
     expect(find.byKey(const Key('timeline-reminder-none')), findsNothing);
-    expect(find.text('یادداشت'), findsOneWidget);
-    expect(find.text('زمان ثبت: ۱۴۰۵/۰۶/۰۵ - ۰۸:۱۵'), findsOneWidget);
+    expect(find.text('نمونه یادنگار'), findsOneWidget);
+    expect(find.text('۱۴۰۵/۰۶/۰۵'), findsOneWidget);
+    expect(find.text('۰۸:۱۵'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-elapsed-none')), findsOneWidget);
+    expect(find.byKey(const Key('timeline-type-icon-none')), findsNothing);
   });
 
   testWidgets('one-shot reminder shows its date and time', (tester) async {
