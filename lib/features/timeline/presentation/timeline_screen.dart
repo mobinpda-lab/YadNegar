@@ -459,14 +459,6 @@ class _TimelineScreenState extends State<TimelineScreen> {
     };
   }
 
-  String _reminderFilterLabel(TimelineReminderPresenceFilter filter) {
-    return switch (filter) {
-      TimelineReminderPresenceFilter.all => 'همه موارد',
-      TimelineReminderPresenceFilter.withReminder => 'دارای یادآور',
-      TimelineReminderPresenceFilter.withoutReminder => 'بدون یادآور',
-    };
-  }
-
   String _formatDateTime(DateTime value) =>
       widget.dateTimeFormatter.formatDateTime(value);
 

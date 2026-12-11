@@ -795,6 +795,7 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-reminder-input')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-medication-options')), findsNothing);
     expect(tester.takeException(), isNull);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/yadnegar_new_subject_form.png'));
   });
 
   testWidgets('render subject Add direct type-appropriate follow-up editor', (tester) async {
