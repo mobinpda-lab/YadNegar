@@ -213,4 +213,74 @@ void main() {
     expect(calls.where((call) => call.method == 'cancel'), isEmpty);
     expect(calls.where((call) => call.method == 'zonedSchedule'), isEmpty);
   });
+
+  test('a medication dose entry owns the notification instead of its root template',
+      () async {
+    final root = TimelineItem(
+      id: 'med-root',
+      type: TimelineItemType.activity,
+      text: 'داروی روزانه',
+      createdAt: DateTime.utc(2026, 12, 1),
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      reminderAt: DateTime.utc(2027, 1, 2, 9),
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+    final child = TimelineItem(
+      id: 'med-dose',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: DateTime.utc(2026, 12, 1),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      reminderAt: DateTime.utc(2027, 1, 2, 10),
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+
+    await scheduler().reconcile(<TimelineItem>[root, child]);
+
+    expect(pending, hasLength(1));
+    expect(pending.single['payload'], 'yadnegar:timeline:med-dose');
+  });
+
+  test('a child with notifications disabled prevents root reminder reactivation',
+      () async {
+    final root = TimelineItem(
+      id: 'med-root-disabled',
+      type: TimelineItemType.activity,
+      text: 'داروی بدون اعلان',
+      createdAt: DateTime.utc(2026, 12, 1),
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      reminderAt: DateTime.utc(2027, 1, 2, 9),
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+    final child = TimelineItem(
+      id: 'med-dose-disabled',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: DateTime.utc(2026, 12, 1),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      reminderAt: null,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+
+    await scheduler().reconcile(<TimelineItem>[root, child]);
+
+    expect(pending, isEmpty);
+  });
+
 }
