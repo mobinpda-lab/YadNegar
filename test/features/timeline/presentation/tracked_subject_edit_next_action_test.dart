@@ -35,6 +35,8 @@ void main() {
     expect(find.text('زمانی تعیین نشده است'), findsOneWidget);
 
     final save = find.byKey(const Key('tracked-subject-edit-confirm'));
+    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(save);
     await tester.tap(save);
     await tester.pumpAndSettle();
