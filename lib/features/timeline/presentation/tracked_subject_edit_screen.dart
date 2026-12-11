@@ -250,7 +250,10 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
         replaceNextActionAt: true,
         nextActionAt: _nextActionAt,
         replaceReminderAt: true,
-        reminderAt: _reminderAt,
+        reminderAt: _subjectType == TrackedSubjectType.note ||
+                _subjectType == TrackedSubjectType.idea
+            ? null
+            : _reminderAt,
         replaceReminderRecurrence: true,
         reminderRecurrence: _reminderRecurrence,
       );
