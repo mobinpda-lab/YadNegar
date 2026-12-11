@@ -250,6 +250,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           _followUps = List<TimelineItem>.unmodifiable(refreshedFollowUps);
         });
       }
+      if (followUp.parentId != null) {
+        await widget.reminderScheduler?.cancel(followUp.parentId!);
+      }
       final reminderSynced = await _syncReminder(updated);
       if (!mounted || !reminderSynced) return;
       ScaffoldMessenger.of(context).showSnackBar(
