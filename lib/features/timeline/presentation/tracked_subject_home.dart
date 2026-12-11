@@ -164,26 +164,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         .length;
   }
 
-  YadNegarProject? _projectFor(String? projectId) {
-    if (projectId == null) {
-      return null;
-    }
-    for (final project in _projects) {
-      if (project.id == projectId) {
-        return project;
-      }
-    }
-    return null;
-  }
-
-  YadNegarCategory? _categoryFor(String? categoryId) {
-    if (categoryId == null) return null;
-    for (final category in _categories) {
-      if (category.id == categoryId) return category;
-    }
-    return null;
-  }
-
   Future<void> _reloadTaxonomy() async {
     try {
       final manageTaxonomy = widget.manageTaxonomy;
