@@ -387,6 +387,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   _TimelineTimeCapsule(
+                    key: Key('timeline-time-${item.id}'),
                     time: widget.dateTimeFormatter.formatTime(occurredAt),
                     onTap: widget.onItemTap == null
                         ? null
@@ -410,7 +411,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
 }
 
 class _TimelineTimeCapsule extends StatelessWidget {
-  const _TimelineTimeCapsule({required this.time, this.onTap});
+  const _TimelineTimeCapsule({super.key, required this.time, this.onTap});
 
   final String time;
   final VoidCallback? onTap;
