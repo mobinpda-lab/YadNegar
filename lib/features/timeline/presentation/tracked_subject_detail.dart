@@ -1007,19 +1007,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       borderRadius: BorderRadius.circular(16),
                     ),
                     tileColor: Theme.of(context).colorScheme.surfaceContainerLow,
-                    leading: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.secondaryContainer,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      alignment: Alignment.center,
-                      child: Icon(
-                        Icons.history,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                    ),
                     title: _ExpandableFollowUpText(
                       key: Key('follow-up-text-${followUp.id}'),
                       text: followUp.text,
