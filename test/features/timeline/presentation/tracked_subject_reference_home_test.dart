@@ -354,6 +354,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('tracked-subject-medication-options')), findsOneWidget);
     await tester.enterText(find.byKey(const Key('tracked-subject-input')), 'داروی روزانه');
+    await tester.enterText(find.byKey(const Key('tracked-subject-medication-name')), 'داروی الف');
+    await tester.enterText(find.byKey(const Key('tracked-subject-medication-amount')), '1');
+    await tester.enterText(find.byKey(const Key('tracked-subject-medication-unit')), 'قرص');
+    await tester.tap(find.byKey(const Key('tracked-subject-medication-interval')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('۸ ساعت').last);
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tracked-subject-save')));
     await tester.pumpAndSettle();
     expect(repository.items, hasLength(2));
@@ -361,6 +368,11 @@ void main() {
       repository.items.singleWhere((item) => item.text == 'داروی روزانه').reminderKind,
       TimelineReminderKind.medicationConsumption,
     );
+    final medicationSubject = repository.items.singleWhere((item) => item.text == 'داروی روزانه');
+    expect(medicationSubject.medicationName, 'داروی الف');
+    expect(medicationSubject.medicationAmount, 1);
+    expect(medicationSubject.medicationUnit, 'قرص');
+    expect(medicationSubject.medicationInterval, const Duration(hours: 8));
     expect(tester.takeException(), isNull);
   });
 
