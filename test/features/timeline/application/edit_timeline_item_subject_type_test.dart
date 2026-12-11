@@ -212,4 +212,32 @@ void main() {
     expect(repository.item.medicationName, isNull);
   });
 
+
+  test('infers legacy daily-times mode when validating an existing medication subject', () async {
+    final original = TimelineItem(
+      id: 'legacy-daily-medication',
+      type: TimelineItemType.activity,
+      text: 'دارو',
+      createdAt: DateTime(2026, 12, 11, 8),
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی قدیمی',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationDailyTimesMinutes: const <int>[480, 840, 1320],
+    );
+    final repository = _MemoryTimelineRepository(original);
+
+    final updated = await EditTimelineItem(repository: repository).update(
+      id: original.id,
+      text: 'داروی ویرایش‌شده',
+      subjectType: TrackedSubjectType.medicationReminder,
+    );
+
+    expect(updated.text, 'داروی ویرایش‌شده');
+    expect(updated.medicationScheduleMode, isNull);
+    expect(updated.medicationInterval, isNull);
+    expect(updated.medicationDailyTimesMinutes, <int>[480, 840, 1320]);
+  });
+
 }
