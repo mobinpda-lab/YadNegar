@@ -132,10 +132,9 @@ void main() {
     expect(find.byKey(const Key('timeline-item-idea-1')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-event-1')), findsNothing);
     expect(find.byKey(const Key('timeline-item-note-1')), findsNothing);
-    expect(find.byKey(const Key('timeline-date-filter-active')), findsOneWidget);
-    expect(find.byKey(const Key('timeline-date-filter-clear')), findsOneWidget);
+    expect(find.byKey(const Key('timeline-query-clear')), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('timeline-date-filter-clear')));
+    await tester.tap(find.byKey(const Key('timeline-query-clear')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('timeline-item-event-1')), findsOneWidget);
@@ -329,9 +328,10 @@ void main() {
 
     expect(find.byKey(const Key('timeline-item-inside')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-outside')), findsNothing);
-    expect(find.byKey(const Key('timeline-query-clear')), findsOneWidget);
+    expect(find.byKey(const Key('timeline-date-filter-active')), findsOneWidget);
+    expect(find.byKey(const Key('timeline-date-filter-clear')), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('timeline-query-clear')));
+    await tester.tap(find.byKey(const Key('timeline-date-filter-clear')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('timeline-item-inside')), findsOneWidget);
