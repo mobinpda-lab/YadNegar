@@ -274,13 +274,13 @@ void main() {
         id: 'medication-1',
         parentId: 'subject-1',
         type: TimelineItemType.activity,
-        text: 'یادآور دارو',
+        text: 'مصرف کردم',
         createdAt: scheduled,
         reminderAt: secondTaken.add(const Duration(hours: 6)),
         reminderKind: TimelineReminderKind.medicationConsumption,
         medicationName: 'نمونه',
         medicationAmount: 1,
-        medicationUnit: 'قرص',
+        medicationUnit: 'drops',
         medicationInterval: const Duration(hours: 6),
         scheduledAt: scheduled,
         actualTakenAt: secondTaken,
@@ -291,7 +291,7 @@ void main() {
             actualTakenAt: firstTaken,
             medicationName: 'نمونه',
             medicationAmount: 1,
-            medicationUnit: 'قرص',
+            medicationUnit: 'drops',
           ),
           MedicationConsumptionRecord(
             id: 'dose-2',
@@ -299,7 +299,7 @@ void main() {
             actualTakenAt: secondTaken,
             medicationName: 'نمونه',
             medicationAmount: 1,
-            medicationUnit: 'قرص',
+            medicationUnit: 'drops',
           ),
         ],
       ),
@@ -321,7 +321,14 @@ void main() {
 
     final restored = await targetRepository.findById('medication-1');
     expect(restored, isNotNull);
-    expect(restored!.medicationConsumptionHistory, hasLength(2));
+    expect(restored!.medicationUnit, 'drops');
+    expect(
+      restored.medicationConsumptionHistory.every(
+        (record) => record.medicationUnit == 'drops',
+      ),
+      isTrue,
+    );
+    expect(restored.medicationConsumptionHistory, hasLength(2));
     expect(
       restored.medicationConsumptionHistory.map((record) => record.actualTakenAt),
       <DateTime>[firstTaken, secondTaken],
