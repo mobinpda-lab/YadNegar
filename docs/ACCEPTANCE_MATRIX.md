@@ -763,3 +763,6 @@ Overall Simple status: **AUTOMATED QUALITY + UI + EMULATOR GATES PASS; PRODUCT A
 
 
 | A-29 | هر دو الگوی برنامه مصرف دارو | در فرم ویرایش نوع دارویی، فاصله ثابت و ساعت‌های مشخص روزانه قابل انتخاب/ذخیره باشند؛ محاسبه موعد بعدی، ثبت مصرف واقعی، عبور از نیمه‌شب، اعلان، restart/restore و حفظ تاریخچه با یک مدل/مخزن/زمان‌بند canonical آزموده شوند | NOT RUN — OWNER DECISION D-035 APPROVED; IMPLEMENTATION/VERIFICATION PENDING | آزمون‌های الزامی: interval بعد از actualTakenAt؛ چند زمان روزانه؛ مصرف زودهنگام/دیرهنگام؛ نزدیک‌ترین نوبت آینده؛ مرز نیمه‌شب؛ تغییر الگو بدون حذف داده؛ تمایز scheduledAt/actualTakenAt/reminderAt؛ اتمیک بودن تاریخچه و موعد؛ لغو/جایگزینی اعلان. شواهد فقط روی exact SHA معتبرند. |
+
+
+| A-30 | مقدار مصرف دارو: واحدهای آماده و سفارشی | مقدار عددی و واحد جدا باشند؛ پنج واحد آماده و ورود دستی واحد دلخواه پشتیبانی شود؛ مقدار و واحد در فرم ویرایش، جزئیات، سوابق، restart و backup/restore پایدار بمانند | NOT RUN — OWNER DECISION D-036 APPROVED; IMPLEMENTATION/VERIFICATION PENDING | آزمون‌ها: تمام واحدهای آماده؛ واحد سفارشی فارسی/لاتین؛ ذخیره و بازخوانی؛ اعتبارسنجی مقدار عددی؛ نمایش جزئیات/سوابق؛ حفظ واحد سفارشی در restart/backup/restore؛ عدم تغییر فرم افزودن ساده. شواهد فقط روی exact SHA معتبرند. |
