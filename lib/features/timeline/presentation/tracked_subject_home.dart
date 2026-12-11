@@ -323,7 +323,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           ? subject.reminderAt
           : null,
       initialScheduledAt: isMedication
-          ? subject.medicationNextDueAt ?? subject.medicationDueAfter(widget.clock()) ?? widget.clock()
+          ? subject.medicationNextDueAt ??
+              subject.medicationDueAfter(widget.clock()) ??
+              widget.clock().add(subject.medicationInterval ?? Duration.zero)
           : null,
       clock: widget.clock,
       dateTimeFormatter: widget.dateTimeFormatter,
