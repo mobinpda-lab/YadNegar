@@ -218,14 +218,8 @@ void main() {
           .text,
       'جلسه',
     );
-    expect(
-      tester
-          .widget<DropdownButton<TimelineItemType>>(
-            find.byKey(const Key('timeline-type-filter')),
-          )
-          .value,
-      TimelineItemType.event,
-    );
+    expect(find.byKey(const Key('timeline-type-filter')), findsNothing);
+    expect(find.byKey(const Key('timeline-date-filter-active')), findsOneWidget);
   });
 }
 
