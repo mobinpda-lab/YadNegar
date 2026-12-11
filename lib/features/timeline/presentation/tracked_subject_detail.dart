@@ -717,6 +717,13 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         .toList()
       ..sort((left, right) => right.actualTakenAt!.compareTo(left.actualTakenAt!));
     final latestMedication = medicationEntries.isEmpty ? null : medicationEntries.first;
+    final medicationHistory = medicationReminderEntries
+        .expand((entry) => entry.medicationConsumptionHistory)
+        .toList()
+      ..sort(
+        (left, right) =>
+            right.actualTakenAt.compareTo(left.actualTakenAt),
+      );
     final nextMedicationDueAt = latestMedication?.medicationNextDueAt ??
         activeMedicationReminder?.scheduledAt ??
         _subject.medicationNextDueAt ??
@@ -803,6 +810,18 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                               Text(
                                 'از آخرین مصرف: ${widget.durationFormatter.elapsedSince(now: widget.clock(), latest: latestMedication.actualTakenAt!)}',
                                 key: const Key('tracked-subject-medication-elapsed'),
+                              ),
+                            ],
+                            if (medicationHistory.isNotEmpty) ...[
+                              const SizedBox(height: 8),
+                              const Text('سوابق مصرف'),
+                              ...medicationHistory.map(
+                                (record) => Text(
+                                  '${widget.dateTimeFormatter.formatDateTime(record.actualTakenAt)} • ${record.medicationAmount == null ? '' : '${record.medicationAmount} '}${record.medicationUnit ?? ''}',
+                                  key: Key(
+                                    'tracked-subject-medication-history-${record.id}',
+                                  ),
+                                ),
                               ),
                             ],
                           ],
@@ -898,13 +917,26 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         ),
       ),
       floatingActionButton: Theme(
-        // Keep the FAB surface flat without changing focus or splash feedback.
+        // Keep the action surface flat without changing focus or splash feedback.
         data: Theme.of(context).copyWith(shadowColor: Colors.transparent),
-        child: FloatingActionButton(
+        child: FloatingActionButton.extended(
           key: const Key('tracked-subject-add-follow-up'),
-          tooltip: rootType == TrackedSubjectType.medicationReminder ? 'ثبت مصرف دارو' : 'ثبت مورد جدید',
-          onPressed: _addFollowUp,
-          child: const Icon(Icons.add),
+          tooltip: rootType == TrackedSubjectType.medicationReminder
+              ? 'ثبت مصرف دارو'
+              : 'ثبت پیگیری',
+          onPressed: _recordingMedicationIds.isNotEmpty ? null : _addFollowUp,
+          icon: Icon(
+            rootType == TrackedSubjectType.medicationReminder
+                ? Icons.medication_outlined
+                : Icons.add,
+          ),
+          label: Text(
+            _recordingMedicationIds.isNotEmpty
+                ? 'در حال ثبت...'
+                : rootType == TrackedSubjectType.medicationReminder
+                    ? 'مصرف کردم'
+                    : 'افزودن پیگیری',
+          ),
         ),
       ),
     );
@@ -1001,8 +1033,11 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            widget.dateTimeFormatter.formatDateTime(followUp.timelineAt),
-                            key: Key('follow-up-time-${followUp.id}'),
+                            _subject.text,
+                            key: Key('follow-up-subject-${followUp.id}'),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall,
                           ),
                           Text(
                             widget.durationFormatter.elapsedSince(
@@ -1015,46 +1050,49 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                   fontWeight: FontWeight.w600,
                                 ),
                           ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                widget.dateTimeFormatter.formatDate(
+                                  followUp.timelineAt,
+                                ),
+                                key: Key('follow-up-date-${followUp.id}'),
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                              const SizedBox(width: 6),
+                              DecoratedBox(
+                                key: Key('follow-up-time-capsule-${followUp.id}'),
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .surfaceContainerHighest,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 3,
+                                  ),
+                                  child: Text(
+                                    widget.dateTimeFormatter.formatTime(
+                                      followUp.timelineAt,
+                                    ),
+                                    key: Key('follow-up-time-${followUp.id}'),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelMedium
+                                        ?.copyWith(fontWeight: FontWeight.w700),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                           if (followUp.isWaitingForResponse)
                             Text(
                               _followUpStatusLabel(followUp.followUpStatus),
                               key: Key('follow-up-status-${followUp.id}'),
                             ),
-                          if (followUp.isMedicationConsumptionReminder &&
-                                  _subject.rootSubjectType ==
-                                      TrackedSubjectType.medicationReminder) ...[
-                            Text(
-                              'دارو: ${followUp.medicationName ?? followUp.text} • ${followUp.medicationAmount ?? ''} ${followUp.medicationUnit ?? ''}',
-                              key: Key('follow-up-medication-${followUp.id}'),
-                            ),
-                            if (followUp.actualTakenAt != null)
-                              Text(
-                                'آخرین مصرف: ${widget.dateTimeFormatter.formatDateTime(followUp.actualTakenAt!)}',
-                                key: Key('follow-up-medication-taken-${followUp.id}'),
-                              ),
-                            if (followUp.medicationConsumptionHistory.isNotEmpty) ...[
-                              const SizedBox(height: 6),
-                              const Text('سوابق مصرف:'),
-                              ...followUp.medicationConsumptionHistory.reversed.map(
-                                (record) => Text(
-                                  '${widget.dateTimeFormatter.formatDateTime(record.actualTakenAt)} • ${record.medicationAmount == null ? '' : '${record.medicationAmount} '}${record.medicationUnit ?? ''}',
-                                  key: Key('follow-up-medication-history-${followUp.id}-${record.id}'),
-                                ),
-                              ),
-                            ],
-                            const SizedBox(height: 6),
-                            OutlinedButton(
-                              key: Key('follow-up-medication-take-${followUp.id}'),
-                              onPressed: _recordingMedicationIds.contains(followUp.id)
-                                  ? null
-                                  : () => _recordMedicationConsumption(followUp),
-                              child: Text(
-                                _recordingMedicationIds.contains(followUp.id)
-                                    ? 'در حال ثبت...'
-                                    : 'مصرف کردم',
-                              ),
-                            ),
-                          ],
                           if (reminderAt != null)
                             Text(
                               'یادآور: ${widget.dateTimeFormatter.formatDateTime(reminderAt)} • ${_recurrenceLabel(followUp.reminderRecurrence)}',
