@@ -69,7 +69,7 @@ void main() {
     expect(find.text('نمونه یادنگار'), findsOneWidget);
   });
 
-  testWidgets('weekly reminder shows Persian weekday and clock time', (tester) async {
+  testWidgets('weekly reminder recurrence is not duplicated into Timeline row', (tester) async {
     await _pumpTimeline(
       tester,
       _item(
@@ -79,7 +79,8 @@ void main() {
       ),
     );
 
-    expect(find.text('یادآور: هفتگی - جمعه - ۱۸:۴۵'), findsOneWidget);
-    expect(find.text('زمان ثبت: ۱۴۰۵/۰۶/۰۵ - ۰۸:۱۵'), findsOneWidget);
+    expect(find.textContaining('یادآور:'), findsNothing);
+    expect(find.text('۱۴۰۵/۰۶/۰۵'), findsOneWidget);
+    expect(find.text('۰۸:۱۵'), findsOneWidget);
   });
 }
