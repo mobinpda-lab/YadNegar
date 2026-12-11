@@ -245,4 +245,51 @@ void main() {
     expect(updated, isNotNull);
     expect(updated!.categoryId, second.id);
   });
+  testWidgets('editing a subject can assign existing tags', (tester) async {
+    final repository = _MemoryTimelineRepository();
+    final taxonomy = ManageTaxonomy(
+      taxonomyRepository: repository,
+      timelineRepository: repository,
+      idGenerator: () => 'tag-1',
+    );
+    final tag = await taxonomy.createTag(
+      title: 'فوری',
+      colorValue: 0xFF5B4BDB,
+    );
+    final subject = TimelineItem(
+      id: 'subject-edit-tags',
+      type: TimelineItemType.activity,
+      text: 'موضوع برچسب‌دار',
+      createdAt: DateTime(2026, 12, 8, 12),
+      subjectType: TrackedSubjectType.followUp,
+    );
+    await repository.upsert(subject);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectEditScreen(
+          subject: subject,
+          editTimelineItem: EditTimelineItem(repository: repository),
+          manageTaxonomy: taxonomy,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tracked-subject-edit-tags')), findsOneWidget);
+    final tagChip = find.byKey(Key('tag-selection-${tag.id}'));
+    expect(tagChip, findsOneWidget);
+    await tester.tap(tagChip);
+    await tester.pumpAndSettle();
+
+    final saveButton = find.byKey(const Key('tracked-subject-edit-confirm'));
+    await tester.ensureVisible(saveButton);
+    await tester.tap(saveButton);
+    await tester.pumpAndSettle();
+
+    final updated = await repository.findById(subject.id);
+    expect(updated, isNotNull);
+    expect(updated!.tagIds, [tag.id]);
+  });
+
 }
