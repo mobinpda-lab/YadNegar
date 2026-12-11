@@ -921,6 +921,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
 
     return ListView.separated(
       key: const Key('tracked-subject-follow-up-list'),
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
       itemCount: _followUps.length,
       separatorBuilder: (context, index) => const SizedBox(height: 1),
