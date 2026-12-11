@@ -182,4 +182,52 @@ void main() {
       expect(scheduler.cancelledIds, isNot(contains(legacyEntry.id)));
     },
   );
+  testWidgets('note subject Add opens a note-only editor and uses its blank fallback', (tester) async {
+    final now = DateTime(2026, 12, 8, 20, 30);
+    final subject = TimelineItem(
+      id: 'note-subject',
+      type: TimelineItemType.activity,
+      text: 'یادداشت اصلی',
+      createdAt: now,
+      subjectType: TrackedSubjectType.note,
+    );
+    final repository = _MemoryTimelineRepository(subject);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectDetail(
+            subject: subject,
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'note-entry',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            deleteTimelineItem: DeleteTimelineItem(repository: repository),
+            restoreTimelineItem: RestoreTimelineItem(repository: repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ثبت یادداشت'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-date-field')), findsNothing);
+    expect(find.byKey(const Key('follow-up-reminder')), findsNothing);
+    expect(find.byKey(const Key('follow-up-status-field')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
+    await tester.pumpAndSettle();
+    final saved = repository.items.values.singleWhere((item) => item.parentId == subject.id);
+    expect(saved.type, TimelineItemType.note);
+    expect(saved.text, 'یادداشت');
+    expect(saved.parentId, subject.id);
+    expect(tester.takeException(), isNull);
+  });
+
 }
