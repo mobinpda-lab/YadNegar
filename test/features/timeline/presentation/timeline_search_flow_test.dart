@@ -132,9 +132,10 @@ void main() {
     expect(find.byKey(const Key('timeline-item-idea-1')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-event-1')), findsNothing);
     expect(find.byKey(const Key('timeline-item-note-1')), findsNothing);
-    expect(find.byKey(const Key('timeline-query-clear')), findsOneWidget);
+    expect(find.byKey(const Key('timeline-date-filter-active')), findsOneWidget);
+    expect(find.byKey(const Key('timeline-date-filter-clear')), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('timeline-query-clear')));
+    await tester.tap(find.byKey(const Key('timeline-date-filter-clear')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('timeline-item-event-1')), findsOneWidget);
@@ -232,8 +233,11 @@ void main() {
     expect(find.byKey(const Key('timeline-item-day-27')), findsNothing);
     expect(find.text('۱۴۰۵/۰۶/۰۳ تا ۱۴۰۵/۰۶/۰۴'), findsOneWidget);
     expect(
-      find.text('زمان ثبت: ۱۴۰۵/۰۶/۰۴ - ۲۳:۰۰'),
+      find.byKey(const Key('timeline-date-day-26')),
       findsOneWidget,
+    );
+    expect(find.text('۱۴۰۵/۰۶/۰۴'), findsOneWidget);
+    expect(find.text('۲۳:۰۰'), findsOneWidget);
     );
   });
 
