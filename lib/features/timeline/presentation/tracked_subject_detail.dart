@@ -915,7 +915,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                               _followUpStatusLabel(followUp.followUpStatus),
                               key: Key('follow-up-status-${followUp.id}'),
                             ),
-                          if (followUp.isMedicationConsumptionReminder) ...[
+                          if (followUp.isMedicationConsumptionReminder &&
+                                  _subject.rootSubjectType ==
+                                      TrackedSubjectType.medicationReminder) ...[
                             Text(
                               'دارو: ${followUp.medicationName ?? followUp.text} • ${followUp.medicationAmount ?? ''} ${followUp.medicationUnit ?? ''}',
                               key: Key('follow-up-medication-${followUp.id}'),
