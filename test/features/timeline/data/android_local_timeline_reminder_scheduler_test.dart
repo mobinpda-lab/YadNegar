@@ -359,4 +359,28 @@ void main() {
     expect(pending, isEmpty);
   });
 
+
+  test('legacy reminder values on note and idea subjects are ignored', () async {
+    final note = TimelineItem(
+      id: 'note-with-legacy-reminder',
+      type: TimelineItemType.note,
+      text: 'یادداشت',
+      createdAt: DateTime.utc(2026, 12, 1),
+      subjectType: TrackedSubjectType.note,
+      reminderAt: DateTime.utc(2027, 1, 2, 9),
+    );
+    final idea = TimelineItem(
+      id: 'idea-with-legacy-reminder',
+      type: TimelineItemType.note,
+      text: 'ایده',
+      createdAt: DateTime.utc(2026, 12, 1),
+      subjectType: TrackedSubjectType.idea,
+      reminderAt: DateTime.utc(2027, 1, 2, 10),
+    );
+
+    await scheduler().reconcile(<TimelineItem>[note, idea]);
+
+    expect(pending, isEmpty);
+  });
+
 }
