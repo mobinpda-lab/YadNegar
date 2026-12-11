@@ -1667,3 +1667,34 @@ This is the newest operational checkpoint and supersedes stale next-action/statu
 - Latest source SHA at this checkpoint: 5f55b851e96ec70cb5c85920e682178e7b142165 (detail UI); related commits: 94b8a4dfe36f896c7411d034f58fa2f9ba842eb9, 85bc9a2c30815edb8032d45f620ecbf847af248d, 93240be7c9425d57a203a1a8a3c1e6d225abc622, cce8e180b7bfd8b151a6ef9791d3b5cbac4da241, 446a42c1f43dc6c245fe825dafad9946e347dbe8, ed7bfe9fb3022776e0c304e8c804c02259cd1915.
 - The latest six GitHub check runs for SHA ed7bfe9fb3022776e0c304e8c804c02259cd1915 were QUEUED at the last check; prior UI Evidence run for earlier SHA 92b393a11a99021c8442c9798544a23da204cb7b failed. Do not mark verified until new exact-SHA checks finish green.
 - PR #339 remains OPEN / DRAFT / UNMERGED / hold.
+
+
+
+## Owner correction D-033 — simple Home add; all configuration in subject edit — 2026-12-11
+
+**Authoritative correction:** D-032's two-choice Home Add and medication fields in the create form are superseded. Home + in the Full app must match YadNegar Simple: create one plain/base subject only. No type chooser, category/project/tag, reminder, medication setup or advanced configuration in this quick-create flow.
+
+- New subject creation is deliberately minimal and follows the Simple add form's field order, behavior, validation and dismissal.
+- All advanced fields/settings belong in the subject/task Edit screen: subject type, category, project, tags, description, next action, reminder, and type-specific configuration.
+- Subject type is selected/changed in the Edit screen. Default for a new subject is «یادآور کار»; existing subjects retain their stored type when opened for editing unless the owner changes it.
+- Selecting «یادآور دارو» reveals medication setup fields in Edit (name, amount, unit, interval/schedule as supported by the existing model). Detail, timeline and follow-up/consumption entry then use medication-specific behavior.
+- Selecting another type activates that type's appropriate configuration and entry behavior. Do not expose a seven-choice sheet from Home.
+- Detail-page Add is scoped to content of that subject only (ordinary follow-up, medication-consumption entry, or the matching type-specific entry); never create a new subject there.
+- Reminder settings are created/edited/cleared in the subject Edit screen. Detail may display the saved reminder. D-031's inline date-picker editing behavior is superseded by this later owner correction; keep reminderAt distinct from occurredAt and actual medication taken time.
+- Preserve all existing data/history and reuse the existing TimelineItem, repository, reminder scheduler and medication flow. No parallel architecture and no destructive conversion.
+
+### Required implementation and acceptance work
+1. Inventory and map Simple add form vs Full Home Add and Full subject Edit fields/actions.
+2. Restore Full Home + to one plain Simple-style subject-create path; remove medication fields/type chooser from create.
+3. Move subject-type selector and all medication setup fields to TrackedSubjectEditScreen; wire EditTimelineItem persistence and validation.
+4. Ensure changing type updates detail UI and the follow-up editor's type-specific flow; handle work↔medication transitions without orphaned medication data or timeline records.
+5. Audit QuickCapture and create path so medication setup is not required or stored during quick-create.
+6. Verify reminder settings only through Edit, while preserving notification scheduling/cancellation and time-field separation.
+7. Add tests for plain create, edit type selection, conditional fields, save/reopen persistence, type changes, old records, detail Add routing, medication timeline/consumption, reminder scheduling, restart persistence and regression of all other types.
+8. Capture RTL/light/dark/narrow-screen screenshots and obtain owner acceptance.
+
+**Audit finding:** current TrackedSubjectEditScreen contains title/description/category/next-action/reminder/project fields but no subject-type selector or medication setup controls. The recent D-032 work instead added medication fields to the Home create dialog/QuickCapture and a medication summary to detail. This is the wrong placement and must be refactored, not treated as accepted UX. Current Home and editor source must be re-audited before code changes.
+
+Source audit baseline at correction: PR #339 HEAD ad702c28e1c220a06b0625ced4f6be38d287c341; Home 38a7b8aff5bb4a04a93a8397f7bd80e91ddcf544; detail f584eb0fe3edae729ad7e17d4c23a0cf8b3bcc37; subject Edit f76fea886e43ae2935f7ac9e0a8ea680a8b647c2; QuickCapture 30245d45f5c1bc423135c2265dbcbc2a07cdccd7; TimelineItem d34496d981266f45ce22b1bc6d9fae4d0f2abf32.
+
+Governance: canonical-development → PR #339 only. PR remains OPEN / DRAFT / UNMERGED / hold. No merge/tag/release.
