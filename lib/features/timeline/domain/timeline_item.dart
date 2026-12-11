@@ -196,7 +196,12 @@ class TimelineItem {
     );
   }
 
-  DateTime get timelineAt => occurredAt ?? createdAt;
+  DateTime get timelineAt {
+    if (isMedicationConsumptionReminder) {
+      return actualTakenAt ?? scheduledAt ?? occurredAt ?? createdAt;
+    }
+    return occurredAt ?? createdAt;
+  }
 }
 
 /// Deterministic migration for records written before root subject types existed.
