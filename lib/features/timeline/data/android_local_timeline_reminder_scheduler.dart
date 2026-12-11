@@ -73,9 +73,25 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
     // Validate and calculate the complete desired set before mutating any
     // pending notification. A timezone/configuration error must not erase the
     // reminders that are already scheduled.
+    final allItems = items.toList(growable: false);
+    final medicationParentsWithEntries = allItems
+        .where(
+          (item) =>
+              item.parentId != null && item.isMedicationConsumptionReminder,
+        )
+        .map((item) => item.parentId!)
+        .toSet();
     final desired = <({TimelineItem item, tz.TZDateTime scheduledAt})>[];
     final desiredPayloads = <String>{};
-    for (final item in items) {
+    for (final item in allItems) {
+      // Once a medication has a dose entry, that child owns the active
+      // notification. The root reminder is only the initial template and
+      // must not produce a second notification or re-enable a cleared child.
+      if (item.isTrackedSubject &&
+          item.rootSubjectType == TrackedSubjectType.medicationReminder &&
+          medicationParentsWithEntries.contains(item.id)) {
+        continue;
+      }
       if (item.reminderAt == null) {
         continue;
       }
