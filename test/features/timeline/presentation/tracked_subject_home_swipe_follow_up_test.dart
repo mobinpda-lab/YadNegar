@@ -144,15 +144,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('tracked-subject-reminder-med-display-root')), findsOneWidget);
-    final reminderLabel = tester.widget<Text>(
-      find.byKey(const Key('tracked-subject-reminder-med-display-root')),
-    );
-    expect(reminderLabel.data, contains('یادآور:'));
-    final lastConsumption = tester.widget<Text>(
-      find.byKey(const Key('tracked-subject-last-med-display-root')),
-    );
-    expect(lastConsumption.data, contains('آخرین مصرف:'));
+    // D-038 keeps the Home card concise; medication metadata belongs to Detail.
+    expect(find.byKey(const Key('tracked-subject-reminder-med-display-root')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-last-med-display-root')), findsNothing);
+    await tester.tap(find.byKey(const Key('tracked-subject-med-display-root')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-reminder-value')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-medication-last-taken')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-medication-next-due')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
