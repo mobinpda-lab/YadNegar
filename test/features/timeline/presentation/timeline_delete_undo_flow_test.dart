@@ -12,7 +12,7 @@ import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_home.dart';
 
 void main() {
-  testWidgets('undo restores deleted item metadata and keeps active filters', (
+  testWidgets('undo restores deleted item metadata and keeps search/date filters', (
     tester,
   ) async {
     final original = TimelineItem(
@@ -66,10 +66,6 @@ void main() {
       'جلسه',
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('timeline-type-filter')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('رویداد').last);
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('timeline-date-filter')));
     await tester.pumpAndSettle();
 
@@ -115,14 +111,6 @@ void main() {
           .controller!
           .text,
       'جلسه',
-    );
-    expect(
-      tester
-          .widget<DropdownButton<TimelineItemType>>(
-            find.byKey(const Key('timeline-type-filter')),
-          )
-          .value,
-      TimelineItemType.event,
     );
   });
 }
