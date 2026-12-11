@@ -57,7 +57,7 @@ void main() {
       '  خلاصه قرارداد و اقدام بعدی  ',
     );
     final saveEdit = find.byKey(const Key('tracked-subject-edit-confirm'));
-    await tester.drag(find.byType(ListView), const Offset(0, -600));
+    await tester.drag(find.byKey(const Key('tracked-subject-edit-scroll')), const Offset(0, -600));
     await tester.pumpAndSettle();
     await tester.ensureVisible(saveEdit);
     await tester.tap(saveEdit);
