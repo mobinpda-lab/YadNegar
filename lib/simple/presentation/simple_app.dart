@@ -637,7 +637,7 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                                       ],
                                     ),
                                     onTap: () => _openEvent(item.event),
-                                  );
+                                  ),
                                   );
                                 },
                               ),
