@@ -120,7 +120,9 @@ class EditTimelineItem {
     final targetMedicationDailyTimes = replaceMedication
         ? List<int>.unmodifiable(medicationDailyTimesMinutes ?? existing.medicationDailyTimesMinutes)
         : existing.medicationDailyTimesMinutes;
-    if (replaceMedication && targetSubjectType == TrackedSubjectType.medicationReminder) {
+    if (targetSubjectType == TrackedSubjectType.medicationReminder) {
+      // A medication root must never be persisted in an incomplete state,
+      // regardless of which caller initiated the type change.
       final mode = targetMedicationScheduleMode ?? MedicationScheduleMode.fixedInterval;
       final invalidInterval = mode == MedicationScheduleMode.fixedInterval &&
           (targetMedicationInterval == null || targetMedicationInterval <= Duration.zero);
