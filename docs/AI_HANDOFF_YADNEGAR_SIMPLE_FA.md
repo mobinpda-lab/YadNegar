@@ -290,3 +290,39 @@ The owner explicitly approved applying the Simple app's Home information hierarc
 
 ### Durable continuation instruction
 When the user says «ادامه یادنگار ساده» or asks to continue YadNegar, refresh GitHub and read D-026–D-029, Issues #562 and #719–#724, #19/#185, PR #339 and the latest exact-SHA workflow evidence. D-029 is now binding for the full app. Do not treat older "Simple-only UI" statements as a reason to leave full-app Home/detail unchanged.
+
+
+---
+
+## Owner decision D-030 — Full app Add-button semantics + Simple form parity (2026-12-11)
+
+This clarification is binding and complements D-029. The completed Simple app is the reference for the full app's UX and behavior, not merely its visual styling.
+
+### Correct placement and meaning of + / Add
+- On the full app **Topics** tab, the + button means **create a new topic** and opens the new-topic form.
+- Audit the current misplaced/miswired actions: actions that belong to the Topics list/home but currently appear under the detail-page Add action must be moved to their correct Topics-tab location.
+- On a topic's detail page, Add is scoped to that topic's contents—especially **add a follow-up**. It must not create a new topic or host actions belonging to the Topics home.
+- Map every existing button/action to its intended destination before changing code; preserve approved capabilities and avoid duplicate entry points with conflicting meanings.
+
+### Follow-up behavior copied from Simple
+- In every follow-up creation path (detail form, quick-add/swipe, and any alternate route), an empty or whitespace-only description automatically saves as exactly «پیگیری».
+- Saving closes/dismisses the form immediately after successful save.
+- The follow-up remains attached to the selected topic and uses the Simple date/time, history ordering and elapsed-time presentation rules.
+- Add widget tests for blank, whitespace-only and non-empty descriptions across all creation paths; verify the saved repository value, correct parent topic and form dismissal.
+
+### New-topic dialog parity
+- The full app's **Add new topic** dialog/sheet must match the corresponding Simple dialog in field order, base fields, RTL layout, date/time controls, validation, save behavior and dismissal behavior.
+- Full-app-only fields may be added only when genuinely required; place them without disrupting the Simple-based hierarchy or overloading the dialog.
+- Produce a field-by-field comparison/mapping before implementation and screenshot evidence after implementation.
+
+### Execution checklist — Issue #724
+- [ ] Inventory Topics-tab + button, detail-page Add menu/actions and every create-topic/add-follow-up entry point.
+- [ ] Document current vs intended action mapping; move misplaced topic-level actions to Topics tab.
+- [ ] Make Topics-tab + create a topic; make detail Add create content for that topic only.
+- [ ] Compare Simple and Full new-topic dialogs; align field order, controls and behavior.
+- [ ] Enforce «پیگیری» fallback for null/empty/whitespace descriptions in all follow-up paths.
+- [ ] Verify successful save closes the form and the Entry belongs to the correct topic.
+- [ ] Add regression tests for all paths and both app variants; capture before/after screenshots.
+- [ ] Preserve full-app features, data/repository model and reminderAt/occurredAt semantics.
+
+Decision D-030 is recorded in `docs/DECISION_LOG.md`. PR #339 remains the only integration route; no parallel PR/branch, direct main write, merge or release.
