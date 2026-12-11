@@ -166,9 +166,12 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       editTimelineItem: widget.editTimelineItem,
       initialType: rootType.defaultEntryType,
       initialReminderKind: rootType.defaultReminderKind,
-      initialReminderAt: isMedicationSubject
+      initialReminderAt: isMedicationSubject || rootType == TrackedSubjectType.reminder
+          ? _subject.reminderAt
+          : null,
+      initialScheduledAt: isMedicationSubject
           ? _subject.medicationNextDueAt ?? _subject.medicationDueAfter(widget.clock()) ?? widget.clock()
-          : rootType == TrackedSubjectType.reminder ? _subject.reminderAt : null,
+          : null,
       clock: widget.clock,
       dateTimeFormatter: widget.dateTimeFormatter,
     );
@@ -389,7 +392,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
 
   @override
   Widget build(BuildContext context) {
-    final latest = _followUps.isEmpty ? null : _followUps.first;
     final hasPdfActions = TrackedSubjectPdfScope.maybeOf(context) != null;
     final description = _subject.description;
     final nextActionAt = _subject.nextActionAt;
@@ -540,19 +542,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       key: const Key('tracked-subject-reminder-value'),
                     ),
                     const SizedBox(height: 14),
-                    Text('آخرین ثبت', style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 6),
-                    Text(
-                      latest == null ? 'هنوز موردی ثبت نشده است' : widget.dateTimeFormatter.formatDateTime(latest.timelineAt),
-                      key: const Key('tracked-subject-last-follow-up'),
-                    ),
-                    if (latest != null) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        '● ${widget.durationFormatter.elapsedSince(now: widget.clock(), latest: latest.timelineAt)}',
-                        key: const Key('tracked-subject-elapsed'),
-                      ),
-                    ],
                   ],
                 ),
               ),
