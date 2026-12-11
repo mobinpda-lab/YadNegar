@@ -208,22 +208,155 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   }
 
   Future<void> _editSubject() async {
+    final currentType = _subject.rootSubjectType ?? TrackedSubjectType.followUp;
+    final medicationEntries = _followUps
+        .where((item) => item.isMedicationConsumptionReminder)
+        .toList(growable: false);
+    if (currentType == TrackedSubjectType.medicationReminder &&
+        medicationEntries.length > 1) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('چند رکورد دارویی برای این موضوع وجود دارد؛ ابتدا تعارض یادآورها را برطرف کنید.'),
+        ),
+      );
+      return;
+    }
+    final activeMedicationEntry =
+        medicationEntries.length == 1 ? medicationEntries.single : null;
+    final useActiveMedicationReminder =
+        currentType == TrackedSubjectType.medicationReminder &&
+            activeMedicationEntry != null;
     final updated = await Navigator.of(context).push<TimelineItem>(
       MaterialPageRoute<TimelineItem>(
         builder: (context) => TrackedSubjectEditScreen(
           subject: _subject,
           editTimelineItem: widget.editTimelineItem,
           manageTaxonomy: widget.manageTaxonomy,
+          initialReminderAt: useActiveMedicationReminder
+              ? activeMedicationEntry.reminderAt
+              : null,
+          useInitialReminderAt: useActiveMedicationReminder,
         ),
       ),
     );
-    if (updated != null && mounted) {
-      await _syncReminder(updated);
+    if (updated == null || !mounted) return;
+
+    final updatedType =
+        updated.rootSubjectType ?? TrackedSubjectType.followUp;
+    try {
+      if (medicationEntries.length == 1) {
+        final active = activeMedicationEntry!;
+        if (updatedType == TrackedSubjectType.medicationReminder) {
+          final activeMode = active.medicationScheduleMode ??
+              (active.medicationDailyTimesMinutes.isNotEmpty
+                  ? MedicationScheduleMode.dailyTimes
+                  : MedicationScheduleMode.fixedInterval);
+          final updatedMode = updated.medicationScheduleMode ??
+              (updated.medicationDailyTimesMinutes.isNotEmpty
+                  ? MedicationScheduleMode.dailyTimes
+                  : MedicationScheduleMode.fixedInterval);
+          final scheduleChanged = activeMode != updatedMode ||
+              active.medicationInterval != updated.medicationInterval ||
+              !listEquals(
+                active.medicationDailyTimesMinutes,
+                updated.medicationDailyTimesMinutes,
+              );
+          var nextScheduledAt = active.scheduledAt;
+          if (scheduleChanged) {
+            final scheduleProbe = TimelineItem(
+              id: active.id,
+              parentId: active.parentId,
+              type: active.type,
+              text: active.text,
+              createdAt: active.createdAt,
+              reminderKind: TimelineReminderKind.medicationConsumption,
+              medicationName: updated.medicationName,
+              medicationAmount: updated.medicationAmount,
+              medicationUnit: updated.medicationUnit,
+              medicationInterval: updated.medicationInterval,
+              medicationScheduleMode: updatedMode,
+              medicationDailyTimesMinutes:
+                  updated.medicationDailyTimesMinutes,
+            );
+            nextScheduledAt =
+                scheduleProbe.medicationDueAfter(widget.clock()) ??
+                    active.scheduledAt;
+          }
+          final updatedEntry = await widget.editTimelineItem.update(
+            id: active.id,
+            text: active.text,
+            replaceReminderAt: true,
+            reminderAt: updated.reminderAt,
+            replaceReminderRecurrence: true,
+            reminderRecurrence: TimelineReminderRecurrence.none,
+            replaceMedication: true,
+            reminderKind: TimelineReminderKind.medicationConsumption,
+            medicationName: updated.medicationName,
+            medicationAmount: updated.medicationAmount,
+            medicationUnit: updated.medicationUnit,
+            medicationInterval: updated.medicationInterval,
+            scheduledAt: nextScheduledAt,
+            actualTakenAt: active.actualTakenAt,
+            medicationScheduleMode: updatedMode,
+            medicationDailyTimesMinutes:
+                updated.medicationDailyTimesMinutes,
+          );
+          await widget.reminderScheduler?.cancel(_subject.id);
+          await _syncReminder(updatedEntry);
+        } else {
+          final clearedEntry = await widget.editTimelineItem.update(
+            id: active.id,
+            text: active.text,
+            replaceReminderAt: true,
+            reminderAt: null,
+            replaceReminderRecurrence: true,
+            reminderRecurrence: TimelineReminderRecurrence.none,
+          );
+          await widget.reminderScheduler?.cancel(_subject.id);
+          await widget.reminderScheduler?.cancel(clearedEntry.id);
+          await _syncReminder(updated);
+        }
+      } else if (medicationEntries.length > 1) {
+        // Ambiguous legacy entries are preserved, but their notifications are
+        // disabled until the user resolves the duplicate records.
+        for (final entry in medicationEntries) {
+          await widget.editTimelineItem.update(
+            id: entry.id,
+            text: entry.text,
+            replaceReminderAt: true,
+            reminderAt: null,
+            replaceReminderRecurrence: true,
+            reminderRecurrence: TimelineReminderRecurrence.none,
+          );
+          await widget.reminderScheduler?.cancel(entry.id);
+        }
+        await widget.reminderScheduler?.cancel(_subject.id);
+        if (updatedType != TrackedSubjectType.medicationReminder) {
+          await _syncReminder(updated);
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('اطلاعات موضوع ذخیره شد؛ یادآورها برای جلوگیری از اعلان تکراری موقتاً غیرفعال شدند. سوابق مصرف حفظ شده‌اند.'),
+            ),
+          );
+        }
+      } else {
+        await _syncReminder(updated);
+      }
+    } catch (_) {
       if (mounted) {
-        setState(() => _subject = updated);
-        await _reloadCategory();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('موضوع ذخیره شد؛ همگام‌سازی برنامه و یادآور دارو کامل نشد.'),
+          ),
+        );
       }
     }
+
+    if (!mounted) return;
+    setState(() => _subject = updated);
+    await _reload();
+    await _reloadCategory();
   }
 
   Future<void> _recordMedicationConsumption(TimelineItem followUp) async {
