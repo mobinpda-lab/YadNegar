@@ -309,4 +309,61 @@ void main() {
   });
 
 
+  testWidgets('Home add offers only work and medication reminder subjects and persists the selected kind', (tester) async {
+    final repository = _MemoryTimelineRepository(<TimelineItem>[]);
+    var generatedId = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(
+              repository: repository,
+              clock: () => DateTime(2026, 12, 11, 10),
+              idGenerator: () => 'new-subject-${generatedId++}',
+            ),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => DateTime(2026, 12, 11, 10),
+              idGenerator: () => 'new-follow-up',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('tracked-subject-add')));
+    await tester.pumpAndSettle();
+    expect(find.text('یادآور کار'), findsOneWidget);
+    expect(find.text('یادآور دارو'), findsOneWidget);
+    expect(find.text('یادداشت'), findsNothing);
+    await tester.tap(find.byKey(const Key('tracked-subject-kind-work')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('tracked-subject-input')), 'تماس با پزشک');
+    await tester.tap(find.byKey(const Key('tracked-subject-save')));
+    await tester.pumpAndSettle();
+    expect(repository.items.single.reminderKind, TimelineReminderKind.standard);
+
+    await tester.tap(find.byKey(const Key('tracked-subject-add')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tracked-subject-kind-medication')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-medication-options')), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('tracked-subject-input')), 'داروی روزانه');
+    await tester.tap(find.byKey(const Key('tracked-subject-save')));
+    await tester.pumpAndSettle();
+    expect(repository.items, hasLength(2));
+    expect(
+      repository.items.singleWhere((item) => item.text == 'داروی روزانه').reminderKind,
+      TimelineReminderKind.medicationConsumption,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+
+
 }
