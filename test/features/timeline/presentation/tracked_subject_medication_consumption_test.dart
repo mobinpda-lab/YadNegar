@@ -454,7 +454,7 @@ void main() {
     expect(await repository.findById('daily-med-dose-2'), isNull);
     expect(
       (await repository.listNewestFirst())
-          .where((item) => item.isMedicationConsumptionReminder)
+          .where((item) => item.parentId == subject.id && item.isMedicationConsumptionReminder)
           .length,
       1,
     );
