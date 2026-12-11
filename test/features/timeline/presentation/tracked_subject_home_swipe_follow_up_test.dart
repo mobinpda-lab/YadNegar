@@ -86,6 +86,76 @@ void main() {
     expect(find.text('کار پروژه'), findsWidgets);
   });
 
+
+  testWidgets('Home displays the active medication reminder from its dose entry', (tester) async {
+    final now = DateTime(2026, 12, 11, 14);
+    final root = TimelineItem(
+      id: 'med-display-root',
+      type: TimelineItemType.activity,
+      text: 'داروی روزانه',
+      createdAt: DateTime(2026, 12, 10, 8),
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      reminderAt: null,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+    final activeReminder = TimelineItem(
+      id: 'med-display-entry',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: DateTime(2026, 12, 11, 8),
+      reminderAt: DateTime(2026, 12, 11, 15),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      scheduledAt: DateTime(2026, 12, 11, 16),
+      actualTakenAt: DateTime(2026, 12, 11, 8),
+    );
+    final repository = _MemoryTimelineRepository(<TimelineItem>[root, activeReminder]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'unused-root',
+            ),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'unused-entry',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tracked-subject-reminder-med-display-root')), findsOneWidget);
+    final reminderLabel = tester.widget<Text>(
+      find.byKey(const Key('tracked-subject-reminder-med-display-root')),
+    );
+    expect(reminderLabel.data, contains('یادآور:'));
+    final lastConsumption = tester.widget<Text>(
+      find.byKey(const Key('tracked-subject-last-med-display-root')),
+    );
+    expect(lastConsumption.data, contains('آخرین مصرف:'));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('medication Home swipe records on the existing reminder without creating another', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
