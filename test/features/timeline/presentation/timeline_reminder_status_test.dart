@@ -42,7 +42,7 @@ void main() {
     expect(find.byKey(const Key('timeline-type-icon-none')), findsNothing);
   });
 
-  testWidgets('one-shot reminder shows its date and time', (tester) async {
+  testWidgets('one-shot reminder metadata stays on the dedicated subject page, not Timeline row', (tester) async {
     await _pumpTimeline(
       tester,
       _item(
@@ -51,11 +51,8 @@ void main() {
       ),
     );
 
-    expect(
-      find.byKey(const Key('timeline-reminder-one-shot')),
-      findsOneWidget,
-    );
-    expect(find.text('یادآور: ۱۴۰۵/۰۶/۰۶ - ۰۹:۳۰'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-reminder-one-shot')), findsNothing);
+    expect(find.text('نمونه یادنگار'), findsOneWidget);
   });
 
   testWidgets('daily reminder shows recurrence and local clock time', (tester) async {
