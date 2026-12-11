@@ -160,6 +160,25 @@ void main() {
     expect(find.byKey(const Key('follow-up-time-follow-0')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-time-capsule-follow-0')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-text-follow-0')), findsOneWidget);
+    final followUpCard = find.ancestor(
+      of: find.byKey(const Key('follow-up-text-follow-0')),
+      matching: find.byType(Card),
+    );
+    expect(followUpCard, findsOneWidget);
+    expect(
+      find.descendant(
+        of: followUpCard,
+        matching: find.byKey(const Key('follow-up-elapsed-follow-0')),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: followUpCard,
+        matching: find.byKey(const Key('follow-up-time-capsule-follow-0')),
+      ),
+      findsOneWidget,
+    );
 
     final newFollowUp = repository.items.singleWhere((item) => item.id == 'follow-0');
     expect(newFollowUp.parentId, root.id);
