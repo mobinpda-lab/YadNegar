@@ -37,6 +37,7 @@ void main() {
     ).add(
       subject: subject,
       reminderAt: scheduled,
+      scheduledAt: scheduled,
       reminderKind: TimelineReminderKind.medicationConsumption,
       medicationName: 'نمونه',
       medicationAmount: 1,
