@@ -96,9 +96,7 @@ class AddTimelineFollowUp {
       medicationInterval: reminderKind == TimelineReminderKind.medicationConsumption ? selectedInterval : null,
       medicationScheduleMode: reminderKind == TimelineReminderKind.medicationConsumption ? selectedScheduleMode : null,
       medicationDailyTimesMinutes: reminderKind == TimelineReminderKind.medicationConsumption ? selectedDailyTimes : const <int>[],
-      scheduledAt: reminderKind == TimelineReminderKind.medicationConsumption
-          ? (scheduledAt ?? reminderAt)
-          : null,
+      scheduledAt: reminderKind == TimelineReminderKind.medicationConsumption ? scheduledAt : null,
       followUpStatus: followUpStatus,
     );
     await repository.upsert(followUp);

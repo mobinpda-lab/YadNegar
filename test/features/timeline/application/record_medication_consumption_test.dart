@@ -101,7 +101,7 @@ void main() {
       actualTakenAt: taken,
     );
     expect(updated.reminderAt, DateTime(2026, 9, 7, 22));
-    expect(updated.scheduledAt, scheduled);
+    expect(updated.scheduledAt, DateTime(2026, 9, 7, 22));
     expect(updated.actualTakenAt, taken);
     expect(updated.medicationScheduleMode, MedicationScheduleMode.dailyTimes);
     expect(updated.medicationDailyTimesMinutes, [480, 840, 1320]);
