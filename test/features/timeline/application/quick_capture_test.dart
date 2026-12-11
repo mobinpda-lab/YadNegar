@@ -102,4 +102,37 @@ class _RecordingTimelineRepository implements TimelineRepository {
 
   @override
   Future<List<TimelineItem>> listNewestFirst() async => <TimelineItem>[];
+
+  test('persists complete medication setup on a medication subject', () async {
+    final item = await quickCapture.capture(
+      text: 'داروی روزانه',
+      type: TimelineItemType.activity,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی الف',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      scheduledAt: DateTime.utc(2026, 8, 26, 18),
+    );
+
+    expect(item.reminderKind, TimelineReminderKind.medicationConsumption);
+    expect(item.medicationName, 'داروی الف');
+    expect(item.medicationAmount, 1);
+    expect(item.medicationUnit, 'قرص');
+    expect(item.medicationInterval, const Duration(hours: 8));
+    expect(item.scheduledAt, DateTime.utc(2026, 8, 26, 18));
+  });
+
+  test('rejects incomplete medication subject setup', () async {
+    await expectLater(
+      quickCapture.capture(
+        text: 'داروی ناقص',
+        reminderKind: TimelineReminderKind.medicationConsumption,
+      ),
+      throwsFormatException,
+    );
+    expect(repository.upsertedItems, isEmpty);
+  });
+
+
 }
