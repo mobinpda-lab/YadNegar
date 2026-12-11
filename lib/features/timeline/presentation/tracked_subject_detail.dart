@@ -753,8 +753,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Padding(
-              padding: EdgeInsets.zero,
+            child: Card(
+              clipBehavior: Clip.antiAlias,
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -911,7 +911,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       key: const Key('tracked-subject-follow-up-list'),
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
       itemCount: _followUps.length,
-      separatorBuilder: (context, index) => const Divider(height: 1),
+      separatorBuilder: (context, index) => const SizedBox(height: 1),
       itemBuilder: (context, index) {
         final followUp = _followUps[index];
         final previous = index + 1 < _followUps.length ? _followUps[index + 1] : null;
@@ -945,9 +945,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                 ),
               ),
               Expanded(
-                child: Padding(
+                child: Card(
                   key: Key('follow-up-${followUp.id}'),
-                  padding: EdgeInsets.zero,
+                  clipBehavior: Clip.antiAlias,
                   child: ListTile(
                     onTap: _recordingMedicationIds.contains(followUp.id) ? null : () => _editFollowUp(followUp),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
