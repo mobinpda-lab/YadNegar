@@ -75,6 +75,34 @@ void main() {
       expect(item.rootSubjectType, TrackedSubjectType.contact);
     });
 
+    test('computes fixed-interval and daily-clock medication due times independently', () {
+      final takenAt = DateTime(2026, 12, 11, 9, 30);
+      final fixed = TimelineItem(
+        id: 'fixed', type: TimelineItemType.activity, text: 'دارو',
+        createdAt: takenAt, actualTakenAt: takenAt,
+        medicationInterval: const Duration(hours: 8),
+        medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+      );
+      expect(fixed.medicationNextDueAt, DateTime(2026, 12, 11, 17, 30));
+
+      final daily = TimelineItem(
+        id: 'daily', type: TimelineItemType.activity, text: 'دارو',
+        createdAt: takenAt, actualTakenAt: takenAt,
+        medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+        medicationDailyTimesMinutes: const [8 * 60, 14 * 60, 22 * 60],
+      );
+      expect(daily.medicationNextDueAt, DateTime(2026, 12, 11, 14));
+
+      final afterLast = TimelineItem(
+        id: 'daily-late', type: TimelineItemType.activity, text: 'دارو',
+        createdAt: DateTime(2026, 12, 11, 23),
+        actualTakenAt: DateTime(2026, 12, 11, 23),
+        medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+        medicationDailyTimesMinutes: const [8 * 60, 14 * 60, 22 * 60],
+      );
+      expect(afterLast.medicationNextDueAt, DateTime(2026, 12, 12, 8));
+    });
+
     test('supports the initial shared timeline item types', () {
       expect(
         TimelineItemType.values,

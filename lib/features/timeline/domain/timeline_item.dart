@@ -16,6 +16,11 @@ enum TimelineItemType {
   activity,
 }
 
+enum MedicationScheduleMode {
+  fixedInterval,
+  dailyTimes,
+}
+
 enum TimelineReminderRecurrence {
   none,
   daily,
@@ -75,6 +80,8 @@ class TimelineItem {
     this.medicationAmount,
     this.medicationUnit,
     this.medicationInterval,
+    this.medicationScheduleMode,
+    this.medicationDailyTimesMinutes = const <int>[],
     this.scheduledAt,
     this.actualTakenAt,
     this.medicationConsumptionHistory = const <MedicationConsumptionRecord>[],
@@ -104,6 +111,9 @@ class TimelineItem {
   final double? medicationAmount;
   final String? medicationUnit;
   final Duration? medicationInterval;
+  final MedicationScheduleMode? medicationScheduleMode;
+  /// Daily wall-clock times represented as minutes after midnight (0..1439).
+  final List<int> medicationDailyTimesMinutes;
   final DateTime? scheduledAt;
   final DateTime? actualTakenAt;
   final List<MedicationConsumptionRecord> medicationConsumptionHistory;
@@ -120,10 +130,39 @@ class TimelineItem {
       reminderKind == TimelineReminderKind.medicationConsumption;
   bool get isGeneralReminder => reminderKind == TimelineReminderKind.general;
 
-  DateTime? get medicationNextDueAt =>
-      actualTakenAt != null && medicationInterval != null
-          ? actualTakenAt!.add(medicationInterval!)
-          : reminderAt;
+  DateTime? get medicationNextDueAt {
+    final lastTaken = actualTakenAt;
+    if (lastTaken == null) return scheduledAt ?? reminderAt;
+    final mode = medicationScheduleMode ??
+        (medicationDailyTimesMinutes.isNotEmpty
+            ? MedicationScheduleMode.dailyTimes
+            : MedicationScheduleMode.fixedInterval);
+    if (mode == MedicationScheduleMode.fixedInterval) {
+      return medicationInterval == null
+          ? scheduledAt ?? reminderAt
+          : lastTaken.add(medicationInterval!);
+    }
+    final times = medicationDailyTimesMinutes.toList()..sort();
+    if (times.isEmpty) return scheduledAt ?? reminderAt;
+    for (final minute in times) {
+      final candidate = DateTime(
+        lastTaken.year,
+        lastTaken.month,
+        lastTaken.day,
+        minute ~/ 60,
+        minute % 60,
+      );
+      if (candidate.isAfter(lastTaken)) return candidate;
+    }
+    final first = times.first;
+    return DateTime(
+      lastTaken.year,
+      lastTaken.month,
+      lastTaken.day + 1,
+      first ~/ 60,
+      first % 60,
+    );
+  }
 
   DateTime get timelineAt => occurredAt ?? createdAt;
 }

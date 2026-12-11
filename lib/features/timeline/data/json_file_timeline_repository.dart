@@ -61,7 +61,8 @@ class JsonFileTimelineRepository
     implements TimelineRepository, AtomicTimelineItemRepository, ProjectRepository, TaxonomyRepository {
   JsonFileTimelineRepository(this.file);
 
-  static const int schemaVersion = 13;
+  static const int schemaVersion = 14;
+  static const int medicationScheduleSchemaVersion = 14;
   static const int trackedSubjectTypeSchemaVersion = 13;
   static const int generalReminderSchemaVersion = 12;
   static const int medicationHistorySchemaVersion = 11;
@@ -452,6 +453,7 @@ class JsonFileTimelineRepository
     final version = decoded['schemaVersion'];
     if (version is! int ||
         (version != schemaVersion &&
+            version != trackedSubjectTypeSchemaVersion &&
             version != generalReminderSchemaVersion &&
             version != medicationHistorySchemaVersion &&
             version != medicationSchemaVersion &&
@@ -592,6 +594,19 @@ class JsonFileTimelineRepository
         item.medicationInterval!.inMilliseconds <= 0) {
       throw const FormatException(
         'Medication interval must be positive when provided.',
+      );
+    }
+    final dailyTimes = item.medicationDailyTimesMinutes;
+    if (dailyTimes.any((minute) => minute < 0 || minute >= 24 * 60) ||
+        dailyTimes.toSet().length != dailyTimes.length) {
+      throw const FormatException(
+        'Medication daily times must be unique minute values within a day.',
+      );
+    }
+    if (item.medicationScheduleMode == MedicationScheduleMode.dailyTimes &&
+        dailyTimes.isEmpty) {
+      throw const FormatException(
+        'Daily-time medication schedules require at least one clock time.',
       );
     }
 
@@ -761,6 +776,32 @@ class JsonFileTimelineRepository
         }
       }
     }
+    MedicationScheduleMode? medicationScheduleMode;
+    var medicationDailyTimesMinutes = const <int>[];
+    if (sourceSchemaVersion >= medicationScheduleSchemaVersion) {
+      final modeName = _optionalString(value, 'medicationScheduleMode');
+      if (modeName != null) {
+        for (final candidate in MedicationScheduleMode.values) {
+          if (candidate.name == modeName) {
+            medicationScheduleMode = candidate;
+            break;
+          }
+        }
+        if (medicationScheduleMode == null) {
+          throw FormatException('Unknown medication schedule mode: $modeName.');
+        }
+      }
+      final rawTimes = value['medicationDailyTimesMinutes'];
+      if (rawTimes is! List<dynamic>) {
+        throw const FormatException('Medication daily times must be a JSON list.');
+      }
+      medicationDailyTimesMinutes = rawTimes.map<int>((entry) {
+        if (entry is! int) {
+          throw const FormatException('Medication daily time must be an integer minute value.');
+        }
+        return entry;
+      }).toList(growable: false);
+    }
 
     if (parentId != null && projectId != null) {
       throw const FormatException('FollowUps cannot own projectId.');
@@ -798,6 +839,8 @@ class JsonFileTimelineRepository
       medicationAmount: medicationAmount,
       medicationUnit: medicationUnit,
       medicationInterval: medicationInterval,
+      medicationScheduleMode: medicationScheduleMode,
+      medicationDailyTimesMinutes: medicationDailyTimesMinutes,
       scheduledAt: scheduledAt,
       actualTakenAt: actualTakenAt,
       medicationConsumptionHistory: medicationConsumptionHistory,
@@ -825,6 +868,8 @@ class JsonFileTimelineRepository
         'medicationAmount': item.medicationAmount,
         'medicationUnit': item.medicationUnit,
         'medicationIntervalMs': item.medicationInterval?.inMilliseconds,
+        'medicationScheduleMode': item.medicationScheduleMode?.name,
+        'medicationDailyTimesMinutes': item.medicationDailyTimesMinutes,
         'scheduledAt': item.scheduledAt?.toIso8601String(),
         'actualTakenAt': item.actualTakenAt?.toIso8601String(),
         'medicationConsumptionHistory': item.medicationConsumptionHistory.map(_medicationConsumptionRecordToJson).toList(),

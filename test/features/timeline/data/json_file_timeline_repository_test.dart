@@ -38,7 +38,7 @@ void main() {
     }
   });
 
-  test('migrates every supported schema version through canonical v13 and survives reopen', () async {
+  test('migrates every supported schema version through canonical v14 and survives reopen', () async {
     for (var version = 1; version <= JsonFileTimelineRepository.schemaVersion; version++) {
       final legacyFile = File('${tempDirectory.path}/schema-v$version.json');
       final item = <String, Object?>{
@@ -70,6 +70,10 @@ void main() {
       if (version >= 10) item['followUpStatus'] = 'open';
       if (version >= 11) item['medicationConsumptionHistory'] = <Object>[];
       if (version >= 13) item['subjectType'] = 'note';
+      if (version >= 14) {
+        item['medicationScheduleMode'] = null;
+        item['medicationDailyTimesMinutes'] = <int>[];
+      }
 
       final snapshot = <String, Object?>{
         'schemaVersion': version,
@@ -120,6 +124,34 @@ void main() {
     expect(stored.createdAt, item.createdAt);
     expect(stored.occurredAt, isNull);
     expect(stored.rootSubjectType, TrackedSubjectType.note);
+  });
+
+  test('round-trips daily medication schedule through JSON storage and backup restore', () async {
+    final root = TimelineItem(
+      id: 'medication-root', type: TimelineItemType.activity, text: 'دارو',
+      createdAt: DateTime.utc(2026, 12, 11, 8),
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه', medicationAmount: 1, medicationUnit: 'قاشق چای‌خوری',
+      medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+      medicationDailyTimesMinutes: const [480, 840, 1320],
+      actualTakenAt: DateTime.utc(2026, 12, 11, 8),
+    );
+    await repository.upsert(root);
+    final reopened = await JsonFileTimelineRepository(storageFile).findById(root.id);
+    expect(reopened!.rootSubjectType, TrackedSubjectType.medicationReminder);
+    expect(reopened.medicationScheduleMode, MedicationScheduleMode.dailyTimes);
+    expect(reopened.medicationDailyTimesMinutes, [480, 840, 1320]);
+    expect(reopened.medicationUnit, 'قاشق چای‌خوری');
+
+    final bytes = await repository.readValidatedSnapshotBytes();
+    final restoredFile = File('${tempDirectory.path}/restored.json');
+    final restoredRepository = JsonFileTimelineRepository(restoredFile);
+    await restoredRepository.restoreValidatedSnapshotBytes(bytes);
+    final restored = await restoredRepository.findById(root.id);
+    expect(restored!.medicationDailyTimesMinutes, [480, 840, 1320]);
+    expect(restored.medicationUnit, 'قاشق چای‌خوری');
+    expect(restored.actualTakenAt, root.actualTakenAt);
   });
 
   test('successful writes leave no staging files behind', () async {
