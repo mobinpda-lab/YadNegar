@@ -77,7 +77,7 @@ void main() {
     await tester.tap(find.byKey(const Key('quick-capture-action')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('timeline-item-note-1')), findsOneWidget);
+    expect(find.text('یادداشت'), findsOneWidget);
     expect(find.byKey(const Key('quick-capture-occurred-at')), findsNothing);
 
     await _selectType(tester, 'ایده');
@@ -131,7 +131,7 @@ void main() {
     expect(stored, isNotNull);
     expect(stored!.type, TimelineItemType.note);
     expect(stored.occurredAt, isNull);
-    expect(find.text('یادداشت'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-item-note-1')), findsOneWidget);
   });
 
   testWidgets('Event can persist an optional occurredAt from Quick Capture',
