@@ -1082,20 +1082,34 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
   Widget _buildSubjectCardBody(TimelineItem subject) {
     final followUps = _followUps[subject.id] ?? const <TimelineItem>[];
-    final latest = followUps.isEmpty ? null : followUps.first;
-    final project = _projectFor(subject.projectId);
-    final category = _categoryFor(subject.categoryId);
-    final nextActionAt = subject.nextActionAt;
-    final medicationEntries = followUps
-        .where((item) => item.isMedicationConsumptionReminder && item.actualTakenAt != null)
+    final isMedicationSubject =
+        subject.rootSubjectType == TrackedSubjectType.medicationReminder;
+    final medicationReminderEntries = followUps
+        .where((item) => item.isMedicationConsumptionReminder)
+        .toList(growable: false);
+    final medicationEntries = medicationReminderEntries
+        .where((item) => item.actualTakenAt != null)
         .toList()
       ..sort((left, right) => right.actualTakenAt!.compareTo(left.actualTakenAt!));
     final latestMedication = medicationEntries.isEmpty ? null : medicationEntries.first;
+    final latest = isMedicationSubject
+        ? latestMedication
+        : followUps.isEmpty
+            ? null
+            : followUps.first;
+    final reminderAt = isMedicationSubject
+        ? medicationReminderEntries.isEmpty
+            ? subject.reminderAt
+            : medicationReminderEntries.length == 1
+                ? medicationReminderEntries.single.reminderAt
+                : null
+        : subject.reminderAt;
+    final project = _projectFor(subject.projectId);
+    final category = _categoryFor(subject.categoryId);
+    final nextActionAt = subject.nextActionAt;
     final nextMedicationDueAt = latestMedication?.medicationNextDueAt ??
         subject.medicationNextDueAt ??
-        (subject.rootSubjectType == TrackedSubjectType.medicationReminder
-            ? subject.medicationDueAfter(widget.clock())
-            : null);
+        (isMedicationSubject ? subject.medicationDueAfter(widget.clock()) : null);
     final colors = Theme.of(context).colorScheme;
 
     return ListTile(
@@ -1194,7 +1208,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   ),
                 ],
               ),
-            if (subject.reminderAt != null &&
+            if (reminderAt != null &&
                 (subject.rootSubjectType == TrackedSubjectType.followUp ||
                     subject.rootSubjectType == TrackedSubjectType.reminder ||
                     subject.rootSubjectType == TrackedSubjectType.medicationReminder))
@@ -1205,7 +1219,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   const SizedBox(width: 5),
                   Expanded(
                     child: Text(
-                      'یادآور: ${_compactDateTime(subject.reminderAt!)}',
+                      'یادآور: ${_compactDateTime(reminderAt)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.primary),
@@ -1215,7 +1229,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
               ),
             if (latest == null)
               Text(
-                'هنوز موردی ثبت نشده است',
+                isMedicationSubject ? 'هنوز مصرفی ثبت نشده است' : 'هنوز موردی ثبت نشده است',
                 key: const Key('tracked-subject-no-follow-up'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -1230,7 +1244,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   const SizedBox(width: 5),
                   Expanded(
                     child: Text(
-                      'آخرین ثبت: ${_compactDateTime(latest.timelineAt)}',
+                      '${isMedicationSubject ? 'آخرین مصرف' : 'آخرین ثبت'}: ${_compactDateTime(isMedicationSubject ? latest.actualTakenAt! : latest.timelineAt)}',
                       key: Key('tracked-subject-last-${subject.id}'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1246,7 +1260,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                 child: Text(
                   widget.durationFormatter.relativeAgo(
                     now: widget.clock(),
-                    value: latest.timelineAt,
+                    value: isMedicationSubject ? latest.actualTakenAt! : latest.timelineAt,
                   ),
                   key: Key('tracked-subject-relative-${subject.id}'),
                   maxLines: 1,
