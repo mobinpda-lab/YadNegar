@@ -75,6 +75,27 @@ void main() {
     expect(changedBack.description, 'اطلاعات قدیمی دارو باید باقی بماند');
   });
 
+  test('changing a legacy general reminder root normalizes its reminder kind to the selected type', () async {
+    final repository = _MemoryTimelineRepository(
+      TimelineItem(
+        id: 'root-general',
+        type: TimelineItemType.activity,
+        text: 'یادآور',
+        createdAt: DateTime(2026, 12, 11, 8),
+        reminderKind: TimelineReminderKind.general,
+        reminderAt: DateTime(2026, 12, 12, 8),
+      ),
+    );
+    final updated = await EditTimelineItem(repository: repository).update(
+      id: 'root-general',
+      text: 'یادداشت',
+      subjectType: TrackedSubjectType.note,
+    );
+    expect(updated.rootSubjectType, TrackedSubjectType.note);
+    expect(updated.reminderKind, TimelineReminderKind.standard);
+    expect(updated.reminderAt, DateTime(2026, 12, 12, 8));
+  });
+
   test('rejects an empty daily schedule without changing the stored subject', () async {
     final original = TimelineItem(
       id: 'root-2',

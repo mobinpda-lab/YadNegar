@@ -103,6 +103,20 @@ void main() {
       expect(afterLast.medicationNextDueAt, DateTime(2026, 12, 12, 8));
     });
 
+    test('maps every root subject type to its own default child entry behavior', () {
+      expect(TrackedSubjectType.followUp.defaultEntryType, TimelineItemType.activity);
+      expect(TrackedSubjectType.followUp.defaultReminderKind, TimelineReminderKind.standard);
+      expect(TrackedSubjectType.medicationReminder.defaultEntryType, TimelineItemType.activity);
+      expect(TrackedSubjectType.medicationReminder.defaultReminderKind, TimelineReminderKind.medicationConsumption);
+      expect(TrackedSubjectType.note.defaultEntryType, TimelineItemType.note);
+      expect(TrackedSubjectType.note.defaultReminderKind, TimelineReminderKind.standard);
+      expect(TrackedSubjectType.reminder.defaultEntryType, TimelineItemType.activity);
+      expect(TrackedSubjectType.reminder.defaultReminderKind, TimelineReminderKind.general);
+      expect(TrackedSubjectType.contact.defaultEntryType, TimelineItemType.call);
+      expect(TrackedSubjectType.eventMeeting.defaultEntryType, TimelineItemType.event);
+      expect(TrackedSubjectType.idea.defaultEntryType, TimelineItemType.idea);
+    });
+
     test('supports the initial shared timeline item types', () {
       expect(
         TimelineItemType.values,
