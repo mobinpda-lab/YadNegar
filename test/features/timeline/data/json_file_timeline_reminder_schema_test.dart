@@ -211,7 +211,7 @@ void main() {
       throwsA(isA<FormatException>()),
     );
   });
-  test('current schema v12 round-trips standalone general reminder semantics', () async {
+  test('current schema v14 round-trips standalone general reminder semantics', () async {
     final now = DateTime.utc(2026, 12, 8, 17, 0);
     final reminderAt = now.add(const Duration(hours: 2));
     final subject = TimelineItem(
@@ -238,14 +238,14 @@ void main() {
         await JsonFileTimelineRepository(storageFile).listNewestFirst();
     final reloaded =
         reloadedItems.singleWhere((item) => item.id == 'general-reminder-v12');
-    expect(JsonFileTimelineRepository.schemaVersion, 12);
+    expect(JsonFileTimelineRepository.schemaVersion, 14);
     expect(reloaded.isGeneralReminder, isTrue);
     expect(reloaded.reminderKind, TimelineReminderKind.general);
     expect(reloaded.reminderAt, reminderAt);
 
     final decoded = jsonDecode(await storageFile.readAsString())
         as Map<String, dynamic>;
-    expect(decoded['schemaVersion'], 12);
+    expect(decoded['schemaVersion'], 14);
     final storedItem = (decoded['items'] as List<dynamic>).cast<Map<String, dynamic>>()
         .singleWhere((item) => item['id'] == 'general-reminder-v12');
     expect(storedItem['reminderKind'], 'general');
