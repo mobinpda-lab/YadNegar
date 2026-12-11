@@ -1631,3 +1631,17 @@ This is the newest operational checkpoint and supersedes stale next-action/statu
 - Reuse the single reminder scheduler/repository. reminderAt remains independent from occurredAt/latest follow-up; no timezone label; preserve permission and scheduling semantics.
 - Acceptance tests include add/edit/clear, notification cancellation, correct task binding, restart persistence and no timeline regression. Details: Issue #724; decision: D-031 in `docs/DECISION_LOG.md` and continuation: `docs/AI_HANDOFF_YADNEGAR_SIMPLE_FA.md`.
 - Implementation status: NOT YET IMPLEMENTED / NOT TESTED.
+
+
+---
+
+## Owner product decision D-032 — two-type Home Add chooser — 2026-12-11
+
+- Home «افزودن» / «+» now has exactly two creation choices: «یادآور کار» and «یادآور دارو».
+- Selecting either choice opens its matching creation form. The form includes a «موضوع» field; default type is «یادآور کار». Choosing «یادآور دارو» reveals medication-specific fields/options.
+- Persisted subject type controls its detail screen: medication subjects expose medication-specific options; work-reminder subjects expose work-reminder options.
+- Remove the other choices shown in the supplied Add sheet (note, follow-up, generic reminder, contact, event/meeting, idea) from this Home Add chooser. Follow-up and other subject-owned content are added from the selected subject's detail page.
+- This is a Home creation-menu and UX decision. It does not authorize deleting legacy records, erasing stored capabilities/data, or creating a parallel model/repository/scheduler. Audit the existing TimelineItem and medication flows before implementation and preserve historical data.
+- Decision register: D-032 in `docs/DECISION_LOG.md`; execution and acceptance: Issue #724; parent product register: #562.
+- Implementation status: APPROVED REQUIREMENT / NOT YET VERIFIED AS IMPLEMENTED. Do not claim code completion without exact-SHA tests and UI evidence.
+- Governance unchanged: `canonical-development` → PR #339 only; PR remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`; no merge, tag or release.
