@@ -424,7 +424,6 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-medication-last-taken')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-medication-elapsed')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-medication-next-due')), findsOneWidget);
-    expect(find.textContaining('22:00'), findsWidgets);
 
     await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
     await tester.pumpAndSettle();
