@@ -161,3 +161,12 @@
 - APK کاندید debug-key signed است و امضای تولیدی ندارد.
 - تست کامل Flutter در CI `48257645820` هنوز در حال اجراست؛ تعداد تست‌ها هنوز اعلام نشود.
 - تست شبیه‌ساز جایگزین تست دستگاه فیزیکی و اعلان واقعی نیست.
+
+
+## مسیر ادامه یادنگار نسخه ساده — 2026-12-11
+
+برای هر کاری روی اپ مستقل «یادنگار نسخه ساده» ابتدا سند `docs/AI_HANDOFF_YADNEGAR_SIMPLE_FA.md` را بخوان. مرجع دامنه Issue #562، تصمیم پایه D-026 و تصمیم تکمیلی D-027، و معیارهای پذیرش YS-01 تا YS-09 در `docs/ACCEPTANCE_MATRIX.md` است.
+
+آخرین source/test HEAD ممیزی‌شده `ebc57a9e95b31acd94110fafe093c512730ed5a8` است: UI Evidence و Android Build موفق‌اند، اما CI با 335 تست موفق و یک شکست در finder تاریخ آزمون ویرایش ناموفق است. پس از ثبت اسناد، چند commit مستنداتی روی canonical-development اضافه شده‌اند؛ این تغییرات source/test را تغییر نداده‌اند. در شروع ادامه، HEAD واقعی را دوباره بخوان و هیچ نتیجه‌ای را به SHA جدید نسبت نده مگر با شواهد همان SHA.
+
+اولویت بعدی: اصلاح scope آزمون تاریخ در `test/simple/simple_app_widget_test.dart:528`، سپس اجرای مجدد CI/UI Evidence/Android Build روی source/test SHA جدید. PR #339 باید Draft/Unmerged و `orchestrator:hold` بماند؛ Issue #19 و #185 و آزمون فیزیکی/پذیرش مالک باز هستند.
