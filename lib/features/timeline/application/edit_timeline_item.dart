@@ -123,7 +123,10 @@ class EditTimelineItem {
     if (targetSubjectType == TrackedSubjectType.medicationReminder) {
       // A medication root must never be persisted in an incomplete state,
       // regardless of which caller initiated the type change.
-      final mode = targetMedicationScheduleMode ?? MedicationScheduleMode.fixedInterval;
+      final mode = targetMedicationScheduleMode ??
+          (targetMedicationDailyTimes.isNotEmpty
+              ? MedicationScheduleMode.dailyTimes
+              : MedicationScheduleMode.fixedInterval);
       final invalidInterval = mode == MedicationScheduleMode.fixedInterval &&
           (targetMedicationInterval == null || targetMedicationInterval <= Duration.zero);
       final invalidDailyTimes = mode == MedicationScheduleMode.dailyTimes &&
