@@ -60,8 +60,11 @@ void main() {
     final root = TimelineItem(
       id: 'ali',
       type: TimelineItemType.call,
+      rootSubjectType: TrackedSubjectType.followUp,
       text: 'تماس با علی',
       createdAt: DateTime(2026, 8, 20, 9),
+      nextActionAt: DateTime(2026, 8, 29, 10),
+      reminderAt: DateTime(2026, 8, 29, 9),
     );
     final followUp = TimelineItem(
       id: 'ali-follow-1',
@@ -132,6 +135,8 @@ void main() {
     expect(find.textContaining('آخرین ثبت:'), findsNothing);
     expect(find.textContaining('یادآور:'), findsNothing);
     expect(find.textContaining('اقدام بعدی:'), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-next-action-ali')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-reminder-ali')), findsNothing);
     expect(find.text('در حال پیگیری'), findsNothing);
     expect(find.text('۱ پیگیری'), findsNothing);
     expect(
