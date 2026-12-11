@@ -238,7 +238,6 @@ void main() {
     );
     expect(find.text('۱۴۰۵/۰۶/۰۴'), findsOneWidget);
     expect(find.text('۲۳:۰۰'), findsOneWidget);
-    );
   });
 
   testWidgets('date range composes with text search', (tester) async {
