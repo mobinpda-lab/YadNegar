@@ -1,0 +1,74 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
+import 'package:yadnegar/features/timeline/presentation/tracked_subject_edit_screen.dart';
+
+class _MemoryTimelineRepository implements TimelineRepository {
+  _MemoryTimelineRepository(this.item);
+
+  TimelineItem item;
+
+  @override
+  Future<bool> deleteById(String id) async => false;
+
+  @override
+  Future<TimelineItem?> findById(String id) async => item.id == id ? item : null;
+
+  @override
+  Future<List<TimelineItem>> listNewestFirst() async => [item];
+
+  @override
+  Future<void> upsert(TimelineItem value) async => item = value;
+}
+
+void main() {
+  testWidgets('Edit selects medication type and saves a custom unit', (tester) async {
+    final subject = TimelineItem(
+      id: 'edit-type-root',
+      type: TimelineItemType.activity,
+      text: 'موضوع نمونه',
+      createdAt: DateTime(2026, 12, 11, 9),
+      subjectType: TrackedSubjectType.followUp,
+    );
+    final repository = _MemoryTimelineRepository(subject);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectEditScreen(
+          subject: subject,
+          editTimelineItem: EditTimelineItem(repository: repository),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tracked-subject-edit-type')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-medication')), findsNothing);
+    await tester.tap(find.byKey(const Key('tracked-subject-edit-type')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('یادآور دارو').last);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tracked-subject-edit-medication')), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('tracked-subject-edit-medication-name')), 'داروی نمونه');
+    await tester.enterText(find.byKey(const Key('tracked-subject-edit-medication-amount')), '2');
+    await tester.tap(find.byKey(const Key('tracked-subject-edit-medication-unit')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('واحد دیگر / ورود دستی').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('tracked-subject-edit-medication-custom-unit')), 'قطره');
+
+    final save = find.byKey(const Key('tracked-subject-edit-confirm'));
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    expect(repository.item.rootSubjectType, TrackedSubjectType.medicationReminder);
+    expect(repository.item.medicationName, 'داروی نمونه');
+    expect(repository.item.medicationAmount, 2);
+    expect(repository.item.medicationUnit, 'قطره');
+    expect(repository.item.medicationInterval, const Duration(hours: 8));
+    expect(tester.takeException(), isNull);
+  });
+}
