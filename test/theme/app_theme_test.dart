@@ -45,6 +45,11 @@ void main() {
       expect(theme.snackBarTheme.contentTextStyle?.fontFamily, 'Vazirmatn');
       expect(theme.scaffoldBackgroundColor, theme.colorScheme.surface);
       expect(theme.bottomSheetTheme.backgroundColor, theme.colorScheme.surface);
+      expect(theme.cardTheme.margin, EdgeInsets.zero);
+      expect(theme.cardTheme.elevation, 0);
+      final cardShape = theme.cardTheme.shape! as RoundedRectangleBorder;
+      expect(cardShape.borderRadius, BorderRadius.circular(16));
+      expect(cardShape.side.width, 1);
     });
   });
 }
