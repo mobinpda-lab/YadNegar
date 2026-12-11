@@ -274,7 +274,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           occurredAt: _selectedDateTime,
           clearOccurredAt: _selectedDateTime == null,
           reminderAt: _reminderAt,
-          reminderRecurrence: _reminderRecurrence,
+          reminderRecurrence: _reminderKind == TimelineReminderKind.medicationConsumption
+              ? TimelineReminderRecurrence.none
+              : _reminderRecurrence,
           reminderKind: _reminderKind,
           medicationName: _medicationNameController.text,
           medicationAmount: medicationAmount,
@@ -456,7 +458,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                           ),
                       ],
                     ),
-                    if (_reminderAt != null) ...[
+                    if (_reminderAt != null &&
+                        _reminderKind != TimelineReminderKind.medicationConsumption) ...[
                       const SizedBox(height: 10),
                       DropdownButtonFormField<TimelineReminderRecurrence>(
                         key: const Key('follow-up-reminder-recurrence'),
