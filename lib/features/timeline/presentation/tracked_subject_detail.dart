@@ -836,7 +836,13 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                         children: [
                           Icon(Icons.folder_outlined, size: 16, color: Color(_project!.colorValue)),
                           const SizedBox(width: 6),
-                          Text(_project!.title),
+                          Expanded(
+                            child: Text(
+                              _project!.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         ],
                       ),
                     ],
@@ -847,7 +853,13 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                         children: [
                           Icon(Icons.label_outline, size: 16, color: Color(_category!.colorValue)),
                           const SizedBox(width: 6),
-                          Text(_category!.title),
+                          Expanded(
+                            child: Text(
+                              _category!.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         ],
                       ),
                     ],
@@ -859,7 +871,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                         runSpacing: 4,
                         children: _tags.map((tag) => Chip(
                           avatar: Icon(Icons.sell_outlined, size: 14, color: Color(tag.colorValue)),
-                          label: Text(tag.title),
+                          label: Text(tag.title, maxLines: 1, overflow: TextOverflow.ellipsis),
                           visualDensity: VisualDensity.compact,
                         )).toList(growable: false),
                       ),
