@@ -175,7 +175,11 @@ void main() {
     final timelineRow = find.byKey(Key('timeline-item-${followUp.id}'));
     expect(find.descendant(of: timelineRow, matching: find.byType(Card)), findsNothing);
     expect(timelineRow, findsOneWidget);
-    expect(find.text('موضوع: سرویس خودرو'), findsOneWidget);
+    expect(find.text('سرویس خودرو'), findsOneWidget);
+    expect(find.byKey(Key('timeline-elapsed-${followUp.id}')), findsOneWidget);
+    expect(find.byKey(Key('timeline-date-${followUp.id}')), findsOneWidget);
+    expect(find.byKey(Key('timeline-type-icon-${followUp.id}')), findsNothing);
+    expect(find.textContaining('یادآور:'), findsNothing);
     await tester.tap(find.byKey(Key('timeline-item-${followUp.id}')));
     debugPrint('[GLOBAL-TIMELINE-DIAG] stage 5: follow-up tapped');
     await _pumpUntilVisible(
