@@ -108,4 +108,39 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('medication Edit switches from fixed interval to daily clock times', (tester) async {
+    final subject = TimelineItem(
+      id: 'edit-daily-root',
+      type: TimelineItemType.activity,
+      text: 'دارو',
+      createdAt: DateTime(2026, 12, 11, 9),
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'دارو',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+    final repository = _MemoryTimelineRepository(subject);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectEditScreen(
+          subject: subject,
+          editTimelineItem: EditTimelineItem(repository: repository),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tracked-subject-edit-medication-interval')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('tracked-subject-edit-medication-schedule-mode')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ساعت‌های مشخص روزانه').last);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tracked-subject-edit-medication-interval')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-edit-medication-add-time')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
