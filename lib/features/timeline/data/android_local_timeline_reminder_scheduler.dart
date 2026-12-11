@@ -89,6 +89,17 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
         .where((entry) => entry.value > 1)
         .map((entry) => entry.key)
         .toSet();
+    final trackedSubjectsById = <String, TimelineItem>{
+      for (final item in allItems)
+        if (item.isTrackedSubject) item.id: item,
+    };
+    final medicationParentsWithWrongType = medicationParentsWithEntries
+        .where((parentId) {
+          final parent = trackedSubjectsById[parentId];
+          return parent != null &&
+              parent.rootSubjectType != TrackedSubjectType.medicationReminder;
+        })
+        .toSet();
     final desired = <({TimelineItem item, tz.TZDateTime scheduledAt})>[];
     final desiredPayloads = <String>{};
     for (final item in allItems) {
@@ -102,7 +113,8 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
       }
       if (item.isMedicationConsumptionReminder &&
           item.parentId != null &&
-          ambiguousMedicationParents.contains(item.parentId)) {
+          (ambiguousMedicationParents.contains(item.parentId) ||
+              medicationParentsWithWrongType.contains(item.parentId))) {
         continue;
       }
       if (item.reminderAt == null) {
