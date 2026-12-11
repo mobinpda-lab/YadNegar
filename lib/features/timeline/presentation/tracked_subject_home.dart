@@ -1181,15 +1181,14 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                 children: [
                   _ExpandableLatestFollowUpText(text: latest.text),
                   const SizedBox(height: 4),
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 4,
-                    runSpacing: 4,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         widget.dateTimeFormatter.formatDate(latestAt!),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
+                      const SizedBox(width: 4),
                       _FullTimeCapsule(
                         time: widget.dateTimeFormatter.formatTime(latestAt),
                         onTap: () => _addFollowUpFromHome(subject),
