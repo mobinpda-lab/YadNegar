@@ -570,4 +570,130 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('subject Edit synchronizes medication details and preserves dose history', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final now = DateTime(2026, 12, 11, 15);
+    final plannedAt = DateTime(2026, 12, 11, 8);
+    final takenAt = DateTime(2026, 12, 11, 9);
+    final root = TimelineItem(
+      id: 'med-root-edit',
+      type: TimelineItemType.activity,
+      text: 'داروی اصلی',
+      createdAt: DateTime(2026, 12, 10, 8),
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      reminderAt: null,
+      medicationName: 'داروی قدیمی',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+    );
+    final dose = TimelineItem(
+      id: 'med-dose-edit',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: takenAt,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      reminderAt: DateTime(2026, 12, 11, 17),
+      medicationName: 'داروی قدیمی',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+      scheduledAt: plannedAt,
+      actualTakenAt: takenAt,
+      medicationConsumptionHistory: const [
+        MedicationConsumptionRecord(
+          id: 'med-history-edit-1',
+          scheduledAt: plannedAt,
+          actualTakenAt: takenAt,
+          medicationName: 'داروی قدیمی',
+          medicationAmount: 1,
+          medicationUnit: 'قرص',
+        ),
+      ],
+    );
+    final repository = _MemoryTimelineRepository([root, dose]);
+    final scheduler = _FakeReminderScheduler();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectDetail(
+            subject: root,
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'unused-dose',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            reminderScheduler: scheduler,
+            recordMedicationConsumption: RecordMedicationConsumption(repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tracked-subject-edit')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tracked-subject-edit-reminder-clear')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-reminder-recurrence')), findsNothing);
+
+    await tester.enterText(
+      find.byKey(const Key('tracked-subject-edit-medication-name')),
+      'داروی جدید',
+    );
+    await tester.enterText(
+      find.byKey(const Key('tracked-subject-edit-medication-amount')),
+      '2',
+    );
+    await tester.tap(find.byKey(const Key('tracked-subject-edit-medication-unit')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('واحد دیگر / ورود دستی').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('tracked-subject-edit-medication-custom-unit')),
+      'قطره',
+    );
+    await tester.tap(find.byKey(const Key('tracked-subject-edit-reminder-clear')));
+    await tester.pumpAndSettle();
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    final save = find.byKey(const Key('tracked-subject-edit-confirm'));
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    final updatedRoot = await repository.findById(root.id);
+    final updatedDose = await repository.findById(dose.id);
+    expect(updatedRoot?.medicationName, 'داروی جدید');
+    expect(updatedRoot?.medicationAmount, 2);
+    expect(updatedRoot?.medicationUnit, 'قطره');
+    expect(updatedRoot?.reminderAt, isNull);
+    expect(updatedDose?.medicationName, 'داروی جدید');
+    expect(updatedDose?.medicationAmount, 2);
+    expect(updatedDose?.medicationUnit, 'قطره');
+    expect(updatedDose?.scheduledAt, plannedAt);
+    expect(updatedDose?.actualTakenAt, takenAt);
+    expect(updatedDose?.reminderAt, isNull);
+    expect(updatedDose?.medicationConsumptionHistory, hasLength(1));
+    expect(
+      updatedDose?.medicationConsumptionHistory.single.medicationUnit,
+      'قرص',
+    );
+    expect(scheduler.cancelledId, dose.id);
+    expect(tester.takeException(), isNull);
+  });
+
 }
