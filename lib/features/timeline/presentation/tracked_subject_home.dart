@@ -1250,6 +1250,84 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   }
 }
 
+class _FullTimeCapsule extends StatelessWidget {
+  const _FullTimeCapsule({required this.time, required this.onTap});
+
+  final String time;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        shape: const StadiumBorder(),
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const StadiumBorder(),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
+            child: Text(
+              time,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+          ),
+        ),
+      );
+}
+
+class _ElapsedSinceLatestLabel extends StatelessWidget {
+  const _ElapsedSinceLatestLabel({
+    required this.occurredAt,
+    required this.formatter,
+    required this.now,
+  });
+
+  final DateTime occurredAt;
+  final PersianDurationFormatter formatter;
+  final DateTime Function() now;
+
+  @override
+  Widget build(BuildContext context) => Text(
+        formatter.relativeAgo(now: now(), value: occurredAt),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: Colors.green.shade700,
+              fontWeight: FontWeight.w600,
+            ),
+      );
+}
+
+class _ExpandableLatestFollowUpText extends StatefulWidget {
+  const _ExpandableLatestFollowUpText({required this.text});
+
+  final String text;
+
+  @override
+  State<_ExpandableLatestFollowUpText> createState() =>
+      _ExpandableLatestFollowUpTextState();
+}
+
+class _ExpandableLatestFollowUpTextState
+    extends State<_ExpandableLatestFollowUpText> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodySmall;
+    return GestureDetector(
+      key: const Key('full-home-latest-follow-up-text'),
+      behavior: HitTestBehavior.opaque,
+      onTap: () => setState(() => _expanded = !_expanded),
+      child: Text(
+        widget.text,
+        style: style,
+        maxLines: _expanded ? null : 2,
+        overflow: _expanded ? TextOverflow.visible : TextOverflow.ellipsis,
+      ),
+    );
+  }
+}
+
 class _TodayBucketData {
   const _TodayBucketData(this.bucket, this.label, this.icon, this.color, this.tint);
 
