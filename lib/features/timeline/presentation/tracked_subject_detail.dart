@@ -12,6 +12,8 @@ import 'package:yadnegar/features/timeline/application/record_medication_consump
 import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
+import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/follow_up_editor_sheet.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_edit_screen.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_pdf_actions.dart';
@@ -68,6 +70,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   late TimelineItem _subject;
   List<TimelineItem> _followUps = const <TimelineItem>[];
   YadNegarCategory? _category;
+  List<YadNegarTag> _tags = const <YadNegarTag>[];
+  YadNegarProject? _project;
+  bool _projectLoadStarted = false;
   bool _isLoading = true;
   final Set<String> _recordingMedicationIds = <String>{};
   String? _errorMessage;
@@ -80,15 +85,53 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     _reloadCategory();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_projectLoadStarted) {
+      _projectLoadStarted = true;
+      _reloadProject();
+    }
+  }
+
+  Future<void> _reloadProject() async {
+    final scope = ProjectScope.maybeOf(context);
+    final projectId = _subject.projectId;
+    if (scope == null || projectId == null) {
+      if (mounted) setState(() => _project = null);
+      return;
+    }
+    try {
+      final projects = await scope.manageProjects.list();
+      if (!mounted) return;
+      YadNegarProject? match;
+      for (final project in projects) {
+        if (project.id == projectId) {
+          match = project;
+          break;
+        }
+      }
+      setState(() => _project = match);
+    } catch (_) {
+      // Project metadata must not block the subject timeline.
+    }
+  }
+
   Future<void> _reloadCategory() async {
     final categoryId = _subject.categoryId;
     final taxonomy = widget.manageTaxonomy;
-    if (categoryId == null || taxonomy == null) {
-      if (mounted) setState(() => _category = null);
+    if (taxonomy == null) {
+      if (mounted) {
+        setState(() {
+          _category = null;
+          _tags = const <YadNegarTag>[];
+        });
+      }
       return;
     }
     try {
       final categories = await taxonomy.listCategories();
+      final tags = await taxonomy.listTags();
       if (!mounted) return;
       YadNegarCategory? match;
       for (final category in categories) {
@@ -97,9 +140,15 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           break;
         }
       }
-      setState(() => _category = match);
+      final selectedTags = tags
+          .where((tag) => _subject.tagIds.contains(tag.id))
+          .toList(growable: false);
+      setState(() {
+        _category = match;
+        _tags = selectedTags;
+      });
     } catch (_) {
-      // Category metadata must never block the subject history.
+      // Taxonomy metadata must never block the subject timeline.
     }
   }
 
@@ -780,14 +829,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       ),
                     if (rootType == TrackedSubjectType.medicationReminder) ...[
                       const SizedBox(height: 14),
-                      Container(
+                      Padding(
                         key: const Key('tracked-subject-medication-summary'),
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
+                        padding: EdgeInsets.zero,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -819,6 +863,17 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                         ),
                       ),
                     ],
+                    if (_project != null) ...[
+                      const SizedBox(height: 12),
+                      Row(
+                        key: const Key('tracked-subject-detail-project'),
+                        children: [
+                          Icon(Icons.folder_outlined, size: 16, color: Color(_project!.colorValue)),
+                          const SizedBox(width: 6),
+                          Text(_project!.title),
+                        ],
+                      ),
+                    ],
                     if (_category != null) ...[
                       const SizedBox(height: 12),
                       Row(
@@ -828,6 +883,19 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                           const SizedBox(width: 6),
                           Text(_category!.title),
                         ],
+                      ),
+                    ],
+                    if (_tags.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Wrap(
+                        key: const Key('tracked-subject-detail-tags'),
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: _tags.map((tag) => Chip(
+                          avatar: Icon(Icons.sell_outlined, size: 14, color: Color(tag.colorValue)),
+                          label: Text(tag.title),
+                          visualDensity: VisualDensity.compact,
+                        )).toList(growable: false),
                       ),
                     ],
                     const SizedBox(height: 14),
