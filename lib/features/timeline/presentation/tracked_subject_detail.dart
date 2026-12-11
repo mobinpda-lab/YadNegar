@@ -263,12 +263,15 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       editTimelineItem: widget.editTimelineItem,
       initialType: rootType.defaultEntryType,
       initialReminderKind: rootType.defaultReminderKind,
-      initialReminderAt:
-          isMedicationEntry || isGeneralReminder ? widget.clock() : null,
+      initialReminderAt: isMedicationEntry
+          ? _subject.reminderAt
+          : isGeneralReminder
+              ? widget.clock()
+              : null,
       initialScheduledAt: isMedicationEntry
           ? _subject.medicationNextDueAt ??
               _subject.medicationDueAfter(widget.clock()) ??
-              widget.clock()
+              widget.clock().add(_subject.medicationInterval ?? Duration.zero)
           : null,
       clock: widget.clock,
       dateTimeFormatter: widget.dateTimeFormatter,
