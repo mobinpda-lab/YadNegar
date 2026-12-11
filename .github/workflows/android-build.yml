@@ -50,6 +50,81 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  simple-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Java 17 for Android Gradle
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.35.0'
+          channel: stable
+          cache: true
+
+      - name: Resolve dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Build Simple-app debug APK
+        run: flutter build apk --flavor simple --target lib/simple_main.dart --debug
+
+      - name: Build Simple-app release candidate
+        run: flutter build apk --flavor simple --target lib/simple_main.dart --release
+
+      - name: Verify Simple APKs and emit manifest
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          debug_apk="build/app/outputs/flutter-apk/app-simple-debug.apk"
+          release_apk="build/app/outputs/flutter-apk/app-simple-release.apk"
+          test -s "$debug_apk"
+          test -s "$release_apk"
+          aapt=$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n1)
+          test -x "$aapt"
+          "$aapt" dump badging "$release_apk" | grep -F "package: name='com.mobinpda.lab.yadnegar.simple'"
+          mkdir -p build/simple-candidate
+          sha256sum "$debug_apk" "$release_apk" > build/simple-candidate/SHA256SUMS.txt
+          version=$(awk '$1 == "version:" {print $2; exit}' pubspec.yaml)
+          bytes=$(stat -c %s "$release_apk")
+          sha=$(sha256sum "$release_apk" | awk '{print $1}')
+          test -n "$version"
+          test -n "$SOURCE_SHA"
+          cat > build/simple-candidate/SIMPLE_MANIFEST.txt <<EOF
+          format=yadnegar-simple-apk-candidate-v1
+          source_sha=$SOURCE_SHA
+          version=$version
+          application_id=com.mobinpda.lab.yadnegar.simple
+          release_apk=app-simple-release.apk
+          release_apk_sha256=$sha
+          release_apk_bytes=$bytes
+          signing=debug-key-release-mode-not-production-signed
+          EOF
+          test -s build/simple-candidate/SIMPLE_MANIFEST.txt
+
+      - name: Upload Simple APK candidate and evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: yadnegar-simple-apk-candidate
+          path: |
+            build/app/outputs/flutter-apk/app-simple-debug.apk
+            build/app/outputs/flutter-apk/app-simple-release.apk
+            build/simple-candidate/SHA256SUMS.txt
+            build/simple-candidate/SIMPLE_MANIFEST.txt
+          if-no-files-found: error
+          retention-days: 14
+
   android-build:
     runs-on: ubuntu-latest
     timeout-minutes: 45
