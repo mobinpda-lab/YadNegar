@@ -149,37 +149,15 @@ void main() {
     );
   });
 
-  testWidgets('type filter uses SearchTimeline and can be cleared', (tester) async {
+  testWidgets('Timeline search has no type filter and preserves mixed item types', (tester) async {
     final repository = _MemoryTimelineRepository([
-      _item(
-        id: 'event-1',
-        type: TimelineItemType.event,
-        text: 'جلسه فردا',
-        hour: 19,
-      ),
-      _item(
-        id: 'idea-1',
-        type: TimelineItemType.idea,
-        text: 'ایده سفر شمال',
-        hour: 18,
-      ),
+      _item(id: 'event-1', type: TimelineItemType.event, text: 'جلسه فردا', hour: 19),
+      _item(id: 'idea-1', type: TimelineItemType.idea, text: 'ایده سفر شمال', hour: 18),
     ]);
-
     await tester.pumpWidget(_buildApp(repository));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('timeline-type-filter')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('رویداد').last);
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('timeline-item-event-1')), findsOneWidget);
-    expect(find.byKey(const Key('timeline-item-idea-1')), findsNothing);
-    expect(find.byKey(const Key('timeline-search-clear')), findsOneWidget);
-
-    await tester.tap(find.byKey(const Key('timeline-search-clear')));
-    await tester.pumpAndSettle();
-
+    expect(find.byKey(const Key('timeline-type-filter')), findsNothing);
     expect(find.byKey(const Key('timeline-item-event-1')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-idea-1')), findsOneWidget);
   });
@@ -302,45 +280,21 @@ void main() {
     expect(find.byKey(const Key('timeline-item-outside-match')), findsNothing);
   });
 
-  testWidgets('date range composes with type filter', (tester) async {
+  testWidgets('date range filters by occurrence date without a type filter', (tester) async {
     final repository = _MemoryTimelineRepository([
-      _item(
-        id: 'inside-event',
-        type: TimelineItemType.event,
-        text: 'جلسه داخل بازه',
-        day: 25,
-        hour: 9,
-      ),
-      _item(
-        id: 'inside-note',
-        type: TimelineItemType.note,
-        text: 'یادداشت داخل بازه',
-        day: 26,
-        hour: 9,
-      ),
-      _item(
-        id: 'outside-event',
-        type: TimelineItemType.event,
-        text: 'جلسه بیرون بازه',
-        day: 27,
-        hour: 9,
-      ),
+      _item(id: 'inside-event', type: TimelineItemType.event, text: 'جلسه داخل بازه', day: 25, hour: 9),
+      _item(id: 'inside-note', type: TimelineItemType.note, text: 'یادداشت داخل بازه', day: 26, hour: 9),
+      _item(id: 'outside-event', type: TimelineItemType.event, text: 'جلسه بیرون بازه', day: 27, hour: 9),
     ]);
-
-    await tester.pumpWidget(
-      _buildApp(repository, dateRangePicker: _pickRange(25, 26)),
-    );
+    await tester.pumpWidget(_buildApp(repository, dateRangePicker: _pickRange(25, 26)));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('timeline-date-filter')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('timeline-type-filter')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('رویداد').last);
-    await tester.pumpAndSettle();
 
+    expect(find.byKey(const Key('timeline-type-filter')), findsNothing);
     expect(find.byKey(const Key('timeline-item-inside-event')), findsOneWidget);
-    expect(find.byKey(const Key('timeline-item-inside-note')), findsNothing);
+    expect(find.byKey(const Key('timeline-item-inside-note')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-outside-event')), findsNothing);
   });
 
