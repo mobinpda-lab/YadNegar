@@ -177,23 +177,39 @@ class TimelineItem {
     final times = medicationDailyTimesMinutes.toList()..sort();
     if (times.isEmpty) return null;
     for (final minute in times) {
-      final candidate = DateTime(
-        anchor.year,
-        anchor.month,
-        anchor.day,
-        minute ~/ 60,
-        minute % 60,
-      );
+      final candidate = anchor.isUtc
+          ? DateTime.utc(
+              anchor.year,
+              anchor.month,
+              anchor.day,
+              minute ~/ 60,
+              minute % 60,
+            )
+          : DateTime(
+              anchor.year,
+              anchor.month,
+              anchor.day,
+              minute ~/ 60,
+              minute % 60,
+            );
       if (candidate.isAfter(anchor)) return candidate;
     }
     final first = times.first;
-    return DateTime(
-      anchor.year,
-      anchor.month,
-      anchor.day + 1,
-      first ~/ 60,
-      first % 60,
-    );
+    return anchor.isUtc
+        ? DateTime.utc(
+            anchor.year,
+            anchor.month,
+            anchor.day + 1,
+            first ~/ 60,
+            first % 60,
+          )
+        : DateTime(
+            anchor.year,
+            anchor.month,
+            anchor.day + 1,
+            first ~/ 60,
+            first % 60,
+          );
   }
 
   DateTime get timelineAt {
