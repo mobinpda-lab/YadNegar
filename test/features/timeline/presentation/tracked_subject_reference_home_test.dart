@@ -60,7 +60,7 @@ void main() {
     final root = TimelineItem(
       id: 'ali',
       type: TimelineItemType.call,
-      rootSubjectType: TrackedSubjectType.followUp,
+      subjectType: TrackedSubjectType.followUp,
       text: 'تماس با علی',
       createdAt: DateTime(2026, 8, 20, 9),
       nextActionAt: DateTime(2026, 8, 29, 10),
