@@ -60,6 +60,8 @@ class TimelineScreen extends StatefulWidget {
 }
 
 class _TimelineScreenState extends State<TimelineScreen> {
+  bool get _hasActiveSearch => widget.hasActiveSearch;
+
   List<TimelineItem> get _visibleItems => widget.items;
 
   @override
@@ -255,13 +257,6 @@ class _TimelineScreenState extends State<TimelineScreen> {
         Expanded(child: _buildContent()),
       ],
     );
-  }
-
-  void _clearFilters() {
-    setState(() {
-      _reminderFilter = TimelineReminderPresenceFilter.all;
-    });
-    widget.onClearSearch?.call();
   }
 
   Widget _buildContent() {
