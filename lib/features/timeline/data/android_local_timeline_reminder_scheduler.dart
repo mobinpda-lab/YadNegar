@@ -103,6 +103,11 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
     final desired = <({TimelineItem item, tz.TZDateTime scheduledAt})>[];
     final desiredPayloads = <String>{};
     for (final item in allItems) {
+      if (item.isTrackedSubject &&
+          (item.rootSubjectType == TrackedSubjectType.note ||
+              item.rootSubjectType == TrackedSubjectType.idea)) {
+        continue;
+      }
       // Once a medication has a dose entry, that child owns the active
       // notification. The root reminder is only the initial template and
       // must not produce a second notification or re-enable a cleared child.
