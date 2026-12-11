@@ -330,7 +330,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           editTimelineItem: widget.editTimelineItem,
           manageTaxonomy: widget.manageTaxonomy,
           initialReminderAt: useActiveMedicationReminder
-              ? activeMedicationEntry?.reminderAt
+              ? activeMedicationEntry!.reminderAt
               : null,
           useInitialReminderAt: useActiveMedicationReminder,
         ),
@@ -430,7 +430,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         await widget.reminderScheduler?.cancel(_subject.id);
         if (updatedType != TrackedSubjectType.medicationReminder) {
           await _syncReminder(updated);
-        } else {
+        } else if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('اطلاعات موضوع ذخیره شد؛ یادآورها برای جلوگیری از اعلان تکراری موقتاً غیرفعال شدند. سوابق مصرف حفظ شده‌اند.'),
