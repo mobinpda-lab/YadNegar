@@ -74,12 +74,20 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
     // pending notification. A timezone/configuration error must not erase the
     // reminders that are already scheduled.
     final allItems = items.toList(growable: false);
-    final medicationParentsWithEntries = allItems
-        .where(
-          (item) =>
-              item.parentId != null && item.isMedicationConsumptionReminder,
-        )
-        .map((item) => item.parentId!)
+    final medicationEntryCounts = <String, int>{};
+    for (final item in allItems) {
+      if (item.parentId != null && item.isMedicationConsumptionReminder) {
+        medicationEntryCounts.update(
+          item.parentId!,
+          (count) => count + 1,
+          ifAbsent: () => 1,
+        );
+      }
+    }
+    final medicationParentsWithEntries = medicationEntryCounts.keys.toSet();
+    final ambiguousMedicationParents = medicationEntryCounts.entries
+        .where((entry) => entry.value > 1)
+        .map((entry) => entry.key)
         .toSet();
     final desired = <({TimelineItem item, tz.TZDateTime scheduledAt})>[];
     final desiredPayloads = <String>{};
@@ -90,6 +98,11 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
       if (item.isTrackedSubject &&
           item.rootSubjectType == TrackedSubjectType.medicationReminder &&
           medicationParentsWithEntries.contains(item.id)) {
+        continue;
+      }
+      if (item.isMedicationConsumptionReminder &&
+          item.parentId != null &&
+          ambiguousMedicationParents.contains(item.parentId)) {
         continue;
       }
       if (item.reminderAt == null) {
