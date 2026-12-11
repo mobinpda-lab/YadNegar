@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
+import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
 import 'package:flutter/services.dart';
 import 'package:yadnegar/features/timeline/application/export_timeline_text.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
@@ -35,6 +36,8 @@ class TimelineScreen extends StatefulWidget {
     this.onDateRangeClear,
     this.onRestoreSnapshot,
     this.dateTimeFormatter = const PersianDateTimeFormatter(),
+    this.durationFormatter = const PersianDurationFormatter(),
+    this.clock = DateTime.now,
   });
 
   final List<TimelineItem> items;
@@ -55,6 +58,8 @@ class TimelineScreen extends StatefulWidget {
   final VoidCallback? onDateRangeClear;
   final VoidCallback? onRestoreSnapshot;
   final PersianDateTimeFormatter dateTimeFormatter;
+  final PersianDurationFormatter durationFormatter;
+  final DateTime Function() clock;
 
   @override
   State<TimelineScreen> createState() => _TimelineScreenState();
@@ -342,101 +347,61 @@ class _TimelineScreenState extends State<TimelineScreen> {
       separatorBuilder: (context, index) => const SizedBox(height: 1),
       itemBuilder: (context, index) {
         final item = visibleItems[index];
-        final reminderLabel = _reminderLabel(item);
         final subjectTitle = item.parentId == null
             ? null
             : widget.subjectTitlesById[item.parentId];
+        final occurredAt = item.timelineAt;
         final colors = Theme.of(context).colorScheme;
         return Card(
           clipBehavior: Clip.antiAlias,
           child: ListTile(
-          key: Key('timeline-item-${item.id}'),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          minLeadingWidth: 40,
-          horizontalTitleGap: 12,
-          minVerticalPadding: 10,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          tileColor: colors.surfaceContainerLow,
-          leading: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: colors.secondaryContainer,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            alignment: Alignment.center,
-            child: Icon(
-              timelineItemTypeIcon(item.type),
-              key: Key('timeline-type-icon-${item.id}'),
-              color: colors.primary,
-              size: 20,
-            ),
-          ),
-          title: Text(
-            item.text,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: colors.onSurface,
-                ),
-          ),
-          subtitle: Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (subjectTitle != null) ...[
+            key: Key('timeline-item-${item.id}'),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+            title: _ExpandableTimelineEntryText(text: item.text),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 5),
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  if (subjectTitle != null)
+                    Text(
+                      subjectTitle,
+                      key: Key('timeline-subject-${item.id}'),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                   Text(
-                    'موضوع: $subjectTitle',
-                    key: Key('timeline-subject-${item.id}'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colors.primary,
+                    widget.durationFormatter.relativeAgo(
+                      now: widget.clock(),
+                      value: occurredAt,
+                    ),
+                    key: Key('timeline-elapsed-${item.id}'),
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: Colors.green.shade700,
                           fontWeight: FontWeight.w600,
                         ),
                   ),
-                  const SizedBox(height: 3),
-                ],
-                Text(
-                  timelineItemTypeLabel(item.type),
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  _timelineTimeLabel(item),
-                  key: Key('timeline-time-${item.id}'),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                ),
-                if (reminderLabel != null) ...[
-                  const SizedBox(height: 3),
                   Text(
-                    reminderLabel,
-                    key: Key('timeline-reminder-${item.id}'),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colors.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
+                    widget.dateTimeFormatter.formatDate(occurredAt),
+                    key: Key('timeline-date-${item.id}'),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  _TimelineTimeCapsule(
+                    time: widget.dateTimeFormatter.formatTime(occurredAt),
+                    onTap: widget.onItemTap == null
+                        ? null
+                        : () => widget.onItemTap!(item),
                   ),
                 ],
-              ],
+              ),
             ),
-          ),
-          isThreeLine: true,
-          trailing: widget.onItemTap == null
-              ? null
-              : Icon(Icons.chevron_left, color: colors.onSurfaceVariant),
-          onTap: widget.onItemTap == null
-              ? null
-              : () => widget.onItemTap!(item),
+            trailing: widget.onItemTap == null
+                ? null
+                : Icon(Icons.more_vert, color: colors.onSurfaceVariant),
+            onTap: widget.onItemTap == null
+                ? null
+                : () => widget.onItemTap!(item),
           ),
         );
       },
