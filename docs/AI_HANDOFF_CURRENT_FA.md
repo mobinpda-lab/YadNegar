@@ -255,3 +255,18 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - Tests were updated to the new D-033/D-034 behavior and new coverage was added for root type mapping, migration/backup, custom Persian numeric input, medication daily scheduling, actual-consumption history, tag assignment and type-specific Add/Edit behavior.
 - **Verification status at this update:** CI, UI Evidence and Android Build for the current head are queued; no pass claim is made yet. Previous baseline at `1f122f842aea9ce256c6739d691cf8168c9ae3c1` had 334 passed / 5 failed Flutter tests, 18 passed / 2 failed UI evidence tests, and a successful Android build. Those old results do not validate this new head.
 - PR #339 remains OPEN / DRAFT / UNMERGED. No merge, tag, production signing or release has been performed. Next gate is to obtain current-head workflow results, fix all real failures, then verify backup/restore, device behavior and production signing before any release decision.
+
+
+## نقطه تحویل پایدار برای نشست بعدی — 2026-12-11
+
+- مخزن: `mobinpda-lab/YadNegar`؛ شاخه کانونی: `canonical-development`؛ تنها PR رسمی: #339؛ تصمیمات/پذیرش: Issue #724؛ مرجع محدوده Simple: Issue #562.
+- آخرین SHA مشاهده‌شده در این ادامه: `dc5464cf0ac225f336c39d4b54a9704a469ff9c6`. این فقط checkpoint است؛ پیش از هر اقدام SHA زنده را دوباره بخوان.
+- شش اجرای کیفیت مربوط به همین SHA هنگام بررسی در صف بودند: PR: CI شماره 48830086693، UI Evidence شماره 48830086887، Android Build شماره 48830086784؛ Push: CI شماره 48830073839، UI Evidence شماره 48830073797، Android Build شماره 48830074026. تا خواندن نتیجه نهایی و log هیچ‌کدام را موفق اعلام نکن.
+- اجراهای مکرر و لغوشده Factory/Autonomous Recovery روی SHA دیگری (`bc97f20525d56dfadd5bb17914b728c11d3fdc30`) معیار کیفیت اپ نیستند؛ workflowها را بررسی کن تا اجرای تکراری/نویزآلود گیت‌های اصلی را مخدوش نکند.
+- کد فعلی شامل کارهای ثبت‌شده برای D-033/D-034 است: نوع مستقل موضوع، فرم ویرایش شرطی، رفتار افزودن متناسب با نوع، فیلتر نوع موضوع در Home، فیلتر تاریخ خط زمانی، برنامه مصرف دارو، ورودی عدد فارسی/عربی، برچسب‌ها و آزمون‌های migration/backup/UI. همه را تا عبور آزمون‌های همین SHA «پیاده‌سازی‌شده اما تأییدنشده» بدان.
+- D-035: برنامه دارو با فاصله ثابت یا ساعت‌های روزانه مشخص. D-036: واحدهای آماده مقدار به‌علاوه ورود واحد سفارشی. متن کامل تصمیم‌ها در DECISION_LOG و Issue #724 است.
+- محدوده فقط نسخه Full است؛ Simple خارج از توسعه است. فقط شاخه canonical و PR #339؛ PR موازی و دور زدن branch protection ممنوع.
+- PR #339 باید OPEN / DRAFT / UNMERGED بماند. هیچ merge، tag، امضای production یا release تا عبور واقعی تمام گیت‌ها و تأیید نهایی مالک انجام نشود.
+- داده‌های کاربران، پیگیری‌ها و تاریخچه مصرف دارو باید حفظ شوند. migration سازگار، backup/restore round-trip، اعلان‌ها و تفکیک `scheduledAt`، `reminderAt` و `actualTakenAt` الزامی‌اند.
+- اقدام بعدی دقیق: شش اجرای بالا را تازه‌خوانی کن، log همه شکست‌ها را بررسی کن، علت ریشه‌ای را در همان شاخه اصلاح کن و گیت‌ها را دوباره اجرا کن. نتیجه pending را pass گزارش نکن.
+- در گفتگوی جدید ابتدا این handoff، CURRENT_STATE، DECISION_LOG، Issue #724، Issue #562 و PR #339 را بخوان؛ هیچ تصمیم یا وضعیت قبلی را صرفاً از حافظه حدس نزن.
