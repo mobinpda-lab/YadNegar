@@ -53,7 +53,10 @@ abstract final class YadNegarTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: outline.withValues(alpha: isLight ? 0.7 : 0.45)),
+          side: BorderSide(
+            color: outline.withValues(alpha: isLight ? 0.7 : 0.45),
+            width: 1,
+          ),
         ),
       ),
       listTileTheme: ListTileThemeData(
