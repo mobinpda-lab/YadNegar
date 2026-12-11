@@ -71,4 +71,41 @@ void main() {
     expect(repository.item.medicationInterval, const Duration(hours: 8));
     expect(tester.takeException(), isNull);
   });
+  testWidgets('Edit shows only fields relevant to the selected subject type', (tester) async {
+    final subject = TimelineItem(
+      id: 'edit-contact-root',
+      type: TimelineItemType.note,
+      text: 'موضوع نمونه',
+      createdAt: DateTime(2026, 12, 11, 9),
+      subjectType: TrackedSubjectType.note,
+    );
+    final repository = _MemoryTimelineRepository(subject);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectEditScreen(
+          subject: subject,
+          editTimelineItem: EditTimelineItem(repository: repository),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tracked-subject-edit-next-action')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-edit-reminder')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-edit-medication')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-edit-occurrence-input')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('tracked-subject-edit-type')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تماس').last);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tracked-subject-edit-occurrence-input')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-occurrence-date')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-occurrence-time')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-next-action')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-edit-reminder')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
 }
