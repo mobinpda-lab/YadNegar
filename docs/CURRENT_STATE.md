@@ -1751,3 +1751,17 @@ Implementation checklist: persist seven-way root subject type; set default پی�
 - Product scope: Full only; Simple is not to be developed. Keep the single canonical branch and PR #339. PR remains OPEN / DRAFT / UNMERGED; no merge, tag, signing or release has been performed.
 - Release gates: all current-head CI tests pass; UI Evidence passes; Android build succeeds; root-type migration and old-data preservation verified; backup/restore round-trip verified; medication schedule/reminder/actual-consumption semantics verified; real-device UX and notifications verified; production signing/certificate verified; explicit owner release approval recorded.
 - Next action: fetch the six current-head runs above, inspect all failing jobs/logs, fix root causes on the same canonical branch, then rerun the gates. Do not start release steps while any gate is pending or failed.
+
+
+# OWNER BINDING — DO NOT FORGET (D-037 / Issue #961)
+
+**This section is an active, permanent product constraint. It is not historical context.**
+
+1. Across both YadNegar Simple and YadNegar Full, «کار» and «موضوع» mean the same one canonical primary trackable item. They are synonyms/contextual wording, not separate domain entities, types, records, IDs, repositories, lifecycles or workflows. Existing technical names (Subject/Event/Task/TimelineItem) must map to that same concept. Child follow-ups/events remain content belonging to the parent item. Never split UI, filters, tests, documentation or data because one screen says «کار» and another says «موضوع».
+2. The approved YadNegar Simple outlined-card treatment is mandatory in every corresponding Full-app screen. Same appearance: neutral 1px outline, about 16px radius, quiet near-background surface, no heavy shadow, no nested cards, exactly 1px external gap between adjacent cards, and every item-owned title/text/date/time/elapsed interval/metadata/action menu contained inside that card. No floating interval labels and no Simple-vs-Full visual drift. Reuse shared tokens/components or prove exact parity.
+3. Apply and verify across all relevant screen families, Light/Dark, RTL, narrow Android widths, long text, text scaling and accessibility. A CardTheme declaration or structural widget test alone is not visual acceptance; exact-SHA UI screenshots must be inspected.
+4. This is terminology + visual parity only. Preserve Simple's independent app/data lifecycle (D-026), all Full-only capabilities, existing data models, persistence, reminders and behavior. No destructive migration, capability deletion, parallel store/repository/scheduler, or premature merge/release.
+5. At the start of every new session/agent and before coding, read D-037 in `docs/DECISION_LOG.md`, this section, Issue #961, Issues #723/#724 and PR #339. Any conflicting old wording is superseded and must be corrected when touched; never silently revive it. Only a later explicit Owner instruction can change this decision.
+
+Canonical record: https://github.com/mobinpda-lab/YadNegar/issues/961
+Execution/visual acceptance: https://github.com/mobinpda-lab/YadNegar/issues/723 and https://github.com/mobinpda-lab/YadNegar/issues/724
