@@ -1087,6 +1087,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     final medicationReminderEntries = followUps
         .where((item) => item.isMedicationConsumptionReminder)
         .toList(growable: false);
+    final activeMedicationReminder = medicationReminderEntries.length == 1
+        ? medicationReminderEntries.single
+        : null;
     final medicationEntries = medicationReminderEntries
         .where((item) => item.actualTakenAt != null)
         .toList()
@@ -1100,14 +1103,13 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     final reminderAt = isMedicationSubject
         ? medicationReminderEntries.isEmpty
             ? subject.reminderAt
-            : medicationReminderEntries.length == 1
-                ? medicationReminderEntries.single.reminderAt
-                : null
+            : activeMedicationReminder?.reminderAt
         : subject.reminderAt;
     final project = _projectFor(subject.projectId);
     final category = _categoryFor(subject.categoryId);
     final nextActionAt = subject.nextActionAt;
     final nextMedicationDueAt = latestMedication?.medicationNextDueAt ??
+        activeMedicationReminder?.scheduledAt ??
         subject.medicationNextDueAt ??
         (isMedicationSubject ? subject.medicationDueAfter(widget.clock()) : null);
     final colors = Theme.of(context).colorScheme;
