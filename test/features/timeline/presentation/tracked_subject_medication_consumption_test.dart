@@ -201,7 +201,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final action = find.byKey(const Key('follow-up-medication-take-med-1'));
+    final action = find.byKey(const Key('tracked-subject-add-follow-up'));
     expect(action, findsOneWidget);
 
     recorder.pendingResult = Completer<TimelineItem>();
@@ -210,7 +210,7 @@ void main() {
     await tester.tap(action);
     await tester.pump();
     expect(find.text('در حال ثبت...'), findsOneWidget);
-    expect(tester.widget<OutlinedButton>(action).onPressed, isNull);
+    expect(tester.widget<FloatingActionButton>(action).onPressed, isNull);
     final medicationTile = find.descendant(
       of: find.byKey(const Key('follow-up-med-1')),
       matching: find.byType(ListTile),
@@ -240,10 +240,10 @@ void main() {
     expect(scheduler.scheduledItem?.reminderAt, nextDueAt);
     expect(find.text('مصرف ثبت شد و نوبت بعدی زمان‌بندی شد.'), findsOneWidget);
     // The action is enabled again after the asynchronous record completes.
-    final medicationAction = find.byKey(const Key('follow-up-medication-take-med-1'));
+    final medicationAction = find.byKey(const Key('tracked-subject-add-follow-up'));
     expect(medicationAction, findsOneWidget);
-    expect(tester.widget<OutlinedButton>(medicationAction).onPressed, isNotNull);
-    final historyEntry = find.byKey(const Key('follow-up-medication-history-med-1-dose-1'));
+    expect(tester.widget<FloatingActionButton>(medicationAction).onPressed, isNotNull);
+    final historyEntry = find.byKey(const Key('tracked-subject-medication-history-dose-1'));
     expect(historyEntry, findsOneWidget);
 
     // Exercise scheduler failure in a fresh detail screen. Reusing the prior
@@ -275,7 +275,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final failureAction = find.byKey(const Key('follow-up-medication-take-med-1'));
+    final failureAction = find.byKey(const Key('tracked-subject-add-follow-up'));
     expect(failureAction, findsOneWidget);
     await tester.ensureVisible(failureAction);
     await tester.pumpAndSettle();
@@ -366,7 +366,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final takeAction = find.byKey(const Key('follow-up-medication-take-permission-medication'));
+    final takeAction = find.byKey(const Key('tracked-subject-add-follow-up'));
     await tester.ensureVisible(takeAction);
     await tester.pumpAndSettle();
     await tester.tap(takeAction);
