@@ -49,6 +49,10 @@ class _MemoryTimelineRepository implements TimelineRepository {
   }
 
 
+
+
+}
+
   testWidgets('D-038 keeps subject metadata on detail, not the Full Home card', (tester) async {
     final now = DateTime(2026, 12, 12, 10);
     final subject = TimelineItem(
@@ -118,7 +122,6 @@ class _MemoryTimelineRepository implements TimelineRepository {
     expect(tester.takeException(), isNull);
   });
 
-}
 
 void main() {
   testWidgets('reference Home stays usable at 320px and keeps latest date-time together', (tester) async {
