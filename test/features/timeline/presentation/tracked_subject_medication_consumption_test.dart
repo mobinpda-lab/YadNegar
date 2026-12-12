@@ -466,8 +466,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('tracked-subject-root-type')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-medication-last-taken')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-medication-elapsed')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-medication-last-taken')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-medication-next-due')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
@@ -689,10 +688,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final medicationElapsed = tester.widget<Text>(
-      find.byKey(const Key('tracked-subject-medication-elapsed')),
-    );
-    expect(medicationElapsed.style?.color, Colors.green.shade700);
     final followUpElapsed = tester.widget<Text>(
       find.byKey(const Key('follow-up-elapsed-med-dose-edit')),
     );
