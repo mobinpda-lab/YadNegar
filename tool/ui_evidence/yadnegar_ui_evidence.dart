@@ -662,7 +662,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('tracked-subject-medication-last-taken')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-medication-last-taken')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-medication-next-due')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-medication-history-dose-evidence')), findsOneWidget);
     expect(find.textContaining('برنامه:'), findsOneWidget);
