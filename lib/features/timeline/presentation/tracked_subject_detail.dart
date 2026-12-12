@@ -292,7 +292,28 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           .where((item) => item.isMedicationConsumptionReminder)
           .toList(growable: false);
       if (medicationEntries.length == 1) {
-        await _recordMedicationConsumption(medicationEntries.single);
+        if (widget.recordMedicationConsumption == null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('ثبت مصرف دارو در دسترس نیست؛ اطلاعات تغییری نکرد.')),
+          );
+          return;
+        }
+        final medication = medicationEntries.single;
+        final confirmation = await showFollowUpEditorSheet(
+          context,
+          subject: _subject,
+          addFollowUp: widget.addFollowUp,
+          editTimelineItem: widget.editTimelineItem,
+          existing: medication,
+          medicationConsumptionConfirmation: true,
+          clock: widget.clock,
+          dateTimeFormatter: widget.dateTimeFormatter,
+        );
+        if (confirmation == null || !mounted) return;
+        await _recordMedicationConsumption(
+          medication,
+          actualTakenAt: confirmation.occurredAt ?? widget.clock(),
+        );
         return;
       }
       if (medicationEntries.length > 1) {
@@ -514,14 +535,17 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     await _reloadProject();
   }
 
-  Future<void> _recordMedicationConsumption(TimelineItem followUp) async {
+  Future<void> _recordMedicationConsumption(
+    TimelineItem followUp, {
+    DateTime? actualTakenAt,
+  }) async {
     final recorder = widget.recordMedicationConsumption;
     if (recorder == null || !_recordingMedicationIds.add(followUp.id)) return;
     if (mounted) setState(() {});
     try {
       final updated = await recorder.call(
         reminder: followUp,
-        actualTakenAt: widget.clock(),
+        actualTakenAt: actualTakenAt ?? widget.clock(),
       );
       if (!mounted) return;
       // The recorder persists the updated canonical item before returning.
