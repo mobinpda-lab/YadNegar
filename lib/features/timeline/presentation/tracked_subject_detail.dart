@@ -537,6 +537,89 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     }
   }
 
+  Future<void> _deleteSubject() async {
+    final deleteAction = widget.deleteTimelineItem;
+    if (deleteAction == null) return;
+
+    final medicationHistoryCount = _followUps.fold<int>(
+      0,
+      (total, item) => total + item.medicationConsumptionHistory.length,
+    );
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('حذف کامل موضوع؟'),
+        content: Text(
+          'موضوع «${_subject.text}» و تمام ${_followUps.length} پیگیری وابسته'
+          ' و ${medicationHistoryCount} سابقه مصرف دارو برای همیشه حذف می‌شوند.'
+          '\nاین عملیات قابل بازگردانی نیست.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('انصراف'),
+          ),
+          FilledButton(
+            key: const Key('tracked-subject-delete-confirm'),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(dialogContext).colorScheme.error,
+              foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('حذف کامل'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    final scheduler = widget.reminderScheduler;
+    final itemsToCancel = <TimelineItem>[_subject, ..._followUps];
+    final cancelledItems = <TimelineItem>[];
+    if (scheduler == null &&
+        itemsToCancel.any((item) => item.reminderAt != null)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('برای لغو اعلان‌های این موضوع، سرویس یادآور در دسترس نیست؛ حذف انجام نشد.'),
+        ),
+      );
+      return;
+    }
+
+    try {
+      if (scheduler != null) {
+        for (final item in itemsToCancel) {
+          await scheduler.cancel(item.id);
+          cancelledItems.add(item);
+        }
+      }
+
+      final deleted = await deleteAction.delete(id: _subject.id);
+      if (!deleted) {
+        throw StateError('Tracked subject was not found for deletion.');
+      }
+      if (!mounted) return;
+      Navigator.of(context).pop();
+    } catch (_) {
+      // If storage deletion fails after notification cancellation, restore
+      // the reminders so the still-existing records keep their behavior.
+      if (scheduler != null) {
+        for (final item in cancelledItems) {
+          if (item.reminderAt == null) continue;
+          try {
+            await scheduler.schedule(item);
+          } catch (_) {
+            // Keep attempting to restore the remaining reminders.
+          }
+        }
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('حذف کامل موضوع انجام نشد؛ اطلاعات حفظ شدند.')),
+      );
+    }
+  }
+
   Future<void> _deleteFollowUp(TimelineItem followUp) async {
     final deleteAction = widget.deleteTimelineItem;
     if (deleteAction == null) return;
@@ -732,6 +815,13 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       appBar: AppBar(
         title: Text(_subject.text, key: const Key('tracked-subject-detail-title')),
         actions: [
+          if (widget.deleteTimelineItem != null)
+            IconButton(
+              key: const Key('tracked-subject-delete'),
+              tooltip: 'حذف کامل موضوع',
+              onPressed: _deleteSubject,
+              icon: const Icon(Icons.delete_outline_rounded),
+            ),
           if (hasPdfActions)
             IconButton(
               key: const Key('tracked-subject-pdf-open'),
