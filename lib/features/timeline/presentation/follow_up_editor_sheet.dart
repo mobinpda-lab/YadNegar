@@ -18,6 +18,7 @@ Future<TimelineItem?> showFollowUpEditorSheet(
   TimelineReminderKind initialReminderKind = TimelineReminderKind.standard,
   DateTime? initialReminderAt,
   DateTime? initialScheduledAt,
+  bool medicationConsumptionConfirmation = false,
   DateTime Function()? clock,
   PersianDateTimeFormatter dateTimeFormatter = const PersianDateTimeFormatter(),
 }) {
@@ -46,6 +47,7 @@ Future<TimelineItem?> showFollowUpEditorSheet(
             initialReminderKind: initialReminderKind,
             initialReminderAt: initialReminderAt,
             initialScheduledAt: initialScheduledAt,
+            medicationConsumptionConfirmation: medicationConsumptionConfirmation,
             embeddedInSheet: true,
             clock: clock ?? DateTime.now,
             dateTimeFormatter: dateTimeFormatter,
