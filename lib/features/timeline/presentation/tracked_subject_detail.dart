@@ -909,24 +909,51 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                             Text('میزان مصرف: ${_subject.medicationAmount ?? 'ثبت نشده'} ${_subject.medicationUnit ?? ''}', key: const Key('tracked-subject-medication-dose-value')),
                             Text('برنامه مصرف: ${_medicationScheduleLabel(_subject)}', key: const Key('tracked-subject-medication-interval-value')),
                             if (nextMedicationDueAt != null)
-                              Text(
-                                'نوبت بعدی: ${widget.dateTimeFormatter.formatDateTime(nextMedicationDueAt)}',
-                                key: const Key('tracked-subject-medication-next-due'),
-                              ),
-                            if (latestMedication != null) ...[
-                              Text(
-                                'آخرین مصرف: ${widget.dateTimeFormatter.formatDateTime(latestMedication.actualTakenAt!)}',
-                                key: const Key('tracked-subject-medication-last-taken'),
-                              ),
-                              Text(
-                                'از آخرین مصرف: ${widget.durationFormatter.elapsedSince(now: widget.clock(), latest: latestMedication.actualTakenAt!)}',
-                                key: const Key('tracked-subject-medication-elapsed'),
-                                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                      color: Colors.green.shade700,
-                                      fontWeight: FontWeight.w600,
+                              Container(
+                                key: const Key('tracked-subject-medication-next-dose-card'),
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 12,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context).colorScheme.primary,
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.schedule_rounded,
+                                      color: Colors.white,
+                                      size: 22,
                                     ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          const Text(
+                                            'مصرف بعدی',
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 3),
+                                          Text(
+                                            widget.dateTimeFormatter.formatDateTime(nextMedicationDueAt),
+                                            key: const Key('tracked-subject-medication-next-due'),
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ],
                           ],
                         ),
                       ),
