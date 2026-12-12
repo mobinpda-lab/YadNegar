@@ -112,6 +112,74 @@ class _FakeMedicationRecorder extends RecordMedicationConsumption {
     await repository.upsert(result);
     return result;
   }
+
+  testWidgets('past scheduled medication dose is marked unrecorded without creating consumption history', (
+    tester,
+  ) async {
+    final now = DateTime(2026, 12, 12, 12);
+    final plannedAt = DateTime(2026, 12, 12, 8);
+    final subject = TimelineItem(
+      id: 'med-root-missed-dose',
+      type: TimelineItemType.activity,
+      text: 'داروی روزانه',
+      createdAt: DateTime(2026, 12, 10, 8),
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی نمونه',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+    );
+    final reminder = TimelineItem(
+      id: 'med-reminder-missed-dose',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'نوبت مصرف',
+      createdAt: DateTime(2026, 12, 12, 7),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      scheduledAt: plannedAt,
+      medicationName: 'داروی نمونه',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+    );
+    final repository = _MemoryTimelineRepository([subject, reminder]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectDetail(
+            subject: subject,
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'unused-missed-dose',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final missedDose = find.byKey(
+      const Key('tracked-subject-medication-missed-dose-med-reminder-missed-dose'),
+    );
+    expect(missedDose, findsOneWidget);
+    expect(
+      tester.widget<Text>(missedDose).data,
+      contains('مصرف ثبت‌نشده • برنامه:'),
+    );
+    expect(find.textContaining('دیرتر از موعد'), findsNothing);
+
+    final unchanged = await repository.findById(reminder.id);
+    expect(unchanged, isNotNull);
+    expect(unchanged!.actualTakenAt, isNull);
+    expect(unchanged.medicationConsumptionHistory, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
 }
 
 void main() {
