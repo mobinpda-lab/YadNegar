@@ -72,44 +72,6 @@ void main() {
     expect(saved.description, 'خلاصه قرارداد و اقدام بعدی');
     expect(tester.takeException(), isNull);
   });
-}
-
-class _MemoryRepository implements TimelineRepository {
-  final List<TimelineItem> items = <TimelineItem>[];
-
-  @override
-  Future<bool> deleteById(String id) async {
-    final before = items.length;
-    items.removeWhere((item) => item.id == id);
-    return items.length != before;
-  }
-
-  @override
-  Future<TimelineItem?> findById(String id) async {
-    for (final item in items) {
-      if (item.id == id) {
-        return item;
-      }
-    }
-    return null;
-  }
-
-  @override
-  Future<List<TimelineItem>> listNewestFirst() async {
-    final result = <TimelineItem>[...items]
-      ..sort((left, right) => right.timelineAt.compareTo(left.timelineAt));
-    return result;
-  }
-
-  @override
-  Future<void> upsert(TimelineItem item) async {
-    final index = items.indexWhere((candidate) => candidate.id == item.id);
-    if (index == -1) {
-      items.add(item);
-    } else {
-      items[index] = item;
-    }
-  }
   testWidgets('medication create synchronizes editable title and medication name', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -191,5 +153,44 @@ class _MemoryRepository implements TimelineRepository {
     expect(created?.medicationAmount, 2);
     expect(tester.takeException(), isNull);
   });
+}
+
+class _MemoryRepository implements TimelineRepository {
+  final List<TimelineItem> items = <TimelineItem>[];
+
+  @override
+  Future<bool> deleteById(String id) async {
+    final before = items.length;
+    items.removeWhere((item) => item.id == id);
+    return items.length != before;
+  }
+
+  @override
+  Future<TimelineItem?> findById(String id) async {
+    for (final item in items) {
+      if (item.id == id) {
+        return item;
+      }
+    }
+    return null;
+  }
+
+  @override
+  Future<List<TimelineItem>> listNewestFirst() async {
+    final result = <TimelineItem>[...items]
+      ..sort((left, right) => right.timelineAt.compareTo(left.timelineAt));
+    return result;
+  }
+
+  @override
+  Future<void> upsert(TimelineItem item) async {
+    final index = items.indexWhere((candidate) => candidate.id == item.id);
+    if (index == -1) {
+      items.add(item);
+    } else {
+      items[index] = item;
+    }
+  }
+
 
 }
