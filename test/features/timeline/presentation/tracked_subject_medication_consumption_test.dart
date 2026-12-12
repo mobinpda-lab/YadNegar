@@ -684,7 +684,8 @@ void main() {
     await tester.tap(find.byKey(const Key('tracked-subject-edit')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('tracked-subject-edit-reminder-clear')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-reminder-pick')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-reminder-clear')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-edit-reminder-recurrence')), findsNothing);
 
     await tester.enterText(

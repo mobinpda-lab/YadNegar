@@ -30,7 +30,11 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-edit-next-action-clear')), findsOneWidget);
     expect(find.textContaining('۱۴۰۵'), findsWidgets);
 
-    await tester.tap(find.byKey(const Key('tracked-subject-edit-next-action-clear')));
+    final clearNextAction = find.byKey(
+      const Key('tracked-subject-edit-next-action-clear'),
+    );
+    await tester.ensureVisible(clearNextAction);
+    await tester.tap(clearNextAction);
     await tester.pump();
     expect(find.text('زمانی تعیین نشده است'), findsOneWidget);
 

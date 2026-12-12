@@ -546,6 +546,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
             if (widget.manageTaxonomy != null) ...[
               const SizedBox(height: 12),
               TagSelectionField(
+                key: const Key('tracked-subject-edit-tags'),
                 manageTaxonomy: widget.manageTaxonomy!,
                 selectedIds: _tagIds,
                 onChanged: (value) => setState(() => _tagIds = value),

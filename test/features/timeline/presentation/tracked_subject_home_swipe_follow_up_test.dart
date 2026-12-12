@@ -145,7 +145,10 @@ void main() {
     await tester.pumpAndSettle();
 
     final elapsedLabel = tester.widget<Text>(
-      find.byKey(const Key('tracked-subject-relative-med-display-root')),
+      find.descendant(
+        of: find.byKey(const Key('tracked-subject-relative-med-display-root')),
+        matching: find.byType(Text),
+      ),
     );
     expect(elapsedLabel.style?.color, Colors.green.shade700);
 

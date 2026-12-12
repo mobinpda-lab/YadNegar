@@ -74,7 +74,6 @@ class _TagSelectionFieldState extends State<TagSelectionField> {
       builder: (context, snapshot) {
         final tags = snapshot.data ?? const <YadNegarTag>[];
         return Container(
-          key: const Key('tracked-subject-edit-tags'),
           width: double.infinity,
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(

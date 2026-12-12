@@ -57,7 +57,11 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-edit-medication')), findsOneWidget);
     await tester.enterText(find.byKey(const Key('tracked-subject-edit-medication-name')), 'داروی نمونه');
     await tester.enterText(find.byKey(const Key('tracked-subject-edit-medication-amount')), '۲');
-    await tester.tap(find.byKey(const Key('tracked-subject-edit-medication-unit')));
+    final medicationUnit = find.byKey(
+      const Key('tracked-subject-edit-medication-unit'),
+    );
+    await tester.ensureVisible(medicationUnit);
+    await tester.tap(medicationUnit);
     await tester.pumpAndSettle();
     await tester.tap(find.text('واحد دیگر / ورود دستی').last);
     await tester.pumpAndSettle();
@@ -103,7 +107,11 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-edit-medication')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-edit-occurrence-input')), findsNothing);
 
-    await tester.tap(find.byKey(const Key('tracked-subject-edit-type-contact')));
+    final contactType = find.byKey(
+      const Key('tracked-subject-edit-type-contact'),
+    );
+    await tester.ensureVisible(contactType);
+    await tester.tap(contactType);
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('tracked-subject-edit-occurrence-input')), findsOneWidget);
@@ -139,7 +147,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('tracked-subject-edit-medication-interval')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('tracked-subject-edit-medication-schedule-mode')));
+    final scheduleMode = find.byKey(
+      const Key('tracked-subject-edit-medication-schedule-mode'),
+    );
+    await tester.ensureVisible(scheduleMode);
+    await tester.tap(scheduleMode);
     await tester.pumpAndSettle();
     await tester.tap(find.text('ساعت‌های مشخص روزانه').last);
     await tester.pumpAndSettle();
@@ -175,7 +187,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('tracked-subject-edit-medication-unit')));
+    final medicationUnit = find.byKey(
+      const Key('tracked-subject-edit-medication-unit'),
+    );
+    await tester.ensureVisible(medicationUnit);
+    await tester.tap(medicationUnit);
     await tester.pumpAndSettle();
 
     for (final label in <String>[
@@ -218,7 +234,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('tracked-subject-edit-medication-unit')));
+    final medicationUnit = find.byKey(
+      const Key('tracked-subject-edit-medication-unit'),
+    );
+    await tester.ensureVisible(medicationUnit);
+    await tester.tap(medicationUnit);
     await tester.pumpAndSettle();
     await tester.tap(find.text('واحد دیگر / ورود دستی').last);
     await tester.pumpAndSettle();
