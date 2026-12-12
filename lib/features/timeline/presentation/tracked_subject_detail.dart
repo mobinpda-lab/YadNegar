@@ -1194,6 +1194,24 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     );
   }
 
+  bool _isMissedMedicationDose(TimelineItem followUp) {
+    if (_subject.rootSubjectType != TrackedSubjectType.medicationReminder ||
+        !followUp.isMedicationConsumptionReminder ||
+        followUp.scheduledAt == null ||
+        followUp.actualTakenAt != null ||
+        !followUp.scheduledAt!.isBefore(widget.clock())) {
+      return false;
+    }
+
+    // Only classify a dose when the subject has exactly one unambiguous
+    // medication reminder. Ambiguous legacy records fail closed.
+    final medicationEntries = _followUps
+        .where((item) => item.isMedicationConsumptionReminder)
+        .toList(growable: false);
+    return medicationEntries.length == 1 &&
+        medicationEntries.single.id == followUp.id;
+  }
+
   Widget _buildFollowUpList() {
     if (_isLoading) return const Center(child: CircularProgressIndicator());
     if (_errorMessage != null) return Center(child: Text(_errorMessage!));
@@ -1302,6 +1320,17 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                             'یادآور: ${widget.dateTimeFormatter.formatDateTime(reminderAt)} • ${_recurrenceLabel(followUp.reminderRecurrence)}',
                             key: Key('follow-up-reminder-${followUp.id}'),
                           ),
+                        if (_isMissedMedicationDose(followUp)) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            'مصرف ثبت‌نشده • برنامه: ${widget.dateTimeFormatter.formatDateTime(followUp.scheduledAt!)}',
+                            key: Key('tracked-subject-medication-missed-dose-${followUp.id}'),
+                            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                                  color: Colors.red.shade700,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                        ],
                         if (followUp.medicationConsumptionHistory.isNotEmpty) ...[
                           const SizedBox(height: 8),
                           const Text('سوابق مصرف'),
