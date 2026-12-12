@@ -575,6 +575,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
+                  key: const Key('follow-up-editor-title'),
                   widget.medicationConsumptionConfirmation
                       ? 'ثبت مصرف دارو'
                       : _isEditing ? 'ویرایش $_entryLabel' : 'ثبت $_entryLabel',
