@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
@@ -69,10 +71,14 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   bool _isLoading = true;
   final Set<String> _recordingMedicationIds = <String>{};
   String? _errorMessage;
+  Timer? _relativeTimeRefreshTimer;
 
   @override
   void initState() {
     super.initState();
+    _relativeTimeRefreshTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (mounted) setState(() {});
+    });
     _subject = widget.subject;
     _reload().then((_) {
       final action = widget.initialAction;
@@ -99,6 +105,27 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       });
     });
     _reloadCategory();
+  }
+
+  @override
+  void dispose() {
+    _relativeTimeRefreshTimer?.cancel();
+    super.dispose();
+  }
+
+  String _relativeDeadlineLabel({
+    required DateTime deadline,
+    required DateTime now,
+    required String futureLabel,
+    required String overdueLabel,
+    required String nowLabel,
+  }) {
+    final until = deadline.difference(now);
+    if (until.inSeconds.abs() < 60) return nowLabel;
+    if (until.isNegative) {
+      return '$overdueLabel ${widget.durationFormatter.format(now.difference(deadline))} گذشته';
+    }
+    return '$futureLabel ${widget.durationFormatter.format(until)} مانده';
   }
 
   @override
@@ -810,6 +837,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final hasPdfActions = TrackedSubjectPdfScope.maybeOf(context) != null;
     final description = _subject.description;
     final nextActionAt = _subject.nextActionAt;
+    final now = widget.clock();
     final rootType = _subject.rootSubjectType ?? TrackedSubjectType.followUp;
     final medicationReminderEntries = _followUps
         .where((item) => item.isMedicationConsumptionReminder)
@@ -830,7 +858,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final nextMedicationDueAt = latestMedication?.medicationNextDueAt ??
         activeMedicationReminder?.scheduledAt ??
         _subject.medicationNextDueAt ??
-        _subject.medicationDueAfter(widget.clock());
+        _subject.medicationDueAfter(now);
     return Scaffold(
       appBar: AppBar(
         title: Text(_subject.text, key: const Key('tracked-subject-detail-title')),
@@ -948,6 +976,21 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                               fontWeight: FontWeight.w600,
                                             ),
                                           ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            _relativeDeadlineLabel(
+                                              deadline: nextMedicationDueAt,
+                                              now: now,
+                                              futureLabel: 'تا مصرف بعدی:',
+                                              overdueLabel: 'از موعد مصرف:',
+                                              nowLabel: 'موعد مصرف همین حالاست',
+                                            ),
+                                            key: const Key('tracked-subject-medication-next-dose-relative'),
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
                                         ],
                                       ),
                                     ),
@@ -1005,40 +1048,44 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                         )).toList(growable: false),
                       ),
                     ],
-                    const SizedBox(height: 14),
-                    Text('اقدام بعدی', style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 6),
-                    Row(
-                      key: const Key('tracked-subject-next-action'),
-                      children: [
-                        Icon(nextActionAt == null ? Icons.event_busy_outlined : Icons.event_available_outlined, size: 18),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            nextActionAt == null ? 'اقدام بعدی تعیین نشده است' : widget.dateTimeFormatter.formatDateTime(nextActionAt),
-                            key: const Key('tracked-subject-next-action-value'),
+                    if (rootType != TrackedSubjectType.medicationReminder && nextActionAt != null) ...[
+                      const SizedBox(height: 14),
+                      Text('اقدام بعدی', style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 6),
+                      Row(
+                        key: const Key('tracked-subject-next-action'),
+                        children: [
+                          const Icon(Icons.event_available_outlined, size: 18),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              widget.dateTimeFormatter.formatDateTime(nextActionAt),
+                              key: const Key('tracked-subject-next-action-value'),
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    if (nextActionAt != null) ...[
+                        ],
+                      ),
                       const SizedBox(height: 6),
                       Text(
-                        nextActionAt.isAfter(widget.clock())
-                            ? 'تا اقدام بعدی: ${widget.durationFormatter.format(nextActionAt.difference(widget.clock()))} مانده'
-                            : 'از موعد اقدام بعدی: ${widget.durationFormatter.format(widget.clock().difference(nextActionAt))} گذشته',
+                        _relativeDeadlineLabel(
+                          deadline: nextActionAt,
+                          now: now,
+                          futureLabel: 'تا اقدام بعدی:',
+                          overdueLabel: 'از موعد اقدام بعدی:',
+                          nowLabel: 'موعد اقدام بعدی همین حالاست',
+                        ),
                         key: const Key('tracked-subject-next-action-countdown'),
                       ),
                     ],
-                    const SizedBox(height: 14),
-                    Text('یادآور', style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 6),
-                    Text(
-                      reminderAt == null
-                          ? 'یادآوری تعیین نشده است'
-                          : '${widget.dateTimeFormatter.formatDateTime(reminderAt)} • ${_recurrenceLabel(_subject.reminderRecurrence)}',
-                      key: const Key('tracked-subject-reminder-value'),
-                    ),
+                    if (reminderAt != null) ...[
+                      const SizedBox(height: 14),
+                      Text('یادآور', style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 6),
+                      Text(
+                        '${widget.dateTimeFormatter.formatDateTime(reminderAt)} • ${_recurrenceLabel(_subject.reminderRecurrence)}',
+                        key: const Key('tracked-subject-reminder-value'),
+                      ),
+                    ],
                     const SizedBox(height: 14),
                   ],
                 ),

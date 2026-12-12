@@ -115,6 +115,124 @@ class _FakeMedicationRecorder extends RecordMedicationConsumption {
 }
 
 void main() {
+
+  testWidgets('medication next-dose relative label refreshes for future, now and overdue times', (
+    tester,
+  ) async {
+    var now = DateTime(2026, 12, 12, 8);
+    final dueAt = DateTime(2026, 12, 12, 10);
+    final subject = TimelineItem(
+      id: 'medication-subject',
+      type: TimelineItemType.activity,
+      text: 'داروی نمونه',
+      createdAt: now,
+      subjectType: TrackedSubjectType.medicationReminder,
+      medicationName: 'نمونه',
+      medicationInterval: const Duration(hours: 8),
+    );
+    final reminder = TimelineItem(
+      id: 'medication-reminder',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'نوبت مصرف',
+      createdAt: now,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      reminderAt: dueAt,
+      scheduledAt: dueAt,
+      medicationName: 'نمونه',
+    );
+    final repository = _MemoryTimelineRepository([subject, reminder]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectDetail(
+            subject: subject,
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'unused',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final relative = find.byKey(
+      const Key('tracked-subject-medication-next-dose-relative'),
+    );
+    expect(find.text('تا مصرف بعدی: ۲ ساعت مانده'), findsOneWidget);
+    expect(find.text('اقدام بعدی'), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-reminder-value')), findsOneWidget);
+
+    now = dueAt;
+    await tester.pump(const Duration(minutes: 1));
+    expect(find.text('موعد مصرف همین حالاست'), findsOneWidget);
+
+    now = dueAt.add(const Duration(minutes: 5));
+    await tester.pump(const Duration(minutes: 1));
+    expect(find.text('از موعد مصرف: ۵ دقیقه گذشته'), findsOneWidget);
+    expect(tester.widget<Text>(relative).data, 'از موعد مصرف: ۵ دقیقه گذشته');
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('next action and reminder rows are conditional and countdown refreshes', (
+    tester,
+  ) async {
+    var now = DateTime(2026, 12, 12, 8);
+    final dueAt = DateTime(2026, 12, 12, 10);
+    final subject = TimelineItem(
+      id: 'follow-up-subject',
+      type: TimelineItemType.activity,
+      text: 'موضوع نمونه',
+      createdAt: now,
+      subjectType: TrackedSubjectType.followUp,
+      nextActionAt: dueAt,
+    );
+    final repository = _MemoryTimelineRepository([subject]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectDetail(
+            subject: subject,
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'unused',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('اقدام بعدی'), findsOneWidget);
+    expect(find.text('تا اقدام بعدی: ۲ ساعت مانده'), findsOneWidget);
+    expect(find.text('یادآور'), findsNothing);
+    expect(find.text('یادآوری تعیین نشده است'), findsNothing);
+
+    now = dueAt;
+    await tester.pump(const Duration(minutes: 1));
+    expect(find.text('موعد اقدام بعدی همین حالاست'), findsOneWidget);
+
+    now = dueAt.add(const Duration(minutes: 5));
+    await tester.pump(const Duration(minutes: 1));
+    expect(find.text('از موعد اقدام بعدی: ۵ دقیقه گذشته'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('consumption action records the result and reschedules the same reminder', (
     tester,
   ) async {
