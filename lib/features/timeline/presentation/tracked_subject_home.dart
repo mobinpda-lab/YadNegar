@@ -238,20 +238,30 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   }
 
   Future<void> _createSubject() async {
-    final title = await showDialog<String>(
+    final draft = await showDialog<_TrackedSubjectDraft>(
       context: context,
       builder: (dialogContext) => _TrackedSubjectCreateDialog(
         onCancel: () => Navigator.of(dialogContext).pop(),
         onSave: (value) => Navigator.of(dialogContext).pop(value),
       ),
     );
-    if (!mounted || title == null || title.trim().isEmpty) return;
+    if (!mounted || draft == null) return;
     try {
+      final isMedication =
+          draft.subjectType == TrackedSubjectType.medicationReminder;
       await widget.quickCapture.capture(
-        text: title.trim(),
+        text: draft.title,
         type: TimelineItemType.activity,
-        subjectType: TrackedSubjectType.followUp,
-        reminderKind: TimelineReminderKind.standard,
+        subjectType: draft.subjectType,
+        reminderKind: isMedication
+            ? TimelineReminderKind.medicationConsumption
+            : TimelineReminderKind.standard,
+        medicationName: isMedication ? draft.medicationName : null,
+        medicationAmount: isMedication ? draft.medicationAmount : null,
+        medicationUnit: isMedication ? draft.medicationUnit : null,
+        medicationInterval: isMedication
+            ? Duration(hours: draft.medicationIntervalHours!)
+            : null,
       );
       await _reload();
     } catch (_) {
@@ -1195,7 +1205,12 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       trailing: PopupMenuButton<TrackedSubjectDetailInitialAction>(
         key: Key('tracked-subject-actions-${subject.id}'),
         tooltip: 'عملیات موضوع',
-        icon: const Icon(Icons.more_vert),
+        padding: EdgeInsets.zero,
+        child: const SizedBox(
+          width: 28,
+          height: 40,
+          child: Center(child: Icon(Icons.more_vert, size: 20)),
+        ),
         onSelected: (action) =>
             _openSubject(subject, initialAction: action),
         itemBuilder: (context) => [
@@ -1341,6 +1356,24 @@ class _TodayBucketData {
   final Color tint;
 }
 
+class _TrackedSubjectDraft {
+  const _TrackedSubjectDraft({
+    required this.title,
+    required this.subjectType,
+    this.medicationName,
+    this.medicationAmount,
+    this.medicationUnit,
+    this.medicationIntervalHours,
+  });
+
+  final String title;
+  final TrackedSubjectType subjectType;
+  final String? medicationName;
+  final double? medicationAmount;
+  final String? medicationUnit;
+  final int? medicationIntervalHours;
+}
+
 class _TrackedSubjectCreateDialog extends StatefulWidget {
   const _TrackedSubjectCreateDialog({
     required this.onCancel,
@@ -1348,7 +1381,7 @@ class _TrackedSubjectCreateDialog extends StatefulWidget {
   });
 
   final VoidCallback onCancel;
-  final ValueChanged<String> onSave;
+  final ValueChanged<_TrackedSubjectDraft> onSave;
 
   @override
   State<_TrackedSubjectCreateDialog> createState() =>
@@ -1357,31 +1390,246 @@ class _TrackedSubjectCreateDialog extends StatefulWidget {
 
 class _TrackedSubjectCreateDialogState
     extends State<_TrackedSubjectCreateDialog> {
-  late final TextEditingController _controller;
+  static const _units = <String>[
+    'عدد', 'قرص', 'میلی‌لیتر', 'قاشق غذاخوری', 'قاشق چای‌خوری',
+  ];
+
+  late final TextEditingController _titleController;
+  late final TextEditingController _medicationNameController;
+  late final TextEditingController _amountController;
+  late final TextEditingController _customUnitController;
+  late final TextEditingController _intervalController;
+  TrackedSubjectType _subjectType = TrackedSubjectType.followUp;
+  String _unit = 'قرص';
+  bool _customUnit = false;
+  bool _syncingNames = false;
+  String? _validationMessage;
 
   @override
   void initState() {
     super.initState();
-    _controller = TextEditingController();
+    _titleController = TextEditingController();
+    _medicationNameController = TextEditingController();
+    _amountController = TextEditingController();
+    _customUnitController = TextEditingController();
+    _intervalController = TextEditingController();
+    _titleController.addListener(_syncMedicationNameFromTitle);
+    _medicationNameController.addListener(_syncTitleFromMedicationName);
+  }
+
+  void _syncMedicationNameFromTitle() {
+    if (_subjectType != TrackedSubjectType.medicationReminder ||
+        _syncingNames) return;
+    _syncingNames = true;
+    _medicationNameController.value = _medicationNameController.value.copyWith(
+      text: _titleController.text,
+      selection: TextSelection.collapsed(offset: _titleController.text.length),
+      composing: TextRange.empty,
+    );
+    _syncingNames = false;
+  }
+
+  void _syncTitleFromMedicationName() {
+    if (_subjectType != TrackedSubjectType.medicationReminder ||
+        _syncingNames) return;
+    _syncingNames = true;
+    _titleController.value = _titleController.value.copyWith(
+      text: _medicationNameController.text,
+      selection: TextSelection.collapsed(offset: _medicationNameController.text.length),
+      composing: TextRange.empty,
+    );
+    _syncingNames = false;
+  }
+
+  String _typeLabel(TrackedSubjectType type) => switch (type) {
+    TrackedSubjectType.followUp => 'پیگیری',
+    TrackedSubjectType.medicationReminder => 'یادآور دارو',
+    TrackedSubjectType.note => 'یادداشت',
+    TrackedSubjectType.reminder => 'یادآور',
+    TrackedSubjectType.contact => 'تماس',
+    TrackedSubjectType.eventMeeting => 'رویداد/جلسه',
+    TrackedSubjectType.idea => 'ایده',
+  };
+
+  void _selectType(TrackedSubjectType? value) {
+    if (value == null) return;
+    setState(() {
+      _subjectType = value;
+      _validationMessage = null;
+      if (value == TrackedSubjectType.medicationReminder) {
+        final title = _titleController.text.trim();
+        final medicationName = _medicationNameController.text.trim();
+        if (medicationName.isEmpty && title.isNotEmpty) {
+          _medicationNameController.text = title;
+        } else if (title.isEmpty && medicationName.isNotEmpty) {
+          _titleController.text = medicationName;
+        }
+      }
+    });
+  }
+
+  void _submit() {
+    final title = _titleController.text.trim();
+    if (title.isEmpty) {
+      setState(() => _validationMessage = 'عنوان موضوع را وارد کنید.');
+      return;
+    }
+    if (_subjectType == TrackedSubjectType.medicationReminder) {
+      final amount = double.tryParse(_amountController.text.trim());
+      final interval = int.tryParse(_intervalController.text.trim());
+      final unit = _customUnit ? _customUnitController.text.trim() : _unit;
+      if (_medicationNameController.text.trim().isEmpty ||
+          amount == null || !amount.isFinite || amount <= 0 ||
+          unit.isEmpty || interval == null || interval <= 0) {
+        setState(() => _validationMessage =
+            'نام دارو، مقدار، واحد و فاصله مصرف معتبر را کامل کنید.');
+        return;
+      }
+      widget.onSave(_TrackedSubjectDraft(
+        title: title,
+        subjectType: _subjectType,
+        medicationName: _medicationNameController.text.trim(),
+        medicationAmount: amount,
+        medicationUnit: unit,
+        medicationIntervalHours: interval,
+      ));
+      return;
+    }
+    widget.onSave(_TrackedSubjectDraft(
+      title: title,
+      subjectType: _subjectType,
+    ));
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _titleController.removeListener(_syncMedicationNameFromTitle);
+    _medicationNameController.removeListener(_syncTitleFromMedicationName);
+    _titleController.dispose();
+    _medicationNameController.dispose();
+    _amountController.dispose();
+    _customUnitController.dispose();
+    _intervalController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final isMedication =
+        _subjectType == TrackedSubjectType.medicationReminder;
     return AlertDialog(
-      title: const Text('کار جدید'),
-      content: TextField(
-        key: const Key('tracked-subject-input'),
-        controller: _controller,
-        autofocus: true,
-        textCapitalization: TextCapitalization.sentences,
-        decoration: const InputDecoration(hintText: 'عنوان کار'),
-        onSubmitted: (_) => widget.onSave(_controller.text.trim()),
+      title: const Text('موضوع جدید'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            DropdownButtonFormField<TrackedSubjectType>(
+              key: const Key('tracked-subject-create-type'),
+              initialValue: _subjectType,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                labelText: 'نوع موضوع',
+                border: OutlineInputBorder(),
+              ),
+              items: TrackedSubjectType.values.map((type) =>
+                DropdownMenuItem(
+                  value: type,
+                  child: Text(_typeLabel(type)),
+                ),
+              ).toList(growable: false),
+              onChanged: _selectType,
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('tracked-subject-input'),
+              controller: _titleController,
+              autofocus: true,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(
+                labelText: 'عنوان موضوع',
+                border: OutlineInputBorder(),
+              ),
+              onSubmitted: (_) => _submit(),
+            ),
+            if (isMedication) ...[
+              const SizedBox(height: 12),
+              TextField(
+                key: const Key('tracked-subject-create-medication-name'),
+                controller: _medicationNameController,
+                decoration: const InputDecoration(
+                  labelText: 'نام دارو',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                key: const Key('tracked-subject-create-medication-amount'),
+                controller: _amountController,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(
+                  labelText: 'مقدار مصرف',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<String>(
+                key: const Key('tracked-subject-create-medication-unit'),
+                initialValue: _customUnit ? 'custom' : _unit,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  labelText: 'واحد مقدار',
+                  border: OutlineInputBorder(),
+                ),
+                items: [
+                  ..._units.map((unit) =>
+                    DropdownMenuItem(value: unit, child: Text(unit))),
+                  const DropdownMenuItem(
+                    value: 'custom',
+                    child: Text('واحد دیگر / ورود دستی'),
+                  ),
+                ],
+                onChanged: (value) {
+                  if (value == null) return;
+                  setState(() {
+                    _customUnit = value == 'custom';
+                    if (!_customUnit) _unit = value;
+                  });
+                },
+              ),
+              if (_customUnit) ...[
+                const SizedBox(height: 10),
+                TextField(
+                  key: const Key('tracked-subject-create-medication-custom-unit'),
+                  controller: _customUnitController,
+                  decoration: const InputDecoration(
+                    labelText: 'واحد دلخواه',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 10),
+              TextField(
+                key: const Key('tracked-subject-create-medication-interval'),
+                controller: _intervalController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'فاصله مصرف (ساعت)',
+                  hintText: 'مثلاً ۸',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+            if (_validationMessage != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                _validationMessage!,
+                key: const Key('tracked-subject-create-validation'),
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ],
+          ],
+        ),
       ),
       actions: [
         TextButton(
@@ -1390,11 +1638,10 @@ class _TrackedSubjectCreateDialogState
         ),
         FilledButton(
           key: const Key('tracked-subject-save'),
-          onPressed: () => widget.onSave(_controller.text.trim()),
+          onPressed: _submit,
           child: const Text('ذخیره'),
         ),
       ],
     );
   }
 }
-

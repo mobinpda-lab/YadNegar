@@ -429,9 +429,8 @@ void main() {
     expect(find.byType(AlertDialog), findsOneWidget);
     expect(find.text('کار جدید'), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-input')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-kind-work')), findsNothing);
-    expect(find.byKey(const Key('tracked-subject-kind-medication')), findsNothing);
-    expect(find.byKey(const Key('tracked-subject-medication-options')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-create-type')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-create-medication-name')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-category-field')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-reminder-input')), findsNothing);
 
@@ -551,6 +550,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(await repository.findById('menu-subject'), isNotNull);
 
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tracked-subject-actions-menu-subject')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tracked-subject-action-delete')));
@@ -559,6 +560,63 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(await repository.findById('menu-subject'), isNull);
+  });
+
+
+  testWidgets('creating a medication subject selects type and synchronizes its title and name', (tester) async {
+    final repository = _MemoryTimelineRepository(<TimelineItem>[]);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(
+              repository: repository,
+              clock: () => DateTime(2026, 12, 12, 10),
+              idGenerator: () => 'new-medication-subject',
+            ),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => DateTime(2026, 12, 12, 10),
+              idGenerator: () => 'new-medication-follow-up',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tracked-subject-add')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('tracked-subject-create-type')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('یادآور دارو').last);
+    await tester.pumpAndSettle();
+
+    final title = find.byKey(const Key('tracked-subject-input'));
+    final name = find.byKey(const Key('tracked-subject-create-medication-name'));
+    expect(find.byKey(const Key('tracked-subject-create-medication-interval')), findsOneWidget);
+    await tester.enterText(title, 'داروی آزمایشی');
+    expect(tester.widget<TextField>(name).controller!.text, 'داروی آزمایشی');
+    await tester.enterText(name, 'نام ویرایش‌شده دارو');
+    expect(tester.widget<TextField>(title).controller!.text, 'نام ویرایش‌شده دارو');
+    await tester.enterText(find.byKey(const Key('tracked-subject-create-medication-amount')), '۲');
+    await tester.enterText(find.byKey(const Key('tracked-subject-create-medication-interval')), '۸');
+
+    await tester.tap(find.byKey(const Key('tracked-subject-save')));
+    await tester.pumpAndSettle();
+
+    expect(repository.items, hasLength(1));
+    expect(repository.items.single.text, 'نام ویرایش‌شده دارو');
+    expect(repository.items.single.rootSubjectType, TrackedSubjectType.medicationReminder);
+    expect(repository.items.single.medicationName, 'نام ویرایش‌شده دارو');
+    expect(repository.items.single.medicationAmount, 2);
+    expect(repository.items.single.medicationUnit, 'قرص');
+    expect(repository.items.single.medicationInterval, const Duration(hours: 8));
+    expect(tester.takeException(), isNull);
   });
 
 }

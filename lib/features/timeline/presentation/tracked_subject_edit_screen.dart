@@ -53,6 +53,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
   late int? _medicationIntervalHours;
   late List<int> _medicationDailyTimesMinutes;
   bool _saving = false;
+  bool _syncingMedicationNames = false;
 
   static const _medicationUnits = <String>[
     'عدد', 'قرص', 'میلی‌لیتر', 'قاشق غذاخوری', 'قاشق چای‌خوری',
@@ -78,6 +79,8 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     _subjectType = widget.subject.rootSubjectType ?? TrackedSubjectType.followUp;
     _occurredAt = widget.subject.occurredAt;
     _medicationNameController = TextEditingController(text: widget.subject.medicationName ?? '');
+    _titleController.addListener(_syncMedicationNameFromTitle);
+    _medicationNameController.addListener(_syncTitleFromMedicationName);
     _medicationAmountController = TextEditingController(text: widget.subject.medicationAmount?.toString() ?? '');
     final storedUnit = widget.subject.medicationUnit ?? '';
     _useCustomMedicationUnit = storedUnit.isNotEmpty && !_medicationUnits.contains(storedUnit);
@@ -90,8 +93,50 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     _medicationDailyTimesMinutes = List<int>.of(widget.subject.medicationDailyTimesMinutes)..sort();
   }
 
+  void _syncMedicationNameFromTitle() {
+    if (_subjectType != TrackedSubjectType.medicationReminder ||
+        _syncingMedicationNames) return;
+    _syncingMedicationNames = true;
+    _medicationNameController.value = _medicationNameController.value.copyWith(
+      text: _titleController.text,
+      selection: TextSelection.collapsed(offset: _titleController.text.length),
+      composing: TextRange.empty,
+    );
+    _syncingMedicationNames = false;
+  }
+
+  void _syncTitleFromMedicationName() {
+    if (_subjectType != TrackedSubjectType.medicationReminder ||
+        _syncingMedicationNames) return;
+    _syncingMedicationNames = true;
+    _titleController.value = _titleController.value.copyWith(
+      text: _medicationNameController.text,
+      selection: TextSelection.collapsed(offset: _medicationNameController.text.length),
+      composing: TextRange.empty,
+    );
+    _syncingMedicationNames = false;
+  }
+
+  void _selectSubjectType(TrackedSubjectType? value) {
+    if (value == null) return;
+    setState(() {
+      _subjectType = value;
+      if (value == TrackedSubjectType.medicationReminder) {
+        final title = _titleController.text.trim();
+        final medicationName = _medicationNameController.text.trim();
+        if (medicationName.isEmpty && title.isNotEmpty) {
+          _medicationNameController.text = title;
+        } else if (title.isEmpty && medicationName.isNotEmpty) {
+          _titleController.text = medicationName;
+        }
+      }
+    });
+  }
+
   @override
   void dispose() {
+    _titleController.removeListener(_syncMedicationNameFromTitle);
+    _medicationNameController.removeListener(_syncTitleFromMedicationName);
     _titleController.dispose();
     _descriptionController.dispose();
     _medicationNameController.dispose();
@@ -298,7 +343,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
               items: TrackedSubjectType.values.map((type) => DropdownMenuItem<TrackedSubjectType>(
                 value: type, child: Text(_subjectTypeLabel(type)),
               )).toList(growable: false),
-              onChanged: (value) { if (value != null) setState(() => _subjectType = value); },
+              onChanged: _selectSubjectType,
             ),
             if (_subjectType == TrackedSubjectType.medicationReminder) ...[
               const SizedBox(height: 16),
