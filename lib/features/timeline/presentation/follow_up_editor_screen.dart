@@ -347,18 +347,19 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       children: [
-            TextField(
-              key: const Key('follow-up-title-input'),
-              controller: _titleController,
-              autofocus: !_isEditing,
-              minLines: 1,
-              maxLines: 3,
-              decoration: InputDecoration(
-                labelText: '$_entryTextLabel (اختیاری)',
-                hintText: 'شرح یا جزئیات را بنویسید…',
-                border: const OutlineInputBorder(),
+            if (!widget.medicationConsumptionConfirmation)
+              TextField(
+                key: const Key('follow-up-title-input'),
+                controller: _titleController,
+                autofocus: !_isEditing,
+                minLines: 1,
+                maxLines: 3,
+                decoration: InputDecoration(
+                  labelText: '$_entryTextLabel (اختیاری)',
+                  hintText: 'شرح یا جزئیات را بنویسید…',
+                  border: const OutlineInputBorder(),
+                ),
               ),
-            ),
             if (_entryType == TimelineItemType.activity ||
                 _entryType == TimelineItemType.call ||
                 _entryType == TimelineItemType.event) ...[
