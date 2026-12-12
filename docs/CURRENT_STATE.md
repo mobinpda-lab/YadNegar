@@ -1779,3 +1779,13 @@ Execution/visual acceptance: https://github.com/mobinpda-lab/YadNegar/issues/723
 - PR #339 remains OPEN / DRAFT / UNMERGED / hold. No merge, tag, signing or release.
 
 - Added a structural order assertion to the real file-backed Global Timeline vertical-slice test: parent subject, elapsed-since, date and time capsule must remain in D-038 order after entry text. This supplements the D-038 Home/detail metadata-placement regression test; both await exact-head CI.
+
+
+## D-042 — owner-confirmed subject type dropdown (2026-12-12)
+
+- Owner approved retaining a standard, clear Dropdown for subject type in Full create and edit forms.
+- This explicitly supersedes only D-041's ListBox/RadioListTile presentation requirement. Keep all seven existing types and default to «پیگیری».
+- Selecting medication continues to reveal medication fields; changing type must not silently discard entered values. Preserve medication title/name synchronization.
+- Do not change YadNegar Simple. All other D-041 requirements remain binding: card actions, safe D-040 deletion reuse, tap/swipe preservation, canonical edit route, spacing parity and regression coverage.
+- Required next work: update/create/edit form widgets and tests to use the standard Dropdown; validate RTL/narrow layouts and type-switch value retention. Then run exact-HEAD CI, UI Evidence and Android Build.
+- Work only on canonical-development / PR #339. Keep OPEN / DRAFT / UNMERGED / orchestrator:hold; no merge, tag, public release or production signing.
