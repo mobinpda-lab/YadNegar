@@ -21,6 +21,7 @@ import 'package:yadnegar/features/timeline/presentation/tracked_subject_pdf_scop
 
 typedef TrackedSubjectDetailClock = DateTime Function();
 
+enum TrackedSubjectDetailInitialAction { edit, delete }
 
 class TrackedSubjectDetail extends StatefulWidget {
   const TrackedSubjectDetail({
@@ -34,6 +35,7 @@ class TrackedSubjectDetail extends StatefulWidget {
     this.reminderScheduler,
     this.recordMedicationConsumption,
     this.manageTaxonomy,
+    this.initialAction,
     this.clock = DateTime.now,
     this.dateTimeFormatter = const PersianDateTimeFormatter(),
     this.durationFormatter = const PersianDurationFormatter(),
@@ -48,6 +50,7 @@ class TrackedSubjectDetail extends StatefulWidget {
   final TimelineReminderScheduler? reminderScheduler;
   final RecordMedicationConsumption? recordMedicationConsumption;
   final ManageTaxonomy? manageTaxonomy;
+  final TrackedSubjectDetailInitialAction? initialAction;
   final TrackedSubjectDetailClock clock;
   final PersianDateTimeFormatter dateTimeFormatter;
   final PersianDurationFormatter durationFormatter;
@@ -71,7 +74,30 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   void initState() {
     super.initState();
     _subject = widget.subject;
-    _reload();
+    _reload().then((_) {
+      final action = widget.initialAction;
+      if (action == null || !mounted) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (action == TrackedSubjectDetailInitialAction.delete &&
+            _errorMessage != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('اطلاعات پیگیری‌ها بارگذاری نشد؛ برای جلوگیری از حذف ناقص، حذف انجام نشد.'),
+            ),
+          );
+          return;
+        }
+        switch (action) {
+          case TrackedSubjectDetailInitialAction.edit:
+            _editSubject();
+            break;
+          case TrackedSubjectDetailInitialAction.delete:
+            _deleteSubject();
+            break;
+        }
+      });
+    });
     _reloadCategory();
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
+import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
 import 'package:yadnegar/features/timeline/application/load_tracked_subjects.dart';
@@ -497,6 +498,67 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-follow-root')), findsNothing);
     expect(find.text('یادداشت داخل پیگیری'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+  testWidgets('D-041 exposes card actions and reuses confirmed subject deletion', (tester) async {
+    final now = DateTime(2026, 12, 12, 10);
+    final subject = TimelineItem(
+      id: 'menu-subject',
+      type: TimelineItemType.note,
+      subjectType: TrackedSubjectType.followUp,
+      text: 'موضوع قابل حذف',
+      createdAt: now,
+    );
+    final repository = _MemoryTimelineRepository([subject]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'unused-root',
+            ),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'unused-entry',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            deleteTimelineItem: DeleteTimelineItem(repository: repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tracked-subject-menu-subject')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('tracked-subject-actions-menu-subject')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-action-edit')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-action-delete')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('tracked-subject-action-delete')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-delete-warning')), findsOneWidget);
+    expect(await repository.findById('menu-subject'), isNotNull);
+
+    await tester.tap(find.text('انصراف').last);
+    await tester.pumpAndSettle();
+    expect(await repository.findById('menu-subject'), isNotNull);
+
+    await tester.tap(find.byKey(const Key('tracked-subject-actions-menu-subject')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tracked-subject-action-delete')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tracked-subject-delete-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(await repository.findById('menu-subject'), isNull);
   });
 
 }

@@ -425,7 +425,10 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     );
   }
 
-  Future<void> _openSubject(TimelineItem subject) async {
+  Future<void> _openSubject(
+    TimelineItem subject, {
+    TrackedSubjectDetailInitialAction? initialAction,
+  }) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (context) => TrackedSubjectDetail(
@@ -438,6 +441,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           reminderScheduler: widget.reminderScheduler,
           recordMedicationConsumption: widget.recordMedicationConsumption,
           manageTaxonomy: widget.manageTaxonomy,
+          initialAction: initialAction,
           clock: widget.clock,
           dateTimeFormatter: widget.dateTimeFormatter,
           durationFormatter: widget.durationFormatter,
@@ -1188,9 +1192,24 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                 ],
               ),
       ),
-      trailing: Icon(
-        Icons.chevron_left_rounded,
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      trailing: PopupMenuButton<TrackedSubjectDetailInitialAction>(
+        key: Key('tracked-subject-actions-${subject.id}'),
+        tooltip: 'عملیات موضوع',
+        icon: const Icon(Icons.more_vert),
+        onSelected: (action) =>
+            _openSubject(subject, initialAction: action),
+        itemBuilder: (context) => [
+          const PopupMenuItem<TrackedSubjectDetailInitialAction>(
+            key: Key('tracked-subject-action-edit'),
+            value: TrackedSubjectDetailInitialAction.edit,
+            child: Text('ویرایش'),
+          ),
+          const PopupMenuItem<TrackedSubjectDetailInitialAction>(
+            key: Key('tracked-subject-action-delete'),
+            value: TrackedSubjectDetailInitialAction.delete,
+            child: Text('حذف'),
+          ),
+        ],
       ),
     );
   }
