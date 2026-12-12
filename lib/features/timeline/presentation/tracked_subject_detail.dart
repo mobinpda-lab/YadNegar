@@ -550,6 +550,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       builder: (dialogContext) => AlertDialog(
         title: const Text('حذف کامل موضوع؟'),
         content: Text(
+          key: const Key('tracked-subject-delete-warning'),
           'موضوع «${_subject.text}» و تمام ${_followUps.length} پیگیری وابسته'
           ' و ${medicationHistoryCount} سابقه مصرف دارو برای همیشه حذف می‌شوند.'
           '\nاین عملیات قابل بازگردانی نیست.',
