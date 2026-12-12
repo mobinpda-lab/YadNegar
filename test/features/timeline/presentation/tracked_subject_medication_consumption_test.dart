@@ -249,6 +249,23 @@ void main() {
     expect(tester.widget<FloatingActionButton>(medicationAction).onPressed, isNotNull);
     final historyEntry = find.byKey(const Key('tracked-subject-medication-history-dose-1'));
     expect(historyEntry, findsOneWidget);
+    expect(find.text('سوابق مصرف'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('follow-up-med-1')),
+        matching: historyEntry,
+      ),
+      findsOneWidget,
+      reason: 'Medication history belongs inside the medication row in this subject timeline.',
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('tracked-subject-medication-summary')),
+        matching: historyEntry,
+      ),
+      findsNothing,
+      reason: 'Medication history must not be repeated in the medication summary.',
+    );
 
     // Exercise scheduler failure in a fresh detail screen. Reusing the prior
     // lazy ListView after the success/reload path made the failure assertion
