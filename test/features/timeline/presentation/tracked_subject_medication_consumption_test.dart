@@ -93,6 +93,7 @@ class _FakeMedicationRecorder extends RecordMedicationConsumption {
 
   final TimelineItem result;
   TimelineItem? receivedReminder;
+  DateTime? receivedActualTakenAt;
   Completer<TimelineItem>? pendingResult;
   int callCount = 0;
 
@@ -103,6 +104,7 @@ class _FakeMedicationRecorder extends RecordMedicationConsumption {
   }) async {
     callCount++;
     receivedReminder = reminder;
+    receivedActualTakenAt = actualTakenAt;
     final pending = pendingResult;
     if (pending != null) {
       final value = await pending.future;
@@ -350,6 +352,155 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  testWidgets(
+    'medication confirmation passes the date and time selected in Persian pickers to the recorder',
+    (tester) async {
+      final plannedAt = DateTime(2026, 9, 27, 8);
+      final initialActualAt = DateTime(2026, 9, 27, 9, 17);
+      final selectedActualAt = DateTime(2026, 9, 30, 10, 42);
+      final nextDueAt = selectedActualAt.add(const Duration(hours: 8));
+      final subject = TimelineItem(
+        id: 'edited-dose-subject',
+        type: TimelineItemType.activity,
+        text: 'داروی نمونه',
+        createdAt: plannedAt,
+        subjectType: TrackedSubjectType.medicationReminder,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'نمونه',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        medicationInterval: const Duration(hours: 8),
+        medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+      );
+      final reminder = TimelineItem(
+        id: 'edited-dose-reminder',
+        parentId: subject.id,
+        type: TimelineItemType.activity,
+        text: 'نوبت مصرف',
+        createdAt: plannedAt,
+        reminderAt: plannedAt,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'نمونه',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        medicationInterval: const Duration(hours: 8),
+        medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+        scheduledAt: plannedAt,
+      );
+      final recorded = TimelineItem(
+        id: reminder.id,
+        parentId: reminder.parentId,
+        type: reminder.type,
+        text: reminder.text,
+        createdAt: reminder.createdAt,
+        reminderAt: nextDueAt,
+        reminderKind: reminder.reminderKind,
+        medicationName: reminder.medicationName,
+        medicationAmount: reminder.medicationAmount,
+        medicationUnit: reminder.medicationUnit,
+        medicationInterval: reminder.medicationInterval,
+        medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+        scheduledAt: nextDueAt,
+        actualTakenAt: selectedActualAt,
+        medicationConsumptionHistory: <MedicationConsumptionRecord>[
+          MedicationConsumptionRecord(
+            id: 'edited-dose-event',
+            scheduledAt: plannedAt,
+            actualTakenAt: selectedActualAt,
+            medicationName: 'نمونه',
+            medicationAmount: 1,
+            medicationUnit: 'قرص',
+          ),
+        ],
+      );
+      final repository = _MemoryTimelineRepository([subject, reminder]);
+      final recorder = _FakeMedicationRecorder(recorded, repository);
+      final scheduler = _FakeReminderScheduler();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: TrackedSubjectDetail(
+              subject: subject,
+              loadFollowUps: LoadTimelineFollowUps(repository: repository),
+              addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => initialActualAt,
+                idGenerator: () => 'unused-edited-dose',
+              ),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              reminderScheduler: scheduler,
+              recordMedicationConsumption: recorder,
+              clock: () => initialActualAt,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final action = find.byKey(const Key('tracked-subject-add-follow-up'));
+      expect(action, findsOneWidget);
+      await tester.ensureVisible(action);
+      await tester.tap(action);
+      await tester.pumpAndSettle();
+
+      expect(find.text('ثبت مصرف دارو'), findsOneWidget);
+      expect(recorder.callCount, 0);
+      expect((await repository.findById(reminder.id))?.actualTakenAt, isNull);
+
+      final dateField = find.byKey(const Key('follow-up-date-field'));
+      await tester.ensureVisible(dateField);
+      await tester.tap(dateField);
+      await tester.pumpAndSettle();
+      final selectedDay = find.byKey(const ValueKey('jalali-day-8'));
+      expect(selectedDay, findsOneWidget);
+      await tester.tap(selectedDay);
+      await tester.tap(find.byKey(const ValueKey('jalali-date-confirm')));
+      await tester.pumpAndSettle();
+
+      final timeField = find.byKey(const Key('follow-up-time-field'));
+      await tester.ensureVisible(timeField);
+      await tester.tap(timeField);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('universal-time-manual-toggle')));
+      await tester.pumpAndSettle();
+      final manualTime = find.byKey(const ValueKey('universal-time-manual-input'));
+      await tester.enterText(manualTime, '10:42');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('universal-time-save')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('ثبت مصرف دارو'), findsOneWidget);
+      expect(recorder.callCount, 0);
+      await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
+      await tester.pumpAndSettle();
+
+      expect(recorder.callCount, 1);
+      expect(recorder.receivedReminder?.id, reminder.id);
+      expect(recorder.receivedActualTakenAt, selectedActualAt);
+      expect(recorder.receivedReminder?.scheduledAt, plannedAt);
+      expect(recorder.receivedReminder?.reminderAt, plannedAt);
+
+      final persisted = await repository.findById(reminder.id);
+      expect(persisted?.actualTakenAt, selectedActualAt);
+      expect(persisted?.medicationConsumptionHistory, hasLength(1));
+      expect(
+        persisted?.medicationConsumptionHistory.single.scheduledAt,
+        plannedAt,
+      );
+      expect(
+        persisted?.medicationConsumptionHistory.single.actualTakenAt,
+        selectedActualAt,
+      );
+      expect(persisted?.scheduledAt, nextDueAt);
+      expect(persisted?.reminderAt, nextDueAt);
+      expect(scheduler.scheduledItem?.id, reminder.id);
+      expect(scheduler.scheduledItem?.reminderAt, nextDueAt);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('consumption action records the result and reschedules the same reminder', (
     tester,
