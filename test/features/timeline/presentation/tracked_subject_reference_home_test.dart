@@ -429,7 +429,7 @@ void main() {
     expect(find.byType(AlertDialog), findsOneWidget);
     expect(find.text('موضوع جدید'), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-input')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-create-type-list')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-create-type')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-create-medication-name')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-category-field')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-reminder-input')), findsNothing);
@@ -592,10 +592,11 @@ void main() {
     await tester.pumpAndSettle();
 
     final medicationType = find.byKey(
-      const Key('tracked-subject-create-type-medicationReminder'),
+      const Key('tracked-subject-create-type'),
     );
-    await tester.ensureVisible(medicationType);
     await tester.tap(medicationType);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('یادآور دارو').last);
     await tester.pumpAndSettle();
 
     final title = find.byKey(const Key('tracked-subject-input'));
