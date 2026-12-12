@@ -1419,7 +1419,9 @@ class _TrackedSubjectCreateDialogState
 
   void _syncMedicationNameFromTitle() {
     if (_subjectType != TrackedSubjectType.medicationReminder ||
-        _syncingNames) return;
+        _syncingNames) {
+      return;
+    }
     _syncingNames = true;
     _medicationNameController.value = _medicationNameController.value.copyWith(
       text: _titleController.text,
@@ -1431,7 +1433,9 @@ class _TrackedSubjectCreateDialogState
 
   void _syncTitleFromMedicationName() {
     if (_subjectType != TrackedSubjectType.medicationReminder ||
-        _syncingNames) return;
+        _syncingNames) {
+      return;
+    }
     _syncingNames = true;
     _titleController.value = _titleController.value.copyWith(
       text: _medicationNameController.text,
@@ -1459,9 +1463,9 @@ class _TrackedSubjectCreateDialogState
       if (value == TrackedSubjectType.medicationReminder) {
         final title = _titleController.text.trim();
         final medicationName = _medicationNameController.text.trim();
-        if (medicationName.isEmpty && title.isNotEmpty) {
+        if (title.isNotEmpty) {
           _medicationNameController.text = title;
-        } else if (title.isEmpty && medicationName.isNotEmpty) {
+        } else if (medicationName.isNotEmpty) {
           _titleController.text = medicationName;
         }
       }
