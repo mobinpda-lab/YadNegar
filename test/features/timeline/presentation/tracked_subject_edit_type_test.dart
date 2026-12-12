@@ -78,7 +78,11 @@ void main() {
     final typeDropdown = find.byKey(
       const Key('tracked-subject-edit-type'),
     );
-    await tester.ensureVisible(typeDropdown);
+    await tester.scrollUntilVisible(
+      typeDropdown,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(typeDropdown);
     await tester.pumpAndSettle();
