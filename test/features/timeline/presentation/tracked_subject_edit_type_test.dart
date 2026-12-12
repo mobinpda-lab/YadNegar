@@ -74,8 +74,15 @@ void main() {
     final typeDropdown = find.byKey(
       const Key('tracked-subject-edit-type'),
     );
-    await tester.ensureVisible(typeDropdown);
+    // The ListView lazily builds off-screen children. After editing the
+    // custom unit field, return to the top so the type dropdown is mounted
+    // before tapping it.
+    await tester.drag(
+      find.byKey(const Key('tracked-subject-edit-scroll')),
+      const Offset(0, 1200),
+    );
     await tester.pumpAndSettle();
+    expect(typeDropdown, findsOneWidget);
     await tester.tap(typeDropdown);
     await tester.pumpAndSettle();
     await tester.tap(find.text('یادداشت').last);
