@@ -66,7 +66,7 @@ void main() {
     await tester.scrollUntilVisible(
       medicationUnit,
       240,
-      scrollable: find.byKey(const Key('tracked-subject-edit-scroll')),
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
     await tester.tap(medicationUnit);
@@ -74,6 +74,34 @@ void main() {
     await tester.tap(find.text('واحد دیگر / ورود دستی').last);
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('tracked-subject-edit-medication-custom-unit')), 'قطره');
+
+    final typeDropdown = find.byKey(
+      const Key('tracked-subject-edit-type'),
+    );
+    await tester.ensureVisible(typeDropdown);
+    await tester.pumpAndSettle();
+    await tester.tap(typeDropdown);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('یادداشت').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-edit-medication')), findsNothing);
+
+    await tester.tap(typeDropdown);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('یادآور دارو').last);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextField>(
+        find.byKey(const Key('tracked-subject-edit-medication-name')),
+      ).controller!.text,
+      'داروی نمونه',
+    );
+    expect(
+      tester.widget<TextField>(
+        find.byKey(const Key('tracked-subject-edit-medication-custom-unit')),
+      ).controller!.text,
+      'قطره',
+    );
 
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
@@ -134,7 +162,7 @@ void main() {
     await tester.scrollUntilVisible(
       reminderSection,
       240,
-      scrollable: find.byKey(const Key('tracked-subject-edit-scroll')),
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
     expect(reminderSection, findsOneWidget);
@@ -172,7 +200,7 @@ void main() {
     await tester.scrollUntilVisible(
       scheduleMode,
       240,
-      scrollable: find.byKey(const Key('tracked-subject-edit-scroll')),
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
     await tester.tap(scheduleMode);
@@ -217,7 +245,7 @@ void main() {
     await tester.scrollUntilVisible(
       medicationUnit,
       240,
-      scrollable: find.byKey(const Key('tracked-subject-edit-scroll')),
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
     await tester.tap(medicationUnit);
@@ -269,7 +297,7 @@ void main() {
     await tester.scrollUntilVisible(
       medicationUnit,
       240,
-      scrollable: find.byKey(const Key('tracked-subject-edit-scroll')),
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
     await tester.tap(medicationUnit);

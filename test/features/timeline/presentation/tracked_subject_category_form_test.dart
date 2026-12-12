@@ -353,7 +353,7 @@ void main() {
     await tester.scrollUntilVisible(
       categoryDropdown,
       240,
-      scrollable: find.byKey(const Key('tracked-subject-edit-scroll')),
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
     await tester.tap(categoryDropdown);
@@ -410,7 +410,7 @@ void main() {
     await tester.scrollUntilVisible(
       tagsField,
       240,
-      scrollable: find.byKey(const Key('tracked-subject-edit-scroll')),
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
     expect(tagsField, findsOneWidget);
@@ -418,7 +418,7 @@ void main() {
     await tester.scrollUntilVisible(
       tagChip,
       160,
-      scrollable: find.byKey(const Key('tracked-subject-edit-scroll')),
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
     expect(tagChip, findsOneWidget);

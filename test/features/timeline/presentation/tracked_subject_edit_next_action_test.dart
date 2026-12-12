@@ -36,7 +36,7 @@ void main() {
     await tester.scrollUntilVisible(
       clearNextAction,
       200,
-      scrollable: find.byKey(const Key('tracked-subject-edit-scroll')),
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
     await tester.tap(clearNextAction);

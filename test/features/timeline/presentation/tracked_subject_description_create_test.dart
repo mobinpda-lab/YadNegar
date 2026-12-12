@@ -104,11 +104,14 @@ void main() {
 
     await tester.tap(find.byKey(const Key('tracked-subject-add')));
     await tester.pumpAndSettle();
-    final medicationType = find.byKey(
-      const Key('tracked-subject-create-type-medicationReminder'),
+    final typeDropdown = find.byKey(
+      const Key('tracked-subject-create-type'),
     );
-    await tester.ensureVisible(medicationType);
-    await tester.tap(medicationType);
+    await tester.ensureVisible(typeDropdown);
+    await tester.pumpAndSettle();
+    await tester.tap(typeDropdown);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('یادآور دارو').last);
     await tester.pumpAndSettle();
 
     final titleField = find.byKey(const Key('tracked-subject-input'));
@@ -127,6 +130,24 @@ void main() {
     await tester.enterText(medicationNameField, 'نام نهایی دارو');
     await tester.pump();
     expect(tester.widget<TextField>(titleField).controller!.text, 'نام نهایی دارو');
+
+    await tester.ensureVisible(typeDropdown);
+    await tester.pumpAndSettle();
+    await tester.tap(typeDropdown);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('یادداشت').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-create-medication-name')), findsNothing);
+
+    await tester.tap(typeDropdown);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('یادآور دارو').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(medicationNameField);
+    expect(
+      tester.widget<TextField>(medicationNameField).controller!.text,
+      'نام نهایی دارو',
+    );
 
     final amountField = find.byKey(
       const Key('tracked-subject-create-medication-amount'),

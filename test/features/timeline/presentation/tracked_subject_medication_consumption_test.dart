@@ -690,7 +690,7 @@ void main() {
     await tester.scrollUntilVisible(
       reminderPick,
       240,
-      scrollable: find.byKey(const Key('tracked-subject-edit-scroll')),
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
     expect(reminderPick, findsOneWidget);
