@@ -309,3 +309,34 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - تصمیم presentation-only است؛ داده‌ها، برنامه دارو، reminderAt، scheduledAt و actualTakenAt حذف یا بازنویسی نشوند. زمان نامعتبر/ساختگی نمایش داده نشود.
 - پذیرش لازم: آزمون عدم نمایش ردیف‌های خالی، نمایش تاریخ/ساعت شمسی، مدت باقی‌مانده و گذشته، موضوع دارویی بدون ردیف اقدام بعدی، استقلال یادآور از نوبت مصرف، RTL/عرض کم/Light/Dark و عدم تغییر Simple.
 - سند تصمیمات در D-045 به‌روزرسانی شد. Commit مستندات: aaabb670cebb9f2540e93842dd296c99141f0052. این commit به‌تنهایی به معنی پیاده‌سازی یا عبور آزمون‌ها نیست.
+
+
+## نقطه تحویل زنده — ادامه گفتگو — 2026-12-12 / 21 آذر 1405
+
+**مخزن:** `mobinpda-lab/YadNegar`  
+**شاخه:** `canonical-development`  
+**PR رسمی:** [#339](https://github.com/mobinpda-lab/YadNegar/pull/339) — OPEN / DRAFT / UNMERGED / `orchestrator:hold`  
+**آخرین SHA بررسی‌شده:** `343defeaddae83df3e12a6d6437ee743ae70d12b`
+
+### نتیجه واقعی آخرین Workflowها روی همین SHA
+- CI: run `49013518253` — SUCCESS؛ Analyze پاک؛ 389 تست Full و 38 تست Simple موفق.
+- UI Evidence: run `49013518270` — SUCCESS؛ 22 تست موفق؛ artifact تصویری `16633207617` (700,172 bytes).
+- Android Build: run `49013518267` — SUCCESS؛ شش job موفق: `simple-apk`, `android-build`, `android-smoke-recovery`, `release-readiness`, `release-draft`, `release-approval`.
+- artifactهای قابل بررسی: debug APKها `16633718055`؛ Android release candidates `16633951801`؛ smoke/recovery evidence `16633792374`؛ release readiness `16634575202`. لینک Artifactها در صفحه Workflow اندروید: https://github.com/mobinpda-lab/YadNegar/actions/runs/49013518267
+- این‌ها موفقیت CI و candidate هستند؛ تست گوشی واقعی، امضای production، انتشار عمومی یا پذیرش نهایی مالک را اثبات نمی‌کنند.
+
+### قواعد قطعی که نباید فراموش شوند
+1. D-043/D-044: سابقه مصرف فقط در خط زمانی موضوع دارویی و پنجره مصرف دارو/مصرف کردم؛ در بخش «اطلاعات دارو» صفحه جزئیات، «آخرین مصرف» و «از آخرین مصرف» نمایش داده نشوند. داده‌های تاریخچه حفظ شوند.
+2. D-044: کارت «مصرف بعدی» طبق برنامه و آخرین مصرف واقعی؛ زمان ساختگی ممنوع؛ زمان‌های `scheduledAt`, `actualTakenAt`, `reminderAt` مستقل بمانند؛ Primary Blue سراسری `#4169A1`.
+3. D-045: ردیف یادآور فقط با یادآور واقعی؛ اقدام بعدی فقط وقتی تعریف شده؛ موضوع دارویی ردیف اقدام بعدی عمومی ندارد و از کارت مصرف بعدی استفاده می‌کند؛ یادآور واقعی دارو همچنان مستقل است؛ تاریخ شمسی/ساعت ۲۴ساعته و مدت نسبی آینده/گذشته.
+4. آزمون‌های منسوخ که انتظار نمایش `tracked-subject-medication-last-taken` یا `tracked-subject-medication-elapsed` در خلاصه جزئیات دارند نباید UI حذف‌شده را برگردانند؛ انتظار صحیح، عدم نمایش آن‌هاست. این اصلاح آزمون به معنی حذف داده‌های مصرف نیست.
+5. کد فعلی `tracked_subject_detail.dart` در SHA بررسی‌شده، اقدام بعدی را فقط برای غیر دارو و با `nextActionAt != null` نمایش می‌دهد؛ یادآور را با `reminderAt != null` محدود می‌کند؛ کادر مصرف بعدی مستقل است. با این حال، سناریوهای کامل D-045 و تأیید بصری/گوشی واقعی هنوز باید جداگانه بررسی شوند.
+6. نسخه Simple از نظر رفتار/داده خارج از محدوده است؛ فقط Theme مشترک طبق D-044 تغییر می‌کند. هیچ داده‌ای پاک نشود و هیچ store/repository/scheduler موازی ساخته نشود.
+
+### Merge / Release Gate
+- مجوز قبلی کاربر برای merge ثبت است، اما PR فعلاً hold می‌ماند: حفاظت شاخه و Required Checks باید با دسترسی مدیریتی بررسی/فعال شوند؛ تست فیزیکی و اعلان واقعی، Backup/Restore و گیت امضای تولیدی هنوز مستقل‌اند.
+- خواندن branch protection در این نشست با 403 رد شد؛ به هیچ‌وجه ادعا نکن شاخه اکنون محافظت‌شده یا محافظت‌نشده است، مگر بررسی تازه و مجاز انجام شود.
+- هیچ merge، tag، production signing یا انتشار عمومی در این مرحله انجام نشده است. در صورت نبود دسترسی مدیریتی، مانع را شفاف گزارش کن و از دورزدن protection خودداری کن.
+- قبل از هر ادامه، HEAD زنده، PR #339، labels و Workflowهای دقیق همان SHA را دوباره بخوان. SHA بالا فقط checkpoint این نشست است، نه مقدار ثابت آینده.
+
+**عبارت ادامه:** «ادامه یادنگار کامل»
