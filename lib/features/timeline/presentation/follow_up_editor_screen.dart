@@ -20,6 +20,7 @@ class FollowUpEditorScreen extends StatefulWidget {
     this.initialReminderKind = TimelineReminderKind.standard,
     this.initialReminderAt,
     this.initialScheduledAt,
+    this.medicationConsumptionConfirmation = false,
     this.embeddedInSheet = false,
     this.clock = DateTime.now,
     this.dateTimeFormatter = const PersianDateTimeFormatter(),
@@ -31,6 +32,7 @@ class FollowUpEditorScreen extends StatefulWidget {
   final TimelineReminderKind initialReminderKind;
   final DateTime? initialReminderAt;
   final DateTime? initialScheduledAt;
+  final bool medicationConsumptionConfirmation;
   final bool embeddedInSheet;
   final AddTimelineFollowUp addFollowUp;
   final EditTimelineItem editTimelineItem;
@@ -86,16 +88,18 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       };
 
   String get _occurredDateLabel => switch (_entryType) {
-        TimelineItemType.activity =>
-          _reminderKind == TimelineReminderKind.standard ? 'تاریخ پیگیری' : 'تاریخ ثبت',
+        TimelineItemType.activity => widget.medicationConsumptionConfirmation
+            ? 'تاریخ مصرف'
+            : _reminderKind == TimelineReminderKind.standard ? 'تاریخ پیگیری' : 'تاریخ ثبت',
         TimelineItemType.event => 'تاریخ رویداد',
         TimelineItemType.call => 'تاریخ تماس',
         TimelineItemType.note || TimelineItemType.idea => 'تاریخ ثبت',
       };
 
   String get _occurredTimeLabel => switch (_entryType) {
-        TimelineItemType.activity =>
-          _reminderKind == TimelineReminderKind.standard ? 'ساعت پیگیری' : 'ساعت ثبت',
+        TimelineItemType.activity => widget.medicationConsumptionConfirmation
+            ? 'ساعت مصرف'
+            : _reminderKind == TimelineReminderKind.standard ? 'ساعت پیگیری' : 'ساعت ثبت',
         TimelineItemType.event => 'ساعت رویداد',
         TimelineItemType.call => 'ساعت تماس',
         TimelineItemType.note || TimelineItemType.idea => 'ساعت ثبت',
@@ -105,9 +109,11 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   void initState() {
     super.initState();
     _titleController = TextEditingController(text: widget.existing?.text ?? '');
-    _selectedDateTime = widget.existing == null
+    _selectedDateTime = widget.medicationConsumptionConfirmation
         ? widget.clock()
-        : widget.existing!.occurredAt;
+        : widget.existing == null
+            ? widget.clock()
+            : widget.existing!.occurredAt;
     _reminderAt = widget.existing?.reminderAt ?? widget.initialReminderAt;
     _reminderRecurrence =
         widget.existing?.reminderRecurrence ?? TimelineReminderRecurrence.none;
@@ -221,6 +227,43 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     if (_saving) return;
     setState(() => _saving = true);
     try {
+      if (widget.medicationConsumptionConfirmation) {
+        final source = widget.existing;
+        if (source == null || !source.isMedicationConsumptionReminder) {
+          throw StateError('Medication confirmation requires an existing medication reminder.');
+        }
+        // Return a draft only. The repository is untouched until the recorder
+        // appends the consumption event after the user confirms this sheet.
+        final draft = TimelineItem(
+          id: source.id,
+          type: source.type,
+          text: source.text,
+          createdAt: source.createdAt,
+          description: source.description,
+          subjectType: source.subjectType,
+          projectId: source.projectId,
+          categoryId: source.categoryId,
+          tagIds: source.tagIds,
+          nextActionAt: source.nextActionAt,
+          parentId: source.parentId,
+          occurredAt: _selectedDateTime,
+          reminderAt: source.reminderAt,
+          reminderRecurrence: source.reminderRecurrence,
+          reminderKind: source.reminderKind,
+          followUpStatus: source.followUpStatus,
+          medicationName: source.medicationName,
+          medicationAmount: source.medicationAmount,
+          medicationUnit: source.medicationUnit,
+          medicationInterval: source.medicationInterval,
+          medicationScheduleMode: source.medicationScheduleMode,
+          medicationDailyTimesMinutes: source.medicationDailyTimesMinutes,
+          scheduledAt: source.scheduledAt,
+          actualTakenAt: source.actualTakenAt,
+          medicationConsumptionHistory: source.medicationConsumptionHistory,
+        );
+        if (mounted) Navigator.of(context).pop(draft);
+        return;
+      }
       final rawTitle = _titleController.text;
       final TimelineItem saved;
       if (_isEditing) {
@@ -531,7 +574,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _isEditing ? 'ویرایش $_entryLabel' : 'ثبت $_entryLabel',
+                  widget.medicationConsumptionConfirmation
+                      ? 'ثبت مصرف دارو'
+                      : _isEditing ? 'ویرایش $_entryLabel' : 'ثبت $_entryLabel',
                   style: theme.textTheme.titleLarge,
                 ),
                 const SizedBox(height: 4),
@@ -571,7 +616,11 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(_isEditing ? 'ویرایش $_entryLabel' : 'ثبت $_entryLabel')),
+      appBar: AppBar(
+        title: Text(widget.medicationConsumptionConfirmation
+            ? 'ثبت مصرف دارو'
+            : _isEditing ? 'ویرایش $_entryLabel' : 'ثبت $_entryLabel'),
+      ),
       body: SafeArea(
         child: Column(
           children: [
