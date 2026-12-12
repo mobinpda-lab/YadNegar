@@ -696,7 +696,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(clearReminder);
     await tester.pumpAndSettle();
-    expect(find.byKey(clearReminder.evaluate().isEmpty ? const Key('missing') : const Key('tracked-subject-edit-reminder-clear')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-edit-reminder-clear')), findsNothing);
     await tester.pumpAndSettle();
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
