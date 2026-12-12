@@ -235,7 +235,7 @@ void main() {
     await tester.drag(swipe, const Offset(-320, 0));
     await tester.pumpAndSettle();
 
-    expect(find.text('ثبت مصرف دارو'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-editor-title')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);
     expect(
       (await repository.findById('med-entry'))?.actualTakenAt,
@@ -251,7 +251,7 @@ void main() {
 
     await tester.drag(swipe, const Offset(-320, 0));
     await tester.pumpAndSettle();
-    expect(find.text('ثبت مصرف دارو'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-editor-title')), findsOneWidget);
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
     await tester.pumpAndSettle();
 
