@@ -594,6 +594,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       Navigator.of(sheetContext).pop();
                       if (mounted) {
                         setState(() {
+                          _selectedSubjectType = null;
                           _selectedNextActionBucket = null;
                           _selectedProjectId = null;
                           _selectedCategoryId = null;
