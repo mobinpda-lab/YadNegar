@@ -447,7 +447,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             reminderKind: TimelineReminderKind.medicationConsumption,
             medicationName: updated.medicationName,
             medicationAmount: updated.medicationAmount,
-            medicationUnit: updated.medicationUnit,            medicationInterval: updated.medicationInterval,            scheduledAt: nextScheduledAt,
+            medicationUnit: updated.medicationUnit,
+            medicationInterval: updated.medicationInterval,
+            scheduledAt: nextScheduledAt,
             actualTakenAt: active.actualTakenAt,
             medicationScheduleMode: updatedMode,
             medicationDailyTimesMinutes:
@@ -856,8 +858,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final latestMedication = medicationEntries.isEmpty ? null : medicationEntries.first;
     final nextMedicationDueAt = latestMedication?.medicationNextDueAt ??
         activeMedicationReminder?.scheduledAt ??
-        _subject.medicationNextDueAt ??
-        _subject.medicationDueAfter(now);
+        _subject.medicationNextDueAt;
     return Scaffold(
       appBar: AppBar(
         title: Text(_subject.text, key: const Key('tracked-subject-detail-title')),
@@ -896,7 +897,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             child: Card(
               clipBehavior: Clip.antiAlias,
               child: Padding(
-                padding: const EdgeInsets.all(16),                child: Column(                  crossAxisAlignment: CrossAxisAlignment.start,
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('شرح کار', style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 4),

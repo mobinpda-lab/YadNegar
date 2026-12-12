@@ -182,6 +182,55 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('medication next dose stays hidden without a valid planned or actual dose time', (
+    tester,
+  ) async {
+    final now = DateTime(2026, 12, 12, 8);
+    final subject = TimelineItem(
+      id: 'medication-subject-without-dose-time',
+      type: TimelineItemType.activity,
+      text: 'داروی نمونه',
+      createdAt: now,
+      subjectType: TrackedSubjectType.medicationReminder,
+      medicationName: 'نمونه',
+      medicationInterval: const Duration(hours: 8),
+    );
+    final repository = _MemoryTimelineRepository([subject]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectDetail(
+            subject: subject,
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'unused',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const Key('tracked-subject-medication-summary')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('tracked-subject-medication-next-dose-card')),
+      findsNothing,
+    );
+    expect(find.text('مصرف بعدی'), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-reminder-value')), findsNothing);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('next action and reminder rows are conditional and countdown refreshes', (
     tester,
   ) async {
