@@ -211,11 +211,15 @@ void main() {
     await tester.pump();
     expect(find.text('در حال ثبت...'), findsOneWidget);
     expect(tester.widget<FloatingActionButton>(action).onPressed, isNull);
-    final medicationTile = find.descendant(
-      of: find.byKey(const Key('follow-up-med-1')),
-      matching: find.byType(ListTile),
+    // D-038 changed the follow-up row from ListTile to a Card/InkWell layout.
+    // Keep verifying that an in-flight medication record cannot be edited.
+    final medicationCard = find.byKey(const Key('follow-up-med-1'));
+    final medicationTapTarget = find.descendant(
+      of: medicationCard,
+      matching: find.byType(InkWell),
     );
-    expect(tester.widget<ListTile>(medicationTile).onTap, isNull);
+    expect(medicationTapTarget, findsOneWidget);
+    expect(tester.widget<InkWell>(medicationTapTarget).onTap, isNull);
     await tester.tap(action);
     expect(recorder.callCount, 1);
     recorder.pendingResult!.complete(updated);
