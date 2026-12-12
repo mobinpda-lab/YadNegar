@@ -47,9 +47,9 @@ void main() {
     final created = await repository.findById('new-root');
     expect(created, isNotNull);
     expect(created!.description, isNull);
-    final createdCard = find.byKey(const Key('tracked-subject-new-root'));
-    await tester.ensureVisible(createdCard);
-    await tester.tap(createdCard);
+    final createdTitle = find.text('پیگیری قرارداد');
+    await tester.ensureVisible(createdTitle);
+    await tester.tap(createdTitle);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
     await tester.tap(find.byKey(const Key('tracked-subject-edit')));

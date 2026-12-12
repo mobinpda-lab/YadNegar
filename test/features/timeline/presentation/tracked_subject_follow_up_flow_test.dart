@@ -136,7 +136,12 @@ void main() {
       find.byKey(const Key('follow-up-editor-subject')),
       findsOneWidget,
     );
-    expect(find.text(root.text), findsNWidgets(2));
+    expect(
+      tester.widget<Text>(
+        find.byKey(const Key('follow-up-editor-subject')),
+      ).data,
+      root.text,
+    );
     expect(
       find.descendant(
         of: find.byType(Dialog),

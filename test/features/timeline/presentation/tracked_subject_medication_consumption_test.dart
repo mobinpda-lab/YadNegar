@@ -689,9 +689,14 @@ void main() {
       find.byKey(const Key('tracked-subject-edit-medication-custom-unit')),
       'قطره',
     );
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
     final clearReminder = find.byKey(const Key('tracked-subject-edit-reminder-clear'));
     await tester.ensureVisible(clearReminder);
+    await tester.pumpAndSettle();
     await tester.tap(clearReminder);
+    await tester.pumpAndSettle();
+    expect(find.byKey(clearReminder.evaluate().isEmpty ? const Key('missing') : const Key('tracked-subject-edit-reminder-clear')), findsNothing);
     await tester.pumpAndSettle();
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
