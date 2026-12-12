@@ -827,13 +827,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         .toList()
       ..sort((left, right) => right.actualTakenAt!.compareTo(left.actualTakenAt!));
     final latestMedication = medicationEntries.isEmpty ? null : medicationEntries.first;
-    final medicationHistory = medicationReminderEntries
-        .expand((entry) => entry.medicationConsumptionHistory)
-        .toList()
-      ..sort(
-        (left, right) =>
-            right.actualTakenAt.compareTo(left.actualTakenAt),
-      );
     final nextMedicationDueAt = latestMedication?.medicationNextDueAt ??
         activeMedicationReminder?.scheduledAt ??
         _subject.medicationNextDueAt ??
@@ -932,18 +925,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                       color: Colors.green.shade700,
                                       fontWeight: FontWeight.w600,
                                     ),
-                              ),
-                            ],
-                            if (medicationHistory.isNotEmpty) ...[
-                              const SizedBox(height: 8),
-                              const Text('سوابق مصرف'),
-                              ...medicationHistory.map(
-                                (record) => Text(
-                                  '${record.scheduledAt == null ? 'برنامه: زمان ثبت نشده' : 'برنامه: ${widget.dateTimeFormatter.formatDateTime(record.scheduledAt!)}'} • مصرف واقعی: ${widget.dateTimeFormatter.formatDateTime(record.actualTakenAt)} • ${record.medicationAmount == null ? '' : '${record.medicationAmount} '}${record.medicationUnit ?? ''}',
-                                  key: Key(
-                                    'tracked-subject-medication-history-${record.id}',
-                                  ),
-                                ),
                               ),
                             ],
                           ],
@@ -1184,6 +1165,16 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                             'یادآور: ${widget.dateTimeFormatter.formatDateTime(reminderAt)} • ${_recurrenceLabel(followUp.reminderRecurrence)}',
                             key: Key('follow-up-reminder-${followUp.id}'),
                           ),
+                        if (followUp.medicationConsumptionHistory.isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          const Text('سوابق مصرف'),
+                          ...followUp.medicationConsumptionHistory.map(
+                            (record) => Text(
+                              '${record.scheduledAt == null ? 'برنامه: زمان ثبت نشده' : 'برنامه: ${widget.dateTimeFormatter.formatDateTime(record.scheduledAt!)}'} • مصرف واقعی: ${widget.dateTimeFormatter.formatDateTime(record.actualTakenAt)} • ${record.medicationAmount == null ? '' : '${record.medicationAmount} '}${record.medicationUnit ?? ''}',
+                              key: Key('tracked-subject-medication-history-${record.id}'),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
