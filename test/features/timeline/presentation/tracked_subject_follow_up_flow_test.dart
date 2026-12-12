@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
+import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
 import 'package:yadnegar/features/timeline/application/load_tracked_subjects.dart';
@@ -16,9 +17,21 @@ class _MemoryTimelineRepository implements TimelineRepository {
 
   @override
   Future<bool> deleteById(String id) async {
-    final before = items.length;
-    items.removeWhere((item) => item.id == id);
-    return items.length != before;
+    if (!items.any((item) => item.id == id)) return false;
+    final idsToDelete = <String>{id};
+    var changed = true;
+    while (changed) {
+      changed = false;
+      for (final item in items) {
+        if (item.parentId != null &&
+            idsToDelete.contains(item.parentId) &&
+            idsToDelete.add(item.id)) {
+          changed = true;
+        }
+      }
+    }
+    items.removeWhere((item) => idsToDelete.contains(item.id));
+    return true;
   }
 
   @override
@@ -228,4 +241,68 @@ void main() {
     expect(find.text('سرویس دوره‌ای خودرو'), findsWidgets);
     expect(repository.items.where((item) => item.parentId == root.id), hasLength(2));
   });
+
+  testWidgets('subject deletion confirms and removes subject with linked follow-ups', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final now = DateTime(2026, 12, 12, 10);
+    final root = TimelineItem(
+      id: 'delete-root',
+      type: TimelineItemType.note,
+      text: 'موضوع برای حذف',
+      createdAt: now,
+    );
+    final followUp = TimelineItem(
+      id: 'delete-follow-up',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری وابسته',
+      createdAt: now.add(const Duration(minutes: 5)),
+    );
+    final repository = _MemoryTimelineRepository([root, followUp]);
+    var generatedId = 0;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'new-root-${generatedId++}',
+            ),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'new-follow-${generatedId++}',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            deleteTimelineItem: DeleteTimelineItem(repository: repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('tracked-subject-delete-root')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tracked-subject-delete')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('حذف کامل موضوع؟'), findsOneWidget);
+    expect(find.textContaining('۱ پیگیری وابسته'), findsNothing);
+    expect(find.textContaining('پیگیری وابسته'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('tracked-subject-delete-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(repository.items, isEmpty);
+    expect(find.byKey(const Key('tracked-subject-delete-root')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-delete')), findsNothing);
+  });
+
 }
