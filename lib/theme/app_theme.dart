@@ -4,7 +4,7 @@ import 'package:yadnegar/theme/app_fonts.dart';
 /// The shared semantic design system for every YadNegar screen.
 /// Feature screens should use Theme.of(context), not local page palettes.
 abstract final class YadNegarTheme {
-  static const Color _seed = Color(0xFF5B4BDB);
+  static const Color _seed = Color(0xFF4169A1);
 
   static ThemeData light() => _build(brightness: Brightness.light);
 
@@ -15,7 +15,7 @@ abstract final class YadNegarTheme {
     final scheme = ColorScheme.fromSeed(
       seedColor: _seed,
       brightness: brightness,
-    );
+    ).copyWith(primary: _seed);
     final isLight = brightness == Brightness.light;
     final outline = scheme.outlineVariant;
 
