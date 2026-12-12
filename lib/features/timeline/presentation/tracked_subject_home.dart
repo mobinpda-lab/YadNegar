@@ -1310,7 +1310,7 @@ class _ElapsedSinceLatestLabel extends StatelessWidget {
   Widget build(BuildContext context) => Text(
         formatter.relativeAgo(now: now(), value: occurredAt),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.tertiary,
+              color: Colors.green.shade700,
               fontWeight: FontWeight.w600,
             ),
       );
@@ -1550,27 +1550,29 @@ class _TrackedSubjectCreateDialogState
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Column(
-              key: const Key('tracked-subject-create-type-list'),
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 4),
-                  child: Text('نوع موضوع'),
-                ),
-                ...TrackedSubjectType.values.map(
-                  (type) => RadioListTile<TrackedSubjectType>(
-                    key: Key('tracked-subject-create-type-${type.name}'),
-                    value: type,
-                    groupValue: _subjectType,
-                    dense: true,
-                    visualDensity: VisualDensity.compact,
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(_typeLabel(type)),
-                    onChanged: _selectType,
+            RadioGroup<TrackedSubjectType>(
+              groupValue: _subjectType,
+              onChanged: _selectType,
+              child: Column(
+                key: const Key('tracked-subject-create-type-list'),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: 4),
+                    child: Text('نوع موضوع'),
                   ),
-                ),
-              ],
+                  ...TrackedSubjectType.values.map(
+                    (type) => RadioListTile<TrackedSubjectType>(
+                      key: Key('tracked-subject-create-type-${type.name}'),
+                      value: type,
+                      dense: true,
+                      visualDensity: VisualDensity.compact,
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(_typeLabel(type)),
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 12),
             TextField(

@@ -110,4 +110,86 @@ class _MemoryRepository implements TimelineRepository {
       items[index] = item;
     }
   }
+  testWidgets('medication create synchronizes editable title and medication name', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final repository = _MemoryRepository();
+    DateTime clock() => DateTime(2026, 12, 12, 14);
+    await tester.pumpWidget(
+      YadNegarApp(
+        home: TrackedSubjectHome(
+          quickCapture: QuickCapture(
+            repository: repository,
+            clock: clock,
+            idGenerator: () => 'new-root',
+          ),
+          loadSubjects: LoadTrackedSubjects(repository: repository),
+          loadFollowUps: LoadTimelineFollowUps(repository: repository),
+          addFollowUp: AddTimelineFollowUp(
+            repository: repository,
+            clock: clock,
+            idGenerator: () => 'new-follow-up',
+          ),
+          editTimelineItem: EditTimelineItem(repository: repository),
+          clock: clock,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('tracked-subject-add')));
+    await tester.pumpAndSettle();
+    final medicationType = find.byKey(
+      const Key('tracked-subject-create-type-medicationReminder'),
+    );
+    await tester.ensureVisible(medicationType);
+    await tester.tap(medicationType);
+    await tester.pumpAndSettle();
+
+    final titleField = find.byKey(const Key('tracked-subject-input'));
+    final medicationNameField = find.byKey(
+      const Key('tracked-subject-create-medication-name'),
+    );
+    await tester.ensureVisible(titleField);
+    await tester.enterText(titleField, 'عنوان اولیه');
+    await tester.pump();
+    await tester.ensureVisible(medicationNameField);
+    expect(
+      tester.widget<TextField>(medicationNameField).controller!.text,
+      'عنوان اولیه',
+    );
+
+    await tester.enterText(medicationNameField, 'نام نهایی دارو');
+    await tester.pump();
+    expect(tester.widget<TextField>(titleField).controller!.text, 'نام نهایی دارو');
+
+    final amountField = find.byKey(
+      const Key('tracked-subject-create-medication-amount'),
+    );
+    final intervalField = find.byKey(
+      const Key('tracked-subject-create-medication-interval'),
+    );
+    await tester.ensureVisible(amountField);
+    await tester.enterText(amountField, '۲');
+    await tester.ensureVisible(intervalField);
+    await tester.enterText(intervalField, '۸');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+
+    final save = find.byKey(const Key('tracked-subject-save'));
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    final created = await repository.findById('new-root');
+    expect(created?.rootSubjectType, TrackedSubjectType.medicationReminder);
+    expect(created?.text, 'نام نهایی دارو');
+    expect(created?.medicationName, 'نام نهایی دارو');
+    expect(created?.medicationAmount, 2);
+    expect(tester.takeException(), isNull);
+  });
+
 }

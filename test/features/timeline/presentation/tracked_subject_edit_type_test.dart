@@ -239,4 +239,70 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Edit synchronizes medication title and name both ways and on reopen', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final subject = TimelineItem(
+      id: 'edit-medication-name-sync',
+      type: TimelineItemType.activity,
+      text: 'عنوان قدیمی',
+      createdAt: DateTime(2026, 12, 12, 9),
+      subjectType: TrackedSubjectType.medicationReminder,
+      medicationName: 'نام داروی اصلی',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+    final repository = _MemoryTimelineRepository(subject);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectEditScreen(
+          subject: subject,
+          editTimelineItem: EditTimelineItem(repository: repository),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final titleField = find.byKey(const Key('tracked-subject-edit-title'));
+    final medicationNameField = find.byKey(
+      const Key('tracked-subject-edit-medication-name'),
+    );
+    expect(tester.widget<TextField>(titleField).controller!.text, 'نام داروی اصلی');
+    expect(
+      tester.widget<TextField>(medicationNameField).controller!.text,
+      'نام داروی اصلی',
+    );
+
+    await tester.enterText(titleField, 'عنوان جدید');
+    await tester.pump();
+    expect(
+      tester.widget<TextField>(medicationNameField).controller!.text,
+      'عنوان جدید',
+    );
+
+    await tester.enterText(medicationNameField, 'نام نهایی دارو');
+    await tester.pump();
+    expect(tester.widget<TextField>(titleField).controller!.text, 'نام نهایی دارو');
+
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    final save = find.byKey(const Key('tracked-subject-edit-confirm'));
+    await tester.drag(
+      find.byKey(const Key('tracked-subject-edit-scroll')),
+      const Offset(0, -1200),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    expect(repository.item.text, 'نام نهایی دارو');
+    expect(repository.item.medicationName, 'نام نهایی دارو');
+    expect(tester.takeException(), isNull);
+  });
+
 }

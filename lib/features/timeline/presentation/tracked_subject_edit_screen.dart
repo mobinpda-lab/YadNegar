@@ -79,6 +79,14 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     _subjectType = widget.subject.rootSubjectType ?? TrackedSubjectType.followUp;
     _occurredAt = widget.subject.occurredAt;
     _medicationNameController = TextEditingController(text: widget.subject.medicationName ?? '');
+    if (_subjectType == TrackedSubjectType.medicationReminder) {
+      final medicationName = _medicationNameController.text.trim();
+      if (medicationName.isNotEmpty) {
+        _titleController.text = medicationName;
+      } else {
+        _medicationNameController.text = _titleController.text;
+      }
+    }
     _titleController.addListener(_syncMedicationNameFromTitle);
     _medicationNameController.addListener(_syncTitleFromMedicationName);
     _medicationAmountController = TextEditingController(text: widget.subject.medicationAmount?.toString() ?? '');
@@ -339,27 +347,29 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            Column(
-              key: const Key('tracked-subject-edit-type-list'),
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 4),
-                  child: Text('نوع موضوع'),
-                ),
-                ...TrackedSubjectType.values.map(
-                  (type) => RadioListTile<TrackedSubjectType>(
-                    key: Key('tracked-subject-edit-type-${type.name}'),
-                    value: type,
-                    groupValue: _subjectType,
-                    dense: true,
-                    visualDensity: VisualDensity.compact,
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(_subjectTypeLabel(type)),
-                    onChanged: _selectSubjectType,
+            RadioGroup<TrackedSubjectType>(
+              groupValue: _subjectType,
+              onChanged: _selectSubjectType,
+              child: Column(
+                key: const Key('tracked-subject-edit-type-list'),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: 4),
+                    child: Text('نوع موضوع'),
                   ),
-                ),
-              ],
+                  ...TrackedSubjectType.values.map(
+                    (type) => RadioListTile<TrackedSubjectType>(
+                      key: Key('tracked-subject-edit-type-${type.name}'),
+                      value: type,
+                      dense: true,
+                      visualDensity: VisualDensity.compact,
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(_subjectTypeLabel(type)),
+                    ),
+                  ),
+                ],
+              ),
             ),
             if (_subjectType == TrackedSubjectType.medicationReminder) ...[
               const SizedBox(height: 16),

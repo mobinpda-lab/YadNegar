@@ -928,6 +928,10 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                               Text(
                                 'از آخرین مصرف: ${widget.durationFormatter.elapsedSince(now: widget.clock(), latest: latestMedication.actualTakenAt!)}',
                                 key: const Key('tracked-subject-medication-elapsed'),
+                                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                      color: Colors.green.shade700,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                               ),
                             ],
                             if (medicationHistory.isNotEmpty) ...[
@@ -1130,7 +1134,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                           ),
                           key: Key('follow-up-elapsed-${followUp.id}'),
                           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                color: Theme.of(context).colorScheme.tertiary,
+                                color: Colors.green.shade700,
                                 fontWeight: FontWeight.w600,
                               ),
                         ),

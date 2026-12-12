@@ -144,6 +144,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    final elapsedLabel = tester.widget<Text>(
+      find.byKey(const Key('tracked-subject-relative-med-display-root')),
+    );
+    expect(elapsedLabel.style?.color, Colors.green.shade700);
+
     // D-038 keeps the Home card concise; medication metadata belongs to Detail.
     expect(find.byKey(const Key('tracked-subject-reminder-med-display-root')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-last-med-display-root')), findsNothing);

@@ -671,6 +671,16 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+
+    final medicationElapsed = tester.widget<Text>(
+      find.byKey(const Key('tracked-subject-medication-elapsed')),
+    );
+    expect(medicationElapsed.style?.color, Colors.green.shade700);
+    final followUpElapsed = tester.widget<Text>(
+      find.byKey(const Key('follow-up-elapsed-med-dose-edit')),
+    );
+    expect(followUpElapsed.style?.color, Colors.green.shade700);
+
     await tester.tap(find.byKey(const Key('tracked-subject-edit')));
     await tester.pumpAndSettle();
 
