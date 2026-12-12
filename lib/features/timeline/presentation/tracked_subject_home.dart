@@ -312,7 +312,28 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           .where((item) => item.isMedicationConsumptionReminder)
           .toList(growable: false);
       if (medicationEntries.length == 1) {
-        await _recordMedicationConsumptionFromHome(medicationEntries.single);
+        if (widget.recordMedicationConsumption == null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('ثبت مصرف دارو در دسترس نیست؛ اطلاعات تغییری نکرد.')),
+          );
+          return;
+        }
+        final medication = medicationEntries.single;
+        final confirmation = await showFollowUpEditorSheet(
+          context,
+          subject: subject,
+          addFollowUp: widget.addFollowUp,
+          editTimelineItem: widget.editTimelineItem,
+          existing: medication,
+          medicationConsumptionConfirmation: true,
+          clock: widget.clock,
+          dateTimeFormatter: widget.dateTimeFormatter,
+        );
+        if (confirmation == null || !mounted) return;
+        await _recordMedicationConsumptionFromHome(
+          medication,
+          actualTakenAt: confirmation.occurredAt ?? widget.clock(),
+        );
         return;
       }
       if (medicationEntries.length > 1) {
@@ -381,7 +402,10 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     }
   }
 
-  Future<void> _recordMedicationConsumptionFromHome(TimelineItem medicationEntry) async {
+  Future<void> _recordMedicationConsumptionFromHome(
+    TimelineItem medicationEntry, {
+    required DateTime actualTakenAt,
+  }) async {
     final recorder = widget.recordMedicationConsumption;
     if (recorder == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -393,7 +417,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     try {
       updated = await recorder.call(
         reminder: medicationEntry,
-        actualTakenAt: widget.clock(),
+        actualTakenAt: actualTakenAt,
       );
     } catch (_) {
       if (!mounted) return;
