@@ -347,29 +347,23 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            RadioGroup<TrackedSubjectType>(
-              groupValue: _subjectType,
-              onChanged: _selectSubjectType,
-              child: Column(
-                key: const Key('tracked-subject-edit-type-list'),
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: 4),
-                    child: Text('نوع موضوع'),
-                  ),
-                  ...TrackedSubjectType.values.map(
-                    (type) => RadioListTile<TrackedSubjectType>(
-                      key: Key('tracked-subject-edit-type-${type.name}'),
-                      value: type,
-                      dense: true,
-                      visualDensity: VisualDensity.compact,
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(_subjectTypeLabel(type)),
-                    ),
-                  ),
-                ],
+            DropdownButtonFormField<TrackedSubjectType>(
+              key: const Key('tracked-subject-edit-type'),
+              initialValue: _subjectType,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                labelText: 'نوع موضوع',
+                border: OutlineInputBorder(),
               ),
+              items: TrackedSubjectType.values
+                  .map(
+                    (type) => DropdownMenuItem<TrackedSubjectType>(
+                      value: type,
+                      child: Text(_subjectTypeLabel(type)),
+                    ),
+                  )
+                  .toList(),
+              onChanged: _selectSubjectType,
             ),
             if (_subjectType == TrackedSubjectType.medicationReminder) ...[
               const SizedBox(height: 16),
