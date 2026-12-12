@@ -433,3 +433,37 @@ D-035 به D-033/D-034 و مرز معماری D-019/D-022/D-025 اضافه می�
 - [ ] فرم افزودن ساده موضوع بدون تغییر باقی بماند.
 
 D-036 مکمل تصمیم‌های D-033 تا D-035 است.
+
+
+---
+
+## Durable handoff — Full YadNegar continuation, 2026-12-12 (D-041)
+
+**Read first on every new chat/agent:** `docs/DECISION_LOG.md` (D-001 onward, especially D-026–D-041), `docs/ACCEPTANCE_MATRIX.md`, `docs/YADNEGAR_COMPLETION_CHECKPOINT.md`, Issues #724 and #1401, Issues #19/#185, DEF-014, and the live PR #339 / `canonical-development` HEAD. This handoff supplements, and must not overwrite, earlier decisions D-035/D-036 or D-038–D-040.
+
+### Owner decisions carried forward
+- Full Home subject cards need visible per-card **Edit** and **Delete** actions, matching Simple's discoverability. Preserve normal card tap → subject detail and swipe → quick follow-up/medication action. Reuse existing edit and deletion routes; do not create duplicate flows.
+- Subject deletion must reuse D-040: explicit confirmation, accurate dependent follow-up/medication-history counts, reminder cancellation, atomic cascade deletion, no orphan records, and safe failure behavior.
+- New-topic and edit forms must expose the subject type through an obvious **list-style/ListBox chooser**. Keep all seven existing types and default to «پیگیری». This clarifies the control presentation in D-039; it does not change the type taxonomy.
+- For medication subjects, subject title and medication name must stay automatically synchronized while remaining editable. Persist/reopen/edit must not leave contradictory values or overwrite a deliberate edit unexpectedly.
+- Full operation/detail UI and date/time/elapsed spacing must follow Simple's interaction and visual hierarchy while retaining every Full-only capability. Apply D-038: Home card stays a compact Simple-style summary; complete metadata stays on the subject detail; Timeline rows follow Simple history ordering/content.
+- Add focused regression tests for menu actions, edit navigation, delete cancel/confirm and safe cascade, tap/swipe preservation, create/edit type chooser, medication title/name synchronization, persistence/reopen, and unchanged Simple behavior.
+
+### Current verified GitHub checkpoint before this documentation-only handoff
+- Repository: `mobinpda-lab/YadNegar`
+- Canonical branch: `canonical-development`
+- PR: #339, OPEN / DRAFT / UNMERGED / `orchestrator:hold`
+- Source/test SHA before this handoff: `144ece24a2cd601f1460dd7a2c016c3f9d78141f`
+- On that SHA, CI run `48972878264`, UI Evidence run `48972878274`, and Android Build run `48972878263` succeeded. Android jobs included APK build, emulator smoke/recovery, release readiness, release draft and approval-evidence generation.
+- The release manifest explicitly says `production_signing=blocked`, `blocker=debug-key-release-mode-not-production-signed`, and `release_status=candidate-ready-production-release-blocked`. Candidate is not production-signed.
+- These green results apply only to SHA `144ece24...`. The documentation commit that adds this handoff changes HEAD; rerun Quality/CI, UI Evidence and Android Build on the new exact HEAD before claiming it validated. Never transfer green results across SHAs.
+
+### Next execution
+1. Refresh live PR #339 and branch HEAD; verify the handoff commit is on the canonical branch and PR remains open/Draft/unmerged/hold.
+2. Inspect existing Simple card menu implementation and Full edit/delete routes; map callbacks before coding.
+3. Implement D-041 as one cohesive change on `canonical-development`; preserve Simple source and all Full data/feature behavior.
+4. Add the listed regression tests, then run exact-head Quality/CI, UI Evidence and Android Build.
+5. Keep physical-device notification/restart/backup-restore acceptance, human full-screen visual acceptance, production signing (Issue #185), Required Checks administration (Issue #19), DEF-014 provenance audit and explicit Owner acceptance as separate outstanding gates.
+6. No direct main write, parallel PR, merge, tag, public release or production signing without the required explicit Owner authorization and completed gates.
+
+**Do not report D-041 implementation as complete:** this handoff records approved requirements; it does not claim source changes or tests for D-041 have been implemented.
