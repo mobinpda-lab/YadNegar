@@ -47,11 +47,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('tracked-subject-edit-type-list')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-edit-type-followUp')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-edit-type-medicationReminder')), findsOneWidget);
+    final subjectTypeDropdown = find.byKey(
+      const Key('tracked-subject-edit-type'),
+    );
+    expect(subjectTypeDropdown, findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-edit-medication')), findsNothing);
-    await tester.tap(find.byKey(const Key('tracked-subject-edit-type-medicationReminder')));
+    await tester.tap(subjectTypeDropdown);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('یادآور دارو').last);
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('tracked-subject-edit-medication')), findsOneWidget);
@@ -112,16 +115,13 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-edit-medication')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-edit-occurrence-input')), findsNothing);
 
-    final contactType = find.byKey(
-      const Key('tracked-subject-edit-type-contact'),
+    final subjectTypeDropdown = find.byKey(
+      const Key('tracked-subject-edit-type'),
     );
-    await tester.scrollUntilVisible(
-      contactType,
-      160,
-      scrollable: find.byKey(const Key('tracked-subject-edit-scroll')),
-    );
+    await tester.ensureVisible(subjectTypeDropdown);
+    await tester.tap(subjectTypeDropdown);
     await tester.pumpAndSettle();
-    await tester.tap(contactType);
+    await tester.tap(find.text('تماس').last);
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('tracked-subject-edit-occurrence-input')), findsOneWidget);
