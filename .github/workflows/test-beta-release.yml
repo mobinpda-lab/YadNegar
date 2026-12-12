@@ -115,31 +115,26 @@ jobs:
           manifest=$(find build/candidate -type f -name RELEASE_MANIFEST.txt -print -quit)
           smoke=$(find build/smoke -type f -name RESULT.txt -print -quit)
           full_apk=$(find build/candidate -type f -name app-full-release.apk -print -quit)
-          simple_apk=$(find build/candidate -type f -name app-simple-release.apk -print -quit)
           test -s "$manifest" && test -s "$smoke"
-          test -s "$full_apk" && test -s "$simple_apk"
+          test -s "$full_apk"
 
           grep -Fx "source_sha=$SOURCE_SHA" "$manifest"
           grep -Fx 'version=0.1.0+1' "$manifest"
           grep -Fx 'application_id=com.mobinpda.lab.yadnegar' "$manifest"
-          grep -Fx 'simple_application_id=com.mobinpda.lab.yadnegar.simple' "$manifest"
           grep -Fx 'signing=debug-key-release-mode-not-production-signed' "$manifest"
           grep -Fx 'release_class=release-mode-candidate-not-production-signed' "$manifest"
 
           full_expected=$(sed -n 's/^apk_sha256=//p' "$manifest" | head -n1)
-          simple_expected=$(sed -n 's/^simple_apk_sha256=//p' "$manifest" | head -n1)
           test "$full_expected" = "$(sha256sum "$full_apk" | awk '{print $1}')"
-          test "$simple_expected" = "$(sha256sum "$simple_apk" | awk '{print $1}')"
 
           for proof in startup=passed recovery=passed storage_marker=preserved staging_cleanup=passed; do
             grep -Fx "$proof" "$smoke"
           done
           mkdir -p build/publish
           cp "$full_apk" build/publish/YadNegar-Full-TEST.apk
-          cp "$simple_apk" build/publish/YadNegar-Simple-TEST.apk
           cp "$manifest" build/publish/TEST-RELEASE-MANIFEST.txt
           cp "$smoke" build/publish/ANDROID-SMOKE-RESULT.txt
-          (cd build/publish && sha256sum YadNegar-Full-TEST.apk YadNegar-Simple-TEST.apk > SHA256SUMS.txt)
+          (cd build/publish && sha256sum YadNegar-Full-TEST.apk > SHA256SUMS.txt)
           echo "tag=test-v0.1.0-1-${SOURCE_SHA:0:7}" >> "$GITHUB_OUTPUT"
           echo "title=YadNegar TEST-BETA 0.1.0+1 (${SOURCE_SHA:0:7})" >> "$GITHUB_OUTPUT"
 
@@ -165,7 +160,6 @@ jobs:
             - CI, UI Evidence, Android Build and emulator smoke/recovery are validated against the exact source SHA.
           files: |
             build/publish/YadNegar-Full-TEST.apk
-            build/publish/YadNegar-Simple-TEST.apk
             build/publish/TEST-RELEASE-MANIFEST.txt
             build/publish/ANDROID-SMOKE-RESULT.txt
             build/publish/SHA256SUMS.txt
