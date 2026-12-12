@@ -551,7 +551,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         title: const Text('حذف کامل موضوع؟'),
         content: Text(
           'موضوع «${_subject.text}» و تمام ${_followUps.length} پیگیری وابسته'
-          ' و ${medicationHistoryCount} سابقه مصرف دارو برای همیشه حذف می‌شوند.'
+          ' و $medicationHistoryCount سابقه مصرف دارو برای همیشه حذف می‌شوند.'
           '\nاین عملیات قابل بازگردانی نیست.',
           key: const Key('tracked-subject-delete-warning'),
         ),
