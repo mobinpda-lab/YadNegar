@@ -369,6 +369,11 @@ void main() {
     expect(historyEntry, findsOneWidget);
     expect(find.text('سوابق مصرف'), findsOneWidget);
     expect(
+      find.text('دیرتر از موعد • ۱ ساعت و ۱۷ دقیقه'),
+      findsOneWidget,
+      reason: 'The history must show the exact delay against its planned dose time.',
+    );
+    expect(
       find.descendant(
         of: find.byKey(const Key('follow-up-med-1')),
         matching: historyEntry,
@@ -447,8 +452,7 @@ void main() {
     );
     final medication = TimelineItem(
       id: 'permission-medication',
-      parentId: subject.id,
-      type: TimelineItemType.activity,
+      parentId: subject.id,      type: TimelineItemType.activity,
       text: 'یادآور مصرف',
       createdAt: scheduledAt,
       reminderAt: scheduledAt,
