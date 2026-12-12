@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/theme/app_theme.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
@@ -435,6 +436,81 @@ void main() {
     final updated = await repository.findById(subject.id);
     expect(updated, isNotNull);
     expect(updated!.tagIds, [tag.id]);
+  });
+
+  testWidgets('medication detail replaces dose history with a Primary Blue next-dose card', (tester) async {
+    final repository = _MemoryTimelineRepository();
+    final now = DateTime(2026, 12, 8, 12);
+    final taxonomy = ManageTaxonomy(
+      taxonomyRepository: repository,
+      timelineRepository: repository,
+      idGenerator: () => 'medication-detail-category',
+    );
+    final subject = TimelineItem(
+      id: 'medication-next-dose-subject',
+      type: TimelineItemType.activity,
+      text: 'داروی آزمایشی',
+      createdAt: now,
+      subjectType: TrackedSubjectType.medicationReminder,
+      medicationName: 'داروی آزمایشی',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+    await repository.upsert(subject);
+    await repository.upsert(
+      TimelineItem(
+        id: 'medication-next-dose-entry',
+        type: TimelineItemType.activity,
+        text: 'مصرف کردم',
+        createdAt: now,
+        parentId: subject.id,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'داروی آزمایشی',
+        medicationInterval: const Duration(hours: 8),
+        scheduledAt: DateTime(2026, 12, 8, 10),
+        actualTakenAt: DateTime(2026, 12, 8, 11),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: YadNegarTheme.light(),
+        home: TrackedSubjectDetail(
+          subject: subject,
+          loadFollowUps: LoadTimelineFollowUps(repository: repository),
+          addFollowUp: AddTimelineFollowUp(
+            repository: repository,
+            clock: () => now,
+            idGenerator: () => 'unused-follow-up',
+          ),
+          editTimelineItem: EditTimelineItem(repository: repository),
+          manageTaxonomy: taxonomy,
+          clock: () => now,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final summary = find.byKey(const Key('tracked-subject-medication-summary'));
+    expect(summary, findsOneWidget);
+    expect(
+      find.descendant(of: summary, matching: find.textContaining('آخرین مصرف')),
+      findsNothing,
+    );
+    expect(
+      find.descendant(of: summary, matching: find.textContaining('از آخرین مصرف')),
+      findsNothing,
+    );
+
+    final nextDoseCard = tester.widget<Container>(
+      find.byKey(const Key('tracked-subject-medication-next-dose-card')),
+    );
+    final decoration = nextDoseCard.decoration! as BoxDecoration;
+    expect(decoration.color, const Color(0xFF4169A1));
+    expect(find.text('مصرف بعدی'), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-medication-next-due')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
 }
