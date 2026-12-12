@@ -60,7 +60,12 @@ void main() {
     final medicationUnit = find.byKey(
       const Key('tracked-subject-edit-medication-unit'),
     );
-    await tester.ensureVisible(medicationUnit);
+    await tester.scrollUntilVisible(
+      medicationUnit,
+      240,
+      scrollable: find.byKey(const Key('tracked-subject-edit-scroll')),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(medicationUnit);
     await tester.pumpAndSettle();
     await tester.tap(find.text('واحد دیگر / ورود دستی').last);
@@ -110,7 +115,12 @@ void main() {
     final contactType = find.byKey(
       const Key('tracked-subject-edit-type-contact'),
     );
-    await tester.ensureVisible(contactType);
+    await tester.scrollUntilVisible(
+      contactType,
+      160,
+      scrollable: find.byKey(const Key('tracked-subject-edit-scroll')),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(contactType);
     await tester.pumpAndSettle();
 
@@ -118,7 +128,16 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-edit-occurrence-date')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-edit-occurrence-time')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-edit-next-action')), findsNothing);
-    expect(find.byKey(const Key('tracked-subject-edit-reminder')), findsOneWidget);
+    final reminderSection = find.byKey(
+      const Key('tracked-subject-edit-reminder'),
+    );
+    await tester.scrollUntilVisible(
+      reminderSection,
+      240,
+      scrollable: find.byKey(const Key('tracked-subject-edit-scroll')),
+    );
+    await tester.pumpAndSettle();
+    expect(reminderSection, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -150,7 +169,12 @@ void main() {
     final scheduleMode = find.byKey(
       const Key('tracked-subject-edit-medication-schedule-mode'),
     );
-    await tester.ensureVisible(scheduleMode);
+    await tester.scrollUntilVisible(
+      scheduleMode,
+      240,
+      scrollable: find.byKey(const Key('tracked-subject-edit-scroll')),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(scheduleMode);
     await tester.pumpAndSettle();
     await tester.tap(find.text('ساعت‌های مشخص روزانه').last);
@@ -190,7 +214,12 @@ void main() {
     final medicationUnit = find.byKey(
       const Key('tracked-subject-edit-medication-unit'),
     );
-    await tester.ensureVisible(medicationUnit);
+    await tester.scrollUntilVisible(
+      medicationUnit,
+      240,
+      scrollable: find.byKey(const Key('tracked-subject-edit-scroll')),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(medicationUnit);
     await tester.pumpAndSettle();
 
@@ -237,7 +266,12 @@ void main() {
     final medicationUnit = find.byKey(
       const Key('tracked-subject-edit-medication-unit'),
     );
-    await tester.ensureVisible(medicationUnit);
+    await tester.scrollUntilVisible(
+      medicationUnit,
+      240,
+      scrollable: find.byKey(const Key('tracked-subject-edit-scroll')),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(medicationUnit);
     await tester.pumpAndSettle();
     await tester.tap(find.text('واحد دیگر / ورود دستی').last);

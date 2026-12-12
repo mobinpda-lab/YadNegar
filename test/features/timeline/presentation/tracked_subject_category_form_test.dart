@@ -350,7 +350,12 @@ void main() {
     await tester.pumpAndSettle();
 
     final categoryDropdown = find.byType(DropdownButtonFormField<String?>);
-    await tester.ensureVisible(categoryDropdown);
+    await tester.scrollUntilVisible(
+      categoryDropdown,
+      240,
+      scrollable: find.byKey(const Key('tracked-subject-edit-scroll')),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(categoryDropdown);
     await tester.pumpAndSettle();
     await tester.tap(find.text('دسته دوم').last);
@@ -401,10 +406,22 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('tracked-subject-edit-tags')), findsOneWidget);
+    final tagsField = find.byKey(const Key('tracked-subject-edit-tags'));
+    await tester.scrollUntilVisible(
+      tagsField,
+      240,
+      scrollable: find.byKey(const Key('tracked-subject-edit-scroll')),
+    );
+    await tester.pumpAndSettle();
+    expect(tagsField, findsOneWidget);
     final tagChip = find.byKey(Key('tag-selection-${tag.id}'));
+    await tester.scrollUntilVisible(
+      tagChip,
+      160,
+      scrollable: find.byKey(const Key('tracked-subject-edit-scroll')),
+    );
+    await tester.pumpAndSettle();
     expect(tagChip, findsOneWidget);
-    await tester.ensureVisible(tagChip);
     await tester.tap(tagChip);
     await tester.pumpAndSettle();
 

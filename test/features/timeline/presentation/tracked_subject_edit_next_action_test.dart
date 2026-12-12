@@ -33,10 +33,20 @@ void main() {
     final clearNextAction = find.byKey(
       const Key('tracked-subject-edit-next-action-clear'),
     );
-    await tester.ensureVisible(clearNextAction);
+    await tester.scrollUntilVisible(
+      clearNextAction,
+      200,
+      scrollable: find.byKey(const Key('tracked-subject-edit-scroll')),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(clearNextAction);
-    await tester.pump();
-    expect(find.text('زمانی تعیین نشده است'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(
+        find.byKey(const Key('tracked-subject-edit-next-action-value')),
+      ).data,
+      'زمانی تعیین نشده است',
+    );
 
     final save = find.byKey(const Key('tracked-subject-edit-confirm'));
     await tester.drag(find.byKey(const Key('tracked-subject-edit-scroll')), const Offset(0, -500));

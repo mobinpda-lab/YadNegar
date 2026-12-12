@@ -684,7 +684,16 @@ void main() {
     await tester.tap(find.byKey(const Key('tracked-subject-edit')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('tracked-subject-edit-reminder-pick')), findsOneWidget);
+    final reminderPick = find.byKey(
+      const Key('tracked-subject-edit-reminder-pick'),
+    );
+    await tester.scrollUntilVisible(
+      reminderPick,
+      240,
+      scrollable: find.byKey(const Key('tracked-subject-edit-scroll')),
+    );
+    await tester.pumpAndSettle();
+    expect(reminderPick, findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-edit-reminder-clear')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-edit-reminder-recurrence')), findsNothing);
 
