@@ -114,6 +114,7 @@ class _FakeMedicationRecorder extends RecordMedicationConsumption {
   }
 }
 
+void main() {
   testWidgets('past scheduled medication dose is marked unrecorded without creating consumption history', (
     tester,
   ) async {
@@ -182,7 +183,6 @@ class _FakeMedicationRecorder extends RecordMedicationConsumption {
   });
 
 
-void main() {
 
   testWidgets('medication next-dose relative label refreshes for future, now and overdue times', (
     tester,
