@@ -1472,6 +1472,23 @@ class _TrackedSubjectCreateDialogState
     });
   }
 
+  String _normalizeNumericInput(String value) {
+    return value
+        .replaceAllMapped(
+          RegExp('[۰-۹٠-٩]'),
+          (match) {
+            final codeUnit = match.group(0)!.codeUnitAt(0);
+            final zero = codeUnit >= 0x06F0 && codeUnit <= 0x06F9
+                ? 0x06F0
+                : 0x0660;
+            return String.fromCharCode(0x30 + codeUnit - zero);
+          },
+        )
+        .replaceAll('٫', '.')
+        .replaceAll('٬', '')
+        .replaceAll(',', '');
+  }
+
   void _submit() {
     final title = _titleController.text.trim();
     if (title.isEmpty) {
@@ -1479,8 +1496,12 @@ class _TrackedSubjectCreateDialogState
       return;
     }
     if (_subjectType == TrackedSubjectType.medicationReminder) {
-      final amount = double.tryParse(_amountController.text.trim());
-      final interval = int.tryParse(_intervalController.text.trim());
+      final amount = double.tryParse(
+        _normalizeNumericInput(_amountController.text.trim()),
+      );
+      final interval = int.tryParse(
+        _normalizeNumericInput(_intervalController.text.trim()),
+      );
       final unit = _customUnit ? _customUnitController.text.trim() : _unit;
       if (_medicationNameController.text.trim().isEmpty ||
           amount == null || !amount.isFinite || amount <= 0 ||
