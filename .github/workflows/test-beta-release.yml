@@ -1,0 +1,171 @@
+name: YadNegar TEST-BETA Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      android_run_id:
+        description: Exact successful Android Build run ID for the canonical PR head
+        required: true
+        type: string
+      expected_source_sha:
+        description: Exact 40-character canonical-development source SHA
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: yadnegar-test-beta-release
+  cancel-in-progress: false
+
+jobs:
+  publish-test-beta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Validate owner inputs and exact canonical evidence
+        id: guard
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const runId = Number(context.payload.inputs.android_run_id);
+            const sha = context.payload.inputs.expected_source_sha;
+            if (!Number.isSafeInteger(runId) || runId <= 0) {
+              core.setFailed('android_run_id must be a positive integer.');
+              return;
+            }
+            if (!/^[0-9a-f]{40}$/.test(sha || '')) {
+              core.setFailed('expected_source_sha must be a 40-character lowercase commit SHA.');
+              return;
+            }
+
+            const pr = await github.rest.pulls.get({ owner, repo, pull_number: 339 });
+            if (pr.data.state !== 'open' || pr.data.merged_at ||
+                pr.data.head.ref !== 'canonical-development' ||
+                pr.data.head.sha !== sha) {
+              core.setFailed('PR #339 is not open on canonical-development at the supplied exact SHA.');
+              return;
+            }
+
+            const android = await github.rest.actions.getWorkflowRun({ owner, repo, run_id: runId });
+            const ar = android.data;
+            if (ar.name !== 'YadNegar Android Build' || ar.event !== 'pull_request' ||
+                ar.head_branch !== 'canonical-development' || ar.head_sha !== sha ||
+                ar.status !== 'completed' || ar.conclusion !== 'success') {
+              core.setFailed('Supplied Android run is not a successful exact-head canonical PR run.');
+              return;
+            }
+
+            const runs = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
+              owner, repo, head_sha: sha, per_page: 100,
+            });
+            for (const name of ['YadNegar CI', 'YadNegar UI Evidence']) {
+              const proof = runs
+                .filter(r => r.name === name && r.event === 'pull_request' &&
+                  r.head_branch === 'canonical-development' && r.head_sha === sha &&
+                  r.status === 'completed' && r.conclusion === 'success')
+                .sort((a, b) => b.id - a.id)[0];
+              if (!proof) {
+                core.setFailed(name + ' has no successful exact-head canonical PR run.');
+                return;
+              }
+            }
+
+            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+              owner, repo, run_id: runId, per_page: 100,
+            });
+            const required = ['yadnegar-android-release-candidates',
+              'yadnegar-android-smoke-recovery-evidence'];
+            for (const name of required) {
+              if (!artifacts.some(a => a.name === name && !a.expired)) {
+                core.setFailed('Missing or expired exact-run artifact: ' + name);
+                return;
+              }
+            }
+            core.setOutput('sha', sha);
+            core.setOutput('run_id', String(runId));
+
+      - name: Download exact-run APK candidates
+        uses: actions/download-artifact@v4
+        with:
+          name: yadnegar-android-release-candidates
+          path: build/candidate
+          run-id: ${{ steps.guard.outputs.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Download exact-run emulator smoke evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: yadnegar-android-smoke-recovery-evidence
+          path: build/smoke
+          run-id: ${{ steps.guard.outputs.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Verify APKs, manifest, checksums and smoke proof
+        id: verify
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ steps.guard.outputs.sha }}
+        run: |
+          set -euo pipefail
+          manifest=$(find build/candidate -type f -name RELEASE_MANIFEST.txt -print -quit)
+          smoke=$(find build/smoke -type f -name RESULT.txt -print -quit)
+          full_apk=$(find build/candidate -type f -name app-full-release.apk -print -quit)
+          simple_apk=$(find build/candidate -type f -name app-simple-release.apk -print -quit)
+          test -s "$manifest" && test -s "$smoke"
+          test -s "$full_apk" && test -s "$simple_apk"
+
+          grep -Fx "source_sha=$SOURCE_SHA" "$manifest"
+          grep -Fx 'version=0.1.0+1' "$manifest"
+          grep -Fx 'application_id=com.mobinpda.lab.yadnegar' "$manifest"
+          grep -Fx 'simple_application_id=com.mobinpda.lab.yadnegar.simple' "$manifest"
+          grep -Fx 'signing=debug-key-release-mode-not-production-signed' "$manifest"
+          grep -Fx 'release_class=release-mode-candidate-not-production-signed' "$manifest"
+
+          full_expected=$(sed -n 's/^apk_sha256=//p' "$manifest" | head -n1)
+          simple_expected=$(sed -n 's/^simple_apk_sha256=//p' "$manifest" | head -n1)
+          test "$full_expected" = "$(sha256sum "$full_apk" | awk '{print $1}')"
+          test "$simple_expected" = "$(sha256sum "$simple_apk" | awk '{print $1}')"
+
+          for proof in startup=passed recovery=passed storage_marker=preserved staging_cleanup=passed; do
+            grep -Fx "$proof" "$smoke"
+          done
+          mkdir -p build/publish
+          cp "$full_apk" build/publish/YadNegar-Full-TEST.apk
+          cp "$simple_apk" build/publish/YadNegar-Simple-TEST.apk
+          cp "$manifest" build/publish/TEST-RELEASE-MANIFEST.txt
+          cp "$smoke" build/publish/ANDROID-SMOKE-RESULT.txt
+          (cd build/publish && sha256sum YadNegar-Full-TEST.apk YadNegar-Simple-TEST.apk > SHA256SUMS.txt)
+          echo "tag=test-v0.1.0-1-${SOURCE_SHA:0:7}" >> "$GITHUB_OUTPUT"
+          echo "title=YadNegar TEST-BETA 0.1.0+1 (${SOURCE_SHA:0:7})" >> "$GITHUB_OUTPUT"
+
+      - name: Publish clearly labeled TEST/BETA prerelease
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.verify.outputs.tag }}
+          target_commitish: ${{ steps.guard.outputs.sha }}
+          name: ${{ steps.verify.outputs.title }}
+          prerelease: true
+          draft: false
+          make_latest: false
+          fail_on_unmatched_files: true
+          body: |
+            ## TEST / BETA — NOT A PRODUCTION RELEASE
+
+            This prerelease contains debug-key-signed release-mode APK candidates.
+            **Do not use for production distribution or as an upgrade over a production-signed build.**
+
+            - Source SHA: ${{ steps.guard.outputs.sha }}
+            - Android Build run: ${{ steps.guard.outputs.run_id }}
+            - Production signing: deliberately deferred to the final production release stage.
+            - CI, UI Evidence, Android Build and emulator smoke/recovery are validated against the exact source SHA.
+          files: |
+            build/publish/YadNegar-Full-TEST.apk
+            build/publish/YadNegar-Simple-TEST.apk
+            build/publish/TEST-RELEASE-MANIFEST.txt
+            build/publish/ANDROID-SMOKE-RESULT.txt
+            build/publish/SHA256SUMS.txt
