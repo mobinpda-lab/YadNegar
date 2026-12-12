@@ -149,7 +149,7 @@ void main() {
       ),
       findsNothing,
     );
-    expect(find.text('۱۴۰۵/۰۶/۰۶'), findsOneWidget);
+    expect(find.text('۱۴۰۵/۰۶/۰۶'), findsWidgets);
     expect(find.text('۱۱:۳۰'), findsOneWidget);
 
     final confirmButton = find.byKey(const Key('follow-up-editor-confirm'));

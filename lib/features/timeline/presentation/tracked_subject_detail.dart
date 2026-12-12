@@ -977,158 +977,133 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       itemBuilder: (context, index) {
         final followUp = _followUps[index];
         final reminderAt = followUp.reminderAt;
-        return IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                width: 22,
-                child: Column(
-                  children: [
-                    Container(
-                      key: Key('timeline-entry-marker-${followUp.id}'),
-                      width: 12,
-                      height: 12,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                    ),
-                    if (index < _followUps.length - 1)
-                      Expanded(
-                        child: Container(
-                          width: 2,
-                          margin: const EdgeInsets.only(top: 4),
-                          color: Theme.of(context).colorScheme.outlineVariant,
+        return Card(
+          key: Key('follow-up-${followUp.id}'),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: _recordingMedicationIds.contains(followUp.id)
+                ? null
+                : () => _editFollowUp(followUp),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _ExpandableFollowUpText(
+                          key: Key('follow-up-text-${followUp.id}'),
+                          text: followUp.text,
                         ),
-                      ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Card(
-                  key: Key('follow-up-${followUp.id}'),
-                  clipBehavior: Clip.antiAlias,
-                  child: ListTile(
-                    onTap: _recordingMedicationIds.contains(followUp.id) ? null : () => _editFollowUp(followUp),
-                    isThreeLine: true,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
-                    minVerticalPadding: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    tileColor: Theme.of(context).colorScheme.surfaceContainerLow,
-                    title: _ExpandableFollowUpText(
-                      key: Key('follow-up-text-${followUp.id}'),
-                      text: followUp.text,
-                    ),
-                    subtitle: Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _subject.text,
-                            key: Key('follow-up-subject-${followUp.id}'),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.bodySmall,
+                        const SizedBox(height: 4),
+                        Text(
+                          _subject.text,
+                          key: Key('follow-up-subject-${followUp.id}'),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        Text(
+                          widget.durationFormatter.elapsedSince(
+                            now: widget.clock(),
+                            latest: followUp.timelineAt,
                           ),
-                          Text(
-                            widget.durationFormatter.elapsedSince(
-                              now: widget.clock(),
-                              latest: followUp.timelineAt,
-                            ),
-                            key: Key('follow-up-elapsed-${followUp.id}'),
-                            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                  color: Theme.of(context).colorScheme.tertiary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                          ),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                widget.dateTimeFormatter.formatDate(
-                                  followUp.timelineAt,
-                                ),
-                                key: Key('follow-up-date-${followUp.id}'),
-                                style: Theme.of(context).textTheme.bodySmall,
+                          key: Key('follow-up-elapsed-${followUp.id}'),
+                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                color: Theme.of(context).colorScheme.tertiary,
+                                fontWeight: FontWeight.w600,
                               ),
-                              const SizedBox(width: 6),
-                              DecoratedBox(
-                                key: Key('follow-up-time-capsule-${followUp.id}'),
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .surfaceContainerHighest,
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 3,
-                                  ),
-                                  child: Text(
-                                    widget.dateTimeFormatter.formatTime(
-                                      followUp.timelineAt,
-                                    ),
-                                    key: Key('follow-up-time-${followUp.id}'),
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelMedium
-                                        ?.copyWith(fontWeight: FontWeight.w700),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          if (followUp.isWaitingForResponse)
+                        ),
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 6,
+                          children: [
                             Text(
-                              _followUpStatusLabel(followUp.followUpStatus),
-                              key: Key('follow-up-status-${followUp.id}'),
+                              widget.dateTimeFormatter.formatDate(followUp.timelineAt),
+                              key: Key('follow-up-date-${followUp.id}'),
+                              style: Theme.of(context).textTheme.bodySmall,
                             ),
-                          if (reminderAt != null)
-                            Text(
-                              'یادآور: ${widget.dateTimeFormatter.formatDateTime(reminderAt)} • ${_recurrenceLabel(followUp.reminderRecurrence)}',
-                              key: Key('follow-up-reminder-${followUp.id}'),
+                            DecoratedBox(
+                              key: Key('follow-up-time-capsule-${followUp.id}'),
+                              decoration: BoxDecoration(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .surfaceContainerHighest,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 3,
+                                ),
+                                child: Text(
+                                  widget.dateTimeFormatter.formatTime(
+                                    followUp.timelineAt,
+                                  ),
+                                  key: Key('follow-up-time-${followUp.id}'),
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .labelMedium
+                                      ?.copyWith(fontWeight: FontWeight.w700),
+                                ),
+                              ),
                             ),
-                        ],
+                          ],
+                        ),
+                        if (followUp.isWaitingForResponse)
+                          Text(
+                            _followUpStatusLabel(followUp.followUpStatus),
+                            key: Key('follow-up-status-${followUp.id}'),
+                          ),
+                        if (reminderAt != null)
+                          Text(
+                            'یادآور: ${widget.dateTimeFormatter.formatDateTime(reminderAt)} • ${_recurrenceLabel(followUp.reminderRecurrence)}',
+                            key: Key('follow-up-reminder-${followUp.id}'),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  if (widget.deleteTimelineItem == null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Icon(
+                        Icons.edit_outlined,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    )
+                  else
+                    PopupMenuButton<String>(
+                      key: Key('follow-up-actions-${followUp.id}'),
+                      tooltip: 'عملیات رکورد',
+                      onSelected: (action) {
+                        if (action == 'edit') {
+                          _editFollowUp(followUp);
+                        } else if (action == 'delete') {
+                          _deleteFollowUp(followUp);
+                        }
+                      },
+                      itemBuilder: (context) => const [
+                        PopupMenuItem<String>(
+                          value: 'edit',
+                          child: Text('ویرایش'),
+                        ),
+                        PopupMenuItem<String>(
+                          value: 'delete',
+                          child: Text('حذف'),
+                        ),
+                      ],
+                      child: Icon(
+                        Icons.more_vert,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
-                    trailing: widget.deleteTimelineItem == null
-                        ? Icon(
-                            Icons.edit_outlined,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          )
-                        : PopupMenuButton<String>(
-                            key: Key('follow-up-actions-${followUp.id}'),
-                            tooltip: 'عملیات رکورد',
-                            onSelected: (action) {
-                              if (action == 'edit') {
-                                _editFollowUp(followUp);
-                              } else if (action == 'delete') {
-                                _deleteFollowUp(followUp);
-                              }
-                            },
-                            itemBuilder: (context) => const [
-                              PopupMenuItem<String>(
-                                value: 'edit',
-                                child: Text('ویرایش'),
-                              ),
-                              PopupMenuItem<String>(
-                                value: 'delete',
-                                child: Text('حذف'),
-                              ),
-                            ],
-                            child: Icon(
-                              Icons.more_vert,
-                              color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            ),
-                          ),                  ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         );
       },
