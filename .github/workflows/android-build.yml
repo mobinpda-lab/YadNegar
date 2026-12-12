@@ -286,6 +286,15 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash .github/scripts/android-smoke-recovery.sh
 
+      - name: Upload exact smoke result manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: yadnegar-smoke-result
+          path: build/android-smoke-evidence/RESULT.txt
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Upload emulator smoke evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -317,6 +326,12 @@ jobs:
           name: yadnegar-android-smoke-recovery-evidence
           path: build/readiness/smoke
 
+      - name: Download exact-run smoke result manifest
+        uses: actions/download-artifact@v4
+        with:
+          name: yadnegar-smoke-result
+          path: build/readiness/smoke-result
+
       - name: Verify both app candidates and readiness evidence
         shell: bash
         env:
@@ -324,9 +339,17 @@ jobs:
         run: |
           set -euo pipefail
           manifest=$(find build/readiness/candidate -type f -name RELEASE_MANIFEST.txt -print -quit)
-          smoke=$(find build/readiness/smoke -type f -name RESULT.txt -print -quit)
-          test -n "$manifest" && test -s "$manifest"
-          test -n "$smoke" && test -s "$smoke"
+          smoke=$(find build/readiness/smoke-result -type f -name RESULT.txt -print -quit)
+          if [[ -z "$manifest" || ! -s "$manifest" ]]; then
+            echo "Release manifest is missing or empty." >&2
+            find build/readiness/candidate -maxdepth 4 -type f -print >&2
+            exit 1
+          fi
+          if [[ -z "$smoke" || ! -s "$smoke" ]]; then
+            echo "Smoke result manifest is missing or empty." >&2
+            find build/readiness/smoke-result -maxdepth 4 -type f -print >&2
+            exit 1
+          fi
 
           grep -Fx "source_sha=$SOURCE_SHA" "$manifest"
           grep -Eq '^version=.+$' "$manifest"
