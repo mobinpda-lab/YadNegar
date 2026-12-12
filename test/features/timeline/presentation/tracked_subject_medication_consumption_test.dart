@@ -550,6 +550,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(failureAction);
     await tester.pumpAndSettle();
+    expect(find.text('ثبت مصرف دارو'), findsOneWidget);
+    expect(failureRecorder.callCount, 0);
+    await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
+    await tester.pumpAndSettle();
 
     expect(failureRecorder.callCount, 1);
     expect(failureScheduler.scheduleCalls, 1);
