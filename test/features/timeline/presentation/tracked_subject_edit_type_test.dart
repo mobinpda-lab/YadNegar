@@ -47,11 +47,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('tracked-subject-edit-type')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-type-list')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-type-followUp')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-type-medicationReminder')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-edit-medication')), findsNothing);
-    await tester.tap(find.byKey(const Key('tracked-subject-edit-type')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('یادآور دارو').last);
+    await tester.tap(find.byKey(const Key('tracked-subject-edit-type-medicationReminder')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('tracked-subject-edit-medication')), findsOneWidget);
@@ -103,9 +103,7 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-edit-medication')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-edit-occurrence-input')), findsNothing);
 
-    await tester.tap(find.byKey(const Key('tracked-subject-edit-type')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('تماس').last);
+    await tester.tap(find.byKey(const Key('tracked-subject-edit-type-contact')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('tracked-subject-edit-occurrence-input')), findsOneWidget);
