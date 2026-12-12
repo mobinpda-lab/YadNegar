@@ -181,7 +181,6 @@ class _FakeMedicationRecorder extends RecordMedicationConsumption {
     expect(tester.takeException(), isNull);
   });
 
-}
 
 void main() {
 
