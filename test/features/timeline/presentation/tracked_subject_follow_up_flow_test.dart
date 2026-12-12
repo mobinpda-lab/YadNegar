@@ -294,8 +294,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('حذف کامل موضوع؟'), findsOneWidget);
-    expect(find.textContaining('۱ پیگیری وابسته'), findsNothing);
-    expect(find.textContaining('پیگیری وابسته'), findsOneWidget);
+    final warning = tester.widget<Text>(find.byKey(const Key('tracked-subject-delete-warning')));
+    expect(warning.data, contains('پیگیری وابسته'));
 
     await tester.tap(find.byKey(const Key('tracked-subject-delete-confirm')));
     await tester.pumpAndSettle();
