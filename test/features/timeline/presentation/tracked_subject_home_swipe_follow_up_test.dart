@@ -158,7 +158,7 @@ void main() {
     await tester.tap(find.byKey(const Key('tracked-subject-med-display-root')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('tracked-subject-reminder-value')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-medication-last-taken')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-medication-last-taken')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-medication-next-due')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
