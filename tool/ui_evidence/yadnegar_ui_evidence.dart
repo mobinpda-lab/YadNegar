@@ -870,10 +870,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
     expect(find.text('موضوع جدید'), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-create-type-list')), findsOneWidget);
-    for (final type in TrackedSubjectType.values) {
-      expect(find.byKey(Key('tracked-subject-create-type-${type.name}')), findsOneWidget);
+    final subjectTypeDropdown = find.byKey(
+      const Key('tracked-subject-create-type'),
+    );
+    expect(subjectTypeDropdown, findsOneWidget);
+    await tester.tap(subjectTypeDropdown);
+    await tester.pumpAndSettle();
+    for (final label in const [
+      'پیگیری',
+      'یادآور دارو',
+      'یادداشت',
+      'یادآور',
+      'تماس',
+      'رویداد/جلسه',
+      'ایده',
+    ]) {
+      expect(find.text(label), findsWidgets);
     }
+    await tester.tap(find.text('پیگیری').last);
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('tracked-subject-input')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-description-input')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-category-field')), findsNothing);
@@ -947,10 +962,25 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('tracked-subject-edit-type-list')), findsOneWidget);
-    for (final type in TrackedSubjectType.values) {
-      expect(find.byKey(Key('tracked-subject-edit-type-${type.name}')), findsOneWidget);
+    final subjectTypeDropdown = find.byKey(
+      const Key('tracked-subject-edit-type'),
+    );
+    expect(subjectTypeDropdown, findsOneWidget);
+    await tester.tap(subjectTypeDropdown);
+    await tester.pumpAndSettle();
+    for (final label in const [
+      'پیگیری',
+      'یادآور دارو',
+      'یادداشت',
+      'یادآور',
+      'تماس',
+      'رویداد/جلسه',
+      'ایده',
+    ]) {
+      expect(find.text(label), findsWidgets);
     }
+    await tester.tap(find.text('یادآور دارو').last);
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('tracked-subject-edit-medication')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-edit-medication-schedule-mode')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-edit-medication-add-time')), findsOneWidget);
