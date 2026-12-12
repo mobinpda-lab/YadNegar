@@ -427,7 +427,7 @@ void main() {
     await tester.tap(find.byKey(const Key('tracked-subject-add')));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
-    expect(find.text('کار جدید'), findsOneWidget);
+    expect(find.text('موضوع جدید'), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-input')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-create-type')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-create-medication-name')), findsNothing);
