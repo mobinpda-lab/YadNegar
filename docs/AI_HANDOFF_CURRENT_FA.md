@@ -287,3 +287,8 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - تنها مسیر توسعه: `canonical-development` → PR #339 → `main`؛ بدون شاخه/PR موازی، direct main، merge یا release زودهنگام.
 
 مرجع الزام‌آور: https://github.com/mobinpda-lab/YadNegar/issues/961
+
+
+## Owner decision D-042 — subject type control (2026-12-12)
+
+مالک با پیشنهاد حفظ Dropdown موافقت کرده است. در فرم ایجاد و ویرایش نسخه Full، انتخاب نوع موضوع باید Dropdown استاندارد و واضح باشد؛ ListBox/RadioListTile آشکار برای انتخاب نوع استفاده نشود. D-042 فقط بخش نوع کنترل در D-041 را supersede می‌کند. هفت نوع فعلی حفظ شوند، پیش‌فرض «پیگیری» باشد، انتخاب دارو فیلدهای دارویی را نشان دهد و تغییر نوع باعث حذف ناخواسته ورودی‌ها نشود. هماهنگی عنوان موضوع و نام دارو پابرجاست. Simple نباید تغییر کند. سایر الزامات D-041 از جمله منوی کارت، حذف امن D-040، حفظ tap/swipe و فاصله‌گذاری باقی است. اقدام بعدی: فرم create و edit و تست‌های وابسته را به Dropdown تغییر بده؛ آزمون RTL/عرض کم و حفظ داده هنگام تغییر نوع را اضافه/اجرا کن. فقط canonical-development و PR #339؛ PR باید OPEN/DRAFT/UNMERGED و hold بماند.
