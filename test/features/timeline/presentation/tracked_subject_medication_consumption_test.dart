@@ -689,9 +689,16 @@ void main() {
       find.byKey(const Key('tracked-subject-edit-medication-custom-unit')),
       'قطره',
     );
-    await tester.tap(find.byKey(const Key('tracked-subject-edit-reminder-clear')));
+    final clearReminder = find.byKey(const Key('tracked-subject-edit-reminder-clear'));
+    await tester.ensureVisible(clearReminder);
+    await tester.tap(clearReminder);
     await tester.pumpAndSettle();
     FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await tester.drag(
+      find.byKey(const Key('tracked-subject-edit-scroll')),
+      const Offset(0, -1200),
+    );
     await tester.pumpAndSettle();
     final save = find.byKey(const Key('tracked-subject-edit-confirm'));
     await tester.ensureVisible(save);

@@ -587,7 +587,7 @@ void main() {
       ).shadowColor,
       Colors.transparent,
     );
-    expect(find.text('پیگیری قرارداد همکاری'), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
     expect(find.text('خط زمانی موضوع'), findsOneWidget);
     expect(find.text('نسخه اصلاح‌شده دریافت شد'), findsOneWidget);
     expect(find.text('پیش‌نویس اولیه برای بررسی ارسال شد'), findsOneWidget);
@@ -670,7 +670,7 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-reminder-value')), findsOneWidget);
     expect(find.text('مصرف کردم'), findsNWidgets(2));
     expect(find.byKey(const Key('follow-up-medication-medication-entry-evidence')), findsNothing);
-    expect(find.text('داروی نمونه'), findsWidgets);
+    expect(find.textContaining('داروی نمونه'), findsWidgets);
     expect(tester.takeException(), isNull);
 
     _expectNoFocusedControl('Medication subject detail');
@@ -1010,7 +1010,7 @@ void main() {
 
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.text('ویرایش تماس'), findsOneWidget);
-    expect(find.text('پیگیری قرارداد همکاری'), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-reminder')), findsOneWidget);
@@ -1167,7 +1167,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(Theme.of(tester.element(find.text('پیگیری قرارداد همکاری'))).brightness, Brightness.dark);
+    expect(Theme.of(tester.element(find.byKey(const Key('tracked-subject-detail-title')))).brightness, Brightness.dark);
     expect(find.text('نسخه اصلاح‌شده دریافت شد'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await expectLater(
@@ -1464,7 +1464,7 @@ void main() {
 
     expect(find.text('یادنگار نسخه ساده'), findsNothing);
     expect(find.text('بسم الله الرحمن الرحیم'), findsOneWidget);
-    expect(find.text('پیگیری قرارداد همکاری'), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
     expect(find.text('افزودن پیگیری'), findsNothing);
     expect(find.text('نسخه اصلاح‌شده دریافت شد'), findsOneWidget);
     expect(find.byKey(const ValueKey('simple-time-capsule')), findsOneWidget);

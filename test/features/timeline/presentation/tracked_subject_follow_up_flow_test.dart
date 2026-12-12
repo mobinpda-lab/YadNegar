@@ -113,7 +113,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('بررسی روغن انجام شد'), findsOneWidget);
-    expect(find.text('۱۴۰۵/۰۶/۰۶ - ۰۹:۱۵'), findsWidgets);
+    // Date and time are separate visual elements in the current Timeline row.
+    expect(find.text('۱۴۰۵/۰۶/۰۶'), findsWidgets);
+    expect(find.text('۰۹:۱۵'), findsOneWidget);
     expect(find.text('تا اقدام بعدی: ۲ روز مانده'), findsOneWidget);
     expect(find.byKey(const Key('timeline-entry-marker-car-f1')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-elapsed-car-f1')), findsOneWidget);

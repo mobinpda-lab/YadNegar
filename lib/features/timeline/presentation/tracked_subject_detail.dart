@@ -1011,8 +1011,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                   clipBehavior: Clip.antiAlias,
                   child: ListTile(
                     onTap: _recordingMedicationIds.contains(followUp.id) ? null : () => _editFollowUp(followUp),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    minVerticalPadding: 10,
+                    isThreeLine: true,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+                    minVerticalPadding: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
