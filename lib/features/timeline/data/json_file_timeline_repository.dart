@@ -169,10 +169,22 @@ class JsonFileTimelineRepository
         }
       }
       if (target == null) return false;
-      if (target.isTrackedSubject && items.any((item) => item.parentId == id)) {
-        throw TimelineItemHasFollowUpsException(id);
+      // Delete the complete descendant tree in one storage transaction.
+      // Medication consumption history is embedded in each medication entry,
+      // so removing every descendant also removes its associated history.
+      final idsToDelete = <String>{id};
+      var foundNewDescendant = true;
+      while (foundNewDescendant) {
+        foundNewDescendant = false;
+        for (final item in items) {
+          if (item.parentId != null &&
+              idsToDelete.contains(item.parentId) &&
+              idsToDelete.add(item.id)) {
+            foundNewDescendant = true;
+          }
+        }
       }
-      items.removeWhere((item) => item.id == id);
+      items.removeWhere((item) => idsToDelete.contains(item.id));
       _sortNewestFirst(items);
       await _writeStorage(storage.copyWith(items: items));
       return true;
