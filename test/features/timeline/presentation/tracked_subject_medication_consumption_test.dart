@@ -444,6 +444,13 @@ void main() {
     await tester.ensureVisible(action);
     await tester.pumpAndSettle();
     await tester.tap(action);
+    await tester.pumpAndSettle();
+    expect(find.text('ثبت مصرف دارو'), findsOneWidget);
+    expect(find.text('تاریخ مصرف'), findsOneWidget);
+    expect(find.text('ساعت مصرف'), findsOneWidget);
+    expect(recorder.callCount, 0);
+    expect((await repository.findById(medication.id))?.actualTakenAt, isNull);
+    await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
     await tester.pump();
     expect(find.text('در حال ثبت...'), findsOneWidget);
     expect(tester.widget<FloatingActionButton>(action).onPressed, isNull);
@@ -638,6 +645,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(takeAction);
     await tester.pumpAndSettle();
+    expect(find.text('ثبت مصرف دارو'), findsOneWidget);
+    expect(recorder.callCount, 0);
+    await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
+    await tester.pumpAndSettle();
 
     final persisted = await repository.findById(medication.id);
     expect(persisted?.medicationConsumptionHistory, hasLength(1));
@@ -710,6 +721,26 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-medication-next-due')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
+    await tester.pumpAndSettle();
+    expect(find.text('ثبت مصرف دارو'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);
+    expect(
+      (await repository.findById('daily-med-dose-1'))?.actualTakenAt,
+      lastTaken,
+      reason: 'Opening the confirmation sheet must not write consumption.',
+    );
+    await tester.tap(find.byKey(const Key('follow-up-editor-cancel')));
+    await tester.pumpAndSettle();
+    expect((await repository.findById('daily-med-dose-1'))?.actualTakenAt, lastTaken);
+    expect(
+      (await repository.findById('daily-med-dose-1'))?.medicationConsumptionHistory,
+      isEmpty,
+    );
+
+    await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
+    await tester.pumpAndSettle();
+    expect(find.text('ثبت مصرف دارو'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
     await tester.pumpAndSettle();
 
     final updated = await repository.findById('daily-med-dose-1');
