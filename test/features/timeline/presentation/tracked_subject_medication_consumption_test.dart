@@ -182,6 +182,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  // D-044: never derive a first dose from the current clock when no valid anchor exists.
   testWidgets('medication next dose stays hidden without a valid planned or actual dose time', (
     tester,
   ) async {
