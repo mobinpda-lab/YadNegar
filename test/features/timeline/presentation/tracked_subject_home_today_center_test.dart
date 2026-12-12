@@ -10,7 +10,7 @@ import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
 
 void main() {
-  testWidgets('Today Center counts and filters already-loaded roots', (tester) async {
+  testWidgets('home filters are available from the menu and filter already-loaded roots', (tester) async {
     tester.view.physicalSize = const Size(430, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -69,21 +69,28 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('today-center')), findsOneWidget);
-    expect(find.byKey(const Key('today-center-today')), findsOneWidget);
-    expect(find.byKey(const Key('today-center-overdue')), findsOneWidget);
-    expect(find.byKey(const Key('today-center-upcoming')), findsOneWidget);
-    expect(find.byKey(const Key('today-center-noNextAction')), findsOneWidget);
+    expect(find.byKey(const Key('today-center')), findsNothing);
+    expect(find.byKey(const Key('today-center-today')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-menu')), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('today-center-today')));
-    await tester.pump();
+    await tester.tap(find.byKey(const Key('tracked-subject-menu')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-filter-next-action-today')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-filter-next-action-overdue')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-filter-next-action-upcoming')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-filter-next-action-noNextAction')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('tracked-subject-filter-next-action-today')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('tracked-subject-today')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-overdue')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-upcoming')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-none')), findsNothing);
 
-    await tester.tap(find.byKey(const Key('today-center-clear-filter')));
-    await tester.pump();
+    await tester.tap(find.byKey(const Key('tracked-subject-menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tracked-subject-filter-clear')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('tracked-subject-today')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-overdue')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-upcoming')), findsOneWidget);

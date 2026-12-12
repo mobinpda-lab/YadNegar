@@ -1,0 +1,420 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
+import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
+import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
+import 'package:yadnegar/features/timeline/application/load_tracked_subjects.dart';
+import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
+import 'package:yadnegar/features/timeline/application/manage_projects.dart';
+import 'package:yadnegar/features/timeline/application/quick_capture.dart';
+import 'package:yadnegar/features/timeline/domain/project_repository.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
+import 'package:yadnegar/features/timeline/domain/taxonomy_repository.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
+import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
+import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
+import 'package:yadnegar/features/timeline/presentation/tracked_subject_edit_screen.dart';
+import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
+
+class _MemoryProjectRepository implements ProjectRepository {
+  final List<YadNegarProject> projects = <YadNegarProject>[];
+
+  @override
+  Future<List<YadNegarProject>> listProjects() async =>
+      List<YadNegarProject>.of(projects);
+
+  @override
+  Future<YadNegarProject?> findProjectById(String id) async {
+    for (final project in projects) {
+      if (project.id == id) return project;
+    }
+    return null;
+  }
+
+  @override
+  Future<void> upsertProject(YadNegarProject project) async {
+    final index = projects.indexWhere((item) => item.id == project.id);
+    if (index == -1) {
+      projects.add(project);
+    } else {
+      projects[index] = project;
+    }
+  }
+
+  @override
+  Future<bool> deleteProjectById(String id) async {
+    final before = projects.length;
+    projects.removeWhere((item) => item.id == id);
+    return projects.length != before;
+  }
+}
+
+class _MemoryTimelineRepository
+    implements TimelineRepository, TaxonomyRepository {
+  final List<TimelineItem> items = <TimelineItem>[];
+  final List<YadNegarCategory> categories = <YadNegarCategory>[];
+  final List<YadNegarTag> tags = <YadNegarTag>[];
+
+  @override
+  Future<void> upsert(TimelineItem item) async {
+    final index = items.indexWhere((candidate) => candidate.id == item.id);
+    if (index == -1) {
+      items.add(item);
+    } else {
+      items[index] = item;
+    }
+  }
+
+  @override
+  Future<TimelineItem?> findById(String id) async {
+    for (final item in items) {
+      if (item.id == id) return item;
+    }
+    return null;
+  }
+
+  @override
+  Future<List<TimelineItem>> listNewestFirst() async {
+    final result = List<TimelineItem>.of(items)
+      ..sort((left, right) => right.timelineAt.compareTo(left.timelineAt));
+    return result;
+  }
+
+  @override
+  Future<bool> deleteById(String id) async {
+    final before = items.length;
+    items.removeWhere((item) => item.id == id);
+    return items.length != before;
+  }
+
+  @override
+  Future<List<YadNegarCategory>> listCategories() async =>
+      List<YadNegarCategory>.of(categories);
+
+  @override
+  Future<List<YadNegarTag>> listTags() async =>
+      List<YadNegarTag>.of(tags);
+
+  @override
+  Future<YadNegarCategory?> findCategoryById(String id) async {
+    for (final category in categories) {
+      if (category.id == id) return category;
+    }
+    return null;
+  }
+
+  @override
+  Future<YadNegarTag?> findTagById(String id) async {
+    for (final tag in tags) {
+      if (tag.id == id) return tag;
+    }
+    return null;
+  }
+
+  @override
+  Future<void> upsertCategory(YadNegarCategory category) async {
+    final index = categories.indexWhere((item) => item.id == category.id);
+    if (index == -1) {
+      categories.add(category);
+    } else {
+      categories[index] = category;
+    }
+  }
+
+  @override
+  Future<void> upsertTag(YadNegarTag tag) async {
+    final index = tags.indexWhere((item) => item.id == tag.id);
+    if (index == -1) {
+      tags.add(tag);
+    } else {
+      tags[index] = tag;
+    }
+  }
+
+  @override
+  Future<bool> deleteCategoryById(String id) async {
+    final before = categories.length;
+    categories.removeWhere((item) => item.id == id);
+    return categories.length != before;
+  }
+
+  @override
+  Future<bool> deleteTagById(String id) async {
+    final before = tags.length;
+    tags.removeWhere((item) => item.id == id);
+    return tags.length != before;
+  }
+}
+
+void main() {
+  testWidgets('plain Home create does not expose or assign a category', (tester) async {
+    final repository = _MemoryTimelineRepository();
+    final taxonomy = ManageTaxonomy(
+      taxonomyRepository: repository,
+      timelineRepository: repository,
+      idGenerator: () => 'category-0',
+    );
+    final now = DateTime(2026, 12, 8, 12);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectHome(
+          quickCapture: QuickCapture(repository: repository, clock: () => now, idGenerator: () => 'subject-1'),
+          loadSubjects: LoadTrackedSubjects(repository: repository),
+          loadFollowUps: LoadTimelineFollowUps(repository: repository),
+          addFollowUp: AddTimelineFollowUp(repository: repository, clock: () => now, idGenerator: () => 'follow-up-1'),
+          editTimelineItem: EditTimelineItem(repository: repository),
+          manageTaxonomy: taxonomy,
+          clock: () => now,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tracked-subject-add')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-category-field')), findsNothing);
+    await tester.enterText(find.byKey(const Key('tracked-subject-input')), 'موضوع ساده');
+    await tester.tap(find.byKey(const Key('tracked-subject-save')));
+    await tester.pumpAndSettle();
+    final saved = await repository.findById('subject-1');
+    expect(saved, isNotNull);
+    expect(saved!.categoryId, isNull);
+    expect(await repository.listCategories(), isEmpty);
+  });
+
+  testWidgets('subject detail displays its assigned category', (tester) async {
+    final repository = _MemoryTimelineRepository();
+    final taxonomy = ManageTaxonomy(
+      taxonomyRepository: repository,
+      timelineRepository: repository,
+      idGenerator: () => 'category-0',
+    );
+    final category = await taxonomy.createCategory(
+      title: 'پیگیری مالی',
+      colorValue: 0xFF5B4BDB,
+    );
+    final subject = TimelineItem(
+      id: 'subject-detail-category',
+      type: TimelineItemType.activity,
+      text: 'موضوع دسته‌دار',
+      createdAt: DateTime(2026, 12, 8, 12),
+      categoryId: category.id,
+    );
+    await repository.upsert(subject);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectDetail(
+          subject: subject,
+          loadFollowUps: LoadTimelineFollowUps(repository: repository),
+          addFollowUp: AddTimelineFollowUp(
+            repository: repository,
+            clock: () => DateTime(2026, 12, 8, 12),
+            idGenerator: () => 'follow-up-1',
+          ),
+          editTimelineItem: EditTimelineItem(repository: repository),
+          manageTaxonomy: taxonomy,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const Key('tracked-subject-detail-category')),
+      findsOneWidget,
+    );
+    expect(find.text('پیگیری مالی'), findsOneWidget);
+  });
+
+  testWidgets('subject detail keeps project, category, tags, reminder and medication inside one card', (tester) async {
+    final repository = _MemoryTimelineRepository();
+    final taxonomy = ManageTaxonomy(
+      taxonomyRepository: repository,
+      timelineRepository: repository,
+      idGenerator: () => 'taxonomy-id',
+    );
+    final category = await taxonomy.createCategory(
+      title: 'سلامت',
+      colorValue: 0xFF5B4BDB,
+    );
+    final tag = await taxonomy.createTag(
+      title: 'مهم',
+      colorValue: 0xFF3176D5,
+    );
+    final projectRepository = _MemoryProjectRepository();
+    final projects = ManageProjects(
+      projectRepository: projectRepository,
+      timelineRepository: repository,
+      idGenerator: () => 'project-health',
+    );
+    final project = await projects.create(
+      title: 'برنامه سلامت',
+      colorValue: 0xFF3176D5,
+    );
+    final subject = TimelineItem(
+      id: 'subject-detail-all-metadata',
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: DateTime(2026, 12, 8, 12),
+      subjectType: TrackedSubjectType.medicationReminder,
+      projectId: project.id,
+      categoryId: category.id,
+      tagIds: [tag.id],
+      reminderAt: DateTime(2026, 12, 9, 8),
+      reminderRecurrence: TimelineReminderRecurrence.daily,
+      medicationName: 'ویتامین',
+      medicationAmount: 2,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+    await repository.upsert(subject);
+
+    await tester.pumpWidget(
+      ProjectScope(
+        manageProjects: projects,
+        child: MaterialApp(
+          home: TrackedSubjectDetail(
+            subject: subject,
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => DateTime(2026, 12, 8, 12),
+              idGenerator: () => 'follow-up-1',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            manageTaxonomy: taxonomy,
+            clock: () => DateTime(2026, 12, 8, 12),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final metadataKeys = [
+      const Key('tracked-subject-detail-project'),
+      const Key('tracked-subject-detail-category'),
+      const Key('tracked-subject-detail-tags'),
+      const Key('tracked-subject-reminder-value'),
+      const Key('tracked-subject-medication-summary'),
+    ];
+    for (final key in metadataKeys) {
+      expect(find.byKey(key), findsOneWidget);
+      expect(
+        find.ancestor(of: find.byKey(key), matching: find.byType(Card)),
+        findsOneWidget,
+        reason: 'All subject metadata must stay inside the single Simple-style card.',
+      );
+    }
+    expect(find.text('برنامه سلامت'), findsOneWidget);
+    expect(find.text('سلامت'), findsOneWidget);
+    expect(find.text('مهم'), findsOneWidget);
+    expect(find.textContaining('ویتامین'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('editing a subject can change its existing category', (tester) async {
+    final repository = _MemoryTimelineRepository();
+    var categorySequence = 0;
+    final taxonomy = ManageTaxonomy(
+      taxonomyRepository: repository,
+      timelineRepository: repository,
+      idGenerator: () => 'category-${categorySequence++}',
+    );
+    final first = await taxonomy.createCategory(
+      title: 'دسته اول',
+      colorValue: 0xFF5B4BDB,
+    );
+    final second = await taxonomy.createCategory(
+      title: 'دسته دوم',
+      colorValue: 0xFF3176D5,
+    );
+    final subject = TimelineItem(
+      id: 'subject-edit',
+      type: TimelineItemType.activity,
+      text: 'موضوع قابل ویرایش',
+      createdAt: DateTime(2026, 12, 8, 12),
+      categoryId: first.id,
+    );
+    await repository.upsert(subject);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectEditScreen(
+          subject: subject,
+          editTimelineItem: EditTimelineItem(repository: repository),
+          manageTaxonomy: taxonomy,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(DropdownButtonFormField<String?>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('دسته دوم').last);
+    await tester.pumpAndSettle();
+    final saveButton = find.byKey(
+      const Key('tracked-subject-edit-confirm'),
+    );
+    await tester.scrollUntilVisible(
+      saveButton,
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(saveButton);
+    await tester.pumpAndSettle();
+
+    final updated = await repository.findById(subject.id);
+    expect(updated, isNotNull);
+    expect(updated!.categoryId, second.id);
+  });
+  testWidgets('editing a subject can assign existing tags', (tester) async {
+    final repository = _MemoryTimelineRepository();
+    final taxonomy = ManageTaxonomy(
+      taxonomyRepository: repository,
+      timelineRepository: repository,
+      idGenerator: () => 'tag-1',
+    );
+    final tag = await taxonomy.createTag(
+      title: 'فوری',
+      colorValue: 0xFF5B4BDB,
+    );
+    final subject = TimelineItem(
+      id: 'subject-edit-tags',
+      type: TimelineItemType.activity,
+      text: 'موضوع برچسب‌دار',
+      createdAt: DateTime(2026, 12, 8, 12),
+      subjectType: TrackedSubjectType.followUp,
+    );
+    await repository.upsert(subject);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectEditScreen(
+          subject: subject,
+          editTimelineItem: EditTimelineItem(repository: repository),
+          manageTaxonomy: taxonomy,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tracked-subject-edit-tags')), findsOneWidget);
+    final tagChip = find.byKey(Key('tag-selection-${tag.id}'));
+    expect(tagChip, findsOneWidget);
+    await tester.tap(tagChip);
+    await tester.pumpAndSettle();
+
+    final saveButton = find.byKey(const Key('tracked-subject-edit-confirm'));
+    await tester.drag(find.byKey(const Key('tracked-subject-edit-scroll')), const Offset(0, -500));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(saveButton);
+    await tester.tap(saveButton);
+    await tester.pumpAndSettle();
+
+    final updated = await repository.findById(subject.id);
+    expect(updated, isNotNull);
+    expect(updated!.tagIds, [tag.id]);
+  });
+
+}

@@ -1,7 +1,7 @@
 plugins {
     id("com.android.application")
     id("kotlin-android")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    // The Flutter Gradle Plugin must be applied after the Android and Kotlin plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
@@ -38,6 +38,20 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         multiDexEnabled = true
+    }
+
+    flavorDimensions += "edition"
+    productFlavors {
+        create("full") {
+            dimension = "edition"
+            applicationId = "com.mobinpda.lab.yadnegar"
+            manifestPlaceholders["appLabel"] = "yadnegar"
+        }
+        create("simple") {
+            dimension = "edition"
+            applicationId = "com.mobinpda.lab.yadnegar.simple"
+            manifestPlaceholders["appLabel"] = "یادنگار نسخه ساده"
+        }
     }
 
     signingConfigs {

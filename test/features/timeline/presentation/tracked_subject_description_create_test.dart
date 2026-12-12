@@ -11,7 +11,7 @@ import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dar
 import 'package:yadnegar/main.dart';
 
 void main() {
-  testWidgets('create flow persists optional description at narrow Android width', (tester) async {
+  testWidgets('plain create is minimal and description is saved later from Edit', (tester) async {
     tester.view.physicalSize = const Size(320, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -19,72 +19,58 @@ void main() {
 
     final repository = _MemoryRepository();
     DateTime clock() => DateTime(2026, 8, 28, 14);
-
     await tester.pumpWidget(
       YadNegarApp(
         home: TrackedSubjectHome(
-          quickCapture: QuickCapture(
-            repository: repository,
-            clock: clock,
-            idGenerator: () => 'new-root',
-          ),
+          quickCapture: QuickCapture(repository: repository, clock: clock, idGenerator: () => 'new-root'),
           loadSubjects: LoadTrackedSubjects(repository: repository),
           loadFollowUps: LoadTimelineFollowUps(repository: repository),
-          addFollowUp: AddTimelineFollowUp(
-            repository: repository,
-            clock: clock,
-            idGenerator: () => 'new-follow-up',
-          ),
+          addFollowUp: AddTimelineFollowUp(repository: repository, clock: clock, idGenerator: () => 'new-follow-up'),
           editTimelineItem: EditTimelineItem(repository: repository),
           clock: clock,
         ),
       ),
     );
     await tester.pumpAndSettle();
-    expect(
-      tester.takeException(),
-      isNull,
-      reason: 'initial tracked-task Home must fit at 320px',
-    );
+    expect(tester.takeException(), isNull);
 
     await tester.tap(find.byKey(const Key('tracked-subject-add')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('tracked-subject-description-input')), findsOneWidget);
-    expect(
-      tester.takeException(),
-      isNull,
-      reason: 'new tracked-task dialog must fit at 320px',
-    );
-
-    await tester.enterText(
-      find.byKey(const Key('tracked-subject-input')),
-      'پیگیری قرارداد',
-    );
-    await tester.enterText(
-      find.byKey(const Key('tracked-subject-description-input')),
-      '  خلاصه قرارداد و اقدام بعدی  ',
-    );
-    await tester.pump();
-    expect(
-      tester.takeException(),
-      isNull,
-      reason: 'filled tracked-task dialog must fit at 320px',
-    );
-
-    await tester.ensureVisible(find.byKey(const Key('tracked-subject-save')));
+    expect(find.byKey(const Key('tracked-subject-description-input')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-category-field')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-next-action-input')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-reminder-input')), findsNothing);
+    await tester.enterText(find.byKey(const Key('tracked-subject-input')), 'پیگیری قرارداد');
     await tester.tap(find.byKey(const Key('tracked-subject-save')));
     await tester.pumpAndSettle();
 
+    final created = await repository.findById('new-root');
+    expect(created, isNotNull);
+    expect(created!.description, isNull);
+    final createdTitle = find.text('پیگیری قرارداد');
+    await tester.ensureVisible(createdTitle);
+    await tester.tap(createdTitle);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('tracked-subject-edit')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('tracked-subject-edit-description')),
+      '  خلاصه قرارداد و اقدام بعدی  ',
+    );
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    final saveEdit = find.byKey(const Key('tracked-subject-edit-confirm'));
+    await tester.drag(find.byKey(const Key('tracked-subject-edit-scroll')), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(saveEdit);
+    await tester.tap(saveEdit);
+    await tester.pumpAndSettle();
+
     final saved = await repository.findById('new-root');
-    expect(saved, isNotNull);
     expect(saved!.text, 'پیگیری قرارداد');
     expect(saved.description, 'خلاصه قرارداد و اقدام بعدی');
-    expect(find.text('پیگیری قرارداد'), findsOneWidget);
-    expect(
-      tester.takeException(),
-      isNull,
-      reason: 'saved no-follow-up task card must fit at 320px',
-    );
+    expect(tester.takeException(), isNull);
   });
 }
 

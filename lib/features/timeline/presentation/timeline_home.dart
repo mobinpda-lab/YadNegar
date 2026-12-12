@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
+import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
+import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
+import 'package:yadnegar/features/timeline/application/load_tracked_subjects.dart';
+import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/filter_timeline_by_date_range.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline.dart';
@@ -10,8 +15,10 @@ import 'package:yadnegar/features/timeline/application/timeline_reminder_schedul
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
+import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_screen.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_snapshot_restore_action.dart';
+import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 
 typedef TimelineDateRangePicker = Future<DateTimeRange?> Function(
   BuildContext context,
@@ -83,6 +90,10 @@ class TimelineHome extends StatefulWidget {
     this.occurredAtPicker,
     this.reminderAtPicker,
     this.reminderScheduler,
+    this.loadTrackedSubjects,
+    this.loadFollowUps,
+    this.addFollowUp,
+    this.recordMedicationConsumption,
   });
 
   final QuickCapture quickCapture;
@@ -97,6 +108,10 @@ class TimelineHome extends StatefulWidget {
   final TimelineOccurredAtPicker? occurredAtPicker;
   final TimelineReminderAtPicker? reminderAtPicker;
   final TimelineReminderScheduler? reminderScheduler;
+  final LoadTrackedSubjects? loadTrackedSubjects;
+  final LoadTimelineFollowUps? loadFollowUps;
+  final AddTimelineFollowUp? addFollowUp;
+  final RecordMedicationConsumption? recordMedicationConsumption;
 
   @override
   State<TimelineHome> createState() => _TimelineHomeState();
@@ -106,19 +121,19 @@ class _TimelineHomeState extends State<TimelineHome> {
   final TextEditingController _searchController = TextEditingController();
 
   List<TimelineItem> _items = const <TimelineItem>[];
+  Map<String, TimelineItem> _subjectsById = const <String, TimelineItem>{};
   bool _isLoading = true;
   String? _errorMessage;
   String _query = '';
-  TimelineItemType? _filterType;
   DateTime? _dateStart;
   DateTime? _dateEndExclusive;
   int _loadGeneration = 0;
 
-  bool get _hasSearchQueryOrType => _query.trim().isNotEmpty || _filterType != null;
+  bool get _hasSearchQuery => _query.trim().isNotEmpty;
 
   bool get _hasDateRange => _dateStart != null && _dateEndExclusive != null;
 
-  bool get _hasActiveSearch => _hasSearchQueryOrType || _hasDateRange;
+  bool get _hasActiveSearch => _hasSearchQuery || _hasDateRange;
 
   DateTimeRange? get _selectedDateRange {
     if (!_hasDateRange) {
@@ -130,12 +145,15 @@ class _TimelineHomeState extends State<TimelineHome> {
     );
   }
 
+  final PersianDateTimeFormatter _dateTimeFormatter =
+      const PersianDateTimeFormatter();
+
   String? get _dateRangeLabel {
     final range = _selectedDateRange;
     if (range == null) {
       return null;
     }
-    return '${_formatDate(range.start)} تا ${_formatDate(range.end)}';
+    return _dateTimeFormatter.formatDateRange(range.start, range.end);
   }
 
   @override
@@ -163,6 +181,8 @@ class _TimelineHomeState extends State<TimelineHome> {
     try {
       final searchTimeline = widget.searchTimeline;
       final dateFilter = widget.filterTimelineByDateRange;
+      final trackedSubjects = await widget.loadTrackedSubjects?.load() ??
+          const <TimelineItem>[];
       late final List<TimelineItem> items;
 
       if (_hasDateRange && dateFilter != null) {
@@ -171,10 +191,9 @@ class _TimelineHomeState extends State<TimelineHome> {
           end: _dateEndExclusive,
         );
 
-        if (_hasSearchQueryOrType && searchTimeline != null) {
+        if (_hasSearchQuery && searchTimeline != null) {
           final searchItems = await searchTimeline.search(
             query: _query,
-            type: _filterType,
           );
           final dateIds = dateItems.map((item) => item.id).toSet();
           items = List<TimelineItem>.unmodifiable(
@@ -184,7 +203,7 @@ class _TimelineHomeState extends State<TimelineHome> {
           items = dateItems;
         }
       } else if (searchTimeline != null) {
-        items = await searchTimeline.search(query: _query, type: _filterType);
+        items = await searchTimeline.search(query: _query);
       } else {
         items = await widget.loadTimeline.load();
       }
@@ -194,6 +213,9 @@ class _TimelineHomeState extends State<TimelineHome> {
       }
       setState(() {
         _items = items;
+        _subjectsById = <String, TimelineItem>{
+          for (final subject in trackedSubjects) subject.id: subject,
+        };
         _isLoading = false;
       });
     } catch (_) {
@@ -209,11 +231,6 @@ class _TimelineHomeState extends State<TimelineHome> {
 
   void _onSearchChanged(String value) {
     _query = value;
-    _reload();
-  }
-
-  void _onTypeFilterChanged(TimelineItemType? type) {
-    _filterType = type;
     _reload();
   }
 
@@ -243,80 +260,21 @@ class _TimelineHomeState extends State<TimelineHome> {
     BuildContext context,
     DateTimeRange? initialRange,
   ) {
-    return showDateRangePicker(
-      context: context,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-      initialDateRange: initialRange,
-      helpText: 'انتخاب بازه زمانی',
-      cancelText: 'انصراف',
-      confirmText: 'اعمال',
-      saveText: 'اعمال',
-    );
+    return pickPersianTimelineDateRange(context, initialRange);
   }
 
   Future<DateTime?> _showOccurredAtPicker(
     BuildContext context,
     DateTime initialDateTime,
-  ) async {
-    final date = await showDatePicker(
-      context: context,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-      initialDate: initialDateTime,
-      helpText: 'تاریخ رویداد یا فعالیت',
-      cancelText: 'انصراف',
-      confirmText: 'بعدی',
-    );
-    if (date == null || !context.mounted) {
-      return null;
-    }
-
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(initialDateTime),
-      helpText: 'زمان رویداد یا فعالیت',
-      cancelText: 'انصراف',
-      confirmText: 'اعمال',
-    );
-    if (time == null) {
-      return null;
-    }
-
-    return DateTime(date.year, date.month, date.day, time.hour, time.minute);
+  ) {
+    return pickPersianTimelineDateTime(context, initialDateTime);
   }
 
   Future<DateTime?> _showReminderAtPicker(
     BuildContext context,
     DateTime initialDateTime,
-  ) async {
-    final now = DateTime.now();
-    final initialDate = initialDateTime.isBefore(now) ? now : initialDateTime;
-    final date = await showDatePicker(
-      context: context,
-      firstDate: DateTime(now.year, now.month, now.day),
-      lastDate: DateTime(2100),
-      initialDate: initialDate,
-      helpText: 'تاریخ یادآور',
-      cancelText: 'انصراف',
-      confirmText: 'بعدی',
-    );
-    if (date == null || !context.mounted) {
-      return null;
-    }
-
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(initialDateTime),
-      helpText: 'زمان یادآور',
-      cancelText: 'انصراف',
-      confirmText: 'اعمال',
-    );
-    if (time == null) {
-      return null;
-    }
-
-    return DateTime(date.year, date.month, date.day, time.hour, time.minute);
+  ) {
+    return pickPersianFutureReminderDateTime(context, initialDateTime);
   }
 
   DateTime _startOfDay(DateTime value) {
@@ -389,7 +347,6 @@ class _TimelineHomeState extends State<TimelineHome> {
   void _clearSearch() {
     _searchController.clear();
     _query = '';
-    _filterType = null;
     _dateStart = null;
     _dateEndExclusive = null;
     _reload();
@@ -654,6 +611,43 @@ class _TimelineHomeState extends State<TimelineHome> {
     await _reload();
     if (reminderWarning != null) {
       _showMessage(reminderWarning);
+    }
+  }
+
+  Future<void> _openTimelineItem(TimelineItem item) async {
+    final parentId = item.parentId;
+    if (parentId == null) {
+      await _openEdit(item);
+      return;
+    }
+
+    final subject = _subjectsById[parentId];
+    final loadFollowUps = widget.loadFollowUps;
+    final addFollowUp = widget.addFollowUp;
+    final editTimelineItem = widget.editTimelineItem;
+    if (subject == null ||
+        loadFollowUps == null ||
+        addFollowUp == null ||
+        editTimelineItem == null) {
+      _showMessage('موضوع اصلی این پیگیری در دسترس نیست. اطلاعات را دوباره بارگذاری کنید.');
+      await _reload();
+      return;
+    }
+
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => TrackedSubjectDetail(
+          subject: subject,
+          loadFollowUps: loadFollowUps,
+          addFollowUp: addFollowUp,
+          editTimelineItem: editTimelineItem,
+          reminderScheduler: widget.reminderScheduler,
+          recordMedicationConsumption: widget.recordMedicationConsumption,
+        ),
+      ),
+    );
+    if (mounted) {
+      await _reload();
     }
   }
 
@@ -989,13 +983,13 @@ class _TimelineHomeState extends State<TimelineHome> {
       isLoading: _isLoading,
       errorMessage: _errorMessage,
       onQuickCapture: _isLoading ? null : _openQuickCapture,
-      onItemTap: widget.editTimelineItem == null ? null : _openEdit,
+      onItemTap: widget.editTimelineItem == null ? null : _openTimelineItem,
+      subjectTitlesById: <String, String>{
+        for (final entry in _subjectsById.entries) entry.key: entry.value.text,
+      },
       searchController: widget.searchTimeline == null ? null : _searchController,
-      selectedFilterType: _filterType,
       hasActiveSearch: _hasActiveSearch,
       onSearchChanged: widget.searchTimeline == null ? null : _onSearchChanged,
-      onTypeFilterChanged:
-          widget.searchTimeline == null ? null : _onTypeFilterChanged,
       onClearSearch: _hasActiveSearch ? _clearSearch : null,
       dateRangeLabel: _dateRangeLabel,
       onDateRangeTap:

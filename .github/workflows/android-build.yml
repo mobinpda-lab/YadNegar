@@ -7,6 +7,9 @@ on:
       - 'platform/**'
     paths:
       - 'lib/**'
+      - 'test/**'
+      - 'tool/ui_evidence/**'
+      - '.github/workflows/ui-evidence.yml'
       - 'android/**'
       - 'assets/**'
       - 'pubspec.yaml'
@@ -22,6 +25,9 @@ on:
     branches: [main]
     paths:
       - 'lib/**'
+      - 'test/**'
+      - 'tool/ui_evidence/**'
+      - '.github/workflows/ui-evidence.yml'
       - 'android/**'
       - 'assets/**'
       - 'pubspec.yaml'
@@ -39,13 +45,88 @@ permissions:
   contents: read
 
 concurrency:
-  group: yadnegar-android-build-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  group: yadnegar-android-build-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
+  simple-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Java 17 for Android Gradle
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.35.0'
+          channel: stable
+          cache: true
+
+      - name: Resolve dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Build Simple-app debug APK
+        run: flutter build apk --flavor simple --target lib/simple_main.dart --debug
+
+      - name: Build Simple-app release candidate
+        run: flutter build apk --flavor simple --target lib/simple_main.dart --release
+
+      - name: Verify Simple APKs and emit manifest
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          debug_apk="build/app/outputs/flutter-apk/app-simple-debug.apk"
+          release_apk="build/app/outputs/flutter-apk/app-simple-release.apk"
+          test -s "$debug_apk"
+          test -s "$release_apk"
+          aapt=$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n1)
+          test -x "$aapt"
+          "$aapt" dump badging "$release_apk" | grep -F "package: name='com.mobinpda.lab.yadnegar.simple'"
+          mkdir -p build/simple-candidate
+          sha256sum "$debug_apk" "$release_apk" > build/simple-candidate/SHA256SUMS.txt
+          version=$(awk '$1 == "version:" {print $2; exit}' pubspec.yaml)
+          bytes=$(stat -c %s "$release_apk")
+          sha=$(sha256sum "$release_apk" | awk '{print $1}')
+          test -n "$version"
+          test -n "$SOURCE_SHA"
+          cat > build/simple-candidate/SIMPLE_MANIFEST.txt <<EOF
+          format=yadnegar-simple-apk-candidate-v1
+          source_sha=$SOURCE_SHA
+          version=$version
+          application_id=com.mobinpda.lab.yadnegar.simple
+          release_apk=app-simple-release.apk
+          release_apk_sha256=$sha
+          release_apk_bytes=$bytes
+          signing=debug-key-release-mode-not-production-signed
+          EOF
+          test -s build/simple-candidate/SIMPLE_MANIFEST.txt
+
+      - name: Upload Simple APK candidate and evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: yadnegar-simple-apk-candidate
+          path: |
+            build/app/outputs/flutter-apk/app-simple-debug.apk
+            build/app/outputs/flutter-apk/app-simple-release.apk
+            build/simple-candidate/SHA256SUMS.txt
+            build/simple-candidate/SIMPLE_MANIFEST.txt
+          if-no-files-found: error
+          retention-days: 14
+
   android-build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -68,90 +149,101 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Restore licensed IRANSansX fonts when configured
-        shell: bash
-        env:
-          IRANSANSX_FANUM_REGULAR_B64: ${{ secrets.IRANSANSX_FANUM_REGULAR_B64 }}
-          IRANSANSX_FANUM_BOLD_B64: ${{ secrets.IRANSANSX_FANUM_BOLD_B64 }}
-        run: |
-          if [[ -n "${IRANSANSX_FANUM_REGULAR_B64:-}" && -n "${IRANSANSX_FANUM_BOLD_B64:-}" ]]; then
-            mkdir -p assets/fonts
-            printf '%s' "$IRANSANSX_FANUM_REGULAR_B64" | base64 --decode > assets/fonts/IRANSansXFaNum-Regular.ttf
-            printf '%s' "$IRANSANSX_FANUM_BOLD_B64" | base64 --decode > assets/fonts/IRANSansXFaNum-Bold.ttf
-            test -s assets/fonts/IRANSansXFaNum-Regular.ttf
-            test -s assets/fonts/IRANSansXFaNum-Bold.ttf
-            echo "Licensed IRANSansX fonts restored for this private build context."
-          else
-            echo "IRANSansX secrets are not configured; build will use the platform fallback font."
-          fi
-
       - name: Resolve dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
-      - name: Build debug APK
-        run: flutter build apk --debug
+      - name: Build full-app debug APK
+        run: flutter build apk --flavor full --target lib/main.dart --debug
 
-      - name: Verify debug APK artifact
-        run: test -s build/app/outputs/flutter-apk/app-debug.apk
+      - name: Build Simple-app debug APK
+        run: flutter build apk --flavor simple --target lib/simple_main.dart --debug
 
-      - name: Upload debug APK
+      - name: Verify both debug APK artifacts
+        run: |
+          test -s build/app/outputs/flutter-apk/app-full-debug.apk
+          test -s build/app/outputs/flutter-apk/app-simple-debug.apk
+
+      - name: Upload both debug APKs
         uses: actions/upload-artifact@v4
         with:
-          name: yadnegar-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: yadnegar-debug-apks
+          path: |
+            build/app/outputs/flutter-apk/app-full-debug.apk
+            build/app/outputs/flutter-apk/app-simple-debug.apk
           if-no-files-found: error
           retention-days: 7
 
-      - name: Build release-candidate APK
-        run: flutter build apk --release
+      - name: Build full-app release candidate
+        run: flutter build apk --flavor full --target lib/main.dart --release
 
-      - name: Verify release-candidate artifact and emit evidence
+      - name: Build Simple-app release candidate
+        run: flutter build apk --flavor simple --target lib/simple_main.dart --release
+
+      - name: Verify both release candidates and emit manifest
         shell: bash
         env:
           SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
-          apk="build/app/outputs/flutter-apk/app-release.apk"
-          test -s "$apk"
+          full_apk="build/app/outputs/flutter-apk/app-full-release.apk"
+          simple_apk="build/app/outputs/flutter-apk/app-simple-release.apk"
+          test -s "$full_apk"
+          test -s "$simple_apk"
           mkdir -p build/release-candidate
 
-          apk_sha=$(sha256sum "$apk" | awk '{print $1}')
-          printf '%s  %s\n' "$apk_sha" "$apk" | tee build/release-candidate/SHA256SUMS.txt
+          full_application_id='com.mobinpda.lab.yadnegar'
+          simple_application_id='com.mobinpda.lab.yadnegar.simple'
+          aapt=$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n1)
+          test -x "$aapt"
+          "$aapt" dump badging "$full_apk" | grep -F "package: name='$full_application_id'"
+          "$aapt" dump badging "$simple_apk" | grep -F "package: name='$simple_application_id'"
 
-          bytes=$(stat -c %s "$apk")
+          full_sha=$(sha256sum "$full_apk" | awk '{print $1}')
+          simple_sha=$(sha256sum "$simple_apk" | awk '{print $1}')
+          sha256sum "$full_apk" "$simple_apk" > build/release-candidate/SHA256SUMS.txt
+          full_bytes=$(stat -c %s "$full_apk")
+          simple_bytes=$(stat -c %s "$simple_apk")
           version=$(awk '$1 == "version:" {print $2; exit}' pubspec.yaml)
-          application_id=$(awk -F'"' '/applicationId = / {print $2; exit}' android/app/build.gradle.kts)
           signing='debug-key-release-mode-not-production-signed'
 
           test -n "$version"
-          test -n "$application_id"
-          test -n "${SOURCE_SHA:-}"
-          test -n "${GITHUB_SHA:-}"
+          test -n "$SOURCE_SHA"
+          test -n "$GITHUB_SHA"
 
-          {
-            printf '%s\n' "bytes=$bytes"
-            printf '%s\n' "signing=$signing"
-          } | tee build/release-candidate/ARTIFACT_INFO.txt
+          cat > build/release-candidate/ARTIFACT_INFO.txt <<EOF
+          full_application_id=$full_application_id
+          simple_application_id=$simple_application_id
+          full_bytes=$full_bytes
+          simple_bytes=$simple_bytes
+          signing=$signing
+          EOF
 
-          {
-            printf 'format=yadnegar-release-manifest-v1\n'
-            printf 'artifact=app-release.apk\n'
-            printf 'version=%s\n' "$version"
-            printf 'application_id=%s\n' "$application_id"
-            printf 'source_sha=%s\n' "$SOURCE_SHA"
-            printf 'validation_sha=%s\n' "$GITHUB_SHA"
-            printf 'apk_sha256=%s\n' "$apk_sha"
-            printf 'bytes=%s\n' "$bytes"
-            printf 'signing=%s\n' "$signing"
-            printf 'release_class=release-mode-candidate-not-production-signed\n'
-          } | tee build/release-candidate/RELEASE_MANIFEST.txt
+          cat > build/release-candidate/RELEASE_MANIFEST.txt <<EOF
+          format=yadnegar-release-manifest-v2
+          artifact=app-full-release.apk
+          simple_artifact=app-simple-release.apk
+          version=$version
+          application_id=$full_application_id
+          simple_application_id=$simple_application_id
+          source_sha=$SOURCE_SHA
+          validation_sha=$GITHUB_SHA
+          apk_sha256=$full_sha
+          simple_apk_sha256=$simple_sha
+          bytes=$full_bytes
+          simple_bytes=$simple_bytes
+          signing=$signing
+          release_class=release-mode-candidate-not-production-signed
+          EOF
 
-      - name: Upload release-candidate APK and evidence
+          test -s build/release-candidate/RELEASE_MANIFEST.txt
+
+      - name: Upload both release-candidate APKs and evidence
         uses: actions/upload-artifact@v4
         with:
-          name: yadnegar-android-release-candidate
+          name: yadnegar-android-release-candidates
           path: |
-            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/flutter-apk/app-full-release.apk
+            build/app/outputs/flutter-apk/app-simple-release.apk
             build/release-candidate/SHA256SUMS.txt
             build/release-candidate/ARTIFACT_INFO.txt
             build/release-candidate/RELEASE_MANIFEST.txt
@@ -166,14 +258,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download exact-run debug APK
+      - name: Download exact-run debug APKs
         uses: actions/download-artifact@v4
         with:
-          name: yadnegar-debug-apk
+          name: yadnegar-debug-apks
           path: build/smoke-apk
 
-      - name: Verify downloaded debug APK
-        run: test -s build/smoke-apk/app-debug.apk
+      - name: Verify downloaded debug APKs
+        run: |
+          test -s build/smoke-apk/app-full-debug.apk
+          test -s build/smoke-apk/app-simple-debug.apk
 
       - name: Enable KVM group permissions
         shell: bash
@@ -182,7 +276,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Run emulator startup and storage recovery proof
+      - name: Run side-by-side install and full-app recovery proof
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -191,6 +285,15 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash .github/scripts/android-smoke-recovery.sh
+
+      - name: Upload exact smoke result manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: yadnegar-smoke-result
+          path: build/android-smoke-evidence/RESULT.txt
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Upload emulator smoke evidence
         if: always()
@@ -208,10 +311,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Download exact-run candidate evidence
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download exact-run release candidates
         uses: actions/download-artifact@v4
         with:
-          name: yadnegar-android-release-candidate
+          name: yadnegar-android-release-candidates
           path: build/readiness/candidate
 
       - name: Download exact-run smoke and recovery evidence
@@ -220,26 +326,39 @@ jobs:
           name: yadnegar-android-smoke-recovery-evidence
           path: build/readiness/smoke
 
-      - name: Verify candidate readiness evidence
+      - name: Download exact-run smoke result manifest
+        uses: actions/download-artifact@v4
+        with:
+          name: yadnegar-smoke-result
+          path: build/readiness/smoke-result
+
+      - name: Verify both app candidates and readiness evidence
         shell: bash
         env:
           SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
-
           manifest=$(find build/readiness/candidate -type f -name RELEASE_MANIFEST.txt -print -quit)
-          smoke=$(find build/readiness/smoke -type f -name RESULT.txt -print -quit)
-
-          test -n "$manifest"
-          test -n "$smoke"
-          test -s "$manifest"
-          test -s "$smoke"
+          smoke=$(find build/readiness/smoke-result -type f -name RESULT.txt -print -quit)
+          if [[ -z "$manifest" || ! -s "$manifest" ]]; then
+            echo "Release manifest is missing or empty." >&2
+            find build/readiness/candidate -maxdepth 4 -type f -print >&2
+            exit 1
+          fi
+          if [[ -z "$smoke" || ! -s "$smoke" ]]; then
+            echo "Smoke result manifest is missing or empty." >&2
+            find build/readiness/smoke-result -maxdepth 4 -type f -print >&2
+            exit 1
+          fi
 
           grep -Fx "source_sha=$SOURCE_SHA" "$manifest"
           grep -Eq '^version=.+$' "$manifest"
-          grep -Eq '^application_id=.+$' "$manifest"
+          grep -Fx 'application_id=com.mobinpda.lab.yadnegar' "$manifest"
+          grep -Fx 'simple_application_id=com.mobinpda.lab.yadnegar.simple' "$manifest"
           grep -Eq '^apk_sha256=[0-9a-f]{64}$' "$manifest"
+          grep -Eq '^simple_apk_sha256=[0-9a-f]{64}$' "$manifest"
           grep -Eq '^bytes=[1-9][0-9]*$' "$manifest"
+          grep -Eq '^simple_bytes=[1-9][0-9]*$' "$manifest"
           grep -Fx 'signing=debug-key-release-mode-not-production-signed' "$manifest"
           grep -Fx 'release_class=release-mode-candidate-not-production-signed' "$manifest"
 
@@ -247,24 +366,35 @@ jobs:
           grep -Fx 'recovery=passed' "$smoke"
           grep -Fx 'storage_marker=preserved' "$smoke"
           grep -Fx 'staging_cleanup=passed' "$smoke"
+          grep -Fx 'simple_install=passed' "$smoke"
+          grep -Fx 'simple_launch=passed' "$smoke"
+          grep -Fx 'data_isolation=passed' "$smoke"
 
           version=$(sed -n 's/^version=//p' "$manifest" | head -n1)
           application_id=$(sed -n 's/^application_id=//p' "$manifest" | head -n1)
+          simple_application_id=$(sed -n 's/^simple_application_id=//p' "$manifest" | head -n1)
           apk_sha=$(sed -n 's/^apk_sha256=//p' "$manifest" | head -n1)
+          simple_apk_sha=$(sed -n 's/^simple_apk_sha256=//p' "$manifest" | head -n1)
 
           mkdir -p build/release-readiness
-          {
-            printf 'format=yadnegar-release-readiness-v1\n'
-            printf 'source_sha=%s\n' "$SOURCE_SHA"
-            printf 'version=%s\n' "$version"
-            printf 'application_id=%s\n' "$application_id"
-            printf 'apk_sha256=%s\n' "$apk_sha"
-            printf 'candidate=verified\n'
-            printf 'smoke_recovery=verified\n'
-            printf 'production_signing=blocked\n'
-            printf 'blocker=debug-key-release-mode-not-production-signed\n'
-            printf 'release_status=candidate-ready-production-release-blocked\n'
-          } | tee build/release-readiness/RELEASE_READINESS.txt
+          cat > build/release-readiness/RELEASE_READINESS.txt <<EOF
+          format=yadnegar-release-readiness-v2
+          source_sha=$SOURCE_SHA
+          version=$version
+          application_id=$application_id
+          simple_application_id=$simple_application_id
+          apk_sha256=$apk_sha
+          simple_apk_sha256=$simple_apk_sha
+          candidate=verified
+          side_by_side_install=verified
+          simple_data_isolation=verified
+          smoke_recovery=verified
+          production_signing=blocked
+          blocker=debug-key-release-mode-not-production-signed
+          release_status=candidate-ready-production-release-blocked
+          EOF
+
+          test -s build/release-readiness/RELEASE_READINESS.txt
 
       - name: Upload release readiness evidence
         uses: actions/upload-artifact@v4
@@ -283,10 +413,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download exact-run candidate evidence
+      - name: Download exact-run release candidates
         uses: actions/download-artifact@v4
         with:
-          name: yadnegar-android-release-candidate
+          name: yadnegar-android-release-candidates
           path: build/release-draft/candidate
 
       - name: Download exact-run release readiness evidence

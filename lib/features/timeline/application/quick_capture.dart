@@ -19,9 +19,16 @@ class QuickCapture {
     List<String> tagIds = const <String>[],
     DateTime? nextActionAt,
     TimelineItemType type = TimelineItemType.note,
+    TrackedSubjectType? subjectType,
     DateTime? occurredAt,
     DateTime? reminderAt,
     TimelineReminderRecurrence reminderRecurrence = TimelineReminderRecurrence.none,
+    TimelineReminderKind reminderKind = TimelineReminderKind.standard,
+    String? medicationName,
+    double? medicationAmount,
+    String? medicationUnit,
+    Duration? medicationInterval,
+    DateTime? scheduledAt,
   }) async {
     final normalizedText = text.trim();
     if (normalizedText.isEmpty) {
@@ -34,6 +41,14 @@ class QuickCapture {
     final normalizedCategoryId = categoryId?.trim();
     final targetCategoryId = normalizedCategoryId == null || normalizedCategoryId.isEmpty ? null : normalizedCategoryId;
     final targetTagIds = tagIds.map((value) => value.trim()).where((value) => value.isNotEmpty).toSet().toList(growable: false);
+    if (reminderKind == TimelineReminderKind.medicationConsumption) {
+      if (medicationName == null || medicationName.trim().isEmpty ||
+          medicationAmount == null || !medicationAmount.isFinite || medicationAmount <= 0 ||
+          medicationUnit == null || medicationUnit.trim().isEmpty ||
+          medicationInterval == null || medicationInterval <= Duration.zero) {
+        throw const FormatException('Medication subject fields are incomplete.');
+      }
+    }
     final id = idGenerator().trim();
     if (id.isEmpty) throw StateError('Quick Capture id generator returned an empty id.');
     final item = TimelineItem(
@@ -41,6 +56,7 @@ class QuickCapture {
       type: type,
       text: normalizedText,
       description: targetDescription,
+      subjectType: subjectType,
       projectId: targetProjectId,
       categoryId: targetCategoryId,
       tagIds: targetTagIds,
@@ -49,6 +65,14 @@ class QuickCapture {
       occurredAt: occurredAt,
       reminderAt: reminderAt,
       reminderRecurrence: reminderRecurrence,
+      reminderKind: reminderKind,
+      medicationName: medicationName?.trim(),
+      medicationAmount: medicationAmount,
+      medicationUnit: medicationUnit?.trim(),
+      medicationInterval: medicationInterval,
+      scheduledAt: reminderKind == TimelineReminderKind.medicationConsumption
+          ? scheduledAt ?? reminderAt
+          : null,
     );
     await repository.upsert(item);
     return item;

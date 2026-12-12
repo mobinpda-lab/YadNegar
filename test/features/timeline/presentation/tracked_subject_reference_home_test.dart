@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
+import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
 import 'package:yadnegar/features/timeline/application/load_tracked_subjects.dart';
@@ -47,9 +48,83 @@ class _MemoryTimelineRepository implements TimelineRepository {
       items[index] = item;
     }
   }
+
+
+
+
 }
 
 void main() {
+  testWidgets('D-038 keeps subject metadata on detail, not the Full Home card', (tester) async {
+      final now = DateTime(2026, 12, 12, 10);
+      final subject = TimelineItem(
+        id: 'medication-subject',
+        type: TimelineItemType.activity,
+        subjectType: TrackedSubjectType.medicationReminder,
+        text: 'داروی روزانه',
+        description: 'شرح کامل و خصوصی موضوع',
+        createdAt: now.subtract(const Duration(days: 2)),
+        nextActionAt: now.add(const Duration(days: 2)),
+        medicationName: 'داروی نمونه',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        medicationInterval: const Duration(hours: 8),
+      );
+      final consumption = TimelineItem(
+        id: 'medication-consumption',
+        parentId: subject.id,
+        type: TimelineItemType.activity,
+        text: 'مصرف کردم',
+        createdAt: now.subtract(const Duration(hours: 1)),
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        actualTakenAt: now.subtract(const Duration(hours: 1)),
+        scheduledAt: now.subtract(const Duration(hours: 1)),
+        reminderAt: now.add(const Duration(hours: 7)),
+      );
+      final repository = _MemoryTimelineRepository([subject, consumption]);
+  
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: TrackedSubjectHome(
+              quickCapture: QuickCapture(repository: repository, clock: () => now, idGenerator: () => 'new-root'),
+              loadSubjects: LoadTrackedSubjects(repository: repository),
+              loadFollowUps: LoadTimelineFollowUps(repository: repository),
+              addFollowUp: AddTimelineFollowUp(repository: repository, clock: () => now, idGenerator: () => 'new-entry'),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+  
+      final homeCard = find.byKey(const Key('tracked-subject-medication-subject'));
+      expect(homeCard, findsOneWidget);
+      expect(find.text('داروی روزانه'), findsOneWidget);
+      expect(find.text('مصرف کردم'), findsOneWidget);
+      expect(find.text('شرح کامل و خصوصی موضوع'), findsNothing);
+      expect(find.textContaining('نام دارو:'), findsNothing);
+      expect(find.textContaining('میزان مصرف:'), findsNothing);
+      expect(find.textContaining('برنامه مصرف:'), findsNothing);
+      expect(find.textContaining('اقدام بعدی'), findsNothing);
+      expect(find.textContaining('یادآور'), findsNothing);
+  
+      await tester.tap(homeCard);
+      await tester.pumpAndSettle();
+  
+      expect(find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
+      expect(find.text('شرح کامل و خصوصی موضوع'), findsOneWidget);
+      expect(find.text('نام دارو: داروی نمونه'), findsOneWidget);
+      expect(find.textContaining('میزان مصرف:'), findsOneWidget);
+      expect(find.textContaining('برنامه مصرف:'), findsOneWidget);
+      expect(find.byKey(const Key('tracked-subject-next-action-value')), findsOneWidget);
+      expect(find.byKey(const Key('tracked-subject-reminder-value')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+
   testWidgets('reference Home stays usable at 320px and keeps latest date-time together', (tester) async {
     tester.view.physicalSize = const Size(320, 800);
     tester.view.devicePixelRatio = 1;
@@ -59,8 +134,11 @@ void main() {
     final root = TimelineItem(
       id: 'ali',
       type: TimelineItemType.call,
+      subjectType: TrackedSubjectType.followUp,
       text: 'تماس با علی',
       createdAt: DateTime(2026, 8, 20, 9),
+      nextActionAt: DateTime(2026, 8, 29, 10),
+      reminderAt: DateTime(2026, 8, 29, 9),
     );
     final followUp = TimelineItem(
       id: 'ali-follow-1',
@@ -89,6 +167,8 @@ void main() {
               idGenerator: () => 'new-follow',
             ),
             editTimelineItem: EditTimelineItem(repository: repository),
+            timeline: const Scaffold(key: Key('home-timeline-destination')),
+            legacyTimeline: const Scaffold(key: Key('home-legacy-tools-destination')),
             clock: () => DateTime(2026, 8, 28, 14),
           ),
         ),
@@ -96,24 +176,447 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('یادنگار'), findsOneWidget);
-    expect(find.text('مدیریت کارها و پیگیری‌ها'), findsOneWidget);
+    expect(find.text('یادنگار'), findsNothing);
+    expect(find.text('بسم الله الرحمن الرحیم'), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-bismillah')), findsOneWidget);
+    expect(find.text('ثبت اتفاق‌ها و پیگیری موضوعات'), findsNothing);
     expect(find.byKey(const Key('tracked-subject-search')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-stats')), findsOneWidget);
-    expect(find.text('همه کارها'), findsOneWidget);
-    expect(find.text('نیازمند پیگیری'), findsWidgets);
-    expect(find.text('دارای پیگیری'), findsOneWidget);
-    expect(find.text('پیگیری امروز'), findsOneWidget);
-    expect(find.text('خانه'), findsOneWidget);
-    expect(find.text('کارها'), findsOneWidget);
-    expect(find.text('تقویم'), findsOneWidget);
-    expect(find.text('بیشتر'), findsOneWidget);
-
+    expect(find.byKey(const Key('tracked-subject-stats')), findsNothing);
+    expect(find.text('موضوعات'), findsWidgets);
+    expect(find.text('تماس با علی'), findsOneWidget);
     expect(
-      find.text('آخرین پیگیری: ۱۴۰۵/۰۶/۰۶ ۱۲:۲۰'),
+      find.ancestor(
+        of: find.byKey(const Key('tracked-subject-ali')),
+        matching: find.byType(Card),
+      ),
+      findsOneWidget,
+      reason: 'Every full-app subject row must use the same outlined card as Simple.',
+    );
+    expect(
+      tester.getTopLeft(find.byKey(const Key('tracked-subject-section-title'))).dy,
+      lessThan(560),
+      reason: 'The Events list should start early enough to keep the home screen content-first.',
+    );
+    expect(find.byKey(const Key('today-center')), findsNothing);
+    expect(find.byKey(const Key('today-center-noNextAction')), findsNothing);
+    expect(find.text('خط زمانی'), findsOneWidget);
+    expect(find.text('بیشتر'), findsOneWidget);
+    expect(find.text('تقویم'), findsNothing);
+
+    expect(find.text('هماهنگی انجام شد'), findsOneWidget);
+    expect(find.text('۱۴۰۵/۰۶/۰۶'), findsOneWidget);
+    expect(find.text('۱۲:۲۰'), findsOneWidget);
+    expect(find.textContaining('آخرین ثبت:'), findsNothing);
+    expect(find.textContaining('یادآور:'), findsNothing);
+    expect(find.textContaining('اقدام بعدی:'), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-next-action-ali')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-reminder-ali')), findsNothing);
+    expect(find.text('در حال پیگیری'), findsNothing);
+    expect(find.text('۱ پیگیری'), findsNothing);
+    expect(
+      find.byKey(const Key('tracked-subject-relative-ali')),
       findsOneWidget,
     );
     expect(find.textContaining('۱۴۰۵/۰۶/۰۶ - ۱۲:۲۰'), findsNothing);
     expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('خط زمانی'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('home-timeline-destination')), findsOneWidget);
+    Navigator.of(tester.element(find.byKey(const Key('home-timeline-destination')))).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('بیشتر'));
+    await tester.pumpAndSettle();
+    expect(find.text('ابزارهای بیشتر'), findsOneWidget);
+    await tester.tap(find.text('ابزارهای بیشتر'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('home-legacy-tools-destination')), findsOneWidget);
+
   });
+
+  testWidgets('undated subject stays visible, searchable and has no invented action date', (tester) async {
+    final subject = TimelineItem(
+      id: 'undated-subject',
+      type: TimelineItemType.activity,
+      text: 'پیگیری پرونده بدون موعد',
+      createdAt: DateTime(2026, 8, 20, 9),
+    );
+    final repository = _MemoryTimelineRepository([subject]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(
+              repository: repository,
+              clock: () => DateTime(2026, 8, 28, 14),
+              idGenerator: () => 'new-root',
+            ),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => DateTime(2026, 8, 28, 14),
+              idGenerator: () => 'new-follow',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            timeline: const Scaffold(key: Key('home-timeline-destination')),
+            legacyTimeline: const Scaffold(key: Key('home-legacy-tools-destination')),
+            clock: () => DateTime(2026, 8, 28, 14),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tracked-subject-undated-subject')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-next-action-undated-subject')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-last-undated-subject')), findsNothing);
+    expect(find.text('پیگیری پرونده بدون موعد'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('tracked-subject-menu')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-filter-next-action-noNextAction')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('tracked-subject-filter-next-action-noNextAction')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-undated-subject')), findsOneWidget);
+    expect(find.byKey(const Key('today-center')), findsNothing);
+
+    await tester.enterText(
+      find.byKey(const Key('tracked-subject-search')),
+      'پرونده بدون موعد',
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-undated-subject')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-next-action-undated-subject')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+
+  testWidgets('bottom navigation hides while scrolling down and returns while scrolling up', (tester) async {
+    final subjects = List<TimelineItem>.generate(
+      24,
+      (index) => TimelineItem(
+        id: 'scroll-subject-$index',
+        type: TimelineItemType.note,
+        text: 'موضوع شماره $index',
+        createdAt: DateTime(2026, 8, 20 + index, 9),
+      ),
+    );
+    final repository = _MemoryTimelineRepository(subjects);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(
+              repository: repository,
+              clock: () => DateTime(2026, 9, 20),
+              idGenerator: () => 'new-subject',
+            ),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => DateTime(2026, 9, 20),
+              idGenerator: () => 'new-follow-up',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final navigation = find.byKey(const Key('tracked-subject-bottom-navigation-container'));
+    expect(tester.getSize(navigation).height, 80);
+
+    await tester.drag(find.byKey(const Key('tracked-subject-home-scroll')), const Offset(0, -500));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(navigation).height, 0);
+
+    await tester.drag(find.byKey(const Key('tracked-subject-home-scroll')), const Offset(0, 500));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(navigation).height, 80);
+    expect(tester.takeException(), isNull);
+  });
+
+
+
+  testWidgets('bottom navigation stays above Android system navigation inset',
+      (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    tester.view.viewPadding = const FakeViewPadding(bottom: 24);
+    tester.view.viewInsets = FakeViewPadding.zero;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetViewPadding);
+    addTearDown(tester.view.resetViewInsets);
+
+    final repository = _MemoryTimelineRepository(<TimelineItem>[]);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(
+              repository: repository,
+              clock: () => DateTime(2026, 9, 20),
+              idGenerator: () => 'new-subject',
+            ),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => DateTime(2026, 9, 20),
+              idGenerator: () => 'new-follow-up',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final navigation = find.byKey(
+      const Key('tracked-subject-bottom-navigation'),
+    );
+    final container = find.byKey(
+      const Key('tracked-subject-bottom-navigation-container'),
+    );
+
+    expect(tester.getSize(container).height, 104);
+    expect(tester.getBottomLeft(navigation).dy, 891);
+    expect(find.text('موضوعات'), findsWidgets);
+    expect(find.text('خط زمانی'), findsOneWidget);
+    expect(find.text('بیشتر'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
+  testWidgets('Home add creates one plain follow-up subject without advanced options', (tester) async {
+    final repository = _MemoryTimelineRepository(<TimelineItem>[]);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(
+              repository: repository,
+              clock: () => DateTime(2026, 12, 11, 10),
+              idGenerator: () => 'new-subject',
+            ),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => DateTime(2026, 12, 11, 10),
+              idGenerator: () => 'new-follow-up',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('tracked-subject-add')));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text('موضوع جدید'), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-input')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-create-type')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-create-medication-name')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-category-field')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-reminder-input')), findsNothing);
+
+    await tester.enterText(find.byKey(const Key('tracked-subject-input')), 'تماس با پزشک');
+    await tester.tap(find.byKey(const Key('tracked-subject-save')));
+    await tester.pumpAndSettle();
+
+    expect(repository.items, hasLength(1));
+    expect(repository.items.single.text, 'تماس با پزشک');
+    expect(repository.items.single.rootSubjectType, TrackedSubjectType.followUp);
+    expect(repository.items.single.reminderKind, TimelineReminderKind.standard);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Topics filter uses the root subject type, not child entry types', (tester) async {
+    final now = DateTime(2026, 12, 11, 10);
+    final note = TimelineItem(
+      id: 'note-root',
+      type: TimelineItemType.note,
+      text: 'یادداشت اصلی',
+      createdAt: now,
+      subjectType: TrackedSubjectType.note,
+    );
+    final followUp = TimelineItem(
+      id: 'follow-root',
+      type: TimelineItemType.activity,
+      text: 'موضوع پیگیری',
+      createdAt: now,
+      subjectType: TrackedSubjectType.followUp,
+    );
+    final childNote = TimelineItem(
+      id: 'child-note',
+      parentId: followUp.id,
+      type: TimelineItemType.note,
+      text: 'یادداشت داخل پیگیری',
+      createdAt: now,
+    );
+    final repository = _MemoryTimelineRepository([note, followUp, childNote]);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(repository: repository, clock: () => now, idGenerator: () => 'new'),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(repository: repository, clock: () => now, idGenerator: () => 'new-entry'),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-note-root')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-follow-root')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('tracked-subject-type-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('یادداشت').last);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tracked-subject-note-root')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-follow-root')), findsNothing);
+    expect(find.text('یادداشت داخل پیگیری'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('D-041 exposes card actions and reuses confirmed subject deletion', (tester) async {
+    final now = DateTime(2026, 12, 12, 10);
+    final subject = TimelineItem(
+      id: 'menu-subject',
+      type: TimelineItemType.note,
+      subjectType: TrackedSubjectType.followUp,
+      text: 'موضوع قابل حذف',
+      createdAt: now,
+    );
+    final repository = _MemoryTimelineRepository([subject]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'unused-root',
+            ),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'unused-entry',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            deleteTimelineItem: DeleteTimelineItem(repository: repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tracked-subject-menu-subject')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('tracked-subject-actions-menu-subject')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-action-edit')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-action-delete')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('tracked-subject-action-delete')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-delete-warning')), findsOneWidget);
+    expect(await repository.findById('menu-subject'), isNotNull);
+
+    await tester.tap(find.text('انصراف').last);
+    await tester.pumpAndSettle();
+    expect(await repository.findById('menu-subject'), isNotNull);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tracked-subject-actions-menu-subject')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tracked-subject-action-delete')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tracked-subject-delete-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(await repository.findById('menu-subject'), isNull);
+  });
+
+
+  testWidgets('creating a medication subject selects type and synchronizes its title and name', (tester) async {
+    final repository = _MemoryTimelineRepository(<TimelineItem>[]);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(
+              repository: repository,
+              clock: () => DateTime(2026, 12, 12, 10),
+              idGenerator: () => 'new-medication-subject',
+            ),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => DateTime(2026, 12, 12, 10),
+              idGenerator: () => 'new-medication-follow-up',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tracked-subject-add')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('tracked-subject-create-type')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('یادآور دارو').last);
+    await tester.pumpAndSettle();
+
+    final title = find.byKey(const Key('tracked-subject-input'));
+    final name = find.byKey(const Key('tracked-subject-create-medication-name'));
+    expect(find.byKey(const Key('tracked-subject-create-medication-interval')), findsOneWidget);
+    await tester.enterText(title, 'داروی آزمایشی');
+    expect(tester.widget<TextField>(name).controller!.text, 'داروی آزمایشی');
+    await tester.enterText(name, 'نام ویرایش‌شده دارو');
+    expect(tester.widget<TextField>(title).controller!.text, 'نام ویرایش‌شده دارو');
+    await tester.enterText(find.byKey(const Key('tracked-subject-create-medication-amount')), '۲');
+    await tester.enterText(find.byKey(const Key('tracked-subject-create-medication-interval')), '۸');
+
+    await tester.tap(find.byKey(const Key('tracked-subject-save')));
+    await tester.pumpAndSettle();
+
+    expect(repository.items, hasLength(1));
+    expect(repository.items.single.text, 'نام ویرایش‌شده دارو');
+    expect(repository.items.single.rootSubjectType, TrackedSubjectType.medicationReminder);
+    expect(repository.items.single.medicationName, 'نام ویرایش‌شده دارو');
+    expect(repository.items.single.medicationAmount, 2);
+    expect(repository.items.single.medicationUnit, 'قرص');
+    expect(repository.items.single.medicationInterval, const Duration(hours: 8));
+    expect(tester.takeException(), isNull);
+  });
+
 }

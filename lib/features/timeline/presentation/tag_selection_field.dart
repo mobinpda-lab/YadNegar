@@ -1,0 +1,185 @@
+import 'package:flutter/material.dart';
+import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
+
+class TagSelectionField extends StatefulWidget {
+  const TagSelectionField({
+    super.key,
+    required this.manageTaxonomy,
+    required this.selectedIds,
+    required this.onChanged,
+  });
+
+  final ManageTaxonomy manageTaxonomy;
+  final List<String> selectedIds;
+  final ValueChanged<List<String>> onChanged;
+
+  @override
+  State<TagSelectionField> createState() => _TagSelectionFieldState();
+}
+
+class _TagSelectionFieldState extends State<TagSelectionField> {
+  late Future<List<YadNegarTag>> _tagsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _tagsFuture = widget.manageTaxonomy.listTags();
+  }
+
+  @override
+  void didUpdateWidget(covariant TagSelectionField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.manageTaxonomy != widget.manageTaxonomy) {
+      _tagsFuture = widget.manageTaxonomy.listTags();
+    }
+  }
+
+  Future<void> _createTag() async {
+    final title = await showDialog<String>(
+      context: context,
+      builder: (_) => const _CreateTagDialog(),
+    );
+    if (title == null || title.trim().isEmpty || !mounted) return;
+    try {
+      final created = await widget.manageTaxonomy.createTag(
+        title: title,
+        colorValue: 0xFF5B4BDB,
+      );
+      if (!mounted) return;
+      setState(() => _tagsFuture = widget.manageTaxonomy.listTags());
+      widget.onChanged([...widget.selectedIds, created.id]);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('ساخت برچسب انجام نشد.')),
+      );
+    }
+  }
+
+  void _toggle(String id, bool selected) {
+    final next = List<String>.of(widget.selectedIds);
+    if (selected) {
+      if (!next.contains(id)) next.add(id);
+    } else {
+      next.remove(id);
+    }
+    widget.onChanged(next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<YadNegarTag>>(
+      future: _tagsFuture,
+      builder: (context, snapshot) {
+        final tags = snapshot.data ?? const <YadNegarTag>[];
+        return Container(
+          key: const Key('tracked-subject-edit-tags'),
+          width: double.infinity,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text('برچسب‌ها', style: TextStyle(fontWeight: FontWeight.w700)),
+                  ),
+                  IconButton.filledTonal(
+                    key: const Key('tag-selection-create'),
+                    tooltip: 'برچسب جدید',
+                    onPressed: _createTag,
+                    icon: const Icon(Icons.add),
+                  ),
+                ],
+              ),
+              if (snapshot.connectionState == ConnectionState.waiting)
+                const LinearProgressIndicator()
+              else if (tags.isEmpty)
+                const Text('هنوز برچسبی ثبت نشده است.')
+              else
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    for (final tag in tags)
+                      FilterChip(
+                        key: Key('tag-selection-${tag.id}'),
+                        label: Text(tag.title),
+                        selected: widget.selectedIds.contains(tag.id),
+                        onSelected: (selected) => _toggle(tag.id, selected),
+                        avatar: CircleAvatar(
+                          radius: 5,
+                          backgroundColor: Color(tag.colorValue),
+                        ),
+                      ),
+                  ],
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _CreateTagDialog extends StatefulWidget {
+  const _CreateTagDialog();
+
+  @override
+  State<_CreateTagDialog> createState() => _CreateTagDialogState();
+}
+
+class _CreateTagDialogState extends State<_CreateTagDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final title = _controller.text.trim();
+    if (title.isNotEmpty) Navigator.of(context).pop(title);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('برچسب جدید'),
+      content: TextField(
+        key: const Key('tag-inline-title'),
+        controller: _controller,
+        autofocus: true,
+        textDirection: TextDirection.rtl,
+        decoration: const InputDecoration(
+          labelText: 'عنوان برچسب',
+          border: OutlineInputBorder(),
+        ),
+        onSubmitted: (_) => _submit(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('لغو'),
+        ),
+        FilledButton(
+          key: const Key('tag-inline-save'),
+          onPressed: _submit,
+          child: const Text('ذخیره'),
+        ),
+      ],
+    );
+  }
+}

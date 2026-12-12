@@ -61,7 +61,7 @@ void main() {
     final restored = await reopened.findById(reminder.id);
 
     expect(restored, isNotNull);
-    expect(restored!.scheduledAt, scheduled);
+    expect(restored!.scheduledAt, taken.add(const Duration(hours: 6)));
     expect(restored.actualTakenAt, taken);
     expect(restored.reminderAt, taken.add(const Duration(hours: 6)));
     expect(restored.medicationName, 'نمونه');
@@ -97,7 +97,7 @@ void main() {
 
     final restored = await target.findById(reminder.id);
     expect(restored, isNotNull);
-    expect(restored!.scheduledAt, scheduled);
+    expect(restored!.scheduledAt, taken.add(const Duration(hours: 8)));
     expect(restored.actualTakenAt, taken);
     expect(restored.reminderAt, taken.add(const Duration(hours: 8)));
     expect(restored.medicationName, 'نمونه');

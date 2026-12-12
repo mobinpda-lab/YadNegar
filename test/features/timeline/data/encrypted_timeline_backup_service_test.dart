@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/data/encrypted_timeline_backup_service.dart';
 import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 
 void main() {
   late Directory tempDirectory;
@@ -36,6 +38,61 @@ void main() {
       ),
     );
   }
+
+  test('preserves subject, follow-up and taxonomy identities through encrypted restore', () async {
+    await repository.upsertProject(
+      const YadNegarProject(id: 'project-stable', title: 'پروژه پایدار', colorValue: 11),
+    );
+    await repository.upsertCategory(
+      const YadNegarCategory(id: 'category-stable', title: 'دسته پایدار', colorValue: 22),
+    );
+    await repository.upsertTag(
+      const YadNegarTag(id: 'tag-stable', title: 'برچسب پایدار', colorValue: 33),
+    );
+    await repository.upsert(
+      TimelineItem(
+        id: 'subject-stable',
+        type: TimelineItemType.note,
+        text: 'موضوع دارای روابط',
+        projectId: 'project-stable',
+        categoryId: 'category-stable',
+        tagIds: const <String>['tag-stable'],
+        createdAt: DateTime.utc(2026, 12, 6, 8),
+      ),
+    );
+    await repository.upsert(
+      TimelineItem(
+        id: 'follow-up-stable',
+        parentId: 'subject-stable',
+        type: TimelineItemType.activity,
+        text: 'پیگیری وابسته',
+        occurredAt: DateTime.utc(2026, 12, 6, 9),
+        createdAt: DateTime.utc(2026, 12, 6, 9),
+      ),
+    );
+
+    final encrypted = await service.encryptSnapshot(
+      await repository.readValidatedSnapshotBytes(),
+      password: 'correct-horse-battery',
+    );
+    final targetRepository = JsonFileTimelineRepository(
+      File('${tempDirectory.path}/all-entities-restored.json'),
+    );
+    await EncryptedTimelineBackupService(repository: targetRepository)
+        .restoreEncryptedSnapshot(encrypted, password: 'correct-horse-battery');
+
+    final restoredSubject = await targetRepository.findById('subject-stable');
+    final restoredFollowUp = await targetRepository.findById('follow-up-stable');
+    expect(restoredSubject, isNotNull);
+    expect(restoredSubject!.projectId, 'project-stable');
+    expect(restoredSubject.categoryId, 'category-stable');
+    expect(restoredSubject.tagIds, <String>['tag-stable']);
+    expect(restoredFollowUp, isNotNull);
+    expect(restoredFollowUp!.parentId, 'subject-stable');
+    expect((await targetRepository.listProjects()).single.id, 'project-stable');
+    expect((await targetRepository.listCategories()).single.id, 'category-stable');
+    expect((await targetRepository.listTags()).single.id, 'tag-stable');
+  });
 
   test('round trips an existing validated snapshot with a password', () async {
     await seed();
@@ -86,6 +143,41 @@ void main() {
       ),
       throwsA(isA<FormatException>()),
     );
+  });
+
+  test('failed encrypted restore leaves the existing target snapshot untouched', () async {
+    await seed();
+    final sourceSnapshot = await repository.readValidatedSnapshotBytes();
+    final encrypted = await service.encryptSnapshot(
+      sourceSnapshot,
+      password: 'correct-horse-battery',
+    );
+
+    final targetFile = File('${tempDirectory.path}/existing-target.json');
+    final targetRepository = JsonFileTimelineRepository(targetFile);
+    await targetRepository.upsert(
+      TimelineItem(
+        id: 'existing-target-subject',
+        type: TimelineItemType.note,
+        text: 'داده فعلی باید حفظ شود',
+        createdAt: DateTime.utc(2026, 12, 1, 8),
+      ),
+    );
+    final targetService = EncryptedTimelineBackupService(
+      repository: targetRepository,
+    );
+
+    await expectLater(
+      targetService.restoreEncryptedSnapshot(
+        encrypted,
+        password: 'incorrect-password',
+      ),
+      throwsA(isA<FormatException>()),
+    );
+
+    final preserved = await targetRepository.findById('existing-target-subject');
+    expect(preserved?.text, 'داده فعلی باید حفظ شود');
+    expect(await targetRepository.findById('subject-1'), isNull);
   });
 
   test('rejects ciphertext tampering without restoring data', () async {
@@ -176,18 +268,19 @@ void main() {
     final firstTaken = DateTime.utc(2026, 12, 4, 8, 15);
     final secondScheduled = DateTime.utc(2026, 12, 4, 14, 15);
     final secondTaken = DateTime.utc(2026, 12, 4, 14, 20);
+    await seed();
     await repository.upsert(
       TimelineItem(
         id: 'medication-1',
         parentId: 'subject-1',
         type: TimelineItemType.activity,
-        text: 'یادآور دارو',
+        text: 'مصرف کردم',
         createdAt: scheduled,
         reminderAt: secondTaken.add(const Duration(hours: 6)),
         reminderKind: TimelineReminderKind.medicationConsumption,
         medicationName: 'نمونه',
         medicationAmount: 1,
-        medicationUnit: 'قرص',
+        medicationUnit: 'drops',
         medicationInterval: const Duration(hours: 6),
         scheduledAt: scheduled,
         actualTakenAt: secondTaken,
@@ -198,7 +291,7 @@ void main() {
             actualTakenAt: firstTaken,
             medicationName: 'نمونه',
             medicationAmount: 1,
-            medicationUnit: 'قرص',
+            medicationUnit: 'drops',
           ),
           MedicationConsumptionRecord(
             id: 'dose-2',
@@ -206,7 +299,7 @@ void main() {
             actualTakenAt: secondTaken,
             medicationName: 'نمونه',
             medicationAmount: 1,
-            medicationUnit: 'قرص',
+            medicationUnit: 'drops',
           ),
         ],
       ),
@@ -228,7 +321,14 @@ void main() {
 
     final restored = await targetRepository.findById('medication-1');
     expect(restored, isNotNull);
-    expect(restored!.medicationConsumptionHistory, hasLength(2));
+    expect(restored!.medicationUnit, 'drops');
+    expect(
+      restored.medicationConsumptionHistory.every(
+        (record) => record.medicationUnit == 'drops',
+      ),
+      isTrue,
+    );
+    expect(restored.medicationConsumptionHistory, hasLength(2));
     expect(
       restored.medicationConsumptionHistory.map((record) => record.actualTakenAt),
       <DateTime>[firstTaken, secondTaken],

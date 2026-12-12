@@ -1,113 +1,289 @@
-# YadNegar — Live AI Handoff
 
-## مرجع حقیقت
-`GitHub Reality > قرارداد تأییدشده مالک > Governance > اسناد canonical > حافظه گفتگو`
+## Latest continuation handoff — 2026-12-09 — `b6fbc19d00175b5d137f045e4fa8da68db6dec97`
 
-قبل از هر Write/Merge/گزارش وضعیت، Fresh Audit الزامی است و Green تاریخی برای Head جدید معتبر نیست.
+- Widget Add Entry test restored to known-good in-memory UI harness. Experimental real JSON I/O in widget tests timed out at pumpAndSettle; commits/runs and failure evidence are in PR #339 comments. Do not reintroduce without a reliable real-async test harness.
+- Separate file-backed use-case integration test remains and covers all seven semantic types with fresh repository reconstruction, edit/delete/restore. Production main wiring uses the same canonical JSON repository. A-06 direct widget-to-file proof remains PARTIAL.
+- Fresh exact-head CI `48253799891` was QUEUED at last read; prior known-good source/test baseline SHA `1e0d30a36b94abf01f7c3be1fd5b20a8ccbe9468` passed 293 tests.
+- UI Evidence `48253161408` success, artifact `16258379773`, 15 PNGs.
+- Android source SHA `989d70e247cbdc41ed736f95d8e03954db107bba`: debug/release-candidate builds and emulator recovery pass; release readiness explicitly blocked by debug-key signing. Candidate SHA-256 `db6f37f11573d27debcb31fceb34b4ff915f0a4613f8e83916d216e025d34716`.
+- Theme preference exists and persists system/light/dark; broader Settings/A-26 remains partial. Main ruleset has no required checks (Issue #19); signing Issue #185 open; A-16 physical-device and DEF-014 provenance audit open.
+- PR #339 is sole open PR, draft, unmerged, hold. Product remains PARTIAL. No merge/tag/release.
 
-Repository: `mobinpda-lab/YadNegar`  
-Default branch: `main`  
-Current merged product main: `64460c5cb0cf1e70f6361a32acf9e77a6bfdfdfe`
+## Latest continuation handoff — 2026-12-09 — source/test SHA `385c6ea6f1371f7c5c58e47c0d2f3637001d466c`
 
-## وضعیت محصول
-یادنگار بر مدل «یک کار ثابت + تاریخچه پیگیری‌های فرزند» استوار است. هر FollowUp به همان root متصل می‌شود. Repository/JSON/Reminder/PDF foundation موجود reuse شده و Store موازی ساخته نشده است.
+- A-06 widget test uses `JsonFileTimelineRepository` via a test adapter that routes file I/O through `WidgetTester.runAsync`; no production architecture or schema changed.
+- CI `48252675193`: Analyze PASS; Test still running at last read. Android `48252675545`: debug build running. UI Evidence `48252675224`: PASS, artifact `16259776911`, 15 PNGs.
+- Prior SHA `1e0d30a36b94abf01f7c3be1fd5b20a8ccbe9468`: 293 tests passed; Android candidate and emulator recovery passed; release gate blocked by debug signing. Do not carry that result forward as exact-head evidence.
+- Persistent system/light/dark preference exists in TimelineToolsHub and is covered by tests. Broader settings and A-26 remain partial.
+- Ruleset protects main only and has no required checks; Issue #19 open. Issue #185 signing open. A-16 device acceptance and DEF-014 provenance audit open.
+- PR #339 remains sole open PR, draft, unmerged, hold. Product remains PARTIAL. No merge/tag/release.
 
-قابلیت‌های فعلی:
-- Home فقط rootها را نشان می‌دهد و با **یک repository snapshot** بارگذاری می‌شود.
-- Search روی title + description + FollowUp text کار می‌کند.
-- description اختیاری روی root وجود دارد.
-- Project اختیاری روی root وجود دارد؛ FollowUp Project مستقل ندارد.
-- Projects در همان فایل JSON ذخیره می‌شوند.
-- Home بالای صفحه «بسم الله الرحمن الرحیم» دارد.
-- Swipe چپ یا راست هر task، فرم FollowUp همان root را باز می‌کند و هرگز task را حذف/Dismiss نمی‌کند.
-- Date Picker ماهانه/جدولی جلالی و Time Picker ساعت‌گرد ۲۴ساعته فعال‌اند.
-- PDF فارسی RTL، Share و Print برای همه/انتخاب‌شده/یک کار فعال‌اند.
-- گزارش یک روز یا بازه جلالی روی FollowUpهای واقعی فعال است.
-- Backup/Restore و Reminder none/daily/weekly برقرارند.
+## Latest continuation handoff — 2026-12-09 07:26 UTC
 
-## Data Safety
-Storage schema فعلی: **v6**  
-Backward reads: **v1 تا v5**
+- Canonical HEAD: `e4171615c30e337d8d33386b648ac74daa4ef021`; sole PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`.
+- A-06 widget flow was upgraded from memory fake to `JsonFileTimelineRepository` in `8e174f5ae25f38f5251c796e30e6d798a67ffdbb`; latest descendant `e4171615c30e337d8d33386b648ac74daa4ef021` is test formatting only. It checks all seven entry choices, save/edit, clearing reminder, delete/undo, and fresh-repository reads.
+- CI exact latest head: run `48251676113`; Analyze passed, full Test still running at checkpoint. Do not reuse the previous SHA's 293 test count.
+- UI Evidence exact latest head: run `48251676126` success, artifact `16259371253`, 459,079 bytes. Fifteen images reviewed; narrow home, dark mode, subject detail, Add Entry chooser, editor, More sheet and Jalali pickers are captured. A-26 still partial.
+- Android Build exact latest head: run `48251676086` in progress; debug APK step not complete at last read.
+- File picker source spot-check: only JSON/YDB backup restore; no subject attachments implementation found in main app composition.
+- A-16 device acceptance, A-19 admin required checks, A-20 production signing, A-26 complete UX/accessibility and DEF-014 branch provenance audit remain open.
+- Product remains PARTIAL. No merge, tag, release or publication. Continue only on canonical-development and keep PR #339 as sole integration PR.
 
-- v4: `parentId`
-- v5: root `description`
-- v6: Projects + root `projectId`
-- no destructive migration
-- no read-time rewrite
-- safe write + tmp/bak recovery
-- validated Backup/Restore
-- newer unsupported schema => fail-closed
+> ## آخرین وضعیت زنده — ۹ دسامبر ۲۰۲۶، ساعت ۱۰:۴۷ آلمان
+> این بخش بر وضعیت زنده GitHub اولویت دارد و جایگزین شواهد قدیمی‌تر پایین سند است.
+> - HEAD پیش از همین به‌روزرسانی handoff: `cca797d491acbe90b2af1d216cbfb6e5617404fc`؛ این commit نیز فقط مستندات را تغییر می‌دهد. برای SHA جاری، همیشه ref زنده `canonical-development` را از GitHub بخوانید.
+> - SHA منبع/کد و تست تأییدشده: `ab99330ef08690205fa28577a905da3374a67944`; PR #339 در زمان بررسی روی `14d55153ca66b80b3cc4c6ce9c98a145913e7717` بود که commit مستندات صرفاً فرزند همان SHA منبع است.
+> - CI روی PR head: run `48250334548` موفق؛ Analyze، Test، اسکن اسرار و اسکن وابستگی‌ها موفق. تعداد دقیق تست‌ها از فراداده قابل دسترس این اجرا استخراج نشد؛ عدد ۲۹۳ مربوط به SHA قبلی است و به این اجرا نسبت داده نشود.
+> - UI Evidence: run `48250334513` موفق؛ artifact `16258900440` با حجم 459,079 بایت ایجاد شد. تولید تصویر به معنی تأیید کامل همه صفحات و دسترس‌پذیری نیست.
+> - Android Build: run `48250334571` در آخرین بررسی هنوز در حال اجرا بود؛ هیچ نتیجه موفق یا APK برای این SHA ادعا نشود تا اجرای Workflow دوباره بررسی شود.
+> - جریان هفت‌گانه Add Entry و تست اصلاح‌شده انتخاب نوع پیگیری موجود است. تست JSON جداگانه، هر هفت نوع را با Repository تازه، ویرایش، حذف و بازیابی بررسی می‌کند؛ اما تست UI با Repository حافظه‌ای است و یکپارچگی مستقیم Widget-to-File هنوز PARTIAL است.
+> - A-16 دستگاه واقعی و اعلان واقعی؛ A-19 حفاظت/Required Checks با دسترسی مدیر؛ A-20 امضای تولیدی با اسرار مالک؛ A-26 پذیرش کامل UI/دسترس‌پذیری همچنان باز هستند. DEF-014 ممیزی منشأ شاخه‌های غیرCanonical نیز باز است.
+> - PR #339 باز، Draft، ادغام‌نشده و دارای `orchestrator:hold` است. `canonical-development` محافظت‌نشده است. هیچ Merge، Tag، Release یا انتشار عمومی انجام نشده است.
+> - وضعیت محصول: **PARTIAL**؛ محصول تکمیل‌شده یا آماده انتشار اعلام نمی‌شود.
 
-## آخرین موج‌ها
-### #149 / PR #157
-Home از N+1 repository read به یک snapshot در هر reload تبدیل شد. Post-main CI و Android full chain Green و Issue بسته است.
+# یادنگار — Current AI Handoff
 
-### #153
-گزارش تاریخ‌محور یک‌روزه/بازه‌ای با reuse مسیر PDF/Print/Share تکمیل و بسته شده است.
+**آخرین تطبیق زنده:** ۱۸ آذر ۱۴۰۵ / 2026-12-09  
+**مالک محصول:** مبین  
+**مخزن رسمی:** `mobinpda-lab/YadNegar`  
+**شاخه توسعه Canonical:** `canonical-development`  
+**تنها PR رسمی:** [#339](https://github.com/mobinpda-lab/YadNegar/pull/339) → `main`  
+**شناسه مأموریت:** `YADNEGAR-FINALIZATION-001`
 
-### #151 / PR #159
-Final PR head:
-`0e27cfd8083ca5428b1fb7a321982cc6d4b7f936`
+## وضعیت جاری
 
-Exact-head:
-- CI #396 `33209126088`: success
-- UI Evidence #39 `33209126046`: success
-- Android #169 `33209126028`: full chain success
+**محصول: PARTIAL — شواهد کد، تست، UI و ساخت اندروید سبز؛ انتشار تولیدی مسدود.**
 
-Merged main:
-`64460c5cb0cf1e70f6361a32acf9e77a6bfdfdfe`
+- Source SHA تأییدشده: `ab99330ef08690205fa28577a905da3374a67944`
+- Main SHA هنگام تطبیق: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`
+- شاخه نسبت به main: 509 جلو / 0 عقب
+- PR #339: باز، Draft، ادغام‌نشده، دارای برچسب `orchestrator:hold`
+- تنها PR باز مخزن همین #339 است.
+- `main` محافظت‌شده است؛ `canonical-development` محافظت‌نشده است. تغییرات همچنان فقط روی شاخه Canonical انجام شود؛ برای حفاظت و Required Checks اقدام مدیر مخزن لازم است.
 
-Post-main:
-- CI #397 `33209875036`: success
-- Android #170 `33209875095`: **در حال اجرا** در لحظه آماده‌سازی این سند
+## شواهد دقیق آخرین SHA
 
-#151 تا پایان Green کامل Android #170 عمداً باز نگه داشته می‌شود. این docs branch نیز قبل از آن Merge نمی‌شود.
+- CI run `48248595317`: موفق؛ Flutter Analyze موفق؛ 293 تست موفق، صفر ناموفق، صفر ردشده؛ اسکن اسرار و وابستگی‌ها موفق.
+- UI Evidence run `48248595374`: موفق؛ 14 تست تصویری/رابط کاربری؛ 15 تصویر در artifact `16258305465`. فرم موضوع جدید، انتخابگر هفت‌گانه Add Entry، Home، جزئیات، Timeline، فرم ثبت، تاریخ/ساعت شمسی، تم تاریک و صفحه باریک پوشش دارند.
+- Android Build run `48248595325`: هر پنج job موفق — build، emulator smoke/recovery، release readiness، release draft، release approval evidence.
+- Emulator: startup، recovery، حفظ storage marker و staging cleanup موفق. این آزمون CI emulator است، نه دستگاه فیزیکی.
+- Release Candidate: نسخه `0.1.0+1`، شناسه `com.mobinpda.lab.yadnegar`، حجم 56,864,455 بایت، SHA-256 `5544094d9ae917a1887ba2f197531f1f937b88ce513a024432cf7e23368befeb`.
+- Candidate با debug key امضا شده است؛ وضعیت رسمی `candidate-ready-production-release-blocked`. تگ پیشنهادی `v0.1.0` ایجاد نشده؛ GitHub Release یا انتشار عمومی انجام نشده است.
 
-## Release Safety
-Automation:
-`Fast CI → Android Build → Candidate → Smoke/Recovery → Readiness → Release Draft → Approval/Rollback`
+## اصلاحات اخیر
 
-وضعیت:
-`candidate verified / governance verified / production signing blocked / not Play-Store-ready`
+1. Bottom Sheet انتخاب نوع ثبت برای صفحه‌های کوچک اصلاح شد؛ اسکرول در ارتفاع محدود و آزمون 320×640 موفق.
+2. تست تنظیم تم از I/O واقعی فایل در fake-async widget tests جدا شد.
+3. تست JSON واقعی برای هفت نوع ثبت، بازخوانی با Repository تازه، ویرایش، حذف و بازگردانی اضافه شد.
+4. 14 آزمون UI و 15 تصویر شواهد به‌روزرسانی شد.
 
-Production key/secret، Tag واقعی، GitHub Release و Play Store publish بدون تصمیم صریح ساخته نمی‌شوند.
+## موارد باز و غیرقابل ادعای تکمیل
 
-## Issue #19
-#19 مستقل و Platform-limited است. Ruleset فعلی PR را الزام می‌کند و deletion/non-fast-forward را می‌بندد؛ اما Ruleset Write برای required status checks در ابزار متصل موجود نیست.
+- **A-06 — PARTIAL:** UI flow و JSON persistence هر دو تست شده‌اند، اما تست واحد مستقیم widget-to-file هنوز کامل نیست.
+- **A-16 — NEEDS OWNER/DEVICE:** تست روی گوشی واقعی و اعلان واقعی (تحویل، لغو، راه‌اندازی مجدد) انجام نشده است.
+- **A-19 — BLOCKED / ADMIN:** Required Checks و حفاظت شاخه Canonical نیازمند دسترسی مدیر مخزن است؛ شاخه Canonical فعلاً محافظت‌نشده است.
+- **A-20 — BLOCKED / OWNER:** کلیدها و اسرار امضای تولیدی ارائه نشده؛ APK فعلی انتشار رسمی نیست.
+- **A-26 — PARTIAL:** بررسی کامل Settings، Search/Filter، Backup/Restore، وضعیت‌های خالی/خطا/بارگذاری، دسترس‌پذیری و تأیید نهایی UX باقی است.
+- **DEF-014:** ممیزی منشأ و استخراج تغییرات شاخه‌های غیرCanonical باز است.
 
-Merge operational contract:
-`exact head + exact-head gates + fresh scope + live mergeability + expected_head_sha + post-main proof`
+## محدودیت‌های قطعی مالک
 
-## قدم محصول بعدی — #160
-Today Center بر پایه فیلد اختیاری root-only به نام `nextActionAt` ساخته می‌شود؛ این فیلد با Reminder متفاوت است.
+- بدون پیوست/فایل مرتبط با موضوع و بدون file picker برای پیوست.
+- بدون همگام‌سازی تقویم اندروید.
+- بدون DB، Repository، Scheduler یا موتور جست‌وجوی موازی.
+- بدون انتخابگر Single/Range یا Minutes/Seconds.
+- عبارت «Iran Standard Time» در UI ممنوع.
+- بدون Migration یا تغییر Schema غیرضروری؛ Schema جاری v12 است.
+- فونت سراسری Vazirmatn؛ رابط فارسی و RTL.
 
-Bucket contract:
-- Today: هر زمان در روز تقویمی محلی امروز
-- Overdue: قبل از شروع امروز
-- Upcoming: بعد از پایان امروز
-- No Next Action: null
+## گام بعدی
 
-Implementation آماده دو Slice است:
-1. Data/Application — schema v7 + mutations + buckets + tests
-2. Product/UI — create/edit/detail + Home Today Center با reuse pickerهای فعلی
+1. تکمیل A-06 و ممیزی باقی صفحات/حالت‌های UI.
+2. دریافت تأیید و دسترسی مالک برای آزمون فیزیکی، Required Checks و امضای تولیدی.
+3. فقط پس از تکمیل معیارهای پذیرش و مجوز صریح مالک، بازبینی PR #339 برای merge و انتشار.
 
-هیچ DB/Store/Calendar/Reminder موازی ساخته نمی‌شود.
+**قانون:** محصول کامل، تأیید مالک و آمادگی انتشار سه وضعیت مستقل‌اند. تا رفع موانع بالا هیچ merge، tag، release یا انتشار عمومی انجام نشود.
 
-## Documentation Lane
-Branch:
-`docs/current-state-after-151`
+## ادامه
 
-Scope نهایی فقط چهار سند canonical است. قبل از Merge، وضعیت Android #170 باید به Evidence نهایی Green تبدیل شود.
+عبارت ادامه پروژه: **ادامه یادنگار**
 
-## Maximum Parallel
-- Product / Release / Automation / Docs مستقل و موازی
-- Reuse قبل از Rebuild
-- کوچک‌ترین Slice برگشت‌پذیر
-- stale evidence ممنوع
-- main فقط از PR و exact-head merge
 
-## Trigger
-`ادامه یادنگار`
+## آخرین وضعیت اجرایی — ۹ دسامبر ۲۰۲۶
 
-## گزارش مالک
-`کجا هستیم | انجام شد | وضعیت | مانع | قدم بعد`
+- HEAD شاخه Canonical: `226117732e4554cdc731c7fb4db922ea1cda114d`؛ PR #339 همان HEAD را دارد، OPEN / DRAFT / UNMERGED و دارای `orchestrator:hold` است. main روی `bc97f20525d56dfadd5bb17914b728c11d3fdc30` مانده است.
+- اصلاحات تازه: خطای بارگذاری دسته‌بندی‌ها با پیام فارسی و تلاش مجدد؛ اصلاح چرخه عمر ورودی فرم‌های ویرایش دسته‌بندی/پروژه و پیش‌پرکردن عنوان قبلی؛ آزمون‌های تعاملی CRUD و جلوگیری از حذف دسته‌بندی/پروژه در حال استفاده.
+- UI Evidence روی HEAD جاری: run `48256678865` موفق، ۱۷ تست؛ artifact `16261261663` شامل شواهد تصویری از مدیریت پروژه‌ها نیز هست.
+- CI روی SHA والد `e4351e619e2461a918227968874c5fa181933b14`: Analyze موفق و ۲۹۹ تست موفق. CI روی HEAD جاری `226117732e4554cdc731c7fb4db922ea1cda114d` با run `48256678821` هنوز در حال اجراست؛ عدد ۲۹۹ را تا پایان اجرای دقیق HEAD جاری به آن نسبت نده.
+- Android Build روی HEAD جاری با run `48256678745` هنوز در حال اجراست؛ APK یا هش جدید را موفق اعلام نکن.
+- A-06 هنوز PARTIAL است؛ آزمون مستقیم واحد Widget-to-Production-File تأیید نشده. A-16 دستگاه واقعی، A-19 Required Checks، A-20 امضای تولیدی، A-26 پذیرش کامل UI/دسترس‌پذیری و DEF-014 ممیزی شاخه‌های غیرCanonical باز هستند.
+- وضعیت محصول PARTIAL است. هیچ merge، tag، release یا انتشار عمومی انجام نشده است.
+
+**ادامه اجرا فقط روی `canonical-development` و از طریق PR #339 انجام شود.**
+
+
+## وضعیت اجرایی جدید — ۹ دسامبر ۲۰۲۶ — HEAD `28613d49b41249a6a3bcbfbaa2259ff3c1673d29`
+
+- تنها مسیر توسعه `canonical-development` و تنها PR باز #339 است؛ PR باز، Draft، ادغام‌نشده و دارای `orchestrator:hold` است. ۵۴۲ کامیت جلوتر از main و بدون عقب‌ماندگی است.
+- UI Evidence روی HEAD جاری: run `48257128257` موفق، ۱۷ تست تصویری؛ artifact `16261371883`.
+- آزمون جدید مستقیم Widget → JSON واقعی اضافه شد: هر هفت نوع ثبت از فرم واقعی به فایل ذخیره می‌شود و پس از بازگشایی مخزن بررسی می‌شود. تا سبزشدن CI دقیق HEAD، A-06 را تکمیل‌شده اعلام نکن.
+- CI دقیق HEAD با run `48257128351` در حال اجرای تست‌هاست. SHA والد `226117732e4554cdc731c7fb4db922ea1cda114d` با run `48256678821`، ۲۹۹ تست موفق و Analyze پاک داشته؛ این عدد هنوز برای HEAD جدید تأیید نشده است.
+- Android Build دقیق HEAD با run `48257128543` در حال اجراست؛ APK یا هش ساخت ادعا نشود.
+- موانع باز: A-16 آزمون دستگاه و اعلان واقعی؛ A-19 Required Checks؛ A-20 امضای تولیدی؛ A-26 پذیرش کامل تجربه کاربری و دسترس‌پذیری؛ DEF-014 ممیزی منشأ شاخه‌های غیرCanonical.
+- وضعیت محصول PARTIAL است. ادغام، Tag، انتشار عمومی و انتشار تولیدی انجام نشده است.
+
+**ادامه توسعه فقط روی canonical-development و PR #339.**
+
+ 
+## نقطه ادامه زنده — ۹ دسامبر ۲۰۲۶ — SHA کد و تست: `d24b01ee3d9e29583ef1ceeec3bad518c2c71912`
+- شاخه مجاز: `canonical-development`؛ تنها PR رسمی #339 به main، باز / Draft / ادغام‌نشده و دارای `orchestrator:hold`.
+- CI دقیق همین SHA، run `48257645820`: کنترل محرمانگی، اسکن وابستگی و Analyze موفق؛ تست کامل هنوز در حال اجراست. تعداد تست موفق/ناموفق هنوز قابل اعلام نیست.
+- UI Evidence دقیق همین SHA، run `48257645803`: موفق؛ artifact `16261277755` با ۱۷ تصویر؛ صفحات اصلی، جزئیات، فرم‌ها، انتخابگر ثبت، ابزارهای فارسی تاریخ/ساعت و حالت روشن/تاریک در نمونه‌ها دیده شدند.
+- Android Build run `48257645796`: job ساخت APK موفق و دو artifact ثبت شده‌اند؛ job شبیه‌ساز برای راه‌اندازی/بازیابی هنوز در حال اجراست.
+- APK کاندید: نسخه `0.1.0+1`، شناسه `com.mobinpda.lab.yadnegar`، SHA-256 `3b5726041468fbd96bae3ddccf7cbda04f9250b833ece8a05de406a29f16bc96`؛ امضای debug دارد و تولیدی نیست.
+- تست Widget → JSON واقعی برای هر هفت نوع ثبت اضافه شده؛ A-06 تا سبزشدن CI دقیق همین SHA بسته نشود.
+- موانع باز: A-16 آزمون دستگاه و اعلان واقعی؛ A-19 تنظیم Required Checks؛ A-20 امضای تولیدی (Issue #185)؛ A-26 پذیرش کامل UX و دسترس‌پذیری؛ DEF-014 ممیزی منشأ شاخه‌های غیرCanonical.
+- وضعیت محصول PARTIAL است. ادغام، Tag، انتشار و انتشار عمومی مجاز نیستند.
+
+ 
+## تکمیل شواهد شبیه‌ساز — ۹ دسامبر ۲۰۲۶
+- روی SHA کد/تست `d24b01ee3d9e29583ef1ceeec3bad518c2c71912`، ساخت APK، بررسی artifact و آزمون راه‌اندازی/بازیابی ذخیره‌سازی شبیه‌ساز CI موفق شدند (Android run `48257645796`).
+- job آمادگی کاندید انتشار موفق است؛ jobهای پیش‌نویس/شواهد تأیید انتشار هنگام آخرین بررسی هنوز در حال اجرا بودند.
+- APK کاندید همچنان امضای debug دارد؛ انتشار تولیدی مسدود است.
+- تست کامل Flutter در CI `48257645820` هنوز در حال اجراست و تعداد تست‌ها اعلام نشده.
+- شبیه‌ساز CI جایگزین تست دستگاه واقعی و اعلان واقعی نیست.
+
+ 
+## نتیجه نهایی Workflow اندروید — ۹ دسامبر ۲۰۲۶
+- Workflow اندروید `48257645796` روی SHA `d24b01ee3d9e29583ef1ceeec3bad518c2c71912` با وضعیت SUCCESS و هر پنج job موفق پایان یافت.
+- ساخت APK، شبیه‌ساز، بازیابی ذخیره‌سازی، شواهد آمادگی، پیش‌نویس و بسته شواهد تأیید انتشار همگی موفق شدند.
+- این فقط شواهد CI است؛ هیچ Tag، GitHub Release یا انتشار عمومی ساخته نشد.
+- APK کاندید debug-key signed است و امضای تولیدی ندارد.
+- تست کامل Flutter در CI `48257645820` هنوز در حال اجراست؛ تعداد تست‌ها هنوز اعلام نشود.
+- تست شبیه‌ساز جایگزین تست دستگاه فیزیکی و اعلان واقعی نیست.
+
+
+## مسیر ادامه یادنگار نسخه ساده — 2026-12-11
+
+برای هر کاری روی اپ مستقل «یادنگار نسخه ساده» ابتدا سند `docs/AI_HANDOFF_YADNEGAR_SIMPLE_FA.md` را بخوان. مرجع دامنه Issue #562، تصمیم پایه D-026 و تصمیم تکمیلی D-027، و معیارهای پذیرش YS-01 تا YS-09 در `docs/ACCEPTANCE_MATRIX.md` است.
+
+آخرین source/test HEAD ممیزی‌شده `ebc57a9e95b31acd94110fafe093c512730ed5a8` است: UI Evidence و Android Build موفق‌اند، اما CI با 335 تست موفق و یک شکست در finder تاریخ آزمون ویرایش ناموفق است. پس از ثبت اسناد، چند commit مستنداتی روی canonical-development اضافه شده‌اند؛ این تغییرات source/test را تغییر نداده‌اند. در شروع ادامه، HEAD واقعی را دوباره بخوان و هیچ نتیجه‌ای را به SHA جدید نسبت نده مگر با شواهد همان SHA.
+
+اولویت بعدی: اصلاح scope آزمون تاریخ در `test/simple/simple_app_widget_test.dart:528`، سپس اجرای مجدد CI/UI Evidence/Android Build روی source/test SHA جدید. PR #339 باید Draft/Unmerged و `orchestrator:hold` بماند؛ Issue #19 و #185 و آزمون فیزیکی/پذیرش مالک باز هستند.
+
+
+## تصمیم مالک D-032 — منوی افزودن دوگزینه‌ای — ۱۱ دسامبر ۲۰۲۶
+
+در صفحه اصلی، دکمه «افزودن» یا «+» فقط دو گزینه دارد: «یادآور کار» و «یادآور دارو». انتخاب هر گزینه فرم متناسب را باز می‌کند. فرم دارای فیلد «موضوع» است و نوع پیش‌فرض «یادآور کار» است؛ با انتخاب «یادآور دارو»، فیلدها/گزینه‌های اختصاصی دارو نمایش داده می‌شوند. نوع ذخیره‌شده موضوع باید صفحه مشخصات را تعیین کند: موضوع دارویی گزینه‌های دارویی و موضوع کاری گزینه‌های یادآور کار را نشان دهد.
+
+گزینه‌های یادداشت، پیگیری، یادآور عمومی، تماس، رویداد/جلسه و ایده از همین منوی افزودن صفحه اصلی حذف می‌شوند. افزودن پیگیری و محتوای وابسته باید از داخل مشخصات موضوع انجام شود. این تصمیم حذف داده‌های قدیمی یا حذف قابلیت‌های ذخیره‌شده از مدل را مجاز نمی‌کند؛ قبل از کدنویسی، مدل فعلی TimelineItem و مسیرهای دارو/یادآور بررسی شوند و از ایجاد مدل، repository یا scheduler موازی خودداری شود.
+
+مرجع تصمیم: D-032 در `docs/DECISION_LOG.md`؛ اجرای فنی/معیارهای پذیرش: Issue #724؛ ثبت والد: #562. وضعیت: تصمیم مصوب، پیاده‌سازی هنوز با شواهد دقیق تأیید نشده است.
+
+
+## اجرای اولیه تصمیم D-032 — نقطه ادامه ۱۱ دسامبر ۲۰۲۶
+
+- دکمه + صفحه اصلی اکنون chooser دوگزینه‌ای «یادآور کار» و «یادآور دارو» را باز می‌کند؛ انتخاب نوع ذخیره می‌شود و انتخابگر قدیمی نوع عمومی حذف شده است.
+- نوع انتخاب‌شده از فیلد موجود `TimelineItem.reminderKind` عبور می‌کند؛ مدل/مخزن/زمان‌بند جدید ساخته نشده است.
+- دکمه + در مشخصات موضوع دیگر منوی هفت‌گزینه‌ای نشان نمی‌دهد؛ برای موضوع کاری فرم پیگیری معمول و برای موضوع دارویی فرم پیگیری مصرف دارو را باز می‌کند.
+- آزمون Widget برای هر دو انتخاب و ماندگاری نوع موضوع اضافه شده است.
+- SHA دقیق کد/تست: `92b393a11a99021c8442c9798544a23da204cb7b`. CI: `48777215277`؛ UI Evidence: `48777215464`؛ Android Build: `48777215264`. هر سه هنگام ثبت این checkpoint در حال اجرا بودند؛ تا سبزشدن هر سه، تکمیل فنی تأیید نشود.
+- فرم ایجاد موضوع دارویی فعلاً نوع موضوع را ثبت می‌کند؛ ورود نام/مقدار/واحد/فاصله مصرف روی خود موضوع اصلی هنوز اضافه نشده است. فرم پیگیری دارویی موجود در صفحه مشخصات همچنان فیلدهای دارویی را ارائه می‌کند. پیش از گسترش فرم اصلی باید روشن باشد که مالک این فیلدها را در زمان ایجاد موضوع هم می‌خواهد یا خیر.
+- PR #339 باز، Draft، ادغام‌نشده و در حالت hold باقی می‌ماند.
+
+
+## ادامه D-032 — تکمیل فرم و مشخصات دارو — ۱۱ دسامبر ۲۰۲۶
+
+- در فرم ایجاد موضوع دارویی، فیلدهای نام دارو، میزان مصرف، واحد و فاصله مصرف نمایش داده می‌شوند و اطلاعات ناقص پذیرفته نمی‌شود.
+- داده‌ها با QuickCapture موجود در فیلدهای دارویی TimelineItem اصلی ذخیره می‌شوند؛ ساخت مخزن یا مدل موازی انجام نشده است.
+- صفحه مشخصات موضوع دارویی اکنون خلاصه اطلاعات دارو را نشان می‌دهد و دکمه + همچنان فرم موجود ثبت پیگیری/مصرف دارو را باز می‌کند.
+- آزمون‌های Widget و QuickCapture برای انتخاب نوع، ذخیره اطلاعات دارو و رد اطلاعات ناقص اضافه/به‌روزرسانی شده‌اند.
+- SHAهای مرتبط: `94b8a4dfe36f896c7411d034f58fa2f9ba842eb9`, `85bc9a2c30815edb8032d45f620ecbf847af248d`, `93240be7c9425d57a203a1a8a3c1e6d225abc622`, `cce8e180b7bfd8b151a6ef9791d3b5cbac4da241`, `446a42c1f43dc6c245fe825dafad9946e347dbe8`, `ed7bfe9fb3022776e0c304e8c804c02259cd1915`, `5f55b851e96ec70cb5c85920e682178e7b142165`.
+- شش بررسی GitHub روی SHA `ed7bfe9fb3022776e0c304e8c804c02259cd1915` در آخرین بررسی در صف بودند؛ اجرای قبلی UI Evidence برای SHA قدیمی‌تر شکست خورده بود. تا سبزشدن بررسی‌های جدید، تأیید نهایی نداریم.
+- PR #339 باز، Draft، ادغام‌نشده و در حالت hold می‌ماند.
+
+
+
+## D-033 owner correction — authoritative workflow for creating/editing subjects (2026-12-11)
+
+D-033 supersedes D-032 and the inline reminder edit portion of D-031.
+
+- Home + in Full must match Simple: create one plain subject using the Simple base form only. No multi-choice Add sheet, type selection, medication fields, category/project/tag, reminder or advanced settings in create.
+- All subject configuration belongs in subject Edit: type selector, category, project, tags, description, next action, reminder and type-specific fields.
+- New subject type defaults to «یادآور کار» in Edit; existing subject type is retained when editing. User can select/change the type there.
+- Medication type reveals medication setup fields in Edit; detail, timeline and follow-up/consumption flow become medication-specific. Other types reveal their own matching configuration/entry behavior.
+- Detail + adds content only to that subject (normal follow-up, medication-consumption entry, or matching type-specific entry); it never creates another subject and must not show the generic seven-option sheet.
+- Reminder settings are changed in subject Edit; detail may display the reminder. The inline date-picker edit behavior specified in D-031 is superseded by D-033. Preserve reminderAt / occurredAt / actualTakenAt separation.
+- Preserve historical data and reuse current model/repository/scheduler. No parallel stores or destructive migrations.
+
+### Audit finding and next implementation sequence
+Current TrackedSubjectEditScreen has title, description, category, next action, reminder and project controls, but lacks the subject-type selector and medication setup fields. Recent D-032 commits placed type/medication setup in Home create/QuickCapture instead. This is incorrect placement and must be refactored. Move selector and conditional medication setup into Edit; restore Home create to the Simple-style base form; rework QuickCapture to remain a plain create operation; connect type-specific detail and follow-up behavior; then test type changes, legacy records, medication timeline, reminders and persistence.
+
+Audit baseline at D-033: PR #339 HEAD ad702c28e1c220a06b0625ced4f6be38d287c341; Home 38a7b8aff5bb4a04a93a8397f7bd80e91ddcf544; detail f584eb0fe3edae729ad7e17d4c23a0cf8b3bcc37; subject Edit f76fea886e43ae2935f7ac9e0a8ea680a8b647c2; QuickCapture 30245d45f5c1bc423135c2265dbcbc2a07cdccd7; TimelineItem d34496d981266f45ce22b1bc6d9fae4d0f2abf32.
+
+Only canonical-development and PR #339; remain OPEN/DRAFT/UNMERGED/hold. Do not merge, tag or release.
+
+
+## D-034 — seven-way subject type and filtering continuation (2026-12-11)
+
+D-034 extends D-033. Do not bring the old multi-choice Home Add sheet back.
+
+Seven subject types (chosen only in Edit Subject): پیگیری (default), یادآور دارو، یادداشت، یادآور، تماس، رویداد/جلسه، ایده. These are root subject classifications, not necessarily the same as child TimelineItemType or ReminderKind. The current model enums are TimelineItemType {note,event,call,idea,activity} and TimelineReminderKind {standard,medicationConsumption,general}; audit root-vs-entry persistence and add a compatible explicit root classification mapping rather than repurposing enums blindly or creating a parallel repository.
+
+- Edit form displays only fields relevant to selected type; detail/Add/timeline use matching behavior.
+- Medication edit exposes medication setup; blank medication-consumption description becomes exactly «مصرف کردم». Ordinary blank follow-up keeps «پیگیری». No type requires manual entry of follow-up/description text; all types accept blank text and use an appropriate system fallback.
+- Medication timeline shows consumption events, time of latest consumption, and elapsed time since it; apply existing interval/next-due medication rules. Keep reminderAt, scheduledAt and actualTakenAt separate.
+- Topics tab: a subject-type filter button sits immediately LEFT of search, following the Simple control pattern; options are all + the seven root subject types.
+- Timeline tab: remove type dropdown and reminder-presence dropdown. Keep the existing date-range filter button immediately LEFT of search. Date filtering remains based on timeline event dates; subject type filter applies only to root subjects.
+- Preserve old records and provide deterministic legacy mapping. No destructive migration.
+
+Implementation and acceptance: seven-way type persistence/default; conditional Edit fields; detail and Add behavior for all types; blank-text behavior; medication interval/elapsed timeline; Topics type filter; remove two Timeline filters but retain date-range control; tests for legacy mapping and all type flows; RTL/light/dark UI evidence. PR #339 remains held.
+
+
+## Full app implementation progress — 2026-12-11
+
+- Scope: Full YadNegar only. The Simple app is outside this mission and its source was not changed.
+- Canonical branch: `canonical-development`; official PR: #339 → `main`.
+- Current audited PR head at this update: `fe4428e9bd21a2e4a3e5c3912ff8f712dc4d26e2`.
+- Root subject type is now a separate persisted semantic field with deterministic legacy mapping. Seven types: follow-up (default), medication reminder, note, reminder, contact, event/meeting, idea.
+- JSON storage schema advanced to v14 for medication schedule mode and daily clock-time list; existing schema migration, backup and restore paths were extended and regression tests added.
+- Home + creates a plain follow-up subject only. Type, description, category, tags, project, next action, reminder, occurrence and medication configuration are edited in the Full Edit flow.
+- Edit now includes the seven-type selector, conditional fields, category/project/tag configuration, medication amount/unit (including custom unit), fixed-interval or daily clock-time schedules, and contact/event occurrence date/time.
+- Detail/Home Add routes to the entry type appropriate to the root subject; blank follow-up text is exactly `پیگیری`, blank medication consumption text exactly `مصرف کردم`. Medication setup is inherited from the root subject rather than re-entered in every consumption entry.
+- Medication schedule, planned dose (`scheduledAt`), notification (`reminderAt`) and actual consumption (`actualTakenAt`) remain separate. Consumption advances the planned next dose and only reschedules notifications when notifications were enabled.
+- Timeline tab no longer filters by entry type or reminder presence; the date-range filter remains. Topics tab filters by root subject type, not child entry type.
+- Tests were updated to the new D-033/D-034 behavior and new coverage was added for root type mapping, migration/backup, custom Persian numeric input, medication daily scheduling, actual-consumption history, tag assignment and type-specific Add/Edit behavior.
+- **Verification status at this update:** CI, UI Evidence and Android Build for the current head are queued; no pass claim is made yet. Previous baseline at `1f122f842aea9ce256c6739d691cf8168c9ae3c1` had 334 passed / 5 failed Flutter tests, 18 passed / 2 failed UI evidence tests, and a successful Android build. Those old results do not validate this new head.
+- PR #339 remains OPEN / DRAFT / UNMERGED. No merge, tag, production signing or release has been performed. Next gate is to obtain current-head workflow results, fix all real failures, then verify backup/restore, device behavior and production signing before any release decision.
+
+
+## نقطه تحویل پایدار برای نشست بعدی — 2026-12-11
+
+- مخزن: `mobinpda-lab/YadNegar`؛ شاخه کانونی: `canonical-development`؛ تنها PR رسمی: #339؛ تصمیمات/پذیرش: Issue #724؛ مرجع محدوده Simple: Issue #562.
+- آخرین SHA مشاهده‌شده در این ادامه: `dc5464cf0ac225f336c39d4b54a9704a469ff9c6`. این فقط checkpoint است؛ پیش از هر اقدام SHA زنده را دوباره بخوان.
+- شش اجرای کیفیت مربوط به همین SHA هنگام بررسی در صف بودند: PR: CI شماره 48830086693، UI Evidence شماره 48830086887، Android Build شماره 48830086784؛ Push: CI شماره 48830073839، UI Evidence شماره 48830073797، Android Build شماره 48830074026. تا خواندن نتیجه نهایی و log هیچ‌کدام را موفق اعلام نکن.
+- اجراهای مکرر و لغوشده Factory/Autonomous Recovery روی SHA دیگری (`bc97f20525d56dfadd5bb17914b728c11d3fdc30`) معیار کیفیت اپ نیستند؛ workflowها را بررسی کن تا اجرای تکراری/نویزآلود گیت‌های اصلی را مخدوش نکند.
+- کد فعلی شامل کارهای ثبت‌شده برای D-033/D-034 است: نوع مستقل موضوع، فرم ویرایش شرطی، رفتار افزودن متناسب با نوع، فیلتر نوع موضوع در Home، فیلتر تاریخ خط زمانی، برنامه مصرف دارو، ورودی عدد فارسی/عربی، برچسب‌ها و آزمون‌های migration/backup/UI. همه را تا عبور آزمون‌های همین SHA «پیاده‌سازی‌شده اما تأییدنشده» بدان.
+- D-035: برنامه دارو با فاصله ثابت یا ساعت‌های روزانه مشخص. D-036: واحدهای آماده مقدار به‌علاوه ورود واحد سفارشی. متن کامل تصمیم‌ها در DECISION_LOG و Issue #724 است.
+- محدوده فقط نسخه Full است؛ Simple خارج از توسعه است. فقط شاخه canonical و PR #339؛ PR موازی و دور زدن branch protection ممنوع.
+- PR #339 باید OPEN / DRAFT / UNMERGED بماند. هیچ merge، tag، امضای production یا release تا عبور واقعی تمام گیت‌ها و تأیید نهایی مالک انجام نشود.
+- داده‌های کاربران، پیگیری‌ها و تاریخچه مصرف دارو باید حفظ شوند. migration سازگار، backup/restore round-trip، اعلان‌ها و تفکیک `scheduledAt`، `reminderAt` و `actualTakenAt` الزامی‌اند.
+- اقدام بعدی دقیق: شش اجرای بالا را تازه‌خوانی کن، log همه شکست‌ها را بررسی کن، علت ریشه‌ای را در همان شاخه اصلاح کن و گیت‌ها را دوباره اجرا کن. نتیجه pending را pass گزارش نکن.
+- در گفتگوی جدید ابتدا این handoff، CURRENT_STATE، DECISION_LOG، Issue #724، Issue #562 و PR #339 را بخوان؛ هیچ تصمیم یا وضعیت قبلی را صرفاً از حافظه حدس نزن.
+
+
+---
+
+# قانون ضدفراموشی اجباری مالک — D-037 / Issue #961 (2026-12-11)
+
+این تصمیم یک قید جاری و الزام‌آور است و نباید به‌عنوان یادداشت تاریخی تلقی شود:
+- در YadNegar Simple و YadNegar Full، «کار» و «موضوع» یک مفهوم و همان موجودیت اصلی قابل پیگیری‌اند؛ دو نوع/مدل/جدول/شناسه/repository/چرخه عمر/جریان جداگانه نیستند. نام‌های فنی Subject/Event/Task/TimelineItem همگی باید به همان مفهوم canonical نگاشت شوند. پیگیری/رویداد وابسته، محتوای فرزند همان آیتم اصلی است.
+- قاب مورد تأیید Simple باید در محل‌های متناظر Full با همان ظاهر اجرا شود: border خنثی ۱px، radius حدود ۱۶px، سطح نزدیک پس‌زمینه، بدون سایه سنگین/قاب تو در تو و فاصله ۱px. جایگاه محتوا طبق اصلاح الزام‌آور D-038 است: کارت Home نسخه کامل فقط عنوان موضوع، آخرین متن پیگیری، تاریخ، کپسول ساعت و مدت سپری‌شده (یا دعوت افزودن پیگیری در حالت خالی) را مانند کارت Home نسخه ساده نشان می‌دهد. پروژه/دسته/برچسب/یادآور/اقدام بعدی/اطلاعات دارو از کارت Home خارج و فقط در صفحه اختصاصی موضوع نمایش داده می‌شوند؛ داده/قابلیت حذف نمی‌شود. ردیف‌های History در Simple و Timeline در Full نیز متن پیگیری، عنوان موضوع والد، مدت سپری‌شده، تاریخ و کپسول ساعت را به همین ترتیب نشان می‌دهند.
+- الزام تکمیلی مالک برای صفحه اختصاصی هر کار/موضوع Full: قاب اصلی همان موضوع باید تمام قابلیت‌ها و metadata اختصاص‌یافته را یکجا در خود داشته باشد: پروژه، دسته‌بندی، تمام برچسب‌ها، اقدام بعدی، یادآور و تکرار؛ برای موضوع دارویی نیز نام دارو، مقدار/واحد، الگوی برنامه/فاصله مصرف، نوبت بعدی، آخرین مصرف و فاصله از آخرین مصرف. هیچ‌کدام بیرون قاب یا در قاب تو در تو پخش نشوند؛ فقط مقادیر مرتبط نمایش داده شوند و وضعیت خالی واضح باشد. پیگیری‌های فرزند کارت مستقل دارند و اطلاعات هر پیگیری داخل کارت خودش می‌ماند.
+- یکپارچگی در تمام screen familyها، Light/Dark، RTL، صفحه باریک، متن بلند و text scaling الزامی است. وجود Theme/Card یا تست ساختاری به‌تنهایی اثبات بصری نیست؛ تصاویر UI روی SHA دقیق باید بررسی شوند.
+- این تصمیم قابلیت‌های Full یا استقلال داده/نصب Simple را تغییر نمی‌دهد و مجوز حذف داده/قابلیت، migration مخرب یا ساخت store/repository/scheduler موازی نیست.
+- اصلاح الزام‌آور مالک D-038 (2026-12-12): کارت موضوع در صفحه اصلی Full باید از نظر محتوا/ترتیب عین کارت Home در Simple باشد: عنوان، آخرین متن پیگیری، تاریخ، کپسول ساعت و مدت سپری‌شده؛ در نبود پیگیری، دعوت کوتاه افزودن پیگیری. پروژه/دسته/برچسب/یادآور/اقدام بعدی/اطلاعات دارو از کارت Home حذف می‌شوند (نه از محصول/داده) و فقط در صفحه اختصاصی موضوع نمایش داده می‌شوند. ردیف‌های History در Simple و Timeline در Full نیز یک الگوی مشترک دارند: متن پیگیری، عنوان موضوع والد، مدت سپری‌شده، تاریخ و کپسول ساعت. جزئیات کامل موضوع در صفحه اختصاصی Full می‌ماند. D-038 صریحاً برداشت قبلی D-037 درباره چسباندن همه metadata به کارت فهرست را اصلاح می‌کند و از این پس حاکم است.
+- در هر نشست/عامل جدید، قبل از کدنویسی D-037 در Decision Log، این بخش، Issue #961، Issues #723/#724، Current State و PR #339 را بخوان. هر متن/کد مغایر هنگام لمس اصلاح شود؛ تنها دستور صریح و بعدی مالک می‌تواند تصمیم را تغییر دهد.
+- تنها مسیر توسعه: `canonical-development` → PR #339 → `main`؛ بدون شاخه/PR موازی، direct main، merge یا release زودهنگام.
+
+مرجع الزام‌آور: https://github.com/mobinpda-lab/YadNegar/issues/961

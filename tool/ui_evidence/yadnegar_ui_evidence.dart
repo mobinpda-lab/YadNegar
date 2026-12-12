@@ -1,15 +1,40 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/core/presentation/persian_date_range_picker.dart';
+import 'package:yadnegar/core/presentation/persian_date_picker.dart';
+import 'package:yadnegar/core/presentation/persian_time_picker.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
+import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
+import 'package:yadnegar/features/timeline/application/restore_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
 import 'package:yadnegar/features/timeline/application/load_tracked_subjects.dart';
+import 'package:yadnegar/features/timeline/application/manage_projects.dart';
+import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/application/quick_capture.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
+import 'package:yadnegar/features/timeline/domain/project_repository.dart';
+import 'package:yadnegar/features/timeline/domain/taxonomy_repository.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
+import 'package:yadnegar/features/timeline/presentation/project_management_sheet.dart';
+import 'package:yadnegar/features/timeline/presentation/timeline_backup_scope.dart';
+import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
+import 'package:yadnegar/features/timeline/presentation/tracked_subject_edit_screen.dart';
+import 'package:yadnegar/features/timeline/presentation/follow_up_editor_sheet.dart';
+import 'package:yadnegar/features/timeline/presentation/timeline_screen.dart';
+import 'package:yadnegar/features/timeline/presentation/timeline_tools_hub.dart';
+import 'package:yadnegar/features/timeline/presentation/taxonomy_management_screen.dart';
+import 'package:yadnegar/simple/data/simple_event_repository.dart';
+import 'package:yadnegar/simple/presentation/simple_app.dart';
+import 'package:yadnegar/theme/app_theme.dart';
+import 'package:yadnegar/theme/theme_mode_preference.dart';
 
 class _MemoryTimelineRepository implements TimelineRepository {
   _MemoryTimelineRepository(this.items);
@@ -49,17 +74,339 @@ class _MemoryTimelineRepository implements TimelineRepository {
   }
 }
 
+
+class _MemoryTaxonomyRepository implements TaxonomyRepository {
+  _MemoryTaxonomyRepository(this.categories);
+
+  final List<YadNegarCategory> categories;
+  final List<YadNegarTag> tags = <YadNegarTag>[];
+
+  @override
+  Future<List<YadNegarCategory>> listCategories() async =>
+      List<YadNegarCategory>.of(categories);
+
+  @override
+  Future<List<YadNegarTag>> listTags() async =>
+      List<YadNegarTag>.of(tags);
+
+  @override
+  Future<YadNegarCategory?> findCategoryById(String id) async {
+    for (final category in categories) {
+      if (category.id == id) return category;
+    }
+    return null;
+  }
+
+  @override
+  Future<YadNegarTag?> findTagById(String id) async {
+    for (final tag in tags) {
+      if (tag.id == id) return tag;
+    }
+    return null;
+  }
+
+  @override
+  Future<void> upsertCategory(YadNegarCategory category) async {
+    final index = categories.indexWhere((item) => item.id == category.id);
+    if (index < 0) {
+      categories.add(category);
+    } else {
+      categories[index] = category;
+    }
+  }
+
+  @override
+  Future<void> upsertTag(YadNegarTag tag) async {
+    final index = tags.indexWhere((item) => item.id == tag.id);
+    if (index < 0) {
+      tags.add(tag);
+    } else {
+      tags[index] = tag;
+    }
+  }
+
+  @override
+  Future<bool> deleteCategoryById(String id) async {
+    final before = categories.length;
+    categories.removeWhere((item) => item.id == id);
+    return before != categories.length;
+  }
+
+  @override
+  Future<bool> deleteTagById(String id) async {
+    final before = tags.length;
+    tags.removeWhere((item) => item.id == id);
+    return before != tags.length;
+  }
+}
+
+
+class _MemoryProjectRepository implements ProjectRepository {
+  _MemoryProjectRepository(this.projects);
+
+  final List<YadNegarProject> projects;
+
+  @override
+  Future<List<YadNegarProject>> listProjects() async =>
+      List<YadNegarProject>.of(projects);
+
+  @override
+  Future<YadNegarProject?> findProjectById(String id) async {
+    for (final project in projects) {
+      if (project.id == id) return project;
+    }
+    return null;
+  }
+
+  @override
+  Future<void> upsertProject(YadNegarProject project) async {
+    final index = projects.indexWhere((value) => value.id == project.id);
+    if (index < 0) {
+      projects.add(project);
+    } else {
+      projects[index] = project;
+    }
+  }
+
+  @override
+  Future<bool> deleteProjectById(String id) async {
+    final before = projects.length;
+    projects.removeWhere((project) => project.id == id);
+    return projects.length != before;
+  }
+}
+
+class _MemorySimpleEventStore implements SimpleEventStore {
+  _MemorySimpleEventStore(this.events);
+
+  final List<SimpleEvent> events;
+  static final DateTime _now = DateTime(2026, 8, 28, 14, 30);
+  int _nextId = 0;
+
+  @override
+  Future<String> createBackup() async => jsonEncode(<String, Object?>{
+        'format': 'yadnegar-simple-backup',
+        'formatVersion': 1,
+        'createdAt': _now.toIso8601String(),
+        'data': <String, Object?>{
+          'schemaVersion': 1,
+          'events': events.map((event) => event.toJson()).toList(),
+        },
+      });
+
+  @override
+  Future<void> restoreBackup(String backupJson) async {
+    final decoded = jsonDecode(backupJson) as Map<String, dynamic>;
+    if (decoded['format'] != 'yadnegar-simple-backup' ||
+        decoded['formatVersion'] != 1) {
+      throw const FormatException('Unsupported Simple backup.');
+    }
+    final data = decoded['data'] as Map<String, dynamic>;
+    if (data['schemaVersion'] != 1 || data['events'] is! List) {
+      throw const FormatException('Invalid Simple backup.');
+    }
+    final restored = (data['events'] as List)
+        .map((value) => SimpleEvent.fromJson(value as Map<String, dynamic>))
+        .toList();
+    events
+      ..clear()
+      ..addAll(restored);
+  }
+
+  @override
+  Future<List<SimpleEvent>> listEvents() async {
+    final result = List<SimpleEvent>.of(events)
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    return result;
+  }
+
+  @override
+  Future<SimpleEvent?> getEvent(String eventId) async {
+    for (final event in events) {
+      if (event.id == eventId) return event;
+    }
+    return null;
+  }
+
+  @override
+  Future<SimpleEvent> addEvent(String title) async {
+    final event = SimpleEvent(
+      id: 'simple-event-${_nextId++}',
+      title: title,
+      createdAt: _now,
+      updatedAt: _now,
+    );
+    events.add(event);
+    return event;
+  }
+
+  @override
+  Future<void> renameEvent(String eventId, String title) async {
+    final index = events.indexWhere((event) => event.id == eventId);
+    if (index < 0) throw StateError('Event not found.');
+    events[index] = events[index].copyWith(title: title, updatedAt: _now);
+  }
+
+  @override
+  Future<void> deleteEvent(String eventId) async {
+    events.removeWhere((event) => event.id == eventId);
+  }
+
+  @override
+  Future<void> addEntry(String eventId, SimpleEntryDraft draft) async {
+    final index = events.indexWhere((event) => event.id == eventId);
+    if (index < 0) throw StateError('Event not found.');
+    final event = events[index];
+    final entry = SimpleEntry(
+      id: 'simple-entry-${_nextId++}',
+      text: draft.text,
+      occurredAt: draft.occurredAt,
+      createdAt: _now,
+    );
+    events[index] = event.copyWith(
+      updatedAt: _now,
+      entries: <SimpleEntry>[...event.entries, entry],
+    );
+  }
+
+  @override
+  Future<void> updateEntry(
+    String eventId,
+    String entryId,
+    SimpleEntryDraft draft,
+  ) async {
+    final index = events.indexWhere((event) => event.id == eventId);
+    if (index < 0) throw StateError('Event not found.');
+    final event = events[index];
+    final entries = event.entries.map((entry) {
+      if (entry.id != entryId) return entry;
+      return SimpleEntry(
+        id: entry.id,
+        text: draft.text,
+        occurredAt: draft.occurredAt,
+        createdAt: entry.createdAt,
+      );
+    }).toList();
+    events[index] = event.copyWith(updatedAt: _now, entries: entries);
+  }
+
+  @override
+  Future<void> deleteEntry(String eventId, String entryId) async {
+    final index = events.indexWhere((event) => event.id == eventId);
+    if (index < 0) throw StateError('Event not found.');
+    final event = events[index];
+    events[index] = event.copyWith(
+      updatedAt: _now,
+      entries: event.entries.where((entry) => entry.id != entryId).toList(),
+    );
+  }
+}
+
+void _expectNoFocusedControl(String surface) {
+  final primaryFocus = FocusManager.instance.primaryFocus;
+  expect(
+    primaryFocus,
+    isA<FocusScopeNode>(),
+    reason: '$surface evidence must not focus an interactive control.',
+  );
+  expect(
+    (primaryFocus! as FocusScopeNode).focusedChild,
+    isNull,
+    reason: '$surface evidence must not contain a focused descendant control.',
+  );
+}
+
 void main() {
   final now = DateTime(2026, 8, 28, 14, 30);
 
   setUpAll(() async {
-    final fontLoader = FontLoader('Vazirharf')
-      ..addFont(rootBundle.load('assets/fonts/vazirharf/fonts/ttf/Vazirharf-Regular.ttf'))
-      ..addFont(rootBundle.load('assets/fonts/vazirharf/fonts/ttf/Vazirharf-Medium.ttf'))
-      ..addFont(rootBundle.load('assets/fonts/vazirharf/fonts/ttf/Vazirharf-SemiBold.ttf'))
-      ..addFont(rootBundle.load('assets/fonts/vazirharf/fonts/ttf/Vazirharf-Bold.ttf'));
+    final fontLoader = FontLoader('Vazirmatn')
+      ..addFont(rootBundle.load('assets/fonts/vazirmatn/Vazirmatn-UI-FD-Regular.ttf'))
+      ..addFont(rootBundle.load('assets/fonts/vazirmatn/Vazirmatn-UI-FD-Medium.ttf'))
+      ..addFont(rootBundle.load('assets/fonts/vazirmatn/Vazirmatn-UI-FD-SemiBold.ttf'))
+      ..addFont(rootBundle.load('assets/fonts/vazirmatn/Vazirmatn-UI-FD-Bold.ttf'));
     await fontLoader.load();
+
+    // Golden tests do not guarantee that the framework's bundled Material
+    // icon font is registered. Load it explicitly so icons are rendered with
+    // their production glyphs instead of tofu/square fallback glyphs.
+    final materialIconsLoader = FontLoader('MaterialIcons')
+      ..addFont(
+        rootBundle.load(
+          'fonts/MaterialIcons-Regular.otf',
+        ),
+      );
+    await materialIconsLoader.load();
   });
+
+  Widget buildHomeEvidenceApp({
+    required ThemeData theme,
+    required List<TimelineItem> items,
+    Widget? legacyTimeline,
+    bool withBackupActions = false,
+  }) {
+    final repository = _MemoryTimelineRepository(List<TimelineItem>.of(items));
+    final home = Directionality(
+      textDirection: TextDirection.rtl,
+      child: TrackedSubjectHome(
+        quickCapture: QuickCapture(
+          repository: repository,
+          clock: () => now,
+          idGenerator: () => 'ui-evidence-new-root',
+        ),
+        loadSubjects: LoadTrackedSubjects(repository: repository),
+        loadFollowUps: LoadTimelineFollowUps(repository: repository),
+        addFollowUp: AddTimelineFollowUp(
+          repository: repository,
+          clock: () => now,
+          idGenerator: () => 'ui-evidence-new-follow-up',
+        ),
+        editTimelineItem: EditTimelineItem(repository: repository),
+        clock: () => now,
+        legacyTimeline: legacyTimeline,
+      ),
+    );
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: theme,
+      home: withBackupActions
+          ? TimelineBackupScope(
+              backupAction: () async {},
+              encryptedBackupAction: (_) async => false,
+              encryptedRestoreAction: (_) async => false,
+              child: home,
+            )
+          : home,
+    );
+  }
+
+  Widget buildDetailEvidenceApp({
+    required ThemeData theme,
+    required TimelineItem subject,
+    List<TimelineItem> followUps = const <TimelineItem>[],
+  }) {
+    final repository = _MemoryTimelineRepository([subject, ...followUps]);
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: theme,
+      home: Directionality(
+        textDirection: TextDirection.rtl,
+        child: TrackedSubjectDetail(
+          subject: subject,
+          loadFollowUps: LoadTimelineFollowUps(repository: repository),
+          addFollowUp: AddTimelineFollowUp(
+            repository: repository,
+            clock: () => now,
+            idGenerator: () => 'ui-evidence-new-detail-follow-up',
+          ),
+          editTimelineItem: EditTimelineItem(repository: repository),
+          deleteTimelineItem: DeleteTimelineItem(repository: repository),
+          restoreTimelineItem: RestoreTimelineItem(repository: repository),
+          clock: () => now,
+        ),
+      ),
+    );
+  }
 
   testWidgets('render Home and latest-follow-up card evidence', (tester) async {
     tester.view.physicalSize = const Size(412, 915);
@@ -128,7 +475,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(useMaterial3: true, fontFamily: 'Vazirharf'),
+        theme: YadNegarTheme.light(),
         home: Directionality(
           textDirection: TextDirection.rtl,
           child: TrackedSubjectHome(
@@ -152,6 +499,19 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(
+      Theme.of(tester.element(find.byKey(const Key('tracked-subject-add'))))
+          .shadowColor,
+      Colors.transparent,
+    );
+    expect(find.text('بسم الله الرحمن الرحیم'), findsOneWidget);
+    expect(find.text('یادنگار'), findsNothing);
+    expect(find.text('ثبت اتفاق‌ها و پیگیری موضوعات'), findsNothing);
+
+    // The screenshot must not inherit a keyboard/accessibility focus ring
+    // from a focused descendant. Keep the production focus indicator intact;
+    // this assertion only makes the evidence harness state explicit.
+    _expectNoFocusedControl('Home');
     await expectLater(
       find.byKey(const Key('tracked-subject-home-scroll')),
       matchesGoldenFile('goldens/yadnegar_home.png'),
@@ -159,6 +519,218 @@ void main() {
     await expectLater(
       find.byKey(const Key('tracked-subject-ali')),
       matchesGoldenFile('goldens/yadnegar_latest_followup_card.png'),
+    );
+  });
+
+
+  testWidgets('render subject detail and follow-up history evidence', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final subject = TimelineItem(
+      id: 'subject-detail',
+      type: TimelineItemType.activity,
+      text: 'پیگیری قرارداد همکاری',
+      description: 'هماهنگی و بررسی نسخه نهایی قرارداد با طرف مقابل',
+      createdAt: DateTime(2026, 8, 20, 9),
+      nextActionAt: DateTime(2026, 8, 30, 10),
+      reminderAt: DateTime(2026, 8, 29, 9),
+      reminderRecurrence: TimelineReminderRecurrence.none,
+    );
+    final followUps = <TimelineItem>[
+      TimelineItem(
+        id: 'subject-detail-f2',
+        parentId: subject.id,
+        type: TimelineItemType.call,
+        text: 'نسخه اصلاح‌شده دریافت شد',
+        createdAt: DateTime(2026, 8, 28, 12, 20),
+      ),
+      TimelineItem(
+        id: 'subject-detail-f1',
+        parentId: subject.id,
+        type: TimelineItemType.note,
+        text: 'پیش‌نویس اولیه برای بررسی ارسال شد',
+        createdAt: DateTime(2026, 8, 25, 9, 20),
+      ),
+    ];
+    final repository = _MemoryTimelineRepository([subject, ...followUps]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: YadNegarTheme.light(),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectDetail(
+            subject: subject,
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'new-detail-follow-up',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            deleteTimelineItem: DeleteTimelineItem(repository: repository),
+            restoreTimelineItem: RestoreTimelineItem(repository: repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      Theme.of(
+        tester.element(find.byKey(const Key('tracked-subject-add-follow-up'))),
+      ).shadowColor,
+      Colors.transparent,
+    );
+    expect(find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
+    expect(find.text('خط زمانی موضوع'), findsOneWidget);
+    expect(find.text('نسخه اصلاح‌شده دریافت شد'), findsOneWidget);
+    expect(find.text('پیش‌نویس اولیه برای بررسی ارسال شد'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-subject-subject-detail-f2')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-elapsed-subject-detail-f2')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-date-subject-detail-f2')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-time-subject-detail-f2')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-time-capsule-subject-detail-f2')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-text-subject-detail-f2')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-medication-subject-detail-f2')), findsNothing);
+
+    _expectNoFocusedControl('Subject detail');
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/yadnegar_subject_detail.png'),
+    );
+  });
+
+  testWidgets('render Full medication detail with history in the subject card', (tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final scheduledAt = DateTime(2026, 8, 28, 10);
+    final actualTakenAt = DateTime(2026, 8, 28, 10, 30);
+    final nextDueAt = DateTime(2026, 8, 28, 18, 30);
+    final subject = TimelineItem(
+      id: 'medication-detail-evidence',
+      type: TimelineItemType.activity,
+      text: 'داروی روزانه نمونه',
+      createdAt: DateTime(2026, 8, 20, 8),
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی نمونه',
+      medicationAmount: 2,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+    );
+    final dose = TimelineItem(
+      id: 'medication-entry-evidence',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: actualTakenAt,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      reminderAt: nextDueAt,
+      medicationName: 'داروی نمونه',
+      medicationAmount: 2,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+      scheduledAt: scheduledAt,
+      actualTakenAt: actualTakenAt,
+      medicationConsumptionHistory: <MedicationConsumptionRecord>[
+        MedicationConsumptionRecord(
+          id: 'dose-evidence',
+          scheduledAt: scheduledAt,
+          actualTakenAt: actualTakenAt,
+          medicationName: 'داروی نمونه',
+          medicationAmount: 2,
+          medicationUnit: 'قرص',
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(buildDetailEvidenceApp(
+      theme: YadNegarTheme.light(),
+      subject: subject,
+      followUps: [dose],
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tracked-subject-medication-last-taken')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-medication-next-due')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-medication-history-dose-evidence')), findsOneWidget);
+    expect(find.textContaining('برنامه:'), findsOneWidget);
+    expect(find.textContaining('مصرف واقعی:'), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-reminder-value')), findsOneWidget);
+    expect(find.text('مصرف کردم'), findsNWidgets(2));
+    expect(find.byKey(const Key('follow-up-medication-medication-entry-evidence')), findsNothing);
+    expect(find.textContaining('داروی نمونه'), findsWidgets);
+    expect(tester.takeException(), isNull);
+
+    _expectNoFocusedControl('Medication subject detail');
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/yadnegar_medication_subject_detail.png'),
+    );
+  });
+
+  testWidgets('render Timeline tab header and content evidence', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: YadNegarTheme.light(),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TimelineScreen(
+            items: [
+              TimelineItem(
+                id: 'timeline-call',
+                type: TimelineItemType.call,
+                text: 'تماس با علی',
+                createdAt: DateTime(2026, 8, 28, 12, 20),
+              ),
+              TimelineItem(
+                id: 'timeline-meeting',
+                type: TimelineItemType.event,
+                text: 'جلسه هماهنگی تیم',
+                createdAt: DateTime(2026, 8, 27, 9, 30),
+              ),
+            ],
+            subjectTitlesById: const {
+              'timeline-call': 'تماس با علی',
+              'timeline-meeting': 'جلسه هماهنگی تیم',
+            },
+            onQuickCapture: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      Theme.of(tester.element(find.byKey(const Key('quick-capture-action'))))
+          .shadowColor,
+      Colors.transparent,
+    );
+    expect(find.text('بسم الله الرحمن الرحیم'), findsOneWidget);
+    expect(find.text('یادنگار'), findsNothing);
+    expect(find.text('ثبت اتفاق‌ها و پیگیری موضوعات'), findsNothing);
+
+    _expectNoFocusedControl('Timeline');
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/yadnegar_timeline_tab.png'),
     );
   });
 
@@ -171,7 +743,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(useMaterial3: true, fontFamily: 'Vazirharf'),
+        theme: YadNegarTheme.light(),
         home: Builder(
           builder: (context) => Directionality(
             textDirection: TextDirection.rtl,
@@ -202,4 +774,793 @@ void main() {
       matchesGoldenFile('goldens/yadnegar_jalali_calendar.png'),
     );
   });
+
+  testWidgets('render Arvin-inspired Jalali date picker evidence', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: YadNegarTheme.light(),
+        home: Builder(
+          builder: (context) => Directionality(
+            textDirection: TextDirection.rtl,
+            child: Scaffold(
+              body: Center(
+                child: FilledButton(
+                  onPressed: () => showYadNegarPersianDatePicker(
+                    context: context,
+                    initialDate: DateTime(2026, 8, 28, 14, 30),
+                    firstDate: DateTime(2020, 1, 1),
+                    lastDate: DateTime(2030, 12, 31),
+                    helpText: 'انتخاب تاریخ پیگیری',
+                  ),
+                  child: const Text('انتخاب تاریخ'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('انتخاب تاریخ'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('jalali-calendar-dialog')), findsOneWidget);
+    await expectLater(
+      find.byKey(const Key('jalali-calendar-dialog')),
+      matchesGoldenFile('goldens/yadnegar_arvin_date_picker.png'),
+    );
+  });
+
+  testWidgets('render Arvin-inspired 24-hour clock picker evidence', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: YadNegarTheme.light(),
+        home: Builder(
+          builder: (context) => Directionality(
+            textDirection: TextDirection.rtl,
+            child: Scaffold(
+              body: Center(
+                child: FilledButton(
+                  onPressed: () => showYadNegarPersianTimePicker(
+                    context: context,
+                    initialTime: const TimeOfDay(hour: 14, minute: 30),
+                  ),
+                  child: const Text('انتخاب ساعت'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('انتخاب ساعت'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('universal-time-picker-dialog')), findsOneWidget);
+    await expectLater(
+      find.byKey(const Key('universal-time-picker-dialog')),
+      matchesGoldenFile('goldens/yadnegar_arvin_time_picker.png'),
+    );
+  });
+
+
+  testWidgets('render the Simple-style plain new subject form', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(buildHomeEvidenceApp(
+      theme: YadNegarTheme.light(),
+      items: const <TimelineItem>[],
+    ));
+    // The evidence app supplies a stable Full Home fixture.
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tracked-subject-add')));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text('موضوع جدید'), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-create-type')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-input')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-description-input')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-category-field')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-next-action-input')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-reminder-input')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-medication-options')), findsNothing);
+    expect(tester.takeException(), isNull);
+    // The subject form now includes a selectable type and medication fields;
+    // keep semantic/widget assertions until its updated golden is regenerated.
+  });
+
+  testWidgets('render subject Add direct type-appropriate follow-up editor', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final subject = TimelineItem(
+      id: 'add-entry-chooser-subject',
+      type: TimelineItemType.activity,
+      text: 'موضوع نمونه',
+      createdAt: now,
+      subjectType: TrackedSubjectType.followUp,
+    );
+    await tester.pumpWidget(buildDetailEvidenceApp(
+      theme: YadNegarTheme.light(),
+      subject: subject,
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.byType(Dialog), findsNothing);
+    expect(find.text('ثبت پیگیری'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-editor-subject')), findsOneWidget);
+    expect(find.byKey(const Key('add-entry-choice-followUp')), findsNothing);
+    expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await expectLater(find.byType(BottomSheet), matchesGoldenFile('goldens/yadnegar_direct_follow_up_add.png'));
+  });
+
+  testWidgets('render Full subject Edit with conditional medication schedule settings', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final subject = TimelineItem(
+      id: 'edit-medication-evidence',
+      type: TimelineItemType.activity,
+      text: 'داروی روزانه',
+      createdAt: now,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی نمونه',
+      medicationAmount: 2,
+      medicationUnit: 'میلی‌لیتر',
+      medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+      medicationDailyTimesMinutes: const [480, 840, 1320],
+    );
+    final repository = _MemoryTimelineRepository([subject]);
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: YadNegarTheme.light(),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectEditScreen(
+            subject: subject,
+            editTimelineItem: EditTimelineItem(repository: repository),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-edit-type')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-medication')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-medication-schedule-mode')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-medication-add-time')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-next-action')), findsNothing);
+    await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/yadnegar_subject_edit_medication.png'));
+  });
+
+  testWidgets('render follow-up editor form and paired Jalali date/time controls', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final subject = TimelineItem(
+      id: 'editor-subject',
+      type: TimelineItemType.activity,
+      text: 'پیگیری قرارداد همکاری',
+      createdAt: DateTime(2026, 8, 20, 9),
+    );
+    final existing = TimelineItem(
+      id: 'editor-follow-up',
+      parentId: subject.id,
+      type: TimelineItemType.call,
+      text: 'نسخه اصلاح‌شده دریافت شد',
+      createdAt: DateTime(2026, 8, 28, 12, 20),
+      reminderAt: DateTime(2026, 8, 29, 9),
+      reminderRecurrence: TimelineReminderRecurrence.daily,
+      followUpStatus: TimelineFollowUpStatus.waitingForResponse,
+    );
+    final repository = _MemoryTimelineRepository([subject, existing]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: YadNegarTheme.light(),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: FilledButton(
+                  key: const Key('open-follow-up-editor'),
+                  onPressed: () => showFollowUpEditorSheet(
+                    context,
+                    subject: subject,
+                    existing: existing,
+                    addFollowUp: AddTimelineFollowUp(
+                      repository: repository,
+                      clock: () => now,
+                      idGenerator: () => 'new-editor-follow-up',
+                    ),
+                    editTimelineItem: EditTimelineItem(repository: repository),
+                    clock: () => now,
+                  ),
+                  child: const Text('باز کردن فرم'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('open-follow-up-editor')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.text('ویرایش تماس'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-editor-subject')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-reminder')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-status-field')), findsNothing);
+    expect(find.byKey(const Key('follow-up-reminder-kind-field')), findsNothing);
+
+    await expectLater(
+      find.byType(BottomSheet),
+      matchesGoldenFile('goldens/yadnegar_follow_up_editor.png'),
+    );
+  });
+
+
+  testWidgets('render Home in dark theme evidence', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      buildHomeEvidenceApp(
+        theme: YadNegarTheme.dark(),
+        items: [
+          TimelineItem(
+            id: 'dark-home-call',
+            type: TimelineItemType.call,
+            text: 'تماس با علی',
+            createdAt: DateTime(2026, 8, 28, 12, 20),
+          ),
+          TimelineItem(
+            id: 'dark-home-event',
+            type: TimelineItemType.event,
+            text: 'جلسه هماهنگی تیم',
+            createdAt: DateTime(2026, 8, 27, 9, 30),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(Theme.of(tester.element(find.byKey(const Key('tracked-subject-add')))).brightness, Brightness.dark);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(const Key('tracked-subject-home-scroll')),
+      matchesGoldenFile('goldens/yadnegar_home_dark.png'),
+    );
+  });
+
+  testWidgets('render Home at narrow phone width without overflow', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      buildHomeEvidenceApp(
+        theme: YadNegarTheme.light(),
+        items: [
+          TimelineItem(
+            id: 'narrow-home-call',
+            type: TimelineItemType.call,
+            text: 'تماس با علی',
+            createdAt: DateTime(2026, 8, 28, 12, 20),
+          ),
+          TimelineItem(
+            id: 'narrow-home-event',
+            type: TimelineItemType.event,
+            text: 'جلسه هماهنگی تیم توسعه',
+            createdAt: DateTime(2026, 8, 27, 9, 30),
+          ),
+          TimelineItem(
+            id: 'narrow-home-note',
+            type: TimelineItemType.note,
+            text: 'ارسال فاکتور به مشتری',
+            createdAt: DateTime(2026, 8, 26, 9, 30),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tracked-subject-add')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(const Key('tracked-subject-home-scroll')),
+      matchesGoldenFile('goldens/yadnegar_home_narrow.png'),
+    );
+  });
+
+  testWidgets('render More sheet with existing backup and tools actions', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      buildHomeEvidenceApp(
+        theme: YadNegarTheme.light(),
+        items: [
+          TimelineItem(
+            id: 'more-home-call',
+            type: TimelineItemType.call,
+            text: 'تماس با علی',
+            createdAt: DateTime(2026, 8, 28, 12, 20),
+          ),
+        ],
+        legacyTimeline: const Scaffold(body: Center(child: Text('ابزارهای بیشتر'))),
+        withBackupActions: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('بیشتر'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('فیلتر موضوعات'), findsOneWidget);
+    expect(find.text('پشتیبان‌گیری'), findsOneWidget);
+    expect(find.text('پشتیبان رمزگذاری‌شده'), findsOneWidget);
+    expect(find.text('بازیابی پشتیبان رمزگذاری‌شده'), findsOneWidget);
+    expect(find.text('ابزارهای بیشتر'), findsOneWidget);
+    await expectLater(
+      find.byType(BottomSheet),
+      matchesGoldenFile('goldens/yadnegar_more_sheet.png'),
+    );
+  });
+
+  testWidgets('render Subject Detail in dark theme evidence', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final subject = TimelineItem(
+      id: 'dark-detail-subject',
+      type: TimelineItemType.activity,
+      text: 'پیگیری قرارداد همکاری',
+      description: 'هماهنگی و بررسی نسخه نهایی قرارداد با طرف مقابل',
+      createdAt: DateTime(2026, 8, 20, 9),
+      nextActionAt: DateTime(2026, 8, 30, 10),
+    );
+    final followUp = TimelineItem(
+      id: 'dark-detail-follow-up',
+      parentId: subject.id,
+      type: TimelineItemType.call,
+      text: 'نسخه اصلاح‌شده دریافت شد',
+      createdAt: DateTime(2026, 8, 28, 12, 20),
+    );
+
+    await tester.pumpWidget(
+      buildDetailEvidenceApp(
+        theme: YadNegarTheme.dark(),
+        subject: subject,
+        followUps: [followUp],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(Theme.of(tester.element(find.byKey(const Key('tracked-subject-detail-title')))).brightness, Brightness.dark);
+    expect(find.text('نسخه اصلاح‌شده دریافت شد'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/yadnegar_subject_detail_dark.png'),
+    );
+  });
+
+  testWidgets('render follow-up editor in dark theme evidence', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final subject = TimelineItem(
+      id: 'dark-editor-subject',
+      type: TimelineItemType.activity,
+      text: 'پیگیری قرارداد همکاری',
+      createdAt: DateTime(2026, 8, 20, 9),
+    );
+    final existing = TimelineItem(
+      id: 'dark-editor-follow-up',
+      parentId: subject.id,
+      type: TimelineItemType.call,
+      text: 'نسخه اصلاح‌شده دریافت شد',
+      createdAt: DateTime(2026, 8, 28, 12, 20),
+      reminderAt: DateTime(2026, 8, 29, 9),
+      reminderRecurrence: TimelineReminderRecurrence.daily,
+      followUpStatus: TimelineFollowUpStatus.waitingForResponse,
+    );
+    final repository = _MemoryTimelineRepository([subject, existing]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: YadNegarTheme.dark(),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: FilledButton(
+                  key: const Key('open-follow-up-editor-dark'),
+                  onPressed: () => showFollowUpEditorSheet(
+                    context,
+                    subject: subject,
+                    existing: existing,
+                    addFollowUp: AddTimelineFollowUp(
+                      repository: repository,
+                      clock: () => now,
+                      idGenerator: () => 'dark-editor-new-follow-up',
+                    ),
+                    editTimelineItem: EditTimelineItem(repository: repository),
+                    clock: () => now,
+                  ),
+                  child: const Text('باز کردن فرم'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('open-follow-up-editor-dark')));
+    await tester.pumpAndSettle();
+
+    expect(Theme.of(tester.element(find.byType(BottomSheet))).brightness, Brightness.dark);
+    expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
+    await expectLater(
+      find.byType(BottomSheet),
+      matchesGoldenFile('goldens/yadnegar_follow_up_editor_dark.png'),
+    );
+  });
+
+
+
+  testWidgets('render Tools and Settings with persistent appearance options', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final directory = await tester.runAsync(
+      () => Directory.systemTemp.createTemp('yadnegar-tools-evidence-'),
+    );
+    if (directory == null) {
+      throw StateError('Could not create Tools evidence directory.');
+    }
+    addTearDown(() async {
+      await tester.runAsync(() => directory.delete(recursive: true));
+    });
+    final preference = await tester.runAsync(
+      () => ThemeModePreference.load(File('${directory.path}/theme_mode')),
+    );
+    if (preference == null) {
+      throw StateError('Could not load Tools evidence theme preference.');
+    }
+    addTearDown(preference.dispose);
+
+    final timelineRepository = _MemoryTimelineRepository(<TimelineItem>[]);
+    final taxonomyRepository = _MemoryTaxonomyRepository([
+      const YadNegarCategory(
+        id: 'work',
+        title: 'کاری',
+        colorValue: 0xFF3176D5,
+      ),
+    ]);
+    final manageTaxonomy = ManageTaxonomy(
+      taxonomyRepository: taxonomyRepository,
+      timelineRepository: timelineRepository,
+      idGenerator: () => 'tools-evidence-id',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: YadNegarTheme.light(),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TimelineToolsHub(
+            manageTaxonomy: manageTaxonomy,
+            legacyTimeline: const Scaffold(
+              body: Center(child: Text('ابزارهای خط زمانی')),
+            ),
+            themePreference: preference,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('ابزارها و تنظیمات'), findsOneWidget);
+    expect(find.byKey(const Key('theme-mode-preference')), findsOneWidget);
+    expect(find.text('نمایش برنامه'), findsOneWidget);
+    expect(find.text('دسته‌بندی‌ها و تگ‌ها'), findsOneWidget);
+    expect(find.text('ابزارهای خط زمانی'), findsOneWidget);
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/yadnegar_tools_settings.png'),
+    );
+  });
+
+  testWidgets('render project management sheet with existing projects', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final timelineRepository = _MemoryTimelineRepository(<TimelineItem>[]);
+    final projectRepository = _MemoryProjectRepository([
+      const YadNegarProject(
+        id: 'project-ui-evidence',
+        title: 'پروژه مشتریان',
+        colorValue: 0xFF3176D5,
+      ),
+      const YadNegarProject(
+        id: 'project-ui-evidence-2',
+        title: 'پروژه شخصی',
+        colorValue: 0xFF25A55A,
+      ),
+    ]);
+    final manageProjects = ManageProjects(
+      projectRepository: projectRepository,
+      timelineRepository: timelineRepository,
+      idGenerator: () => 'unused-project-evidence',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: YadNegarTheme.light(),
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: FilledButton(
+                onPressed: () => ProjectManagementSheet.open(
+                  context,
+                  manageProjects: manageProjects,
+                ),
+                child: const Text('نمایش پروژه‌ها'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('نمایش پروژه‌ها'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('پروژه‌ها'), findsOneWidget);
+    expect(find.text('پروژه مشتریان'), findsOneWidget);
+    expect(find.text('پروژه شخصی'), findsOneWidget);
+    expect(find.byKey(const Key('project-card-project-ui-evidence')), findsOneWidget);
+    _expectNoFocusedControl('Project management');
+
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/yadnegar_project_management.png'),
+    );
+  });
+
+  testWidgets('render taxonomy management with categories and tags', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final timelineRepository = _MemoryTimelineRepository(<TimelineItem>[]);
+    final taxonomyRepository = _MemoryTaxonomyRepository([
+      const YadNegarCategory(
+        id: 'work',
+        title: 'کاری',
+        colorValue: 0xFF3176D5,
+      ),
+      const YadNegarCategory(
+        id: 'personal',
+        title: 'شخصی',
+        colorValue: 0xFF25A55A,
+      ),
+    ])
+      ..tags.addAll([
+        const YadNegarTag(
+          id: 'urgent',
+          title: 'فوری',
+          colorValue: 0xFFD9516A,
+        ),
+        const YadNegarTag(
+          id: 'waiting',
+          title: 'در انتظار',
+          colorValue: 0xFFE69A17,
+        ),
+      ]);
+    final manageTaxonomy = ManageTaxonomy(
+      taxonomyRepository: taxonomyRepository,
+      timelineRepository: timelineRepository,
+      idGenerator: () => 'taxonomy-evidence-id',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: YadNegarTheme.light(),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TaxonomyManagementScreen(manageTaxonomy: manageTaxonomy),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('دسته‌بندی‌ها و تگ‌ها'), findsOneWidget);
+    expect(find.text('کاری'), findsOneWidget);
+    expect(find.text('شخصی'), findsOneWidget);
+    expect(find.text('فوری'), findsOneWidget);
+    expect(find.text('در انتظار'), findsOneWidget);
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/yadnegar_taxonomy_management.png'),
+    );
+  });
+
+
+  testWidgets('render YadNegar Simple Event list and Entry history', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final event = SimpleEvent(
+      id: 'simple-event-evidence',
+      title: 'پیگیری قرارداد همکاری',
+      createdAt: DateTime(2026, 8, 20, 9),
+      updatedAt: DateTime(2026, 8, 28, 12, 20),
+      entries: [
+        SimpleEntry(
+          id: 'simple-entry-latest',
+          text: 'نسخه اصلاح‌شده دریافت شد',
+          occurredAt: DateTime(2026, 8, 28, 12, 20),
+          createdAt: DateTime(2026, 8, 28, 12, 20),
+        ),
+        SimpleEntry(
+          id: 'simple-entry-first',
+          text: 'پیش‌نویس اولیه ارسال شد',
+          occurredAt: DateTime(2026, 8, 25, 9, 20),
+          createdAt: DateTime(2026, 8, 25, 9, 20),
+        ),
+      ],
+    );
+    final store = _MemorySimpleEventStore([event]);
+
+    await tester.pumpWidget(SimpleYadNegarApp(repository: store));
+    await tester.pumpAndSettle();
+
+    expect(find.text('یادنگار نسخه ساده'), findsNothing);
+    expect(find.text('بسم الله الرحمن الرحیم'), findsOneWidget);
+    expect(find.text('پیگیری قرارداد همکاری'), findsOneWidget);
+    expect(find.text('افزودن پیگیری'), findsNothing);
+    expect(find.text('نسخه اصلاح‌شده دریافت شد'), findsOneWidget);
+    expect(find.byKey(const ValueKey('simple-time-capsule')), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('بسم الله الرحمن الرحیم')).dy,
+      lessThan(tester.getTopLeft(find.text('جست‌وجو در موضوعات')).dy),
+    );
+    expect(
+      tester.getCenter(find.byIcon(Icons.sort)).dx,
+      lessThan(tester.getTopLeft(find.text('جست‌وجو در موضوعات')).dx),
+    );
+    _expectNoFocusedControl('YadNegar Simple Event list');
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/yadnegar_simple_home.png'),
+    );
+
+    await tester.tap(find.text('پیگیری قرارداد همکاری'));
+    await tester.pumpAndSettle();
+    expect(find.text('نسخه اصلاح‌شده دریافت شد'), findsOneWidget);
+    expect(find.text('پیش‌نویس اولیه ارسال شد'), findsOneWidget);
+    _expectNoFocusedControl('YadNegar Simple Event detail');
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/yadnegar_simple_event_detail.png'),
+    );
+  });
+
+  testWidgets('render YadNegar Simple Event and Entry forms', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final store = _MemorySimpleEventStore([
+      SimpleEvent(
+        id: 'simple-event-form',
+        title: 'موضوع نمونه',
+        createdAt: DateTime(2026, 8, 28, 9),
+        updatedAt: DateTime(2026, 8, 28, 9),
+      ),
+    ]);
+    await tester.pumpWidget(SimpleYadNegarApp(repository: store));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('کار جدید'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsOneWidget);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(AlertDialog),
+      matchesGoldenFile('goldens/yadnegar_simple_new_event.png'),
+    );
+
+    await tester.tap(find.text('لغو'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('موضوع نمونه'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ثبت پیگیری'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.text('پیگیری جدید'), findsOneWidget);
+    expect(find.byIcon(Icons.calendar_month_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.access_time), findsOneWidget);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(BottomSheet),
+      matchesGoldenFile('goldens/yadnegar_simple_new_entry.png'),
+    );
+  });
+
+
+  testWidgets('render YadNegar Simple empty home state', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final store = _MemorySimpleEventStore([]);
+    await tester.pumpWidget(SimpleYadNegarApp(repository: store));
+    await tester.pumpAndSettle();
+
+    expect(find.text('بسم الله الرحمن الرحیم'), findsOneWidget);
+    expect(find.text('هنوز کاری ثبت نشده است.'), findsOneWidget);
+    expect(find.text('کار جدید'), findsOneWidget);
+    expect(find.text('Add entry'), findsNothing);
+    _expectNoFocusedControl('YadNegar Simple empty home');
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/yadnegar_simple_empty_state.png'),
+    );
+  });
+
 }

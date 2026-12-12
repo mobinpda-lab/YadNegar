@@ -136,7 +136,9 @@ void main() {
     expect(updated!.occurredAt, replacementOccurredAt);
     expect(updated.createdAt, createdAt);
     expect(updated.text, 'جلسه تیم');
-    expect(find.textContaining('زمان رخداد: 2026/08/28 - 10:30'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-date-event-1')), findsOneWidget);
+    expect(find.text('۱۴۰۵/۰۶/۰۶'), findsOneWidget);
+    expect(find.text('۱۰:۳۰'), findsOneWidget);
   });
 
   testWidgets('Activity edit can clear occurredAt', (tester) async {
@@ -182,7 +184,9 @@ void main() {
     expect(updated, isNotNull);
     expect(updated!.occurredAt, isNull);
     expect(updated.createdAt, createdAt);
-    expect(find.textContaining('زمان ثبت: 2026/08/26 - 18:00'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-date-activity-1')), findsOneWidget);
+    expect(find.text('۱۴۰۵/۰۶/۰۴'), findsOneWidget);
+    expect(find.text('۱۸:۰۰'), findsOneWidget);
   });
 
   testWidgets('Note can change to Event and select occurredAt', (tester) async {
@@ -233,7 +237,9 @@ void main() {
     expect(updated, isNotNull);
     expect(updated!.type, TimelineItemType.event);
     expect(updated.occurredAt, occurredAt);
-    expect(find.text('رویداد'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-date-note-to-event')), findsOneWidget);
+    expect(find.text('۱۴۰۵/۰۶/۰۷'), findsOneWidget);
+    expect(find.text('۱۴:۲۰'), findsOneWidget);
   });
 
   testWidgets('Event changing to Idea clears occurredAt', (tester) async {
@@ -279,7 +285,9 @@ void main() {
     expect(updated, isNotNull);
     expect(updated!.type, TimelineItemType.idea);
     expect(updated.occurredAt, isNull);
-    expect(find.textContaining('زمان ثبت: 2026/08/26 - 18:00'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-date-event-to-idea')), findsOneWidget);
+    expect(find.text('۱۴۰۵/۰۶/۰۴'), findsOneWidget);
+    expect(find.text('۱۸:۰۰'), findsOneWidget);
   });
 
   testWidgets('empty edit keeps item unchanged and shows feedback', (tester) async {

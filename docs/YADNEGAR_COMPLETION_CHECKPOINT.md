@@ -398,8 +398,6 @@ Latest PR #302 head after integrating the build fixes:
 - Prior exact-head UI Evidence #184 succeeded on older SHA `1ab9aed...`; CI #677 and Android #366 were still in progress at last poll and do not validate the current head.
 - PR #302 remains open/unmerged. Main unchanged. No release.
 - Next: collect all three exact-head gate results; if CI passes, continue auditing legacy schema migration and repository recovery edge cases without changing production data semantics.
-
-
 ## 34. Current gate poll — 2026-12-04 18:18 UTC
 - Current PR #302 head remains `30b001cde57147229ad09e85dac6fd50b3db7283`.
 - UI Evidence #186 / run `47392800102`: SUCCESS on exact head.
@@ -816,3 +814,355 @@ Latest PR #302 head after integrating the build fixes:
 - اقدام بعدی: اجرای CI دقیق روی شاخه آزمون cipher؛ پس از موفقیت، PR کوچک مستقل بساز و PR #278 را به‌عنوان superseded ببند. PR #278 پیش از آن merge نمی‌شود.
 - Schema همچنان v11؛ Timeline و JsonFileTimelineRepository منبع واحد داده‌اند. تاریخچه مصرف دارو در همان aggregate است.
 - GitHub Release هنوز وجود ندارد؛ Production signing issue #185 باز است؛ UAT روی گوشی واقعی و آزمون اعلان پس از Restart هنوز اثبات نشده‌اند.
+
+## 26. Canonical documentation reconciliation — 2026-12-07
+
+### Verified repository checkpoint
+- Repository: `mobinpda-lab/YadNegar`; canonical branch: `canonical-development`; official integration PR: #339 → `main`.
+- Main SHA at reconciliation: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`.
+- Canonical source/test SHA before this documentation-only commit: `242719a08f9ae5a88f5402b7c9ef272e8376c0cc`.
+- PR #339 is OPEN / DRAFT / UNMERGED; head matches canonical-development; base is main. PR metadata reports 192 commits ahead / 0 behind at this checkpoint. No merge or release performed.
+- Only one official PR is open (#339). Noncanonical branch refs still require a provenance/content audit; do not bulk-delete.
+
+### Exact-SHA validation (source/test SHA above)
+- UI Evidence run `47751318054`: SUCCESS.
+- Android Build run `47751318040`: SUCCESS. Jobs succeeded for Android build, emulator smoke/recovery, release-readiness evidence, release-draft evidence and release-approval evidence. The APK is a debug-key candidate; this is not production signing or an actual release approval.
+- Quality/CI run `47751318066`: IN PROGRESS at checkpoint. Dependency resolution, credential guard, vulnerability scan and Analyze succeeded; full Flutter Test was still running. No full Quality PASS is claimed.
+- The test-only correction in `242719a08f9ae5a88f5402b7c9ef272e8376c0cc` replaces the deadlocking `pumpAndSettle()` in the global Timeline navigation test with the existing bounded async-aware visibility wait. No production code, schema, persisted data or repository behavior changed in that correction.
+- These workflow results are bound to `242719a08f9ae5a88f5402b7c9ef272e8376c0cc`. The documentation reconciliation creates a new SHA; any subsequent acceptance/merge decision must use exact-head runs for the new SHA, not carry forward stale evidence.
+
+### Canonical product/data facts retained
+- Schema version: v11. One canonical `TimelineItem` / `JsonFileTimelineRepository` data core; root subjects and child follow-ups are related through `parentId`.
+- Project, Category and Tag remain metadata records in the same repository with optional validated subject references.
+- Reminder scheduling remains separate from `nextActionAt`; medication consumption history is stored as `MedicationConsumptionRecord` in the canonical Timeline aggregate. No parallel medication store or scheduler is approved.
+- Attachments/photos and typed numeric variables remain NOT IMPLEMENTED / decision-gated. Native Android calendar synchronization remains BLOCKED pending explicit owner decision.
+
+### Acceptance status reconciliation
+- UI Evidence is PASS only for the exact source/test SHA above; Android Build is PASS only for that SHA and remains a debug/emulator candidate, not physical-device acceptance.
+- Full Quality is RUNNING, not PASS. The complete migration/restore acceptance, full-app TimeJot UI acceptance and physical-device acceptance remain incomplete.
+- Release blockers remain: production signing (Issue #185), required-check enforcement (Issue #19), physical-device UAT, safe branch-ref retirement audit, post-main proof and explicit final owner acceptance.
+- PR #339 remains Draft/open/unmerged. No GitHub Release exists and no production-signed artifact is claimed.
+
+### Next action
+1. Finish and inspect Quality run `47751318066`; if it fails, fix the root cause without weakening tests.
+2. Reconcile this documentation commit against the resulting new canonical SHA and rerun required exact-head gates if triggered.
+3. Continue the highest-risk remaining acceptance work: migration/Backup/Restore and relationship preservation, then daily-use UI/device acceptance and production release prerequisites.
+
+## 27. Documentation commit identity — 2026-12-07
+- The documentation reconciliation commit is `8c90bfa7d2dd78d683a889c2d4767a93c482fcb4`; it changes only `docs/YADNEGAR_COMPLETION_CHECKPOINT.md` and `docs/ACCEPTANCE_MATRIX.md`.
+- Product source and tests remain identical to parent source/test SHA `242719a08f9ae5a88f5402b7c9ef272e8376c0cc`. Workflow evidence recorded above belongs to that source/test SHA, not a claim that the documentation commit itself was tested.
+- Acceptance Matrix table rows A-05, A-06, A-15, A-17, A-18 and A-25 have been reconciled with the exact available evidence. A-17/A-25 remain RUNNING; historical Home evidence is no longer presented as current-head PASS.
+- Current canonical branch HEAD after this docs commit: `8c90bfa7d2dd78d683a889c2d4767a93c482fcb4`. No source code or user data was changed.
+
+
+## Autonomous completion checkpoint — 2026-12-07 15:40 +03:30
+
+- Canonical branch: `canonical-development`; official PR #339 → `main` remains OPEN / DRAFT / UNMERGED.
+- PR head before this checkpoint update: `66f10f477d03daf0216c802046328d40655404b5`; main/base SHA: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`. The branch head was a documentation descendant; the validated app/test candidate is `faae6ce6b63490711d734ba42e2182e2ee54db15`.
+- Exact candidate checks: Quality `47815125693` SUCCESS; UI Evidence `47815125783` SUCCESS; Android Build `47815125710` SUCCESS. The Android workflow's build, emulator smoke/recovery, readiness, draft and approval jobs all completed successfully.
+- Emulator artifact `16058571593`: startup and recovery passed; synthetic storage marker preserved after relaunch. This is emulator workflow evidence only, not physical-device acceptance or full backup/restore acceptance.
+- Release candidate artifact `16058082608`, version `0.1.0+1`, application ID `com.mobinpda.lab.yadnegar`; SHA-256 `0cb792717c2ff98a437bb08a9a9542629b04f55c5ec3abb95a06c019a5d5f464` verified against manifest. Candidate is debug-key signed.
+- Release approval artifact `16058246415`: `production_signing=blocked`, `approval_state=blocked-production-signing`, `mutation_performed=none`. No tag or GitHub Release exists from this run.
+- Focused UI Evidence artifact `16058175056` includes Home, Jalali calendar, follow-up card and Timeline tab screenshot. It does not satisfy full-app A-26 acceptance. Issue #398 remains open.
+- Outstanding: A-16 physical-device acceptance; A-26 full-app UI; Issue #224 medication reminder/restart/restore acceptance; Issue #292 calendar mapping owner decision; Issue #185 production signing; Issue #19 required-check enforcement; safe noncanonical branch audit; explicit owner acceptance.
+- Next action: address the highest-risk remaining product acceptance gap (#224: trace medication reminder schedule → notification → consumption event → restart → encrypted backup/restore, add/fix real-path regression tests, then run exact-SHA gates). Do not merge or publish while release blockers remain.
+- No direct main write, merge, tag, release, branch deletion or user-data mutation performed.
+
+
+## 28. Arvin-style Persian calendar and clock — 2026-12-07
+- Owner decision D-023: use Arvin's Jalali calendar and universal 24-hour clock interaction model as YadNegar's canonical picker UX.
+- Runtime files changed on `canonical-development`: `lib/core/presentation/persian_date_picker.dart` and `lib/core/presentation/persian_time_picker.dart`. Added `test/core/presentation/persian_time_picker_test.dart`; the follow-up commit adds the date picker regression test.
+- Date picker: selected-date summary, month navigation, year dropdown, Persian digits, today/selected indicators, first/last date bounds and responsive layout.
+- Time picker: 24-hour dial, outer/inner hour ring (00–23 with 24 representing midnight), hour/minute stages, Persian and Arabic digit manual entry, validation and cancel/confirm actions.
+- Both use YadNegar's own `PersianDateTimeFormatter` and Theme. Existing DateTime/TimeOfDay contracts and all YadNegar TimelineItem, reminder and persistence semantics are preserved. No Arvin runtime dependency was added.
+- Implementation candidate SHA: `9060f6a48d9eefd2e81569e0993936f6d200923f`. Focused widget tests are present; exact-head Quality/UI Evidence/Android Build results must be reconciled before acceptance. No physical-device claim.
+- PR #339 remains OPEN / DRAFT / UNMERGED. No merge, release, signing or tag.
+
+
+## 29. Picker candidate reconciliation — 2026-12-07
+- Final source/test candidate for the Arvin-style Persian date and clock UI: `74e4685c59c0920dbc4d39e881cbb26d896de473` on `canonical-development`.
+- The candidate includes the Jalali date picker and universal 24-hour clock implementation, the focused time-picker test, the focused date-picker test, and the D-023 / A-28 documentation updates.
+- Static source review confirms no `ArvinColors`, `PersianDateFormatter`, or Arvin-specific date conversion dependency remains in YadNegar picker source; the implementation uses `PersianDateTimeFormatter` and YadNegar Theme.
+- No new GitHub Actions run was returned for this SHA when checked. Therefore Quality, focused tests, UI Evidence and Android Build are NOT VERIFIED on this candidate. Do not treat source review or tests added as a passing run.
+- PR #339 remains the only integration path, OPEN / DRAFT / UNMERGED. No merge or release.
+
+
+## 30. Arvin-style picker exact-head gate results — 2026-12-07
+- Source/test/UI-evidence candidate SHA: `28744f1676c608e76730ea79b62545ddfe8c444b` on `canonical-development`.
+- Quality run `47820857869`: SUCCESS. Analyze: `No issues found`; full Flutter test suite: `266 tests passed`. This includes the focused Jalali date picker and 24-hour clock widget tests.
+- UI Evidence run `47820857910`: SUCCESS. Artifact `16059673111` contains six screenshots, including `yadnegar_arvin_date_picker.png` and `yadnegar_arvin_time_picker.png`. Both new picker screenshots were visually reviewed: RTL layout, Persian numerals, Jalali year/month/day controls, 24-hour dial and manual-entry affordance are visible without overflow in the 412×915 evidence viewport.
+- An earlier candidate (`859a36e...`) failed UI evidence due a `const TextStyle` using a runtime Theme color. Fixed in source before this candidate; current exact-head Analyze/Test and UI Evidence are green.
+- Android Build run `47820858053` was still RUNNING at checkpoint; job `146634679302` remained on `Build debug APK`. Do not claim Android build pass until its final status is fetched.
+- Current PR #339 head at candidate check: `28744f1676c608e76730ea79b62545ddfe8c444b`; base `bc97f20525d56dfadd5bb17914b728c11d3fdc30`; OPEN / DRAFT / UNMERGED.
+- No physical-device test, merge, production signing, tag or release occurred.
+
+
+## 31. Android build and emulator gate — 2026-12-07
+
+- Exact source/test SHA: `e14a81dc41fc620073ae23660afe0df95fc9368a` on `canonical-development`; PR #339 remains OPEN / DRAFT / UNMERGED, base `bc97f20525d56dfadd5bb17914b728c11d3fdc30`.
+- Quality run `47821508584`: SUCCESS.
+- UI Evidence run `47821508558`: SUCCESS (generation pass only; visual issue #398 remains open).
+- Android Build run `47821508730`: SUCCESS. Jobs succeeded: Android APK build, emulator startup/storage recovery, release readiness, release draft and release approval evidence generation.
+- Exact-run artifacts: Debug APK `16060339090`; release-candidate APK + manifest `16061965015`; emulator smoke/recovery evidence `16060708505`; release readiness `16060618691`; release draft `16060519322`; release approval/rollback evidence `16060673755`.
+- Workflow source explicitly marks the release-mode APK as `debug-key-release-mode-not-production-signed`. Readiness is `candidate-ready-production-release-blocked`; approval state is `blocked-production-signing`; `mutation_performed=none`. A successful workflow means the fail-closed approval evidence was generated, not that production release was approved.
+- Emulator smoke/recovery passed in CI. This is emulator evidence only; it does not replace physical-device notification, restart, backup/restore or full UI acceptance.
+- No tag, GitHub Release, merge, production signing, or physical-device acceptance is claimed.
+- The checkpoint documentation update itself will create a new branch HEAD. The exact-SHA gates above belong to the source/test SHA above and must not be silently transferred to the resulting documentation commit.
+
+## 128. Scheduler verification and Material icon defect closure — 2026-12-07
+
+- Exact source/test candidate SHA: `727ded45a7107d620f274d3de85d03904c4bb643` on `canonical-development`; PR #339 remains OPEN / DRAFT / UNMERGED, base `bc97f20525d56dfadd5bb17914b728c11d3fdc30`.
+- Scheduler test-fixture correction: the unrelated-app notification fixture now uses a non-YadNegar payload; the cancel-call assertion accepts both plugin argument encodings. This fixes the prior false failure in the test setup without weakening the scheduler ownership assertion.
+- Quality run `47827218441`: SUCCESS; Analyze reported `No issues found`; full suite `270 tests passed`.
+- UI Evidence run `47827218405`: SUCCESS; artifact `16063675191` downloaded and visually inspected. Home and Jalali date-picker evidence show Material icons correctly rendered.
+- Android Build run `47827218343`: SUCCESS. Debug APK artifact `16062454021` and release-mode candidate artifact `16064146492` were generated. Debug APK archive was inspected; `assets/flutter_assets/fonts/MaterialIcons-Regular.otf` is packaged (1,645,184 bytes). Production `pubspec.yaml` retains `uses-material-design: true`.
+- Android emulator smoke/recovery job `146661336959`: SUCCESS. Artifact `16064581617` downloaded and inspected. Captured emulator screenshot shows correctly rendered search, menu, subject-type, navigation, calendar and add icons. Startup and recovery markers report passed.
+- Issue #398 (Material icons rendered as empty squares) was closed as COMPLETED after adding evidence comment `7483811944`. Closure is limited to this verified candidate and the reproduced Home/calendar icon defect; it does not mean every screen has passed full UI acceptance.
+- The evidence harness uses canonical `YadNegarTheme.light()` and explicitly registers MaterialIcons for Flutter golden rendering. The app text font remains Vazirmatn; no font-policy change was made.
+- Release readiness is still `candidate-ready-production-release-blocked`; signing is `debug-key-release-mode-not-production-signed`; approval evidence states `blocked-production-signing` and `mutation_performed=none`.
+- Emulator evidence is not physical-device acceptance. Real-phone notification delivery, restart/restore and full UI acceptance remain open. No merge, production signing, tag or GitHub Release occurred.
+- This checkpoint documentation commit creates a new HEAD. The exact-SHA workflow evidence above belongs only to `727ded45...`; rerun and verify all gates on the new documentation HEAD before claiming it is fully green.
+
+
+## برنامه اجرایی موانع — 2026-12-08
+
+- برنامه مرحله‌ای و معیارهای خروج در `docs/YADNEGAR_EXECUTION_PLAN_2026-12-08.md` ثبت شد.
+- SHA مبنای برنامه: `2a9538a782ca9f56fd144235591f036fa34ca3d1`; main: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`.
+- PR #339: OPEN / DRAFT / UNMERGED؛ تنها مسیر ادغام.
+- Exact-head Quality run `47886767091`: SUCCESS.
+- Exact-head Android Build run `47886767025`: SUCCESS.
+- Exact-head UI Evidence run `47886767105`: FAILURE؛ job `146867422101`، چهار سناریو PASS و سه سناریو FAIL. علت مشاهده‌شده: assertionهای FocusScope در captureهای Home، Subject Detail و Timeline؛ باید harness بدون حذف semantics/focus accessibility اصلاح شود.
+- Issue #398 بسته است و blocker باز محسوب نمی‌شود.
+- Issue #224 باز است؛ رخدادهای مصرف در Timeline/Schema v11 پیاده‌سازی شده‌اند، اما پذیرش end-to-end و فیزیکی باقی است.
+- Issue #19: required-check ruleset نیازمند دسترسی مدیر.
+- Issue #185: production signing نیازمند credential امن مالک/مدیر.
+- اقدام بعدی: رفع شکست FocusScope در UI Evidence، سپس Quality/UI Evidence/Android Build روی یک SHA دقیق؛ پس از آن اجرای گیت‌های P0 مهاجرت و Backup/Restore و پذیرش دارو.
+- این commit فقط مستندات برنامه و checkpoint را تغییر می‌دهد؛ هیچ قابلیت محصولی، تست یا gate را PASS نمی‌کند و هیچ ادعای Merge/Release ندارد.
+
+
+## UI Evidence focus-scope correction — 2026-12-08
+- Live PR #339 head before correction: `324f24a45500eae16a3c90a3d1b2d317c21090ee`; merge candidate `a63a05e28dd551927d086f5a7fef63fb68061e15`.
+- Exact-head Quality run `47993073902`: SUCCESS; Analyze and full test job passed.
+- Exact-head Android Build run `47993073904`: SUCCESS; APK build, emulator startup/storage recovery, and fail-closed release evidence jobs passed.
+- Exact-head UI Evidence run `47993073940`: FAILURE; job `147230627830`; four evidence tests passed and three failed.
+- Root cause proven by logs: the harness incorrectly required `FocusManager.instance.primaryFocus` to equal the global root scope. Flutter correctly assigns the route's `_ModalScopeState` FocusScopeNode as primary focus, with no focused descendant control. This is a harness assumption defect, not evidence of a production focus/accessibility defect.
+- Corrected only the harness assertions: verify primary focus is a FocusScopeNode and its `focusedChild` is null. No production code, focus behavior, accessibility semantics, screenshots, or test scenarios were weakened or removed.
+- Correction commit: `961c5cf9de7df85b658c706575230293b2f5208e`; file blob `fae5722579fd87ab73e48efeb31b481ee98c8277`. Exact-head workflow results for the correction and subsequent checkpoint commit are required before closing this blocker.
+- PR #339 remains the only integration path; no merge, tag, or release.
+
+
+## ممیزی داده و تکمیل گیت‌های CI — 2026-12-08
+
+- SHA دقیق کد/آزمون تأییدشده: `131f3149e194ccb4d368a4dbb24b473044665aae`؛ PR #339 همچنان OPEN / DRAFT / UNMERGED و تنها مسیر ادغام است.
+- Quality run `47994660445`: SUCCESS؛ `flutter analyze` بدون خطا؛ کل مجموعه `270 tests passed`. شامل تست‌های Repository، مهاجرت Schema، رخدادهای مصرف، Backup/Restore عادی و رمزگذاری‌شده.
+- UI Evidence run `47994660455`: SUCCESS؛ هر ۷ تست شواهد تصویری موفق و artifact `16137887917` تولید شد.
+- Android Build run `47994660498`: تمام ۵ job موفق:
+  - ساخت و بررسی APK آزمایشی و کاندید Release؛ artifactهای `16137869529` و `16138302469`.
+  - Emulator startup/storage recovery: `startup=passed`، `recovery=passed`، `storage_marker=preserved`، `staging_cleanup=passed`؛ artifact `16138931369`.
+  - Release-readiness، release draft و release-approval evidence نیز تولید شدند.
+- بررسی کد Repository در همین SHA:
+  - Schema جاری v11 است و decoder نسخه‌های v1 تا v11 را از مسیرهای نسخه‌ای تعریف‌شده می‌پذیرد؛ نسخه ناشناخته fail-closed می‌شود.
+  - شناسه‌های تکراری، ارجاع‌های یتیم FollowUp و ارجاع‌های نامعتبر Project/Category/Tag در خواندن و Restore اعتبارسنجی می‌شوند.
+  - نوشتن با فایل موقت، اعتبارسنجی snapshot، جابه‌جایی فایل اصلی به backup و بازیابی staging/backup انجام می‌شود؛ قفل نوشتن بر اساس مسیر فایل بین instanceهای Repository مشترک است.
+  - مهاجرت v10 به v11 آخرین `actualTakenAt` قابل بازیابی را نگه می‌دارد؛ زمان برنامه‌ریزی/مقدار/واحد ناموجود را جعل نمی‌کند. دوزهایی که پیش از مهاجرت بازنویسی شده‌اند قابل بازسازی نیستند.
+  - رمزگذاری پشتیبان از Argon2id و AES-256-GCM با اعتبارسنجی envelope و احراز اصالت استفاده می‌کند؛ پیش از Restore، snapshot در Repository موقت اعتبارسنجی می‌شود.
+- این ممیزی اولیه کد، نقص قطعی تازه‌ای را نشان نداد؛ بااین‌حال PASS بودن CI معادل اثبات همه سناریوهای دستگاه واقعی یا ممیزی مستقل تمام داده‌های کاربر نیست.
+- Issue #278 بسته است. Issue #224 باز می‌ماند تا پذیرش کامل جریان اعلان/مصرف/زمان‌بندی/Restore روی گوشی واقعی تکمیل شود. Issue #19 و #185 همچنان باز و نیازمند اختیار/اطلاعات امن مدیر هستند.
+- Release approval عمداً `blocked-production-signing` است؛ `production_signing=blocked` و `mutation_performed=none`. APK کاندید با Debug key امضا شده و Production نیست.
+- PR #339 در زمان بررسی OPEN / DRAFT / UNMERGED؛ base SHA `bc97f20525d56dfadd5bb17914b728c11d3fdc30`؛ head SHA بالا. هیچ Merge، Tag یا GitHub Release انجام نشد.
+- این مدخل فقط گزارش ممیزی و شواهد است؛ تغییر کد محصولی ندارد. چون Checkpoint یک commit مستنداتی جدید می‌سازد، SHA جدید آن جای SHA کد/آزمون بالا را نمی‌گیرد و برای ادعای gate روی HEAD جدید باید وضعیت workflow همان HEAD جداگانه بررسی شود.
+
+### ادامه اجرایی
+1. تکمیل ممیزی ریزِ بازیابی پس از crash و ماتریس مهاجرت با شمارش رکورد/روابط.
+2. پذیرش کامل UI تمام صفحات در برابر Acceptance Matrix و بازبینی واقعی تصاویر.
+3. آزمون روی گوشی Android واقعی برای اعلان، مصرف، restart/reboot و Backup/Restore.
+4. رفع موانع #19 و #185 فقط از مسیر مجاز مدیر؛ سپس ممیزی شاخه‌ها و بررسی مجدد PR #339.
+5. تا عبور همه gates: بدون Merge، Tag یا انتشار.
+
+
+## 19. Exact-head Android candidate verification — 2026-12-08
+- Canonical integration PR: #339; branch `canonical-development`; current product source SHA validated by this section: `b9c217d7cef53192ae48345171b0794ea80e82fd`.
+- PR #339 is OPEN / DRAFT / unmerged; base SHA: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`. No merge, tag, or GitHub Release was performed.
+- Exact-head CI run `48003103184`: SUCCESS; 271 Flutter tests passed and analyze reported no issues.
+- Exact-head UI Evidence run `48003103218`: SUCCESS.
+- Exact-head Android Build run `48003103126`: SUCCESS; all five jobs passed, including Android build, emulator startup/storage recovery, release-readiness evidence, release draft, and release-approval evidence.
+- Release-readiness artifact `16142656712` binds to source SHA above and records version `0.1.0+1`, application ID `com.mobinpda.lab.yadnegar`, candidate verified, smoke/recovery verified, and `production_signing=blocked`.
+- Candidate APK artifact `16142438436`; extracted APK SHA-256 verified locally as `b93c86e2cf4e7bf2dabb72d398e690d5e17995d9428cda806350227c28892fed`; size 56,715,903 bytes. Manifest explicitly states `debug-key-release-mode-not-production-signed`. This is a test-installable candidate only, not a production-signed release.
+- Emulator recovery evidence is not physical-device acceptance. Real Android device verification remains outstanding.
+- External gates remain: issue #19 required-check ruleset administration, issue #185 secure production signing setup, and real-device acceptance. Do not request or store signing secrets in chat or repository.
+- No Android Calendar integration is in scope for this phase (D-024). No merge or release authorization is implied by successful CI/build workflows.
+- Next: use the candidate only for controlled test installation; complete the real-device acceptance matrix; reconcile owner/admin gates; then recheck PR base/head and required checks before any release decision.
+
+
+## 20. Reminder lifecycle audit — 2026-12-08
+- Audited source at integration branch commit `60bdd848257e2486d422ddc986d76ca5c3037f5f`.
+- Confirmed the single canonical scheduler remains `AndroidLocalTimelineReminderScheduler`; startup reconciliation is invoked from `main.dart`, and both plain and encrypted snapshot restore paths reconcile reminders after restoring data.
+- Confirmed Android boot rescheduling receiver and `RECEIVE_BOOT_COMPLETED` permission are present in `android/app/src/main/AndroidManifest.xml`; the scheduler uses inexact scheduling, so exact-alarm permission is not required by its current implementation.
+- Verified scheduler safety behavior: desired reminders are scheduled before stale/duplicate cleanup; timezone validation occurs before destructive reconciliation; failed replacement scheduling leaves the previous pending reminder intact. Existing automated tests cover these cases.
+- Verified gap: `main.dart` has no `WidgetsBindingObserver` / `didChangeAppLifecycleState` handling. After a user changes notification permission in Android Settings and returns to an already-running process, there is no explicit foreground-resume reconciliation. This can leave persisted reminders unsynchronized until process restart or another explicit schedule/restore operation.
+- Recorded the gap as issue #451: https://github.com/mobinpda-lab/YadNegar/issues/451. It requires a lifecycle observer using the existing scheduler, overlap protection, automated tests, and Android device verification. No duplicate scheduler or storage path is authorized.
+- Android workflow run `48005132392` targets documentation checkpoint commit `60bdd848257e2486d422ddc986d76ca5c3037f5f`; at checkpoint update time it was still in progress. Its final result must be checked separately.
+- PR #339 remains OPEN / DRAFT / UNMERGED. No merge, tag, or release was performed. Android Calendar integration remains out of scope (D-024).
+- This is an evidence/checkpoint update only; it does not claim lifecycle resume behavior is fixed or physical-device acceptance is complete.
+
+
+## 21. App-resume reminder reconciliation — exact-head gates passed — 2026-12-08
+
+- Implementation and lifecycle tests are on canonical-development; exact validated code/test SHA: 54bcc6b29fac09614a3e0ec472c6fba6b6dbe06b.
+- The app now reconciles persisted reminders when lifecycle returns to resumed, using the existing canonical reminder scheduler and repository. Concurrent resume calls are guarded; failures are reported without claiming successful scheduling.
+- Added lifecycle tests for resume reconciliation, overlap prevention, and failure feedback. The initial CI failure on ef585d45... was traced to the test harness mounting a bare SizedBox while exercising a Snackbar; test homes now include a Scaffold. Product behavior and assertions were not weakened.
+- Exact-head CI run 48008160090: SUCCESS; Flutter Analyze clean; full Flutter suite: **274 tests passed**. Quality artifact: 16144646194.
+- Exact-head UI Evidence run 48008160004: SUCCESS; artifact 16144880888.
+- Exact-head Android Build run 48008159969: SUCCESS; all five jobs passed:
+  - Android debug and release-mode candidate APK build/artifact verification.
+  - Emulator startup/storage recovery smoke.
+  - Release-readiness evidence.
+  - Release-draft evidence.
+  - Release-approval/rollback evidence generation.
+- Android candidate artifact: 16144792977; emulator smoke/recovery artifact: 16144861133; release-readiness artifact: 16144629054. These are CI artifacts, not proof of production signing or physical-device acceptance.
+- PR #339 remains OPEN / DRAFT / UNMERGED; exact head 54bcc6b29fac09614a3e0ec472c6fba6b6dbe06b; base/main remains bc97f20525d56dfadd5bb17914b728c11d3fdc30; GitHub currently reports mergeable=true. No direct main mutation, merge, tag, or release occurred.
+- Issue #451 remains OPEN. Automated and emulator evidence does not replace physical Android verification of notification permission changes, app resume, actual notification delivery, restart/reboot, and restore.
+- Other external gates remain: #19 (admin required-check ruleset) and #185 (secure production-signing credentials). Do not request or store signing secrets in chat or repository. Debug-key candidate is not a production release.
+- The three green runs above apply to source/test SHA 54bcc6b... This checkpoint update creates a new documentation commit; its new HEAD must receive its own exact-head workflow validation before claiming the updated HEAD is green.
+
+### ادامه اجرایی
+1. اجرای مجدد Quality، UI Evidence و Android Build پس از ثبت این Checkpoint و بررسی exact-head نتیجه‌ها.
+2. تکمیل آزمون گوشی واقعی برای مسیر resume و سناریوهای اعلان/مصرف/restart/restore؛ Issue #451 و #224 تا آن زمان باز بمانند.
+3. تکمیل پذیرش تمام خانواده‌های UI مطابق Acceptance Matrix؛ screenshot generation به‌تنهایی کافی نیست.
+4. رفع #19 و #185 از مسیر مدیر/مالک، سپس بازبینی نهایی diff و base/head در PR #339.
+5. تا عبور همه gates: بدون Merge، Tag یا انتشار.
+
+
+## 22. Schema migration coverage, shared UI polish, and exact-head Android gates — 2026-12-08
+
+- Exact product/source/test SHA: `ab6272240643df3ab9e1eaea4793bd2e33a726f6`; branch `canonical-development`; PR #339 remains OPEN / DRAFT / UNMERGED.
+- Added a repository migration regression test that exercises every supported schema version v1 through v11, verifies the record remains readable, upgrades through a successful write to the current schema, and reopens the upgraded file to verify persistence.
+- Added shared `FloatingActionButtonThemeData` elevations (default 2; focus/hover/highlight 4) to reduce the heavy shadow on floating actions consistently, with explicit theme regression assertions. This does not disable focus indicators or keyboard accessibility.
+- Exact-head CI run `48016204394`: SUCCESS; `flutter analyze` reported `No issues found`; full Flutter suite: **275 tests passed**.
+- Exact-head UI Evidence run `48016204410`: SUCCESS; artifact `16148050478`.
+- Exact-head Android Build run `48016204263`: SUCCESS; all five jobs passed:
+  - Android build and artifact verification.
+  - Emulator startup/storage recovery smoke.
+  - Release-readiness evidence.
+  - Release-draft evidence.
+  - Release-approval evidence generation.
+- Android artifacts: debug APK `16148600797`; release-mode candidate `16146868955`; emulator recovery evidence `16148465718`; release-readiness `16147462933`; release-draft `16148900437`; release-approval `16147668425`.
+- Release approval remains explicitly blocked: `production_signing=blocked`, `blocker=debug-key-release-mode-not-production-signed`, `approval_state=blocked-production-signing`, `mutation_performed=none`. These artifacts are not a production-signed release.
+- Issue #19 was rechecked against active ruleset `main-protection` (ID `20952887`): enforcement is active for `refs/heads/main`, but required status checks are absent. An evidence comment was added to #19; owner/admin must add the exact Quality, UI Evidence, and Android Build contexts and verify read-back.
+- Issue #185 received a release-gate evidence comment: production signing must be configured only through GitHub Actions Secrets or an approved secret manager. No secret was requested, read, or exposed.
+- Issues #224 and #451 remain OPEN pending physical Android acceptance. CI/emulator evidence does not establish real-device notification delivery, app-resume permission reconciliation, restart/reboot behavior, or backup/restore acceptance.
+- PR #339 base remains `bc97f20525d56dfadd5bb17914b728c11d3fdc30`; no direct main mutation, merge, tag, or release was performed.
+- This checkpoint commit changes documentation only. Its resulting HEAD must receive its own exact-head workflow validation; the green runs above apply to source/test SHA `ab627224...`.
+
+### Next executable gates
+1. Validate all three workflows on the new checkpoint HEAD.
+2. Complete real-device acceptance for reminder permission changes/resume, delivery, restart/reboot, medication consumption, and backup/restore; keep #224 and #451 open until evidence exists.
+3. Complete end-to-end UI acceptance across all screens, not only screenshot generation.
+4. Have repository owner/admin configure and verify required status checks (#19), and configure production signing securely (#185).
+5. Recheck PR #339 diff/base/head and all required gates. No merge, tag, or release before every gate is proven.
+
+
+## 23. Checkpoint-head workflow results — 2026-12-08
+
+- Documentation checkpoint source SHA: `b3e3169d65b529436c3e6da44d9cb411eaa9de1c`.
+- Exact-head Quality/CI run `48019317250`: SUCCESS; Flutter Analyze clean; full Flutter suite: **275 tests passed**; dependency inventory and vulnerability scan completed successfully. Quality artifact: `16148832614`.
+- Exact-head UI Evidence run `48019317212`: SUCCESS (recorded in section 22 continuation context).
+- Exact-head Android Build run `48019317390`: SUCCESS; all five jobs passed: debug/release-mode candidate build, emulator startup/storage recovery, release-readiness, release-draft, and release-approval evidence generation.
+- Emulator evidence reports `startup=passed`, `recovery=passed`, and `staging_cleanup=passed`; artifact `16149676230`.
+- Android artifacts from this run: debug APK `16148084822`; release-mode candidate APK `16149053287`; release-readiness `16148639952`; release-draft `16149977096`; release-approval/rollback `16150385023`.
+- Release approval remains explicitly blocked: `production_signing=blocked`, `blocker=debug-key-release-mode-not-production-signed`, `approval_state=blocked-production-signing`, `mutation_performed=none`. No production release was created.
+- Current PR #339: OPEN / DRAFT / UNMERGED; head `b3e3169d65b529436c3e6da44d9cb411eaa9de1c`; base `bc97f20525d56dfadd5bb17914b728c11d3fdc30`; GitHub reports `mergeable=true`. No direct main mutation, merge, tag, or release.
+- Physical-device acceptance remains outstanding for reminder permission changes/resume, actual notification delivery, restart/reboot, medication consumption, and backup/restore. Issues #224 and #451 remain open. Admin required-check configuration (#19) and secure production signing (#185) remain external gates.
+- These runs validate the code and checkpoint HEAD above. This new documentation commit will have a different HEAD and must receive its own exact-head workflow validation; do not transfer these results to that new SHA.
+
+
+## 24. Exact-head validation and visual artifact inspection — 2026-12-08
+
+- Exact checkpoint HEAD: `fe80b11b502872a9a01be7a33d66d82537a949b5`.
+- Quality/CI run `48021002886`: SUCCESS. Flutter Analyze: `No issues found`; full Flutter suite: **275 tests passed**; dependency resolution, inventory and vulnerability scan completed. Artifact `16150645418`.
+- UI Evidence run `48021002891`: SUCCESS; 7 evidence tests passed; artifact `16150490587`. All 8 PNG files were extracted and visually opened, not merely generated.
+- Visual review confirms the current RTL home, subject detail, timeline, follow-up editor, Jalali date picker and 24-hour time picker render with their intended Persian content and layout at the evidence viewport. The thick black outline around the Home and Subject Detail floating actions remains visibly present. This is still an unresolved visual defect; the recent elevation adjustment did not establish its root cause or remove it. Do not remove focus/accessibility indication without a reproduced cause and regression proof.
+- Android Build run `48021002937`: SUCCESS; all five jobs passed, including debug APK, release-mode candidate APK, emulator startup/storage recovery, release-readiness, release-draft and release-approval evidence.
+- Emulator smoke result: `startup=passed`, `recovery=passed`, `staging_cleanup=passed`; artifact `16150336860`. This remains emulator-only evidence, not physical-device acceptance.
+- Android artifacts: debug APK `16149896613`; release-mode candidate APK `16150366402`; release approval/rollback evidence `16150970563`.
+- Release approval remains blocked: `production_signing=blocked`, `blocker=debug-key-release-mode-not-production-signed`, `approval_state=blocked-production-signing`, `mutation_performed=none`. No production release was created.
+- PR #339 remains OPEN / DRAFT / UNMERGED; exact head `fe80b11b502872a9a01be7a33d66d82537a949b5`; base `bc97f20525d56dfadd5bb17914b728c11d3fdc30`. No direct main mutation, merge, tag, or release.
+- Remaining acceptance: A-26 full-app visual/accessibility/responsive review and FAB outline root cause; A-16 physical-device notification, permission, restart/reboot, medication and restore tests (#224/#451); required-check enforcement (#19); secure production signing (#185); safe review/retirement of 217 noncanonical refs; final owner acceptance.
+
+### Next engineering action
+1. Reproduce the FAB outline in a focused widget test and compare the actual Material/FAB shape, theme, state and screenshot renderer. Fix only after the responsible layer is identified; preserve keyboard/accessibility focus behavior and add a regression test.
+2. Expand the inspected UI evidence beyond the current 8 captures to the remaining A-26 screen families and states (subject edit, search/filter, taxonomy/projects, medication history, More/settings, backup/restore/export, dialogs, narrow layouts and supported light/dark states).
+3. Keep the physical-device and owner/admin gates open. Do not merge or release until every required gate is evidenced.
+
+
+## 25. Exact-head validation — DEF-025 and current candidate — 2026-12-08
+
+- Exact source/test candidate `dad12d74fbe3734ee253879845c7a90bc7434ed3` passed all three gates:
+  - Quality/CI `48023124774`: SUCCESS; Flutter Analyze `No issues found`; **275 tests passed**; dependency inventory and vulnerability scan completed; artifact `16151725808`.
+  - UI Evidence `48023124781`: SUCCESS; **7 evidence tests passed**; screenshot artifact `16151321327`.
+  - Android Build `48023124755`: SUCCESS; all five jobs passed, including Android APK build, emulator startup/storage recovery, release-readiness, release-draft and release-approval evidence.
+- Emulator smoke job `147332862943`: `startup=passed`, `recovery=passed`, `staging_cleanup=passed`; artifact `16150632627`.
+- Android artifacts: debug APK `16149918598`; release-mode candidate `16151537754`; release-readiness `16151498286`; release-draft `16149794352`; release-approval `16150987846`.
+- Release approval remains blocked by production signing: `production_signing=blocked`, `blocker=debug-key-release-mode-not-production-signed`, `approval_state=blocked-production-signing`, `mutation_performed=none`. No production release/tag was created.
+- DEF-025 is OPEN in Issue #453. The observed thick dark FAB outline is not fixed; elevation-only styling did not establish root cause. Preserve accessibility/focus behavior. A-26 remains PARTIAL.
+- Physical-device acceptance (#224/#451), main required-check enforcement (#19), production signing (#185), complete UI-family review, branch provenance/retirement audit, and final Owner acceptance remain open. Emulator success is not real-device acceptance.
+- PR #339 remains OPEN / DRAFT / UNMERGED; no direct main mutation, merge, tag, or release.
+- This section is recorded after exact-head candidate `dad12d74...`. The resulting documentation-only HEAD must be validated independently; these results must not be attributed to its new SHA.
+
+
+## 26. Exact-head validation and refreshed visual review — 2026-12-08
+
+- Documentation candidate `da76c7f616f4d18edfdb6341423b8b8a25c00e7c` passed all three exact-head workflows:
+  - Quality/CI `48025346745`: SUCCESS; Flutter Analyze `No issues found`; **275 tests passed**; artifact `16151739237`.
+  - UI Evidence `48025346734`: SUCCESS; artifact `16150359881`; all 8 PNGs downloaded and visually inspected (Home, Subject Detail, Timeline, Follow-up editor, Jalali calendar, date/time pickers and latest-follow-up card).
+  - Android Build `48025346743`: SUCCESS; all five jobs passed.
+- Android artifacts: debug APK `16152501443`; release-mode candidate APK `16151874628`; emulator smoke/recovery `16152850367`; release readiness `16151638870`; release draft `16152990514`; release approval `16152069049`.
+- Emulator smoke job `147340621476`: `startup=passed`, `recovery=passed`, `staging_cleanup=passed`. This is emulator-only evidence, not physical-device acceptance.
+- Release approval remains explicitly blocked: `production_signing=blocked`, `blocker=debug-key-release-mode-not-production-signed`, `approval_state=blocked-production-signing`, `mutation_performed=none`. The release-mode APK is a candidate artifact, not a production-signed release. No tag/release/publication occurred.
+- Fresh visual review of all 8 screenshots confirms the dark outline persists around Home, Subject Detail and Timeline floating/quick-capture actions. It is not resolved by elevation styling. DEF-025 / Issue #453 remains OPEN; preserve focus/accessibility behavior until the responsible layer is reproduced and identified. A-26 remains PARTIAL / NOT ACCEPTED.
+- Outstanding gates: physical Android acceptance (#224/#451), complete screen-family/light-dark/narrow/accessibility UI acceptance, main required-check enforcement (#19), production signing (#185), safe provenance audit/retirement of noncanonical refs, and explicit Owner acceptance.
+- PR #339 remains OPEN / DRAFT / UNMERGED. No direct main mutation, merge, tag or release.
+- This evidence is bound to `da76c7f...`; any new documentation HEAD requires its own validation. Do not transfer these results to a later SHA.
+
+## 27. Exact-head validation and renewed FAB investigation — 2026-12-08
+
+- Exact documentation HEAD: `be319f60218554a7663e218339cb94d9e174f79b`; all three workflows completed successfully on this exact SHA:
+  - Quality/CI run `48034822879`: SUCCESS; Flutter Analyze `No issues found`; full Flutter suite: **275 tests passed**; artifact `16156268000`.
+  - UI Evidence run `48034822858`: SUCCESS; all 8 screenshot files generated; artifact `16155158268`.
+  - Android Build run `48034822885`: SUCCESS; all five jobs passed: Android build, emulator smoke/recovery, release-readiness, release-draft and release-approval evidence generation.
+- The workflow pins Flutter stable `3.35.0`. Emulator smoke/recovery artifact: `16154954098`; debug APK: `16155412809`; release-mode candidate APK: `16156553106`; release-readiness: `16156697849`; release-draft: `16155403561`; release-approval: `16155118814`.
+- Fresh UI artifact was downloaded and reviewed. The black/dark edge remains visible on the Home floating action; the screenshot set is still only 8 captures and does not establish full-app UI acceptance. DEF-025 / Issue #453 remains OPEN. Source review confirms the Home, Subject Detail and Timeline actions use standard/extended Flutter FABs; no explicit stroke is configured in their call sites. The shared theme currently sets elevation only. The responsible rendering layer is still NOT IDENTIFIED; no speculative styling or accessibility-focus change was made.
+- Release job logs explicitly report `production_signing=blocked`, `blocker=debug-key-release-mode-not-production-signed`, `release_status=candidate-ready-production-release-blocked`, `approval_state=blocked-production-signing`, and `mutation_performed=none`. The successful job means the gate evidence was generated, not that publication was approved. No tag/release/publication occurred.
+- PR #339 remains OPEN / DRAFT / UNMERGED. No direct main mutation, merge, tag or release.
+- Remaining gates: reproduce and identify the FAB edge on the pinned Flutter version with a focused regression test; complete full screen-family/accessibility/responsive UI acceptance; physical-device acceptance (#224/#451); owner/admin required-check enforcement (#19); secure production signing (#185); safe noncanonical-branch provenance/retirement audit; explicit Owner acceptance.
+- This section records evidence for `be319f6...`. Any new checkpoint commit must receive its own exact-head validation; never transfer these results to a later SHA.
+
+
+## 28. Exact-head checkpoint — 2026-12-08 (fresh live audit)
+
+- Live PR #339 head: `8a5d35096b087d9509850ec2dece4371b4ecee99`; base/main: `bc97f20525d56dfadd5bb17914b728c11d3fdc30`.
+- PR #339 is OPEN / DRAFT / UNMERGED; GitHub reports `mergeable=true`. It remains the sole official integration route. No main mutation, merge, tag, release or publication occurred.
+- Fresh compare: `canonical-development` is 367 commits ahead and 0 behind `main`. This is a commit-count comparison, not acceptance of the full diff.
+- Exact live-head workflows for `8a5d350...`:
+  - Quality/CI run `48043586141`: SUCCESS; credential leakage guard, dependency vulnerability scan, Analyze and Test all completed successfully.
+  - UI Evidence run `48043586444`: SUCCESS; deterministic screenshot generation and upload completed.
+  - Android Build run `48043586197`: SUCCESS; all five jobs passed — debug/release-candidate APK build and verification, emulator startup/storage recovery, release-readiness, release-draft and release-approval evidence generation.
+- This is the first fresh validation of the current documentation HEAD after section 27. It supersedes the older instruction that the new documentation HEAD still required validation. The successful approval-evidence job does not mean production release approval.
+- DEF-025 / Issue #453 remains OPEN: the dark outline around floating actions is still visually unresolved; do not remove keyboard/focus/accessibility behavior without a reproduced cause and regression proof. A-26 remains PARTIAL / NOT ACCEPTED.
+- Physical-device acceptance remains outstanding under Issues #224 and #451. Emulator success is not physical-device proof.
+- Issue #19 still needs owner/admin configuration and read-back of required status checks in the main ruleset. Issue #185 still needs secure production-signing configuration by the owner/admin; debug-key candidate APKs are not production releases.
+- Full-app screen-family/accessibility/responsive acceptance, safe provenance audit/retirement of noncanonical refs, and explicit Owner acceptance remain open. The historical 217 noncanonical-ref count is not a fresh inventory and does not authorize deletion.
+- D-024 remains binding: Android Calendar synchronization is deferred and excluded from this phase.
+- No source/test files changed in this checkpoint update. Since this section is documentation-only, fresh exact-head workflows must run again on the resulting new HEAD before reporting that new HEAD as validated.
+
+## 29. Focused FAB source investigation — 2026-12-08
+
+- Investigation base before this documentation checkpoint: `9922d7d56ccd90ab191efe054c0500b6997f5cc7`.
+- Fresh exact-head validation on that base: Quality/CI `48058166603` SUCCESS; UI Evidence `48058166342` SUCCESS; Android Build `48058166351` SUCCESS. These results validate that base only.
+- Inspected current source files on `canonical-development`: `lib/theme/app_theme.dart`, `timeline_screen.dart`, `tracked_subject_home.dart`, `tracked_subject_detail.dart`, and `test/theme/app_theme_test.dart`.
+- Confirmed source facts: shared `floatingActionButtonTheme` sets elevations only; it does not set shape or stroke. Home, Subject Detail and Timeline use standard/extended Flutter FABs. No explicit stroke/side is supplied at those call sites. Home also sets elevation explicitly to 2.
+- Inspected the pinned Flutter stable `3.35.0` framework implementation used by UI Evidence. The Material 3 FAB default resolves a shape by FAB type; the framework FAB path passes that shape to `RawMaterialButton`, with no explicit outline/stroke parameter in the FAB configuration reviewed. This narrows the source-level suspects but does NOT identify the rendered edge's cause.
+- No production source, tests, or styling were changed in this investigation. No focus, hover, pressed, or accessibility indication was disabled.
+- Next experiment remains a minimal widget test plus matching Android capture that records resolved FAB shape, effective Material/Ink decoration, state/focus, and renderer; compare circular and extended FABs. Only after that comparison identifies the drawing layer should a narrow fix and regression tests be added.
+- DEF-025 / Issue #453 remains OPEN; A-26 remains PARTIAL. No merge, main mutation, tag, release, or publication.
+- This entry is documentation-only. Its new HEAD must receive fresh exact-head Quality, UI Evidence and Android Build workflows before being called validated.

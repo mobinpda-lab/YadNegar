@@ -32,11 +32,39 @@ class DuplicateTagIdException extends FormatException {
   DuplicateTagIdException(String id) : super('Duplicate Tag id: $id.');
 }
 
+class MissingFollowUpParentReferenceException extends FormatException {
+  MissingFollowUpParentReferenceException(String id)
+      : super('FollowUp parent must reference an existing tracked subject: $id.');
+}
+
+class MissingProjectReferenceException extends FormatException {
+  MissingProjectReferenceException(String id)
+      : super('Tracked subject references a missing Project: $id.');
+}
+
+class MissingCategoryReferenceException extends FormatException {
+  MissingCategoryReferenceException(String id)
+      : super('Tracked subject references a missing Category: $id.');
+}
+
+class MissingTagReferenceException extends FormatException {
+  MissingTagReferenceException(String id)
+      : super('Tracked subject references a missing Tag: $id.');
+}
+
+class TrackedSubjectCannotBecomeFollowUpException extends FormatException {
+  TrackedSubjectCannotBecomeFollowUpException(String id)
+      : super('A Timeline item with existing FollowUps cannot become a FollowUp: $id.');
+}
+
 class JsonFileTimelineRepository
-    implements TimelineRepository, ProjectRepository, TaxonomyRepository {
+    implements TimelineRepository, AtomicTimelineItemRepository, ProjectRepository, TaxonomyRepository {
   JsonFileTimelineRepository(this.file);
 
-  static const int schemaVersion = 11;
+  static const int schemaVersion = 14;
+  static const int medicationScheduleSchemaVersion = 14;
+  static const int trackedSubjectTypeSchemaVersion = 13;
+  static const int generalReminderSchemaVersion = 12;
   static const int medicationHistorySchemaVersion = 11;
   static const int medicationSchemaVersion = 9;
   static const int followUpStatusSchemaVersion = 10;
@@ -49,213 +77,320 @@ class JsonFileTimelineRepository
   static const int reminderSchemaVersion = 2;
   static const int legacySchemaVersion = 1;
 
+  static final Map<String, Future<void>> _storageQueues =
+      <String, Future<void>>{};
+
   final File file;
+
+  /// Serializes every read/modify/write transaction for this file path,
+  /// including calls made through separate repository instances.
+  Future<T> _withStorageLock<T>(Future<T> Function() action) {
+    final key = file.absolute.path;
+    final previous = _storageQueues[key] ?? Future<void>.value();
+    final result = previous.then((_) => action());
+    _storageQueues[key] = result.then<void>(
+      (_) {},
+      onError: (Object _, StackTrace __) {},
+    );
+    return result;
+  }
 
   File get _temporaryFile => File('${file.path}.tmp');
   File get _backupFile => File('${file.path}.bak');
 
   @override
   Future<void> upsert(TimelineItem item) async {
-    final storage = await _readStorage();
-    final items = List<TimelineItem>.of(storage.items);
-    final existingIndex = items.indexWhere((candidate) => candidate.id == item.id);
-    if (existingIndex == -1) {
-      items.add(item);
-    } else {
-      items[existingIndex] = item;
-    }
-    _sortNewestFirst(items);
-    await _writeStorage(storage.copyWith(items: items));
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      TimelineItem? existing;
+      for (final candidate in storage.items) {
+        if (candidate.id == item.id) {
+          existing = candidate;
+          break;
+        }
+      }
+      if (item.isFollowUp &&
+          storage.items.any((candidate) => candidate.parentId == item.id)) {
+        throw TrackedSubjectCannotBecomeFollowUpException(item.id);
+      }
+      _validateItemReferences(item, storage, existing: existing);
+      final items = List<TimelineItem>.of(storage.items);
+      final existingIndex = items.indexWhere((candidate) => candidate.id == item.id);
+      if (existingIndex == -1) {
+        items.add(item);
+      } else {
+        items[existingIndex] = item;
+      }
+      _sortNewestFirst(items);
+      await _writeStorage(storage.copyWith(items: items));
+    });
+  }
+
+  @override
+  Future<TimelineItem?> updateById(
+    String id,
+    TimelineItem Function(TimelineItem current) update,
+  ) async {
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      final items = List<TimelineItem>.of(storage.items);
+      final index = items.indexWhere((item) => item.id == id);
+      if (index == -1) return null;
+
+      final current = items[index];
+      final updated = update(current);
+      if (updated.id != id) {
+        throw const FormatException(
+          'An atomic Timeline update cannot change the item id.',
+        );
+      }
+      if (updated.isFollowUp &&
+          items.any((candidate) => candidate.parentId == updated.id)) {
+        throw TrackedSubjectCannotBecomeFollowUpException(updated.id);
+      }
+      _validateItemReferences(updated, storage, existing: current);
+      items[index] = updated;
+      _sortNewestFirst(items);
+      await _writeStorage(storage.copyWith(items: items));
+      return updated;
+    });
   }
 
   @override
   Future<bool> deleteById(String id) async {
-    final storage = await _readStorage();
-    final items = List<TimelineItem>.of(storage.items);
-    TimelineItem? target;
-    for (final item in items) {
-      if (item.id == id) {
-        target = item;
-        break;
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      final items = List<TimelineItem>.of(storage.items);
+      TimelineItem? target;
+      for (final item in items) {
+        if (item.id == id) {
+          target = item;
+          break;
+        }
       }
-    }
-    if (target == null) return false;
-    if (target.isTrackedSubject && items.any((item) => item.parentId == id)) {
-      throw TimelineItemHasFollowUpsException(id);
-    }
-    items.removeWhere((item) => item.id == id);
-    _sortNewestFirst(items);
-    await _writeStorage(storage.copyWith(items: items));
-    return true;
+      if (target == null) return false;
+      // Delete the complete descendant tree in one storage transaction.
+      // Medication consumption history is embedded in each medication entry,
+      // so removing every descendant also removes its associated history.
+      final idsToDelete = <String>{id};
+      var foundNewDescendant = true;
+      while (foundNewDescendant) {
+        foundNewDescendant = false;
+        for (final item in items) {
+          if (item.parentId != null &&
+              idsToDelete.contains(item.parentId) &&
+              idsToDelete.add(item.id)) {
+            foundNewDescendant = true;
+          }
+        }
+      }
+      items.removeWhere((item) => idsToDelete.contains(item.id));
+      _sortNewestFirst(items);
+      await _writeStorage(storage.copyWith(items: items));
+      return true;
+    });
   }
 
   @override
   Future<TimelineItem?> findById(String id) async {
-    final storage = await _readStorage();
-    for (final item in storage.items) {
-      if (item.id == id) return item;
-    }
-    return null;
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      for (final item in storage.items) {
+        if (item.id == id) return item;
+      }
+      return null;
+    });
   }
 
   @override
   Future<List<TimelineItem>> listNewestFirst() async {
-    final storage = await _readStorage();
-    final items = List<TimelineItem>.of(storage.items);
-    _sortNewestFirst(items);
-    return List<TimelineItem>.unmodifiable(items);
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      final items = List<TimelineItem>.of(storage.items);
+      _sortNewestFirst(items);
+      return List<TimelineItem>.unmodifiable(items);
+    });
   }
 
   @override
   Future<List<YadNegarProject>> listProjects() async {
-    final storage = await _readStorage();
-    final projects = List<YadNegarProject>.of(storage.projects)
-      ..sort((left, right) => left.title.compareTo(right.title));
-    return List<YadNegarProject>.unmodifiable(projects);
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      final projects = List<YadNegarProject>.of(storage.projects)
+        ..sort((left, right) => left.title.compareTo(right.title));
+      return List<YadNegarProject>.unmodifiable(projects);
+    });
   }
 
   @override
   Future<YadNegarProject?> findProjectById(String id) async {
-    final storage = await _readStorage();
-    for (final project in storage.projects) {
-      if (project.id == id) return project;
-    }
-    return null;
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      for (final project in storage.projects) {
+        if (project.id == id) return project;
+      }
+      return null;
+    });
   }
 
   @override
   Future<void> upsertProject(YadNegarProject project) async {
-    final storage = await _readStorage();
-    final projects = List<YadNegarProject>.of(storage.projects);
-    final index = projects.indexWhere((candidate) => candidate.id == project.id);
-    if (index == -1) {
-      projects.add(project);
-    } else {
-      projects[index] = project;
-    }
-    await _writeStorage(storage.copyWith(projects: projects));
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      final projects = List<YadNegarProject>.of(storage.projects);
+      final index = projects.indexWhere((candidate) => candidate.id == project.id);
+      if (index == -1) {
+        projects.add(project);
+      } else {
+        projects[index] = project;
+      }
+      await _writeStorage(storage.copyWith(projects: projects));
+    });
   }
 
   @override
   Future<bool> deleteProjectById(String id) async {
-    final storage = await _readStorage();
-    // A project is optional root metadata, but deleting it must not leave
-    // existing tracked subjects with a dangling projectId.
-    if (storage.items.any((item) => item.isTrackedSubject && item.projectId == id)) {
-      return false;
-    }
-    final projects = List<YadNegarProject>.of(storage.projects);
-    final previousLength = projects.length;
-    projects.removeWhere((project) => project.id == id);
-    if (projects.length == previousLength) return false;
-    await _writeStorage(storage.copyWith(projects: projects));
-    return true;
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      // A project is optional root metadata, but deleting it must not leave
+      // existing tracked subjects with a dangling projectId.
+      if (storage.items.any((item) => item.isTrackedSubject && item.projectId == id)) {
+        return false;
+      }
+      final projects = List<YadNegarProject>.of(storage.projects);
+      final previousLength = projects.length;
+      projects.removeWhere((project) => project.id == id);
+      if (projects.length == previousLength) return false;
+      await _writeStorage(storage.copyWith(projects: projects));
+      return true;
+    });
   }
 
   @override
   Future<List<YadNegarCategory>> listCategories() async {
-    final storage = await _readStorage();
-    final categories = List<YadNegarCategory>.of(storage.categories)
-      ..sort((left, right) => left.title.compareTo(right.title));
-    return List<YadNegarCategory>.unmodifiable(categories);
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      final categories = List<YadNegarCategory>.of(storage.categories)
+        ..sort((left, right) => left.title.compareTo(right.title));
+      return List<YadNegarCategory>.unmodifiable(categories);
+    });
   }
 
   @override
   Future<List<YadNegarTag>> listTags() async {
-    final storage = await _readStorage();
-    final tags = List<YadNegarTag>.of(storage.tags)
-      ..sort((left, right) => left.title.compareTo(right.title));
-    return List<YadNegarTag>.unmodifiable(tags);
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      final tags = List<YadNegarTag>.of(storage.tags)
+        ..sort((left, right) => left.title.compareTo(right.title));
+      return List<YadNegarTag>.unmodifiable(tags);
+    });
   }
 
   @override
   Future<YadNegarCategory?> findCategoryById(String id) async {
-    final storage = await _readStorage();
-    for (final category in storage.categories) {
-      if (category.id == id) return category;
-    }
-    return null;
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      for (final category in storage.categories) {
+        if (category.id == id) return category;
+      }
+      return null;
+    });
   }
 
   @override
   Future<YadNegarTag?> findTagById(String id) async {
-    final storage = await _readStorage();
-    for (final tag in storage.tags) {
-      if (tag.id == id) return tag;
-    }
-    return null;
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      for (final tag in storage.tags) {
+        if (tag.id == id) return tag;
+      }
+      return null;
+    });
   }
 
   @override
   Future<void> upsertCategory(YadNegarCategory category) async {
-    final storage = await _readStorage();
-    final categories = List<YadNegarCategory>.of(storage.categories);
-    final index = categories.indexWhere((candidate) => candidate.id == category.id);
-    if (index == -1) {
-      categories.add(category);
-    } else {
-      categories[index] = category;
-    }
-    await _writeStorage(storage.copyWith(categories: categories));
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      final categories = List<YadNegarCategory>.of(storage.categories);
+      final index = categories.indexWhere((candidate) => candidate.id == category.id);
+      if (index == -1) {
+        categories.add(category);
+      } else {
+        categories[index] = category;
+      }
+      await _writeStorage(storage.copyWith(categories: categories));
+    });
   }
 
   @override
   Future<void> upsertTag(YadNegarTag tag) async {
-    final storage = await _readStorage();
-    final tags = List<YadNegarTag>.of(storage.tags);
-    final index = tags.indexWhere((candidate) => candidate.id == tag.id);
-    if (index == -1) {
-      tags.add(tag);
-    } else {
-      tags[index] = tag;
-    }
-    await _writeStorage(storage.copyWith(tags: tags));
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      final tags = List<YadNegarTag>.of(storage.tags);
+      final index = tags.indexWhere((candidate) => candidate.id == tag.id);
+      if (index == -1) {
+        tags.add(tag);
+      } else {
+        tags[index] = tag;
+      }
+      await _writeStorage(storage.copyWith(tags: tags));
+    });
   }
 
   @override
   Future<bool> deleteCategoryById(String id) async {
-    final storage = await _readStorage();
-    if (storage.items.any((item) => item.isTrackedSubject && item.categoryId == id)) {
-      return false;
-    }
-    final categories = List<YadNegarCategory>.of(storage.categories);
-    final previousLength = categories.length;
-    categories.removeWhere((category) => category.id == id);
-    if (categories.length == previousLength) return false;
-    await _writeStorage(storage.copyWith(categories: categories));
-    return true;
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      if (storage.items.any((item) => item.isTrackedSubject && item.categoryId == id)) {
+        return false;
+      }
+      final categories = List<YadNegarCategory>.of(storage.categories);
+      final previousLength = categories.length;
+      categories.removeWhere((category) => category.id == id);
+      if (categories.length == previousLength) return false;
+      await _writeStorage(storage.copyWith(categories: categories));
+      return true;
+    });
   }
 
   @override
   Future<bool> deleteTagById(String id) async {
-    final storage = await _readStorage();
-    if (storage.items.any((item) => item.isTrackedSubject && item.tagIds.contains(id))) {
-      return false;
-    }
-    final tags = List<YadNegarTag>.of(storage.tags);
-    final previousLength = tags.length;
-    tags.removeWhere((tag) => tag.id == id);
-    if (tags.length == previousLength) return false;
-    await _writeStorage(storage.copyWith(tags: tags));
-    return true;
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      if (storage.items.any((item) => item.isTrackedSubject && item.tagIds.contains(id))) {
+        return false;
+      }
+      final tags = List<YadNegarTag>.of(storage.tags);
+      final previousLength = tags.length;
+      tags.removeWhere((tag) => tag.id == id);
+      if (tags.length == previousLength) return false;
+      await _writeStorage(storage.copyWith(tags: tags));
+      return true;
+    });
   }
 
   Future<List<int>> readValidatedSnapshotBytes() async {
-    final storage = await _readStorage();
-    if (await file.exists()) return file.readAsBytes();
-    return utf8.encode(_encodeStorage(storage));
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      if (await file.exists()) return file.readAsBytes();
+      return utf8.encode(_encodeStorage(storage));
+    });
   }
 
   Future<void> restoreValidatedSnapshotBytes(List<int> bytes) async {
-    final raw = utf8.decode(bytes, allowMalformed: false);
-    if (raw.trim().isEmpty) {
-      throw const FormatException('Timeline backup cannot be empty.');
-    }
-    final storage = _decodeStorage(raw);
-    _validateUniqueIds(storage);
-    final items = List<TimelineItem>.of(storage.items);
-    _sortNewestFirst(items);
-    await _writeStorage(storage.copyWith(items: items));
+    return _withStorageLock(() async {
+      final raw = utf8.decode(bytes, allowMalformed: false);
+      if (raw.trim().isEmpty) {
+        throw const FormatException('Timeline backup cannot be empty.');
+      }
+      final storage = _decodeStorage(raw);
+      _validateUniqueIds(storage);
+      _validateRelationships(storage);
+      final items = List<TimelineItem>.of(storage.items);
+      _sortNewestFirst(items);
+      await _writeStorage(storage.copyWith(items: items));
+    });
   }
 
   Future<_TimelineStorage> _readStorage() async {
@@ -268,6 +403,11 @@ class JsonFileTimelineRepository
       );
       await _cleanupStagingFiles();
       return storage;
+    } on UnsupportedTimelineStorageSchemaException {
+      // A newer/unknown schema may contain the only copy of newer user data.
+      // Never replace it with an older backup: fail closed and preserve both
+      // files so a compatible app version can reopen the primary snapshot.
+      rethrow;
     } on FormatException {
       if (!await _backupFile.exists()) rethrow;
       final backupStorage = await _readStorageFrom(_backupFile);
@@ -288,6 +428,10 @@ class JsonFileTimelineRepository
         await _readStorageFrom(_temporaryFile);
         await _temporaryFile.rename(file.path);
         return;
+      } on UnsupportedTimelineStorageSchemaException {
+        // Do not discard a staged snapshot written by a newer app version.
+        // Keep it and the older backup intact; fail closed for a compatible app.
+        rethrow;
       } on FormatException {
         await _tryDelete(_temporaryFile);
       }
@@ -321,6 +465,9 @@ class JsonFileTimelineRepository
     final version = decoded['schemaVersion'];
     if (version is! int ||
         (version != schemaVersion &&
+            version != trackedSubjectTypeSchemaVersion &&
+            version != generalReminderSchemaVersion &&
+            version != medicationHistorySchemaVersion &&
             version != medicationSchemaVersion &&
             version != followUpStatusSchemaVersion &&
             version != taxonomySchemaVersion &&
@@ -373,7 +520,139 @@ class JsonFileTimelineRepository
       tags: tags,
     );
     _validateUniqueIds(storage);
+    // Every disk read (including primary, staged and backup snapshots) must
+    // enforce the same relationship rules as an explicit restore. Otherwise
+    // legacy/corrupt JSON can silently expose orphan follow-ups or dangling
+    // project/taxonomy references to the application.
+    _validateRelationships(storage);
     return storage;
+  }
+
+  void _validateItemReferences(
+    TimelineItem item,
+    _TimelineStorage storage, {
+    TimelineItem? existing,
+  }) {
+    _validateItemShape(item);
+    if (item.parentId != null) {
+      final parentId = item.parentId!;
+      TimelineItem? parent;
+      for (final candidate in storage.items) {
+        if (candidate.id == parentId) {
+          parent = candidate;
+          break;
+        }
+      }
+      if ((parent == null || !parent.isTrackedSubject || parent.id == item.id) &&
+          existing?.parentId != parentId) {
+        throw MissingFollowUpParentReferenceException(parentId);
+      }
+      return;
+    }
+
+    if (item.projectId != null &&
+        !storage.projects.any((project) => project.id == item.projectId) &&
+        existing?.projectId != item.projectId) {
+      throw MissingProjectReferenceException(item.projectId!);
+    }
+    if (item.categoryId != null &&
+        !storage.categories.any((category) => category.id == item.categoryId) &&
+        existing?.categoryId != item.categoryId) {
+      throw MissingCategoryReferenceException(item.categoryId!);
+    }
+    for (final tagId in item.tagIds) {
+      if (!storage.tags.any((tag) => tag.id == tagId) &&
+          !(existing?.tagIds.contains(tagId) ?? false)) {
+        throw MissingTagReferenceException(tagId);
+      }
+    }
+  }
+
+  void _validateItemShape(TimelineItem item) {
+    if (item.id.isEmpty || item.text.isEmpty) {
+      throw const FormatException('Timeline item id and text must be non-empty.');
+    }
+    if (item.isFollowUp) {
+      if (item.projectId != null ||
+          item.categoryId != null ||
+          item.tagIds.isNotEmpty ||
+          item.nextActionAt != null) {
+        throw const FormatException(
+          'FollowUps cannot own project, category, tags or next-action fields.',
+        );
+      }
+    } else if (item.followUpStatus != TimelineFollowUpStatus.open) {
+      throw const FormatException(
+        'Tracked subjects cannot own a follow-up status.',
+      );
+    }
+
+    final seenTagIds = <String>{};
+    for (final tagId in item.tagIds) {
+      if (tagId.isEmpty || !seenTagIds.add(tagId)) {
+        throw const FormatException(
+          'Tracked subject tag references must be non-empty and unique.',
+        );
+      }
+    }
+
+    if (item.medicationAmount != null &&
+        (!item.medicationAmount!.isFinite || item.medicationAmount! <= 0)) {
+      throw const FormatException(
+        'Medication amount must be positive when provided.',
+      );
+    }
+    if (item.medicationInterval != null &&
+        item.medicationInterval!.inMilliseconds <= 0) {
+      throw const FormatException(
+        'Medication interval must be positive when provided.',
+      );
+    }
+    final dailyTimes = item.medicationDailyTimesMinutes;
+    if (dailyTimes.any((minute) => minute < 0 || minute >= 24 * 60) ||
+        dailyTimes.toSet().length != dailyTimes.length) {
+      throw const FormatException(
+        'Medication daily times must be unique minute values within a day.',
+      );
+    }
+    if (item.medicationScheduleMode == MedicationScheduleMode.dailyTimes &&
+        dailyTimes.isEmpty) {
+      throw const FormatException(
+        'Daily-time medication schedules require at least one clock time.',
+      );
+    }
+
+    final seenConsumptionIds = <String>{};
+    for (final record in item.medicationConsumptionHistory) {
+      if (record.id.isEmpty || !seenConsumptionIds.add(record.id)) {
+        throw const FormatException(
+          'Medication consumption record ids must be non-empty and unique.',
+        );
+      }
+      if (record.medicationName.isEmpty) {
+        throw const FormatException(
+          'Medication consumption name must be non-empty.',
+        );
+      }
+      if (record.medicationAmount != null &&
+          (!record.medicationAmount!.isFinite ||
+              record.medicationAmount! <= 0)) {
+        throw const FormatException(
+          'Medication consumption amount must be positive when provided.',
+        );
+      }
+      if (record.medicationUnit != null && record.medicationUnit!.isEmpty) {
+        throw const FormatException(
+          'Medication consumption unit must be non-empty when provided.',
+        );
+      }
+    }
+  }
+
+  void _validateRelationships(_TimelineStorage storage) {
+    for (final item in storage.items) {
+      _validateItemReferences(item, storage);
+    }
   }
 
   void _validateUniqueIds(_TimelineStorage storage) {
@@ -470,6 +749,12 @@ class JsonFileTimelineRepository
     final reminderKind = sourceSchemaVersion >= medicationSchemaVersion
         ? _requiredReminderKind(value, 'reminderKind')
         : TimelineReminderKind.standard;
+    if (reminderKind == TimelineReminderKind.general &&
+        sourceSchemaVersion < generalReminderSchemaVersion) {
+      throw const FormatException(
+        'General reminder entries require Timeline schema v12 or newer.',
+      );
+    }
     final medicationName = sourceSchemaVersion >= medicationSchemaVersion ? _optionalString(value, 'medicationName') : null;
     final medicationAmount = sourceSchemaVersion >= medicationSchemaVersion ? _optionalDouble(value, 'medicationAmount') : null;
     final medicationUnit = sourceSchemaVersion >= medicationSchemaVersion ? _optionalString(value, 'medicationUnit') : null;
@@ -487,6 +772,48 @@ class JsonFileTimelineRepository
     final followUpStatus = sourceSchemaVersion >= followUpStatusSchemaVersion
         ? _requiredFollowUpStatus(value, 'followUpStatus')
         : TimelineFollowUpStatus.open;
+
+    TrackedSubjectType? subjectType;
+    if (sourceSchemaVersion >= trackedSubjectTypeSchemaVersion) {
+      final subjectTypeName = _optionalString(value, 'subjectType');
+      if (subjectTypeName != null) {
+        for (final candidate in TrackedSubjectType.values) {
+          if (candidate.name == subjectTypeName) {
+            subjectType = candidate;
+            break;
+          }
+        }
+        if (subjectType == null) {
+          throw FormatException('Unknown tracked subject type: $subjectTypeName.');
+        }
+      }
+    }
+    MedicationScheduleMode? medicationScheduleMode;
+    var medicationDailyTimesMinutes = const <int>[];
+    if (sourceSchemaVersion >= medicationScheduleSchemaVersion) {
+      final modeName = _optionalString(value, 'medicationScheduleMode');
+      if (modeName != null) {
+        for (final candidate in MedicationScheduleMode.values) {
+          if (candidate.name == modeName) {
+            medicationScheduleMode = candidate;
+            break;
+          }
+        }
+        if (medicationScheduleMode == null) {
+          throw FormatException('Unknown medication schedule mode: $modeName.');
+        }
+      }
+      final rawTimes = value['medicationDailyTimesMinutes'];
+      if (rawTimes is! List<dynamic>) {
+        throw const FormatException('Medication daily times must be a JSON list.');
+      }
+      medicationDailyTimesMinutes = rawTimes.map<int>((entry) {
+        if (entry is! int) {
+          throw const FormatException('Medication daily time must be an integer minute value.');
+        }
+        return entry;
+      }).toList(growable: false);
+    }
 
     if (parentId != null && projectId != null) {
       throw const FormatException('FollowUps cannot own projectId.');
@@ -509,6 +836,7 @@ class JsonFileTimelineRepository
       type: type,
       text: text,
       description: description,
+      subjectType: parentId == null ? subjectType : null,
       projectId: projectId,
       categoryId: categoryId,
       tagIds: tagIds,
@@ -523,6 +851,8 @@ class JsonFileTimelineRepository
       medicationAmount: medicationAmount,
       medicationUnit: medicationUnit,
       medicationInterval: medicationInterval,
+      medicationScheduleMode: medicationScheduleMode,
+      medicationDailyTimesMinutes: medicationDailyTimesMinutes,
       scheduledAt: scheduledAt,
       actualTakenAt: actualTakenAt,
       medicationConsumptionHistory: medicationConsumptionHistory,
@@ -535,6 +865,7 @@ class JsonFileTimelineRepository
         'type': item.type.name,
         'text': item.text,
         'description': item.description,
+        'subjectType': item.rootSubjectType?.name,
         'projectId': item.isTrackedSubject ? item.projectId : null,
         'categoryId': item.isTrackedSubject ? item.categoryId : null,
         'tagIds': item.isTrackedSubject ? item.tagIds : const <String>[],
@@ -549,6 +880,8 @@ class JsonFileTimelineRepository
         'medicationAmount': item.medicationAmount,
         'medicationUnit': item.medicationUnit,
         'medicationIntervalMs': item.medicationInterval?.inMilliseconds,
+        'medicationScheduleMode': item.medicationScheduleMode?.name,
+        'medicationDailyTimesMinutes': item.medicationDailyTimesMinutes,
         'scheduledAt': item.scheduledAt?.toIso8601String(),
         'actualTakenAt': item.actualTakenAt?.toIso8601String(),
         'medicationConsumptionHistory': item.medicationConsumptionHistory.map(_medicationConsumptionRecordToJson).toList(),

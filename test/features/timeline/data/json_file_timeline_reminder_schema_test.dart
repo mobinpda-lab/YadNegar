@@ -211,4 +211,83 @@ void main() {
       throwsA(isA<FormatException>()),
     );
   });
+  test('current schema v14 round-trips standalone general reminder semantics', () async {
+    final now = DateTime.utc(2026, 12, 8, 17, 0);
+    final reminderAt = now.add(const Duration(hours: 2));
+    final subject = TimelineItem(
+      id: 'general-reminder-subject',
+      type: TimelineItemType.activity,
+      text: 'موضوع',
+      createdAt: now,
+    );
+    await repository.upsert(subject);
+    await repository.upsert(
+      TimelineItem(
+        id: 'general-reminder-v12',
+        parentId: subject.id,
+        type: TimelineItemType.activity,
+        text: 'یادآور',
+        createdAt: now,
+        occurredAt: now,
+        reminderAt: reminderAt,
+        reminderKind: TimelineReminderKind.general,
+      ),
+    );
+
+    final reloadedItems =
+        await JsonFileTimelineRepository(storageFile).listNewestFirst();
+    final reloaded =
+        reloadedItems.singleWhere((item) => item.id == 'general-reminder-v12');
+    expect(JsonFileTimelineRepository.schemaVersion, 14);
+    expect(reloaded.isGeneralReminder, isTrue);
+    expect(reloaded.reminderKind, TimelineReminderKind.general);
+    expect(reloaded.reminderAt, reminderAt);
+
+    final decoded = jsonDecode(await storageFile.readAsString())
+        as Map<String, dynamic>;
+    expect(decoded['schemaVersion'], 14);
+    final storedItem = (decoded['items'] as List<dynamic>).cast<Map<String, dynamic>>()
+        .singleWhere((item) => item['id'] == 'general-reminder-v12');
+    expect(storedItem['reminderKind'], 'general');
+
+    final snapshot = await repository.readValidatedSnapshotBytes();
+    await repository.restoreValidatedSnapshotBytes(snapshot);
+    final restoredItems = await repository.listNewestFirst();
+    final restored =
+        restoredItems.singleWhere((item) => item.id == 'general-reminder-v12');
+    expect(restored.isGeneralReminder, isTrue);
+    expect(restored.reminderKind, TimelineReminderKind.general);
+  });
+
+  test('schema v11 remains readable with the legacy standard reminder kind', () async {
+    const legacyV11 = '''
+{
+  "schemaVersion": 11,
+  "projects": [],
+  "categories": [],
+  "tags": [],
+  "items": [
+    {
+      "id": "legacy-v11-reminder",
+      "type": "activity",
+      "text": "پیگیری قدیمی",
+      "createdAt": "2026-12-08T17:00:00.000Z",
+      "parentId": null,
+      "occurredAt": null,
+      "reminderAt": null,
+      "reminderRecurrence": "none",
+      "reminderKind": "standard",
+      "followUpStatus": "open",
+      "medicationConsumptionHistory": []
+    }
+  ]
+}
+''';
+    await storageFile.writeAsString(legacyV11, flush: true);
+    final before = await storageFile.readAsBytes();
+    final items = await repository.listNewestFirst();
+    expect(items.single.reminderKind, TimelineReminderKind.standard);
+    expect(await storageFile.readAsBytes(), before);
+  });
+
 }

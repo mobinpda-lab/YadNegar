@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
+import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
 import 'package:flutter/services.dart';
 import 'package:yadnegar/features/timeline/application/export_timeline_text.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_backup_scope.dart';
-import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
 
 typedef TimelineClipboardWriter = Future<void> Function(String text);
 
@@ -17,6 +18,7 @@ class TimelineScreen extends StatefulWidget {
   const TimelineScreen({
     super.key,
     this.items = const <TimelineItem>[],
+    this.subjectTitlesById = const <String, String>{},
     this.isLoading = false,
     this.errorMessage,
     this.onQuickCapture,
@@ -32,9 +34,13 @@ class TimelineScreen extends StatefulWidget {
     this.onDateRangeTap,
     this.onDateRangeClear,
     this.onRestoreSnapshot,
+    this.dateTimeFormatter = const PersianDateTimeFormatter(),
+    this.durationFormatter = const PersianDurationFormatter(),
+    this.clock = DateTime.now,
   });
 
   final List<TimelineItem> items;
+  final Map<String, String> subjectTitlesById;
   final bool isLoading;
   final String? errorMessage;
   final VoidCallback? onQuickCapture;
@@ -50,30 +56,18 @@ class TimelineScreen extends StatefulWidget {
   final VoidCallback? onDateRangeTap;
   final VoidCallback? onDateRangeClear;
   final VoidCallback? onRestoreSnapshot;
+  final PersianDateTimeFormatter dateTimeFormatter;
+  final PersianDurationFormatter durationFormatter;
+  final DateTime Function() clock;
 
   @override
   State<TimelineScreen> createState() => _TimelineScreenState();
 }
 
 class _TimelineScreenState extends State<TimelineScreen> {
-  TimelineReminderPresenceFilter _reminderFilter =
-      TimelineReminderPresenceFilter.all;
+  bool get _hasActiveSearch => widget.hasActiveSearch;
 
-  bool get _hasReminderFilter =>
-      _reminderFilter != TimelineReminderPresenceFilter.all;
-
-  bool get _hasActiveSearch => widget.hasActiveSearch || _hasReminderFilter;
-
-  List<TimelineItem> get _visibleItems {
-    final matches = widget.items.where((item) {
-      return switch (_reminderFilter) {
-        TimelineReminderPresenceFilter.all => true,
-        TimelineReminderPresenceFilter.withReminder => item.reminderAt != null,
-        TimelineReminderPresenceFilter.withoutReminder => item.reminderAt == null,
-      };
-    }).toList(growable: false);
-    return List<TimelineItem>.unmodifiable(matches);
-  }
+  List<TimelineItem> get _visibleItems => widget.items;
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +75,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: 88,
+        toolbarHeight: 56,
         title: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -95,8 +89,6 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
             ),
-            const SizedBox(height: 6),
-            const Text('یادنگار'),
           ],
         ),
         centerTitle: true,
@@ -126,12 +118,16 @@ class _TimelineScreenState extends State<TimelineScreen> {
         ],
       ),
       body: _buildPageBody(),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('quick-capture-action'),
-        onPressed: widget.onQuickCapture,
-        tooltip: 'ثبت سریع',
-        icon: const Icon(Icons.add),
-        label: const Text('ثبت سریع'),
+      floatingActionButton: Theme(
+        // Match the circular FABs without removing focus or splash feedback.
+        data: Theme.of(context).copyWith(shadowColor: Colors.transparent),
+        child: FloatingActionButton.extended(
+          key: const Key('quick-capture-action'),
+          onPressed: widget.onQuickCapture,
+          tooltip: 'ثبت سریع',
+          icon: const Icon(Icons.add),
+          label: const Text('ثبت سریع'),
+        ),
       ),
     );
   }
@@ -194,9 +190,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
     final hasSearchControls =
         widget.searchController != null && widget.onSearchChanged != null;
     final hasDateControls = widget.onDateRangeTap != null;
-    final hasReminderControls = widget.items.isNotEmpty || _hasReminderFilter;
-
-    if (!hasSearchControls && !hasDateControls && !hasReminderControls) {
+    if (!hasSearchControls && !hasDateControls) {
       return _buildContent();
     }
 
@@ -205,150 +199,70 @@ class _TimelineScreenState extends State<TimelineScreen> {
         if (hasSearchControls) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: TextField(
-              key: const Key('timeline-search-input'),
-              controller: widget.searchController,
-              onChanged: widget.onSearchChanged,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                labelText: 'جستجو در یادنگار',
-                hintText: 'متن مورد را جستجو کنید',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: widget.searchController!.text.isEmpty
-                    ? null
-                    : IconButton(
-                        key: const Key('timeline-query-clear'),
-                        tooltip: 'پاک کردن متن جستجو',
-                        onPressed: () {
-                          widget.searchController!.clear();
-                          widget.onSearchChanged?.call('');
-                        },
-                        icon: const Icon(Icons.close),
-                      ),
-                border: const OutlineInputBorder(),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
             child: Row(
               children: [
-                const Text('نوع:'),
-                const SizedBox(width: 12),
                 Expanded(
-                  child: DropdownButton<TimelineItemType>(
-                    key: const Key('timeline-type-filter'),
-                    value: widget.selectedFilterType,
-                    hint: const Text('همه انواع'),
-                    isExpanded: true,
-                    items: <DropdownMenuItem<TimelineItemType>>[
-                      const DropdownMenuItem<TimelineItemType>(
-                        value: null,
-                        child: Text('همه انواع'),
-                      ),
-                      ...TimelineItemType.values.map(
-                        (type) => DropdownMenuItem<TimelineItemType>(
-                          value: type,
-                          child: TimelineItemTypeOption(type: type),
-                        ),
-                      ),
-                    ],
-                    onChanged: widget.onTypeFilterChanged,
+                  child: TextField(
+                    key: const Key('timeline-search-input'),
+                    controller: widget.searchController,
+                    onChanged: widget.onSearchChanged,
+                    textInputAction: TextInputAction.search,
+                    decoration: InputDecoration(
+                      labelText: 'جستجو در یادنگار',
+                      hintText: 'متن مورد را جستجو کنید',
+                      prefixIcon: const Icon(Icons.search),
+                      suffixIcon: widget.searchController!.text.isEmpty
+                          ? null
+                          : IconButton(
+                              key: const Key('timeline-query-clear'),
+                              tooltip: 'پاک کردن متن جستجو',
+                              onPressed: () {
+                                widget.searchController!.clear();
+                                widget.onSearchChanged?.call('');
+                              },
+                              icon: const Icon(Icons.close),
+                            ),
+                      border: const OutlineInputBorder(),
+                    ),
                   ),
                 ),
-                if (_hasActiveSearch) ...[
+                if (hasDateControls) ...[
                   const SizedBox(width: 8),
-                  IconButton(
-                    key: const Key('timeline-search-clear'),
-                    tooltip: 'پاک کردن جستجو و فیلترها',
-                    onPressed: _clearFilters,
-                    icon: const Icon(Icons.clear),
+                  IconButton.filledTonal(
+                    key: const Key('timeline-date-filter'),
+                    tooltip: widget.dateRangeLabel ?? 'فیلتر بر اساس تاریخ',
+                    onPressed: widget.onDateRangeTap,
+                    icon: const Icon(Icons.filter_list),
                   ),
                 ],
               ],
             ),
           ),
         ],
-        if (hasReminderControls)
+        if (widget.dateRangeLabel != null)
           Padding(
-            padding: EdgeInsets.fromLTRB(
-              16,
-              hasSearchControls ? 0 : 12,
-              16,
-              4,
-            ),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                const Text('یادآور:'),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: DropdownButton<TimelineReminderPresenceFilter>(
-                    key: const Key('timeline-reminder-filter'),
-                    value: _reminderFilter,
-                    isExpanded: true,
-                    items: TimelineReminderPresenceFilter.values
-                        .map(
-                          (filter) => DropdownMenuItem<
-                              TimelineReminderPresenceFilter>(
-                            value: filter,
-                            child: Text(_reminderFilterLabel(filter)),
-                          ),
-                        )
-                        .toList(growable: false),
-                    onChanged: (filter) {
-                      if (filter == null) {
-                        return;
-                      }
-                      setState(() {
-                        _reminderFilter = filter;
-                      });
-                    },
-                  ),
+                InputChip(
+                  key: const Key('timeline-date-filter-active'),
+                  avatar: const Icon(Icons.date_range, size: 18),
+                  label: Text(widget.dateRangeLabel!),
                 ),
-              ],
-            ),
-          ),
-        if (hasDateControls)
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              16,
-              hasSearchControls || hasReminderControls ? 0 : 12,
-              16,
-              8,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    key: const Key('timeline-date-filter'),
-                    onPressed: widget.onDateRangeTap,
-                    icon: const Icon(Icons.date_range),
-                    label: Text(widget.dateRangeLabel ?? 'فیلتر بازه زمانی'),
-                  ),
-                ),
-                if (widget.dateRangeLabel != null &&
-                    widget.onDateRangeClear != null) ...[
-                  const SizedBox(width: 8),
+                if (widget.onDateRangeClear != null)
                   IconButton(
                     key: const Key('timeline-date-filter-clear'),
                     tooltip: 'پاک کردن بازه زمانی',
                     onPressed: widget.onDateRangeClear,
                     icon: const Icon(Icons.close),
                   ),
-                ],
               ],
             ),
           ),
         Expanded(child: _buildContent()),
       ],
     );
-  }
-
-  void _clearFilters() {
-    setState(() {
-      _reminderFilter = TimelineReminderPresenceFilter.all;
-    });
-    widget.onClearSearch?.call();
   }
 
   Widget _buildContent() {
@@ -374,9 +288,9 @@ class _TimelineScreenState extends State<TimelineScreen> {
     final visibleItems = _visibleItems;
 
     if (visibleItems.isEmpty && _hasActiveSearch) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -386,7 +300,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                 'نتیجه‌ای پیدا نشد',
                 key: Key('timeline-search-empty-state'),
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
               ),
               SizedBox(height: 8),
               Text(
@@ -400,9 +314,9 @@ class _TimelineScreenState extends State<TimelineScreen> {
     }
 
     if (visibleItems.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -412,7 +326,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                 'هنوز چیزی ثبت نشده',
                 key: Key('timeline-empty-state'),
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
               ),
               SizedBox(height: 8),
               Text(
@@ -429,41 +343,62 @@ class _TimelineScreenState extends State<TimelineScreen> {
       key: const Key('timeline-list'),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
       itemCount: visibleItems.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 8),
+      separatorBuilder: (context, index) => const SizedBox(height: 1),
       itemBuilder: (context, index) {
         final item = visibleItems[index];
-        final reminderLabel = _reminderLabel(item);
+        final subjectTitle = item.parentId == null
+            ? null
+            : widget.subjectTitlesById[item.parentId];
+        final occurredAt = item.timelineAt;
+        final colors = Theme.of(context).colorScheme;
         return Card(
-          key: Key('timeline-item-${item.id}'),
+          clipBehavior: Clip.antiAlias,
           child: ListTile(
-            leading: Icon(
-              timelineItemTypeIcon(item.type),
-              key: Key('timeline-type-icon-${item.id}'),
-            ),
-            title: Text(item.text),
-            subtitle: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(timelineItemTypeLabel(item.type)),
-                const SizedBox(height: 2),
-                Text(
-                  _timelineTimeLabel(item),
-                  key: Key('timeline-time-${item.id}'),
-                ),
-                if (reminderLabel != null) ...[
-                  const SizedBox(height: 2),
+            key: Key('timeline-item-${item.id}'),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+            title: _ExpandableTimelineEntryText(text: item.text),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 5),
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  if (subjectTitle != null)
+                    Text(
+                      subjectTitle,
+                      key: Key('timeline-subject-${item.id}'),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                   Text(
-                    reminderLabel,
-                    key: Key('timeline-reminder-${item.id}'),
+                    widget.durationFormatter.relativeAgo(
+                      now: widget.clock(),
+                      value: occurredAt,
+                    ),
+                    key: Key('timeline-elapsed-${item.id}'),
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: colors.tertiary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                  Text(
+                    widget.dateTimeFormatter.formatDate(occurredAt),
+                    key: Key('timeline-date-${item.id}'),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  _TimelineTimeCapsule(
+                    key: Key('timeline-time-${item.id}'),
+                    time: widget.dateTimeFormatter.formatTime(occurredAt),
+                    onTap: widget.onItemTap == null
+                        ? null
+                        : () => widget.onItemTap!(item),
                   ),
                 ],
-              ],
+              ),
             ),
-            isThreeLine: true,
             trailing: widget.onItemTap == null
                 ? null
-                : const Icon(Icons.chevron_left),
+                : Icon(Icons.chevron_left_rounded, color: colors.onSurfaceVariant),
             onTap: widget.onItemTap == null
                 ? null
                 : () => widget.onItemTap!(item),
@@ -473,57 +408,57 @@ class _TimelineScreenState extends State<TimelineScreen> {
     );
   }
 
-  String _timelineTimeLabel(TimelineItem item) {
-    final prefix = item.occurredAt == null ? 'زمان ثبت' : 'زمان رخداد';
-    return '$prefix: ${_formatDateTime(item.timelineAt)}';
-  }
+}
 
-  String? _reminderLabel(TimelineItem item) {
-    final reminderAt = item.reminderAt;
-    if (reminderAt == null) {
-      return null;
-    }
+class _TimelineTimeCapsule extends StatelessWidget {
+  const _TimelineTimeCapsule({super.key, required this.time, this.onTap});
 
-    return switch (item.reminderRecurrence) {
-      TimelineReminderRecurrence.none =>
-        'یادآور: ${_formatDateTime(reminderAt)}',
-      TimelineReminderRecurrence.daily =>
-        'یادآور: روزانه - ${_formatTime(reminderAt)}',
-      TimelineReminderRecurrence.weekly =>
-        'یادآور: هفتگی - ${_weekdayLabel(reminderAt.weekday)} - ${_formatTime(reminderAt)}',
-    };
-  }
+  final String time;
+  final VoidCallback? onTap;
 
-  String _reminderFilterLabel(TimelineReminderPresenceFilter filter) {
-    return switch (filter) {
-      TimelineReminderPresenceFilter.all => 'همه موارد',
-      TimelineReminderPresenceFilter.withReminder => 'دارای یادآور',
-      TimelineReminderPresenceFilter.withoutReminder => 'بدون یادآور',
-    };
-  }
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        shape: const StadiumBorder(),
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const StadiumBorder(),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
+            child: Text(
+              time,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+          ),
+        ),
+      );
+}
 
-  String _formatDateTime(DateTime value) {
-    final month = value.month.toString().padLeft(2, '0');
-    final day = value.day.toString().padLeft(2, '0');
-    return '${value.year}/$month/$day - ${_formatTime(value)}';
-  }
+class _ExpandableTimelineEntryText extends StatefulWidget {
+  const _ExpandableTimelineEntryText({required this.text});
 
-  String _formatTime(DateTime value) {
-    final hour = value.hour.toString().padLeft(2, '0');
-    final minute = value.minute.toString().padLeft(2, '0');
-    return '$hour:$minute';
-  }
+  final String text;
 
-  String _weekdayLabel(int weekday) {
-    return switch (weekday) {
-      DateTime.monday => 'دوشنبه',
-      DateTime.tuesday => 'سه‌شنبه',
-      DateTime.wednesday => 'چهارشنبه',
-      DateTime.thursday => 'پنجشنبه',
-      DateTime.friday => 'جمعه',
-      DateTime.saturday => 'شنبه',
-      DateTime.sunday => 'یکشنبه',
-      _ => '',
-    };
-  }
+  @override
+  State<_ExpandableTimelineEntryText> createState() =>
+      _ExpandableTimelineEntryTextState();
+}
+
+class _ExpandableTimelineEntryTextState
+    extends State<_ExpandableTimelineEntryText> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        key: const Key('full-timeline-entry-text'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => setState(() => _expanded = !_expanded),
+        child: Text(
+          widget.text,
+          maxLines: _expanded ? null : 2,
+          overflow: _expanded ? TextOverflow.visible : TextOverflow.ellipsis,
+        ),
+      );
 }

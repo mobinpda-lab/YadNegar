@@ -6,43 +6,67 @@ import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 class RecordMedicationConsumption {
   const RecordMedicationConsumption(this.repository);
 
-  final TimelineRepository repository;
+  final AtomicTimelineItemRepository repository;
 
   Future<TimelineItem> call({
     required TimelineItem reminder,
     DateTime? actualTakenAt,
   }) async {
-    final currentReminder = await repository.findById(reminder.id);
-    if (currentReminder == null) {
+    final takenAt = actualTakenAt ?? DateTime.now();
+    final updated = await repository.updateById(
+      reminder.id,
+      (current) => _updatedAfterConsumption(current, takenAt),
+    );
+    if (updated == null) {
       throw StateError('Medication reminder "${reminder.id}" was not found.');
     }
-    if (!currentReminder.isMedicationConsumptionReminder) {
-      throw ArgumentError.value(reminder.id, 'reminder', 'Not a medication reminder.');
-    }
-    if (currentReminder.medicationInterval == null ||
-        currentReminder.medicationInterval! <= Duration.zero) {
-      throw StateError('Medication reminder must have a positive interval.');
-    }
+    return updated;
+  }
 
-    final takenAt = actualTakenAt ?? DateTime.now();
-    final nextDueAt = takenAt.add(currentReminder.medicationInterval!);
+  TimelineItem _updatedAfterConsumption(
+    TimelineItem currentReminder,
+    DateTime takenAt,
+  ) {
+    if (!currentReminder.isMedicationConsumptionReminder) {
+      throw ArgumentError.value(
+        currentReminder.id,
+        'reminder',
+        'Not a medication reminder.',
+      );
+    }
+    final scheduleMode = currentReminder.medicationScheduleMode ??
+        (currentReminder.medicationDailyTimesMinutes.isNotEmpty
+            ? MedicationScheduleMode.dailyTimes
+            : MedicationScheduleMode.fixedInterval);
+    final nextDueAt = currentReminder.medicationDueAfter(takenAt);
+    if (nextDueAt == null) {
+      throw StateError('Medication reminder schedule is incomplete.');
+    }
+    final interval = currentReminder.medicationInterval;
     final eventId = 'dose-${takenAt.toUtc().microsecondsSinceEpoch}';
-    final history = List<MedicationConsumptionRecord>.of(currentReminder.medicationConsumptionHistory);
+    final history = List<MedicationConsumptionRecord>.of(
+      currentReminder.medicationConsumptionHistory,
+    );
     if (!history.any((record) => record.id == eventId)) {
       history.add(
         MedicationConsumptionRecord(
           id: eventId,
-          scheduledAt: currentReminder.reminderAt ?? currentReminder.scheduledAt ?? takenAt,
+          // A notification time is not proof of the planned dose time.
+          // Preserve only the explicit scheduledAt value; unknown stays null.
+          scheduledAt: currentReminder.scheduledAt,
           actualTakenAt: takenAt,
-          medicationName: currentReminder.medicationName ?? currentReminder.text,
+          medicationName:
+              currentReminder.medicationName ?? currentReminder.text,
           medicationAmount: currentReminder.medicationAmount,
           medicationUnit: currentReminder.medicationUnit,
         ),
       );
     }
-    final updated = TimelineItem(
+
+    return TimelineItem(
       id: currentReminder.id,
       type: currentReminder.type,
+      subjectType: currentReminder.subjectType,
       text: currentReminder.text,
       description: currentReminder.description,
       projectId: currentReminder.projectId,
@@ -52,18 +76,23 @@ class RecordMedicationConsumption {
       parentId: currentReminder.parentId,
       occurredAt: currentReminder.occurredAt,
       createdAt: currentReminder.createdAt,
-      reminderAt: nextDueAt,
+      // A cleared reminder remains disabled after recording consumption.
+      // Only an already-enabled reminder advances to the next scheduled dose.
+      reminderAt: currentReminder.reminderAt == null ? null : nextDueAt,
       reminderRecurrence: TimelineReminderRecurrence.none,
       reminderKind: TimelineReminderKind.medicationConsumption,
       medicationName: currentReminder.medicationName,
       medicationAmount: currentReminder.medicationAmount,
       medicationUnit: currentReminder.medicationUnit,
-      medicationInterval: currentReminder.medicationInterval,
-      scheduledAt: currentReminder.scheduledAt ?? currentReminder.reminderAt,
+      medicationInterval: interval,
+      medicationScheduleMode: scheduleMode,
+      medicationDailyTimesMinutes: currentReminder.medicationDailyTimesMinutes,
+      // Advance the active reminder to the next planned dose. The consumed
+      // dose's original scheduledAt is preserved in the append-only history.
+      scheduledAt: nextDueAt,
       actualTakenAt: takenAt,
-      medicationConsumptionHistory: List<MedicationConsumptionRecord>.unmodifiable(history),
+      medicationConsumptionHistory:
+          List<MedicationConsumptionRecord>.unmodifiable(history),
     );
-    await repository.upsert(updated);
-    return updated;
   }
 }

@@ -37,6 +37,7 @@ void main() {
     ).add(
       subject: subject,
       reminderAt: scheduled,
+      scheduledAt: scheduled,
       reminderKind: TimelineReminderKind.medicationConsumption,
       medicationName: 'نمونه',
       medicationAmount: 1,
@@ -55,4 +56,151 @@ void main() {
     expect(created.reminderRecurrence, TimelineReminderRecurrence.none);
     expect(repository.items, contains('med-1'));
   });
+
+  test('inherits medication setup from its root and uses the approved blank fallback', () async {
+    final repository = _MemoryTimelineRepository();
+    final now = DateTime(2026, 12, 11, 9);
+    final subject = TimelineItem(
+      id: 'subject-medication',
+      type: TimelineItemType.activity,
+      text: 'داروی روزانه',
+      createdAt: now,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی نمونه',
+      medicationAmount: 2,
+      medicationUnit: 'میلی‌لیتر',
+      medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+      medicationDailyTimesMinutes: const [480, 840, 1320],
+    );
+    final created = await AddTimelineFollowUp(
+      repository: repository,
+      clock: () => now,
+      idGenerator: () => 'med-dose',
+    ).add(
+      subject: subject,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      scheduledAt: DateTime(2026, 12, 11, 14),
+    );
+    expect(created.text, 'مصرف کردم');
+    expect(created.parentId, subject.id);
+    expect(created.medicationName, 'داروی نمونه');
+    expect(created.medicationAmount, 2);
+    expect(created.medicationUnit, 'میلی‌لیتر');
+    expect(created.medicationScheduleMode, MedicationScheduleMode.dailyTimes);
+    expect(created.medicationDailyTimesMinutes, [480, 840, 1320]);
+    expect(created.medicationInterval, isNull);
+    expect(created.scheduledAt, DateTime(2026, 12, 11, 14));
+    expect(created.actualTakenAt, isNull);
+  });
+
+  test('allows a user-cleared default occurrence date and time', () async {
+    final repository = _MemoryTimelineRepository();
+    final now = DateTime(2026, 12, 8, 14, 30);
+    final subject = TimelineItem(
+      id: 'subject-2',
+      type: TimelineItemType.activity,
+      text: 'موضوع بدون زمان',
+      createdAt: now,
+    );
+
+    final created = await AddTimelineFollowUp(
+      repository: repository,
+      clock: () => now,
+      idGenerator: () => 'entry-without-time',
+    ).add(
+      subject: subject,
+      clearOccurredAt: true,
+    );
+
+    expect(created.occurredAt, isNull);
+    expect(created.createdAt, now);
+    expect(repository.items['entry-without-time']?.occurredAt, isNull);
+  });
+
+  test('persists the selected child activity type and its default title', () async {
+    final repository = _MemoryTimelineRepository();
+    final now = DateTime(2026, 12, 8, 20);
+    final subject = TimelineItem(
+      id: 'subject-3',
+      type: TimelineItemType.activity,
+      text: 'موضوع اصلی',
+      createdAt: now,
+    );
+
+    final created = await AddTimelineFollowUp(
+      repository: repository,
+      clock: () => now,
+      idGenerator: () => 'note-entry-1',
+    ).add(
+      subject: subject,
+      type: TimelineItemType.note,
+    );
+
+    expect(created.parentId, subject.id);
+    expect(created.type, TimelineItemType.note);
+    expect(created.text, 'یادداشت');
+    expect(repository.items['note-entry-1']?.type, TimelineItemType.note);
+  });
+  test('creates a standalone general reminder using the canonical Timeline item', () async {
+    final repository = _MemoryTimelineRepository();
+    final now = DateTime(2026, 12, 8, 20, 30);
+    final subject = TimelineItem(
+      id: 'subject-general-reminder',
+      type: TimelineItemType.activity,
+      text: 'موضوع اصلی',
+      createdAt: now,
+    );
+
+    final created = await AddTimelineFollowUp(
+      repository: repository,
+      clock: () => now,
+      idGenerator: () => 'general-reminder-1',
+    ).add(
+      subject: subject,
+      type: TimelineItemType.activity,
+      reminderKind: TimelineReminderKind.general,
+      reminderAt: now,
+    );
+
+    expect(created.parentId, subject.id);
+    expect(created.type, TimelineItemType.activity);
+    expect(created.isGeneralReminder, isTrue);
+    expect(created.isMedicationConsumptionReminder, isFalse);
+    expect(created.text, 'یادآور');
+    expect(created.occurredAt, now);
+    expect(created.reminderAt, now);
+    expect(repository.items['general-reminder-1']?.reminderKind,
+        TimelineReminderKind.general);
+  });
+
+  test('allows a medication reminder without a scheduled notification time', () async {
+    final repository = _MemoryTimelineRepository();
+    final now = DateTime(2026, 12, 8, 21);
+    final subject = TimelineItem(
+      id: 'subject-med-no-time',
+      type: TimelineItemType.activity,
+      text: 'موضوع درمان',
+      createdAt: now,
+    );
+
+    final created = await AddTimelineFollowUp(
+      repository: repository,
+      clock: () => now,
+      idGenerator: () => 'med-no-time',
+    ).add(
+      subject: subject,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+
+    expect(created.isMedicationConsumptionReminder, isTrue);
+    expect(created.reminderAt, isNull);
+    expect(created.scheduledAt, isNull);
+    expect(created.medicationInterval, const Duration(hours: 8));
+  });
+
 }

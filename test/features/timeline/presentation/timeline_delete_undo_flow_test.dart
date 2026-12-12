@@ -12,7 +12,7 @@ import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_home.dart';
 
 void main() {
-  testWidgets('undo restores deleted item metadata and keeps active filters', (
+  testWidgets('undo restores deleted item metadata and keeps search/date filters', (
     tester,
   ) async {
     final original = TimelineItem(
@@ -66,10 +66,6 @@ void main() {
       'جلسه',
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('timeline-type-filter')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('رویداد').last);
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('timeline-date-filter')));
     await tester.pumpAndSettle();
 
@@ -108,21 +104,13 @@ void main() {
     expect(find.byKey(const Key('timeline-item-event-undo')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-event-outside')), findsNothing);
     expect(find.text('مورد بازگردانده شد.'), findsOneWidget);
-    expect(find.text('2026/08/27 تا 2026/08/27'), findsOneWidget);
+    expect(find.text('۱۴۰۵/۰۶/۰۵ تا ۱۴۰۵/۰۶/۰۵'), findsOneWidget);
     expect(
       tester
           .widget<TextField>(find.byKey(const Key('timeline-search-input')))
           .controller!
           .text,
       'جلسه',
-    );
-    expect(
-      tester
-          .widget<DropdownButton<TimelineItemType>>(
-            find.byKey(const Key('timeline-type-filter')),
-          )
-          .value,
-      TimelineItemType.event,
     );
   });
 }

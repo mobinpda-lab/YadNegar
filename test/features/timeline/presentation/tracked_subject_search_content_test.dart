@@ -119,8 +119,12 @@ void main() {
       await tester.pumpAndSettle();
 
       final search = find.byKey(const Key('tracked-subject-search'));
+      final filter = find.byKey(const Key('tracked-subject-type-filter'));
       final homeList = find.byKey(const Key('tracked-subject-home-scroll'));
       expect(find.text('۴ مورد'), findsOneWidget);
+      expect(filter, findsOneWidget);
+      // In RTL, the filter control must be physically to the right of search.
+      expect(tester.getCenter(filter).dx, greaterThan(tester.getCenter(search).dx));
 
       Future<void> expectVisibleResult(String query, Key key) async {
         await tester.enterText(search, query);

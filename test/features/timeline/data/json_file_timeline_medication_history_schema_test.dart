@@ -27,6 +27,16 @@ void main() {
       'tags': <Object>[],
       'items': <Object?>[
         <String, Object?>{
+          'id': 'subject-1',
+          'type': 'note',
+          'text': 'موضوع دارو',
+          'createdAt': DateTime.utc(2026, 12, 3, 8).toIso8601String(),
+          'occurredAt': null,
+          'reminderRecurrence': 'none',
+          'reminderKind': 'standard',
+          'followUpStatus': 'open',
+        },
+        <String, Object?>{
           'id': 'medication-v10',
           'type': 'activity',
           'text': 'یادآور دارو',
@@ -54,7 +64,12 @@ void main() {
 
     final repository = JsonFileTimelineRepository(file);
     final restored = await repository.findById('medication-v10');
+    final restoredSubject = await repository.findById('subject-1');
 
+    expect(restoredSubject, isNotNull);
+    expect(restoredSubject!.reminderRecurrence, TimelineReminderRecurrence.none);
+    expect(restoredSubject.reminderKind, TimelineReminderKind.standard);
+    expect(restoredSubject.followUpStatus, TimelineFollowUpStatus.open);
     expect(restored, isNotNull);
     expect(restored!.medicationName, 'نمونه');
     expect(restored.reminderAt, scheduledAt);
@@ -66,9 +81,9 @@ void main() {
 
     await repository.upsert(restored);
     final migrated = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
-    expect(migrated['schemaVersion'], 11);
+    expect(migrated['schemaVersion'], JsonFileTimelineRepository.schemaVersion);
     final items = migrated['items'] as List<dynamic>;
-    final item = items.single as Map<String, dynamic>;
+    final item = items.cast<Map<String, dynamic>>().singleWhere((entry) => entry['id'] == 'medication-v10');
     expect(item['id'], 'medication-v10');
     expect(item['medicationName'], 'نمونه');
     final history = item['medicationConsumptionHistory'] as List<dynamic>;
@@ -141,6 +156,14 @@ void main() {
     );
 
     final repository = JsonFileTimelineRepository(file);
+    await repository.upsert(
+      TimelineItem(
+        id: 'subject-1',
+        type: TimelineItemType.note,
+        text: 'موضوع دارو',
+        createdAt: scheduled,
+      ),
+    );
     await repository.upsert(item);
     final reopened = JsonFileTimelineRepository(file);
     final restored = await reopened.findById(item.id);

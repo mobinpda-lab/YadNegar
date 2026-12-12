@@ -42,7 +42,8 @@ import 'package:yadnegar/features/timeline/presentation/timeline_tools_hub.dart'
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_pdf_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/widget_task_router.dart';
-import 'package:yadnegar/theme/app_fonts.dart';
+import 'package:yadnegar/theme/app_theme.dart';
+import 'package:yadnegar/theme/theme_mode_preference.dart';
 
 final Random _secureRandom = Random.secure();
 const MethodChannel _widgetChannel = MethodChannel('com.mobinpda.lab.yadnegar/widget');
@@ -66,8 +67,10 @@ Future<void> main() async {
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),
     ),
   );
-  final hasLicensedIranSansX = await AppFonts.loadLicensedIranSansX();
   final supportDirectory = await getApplicationSupportDirectory();
+  final themePreference = await ThemeModePreference.load(
+    File('${supportDirectory.path}/settings/theme_mode'),
+  );
   final repository = JsonFileTimelineRepository(
     File('${supportDirectory.path}/timeline.json'),
   );
@@ -303,6 +306,10 @@ Future<void> main() async {
     quickCapture: quickCapture,
     loadTimeline: loadTimeline,
     editTimelineItem: editTimelineItem,
+    loadTrackedSubjects: loadSubjects,
+    loadFollowUps: loadFollowUps,
+    addFollowUp: addFollowUp,
+    recordMedicationConsumption: recordMedicationConsumption,
     deleteTimelineItem: deleteTimelineItem,
     restoreTimelineItem: restoreTimelineItem,
     reminderScheduler: reminderScheduler,
@@ -316,6 +323,7 @@ Future<void> main() async {
   final toolsHub = TimelineToolsHub(
     manageTaxonomy: manageTaxonomy,
     legacyTimeline: legacyTimelineHome,
+    themePreference: themePreference,
   );
 
   final trackedSubjectHome = TrackedSubjectHome(
@@ -324,9 +332,12 @@ Future<void> main() async {
     loadFollowUps: loadFollowUps,
     addFollowUp: addFollowUp,
     editTimelineItem: editTimelineItem,
+    deleteTimelineItem: deleteTimelineItem,
+    restoreTimelineItem: restoreTimelineItem,
     manageTaxonomy: manageTaxonomy,
     reminderScheduler: reminderScheduler,
     recordMedicationConsumption: recordMedicationConsumption,
+    timeline: legacyTimelineHome,
     legacyTimeline: toolsHub,
   );
 
@@ -338,9 +349,11 @@ Future<void> main() async {
         printPdf: printTrackedSubjectPdf,
         loadSubjects: loadSubjects.load,
         child: YadNegarApp(
-          fontFamily: hasLicensedIranSansX
-              ? AppFonts.iranSansXFamily
-              : AppFonts.vazirmatnFamily,
+          themePreference: themePreference,
+          reconcileReminders: () => reconcileTimelineReminders(
+            scheduler: reminderScheduler,
+            loadItems: repository.listNewestFirst,
+          ),
           home: TimelineBackupScope(
             backupAction: () async {
               final temporaryDirectory = await getTemporaryDirectory();
@@ -472,14 +485,86 @@ String _generateTimelineId() {
   return '$timestamp-$randomPart';
 }
 
-class YadNegarApp extends StatelessWidget {
+class YadNegarApp extends StatefulWidget {
   const YadNegarApp({
     super.key,
     this.home = const TimelineScreen(),
-    this.fontFamily = AppFonts.vazirmatnFamily,
+    this.reconcileReminders,
+    this.themePreference,
   });
+
   final Widget home;
-  final String fontFamily;
+  final Future<bool> Function()? reconcileReminders;
+  final ThemeModePreference? themePreference;
+
+  @override
+  State<YadNegarApp> createState() => _YadNegarAppState();
+}
+
+class _YadNegarAppState extends State<YadNegarApp>
+    with WidgetsBindingObserver {
+  bool _isReconcilingReminders = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    widget.themePreference?.addListener(_handleThemePreferenceChanged);
+  }
+
+  void _handleThemePreferenceChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void didUpdateWidget(covariant YadNegarApp oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.themePreference != widget.themePreference) {
+      oldWidget.themePreference?.removeListener(_handleThemePreferenceChanged);
+      widget.themePreference?.addListener(_handleThemePreferenceChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.themePreference?.removeListener(_handleThemePreferenceChanged);
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _reconcileRemindersOnResume();
+    }
+  }
+
+  Future<void> _reconcileRemindersOnResume() async {
+    final reconcile = widget.reconcileReminders;
+    if (reconcile == null || _isReconcilingReminders) return;
+
+    _isReconcilingReminders = true;
+    try {
+      final succeeded = await reconcile();
+      if (!succeeded && mounted) {
+        _appScaffoldMessengerKey.currentState?.showSnackBar(
+          const SnackBar(
+            content: Text('همگام‌سازی یادآورها با اطلاعات ذخیره‌شده انجام نشد.'),
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        _appScaffoldMessengerKey.currentState?.showSnackBar(
+          const SnackBar(
+            content: Text('همگام‌سازی یادآورها با اطلاعات ذخیره‌شده انجام نشد.'),
+          ),
+        );
+      }
+    } finally {
+      _isReconcilingReminders = false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -488,18 +573,14 @@ class YadNegarApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'یادنگار',
       locale: const Locale('fa'),
-      theme: ThemeData(
-        useMaterial3: true,
-        fontFamily: fontFamily,
-        dialogTheme: const DialogThemeData(
-          insetPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-        ),
-      ),
+      theme: YadNegarTheme.light(),
+      darkTheme: YadNegarTheme.dark(),
+      themeMode: widget.themePreference?.themeMode ?? ThemeMode.system,
       builder: (context, child) => Directionality(
         textDirection: TextDirection.rtl,
         child: child ?? const SizedBox.shrink(),
       ),
-      home: home,
+      home: widget.home,
     );
   }
 }

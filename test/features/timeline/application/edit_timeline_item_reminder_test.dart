@@ -24,6 +24,45 @@ void main() {
     expect(updated.reminderAt, reminderAt);
     expect(repository.item.reminderAt, reminderAt);
   });
+
+  test('allows clearing the notification time of a medication reminder', () async {
+    final scheduled = DateTime.utc(2026, 12, 9, 8);
+    final original = TimelineItem(
+      id: 'med-clear-time',
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      createdAt: DateTime.utc(2026, 12, 8, 8),
+      reminderAt: scheduled,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      scheduledAt: scheduled,
+    );
+    final repository = _MemoryTimelineRepository(original);
+
+    final updated = await EditTimelineItem(repository: repository).update(
+      id: original.id,
+      text: original.text,
+      replaceReminderAt: true,
+      reminderAt: null,
+      replaceReminderRecurrence: true,
+      reminderRecurrence: TimelineReminderRecurrence.none,
+      replaceMedication: true,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: original.medicationName,
+      medicationAmount: original.medicationAmount,
+      medicationUnit: original.medicationUnit,
+      medicationInterval: original.medicationInterval,
+      scheduledAt: null,
+    );
+
+    expect(updated.reminderAt, isNull);
+    expect(updated.scheduledAt, isNull);
+    expect(updated.reminderRecurrence, TimelineReminderRecurrence.none);
+    expect(updated.isMedicationConsumptionReminder, isTrue);
+  });
 }
 
 class _MemoryTimelineRepository implements TimelineRepository {

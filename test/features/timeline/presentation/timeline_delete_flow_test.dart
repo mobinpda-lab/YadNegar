@@ -142,7 +142,7 @@ void main() {
     expect(find.text('باقی بماند'), findsWidgets);
   });
 
-  testWidgets('deletion reload preserves text type and date filters', (tester) async {
+  testWidgets('deletion reload preserves text and date filters', (tester) async {
     final createdAt = DateTime.utc(2026, 8, 27, 8);
     final repository = _MemoryTimelineRepository(
       TimelineItem(
@@ -193,10 +193,6 @@ void main() {
       'جلسه',
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('timeline-type-filter')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('رویداد').last);
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('timeline-date-filter')));
     await tester.pumpAndSettle();
 
@@ -214,7 +210,7 @@ void main() {
     expect(await repository.findById('outside-range'), isNotNull);
     expect(find.byKey(const Key('timeline-search-empty-state')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-outside-range')), findsNothing);
-    expect(find.text('2026/08/27 تا 2026/08/27'), findsOneWidget);
+    expect(find.text('۱۴۰۵/۰۶/۰۵ تا ۱۴۰۵/۰۶/۰۵'), findsOneWidget);
     expect(
       tester
           .widget<TextField>(find.byKey(const Key('timeline-search-input')))
@@ -222,14 +218,8 @@ void main() {
           .text,
       'جلسه',
     );
-    expect(
-      tester
-          .widget<DropdownButton<TimelineItemType>>(
-            find.byKey(const Key('timeline-type-filter')),
-          )
-          .value,
-      TimelineItemType.event,
-    );
+    expect(find.byKey(const Key('timeline-type-filter')), findsNothing);
+    expect(find.byKey(const Key('timeline-date-filter-active')), findsOneWidget);
   });
 }
 

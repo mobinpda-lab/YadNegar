@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
+import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
 import 'package:yadnegar/features/timeline/application/load_tracked_subjects.dart';
@@ -16,9 +17,21 @@ class _MemoryTimelineRepository implements TimelineRepository {
 
   @override
   Future<bool> deleteById(String id) async {
-    final before = items.length;
-    items.removeWhere((item) => item.id == id);
-    return items.length != before;
+    if (!items.any((item) => item.id == id)) return false;
+    final idsToDelete = <String>{id};
+    var changed = true;
+    while (changed) {
+      changed = false;
+      for (final item in items) {
+        if (item.parentId != null &&
+            idsToDelete.contains(item.parentId) &&
+            idsToDelete.add(item.id)) {
+          changed = true;
+        }
+      }
+    }
+    items.removeWhere((item) => idsToDelete.contains(item.id));
+    return true;
   }
 
   @override
@@ -58,6 +71,7 @@ void main() {
       type: TimelineItemType.activity,
       text: 'سرویس خودرو',
       createdAt: DateTime(2026, 8, 27, 8),
+      nextActionAt: DateTime(2026, 8, 30, 11, 30),
     );
     final existingFollowUp = TimelineItem(
       id: 'car-f1',
@@ -104,37 +118,89 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(rootCard, findsOneWidget);
-    expect(find.text('۱ پیگیری'), findsOneWidget);
+    expect(find.text('۱ پیگیری'), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-relative-car')), findsOneWidget);
     expect(find.textContaining('۱۴۰۵/۰۶/۰۶'), findsWidgets);
 
     await tester.tap(rootCard);
     await tester.pumpAndSettle();
 
     expect(find.text('بررسی روغن انجام شد'), findsOneWidget);
-    expect(find.text('۱۴۰۵/۰۶/۰۶ - ۰۹:۱۵'), findsWidgets);
+    // Date and time are separate visual elements in the current Timeline row.
+    expect(find.text('۱۴۰۵/۰۶/۰۶'), findsWidgets);
+    expect(find.text('۰۹:۱۵'), findsOneWidget);
+    expect(find.text('تا اقدام بعدی: ۲ روز مانده'), findsOneWidget);
+    // D-038 replaced the old vertical marker with a unified subject-detail card.
+    // Assert the current card contract instead of requiring the removed marker.
+    expect(find.byKey(const Key('follow-up-car-f1')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-elapsed-car-f1')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
     await tester.pumpAndSettle();
 
+    // The subject's Add action opens its own follow-up editor directly.
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.byType(Dialog), findsNothing);
+
     expect(find.text('ثبت پیگیری'), findsOneWidget);
-    expect(find.text('۱۴۰۵/۰۶/۰۶'), findsOneWidget);
+    expect(
+      find.byKey(const Key('tracked-subject-detail-title')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('follow-up-editor-subject')),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<Text>(
+        find.byKey(const Key('follow-up-editor-subject')),
+      ).data,
+      root.text,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.byType(Scaffold),
+      ),
+      findsNothing,
+    );
+    expect(find.text('۱۴۰۵/۰۶/۰۶'), findsWidgets);
     expect(find.text('۱۱:۳۰'), findsOneWidget);
 
     final confirmButton = find.byKey(const Key('follow-up-editor-confirm'));
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
-    await tester.dragUntilVisible(
-      confirmButton,
-      find.byType(ListView).last,
-      const Offset(0, -400),
-    );
     await tester.pumpAndSettle();
     await tester.tap(confirmButton);
     await tester.pumpAndSettle();
 
     expect(find.text('پیگیری'), findsOneWidget);
-    expect(find.text('فاصله از پیگیری قبلی: ۲ ساعت و ۱۵ دقیقه'), findsOneWidget);
-    expect(find.text('● ۰ دقیقه از آخرین پیگیری گذشته'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-elapsed-car-f1')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-elapsed-follow-0')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-subject-follow-0')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-date-follow-0')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-time-follow-0')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-time-capsule-follow-0')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-text-follow-0')), findsOneWidget);
+    final followUpCard = find.ancestor(
+      of: find.byKey(const Key('follow-up-text-follow-0')),
+      matching: find.byType(Card),
+    );
+    expect(followUpCard, findsOneWidget);
+    expect(
+      find.descendant(
+        of: followUpCard,
+        matching: find.byKey(const Key('follow-up-elapsed-follow-0')),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: followUpCard,
+        matching: find.byKey(const Key('follow-up-time-capsule-follow-0')),
+      ),
+      findsOneWidget,
+    );
 
     final newFollowUp = repository.items.singleWhere((item) => item.id == 'follow-0');
     expect(newFollowUp.parentId, root.id);
@@ -150,11 +216,6 @@ void main() {
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
     final editConfirmButton = find.byKey(const Key('follow-up-editor-confirm'));
-    await tester.dragUntilVisible(
-      editConfirmButton,
-      find.byType(ListView).last,
-      const Offset(0, -400),
-    );
     await tester.pumpAndSettle();
     await tester.tap(editConfirmButton);
     await tester.pumpAndSettle();
@@ -170,10 +231,78 @@ void main() {
       find.byKey(const Key('tracked-subject-edit-title')),
       'سرویس دوره‌ای خودرو',
     );
-    await tester.tap(find.byKey(const Key('tracked-subject-edit-confirm')));
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    final subjectSave = find.byKey(const Key('tracked-subject-edit-confirm'));
+    await tester.ensureVisible(subjectSave);
+    await tester.tap(subjectSave);
     await tester.pumpAndSettle();
 
     expect(find.text('سرویس دوره‌ای خودرو'), findsWidgets);
     expect(repository.items.where((item) => item.parentId == root.id), hasLength(2));
   });
+
+  testWidgets('subject deletion confirms and removes subject with linked follow-ups', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final now = DateTime(2026, 12, 12, 10);
+    final root = TimelineItem(
+      id: 'delete-root',
+      type: TimelineItemType.note,
+      text: 'موضوع برای حذف',
+      createdAt: now,
+    );
+    final followUp = TimelineItem(
+      id: 'delete-follow-up',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری وابسته',
+      createdAt: now.add(const Duration(minutes: 5)),
+    );
+    final repository = _MemoryTimelineRepository([root, followUp]);
+    var generatedId = 0;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'new-root-${generatedId++}',
+            ),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'new-follow-${generatedId++}',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            deleteTimelineItem: DeleteTimelineItem(repository: repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('tracked-subject-delete-root')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tracked-subject-delete')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('حذف کامل موضوع؟'), findsOneWidget);
+    final warning = tester.widget<Text>(find.byKey(const Key('tracked-subject-delete-warning')));
+    expect(warning.data, contains('پیگیری وابسته'));
+
+    await tester.tap(find.byKey(const Key('tracked-subject-delete-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(repository.items, isEmpty);
+    expect(find.byKey(const Key('tracked-subject-delete-root')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-delete')), findsNothing);
+  });
+
 }

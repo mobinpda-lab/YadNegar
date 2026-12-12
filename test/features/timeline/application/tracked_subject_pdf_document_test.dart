@@ -9,12 +9,12 @@ import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('build creates a valid PDF with description and bundled VazirHarf fonts', () async {
+  test('build creates a valid PDF with description and bundled Vazirmatn fonts', () async {
     final regular = await rootBundle.load(
-      'assets/fonts/vazirharf/fonts/ttf/Vazirharf-Regular.ttf',
+      'assets/fonts/vazirmatn/Vazirmatn-UI-FD-Regular.ttf',
     );
     final bold = await rootBundle.load(
-      'assets/fonts/vazirharf/fonts/ttf/Vazirharf-Bold.ttf',
+      'assets/fonts/vazirmatn/Vazirmatn-UI-FD-Bold.ttf',
     );
     final subject = TimelineItem(
       id: 'subject-1',

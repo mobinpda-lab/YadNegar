@@ -1,17 +1,32 @@
 name: YadNegar UI Evidence
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'lib/**'
+      - 'test/**'
+      - 'tool/ui_evidence/**'
+      - 'pubspec.yaml'
+      - '.github/workflows/ui-evidence.yml'
+      - '.github/workflows/android-build.yml'
   pull_request:
     branches: [main]
     paths:
       - 'lib/**'
+      - 'test/**'
       - 'tool/ui_evidence/**'
       - 'pubspec.yaml'
       - '.github/workflows/ui-evidence.yml'
+      - '.github/workflows/android-build.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: yadnegar-ui-evidence-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   screenshots:

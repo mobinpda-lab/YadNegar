@@ -1,9 +1,37 @@
+double? parseMedicationAmount(String input) {
+  const persianDigits = '۰۱۲۳۴۵۶۷۸۹';
+  const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+  var normalized = input.trim();
+  for (var index = 0; index < 10; index++) {
+    normalized = normalized
+        .replaceAll(persianDigits[index], '$index')
+        .replaceAll(arabicDigits[index], '$index');
+  }
+  normalized = normalized.replaceAll('٫', '.').replaceAll('٬', '').replaceAll(',', '.');
+  return double.tryParse(normalized);
+}
+
+enum TrackedSubjectType {
+  followUp,
+  medicationReminder,
+  note,
+  reminder,
+  contact,
+  eventMeeting,
+  idea,
+}
+
 enum TimelineItemType {
   note,
   event,
   call,
   idea,
   activity,
+}
+
+enum MedicationScheduleMode {
+  fixedInterval,
+  dailyTimes,
 }
 
 enum TimelineReminderRecurrence {
@@ -15,11 +43,31 @@ enum TimelineReminderRecurrence {
 enum TimelineReminderKind {
   standard,
   medicationConsumption,
+  /// A standalone reminder entry, distinct from a follow-up with an optional reminder.
+  general,
 }
 
 enum TimelineFollowUpStatus {
   open,
   waitingForResponse,
+}
+
+extension TrackedSubjectTypeDefaults on TrackedSubjectType {
+  TimelineItemType get defaultEntryType => switch (this) {
+        TrackedSubjectType.followUp => TimelineItemType.activity,
+        TrackedSubjectType.medicationReminder => TimelineItemType.activity,
+        TrackedSubjectType.note => TimelineItemType.note,
+        TrackedSubjectType.reminder => TimelineItemType.activity,
+        TrackedSubjectType.contact => TimelineItemType.call,
+        TrackedSubjectType.eventMeeting => TimelineItemType.event,
+        TrackedSubjectType.idea => TimelineItemType.idea,
+      };
+
+  TimelineReminderKind get defaultReminderKind => switch (this) {
+        TrackedSubjectType.medicationReminder => TimelineReminderKind.medicationConsumption,
+        TrackedSubjectType.reminder => TimelineReminderKind.general,
+        _ => TimelineReminderKind.standard,
+      };
 }
 
 class MedicationConsumptionRecord {
@@ -48,6 +96,7 @@ class TimelineItem {
     required this.text,
     required this.createdAt,
     this.description,
+    this.subjectType,
     this.projectId,
     this.categoryId,
     this.tagIds = const <String>[],
@@ -62,6 +111,8 @@ class TimelineItem {
     this.medicationAmount,
     this.medicationUnit,
     this.medicationInterval,
+    this.medicationScheduleMode,
+    this.medicationDailyTimesMinutes = const <int>[],
     this.scheduledAt,
     this.actualTakenAt,
     this.medicationConsumptionHistory = const <MedicationConsumptionRecord>[],
@@ -74,6 +125,9 @@ class TimelineItem {
   final String text;
   final DateTime createdAt;
   final String? description;
+  /// Semantic type of a root subject; child timeline entries never own one.
+  /// Null on legacy objects is mapped deterministically by [rootSubjectType].
+  final TrackedSubjectType? subjectType;
   final String? projectId;
   final String? categoryId;
   final List<String> tagIds;
@@ -88,21 +142,101 @@ class TimelineItem {
   final double? medicationAmount;
   final String? medicationUnit;
   final Duration? medicationInterval;
+  final MedicationScheduleMode? medicationScheduleMode;
+  /// Daily wall-clock times represented as minutes after midnight (0..1439).
+  final List<int> medicationDailyTimesMinutes;
   final DateTime? scheduledAt;
   final DateTime? actualTakenAt;
   final List<MedicationConsumptionRecord> medicationConsumptionHistory;
 
   bool get isTrackedSubject => parentId == null;
   bool get isFollowUp => parentId != null;
+
+  TrackedSubjectType? get rootSubjectType => isTrackedSubject
+      ? subjectType ?? legacyTrackedSubjectType(type: type, reminderKind: reminderKind)
+      : null;
   bool get isWaitingForResponse =>
       isFollowUp && followUpStatus == TimelineFollowUpStatus.waitingForResponse;
   bool get isMedicationConsumptionReminder =>
       reminderKind == TimelineReminderKind.medicationConsumption;
+  bool get isGeneralReminder => reminderKind == TimelineReminderKind.general;
 
   DateTime? get medicationNextDueAt =>
-      actualTakenAt != null && medicationInterval != null
-          ? actualTakenAt!.add(medicationInterval!)
-          : reminderAt;
+      actualTakenAt == null ? scheduledAt : medicationDueAfter(actualTakenAt!);
 
-  DateTime get timelineAt => occurredAt ?? createdAt;
+  DateTime? medicationDueAfter(DateTime anchor) {
+    final mode = medicationScheduleMode ??
+        (medicationDailyTimesMinutes.isNotEmpty
+            ? MedicationScheduleMode.dailyTimes
+            : MedicationScheduleMode.fixedInterval);
+    if (mode == MedicationScheduleMode.fixedInterval) {
+      return medicationInterval == null
+          ? null
+          : anchor.add(medicationInterval!);
+    }
+    final times = medicationDailyTimesMinutes.toList()..sort();
+    if (times.isEmpty) return null;
+    for (final minute in times) {
+      final candidate = anchor.isUtc
+          ? DateTime.utc(
+              anchor.year,
+              anchor.month,
+              anchor.day,
+              minute ~/ 60,
+              minute % 60,
+            )
+          : DateTime(
+              anchor.year,
+              anchor.month,
+              anchor.day,
+              minute ~/ 60,
+              minute % 60,
+            );
+      if (candidate.isAfter(anchor)) return candidate;
+    }
+    final first = times.first;
+    return anchor.isUtc
+        ? DateTime.utc(
+            anchor.year,
+            anchor.month,
+            anchor.day + 1,
+            first ~/ 60,
+            first % 60,
+          )
+        : DateTime(
+            anchor.year,
+            anchor.month,
+            anchor.day + 1,
+            first ~/ 60,
+            first % 60,
+          );
+  }
+
+  DateTime get timelineAt {
+    if (isMedicationConsumptionReminder) {
+      return actualTakenAt ?? scheduledAt ?? occurredAt ?? createdAt;
+    }
+    return occurredAt ?? createdAt;
+  }
+}
+
+/// Deterministic migration for records written before root subject types existed.
+/// Child entries are excluded by [TimelineItem.rootSubjectType].
+TrackedSubjectType legacyTrackedSubjectType({
+  required TimelineItemType type,
+  required TimelineReminderKind reminderKind,
+}) {
+  if (reminderKind == TimelineReminderKind.medicationConsumption) {
+    return TrackedSubjectType.medicationReminder;
+  }
+  if (reminderKind == TimelineReminderKind.general) {
+    return TrackedSubjectType.reminder;
+  }
+  return switch (type) {
+    TimelineItemType.note => TrackedSubjectType.note,
+    TimelineItemType.event => TrackedSubjectType.eventMeeting,
+    TimelineItemType.call => TrackedSubjectType.contact,
+    TimelineItemType.idea => TrackedSubjectType.idea,
+    TimelineItemType.activity => TrackedSubjectType.followUp,
+  };
 }
