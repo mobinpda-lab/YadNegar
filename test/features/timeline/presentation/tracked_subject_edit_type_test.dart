@@ -63,11 +63,7 @@ void main() {
     final medicationUnit = find.byKey(
       const Key('tracked-subject-edit-medication-unit'),
     );
-    await tester.scrollUntilVisible(
-      medicationUnit,
-      240,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.ensureVisible(medicationUnit);
     await tester.pumpAndSettle();
     await tester.tap(medicationUnit);
     await tester.pumpAndSettle();
@@ -78,11 +74,7 @@ void main() {
     final typeDropdown = find.byKey(
       const Key('tracked-subject-edit-type'),
     );
-    await tester.scrollUntilVisible(
-      typeDropdown,
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.ensureVisible(typeDropdown);
     await tester.pumpAndSettle();
     await tester.tap(typeDropdown);
     await tester.pumpAndSettle();
