@@ -185,7 +185,8 @@ void main() {
     expect(await reloadedRepository.findById('note-1'), isNull);
   });
 
-  test('refuses to delete a tracked subject while follow-ups depend on it', () async {
+  test('deletes a subject and every linked follow-up in one atomic write', () async {
+    final actualTakenAt = DateTime.utc(2026, 8, 26, 12);
     await repository.upsert(
       TimelineItem(
         id: 'subject-1',
@@ -203,14 +204,47 @@ void main() {
         createdAt: DateTime.utc(2026, 8, 26, 11),
       ),
     );
-
-    await expectLater(
-      repository.deleteById('subject-1'),
-      throwsA(isA<TimelineItemHasFollowUpsException>()),
+    await repository.upsert(
+      TimelineItem(
+        id: 'medication-entry-1',
+        parentId: 'subject-1',
+        type: TimelineItemType.activity,
+        text: 'مصرف کردم',
+        createdAt: actualTakenAt,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'داروی آزمایشی',
+        scheduledAt: DateTime.utc(2026, 8, 26, 11, 30),
+        actualTakenAt: actualTakenAt,
+        medicationConsumptionHistory: <MedicationConsumptionRecord>[
+          MedicationConsumptionRecord(
+            id: 'dose-history-1',
+            scheduledAt: DateTime.utc(2026, 8, 26, 11, 30),
+            actualTakenAt: actualTakenAt,
+            medicationName: 'داروی آزمایشی',
+            medicationAmount: 1,
+            medicationUnit: 'قرص',
+          ),
+        ],
+      ),
+    );
+    await repository.upsert(
+      TimelineItem(
+        id: 'unrelated-subject',
+        type: TimelineItemType.note,
+        text: 'باقی بماند',
+        createdAt: DateTime.utc(2026, 8, 26, 13),
+      ),
     );
 
-    final reloaded = await JsonFileTimelineRepository(storageFile).listNewestFirst();
-    expect(reloaded.map((item) => item.id).toSet(), <String>{'subject-1', 'follow-up-1'});
+    final deleted = await repository.deleteById('subject-1');
+
+    expect(deleted, isTrue);
+    final reopened = JsonFileTimelineRepository(storageFile);
+    expect(await reopened.findById('subject-1'), isNull);
+    expect(await reopened.findById('follow-up-1'), isNull);
+    expect(await reopened.findById('medication-entry-1'), isNull);
+    expect((await reopened.listNewestFirst()).map((item) => item.id),
+        <String>['unrelated-subject']);
     expect(await temporaryFile.exists(), isFalse);
     expect(await backupFile.exists(), isFalse);
   });
