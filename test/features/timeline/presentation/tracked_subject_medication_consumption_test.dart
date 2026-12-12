@@ -112,6 +112,7 @@ class _FakeMedicationRecorder extends RecordMedicationConsumption {
     await repository.upsert(result);
     return result;
   }
+}
 
   testWidgets('past scheduled medication dose is marked unrecorded without creating consumption history', (
     tester,
