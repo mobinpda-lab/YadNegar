@@ -1549,21 +1549,27 @@ class _TrackedSubjectCreateDialogState
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            DropdownButtonFormField<TrackedSubjectType>(
-              key: const Key('tracked-subject-create-type'),
-              initialValue: _subjectType,
-              isExpanded: true,
-              decoration: const InputDecoration(
-                labelText: 'نوع موضوع',
-                border: OutlineInputBorder(),
-              ),
-              items: TrackedSubjectType.values.map((type) =>
-                DropdownMenuItem(
-                  value: type,
-                  child: Text(_typeLabel(type)),
+            Column(
+              key: const Key('tracked-subject-create-type-list'),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 4),
+                  child: Text('نوع موضوع'),
                 ),
-              ).toList(growable: false),
-              onChanged: _selectType,
+                ...TrackedSubjectType.values.map(
+                  (type) => RadioListTile<TrackedSubjectType>(
+                    key: Key('tracked-subject-create-type-${type.name}'),
+                    value: type,
+                    groupValue: _subjectType,
+                    dense: true,
+                    visualDensity: VisualDensity.compact,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(_typeLabel(type)),
+                    onChanged: _selectType,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 12),
             TextField(
