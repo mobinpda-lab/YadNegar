@@ -1000,6 +1000,19 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   Widget _buildSearch() {
     return Row(
       children: [
+        PopupMenuButton<TrackedSubjectType?>(
+          key: const Key('tracked-subject-type-filter'),
+          tooltip: 'فیلتر نوع موضوع',
+          onSelected: (value) => setState(() => _selectedSubjectType = value),
+          icon: Icon(Icons.filter_alt_outlined, color: _selectedSubjectType == null ? _muted : _primary),
+          itemBuilder: (_) => <PopupMenuEntry<TrackedSubjectType?>>[
+            const PopupMenuItem<TrackedSubjectType?>(value: null, child: Text('همه انواع')),
+            ...TrackedSubjectType.values.map(
+              (type) => PopupMenuItem<TrackedSubjectType?>(value: type, child: Text(_subjectTypeLabel(type))),
+            ),
+          ],
+        ),
+        const SizedBox(width: 8),
         Expanded(
           child: TextField(
             key: const Key('tracked-subject-search'),
@@ -1030,19 +1043,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
               ),
             ),
           ),
-        ),
-        const SizedBox(width: 8),
-        PopupMenuButton<TrackedSubjectType?>(
-          key: const Key('tracked-subject-type-filter'),
-          tooltip: 'فیلتر نوع موضوع',
-          onSelected: (value) => setState(() => _selectedSubjectType = value),
-          icon: Icon(Icons.filter_alt_outlined, color: _selectedSubjectType == null ? _muted : _primary),
-          itemBuilder: (_) => <PopupMenuEntry<TrackedSubjectType?>>[
-            const PopupMenuItem<TrackedSubjectType?>(value: null, child: Text('همه انواع')),
-            ...TrackedSubjectType.values.map(
-              (type) => PopupMenuItem<TrackedSubjectType?>(value: type, child: Text(_subjectTypeLabel(type))),
-            ),
-          ],
         ),
       ],
     );
