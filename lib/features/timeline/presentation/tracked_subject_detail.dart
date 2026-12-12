@@ -13,6 +13,7 @@ import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
 import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+import 'package:yadnegar/features/timeline/domain/medication_consumption_timing.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
 import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
@@ -447,8 +448,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             medicationName: updated.medicationName,
             medicationAmount: updated.medicationAmount,
             medicationUnit: updated.medicationUnit,
-            medicationInterval: updated.medicationInterval,
-            scheduledAt: nextScheduledAt,
+            medicationInterval: updated.medicationInterval,            scheduledAt: nextScheduledAt,
             actualTakenAt: active.actualTakenAt,
             medicationScheduleMode: updatedMode,
             medicationDailyTimesMinutes:
@@ -897,8 +897,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             child: Card(
               clipBehavior: Clip.antiAlias,
               child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
+                padding: const EdgeInsets.all(16),                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('شرح کار', style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
@@ -1131,6 +1130,65 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     );
   }
 
+  Widget _buildMedicationTimingStatus(MedicationConsumptionRecord record) {
+    final timing = classifyMedicationConsumptionTiming(
+      scheduledAt: record.scheduledAt,
+      actualTakenAt: record.actualTakenAt,
+    );
+    final difference = record.scheduledAt == null
+        ? null
+        : medicationConsumptionTimingDifference(
+            scheduledAt: record.scheduledAt!,
+            actualTakenAt: record.actualTakenAt,
+          );
+
+    late final String label;
+    late final Color color;
+    late final IconData icon;
+    switch (timing) {
+      case MedicationConsumptionTiming.unknown:
+        label = 'وضعیت زمان‌بندی نامشخص';
+        color = Theme.of(context).colorScheme.onSurfaceVariant;
+        icon = Icons.help_outline_rounded;
+      case MedicationConsumptionTiming.early:
+        label = 'زودتر از موعد • ${widget.durationFormatter.format(difference!)}';
+        color = Colors.amber.shade900;
+        icon = Icons.schedule_rounded;
+      case MedicationConsumptionTiming.onTime:
+        label = 'به‌موقع';
+        color = Colors.green.shade700;
+        icon = Icons.check_circle_outline_rounded;
+      case MedicationConsumptionTiming.late:
+        label = 'دیرتر از موعد • ${widget.durationFormatter.format(difference!)}';
+        color = Colors.red.shade700;
+        icon = Icons.error_outline_rounded;
+    }
+
+    return Semantics(
+      label: label,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 16, color: color, semanticLabel: ''),
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                label,
+                key: Key('tracked-subject-medication-timing-${record.id}'),
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: color,
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildFollowUpList() {
     if (_isLoading) return const Center(child: CircularProgressIndicator());
     if (_errorMessage != null) return Center(child: Text(_errorMessage!));
@@ -1243,9 +1301,15 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                           const SizedBox(height: 8),
                           const Text('سوابق مصرف'),
                           ...followUp.medicationConsumptionHistory.map(
-                            (record) => Text(
-                              '${record.scheduledAt == null ? 'برنامه: زمان ثبت نشده' : 'برنامه: ${widget.dateTimeFormatter.formatDateTime(record.scheduledAt!)}'} • مصرف واقعی: ${widget.dateTimeFormatter.formatDateTime(record.actualTakenAt)} • ${record.medicationAmount == null ? '' : '${record.medicationAmount} '}${record.medicationUnit ?? ''}',
-                              key: Key('tracked-subject-medication-history-${record.id}'),
+                            (record) => Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${record.scheduledAt == null ? 'برنامه: زمان ثبت نشده' : 'برنامه: ${widget.dateTimeFormatter.formatDateTime(record.scheduledAt!)}'} • مصرف واقعی: ${widget.dateTimeFormatter.formatDateTime(record.actualTakenAt)} • ${record.medicationAmount == null ? '' : '${record.medicationAmount} '}${record.medicationUnit ?? ''}',
+                                  key: Key('tracked-subject-medication-history-${record.id}'),
+                                ),
+                                _buildMedicationTimingStatus(record),
+                              ],
                             ),
                           ),
                         ],
