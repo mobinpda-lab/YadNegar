@@ -179,7 +179,10 @@ void main() {
     final entry = find.byKey(const Key('tools-hub-project-management'));
     expect(entry, findsOneWidget);
     await tester.tap(entry);
-    await tester.pumpAndSettle();
+    // Advance the finite modal-route transition directly. Waiting for global
+    // scheduler quiescence is unnecessary for this navigation assertion.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('هنوز پروژه‌ای ساخته نشده است.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
