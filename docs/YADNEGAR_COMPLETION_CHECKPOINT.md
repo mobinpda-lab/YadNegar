@@ -1440,3 +1440,9 @@ Checkpoint rule: refresh GitHub before any subsequent write. This section record
 - PR #339 همچنان باید OPEN / DRAFT / UNMERGED بماند؛ mergeable در GitHub به‌تنهایی مجوز ادغام نیست. هیچ merge، tag، release یا انتشار انجام نشد.
 
 **وضعیت:** PRODUCT PARTIAL / RELEASE NO-GO. منتظر نتیجه Workflowهای candidate `9b0924f...` و بازبینی UI Evidence.
+### همگام‌سازی نهایی اسناد و Workflowهای آخرین HEAD
+- خلاصه تصمیم رنگی D-049 در docs/MASTER_PRODUCT_DECISIONS_FA.md نیز به‌روزرسانی شد تا دیگر وضعیت به‌موقع را «خنثی/سبز» توصیف نکند و معنای سبز = عملکرد درست روشن باشد.
+- آخرین SHA کد و آزمون‌های رنگی: `9b0924f21eeafe2a411d3018aa39b15482adb913`؛ آخرین SHA شاخه پس از همگام‌سازی اسناد: `9a61d27f7cad6a279ea21d4002b8d31a985accac`.
+- Workflowهای آخرین HEAD شاخه: CI `49150494458` = PENDING؛ UI Evidence `49150494555` = QUEUED؛ Android Build `49150494410` = PENDING. در زمان snapshot هنوز job نهایی/نتیجه PASS قابل گزارش نبود.
+- PR #339 در آخرین بررسی OPEN / DRAFT / UNMERGED و `mergeable=true` بود؛ mergeable فقط وضعیت تعارض است، نه مجوز ادغام یا پذیرش محصول.
+- اجرای قبلی روی SHA کد `9b0924f...` نیز CI `49150344361` و Android Build `49150344254` را PENDING و UI Evidence `49150344214` را IN_PROGRESS نشان می‌داد؛ هیچ نتیجه موفق نهایی برای candidate رنگی در دست نیست.
