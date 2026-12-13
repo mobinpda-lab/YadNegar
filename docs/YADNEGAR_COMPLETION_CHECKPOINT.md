@@ -1311,3 +1311,35 @@ All three authoritative validation runs inspected are bound to `f4aa9a38fb6012d7
 5. Keep physical-device acceptance, production signing (#185), required-check administration (#19), provenance audit, Owner acceptance, merge and release as separate open gates. PR #339 remains OPEN / DRAFT / UNMERGED / hold.
 
 Checkpoint rule: refresh GitHub before any subsequent write. This section records the pre-update live candidate and its in-progress evidence; the documentation-only commit that appends this section will be a new SHA and must receive its own exact-head workflow validation.
+
+
+## 34. Continuation checkpoint — 2026-12-13 22:08 Asia/Tehran
+
+### Live branch and governance reconciliation
+- Repository: `mobinpda-lab/YadNegar`; authorized branch: `canonical-development`; official integration PR: #339 → `main`.
+- Checkpoint 33 recorded pre-update branch HEAD `9dd94c886067aafeab50a6f171bec727adfd6bc9`. A fresh compare shows exactly one descendant commit after that checkpoint and no product/source/test file changes in that delta; the branch remains ahead-only from the checkpoint baseline.
+- The latest product/source/test candidate identified by the prior checkpoint is `ec66063f161b62ddfbac2fd9a82f529d7df57222`. The branch's more recent delta is documentation-only; do not describe the old candidate SHA as the current branch HEAD.
+- PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`; no merge, tag, release, signing operation or public publication was performed.
+- Issue #1401 remains OPEN and authoritative for physical-device feedback and owner acceptance. Simple app behavior/data remain isolated; this continuation makes no Simple product changes.
+
+### Exact-candidate workflow reconciliation — source/test SHA ec66063
+- CI run `49145360851`: CANCELLED. Full Quality Analyze succeeded; Full Flutter Test was cancelled before completion. Simple Quality completed successfully. This is not a Full CI pass.
+- UI Evidence run `49145360852`: SUCCESS; artifact `16689875591`, 25 PNG captures. The preceding checkpoint records visual inspection of the medication detail screenshots: separate history cards, early status in canary yellow and late status in red in Light/Dark. This does not prove all scroll, accessibility or device acceptance.
+- Android Build run `49145360880`: CANCELLED. Full and Simple debug APK builds and their debug artifact verification/upload succeeded; the Full release-candidate build was cancelled before completion. Emulator smoke/recovery and release-readiness chain did not complete. This is not a complete Android Build pass.
+- The three runs above are all associated with source/test SHA `ec66063...`; the UI gate passed, while CI and Android remain incomplete. The earlier failed/cancelled runs on SHA `827a703...` are historical and must not be used as evidence for this newer candidate.
+- Next validation must be triggered for the current PR head after this checkpoint update; no old run result transfers to the new documentation commit.
+
+### D-030 read-only theme audit
+- `lib/theme/app_theme.dart` is the existing shared theme and retains Primary `#4169A1`, Vazirmatn, transparent surface tint, a subtle 16dp card shape and 1px outline. No parallel theme or new design-system file is warranted.
+- Shared Filled, Outlined and Text button theme minimum sizes are currently 44×44dp; D-030's 48×48dp touch-target requirement is not yet met by those shared defaults.
+- The inspected shared theme file does not yet define a dedicated semantic pastel token set. Existing component-level semantic colors remain in use; the medication timing badge already uses canary yellow for early consumption, green for on-time and red for late. Do not recolor or replace those status meanings.
+- This is a partial, read-only inventory, not a complete app-wide color/touch-target audit. Before implementation, inventory remaining local Color literals, icon-only controls, tap targets and Light/Dark contrast. Then add only missing shared tokens and safe theme defaults; do not alter content, ordering, meaning or behavior on «موضوعات» and «خط زمانی» (D-048).
+
+### Execution disposition and next steps
+1. Keep the candidate stable; first inspect the latest PR-head workflow runs after this documentation commit. Full CI Test and Android emulator/release-candidate stages must complete successfully on one exact current candidate SHA.
+2. Finish the app-wide read-only color and touch-target inventory for D-030, including Light/Dark contrast and minimum 48×48dp hit areas. Preserve Primary `#4169A1`, Vazirmatn and all established semantic colors.
+3. Implement only proven theme gaps in the existing `YadNegarTheme`; add regression tests for shared 48dp controls, semantic colors, contrast, RTL and narrow layouts. Do not create a parallel palette/theme.
+4. Continue remaining Issue #1401 acceptance on a physical device: first-dose atomicity, notification delivery/cancel/restart, cascade deletion, planned-vs-actual status, separate history cards and backup/restore/data preservation.
+5. Keep Issue #185 production signing, Issue #19 Required Checks, DEF-014 branch provenance audit, Owner UX acceptance and separate merge/release authorization open until evidenced and explicitly approved.
+
+**Status:** PRODUCT PARTIAL / RELEASE NO-GO. PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`. No merge, tag, GitHub Release, TEST/BETA publication or public distribution is authorized by this checkpoint.
