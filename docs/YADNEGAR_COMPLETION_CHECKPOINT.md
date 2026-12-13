@@ -1207,3 +1207,37 @@ All three authoritative validation runs inspected are bound to `f4aa9a38fb6012d7
 5. Update this checkpoint again after the next meaningful code/test event, recording the exact new SHA and exact-head workflow IDs.
 
 **Checkpoint rule:** this entry records the state observed at 2026-12-13 17:57 UTC. Refresh GitHub before any subsequent write or status claim. It is not evidence that CI is green.
+
+
+## 31. Continuation checkpoint — 2026-12-13 18:05 UTC
+
+### Canonical state and governance
+- Repository: `mobinpda-lab/YadNegar`; scope remains YadNegar Full only.
+- Canonical branch: `canonical-development`.
+- Candidate HEAD audited in this continuation: `ef73dfc131210e8960a436371e172dfe3583ab4f`.
+- The candidate differs from its parent `f4aa9a38fb6012d738caa3934cc7e5d95a31ebf3` only by a documentation-only checkpoint update already present on the branch at the start of this continuation; the product source/test implementation is unchanged from that parent.
+- Official PR #339 → `main`: OPEN / DRAFT / UNMERGED; PR head matches `ef73dfc...`; label `orchestrator:hold` remains. No merge, tag, release, signing operation or main-branch mutation was performed.
+- Owner feedback/acceptance record remains Issue #1401 (OPEN). D-047 and D-048 remain binding; no Simple behavior/data changes are authorized by this Full-only task.
+
+### Exact-head validation for ef73dfc
+- UI Evidence run `49143626130`: SUCCESS on exact SHA `ef73dfc...`; artifact `16689035965` (`yadnegar-ui-evidence`, 24 PNG captures).
+- The UI artifact was downloaded and visually spot-checked. It includes Home in light/dark/narrow layouts, Timeline, medication detail, subject detail, Edit, More sheet, Tools settings, Project Management, taxonomy, pickers and editor states. The More Tools/Project Management destination is represented in the evidence. The medication detail capture shows planned and actual timestamps separately and a distinct consumption-history container. This screenshot set does not by itself prove every acceptance state (especially early-consumption yellow, multiple history events as separate cards, and scroll-direction interactions).
+- CI run `49143626139`: IN PROGRESS at last live read. The `simple-quality` job completed SUCCESS; Full `quality` job passed dependency resolution, inventory, vulnerability scan and Analyze; Flutter `Test` was still running. No Full CI pass is claimed.
+- Android Build run `49143626133`: IN PROGRESS at last live read. `simple-apk` completed SUCCESS; Full `android-build` was building the Full release candidate. Debug APK artifact `16688494112` was present; release candidate and emulator evidence were not yet verified. No Full Android Build pass or physical-device acceptance is claimed.
+- These run IDs and results apply only to `ef73dfc...`. A later documentation commit requires its own exact-head workflow validation.
+
+### Source/test audit during continuation — no product source changes
+- `tracked_subject_home.dart`: root-level vertical ScrollNotification handler; 28px accumulated direction threshold; positive content scroll delta hides bottom navigation; negative delta shows it; top-of-list forces it visible. This matches the intended direction contract at source level, but behavioral acceptance still depends on the in-flight CI test and device verification.
+- `timeline_tools_hub.dart`: exactly one keyed `tools-hub-project-management` entry exists under More Tools and opens the existing `ProjectManagementSheet`; no duplicate management screen was found in this inspected path.
+- The focused More Tools test verifies the entry exists, taps it, then expects the existing empty-project state. It uses `pumpAndSettle`; do not increase timeouts or weaken assertions without exact failing logs.
+- The focused bottom-navigation test checks that a 10px gesture does not hide the bar, a substantial upward-content scroll hides it, and reverse scroll restores it. Preserve this acceptance; do not bind hide/show to tab taps.
+- No application source or test was modified in this continuation. No claim is made that the previously reported test/timeout concerns are resolved until the exact-head Full CI Test job completes and its logs are inspected.
+
+### Remaining execution order
+1. Read the completion state and logs for CI `49143626139` and Android Build `49143626133` on exact SHA `ef73dfc...`; diagnose any failures from their actual logs.
+2. If a failure persists, fix its root cause on `canonical-development` without weakening tests or changing the approved behavior; then run CI, UI Evidence and Android Build on one new exact SHA.
+3. Inspect targeted evidence for early medication status (canary yellow, never orange), multiple consumption-history records each in its own follow-up-style card, and actual scroll-direction behavior. Verify light/dark and narrow RTL.
+4. Continue physical-device acceptance, notification scheduling/cancellation, medication history, backup/restore/data preservation, production signing (#185), main required checks (#19), branch provenance audit, and explicit Owner acceptance.
+5. Keep PR #339 OPEN / DRAFT / UNMERGED / hold. No merge, tag, release or public publication without the separate required authorization and completed gates.
+
+**Checkpoint rule:** refresh GitHub before any subsequent write or status claim. This entry is an audit snapshot, not evidence that Full CI or Full Android Build passed.
