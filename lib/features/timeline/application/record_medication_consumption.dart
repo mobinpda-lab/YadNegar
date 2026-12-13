@@ -39,9 +39,6 @@ class RecordMedicationConsumption {
             ? MedicationScheduleMode.dailyTimes
             : MedicationScheduleMode.fixedInterval);
     final nextDueAt = currentReminder.medicationDueAfter(takenAt);
-    if (nextDueAt == null) {
-      throw StateError('Medication reminder schedule is incomplete.');
-    }
     final interval = currentReminder.medicationInterval;
     final eventId = 'dose-${takenAt.toUtc().microsecondsSinceEpoch}';
     final history = List<MedicationConsumptionRecord>.of(
