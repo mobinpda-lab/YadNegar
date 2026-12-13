@@ -67,7 +67,7 @@ class RecordMedicationConsumption {
       id: currentReminder.id,
       type: currentReminder.type,
       subjectType: currentReminder.subjectType,
-      text: currentReminder.text,
+      text: 'مصرف کردم',
       description: currentReminder.description,
       projectId: currentReminder.projectId,
       categoryId: currentReminder.categoryId,
