@@ -1241,3 +1241,40 @@ All three authoritative validation runs inspected are bound to `f4aa9a38fb6012d7
 5. Keep PR #339 OPEN / DRAFT / UNMERGED / hold. No merge, tag, release or public publication without the separate required authorization and completed gates.
 
 **Checkpoint rule:** refresh GitHub before any subsequent write or status claim. This entry is an audit snapshot, not evidence that Full CI or Full Android Build passed.
+
+
+## 32. Continuation checkpoint — 2026-12-13 18:16 UTC
+
+### Canonical state and governance
+- Repository: `mobinpda-lab/YadNegar`; scope is YadNegar Full only.
+- Canonical branch: `canonical-development`.
+- Exact product/test candidate SHA: `ec66063f161b62ddfbac2fd9a82f529d7df57222`.
+- Official PR #339 points to this exact candidate before this documentation-only checkpoint update. PR remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. No merge, main mutation, tag, release or production signing occurred.
+- Issue #1401 remains OPEN and is the authoritative owner-acceptance record. Simple app product code and data remain isolated and unchanged.
+
+### Changes since checkpoint 31
+- Added `lib/features/timeline/presentation/medication_consumption_timing_badge.dart`, a shared UI component for medication adherence status. Existing Detail UI and Home now reuse the same component, preserving the status keys and colors.
+- Home medication subject cards now display planned schedule time and actual consumption time separately, plus the same early/on-time/late status badge used by Subject Detail. Elapsed-since-consumption remains its separate green indicator.
+- Added Home coverage for a medication consumed early, including planned/actual labels and status badge.
+- Expanded the medication-history UI test to contain two independent events and assert that each event has its own separate card.
+- Expanded UI Evidence to capture the two-card medication history in both light and dark themes at narrow RTL width. The resulting evidence was inspected: each event is independently framed; late is red and early is canary yellow in both themes.
+- A UI Evidence assertion initially expected one actual-consumption label after adding a second history record. Exact log identified the mismatch (two records correctly produce two labels); assertion was corrected to expect two. No product behavior was weakened.
+
+### Exact-candidate workflow evidence — SHA ec66063
+- UI Evidence run `49145360852`: SUCCESS; artifact `16689875591`; 25 PNG captures, including `yadnegar_medication_subject_detail.png` and `yadnegar_medication_subject_detail_dark.png`.
+- CI run `49145360851`: IN PROGRESS at last live read. Credential guard, dependency resolution, inventory, vulnerability scan, Analyze and Simple Quality completed successfully. Full Flutter Test remained in progress; do not report Full CI as passed.
+- Android Build run `49145360880`: IN PROGRESS at last live read. Full-app debug APK build succeeded; Simple-app debug APK build also succeeded in the main Android job. The separate `simple-apk` job failed once due Maven Central HTTP 429 rate limiting while resolving Kotlin artifacts; this is a dependency-host rate-limit failure, not a source compile error. Full release-candidate build was still in progress; do not report the complete Android workflow as passed.
+- These workflow results are bound to `ec66063...`. The subsequent checkpoint documentation commit is documentation-only and must not inherit these validation results.
+
+### Navigation and scroll audit
+- `timeline_tools_hub.dart` has one working Project Management entry under More Tools and reuses the existing project-management sheet.
+- Home bottom navigation uses root-level vertical scroll notifications and a 28px direction threshold: content moving up hides it, reverse scroll shows it, and reaching the top restores visibility. Focused scroll test remains in the Full CI suite; physical-device acceptance is still outstanding.
+
+### Remaining gates and next actions
+1. Inspect completion/logs for CI `49145360851` and Android Build `49145360880` on `ec66063...`. If the separate Simple APK job is the only Android failure, rerun that failed job after the workflow finishes; do not modify Simple product code for an external Maven 429.
+2. If Full CI reports test failures, inspect exact failing tests and fix root causes without weakening acceptance.
+3. Validate Home planned/actual medication presentation at narrow RTL width; retain the shared timing badge and the separate-history-card behavior in light/dark.
+4. Continue physical-device acceptance, notification scheduling/cancellation, cascade deletion and data-integrity checks, backup/restore, production signing (#185), main required checks (#19), provenance audit and explicit Owner acceptance.
+5. Keep PR #339 OPEN / DRAFT / UNMERGED / hold. Production signing, merge, tag and publication remain blocked pending their separate gates and explicit authorization.
+
+**Checkpoint rule:** refresh GitHub before any next write or status claim. This section records the live state observed for candidate SHA `ec66063...`; the documentation commit that appends this section is a new SHA and its own workflow state must be checked separately.
