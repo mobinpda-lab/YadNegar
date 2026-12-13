@@ -342,8 +342,50 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         );
         return;
       }
-      // No reminder exists yet: continue into the canonical schedule editor.
-      // This creates a planned dose, never a consumption event.
+      if (widget.recordMedicationConsumption == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('ثبت مصرف دارو در دسترس نیست؛ اطلاعات تغییری نکرد.')),
+        );
+        return;
+      }
+      final confirmation = await showFollowUpEditorSheet(
+        context,
+        subject: subject,
+        addFollowUp: widget.addFollowUp,
+        editTimelineItem: widget.editTimelineItem,
+        medicationConsumptionConfirmation: true,
+        clock: widget.clock,
+        dateTimeFormatter: widget.dateTimeFormatter,
+      );
+      if (confirmation == null || !mounted) return;
+      final actualTakenAt = confirmation.occurredAt ?? widget.clock();
+      try {
+        final firstDose = await widget.addFollowUp.add(
+          subject: subject,
+          type: TimelineItemType.activity,
+          text: 'مصرف کردم',
+          occurredAt: actualTakenAt,
+          reminderAt: subject.reminderAt,
+          reminderKind: TimelineReminderKind.medicationConsumption,
+          medicationName: subject.medicationName,
+          medicationAmount: subject.medicationAmount,
+          medicationUnit: subject.medicationUnit,
+          medicationInterval: subject.medicationInterval,
+          medicationScheduleMode: subject.medicationScheduleMode,
+          medicationDailyTimesMinutes: subject.medicationDailyTimesMinutes,
+          scheduledAt: null,
+        );
+        await _recordMedicationConsumptionFromHome(
+          firstDose,
+          actualTakenAt: actualTakenAt,
+        );
+      } catch (_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('ثبت اولین مصرف دارو انجام نشد. اطلاعات قبلی حفظ شد.')),
+        );
+      }
+      return;
     }
     final saved = await showFollowUpEditorSheet(
       context,
