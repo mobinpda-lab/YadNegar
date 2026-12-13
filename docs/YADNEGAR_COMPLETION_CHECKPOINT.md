@@ -1343,3 +1343,42 @@ Checkpoint rule: refresh GitHub before any subsequent write. This section record
 5. Keep Issue #185 production signing, Issue #19 Required Checks, DEF-014 branch provenance audit, Owner UX acceptance and separate merge/release authorization open until evidenced and explicitly approved.
 
 **Status:** PRODUCT PARTIAL / RELEASE NO-GO. PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`. No merge, tag, GitHub Release, TEST/BETA publication or public distribution is authorized by this checkpoint.
+
+
+## 35. ادامه اجرایی و اصلاح D-030 — 2026-12-13
+
+### وضعیت زنده GitHub در شروع این نوبت
+- PR #339: OPEN / DRAFT / UNMERGED؛ بدون ادغام. Base: `main`؛ شاخه توسعه: `canonical-development`.
+- HEAD پیش از تغییرات این نوبت: `044110469ac5306b4f0894e4bc9b46b035ff6481`.
+- Workflowهای exact-head قبلی روی همین SHA:
+  - CI run `49148328692`: CANCELLED.
+  - Android Build run `49148328691`: CANCELLED.
+  - UI Evidence run `49148328704`: SUCCESS.
+- علت نتیجه‌گیری: دو گیت CI و Android قبلی نتیجه موفق نداشتند؛ jobهای runهای لغوشده در API فعلی قابل دریافت نبودند. هیچ موفقیتی از SHA قدیمی به HEAD جدید تعمیم داده نمی‌شود.
+- PR قابل ادغام از نظر تعارض GitHub گزارش شد، اما این به معنی عبور از گیت‌های کیفیت/پذیرش نیست. اختلاف با main در مقایسه قبلی: شاخه ۱ Commit عقب و ۱۱۹۶ Commit جلو گزارش شده؛ پیش از هر ادغام باید منشأ و دامنه این اختلاف بزرگ و تغییرات PR بازبینی شود.
+
+### D-030 — ممیزی و اصلاح محدود 48dp
+- مرجع طراحی تأییدشده می‌خواهد حداقل Touch Target برابر 48×48dp باشد؛ رنگ اصلی `#4169A1` و فونت Vazirmatn و رنگ معنایی زرد قناری مصرف زودهنگام باید حفظ شوند.
+- بازبینی `lib/theme/app_theme.dart` نشان داد اندازه پیش‌فرض FilledButton، OutlinedButton و TextButton هر سه 44×44dp بوده است.
+- اصلاح محدود در همان تم مشترک انجام شد: هر سه مقدار به 48×48dp افزایش یافتند؛ هیچ Theme، Palette یا سیستم موازی ساخته نشد.
+- آزمون رگرسیون در `test/theme/app_theme_test.dart` افزوده شد تا حداقل اندازه هر سه نوع دکمه در تم روشن بررسی شود.
+- Commitهای تغییر:
+  - Theme: `c0a7ede27da44ac63ee0b1f7d1857b2a0f2fc3ea`
+  - Regression test: `8f4fc9ff7406339517044f98a21430219368f7e7`
+- این اصلاح صرفاً حداقل اندازه دکمه‌های سراسری را پوشش می‌دهد؛ اثبات همه tap targetهای icon-only و کنترل‌های محلی، ممیزی کامل کنتراست و انطباق همه صفحات نیست. رنگ‌های pastel معنایی جدید تا تکمیل inventory کاربردهای رنگ و نگاشت معنایی اضافه نشدند.
+
+### Workflow پس از اصلاح
+- PR HEAD پس از تغییرات: `8f4fc9ff7406339517044f98a21430219368f7e7`.
+- Android Build run `49148745435`: PENDING هنگام بررسی؛ jobها هنوز در پاسخ API ظاهر نشده بودند.
+- در زمان این Checkpoint، CI و UI Evidence تازه برای این HEAD در فهرست pull_request مشاهده نشدند. هیچ ادعای PASS برای تست یا APK این SHA وجود ندارد.
+- لازم است اجرای Android تکمیل و CI + UI Evidence روی همین SHA دقیق ظاهر و بررسی شوند. اگر Workflowها ایجاد نشدند یا متوقف ماندند، از طریق GitHub Actions به‌صورت مجاز اجرا/عیب‌یابی شوند؛ timeout یا تست‌ها برای سبز نشان دادن نتیجه تضعیف نشوند.
+
+### کارهای باز و ترتیب ادامه
+1. دریافت نتیجه run `49148745435` و بررسی تمام jobها و لاگ‌ها.
+2. اطمینان از اجرای CI کامل و UI Evidence روی SHA `8f4fc9f...`؛ آزمون 48dp باید در تست سبز باشد.
+3. تکمیل inventory رنگ‌ها، کنتراست Light/Dark و اندازه تمام کنترل‌های تعاملی، با حفظ رنگ‌های فعلی و معنای زرد/سبز/قرمز دارو.
+4. فقط پس از inventory، تعریف توکن‌های pastel معنایی لازم در همان `YadNegarTheme` و اعمال مرحله‌ای با screenshot evidence؛ بدون تغییر اطلاعات، ترتیب و منطق صفحات «موضوعات» و «خط زمانی» (D-048).
+5. پذیرش فیزیکی اعلان‌ها، لغو/راه‌اندازی مجدد، جریان دارو و backup/restore همچنان باز است.
+6. Issue #185 امضای تولیدی، Issue #19 Required Checks، ممیزی provenance شاخه‌های غیرمرجع، پذیرش UX مالک و مجوز جداگانه ادغام/انتشار همچنان گیت‌های مستقل‌اند.
+
+**وضعیت:** PRODUCT PARTIAL / RELEASE NO-GO. PR #339 همچنان OPEN / DRAFT / UNMERGED با `orchestrator:hold`. این نوبت هیچ ادغام، tag، GitHub Release، TEST/BETA publication یا انتشار عمومی انجام نداد.
