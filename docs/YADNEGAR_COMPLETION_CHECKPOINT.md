@@ -1691,3 +1691,66 @@ Other independent failures evidenced in the same run:
 گیت‌های انتشار، امضای تولیدی، Required Checks، پذیرش دستگاه واقعی، اعلان‌ها و Backup/Restore همچنان مستقل و باز هستند. PR باید Draft و Unmerged باقی بماند.
 
 **اقدام بعدی:** اجرای همین سه run را تا conclusion نهایی دنبال کن. در صورت شکست CI، لاگ کامل job را بخوان و فقط پس از اثبات علت، اصلاح کن. برای Android، artifactها، manifest، checksum و نوع امضا را بررسی کن.
+
+---
+
+## 45. ادامه زنده از Checkpoint 44 — ممیزی exact-head و شواهد 2026-12-14
+
+**زمان ممیزی:** 2026-12-14 00:55 به وقت ایران (2026-12-13 21:25 UTC)  
+**Repository:** `mobinpda-lab/YadNegar`  
+**Canonical branch:** `canonical-development`  
+**SHA واقعی HEAD در شروع ممیزی:** `138f08d26ccf9d6c3d2de2081704019df29298f6`  
+**PR رسمی:** #339 → `main` — OPEN / DRAFT / UNMERGED  
+**Base SHA در PR:** `bc97f20525d56dfadd5bb17914b728c11d3fdc30`
+
+### 1) تطبیق Checkpoint با GitHub
+- SHA قبلی درج‌شده در Checkpoint 41 یعنی `d640652b4264a4cbf1372da38ef93a6b24cf7e5f` دیگر HEAD شاخه نبود.
+- GitHub branch ref و PR #339 هر دو HEAD واقعی را `138f08d26ccf9d6c3d2de2081704019df29298f6` نشان دادند.
+- Checkpoint قبلی تا بخش 44، اجرای SHA مستنداتی قدیمی `22dc802c1385781dacf50451a626949cf7d05c75` را پوشش می‌داد؛ بنابراین این بخش وضعیت جدید را جداگانه ثبت می‌کند.
+- برچسب `orchestrator:hold` روی PR #339 در زمان ممیزی حاضر بود و باید حفظ شود.
+- هیچ push یا workflow مربوط به event=push برای SHA فعلی در endpoint exact-commit دیده نشد؛ سه اجرای مربوط به PR event هستند.
+
+### 2) نتایج سه Workflow روی SHA دقیق `138f08d26ccf9d6c3d2de2081704019df29298f6`
+
+**UI Evidence**
+- Run `49165170297` — **SUCCESS**.
+- Job `screenshots` و تمام مراحل render/upload موفق.
+- Artifact: `16697975259`، نام `yadnegar-ui-evidence`، حجم 802,351 بایت، digest:
+  `sha256:60ae6ce9b82d19b057e9ac022b28eebf9c1819582f0fbee6d5a9aeca4cf51866`.
+- این نتیجه موفقیت تولید و بارگذاری evidence را ثابت می‌کند؛ بازبینی دیداری تک‌تک تصاویر و پذیرش نهایی UX در این ممیزی انجام/ادعا نشده است.
+
+**CI**
+- Run `49165170067` — هنگام آخرین خواندن **IN_PROGRESS**.
+- Job `simple-quality`: **SUCCESS**.
+- در Job `quality`: Credential Leakage Guard، dependency resolution، inventory، OSV vulnerability scan و Flutter Analyze همگی **SUCCESS**.
+- مرحله Full Flutter Test هنوز **IN_PROGRESS** بود؛ نتیجه نهایی تست‌ها و تعداد pass/fail هنوز معلوم نبود.
+- هیچ شکست تازه‌ای در این run مشاهده/اثبات نشده بود؛ در نتیجه هنوز نمی‌توان CI را PASS اعلام کرد.
+
+**Android Build**
+- Run `49165170081` — هنگام آخرین خواندن **IN_PROGRESS**.
+- Job `simple-apk`: **SUCCESS**؛ ساخت debug و release candidate نسخه Simple، verification و upload موفق.
+- Job `android-build`: Java 17 و verification، Flutter setup، dependency resolution، ساخت هر دو debug APK، verification و upload debug APKها موفق.
+- مرحله ساخت Full release candidate هنوز **IN_PROGRESS** بود؛ ساخت Simple release candidate، بررسی manifest/checksum و upload نهایی هنوز شروع/تکمیل نشده بود.
+- Artifactهای موجود در همان run:
+  - Simple APK candidate: `16697706964`، حجم 94,983,679 بایت، digest `sha256:879393dbcad2f6ebe14342baee7f0fe54302417a6eabbf9ccedbd24591eaf675`.
+  - Debug APKs: `16697234325`، حجم 150,411,585 بایت، digest `sha256:4e6550dcf6d481461d08e9bce29269324d5a5d3ecb26721bb2b0de523405cdfc`.
+- تا تکمیل release-candidate verification و manifest، Android Build نهایی PASS نیست. وجود candidate یا debug APK به‌تنهایی اثبات امضای تولیدی یا آمادگی انتشار نیست.
+
+### 3) راستی‌آزمایی حضور اصلاحات ریشه‌ای بخش 43 روی HEAD فعلی
+سه فایل در ref دقیق `138f08d...` خوانده شدند:
+- `lib/features/timeline/presentation/tracked_subject_home.dart`: Wrap با runSpacing برای جلوگیری از overflow کارت دارو حاضر است؛ تاریخ و کپسول ساعت در گروه داخلی حفظ شده‌اند.
+- `test/features/timeline/presentation/tracked_subject_reference_home_test.dart`: drag از کارت قابل مشاهده با کلید `tracked-subject-scroll-subject-0` انجام می‌شود و انتظار 80→0→80 حفظ شده است.
+- `test/features/timeline/presentation/project_management_sheet_test.dart`: transition محدود modal با pump و 350ms پیش برده می‌شود؛ timeout کلی افزایش نیافته و assertion دسترسی به فهرست پروژه باقی است.
+- این بررسی حضور اصلاحات در source/test را ثابت می‌کند، نه پاس‌شدن قطعی تست‌های Full روی HEAD فعلی؛ مرحله Full Test هنوز در حال اجرا بود.
+- در نبود failure جدید و diagnostic معتبر، هیچ کد یا assertion تغییر داده نشد، هیچ تستی حذف/skip/تضعیف نشد و retry بی‌دلیل انجام نشد.
+
+### 4) اقدام بعدی و وضعیت انتشار
+1. اجرای CI `49165170067` را تا conclusion نهایی دنبال کن؛ در صورت شکست، log همان job و diagnostic کامل را بخوان و علت را قبل از تغییر کد ثابت کن.
+2. اجرای Android `49165170081` را تا پایان همه jobها دنبال کن؛ manifest، checksum، application ID، APKها و نوع امضا را بررسی کن.
+3. پس از این commit مستنداتی، SHA جدید شاخه را دوباره بخوان و فقط Workflowهای exact-head همان SHA را معیار قرار بده؛ نتایج `138f08d...` به SHA جدید منتقل نمی‌شوند.
+4. بررسی دیداری screenshotها، پذیرش کامل UX، نصب/اعلان واقعی/لغو/restart و Backup/Restore روی دستگاه واقعی همچنان مستقل است.
+5. Issue #185 (امضای تولیدی)، Issue #19 (Required Checks)، DEF-014، پذیرش مالک و مجوز جداگانه merge/release همچنان باز هستند.
+
+**Governance:** PR #339 باید OPEN / DRAFT / UNMERGED و دارای `orchestrator:hold` باقی بماند. هیچ merge، tag، GitHub Release، TEST/BETA publication، انتشار عمومی یا تغییر مستقیم main انجام نشده یا مجاز نیست. نسخه Simple خارج از دامنه تغییر رفتاری این مأموریت Full باقی می‌ماند.
+
+**وضعیت این بخش هنگام ثبت:** UI EVIDENCE PASS / CI IN PROGRESS / ANDROID BUILD IN PROGRESS / PRODUCT PARTIAL / RELEASE NO-GO.
