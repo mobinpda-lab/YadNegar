@@ -591,6 +591,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        theme: YadNegarTheme.light(),
         home: Directionality(
           textDirection: TextDirection.rtl,
           child: TrackedSubjectDetail(
@@ -612,13 +613,14 @@ void main() {
     final status = tester.widget<Text>(
       find.byKey(const Key('tracked-subject-medication-timing-dose-early')),
     );
+    final colors = YadNegarTheme.light().extension<YadNegarSemanticColors>()!;
     expect(status.data, startsWith('زودتر از موعد'));
-    expect(status.style?.color, const Color(0xFF3E3500));
+    expect(status.style?.color, colors.warningForeground);
     final statusPill = tester.widget<DecoratedBox>(
       find.byKey(const Key('tracked-subject-medication-timing-pill-dose-early')),
     );
     final pillDecoration = statusPill.decoration as BoxDecoration;
-    expect(pillDecoration.color, const Color(0xFFFFF9C4));
+    expect(pillDecoration.color, colors.warningBackground);
     expect(pillDecoration.border, isNotNull);
     final statusIcon = tester.widget<Icon>(
       find.descendant(
@@ -626,7 +628,7 @@ void main() {
         matching: find.byIcon(Icons.schedule_rounded),
       ),
     );
-    expect(statusIcon.color, const Color(0xFFFFEB3B));
+    expect(statusIcon.color, colors.warningIcon);
     expect(
       find.byKey(const Key('tracked-subject-medication-history-card-dose-early')),
       findsOneWidget,
