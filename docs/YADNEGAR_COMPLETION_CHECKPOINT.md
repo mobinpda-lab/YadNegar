@@ -1495,3 +1495,34 @@ Checkpoint rule: refresh GitHub before any subsequent write. This section record
 4. پذیرش فیزیکی اعلان‌ها، لغو/راه‌اندازی مجدد، جریان مصرف دارو و backup/restore، UX/accessibility مالک، Issue #185 امضای تولیدی، Issue #19 Required Checks، DEF-014 و مجوز جداگانه ادغام/انتشار همچنان باز هستند.
 
 **وضعیت:** PRODUCT PARTIAL / RELEASE NO-GO. PR #339 باید OPEN / DRAFT / UNMERGED و release-blocked بماند. هیچ merge، tag، GitHub Release، TEST/BETA publication یا انتشار عمومی مجاز/انجام‌شده نیست.
+
+
+## 40. ادامه بررسی دقیق Workflowها پس از Checkpoint 39 — 2026-12-13
+
+### وضعیت زنده و SHA دقیق
+- PR #339 همچنان OPEN / DRAFT / UNMERGED است؛ شاخه مرجع `canonical-development` و مسیر ادغام فقط PR #339 به `main` است.
+- SHA دقیق HEAD هنگام بررسی: `fa6c450dc6c383b50d3ab00cf7737fc7d6110951`.
+- نتیجه‌های این بخش فقط به همین SHA مربوط‌اند؛ هیچ نتیجه‌ای از SHAهای قبلی به آن منتقل نشده است.
+
+### سه Workflow روی SHA دقیق
+- UI Evidence run `49152259863`: SUCCESS؛ job `screenshots` تمام مراحل را موفق گذراند. Artifact `16692327529` با نام `yadnegar-ui-evidence`، حجم 802,702 بایت، digest برابر `sha256:85fa9a93d86f5ce93736ca199ebfe2e3f876bb96b72fbf66acad16a86aa5a370` و متصل به همین SHA است.
+- CI run `49152259764`: IN_PROGRESS. در Full، guard اعتبارنامه، setup Flutter و dependency resolution موفق‌اند؛ OSV scan هنگام آخرین خواندن در حال اجرا بود و Analyze و Test هنوز شروع نشده بودند. Job مربوط به Simple نیز در Analyze در حال اجرا بود و Test آن هنوز شروع نشده بود. بنابراین CI نهایی PASS نیست.
+- Android Build run `49152259760`: IN_PROGRESS. Java 17 و verification، setup Flutter و dependency resolution موفق‌اند. ساخت Full debug APK و Simple debug APK در حال اجرا بود؛ بررسی APKها، Release Candidateها، manifest/checksum و artifact نهایی هنوز انجام نشده‌اند. بنابراین Android Build نهایی PASS نیست.
+- در آخرین فهرست artifactها، Artifact UI موجود بود؛ برای Android هنوز artifact نهایی در این run مشاهده نشد.
+
+### تحلیل خطا و تصمیم اجرایی
+- در آخرین خواندن هیچ شکست قطعی در این سه Workflow مشاهده نشد؛ CI و Android Build هنوز در حال اجرا بودند.
+- چون diagnostic شکست در دست نیست، هیچ تغییر کد، حذف تست، تضعیف assertion یا retry بی‌دلیل انجام نشد.
+- Candidate روی SHA بالا ثابت نگه داشته شد تا اجرای جاری معتبر بماند.
+- بررسی دیداری محتوای ZIP تصاویر این run هنوز انجام نشده است؛ SUCCESS در اینجا فقط موفقیت تولید و بارگذاری screenshotها را اثبات می‌کند، نه پذیرش کامل UX یا رفتار تعاملی.
+
+### اقدام بعدی
+1. نتیجه نهایی CI و Android Build را دوباره از GitHub بخوان و تمام jobها را بررسی کن.
+2. در صورت شکست، لاگ همان Job را استخراج و علت اصلی را اصلاح کن؛ سپس هر سه Workflow را روی SHA جدید اجرا کن.
+3. Artifactهای Android، manifest، checksum و Release Candidateها را بررسی کن؛ debug signing را با production signing اشتباه نگیر.
+4. ZIP شواهد UI را بازبینی کن و اصلاحات دارویی، کارت‌های تاریخچه، محل مدیریت پروژه و رفتار نوار پایین را در حدی که تصویر/آزمون اجازه می‌دهد بررسی کن.
+5. پذیرش فیزیکی اعلان‌ها، لغو/راه‌اندازی مجدد، جریان دارو و backup/restore، UX/accessibility مالک، Issue #185 امضای تولیدی، Issue #19 Required Checks، DEF-014 و مجوز جداگانه ادغام/انتشار همچنان گیت‌های مستقل‌اند.
+
+**وضعیت:** PRODUCT PARTIAL / RELEASE NO-GO. PR #339 باید OPEN / DRAFT / UNMERGED و `orchestrator:hold` باقی بماند. هیچ merge، tag، GitHub Release، TEST/BETA publication یا انتشار عمومی مجاز یا انجام‌شده نیست.
+
+**نکته ثبت:** این Checkpoint مستند می‌کند که اجرای Workflowها روی SHA `fa6c450dc6c383b50d3ab00cf7737fc7d6110951` در زمان بررسی هنوز کامل نبود. ثبت این بخش به‌عنوان مستندات، یک commit جدید روی شاخه می‌سازد؛ در نتیجه برای تأیید نهایی کد باید وضعیت Workflowهای SHA جدید نیز جداگانه بررسی شود.
