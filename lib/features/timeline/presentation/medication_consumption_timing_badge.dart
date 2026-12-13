@@ -18,6 +18,7 @@ class MedicationConsumptionTimingBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final semanticColors = Theme.of(context).extension<YadNegarSemanticColors>()!;
     final timing = classifyMedicationConsumptionTiming(
       scheduledAt: scheduledAt,
       actualTakenAt: actualTakenAt,
@@ -46,26 +47,26 @@ class MedicationConsumptionTimingBadge extends StatelessWidget {
         break;
       case MedicationConsumptionTiming.early:
         label = 'زودتر از موعد • ${durationFormatter.format(difference!)}';
-        iconColor = const Color(0xFFFFEB3B);
-        labelColor = const Color(0xFF3E3500);
-        backgroundColor = const Color(0xFFFFF9C4);
-        borderColor = const Color(0xFFFFEB3B);
+        iconColor = semanticColors.warningIcon;
+        labelColor = semanticColors.warningForeground;
+        backgroundColor = semanticColors.warningBackground;
+        borderColor = semanticColors.warningBorder;
         icon = Icons.schedule_rounded;
         break;
       case MedicationConsumptionTiming.onTime:
         label = 'به‌موقع';
-        iconColor = Colors.green.shade700;
-        labelColor = Colors.green.shade700;
-        backgroundColor = null;
-        borderColor = null;
+        iconColor = semanticColors.successIcon;
+        labelColor = semanticColors.successForeground;
+        backgroundColor = semanticColors.successBackground;
+        borderColor = semanticColors.successBorder;
         icon = Icons.check_circle_outline_rounded;
         break;
       case MedicationConsumptionTiming.late:
         label = 'دیرتر از موعد • ${durationFormatter.format(difference!)}';
-        iconColor = Colors.red.shade700;
-        labelColor = Colors.red.shade700;
-        backgroundColor = null;
-        borderColor = null;
+        iconColor = semanticColors.dangerIcon;
+        labelColor = semanticColors.dangerForeground;
+        backgroundColor = semanticColors.dangerBackground;
+        borderColor = semanticColors.dangerBorder;
         icon = Icons.error_outline_rounded;
         break;
     }
