@@ -19,7 +19,14 @@ class MedicationConsumptionTimingBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final semanticColors = Theme.of(context).extension<YadNegarSemanticColors>()!;
+    final theme = Theme.of(context);
+    // Keep the shared semantic extension when supplied by YadNegarTheme,
+    // but remain safe in host/test MaterialApp themes that omit extensions.
+    final semanticColors =
+        theme.extension<YadNegarSemanticColors>() ??
+        (theme.brightness == Brightness.dark
+            ? YadNegarSemanticColors.dark
+            : YadNegarSemanticColors.light);
     final timing = classifyMedicationConsumptionTiming(
       scheduledAt: scheduledAt,
       actualTakenAt: actualTakenAt,
@@ -40,8 +47,8 @@ class MedicationConsumptionTimingBadge extends StatelessWidget {
     switch (timing) {
       case MedicationConsumptionTiming.unknown:
         label = 'وضعیت زمان‌بندی نامشخص';
-        iconColor = Theme.of(context).colorScheme.onSurfaceVariant;
-        labelColor = Theme.of(context).colorScheme.onSurfaceVariant;
+        iconColor = theme.colorScheme.onSurfaceVariant;
+        labelColor = theme.colorScheme.onSurfaceVariant;
         backgroundColor = null;
         borderColor = null;
         icon = Icons.help_outline_rounded;
@@ -94,10 +101,10 @@ class MedicationConsumptionTimingBadge extends StatelessWidget {
                   child: Text(
                     label,
                     key: Key('tracked-subject-medication-timing-$recordId'),
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: labelColor,
-                          fontWeight: FontWeight.w700,
-                        ),
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: labelColor,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
