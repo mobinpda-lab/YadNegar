@@ -1887,3 +1887,86 @@ HEAD شاخه و PR #339 برابر `45fe190d421d7c0f23925b83a161eb8b6d4e8ddb` �
 **نتیجه بخش 47:**  
 قدیمی: UI EVIDENCE PASS / CI CANCELLED / ANDROID BUILD CANCELLED.  
 HEAD فعلی `45fe190d...`: UI EVIDENCE PASS / SIMPLE CI PASS / FULL CI IN PROGRESS / ANDROID BUILD IN PROGRESS / RELEASE NO-GO.
+
+
+---
+
+## 48. تکمیل Android/UI و بررسی الگوی صفحه شرح موضوع — 2026-12-14
+
+**مبنای بررسی:** Checkpoint 47 و SHA برابر `9684316da6680f2fe618a8391367156fcbb35d14` روی `canonical-development`.  
+**PR:** #339 → `main`.
+
+### 1) نتایج exact-HEAD روی SHA 9684316
+
+- **UI Evidence — Run 49167222917: SUCCESS**
+  - Job `screenshots` کامل و موفق.
+  - Artifact `16698012527`، `yadnegar-ui-evidence`، حجم 802,423 بایت، digest: `sha256:fa20b0d646a29c365b248a25cc6df6dc32304101b62b16533b5a4ba75adf451a`.
+  - Artifact دریافت و تصویر `yadnegar_subject_detail.png` از همان run بررسی شد.
+
+- **Android Build — Run 49167222867: SUCCESS**
+  - Jobهای `android-build`، `simple-apk`، `android-smoke-recovery`، `release-readiness`، `release-draft` و `release-approval` همگی SUCCESS.
+  - Artifactها:
+    - Debug APKها: `16699105411`، digest: `sha256:af95dc29bd71defd79204ce2973e461e5fc70023594e84d61e072400542cc1cb`.
+    - Full + Simple release candidates: `16699081293`، digest: `sha256:df1e23e724818bb795eefe2b1b600d992b255505d377f3bf9a34144a4a3e7451`.
+    - Release readiness: `16698846701`.
+    - Release approval: `16698712846`.
+    - Smoke result: `16698563619`.
+    - Smoke/recovery evidence: `16698489638`.
+    - Simple candidate: `16698418847`.
+    - Release draft: `16698393896`.
+  - لاگ smoke نشان می‌دهد آزمون روی **Android Emulator خودکار CI** اجرا شده؛ ایجاد/ویرایش/حذف مورد در Simple، راه‌اندازی مجدد process، حفظ داده، startup، recovery، حفظ storage marker، پاک‌سازی staging، نصب/اجرای Simple و جداسازی داده‌ها PASS شده‌اند.
+  - این آزمون، تست روی دستگاه فیزیکی کاربر نیست. خطاها و هشدارهای گذرای شروع ADB و گرافیک emulator در لاگ دیده شدند، اما script در پایان همه assertionهای ثبت‌شده را با مقدار passed گزارش کرد و job موفق شد.
+  - گزارش readiness صریحاً اعلام می‌کند: `candidate=verified`، `side_by_side_install=verified`، `simple_data_isolation=verified` و `smoke_recovery=verified`.
+  - مانع انتشار تولیدی صریح است: `production_signing=blocked` و `blocker=debug-key-release-mode-not-production-signed`.
+  - وضعیت release: `candidate-ready-production-release-blocked`.
+  - Tag پیشنهادی `v0.1.0` فقط proposal است؛ در لاگ `tag_status=proposal-only-not-created-or-uniqueness-checked` ثبت شده. Approval artifact نیز `approval_state=blocked-production-signing` و `mutation_performed=none` دارد.
+  - بنابراین Android Build و candidate verification PASS هستند، اما **مجوز انتشار تولیدی صادر نشده و RELEASE همچنان NO-GO است**.
+
+- **CI — Run 49167222878: IN_PROGRESS در آخرین بررسی**
+  - `simple-quality`: SUCCESS.
+  - Job اصلی `quality`: مرحله `Test` همچنان IN_PROGRESS؛ لاگ قابل دریافت نبود و GitHub پاسخ BlobNotFound داد. این پاسخ، نه PASS است و نه شکست تست.
+  - CI کلی هنوز PASS اعلام نمی‌شود؛ باید نتیجه نهایی تست Full و workflow خوانده شود.
+
+### 2) بررسی واقعی UI صفحه شرح موضوع در برابر تصویر مرجع کاربر
+
+فایل بررسی‌شده در همان SHA:
+`lib/features/timeline/presentation/tracked_subject_detail.dart`
+
+تصویر `yadnegar_subject_detail.png` از Artifact شماره `16698012527` بررسی شد. وضعیت فعلی پیاده‌سازی:
+- AppBar با عنوان موضوع، ویرایش و حذف.
+- کارت اصلی شامل شرح کار، نوع موضوع، اقدام بعدی، یادآور و متادیتای موجود.
+- بخش «خط زمانی موضوع» و کارت‌های پیگیری.
+- دکمه شناور «افزودن پیگیری» در پایین صفحه.
+
+تفاوت‌های قابل مشاهده با تصویر مرجع:
+- کارت برجسته و مستقل «آخرین پیگیری» در بالای تاریخچه در صفحه فعلی دیده نمی‌شود.
+- خط اتصال عمودی و نشانگرهای مرحله‌ای کنار کارت‌های تاریخچه در تصویر فعلی دیده نمی‌شود.
+- نوار عملیات ثابت پایین با دو عمل کنار هم وجود ندارد؛ در حال حاضر FAB افزودن پیگیری استفاده شده است.
+- تراکم، فاصله‌گذاری و سلسله‌مراتب بصری کارت اصلی با مرجع متفاوت است.
+
+### 3) تصمیم طراحی ثبت‌شده برای ادامه
+
+تصویر ارسالی کاربر به‌عنوان **مرجع بصری صفحه شرح موضوع/کار یادنگار کامل** پذیرفته می‌شود؛ نه مرجع منطق محصول یا مجوز تغییر ساختار اطلاعاتی.
+
+موارد قابل بررسی در طراحی بعدی:
+- سربرگ ویرایش/عنوان با چیدمان مشابه مرجع.
+- کارت اصلی مرتب برای عنوان، نوع، وضعیت، شرح و اطلاعات زمان‌بندی.
+- برجسته‌سازی آخرین پیگیری، فقط با استفاده از داده واقعی موجود.
+- تاریخچه پیگیری با کارت‌های متصل به خط زمانی عمودی.
+- بازنگری محل و ظاهر عملیات پایین صفحه.
+
+قیدهای غیرقابل نقض:
+- همه اطلاعات، نام‌ها، ترتیب و منطق فعلی موضوعات و پیگیری‌ها حفظ شود؛ هیچ موردی بدون اجازه صریح حذف، اضافه یا جابه‌جا نشود.
+- دکمه «انجام کار» از تصویر مرجع به‌عنوان قابلیت جدید کپی نشود؛ تنها در صورت وجود عمل متناظر فعلی در محصول و بدون تغییر منطق قابل نمایش است.
+- قواعد اختصاصی دارو و نمایش زمان برنامه‌ریزی‌شده، زمان مصرف واقعی و وضعیت زودتر/به‌موقع/دیرتر حفظ شود.
+- الگوی بصری مصوب یادنگار حفظ شود؛ هویت یا منطق محصول دیگری منتقل نشود.
+
+**در این بخش هیچ کد UI تغییر نکرده است.** این مرحله صرفاً تطبیق تصویر واقعی برنامه با مرجع و ثبت شکاف‌های طراحی است؛ پیاده‌سازی باید در تغییر مستقل همراه با تست‌های widget و evidence جدید انجام شود.
+
+### 4) Governance و وضعیت نهایی بخش 48
+
+- PR #339 همچنان باید OPEN / DRAFT / UNMERGED باقی بماند و `orchestrator:hold` حفظ شود.
+- هیچ tag، release عمومی، merge یا تغییر مستقیم main انجام نشود.
+- تست فیزیکی دستگاه، پذیرش مالک، Required Checks و امضای تولیدی مستقل از موفقیت Emulator/Build باقی می‌مانند.
+
+**نتیجه بخش 48 روی SHA 9684316:** UI EVIDENCE PASS / ANDROID BUILD + EMULATOR SMOKE + CANDIDATE VERIFICATION PASS / SIMPLE CI PASS / FULL CI IN PROGRESS / PRODUCTION SIGNING BLOCKED / RELEASE NO-GO.
