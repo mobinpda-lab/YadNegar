@@ -1166,3 +1166,44 @@ Latest PR #302 head after integrating the build fixes:
 - Next experiment remains a minimal widget test plus matching Android capture that records resolved FAB shape, effective Material/Ink decoration, state/focus, and renderer; compare circular and extended FABs. Only after that comparison identifies the drawing layer should a narrow fix and regression tests be added.
 - DEF-025 / Issue #453 remains OPEN; A-26 remains PARTIAL. No merge, main mutation, tag, release, or publication.
 - This entry is documentation-only. Its new HEAD must receive fresh exact-head Quality, UI Evidence and Android Build workflows before being called validated.
+
+
+## 30. Continuation checkpoint — 2026-12-13 17:57 UTC
+
+### Canonical source and governance
+- Repository: `mobinpda-lab/YadNegar`.
+- Canonical development branch: `canonical-development`.
+- Live branch HEAD at audit: `f4aa9a38fb6012d738caa3934cc7e5d95a31ebf3`.
+- Official PR #339: OPEN / DRAFT / UNMERGED; head matches the branch HEAD; label `orchestrator:hold`. No merge, release, signing or main mutation was performed.
+- Current owner-request/acceptance record: Issue #1401 (open). It contains the earlier device-feedback requirements and the four additional 2026-12-13 requirements: canary-yellow early medication status, separate consumption-history cards, move Project Management to More Tools, and scroll-direction-only bottom-navigation auto-hide.
+- An unrelated newer commit `a0216630646237452e74168b38e60eecd264c0cc` belongs to the default-branch automation/release-publisher lane; it is not the canonical-development HEAD and must not be mistaken for product validation of PR #339.
+
+### Exact-head workflow evidence
+All three authoritative validation runs inspected are bound to `f4aa9a38fb6012d738caa3934cc7e5d95a31ebf3`:
+- CI run `49139900931`, attempt 3: IN PROGRESS at this checkpoint. Credential guard, dependency resolution, inventory, vulnerability scan and Flutter Analyze succeeded; full Flutter Test is still running. Do not report CI as passed.
+- UI Evidence run `49139900927`: SUCCESS.
+- Android Build run `49139900926`: SUCCESS, including debug/release-candidate APK creation and emulator install/recovery smoke evidence. This is emulator evidence, not physical-device acceptance.
+- A previous CI attempt exposed two unresolved test failures: the bottom-navigation scroll-direction test and the More Tools project-management entry test (the latter timed out). The current CI attempt is still running; wait for its exact logs before deciding whether those failures persist or were transient.
+- Release and production-signing automation runs on the unrelated default-branch automation SHA were skipped; they do not authorize release and do not alter the PR #339 release block.
+
+### Source-level investigation
+- `tracked_subject_home.dart` contains a 28px direction threshold and a root-level vertical ScrollNotification handler. Positive scroll delta hides the bar after the threshold; negative delta shows it; reaching the top forces it visible. The test failure must be diagnosed against actual notification delivery/layout and must not be fixed by weakening the owner acceptance rule.
+- `timeline_tools_hub.dart` contains the `tools-hub-project-management` entry and opens the existing `ProjectManagementSheet`; the project-management sheet implementation is reused, not duplicated.
+- The focused More Tools test exists in `test/features/timeline/presentation/project_management_sheet_test.dart`. Its timeout needs exact job-log diagnosis; do not simply increase the timeout or remove the test.
+- The scroll behavior test exists in `test/features/timeline/presentation/tracked_subject_reference_home_test.dart`. It expects a 10px gesture not to hide the bar, a substantial upward-content scroll to hide it, and reverse scroll to show it.
+- No source-code change was made during this continuation; no product behavior has been declared fixed by this checkpoint.
+
+### Downloaded build artifact
+- A release-mode Full-app APK from the Android workflow was downloaded and checked against its workflow manifest.
+- SHA-256: `e07d5b215ba90a5cd66b2939ee7f2989c6309b3ea478505b8e41ebd725412655`.
+- It is signed with a test/debug key, not production credentials. It is an install candidate only; physical-device acceptance and production signing remain open.
+- Prior exact-head UI/Android success is not transferable to a future source SHA.
+
+### Next execution order
+1. Wait for CI run `49139900931` attempt 3 to complete; inspect the full Test output and exact failed test names/logs.
+2. If either test still fails, isolate each failure and fix the root cause on `canonical-development`; preserve the owner's scroll-only auto-hide and More Tools navigation behavior.
+3. Re-run CI, UI Evidence and Android Build on one new exact SHA. Inspect generated screenshots and compare Timeline/Home behavior against Issue #1401 and the Microsoft To Do-inspired visual acceptance without changing the existing information architecture.
+4. Keep physical-device validation, production signing, PR #339 merge and public release blocked until their respective evidence and explicit owner authorization exist.
+5. Update this checkpoint again after the next meaningful code/test event, recording the exact new SHA and exact-head workflow IDs.
+
+**Checkpoint rule:** this entry records the state observed at 2026-12-13 17:57 UTC. Refresh GitHub before any subsequent write or status claim. It is not evidence that CI is green.
