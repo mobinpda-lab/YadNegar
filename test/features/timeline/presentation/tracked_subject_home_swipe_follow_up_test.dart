@@ -230,7 +230,7 @@ void main() {
     final dismissible = tester.widget<Dismissible>(swipe);
     final background = dismissible.background! as Container;
     final backgroundRow = background.child! as Row;
-    expect(backgroundRow.children.whereType<Text>().single.data, 'ثبت مصرف دارو');
+    expect(backgroundRow.children.whereType<Text>().single.data, 'مصرف کردم');
 
     await tester.drag(swipe, const Offset(-320, 0));
     await tester.pumpAndSettle();
