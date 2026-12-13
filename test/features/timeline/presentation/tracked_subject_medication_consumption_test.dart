@@ -12,10 +12,35 @@ import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 
 class _MemoryTimelineRepository
-    implements TimelineRepository, AtomicTimelineItemRepository {
+    implements TimelineRepository, AtomicFirstMedicationConsumptionRepository {
   _MemoryTimelineRepository(this.items);
 
   final List<TimelineItem> items;
+
+  @override
+  Future<TimelineItem> createAndRecordFirstMedicationConsumption({
+    required TimelineItem item,
+    required DateTime actualTakenAt,
+    required TimelineItem Function(TimelineItem item, DateTime actualTakenAt)
+        finalize,
+  }) async {
+    final eventId =
+        'dose-${actualTakenAt.toUtc().microsecondsSinceEpoch}';
+    for (final existing in items) {
+      if (existing.parentId == item.parentId &&
+          existing.isMedicationConsumptionReminder &&
+          existing.medicationConsumptionHistory
+              .any((record) => record.id == eventId)) {
+        return existing;
+      }
+    }
+    if (items.any((candidate) => candidate.id == item.id)) {
+      throw StateError('Duplicate timeline item id: ${item.id}');
+    }
+    final completed = finalize(item, actualTakenAt);
+    items.add(completed);
+    return completed;
+  }
 
   @override
   Future<bool> deleteById(String id) async {
