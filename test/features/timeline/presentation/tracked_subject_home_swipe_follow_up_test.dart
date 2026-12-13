@@ -274,6 +274,65 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Home medication action fails closed without an active medication reminder', (tester) async {
+    final now = DateTime(2026, 12, 11, 9);
+    final root = TimelineItem(
+      id: 'med-root-no-entry',
+      type: TimelineItemType.activity,
+      text: 'داروی بدون نوبت فعال',
+      createdAt: now,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+    );
+    final repository = _MemoryTimelineRepository(<TimelineItem>[root]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'unused-root',
+            ),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'must-not-be-created',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            recordMedicationConsumption: RecordMedicationConsumption(repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.byKey(const Key('tracked-subject-add-first-follow-up-med-root-no-entry')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(
+      find.text('برای ثبت مصرف، ابتدا نوبت دارو را در ویرایش موضوع تنظیم کنید؛ اطلاعات تغییری نکرد.'),
+      findsOneWidget,
+    );
+    expect(repository.items, hasLength(1));
+    expect(await repository.findById('must-not-be-created'), isNull);
+    expect((await repository.findById(root.id))?.actualTakenAt, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
 }
 
 class _MemoryTimelineRepository implements TimelineRepository, AtomicTimelineItemRepository {
