@@ -357,7 +357,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           medicationInterval: _subject.medicationInterval,
           medicationScheduleMode: _subject.medicationScheduleMode,
           medicationDailyTimesMinutes: _subject.medicationDailyTimesMinutes,
-          scheduledAt: null,
+          scheduledAt: _subject.scheduledAt,
         );
         await _recordMedicationConsumption(
           firstDose,
