@@ -1382,3 +1382,31 @@ Checkpoint rule: refresh GitHub before any subsequent write. This section record
 6. Issue #185 امضای تولیدی، Issue #19 Required Checks، ممیزی provenance شاخه‌های غیرمرجع، پذیرش UX مالک و مجوز جداگانه ادغام/انتشار همچنان گیت‌های مستقل‌اند.
 
 **وضعیت:** PRODUCT PARTIAL / RELEASE NO-GO. PR #339 همچنان OPEN / DRAFT / UNMERGED با `orchestrator:hold`. این نوبت هیچ ادغام، tag، GitHub Release، TEST/BETA publication یا انتشار عمومی انجام نداد.
+
+
+## 36. پیگیری اجرای Workflowها پس از اصلاح 48dp — 2026-12-13
+
+### وضعیت زنده PR و SHA
+- PR #339 همچنان OPEN / DRAFT / UNMERGED است؛ GitHub در این بررسی `mergeable=true` گزارش کرد. این فقط وضعیت تعارض متنی است و تأیید کیفیت/پذیرش یا اجازه ادغام محسوب نمی‌شود.
+- SHA دقیق منبعی که سه Workflow این بخش روی آن اجرا شدند: `6e1e139dac8319f953fa9fe313796720c3e45d0b`.
+- شاخه مرجع: `canonical-development`؛ PR همچنان دارای `orchestrator:hold` است.
+- Issue #1401 همچنان OPEN است.
+
+### نتایج Workflow روی SHA فوق
+- UI Evidence run `49148801429`: SUCCESS؛ job `screenshots` موفق. Artifact `16691250675` با نام `yadnegar-ui-evidence`، حجم 800,901 بایت، digest برابر `sha256:23783d3f2248b4399472174ddbb2b0a860ea56e2c88122b4a87bc881fa3c1398` و انقضای اعلام‌شده 2026-12-27. این نتیجه فقط موفقیت تولید شواهد تصویری است و به‌تنهایی تأیید UX مالک یا قبولی همه صفحات نیست.
+- CI run `49148801410`: در آخرین بررسی IN_PROGRESS. job `simple-quality` با SUCCESS تمام شده؛ job `quality` هنوز در مرحله `Test` در حال اجرا بود. بنابراین Full CI هنوز PASS نیست.
+- Android Build run `49148801406`: در آخرین بررسی IN_PROGRESS. jobهای `simple-apk` و `android-build` در مرحله ساخت APKهای debug بودند؛ هنوز هیچ artifactی در فهرست این run دیده نمی‌شد. ساخت release candidate، بررسی artifactها و آزمون‌های بعدی هنوز اثبات نشده‌اند.
+- هیچ‌یک از وضعیت‌های در حال اجرا به PASS تعبیر نمی‌شود؛ خروجی نهایی باید پس از پایان jobها دوباره خوانده شود.
+
+### تصمیم اجرایی
+- در این نوبت کد جدیدی بعد از SHA بالا تغییر نکرد؛ از ایجاد commit غیرضروری در میانه CI/Android build خودداری شد تا candidate در حال اعتبارسنجی ثابت بماند.
+- اصلاح 48×48dp در `YadNegarTheme` و آزمون رگرسیون آن همچنان در SHA بالا موجود است؛ نتیجه نهایی آزمون این اصلاح تا پایان Full CI هنوز تأیید نشده است.
+- اقدام بعدی: دریافت نتیجه نهایی runهای `49148801410` و `49148801406`، بررسی تمام jobها و artifactها، و اگر fail/cancel شدند، تحلیل علت و اصلاح ریشه‌ای روی candidate بعدی. نتیجه یک SHA به SHA دیگر منتقل نمی‌شود.
+
+### گیت‌های باز
+- Full CI و Android Build هنوز نتیجه نهایی ندارند.
+- ممیزی کامل رنگ‌های محلی، کنتراست Light/Dark و همه touch targetهای 48dp همچنان لازم است؛ اصلاح سه کنترل سراسری، تکمیل ممیزی کل برنامه نیست.
+- آزمون فیزیکی اعلان‌ها، لغو/راه‌اندازی مجدد، جریان دارو، حذف آبشاری و backup/restore و پذیرش UX مالک همچنان باز هستند.
+- Issue #185 (امضای تولیدی)، Issue #19 (Required Checks)، ممیزی provenance و تأیید مستقل ادغام/انتشار نیز باز می‌مانند.
+
+**وضعیت:** PRODUCT PARTIAL / RELEASE NO-GO. PR #339 همچنان OPEN / DRAFT / UNMERGED؛ هیچ merge، tag، release یا انتشار عمومی انجام نشد.
