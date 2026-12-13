@@ -280,16 +280,16 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     setState(() => _saving = true);
     try {
       if (widget.medicationConsumptionConfirmation) {
-        final source = widget.existing;
-        if (source == null || !source.isMedicationConsumptionReminder) {
-          throw StateError('Medication confirmation requires an existing medication reminder.');
+        final source = widget.existing ?? widget.subject;
+        if (!source.isMedicationConsumptionReminder) {
+          throw StateError('Medication confirmation requires a medication subject or reminder.');
         }
         // Return a draft only. The repository is untouched until the recorder
         // appends the consumption event after the user confirms this sheet.
         final draft = TimelineItem(
-          id: source.id,
+          id: widget.existing?.id ?? 'draft-first-dose-${widget.subject.id}',
           type: source.type,
-          text: source.text,
+          text: widget.existing?.text ?? 'مصرف کردم',
           createdAt: source.createdAt,
           description: source.description,
           subjectType: source.subjectType,
@@ -297,7 +297,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           categoryId: source.categoryId,
           tagIds: source.tagIds,
           nextActionAt: source.nextActionAt,
-          parentId: source.parentId,
+          parentId: widget.existing?.parentId ?? widget.subject.id,
           occurredAt: _selectedDateTime,
           reminderAt: source.reminderAt,
           reminderRecurrence: source.reminderRecurrence,
