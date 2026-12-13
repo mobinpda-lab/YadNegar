@@ -345,24 +345,10 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       if (confirmation == null || !mounted) return;
       final actualTakenAt = confirmation.occurredAt ?? widget.clock();
       try {
-        final firstDose = await widget.addFollowUp.add(
-          subject: _subject,
-          type: TimelineItemType.activity,
-          text: 'مصرف کردم',
-          occurredAt: actualTakenAt,
-          reminderAt: _subject.reminderAt,
-          reminderKind: TimelineReminderKind.medicationConsumption,
-          medicationName: _subject.medicationName,
-          medicationAmount: _subject.medicationAmount,
-          medicationUnit: _subject.medicationUnit,
-          medicationInterval: _subject.medicationInterval,
-          medicationScheduleMode: _subject.medicationScheduleMode,
-          medicationDailyTimesMinutes: _subject.medicationDailyTimesMinutes,
-          scheduledAt: _subject.scheduledAt,
-        );
         await _recordMedicationConsumption(
-          firstDose,
+          _subject,
           actualTakenAt: actualTakenAt,
+          firstDose: true,
         );
       } catch (_) {
         if (!mounted) return;
@@ -583,34 +569,42 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   Future<void> _recordMedicationConsumption(
     TimelineItem followUp, {
     DateTime? actualTakenAt,
+    bool firstDose = false,
   }) async {
     final recorder = widget.recordMedicationConsumption;
-    if (recorder == null || !_recordingMedicationIds.add(followUp.id)) return;
+    final recordingId = firstDose ? _subject.id : followUp.id;
+    if (recorder == null || !_recordingMedicationIds.add(recordingId)) return;
     if (mounted) setState(() {});
     try {
-      final updated = await recorder.call(
-        reminder: followUp,
-        actualTakenAt: actualTakenAt ?? widget.clock(),
-      );
+      final takenAt = actualTakenAt ?? widget.clock();
+      final updated = firstDose
+          ? await recorder.recordFirstDose(
+              addFollowUp: widget.addFollowUp,
+              subject: _subject,
+              actualTakenAt: takenAt,
+            )
+          : await recorder.call(
+              reminder: followUp,
+              actualTakenAt: takenAt,
+            );
       if (!mounted) return;
       // The recorder persists the updated canonical item before returning.
       // Replace only that item in the current list so its new history is shown
       // without temporarily clearing/reloading every follow-up.
       final updatedIndex = _followUps.indexWhere((item) => item.id == updated.id);
+      final refreshedFollowUps = List<TimelineItem>.of(_followUps);
       if (updatedIndex == -1) {
-        await _reload();
-        if (!mounted) return;
+        refreshedFollowUps.add(updated);
       } else {
-        final refreshedFollowUps = List<TimelineItem>.of(_followUps);
         refreshedFollowUps[updatedIndex] = updated;
-        setState(() {
-          _followUps = List<TimelineItem>.unmodifiable(refreshedFollowUps);
-        });
       }
+      setState(() {
+        _followUps = List<TimelineItem>.unmodifiable(refreshedFollowUps);
+      });
       final rootMirrorSynced =
           await _setSubjectMedicationReminder(updated.reminderAt);
-      if (followUp.parentId != null) {
-        await widget.reminderScheduler?.cancel(followUp.parentId!);
+      if (updated.parentId != null) {
+        await widget.reminderScheduler?.cancel(updated.parentId!);
       }
       final reminderSynced = await _syncReminder(updated);
       if (!mounted || !reminderSynced) return;
@@ -627,7 +621,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         const SnackBar(content: Text('ثبت مصرف انجام نشد.')),
       );
     } finally {
-      _recordingMedicationIds.remove(followUp.id);
+      _recordingMedicationIds.remove(recordingId);
       if (mounted) setState(() {});
     }
   }

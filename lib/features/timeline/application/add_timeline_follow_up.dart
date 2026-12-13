@@ -32,6 +32,7 @@ class AddTimelineFollowUp {
     MedicationScheduleMode? medicationScheduleMode,
     List<int>? medicationDailyTimesMinutes,
     DateTime? scheduledAt,
+    bool persist = true,
   }) async {
     if (!subject.isTrackedSubject) {
       throw ArgumentError.value(subject.id, 'subject', 'must be a root subject');
@@ -103,7 +104,7 @@ class AddTimelineFollowUp {
       scheduledAt: reminderKind == TimelineReminderKind.medicationConsumption ? scheduledAt : null,
       followUpStatus: followUpStatus,
     );
-    await repository.upsert(followUp);
+    if (persist) await repository.upsert(followUp);
     return followUp;
   }
 }

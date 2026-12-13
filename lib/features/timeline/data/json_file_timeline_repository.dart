@@ -57,9 +57,18 @@ class TrackedSubjectCannotBecomeFollowUpException extends FormatException {
       : super('A Timeline item with existing FollowUps cannot become a FollowUp: $id.');
 }
 
+typedef TimelineTemporarySnapshotWriter = Future<void> Function(
+  File file,
+  String contents,
+);
+
 class JsonFileTimelineRepository
-    implements TimelineRepository, AtomicTimelineItemRepository, ProjectRepository, TaxonomyRepository {
-  JsonFileTimelineRepository(this.file);
+    implements TimelineRepository, AtomicTimelineItemRepository,
+        AtomicFirstMedicationConsumptionRepository, ProjectRepository,
+        TaxonomyRepository {
+  JsonFileTimelineRepository(this.file, {this.temporarySnapshotWriter});
+
+  final TimelineTemporarySnapshotWriter? temporarySnapshotWriter;
 
   static const int schemaVersion = 14;
   static const int medicationScheduleSchemaVersion = 14;
@@ -153,6 +162,54 @@ class JsonFileTimelineRepository
       _sortNewestFirst(items);
       await _writeStorage(storage.copyWith(items: items));
       return updated;
+    });
+  }
+
+  @override
+  Future<TimelineItem> createAndRecordFirstMedicationConsumption({
+    required TimelineItem item,
+    required DateTime actualTakenAt,
+    required TimelineItem Function(TimelineItem item, DateTime actualTakenAt)
+        finalize,
+  }) async {
+    return _withStorageLock(() async {
+      if (!item.isFollowUp || !item.isMedicationConsumptionReminder) {
+        throw ArgumentError.value(
+          item.id,
+          'item',
+          'A first dose must be a medication follow-up.',
+        );
+      }
+      final storage = await _readStorage();
+      final eventId =
+          'dose-${actualTakenAt.toUtc().microsecondsSinceEpoch}';
+      // Check idempotency under the same lock as insertion.
+      for (final existing in storage.items) {
+        if (existing.parentId != item.parentId ||
+            !existing.isMedicationConsumptionReminder) {
+          continue;
+        }
+        if (existing.medicationConsumptionHistory
+            .any((record) => record.id == eventId)) {
+          return existing;
+        }
+      }
+      if (storage.items.any((candidate) => candidate.id == item.id)) {
+        throw DuplicateTimelineItemIdException(item.id);
+      }
+      final completed = finalize(item, actualTakenAt);
+      if (completed.id != item.id ||
+          completed.parentId != item.parentId ||
+          completed.actualTakenAt != actualTakenAt ||
+          !completed.medicationConsumptionHistory
+              .any((record) => record.id == eventId)) {
+        throw StateError('First-dose finalization produced an incomplete record.');
+      }
+      _validateItemReferences(completed, storage);
+      final items = List<TimelineItem>.of(storage.items)..add(completed);
+      _sortNewestFirst(items);
+      await _writeStorage(storage.copyWith(items: items));
+      return completed;
     });
   }
 
@@ -678,7 +735,12 @@ class JsonFileTimelineRepository
     await file.parent.create(recursive: true);
     final encoded = _encodeStorage(storage);
     await _tryDelete(_temporaryFile);
-    await _temporaryFile.writeAsString(encoded, flush: true);
+    final writer = temporarySnapshotWriter;
+    if (writer == null) {
+      await _temporaryFile.writeAsString(encoded, flush: true);
+    } else {
+      await writer(_temporaryFile, encoded);
+    }
     await _readStorageFrom(_temporaryFile);
     await _tryDelete(_backupFile);
     if (await file.exists()) await file.rename(_backupFile.path);

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
+import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
@@ -35,6 +36,113 @@ void main() {
     if (await tempDirectory.exists()) {
       await tempDirectory.delete(recursive: true);
     }
+  });
+
+  test('first-dose insert is atomic and idempotent under concurrent confirmation', () async {
+    final now = DateTime.utc(2026, 12, 13, 8);
+    final root = TimelineItem(
+      id: 'med-root-atomic',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.medicationReminder,
+      text: 'داروی آزمایشی',
+      createdAt: now,
+      medicationName: 'داروی آزمایشی',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      reminderAt: now,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+    );
+    await repository.upsert(root);
+    final actual = now.add(const Duration(minutes: 5));
+    TimelineItem draft(String id) => TimelineItem(
+          id: id,
+          parentId: root.id,
+          type: TimelineItemType.activity,
+          text: 'مصرف کردم',
+          createdAt: now,
+          occurredAt: actual,
+          reminderAt: root.reminderAt,
+          reminderKind: TimelineReminderKind.medicationConsumption,
+          medicationName: root.medicationName,
+          medicationAmount: root.medicationAmount,
+          medicationUnit: root.medicationUnit,
+          medicationInterval: root.medicationInterval,
+          scheduledAt: null,
+        );
+    Future<TimelineItem> commit(String id) =>
+        repository.createAndRecordFirstMedicationConsumption(
+          item: draft(id),
+          actualTakenAt: actual,
+          finalize: RecordMedicationConsumption.updatedAfterConsumption,
+        );
+
+    final results = await Future.wait(<Future<TimelineItem>>[
+      commit('med-dose-a'),
+      commit('med-dose-b'),
+    ]);
+    expect(results[0].id, results[1].id);
+    expect(results.first.actualTakenAt, actual);
+    expect(results.first.scheduledAt, now.add(const Duration(hours: 8, minutes: 5)));
+    expect(results.first.medicationConsumptionHistory, hasLength(1));
+    expect(results.first.medicationConsumptionHistory.single.scheduledAt, isNull);
+    final children = (await repository.listNewestFirst())
+        .where((item) => item.parentId == root.id)
+        .toList();
+    expect(children, hasLength(1));
+  });
+
+  test('failed first-dose snapshot write leaves no partial medication child', () async {
+    final now = DateTime.utc(2026, 12, 13, 8);
+    final root = TimelineItem(
+      id: 'med-root-failure',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.medicationReminder,
+      text: 'داروی آزمایشی',
+      createdAt: now,
+      medicationName: 'داروی آزمایشی',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      reminderAt: now,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+    );
+    await repository.upsert(root);
+    final failingRepository = JsonFileTimelineRepository(
+      storageFile,
+      temporarySnapshotWriter: (file, contents) async {
+        throw FileSystemException('Injected snapshot write failure', file.path);
+      },
+    );
+    final actual = now.add(const Duration(minutes: 5));
+    final draft = TimelineItem(
+      id: 'med-dose-failure',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: now,
+      occurredAt: actual,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: root.medicationName,
+      medicationAmount: root.medicationAmount,
+      medicationUnit: root.medicationUnit,
+      medicationInterval: root.medicationInterval,
+    );
+
+    await expectLater(
+      failingRepository.createAndRecordFirstMedicationConsumption(
+        item: draft,
+        actualTakenAt: actual,
+        finalize: RecordMedicationConsumption.updatedAfterConsumption,
+      ),
+      throwsA(isA<FileSystemException>()),
+    );
+    final reopened = JsonFileTimelineRepository(storageFile);
+    expect(await reopened.findById(draft.id), isNull);
+    expect(
+      (await reopened.listNewestFirst()).where((item) => item.parentId == root.id),
+      isEmpty,
+    );
   });
 
   test('migrates every supported schema version through canonical v14 and survives reopen', () async {

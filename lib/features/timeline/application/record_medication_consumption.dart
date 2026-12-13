@@ -1,3 +1,4 @@
+import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 
@@ -15,7 +16,7 @@ class RecordMedicationConsumption {
     final takenAt = actualTakenAt ?? DateTime.now();
     final updated = await repository.updateById(
       reminder.id,
-      (current) => _updatedAfterConsumption(current, takenAt),
+      (current) => updatedAfterConsumption(current, takenAt),
     );
     if (updated == null) {
       throw StateError('Medication reminder "${reminder.id}" was not found.');
@@ -23,7 +24,43 @@ class RecordMedicationConsumption {
     return updated;
   }
 
-  TimelineItem _updatedAfterConsumption(
+  /// Creates the first medication entry and records the actual dose in one
+  /// repository transaction. The draft is never persisted separately.
+  Future<TimelineItem> recordFirstDose({
+    required AddTimelineFollowUp addFollowUp,
+    required TimelineItem subject,
+    required DateTime actualTakenAt,
+  }) async {
+    final repository = this.repository;
+    if (repository is! AtomicFirstMedicationConsumptionRepository) {
+      throw StateError(
+        'The Timeline repository does not support atomic first-dose creation.',
+      );
+    }
+    final draft = await addFollowUp.add(
+      subject: subject,
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      occurredAt: actualTakenAt,
+      reminderAt: subject.reminderAt,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: subject.medicationName,
+      medicationAmount: subject.medicationAmount,
+      medicationUnit: subject.medicationUnit,
+      medicationInterval: subject.medicationInterval,
+      medicationScheduleMode: subject.medicationScheduleMode,
+      medicationDailyTimesMinutes: subject.medicationDailyTimesMinutes,
+      scheduledAt: subject.scheduledAt,
+      persist: false,
+    );
+    return repository.createAndRecordFirstMedicationConsumption(
+      item: draft,
+      actualTakenAt: actualTakenAt,
+      finalize: updatedAfterConsumption,
+    );
+  }
+
+  static TimelineItem updatedAfterConsumption(
     TimelineItem currentReminder,
     DateTime takenAt,
   ) {

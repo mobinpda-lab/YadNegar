@@ -361,24 +361,16 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       if (confirmation == null || !mounted) return;
       final actualTakenAt = confirmation.occurredAt ?? widget.clock();
       try {
-        final firstDose = await widget.addFollowUp.add(
+        final firstDose = await widget.recordMedicationConsumption!
+            .recordFirstDose(
+          addFollowUp: widget.addFollowUp,
           subject: subject,
-          type: TimelineItemType.activity,
-          text: 'مصرف کردم',
-          occurredAt: actualTakenAt,
-          reminderAt: subject.reminderAt,
-          reminderKind: TimelineReminderKind.medicationConsumption,
-          medicationName: subject.medicationName,
-          medicationAmount: subject.medicationAmount,
-          medicationUnit: subject.medicationUnit,
-          medicationInterval: subject.medicationInterval,
-          medicationScheduleMode: subject.medicationScheduleMode,
-          medicationDailyTimesMinutes: subject.medicationDailyTimesMinutes,
-          scheduledAt: subject.scheduledAt,
+          actualTakenAt: actualTakenAt,
         );
         await _recordMedicationConsumptionFromHome(
           firstDose,
           actualTakenAt: actualTakenAt,
+          alreadyRecorded: true,
         );
       } catch (_) {
         if (!mounted) return;
@@ -450,6 +442,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   Future<void> _recordMedicationConsumptionFromHome(
     TimelineItem medicationEntry, {
     required DateTime actualTakenAt,
+    bool alreadyRecorded = false,
   }) async {
     final recorder = widget.recordMedicationConsumption;
     if (recorder == null) {
@@ -460,10 +453,12 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     }
     late final TimelineItem updated;
     try {
-      updated = await recorder.call(
-        reminder: medicationEntry,
-        actualTakenAt: actualTakenAt,
-      );
+      updated = alreadyRecorded
+          ? medicationEntry
+          : await recorder.call(
+              reminder: medicationEntry,
+              actualTakenAt: actualTakenAt,
+            );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
