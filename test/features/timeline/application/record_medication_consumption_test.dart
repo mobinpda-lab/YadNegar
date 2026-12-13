@@ -414,4 +414,71 @@ void main() {
     expect(updated.medicationConsumptionHistory, hasLength(1));
   });
 
+
+  test('persists actual consumption when fixed-interval schedule is incomplete', () async {
+    final repository = _MemoryTimelineRepository();
+    final planned = DateTime(2026, 12, 13, 8);
+    final taken = DateTime(2026, 12, 13, 9, 12);
+    final reminder = TimelineItem(
+      id: 'med-incomplete-fixed-schedule',
+      type: TimelineItemType.activity,
+      text: 'داروی نمونه',
+      createdAt: planned,
+      reminderAt: planned,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+      medicationInterval: null,
+      scheduledAt: planned,
+    );
+    repository.item = reminder;
+
+    final updated = await RecordMedicationConsumption(repository)(
+      reminder: reminder,
+      actualTakenAt: taken,
+    );
+
+    expect(updated.actualTakenAt, taken);
+    expect(updated.medicationConsumptionHistory, hasLength(1));
+    expect(updated.medicationConsumptionHistory.single.actualTakenAt, taken);
+    expect(updated.medicationConsumptionHistory.single.scheduledAt, planned);
+    expect(updated.scheduledAt, isNull);
+    expect(updated.reminderAt, isNull);
+    expect(updated.medicationNextDueAt, isNull);
+    expect(repository.item?.medicationConsumptionHistory, hasLength(1));
+  });
+
+  test('persists actual consumption when daily schedule has no configured times', () async {
+    final repository = _MemoryTimelineRepository();
+    final taken = DateTime(2026, 12, 13, 9, 12);
+    final reminder = TimelineItem(
+      id: 'med-incomplete-daily-schedule',
+      type: TimelineItemType.activity,
+      text: 'داروی نمونه',
+      createdAt: taken,
+      reminderAt: null,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+      medicationDailyTimesMinutes: const <int>[],
+      scheduledAt: null,
+    );
+    repository.item = reminder;
+
+    final updated = await RecordMedicationConsumption(repository)(
+      reminder: reminder,
+      actualTakenAt: taken,
+    );
+
+    expect(updated.actualTakenAt, taken);
+    expect(updated.medicationConsumptionHistory, hasLength(1));
+    expect(updated.medicationConsumptionHistory.single.actualTakenAt, taken);
+    expect(updated.medicationConsumptionHistory.single.scheduledAt, isNull);
+    expect(updated.scheduledAt, isNull);
+    expect(updated.reminderAt, isNull);
+    expect(updated.medicationNextDueAt, isNull);
+  });
+
 }
