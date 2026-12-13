@@ -228,3 +228,17 @@ The Owner approved Arvin REV7.1 and its corrective Colorful & Soft Pastel UI dir
 - The current shared theme sets several button minimum sizes to 44dp, below the newly adopted 48dp target; this is an audit/fix item, not silently considered compliant.
 - No dedicated shared YadNegar semantic pastel palette was observed in the inspected theme file. The next implementation slice must first inventory existing local color usages and meanings before introducing tokens.
 - Existing medication timing badge already uses canary yellow for early consumption and must remain the semantic authority for that state.
+
+## 11. Medication status colors — owner clarification and shared tokens (2026-12-13)
+
+The Owner clarified the semantic meaning of medication timing colors. This is a fixed status language, not decorative coloring:
+
+- **Warning / canary yellow:** a dose was consumed earlier than its planned time. Use a soft canary-yellow background, a restrained yellow-gold border, and a dark readable yellow-family foreground/icon in light mode.
+- **Danger / red:** a dose was consumed later than planned or is otherwise explicitly classified as a missed/unsafe schedule deviation. Use a soft red background, subtle red border, and accessible red foreground/icon.
+- **Success / green:** a dose was consumed on time. Use a soft green background, subtle green border, and accessible green foreground/icon.
+- Unknown timing remains neutral; never infer a warning/success/danger state without the required planned timestamp.
+- The green elapsed-time label for a follow-up is a separate elapsed-time convention and must not be changed or conflated with medication adherence status.
+
+All three states must have the same component structure: compact rounded pill, pastel surface, thin semantic border, matching icon and readable label. Light and dark values belong to the existing shared YadNegarSemanticColors ThemeExtension in YadNegarTheme; no local per-widget palette or second design system is permitted. Preserve primary blue #4169A1, Vazirmatn, RTL, the TimeJot-inspired quiet visual hierarchy and the existing medication history layout.
+
+Implementation acceptance: widget tests must assert warning, danger and success label/icon/background mapping; theme tests must assert both light and dark semantic tokens. No changes are authorized to medication classification thresholds, planned/actual/reminder timestamps, scheduling, persistence, history, subject information, or the Simple product.
