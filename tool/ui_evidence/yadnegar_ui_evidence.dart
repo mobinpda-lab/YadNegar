@@ -1328,6 +1328,11 @@ void main() {
           textDirection: TextDirection.rtl,
           child: TimelineToolsHub(
             manageTaxonomy: manageTaxonomy,
+            manageProjects: ManageProjects(
+              projectRepository: _MemoryProjectRepository(const <YadNegarProject>[]),
+              timelineRepository: timelineRepository,
+              idGenerator: () => 'unused-tools-evidence-project',
+            ),
             legacyTimeline: const Scaffold(
               body: Center(child: Text('ابزارهای خط زمانی')),
             ),
