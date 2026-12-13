@@ -274,7 +274,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Home opens first-dose setup instead of recording consumption when no reminder exists', (tester) async {
+  testWidgets('Home opens medication confirmation and automatically records the first dose', (tester) async {
     final now = DateTime(2026, 12, 11, 9);
     final root = TimelineItem(
       id: 'med-root-no-entry',
@@ -317,15 +317,19 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('تنظیم نوبت اول'), findsOneWidget);
+    expect(find.text('مصرف کردم'), findsOneWidget);
+    expect(find.text('تنظیم نوبت اول'), findsNothing);
     await tester.tap(
       find.byKey(const Key('tracked-subject-add-first-follow-up-med-root-no-entry')),
     );
     await tester.pumpAndSettle();
 
     expect(find.byType(BottomSheet), findsOneWidget);
-    expect(find.text('تنظیم نوبت اول دارو'), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-scheduled-at-fields')), findsOneWidget);
+    expect(find.text('ثبت مصرف دارو'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
+    expect(repository.items, hasLength(1));
+
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
     await tester.pumpAndSettle();
 
@@ -333,13 +337,14 @@ void main() {
       (item) => item.parentId == root.id,
     );
     expect(firstDose.id, 'home-first-dose-entry');
-    expect(firstDose.text, 'نوبت مصرف');
+    expect(firstDose.text, 'مصرف کردم');
+    expect(firstDose.actualTakenAt, now);
     expect(firstDose.scheduledAt, now.add(const Duration(hours: 8)));
-    expect(firstDose.reminderAt, isNull);
-    expect(firstDose.actualTakenAt, isNull);
-    expect(firstDose.occurredAt, isNull);
+    expect(firstDose.medicationConsumptionHistory, hasLength(1));
+    expect(firstDose.medicationConsumptionHistory.single.scheduledAt, isNull);
+    expect(firstDose.medicationConsumptionHistory.single.actualTakenAt, now);
     expect(repository.items, hasLength(2));
-    expect(find.text('ثبت مصرف'), findsOneWidget);
+    expect(find.text('تنظیم نوبت اول'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
