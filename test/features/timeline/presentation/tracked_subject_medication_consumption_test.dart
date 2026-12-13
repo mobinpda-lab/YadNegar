@@ -1057,8 +1057,18 @@ void main() {
     await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
     await tester.pumpAndSettle();
     expect(find.text('تنظیم نوبت اول دارو'), findsOneWidget);
-    expect(find.textContaining('۱۴۰۵/۰۹/۲۰ - ۱۷:۰۰'), findsOneWidget);
-    expect(find.textContaining('۱۴۰۵/۰۹/۲۰ - ۱۵:۰۰'), findsOneWidget);
+    expect(
+      tester.widget<Text>(
+        find.byKey(const Key('follow-up-scheduled-at-value')),
+      ).data,
+      '۱۴۰۵/۰۹/۲۰ - ۱۷:۰۰',
+    );
+    expect(
+      tester.widget<Text>(
+        find.byKey(const Key('follow-up-reminder-value')),
+      ).data,
+      '۱۴۰۵/۰۹/۲۰ - ۱۵:۰۰',
+    );
 
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
     await tester.pumpAndSettle();
