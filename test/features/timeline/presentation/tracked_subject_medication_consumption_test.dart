@@ -585,7 +585,11 @@ void main() {
       medicationScheduleMode: MedicationScheduleMode.fixedInterval,
       scheduledAt: scheduledAt,
       actualTakenAt: takenAt,
-      medicationConsumptionHistory: <MedicationConsumptionRecord>[history, secondHistory, onTimeHistory],
+      medicationConsumptionHistory: <MedicationConsumptionRecord>[
+        history,
+        secondHistory,
+        onTimeHistory,
+      ],
     );
     final repository = _MemoryTimelineRepository([subject, medication]);
 
@@ -642,15 +646,23 @@ void main() {
       find.byKey(const Key('tracked-subject-medication-timing-dose-late')),
       findsOneWidget,
     );
-    final lateStatus = tester.widget<Text>(find.byKey(const Key('tracked-subject-medication-timing-dose-late')));
+    final lateStatus = tester.widget<Text>(
+      find.byKey(const Key('tracked-subject-medication-timing-dose-late')),
+    );
     expect(lateStatus.data, startsWith('دیرتر از موعد'));
     expect(lateStatus.style?.color, colors.dangerForeground);
-    final latePill = tester.widget<DecoratedBox>(find.byKey(const Key('tracked-subject-medication-timing-pill-dose-late')));
+    final latePill = tester.widget<DecoratedBox>(
+      find.byKey(const Key('tracked-subject-medication-timing-pill-dose-late')),
+    );
     expect((latePill.decoration as BoxDecoration).color, colors.dangerBackground);
-    final onTimeStatus = tester.widget<Text>(find.byKey(const Key('tracked-subject-medication-timing-dose-on-time')));
+    final onTimeStatus = tester.widget<Text>(
+      find.byKey(const Key('tracked-subject-medication-timing-dose-on-time')),
+    );
     expect(onTimeStatus.data, 'به‌موقع');
     expect(onTimeStatus.style?.color, colors.successForeground);
-    final onTimePill = tester.widget<DecoratedBox>(find.byKey(const Key('tracked-subject-medication-timing-pill-dose-on-time')));
+    final onTimePill = tester.widget<DecoratedBox>(
+      find.byKey(const Key('tracked-subject-medication-timing-pill-dose-on-time')),
+    );
     expect((onTimePill.decoration as BoxDecoration).color, colors.successBackground);
     expect(tester.takeException(), isNull);
   });
