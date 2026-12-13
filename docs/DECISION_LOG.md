@@ -4,6 +4,8 @@ Owner: Mobin
 
 This is the only authoritative decision register. New decisions are appended; do not rewrite history. A newer explicit Owner decision supersedes an older conflicting decision and must mark it SUPERSEDED.
 
+Persian consolidated product map: [docs/MASTER_PRODUCT_DECISIONS_FA.md](MASTER_PRODUCT_DECISIONS_FA.md). The master map summarizes active rules and supersession relationships; this Decision Log remains the final authority for exact wording and history.
+
 | ID | Date | Decision | Status | Rationale / implementation rule |
 |---|---|---|---|---|
 | D-001 | 2026-12-06 | Product First | APPROVED | Deliver a usable YadNegar product; automation is a means, not the goal. |
