@@ -2079,3 +2079,66 @@ HEAD فعلی شاخه `canonical-development` برابر `db10271081210ec3c2eba
 - مانع امضای تولیدی همچنان برقرار است.
 
 **نتیجه بخش 50:** ROOT CAUSE FIX COMMITTED / RUNS ON FIX COMMIT STARTED THEN CANCELLED / RERUN BLOCKED BY GITHUB API / CURRENT HEAD WORKFLOWS NOT YET OBSERVED / NO CI-ANDROID-UI PASS CLAIM / RELEASE NO-GO.
+
+
+---
+
+## 51. اعتبارسنجی exact-HEAD پس از اصلاح Flutter Action — 2026-12-14
+
+**HEAD بررسی‌شده:** `371309f89bd97c63f4340226982b3c1fa091577b`  
+**PR:** #339 → `main`.
+
+### 1) نتایج سه Workflow روی SHA دقیق
+
+- **UI Evidence — Run 49170182893: SUCCESS**
+  - head_sha دقیقاً با SHA این Checkpoint برابر است.
+  - Job `screenshots`: SUCCESS.
+  - Artifact `16698654389`، `yadnegar-ui-evidence`، حجم 802,432 بایت، digest: `sha256:4dd0d091318fa948e6874f7454fc89a3d06220be6ac38ee042250de2179072ec`.
+  - نتیجه: تولید و بارگذاری evidence موفق است؛ این نتیجه به‌تنهایی پذیرش کامل UX یا تست دستگاه فیزیکی نیست.
+
+- **Android Build — Run 49170182887: IN_PROGRESS در آخرین بررسی**
+  - Job `simple-apk`: SUCCESS؛ شامل ساخت debug و release candidate، verification، manifest و upload.
+  - Job `android-build`: SUCCESS؛ شامل Java/Flutter setup، dependency resolution، ساخت Full و Simple Debug APK، verification، ساخت هر دو Release Candidate، verification و upload.
+  - Job `android-smoke-recovery`: IN_PROGRESS؛ مرحله `Run side-by-side install and full-app recovery proof` هنوز اجرا می‌شد. بنابراین Workflow Android به‌صورت کلی هنوز PASS نیست.
+  - Artifactهای Android:
+    - Full + Simple Release Candidates: `16700106789`، digest: `sha256:c9e654e7e7f32ebee8f39a5716500e3d0b19eaac71a5f194c4a6d1925ebafcc3`.
+    - Simple candidate: `16699952235`، digest: `sha256:32802097cd013de13d2d013da37633d07ebe196a664722122586944993754449`.
+    - Debug APKs: `16699344166`، digest: `sha256:fd16ce330187faadec4cb4748524f8ef0e6ac14fdbb18a39ddaac5b079d26b47`.
+  - Artifact release candidates دریافت و بررسی شدند. Manifest:
+    - `source_sha=371309f89bd97c63f4340226982b3c1fa091577b`
+    - `version=0.1.0+1`
+    - Full application ID: `com.mobinpda.lab.yadnegar`
+    - Simple application ID: `com.mobinpda.lab.yadnegar.simple`
+    - Full APK SHA-256: `b4203e1017eaa97ac116763e8e6391bec79459f4364e3a89f3ee656fc1967f25`
+    - Simple APK SHA-256: `f3117e24f43d8c75014f13bd7a2bd2ac563cc667397fd81830d1367fe7f1cb63`
+    - هر دو hash با محتوای APK استخراج‌شده مجدداً محاسبه و برابر manifest بودند.
+    - Manifest صریحاً اعلام می‌کند: `debug-key-release-mode-not-production-signed`؛ پس این‌ها candidate آزمایشی‌اند، نه APK امضاشده تولیدی.
+
+- **CI — Run 49170183019: IN_PROGRESS در آخرین بررسی**
+  - Job `simple-quality`: SUCCESS؛ Analyze و Test نسخه Simple کامل شده‌اند.
+  - Job `quality`: guard افشای credential، Flutter setup، dependency resolution، inventory، OSV scan و Analyze همگی SUCCESS.
+  - مرحله Full `Test` هنوز IN_PROGRESS است؛ upload evidence هنوز pending است.
+  - CI کلی تا پایان تست Full و conclusion نهایی workflow PASS نیست.
+
+### 2) تأیید اصلاح ریشه‌ای Action
+
+- خطای قبلی روی SHA `8c14c324...`، resolve نشدن `subosito/flutter-action@v2` بود.
+- مرجع در چهار workflow به نسخه release مشخص `subosito/flutter-action@v2.23.0` pin شد.
+- در هر دو Workflow CI و Android و همچنین UI Evidence روی SHA فعلی، مراحل setup و اجرای Flutter عبور موفق داشته‌اند؛ خطای resolve قبلی تکرار نشده است.
+- نسخه `v2.23.0` به‌عنوان release رسمی در مخزن action منتشر شده است.
+- در شواهد فعلی، خطای جدیدی در کد یا تست‌ها ثبت نشده؛ بنابراین اصلاح کد دیگری بدون diagnostic انجام نشد.
+
+### 3) محدودیت شواهد
+
+- دریافت لاگ Jobهای در حال اجرا با پاسخ BlobNotFound مواجه شد؛ این پاسخ به معنی شکست Job نیست.
+- Android smoke/recovery و Full CI test هنوز نتیجه نهایی نداشتند.
+- تست فیزیکی دستگاه، امضای تولیدی و مجوز انتشار مستقل باقی می‌مانند.
+
+### 4) Governance
+
+- PR #339 همچنان OPEN / DRAFT / UNMERGED است.
+- `orchestrator:hold` حفظ شده است.
+- هیچ merge، tag، release عمومی یا تغییر مستقیم main انجام نشد.
+- Release همچنان NO-GO است؛ امضای تولیدی مسدود است.
+
+**نتیجه بخش 51 روی SHA 371309f:** UI EVIDENCE PASS / ANDROID BUILD JOBS PASS / ANDROID SMOKE IN PROGRESS / SIMPLE CI PASS / FULL CI TEST IN PROGRESS / APK HASHES VERIFIED / PRODUCTION SIGNING BLOCKED / RELEASE NO-GO.
