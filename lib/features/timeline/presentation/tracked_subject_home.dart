@@ -373,7 +373,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           medicationInterval: subject.medicationInterval,
           medicationScheduleMode: subject.medicationScheduleMode,
           medicationDailyTimesMinutes: subject.medicationDailyTimesMinutes,
-          scheduledAt: null,
+          scheduledAt: subject.scheduledAt,
         );
         await _recordMedicationConsumptionFromHome(
           firstDose,
