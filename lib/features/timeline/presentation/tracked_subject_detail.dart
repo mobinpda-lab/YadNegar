@@ -1223,7 +1223,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         break;
       case MedicationConsumptionTiming.early:
         label = 'زودتر از موعد • ${widget.durationFormatter.format(difference!)}';
-        color = Colors.amber.shade900;
+        color = Colors.yellow.shade900;
         icon = Icons.schedule_rounded;
         break;
       case MedicationConsumptionTiming.onTime:
