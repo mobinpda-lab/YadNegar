@@ -1463,3 +1463,35 @@ Checkpoint rule: refresh GitHub before any subsequent write. This section record
 - در لحظه ثبت این Checkpoint، آزمون‌ها از طریق GitHub Actions هنوز روی HEAD نهایی اجرا/تأیید نشده‌اند؛ PASS یا موفقیت دستگاه واقعی ادعا نمی‌شود.
 - باید CI، Android Build و UI Evidence روی SHA نهایی شاخه بررسی شوند. رنگ سبز در بازه ±۱۰ دقیقه به‌صورت منطق کد پیاده‌سازی شده، اما تأیید workflow و دستگاه همچنان باز است.
 - PR #339 باید OPEN / DRAFT / UNMERGED و release-blocked بماند؛ هیچ merge، tag یا انتشار انجام نشود.
+
+## 39. ادامه بررسی دقیق Workflowها و UI Evidence — 2026-12-13
+
+### وضعیت زنده و SHA مبنای بررسی
+- PR #339 همچنان OPEN / DRAFT / UNMERGED است؛ شاخه `canonical-development` و main base SHA برابر `bc97f20525d56dfadd5bb17914b728c11d3fdc30` است.
+- SHA دقیق candidate منبع/آزمون در این بررسی: `69f07bddb8bfed863dc4ae26f9f13b27135c0309`.
+- این SHA با HEAD پیش از ثبت این بخش تطبیق داده شد. هیچ نتیجه‌ای از SHAهای قدیمی به این candidate منتقل نشده است.
+
+### سه Workflow روی SHA دقیق
+- CI run `49151377103`: IN_PROGRESS. Job مربوط به Simple با SUCCESS تمام شده است. در Full، guard اعتبارنامه، setup Flutter، dependency resolution، inventory وابستگی‌ها، OSV scan و Flutter Analyze همگی SUCCESS؛ مرحله Flutter Test هنگام آخرین خواندن هنوز IN_PROGRESS بود. بنابراین Full CI هنوز PASS نیست.
+- Android Build run `49151377092`: IN_PROGRESS. در هر دو job مربوطه، ساخت Debug APKها موفق شده؛ job اصلی نیز بررسی و آپلود Debug APKها را با SUCCESS گذرانده است. ساخت Full Release Candidate و Simple Release Candidate در حال اجرا/در صف مراحل بعدی بود. Artifact دیباگ `16692510927`، نام `yadnegar-debug-apks`، حجم 150,411,362 بایت و digest `sha256:31968056ffd33a20f7a1b005d82643a53bd0fec429592d25b783cb44c9e6d997` به همین SHA متصل است. این هنوز Android Build نهایی یا Release Candidate تأییدشده نیست.
+- UI Evidence run `49151377091`: SUCCESS؛ job screenshots موفق. Artifact `16692146769`، نام `yadnegar-ui-evidence`، حجم 802,320 بایت، digest `sha256:e064e4ea1bf08661ba6b4d8ec8c283fd22db9af3d8c52e358e67abb96c584383` و به SHA فوق متصل است.
+
+### بازبینی دیداری Artifact
+- ZIP شواهد دانلود و 25 تصویر داخل آن فهرست و تصاویر کلیدی بازبینی شدند.
+- صفحه جزئیات دارو در حالت روشن: اطلاعات دارو، کارت نوبت بعدی، خط زمانی، و کارت‌های جداگانه سوابق مصرف را نشان می‌دهد؛ زمان برنامه‌ریزی‌شده و زمان واقعی از هم تفکیک شده‌اند. وضعیت‌های نمونه زودتر/دیرتر به‌ترتیب زرد و قرمز هستند. تصویر نمونه به‌تنهایی مرز ±۱۰ دقیقه را اثبات نمی‌کند؛ اثبات آن به تست‌های مرزی CI وابسته است.
+- صفحه «ابزارها و تنظیمات» گزینه «مدیریت پروژه‌ها» را در همان هاب نشان می‌دهد؛ گزینه تکراری در این تصویر مشاهده نشد.
+- تصویر Home باریک، فیلتر سمت راست کادر جستجو و نوار ناوبری پایین را نشان می‌دهد. رفتار hide/show هنگام اسکرول و آستانه ضدپرش از تصویر ثابت قابل اثبات نیست و نیازمند آزمون تعاملی/دستگاهی است.
+- تصاویر Light/Dark برای جزئیات دارو، موضوع و ویرایش پیگیری در Artifact موجودند؛ این بازبینی نمونه‌ای است و معادل پذیرش کامل UX، دسترس‌پذیری یا دستگاه واقعی نیست.
+
+### تحلیل خطا و تصمیم اجرایی
+- تا آخرین پاسخ GitHub، هیچ شکست قطعی جدیدی در سه Workflow این SHA مشاهده نشد؛ دو Workflow اصلی هنوز در حال اجرا بودند. بنابراین اصلاح کد بدون diagnostic معتبر انجام نشد و تستی حذف یا تضعیف نشد.
+- تلاش برای دریافت لاگ Jobهای در حال اجرا با پاسخ 404 مربوط به log blob مواجه شد؛ لاگ قابل دریافت نیست تا GitHub آن را منتشر کند/Job خاتمه یابد. این خطای برنامه نیست و نباید به‌عنوان شکست CI گزارش شود.
+- Candidate کد/آزمون ثابت نگه داشته شد تا اجرای جاری روی همان SHA معتبر بماند.
+
+### اقدام بعدی و گیت‌ها
+1. پس از پایان، نتیجه نهایی runهای `49151377103` و `49151377092`، همه Jobها، تست‌های Full، Release Candidateها، manifest/checksum و artifactهای نهایی را دوباره از GitHub بخوان.
+2. اگر شکست رخ داد، لاگ همان Job را دریافت و علت اصلی را روی شاخه توسعه اصلاح کن؛ سپس هر سه Workflow را روی SHA جدید اجرا و از نو ارزیابی کن.
+3. تا وقتی Full CI و Android Build نهایی SUCCESS نشده‌اند، این candidate تأیید نهایی نمی‌شود.
+4. پذیرش فیزیکی اعلان‌ها، لغو/راه‌اندازی مجدد، جریان مصرف دارو و backup/restore، UX/accessibility مالک، Issue #185 امضای تولیدی، Issue #19 Required Checks، DEF-014 و مجوز جداگانه ادغام/انتشار همچنان باز هستند.
+
+**وضعیت:** PRODUCT PARTIAL / RELEASE NO-GO. PR #339 باید OPEN / DRAFT / UNMERGED و release-blocked بماند. هیچ merge، tag، GitHub Release، TEST/BETA publication یا انتشار عمومی مجاز/انجام‌شده نیست.
