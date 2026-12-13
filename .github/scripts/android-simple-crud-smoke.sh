@@ -7,9 +7,9 @@ evidence="build/android-smoke-evidence"
 mkdir -p "$evidence"
 
 dump_ui() {
-  # API 35 emulator can briefly show a system ANR dialog for Quickstep
-  # during launcher transitions. Wait for the launcher to recover; never
-  # dismiss an ANR dialog owned by either YadNegar application.
+  # API 35's system launcher can ANR during transitions under software
+  # rendering. Only dismiss the explicitly identified Quickstep system dialog;
+  # never dismiss an ANR dialog owned by either YadNegar application.
   for attempt in 1 2 3; do
     adb shell uiautomator dump /sdcard/yadnegar-window.xml >/dev/null 2>&1
     adb shell cat /sdcard/yadnegar-window.xml | tr -d '\r' > "$evidence/simple-window.xml"
@@ -20,19 +20,27 @@ dump_ui() {
 import sys, re, xml.etree.ElementTree as ET
 root=ET.parse(sys.argv[1]).getroot()
 for node in root.iter("node"):
-    if node.attrib.get("resource-id") == "android:id/aerr_wait":
+    if node.attrib.get("resource-id") == "android:id/aerr_close":
         nums=list(map(int,re.findall(r"\d+",node.attrib.get("bounds",""))))
         if len(nums)==4:
             print((nums[0]+nums[2])//2, (nums[1]+nums[3])//2)
             raise SystemExit(0)
-raise SystemExit("Quickstep ANR dialog has no Wait control")
+raise SystemExit("Quickstep ANR dialog has no Close app control")
 PY
 )
     adb shell input tap "$x" "$y"
-    sleep 5
+    sleep 2
+    if ! adb shell pidof "$package" >/dev/null 2>&1; then
+      echo "YadNegar Simple process exited while recovering the Android system launcher." >&2
+      exit 1
+    fi
+    if ! adb shell dumpsys activity activities | grep -F 'topResumedActivity=' | grep -Fq "$package"; then
+      adb shell am start -W -n "$package/$activity" >/dev/null
+      sleep 3
+    fi
   done
   if grep -Fq 'Quickstep isn' "$evidence/simple-window.xml"; then
-    echo "Android emulator launcher (Quickstep) remained unresponsive; YadNegar UI smoke cannot proceed." >&2
+    echo "Android emulator launcher (Quickstep) remained unresponsive after dismissing its system ANR; YadNegar UI smoke cannot proceed." >&2
     exit 1
   fi
 }
