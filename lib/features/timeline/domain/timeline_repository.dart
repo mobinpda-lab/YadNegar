@@ -21,7 +21,8 @@ abstract interface class AtomicTimelineItemRepository implements TimelineReposit
 
 /// Optional repository capability for creating and recording a first dose
 /// within one serialized read/modify/write transaction.
-abstract interface class AtomicFirstMedicationConsumptionRepository {
+abstract interface class AtomicFirstMedicationConsumptionRepository
+    implements AtomicTimelineItemRepository {
   Future<TimelineItem> createAndRecordFirstMedicationConsumption({
     required TimelineItem item,
     required DateTime actualTakenAt,
