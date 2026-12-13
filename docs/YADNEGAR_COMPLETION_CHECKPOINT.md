@@ -1568,3 +1568,36 @@ Other independent failures evidenced in the same run:
 - This checkpoint is documentation-only; it does not claim that any corrective code change has been made.
 
 **Status: CI FAIL / UI EVIDENCE PASS / ANDROID BUILD INCOMPLETE / RELEASE NO-GO.**
+
+
+## 42. اصلاح ریشه‌ای ThemeExtension و بازبینی سه Workflow — 2026-12-13
+
+### SHAها و وضعیت شاخه
+- HEAD پیش از اصلاح: `d640652b4264a4cbf1372da38ef93a6b24cf7e5f`.
+- SHA اصلاح کد: `31b0c4dec749179ba07532d170f91e3775a33c11`.
+- PR #339 همچنان OPEN / DRAFT / UNMERGED؛ هیچ merge یا انتشار انجام نشد.
+
+### نتایج قطعی روی SHA قبلی
+- CI run `49154153053`: FAILURE؛ Simple Quality موفق، Full Quality ناموفق در Flutter Test؛ Analyze و dependency/security مراحل موفق.
+- Android Build run `49154153006`: SUCCESS؛ هر دو APK دیباگ و Release Candidate ساخته و بررسی شدند؛ Android smoke/recovery، release-readiness، release-draft و release-approval jobs نیز SUCCESS.
+- UI Evidence run `49154153013`: SUCCESS؛ artifact `16691839759`، حجم 802,319 بایت، digest `sha256:65556ec628bbdcd9ecec82e42e89d82f92b85de1ee945b4cba408a3d288692f0`.
+- Android artifacts روی همین SHA: Debug APKs `16693775396`; Release Candidates `16693895169`; Simple candidate `16693207480`; smoke evidence `16693418087`; smoke result `16693991045`; release readiness `16693388761`; release draft `16693187575`; release approval `16693821829`.
+- اجرای قدیمی روی SHA `7b2326952bc1c35876516ad54bb025d5ef29a719` در زمان بررسی بعدی CANCELLED شد؛ نتیجه‌هایش به SHA جدید منتقل نمی‌شوند.
+
+### تشخیص ریشه‌ای CI
+- دریافت لاگ Job کامل، 15 تست ناموفق را نشان داد. 12 تست در مسیر مصرف دارو/خانه به خطای مشترک `MedicationConsumptionTimingBadge` مربوط بودند: خط 22 از ThemeExtension با null assertion استفاده می‌کرد، در حالی که تست‌ها MaterialApp ساده و بدون `YadNegarSemanticColors` داشتند.
+- یک تست جزئی ثبت زمان مصرف نیز به‌دلیل همان exception شکست خورده بود؛ خطای نمایش اختلاف مصرف، پیامد همان exception بود.
+- اصلاح کد در SHA `31b0c4d...`: در صورت وجود Extension، همان palette حفظ می‌شود؛ در نبود آن، پالت رسمی روشن/تاریک `YadNegarSemanticColors.light/dark` براساس brightness استفاده می‌شود. هیچ رنگ یا قاعده زمانی محصول تغییر نکرده است.
+- دو شکست مستقل باقی‌مانده: تست drag نوار پایین از مرکز ListView در نقطه‌ای شروع می‌کند که یک BottomSheet باز آن را می‌پوشاند؛ و تست دسترسی مدیریت پروژه از More Tools Hub به timeout ده‌دقیقه‌ای می‌رسد. این دو علت هنوز اصلاح نشده‌اند؛ timeout افزایش نیافته و assertionها حذف یا تضعیف نشده‌اند.
+
+### Workflowهای اصلاحیه
+- برای SHA اصلاح کد `31b0c4dec749179ba07532d170f91e3775a33c11` سه run جدید ثبت شد: CI `49160076403`، Android Build `49160076361` و UI Evidence `49160076301`.
+- در آخرین خواندن زنده، هر سه run هنوز IN_PROGRESS بودند؛ بنابراین هیچ PASS/FAIL نهایی برای SHA اصلاحیه ادعا نمی‌شود.
+- به‌روزرسانی این Checkpoint یک commit مستنداتی جدید می‌سازد و runهای SHA قبلی را معیار تأیید HEAD جدید نمی‌کند؛ پس سه Workflow باید روی HEAD مستنداتی جدید نیز مجدداً بررسی شوند.
+
+### گیت‌های محصول و حاکمیت
+- الزام طراحی سراسری، شامل فرم ثبت دارو و فرم ثبت پیگیری، در Issue #1401 ثبت شده و باید در شواهد UI و بازبینی همه صفحات لحاظ شود.
+- PR #339 باید OPEN / DRAFT / UNMERGED بماند. هیچ merge، tag، GitHub Release، TEST/BETA publication، انتشار عمومی یا تغییر مستقیم main انجام نشد.
+- Required Checks (#19)، امضای تولیدی (#185)، پذیرش مالک/دستگاه، بررسی کامل UI/Accessibility و DEF-014 همچنان گیت‌های مستقل هستند.
+
+**وضعیت ثبت‌شده:** UI EVIDENCE PASS / ANDROID BUILD PASS روی SHA `d640652...`; CI FAIL روی همان SHA؛ اصلاح ThemeExtension در `31b0c4d...` ثبت شده اما Workflowهای آن هنگام ثبت این Checkpoint هنوز در حال اجرا بودند. RELEASE NO-GO.
