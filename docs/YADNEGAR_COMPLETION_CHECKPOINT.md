@@ -2142,3 +2142,72 @@ HEAD فعلی شاخه `canonical-development` برابر `db10271081210ec3c2eba
 - Release همچنان NO-GO است؛ امضای تولیدی مسدود است.
 
 **نتیجه بخش 51 روی SHA 371309f:** UI EVIDENCE PASS / ANDROID BUILD JOBS PASS / ANDROID SMOKE IN PROGRESS / SIMPLE CI PASS / FULL CI TEST IN PROGRESS / APK HASHES VERIFIED / PRODUCTION SIGNING BLOCKED / RELEASE NO-GO.
+
+
+---
+
+## 52. بررسی تازه سه Workflow روی SHA دقیق و شواهد Android/Release Gate — 2026-12-14
+
+**SHA مبنای این بررسی:** `a42cb1c3f58027940f2506a69fafd5a0e39969cc`  
+**PR:** #339 → `main`.
+
+### 1) نتیجه Workflowها روی SHA دقیق
+
+- **UI Evidence — Run 49171257660: SUCCESS**
+  - `head_sha` دقیقاً برابر SHA مبنا.
+  - Job `screenshots`: SUCCESS.
+  - Artifact `16699759482`، `yadnegar-ui-evidence`، حجم 802,369 بایت، digest: `sha256:4b7cfb58a48597f4d5621d9c807a134be41ea4497b14f3e7abb9d6c1a4974556`.
+
+- **Android Build — Run 49171257629: SUCCESS**
+  - `head_sha` دقیقاً برابر SHA مبنا.
+  - تمام شش Job موفق شدند:
+    - `android-build`
+    - `simple-apk`
+    - `android-smoke-recovery`
+    - `release-readiness`
+    - `release-draft`
+    - `release-approval`
+  - Artifactها:
+    - Smoke/Recovery evidence `16701015015`, digest `sha256:5857d55abc06a7192b3ee69260fb5fa17951c1249220f5d2fa6bc991af3ca238`.
+    - Full + Simple Release Candidates `16700865353`, digest `sha256:64205620035f8201b138684c333ac2f9af77b119e2514f0da1895e5497389e9a`.
+    - Debug APKs `16700765691`, digest `sha256:ea11fcb9a8b988e9f53d60a77baabafee7f139e1493f2cbd05e48b11bf3cef24`.
+    - Release readiness `16700556489`.
+    - Release approval `16700378102`.
+    - Simple candidate `16700391418`.
+    - Smoke result `16700042867`.
+  - Manifest readiness با `source_sha=a42cb1c3f58027940f2506a69fafd5a0e39969cc` تأیید می‌کند: candidate verified، side-by-side install verified، simple data isolation verified و smoke recovery verified.
+  - Full APK SHA-256: `16797e07e29192218e5aa2a19e5b0964c9a694ebb3c0f2ec3886082f03db32b5`.
+  - Simple APK SHA-256: `d2a57993ce20d7085485cc8b674bf79e83588e029bb671a371833319587a98a5`.
+  - مانع انتشار تولیدی صریح است: `debug-key-release-mode-not-production-signed`. Approval artifact می‌گوید `approval_state=blocked-production-signing` و `mutation_performed=none`. هیچ tag یا Release منتشر نشده است.
+
+- **CI — Run 49171257691: IN_PROGRESS هنگام ثبت این بخش**
+  - `head_sha` دقیقاً برابر SHA مبنا.
+  - `simple-quality`: SUCCESS.
+  - `quality`: در مرحله Full `Test` همچنان IN_PROGRESS.
+  - سایر check-runs شامل UI، Android و gateهای Release موفق‌اند؛ اما CI کلی هنوز نتیجه نهایی ندارد.
+  - دریافت log مرحله در حال اجرا با BlobNotFound مواجه شد؛ این خطا به‌تنهایی نشانه شکست تست نیست.
+
+### 2) شواهد Smoke/Recovery
+
+محتوای Artifact مربوطه بازبینی شد. نتیجه ثبت‌شده:
+- startup و recovery: passed
+- storage marker preserved
+- staging cleanup: passed
+- نصب و اجرای Simple: passed
+- data isolation: passed
+- ایجاد/مشاهده آیتم، relaunch فرایند، ماندگاری داده، rename و delete در Simple UI: passed
+
+این شواهد مربوط به Emulator/CI است و جایگزین آزمون روی گوشی فیزیکی نیست.
+
+### 3) نتیجه اصلاح ریشه‌ای
+
+مرجع Flutter Action قبلاً از `@v2` به `@v2.23.0` pin شده بود. سه Workflow روی این SHA از Setup عبور کرده‌اند و Android و UI Evidence کامل شده‌اند؛ خطای resolve قبلی تکرار نشده است. در این اجراها failure تشخیصی تازه‌ای مشاهده نشد، پس تغییر حدسی دیگری در کد یا تست‌ها اعمال نشد.
+
+### 4) Release و Governance
+
+- Android workflow و gateهای readiness/draft/approval موفق‌اند؛ اما موفقیت gate به معنی مجوز انتشار نیست.
+- امضای تولیدی مسدود است؛ release status برابر `candidate-ready-production-release-blocked`.
+- PR #339 باید OPEN / DRAFT / UNMERGED بماند و `orchestrator:hold` حفظ شود.
+- هیچ merge، tag، Release عمومی یا mutation انتشار انجام نشد.
+
+**نتیجه بخش 52 روی SHA a42cb1c:** UI EVIDENCE PASS / ANDROID BUILD + SMOKE/RECOVERY PASS / SIMPLE CI PASS / FULL CI TEST IN PROGRESS (NOT PASS YET) / RELEASE CANDIDATES VERIFIED / PRODUCTION SIGNING BLOCKED / RELEASE NO-GO.
