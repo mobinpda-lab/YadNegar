@@ -13,11 +13,11 @@ import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
 import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
-import 'package:yadnegar/features/timeline/domain/medication_consumption_timing.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
 import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/follow_up_editor_sheet.dart';
+import 'package:yadnegar/features/timeline/presentation/medication_consumption_timing_badge.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_edit_screen.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_pdf_actions.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_pdf_scope.dart';
@@ -1194,95 +1194,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     );
   }
 
-  Widget _buildMedicationTimingStatus(MedicationConsumptionRecord record) {
-    final timing = classifyMedicationConsumptionTiming(
-      scheduledAt: record.scheduledAt,
-      actualTakenAt: record.actualTakenAt,
-    );
-    final difference = record.scheduledAt == null
-        ? null
-        : medicationConsumptionTimingDifference(
-            scheduledAt: record.scheduledAt!,
-            actualTakenAt: record.actualTakenAt,
-          );
-
-    late final String label;
-    late final Color iconColor;
-    late final Color labelColor;
-    late final Color? backgroundColor;
-    late final Color? borderColor;
-    late final IconData icon;
-    switch (timing) {
-      case MedicationConsumptionTiming.unknown:
-        label = 'وضعیت زمان‌بندی نامشخص';
-        iconColor = Theme.of(context).colorScheme.onSurfaceVariant;
-        labelColor = Theme.of(context).colorScheme.onSurfaceVariant;
-        backgroundColor = null;
-        borderColor = null;
-        icon = Icons.help_outline_rounded;
-        break;
-      case MedicationConsumptionTiming.early:
-        label = 'زودتر از موعد • ${widget.durationFormatter.format(difference!)}';
-        iconColor = const Color(0xFFFFEB3B);
-        labelColor = const Color(0xFF3E3500);
-        backgroundColor = const Color(0xFFFFF9C4);
-        borderColor = const Color(0xFFFFEB3B);
-        icon = Icons.schedule_rounded;
-        break;
-      case MedicationConsumptionTiming.onTime:
-        label = 'به‌موقع';
-        iconColor = Colors.green.shade700;
-        labelColor = Colors.green.shade700;
-        backgroundColor = null;
-        borderColor = null;
-        icon = Icons.check_circle_outline_rounded;
-        break;
-      case MedicationConsumptionTiming.late:
-        label = 'دیرتر از موعد • ${widget.durationFormatter.format(difference!)}';
-        iconColor = Colors.red.shade700;
-        labelColor = Colors.red.shade700;
-        backgroundColor = null;
-        borderColor = null;
-        icon = Icons.error_outline_rounded;
-        break;
-    }
-
-    return Semantics(
-      label: label,
-      child: Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: DecoratedBox(
-          key: Key('tracked-subject-medication-timing-pill-${record.id}'),
-          decoration: BoxDecoration(
-            color: backgroundColor,
-            border: borderColor == null ? null : Border.all(color: borderColor),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 16, color: iconColor, semanticLabel: ''),
-                const SizedBox(width: 5),
-                Flexible(
-                  child: Text(
-                    label,
-                    key: Key('tracked-subject-medication-timing-${record.id}'),
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: labelColor,
-                          fontWeight: FontWeight.w700,
-                        ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   bool _isMissedMedicationDose(TimelineItem followUp) {
     if (_subject.rootSubjectType != TrackedSubjectType.medicationReminder ||
         !followUp.isMedicationConsumptionReminder ||
@@ -1464,7 +1375,12 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                           ),
                                     ),
                                     const SizedBox(height: 6),
-                                    _buildMedicationTimingStatus(record),
+                                    MedicationConsumptionTimingBadge(
+                                      recordId: record.id,
+                                      scheduledAt: record.scheduledAt,
+                                      actualTakenAt: record.actualTakenAt,
+                                      durationFormatter: widget.durationFormatter,
+                                    ),
                                   ],
                                 ),
                               ),
