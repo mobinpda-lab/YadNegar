@@ -1601,3 +1601,67 @@ Other independent failures evidenced in the same run:
 - Required Checks (#19)، امضای تولیدی (#185)، پذیرش مالک/دستگاه، بررسی کامل UI/Accessibility و DEF-014 همچنان گیت‌های مستقل هستند.
 
 **وضعیت ثبت‌شده:** UI EVIDENCE PASS / ANDROID BUILD PASS روی SHA `d640652...`; CI FAIL روی همان SHA؛ اصلاح ThemeExtension در `31b0c4d...` ثبت شده اما Workflowهای آن هنگام ثبت این Checkpoint هنوز در حال اجرا بودند. RELEASE NO-GO.
+
+
+---
+
+## 43. ادامه پس از Checkpoint 42 — بررسی exact-head و اصلاح سه علت شکست CI
+
+**زمان بررسی:** 2026-12-14 (زمان محلی کاربر)  
+**PR رسمی:** #339 → `main` — OPEN / DRAFT / UNMERGED  
+**SHA مبنای تشخیص:** `8bb42fddfa61fd19791fd148bd71e810919ce6d2`  
+**SHA نهایی اصلاحات کد/آزمون این نوبت:** `ddac6487195e97d0fb1b92ca18cf56f540edb00f`
+
+### 1) نتایج زنده روی SHA مبنا
+
+- CI run `49160200885`: **FAILURE**؛ job مربوط به Full Quality شکست خورد؛ Simple Quality موفق بود. گزارش تست: 412 موفق و 3 ناموفق.
+- UI Evidence run `49160200883`: **SUCCESS**؛ artifact `16695940882`، حجم 802,491 بایت، digest برابر `sha256:7c1c1eb8bc670fb9e8ae70b326f0b9bb65db4529842829b82068d2763b484252`.
+- Android Build run `49160200915`: **SUCCESS**؛ هر شش job شامل Simple APK، Android Build، smoke/recovery، release readiness، release draft و release approval موفق شدند.
+- Artifactهای Android همان run:
+  - Debug APKs: `16696011157`
+  - Release candidates: `16696090868`
+  - Smoke result: `16696012286`
+  - Release readiness: `16695992966`
+  - Release approval: `16695943266`
+  - Android smoke/recovery evidence: `16695927351`
+  - Simple APK candidate: `16696360101`
+- این موفقیت‌ها فقط به SHA مبنا مربوط‌اند؛ به SHA اصلاحی منتقل نمی‌شوند. candidateهای debug-key امضاشده، امضای تولیدی نیستند.
+
+### 2) سه علت شکست CI و اصلاحات ثبت‌شده
+
+**الف) Overflow در کارت دارو**
+- تست: `tracked_subject_home_swipe_follow_up_test.dart`، تست ثبت مصرف از Home.
+- diagnostic دقیق: `A RenderFlex overflowed by 63 pixels on the right`.
+- علت: Row شامل برچسب «مصرف واقعی»، تاریخ و کپسول ساعت در عرض واقعی کارت جا نمی‌شد.
+- اصلاح در `lib/features/timeline/presentation/tracked_subject_home.dart`: تبدیل ردیف به Wrap؛ گروه تاریخ و کپسول ساعت در یک Row داخلی نگه داشته شد تا تاریخ/ساعت از هم جدا نشوند و برچسب در عرض کم به خط بعد منتقل شود.
+- commit: `a893dd902949c069210abc5cb03836833ade8ed2`.
+
+**ب) آزمون مخفی‌شدن نوار پایین**
+- تست: `tracked_subject_reference_home_test.dart`.
+- diagnostic: نقطه drag محاسبه‌شده از مرکز ListView در hit-test روی همان ListView قرار نمی‌گرفت؛ بنابراین gesture به اسکرول نمی‌رسید و ارتفاع نوار 80 باقی می‌ماند.
+- اصلاح آزمون: شروع gesture از کارت موضوع قابل مشاهده با کلید `tracked-subject-scroll-subject-0`؛ انتظار رفتاری 80→0→80 و آستانه ضدپرش تغییر نکرد.
+- commit: `b2da4d9f7e76910fc2ad8a05a2f8e7e3a1f94d22`.
+
+**ج) Timeout مسیر مدیریت پروژه از More Tools**
+- تست: `project_management_sheet_test.dart`.
+- diagnostic: تست در انتظار `pumpAndSettle` پس از بازشدن مسیر modal متوقف ماند و پس از 10 دقیقه Timeout شد؛ تست‌های مستقیم ایجاد/ویرایش/حذف پروژه در همان Job موفق بودند.
+- اصلاح آزمون: پس از tap، یک pump و سپس پیشروی محدود 350ms برای transition محدود modal؛ انتظار بی‌پایان برای سکون تمام tickerهای descendant حذف شد. timeout کلی افزایش نیافت و assertion دسترسی به فهرست پروژه حفظ شد.
+- commit: `ddac6487195e97d0fb1b92ca18cf56f540edb00f`.
+
+### 3) وضعیت اعتبارسنجی اصلاحات
+
+- HEAD شاخه و PR #339 پس از سه commit بالا: `ddac6487195e97d0fb1b92ca18cf56f540edb00f`.
+- در زمان ثبت این بخش، برای این SHA هیچ run قابل بازیابی از endpoint اجراهای exact-commit دیده نشد؛ بنابراین **هیچ PASS یا رفع قطعی شکست CI ادعا نمی‌شود**.
+- سه اصلاح کد/آزمون روی شاخه canonical ثبت شده‌اند، اما هنوز باید با اجرای واقعی Flutter Test و هر سه Workflow روی SHA اصلاحی تأیید شوند.
+- به‌روزرسانی مستندات Checkpoint پس از این بخش یک SHA مستنداتی جدید ایجاد می‌کند؛ برای تأیید محصول، SHA کد/آزمون بالا را جدا از SHA مستندات ردیابی کن.
+
+### 4) حاکمیت و گیت‌های باز
+
+- PR #339 باید OPEN / DRAFT / UNMERGED و دارای `orchestrator:hold` باقی بماند.
+- هیچ merge، tag، GitHub Release، TEST/BETA publication، انتشار عمومی یا تغییر مستقیم main انجام نشده است.
+- پذیرش گوشی واقعی، اعلان/لغو/restart، Backup/Restore، بازبینی کامل UX و accessibility، Issue #19 (Required Checks)، Issue #185 (production signing)، DEF-014 و تأیید مستقل مالک همچنان باز هستند.
+- نسخه Simple خارج از محدوده تغییر رفتاری این مأموریت Full باقی می‌ماند.
+
+**وضعیت این Checkpoint:** CI روی SHA مبنا FAIL؛ UI Evidence و Android Build روی همان SHA SUCCESS؛ اصلاحات کد/آزمون روی SHA جدید ثبت شده‌اند، اما exact-head validation هنوز در انتظار است. **PRODUCT PARTIAL / RELEASE NO-GO.**
+
+**گام بعدی الزامی:** اجرای CI، UI Evidence و Android Build روی SHA `ddac6487195e97d0fb1b92ca18cf56f540edb00f`؛ بررسی تمام Jobها و artifactها؛ اگر شکست باقی بود، اصلاح علت ریشه‌ای و تکرار اعتبارسنجی روی SHA جدید.
