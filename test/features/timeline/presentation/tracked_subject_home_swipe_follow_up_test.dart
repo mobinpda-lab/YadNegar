@@ -274,7 +274,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Home medication action fails closed without an active medication reminder', (tester) async {
+  testWidgets('Home opens first-dose setup instead of recording consumption when no reminder exists', (tester) async {
     final now = DateTime(2026, 12, 11, 9);
     final root = TimelineItem(
       id: 'med-root-no-entry',
@@ -306,7 +306,7 @@ void main() {
             addFollowUp: AddTimelineFollowUp(
               repository: repository,
               clock: () => now,
-              idGenerator: () => 'must-not-be-created',
+              idGenerator: () => 'home-first-dose-entry',
             ),
             editTimelineItem: EditTimelineItem(repository: repository),
             recordMedicationConsumption: RecordMedicationConsumption(repository),
@@ -317,21 +317,32 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.text('تنظیم نوبت اول'), findsOneWidget);
     await tester.tap(
       find.byKey(const Key('tracked-subject-add-first-follow-up-med-root-no-entry')),
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(BottomSheet), findsNothing);
-    expect(
-      find.text('برای ثبت مصرف، ابتدا نوبت دارو را در ویرایش موضوع تنظیم کنید؛ اطلاعات تغییری نکرد.'),
-      findsOneWidget,
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.text('تنظیم نوبت اول دارو'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-scheduled-at-fields')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
+    await tester.pumpAndSettle();
+
+    final firstDose = repository.items.singleWhere(
+      (item) => item.parentId == root.id,
     );
-    expect(repository.items, hasLength(1));
-    expect(await repository.findById('must-not-be-created'), isNull);
-    expect((await repository.findById(root.id))?.actualTakenAt, isNull);
+    expect(firstDose.id, 'home-first-dose-entry');
+    expect(firstDose.text, 'نوبت مصرف');
+    expect(firstDose.scheduledAt, now.add(const Duration(hours: 8)));
+    expect(firstDose.reminderAt, isNull);
+    expect(firstDose.actualTakenAt, isNull);
+    expect(firstDose.occurredAt, isNull);
+    expect(repository.items, hasLength(2));
+    expect(find.text('ثبت مصرف'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
 
 }
 
