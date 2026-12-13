@@ -1132,8 +1132,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   }
 
   Widget _buildSubjectCard(TimelineItem subject) {
-    final isMedicationSubject =
-        subject.rootSubjectType == TrackedSubjectType.medicationReminder;
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Dismissible(
@@ -1158,8 +1156,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
   Widget _buildFollowUpSwipeBackground(
     Alignment alignment,
-    TrackedSubjectType subjectType, {
-  }) {
+    TrackedSubjectType subjectType,
+  ) {
     final label = switch (subjectType) {
       TrackedSubjectType.followUp => 'افزودن پیگیری',
       TrackedSubjectType.medicationReminder => 'مصرف کردم',
