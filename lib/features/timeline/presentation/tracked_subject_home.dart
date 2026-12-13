@@ -1252,22 +1252,29 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       key: Key('tracked-subject-medication-planned-${subject.id}'),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 4,
+                    runSpacing: 2,
                     children: [
                       if (isMedicationSubject)
                         Text(
-                          'مصرف واقعی: ',
+                          'مصرف واقعی:',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
-                      Text(
-                        widget.dateTimeFormatter.formatDate(latestAt!),
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                      const SizedBox(width: 4),
-                      _FullTimeCapsule(
-                        time: widget.dateTimeFormatter.formatTime(latestAt),
-                        onTap: () => _addFollowUpFromHome(subject),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            widget.dateTimeFormatter.formatDate(latestAt!),
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                          const SizedBox(width: 4),
+                          _FullTimeCapsule(
+                            time: widget.dateTimeFormatter.formatTime(latestAt),
+                            onTap: () => _addFollowUpFromHome(subject),
+                          ),
+                        ],
                       ),
                     ],
                   ),
