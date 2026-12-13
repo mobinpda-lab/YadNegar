@@ -326,8 +326,50 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         );
         return;
       }
-      // No dose entry exists yet. Continue into the dedicated schedule editor.
-      // This path creates a planned dose; it never records actual consumption.
+      if (widget.recordMedicationConsumption == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('ثبت مصرف دارو در دسترس نیست؛ اطلاعات تغییری نکرد.')),
+        );
+        return;
+      }
+      final confirmation = await showFollowUpEditorSheet(
+        context,
+        subject: _subject,
+        addFollowUp: widget.addFollowUp,
+        editTimelineItem: widget.editTimelineItem,
+        medicationConsumptionConfirmation: true,
+        clock: widget.clock,
+        dateTimeFormatter: widget.dateTimeFormatter,
+      );
+      if (confirmation == null || !mounted) return;
+      final actualTakenAt = confirmation.occurredAt ?? widget.clock();
+      try {
+        final firstDose = await widget.addFollowUp.add(
+          subject: _subject,
+          type: TimelineItemType.activity,
+          text: 'مصرف کردم',
+          occurredAt: actualTakenAt,
+          reminderAt: _subject.reminderAt,
+          reminderKind: TimelineReminderKind.medicationConsumption,
+          medicationName: _subject.medicationName,
+          medicationAmount: _subject.medicationAmount,
+          medicationUnit: _subject.medicationUnit,
+          medicationInterval: _subject.medicationInterval,
+          medicationScheduleMode: _subject.medicationScheduleMode,
+          medicationDailyTimesMinutes: _subject.medicationDailyTimesMinutes,
+          scheduledAt: null,
+        );
+        await _recordMedicationConsumption(
+          firstDose,
+          actualTakenAt: actualTakenAt,
+        );
+      } catch (_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('ثبت اولین مصرف دارو انجام نشد. اطلاعات قبلی حفظ شد.')),
+        );
+      }
+      return;
     }
 
     final isMedicationEntry = isMedicationSubject;
@@ -872,9 +914,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final activeMedicationReminder = medicationReminderEntries.length == 1
         ? medicationReminderEntries.single
         : null;
-    final needsInitialMedicationSetup =
-        rootType == TrackedSubjectType.medicationReminder &&
-            medicationReminderEntries.isEmpty;
     final reminderAt = rootType == TrackedSubjectType.medicationReminder
         ? medicationReminderEntries.isEmpty
             ? _subject.reminderAt
@@ -1140,9 +1179,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         child: FloatingActionButton.extended(
           key: const Key('tracked-subject-add-follow-up'),
           tooltip: rootType == TrackedSubjectType.medicationReminder
-              ? needsInitialMedicationSetup
-                  ? 'تنظیم نوبت اول دارو'
-                  : 'ثبت مصرف دارو'
+              ? 'مصرف کردم'
               : 'ثبت پیگیری',
           onPressed: _recordingMedicationIds.isNotEmpty ? null : _addFollowUp,
           icon: Icon(
@@ -1154,9 +1191,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             _recordingMedicationIds.isNotEmpty
                 ? 'در حال ثبت...'
                 : rootType == TrackedSubjectType.medicationReminder
-                    ? needsInitialMedicationSetup
-                        ? 'تنظیم نوبت اول'
-                        : 'مصرف کردم'
+                    ? 'مصرف کردم'
                     : 'افزودن پیگیری',
           ),
         ),
