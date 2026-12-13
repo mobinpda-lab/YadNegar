@@ -63,6 +63,7 @@ jobs:
         with:
           ref: ${{ steps.guard.outputs.sha }}
 
+      # Pin to a concrete release tag; the floating v2 ref failed runner resolution.
       - name: Set up Flutter
         if: steps.guard.outputs.ready == 'true'
         uses: subosito/flutter-action@v2.23.0
