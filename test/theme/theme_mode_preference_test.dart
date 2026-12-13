@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/features/timeline/application/manage_projects.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_tools_hub.dart';
@@ -99,6 +100,11 @@ void main() {
         MaterialApp(
           home: TimelineToolsHub(
             manageTaxonomy: manageTaxonomy,
+            manageProjects: ManageProjects(
+              projectRepository: repository,
+              timelineRepository: repository,
+              idGenerator: () => 'unused-project',
+            ),
             legacyTimeline: const Scaffold(body: Text('ابزار خط زمانی')),
             themePreference: preference,
           ),
