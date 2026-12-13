@@ -2284,3 +2284,57 @@ HEAD فعلی شاخه `canonical-development` برابر `db10271081210ec3c2eba
 - هیچ merge، tag، Release عمومی یا mutation انتشار انجام نشد.
 
 **نتیجه بخش 53 روی SHA 15183c097:** UI EVIDENCE PASS / ANDROID BUILD + SMOKE/RECOVERY + RELEASE GATES PASS / SIMPLE CI PASS / FULL CI TEST IN PROGRESS / APK HASHES VERIFIED / PRODUCTION SIGNING BLOCKED / RELEASE NO-GO.
+
+
+---
+
+## 54. پیگیری مجدد Workflowها روی SHA ثبت‌شده در Checkpoint 53 — 2026-12-14
+
+**SHA دقیق بررسی‌شده:** `b8aaccb855432065fea3ac44cfde469cff64c84d`.
+
+### 1) UI Evidence
+
+- Run `49175629486`: **SUCCESS**.
+- `head_sha` دقیقاً برابر SHA بررسی‌شده است.
+- Job `screenshots`: SUCCESS.
+- نتیجه قبلی UI Evidence روی این SHA تأیید شد.
+
+### 2) Android Build
+
+- Run `49175629467`: **SUCCESS**.
+- `head_sha` دقیقاً برابر SHA بررسی‌شده است.
+- تمام Jobها موفق:
+  - `android-build`
+  - `simple-apk`
+  - `android-smoke-recovery`
+  - `release-readiness`
+  - `release-draft`
+  - `release-approval`
+- Android build، smoke/recovery و gateهای readiness/draft/approval روی همین SHA موفق‌اند.
+
+### 3) CI
+
+- Run `49175629473`: در آخرین بررسی **IN_PROGRESS**؛ conclusion نهایی ندارد.
+- `head_sha` دقیقاً برابر SHA بررسی‌شده است.
+- Job `simple-quality`: SUCCESS؛ شامل Analyze و Test نسخه Simple.
+- Job `quality`: IN_PROGRESS در مرحله Full `Test`.
+- Credential leakage guard، Flutter setup، dependency resolution، inventory، OSV scan و Analyze: SUCCESS.
+- هیچ step با conclusion برابر failure مشاهده نشد.
+- دریافت log مرحله در حال اجرا با BlobNotFound پاسخ داده شد؛ این پاسخ، evidence شکست تست نیست.
+- دو artifact با نام `yadnegar-quality-evidence` وجود دارند؛ وجود artifact به‌تنهایی نتیجه نهایی تست Full را ثابت نمی‌کند.
+
+### 4) ریشه‌یابی و تصمیم اصلاح
+
+- خطای قبلی Flutter Action پیش‌تر با pin کردن `subosito/flutter-action@v2.23.0` اصلاح شده است.
+- در اجرای فعلی هر سه Workflow روی SHA دقیق از Setup عبور کرده‌اند.
+- UI و Android کامل و موفق‌اند؛ در CI فقط Full Test هنوز در حال اجرا گزارش شده است.
+- failure تشخیصی تازه‌ای مشاهده نشد؛ بنابراین اصلاح کد یا تست بدون علت مستند انجام نشد و هیچ تستی skip/حذف نشد.
+
+### 5) Governance
+
+- PR #339: OPEN / DRAFT / UNMERGED.
+- برچسب `orchestrator:hold` حفظ شده است.
+- merge، tag، Release عمومی یا mutation انتشار انجام نشد.
+- امضای تولیدی همچنان مانع انتشار است.
+
+**نتیجه بخش 54 روی SHA b8aaccb:** UI EVIDENCE PASS / ANDROID BUILD + SMOKE/RECOVERY + RELEASE GATES PASS / SIMPLE CI PASS / FULL CI TEST IN PROGRESS (NOT PASS) / NO NEW ACTIONABLE FAILURE / RELEASE NO-GO.
