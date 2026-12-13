@@ -17,7 +17,6 @@ import 'package:yadnegar/features/timeline/application/timeline_reminder_schedul
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
 import 'package:yadnegar/features/timeline/presentation/follow_up_editor_sheet.dart';
-import 'package:yadnegar/features/timeline/presentation/project_management_sheet.dart';
 import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_backup_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
@@ -584,20 +583,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('بازیابی پشتیبان رمزگذاری‌شده انجام نشد.')),
       );
-    }
-  }
-
-  Future<void> _openProjects() async {
-    final scope = ProjectScope.maybeOf(context);
-    if (scope == null) {
-      return;
-    }
-    await ProjectManagementSheet.open(
-      context,
-      manageProjects: scope.manageProjects,
-    );
-    if (mounted) {
-      await _reloadProjects();
     }
   }
 
