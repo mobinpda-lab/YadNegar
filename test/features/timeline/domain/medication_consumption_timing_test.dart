@@ -14,6 +14,46 @@ void main() {
     );
   });
 
+  test('keeps exactly ten minutes early green/on time', () {
+    expect(
+      classifyMedicationConsumptionTiming(
+        scheduledAt: scheduled,
+        actualTakenAt: scheduled.subtract(const Duration(minutes: 10)),
+      ),
+      MedicationConsumptionTiming.onTime,
+    );
+  });
+
+  test('keeps exactly ten minutes late green/on time', () {
+    expect(
+      classifyMedicationConsumptionTiming(
+        scheduledAt: scheduled,
+        actualTakenAt: scheduled.add(const Duration(minutes: 10)),
+      ),
+      MedicationConsumptionTiming.onTime,
+    );
+  });
+
+  test('classifies more than ten minutes early as warning', () {
+    expect(
+      classifyMedicationConsumptionTiming(
+        scheduledAt: scheduled,
+        actualTakenAt: scheduled.subtract(const Duration(minutes: 11)),
+      ),
+      MedicationConsumptionTiming.early,
+    );
+  });
+
+  test('classifies more than ten minutes late as danger', () {
+    expect(
+      classifyMedicationConsumptionTiming(
+        scheduledAt: scheduled,
+        actualTakenAt: scheduled.add(const Duration(minutes: 11)),
+      ),
+      MedicationConsumptionTiming.late,
+    );
+  });
+
   test('classifies an exact match as on time', () {
     expect(
       classifyMedicationConsumptionTiming(
