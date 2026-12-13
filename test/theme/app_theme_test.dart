@@ -39,8 +39,11 @@ void main() {
       expect(theme.floatingActionButtonTheme.highlightElevation, 4);
     });
 
-    test('light theme provides distinct pastel warning, danger and success tokens', () {
-      final colors = YadNegarTheme.light().extension<YadNegarSemanticColors>()!;
+    test(
+      'light theme provides distinct pastel warning, danger and success tokens',
+      () {
+      final colors =
+          YadNegarTheme.light().extension<YadNegarSemanticColors>()!;
       expect(colors.warningBackground, const Color(0xFFFFF8D6));
       expect(colors.warningIcon, const Color(0xFF8A6D00));
       expect(colors.dangerBackground, const Color(0xFFFDECEC));
@@ -48,8 +51,11 @@ void main() {
       expect(colors.successBackground, const Color(0xFFEAF6EE));
       expect(colors.successForeground, const Color(0xFF237A45));
     });
-    test('dark theme provides readable semantic status tokens', () {
-      final colors = YadNegarTheme.dark().extension<YadNegarSemanticColors>()!;
+    test(
+      'dark theme provides readable semantic status tokens',
+      () {
+      final colors =
+          YadNegarTheme.dark().extension<YadNegarSemanticColors>()!;
       expect(colors.warningBackground, const Color(0xFF3E351B));
       expect(colors.warningForeground, const Color(0xFFFFE38A));
       expect(colors.dangerBackground, const Color(0xFF44282A));
