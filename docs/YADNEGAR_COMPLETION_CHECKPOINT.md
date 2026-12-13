@@ -1410,3 +1410,33 @@ Checkpoint rule: refresh GitHub before any subsequent write. This section record
 - Issue #185 (امضای تولیدی)، Issue #19 (Required Checks)، ممیزی provenance و تأیید مستقل ادغام/انتشار نیز باز می‌مانند.
 
 **وضعیت:** PRODUCT PARTIAL / RELEASE NO-GO. PR #339 همچنان OPEN / DRAFT / UNMERGED؛ هیچ merge، tag، release یا انتشار عمومی انجام نشد.
+
+## 37. هماهنگ‌سازی معنای رنگ‌های وضعیت یادآور دارو — 2026-12-13
+
+### تصمیم مالک و مرجع طراحی
+- تصمیم جدید D-049 ثبت شد: زرد قناری = هشدار مصرف زودتر از موعد؛ قرمز = خطر مصرف دیرتر/انحراف نامطلوب طبق طبقه‌بندی موجود؛ سبز = عملکرد درست و مصرف به‌موقع. وضعیت زمان‌بندی نامشخص خنثی می‌ماند.
+- سبز مدت سپری‌شده از پیگیری، مستقل از وضعیت مصرف دارو است و تغییر نکرده است.
+- طراحی بر اساس زبان آرام TimeJot و توکن‌های pastel مرجع بصری D-030 انجام شد؛ رنگ اصلی آبی یادنگار #4169A1، فونت Vazirmatn و ساختار اطلاعاتی صفحات حفظ می‌شوند.
+
+### پیاده‌سازی در کد
+- در همان YadNegarTheme یک ThemeExtension مشترک با توکن‌های warning / danger / success اضافه شد؛ هیچ Theme یا Palette موازی ساخته نشد.
+- هر سه وضعیت دارو اکنون ساختار یکسان دارند: پس‌زمینه pastel، Border ظریف، آیکون و متن هم‌رنگ معنایی. تم روشن و تاریک مقادیر جداگانه و قابل‌خواندن دارند.
+- Light: warning bg #FFF8D6 / foreground #665000 / icon #8A6D00؛ danger bg #FDECEC / foreground+icon #B42318؛ success bg #EAF6EE / foreground+icon #237A45.
+- Dark: warning bg #3E351B / foreground #FFE38A / icon #F3D45B؛ danger bg #44282A / foreground #FFB4AB / icon #FF7770؛ success bg #1F382A / foreground #A6DDB6 / icon #75D394.
+- نسبت کنتراست محاسبه‌شده متن/پس‌زمینه در Light: warning 7.24:1، danger 5.76:1، success 4.80:1؛ در Dark: warning 9.60:1، danger 7.81:1، success 8.23:1. این محاسبه جایگزین آزمون دیداری و بررسی واقعی UI نیست.
+- آزمون‌های Theme برای توکن‌های روشن/تاریک و آزمون Widget برای متن، آیکون و پس‌زمینه هر سه وضعیت افزوده شدند؛ سابقه مصرف مستقل هر رخداد حفظ شده است.
+- هیچ تغییر دامنه‌ای در قواعد تشخیص زودتر/به‌موقع/دیرتر، آستانه‌ها، scheduledAt، actualTakenAt، reminderAt، زمان‌بندی، ذخیره‌سازی، تاریخچه یا برنامه Simple انجام نشد.
+
+### Workflowهای دقیق candidate کد
+- SHA candidate کد/آزمون: `9b0924f21eeafe2a411d3018aa39b15482adb913`.
+- CI run `49150344361`: PENDING؛ هنوز jobی در API فهرست نشده بود.
+- Android Build run `49150344254`: PENDING؛ هنوز jobی در API فهرست نشده بود.
+- UI Evidence run `49150344214`: IN_PROGRESS؛ job screenshots در مرحله Set up Flutter بود.
+- هیچ نتیجه PASS برای این candidate ثبت نشده است. پس از پایان باید هر سه Workflow و همه jobها روی SHA دقیق بررسی شوند؛ تا آن زمان اصلاح رنگ‌ها «پیاده‌سازی‌شده، منتظر تأیید CI و شواهد تصویری» محسوب می‌شود.
+
+### گیت‌ها و وضعیت
+- ممیزی کل برنامه برای رنگ‌های محلی، کنتراست همه صفحات و همه touch targetها هنوز کامل نیست؛ این کار فقط توکن‌های وضعیت دارو را یکپارچه کرده است.
+- بازبینی واقعی screenshotهای جدید، تم تاریک روی دستگاه، پذیرش فیزیکی یادآورها و تمام گیت‌های Issue #1401 همچنان باز هستند.
+- PR #339 همچنان باید OPEN / DRAFT / UNMERGED بماند؛ mergeable در GitHub به‌تنهایی مجوز ادغام نیست. هیچ merge، tag، release یا انتشار انجام نشد.
+
+**وضعیت:** PRODUCT PARTIAL / RELEASE NO-GO. منتظر نتیجه Workflowهای candidate `9b0924f...` و بازبینی UI Evidence.
