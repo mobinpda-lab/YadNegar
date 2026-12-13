@@ -502,6 +502,79 @@ void main() {
     },
   );
 
+  testWidgets('early medication consumption timing uses yellow status', (
+    tester,
+  ) async {
+    final scheduledAt = DateTime(2026, 12, 12, 8);
+    final takenAt = DateTime(2026, 12, 12, 7, 30);
+    final subject = TimelineItem(
+      id: 'subject-early',
+      type: TimelineItemType.activity,
+      text: 'دارو',
+      createdAt: scheduledAt,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+    );
+    final history = MedicationConsumptionRecord(
+      id: 'dose-early',
+      scheduledAt: scheduledAt,
+      actualTakenAt: takenAt,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+    );
+    final medication = TimelineItem(
+      id: 'med-early',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: scheduledAt,
+      reminderAt: scheduledAt,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+      scheduledAt: scheduledAt,
+      actualTakenAt: takenAt,
+      medicationConsumptionHistory: <MedicationConsumptionRecord>[history],
+    );
+    final repository = _MemoryTimelineRepository([subject, medication]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectDetail(
+            subject: subject,
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => takenAt,
+              idGenerator: () => 'unused',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            clock: () => takenAt,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final status = tester.widget<Text>(
+      find.byKey(const Key('tracked-subject-medication-timing-dose-early')),
+    );
+    expect(status.data, startsWith('زودتر از موعد'));
+    expect(status.style?.color, Colors.yellow.shade900);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('consumption action records the result and reschedules the same reminder', (
     tester,
   ) async {
