@@ -193,3 +193,38 @@ The Owner supplied a nine-screenshot TimeJot reference pack on 2026-12-07. This 
 - The follow-up editor test asserts paired Jalali date and time controls, status and reminder fields and generates `goldens/yadnegar_follow_up_editor.png`. This is coverage evidence only until the screenshot artifact is opened and visually reviewed.
 - Subject edit, taxonomy/project management, More/settings and the remaining screen/overlay states still require inventory, capture and review.
 - No full-app visual acceptance is claimed. A-26 remains PARTIAL.
+
+
+## 10. Arvin REV7.1 visual-reference adoption — D-030 (2026-12-13)
+
+The Owner approved Arvin REV7.1 and its corrective Colorful & Soft Pastel UI directive as an additional **visual-quality reference** for YadNegar Full. This supplements the existing TimeJot-inspired full-app system; it does not replace it.
+
+### Adopt
+- Clean white/light surfaces and restrained, soft pastel semantic tints to distinguish sections and item types.
+- Clear, purposeful colored icons; color must communicate the content category/status rather than decorate indiscriminately.
+- Readable, consistently rounded cards and controls, subtle outlines (approximately 0.8–1dp), restrained shadows, and no unintended surface tint or excessive glass/blur effects.
+- Consistent Persian typography, RTL, readable hierarchy, sufficient contrast, stable layouts and responsive behavior.
+- Minimum interactive touch target of 48×48dp and restrained motion (approximately 200–300ms where motion is useful).
+- Shared tokens and reusable components rather than page-specific palettes.
+
+### YadNegar-specific preservation rules
+- Keep YadNegar's existing primary brand token (#4169A1) unless the Owner explicitly changes it; its presence already matches Arvin REV7.1's primary blue.
+- Keep Vazirmatn as the only global UI font under D-021.
+- Preserve YadNegar-specific semantic colors and statuses. Early medication consumption remains canary yellow; late/missed/outside accepted schedule remains red; on-plan remains neutral/green. Do not replace canary yellow with Arvin's orange P2 or Notebook orange.
+- Do not invent a mapping for Arvin's five navigation icon colors, Eisenhower priorities, Notebook orange, or nine-color accent palette. Those semantics do not automatically exist in YadNegar.
+- Preserve all current information architecture, names, item inventory, ordering and business behavior—especially the approved structures of «موضوعات» and «خط زمانی». This is a visual/interaction-quality reference, not permission to add, remove, reorder or rename product content.
+- Do not import Arvin code, dependencies, data models, storage, workflows or product capabilities. No parallel theme, palette, repository or component system.
+
+### Audit and implementation sequence
+1. Audit YadNegarTheme, current semantic colors, shared widgets, screen-local colors, contrast and minimum touch sizes.
+2. Define only the missing YadNegar semantic pastel tokens in the existing shared theme; map each token to a real YadNegar meaning and document light/dark values.
+3. Apply tokens incrementally to existing components and screens without changing information structure or behavior.
+4. Add light/dark, contrast, RTL, narrow-layout and touch-target regression coverage; capture UI Evidence on the exact candidate SHA.
+5. Keep Simple app isolated and unchanged unless separately authorized.
+
+### Initial source audit — candidate 9dd94c886067aafeab50a6f171bec727adfd6bc9
+- lib/theme/app_theme.dart already fixes primary blue to #4169A1, uses Vazirmatn, transparent surface tints on key Material surfaces, 16dp cards and subtle outlines.
+- lib/theme/app_fonts.dart and pubspec.yaml use the bundled Vazirmatn family with weights 400/500/600/700.
+- The current shared theme sets several button minimum sizes to 44dp, below the newly adopted 48dp target; this is an audit/fix item, not silently considered compliant.
+- No dedicated shared YadNegar semantic pastel palette was observed in the inspected theme file. The next implementation slice must first inventory existing local color usages and meanings before introducing tokens.
+- Existing medication timing badge already uses canary yellow for early consumption and must remain the semantic authority for that state.

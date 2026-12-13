@@ -1278,3 +1278,36 @@ All three authoritative validation runs inspected are bound to `f4aa9a38fb6012d7
 5. Keep PR #339 OPEN / DRAFT / UNMERGED / hold. Production signing, merge, tag and publication remain blocked pending their separate gates and explicit authorization.
 
 **Checkpoint rule:** refresh GitHub before any next write or status claim. This section records the live state observed for candidate SHA `ec66063...`; the documentation commit that appends this section is a new SHA and its own workflow state must be checked separately.
+
+
+## 33. Continuation checkpoint — 2026-12-13 18:33 UTC
+
+### Live repository and governance
+- Repository: mobinpda-lab/YadNegar; canonical branch: canonical-development.
+- Pre-update branch HEAD: 9dd94c886067aafeab50a6f171bec727adfd6bc9; parent: ec66063f161b62ddfbac2fd9a82f529d7df57222.
+- The only change from ec66063... to 9dd94c... was the checkpoint file (+37 lines); no product source/test files changed.
+- PR #339: OPEN / DRAFT / UNMERGED; head matches canonical-development; base main SHA bc97f20525d56dfadd5bb17914b728c11d3fdc30; label orchestrator:hold remains. No merge, tag, release, signing or publication.
+- Issue #1401 remains OPEN and authoritative for owner acceptance. Simple app remains isolated and unchanged.
+
+### Exact-head evidence on 9dd94c... at last live read
+- CI run 49146278172: IN PROGRESS. Simple Quality job SUCCESS; Full Quality passed credential guard, dependency resolution, inventory, vulnerability scan and Analyze; Full Flutter Test remained IN PROGRESS. No Full CI pass is claimed.
+- UI Evidence run 49146278154: SUCCESS; deterministic screenshot job completed and uploaded its evidence artifact. This run is for exact SHA 9dd94c...
+- Android Build run 49146278167: Full and Simple debug/release-candidate builds and artifact verification SUCCESS; emulator side-by-side install/recovery smoke remained IN PROGRESS. No complete Android workflow pass is claimed until smoke finishes.
+- Full Test and Android smoke job logs were not yet downloadable while the jobs were in progress. Do not infer success/failure from the long-running state.
+
+### Approved new visual decision — D-030
+- Owner approved Arvin REV7.1 and its Colorful & Soft Pastel UI correction as a visual-quality reference for YadNegar Full.
+- This is additive to the existing TimeJot-inspired full-app design system, not a replacement.
+- Adopt clean light surfaces, restrained semantic pastel tints, purposeful colored icons, subtle rounded cards/borders/shadows, strong Persian RTL typography, sufficient contrast, 48×48dp touch targets and restrained motion.
+- Preserve YadNegar identity and information architecture. Keep primary #4169A1, Vazirmatn, existing product semantics and canary-yellow early-medication status. Do not import Arvin's orange P2/Notebook colors or invent navigation color mappings.
+- No source-code/UI change was made for D-030 in this checkpoint. The next authorized implementation slice is a read-only inventory of existing shared/local color tokens and touch targets, then additive updates to the existing YadNegar theme only; preserve all items, names, ordering and behavior on «موضوعات» and «خط زمانی».
+- Initial theme audit: lib/theme/app_theme.dart already uses #4169A1, Vazirmatn, transparent surface tint and subtle 16dp cards; button minimum sizes include 44dp and need review against the new 48dp target. No dedicated shared semantic pastel palette was observed in that file. medication_consumption_timing_badge.dart already uses canary yellow for early consumption.
+
+### Next execution order
+1. Re-fetch exact-head CI and Android workflow jobs; inspect completed logs for Full Flutter Test and emulator smoke. Diagnose any hang/failure from exact logs; do not increase timeouts or weaken tests.
+2. Once the current candidate's evidence is settled, audit all color usages and touch targets against D-030, retaining one shared theme and the current semantic colors.
+3. Implement only missing semantic tokens/components on canonical-development; add light/dark, contrast, RTL, narrow-width and 48dp touch-target tests.
+4. Run CI, UI Evidence and Android Build on one exact candidate SHA; inspect screenshots and APK manifest.
+5. Keep physical-device acceptance, production signing (#185), required-check administration (#19), provenance audit, Owner acceptance, merge and release as separate open gates. PR #339 remains OPEN / DRAFT / UNMERGED / hold.
+
+Checkpoint rule: refresh GitHub before any subsequent write. This section records the pre-update live candidate and its in-progress evidence; the documentation-only commit that appends this section will be a new SHA and must receive its own exact-head workflow validation.
