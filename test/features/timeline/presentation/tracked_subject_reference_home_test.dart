@@ -78,7 +78,7 @@ void main() {
         createdAt: now.subtract(const Duration(hours: 1)),
         reminderKind: TimelineReminderKind.medicationConsumption,
         actualTakenAt: now.subtract(const Duration(hours: 1)),
-        scheduledAt: now.subtract(const Duration(hours: 1)),
+        scheduledAt: now.subtract(const Duration(minutes: 30)),
         reminderAt: now.add(const Duration(hours: 7)),
       );
       final repository = _MemoryTimelineRepository([subject, consumption]);
@@ -104,6 +104,21 @@ void main() {
       expect(homeCard, findsOneWidget);
       expect(find.text('داروی روزانه'), findsOneWidget);
       expect(find.text('مصرف کردم'), findsOneWidget);
+      expect(find.byKey(const Key('tracked-subject-medication-planned-medication-subject')), findsOneWidget);
+      expect(find.textContaining('زمان برنامه‌ریزی‌شده:'), findsOneWidget);
+      expect(find.textContaining('مصرف واقعی:'), findsOneWidget);
+      final homeTiming = tester.widget<Text>(
+        find.byKey(const Key('tracked-subject-medication-timing-home-medication-subject')),
+      );
+      expect(homeTiming.data, startsWith('زودتر از موعد'));
+      final homeTimingPill = tester.widget<DecoratedBox>(
+        find.byKey(const Key('tracked-subject-medication-timing-pill-home-medication-subject')),
+      );
+      expect(
+        (homeTimingPill.decoration as BoxDecoration).border,
+        isNotNull,
+        reason: 'Early medication timing must use the yellow status in Home too.',
+      );
       expect(find.text('شرح کامل و خصوصی موضوع'), findsNothing);
       expect(find.textContaining('نام دارو:'), findsNothing);
       expect(find.textContaining('میزان مصرف:'), findsNothing);
