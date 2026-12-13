@@ -326,14 +326,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         );
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'برای ثبت مصرف، ابتدا نوبت دارو را در ویرایش موضوع تنظیم کنید؛ اطلاعات تغییری نکرد.',
-          ),
-        ),
-      );
-      return;
+      // No dose entry exists yet. Continue into the dedicated schedule editor.
+      // This path creates a planned dose; it never records actual consumption.
     }
 
     final isMedicationEntry = isMedicationSubject;
@@ -878,6 +872,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final activeMedicationReminder = medicationReminderEntries.length == 1
         ? medicationReminderEntries.single
         : null;
+    final needsInitialMedicationSetup =
+        rootType == TrackedSubjectType.medicationReminder &&
+            medicationReminderEntries.isEmpty;
     final reminderAt = rootType == TrackedSubjectType.medicationReminder
         ? medicationReminderEntries.isEmpty
             ? _subject.reminderAt
@@ -1143,7 +1140,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         child: FloatingActionButton.extended(
           key: const Key('tracked-subject-add-follow-up'),
           tooltip: rootType == TrackedSubjectType.medicationReminder
-              ? 'ثبت مصرف دارو'
+              ? needsInitialMedicationSetup
+                  ? 'تنظیم نوبت اول دارو'
+                  : 'ثبت مصرف دارو'
               : 'ثبت پیگیری',
           onPressed: _recordingMedicationIds.isNotEmpty ? null : _addFollowUp,
           icon: Icon(
@@ -1155,7 +1154,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             _recordingMedicationIds.isNotEmpty
                 ? 'در حال ثبت...'
                 : rootType == TrackedSubjectType.medicationReminder
-                    ? 'مصرف کردم'
+                    ? needsInitialMedicationSetup
+                        ? 'تنظیم نوبت اول'
+                        : 'مصرف کردم'
                     : 'افزودن پیگیری',
           ),
         ),
