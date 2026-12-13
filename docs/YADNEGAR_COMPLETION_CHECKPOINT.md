@@ -1665,3 +1665,29 @@ Other independent failures evidenced in the same run:
 **وضعیت این Checkpoint:** CI روی SHA مبنا FAIL؛ UI Evidence و Android Build روی همان SHA SUCCESS؛ اصلاحات کد/آزمون روی SHA جدید ثبت شده‌اند، اما exact-head validation هنوز در انتظار است. **PRODUCT PARTIAL / RELEASE NO-GO.**
 
 **گام بعدی الزامی:** اجرای CI، UI Evidence و Android Build روی SHA `ddac6487195e97d0fb1b92ca18cf56f540edb00f`؛ بررسی تمام Jobها و artifactها؛ اگر شکست باقی بود، اصلاح علت ریشه‌ای و تکرار اعتبارسنجی روی SHA جدید.
+
+---
+
+## 44. پیگیری اجرای Workflowها روی HEAD مستنداتی 22dc802
+
+**SHA دقیق بررسی‌شده:** `22dc802c1385781dacf50451a626949cf7d05c75`  
+**PR:** #339 — OPEN / DRAFT / UNMERGED / orchestrator:hold
+
+### نتایج قطعی و جاری
+- CI run `49164600765`: در آخرین بررسی هنوز IN_PROGRESS بود. Job `simple-quality` موفق؛ در Job `quality` مراحل Credential Leakage Guard، dependency vulnerability scan و Analyze موفق؛ مرحله Full Test هنوز IN_PROGRESS. نتیجه نهایی تست‌ها هنوز در دسترس نبود.
+- Android Build run `49164636286`: هنوز IN_PROGRESS. Java 17، بررسی toolchain و Resolve Dependencies موفق؛ Jobهای `simple-apk` و `android-build` در حال اجرا؛ هنوز artifact قابل گزارش برای این run ثبت نشده بود.
+- UI Evidence run `49164600787`: SUCCESS. Job `screenshots` موفق. Artifact `16697532486` با نام `yadnegar-ui-evidence`، حجم 802,617 بایت و digest `sha256:66be6fc697fa9b4b06adcb7258ddd1b6c7a11eccd85ff1af65fbbd1374905ae4`.
+
+### ارزیابی اصلاحات
+- اصلاحات سه‌گانه ثبت‌شده در بخش 43 روی کد و آزمون‌ها حاضرند.
+- Analyze موفق روی HEAD فعلی، خطاهای ایستا را برای این commit رد می‌کند؛ اما اجرای کامل Full Test هنوز تمام نشده و رفع قطعی سه تست قبلی اثبات نشده است.
+- UI Evidence برای HEAD مستنداتی فعلی موفق است.
+- Android Build هنوز نتیجه نهایی و APK artifact قابل بررسی ندارد.
+- در این مرحله هیچ تستی حذف یا skip نشده و هیچ نتیجه در حال اجرا به PASS تعبیر نمی‌شود.
+
+### وضعیت تصمیم
+**UI EVIDENCE: PASS / CI: IN PROGRESS / ANDROID BUILD: IN PROGRESS / RELEASE: NO-GO.**
+
+گیت‌های انتشار، امضای تولیدی، Required Checks، پذیرش دستگاه واقعی، اعلان‌ها و Backup/Restore همچنان مستقل و باز هستند. PR باید Draft و Unmerged باقی بماند.
+
+**اقدام بعدی:** اجرای همین سه run را تا conclusion نهایی دنبال کن. در صورت شکست CI، لاگ کامل job را بخوان و فقط پس از اثبات علت، اصلاح کن. برای Android، artifactها، manifest، checksum و نوع امضا را بررسی کن.
