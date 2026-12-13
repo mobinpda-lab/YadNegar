@@ -607,7 +607,7 @@ void main() {
   });
 
   testWidgets('render Full medication detail with history in the subject card', (tester) async {
-    tester.view.physicalSize = const Size(320, 800);
+    tester.view.physicalSize = const Size(320, 1100);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -652,6 +652,14 @@ void main() {
           medicationAmount: 2,
           medicationUnit: 'قرص',
         ),
+        MedicationConsumptionRecord(
+          id: 'dose-evidence-early',
+          scheduledAt: scheduledAt.subtract(const Duration(days: 1)),
+          actualTakenAt: scheduledAt.subtract(const Duration(days: 1, minutes: 30)),
+          medicationName: 'داروی نمونه',
+          medicationAmount: 2,
+          medicationUnit: 'قرص',
+        ),
       ],
     );
 
@@ -665,7 +673,10 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-medication-last-taken')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-medication-next-due')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-medication-history-dose-evidence')), findsOneWidget);
-    expect(find.textContaining('زمان برنامه‌ریزی‌شده:'), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-medication-history-card-dose-evidence')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-medication-history-card-dose-evidence-early')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-medication-timing-dose-evidence-early')), findsOneWidget);
+    expect(find.textContaining('زمان برنامه‌ریزی‌شده:'), findsNWidgets(2));
     expect(find.textContaining('مصرف واقعی:'), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-reminder-value')), findsOneWidget);
     expect(find.text('مصرف کردم'), findsNWidgets(2));
@@ -677,6 +688,19 @@ void main() {
     await expectLater(
       find.byType(Scaffold),
       matchesGoldenFile('goldens/yadnegar_medication_subject_detail.png'),
+    );
+
+    await tester.pumpWidget(buildDetailEvidenceApp(
+      theme: YadNegarTheme.dark(),
+      subject: subject,
+      followUps: [dose],
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-medication-history-card-dose-evidence')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-medication-history-card-dose-evidence-early')), findsOneWidget);
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/yadnegar_medication_subject_detail_dark.png'),
     );
   });
 
