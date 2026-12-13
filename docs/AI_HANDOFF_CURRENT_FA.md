@@ -439,3 +439,46 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 ابتدا ref زنده `canonical-development`، وضعیت PR #339 و workflowهای exact HEAD را دوباره بخوان. سپس موانع را یکی‌یکی با شواهد ببند؛ از تکرار اصلاحات سبزشده یا ساخت commit بی‌دلیل خودداری کن. تا بسته‌شدن گیت‌های لازم و تأیید صریح مالک، `orchestrator:hold` را حفظ کن و هیچ merge، tag، GitHub Release یا انتشار عمومی انجام نده.
 
 **عبارت ادامه:** «ادامه یادنگار کامل»
+
+
+---
+
+## نقطه تحویل زنده — 2026-12-13 — Exact candidate `3ccb2614d65868382daee63dda88a42423ca1d71`
+
+این بخش از وضعیت‌های قدیمی‌تر همین فایل جدیدتر است. این SHA آخرین Source/Test candidate تأییدشده در checkpoint جاری است؛ اگر commit جدیدی روی شاخه آمد، workflowها باید برای همان SHA دوباره بررسی شوند.
+
+### گیت‌های خودکار دقیق همین SHA
+- CI [49092036657](https://github.com/mobinpda-lab/YadNegar/actions/runs/49092036657): SUCCESS؛ 408 تست Full و 38 تست Simple؛ Analyze و اسکن وابستگی/امنیت موفق.
+- UI Evidence [49092036661](https://github.com/mobinpda-lab/YadNegar/actions/runs/49092036661): SUCCESS؛ 22 تست.
+- Android Build [49092036660](https://github.com/mobinpda-lab/YadNegar/actions/runs/49092036660): SUCCESS؛ تمام jobها، ساخت candidateهای Full/Simple، emulator smoke/recovery، نصب هم‌زمان و جداسازی داده موفق.
+- اصلاح Quickstep فقط در harness آزمون، با اجرای موفق smoke/recovery روی همین SHA تأیید شد؛ این نتیجه آزمون گوشی واقعی نیست.
+
+### D-047 — اولین مصرف دارو
+- Home و Detail از یک عملیات application-level مشترک برای ساخت اولین رکورد استفاده می‌کنند.
+- draft مصرف قبل از ذخیره ساخته/نهایی می‌شود؛ رویداد actualTakenAt و تاریخچه append-only پیش از نوشتن مخزن قرار می‌گیرند.
+- Repository تشخیص تکرار، اعتبارسنجی و نوشتن snapshot را در یک storage lock و یک write انجام می‌دهد.
+- آزمون‌های failure injection و تأیید هم‌زمان تکراری در CI هستند؛ در شکست ذخیره‌سازی، child ناقص نباید باقی بماند.
+- scheduledAt صریح حفظ می‌شود و در نبود موعد null می‌ماند؛ actualTakenAt و reminderAt مستقل‌اند.
+- Issue #224 و #1401 با شواهد exact-head به‌روزرسانی شدند؛ هر دو همچنان OPEN به‌دلیل پذیرش فیزیکی/مالک.
+
+### شواهد APK candidate
+- Artifact candidate: `16667277752`.
+- Full APK SHA-256: `2d3f8ad9254420c465ad49155a0403a017ff6a546ac2081d63560d6246b6795f`.
+- Simple APK SHA-256: `3ecd5915499fa90f6330aaa9ea663681bf65e4ebcce3ae6243d816520a5dd28e`.
+- هر دو checksum با manifest همان artifact تطابق دارند؛ هر دو با debug key امضا شده‌اند و production-signed نیستند.
+
+### گیت‌های باز
+1. آزمون روی گوشی واقعی: اعلان واقعی، زمان‌بندی/لغو، restart، مصرف دارو و حفظ تاریخچه، Backup/Restore و حفظ داده.
+2. بازبینی دستی UX و accessibility و تأیید مالک.
+3. Issue #19: فعال‌سازی و آزمایش Required Checks توسط owner/admin؛ سبز بودن CI به‌معنی فعال بودن ruleset نیست.
+4. Issue #185: امضای تولیدی با اسرار امن owner/admin و بررسی fingerprint.
+5. DEF-014 / Issue #722: ممیزی محتوایی 135 tip دارای commit خارج از ancestry شاخه canonical؛ هیچ شاخه‌ای بدون بررسی و تأیید مالک حذف/بازنویسی نشود.
+6. پذیرش محصول، اجازه merge و اجازه انتشار تصمیم‌های جداگانه‌اند.
+
+### وضعیت حاکمیتی
+- تنها PR رسمی #339؛ OPEN / DRAFT / UNMERGED و `orchestrator:hold` فعال.
+- هیچ merge، tag، GitHub Release، production signing یا انتشار عمومی انجام نشده است.
+- نسخه Simple خارج از محدوده تغییر رفتاری این مأموریت Full است؛ فقط Theme مشترک مصوب مجاز است.
+- وضعیت کلی: **PARTIAL — automated gates pass; physical-device and owner/admin gates remain open.**
+
+**گام بعدی:** اجرای پذیرش فیزیکی و مالک/مدیر؛ از تغییر کد یا ساخت commit تکراری بدون نقص قابل اثبات خودداری شود.
