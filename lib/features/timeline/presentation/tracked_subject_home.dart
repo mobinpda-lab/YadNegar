@@ -17,6 +17,7 @@ import 'package:yadnegar/features/timeline/application/timeline_reminder_schedul
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
 import 'package:yadnegar/features/timeline/presentation/follow_up_editor_sheet.dart';
+import 'package:yadnegar/features/timeline/presentation/medication_consumption_timing_badge.dart';
 import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_backup_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
@@ -1243,9 +1244,22 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                 children: [
                   _ExpandableLatestFollowUpText(text: latest.text),
                   const SizedBox(height: 4),
+                  if (isMedicationSubject)
+                    Text(
+                      latest.scheduledAt == null
+                          ? 'زمان برنامه‌ریزی‌شده: ثبت نشده'
+                          : 'زمان برنامه‌ریزی‌شده: ${widget.dateTimeFormatter.formatDateTime(latest.scheduledAt!)}',
+                      key: Key('tracked-subject-medication-planned-${subject.id}'),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      if (isMedicationSubject)
+                        Text(
+                          'مصرف واقعی: ',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                       Text(
                         widget.dateTimeFormatter.formatDate(latestAt!),
                         style: Theme.of(context).textTheme.bodySmall,
@@ -1257,6 +1271,13 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       ),
                     ],
                   ),
+                  if (isMedicationSubject)
+                    MedicationConsumptionTimingBadge(
+                      recordId: 'home-${subject.id}',
+                      scheduledAt: latest.scheduledAt,
+                      actualTakenAt: latest.actualTakenAt!,
+                      durationFormatter: widget.durationFormatter,
+                    ),
                   _ElapsedSinceLatestLabel(
                     key: Key('tracked-subject-relative-${subject.id}'),
                     occurredAt: latestAt,
