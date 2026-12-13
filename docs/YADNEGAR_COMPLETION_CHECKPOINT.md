@@ -2211,3 +2211,76 @@ HEAD فعلی شاخه `canonical-development` برابر `db10271081210ec3c2eba
 - هیچ merge، tag، Release عمومی یا mutation انتشار انجام نشد.
 
 **نتیجه بخش 52 روی SHA a42cb1c:** UI EVIDENCE PASS / ANDROID BUILD + SMOKE/RECOVERY PASS / SIMPLE CI PASS / FULL CI TEST IN PROGRESS (NOT PASS YET) / RELEASE CANDIDATES VERIFIED / PRODUCTION SIGNING BLOCKED / RELEASE NO-GO.
+
+
+---
+
+## 53. نتیجه پیگیری اجراهای جدید روی SHA دقیق 15183c097 — 2026-12-14
+
+**SHA مبنای اجراها:** `15183c097f7037e42cad19d9de64cf32ef5cf784`  
+**PR:** #339 → `main`.
+
+### 1) UI Evidence — Run 49174066643
+
+- Workflow: **SUCCESS**
+- `head_sha` دقیقاً برابر SHA مبنا.
+- Job `screenshots`: SUCCESS.
+- Artifact `16701038861`، `yadnegar-ui-evidence`، حجم 802,710 بایت، digest: `sha256:cc11425b25b4f968cf32c68be1a05f9d930f1535525b8e5bf59198845d641465`.
+- ZIP دریافت شد؛ شامل 25 تصویر UI، از جمله Home، Timeline، Subject Detail، Medication Detail، فرم‌ها، تقویم، حالت تاریک و صفحات Simple.
+
+### 2) Android Build — Run 49174066649
+
+- Workflow: **SUCCESS**
+- `head_sha` دقیقاً برابر SHA مبنا.
+- هر شش Job موفق شدند:
+  - `android-build`
+  - `simple-apk`
+  - `android-smoke-recovery`
+  - `release-readiness`
+  - `release-draft`
+  - `release-approval`
+- Artifactهای اصلی:
+  - Full + Simple Release Candidates `16701736294`, digest `sha256:f367c225fd006f1cdc0d7c98e58c824a543fee245e79001e76beda26542a8a81`.
+  - Simple APK Candidate `16701522311`, digest `sha256:89dc222db50a86e15739338d0d4fc0a569ca37d248f8f6014d6ac59c84abda1b`.
+  - Debug APKs `16701840934`, digest `sha256:2bd9fb6c037aa4884d6cb668e1299a357a794056b9a82bc6c7a19c18deb86653`.
+  - Smoke result `16702215677`.
+  - Smoke/Recovery evidence `16701449719`.
+  - Release readiness `16701183446`.
+  - Release draft `16701467688`.
+  - Release approval `16701618065`.
+- Smoke result artifact بازبینی شد: startup، recovery، storage marker، staging cleanup، simple install/launch و data isolation همگی `passed`.
+- Release Readiness با source SHA دقیق، candidate، نصب هم‌زمان، جداسازی داده و smoke/recovery را verified اعلام می‌کند.
+- Release manifest:
+  - Full APK SHA-256: `1a014edb2d83f2dc67cf853f1b2371670bc1a95ce92af2db2cfa7023ab7a5643`.
+  - Simple APK در Full+Simple artifact: `eb11606bbf2edbfb9bac2bdbae8514749764aa623c4bcc14e61d8881140bcba9`.
+  - Simple standalone candidate SHA-256: `880c974d6a47709da59042b6b02bf49c4ad9f7859b7f39561f79054afc3eb27a`.
+  - هر hash با APK داخل artifact متناظر دوباره محاسبه و با manifest همان artifact تطبیق داده شد. دو خروجی Simple از دو job مستقل‌اند و hash یکسانی ندارند؛ هرکدام فقط با manifest خود تطبیق داده شده است.
+- امضای تولیدی همچنان مسدود است: `debug-key-release-mode-not-production-signed`.
+- Approval artifact: `approval_state=blocked-production-signing`، `mutation_performed=none`، `rollback_state=pre-release-no-mutation`. هیچ tag یا Release عمومی ایجاد نشد.
+
+### 3) CI — Run 49174066646
+
+- `head_sha` دقیقاً برابر SHA مبنا.
+- `simple-quality`: **SUCCESS**.
+- `quality`: در مرحله Full `Test` همچنان **IN_PROGRESS** در آخرین بررسی.
+- Quality evidence artifact `16701906597` موجود است؛ OSV result آن `results: []` را گزارش می‌کند.
+- هنوز conclusion نهایی Workflow CI ثبت نشده است؛ بنابراین CI کلی PASS اعلام نمی‌شود.
+- هیچ failure step مشاهده نشده و لاگ مرحله در حال اجرا تشخیصی در دسترس نبود. در نتیجه تغییر حدسی در تست یا کد انجام نشد.
+
+### 4) ریشه‌یابی و اصلاح
+
+- خطای اصلی قبلی `subosito/flutter-action@v2` پیش‌تر به `@v2.23.0` pin شده است.
+- در هر سه Workflow روی SHA فعلی، UI Evidence و Android کامل شدند و CI نیز از setup و Analyze عبور کرده است؛ خطای resolve قبلی تکرار نشد.
+- در اجراهای فعلی هیچ شکست تشخیصی تازه‌ای مشاهده نشد که اصلاح کد را توجیه کند.
+- تست‌ها، assertionها و gateها حذف یا skip نشدند.
+
+### 5) وضعیت کلی و Governance
+
+- UI Evidence: PASS.
+- Android Build + Smoke/Recovery + Readiness/Draft/Approval jobs: PASS.
+- CI: Full Test هنوز IN_PROGRESS؛ نه PASS و نه FAILURE نهایی.
+- Release candidateها hash-verified هستند؛ production signing مسدود است.
+- PR #339 باید OPEN / DRAFT / UNMERGED بماند و `orchestrator:hold` حفظ شود.
+- هیچ merge، tag، Release عمومی یا mutation انتشار انجام نشد.
+
+**نتیجه بخش 53 روی SHA 15183c097:** UI EVIDENCE PASS / ANDROID BUILD + SMOKE/RECOVERY + RELEASE GATES PASS / SIMPLE CI PASS / FULL CI TEST IN PROGRESS / APK HASHES VERIFIED / PRODUCTION SIGNING BLOCKED / RELEASE NO-GO.
