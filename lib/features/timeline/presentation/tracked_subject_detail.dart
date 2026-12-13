@@ -1224,7 +1224,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       case MedicationConsumptionTiming.early:
         label = 'زودتر از موعد • ${widget.durationFormatter.format(difference!)}';
         iconColor = const Color(0xFFFFEB3B);
-        labelColor = Theme.of(context).colorScheme.onSurface;
+        labelColor = const Color(0xFF3E3500);
         backgroundColor = const Color(0xFFFFF9C4);
         borderColor = const Color(0xFFFFEB3B);
         icon = Icons.schedule_rounded;

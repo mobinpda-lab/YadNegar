@@ -596,7 +596,7 @@ void main() {
       find.byKey(const Key('tracked-subject-medication-timing-dose-early')),
     );
     expect(status.data, startsWith('زودتر از موعد'));
-    expect(status.style?.color, ThemeData().colorScheme.onSurface);
+    expect(status.style?.color, const Color(0xFF3E3500));
     final statusPill = tester.widget<DecoratedBox>(
       find.byKey(const Key('tracked-subject-medication-timing-pill-dose-early')),
     );
@@ -754,6 +754,11 @@ void main() {
     expect(tester.widget<FloatingActionButton>(medicationAction).onPressed, isNotNull);
     final historyEntry = find.byKey(const Key('tracked-subject-medication-history-dose-1'));
     expect(historyEntry, findsOneWidget);
+    expect(
+      find.byKey(const Key('tracked-subject-medication-history-card-dose-1')),
+      findsOneWidget,
+      reason: 'Each medication consumption record must have its own independent card.',
+    );
     expect(find.text('سوابق مصرف'), findsOneWidget);
     expect(
       find.text('دیرتر از موعد • ۱ ساعت و ۱۷ دقیقه'),

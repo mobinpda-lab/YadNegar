@@ -1,11 +1,18 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/application/manage_projects.dart';
+import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/domain/project_repository.dart';
+import 'package:yadnegar/features/timeline/domain/taxonomy_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 import 'package:yadnegar/features/timeline/presentation/project_management_sheet.dart';
+import 'package:yadnegar/features/timeline/presentation/timeline_tools_hub.dart';
+import 'package:yadnegar/theme/theme_mode_preference.dart';
 
 class _MemoryTimelineRepository implements TimelineRepository {
   _MemoryTimelineRepository(this.items);
@@ -43,6 +50,32 @@ class _MemoryTimelineRepository implements TimelineRepository {
       items[index] = item;
     }
   }
+}
+
+class _MemoryTaxonomyRepository implements TaxonomyRepository {
+  @override
+  Future<List<YadNegarCategory>> listCategories() async => const [];
+
+  @override
+  Future<List<YadNegarTag>> listTags() async => const [];
+
+  @override
+  Future<YadNegarCategory?> findCategoryById(String id) async => null;
+
+  @override
+  Future<YadNegarTag?> findTagById(String id) async => null;
+
+  @override
+  Future<void> upsertCategory(YadNegarCategory category) async {}
+
+  @override
+  Future<void> upsertTag(YadNegarTag tag) async {}
+
+  @override
+  Future<bool> deleteCategoryById(String id) async => false;
+
+  @override
+  Future<bool> deleteTagById(String id) async => false;
 }
 
 class _MemoryProjectRepository implements ProjectRepository {
@@ -119,6 +152,36 @@ void main() {
       timelineRepository: timelineRepository,
       idGenerator: () => 'project-${nextId++}',
     );
+  });
+
+  testWidgets('project management is available from the More Tools hub', (tester) async {
+    final preference = await ThemeModePreference.load(
+      File('${Directory.systemTemp.path}/yadnegar-tools-hub-theme-test.txt'),
+    );
+    final manageTaxonomy = ManageTaxonomy(
+      taxonomyRepository: _MemoryTaxonomyRepository(),
+      timelineRepository: timelineRepository,
+      idGenerator: () => 'taxonomy-test',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TimelineToolsHub(
+          manageTaxonomy: manageTaxonomy,
+          manageProjects: manageProjects,
+          legacyTimeline: const Scaffold(),
+          themePreference: preference,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final entry = find.byKey(const Key('tools-hub-project-management'));
+    expect(entry, findsOneWidget);
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    expect(find.text('هنوز پروژه‌ای ساخته نشده است.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('project can be created, edited and deleted', (tester) async {
