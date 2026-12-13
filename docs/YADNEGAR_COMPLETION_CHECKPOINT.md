@@ -1526,3 +1526,45 @@ Checkpoint rule: refresh GitHub before any subsequent write. This section record
 **وضعیت:** PRODUCT PARTIAL / RELEASE NO-GO. PR #339 باید OPEN / DRAFT / UNMERGED و `orchestrator:hold` باقی بماند. هیچ merge، tag، GitHub Release، TEST/BETA publication یا انتشار عمومی مجاز یا انجام‌شده نیست.
 
 **نکته ثبت:** این Checkpoint مستند می‌کند که اجرای Workflowها روی SHA `fa6c450dc6c383b50d3ab00cf7737fc7d6110951` در زمان بررسی هنوز کامل نبود. ثبت این بخش به‌عنوان مستندات، یک commit جدید روی شاخه می‌سازد؛ در نتیجه برای تأیید نهایی کد باید وضعیت Workflowهای SHA جدید نیز جداگانه بررسی شود.
+
+
+---
+
+## 41. بررسی شکست CI و وضعیت Android — 2026-12-13
+
+**Repository:** `mobinpda-lab/YadNegar`  
+**Canonical branch:** `canonical-development`  
+**SHA بررسی‌شده:** `7b2326952bc1c35876516ad54bb025d5ef29a719`  
+**PR:** #339 → `main` — OPEN / DRAFT / UNMERGED
+
+### Exact-head workflow results
+
+- **CI run `49152415069`: FAILURE.** Simple quality job SUCCESS. Full quality job reached Flutter Test and failed: 400 tests passed, 15 failed. Credential leakage guard, dependency resolution, OSV scan and Flutter Analyze completed successfully.
+- **UI Evidence run `49152415093`: SUCCESS.** Artifact `16692183438`, 25 screenshot files, 802,582 bytes, digest `sha256:adfc0c73106f794f3637129d621e52fa78855c53d0494a2f28c7ac70d6f51bb4`.
+- **Android Build run `49152415122`: IN_PROGRESS at last live read.** Simple APK job SUCCESS; full Android job built both debug APKs and completed Full release build, then was still building the Simple release candidate. Artifacts available at last read: debug APKs `16692589006` (150,411,361 bytes; digest `sha256:eb2b3c75a572f70afe1bf97d8adae7b1c10c7d837bc3ccf9bca0999b69c94b99`) and Simple candidate `16692567950` (94,983,693 bytes; digest `sha256:2711abd66ac5fb836b08c89d96162618c95befa519d4942bce89551ada0bb85b`). Full release manifest and downstream smoke/recovery/readiness jobs were not yet verified.
+
+### CI failure root-cause evidence
+
+The 15 test failures are not 15 unrelated product defects. The dominant common exception is a null assertion in `MedicationConsumptionTimingBadge.build`, at `lib/features/timeline/presentation/medication_consumption_timing_badge.dart:22`. Exact stack identifies the missing `YadNegarSemanticColors` ThemeExtension in test MaterialApp instances that do not use `YadNegarTheme.light/dark`. This causes follow-on widget assertions to fail, including missing medication reminder keys, follow-up editor keys and timing labels. The badge currently force-unwraps `Theme.of(context).extension<YadNegarSemanticColors>()`.
+
+Other independent failures evidenced in the same run:
+- Bottom navigation scroll test fails its drag hit test because the calculated drag point is obscured by a BottomSheet; the assertion sees height 80 rather than the expected hidden state. Inspect why the sheet is present and correct the test/app interaction; do not change the expected navigation behavior without evidence.
+- `project_management_sheet_test.dart`: More Tools hub test hit the widget-test 10-minute timeout. Investigate the pump/animation or asynchronous wait responsible; do not merely raise timeout.
+- CI summary: 400 passed / 15 failed. No tests were removed or weakened.
+
+### Corrective plan — not yet implemented
+
+1. Make `MedicationConsumptionTimingBadge` safe when the optional semantic ThemeExtension is absent, using the established light/dark semantic palette as a fallback; preserve the existing palette when the extension exists.
+2. Add a regression test for the badge with both production YadNegar theme and a plain MaterialApp theme, covering unknown, early, on-time and late states.
+3. Investigate the bottom-navigation test's unexpected BottomSheet/hit-test overlay and correct the underlying test setup or actual interaction.
+4. Isolate the More Tools project-management timeout and fix the source of the wait.
+5. Re-run the affected focused tests, then full CI, UI Evidence and Android Build on one new exact source SHA. No prior green result transfers to that SHA.
+
+### Governance and release
+
+- PR #339 remains OPEN / DRAFT / UNMERGED; preserve `orchestrator:hold`.
+- No merge, tag, GitHub Release, beta/public publication or main mutation.
+- Production signing, owner UX/device acceptance, Required Checks (#19), signing (#185), and DEF-014 remain independent release gates.
+- This checkpoint is documentation-only; it does not claim that any corrective code change has been made.
+
+**Status: CI FAIL / UI EVIDENCE PASS / ANDROID BUILD INCOMPLETE / RELEASE NO-GO.**
