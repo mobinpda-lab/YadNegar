@@ -1134,10 +1134,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   Widget _buildSubjectCard(TimelineItem subject) {
     final isMedicationSubject =
         subject.rootSubjectType == TrackedSubjectType.medicationReminder;
-    final hasMedicationReminderEntry = (_followUps[subject.id] ??
-            const <TimelineItem>[])
-        .any((item) => item.isMedicationConsumptionReminder);
-    final medicationSetup = isMedicationSubject && !hasMedicationReminderEntry;
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Dismissible(
@@ -1150,12 +1146,10 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       background: _buildFollowUpSwipeBackground(
         Alignment.centerRight,
         subject.rootSubjectType ?? TrackedSubjectType.followUp,
-        medicationSetup: medicationSetup,
       ),
       secondaryBackground: _buildFollowUpSwipeBackground(
         Alignment.centerLeft,
         subject.rootSubjectType ?? TrackedSubjectType.followUp,
-        medicationSetup: medicationSetup,
       ),
       child: _buildSubjectCardBody(subject),
       ),
@@ -1165,12 +1159,10 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   Widget _buildFollowUpSwipeBackground(
     Alignment alignment,
     TrackedSubjectType subjectType, {
-    bool medicationSetup = false,
   }) {
     final label = switch (subjectType) {
       TrackedSubjectType.followUp => 'افزودن پیگیری',
-      TrackedSubjectType.medicationReminder =>
-          medicationSetup ? 'تنظیم نوبت اول' : 'ثبت مصرف دارو',
+      TrackedSubjectType.medicationReminder => 'مصرف کردم',
       TrackedSubjectType.note => 'افزودن یادداشت',
       TrackedSubjectType.reminder => 'افزودن یادآور',
       TrackedSubjectType.contact => 'ثبت تماس',
@@ -1208,9 +1200,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         .toList()
       ..sort((left, right) =>
           right.actualTakenAt!.compareTo(left.actualTakenAt!));
-    final hasMedicationReminderEntry = followUps.any(
-      (item) => item.isMedicationConsumptionReminder,
-    );
     final latest = isMedicationSubject
         ? medicationEntries.isEmpty
             ? null
@@ -1244,11 +1233,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                 onPressed: () => _addFollowUpFromHome(subject),
                 icon: const Icon(Icons.add_comment_outlined, size: 16),
                 label: Text(
-                  isMedicationSubject
-                      ? hasMedicationReminderEntry
-                          ? 'ثبت مصرف'
-                          : 'تنظیم نوبت اول'
-                      : 'افزودن پیگیری',
+                  isMedicationSubject ? 'مصرف کردم' : 'افزودن پیگیری',
                   maxLines: 1,
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
