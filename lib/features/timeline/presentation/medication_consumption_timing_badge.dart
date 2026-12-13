@@ -1,0 +1,108 @@
+import 'package:flutter/material.dart';
+import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
+import 'package:yadnegar/features/timeline/domain/medication_consumption_timing.dart';
+
+class MedicationConsumptionTimingBadge extends StatelessWidget {
+  const MedicationConsumptionTimingBadge({
+    super.key,
+    required this.recordId,
+    required this.scheduledAt,
+    required this.actualTakenAt,
+    required this.durationFormatter,
+  });
+
+  final String recordId;
+  final DateTime? scheduledAt;
+  final DateTime actualTakenAt;
+  final PersianDurationFormatter durationFormatter;
+
+  @override
+  Widget build(BuildContext context) {
+    final timing = classifyMedicationConsumptionTiming(
+      scheduledAt: scheduledAt,
+      actualTakenAt: actualTakenAt,
+    );
+    final difference = scheduledAt == null
+        ? null
+        : medicationConsumptionTimingDifference(
+            scheduledAt: scheduledAt!,
+            actualTakenAt: actualTakenAt,
+          );
+
+    late final String label;
+    late final Color iconColor;
+    late final Color labelColor;
+    late final Color? backgroundColor;
+    late final Color? borderColor;
+    late final IconData icon;
+    switch (timing) {
+      case MedicationConsumptionTiming.unknown:
+        label = 'وضعیت زمان‌بندی نامشخص';
+        iconColor = Theme.of(context).colorScheme.onSurfaceVariant;
+        labelColor = Theme.of(context).colorScheme.onSurfaceVariant;
+        backgroundColor = null;
+        borderColor = null;
+        icon = Icons.help_outline_rounded;
+        break;
+      case MedicationConsumptionTiming.early:
+        label = 'زودتر از موعد • ${durationFormatter.format(difference!)}';
+        iconColor = const Color(0xFFFFEB3B);
+        labelColor = const Color(0xFF3E3500);
+        backgroundColor = const Color(0xFFFFF9C4);
+        borderColor = const Color(0xFFFFEB3B);
+        icon = Icons.schedule_rounded;
+        break;
+      case MedicationConsumptionTiming.onTime:
+        label = 'به‌موقع';
+        iconColor = Colors.green.shade700;
+        labelColor = Colors.green.shade700;
+        backgroundColor = null;
+        borderColor = null;
+        icon = Icons.check_circle_outline_rounded;
+        break;
+      case MedicationConsumptionTiming.late:
+        label = 'دیرتر از موعد • ${durationFormatter.format(difference!)}';
+        iconColor = Colors.red.shade700;
+        labelColor = Colors.red.shade700;
+        backgroundColor = null;
+        borderColor = null;
+        icon = Icons.error_outline_rounded;
+        break;
+    }
+
+    return Semantics(
+      label: label,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: DecoratedBox(
+          key: Key('tracked-subject-medication-timing-pill-$recordId'),
+          decoration: BoxDecoration(
+            color: backgroundColor,
+            border: borderColor == null ? null : Border.all(color: borderColor),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 16, color: iconColor, semanticLabel: ''),
+                const SizedBox(width: 5),
+                Flexible(
+                  child: Text(
+                    label,
+                    key: Key('tracked-subject-medication-timing-$recordId'),
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          color: labelColor,
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
