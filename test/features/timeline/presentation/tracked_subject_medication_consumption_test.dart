@@ -655,6 +655,15 @@ void main() {
       find.byKey(const Key('tracked-subject-medication-timing-pill-dose-late')),
     );
     expect((latePill.decoration as BoxDecoration).color, colors.dangerBackground);
+    final lateIcon = tester.widget<Icon>(
+      find.descendant(
+        of: find.byKey(
+          const Key('tracked-subject-medication-timing-pill-dose-late'),
+        ),
+        matching: find.byIcon(Icons.error_outline_rounded),
+      ),
+    );
+    expect(lateIcon.color, colors.dangerIcon);
     final onTimeStatus = tester.widget<Text>(
       find.byKey(const Key('tracked-subject-medication-timing-dose-on-time')),
     );
@@ -664,6 +673,15 @@ void main() {
       find.byKey(const Key('tracked-subject-medication-timing-pill-dose-on-time')),
     );
     expect((onTimePill.decoration as BoxDecoration).color, colors.successBackground);
+    final onTimeIcon = tester.widget<Icon>(
+      find.descendant(
+        of: find.byKey(
+          const Key('tracked-subject-medication-timing-pill-dose-on-time'),
+        ),
+        matching: find.byIcon(Icons.check_circle_outline_rounded),
+      ),
+    );
+    expect(onTimeIcon.color, colors.successIcon);
     expect(tester.takeException(), isNull);
   });
 
