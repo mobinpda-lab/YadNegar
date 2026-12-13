@@ -63,11 +63,15 @@ class AddTimelineFollowUp {
         subject.medicationDailyTimesMinutes;
     final selectedInterval = medicationInterval ?? subject.medicationInterval;
     if (reminderKind == TimelineReminderKind.medicationConsumption) {
+      // A medication may be tracked before the user has configured a
+      // recurring schedule. Missing schedule data is valid for recording an
+      // actual dose; only a configured but invalid schedule is rejected.
       final invalidInterval = selectedScheduleMode == MedicationScheduleMode.fixedInterval &&
-          (selectedInterval == null || selectedInterval <= Duration.zero);
+          selectedInterval != null &&
+          selectedInterval <= Duration.zero;
       final invalidDailyTimes = selectedScheduleMode == MedicationScheduleMode.dailyTimes &&
-          (selectedDailyTimes.isEmpty ||
-              selectedDailyTimes.any((minute) => minute < 0 || minute >= 1440) ||
+          selectedDailyTimes.isNotEmpty &&
+          (selectedDailyTimes.any((minute) => minute < 0 || minute >= 1440) ||
               selectedDailyTimes.toSet().length != selectedDailyTimes.length);
       if (selectedMedicationName == null || selectedMedicationName.isEmpty ||
           selectedMedicationAmount == null || !selectedMedicationAmount.isFinite ||
