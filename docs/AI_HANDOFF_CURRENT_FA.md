@@ -387,3 +387,55 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - هیچ merge، tag، GitHub Release یا انتشار عمومی در این checkpoint مجاز/انجام‌شده نیست.
 
 **گام اجرایی بعدی:** پیاده‌سازی D-047 در use case و دو نقطه ورود Home/Detail، حذف مسیر «تنظیم نوبت اول»، افزودن آزمون‌های لغو/تأیید/تکرار و سپس اجرای CI، UI Evidence و Android Build روی Exact Head جدید.
+
+
+---
+
+## نقطه تحویل زنده و معتبر — 2026-12-13 / ۲۲ آذر ۱۴۰۵
+
+**این بخش جدیدترین checkpoint این سند است و بر تمام وضعیت‌های قدیمی‌تر همین فایل اولویت دارد.**
+
+- مخزن: `mobinpda-lab/YadNegar`
+- شاخه canonical: `canonical-development`
+- HEAD زنده هنگام ثبت این checkpoint: `72296a1d7bf1e8ecd22a398af81f70fb840a8660`
+- تنها PR رسمی: #339 → `main`؛ OPEN / DRAFT / UNMERGED؛ برچسب `orchestrator:hold` فعال.
+- وضعیت کلی محصول: **PARTIAL — گیت‌های خودکار روی HEAD جاری موفق‌اند؛ پذیرش فیزیکی و گیت‌های مالک/مدیر هنوز باز هستند.**
+
+### شواهد دقیق روی HEAD جاری
+
+- **CI:** run [49088949561](https://github.com/mobinpda-lab/YadNegar/actions/runs/49088949561) — SUCCESS. Flutter Analyze نسخه Full و Simple پاک؛ 408 تست Full و 38 تست Simple موفق؛ اسکن محرمانگی و وابستگی‌ها نیز موفق.
+- **UI Evidence:** run [49088949556](https://github.com/mobinpda-lab/YadNegar/actions/runs/49088949556) — SUCCESS؛ 22 تست موفق؛ artifact تصویری [16665073361](https://github.com/mobinpda-lab/YadNegar/actions/runs/49088949556).
+- **Android Build:** run [49088949534](https://github.com/mobinpda-lab/YadNegar/actions/runs/49088949534) — SUCCESS؛ هر شش job موفق: ساخت APKهای Full و Simple، ساخت candidateها، نصب هم‌زمان و smoke/recovery شبیه‌ساز، release readiness، release draft و approval/rollback evidence.
+- artifactهای همان اجرای Android: debug APKها `16665384102`؛ candidateهای Android `16666077615`؛ شواهد smoke/recovery `16665977255`؛ readiness `16666176875`؛ release draft `16665719134`؛ approval `16666296948`.
+- شواهد UI و APKها فقط به همین اجرای workflow و SHA بالا تعلق دارند؛ از آن‌ها امضای تولیدی، تست گوشی واقعی یا انتشار عمومی نتیجه‌گیری نشود.
+
+### خطای قبلی و رفع آن
+
+- روی SHA قدیمی‌تر `ff17323a6358d07768e5943aac73ecb5ed0a8ffb` در 2026-12-11، CI، UI Evidence و Android Build شکست خوردند.
+- علت مشترک اصلی compile: فراخوانی تعریف‌نشده `listEquals` در `tracked_subject_detail.dart:290`. در CI همان SHA، دو خطای constant در تست مصرف دارو نیز گزارش شد.
+- شکست UI و Android پیامد همان خطای compile بود؛ سه نقص مستقل UI/Android فرض نشود.
+- HEAD جاری بعدی `72296a1d7bf1e8ecd22a398af81f70fb840a8660` است و هر سه workflow دقیق همین HEAD موفق شده‌اند. نتایج شکست SHA قدیمی را به HEAD جاری نسبت نده و نتایج موفق HEAD جاری را نیز به SHAهای بعدی منتقل نکن.
+
+### تصمیمات و محدوده محصول
+
+- تصمیم D-047 لازم‌الاجرا است: اولین مصرف دارو از همان پنجره «ثبت مصرف دارو» انجام می‌شود؛ لغو بدون تغییر داده؛ تأیید اولین رکورد را می‌سازد و مصرف واقعی را ثبت می‌کند؛ در نبود موعد صریح، scheduledAt سابقه اول null است؛ زمان ساختگی ممنوع.
+- زمان‌های `scheduledAt`، `actualTakenAt` و `reminderAt` مستقل‌اند. تاریخچه append-only و داده‌های قبلی باید حفظ شوند.
+- سابقه مصرف فقط در خط زمانی موضوع دارویی و جریان ثبت مصرف مجاز است؛ در خلاصه «اطلاعات دارو» نمایش داده نشود.
+- کادر «مصرف بعدی» با Primary Blue `#4169A1` و منطق برنامه دارو حفظ شود؛ رنگ زودتر از موعد زرد، به‌موقع سبز و دیرتر قرمز.
+- فقط نسخه Full در محدوده توسعه فعلی است؛ نسخه Simple جز برای Theme مشترک مصوب، از تغییر رفتاری/داده‌ای خارج است.
+- فقط `canonical-development` و PR #339؛ شاخه/PR موازی، direct main و موتور ذخیره‌سازی/زمان‌بندی موازی ممنوع.
+
+### موانع باقیمانده — هنوز بسته نشده‌اند
+
+1. **گوشی واقعی:** نصب، cold restart، اعلان واقعی، زمان‌بندی/لغو، مصرف دارو و حفظ تاریخچه، Backup/Restore و حفظ داده‌های موجود باید روی دستگاه فیزیکی آزموده شوند.
+2. **UX و دسترس‌پذیری:** بازبینی دستی تمام جریان‌ها، RTL، صفحه باریک، Light/Dark، حالت‌های خالی/خطا/بارگذاری و دسترس‌پذیری؛ سپس تأیید مالک.
+3. **Issue #19:** Required Checks و حفاظت شاخه با دسترسی مدیر مخزن تنظیم و عملاً آزمایش شوند؛ موفقیت workflow به معنی فعال بودن branch protection نیست.
+4. **Issue #185:** امضای تولیدی فقط با اسرار امن مالک؛ APKهای debug/release-candidate فعلی، امضای تولیدی محسوب نمی‌شوند.
+5. **DEF-014:** ممیزی منشأ و محتوای شاخه‌های غیرCanonical تکمیل و مستند شود.
+6. **تأیید و مجوز انتشار:** پذیرش محصول، اجازه merge و اجازه انتشار سه تصمیم جداگانه‌اند.
+
+### دستور ادامه
+
+ابتدا ref زنده `canonical-development`، وضعیت PR #339 و workflowهای exact HEAD را دوباره بخوان. سپس موانع را یکی‌یکی با شواهد ببند؛ از تکرار اصلاحات سبزشده یا ساخت commit بی‌دلیل خودداری کن. تا بسته‌شدن گیت‌های لازم و تأیید صریح مالک، `orchestrator:hold` را حفظ کن و هیچ merge، tag، GitHub Release یا انتشار عمومی انجام نده.
+
+**عبارت ادامه:** «ادامه یادنگار کامل»
