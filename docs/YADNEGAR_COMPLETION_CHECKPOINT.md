@@ -1446,3 +1446,20 @@ Checkpoint rule: refresh GitHub before any subsequent write. This section record
 - Workflowهای آخرین HEAD شاخه: CI `49150494458` = PENDING؛ UI Evidence `49150494555` = QUEUED؛ Android Build `49150494410` = PENDING. در زمان snapshot هنوز job نهایی/نتیجه PASS قابل گزارش نبود.
 - PR #339 در آخرین بررسی OPEN / DRAFT / UNMERGED و `mergeable=true` بود؛ mergeable فقط وضعیت تعارض است، نه مجوز ادغام یا پذیرش محصول.
 - اجرای قبلی روی SHA کد `9b0924f...` نیز CI `49150344361` و Android Build `49150344254` را PENDING و UI Evidence `49150344214` را IN_PROGRESS نشان می‌داد؛ هیچ نتیجه موفق نهایی برای candidate رنگی در دست نیست.
+## 38. مهلت مجاز ۱۰ دقیقه‌ای برای رنگ وضعیت مصرف دارو — 2026-12-13
+
+### تصمیم مالک
+- تصمیم D-050 ثبت شد: مصرف تا ۱۰ دقیقه زودتر یا دیرتر از موعد برنامه‌ریزی‌شده، با احتساب خودِ دقیقه دهم، قابل قبول است و باید سبز «عملکرد درست / به‌موقع» بماند.
+- بیش از ۱۰ دقیقه زودتر = زرد قناری / هشدار؛ بیش از ۱۰ دقیقه دیرتر = قرمز / خطر. نبود scheduledAt = خنثی / نامشخص.
+- این قاعده فقط طبقه‌بندی رنگ را تغییر می‌دهد؛ scheduledAt، actualTakenAt، reminderAt، زمان‌بندی، داده‌ها، سوابق، تاریخچه و محصول Simple تغییر نکرده‌اند.
+
+### پیاده‌سازی و آزمون‌های افزوده‌شده
+- منطق مرکزی `classifyMedicationConsumptionTiming` اصلاح شد تا قدرمطلق اختلاف تا ۱۰ دقیقه را onTime برگرداند و فقط انحراف بزرگ‌تر از ۱۰ دقیقه را early/late بداند.
+- تست‌های مرزی افزوده شدند: دقیقاً ۱۰ دقیقه زودتر = onTime؛ دقیقاً ۱۰ دقیقه دیرتر = onTime؛ ۱۱ دقیقه زودتر = early؛ ۱۱ دقیقه دیرتر = late. تست scheduledAt=null همچنان unknown را الزام می‌کند.
+- تصمیم در `docs/DECISION_LOG.md` با D-050، نقشه محصول و سند Design System نیز ثبت/هماهنگ شد.
+- Commit کد: `c8c3d318f67856e9cdf2ed0ee59b582505ef8fa7`; commit تست مرزی: `bc1bf9eacc34494312042fd3f5b72c6710981aa7`.
+
+### وضعیت تأیید
+- در لحظه ثبت این Checkpoint، آزمون‌ها از طریق GitHub Actions هنوز روی HEAD نهایی اجرا/تأیید نشده‌اند؛ PASS یا موفقیت دستگاه واقعی ادعا نمی‌شود.
+- باید CI، Android Build و UI Evidence روی SHA نهایی شاخه بررسی شوند. رنگ سبز در بازه ±۱۰ دقیقه به‌صورت منطق کد پیاده‌سازی شده، اما تأیید workflow و دستگاه همچنان باز است.
+- PR #339 باید OPEN / DRAFT / UNMERGED و release-blocked بماند؛ هیچ merge، tag یا انتشار انجام نشود.
