@@ -1447,7 +1447,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      '${record.scheduledAt == null ? 'برنامه: زمان ثبت نشده' : 'زمان برنامه‌ریزی‌شده: ${widget.dateTimeFormatter.formatDateTime(record.scheduledAt!)}'}',
+                                      record.scheduledAt == null
+                                          ? 'برنامه: زمان ثبت نشده'
+                                          : 'زمان برنامه‌ریزی‌شده: ${widget.dateTimeFormatter.formatDateTime(record.scheduledAt!)}',
                                       key: Key('tracked-subject-medication-history-${record.id}'),
                                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                             fontWeight: FontWeight.w600,
