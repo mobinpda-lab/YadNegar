@@ -94,6 +94,74 @@ void main() {
     expect(created.actualTakenAt, isNull);
   });
 
+  test('allows first medication consumption without a configured schedule', () async {
+    final repository = _MemoryTimelineRepository();
+    final now = DateTime(2026, 12, 13, 9);
+    final subject = TimelineItem(
+      id: 'subject-medication-no-schedule',
+      type: TimelineItemType.activity,
+      text: 'داروی بدون برنامه',
+      createdAt: now,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+      medicationInterval: null,
+    );
+
+    final created = await AddTimelineFollowUp(
+      repository: repository,
+      clock: () => now,
+      idGenerator: () => 'first-dose-no-schedule',
+    ).add(
+      subject: subject,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      occurredAt: now,
+    );
+
+    expect(created.parentId, subject.id);
+    expect(created.isMedicationConsumptionReminder, isTrue);
+    expect(created.text, 'مصرف کردم');
+    expect(created.actualTakenAt, isNull);
+    expect(created.scheduledAt, isNull);
+    expect(created.reminderAt, isNull);
+    expect(created.medicationInterval, isNull);
+    expect(repository.items['first-dose-no-schedule'], created);
+  });
+
+  test('still rejects a configured fixed interval that is zero', () async {
+    final repository = _MemoryTimelineRepository();
+    final now = DateTime(2026, 12, 13, 9);
+    final subject = TimelineItem(
+      id: 'subject-medication-invalid-interval',
+      type: TimelineItemType.activity,
+      text: 'داروی با فاصله نامعتبر',
+      createdAt: now,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+      medicationInterval: Duration.zero,
+    );
+
+    await expectLater(
+      AddTimelineFollowUp(
+        repository: repository,
+        clock: () => now,
+        idGenerator: () => 'invalid-dose',
+      ).add(
+        subject: subject,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+      ),
+      throwsA(isA<FormatException>()),
+    );
+    expect(repository.items, isEmpty);
+  });
+
   test('allows a user-cleared default occurrence date and time', () async {
     final repository = _MemoryTimelineRepository();
     final now = DateTime(2026, 12, 8, 14, 30);
