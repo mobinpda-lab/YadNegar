@@ -10,6 +10,7 @@ import 'package:yadnegar/features/timeline/application/timeline_reminder_schedul
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
+import 'package:yadnegar/theme/app_theme.dart';
 
 class _MemoryTimelineRepository
     implements TimelineRepository, AtomicFirstMedicationConsumptionRepository {
@@ -561,6 +562,14 @@ void main() {
       medicationAmount: 1,
       medicationUnit: 'قرص',
     );
+    final onTimeHistory = MedicationConsumptionRecord(
+      id: 'dose-on-time',
+      scheduledAt: scheduledAt,
+      actualTakenAt: scheduledAt,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+    );
     final medication = TimelineItem(
       id: 'med-early',
       parentId: subject.id,
@@ -576,7 +585,7 @@ void main() {
       medicationScheduleMode: MedicationScheduleMode.fixedInterval,
       scheduledAt: scheduledAt,
       actualTakenAt: takenAt,
-      medicationConsumptionHistory: <MedicationConsumptionRecord>[history, secondHistory],
+      medicationConsumptionHistory: <MedicationConsumptionRecord>[history, secondHistory, onTimeHistory],
     );
     final repository = _MemoryTimelineRepository([subject, medication]);
 
