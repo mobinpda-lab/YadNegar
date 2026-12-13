@@ -353,16 +353,18 @@ void main() {
     final navigation = find.byKey(const Key('tracked-subject-bottom-navigation-container'));
     expect(tester.getSize(navigation).height, 80);
 
-    await tester.drag(find.byKey(const Key('tracked-subject-home-scroll')), const Offset(0, -10));
+    final firstSubject = find.byKey(const Key('tracked-subject-scroll-subject-0'));
+    expect(firstSubject, findsOneWidget);
+    await tester.drag(firstSubject, const Offset(0, -10));
     await tester.pumpAndSettle();
     expect(tester.getSize(navigation).height, 80,
         reason: 'Small scroll noise must not hide the bottom navigation.');
 
-    await tester.drag(find.byKey(const Key('tracked-subject-home-scroll')), const Offset(0, -500));
+    await tester.drag(firstSubject, const Offset(0, -500));
     await tester.pumpAndSettle();
     expect(tester.getSize(navigation).height, 0);
 
-    await tester.drag(find.byKey(const Key('tracked-subject-home-scroll')), const Offset(0, 500));
+    await tester.drag(firstSubject, const Offset(0, 500));
     await tester.pumpAndSettle();
     expect(tester.getSize(navigation).height, 80);
     expect(tester.takeException(), isNull);
