@@ -2038,3 +2038,44 @@ HEAD فعلی `45fe190d...`: UI EVIDENCE PASS / SIMPLE CI PASS / FULL CI IN PROG
 - اگر اجرای جدید شکست خورد، log همان job باید پیش از هر تغییر دیگری بررسی شود.
 
 **نتیجه بخش 49:** ROOT CAUSE IDENTIFIED / WORKFLOW ACTION REF PINNED / EXACT-SHA RE-RUNS IN PROGRESS / FINAL CI-ANDROID-UI STATUS NOT YET PASS / RELEASE NO-GO.
+
+
+---
+
+## 50. وضعیت پس از اصلاح Flutter Action و محدودیت اجرای مجدد — 2026-12-14
+
+### 1) بازبینی نتیجه اصلاح
+
+- خطای اصلی در SHA `8c14c324...` در مرحله setup و برای هر سه Workflow اثبات شد: runner نمی‌توانست `subosito/flutter-action@v2` را resolve کند.
+- چهار فایل workflow به نسخه مشخص `subosito/flutter-action@v2.23.0` pin شدند.
+- Commit اصلاح: `0030b937aa32a856defeb5387f2eb439e47bb8c5`.
+- این commit با موفقیت روی PR #339 قرار گرفت و سه workflow تازه ایجاد شدند:
+  - Android Build `49170013737`
+  - UI Evidence `49170013775`
+  - CI `49170014514`
+- jobهای این اجراها از خطای قبلی `Unable to resolve action ... @v2` عبور کردند و به مراحل بعدی رسیدند. اما این اجراها پیش از تکمیل، پس از حرکت HEAD به commit مستنداتی بعدی، با conclusion برابر `cancelled` خاتمه یافتند. هیچ‌کدام PASS نهایی نیستند.
+
+### 2) وضعیت HEAD فعلی
+
+HEAD فعلی شاخه `canonical-development` برابر `db10271081210ec3c2ebad138a297c8dbb19a82a` است. این SHA شامل:
+- اصلاح pin نسخه Flutter Action در چهار workflow؛
+- مستندات Checkpoint 49؛
+- توضیح کامنتی در workflowها درباره علت pin کردن نسخه مشخص.
+
+برای این SHA در آخرین بررسی، GitHub هنوز هیچ workflow run یا check-run ثبت نکرده بود. بنابراین CI، Android Build و UI Evidence روی **HEAD فعلی** هنوز نتیجه ندارند و PASS نیستند.
+
+### 3) تلاش برای ادامه اجرای لغوشده
+
+تلاش شد jobهای لغوشده روی commit اصلاحی `0030b937...` به‌صورت جداگانه rerun شوند. GitHub API پاسخ 403 داد:
+`The workflow run containing this job is already running`
+با وجود نمایش conclusion لغوشده در job list، GitHub اجازه rerun نداد. بنابراین اجرای مجدد موفق یا نتیجه جدیدی ادعا نمی‌شود.
+
+### 4) کنترل تغییرات و Governance
+
+- مرجع `subosito/flutter-action@v2` در چهار workflow مرتبط به `@v2.23.0` تبدیل شد؛ سایر منطق workflowها، تست‌ها و gateها تغییر نکردند.
+- هیچ assertion یا تستی حذف یا skip نشده است.
+- PR #339 همچنان OPEN / DRAFT / UNMERGED است و برچسب `orchestrator:hold` حفظ شده است.
+- هیچ merge، tag یا انتشار عمومی انجام نشد.
+- مانع امضای تولیدی همچنان برقرار است.
+
+**نتیجه بخش 50:** ROOT CAUSE FIX COMMITTED / RUNS ON FIX COMMIT STARTED THEN CANCELLED / RERUN BLOCKED BY GITHUB API / CURRENT HEAD WORKFLOWS NOT YET OBSERVED / NO CI-ANDROID-UI PASS CLAIM / RELEASE NO-GO.
