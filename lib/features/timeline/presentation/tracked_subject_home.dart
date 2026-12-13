@@ -342,14 +342,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         );
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'برای ثبت مصرف، ابتدا نوبت دارو را در ویرایش موضوع تنظیم کنید؛ اطلاعات تغییری نکرد.',
-          ),
-        ),
-      );
-      return;
+      // No reminder exists yet: continue into the canonical schedule editor.
+      // This creates a planned dose, never a consumption event.
     }
     final saved = await showFollowUpEditorSheet(
       context,
@@ -1096,6 +1090,12 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   }
 
   Widget _buildSubjectCard(TimelineItem subject) {
+    final isMedicationSubject =
+        subject.rootSubjectType == TrackedSubjectType.medicationReminder;
+    final hasMedicationReminderEntry = (_followUps[subject.id] ??
+            const <TimelineItem>[])
+        .any((item) => item.isMedicationConsumptionReminder);
+    final medicationSetup = isMedicationSubject && !hasMedicationReminderEntry;
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Dismissible(
@@ -1108,10 +1108,12 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       background: _buildFollowUpSwipeBackground(
         Alignment.centerRight,
         subject.rootSubjectType ?? TrackedSubjectType.followUp,
+        medicationSetup: medicationSetup,
       ),
       secondaryBackground: _buildFollowUpSwipeBackground(
         Alignment.centerLeft,
         subject.rootSubjectType ?? TrackedSubjectType.followUp,
+        medicationSetup: medicationSetup,
       ),
       child: _buildSubjectCardBody(subject),
       ),
@@ -1120,11 +1122,13 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
   Widget _buildFollowUpSwipeBackground(
     Alignment alignment,
-    TrackedSubjectType subjectType,
-  ) {
+    TrackedSubjectType subjectType, {
+    bool medicationSetup = false,
+  }) {
     final label = switch (subjectType) {
       TrackedSubjectType.followUp => 'افزودن پیگیری',
-      TrackedSubjectType.medicationReminder => 'ثبت مصرف دارو',
+      TrackedSubjectType.medicationReminder =>
+          medicationSetup ? 'تنظیم نوبت اول' : 'ثبت مصرف دارو',
       TrackedSubjectType.note => 'افزودن یادداشت',
       TrackedSubjectType.reminder => 'افزودن یادآور',
       TrackedSubjectType.contact => 'ثبت تماس',
@@ -1162,6 +1166,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         .toList()
       ..sort((left, right) =>
           right.actualTakenAt!.compareTo(left.actualTakenAt!));
+    final hasMedicationReminderEntry = followUps.any(
+      (item) => item.isMedicationConsumptionReminder,
+    );
     final latest = isMedicationSubject
         ? medicationEntries.isEmpty
             ? null
@@ -1195,7 +1202,11 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                 onPressed: () => _addFollowUpFromHome(subject),
                 icon: const Icon(Icons.add_comment_outlined, size: 16),
                 label: Text(
-                  isMedicationSubject ? 'ثبت مصرف' : 'افزودن پیگیری',
+                  isMedicationSubject
+                      ? hasMedicationReminderEntry
+                          ? 'ثبت مصرف'
+                          : 'تنظیم نوبت اول'
+                      : 'افزودن پیگیری',
                   maxLines: 1,
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
