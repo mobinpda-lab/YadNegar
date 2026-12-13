@@ -5,20 +5,68 @@ import 'package:yadnegar/theme/app_fonts.dart';
 /// Feature screens should use Theme.of(context), not local page palettes.
 @immutable
 class YadNegarSemanticColors extends ThemeExtension<YadNegarSemanticColors> {
-  const YadNegarSemanticColors({required this.warningForeground, required this.warningIcon, required this.warningBackground, required this.warningBorder, required this.dangerForeground, required this.dangerIcon, required this.dangerBackground, required this.dangerBorder, required this.successForeground, required this.successIcon, required this.successBackground, required this.successBorder});
-  static const light = YadNegarSemanticColors(warningForeground: Color(0xFF665000), warningIcon: Color(0xFF8A6D00), warningBackground: Color(0xFFFFF8D6), warningBorder: Color(0xFFE6D36A), dangerForeground: Color(0xFFB42318), dangerIcon: Color(0xFFB42318), dangerBackground: Color(0xFFFDECEC), dangerBorder: Color(0xFFE8B0AD), successForeground: Color(0xFF237A45), successIcon: Color(0xFF237A45), successBackground: Color(0xFFEAF6EE), successBorder: Color(0xFFB7DCC3));
-  static const dark = YadNegarSemanticColors(warningForeground: Color(0xFFFFE38A), warningIcon: Color(0xFFF3D45B), warningBackground: Color(0xFF3E351B), warningBorder: Color(0xFF806A2B), dangerForeground: Color(0xFFFFB4AB), dangerIcon: Color(0xFFFF7770), dangerBackground: Color(0xFF44282A), dangerBorder: Color(0xFF854247), successForeground: Color(0xFFA6DDB6), successIcon: Color(0xFF75D394), successBackground: Color(0xFF1F382A), successBorder: Color(0xFF356B4A));
+  const YadNegarSemanticColors({
+    required this.warningForeground, required this.warningIcon, required this.warningBackground, required this.warningBorder,
+    required this.dangerForeground, required this.dangerIcon, required this.dangerBackground, required this.dangerBorder,
+    required this.successForeground, required this.successIcon, required this.successBackground, required this.successBorder,
+  });
+
+  static const light = YadNegarSemanticColors(
+    warningForeground: Color(0xFF665000), warningIcon: Color(0xFF8A6D00),
+    warningBackground: Color(0xFFFFF8D6), warningBorder: Color(0xFFE6D36A),
+    dangerForeground: Color(0xFFB42318), dangerIcon: Color(0xFFB42318),
+    dangerBackground: Color(0xFFFDECEC), dangerBorder: Color(0xFFE8B0AD),
+    successForeground: Color(0xFF237A45), successIcon: Color(0xFF237A45),
+    successBackground: Color(0xFFEAF6EE), successBorder: Color(0xFFB7DCC3),
+  );
+
+  static const dark = YadNegarSemanticColors(
+    warningForeground: Color(0xFFFFE38A), warningIcon: Color(0xFFF3D45B),
+    warningBackground: Color(0xFF3E351B), warningBorder: Color(0xFF806A2B),
+    dangerForeground: Color(0xFFFFB4AB), dangerIcon: Color(0xFFFF7770),
+    dangerBackground: Color(0xFF44282A), dangerBorder: Color(0xFF854247),
+    successForeground: Color(0xFFA6DDB6), successIcon: Color(0xFF75D394),
+    successBackground: Color(0xFF1F382A), successBorder: Color(0xFF356B4A),
+  );
+
   final Color warningForeground, warningIcon, warningBackground, warningBorder;
   final Color dangerForeground, dangerIcon, dangerBackground, dangerBorder;
   final Color successForeground, successIcon, successBackground, successBorder;
+
   @override
-  YadNegarSemanticColors copyWith({Color? warningForeground, Color? warningIcon, Color? warningBackground, Color? warningBorder, Color? dangerForeground, Color? dangerIcon, Color? dangerBackground, Color? dangerBorder, Color? successForeground, Color? successIcon, Color? successBackground, Color? successBorder}) => YadNegarSemanticColors(warningForeground: warningForeground ?? this.warningForeground, warningIcon: warningIcon ?? this.warningIcon, warningBackground: warningBackground ?? this.warningBackground, warningBorder: warningBorder ?? this.warningBorder, dangerForeground: dangerForeground ?? this.dangerForeground, dangerIcon: dangerIcon ?? this.dangerIcon, dangerBackground: dangerBackground ?? this.dangerBackground, dangerBorder: dangerBorder ?? this.dangerBorder, successForeground: successForeground ?? this.successForeground, successIcon: successIcon ?? this.successIcon, successBackground: successBackground ?? this.successBackground, successBorder: successBorder ?? this.successBorder);
+  YadNegarSemanticColors copyWith({
+    Color? warningForeground, Color? warningIcon, Color? warningBackground, Color? warningBorder,
+    Color? dangerForeground, Color? dangerIcon, Color? dangerBackground, Color? dangerBorder,
+    Color? successForeground, Color? successIcon, Color? successBackground, Color? successBorder,
+  }) => YadNegarSemanticColors(
+    warningForeground: warningForeground ?? this.warningForeground, warningIcon: warningIcon ?? this.warningIcon,
+    warningBackground: warningBackground ?? this.warningBackground, warningBorder: warningBorder ?? this.warningBorder,
+    dangerForeground: dangerForeground ?? this.dangerForeground, dangerIcon: dangerIcon ?? this.dangerIcon,
+    dangerBackground: dangerBackground ?? this.dangerBackground, dangerBorder: dangerBorder ?? this.dangerBorder,
+    successForeground: successForeground ?? this.successForeground, successIcon: successIcon ?? this.successIcon,
+    successBackground: successBackground ?? this.successBackground, successBorder: successBorder ?? this.successBorder,
+  );
+
   @override
   YadNegarSemanticColors lerp(covariant YadNegarSemanticColors? other, double t) {
     if (other == null) return this;
-    return YadNegarSemanticColors(warningForeground: Color.lerp(warningForeground, other.warningForeground, t)!, warningIcon: Color.lerp(warningIcon, other.warningIcon, t)!, warningBackground: Color.lerp(warningBackground, other.warningBackground, t)!, warningBorder: Color.lerp(warningBorder, other.warningBorder, t)!, dangerForeground: Color.lerp(dangerForeground, other.dangerForeground, t)!, dangerIcon: Color.lerp(dangerIcon, other.dangerIcon, t)!, dangerBackground: Color.lerp(dangerBackground, other.dangerBackground, t)!, dangerBorder: Color.lerp(dangerBorder, other.dangerBorder, t)!, successForeground: Color.lerp(successForeground, other.successForeground, t)!, successIcon: Color.lerp(successIcon, other.successIcon, t)!, successBackground: Color.lerp(successBackground, other.successBackground, t)!, successBorder: Color.lerp(successBorder, other.successBorder, t)!);
+    return YadNegarSemanticColors(
+      warningForeground: Color.lerp(warningForeground, other.warningForeground, t)!,
+      warningIcon: Color.lerp(warningIcon, other.warningIcon, t)!,
+      warningBackground: Color.lerp(warningBackground, other.warningBackground, t)!,
+      warningBorder: Color.lerp(warningBorder, other.warningBorder, t)!,
+      dangerForeground: Color.lerp(dangerForeground, other.dangerForeground, t)!,
+      dangerIcon: Color.lerp(dangerIcon, other.dangerIcon, t)!,
+      dangerBackground: Color.lerp(dangerBackground, other.dangerBackground, t)!,
+      dangerBorder: Color.lerp(dangerBorder, other.dangerBorder, t)!,
+      successForeground: Color.lerp(successForeground, other.successForeground, t)!,
+      successIcon: Color.lerp(successIcon, other.successIcon, t)!,
+      successBackground: Color.lerp(successBackground, other.successBackground, t)!,
+      successBorder: Color.lerp(successBorder, other.successBorder, t)!,
+    );
   }
 }
+
 abstract final class YadNegarTheme {
   static const Color _seed = Color(0xFF4169A1);
 
@@ -39,7 +87,11 @@ abstract final class YadNegarTheme {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
-      extensions: <ThemeExtension<dynamic>>[brightness == Brightness.light ? YadNegarSemanticColors.light : YadNegarSemanticColors.dark],
+      extensions: <ThemeExtension<dynamic>>[
+        brightness == Brightness.light
+            ? YadNegarSemanticColors.light
+            : YadNegarSemanticColors.dark,
+      ],
       fontFamily: AppFonts.vazirmatnFamily,
       scaffoldBackgroundColor: scheme.surface,
       canvasColor: scheme.surface,
