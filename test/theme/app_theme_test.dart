@@ -20,6 +20,9 @@ void main() {
       expect(theme.filledButtonTheme.style?.textStyle?.resolve({})?.fontFamily, 'Vazirmatn');
       expect(theme.outlinedButtonTheme.style?.textStyle?.resolve({})?.fontFamily, 'Vazirmatn');
       expect(theme.textButtonTheme.style?.textStyle?.resolve({})?.fontFamily, 'Vazirmatn');
+      expect(theme.filledButtonTheme.style?.minimumSize?.resolve({}), const Size(48, 48));
+      expect(theme.outlinedButtonTheme.style?.minimumSize?.resolve({}), const Size(48, 48));
+      expect(theme.textButtonTheme.style?.minimumSize?.resolve({}), const Size(48, 48));
       expect(theme.snackBarTheme.contentTextStyle?.fontFamily, 'Vazirmatn');
       expect(theme.navigationBarTheme.labelTextStyle?.resolve({})?.fontFamily, 'Vazirmatn');
       expect(theme.scaffoldBackgroundColor, theme.colorScheme.surface);
