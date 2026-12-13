@@ -227,8 +227,11 @@ void main() {
     Navigator.of(tester.element(find.byKey(const Key('home-timeline-destination')))).pop();
     await tester.pumpAndSettle();
 
+    final navigation = find.byKey(const Key('tracked-subject-bottom-navigation-container'));
+    expect(tester.getSize(navigation).height, 80);
     await tester.tap(find.text('بیشتر'));
     await tester.pumpAndSettle();
+    expect(find.text('مدیریت پروژه‌ها'), findsNothing);
     expect(find.text('ابزارهای بیشتر'), findsOneWidget);
     await tester.tap(find.text('ابزارهای بیشتر'));
     await tester.pumpAndSettle();
@@ -334,6 +337,11 @@ void main() {
 
     final navigation = find.byKey(const Key('tracked-subject-bottom-navigation-container'));
     expect(tester.getSize(navigation).height, 80);
+
+    await tester.drag(find.byKey(const Key('tracked-subject-home-scroll')), const Offset(0, -10));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(navigation).height, 80,
+        reason: 'Small scroll noise must not hide the bottom navigation.');
 
     await tester.drag(find.byKey(const Key('tracked-subject-home-scroll')), const Offset(0, -500));
     await tester.pumpAndSettle();

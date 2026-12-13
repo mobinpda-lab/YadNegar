@@ -322,6 +322,7 @@ Future<void> main() async {
   );
   final toolsHub = TimelineToolsHub(
     manageTaxonomy: manageTaxonomy,
+    manageProjects: manageProjects,
     legacyTimeline: legacyTimelineHome,
     themePreference: themePreference,
   );

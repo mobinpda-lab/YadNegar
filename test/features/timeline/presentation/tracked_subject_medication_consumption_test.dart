@@ -596,7 +596,20 @@ void main() {
       find.byKey(const Key('tracked-subject-medication-timing-dose-early')),
     );
     expect(status.data, startsWith('زودتر از موعد'));
-    expect(status.style?.color, Colors.yellow.shade900);
+    expect(status.style?.color, ThemeData().colorScheme.onSurface);
+    final statusPill = tester.widget<DecoratedBox>(
+      find.byKey(const Key('tracked-subject-medication-timing-pill-dose-early')),
+    );
+    final pillDecoration = statusPill.decoration as BoxDecoration;
+    expect(pillDecoration.color, const Color(0xFFFFF9C4));
+    expect(pillDecoration.border, isNotNull);
+    final statusIcon = tester.widget<Icon>(
+      find.descendant(
+        of: find.byKey(const Key('tracked-subject-medication-timing-pill-dose-early')),
+        matching: find.byIcon(Icons.schedule_rounded),
+      ),
+    );
+    expect(statusIcon.color, const Color(0xFFFFEB3B));
     expect(tester.takeException(), isNull);
   });
 

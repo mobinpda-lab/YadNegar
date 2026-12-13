@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/features/timeline/application/manage_projects.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
+import 'package:yadnegar/features/timeline/presentation/project_management_sheet.dart';
 import 'package:yadnegar/features/timeline/presentation/taxonomy_management_screen.dart';
 import 'package:yadnegar/theme/theme_mode_preference.dart';
 
@@ -7,11 +9,13 @@ class TimelineToolsHub extends StatelessWidget {
   const TimelineToolsHub({
     super.key,
     required this.manageTaxonomy,
+    required this.manageProjects,
     required this.legacyTimeline,
     required this.themePreference,
   });
 
   final ManageTaxonomy manageTaxonomy;
+  final ManageProjects manageProjects;
   final Widget legacyTimeline;
   final ThemeModePreference themePreference;
 
@@ -74,6 +78,19 @@ class TimelineToolsHub extends StatelessWidget {
               MaterialPageRoute<void>(
                 builder: (_) => TaxonomyManagementScreen(manageTaxonomy: manageTaxonomy),
               ),
+            ),
+          ),
+          const Divider(height: 1, indent: 56),
+          ListTile(
+            key: const Key('tools-hub-project-management'),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            leading: const Icon(Icons.folder_copy_outlined),
+            title: const Text('مدیریت پروژه‌ها'),
+            subtitle: const Text('ساخت، ویرایش و مدیریت پروژه‌ها'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => ProjectManagementSheet.open(
+              context,
+              manageProjects: manageProjects,
             ),
           ),
           const Divider(height: 1, indent: 56),

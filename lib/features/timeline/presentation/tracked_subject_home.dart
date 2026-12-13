@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
@@ -93,6 +92,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   String? _selectedCategoryId;
   String? _selectedTagId;
   bool _isBottomNavigationVisible = true;
+  double _bottomNavigationScrollDistance = 0;
+  int _bottomNavigationScrollDirection = 0;
+  static const double _bottomNavigationScrollThreshold = 28;
 
   bool get _hasActiveFilters =>
       _selectedSubjectType != null ||
@@ -810,16 +812,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       ),
                   ],
                   const Divider(height: 16),
-                  if (ProjectScope.maybeOf(context) != null)
-                    ListTile(
-                      key: const Key('tracked-subject-projects-menu'),
-                      leading: Icon(Icons.folder_copy_outlined, color: _primary),
-                      title: const Text('مدیریت پروژه‌ها'),
-                      onTap: () {
-                        Navigator.of(sheetContext).pop();
-                        _openProjects();
-                      },
-                    ),
                   if (TimelineBackupScope.maybeOf(context) != null)
                     ListTile(
                       key: const Key('tracked-subject-backup'),
@@ -954,16 +946,38 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     }
 
     final visibleSubjects = _visibleSubjects;
-    return NotificationListener<UserScrollNotification>(
+    return NotificationListener<ScrollNotification>(
       onNotification: (notification) {
-        if (notification.depth != 0 || notification.metrics.axis != Axis.vertical) {
+        if (notification.depth != 0 ||
+            notification.metrics.axis != Axis.vertical) {
           return false;
         }
-        final shouldShow = notification.direction == ScrollDirection.forward;
-        final shouldHide = notification.direction == ScrollDirection.reverse;
-        if ((shouldShow && !_isBottomNavigationVisible) ||
-            (shouldHide && _isBottomNavigationVisible)) {
-          setState(() => _isBottomNavigationVisible = shouldShow);
+        if (notification.metrics.pixels <=
+            notification.metrics.minScrollExtent + 1) {
+          _bottomNavigationScrollDistance = 0;
+          _bottomNavigationScrollDirection = 0;
+          if (!_isBottomNavigationVisible && mounted) {
+            setState(() => _isBottomNavigationVisible = true);
+          }
+          return false;
+        }
+        if (notification is! ScrollUpdateNotification) return false;
+        final delta = notification.scrollDelta ?? 0;
+        if (delta.abs() < 0.5) return false;
+        final direction = delta > 0 ? 1 : -1;
+        if (direction != _bottomNavigationScrollDirection) {
+          _bottomNavigationScrollDirection = direction;
+          _bottomNavigationScrollDistance = delta.abs();
+        } else {
+          _bottomNavigationScrollDistance += delta.abs();
+        }
+        if (_bottomNavigationScrollDistance >=
+            _bottomNavigationScrollThreshold) {
+          final shouldShow = direction < 0;
+          if (_isBottomNavigationVisible != shouldShow && mounted) {
+            setState(() => _isBottomNavigationVisible = shouldShow);
+          }
+          _bottomNavigationScrollDistance = 0;
         }
         return false;
       },

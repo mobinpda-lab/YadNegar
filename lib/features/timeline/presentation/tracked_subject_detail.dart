@@ -1207,27 +1207,42 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           );
 
     late final String label;
-    late final Color color;
+    late final Color iconColor;
+    late final Color labelColor;
+    late final Color? backgroundColor;
+    late final Color? borderColor;
     late final IconData icon;
     switch (timing) {
       case MedicationConsumptionTiming.unknown:
         label = 'وضعیت زمان‌بندی نامشخص';
-        color = Theme.of(context).colorScheme.onSurfaceVariant;
+        iconColor = Theme.of(context).colorScheme.onSurfaceVariant;
+        labelColor = Theme.of(context).colorScheme.onSurfaceVariant;
+        backgroundColor = null;
+        borderColor = null;
         icon = Icons.help_outline_rounded;
         break;
       case MedicationConsumptionTiming.early:
         label = 'زودتر از موعد • ${widget.durationFormatter.format(difference!)}';
-        color = Colors.yellow.shade900;
+        iconColor = const Color(0xFFFFEB3B);
+        labelColor = Theme.of(context).colorScheme.onSurface;
+        backgroundColor = const Color(0xFFFFF9C4);
+        borderColor = const Color(0xFFFFEB3B);
         icon = Icons.schedule_rounded;
         break;
       case MedicationConsumptionTiming.onTime:
         label = 'به‌موقع';
-        color = Colors.green.shade700;
+        iconColor = Colors.green.shade700;
+        labelColor = Colors.green.shade700;
+        backgroundColor = null;
+        borderColor = null;
         icon = Icons.check_circle_outline_rounded;
         break;
       case MedicationConsumptionTiming.late:
         label = 'دیرتر از موعد • ${widget.durationFormatter.format(difference!)}';
-        color = Colors.red.shade700;
+        iconColor = Colors.red.shade700;
+        labelColor = Colors.red.shade700;
+        backgroundColor = null;
+        borderColor = null;
         icon = Icons.error_outline_rounded;
         break;
     }
@@ -1236,22 +1251,33 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       label: label,
       child: Padding(
         padding: const EdgeInsets.only(top: 4),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 16, color: color, semanticLabel: ''),
-            const SizedBox(width: 5),
-            Flexible(
-              child: Text(
-                label,
-                key: Key('tracked-subject-medication-timing-${record.id}'),
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: color,
-                      fontWeight: FontWeight.w700,
-                    ),
-              ),
+        child: DecoratedBox(
+          key: Key('tracked-subject-medication-timing-pill-${record.id}'),
+          decoration: BoxDecoration(
+            color: backgroundColor,
+            border: borderColor == null ? null : Border.all(color: borderColor),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 16, color: iconColor, semanticLabel: ''),
+                const SizedBox(width: 5),
+                Flexible(
+                  child: Text(
+                    label,
+                    key: Key('tracked-subject-medication-timing-${record.id}'),
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          color: labelColor,
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -1395,18 +1421,51 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                           ),
                         ],
                         if (followUp.medicationConsumptionHistory.isNotEmpty) ...[
-                          const SizedBox(height: 8),
-                          const Text('سوابق مصرف'),
-                          ...followUp.medicationConsumptionHistory.map(
-                            (record) => Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '${record.scheduledAt == null ? 'برنامه: زمان ثبت نشده' : 'برنامه: ${widget.dateTimeFormatter.formatDateTime(record.scheduledAt!)}'} • مصرف واقعی: ${widget.dateTimeFormatter.formatDateTime(record.actualTakenAt)} • ${record.medicationAmount == null ? '' : '${record.medicationAmount} '}${record.medicationUnit ?? ''}',
-                                  key: Key('tracked-subject-medication-history-${record.id}'),
+                          const SizedBox(height: 10),
+                          Text(
+                            'سوابق مصرف',
+                            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w800,
                                 ),
-                                _buildMedicationTimingStatus(record),
-                              ],
+                          ),
+                          const SizedBox(height: 4),
+                          ...followUp.medicationConsumptionHistory.map(
+                            (record) => Card(
+                              key: Key('tracked-subject-medication-history-card-${record.id}'),
+                              margin: const EdgeInsets.symmetric(vertical: 4),
+                              elevation: 0,
+                              color: Theme.of(context).colorScheme.surfaceContainerLow,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                side: BorderSide(
+                                  color: Theme.of(context).colorScheme.outlineVariant,
+                                ),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '${record.scheduledAt == null ? 'برنامه: زمان ثبت نشده' : 'زمان برنامه‌ریزی‌شده: ${widget.dateTimeFormatter.formatDateTime(record.scheduledAt!)}'}',
+                                      key: Key('tracked-subject-medication-history-${record.id}'),
+                                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'زمان مصرف واقعی: ${widget.dateTimeFormatter.formatDateTime(record.actualTakenAt)}'
+                                      '${record.medicationAmount == null ? '' : ' • مقدار: ${record.medicationAmount} ${record.medicationUnit ?? ''}'}',
+                                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                          ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    _buildMedicationTimingStatus(record),
+                                  ],
+                                ),
+                              ),
                             ),
                           ),
                         ],
