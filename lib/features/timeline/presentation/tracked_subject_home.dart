@@ -342,6 +342,14 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         );
         return;
       }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'برای ثبت مصرف، ابتدا نوبت دارو را در ویرایش موضوع تنظیم کنید؛ اطلاعات تغییری نکرد.',
+          ),
+        ),
+      );
+      return;
     }
     final saved = await showFollowUpEditorSheet(
       context,
