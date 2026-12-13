@@ -924,7 +924,7 @@ void main() {
   });
 
 
-  testWidgets('first medication dose can be scheduled without recording consumption', (tester) async {
+  testWidgets('first consume opens confirmation and creates the first dose only after confirmation', (tester) async {
     final now = DateTime(2026, 12, 11, 9);
     final subject = TimelineItem(
       id: 'med-root-no-reminder',
@@ -940,8 +940,6 @@ void main() {
       medicationScheduleMode: MedicationScheduleMode.fixedInterval,
     );
     final repository = _MemoryTimelineRepository([subject]);
-    final scheduler = _FakeReminderScheduler();
-    final recorder = _FakeMedicationRecorder(subject, repository);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -956,8 +954,8 @@ void main() {
               idGenerator: () => 'first-dose-entry',
             ),
             editTimelineItem: EditTimelineItem(repository: repository),
-            reminderScheduler: scheduler,
-            recordMedicationConsumption: recorder,
+            reminderScheduler: _FakeReminderScheduler(),
+            recordMedicationConsumption: RecordMedicationConsumption(repository),
             clock: () => now,
           ),
         ),
@@ -965,33 +963,29 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('تنظیم نوبت اول'), findsOneWidget);
+    expect(find.text('مصرف کردم'), findsOneWidget);
+    expect(find.text('تنظیم نوبت اول'), findsNothing);
     await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
     await tester.pumpAndSettle();
 
     expect(find.byType(BottomSheet), findsOneWidget);
-    expect(find.text('تنظیم نوبت اول دارو'), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-scheduled-date-field')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-scheduled-time-field')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-date-field')), findsNothing);
+    expect(find.text('ثبت مصرف دارو'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-scheduled-date-field')), findsNothing);
+    expect(repository.items, hasLength(1));
 
-    await tester.tap(find.byKey(const Key('follow-up-scheduled-date-field')));
+    await tester.tap(find.byKey(const Key('follow-up-editor-cancel')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('jalali-day-22')));
-    await tester.tap(find.byKey(const Key('jalali-date-confirm')));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('follow-up-scheduled-time-field')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('universal-time-manual-toggle')));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const Key('universal-time-manual-input')),
-      '10:42',
+    expect(repository.items, hasLength(1));
+    expect(
+      (await repository.findById(subject.id))?.medicationConsumptionHistory,
+      isEmpty,
     );
-    await tester.tap(find.byKey(const Key('universal-time-save')));
-    await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
+    await tester.pumpAndSettle();
+    expect(find.text('ثبت مصرف دارو'), findsOneWidget);
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
     await tester.pumpAndSettle();
 
@@ -999,24 +993,26 @@ void main() {
       (item) => item.parentId == subject.id,
     );
     expect(firstDose.id, 'first-dose-entry');
-    expect(firstDose.text, 'نوبت مصرف');
-    expect(firstDose.scheduledAt, DateTime(2026, 12, 13, 10, 42));
-    expect(firstDose.reminderAt, isNull);
-    expect(firstDose.actualTakenAt, isNull);
-    expect(firstDose.occurredAt, isNull);
-    expect(recorder.callCount, 0);
+    expect(firstDose.text, 'مصرف کردم');
+    expect(firstDose.actualTakenAt, now);
+    expect(firstDose.occurredAt, now);
+    expect(firstDose.scheduledAt, now.add(const Duration(hours: 8)));
+    expect(firstDose.medicationConsumptionHistory, hasLength(1));
+    expect(firstDose.medicationConsumptionHistory.single.scheduledAt, isNull);
+    expect(firstDose.medicationConsumptionHistory.single.actualTakenAt, now);
     expect(repository.items, hasLength(2));
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('first-dose setup keeps planned time independent from notification time', (tester) async {
+  testWidgets('first consume preserves an explicitly planned time and advances notification separately', (tester) async {
     final now = DateTime(2026, 12, 11, 9);
     final notificationAt = DateTime(2026, 12, 11, 15);
-    final plannedAt = DateTime(2026, 12, 11, 17);
+    final plannedAt = DateTime(2026, 12, 11, 8);
+    final nextDueAt = now.add(const Duration(hours: 8));
     final subject = TimelineItem(
       id: 'med-root-configured-no-entry',
       type: TimelineItemType.activity,
-      text: 'داروی با اعلان ولی بدون نوبت ثبت‌شده',
+      text: 'داروی با برنامه اولیه',
       createdAt: now,
       subjectType: TrackedSubjectType.medicationReminder,
       reminderKind: TimelineReminderKind.medicationConsumption,
@@ -1030,7 +1026,6 @@ void main() {
     );
     final repository = _MemoryTimelineRepository([subject]);
     final scheduler = _FakeReminderScheduler();
-    final recorder = _FakeMedicationRecorder(subject, repository);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -1046,7 +1041,7 @@ void main() {
             ),
             editTimelineItem: EditTimelineItem(repository: repository),
             reminderScheduler: scheduler,
-            recordMedicationConsumption: recorder,
+            recordMedicationConsumption: RecordMedicationConsumption(repository),
             clock: () => now,
           ),
         ),
@@ -1056,32 +1051,21 @@ void main() {
 
     await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
     await tester.pumpAndSettle();
-    expect(find.text('تنظیم نوبت اول دارو'), findsOneWidget);
-    expect(
-      tester.widget<Text>(
-        find.byKey(const Key('follow-up-scheduled-at-value')),
-      ).data,
-      '۱۴۰۵/۰۹/۲۰ - ۱۷:۰۰',
-    );
-    expect(
-      tester.widget<Text>(
-        find.byKey(const Key('follow-up-reminder-value')),
-      ).data,
-      '۱۴۰۵/۰۹/۲۰ - ۱۵:۰۰',
-    );
-
+    expect(find.text('ثبت مصرف دارو'), findsOneWidget);
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
     await tester.pumpAndSettle();
 
     final firstDose = repository.items.singleWhere(
       (item) => item.parentId == subject.id,
     );
-    expect(firstDose.scheduledAt, plannedAt);
-    expect(firstDose.reminderAt, notificationAt);
-    expect(firstDose.actualTakenAt, isNull);
-    expect(firstDose.occurredAt, isNull);
-    expect(recorder.callCount, 0);
-    expect(repository.items, hasLength(2));
+    expect(firstDose.actualTakenAt, now);
+    expect(firstDose.medicationConsumptionHistory, hasLength(1));
+    expect(firstDose.medicationConsumptionHistory.single.scheduledAt, plannedAt);
+    expect(firstDose.medicationConsumptionHistory.single.actualTakenAt, now);
+    expect(firstDose.scheduledAt, nextDueAt);
+    expect(firstDose.reminderAt, nextDueAt);
+    expect(await repository.findById(subject.id).then((item) => item?.reminderAt), nextDueAt);
+    expect(scheduler.scheduleCalls, 1);
     expect(tester.takeException(), isNull);
   });
 
