@@ -353,6 +353,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         subject: subject,
         addFollowUp: widget.addFollowUp,
         editTimelineItem: widget.editTimelineItem,
+        initialReminderKind: TimelineReminderKind.medicationConsumption,
         medicationConsumptionConfirmation: true,
         clock: widget.clock,
         dateTimeFormatter: widget.dateTimeFormatter,
