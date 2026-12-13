@@ -1970,3 +1970,71 @@ HEAD فعلی `45fe190d...`: UI EVIDENCE PASS / SIMPLE CI PASS / FULL CI IN PROG
 - تست فیزیکی دستگاه، پذیرش مالک، Required Checks و امضای تولیدی مستقل از موفقیت Emulator/Build باقی می‌مانند.
 
 **نتیجه بخش 48 روی SHA 9684316:** UI EVIDENCE PASS / ANDROID BUILD + EMULATOR SMOKE + CANDIDATE VERIFICATION PASS / SIMPLE CI PASS / FULL CI IN PROGRESS / PRODUCTION SIGNING BLOCKED / RELEASE NO-GO.
+
+
+---
+
+## 49. تشخیص ریشه‌ای شکست Workflowها و اصلاح مرجع Flutter Action — 2026-12-14
+
+**SHA مورد بررسی:** `8c14c3245cde339c46632d805a52900d0ccf3718`  
+**PR:** #339 → `main`.
+
+### 1) نتیجه سه Workflow روی SHA دقیق
+
+- **UI Evidence — Run 49169403096: FAILURE**
+- **Android Build — Run 49169403083: FAILURE**
+- **CI — Run 49169403363: FAILURE**
+
+در هر سه workflow، تمام jobهای اصلی در همان مرحله `Set up job` متوقف شدند؛ هیچ مرحله Flutter، تست، build یا render اجرا نشد. در نتیجه این شکست‌ها نتیجه تست محصول یا خطای Dart/Flutter نبودند.
+
+### 2) علت ریشه‌ای اثبات‌شده
+
+لاگ هر پنج job زیر دقیقاً خطای یکسانی را ثبت کرد:
+
+- UI `screenshots`: job `151256573511`
+- Android `simple-apk`: job `151256586588`
+- Android `android-build`: job `151256586992`
+- CI `quality`: job `151256717518`
+- CI `simple-quality`: job `151256717743`
+
+خطای runner:
+`Unable to resolve action 'subosito/flutter-action@v2', unable to find version 'v2'`
+
+این خطا پیش از checkout/build/test و هنگام resolve کردن Action رخ داده است. بنابراین علت ریشه‌ای مشترک، مرجع Action غیرقابل resolve در workflowهاست؛ نه تست شکست‌خورده برنامه.
+
+### 3) اصلاح اعمال‌شده
+
+چهار workflow دارای مرجع Flutter Action شناسایی شدند و تمام ارجاع‌های `subosito/flutter-action@v2` در آن‌ها به نسخه release مشخص `subosito/flutter-action@v2.23.0` تغییر یافت:
+
+- `.github/workflows/flutter-ci.yml`
+- `.github/workflows/android-build.yml`
+- `.github/workflows/ui-evidence.yml`
+- `.github/workflows/production-signing.yml`
+
+نسخه `v2.23.0` در صفحه Releases مخزن رسمی Action به‌عنوان release مشخص منتشر شده است. این اصلاح فقط pin کردن نسخه Action است؛ هیچ تست، assertion، شرط امنیتی، مجوز یا gate انتشار حذف یا تضعیف نشده است.
+
+تغییرها در یک commit اتمیک روی شاخه `canonical-development` ثبت شدند:
+`0030b937aa32a856defeb5387f2eb439e47bb8c5`
+
+تأیید شد که PR #339 به همین SHA به‌روزرسانی شده و چهار فایل workflow دارای blobهای جدید هستند.
+
+### 4) بررسی مجدد پس از اصلاح
+
+روی SHA اصلاح‌شده `0030b937aa32a856defeb5387f2eb439e47bb8c5`:
+
+- Android Build — Run `49170013737`: در حال اجرا؛ jobهای `simple-apk` و `android-build` از مرحله Setup عبور کرده و در Checkout بودند.
+- UI Evidence — Run `49170013775`: در حال اجرا؛ job `screenshots` از مرحله Setup عبور کرده و در Checkout بود.
+- Check-runs مربوط به CI با نام‌های `quality` و `simple-quality` در حال اجرا بودند.
+- در آخرین بررسی، اجرای تازه هنوز به نتیجه نهایی نرسیده بود؛ بنابراین هیچ‌یک از سه Workflow روی SHA اصلاح‌شده PASS اعلام نمی‌شوند.
+
+این عبور اولیه از Setup شواهدی است که خطای resolve قبلی دیگر در شروع این jobها رخ نداده؛ اما PASS نهایی نیازمند تکمیل تمام مراحل است.
+
+### 5) وضعیت Governance و ادامه
+
+- PR #339 باید OPEN / DRAFT / UNMERGED بماند.
+- `orchestrator:hold` حفظ شود.
+- هیچ merge، tag، release عمومی یا تغییر مستقیم main انجام نشود.
+- امضای تولیدی همچنان مانع انتشار است.
+- اگر اجرای جدید شکست خورد، log همان job باید پیش از هر تغییر دیگری بررسی شود.
+
+**نتیجه بخش 49:** ROOT CAUSE IDENTIFIED / WORKFLOW ACTION REF PINNED / EXACT-SHA RE-RUNS IN PROGRESS / FINAL CI-ANDROID-UI STATUS NOT YET PASS / RELEASE NO-GO.
