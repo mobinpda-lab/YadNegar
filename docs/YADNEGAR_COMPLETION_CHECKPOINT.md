@@ -1754,3 +1754,67 @@ Other independent failures evidenced in the same run:
 **Governance:** PR #339 باید OPEN / DRAFT / UNMERGED و دارای `orchestrator:hold` باقی بماند. هیچ merge، tag، GitHub Release، TEST/BETA publication، انتشار عمومی یا تغییر مستقیم main انجام نشده یا مجاز نیست. نسخه Simple خارج از دامنه تغییر رفتاری این مأموریت Full باقی می‌ماند.
 
 **وضعیت این بخش هنگام ثبت:** UI EVIDENCE PASS / CI IN PROGRESS / ANDROID BUILD IN PROGRESS / PRODUCT PARTIAL / RELEASE NO-GO.
+
+
+---
+
+## 46. پیگیری اجرای سه Workflow و ممیزی Artifactها — 2026-12-14
+
+**SHA مورد ارزیابی:** `8024abb3fd8c24288dd15663f6054fe9daacfa20`  
+**بازه timestamp قابل مشاهده در GitHub:** 2026-12-13 حدود 21:27 تا 21:35 UTC  
+**مخزن/شاخه:** `mobinpda-lab/YadNegar` / `canonical-development`
+
+### 1) UI Evidence — PASS
+- Run `49166038287` — conclusion: `success` روی SHA دقیق بالا.
+- Job `screenshots` و تمام مراحل setup، checkout، Flutter، dependency resolution، render و upload موفق.
+- Artifact: `16698061706` — `yadnegar-ui-evidence`، حجم 802,010 بایت، digest:
+  `sha256:01f35fd3c4619635eae82e6330d8b69701713820835e85e413c882925cd86295`.
+- ZIP باز و محتویات بررسی شد: 25 تصویر UI شامل Home، حالت تاریک، صفحه جزئیات موضوع، جزئیات دارو، ویرایش دارو، پیگیری، تقویم، مدیریت پروژه/دسته‌بندی و صفحات Simple.
+- بازبینی دیداری نمونه روی `yadnegar_home.png` و `yadnegar_medication_subject_detail.png` انجام شد. صفحه Home ساختار RTL، جستجو/فیلتر، کارت موضوعات و نوار پایین را نشان می‌دهد. صفحه دارو زمان برنامه‌ریزی‌شده، مصرف واقعی و نشانگرهای زودتر/دیرتر را نمایش می‌دهد.
+- این PASS فقط تولید و بارگذاری evidence را ثابت می‌کند؛ تأیید کامل همه 25 تصویر، رفتار تعاملی دستگاه واقعی یا پذیرش نهایی UX ادعا نمی‌شود.
+
+### 2) CI — PARTIAL / هنوز نهایی نشده
+- Run `49166038295` روی SHA دقیق `8024abb3...` در آخرین خواندن همچنان `in_progress` بود.
+- Job `simple-quality`: **SUCCESS**؛ مراحل Analyze و Test نسخه Simple موفق.
+- Job `quality`: Credential Leakage Guard، dependency resolution، dependency inventory، OSV scan و Flutter Analyze همگی **SUCCESS**.
+- مرحله Full Flutter Test همچنان **IN_PROGRESS** بود و نتیجه نهایی نداشت؛ Upload quality evidence نیز pending بود.
+- لاگ کامل job در زمان بررسی با پاسخ BlobNotFound قابل دریافت نبود؛ این خطا مربوط به دسترسی به log در حالی است که job هنوز نهایی نشده، و دلیل شکست تست محسوب نمی‌شود.
+- بنابراین CI کلی PASS اعلام نمی‌شود؛ هیچ خطای تست قطعی برای رفع ریشه‌ای در شواهد موجود نبود.
+
+### 3) Android Build — PARTIAL / Full release candidate ناتمام
+- Run `49166038337` روی SHA دقیق `8024abb3...` در آخرین خواندن `in_progress` بود.
+- Job `simple-apk`: **SUCCESS**؛ Debug و Release candidate نسخه Simple ساخته، verify و upload شدند.
+- در job `android-build`: setup Java 17، Flutter، dependency resolution، هر دو Debug APK، verification و upload موفق.
+- مرحله ساخت Full-app release candidate همچنان **IN_PROGRESS**؛ ساخت Simple candidate در job اصلی، verification نهایی هر دو candidate، manifest مشترک و upload نهایی هنوز pending بودند.
+- لاگ job در وضعیت در حال اجرا با BlobNotFound قابل بازیابی نبود؛ شکست build اثبات نشده است.
+
+### 4) ممیزی مستقل Artifact نسخه Simple
+- Artifact: `16698287131`، نام `yadnegar-simple-apk-candidate`، حجم 94,983,684 بایت، digest ZIP:
+  `sha256:7aa39652195e0b65813c5d452204febe30cc475edfa70ba8b0e6b3cd07133d86`.
+- فایل ZIP باز شد و شامل Debug APK، Release APK، `SIMPLE_MANIFEST.txt` و `SHA256SUMS.txt` بود.
+- Manifest:
+  - format: `yadnegar-simple-apk-candidate-v1`
+  - source SHA: `8024abb3fd8c24288dd15663f6054fe9daacfa20`
+  - version: `0.1.0+1`
+  - application ID: `com.mobinpda.lab.yadnegar.simple`
+  - Release APK size: `48,272,159` bytes
+  - signing: `debug-key-release-mode-not-production-signed`
+- SHA-256 هر دو APK پس از استخراج و تطبیق مسیر واقعی با manifest دوباره محاسبه شد و با مقادیر `SHA256SUMS.txt` برابر بود:
+  - Debug: `4b728c97698e1eed33900c50132298f6f15889ab05417dd4e95180932adebfa1`
+  - Release: `9ea807d335446fdb344c05b91f62ff1bf17e0d779d11e18ec1747148bef6858d`
+- نکته حیاتی: Release candidate نسخه Simple با debug key امضا شده و **امضای تولیدی نیست**. این Artifact صرفاً candidate آزمایشی است و مجوز انتشار نیست.
+- Full-app release candidate و manifest نهایی مشترک هنوز تأیید نشده‌اند.
+
+### 5) تحلیل خطا و تصمیم اصلاح
+- در سه اجرای موردنظر، UI Evidence موفق و jobهای Simple موفق بودند.
+- CI Full Test و Full Android Release در زمان آخرین مشاهده در حال اجرا بودند؛ failure و diagnostic مشخصی برای تغییر کد وجود نداشت.
+- به همین دلیل تغییر کد، retry، skip کردن تست یا کاهش assertion انجام نشد. رفع خطای فرضی ریسک ایجاد regression و پنهان‌کردن علت واقعی دارد.
+- برای تکمیل بررسی، لازم است وضعیت نهایی runها و jobها پس از پایان واقعی اجرا دوباره خوانده شود. در صورت شکست، فقط بر اساس log همان job و diagnostic قابل بازتولید اصلاح انجام شود.
+
+### 6) وضعیت Governance
+- PR #339 در آخرین بررسی: OPEN / DRAFT / UNMERGED؛ HEAD مطابق SHA `8024abb3...`.
+- برچسب `orchestrator:hold` حفظ شده بود.
+- هیچ merge، tag، release، انتشار عمومی یا تغییر مستقیم main انجام نشد.
+- نصب واقعی روی دستگاه، تست اعلان/restart، Backup/Restore، پذیرش مالک و امضای تولیدی هنوز مستقل و باز هستند.
+
+**نتیجه بخش 46:** UI EVIDENCE PASS / SIMPLE CI PASS / SIMPLE APK CANDIDATE PASS (CHECKSUM VERIFIED; DEBUG-KEY SIGNED) / FULL CI PENDING / FULL ANDROID RELEASE PENDING / RELEASE NO-GO.
