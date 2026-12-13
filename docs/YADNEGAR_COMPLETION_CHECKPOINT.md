@@ -1818,3 +1818,72 @@ Other independent failures evidenced in the same run:
 - نصب واقعی روی دستگاه، تست اعلان/restart، Backup/Restore، پذیرش مالک و امضای تولیدی هنوز مستقل و باز هستند.
 
 **نتیجه بخش 46:** UI EVIDENCE PASS / SIMPLE CI PASS / SIMPLE APK CANDIDATE PASS (CHECKSUM VERIFIED; DEBUG-KEY SIGNED) / FULL CI PENDING / FULL ANDROID RELEASE PENDING / RELEASE NO-GO.
+
+
+---
+
+## 47. پیگیری نهایی سه اجرای قبلی و اجرای exact-HEAD پس از Checkpoint 46 — 2026-12-14
+
+**مبنای شروع:** Checkpoint 46 روی شاخه `canonical-development`، commit برابر `45fe190d421d7c0f23925b83a161eb8b6d4e8ddb` پس از ثبت مستندات.  
+**PR:** #339 → `main`.
+
+### 1) بازبینی مجدد سه اجرای درخواستی
+
+هر سه run metadata، jobها و artifactهای موجود دوباره از GitHub خوانده شدند. SHA واقعی source/test این سه اجرا `8024abb3fd8c24288dd15663f6054fe9daacfa20` است؛ این SHA با HEAD جدید Checkpoint 46 یکی نیست.
+
+- **UI Evidence — Run 49166038287: SUCCESS**
+  - Job `screenshots` و تمام مراحل render/upload موفق.
+  - Artifact `16698061706`، نام `yadnegar-ui-evidence`، حجم 802,010 بایت، digest: `sha256:01f35fd3c4619635eae82e6330d8b69701713820835e85e413c882925cd86295`.
+  - این موفقیت فقط مربوط به تولید و بارگذاری evidence روی SHA قدیمی است.
+
+- **CI — Run 49166038295: CANCELLED**
+  - Job `simple-quality`: **SUCCESS**؛ Analyze و Test نسخه Simple موفق.
+  - Job `quality`: guard، dependency resolution، inventory، OSV scan و Analyze موفق؛ مرحله Full `Test` با conclusion برابر `cancelled` خاتمه یافت؛ upload evidence موفق.
+  - بنابراین Full CI نه PASS است و نه شکست تست ناشی از خطای کد اثبات شده است. لغو تست را نباید failure تشخیصی تلقی کرد.
+
+- **Android Build — Run 49166038337: CANCELLED**
+  - Job `simple-apk`: **SUCCESS**؛ ساخت، verification و upload candidate نسخه Simple موفق.
+  - Job `android-build`: هر دو Debug APK و Full-app Release Candidate ساخته شدند؛ اما مرحله ساخت Simple candidate در این job لغو شد و مراحل verification نهایی دو candidate و upload آن‌ها skipped شدند.
+  - Jobهای `release-readiness`، `android-smoke-recovery`، `release-approval` و `release-draft` نیز cancelled شدند.
+  - Artifactهای قبلاً ثبت‌شده Simple candidate و debug APKها وجود دارند، اما وجود artifact نسخه Simple جایگزین verification کامل Full Release Candidate نیست.
+  - نتیجه Android Build کلی: **CANCELLED / NOT PASS**.
+
+### 2) اجرای دقیق روی HEAD جدید Checkpoint 46
+
+HEAD شاخه و PR #339 برابر `45fe190d421d7c0f23925b83a161eb8b6d4e8ddb` تأیید شد. اجرای تازه برای هر سه workflow روی همین SHA پیدا شد:
+
+- **UI Evidence — Run 49167001841: SUCCESS**
+  - Job `screenshots` و تمام مراحل setup، checkout، dependency resolution، render و upload موفق.
+  - Artifact `16697738493`، نام `yadnegar-ui-evidence`، حجم 802,499 بایت، digest: `sha256:b1497f9d501e6a991cedfaef28cb0ee473db38c7ec6af2b3c512f82bb287806e`.
+  - این نتیجه PASS تولید/بارگذاری UI Evidence روی SHA فعلی است؛ پذیرش کامل UX و تست فیزیکی دستگاه از آن نتیجه نمی‌شود.
+
+- **CI — Run 49167001849: IN_PROGRESS در آخرین خواندن**
+  - `simple-quality`: **SUCCESS**.
+  - در `quality`: Credential Leakage Guard، dependency resolution، inventory، OSV scan و Analyze همگی **SUCCESS**.
+  - Full Flutter `Test` هنوز **IN_PROGRESS**؛ در این خواندن هیچ failure یا diagnostic شکست ثبت نشده بود.
+  - CI کلی تا پایان تست Full و نتیجه نهایی workflow، PASS نیست.
+
+- **Android Build — Run 49167001813: IN_PROGRESS در آخرین خواندن**
+  - Java 17، Flutter setup و dependency resolution موفق.
+  - Jobهای `android-build` و `simple-apk` در حال اجرا بودند؛ به‌ترتیب ساخت Full debug APK و Simple debug APK در حال انجام بود.
+  - Release candidateها، verification، manifest و upload هنوز نتیجه نهایی نداشتند.
+  - Android Build کلی PASS نیست.
+
+### 3) تصمیم مهندسی و شواهد
+
+- سه اجرای قدیمی طبق وضعیت نهایی GitHub بازطبقه‌بندی شدند: UI Evidence موفق، CI لغوشده، Android Build لغوشده.
+- روی SHA جدید، UI Evidence موفق است؛ CI و Android هنوز در حال اجرا بودند.
+- هیچ failure diagnostic معتبر و قابل اقدام در شواهد فعلی وجود نداشت؛ بنابراین هیچ تغییر کد، retry بی‌دلیل، skip تست یا تضعیف assertion انجام نشد.
+- تا پایان اجرای دقیق روی همین SHA، از commit مستنداتی جدید خودداری شود تا اجرای فعلی بی‌جهت supersede نشود. پس از تکمیل، ابتدا لاگ job شکست‌خورده و علت ریشه‌ای بررسی شود.
+- Artifactهای نسخه Simple که با debug key امضا شده‌اند، candidate آزمایشی‌اند و امضای تولیدی محسوب نمی‌شوند.
+
+### 4) Governance و وضعیت نهایی این بخش
+
+- PR #339 همچنان **OPEN / DRAFT / UNMERGED** است.
+- برچسب `orchestrator:hold` در زمان بررسی حاضر بود.
+- هیچ merge، tag، GitHub Release، انتشار عمومی یا تغییر مستقیم main انجام نشد.
+- پذیرش فیزیکی دستگاه، اعلان واقعی و لغو/راه‌اندازی مجدد، Backup/Restore، پذیرش UX، Issue #185 (امضای تولیدی)، Issue #19 (Required Checks)، DEF-014 و مجوز صریح مالک همچنان باز هستند.
+
+**نتیجه بخش 47:**  
+قدیمی: UI EVIDENCE PASS / CI CANCELLED / ANDROID BUILD CANCELLED.  
+HEAD فعلی `45fe190d...`: UI EVIDENCE PASS / SIMPLE CI PASS / FULL CI IN PROGRESS / ANDROID BUILD IN PROGRESS / RELEASE NO-GO.
