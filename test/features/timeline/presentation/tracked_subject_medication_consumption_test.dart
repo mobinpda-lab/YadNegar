@@ -553,6 +553,14 @@ void main() {
       medicationAmount: 1,
       medicationUnit: 'قرص',
     );
+    final secondHistory = MedicationConsumptionRecord(
+      id: 'dose-late',
+      scheduledAt: scheduledAt,
+      actualTakenAt: scheduledAt.add(const Duration(minutes: 20)),
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+    );
     final medication = TimelineItem(
       id: 'med-early',
       parentId: subject.id,
@@ -568,7 +576,7 @@ void main() {
       medicationScheduleMode: MedicationScheduleMode.fixedInterval,
       scheduledAt: scheduledAt,
       actualTakenAt: takenAt,
-      medicationConsumptionHistory: <MedicationConsumptionRecord>[history],
+      medicationConsumptionHistory: <MedicationConsumptionRecord>[history, secondHistory],
     );
     final repository = _MemoryTimelineRepository([subject, medication]);
 
@@ -610,6 +618,19 @@ void main() {
       ),
     );
     expect(statusIcon.color, const Color(0xFFFFEB3B));
+    expect(
+      find.byKey(const Key('tracked-subject-medication-history-card-dose-early')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('tracked-subject-medication-history-card-dose-late')),
+      findsOneWidget,
+      reason: 'Each consumption history event must render in its own separate card.',
+    );
+    expect(
+      find.byKey(const Key('tracked-subject-medication-timing-dose-late')),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
