@@ -1222,4 +1222,61 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('Detail records the first actual dose when no medication schedule exists', (tester) async {
+    final now = DateTime(2026, 12, 13, 9);
+    final subject = TimelineItem(
+      id: 'med-detail-no-schedule',
+      type: TimelineItemType.activity,
+      text: 'داروی بدون برنامه',
+      createdAt: now,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+      medicationInterval: null,
+    );
+    final repository = _MemoryTimelineRepository([subject]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectDetail(
+            subject: subject,
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'detail-no-schedule-dose',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            recordMedicationConsumption: RecordMedicationConsumption(repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
+    await tester.pumpAndSettle();
+    expect(find.text('ثبت مصرف دارو'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
+    await tester.pumpAndSettle();
+
+    final dose = repository.items.singleWhere((item) => item.parentId == subject.id);
+    expect(dose.actualTakenAt, now);
+    expect(dose.medicationConsumptionHistory, hasLength(1));
+    expect(dose.medicationConsumptionHistory.single.actualTakenAt, now);
+    expect(dose.medicationConsumptionHistory.single.scheduledAt, isNull);
+    expect(dose.scheduledAt, isNull);
+    expect(dose.reminderAt, isNull);
+    expect(find.text('ثبت اولین مصرف دارو انجام نشد. اطلاعات قبلی حفظ شد.'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
