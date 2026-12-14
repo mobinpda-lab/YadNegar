@@ -482,3 +482,21 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - وضعیت کلی: **PARTIAL — automated gates pass; physical-device and owner/admin gates remain open.**
 
 **گام بعدی:** اجرای پذیرش فیزیکی و مالک/مدیر؛ از تغییر کد یا ساخت commit تکراری بدون نقص قابل اثبات خودداری شود.
+
+
+## Live continuation checkpoint — 2026-12-14 (Iran time)
+
+- Continue only on `canonical-development` through the sole integration PR #339 → `main`. PR #339 is OPEN / DRAFT / UNMERGED with `orchestrator:hold`.
+- Audited candidate SHA: `982553d8c360303552c1b149ee3e6f296cd0eff6`. Exact-head UI Evidence #49239897567 SUCCESS; Android Build #49239897554 SUCCESS; CI #49239897968 FAILURE (Full quality: 414 passed / 1 failed; Simple quality: SUCCESS).
+- Failure: `test/features/timeline/presentation/tracked_subject_reference_home_test.dart` searched for the obsolete `tracked-subject-scroll-subject-*` key. Actual production card wrapper key is `tracked-subject-swipe-*` in `lib/features/timeline/presentation/tracked_subject_home.dart`. The test failed before a gesture began; do not infer a production scroll defect.
+- Test-only correction committed: `c189059ac3dd26430aa0faf39693488d3c5bc455`; finder now searches hit-testable `tracked-subject-swipe-scroll-subject-$index` cards. No app/runtime behavior changed.
+- Exact-head workflows for this corrective commit are not yet visible in the workflow-run lookup. Status is FIX COMMITTED / VALIDATION PENDING, not PASS.
+- Checkpoint was also appended to `docs/CURRENT_STATE.md` in commit `24fa827129f9b6cfe6be17b6e6661b88bf279c73`; this documentation commit follows the code/test repair. Reconcile actual PR head before assigning test results to it.
+- D-047 medication-first-use behavior remains binding. Preserve existing medication event history, scheduledAt/actualTakenAt/reminderAt separation, encrypted backup integrity, and no duplicate scheduler/store/model.
+- No merge, tag, release or public publication until exact-head validation, physical-device acceptance, required repository gates, production signing, branch audit and owner product acceptance are all evidenced. Broad owner authorization permits actions but does not make missing evidence pass.
+
+### Next actions
+1. Read live PR #339 head; reconcile it against the code/test commit and documentation commit.
+2. Fetch exact-head CI, UI Evidence and Android Build; if absent, investigate workflow trigger/permissions without adding speculative commits.
+3. Fix any new failing assertion at its root and validate all three workflows on the final same SHA.
+4. Continue remaining acceptance only through the canonical branch and PR #339; update this handoff and CURRENT_STATE with exact evidence.
