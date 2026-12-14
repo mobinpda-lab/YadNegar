@@ -1484,6 +1484,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           ],
         );
 
+  }
+}
 
 class _ExpandableFollowUpText extends StatefulWidget {
   const _ExpandableFollowUpText({
