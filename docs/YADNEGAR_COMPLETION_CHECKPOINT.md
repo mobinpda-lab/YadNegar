@@ -2338,3 +2338,50 @@ HEAD فعلی شاخه `canonical-development` برابر `db10271081210ec3c2eba
 - امضای تولیدی همچنان مانع انتشار است.
 
 **نتیجه بخش 54 روی SHA b8aaccb:** UI EVIDENCE PASS / ANDROID BUILD + SMOKE/RECOVERY + RELEASE GATES PASS / SIMPLE CI PASS / FULL CI TEST IN PROGRESS (NOT PASS) / NO NEW ACTIONABLE FAILURE / RELEASE NO-GO.
+
+
+---
+
+## 55. ریشه‌یابی شکست CI و اصلاح تست‌ها — 2026-12-14
+
+### 1) مبنای بررسی و نتایج دقیق
+
+**SHA بررسی‌شده:** `b241d122599ce782cd3208a540f7e44e056a9272`
+
+- **UI Evidence — Run 49178934795:** SUCCESS؛ Job `screenshots` موفق؛ Artifact `16702559838` با digest `sha256:02504fed8d35d6be6a4eda479e228d30f0d053f5efade1ef23159954003ee561`.
+- **Android Build — Run 49178934833:** SUCCESS؛ هر شش Job شامل `android-build`، `simple-apk`، `android-smoke-recovery`، `release-readiness`، `release-draft` و `release-approval` موفق شدند. Artifactهای Build/Smoke/Readiness/Approval ایجاد شدند.
+- **CI — Run 49178934813:** FAILURE در Job `quality`. Job `simple-quality` موفق بود. Setup، Dependency resolution، inventory، OSV scan و Analyze موفق شدند؛ شکست در مرحله Full `Test` رخ داد.
+- گزارش تست Full: **413 passed, 2 failed**:
+  1. `tracked_subject_reference_home_test.dart`: تست مخفی‌شدن/بازگشت Bottom Navigation نتوانست Finder کارت اول با کلید `tracked-subject-scroll-subject-0` را پیدا کند. خطا در انتظار تست و وابستگی به فرزند Lazy-built بود؛ خطای Compile یا Analyze نبود.
+  2. `project_management_sheet_test.dart`: تست دسترسی مدیریت پروژه از More Tools Hub با `TimeoutException` پس از 10 دقیقه متوقف شد. سایر تست‌های CRUD پروژه در همان فایل موفق بودند.
+- هیچ‌کدام از این دو مورد با حذف یا Skip کردن تست درمان نشدند.
+
+### 2) اصلاحات تستی اعمال‌شده
+
+دو اصلاح محدود و فقط در تست‌ها روی شاخه canonical-development ثبت شد:
+
+- در تست Bottom Navigation، Gesture مستقیماً روی Scrollable اصلی صفحه با کلید `tracked-subject-home-scroll` اعمال می‌شود؛ دیگر به ساخته‌شدن یک کارت خاص در محدوده viewport وابسته نیست. انتظار حفظ رفتار آستانه حرکت کوچک، مخفی‌شدن در اسکرول رو به پایین و بازگشت در اسکرول رو به بالا باقی مانده است.
+- در تست More Tools Hub، انتظار نامحدود `pumpAndSettle` برای نمایش اولیه با pumpهای محدود و زمان‌دار جایگزین شد. بررسی بازشدن پنجره پروژه و نمایش Empty State همچنان برقرار است.
+
+**محدودیت نتیجه‌گیری:** این اصلاح‌ها روی CI هنوز تأیید نشده‌اند؛ به‌ویژه Timeout دوم تا اجرای مجدد روی SHA جدید، «رفع‌شده» محسوب نمی‌شود. تست یا assertion حذف نشده است.
+
+### 3) SHA جدید و اجراهای در حال انجام
+
+**SHA جدید پس از اصلاح تست‌ها:** `ee818cb517bb683f624d6f0124863a1caa3d6e2d`
+
+روی همین SHA دقیق، GitHub اجراهای جدید را ایجاد کرده است:
+
+- CI — Run `49214339933`: در حال اجرا؛ checkهای `quality` و `simple-quality` در آخرین مشاهده IN_PROGRESS.
+- Android Build — Run `49214339856`: در صف/شروع اجرا؛ `android-build` و `simple-apk` هنوز نتیجه نهایی ندارند.
+- UI Evidence — Run `49214339886`: در حال اجرا؛ `screenshots` هنوز نتیجه نهایی ندارد.
+
+نتایج SHA قبلی به SHA جدید منتقل نمی‌شوند. تا ثبت نتیجه نهایی هر سه Workflow روی یک SHA واحد، هیچ PASS کلی اعلام نمی‌شود.
+
+### 4) وضعیت PR، انتشار و Governance
+
+- PR #339 همچنان OPEN / DRAFT / UNMERGED است؛ head برابر SHA جدید است.
+- برچسب `orchestrator:hold` حفظ شده است.
+- هیچ Merge، Tag، GitHub Release یا انتشار عمومی انجام نشد.
+- موفقیت Jobهای Android روی SHA قبلی، مانع امضای تولیدی را برطرف نمی‌کند؛ Release همچنان NO-GO تا تأیید امضای Production و سایر پذیرش‌های مالک باقی می‌ماند.
+
+**نتیجه بخش 55:** UI Evidence و Android Build روی SHA قبلی `b241d12` موفق؛ CI همان SHA به علت دو شکست تست Full ناموفق. دو اصلاح محدود تستی روی `ee818cb` اعمال شد؛ CI / Android Build / UI Evidence روی SHA جدید هنوز در حال اجرا هستند و تأیید نهایی ندارند.
