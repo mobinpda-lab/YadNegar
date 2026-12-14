@@ -361,7 +361,11 @@ void main() {
     // The ListView wrapper's center is not a valid hit-test target here.
     final homeScrollable = find.descendant(
       of: homeScroll,
-      matching: find.byType(Scrollable),
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is Scrollable &&
+            widget.axisDirection == AxisDirection.down,
+      ),
     );
     expect(homeScrollable, findsOneWidget);
     await tester.drag(homeScrollable, const Offset(0, -10));
