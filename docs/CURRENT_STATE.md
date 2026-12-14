@@ -1922,3 +1922,56 @@ Execution/visual acceptance: https://github.com/mobinpda-lab/YadNegar/issues/723
 1. Poll only Job #151563872574 and Android run #49253513673; do not interrupt it.
 2. On success, verify the exact-run Simple candidate artifact and manifest/checksum, then record the final run conclusion. On failure, inspect the new exact log before any workflow edit.
 3. Keep source SHA fixed until the targeted retry concludes. Continue remaining device/governance/signing gates on the existing canonical branch and PR only.
+
+
+
+## Live continuation checkpoint — 2026-12-14 (beta criteria + exact-SHA verification)
+
+**Repository:** `mobinpda-lab/YadNegar`  
+**Canonical branch:** `canonical-development`  
+**Checkpoint source SHA (before this documentation-only commit):** `4f1e2bc8ff9805a2522250125f8e8dba028770ad`  
+**Sole integration PR:** #339 → `main` (OPEN / DRAFT / UNMERGED; label `orchestrator:hold`)  
+**Beta exit criteria:** Issue #1448 — https://github.com/mobinpda-lab/YadNegar/issues/1448
+
+### Exact-SHA automated validation
+
+All three workflow runs below completed successfully on the exact same source SHA `4f1e2bc8ff9805a2522250125f8e8dba028770ad`:
+
+- CI run #49263805481: SUCCESS. Full quality **415 tests passed**; Simple quality **38 tests passed**. Quality evidence artifact #16738168734.
+- UI Evidence run #49263805534: SUCCESS. **22 UI evidence tests passed**; screenshot artifact #16739233943.
+- Android Build run #49263805442: SUCCESS. Full and Simple debug APKs and release-mode candidates built; manifest/checksum verification passed. Debug APK artifact #16740450796; release candidates artifact #16738259506; Simple APK candidate artifact #16739552208.
+- Android smoke/recovery job #151569491151: SUCCESS. Logs explicitly report startup, recovery, staging cleanup, Simple install/launch and Full/Simple data isolation as passed. Emulator evidence artifact #16740845321; machine-readable smoke result artifact #16739313534.
+- Release readiness job #151571877134: SUCCESS as a verification/gate artifact. It explicitly records production signing blocked; this is not release authorization.
+- Release approval job #151572241359: SUCCESS as a gate-artifact generation step only. Its evidence explicitly says `approval_state=blocked-production-signing`; no approval mutation or release was performed.
+
+### Candidate identity and signing
+
+Exact-run readiness manifest artifact #16738589623 was downloaded and inspected:
+
+- Source SHA: `4f1e2bc8ff9805a2522250125f8e8dba028770ad`
+- Version: `0.1.0+1`
+- Full application ID: `com.mobinpda.lab.yadnegar`
+- Simple application ID: `com.mobinpda.lab.yadnegar.simple`
+- Full APK SHA-256: `2df0a3a503cc92a432ca1af69f79c20b17f845452c9f4a9fde6cb4f44023b967`
+- Simple APK SHA-256: `b700fc3f97d4ae8c0cc5ba4a54631fc92c521f1d5929620d1b78a5ddf69a9d3c`
+- Candidate, side-by-side install, Simple data isolation and emulator smoke/recovery: VERIFIED.
+- Signing: `debug-key-release-mode-not-production-signed`.
+- Release status: `candidate-ready-production-release-blocked`.
+
+The owner has explicitly deferred production signing because YadNegar is for personal use. Debug-signed APKs are acceptable for private beta testing; they must not be described as production-signed. Production signing, public/store publication, tag and GitHub Release are not beta-exit requirements unless the owner changes this decision.
+
+### Beta exit criteria
+
+Issue #1448 now defines the required exit criteria: same-SHA CI/UI/Android success; physical-device acceptance of core workflows, notifications and persistence; medication event correctness; backup/restore safety; RTL and accessibility review; at least seven days of real/pilot use; no unresolved critical defects; security and owner acceptance. Automated emulator evidence does not satisfy the physical-device or seven-day usage criteria.
+
+### Remaining blockers / honest status
+
+- Automated validation for `4f1e2bc8ff9805a2522250125f8e8dba028770ad`: PASS.
+- Product beta: **NOT EXITED**. Physical-device tests, owner UX/accessibility review, backup/restore acceptance, and seven-day usage evidence remain unverified/open.
+- Issue #1401 approved physical-beta feedback remains the acceptance source for subject deletion/type selection, medication timing/colors/history cards, project-management relocation and scroll-driven bottom navigation.
+- Repository branch protection was read from GitHub and reports `protected=false`; required checks/administrative governance are not enforced on this branch at present. Do not bypass or silently weaken this governance gap.
+- PR #339 remains OPEN / DRAFT / UNMERGED / hold. No merge, tag, GitHub Release, production publication, signing mutation or destructive cleanup was performed.
+
+### Next action
+
+Continue the Full-app beta acceptance on the existing canonical branch and PR only. Prioritize physical-device validation and backup/restore; do not equate emulator smoke with device acceptance. Avoid additional commits until the newly triggered exact-head workflows for this checkpoint commit complete. Preserve D-035 and D-039–D-050, D-047 first-consumption flow, append-only medication history, independent `scheduledAt` / `actualTakenAt` / `reminderAt`, encrypted backup/restore and Full/Simple isolation.
