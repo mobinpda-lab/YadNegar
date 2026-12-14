@@ -2566,3 +2566,52 @@ HEAD فعلی شاخه `canonical-development` برابر `db10271081210ec3c2eba
 - Production signing همچنان تأیید نشده؛ Release NO-GO.
 
 **نتیجه بخش 59:** UI EVIDENCE PASS / SIMPLE CI PASS / FULL CI IN PROGRESS / ANDROID BUILD IN PROGRESS / DEPENDENCY RESOLUTION RECOVERED IN THIS RUN BUT FINAL APK BUILD NOT YET VERIFIED / NO NEW ACTIONABLE CODE FAILURE / RELEASE NO-GO.
+
+
+---
+
+## 60. اصلاح وضعیت اجرای Workflowها و تلاش مجدد — 2026-12-14
+
+### مبنای بررسی
+
+- SHA قبلی بررسی‌شده: `0c0d86e0115d728c4686ff2430de50e199d2a6dc`
+- HEAD فعلی هنگام ثبت این بخش: `a04b08aa7e596f4020b66659f7917809cea3fcd0`
+
+### نتیجه قطعی اجرای قبلی
+
+- CI Run `49215782669`: **CANCELLED** در Attempt 1.
+  - Job `simple-quality`: **SUCCESS**.
+  - Job `quality`: Analyze موفق؛ مرحله Full Test با وضعیت **CANCELLED** متوقف شد.
+- Android Build Run `49215782702`: **CANCELLED** در Attempt 1.
+  - هر دو Job اصلی و ساده، پس از موفقیت Setup و dependency resolution، در مرحله ساخت APK متوقف شدند.
+  - مراحل Verify و Upload به علت توقف Build اجرا نشدند.
+- UI Evidence Run `49215782730`: **SUCCESS**؛ Artifact و digest در بخش 59 ثبت شده‌اند.
+
+### تحلیل علت توقف
+
+- Workflowهای CI و Android Build دارای concurrency group با `cancel-in-progress: true` هستند.
+- پس از ثبت Checkpoint قبلی، Commit جدید روی همان شاخه و PR ایجاد شد؛ اجرای قبلی در همان گروه هم‌زمانی لغو شد.
+- این توقف، شکست تست یا خطای کامپایل نیست؛ اما نتیجه CI کامل و ساخت APK را نامشخص باقی می‌گذارد.
+
+### تلاش مجدد
+
+- تلاش مجدد Job کامل CI با شناسه Job `151405872828` پذیرفته شد.
+- تلاش مجدد Job ساخت Android با شناسه Job `151405873315` پذیرفته شد.
+- اجرای مجدد Job ساده Android به علت فعال‌شدن Attempt جدید همان Workflow، با پاسخ «run already running» فعلاً انجام نشد.
+- در آخرین بررسی، هر دو Run در Attempt 2 با وضعیت **PENDING** بودند و هنوز Job تازه‌ای در پاسخ GitHub ظاهر نشده بود.
+- بنابراین هیچ نتیجه PASS/FAIL برای Attempt 2 اعلام نمی‌شود.
+
+### تصمیم اصلاحی
+
+- خطای قابل اصلاح در کد یا تست از شواهد موجود به دست نیامد؛ تغییر حدسی انجام نشد.
+- موفقیت dependency resolution در Attempt 1 ثبت شده، اما ساخت APK تکمیل نشده است.
+- لازم است Attempt 2 تا دریافت نتیجه نهایی پیگیری شود.
+- UI Evidence موفق باقی می‌ماند؛ اما نتیجه آن به‌تنهایی جایگزین CI کامل یا Android Build نیست.
+
+### Governance
+
+- PR #339 همچنان OPEN / DRAFT / UNMERGED و برچسب `orchestrator:hold` حفظ است.
+- هیچ Merge، Tag، انتشار عمومی یا تغییر امضای Production انجام نشده است.
+- Release همچنان **NO-GO** است.
+
+**نتیجه بخش 60:** UI EVIDENCE PASS / SIMPLE CI PASS ON ATTEMPT 1 / FULL CI CANCELLED ON ATTEMPT 1, RETRY PENDING / ANDROID BUILD CANCELLED ON ATTEMPT 1, RETRY PENDING / NO CODE FAILURE PROVEN / RELEASE NO-GO.
