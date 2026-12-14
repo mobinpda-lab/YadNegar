@@ -1846,3 +1846,47 @@ Execution/visual acceptance: https://github.com/mobinpda-lab/YadNegar/issues/723
 - PR #339 remains OPEN / DRAFT / UNMERGED with the release hold; no merge, tag, GitHub Release, or public/production publication is performed by this checkpoint.
 
 **Next action:** inspect exact-head CI run `49247061087` first; if it fails, diagnose its first failing assertion/log before making another change. Once CI passes, verify UI Evidence and all Android Build/recovery/readiness jobs on the same SHA. Avoid extra commits until these runs conclude.
+
+
+## Live continuation checkpoint — 2026-12-14 09:40 UTC
+
+**Mission:** YADNEGAR-FULL-COMPLETION-001  
+**Repository:** `mobinpda-lab/YadNegar`  
+**Canonical branch:** `canonical-development`  
+**Sole integration PR:** #339 → `main` (OPEN / DRAFT / UNMERGED; `orchestrator:hold`)  
+**Validated source/test SHA:** `6dd2333a90605b1408a9bcd611eda8672b69fca7`
+
+### Exact-SHA validation evidence
+
+- CI run #49253513690: SUCCESS. Full quality: **415 tests passed**. Simple quality: **38 tests passed**. No failing tests.
+- UI Evidence run #49253513587: SUCCESS. **22 UI evidence tests passed**; 25 screenshot files uploaded.
+- Android Build run #49253513673: still IN PROGRESS at last live read because the separate `simple-apk` job #151537808417 is still building. Do not mark the overall workflow complete yet.
+- Android full build job #151537811023: SUCCESS.
+- Android smoke/recovery job #151537812271: SUCCESS. Exact-run evidence confirms startup, recovery, storage marker preservation, staging cleanup, Simple install/launch and data isolation all passed.
+- Release-readiness job #151537812458: SUCCESS.
+- Release-draft job #151537812556: SUCCESS.
+- Release-approval evidence job #151537813283: SUCCESS as a gate artifact only; its content explicitly records **approval blocked by production signing**. It does not authorize release.
+- Exact-run release readiness artifact #16736505053 records Full APK SHA-256 `aec2f0a4a4ffefc5bd9618679742c870033872ab7cc98ac419cf77f16663b471` and Simple APK SHA-256 `8426d9b97acef5aacbe50f8e2fb54de681a3501f0d788bfa148b8935a17fa99d`; candidate, side-by-side install, data isolation and smoke/recovery are verified. Signing remains `debug-key-release-mode-not-production-signed`.
+- Exact smoke result artifact #16736121700 confirms `startup=passed`, `recovery=passed`, `storage_marker=preserved`, `staging_cleanup=passed`, `simple_install=passed`, `simple_launch=passed`, `data_isolation=passed`.
+
+### Transient build issue
+
+- The first `simple-apk` job attempt failed while resolving Kotlin artifacts because Maven Central returned HTTP 429 (Too Many Requests). This is an external dependency-rate-limit failure, not a demonstrated source/test failure.
+- A subsequent job attempt #151537808417 is running in the same Android workflow. It was not cancelled or replaced. Its final result must be checked before declaring Android Build complete.
+- No code change or retry that interrupts an active job was made.
+
+### Scope, governance and release state
+
+- This mission remains Full-app completion. The existing Simple app was not modified in this continuation; its independent CI/build and isolation checks remain part of the repository's pipeline.
+- Preserve D-047 medication first-use confirmation, planned/actual/reminder time separation, append-only consumption history, encrypted backup/restore and existing user data.
+- PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. The owner's broad execution authorization is recorded, but no merge or publication is justified while Android workflow completion, physical-device acceptance, production signing and repository governance remain unresolved.
+- Release candidate is **candidate-ready / production-release-blocked**. Debug-key-signed APKs must never be represented as production-signed or published as a production release.
+- Still open: physical-device notification schedule/cancel/restart and data/backup acceptance; full UX/accessibility owner acceptance; Issue #185 production signing; Issue #19 required-check/branch-protection administration; DEF-014 noncanonical branch provenance audit.
+- No tag, GitHub Release, production publication or destructive branch cleanup was performed.
+
+### Immediate continuation
+
+1. Recheck Android workflow #49253513673 and Job #151537808417 without cancelling it.
+2. If the transient dependency retry succeeds, record the final workflow conclusion and Simple APK artifact manifest/checksum. If it fails again, inspect the new exact log and address the network/dependency source without weakening build validation.
+3. Continue device and release-gate acceptance on the existing canonical branch/PR only.
+4. Do not create another source commit until the running Android job completes; this documentation-only checkpoint is excluded from the Android workflow path filters.
