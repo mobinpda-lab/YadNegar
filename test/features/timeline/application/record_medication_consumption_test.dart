@@ -40,6 +40,57 @@ class _MemoryTimelineRepository
 }
 
 void main() {
+  test('editing one consumption changes only that record and preserves active schedule', () async {
+    final repository = _MemoryTimelineRepository();
+    final planned = DateTime(2026, 12, 14, 8);
+    final activeReminder = DateTime(2026, 12, 14, 16);
+    final first = MedicationConsumptionRecord(
+      id: 'dose-first',
+      scheduledAt: planned,
+      actualTakenAt: DateTime(2026, 12, 14, 8, 5),
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+    );
+    final second = MedicationConsumptionRecord(
+      id: 'dose-second',
+      scheduledAt: activeReminder,
+      actualTakenAt: DateTime(2026, 12, 14, 16, 2),
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+    );
+    final reminder = TimelineItem(
+      id: 'med-edit-history',
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: planned,
+      reminderAt: activeReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationInterval: const Duration(hours: 8),
+      scheduledAt: activeReminder,
+      actualTakenAt: second.actualTakenAt,
+      medicationConsumptionHistory: [first, second],
+    );
+    repository.item = reminder;
+    final editedAt = DateTime(2026, 12, 14, 8, 30);
+
+    final updated = await RecordMedicationConsumption(repository)
+        .updateConsumptionRecord(
+      reminder: reminder,
+      recordId: 'dose-first',
+      actualTakenAt: editedAt,
+    );
+
+    expect(updated.medicationConsumptionHistory[0].actualTakenAt, editedAt);
+    expect(updated.medicationConsumptionHistory[0].scheduledAt, planned);
+    expect(updated.medicationConsumptionHistory[1].actualTakenAt, second.actualTakenAt);
+    expect(updated.scheduledAt, activeReminder);
+    expect(updated.reminderAt, activeReminder);
+    expect(updated.actualTakenAt, second.actualTakenAt);
+  });
+
   test('anchors next due to actual consumption and preserves the consumed dose time in history', () async {
     final repository = _MemoryTimelineRepository();
     final scheduled = DateTime(2026, 9, 7, 8);

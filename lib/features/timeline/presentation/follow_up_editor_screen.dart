@@ -58,6 +58,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   late MedicationScheduleMode _medicationScheduleMode;
   late List<int> _medicationDailyTimesMinutes;
   bool _saving = false;
+  bool _consumptionDateTimeManuallyEdited = false;
 
   bool get _isEditing => widget.existing != null;
 
@@ -171,6 +172,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     );
     if (selected == null || !mounted) return;
     setState(() {
+      _consumptionDateTimeManuallyEdited = true;
       _selectedDateTime = DateTime(
         selected.year,
         selected.month,
@@ -189,6 +191,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     );
     if (selected == null || !mounted) return;
     setState(() {
+      _consumptionDateTimeManuallyEdited = true;
       _selectedDateTime = DateTime(
         (_selectedDateTime ?? widget.clock()).year,
         (_selectedDateTime ?? widget.clock()).month,
@@ -286,6 +289,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         }
         // Return a draft only. The repository is untouched until the recorder
         // appends the consumption event after the user confirms this sheet.
+        final confirmedActualAt = _consumptionDateTimeManuallyEdited
+            ? _selectedDateTime
+            : widget.clock();
         final draft = TimelineItem(
           id: widget.existing?.id ?? 'draft-first-dose-${widget.subject.id}',
           type: source.type,
@@ -298,7 +304,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           tagIds: source.tagIds,
           nextActionAt: source.nextActionAt,
           parentId: widget.existing?.parentId ?? widget.subject.id,
-          occurredAt: _selectedDateTime,
+          occurredAt: confirmedActualAt,
           reminderAt: source.reminderAt,
           reminderRecurrence: source.reminderRecurrence,
           reminderKind: source.reminderKind,

@@ -2140,3 +2140,11 @@ Use the verified Full APK for the owner's physical-device acceptance; use Simple
 - D-052 recorded in `docs/DECISION_LOG.md`; full audit and execution handoff in `docs/YADNEGAR_COMPLETION_CHECKPOINT.md` section 65.
 - Source implementation and regression tests are still pending. Do not claim D-052 implemented or verified. Next: atomic single-event update on existing Timeline source of truth, independent timeline presentation/editor, exact timestamp capture, shared-form redesign, then same-SHA CI/UI/Android.
 - No source files changed, no active workflow interrupted, no merge/release performed. PR hold remains.
+
+
+## Live continuation — 2026-12-14 — medication consumption timeline correction
+
+- Source candidate: `canonical-development`; a single atomic change set moves medication consumption history to independent sibling cards, adds stable-ID per-record actual-time editing, and captures the first actual-consumption timestamp at final confirmation unless the user explicitly chose a date/time.
+- Existing TimelineItem / MedicationConsumptionRecord persistence remains the only source of truth. Planned time, actual time, reminder schedule and sibling records are kept separate. No schema change and no Simple-app change.
+- Application regression coverage added for editing one record while preserving sibling history and the active reminder.
+- This is an implementation candidate only until exact-SHA CI, UI Evidence and Android Build all pass. Physical-device acceptance remains required by Issue #1448.

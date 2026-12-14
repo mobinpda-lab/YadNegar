@@ -60,6 +60,76 @@ class RecordMedicationConsumption {
     );
   }
 
+  /// Edits only the actual timestamp of one stable consumption record.
+  /// Planned time, reminder schedule and sibling history entries are preserved.
+  Future<TimelineItem> updateConsumptionRecord({
+    required TimelineItem reminder,
+    required String recordId,
+    required DateTime actualTakenAt,
+  }) async {
+    final updated = await repository.updateById(reminder.id, (current) {
+      if (!current.isMedicationConsumptionReminder) {
+        throw ArgumentError.value(
+          current.id,
+          'reminder',
+          'Not a medication reminder.',
+        );
+      }
+      final index = current.medicationConsumptionHistory.indexWhere(
+        (record) => record.id == recordId,
+      );
+      if (index < 0) {
+        throw StateError(
+          'Medication consumption record "$recordId" was not found.',
+        );
+      }
+      final history = List<MedicationConsumptionRecord>.of(
+        current.medicationConsumptionHistory,
+      );
+      final previous = history[index];
+      history[index] = MedicationConsumptionRecord(
+        id: previous.id,
+        scheduledAt: previous.scheduledAt,
+        actualTakenAt: actualTakenAt,
+        medicationName: previous.medicationName,
+        medicationAmount: previous.medicationAmount,
+        medicationUnit: previous.medicationUnit,
+      );
+      return TimelineItem(
+        id: current.id,
+        type: current.type,
+        text: current.text,
+        createdAt: current.createdAt,
+        description: current.description,
+        subjectType: current.subjectType,
+        projectId: current.projectId,
+        categoryId: current.categoryId,
+        tagIds: current.tagIds,
+        nextActionAt: current.nextActionAt,
+        parentId: current.parentId,
+        occurredAt: current.occurredAt,
+        reminderAt: current.reminderAt,
+        reminderRecurrence: current.reminderRecurrence,
+        reminderKind: current.reminderKind,
+        followUpStatus: current.followUpStatus,
+        medicationName: current.medicationName,
+        medicationAmount: current.medicationAmount,
+        medicationUnit: current.medicationUnit,
+        medicationInterval: current.medicationInterval,
+        medicationScheduleMode: current.medicationScheduleMode,
+        medicationDailyTimesMinutes: current.medicationDailyTimesMinutes,
+        scheduledAt: current.scheduledAt,
+        actualTakenAt: current.actualTakenAt,
+        medicationConsumptionHistory:
+            List<MedicationConsumptionRecord>.unmodifiable(history),
+      );
+    });
+    if (updated == null) {
+      throw StateError('Medication reminder "${reminder.id}" was not found.');
+    }
+    return updated;
+  }
+
   static TimelineItem updatedAfterConsumption(
     TimelineItem currentReminder,
     DateTime takenAt,

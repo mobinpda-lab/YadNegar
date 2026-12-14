@@ -21,6 +21,7 @@ import 'package:yadnegar/features/timeline/presentation/medication_consumption_t
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_edit_screen.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_pdf_actions.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_pdf_scope.dart';
+import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers.dart';
 
 typedef TrackedSubjectDetailClock = DateTime Function();
 
@@ -623,6 +624,38 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     } finally {
       _recordingMedicationIds.remove(recordingId);
       if (mounted) setState(() {});
+    }
+  }
+
+  Future<void> _editMedicationConsumptionRecord(
+    TimelineItem reminder,
+    MedicationConsumptionRecord record,
+  ) async {
+    final recorder = widget.recordMedicationConsumption;
+    if (recorder == null) return;
+    final selected = await pickPersianTimelineDateTime(
+      context,
+      record.actualTakenAt,
+    );
+    if (selected == null || !mounted) return;
+    try {
+      await recorder.updateConsumptionRecord(
+        reminder: reminder,
+        recordId: record.id,
+        actualTakenAt: selected,
+      );
+      await _reload();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('زمان همین سابقه مصرف ویرایش شد.')),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('ویرایش سابقه مصرف انجام نشد؛ اطلاعات قبلی حفظ شدند.'),
+        ),
+      );
     }
   }
 
@@ -1234,7 +1267,10 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       itemBuilder: (context, index) {
         final followUp = _followUps[index];
         final reminderAt = followUp.reminderAt;
-        return Card(
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Card(
           key: Key('follow-up-${followUp.id}'),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -1331,62 +1367,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                 ),
                           ),
                         ],
-                        if (followUp.medicationConsumptionHistory.isNotEmpty) ...[
-                          const SizedBox(height: 10),
-                          Text(
-                            'سوابق مصرف',
-                            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                ),
-                          ),
-                          const SizedBox(height: 4),
-                          ...followUp.medicationConsumptionHistory.map(
-                            (record) => Card(
-                              key: Key('tracked-subject-medication-history-card-${record.id}'),
-                              margin: const EdgeInsets.symmetric(vertical: 4),
-                              elevation: 0,
-                              color: Theme.of(context).colorScheme.surfaceContainerLow,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                side: BorderSide(
-                                  color: Theme.of(context).colorScheme.outlineVariant,
-                                ),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      record.scheduledAt == null
-                                          ? 'برنامه: زمان ثبت نشده'
-                                          : 'زمان برنامه‌ریزی‌شده: ${widget.dateTimeFormatter.formatDateTime(record.scheduledAt!)}',
-                                      key: Key('tracked-subject-medication-history-${record.id}'),
-                                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      'زمان مصرف واقعی: ${widget.dateTimeFormatter.formatDateTime(record.actualTakenAt)}'
-                                      '${record.medicationAmount == null ? '' : ' • مقدار: ${record.medicationAmount} ${record.medicationUnit ?? ''}'}',
-                                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                          ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    MedicationConsumptionTimingBadge(
-                                      recordId: record.id,
-                                      scheduledAt: record.scheduledAt,
-                                      actualTakenAt: record.actualTakenAt,
-                                      durationFormatter: widget.durationFormatter,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+
                       ],
                     ),
                   ),
@@ -1429,11 +1410,79 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
               ),
             ),
           ),
+            ),
+            ...followUp.medicationConsumptionHistory.map(
+              (record) => Card(
+                key: Key('tracked-subject-medication-history-card-${record.id}'),
+                margin: const EdgeInsetsDirectional.only(
+                  start: 12,
+                  end: 12,
+                  top: 4,
+                  bottom: 4,
+                ),
+                elevation: 0,
+                color: Theme.of(context).colorScheme.surfaceContainerLow,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  side: BorderSide(
+                    color: Theme.of(context).colorScheme.outlineVariant,
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'مصرف دارو • ${widget.dateTimeFormatter.formatDate(record.actualTakenAt)} • ${widget.dateTimeFormatter.formatTime(record.actualTakenAt)}',
+                              key: Key('tracked-subject-medication-history-${record.id}'),
+                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              record.scheduledAt == null
+                                  ? 'زمان برنامه‌ریزی‌شده: ثبت نشده'
+                                  : 'برنامه: ${widget.dateTimeFormatter.formatDateTime(record.scheduledAt!)}',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                            Text(
+                              'مصرف واقعی: ${widget.dateTimeFormatter.formatDateTime(record.actualTakenAt)}'
+                              '${record.medicationAmount == null ? '' : ' • مقدار: ${record.medicationAmount} ${record.medicationUnit ?? ''}'}',
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            MedicationConsumptionTimingBadge(
+                              recordId: record.id,
+                              scheduledAt: record.scheduledAt,
+                              actualTakenAt: record.actualTakenAt,
+                              durationFormatter: widget.durationFormatter,
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        key: Key('medication-consumption-edit-${record.id}'),
+                        tooltip: 'ویرایش این مصرف',
+                        onPressed: widget.recordMedicationConsumption == null
+                            ? null
+                            : () => _editMedicationConsumptionRecord(followUp, record),
+                        icon: const Icon(Icons.edit_outlined),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         );
-      },
-    );
-  }
-}
 
 
 class _ExpandableFollowUpText extends StatefulWidget {

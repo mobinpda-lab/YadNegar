@@ -2723,3 +2723,15 @@ HEAD فعلی شاخه `canonical-development` برابر `db10271081210ec3c2eba
 - این checkpoint مستنداتی، رفع باگ محسوب نمی‌شود؛ ادعای IMPLEMENTED یا VERIFIED برای D-052 وجود ندارد.
 
 **نتیجه بخش 65: ROOT CAUSE CONFIRMED / D-052 RECORDED / SOURCE FIX PENDING / EXACT-HEAD CI+UI+ANDROID PASS / PHYSICAL-DEVICE ACCEPTANCE PENDING / PR #339 HOLD / RELEASE NO-GO.**
+
+
+## 66. اجرای اصلاح مستقل سوابق مصرف دارو — 2026-12-14
+
+- مبنای کد: `de68d9db26b26ba2a8cefa3bdfc6d76e37247b0a`؛ سه workflow این SHA (CI، UI Evidence و Android Build) همگی موفق بودند و اجرای فعالی باقی نمانده بود.
+- اصلاحات این موج روی همان `canonical-development` و منبع داده فعلی انجام شد؛ هیچ schema، مخزن موازی یا تغییر Simple ایجاد نشد.
+- برای هر سابقه مصرف، عملیات ویرایش با شناسه پایدار همان رکورد اضافه شد. به‌روزرسانی اتمیک فقط `actualTakenAt` همان رکورد را تغییر می‌دهد و زمان برنامه‌ریزی‌شده، خواهر/برادرها، زمان مصرف جاری و یادآور فعال را حفظ می‌کند.
+- کارت‌های سوابق مصرف از داخل کارت پیگیری بیرون آورده شدند و اکنون کارت‌های مستقل با تاریخ/ساعت واقعی، برنامه و کنترل ویرایش اختصاصی هستند.
+- در پنجره تأیید مصرف، اگر کاربر تاریخ/ساعت را دستی تغییر نداده باشد، timestamp در لحظه فشردن تأیید نهایی نمونه‌برداری می‌شود؛ انتخاب دستی همچنان حفظ می‌شود. همان timestamp به‌عنوان رخداد مصرف و `actualTakenAt` استفاده می‌شود.
+- تست رگرسیون application برای ویرایش یک مصرف و حفظ سایر سوابق/برنامه فعال اضافه شد.
+- **وضعیت:** تغییرات سورس ثبت شده‌اند؛ اجرای formatter، CI، UI Evidence و Android Build روی SHA جدید در انتظار است. تا تکمیل همه اجراها، این اصلاحات IMPLEMENTED-CANDIDATE هستند، نه VERIFIED.
+- PR #339 همچنان OPEN / DRAFT / UNMERGED / `orchestrator:hold`؛ Issue #1448 همچنان NOT EXITED. هیچ merge یا انتشار عمومی انجام نشده است.
