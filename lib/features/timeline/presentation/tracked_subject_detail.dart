@@ -1483,7 +1483,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             ),
           ],
         );
-
+      },
+    );
   }
 }
 
