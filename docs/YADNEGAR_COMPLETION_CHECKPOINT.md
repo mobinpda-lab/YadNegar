@@ -2677,3 +2677,49 @@ HEAD فعلی شاخه `canonical-development` برابر `db10271081210ec3c2eba
 - پس از هر تغییر SHA، نتایج اجرای قبلی قابل انتقال نیستند.
 
 **نتیجه بخش 63:** ANDROID BUILD PASS / UI EVIDENCE PASS / SIMPLE CI PASS / FULL CI FAILED AGAIN (413 PASSED, 2 FAILED) / ROOT-CAUSE HYPOTHESES NARROWED / NO FIX CLAIMED / RELEASE NO-GO.
+
+
+## 65. بازبینی باگ مصرف دارو و تصمیم بازطراحی فرم — 2026-12-14
+
+### مبنای زنده
+- Repository: `mobinpda-lab/YadNegar`
+- Branch: `canonical-development`
+- HEAD مستندات هنگام شروع این بازبینی: `e07d28f59b5398562e66f8ad458ffb0b576b90e1`
+- Parent / آخرین SHA کد: `8915c8540fec6bff72acb6e3c7cdbc8739202d52`
+- PR #339: OPEN / DRAFT / UNMERGED؛ `orchestrator:hold` حفظ شده.
+- Issue #1401: OPEN؛ Issue #1448: OPEN / beta NOT EXITED.
+
+### Exact-head workflow evidence
+روی SHA مستندات `e07d28f59b5398562e66f8ad458ffb0b576b90e1` سه workflow همگی completed/success هستند:
+- CI #49313098720: هر دو job یعنی Full `quality` و `simple-quality` موفق؛ Analyze، dependency scan و Test موفق.
+- UI Evidence #49313098836: job `screenshots` موفق.
+- Android Build #49313098772: تمام jobها موفق؛ Full و Simple debug APK، release-mode candidates، manifest/checksum verification و emulator smoke/recovery اجرا شدند.
+این شواهد فقط به SHA بالا تعلق دارند. APKهای release-mode candidate همچنان debug-key signed و غیر Production هستند. اجرای در حال انجامی روی این HEAD در زمان بازبینی مشاهده نشد.
+
+### ریشه‌یابی شکایت نصب‌شده
+1. در `tracked_subject_detail.dart`، لیست اصلی از `_followUps` ساخته می‌شود؛ کارت هر FollowUp شامل همه `medicationConsumptionHistory` همان رکورد است. بنابراین مصرف‌های بعدی از نظر بصری زیر همان کارت/رکورد اولیه انباشته می‌شوند، نه به‌صورت ردیف‌های مستقل خط زمانی.
+2. عملیات `_editFollowUp` فقط TimelineItem والد/فعال را به ویرایشگر می‌فرستد. برای هر `MedicationConsumptionRecord` داخل تاریخچه، کنترل ویرایش مستقلی وجود ندارد؛ پس هر مصرف جداگانه قابل اصلاح نیست.
+3. در `follow_up_editor_screen.dart`، تاریخ و ساعت رخداد به شکل دو دکمه کنار هم و بخش‌های زمان برنامه‌ریزی‌شده و یادآور با کادرگذاری‌های جدا و نامتوازن ساخته شده‌اند؛ این با نظم موردنظر Microsoft To Do فاصله دارد.
+4. در تأیید مصرف، `_selectedDateTime` هنگام بازشدن فرم با `widget.clock()` مقداردهی می‌شود و در صورت عدم تغییر کاربر همان مقدار ذخیره می‌شود؛ زمان کلیک نهایی تأیید دوباره نمونه‌برداری نمی‌شود. این می‌تواند ساعت اولین مصرف را با لحظه واقعی تأیید نهایی متفاوت کند.
+
+### تصمیم مالک — D-052
+- هر مصرف یک رخداد مستقل و هم‌سطح در خط زمانی باشد و امکان ویرایش مستقل داشته باشد.
+- ویرایش یک رخداد نباید سوابق دیگر، برنامه فعال یا زمان‌بندی یادآور را ناخواسته تغییر دهد.
+- منبع حقیقت فعلی TimelineItem / MedicationConsumptionRecord حفظ شود؛ مخزن یا مدل موازی ساخته نشود. تغییر schema فقط در صورت اثبات ضرورت.
+- زمان واقعی اولین مصرف در لحظه تأیید نهایی ثبت شود؛ `actualTakenAt` و زمان رخداد از همان timestamp واحد استفاده کنند. `scheduledAt` و `reminderAt` مستقل بمانند.
+- بازطراحی فرم‌ها با الهام از Microsoft To Do: RTL، گروه‌بندی روشن، هم‌ترازی، فاصله‌گذاری منظم و ورود استاندارد تاریخ/ساعت/یادآور. رنگ‌ها متنوع اما معنایی و هماهنگ باشند. مستندات آروین صرفاً مرجع بصری سازگارند؛ هویت/منطق آروین به یادنگار منتقل نشود.
+- این تصمیم در Decision Log با شناسه D-052 ثبت می‌شود.
+
+### وضعیت اجرا
+- Root cause در کد تأیید شد؛ اما در این checkpoint هنوز هیچ تغییر سورس یا تستی برای رفع این باگ ثبت نشده است.
+- تست‌های فعلی وجود کارت مستقل درون کارت مصرف فعال را بررسی می‌کنند؛ این assertion باید با قرارداد جدید «هر مصرف در سطح مستقل خط زمانی» جایگزین شود، بدون حذف پوشش داده‌ای و زمان‌بندی.
+- کار بعدی: طراحی مدل نمایشی/ویرایش مستقل بر پایه منبع داده موجود؛ تست‌های atomic update برای یک شناسه مصرف؛ تست عدم تغییر رکوردهای دیگر و active reminder؛ سپس بازطراحی فرم مشترک و اجرای CI/UI/Android روی یک SHA.
+- نسخه Simple خارج از دامنه و بدون تغییر باقی می‌ماند.
+
+### Governance / عدم توقف آزمایش‌ها
+- هیچ workflow فعال روی HEAD فعلی دیده نشد؛ سه workflow exact-head فوق موفق بودند.
+- PR #339 همچنان OPEN / DRAFT / UNMERGED / hold است؛ Issue #1448 هنوز معیارهای پذیرش دستگاه واقعی، backup/restore، UX مالک و ۷ روز استفاده را کامل نکرده است.
+- هیچ merge، tag، GitHub Release یا انتشار عمومی انجام نشد.
+- این checkpoint مستنداتی، رفع باگ محسوب نمی‌شود؛ ادعای IMPLEMENTED یا VERIFIED برای D-052 وجود ندارد.
+
+**نتیجه بخش 65: ROOT CAUSE CONFIRMED / D-052 RECORDED / SOURCE FIX PENDING / EXACT-HEAD CI+UI+ANDROID PASS / PHYSICAL-DEVICE ACCEPTANCE PENDING / PR #339 HOLD / RELEASE NO-GO.**

@@ -2128,3 +2128,15 @@ PR #339 is confirmed OPEN / DRAFT / UNMERGED on this SHA with `orchestrator:hold
 ### Next action
 
 Use the verified Full APK for the owner's physical-device acceptance; use Simple only for side-by-side isolation checks. Record concrete failures against Issue #1401, fix reproduced root causes in one coherent source change, then require CI, UI Evidence and Android Build to pass on that exact new SHA before updating the beta status.
+
+
+## Live continuation — 2026-12-14 — medication timeline & form redesign audit
+
+- Canonical HEAD at audit: `e07d28f59b5398562e66f8ad458ffb0b576b90e1`; code parent: `8915c8540fec6bff72acb6e3c7cdbc8739202d52`.
+- Exact-head CI #49313098720, UI Evidence #49313098836 and Android Build #49313098772 all completed SUCCESS. All jobs/steps were checked; no in-progress run was found for this HEAD.
+- PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. Branch protection endpoint reports `protected=false`. Issue #1401 and #1448 remain OPEN; beta exit is not complete.
+- Confirmed defects: medication consumption history is rendered inside the active medication follow-up card; each embedded record has no independent edit action; date/time and schedule/reminder controls in the shared follow-up editor are fragmented and visually inconsistent; first-consumption timestamp is sampled when the confirmation sheet opens rather than at final confirmation if the user waits.
+- Owner-approved D-052: each medication consumption must appear as an independent timeline event and be individually editable; preserve stable IDs, other events and active reminder; capture first actual-consumption time once at final confirmation; redesign forms using Microsoft To Do's clarity and structure, with harmonious semantic color variety and compatible Arvin visual references only. No Simple scope or product identity transfer.
+- D-052 recorded in `docs/DECISION_LOG.md`; full audit and execution handoff in `docs/YADNEGAR_COMPLETION_CHECKPOINT.md` section 65.
+- Source implementation and regression tests are still pending. Do not claim D-052 implemented or verified. Next: atomic single-event update on existing Timeline source of truth, independent timeline presentation/editor, exact timestamp capture, shared-form redesign, then same-SHA CI/UI/Android.
+- No source files changed, no active workflow interrupted, no merge/release performed. PR hold remains.
