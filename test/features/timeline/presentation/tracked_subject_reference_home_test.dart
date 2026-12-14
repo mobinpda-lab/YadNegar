@@ -353,27 +353,29 @@ void main() {
     final navigation = find.byKey(const Key('tracked-subject-bottom-navigation-container'));
     expect(tester.getSize(navigation).height, 80);
 
-    // Start gestures on visible subject cards. Dragging the Scrollable
-    // RenderBox itself can choose a center point covered by the FAB/overlay,
-    // so the gesture never reaches the Home list on CI's 800x600 viewport.
-    final firstVisibleSubject = find.byKey(
-      const Key('tracked-subject-scroll-subject-0'),
-    );
-    expect(firstVisibleSubject, findsOneWidget);
-    await tester.drag(firstVisibleSubject, const Offset(0, -10));
+    // Start gestures on an actually hit-testable subject card. Repository
+    // ordering is not part of this test, and the visible item changes after
+    // scrolling, so avoid hard-coding a subject index.
+    Finder findVisibleSubjectCard() {
+      for (var index = 0; index < subjects.length; index++) {
+        final candidate = find
+            .byKey(Key('tracked-subject-scroll-subject-$index'))
+            .hitTestable();
+        if (candidate.evaluate().isNotEmpty) return candidate;
+      }
+      throw TestFailure('No visible, hit-testable subject card was found.');
+    }
+
+    await tester.drag(findVisibleSubjectCard(), const Offset(0, -10));
     await tester.pumpAndSettle();
     expect(tester.getSize(navigation).height, 80,
         reason: 'Small scroll noise must not hide the bottom navigation.');
 
-    await tester.drag(firstVisibleSubject, const Offset(0, -500));
+    await tester.drag(findVisibleSubjectCard(), const Offset(0, -500));
     await tester.pumpAndSettle();
     expect(tester.getSize(navigation).height, 0);
 
-    final visibleAfterScroll = find.byKey(
-      const Key('tracked-subject-scroll-subject-8'),
-    );
-    expect(visibleAfterScroll, findsOneWidget);
-    await tester.drag(visibleAfterScroll, const Offset(0, 500));
+    await tester.drag(findVisibleSubjectCard(), const Offset(0, 500));
     await tester.pumpAndSettle();
     expect(tester.getSize(navigation).height, 80);
     expect(tester.takeException(), isNull);
