@@ -1808,3 +1808,41 @@ Execution/visual acceptance: https://github.com/mobinpda-lab/YadNegar/issues/723
 2. If CI passes, confirm UI and Android on the same SHA; if it fails, inspect the precise failing assertion/log and fix the root cause without weakening coverage.
 3. Refresh this checkpoint with exact workflow IDs, conclusions and APK artifact/checksum only when returned by GitHub.
 4. Continue remaining product/device/release acceptance in the existing canonical branch and PR #339 only.
+
+
+## Live continuation checkpoint — 2026-12-14 08:45 UTC
+
+**Mission:** YADNEGAR-FULL-COMPLETION-001  
+**Repository:** `mobinpda-lab/YadNegar`  
+**Canonical branch:** `canonical-development`  
+**Only official integration PR:** #339 → `main` (OPEN / DRAFT / UNMERGED)  
+**Main base:** `bc97f20525d56dfadd5bb17914b728c11d3fdc30`  
+**Current source/test HEAD:** `ffa70f6b6d7fc7e198300ce6bdebc454e322d015`
+
+### Exact-head failure diagnosis and correction
+- Prior exact-head CI run `49244975838` on parent HEAD `0805014bb6e830b0fec59b4d606d45342d8d3cae`: Full quality failed with **414 passed / 1 failed**; Simple quality passed; credential guard, dependency resolution, vulnerability scan and Analyze passed.
+- Sole failure: `test/features/timeline/presentation/tracked_subject_reference_home_test.dart`, test **“bottom navigation hides while scrolling down and returns while scrolling up”**. Its helper searched for a visible/hit-testable subject-card child and threw “No visible, hit-testable subject card was found” before it could exercise scrolling. This is a test gesture-target fragility, not proof of a production navigation defect.
+- Corrected in commit `ffa70f6b6d7fc7e198300ce6bdebc454e322d015`: the test now drags the canonical `tracked-subject-home-scroll` ListView viewport directly for all three gestures (small noise, downward, upward). All assertions about bottom navigation height/visibility remain. No production source, schema, repository, scheduler, or user data code changed; no assertion was removed or weakened.
+
+### Parent exact-head UI / Android evidence (historical for parent SHA only)
+- UI Evidence run `49244975833`: SUCCESS on parent SHA `0805014...`.
+- Android Build run `49244975827`: APK build/verification jobs SUCCESS; emulator side-by-side install and full-app recovery smoke job SUCCESS. Release-readiness job was still queued at last read. These results do **not** validate the new source/test SHA.
+
+### Validation of current source/test HEAD — `ffa70f6...`
+- CI run `49247061087`: IN PROGRESS (Full and Simple quality jobs started; no conclusion yet).
+- UI Evidence run `49247061080`: IN PROGRESS.
+- Android Build run `49247061384`: QUEUED.
+- Do not claim a current-head pass until all exact-SHA runs complete. Recheck these exact run IDs before any further source commit.
+
+### Scope and data-integrity guardrails
+- This correction is test-only. Full and Simple app scopes, existing product decisions, medication event history, backup/restore guarantees, and single canonical storage/scheduler architecture remain unchanged.
+- Do not create a second integration PR, repository, database, scheduler, or parallel implementation. Continue on `canonical-development` and PR #339 only.
+- Existing D-047 first-dose flow remains authoritative: the same «مصرف کردم» action opens «ثبت مصرف دارو»; cancel writes nothing; confirm records actual consumption; explicit root scheduledAt is preserved; next dose derives from actualTakenAt; reminderAt remains independent.
+
+### Release / acceptance status
+- Product remains **PARTIAL**; exact-head CI/UI/Android validation is pending.
+- Physical-device acceptance (real notifications, cancel/restart, data persistence, medication history, encrypted backup/restore) remains open.
+- Full UX/accessibility acceptance, Issue #185 production signing, Issue #19 required-check/branch protection administration, and DEF-014 noncanonical branch provenance audit remain open.
+- PR #339 remains OPEN / DRAFT / UNMERGED with the release hold; no merge, tag, GitHub Release, or public/production publication is performed by this checkpoint.
+
+**Next action:** inspect exact-head CI run `49247061087` first; if it fails, diagnose its first failing assertion/log before making another change. Once CI passes, verify UI Evidence and all Android Build/recovery/readiness jobs on the same SHA. Avoid extra commits until these runs conclude.
