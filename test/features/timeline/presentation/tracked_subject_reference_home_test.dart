@@ -353,25 +353,50 @@ void main() {
     final navigation = find.byKey(const Key('tracked-subject-bottom-navigation-container'));
     expect(tester.getSize(navigation).height, 80);
 
-    // Drive the scrollable viewport itself. Subject-card hit testing is
-    // intentionally not part of this navigation behavior test: the header
-    // and viewport height can leave every card partially outside the
-    // hit-testable region even while the ListView is correctly scrollable.
+    // Drive the ListView's real ScrollPosition rather than deriving a
+    // pointer location from the ListView RenderBox. In this compact test
+    // layout, the ListView's geometric center can be covered by an overlay,
+    // making tester.drag(finder, ...) miss the scrollable despite it being
+    // mounted and scrollable. animateTo emits the same ScrollUpdate
+    // notifications consumed by the production NotificationListener.
     final homeScrollView = find.byKey(
       const Key('tracked-subject-home-scroll'),
     );
     expect(homeScrollView, findsOneWidget);
-    await tester.drag(homeScrollView, const Offset(0, -10));
+    final scrollableFinder = find.descendant(
+      of: homeScrollView,
+      matching: find.byType(Scrollable),
+    );
+    expect(scrollableFinder, findsOneWidget);
+    final scrollable = tester.state<ScrollableState>(scrollableFinder);
+    expect(scrollable.position.maxScrollExtent, greaterThan(100));
+
+    final smallScroll = scrollable.position.animateTo(
+      10,
+      duration: const Duration(milliseconds: 120),
+      curve: Curves.linear,
+    );
     await tester.pumpAndSettle();
+    await smallScroll;
     expect(tester.getSize(navigation).height, 80,
         reason: 'Small scroll noise must not hide the bottom navigation.');
 
-    await tester.drag(homeScrollView, const Offset(0, -500));
+    final downwardScroll = scrollable.position.animateTo(
+      100,
+      duration: const Duration(milliseconds: 240),
+      curve: Curves.linear,
+    );
     await tester.pumpAndSettle();
+    await downwardScroll;
     expect(tester.getSize(navigation).height, 0);
 
-    await tester.drag(homeScrollView, const Offset(0, 500));
+    final upwardScroll = scrollable.position.animateTo(
+      0,
+      duration: const Duration(milliseconds: 240),
+      curve: Curves.linear,
+    );
     await tester.pumpAndSettle();
+    await upwardScroll;
     expect(tester.getSize(navigation).height, 80);
     expect(tester.takeException(), isNull);
   });
