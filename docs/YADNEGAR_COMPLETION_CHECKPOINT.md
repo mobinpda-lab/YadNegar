@@ -2615,3 +2615,65 @@ HEAD فعلی شاخه `canonical-development` برابر `db10271081210ec3c2eba
 - Release همچنان **NO-GO** است.
 
 **نتیجه بخش 60:** UI EVIDENCE PASS / SIMPLE CI PASS ON ATTEMPT 1 / FULL CI CANCELLED ON ATTEMPT 1, RETRY PENDING / ANDROID BUILD CANCELLED ON ATTEMPT 1, RETRY PENDING / NO CODE FAILURE PROVEN / RELEASE NO-GO.
+
+
+---
+
+## 63. نتیجه اجرای مجدد CI و ریشه‌یابی دو شکست — 2026-12-14
+
+### مبنای بررسی
+
+- شاخه: `canonical-development`
+- SHA دقیق بررسی‌شده: `22784ef5a4d97129daa928c4f4ed3edff894ec22`
+- PR #339: OPEN / DRAFT / UNMERGED؛ برچسب `orchestrator:hold` حفظ است.
+- CI Run #2203، شناسه `49216893368`، Attempt 4.
+- Job اصلی `quality`: شناسه `151429544011`.
+
+### نتیجه اجرای مجدد
+
+- Attempt 4 نیز **FAILURE** شد؛ بنابراین شکست Attempt 2 گذرا نبوده است.
+- `simple-quality`: **SUCCESS**.
+- در Job `quality`: تنظیم Flutter، دریافت وابستگی‌ها، موجودی وابستگی‌ها، اسکن OSV و Analyze همگی موفق شدند.
+- مرحله Test: **FAILURE**؛ جمع‌بندی لاگ: 413 آزمون موفق و 2 آزمون ناموفق.
+- هیچ تغییری در کد یا تست‌ها برای پنهان‌کردن شکست اعمال نشد.
+
+### شکست اول — پنهان‌شدن نوار ناوبری در اسکرول
+
+- آزمون: `tracked_subject_reference_home_test.dart`، خط 367.
+- انتظار: ارتفاع نوار پایین پس از اسکرول رو به بالا صفر شود.
+- مقدار واقعی: 80 پیکسل.
+- لاگ Flutter نشان می‌دهد مرکز ListView در مختصات `(400,260)` نقطه hit-test معتبر برای خود RenderBox نبوده است؛ مسیر hit-test از لایه `BottomSheet` عبور کرده و pointer listener مربوط به Scrollable در مختصات داخلی دیگری قرار داشته است.
+- در نتیجه، Drag مورد استفاده آزمون به‌طور قابل اتکا روی خود Scrollable هدف قرار نگرفته است. این شکست به‌تنهایی اثبات نمی‌کند که منطق جهت اسکرول در محصول خراب است؛ اما آزمون فعلی نیز رفتار واقعی را با اطمینان اثبات نمی‌کند.
+- اصلاح لازم: پیدا کردن نقطه قابل لمس روی Scrollable واقعی، بررسی نبودن Sheet/Overlay ناخواسته و حفظ هر دو انتظار مخفی‌شدن و بازگشت نوار. تغییر آستانه یا حذف assertion مجاز نیست.
+
+### شکست دوم — Timeout در ورود به مدیریت پروژه
+
+- آزمون: `project_management_sheet_test.dart`، مورد «project management is available from the More Tools hub».
+- نتیجه: Timeout پس از 10 دقیقه؛ دو آزمون دیگر همان فایل برای ساخت/ویرایش/حذف پروژه و جلوگیری از حذف پروژه دارای موضوع موفق شدند.
+- در کد آزمون، پیش از mount شدن صفحه و درون `testWidgets`، این عملیات await می‌شود: `ThemeModePreference.load(File(...))`.
+- این تابع از `dart:io` برای `File.exists/readAsString` استفاده می‌کند. اجرای I/O واقعی در محدوده fake-async آزمون ویجت، علت محتمل و مشخص این توقف است؛ اما لاگ فعلی محل دقیق await متوقف‌شده را ثبت نکرده و بنابراین هنوز آن را علت قطعی اعلام نمی‌کنیم.
+- اصلاح پیشنهادی برای آزمون: اجرای بارگذاری فایل از طریق `tester.runAsync` و سپس ادامه آزمون با همان Preference؛ زمان Timeout افزایش داده نشود و آزمون حذف یا Skip نشود. پس از آن مسیر بازشدن Sheet با پمپ‌های محدود و assertionهای مرحله‌ای دوباره بررسی شود.
+
+### وضعیت اصلاح
+
+- ریشه‌یابی از سطح «دو تست شکست‌خورده» به دو مسئله مشخص‌تر رسیده است.
+- هنوز هیچ اصلاح کد/تست انجام یا تأیید نشده است.
+- آزمون‌های متمرکز این دو مورد هنوز پس از اصلاح اجرا نشده‌اند.
+- بنابراین وضعیت Full CI همچنان **FAIL** است؛ هیچ ادعای رفع مشکل یا PASS وجود ندارد.
+
+### شواهد موفق همان SHA
+
+- Android Build Run `49216893361`: **SUCCESS**؛ هر شش Job موفق.
+- UI Evidence Run `49216893494`: **SUCCESS**؛ Artifact شماره `16718967544` با 25 تصویر بررسی شد.
+- Simple CI در Run #2203: **SUCCESS**.
+- این نتایج فقط به SHA همین بخش مربوط‌اند و جایگزین Full CI موفق نمی‌شوند.
+
+### Governance و اقدام بعدی
+
+- PR #339 باز، Draft و Unmerged باقی می‌ماند؛ `orchestrator:hold` حفظ شود.
+- هیچ Merge، Tag، Release یا انتشار عمومی مجاز/انجام نشده است.
+- Production signing همچنان مانع Release است؛ وضعیت Release: **NO-GO**.
+- اقدام بعدی: اصلاح ایمن دو آزمون با حفظ قدرت assertionها، اجرای همان دو آزمون به‌صورت مستقل، سپس Full CI، UI Evidence و Android Build روی یک SHA واحد جدید.
+- پس از هر تغییر SHA، نتایج اجرای قبلی قابل انتقال نیستند.
+
+**نتیجه بخش 63:** ANDROID BUILD PASS / UI EVIDENCE PASS / SIMPLE CI PASS / FULL CI FAILED AGAIN (413 PASSED, 2 FAILED) / ROOT-CAUSE HYPOTHESES NARROWED / NO FIX CLAIMED / RELEASE NO-GO.
