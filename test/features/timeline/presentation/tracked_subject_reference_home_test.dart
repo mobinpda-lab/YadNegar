@@ -353,31 +353,27 @@ void main() {
     final navigation = find.byKey(const Key('tracked-subject-bottom-navigation-container'));
     expect(tester.getSize(navigation).height, 80);
 
-    // Drive the actual scrollable rather than depending on a lazily built
-    // first card being inside the viewport on every test runner size.
-    final homeScroll = find.byKey(const Key('tracked-subject-home-scroll'));
-    expect(homeScroll, findsOneWidget);
-    // Drag the Scrollable's pointer receiver, not the outer ListView clip.
-    // The ListView wrapper's center is not a valid hit-test target here.
-    final homeScrollable = find.descendant(
-      of: homeScroll,
-      matching: find.byWidgetPredicate(
-        (widget) =>
-            widget is Scrollable &&
-            widget.axisDirection == AxisDirection.down,
-      ),
+    // Start gestures on visible subject cards. Dragging the Scrollable
+    // RenderBox itself can choose a center point covered by the FAB/overlay,
+    // so the gesture never reaches the Home list on CI's 800x600 viewport.
+    final firstVisibleSubject = find.byKey(
+      const Key('tracked-subject-scroll-subject-0'),
     );
-    expect(homeScrollable, findsOneWidget);
-    await tester.drag(homeScrollable, const Offset(0, -10));
+    expect(firstVisibleSubject, findsOneWidget);
+    await tester.drag(firstVisibleSubject, const Offset(0, -10));
     await tester.pumpAndSettle();
     expect(tester.getSize(navigation).height, 80,
         reason: 'Small scroll noise must not hide the bottom navigation.');
 
-    await tester.drag(homeScrollable, const Offset(0, -500));
+    await tester.drag(firstVisibleSubject, const Offset(0, -500));
     await tester.pumpAndSettle();
     expect(tester.getSize(navigation).height, 0);
 
-    await tester.drag(homeScrollable, const Offset(0, 500));
+    final visibleAfterScroll = find.byKey(
+      const Key('tracked-subject-scroll-subject-8'),
+    );
+    expect(visibleAfterScroll, findsOneWidget);
+    await tester.drag(visibleAfterScroll, const Offset(0, 500));
     await tester.pumpAndSettle();
     expect(tester.getSize(navigation).height, 80);
     expect(tester.takeException(), isNull);
