@@ -155,9 +155,16 @@ void main() {
   });
 
   testWidgets('project management is available from the More Tools hub', (tester) async {
-    final preference = await ThemeModePreference.load(
-      File('${Directory.systemTemp.path}/yadnegar-tools-hub-theme-test.txt'),
+    // ThemeModePreference.load uses dart:io; run it outside the widget
+    // test's fake-async zone so the file operation can complete.
+    final loadedPreference = await tester.runAsync(
+      () => ThemeModePreference.load(
+        File('${Directory.systemTemp.path}/yadnegar-tools-hub-theme-test.txt'),
+      ),
     );
+    final preference = loadedPreference ??
+        (throw StateError('ThemeModePreference.load returned no value.'));
+    addTearDown(preference.dispose);
     final manageTaxonomy = ManageTaxonomy(
       taxonomyRepository: _MemoryTaxonomyRepository(),
       timelineRepository: timelineRepository,

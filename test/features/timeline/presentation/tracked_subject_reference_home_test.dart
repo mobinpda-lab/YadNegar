@@ -357,16 +357,23 @@ void main() {
     // first card being inside the viewport on every test runner size.
     final homeScroll = find.byKey(const Key('tracked-subject-home-scroll'));
     expect(homeScroll, findsOneWidget);
-    await tester.drag(homeScroll, const Offset(0, -10));
+    // Drag the Scrollable's pointer receiver, not the outer ListView clip.
+    // The ListView wrapper's center is not a valid hit-test target here.
+    final homeScrollable = find.descendant(
+      of: homeScroll,
+      matching: find.byType(Scrollable),
+    );
+    expect(homeScrollable, findsOneWidget);
+    await tester.drag(homeScrollable, const Offset(0, -10));
     await tester.pumpAndSettle();
     expect(tester.getSize(navigation).height, 80,
         reason: 'Small scroll noise must not hide the bottom navigation.');
 
-    await tester.drag(homeScroll, const Offset(0, -500));
+    await tester.drag(homeScrollable, const Offset(0, -500));
     await tester.pumpAndSettle();
     expect(tester.getSize(navigation).height, 0);
 
-    await tester.drag(homeScroll, const Offset(0, 500));
+    await tester.drag(homeScrollable, const Offset(0, 500));
     await tester.pumpAndSettle();
     expect(tester.getSize(navigation).height, 80);
     expect(tester.takeException(), isNull);
