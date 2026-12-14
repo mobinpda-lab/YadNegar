@@ -353,29 +353,24 @@ void main() {
     final navigation = find.byKey(const Key('tracked-subject-bottom-navigation-container'));
     expect(tester.getSize(navigation).height, 80);
 
-    // Start gestures on an actually hit-testable subject card. Repository
-    // ordering is not part of this test, and the visible item changes after
-    // scrolling, so avoid hard-coding a subject index.
-    Finder findVisibleSubjectCard() {
-      for (var index = 0; index < subjects.length; index++) {
-        final candidate = find
-            .byKey(Key('tracked-subject-swipe-scroll-subject-$index'))
-            .hitTestable();
-        if (candidate.evaluate().isNotEmpty) return candidate;
-      }
-      throw TestFailure('No visible, hit-testable subject card was found.');
-    }
-
-    await tester.drag(findVisibleSubjectCard(), const Offset(0, -10));
+    // Drive the scrollable viewport itself. Subject-card hit testing is
+    // intentionally not part of this navigation behavior test: the header
+    // and viewport height can leave every card partially outside the
+    // hit-testable region even while the ListView is correctly scrollable.
+    final homeScrollView = find.byKey(
+      const Key('tracked-subject-home-scroll'),
+    );
+    expect(homeScrollView, findsOneWidget);
+    await tester.drag(homeScrollView, const Offset(0, -10));
     await tester.pumpAndSettle();
     expect(tester.getSize(navigation).height, 80,
         reason: 'Small scroll noise must not hide the bottom navigation.');
 
-    await tester.drag(findVisibleSubjectCard(), const Offset(0, -500));
+    await tester.drag(homeScrollView, const Offset(0, -500));
     await tester.pumpAndSettle();
     expect(tester.getSize(navigation).height, 0);
 
-    await tester.drag(findVisibleSubjectCard(), const Offset(0, 500));
+    await tester.drag(homeScrollView, const Offset(0, 500));
     await tester.pumpAndSettle();
     expect(tester.getSize(navigation).height, 80);
     expect(tester.takeException(), isNull);
