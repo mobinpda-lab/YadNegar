@@ -1789,3 +1789,22 @@ Execution/visual acceptance: https://github.com/mobinpda-lab/YadNegar/issues/723
 - Do not change YadNegar Simple. All other D-041 requirements remain binding: card actions, safe D-040 deletion reuse, tap/swipe preservation, canonical edit route, spacing parity and regression coverage.
 - Required next work: update/create/edit form widgets and tests to use the standard Dropdown; validate RTL/narrow layouts and type-switch value retention. Then run exact-HEAD CI, UI Evidence and Android Build.
 - Work only on canonical-development / PR #339. Keep OPEN / DRAFT / UNMERGED / orchestrator:hold; no merge, tag, public release or production signing.
+
+
+## Live continuation checkpoint — 2026-12-14 (Iran time)
+
+- Repository: mobinpda-lab/YadNegar. Canonical development branch: `canonical-development`. Sole integration PR: #339 → `main`; it remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`.
+- Audited source/test candidate before this repair: `982553d8c360303552c1b149ee3e6f296cd0eff6`.
+- Exact-head automation on that candidate: UI Evidence run `49239897567` SUCCESS; Android Build run `49239897554` SUCCESS; CI run `49239897968` FAILURE. Main quality job: 414 passed / 1 failed. Simple quality job: SUCCESS.
+- Root cause from CI log: `test/features/timeline/presentation/tracked_subject_reference_home_test.dart` expected key `tracked-subject-scroll-subject-*`, but production cards expose `tracked-subject-swipe-*` (see `lib/features/timeline/presentation/tracked_subject_home.dart`, _buildSubjectCard). The failure occurred before the scroll gesture could start; it is a stale finder contract, not evidence that bottom-navigation scroll behavior itself failed.
+- Corrective test-only change committed to `canonical-development`: dynamic hit-testable card finder now targets `tracked-subject-swipe-scroll-subject-$index`. Commit: `c189059ac3dd26430aa0faf39693488d3c5bc455`. No production behavior, model, persistence, notification or schema changed.
+- Exact-head CI/UI/Android runs for the corrective commit have not yet been returned by the workflow-run lookup; therefore the repair is committed but NOT YET VALIDATED. Do not mark CI green until all exact-HEAD workflows finish.
+- The first write attempt used a stale blob SHA and was rejected with HTTP 409; no data was overwritten. The file was re-fetched from current `canonical-development` and updated using its current blob SHA.
+- Preserve D-047: first medication use follows the canonical «ثبت مصرف دارو» confirmation sheet; cancel performs no write; confirm records actual consumption; planned schedule and actual time remain distinct; reminderAt remains independent. Preserve append-only medication history and encrypted-backup restore guarantees.
+- No merge, tag, GitHub Release or public publication in this checkpoint. The owner's new broad execution authorization does not waive unresolved validation, device acceptance, production signing (Issue #185), required-check governance (Issue #19), DEF-014 branch audit or explicit final product acceptance.
+
+### Immediate continuation
+1. Verify PR #339 head equals `c189059ac3dd26430aa0faf39693488d3c5bc455` and fetch exact-head CI/UI Evidence/Android Build runs. If workflows did not start, investigate Actions dispatch/permissions without creating another source commit.
+2. If CI passes, confirm UI and Android on the same SHA; if it fails, inspect the precise failing assertion/log and fix the root cause without weakening coverage.
+3. Refresh this checkpoint with exact workflow IDs, conclusions and APK artifact/checksum only when returned by GitHub.
+4. Continue remaining product/device/release acceptance in the existing canonical branch and PR #339 only.
