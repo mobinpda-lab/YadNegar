@@ -2385,3 +2385,33 @@ HEAD فعلی شاخه `canonical-development` برابر `db10271081210ec3c2eba
 - موفقیت Jobهای Android روی SHA قبلی، مانع امضای تولیدی را برطرف نمی‌کند؛ Release همچنان NO-GO تا تأیید امضای Production و سایر پذیرش‌های مالک باقی می‌ماند.
 
 **نتیجه بخش 55:** UI Evidence و Android Build روی SHA قبلی `b241d12` موفق؛ CI همان SHA به علت دو شکست تست Full ناموفق. دو اصلاح محدود تستی روی `ee818cb` اعمال شد؛ CI / Android Build / UI Evidence روی SHA جدید هنوز در حال اجرا هستند و تأیید نهایی ندارند.
+
+
+---
+
+## 56. پیگیری Workflowها پس از اصلاح تست‌ها — 2026-12-14
+
+### مبنای بررسی
+
+**SHA دقیق:** `a12bdd313c373a4335cd1517cc20168d809828e2`
+
+این SHA روی شاخه `canonical-development` و head مربوط به PR #339 تأیید شد.
+
+### وضعیت Workflowها در آخرین مشاهده
+
+- **UI Evidence — Run 49214441168:** SUCCESS؛ Job `screenshots` موفق؛ Artifact `16717518334` با نام `yadnegar-ui-evidence` و digest برابر `sha256:2a360f9b3b30688a84962746578300ab376993ad90ecd41d6df709f2da9d2d21`.
+- **CI — Run 49214441158:** هنوز IN_PROGRESS. Job `simple-quality` با موفقیت کامل شد. در Job `quality`، مراحل Credential leakage guard، Flutter setup، dependency resolution، inventory، OSV scan و Analyze موفق‌اند؛ مرحله Full `Test` هنوز در حال اجراست. هنوز نتیجه تست‌های اصلاح‌شده اعلام نشده است.
+- **Android Build — Run 49214441105:** هنوز IN_PROGRESS. Flutter setup، Java 17، dependency resolution و ساخت Full-app debug APK موفق‌اند. ساخت Simple-app debug APK در حال اجرا بود. Job `simple-apk` ساخت Debug و Release Candidate و بررسی manifest را با موفقیت گذرانده و مرحله Upload در حال اجرا بود. Artifact نهایی این Run در زمان بررسی هنوز منتشر نشده بود.
+
+### ارزیابی خطا و اقدام
+
+در این SHA تا زمان ثبت این بخش، شکست جدیدی گزارش نشده است. CI هنوز در مرحله Full Test است؛ بنابراین نمی‌توان شکست قبلی را رفع‌شده اعلام کرد. دو اصلاح ثبت‌شده در بخش 55 پابرجا هستند و تست‌ها حذف یا Skip نشده‌اند. برای یافتن علت تازه، باید پس از پایان Full Test لاگ همان اجرا بررسی شود؛ تا این لحظه خطای جدیدی برای اصلاح وجود نداشت.
+
+### Governance و انتشار
+
+- PR #339: OPEN / DRAFT / UNMERGED.
+- برچسب `orchestrator:hold` حاضر است.
+- هیچ Merge، Tag یا انتشار عمومی انجام نشده است.
+- امضای Production هنوز مانع انتشار است؛ Release همچنان NO-GO.
+
+**نتیجه بخش 56:** UI Evidence روی SHA `a12bdd3` موفق است؛ CI و Android Build هنوز در حال اجرا هستند. هیچ نتیجه نهایی برای آن دو اعلام نمی‌شود. این بخش وضعیت مشاهده‌شده را ثبت می‌کند و تأیید رفع ریشه‌ای دو تست شکست‌خورده منوط به پایان Full Test است.
