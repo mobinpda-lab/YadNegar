@@ -174,7 +174,11 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    // The hub has no asynchronous content transition to settle. Use bounded
+    // frames so this navigation test cannot wait indefinitely on unrelated
+    // scheduler activity from the host test environment.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
 
     final entry = find.byKey(const Key('tools-hub-project-management'));
     expect(entry, findsOneWidget);
