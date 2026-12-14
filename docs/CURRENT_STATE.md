@@ -2148,3 +2148,12 @@ Use the verified Full APK for the owner's physical-device acceptance; use Simple
 - Existing TimelineItem / MedicationConsumptionRecord persistence remains the only source of truth. Planned time, actual time, reminder schedule and sibling records are kept separate. No schema change and no Simple-app change.
 - Application regression coverage added for editing one record while preserving sibling history and the active reminder.
 - This is an implementation candidate only until exact-SHA CI, UI Evidence and Android Build all pass. Physical-device acceptance remains required by Issue #1448.
+
+
+## Live continuation — 2026-12-14 — code SHA `6ca5404cd82c4ef0af3dd5ddbfb34b6d37eb3524`
+
+- D-052 medication-history timeline correction is implemented on this exact code SHA: each medication consumption is a sibling timeline event, independently editable, and sorted chronologically with follow-ups.
+- Exact-SHA CI #49404665195 and UI Evidence #49404665445 passed.
+- Android Build #49404665244 attempt 2: Full/Simple APK builds and emulator side-by-side/recovery smoke passed. The dependent `release-readiness` job was still queued at checkpoint time, so the workflow is not yet fully complete.
+- The previous Android attempt was cancelled by GitHub; it was retried without changing the source SHA. No active test was cancelled by this continuation.
+- The Microsoft To Do-inspired shared form-layout redesign (paired date/time controls and consistently grouped reminder/scheduled-time sections) remains pending. Physical-device acceptance and beta exit remain open; PR #339 stays OPEN/DRAFT/UNMERGED/hold.

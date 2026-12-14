@@ -2735,3 +2735,35 @@ HEAD فعلی شاخه `canonical-development` برابر `db10271081210ec3c2eba
 - تست رگرسیون application برای ویرایش یک مصرف و حفظ سایر سوابق/برنامه فعال اضافه شد.
 - **وضعیت:** تغییرات سورس ثبت شده‌اند؛ اجرای formatter، CI، UI Evidence و Android Build روی SHA جدید در انتظار است. تا تکمیل همه اجراها، این اصلاحات IMPLEMENTED-CANDIDATE هستند، نه VERIFIED.
 - PR #339 همچنان OPEN / DRAFT / UNMERGED / `orchestrator:hold`؛ Issue #1448 همچنان NOT EXITED. هیچ merge یا انتشار عمومی انجام نشده است.
+
+
+## 67. اصلاح خط زمانی مستقل مصرف دارو — 2026-12-14
+
+### مبنای دقیق سورس
+- Repository: `mobinpda-lab/YadNegar`
+- Branch: `canonical-development`
+- Code SHA: `6ca5404cd82c4ef0af3dd5ddbfb34b6d37eb3524`
+- PR #339: OPEN / DRAFT / UNMERGED؛ برچسب `orchestrator:hold` حفظ شده است.
+
+### اصلاح انجام‌شده
+- Follow-upها و رخدادهای واقعی مصرف دارو از همان `TimelineItem / MedicationConsumptionRecord` موجود به یک فهرست زمانی واحد تبدیل شدند.
+- هر مصرف دارو اکنون به‌عنوان کارت هم‌سطح و مستقل در خط زمانی نمایش داده می‌شود؛ دیگر زیر کارت اولین «مصرف کردم» انباشته نمی‌شود.
+- رخدادها بر اساس زمان واقعی مصرف یا زمان رخداد پیگیری، از جدید به قدیم مرتب می‌شوند.
+- کنترل ویرایش هر مصرف با شناسه پایدار همان رکورد حفظ شده است؛ تغییر یک مصرف نباید سابقه‌های دیگر یا برنامه فعال را تغییر دهد.
+- هیچ schema، repository، scheduler یا مدل موازی ساخته نشد؛ نسخه Simple از نظر سورس محصولی تغییر نکرد.
+- آزمون قدیمیِ انتظارِ نمایش تو‌در‌توی سوابق با قرارداد جدیدِ کارت مستقل جایگزین شد؛ UI Evidence نیز با برچسب واقعی «برنامه» و ساختار جدید هماهنگ شد. assertionهای داده‌ای و ویرایش حذف نشدند.
+
+### شواهد exact-SHA
+- CI #49404665195: SUCCESS؛ Full و Simple quality.
+- UI Evidence #49404665445: SUCCESS؛ شواهد رابط و Goldenها.
+- Android Build #49404665244، attempt 2: jobهای `android-build`، `simple-apk` و `android-smoke-recovery` همگی SUCCESS؛ ساخت APKهای Full/Simple و آزمون نصب هم‌زمان/بازیابی موفق.
+- مرحله `release-readiness` در زمان ثبت این checkpoint هنوز QUEUED است؛ نتیجه نهایی Android workflow هنوز تکمیل نشده و نباید PASS کامل اعلام شود.
+- attempt 1 اجرای Android Build با وضعیت CANCELLED از سوی GitHub بسته شد؛ attempt 2 با rerun اجرا شد. این لغو توسط این مأموریت انجام نشد.
+
+### وضعیت باقی‌مانده
+- بازطراحی بصری فرم‌های ثبت/ویرایش پیگیری و مصرف با گروه‌بندی منظم تاریخ، ساعت، نوبت برنامه‌ریزی‌شده و یادآور، طبق D-052 هنوز در این SHA پیاده‌سازی نشده است.
+- پذیرش روی گوشی واقعی، اعلان واقعی، backup/restore عملی و تأیید مالک همچنان باز است.
+- Issue #1448 همچنان OPEN / NOT EXITED.
+- PR #339 باید OPEN / DRAFT / UNMERGED و `orchestrator:hold` بماند؛ merge، tag، GitHub Release و انتشار عمومی انجام نشود.
+
+**نتیجه بخش 67: MEDICATION EVENTS FLATTENED / INDEPENDENT EDIT PRESERVED / CI PASS / UI EVIDENCE PASS / ANDROID BUILD+EMULATOR SMOKE PASS / RELEASE-READINESS QUEUED / FORM REDESIGN PENDING / DEVICE ACCEPTANCE PENDING / RELEASE NO-GO.**
