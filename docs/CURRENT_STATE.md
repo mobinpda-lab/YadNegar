@@ -1890,3 +1890,35 @@ Execution/visual acceptance: https://github.com/mobinpda-lab/YadNegar/issues/723
 2. If the transient dependency retry succeeds, record the final workflow conclusion and Simple APK artifact manifest/checksum. If it fails again, inspect the new exact log and address the network/dependency source without weakening build validation.
 3. Continue device and release-gate acceptance on the existing canonical branch/PR only.
 4. Do not create another source commit until the running Android job completes; this documentation-only checkpoint is excluded from the Android workflow path filters.
+
+
+## Live continuation checkpoint — 2026-12-14 (post-retry diagnosis)
+
+**Validated source/test SHA:** `6dd2333a90605b1408a9bcd611eda8672b69fca7`  
+**Canonical branch:** `canonical-development`  
+**Sole PR:** #339 → `main` (OPEN / DRAFT / UNMERGED; `orchestrator:hold`)
+
+### Exact results and retry diagnosis
+
+- CI #49253513690: SUCCESS — Full quality **415 passed**; Simple quality **38 passed**.
+- UI Evidence #49253513587: SUCCESS — **22 UI tests**, 25 screenshots.
+- Android Build run #49253513673, attempt 1: overall FAILURE because separate Simple APK job #151529267977 failed. Its logs identify Maven Central HTTP **429 Too Many Requests** while Gradle resolves Kotlin 2.0.21 artifacts (stdlib, Gradle plugin, plugin API and BOM). Flutter dependencies resolved; no source compilation/test defect was shown.
+- Android full-build job #151529267447: SUCCESS. Smoke/recovery #151535007186: SUCCESS. Release readiness #151537296945, release draft #151537441760 and approval evidence #151537632630: SUCCESS as pipeline steps.
+- Android Build attempt 2 was started as a retry. Its independent Simple APK job #151537808417 ended **CANCELLED**; the available run/job record does not establish the cancellation cause. Do not mislabel it as a code failure or claim it passed.
+- The exact-run readiness artifact #16736505053 confirms Full APK SHA-256 `aec2f0a4a4ffefc5bd9618679742c870033872ab7cc98ac419cf77f16663b471` and Simple APK SHA-256 `8426d9b97acef5aacbe50f8e2fb54de681a3501f0d788ac419cf77f16663b471`? No — use the verified manifest values recorded below: Full `aec2f0a4a4ffefc5bd9618679742c870033872ab7cc98ac419cf77f16663b471`; Simple `8426d9b97acef5aacbe50f8e2fb54de681a3501f0d788bfa148b8935a17fa99d`.
+- Readiness artifact marks candidate, side-by-side install, Simple data isolation and smoke/recovery verified, but production signing BLOCKED: `debug-key-release-mode-not-production-signed`. Approval artifact #16736435511 says `approval_state=blocked-production-signing`, `mutation_performed=none`, and rollback state `pre-release-no-mutation`. No tag/release/publication was created.
+- A targeted rerun of only the cancelled Simple APK job was accepted by GitHub. New job #151563872574 is **IN_PROGRESS** at checkpoint time. Do not cancel it or start a competing Android workflow. Its final artifact and conclusion remain pending.
+
+### Scope and safety
+
+- No source-code changes were made. The only repository write in this continuation is this documentation checkpoint; Android workflow path filters exclude `docs/**`.
+- Do not change dependencies or workflow logic based solely on a Maven Central rate-limit response. If the targeted retry fails again with HTTP 429, then consider a bounded Gradle retry/backoff or a reliable dependency mirror/cache after the active job concludes; do not weaken verification or pin arbitrary artifacts.
+- Preserve the Full/Simple boundary, D-047 medication confirmation and timestamp semantics, append-only consumption history, existing user data, and encrypted backup/restore.
+- PR #339 remains OPEN / DRAFT / UNMERGED / hold. Product remains **PARTIAL**. Physical-device acceptance, full UX/accessibility acceptance, Issue #185 production signing, Issue #19 required-check/branch-protection administration, and DEF-014 branch provenance audit remain open.
+- No merge, tag, GitHub Release, signing mutation, store publication or destructive branch cleanup was performed.
+
+### Immediate continuation
+
+1. Poll only Job #151563872574 and Android run #49253513673; do not interrupt it.
+2. On success, verify the exact-run Simple candidate artifact and manifest/checksum, then record the final run conclusion. On failure, inspect the new exact log before any workflow edit.
+3. Keep source SHA fixed until the targeted retry concludes. Continue remaining device/governance/signing gates on the existing canonical branch and PR only.
