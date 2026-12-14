@@ -2078,3 +2078,53 @@ No new reproducible source-code failure was established by this run: all exact-S
 2. Capture the owner's physical-device acceptance results against Issue #1448 and the approved requirements in Issue #1401.
 3. Fix only concrete reproduced defects in one coherent change set, then rerun CI, UI Evidence and Android Build on the same exact SHA.
 4. Keep PR #339 on hold until all required acceptance and governance gates are satisfied. Do not interrupt active workflows or make overlapping commits.
+
+
+## Continuation checkpoint — 2026-12-14 — all exact-SHA workflows completed
+
+**Canonical branch HEAD:** `8915c8540fec6bff72acb6e3c7cdbc8739202d52`  
+**Official integration PR:** #339 → `main` (OPEN / DRAFT / UNMERGED; label `orchestrator:hold`)  
+**Beta exit:** Issue #1448 remains OPEN / NOT EXITED.
+
+### Workflow results on exact source SHA
+
+All three required workflows completed successfully on SHA `8915c8540fec6bff72acb6e3c7cdbc8739202d52`:
+
+- CI run #49297581442: SUCCESS — `quality` and `simple-quality`.
+- UI Evidence run #49297581387: SUCCESS — `screenshots`.
+- Android Build run #49297581384: SUCCESS — `android-build`, `simple-apk`, `android-smoke-recovery`, `release-readiness`, `release-draft`, and `release-approval`.
+- No workflow was cancelled or interrupted. No source code changes were made by this checkpoint update.
+
+### Verified install candidates
+
+Artifacts from Android Build run #49297581384 were downloaded and inspected:
+
+- Release readiness artifact #16759191110 reports source SHA `8915c8540fec6bff72acb6e3c7cdbc8739202d52`, version `0.1.0+1`, Full ID `com.mobinpda.lab.yadnegar`, Simple ID `com.mobinpda.lab.yadnegar.simple`, candidate/side-by-side install/Simple data isolation/smoke recovery verified, production signing blocked.
+- APK bundle artifact #16759770226 contains:
+  - Full: `app-full-release.apk`, 57,241,231 bytes, SHA-256 `93c9c287699c81c9a26de666bf167eba0f6dce48bb96bf3be1e667d485620300`.
+  - Simple: `app-simple-release.apk`, 48,272,159 bytes, SHA-256 `0d3e43db770a5ccbc581d3abc7a0902edfabf5c2eabae68ab622bfd56f41d4c7`.
+- Both extracted APK files were independently SHA-256 checked against the readiness manifest and the artifact's SHA256SUMS; both matched exactly.
+- These are Release-mode candidates signed with the Debug key, **not production-signed**. They are suitable for private testing only.
+- Emulator smoke/recovery passed; physical-device acceptance remains open.
+
+### Current acceptance and governance status
+
+Issue #1401 remains OPEN and continues to hold approved owner acceptance requirements, including atomic cascade deletion, type selection, medication title binding, elapsed-time color, planned-vs-actual medication display, canary-yellow early status, separate history cards, project-management relocation, and scroll-direction-driven bottom navigation. Green CI/UI/Android workflows do not by themselves prove these behaviors were accepted on a physical device.
+
+Issue #1448 remains OPEN / NOT EXITED. Still unverified:
+- Physical-device CRUD/search/delete and cascade integrity.
+- Medication confirmation/history/timing behavior and notifications.
+- Real-device persistence/restart.
+- Backup/restore safety on disposable test data.
+- Owner RTL/accessibility/theme/narrow-screen review.
+- At least seven days of real/pilot use and owner approval.
+
+Branch protection was previously observed as disabled; the current integration could not read the protection endpoint due API permission limits. Treat branch-protection state as **unverified**, not fixed or enabled. Do not weaken checks or bypass governance.
+
+### Integration / release decision
+
+PR #339 is confirmed OPEN / DRAFT / UNMERGED on this SHA with `orchestrator:hold`. No merge, tag, GitHub Release, prerelease, production signing or publication was performed. Although broad development authorization exists, the issue #1401 acceptance instructions and beta exit criteria still require owner/device acceptance before integration or release. D-051 continues to defer production signing.
+
+### Next action
+
+Use the verified Full APK for the owner's physical-device acceptance; use Simple only for side-by-side isolation checks. Record concrete failures against Issue #1401, fix reproduced root causes in one coherent source change, then require CI, UI Evidence and Android Build to pass on that exact new SHA before updating the beta status.
