@@ -359,7 +359,7 @@ void main() {
     Finder findVisibleSubjectCard() {
       for (var index = 0; index < subjects.length; index++) {
         final candidate = find
-            .byKey(Key('tracked-subject-scroll-subject-$index'))
+            .byKey(Key('tracked-subject-swipe-scroll-subject-$index'))
             .hitTestable();
         if (candidate.evaluate().isNotEmpty) return candidate;
       }
