@@ -365,7 +365,11 @@ void main() {
     expect(homeScrollView, findsOneWidget);
     final scrollableFinder = find.descendant(
       of: homeScrollView,
-      matching: find.byType(Scrollable),
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is Scrollable &&
+            widget.axisDirection == AxisDirection.down,
+      ),
     );
     expect(scrollableFinder, findsOneWidget);
     final scrollable = tester.state<ScrollableState>(scrollableFinder);
