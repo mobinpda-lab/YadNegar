@@ -1975,3 +1975,57 @@ Issue #1448 now defines the required exit criteria: same-SHA CI/UI/Android succe
 ### Next action
 
 Continue the Full-app beta acceptance on the existing canonical branch and PR only. Prioritize physical-device validation and backup/restore; do not equate emulator smoke with device acceptance. Avoid additional commits until the newly triggered exact-head workflows for this checkpoint commit complete. Preserve D-035 and D-039–D-050, D-047 first-consumption flow, append-only medication history, independent `scheduledAt` / `actualTakenAt` / `reminderAt`, encrypted backup/restore and Full/Simple isolation.
+
+
+## Exact-head verification completed — 2026-12-14 — `463fa684649f8569a758a7efd93ea3219923d95d`
+
+**Canonical branch:** `canonical-development`  
+**Sole integration PR:** #339 → `main` (OPEN / DRAFT / UNMERGED; `orchestrator:hold`)  
+**Beta criteria:** Issue #1448 — NOT EXITED.
+
+### Exact-SHA workflow results
+
+All three required workflow runs completed successfully on the same exact HEAD `463fa684649f8569a758a7efd93ea3219923d95d`:
+
+- CI run #49282858240: SUCCESS — Full quality **415 tests passed**; Simple quality **38 tests passed**.
+- UI Evidence run #49282858348: SUCCESS — **22 UI evidence tests passed**.
+- Android Build run #49282858365: SUCCESS — Full and Simple APK candidates built; all reported jobs completed successfully:
+  - Android build and Simple APK jobs: SUCCESS.
+  - Android smoke/recovery job #151637841662: SUCCESS; final assertions report startup, recovery, staging cleanup, Simple install/launch and Full/Simple data isolation passed.
+  - Release-readiness job #151640294175: SUCCESS as candidate-verification artifact only.
+  - Release-draft job #151640446808: SUCCESS as draft-artifact generation only.
+  - Release-approval job #151640581284: SUCCESS as gate-artifact generation only; evidence explicitly records `approval_state=blocked-production-signing`. No approval mutation or publication occurred.
+
+The smoke log contains transient emulator/ADB and graphics-buffer errors during the run; the script completed its recovery/retry path and the final machine-readable smoke assertions passed. This is emulator evidence, not physical-device acceptance.
+
+### Exact-run artifacts
+
+All artifacts below belong to Android Build run #49282858365 and exact source SHA above:
+
+- Debug APK bundle: artifact #16749199933.
+- Release-mode candidate bundle (not production-signed): artifact #16750671857.
+- Simple APK candidate: artifact #16750441391.
+- Smoke/recovery evidence: artifact #16751381449.
+- Machine-readable smoke result: artifact #16751256564.
+- Release readiness: artifact #16748913803.
+- Release draft: artifact #16749873464.
+- Release approval gate evidence: artifact #16749083861.
+
+Artifacts were listed from the exact workflow run; APK SHA-256 values were not independently re-extracted in this checkpoint and are therefore not restated here. Signing remains `debug-key-release-mode-not-production-signed`; candidate readiness is not release authorization.
+
+### Current governance and remaining acceptance
+
+- Branch HEAD at verification: `463fa684649f8569a758a7efd93ea3219923d95d`.
+- Branch protection API reports `protected=false`; required checks are not enforced by branch protection. This governance gap remains open.
+- PR #339 is still OPEN / DRAFT / UNMERGED with `orchestrator:hold`; no merge, tag, GitHub Release or public publication was performed.
+- Issue #1401 remains OPEN. Its approved product feedback remains the source for physical-device acceptance of subject cascade deletion, type selection, medication title synchronization and adherence display, canary-yellow early state, individual medication-history cards, project-management relocation and scroll-direction bottom navigation.
+- Issue #1448 remains OPEN. Physical-device acceptance, owner UX/accessibility review, backup/restore safety, notification/restart behavior, and at least seven days of real/pilot use remain unverified.
+- Emulator/CI success does not close those acceptance items. Production signing remains deferred per D-051 and is not a reason to stop private-beta testing.
+
+### Next execution order
+
+1. Keep the source code and PR path unchanged until a fresh defect audit identifies a concrete unmet acceptance requirement.
+2. Prioritize the open Issue #1401 requirements against current implementation/tests, then fix only verified gaps in one coherent change set; preserve Full/Simple isolation and existing medication semantics.
+3. Continue physical-device and backup/restore acceptance; never use real user data for destructive tests.
+4. Preserve PR #339 as OPEN / DRAFT / UNMERGED / hold until the applicable acceptance and governance gates are satisfied.
+5. Do not describe this build as production-signed or the product as beta-complete.
