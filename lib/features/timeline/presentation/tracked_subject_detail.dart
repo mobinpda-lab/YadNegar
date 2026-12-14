@@ -27,6 +27,18 @@ typedef TrackedSubjectDetailClock = DateTime Function();
 
 enum TrackedSubjectDetailInitialAction { edit, delete }
 
+class _FollowUpTimelineEntry {
+  const _FollowUpTimelineEntry({
+    required this.followUp,
+    this.consumptionRecord,
+  });
+
+  final TimelineItem followUp;
+  final MedicationConsumptionRecord? consumptionRecord;
+
+  DateTime get occurredAt => consumptionRecord?.actualTakenAt ?? followUp.timelineAt;
+}
+
 class TrackedSubjectDetail extends StatefulWidget {
   const TrackedSubjectDetail({
     super.key,
@@ -1237,12 +1249,75 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     }
 
     // Only classify a dose when the subject has exactly one unambiguous
-    // medication reminder. Ambiguous legacy records fail closed.
-    final medicationEntries = _followUps
-        .where((item) => item.isMedicationConsumptionReminder)
-        .toList(growable: false);
-    return medicationEntries.length == 1 &&
-        medicationEntries.single.id == followUp.id;
+   Widget _buildMedicationConsumptionCard(
+    TimelineItem followUp,
+    MedicationConsumptionRecord record,
+  ) {
+    final theme = Theme.of(context);
+    return Card(
+      key: Key('tracked-subject-medication-history-card-${record.id}'),
+      margin: EdgeInsets.zero,
+      elevation: 0,
+      color: theme.colorScheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.medication_outlined, color: theme.colorScheme.primary),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'مصرف دارو',
+                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${widget.dateTimeFormatter.formatDate(record.actualTakenAt)} • ${widget.dateTimeFormatter.formatTime(record.actualTakenAt)}',
+                    key: Key('tracked-subject-medication-history-${record.id}'),
+                    style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    record.scheduledAt == null
+                        ? 'برنامه: ثبت نشده'
+                        : 'برنامه: ${widget.dateTimeFormatter.formatDateTime(record.scheduledAt!)}',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  Text(
+                    'مصرف واقعی: ${widget.dateTimeFormatter.formatDateTime(record.actualTakenAt)}'
+                    '${record.medicationAmount == null ? '' : ' • مقدار: ${record.medicationAmount} ${record.medicationUnit ?? ''}'}',
+                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  ),
+                  const SizedBox(height: 6),
+                  MedicationConsumptionTimingBadge(
+                    recordId: record.id,
+                    scheduledAt: record.scheduledAt,
+                    actualTakenAt: record.actualTakenAt,
+                    durationFormatter: widget.durationFormatter,
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              key: Key('medication-consumption-edit-${record.id}'),
+              tooltip: 'ویرایش این مصرف',
+              onPressed: widget.recordMedicationConsumption == null
+                  ? null
+                  : () => _editMedicationConsumptionRecord(followUp, record),
+              icon: const Icon(Icons.edit_outlined),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildFollowUpList() {
@@ -1257,223 +1332,181 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       );
     }
 
+    // Flatten follow-ups and their medication events into one chronological
+    // stream. Each consumption is a sibling timeline card, never nested inside
+    // the medication reminder/follow-up card.
+    final entries = <_FollowUpTimelineEntry>[];
+    for (final followUp in _followUps) {
+      entries.add(_FollowUpTimelineEntry(followUp: followUp));
+      for (final record in followUp.medicationConsumptionHistory) {
+        entries.add(_FollowUpTimelineEntry(
+          followUp: followUp,
+          consumptionRecord: record,
+        ));
+      }
+    }
+    entries.sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
+
     return ListView.separated(
       key: const Key('tracked-subject-follow-up-list'),
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
-      itemCount: _followUps.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 1),
+      itemCount: entries.length,
+      separatorBuilder: (context, index) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
-        final followUp = _followUps[index];
+        final entry = entries[index];
+        final record = entry.consumptionRecord;
+        if (record != null) {
+          return _buildMedicationConsumptionCard(entry.followUp, record);
+        }
+        final followUp = entry.followUp;
         final reminderAt = followUp.reminderAt;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Card(
-          key: Key('follow-up-${followUp.id}'),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: _recordingMedicationIds.contains(followUp.id)
-                ? null
-                : () => _editFollowUp(followUp),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _ExpandableFollowUpText(
-                          key: Key('follow-up-text-${followUp.id}'),
-                          text: followUp.text,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          _subject.text,
-                          key: Key('follow-up-subject-${followUp.id}'),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        Text(
-                          widget.durationFormatter.elapsedSince(
-                            now: widget.clock(),
-                            latest: followUp.timelineAt,
-                          ),
-                          key: Key('follow-up-elapsed-${followUp.id}'),
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                color: Colors.green.shade700,
-                                fontWeight: FontWeight.w600,
-                              ),
-                        ),
-                        Wrap(
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: 6,
-                          children: [
-                            Text(
-                              widget.dateTimeFormatter.formatDate(followUp.timelineAt),
-                              key: Key('follow-up-date-${followUp.id}'),
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                            DecoratedBox(
-                              key: Key('follow-up-time-capsule-${followUp.id}'),
-                              decoration: BoxDecoration(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .surfaceContainerHighest,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 3,
-                                ),
-                                child: Text(
-                                  widget.dateTimeFormatter.formatTime(
-                                    followUp.timelineAt,
-                                  ),
-                                  key: Key('follow-up-time-${followUp.id}'),
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .labelMedium
-                                      ?.copyWith(fontWeight: FontWeight.w700),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        if (followUp.isWaitingForResponse)
-                          Text(
-                            _followUpStatusLabel(followUp.followUpStatus),
-                            key: Key('follow-up-status-${followUp.id}'),
-                          ),
-                        if (reminderAt != null)
-                          Text(
-                            'یادآور: ${widget.dateTimeFormatter.formatDateTime(reminderAt)} • ${_recurrenceLabel(followUp.reminderRecurrence)}',
-                            key: Key('follow-up-reminder-${followUp.id}'),
-                          ),
-                        if (_isMissedMedicationDose(followUp)) ...[
-                          const SizedBox(height: 6),
-                          Text(
-                            'مصرف ثبت‌نشده • برنامه: ${widget.dateTimeFormatter.formatDateTime(followUp.scheduledAt!)}',
-                            key: Key('tracked-subject-medication-missed-dose-${followUp.id}'),
-                            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                                  color: Colors.red.shade700,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                          ),
-                        ],
-
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  if (widget.deleteTimelineItem == null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Icon(
-                        Icons.edit_outlined,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    )
-                  else
-                    PopupMenuButton<String>(
-                      key: Key('follow-up-actions-${followUp.id}'),
-                      tooltip: 'عملیات رکورد',
-                      onSelected: (action) {
-                        if (action == 'edit') {
-                          _editFollowUp(followUp);
-                        } else if (action == 'delete') {
-                          _deleteFollowUp(followUp);
-                        }
-                      },
-                      itemBuilder: (context) => const [
-                        PopupMenuItem<String>(
-                          value: 'edit',
-                          child: Text('ویرایش'),
-                        ),
-                        PopupMenuItem<String>(
-                          value: 'delete',
-                          child: Text('حذف'),
-                        ),
-                      ],
-                      child: Icon(
-                        Icons.more_vert,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-            ),
-            ...followUp.medicationConsumptionHistory.map(
-              (record) => Card(
-                key: Key('tracked-subject-medication-history-card-${record.id}'),
-                margin: const EdgeInsetsDirectional.only(
-                  start: 12,
-                  end: 12,
-                  top: 4,
-                  bottom: 4,
-                ),
-                elevation: 0,
-                color: Theme.of(context).colorScheme.surfaceContainerLow,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  side: BorderSide(
-                    color: Theme.of(context).colorScheme.outlineVariant,
-                  ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(
+        return
+                      Card(
+                    key: Key('follow-up-${followUp.id}'),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: _recordingMedicationIds.contains(followUp.id)
+                          ? null
+                          : () => _editFollowUp(followUp),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
+                        child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              'مصرف دارو • ${widget.dateTimeFormatter.formatDate(record.actualTakenAt)} • ${widget.dateTimeFormatter.formatTime(record.actualTakenAt)}',
-                              key: Key('tracked-subject-medication-history-${record.id}'),
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
+                            Expanded(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _ExpandableFollowUpText(
+                                    key: Key('follow-up-text-${followUp.id}'),
+                                    text: followUp.text,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    _subject.text,
+                                    key: Key('follow-up-subject-${followUp.id}'),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context).textTheme.bodySmall,
+                                  ),
+                                  Text(
+                                    widget.durationFormatter.elapsedSince(
+                                      now: widget.clock(),
+                                      latest: followUp.timelineAt,
+                                    ),
+                                    key: Key('follow-up-elapsed-${followUp.id}'),
+                                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                          color: Colors.green.shade700,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                  ),
+                                  Wrap(
+                                    crossAxisAlignment: WrapCrossAlignment.center,
+                                    spacing: 6,
+                                    children: [
+                                      Text(
+                                        widget.dateTimeFormatter.formatDate(followUp.timelineAt),
+                                        key: Key('follow-up-date-${followUp.id}'),
+                                        style: Theme.of(context).textTheme.bodySmall,
+                                      ),
+                                      DecoratedBox(
+                                        key: Key('follow-up-time-capsule-${followUp.id}'),
+                                        decoration: BoxDecoration(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .surfaceContainerHighest,
+                                          borderRadius: BorderRadius.circular(20),
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 3,
+                                          ),
+                                          child: Text(
+                                            widget.dateTimeFormatter.formatTime(
+                                              followUp.timelineAt,
+                                            ),
+                                            key: Key('follow-up-time-${followUp.id}'),
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .labelMedium
+                                                ?.copyWith(fontWeight: FontWeight.w700),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  if (followUp.isWaitingForResponse)
+                                    Text(
+                                      _followUpStatusLabel(followUp.followUpStatus),
+                                      key: Key('follow-up-status-${followUp.id}'),
+                                    ),
+                                  if (reminderAt != null)
+                                    Text(
+                                      'یادآور: ${widget.dateTimeFormatter.formatDateTime(reminderAt)} • ${_recurrenceLabel(followUp.reminderRecurrence)}',
+                                      key: Key('follow-up-reminder-${followUp.id}'),
+                                    ),
+                                  if (_isMissedMedicationDose(followUp)) ...[
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      'مصرف ثبت‌نشده • برنامه: ${widget.dateTimeFormatter.formatDateTime(followUp.scheduledAt!)}',
+                                      key: Key('tracked-subject-medication-missed-dose-${followUp.id}'),
+                                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                                            color: Colors.red.shade700,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                    ),
+                                  ],
+          
+                                ],
                               ),
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              record.scheduledAt == null
-                                  ? 'زمان برنامه‌ریزی‌شده: ثبت نشده'
-                                  : 'برنامه: ${widget.dateTimeFormatter.formatDateTime(record.scheduledAt!)}',
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                            Text(
-                              'مصرف واقعی: ${widget.dateTimeFormatter.formatDateTime(record.actualTakenAt)}'
-                              '${record.medicationAmount == null ? '' : ' • مقدار: ${record.medicationAmount} ${record.medicationUnit ?? ''}'}',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            const SizedBox(width: 8),
+                            if (widget.deleteTimelineItem == null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Icon(
+                                  Icons.edit_outlined,
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                ),
+                              )
+                            else
+                              PopupMenuButton<String>(
+                                key: Key('follow-up-actions-${followUp.id}'),
+                                tooltip: 'عملیات رکورد',
+                                onSelected: (action) {
+                                  if (action == 'edit') {
+                                    _editFollowUp(followUp);
+                                  } else if (action == 'delete') {
+                                    _deleteFollowUp(followUp);
+                                  }
+                                },
+                                itemBuilder: (context) => const [
+                                  PopupMenuItem<String>(
+                                    value: 'edit',
+                                    child: Text('ویرایش'),
+                                  ),
+                                  PopupMenuItem<String>(
+                                    value: 'delete',
+                                    child: Text('حذف'),
+                                  ),
+                                ],
+                                child: Icon(
+                                  Icons.more_vert,
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 6),
-                            MedicationConsumptionTimingBadge(
-                              recordId: record.id,
-                              scheduledAt: record.scheduledAt,
-                              actualTakenAt: record.actualTakenAt,
-                              durationFormatter: widget.durationFormatter,
-                            ),
                           ],
                         ),
                       ),
-                      IconButton(
-                        key: Key('medication-consumption-edit-${record.id}'),
-                        tooltip: 'ویرایش این مصرف',
-                        onPressed: widget.recordMedicationConsumption == null
-                            ? null
-                            : () => _editMedicationConsumptionRecord(followUp, record),
+                    ),
+                      ),;
+      },
+    );
+  }                  : () => _editMedicationConsumptionRecord(followUp, record),
                         icon: const Icon(Icons.edit_outlined),
                       ),
                     ],
@@ -1517,4 +1550,5 @@ class _ExpandableFollowUpTextState extends State<_ExpandableFollowUpText> {
               ),
         ),
       );
+  }
 }

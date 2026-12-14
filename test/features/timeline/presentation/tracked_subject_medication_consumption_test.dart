@@ -831,7 +831,7 @@ void main() {
       findsOneWidget,
       reason: 'Each medication consumption record must have its own independent card.',
     );
-    expect(find.text('سوابق مصرف'), findsOneWidget);
+    expect(find.byKey(const Key('medication-consumption-edit-dose-1')), findsOneWidget);
     expect(
       find.text('دیرتر از موعد • ۱ ساعت و ۱۷ دقیقه'),
       findsOneWidget,
@@ -842,8 +842,8 @@ void main() {
         of: find.byKey(const Key('follow-up-med-1')),
         matching: historyEntry,
       ),
-      findsOneWidget,
-      reason: 'Medication history belongs inside the medication row in this subject timeline.',
+      findsNothing,
+      reason: 'Each medication consumption is an independent sibling timeline event.',
     );
     expect(
       find.descendant(

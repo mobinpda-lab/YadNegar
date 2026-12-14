@@ -606,7 +606,7 @@ void main() {
     );
   });
 
-  testWidgets('render Full medication detail with history in the subject card', (tester) async {
+  testWidgets('render Full medication detail with independent medication timeline cards', (tester) async {
     tester.view.physicalSize = const Size(320, 1100);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -676,7 +676,7 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-medication-history-card-dose-evidence')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-medication-history-card-dose-evidence-early')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-medication-timing-dose-evidence-early')), findsOneWidget);
-    expect(find.textContaining('زمان برنامه‌ریزی‌شده:'), findsNWidgets(2));
+    expect(find.textContaining('برنامه:'), findsNWidgets(2));
     expect(find.textContaining('مصرف واقعی:'), findsNWidgets(2));
     expect(find.byKey(const Key('tracked-subject-reminder-value')), findsOneWidget);
     expect(find.text('مصرف کردم'), findsNWidgets(2));
