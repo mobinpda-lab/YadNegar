@@ -2029,3 +2029,52 @@ Artifacts were listed from the exact workflow run; APK SHA-256 values were not i
 3. Continue physical-device and backup/restore acceptance; never use real user data for destructive tests.
 4. Preserve PR #339 as OPEN / DRAFT / UNMERGED / hold until the applicable acceptance and governance gates are satisfied.
 5. Do not describe this build as production-signed or the product as beta-complete.
+
+
+## Continuation checkpoint — 2026-12-14 — exact-head build and private-beta APK handoff
+
+**Canonical branch:** `canonical-development`  
+**Exact source SHA:** `86c8b2b01e7144ae254f0d441a395700b53466d7`  
+**Official integration PR:** #339 → `main` (OPEN / DRAFT / UNMERGED; `orchestrator:hold`)  
+**Beta exit:** Issue #1448 remains OPEN / NOT EXITED.
+
+### Exact-SHA workflow verification
+
+All required workflows completed successfully on the exact source SHA above:
+
+- CI run #49294904597: SUCCESS — jobs `quality` and `simple-quality`.
+- UI Evidence run #49294904648: SUCCESS — `screenshots` job.
+- Android Build run #49294904567: SUCCESS — `android-build`, `simple-apk`, `android-smoke-recovery`, `release-readiness`, `release-draft`, and `release-approval` all completed SUCCESS.
+- Smoke/recovery artifact #16756700399 and machine-readable result #16756550552 were uploaded. Emulator smoke/recovery passed; this is not physical-device acceptance.
+- Readiness artifact #16756288358 was inspected. It identifies source SHA `86c8b2b01e7144ae254f0d441a395700b53466d7`, version `0.1.0+1`, Full application ID `com.mobinpda.lab.yadnegar`, Simple application ID `com.mobinpda.lab.yadnegar.simple`, candidate verified, side-by-side install verified, Simple data isolation verified, smoke recovery verified, and production signing blocked.
+- Release draft artifact #16756485791 is proposal-only. No tag, GitHub Release, merge, signing mutation or publication was performed.
+
+### Private-beta APK handoff
+
+Debug APK bundle artifact #16754891649 was downloaded and inspected. It contains:
+- `app-full-debug.apk` — SHA-256 `243dcba7074a63f848f2823452f6c0cfff757ed324a0f08580bfa4a2d7900433`
+- `app-simple-debug.apk` — SHA-256 `b5c2cf1ba42126d06b9acd9429cf3185070cc1a1993563470634d7692e6ada2a`
+
+Both files are structurally valid Android APK packages. They are Debug-signed private-beta builds, not production-signed. Exact-run artifact link: https://github.com/mobinpda-lab/YadNegar/actions/runs/49294904567/artifacts/16754891649
+
+The release-readiness APK hashes are not the hashes of this Debug bundle; do not conflate release-mode candidates with the installable Debug APKs.
+
+### Root-cause / change decision
+
+No new reproducible source-code failure was established by this run: all exact-SHA automated quality, UI, Android build, emulator smoke/recovery and release-gate jobs passed. Therefore no application source changes were made merely to create activity or duplicate already-passing work. Existing approved product decisions, medication timing semantics, append-only history, Full/Simple isolation and user data protections remain unchanged.
+
+### Remaining acceptance and governance blockers
+
+- Physical-device owner testing remains unverified: create/edit/search/delete, cascade deletion, medication confirmation/history, notifications, restart persistence and real-device navigation.
+- Backup/restore safety acceptance remains open; use safe test data only.
+- Owner UX/RTL/accessibility review and at least seven days of real/pilot use remain open.
+- Repository branch protection / required-check governance was previously observed as disabled; recheck and resolve through authorized repository administration before any integration.
+- PR #339 remains OPEN / DRAFT / UNMERGED / hold.
+- Production signing remains deferred per D-051 and is not a private-beta blocker.
+
+### Next execution order
+
+1. Deliver the verified Full and Simple Debug APKs for private device testing; make no production-signing claims.
+2. Capture the owner's physical-device acceptance results against Issue #1448 and the approved requirements in Issue #1401.
+3. Fix only concrete reproduced defects in one coherent change set, then rerun CI, UI Evidence and Android Build on the same exact SHA.
+4. Keep PR #339 on hold until all required acceptance and governance gates are satisfied. Do not interrupt active workflows or make overlapping commits.
