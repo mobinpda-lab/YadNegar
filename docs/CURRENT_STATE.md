@@ -2580,3 +2580,33 @@ The active PR validation runs still report candidate source/test SHA `a233738667
 - Root cause is the `TimelineReminderFieldGroup` constructor change: it requires `sectionKey` but removed the conventional `super.key`. Corrective source change is clear: restore optional `super.key` while retaining required `sectionKey`, then rerun analyzer and relevant tests. Do not remove or weaken the lint.
 - Android Build #49651107543 remains IN PROGRESS on the same SHA, with both Full and Simple APK jobs still at debug build. Do not cancel it. Per the checkpoint's concurrency guard, defer the corrective source commit until this run naturally completes; then fix the lint and validate the new exact SHA.
 - No source code was changed in this addendum. CI failure is preserved as historical evidence.
+
+
+## Checkpoint 89 — 2026-12-16 — restore widget key and revalidate
+
+**Canonical branch:** `canonical-development`  
+**Application source fix SHA:** `41415627baa50821e578e9a537c9cf87c1e541a5`  
+**PR #339:** OPEN / DRAFT / UNMERGED; merge hold preserved.
+
+### Root-cause correction
+- CI failure on prior SHA `a233738667f6af62df5a15dd2cef2ddaff6f9b74` was `use_key_in_widget_constructors` at `timeline_editor_fields.dart:200`.
+- Restored `super.key` to `TimelineReminderFieldGroup` constructor while retaining required `sectionKey` and all existing required/optional inputs. No lint suppression, test weakening, or duplicate component.
+- Re-fetched source after commit and verified both `super.key` and `sectionKey` are present. Existing widget test still includes sectionKey assertion.
+
+### Actions preservation and new exact-head validation
+- Prior UI #49651107520: SUCCESS on previous source SHA.
+- Prior CI #49651107475: FAILURE on previous source SHA, now addressed by the constructor fix.
+- Prior Android #49651107543: still IN PROGRESS on previous source SHA at last re-read. Its Full and Simple jobs remained in build steps. It was not cancelled.
+- New source SHA validation started: CI #49652222155 IN PROGRESS; UI Evidence #49652222251 IN PROGRESS; Android Build #49652222170 PENDING due to the Android workflow's concurrency group and the earlier run still active.
+- Both Android workflow and CI declare `cancel-in-progress: false`; no workflow was cancelled or rerun manually. Preserve all active and queued checks and allow natural completion/timeout. Re-read all jobs before claiming pass/fail.
+
+### Launcher identity
+- Full label remains `یادنگار`, app ID `com.mobinpda.lab.yadnegar`.
+- Simple label remains `یادنگار نسخه ساده`, app ID `com.mobinpda.lab.yadnegar.simple`.
+- Current source config and workflow assertions remain in place; APK metadata for fixed SHA is pending its Android run.
+
+### Remaining gates
+- Real-device notifications/restart; encrypted backup/restore/data preservation; owner UX/accessibility and personal beta; Issue #19 required-check governance; DEF-014 branch provenance; production signing for public release.
+- No merge, tag, public release, or publication. No app model/storage/scheduler duplication.
+
+**Checkpoint outcome:** analyzer root cause corrected and committed. Validation on exact fixed SHA is running/queued; product completion is not yet established.
