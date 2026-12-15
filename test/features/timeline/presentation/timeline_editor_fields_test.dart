@@ -64,6 +64,8 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+  }
+
   testWidgets('date/time editor aligns fields side by side when width permits', (
     tester,
   ) async {
@@ -104,5 +106,4 @@ void main() {
     expect(dateRect.height, timeRect.height);
     expect(tester.takeException(), isNull);
   });
-  }
 }

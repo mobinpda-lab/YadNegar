@@ -148,7 +148,6 @@ class TimelineDateTimeFieldGroup extends StatelessWidget {
           );
           final fields = constraints.maxWidth >= 340
               ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Expanded(child: dateField),
                     const SizedBox(width: 8),
