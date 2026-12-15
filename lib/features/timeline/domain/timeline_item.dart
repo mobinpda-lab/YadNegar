@@ -181,7 +181,9 @@ class TimelineItem {
             (medicationScheduleMode == null &&
                 medicationDailyTimesMinutes.isEmpty);
     if (isLegacyFloating) return medicationDueAfter(actual);
-    return scheduledAt ?? medicationDueAfter(actual);
+    final planned = scheduledAt;
+    if (planned != null && planned.isAfter(actual)) return planned;
+    return medicationDueAfter(actual) ?? planned;
   }
 
   /// Resolves old records without rewriting their persisted mode. In
