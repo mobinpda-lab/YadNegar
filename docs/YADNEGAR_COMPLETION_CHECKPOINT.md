@@ -2857,3 +2857,38 @@ HEAD فعلی شاخه `canonical-development` برابر `db10271081210ec3c2eba
 - No product source change was needed at this checkpoint because the exact current source candidate passed all three automated workflows. Next work must target only a reproduced physical-device/acceptance defect or a clearly identified remaining gate; preserve Full/Simple isolation and the single Timeline source of truth.
 
 **Result: CURRENT PR HEAD AUTOMATED GATES ALL PASS / NO ACTIVE WORKFLOWS / SHARED FORM REFACTOR AND DUPLICATE-KEY FIX VALIDATED / PHYSICAL-DEVICE + OWNER BETA EXIT GATES OPEN / PR #339 HOLD / NO MERGE OR PUBLIC RELEASE.**
+
+## 70. تصمیم قطعی D-053 — سه روش برنامه‌ریزی مصرف دارو و ممیزی اولیه — 2026-12-15
+
+### مرجع تصمیم و وضعیت مالک
+- Issue مرجع: https://github.com/mobinpda-lab/YadNegar/issues/1460
+- تصمیم مالک APPROVED است:
+  1. ساعت‌های مشخص روزانه: یک یا چند ساعت دقیق قابل‌تنظیم؛ تأخیر/تعجیل یک نوبت، ساعت‌های بعدی را جابه‌جا نمی‌کند. یک‌بار/دوبار/سه‌بار و صبح/ظهر/شب مثال‌اند، نه ساعت‌های اجباری ثابت.
+  2. فاصله زمانی ثابت از اولین مصرف واقعی: اولین تأیید «مصرف کردم» anchor ثابت؛ موعدهای بعدی بر اساس همان مبدأ اولیه محاسبه می‌شوند و با مصرف دیر/زود anchor تغییر نمی‌کند.
+  3. فاصله زمانی شناور بر اساس آخرین مصرف واقعی: هر تأیید مصرف جدید anchor موعد بعدی را به زمان واقعی جدید منتقل می‌کند.
+- زمان ایجاد یادآور هیچ‌گاه زمان اولین مصرف نیست. اولین anchor فقط بعد از تأیید ثبت واقعی ایجاد می‌شود؛ لغو هیچ داده‌ای نمی‌نویسد.
+- scheduledAt، actualTakenAt، reminderAt و سوابق planned/actual مستقل‌اند.
+- انتخاب روش باید در فرم ایجاد و ویرایش موجود باشد. مسیر افزودن ثابت است: «موضوع جدید ← انتخاب یادآور دارو»؛ دکمه مستقل Home ممنوع.
+- D-053 فقط تعداد/معنای روش‌ها و anchor را نسبت به D-035 اصلاح می‌کند؛ قواعد باقی‌مانده D-035 پابرجا هستند.
+
+### ممیزی کد روی HEAD پیشین 67b8e60da93f934587275896a3ace12664e2a7dc
+- MedicationScheduleMode فقط fixedInterval و dailyTimes دارد.
+- در دامنه، medicationDueAfter(anchor) برای fixedInterval برابر anchor + interval است؛ اما use case ثبت مصرف آن را با زمان واقعی همان مصرف فراخوانی می‌کند. بنابراین رفتار فعلی فاصله‌ای در عمل شناور است و «ثابت از اولین مصرف» هنوز وجود ندارد.
+- فرم ایجاد در مسیر فعلی «موضوع جدید» فقط فاصله ساعت را دریافت می‌کند و انتخاب روش ندارد.
+- فرم ویرایش فقط دو گزینه فعلی (فاصله زمانی / ساعت‌های مشخص روزانه) را نشان می‌دهد.
+- مدل فعلی interval، mode، daily times، actualTakenAt و history را دارد؛ اما ممیزی کامل serialization، migration، backup/restore، reminder scheduler و سازگاری داده قدیمی هنوز انجام نشده است.
+- این ممیزی فقط مربوط به SHA بالا است. قبل از هر تغییر سورس باید HEAD/PR/Actions دوباره خوانده و تمام فایل‌ها روی HEAD جاری fetch شوند.
+
+### برنامه اجرای کم‌تکرار و الزامات ریشه‌ای
+1. ردیابی end-to-end تمام مسیرهای مدل، JSON/storage، serialization، backup/restore، create/edit، ثبت مصرف، تاریخچه، محاسبه موعد، اعلان، restart و migration.
+2. بررسی اینکه آیا anchor اولین مصرف را می‌توان از history موجود با ترتیب و سازگاری legacy قابل‌اعتماد بازیابی کرد؛ از افزودن فیلد/schema جدید بدون اثبات ضرورت پرهیز شود.
+3. انتخاب یک مدل canonical واحد؛ عدم ساخت فرم، repository، store، scheduler یا engine موازی؛ حفظ Full/Simple isolation و داده‌های قبلی.
+4. افزودن regression tests برای سه روش، اولین مصرف، cancel/no-write، early/late، fixed anchor، floating anchor، daily wall-clock، نیمه‌شب، edit/reopen، legacy data، history، restart، backup/restore و اعلان.
+5. اجرای CI، UI Evidence و Android Build روی یک SHA واحد و ثبت نتایج واقعی؛ هیچ تستی حذف یا ضعیف نشود.
+6. پیش از هر commit یا جابه‌جایی HEAD، Actions دوباره بررسی شود؛ هیچ workflow فعالی cancel نشود.
+
+### وضعیت
+- D-053: OWNER DECISION APPROVED.
+- پیاده‌سازی سه‌حالته و آزمون‌های پذیرش: NOT IMPLEMENTED / NOT VERIFIED.
+- نتایج CI/UI/Android قبلی روی SHA 67b8e60 موفق‌اند، اما قابلیت D-053 را آزمایش نمی‌کنند.
+- PR #339: OPEN / DRAFT / UNMERGED / orchestrator:hold؛ هیچ merge، tag یا release در این checkpoint انجام نشود.

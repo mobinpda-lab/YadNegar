@@ -510,3 +510,23 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - PR #339 remains OPEN / DRAFT / UNMERGED with orchestrator:hold. Issues #1401 and #1448 remain OPEN for physical-device acceptance, real notifications/restart, safe backup/restore, owner UX/accessibility review and seven-day personal-use evidence.
 - No source changes are warranted from the green automated runs alone. Continue by closing evidence-based acceptance gates and fixing only reproduced defects. Preserve the single Timeline source of truth, Full/Simple isolation and all medication history/time semantics.
 - No merge, tag, GitHub Release or public release. Production signing remains deferred for personal beta.
+
+## تصمیم لازم‌الاجرا D-053 — سه روش برنامه‌ریزی مصرف دارو — 2026-12-15
+
+مرجع پایدار مالک: Issue #1460. سند تصمیم: docs/DECISION_LOG.md / D-053.
+
+1. ساعت‌های مشخص روزانه: یک یا چند ساعت دقیق و قابل‌تنظیم؛ تأخیر/تعجیل یک نوبت ساعات بعدی را تغییر نمی‌دهد. یک/دو/سه نوبت و صبح/ظهر/شب مثال‌اند؛ این عبارت‌ها نباید به ساعت‌های ثابت اجباری تبدیل شوند.
+2. فاصله زمانی ثابت از اولین مصرف واقعی: اولین تأیید واقعی «مصرف کردم» anchor ثابت است؛ همه موعدها از همان مبدأ اولیه محاسبه می‌شوند.
+3. فاصله زمانی شناور بر اساس آخرین مصرف واقعی: هر تأیید مصرف جدید، anchor نوبت بعدی را به زمان واقعی جدید منتقل می‌کند.
+
+قواعد: زمان ایجاد یادآور، زمان اولین مصرف نیست؛ لغو پنجره ثبت مصرف بدون نوشتن داده است. scheduledAt، actualTakenAt و reminderAt مستقل بمانند و history planned/actual حفظ شود. انتخاب روش در فرم ایجاد و ویرایش موجود باشد. مسیر افزودن موضوع تغییر نکند: «موضوع جدید ← انتخاب یادآور دارو». دکمه مستقل Home اضافه نشود. هیچ فرم، مدل، store/repository، scheduler یا موتور موازی ساخته نشود. ابتدا مسیر canonical و همه serialization/persistence/migration/backup/restore و notification ممیزی شوند. D-053 فقط معنای روش‌ها و anchor را نسبت به D-035 تکمیل/اصلاح می‌کند؛ بقیه قواعد D-035 معتبرند. تست‌ها حذف/تضعیف نشوند؛ سناریوهای first-anchor ثابت، شناور، daily wall-clock، early/late، نیمه‌شب، ویرایش روش، legacy data، restart، backup/restore و اعلان پوشش داده شوند. هیچ workflow فعالی لغو نشود؛ قبل از هر commit وضعیت Actions بررسی شود. CI، UI Evidence و Android Build باید روی یک SHA واحد موفق شوند.
+
+### ممیزی اولیه کد — فقط SHA 67b8e60
+- Enum فعلی فقط fixedInterval و dailyTimes دارد.
+- fixedInterval در use case ثبت مصرف با anchor زمان واقعی همان مصرف فراخوانی می‌شود؛ پس رفتار موجود در عمل شناور است، نه ثابت از اولین مصرف.
+- فرم «موضوع جدید» برای دارو فقط فاصله ساعت را می‌گیرد و روش برنامه‌ریزی انتخاب نمی‌کند؛ فرم ویرایش فقط دو گزینه فعلی دارد.
+- این یافته‌ها پیش از تغییر باید روی HEAD جاری دوباره تأیید شوند؛ SHA قدیمی مبنای نوشتن کد نیست.
+- وضعیت فنی D-053: NOT IMPLEMENTED / NOT VERIFIED تا زمان تغییر و شواهد exact-SHA. هیچ نتیجه موفق workflow قبلی به این قابلیت نسبت داده نشود.
+
+### ادامه کار ضدتکرار
+ابتدا HEAD/PR/Actions را تازه بخوان؛ run فعال را حفظ کن. سپس تمام مسیرهای مدل، serialization، storage، backup/restore، ایجاد/ویرایش، ثبت مصرف، تاریخچه، محاسبه موعد و زمان‌بند اعلان را از یک source of truth ردیابی کن. قبل از افزودن فیلد جدید بررسی کن آیا تاریخچه موجود می‌تواند anchor اولیه را با اطمینان و سازگاری legacy بازسازی کند. فقط یک طراحی کم‌تغییر و سازگار انتخاب کن؛ regression tests کامل؛ سپس exact-head CI/UI/Android. PR #339 همچنان OPEN/DRAFT/UNMERGED/hold تا تکمیل گیت‌های پذیرش.

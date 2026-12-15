@@ -2193,3 +2193,15 @@ Use the verified Full APK for the owner's physical-device acceptance; use Simple
 - No source change was justified by the current automated results. Next change only for a reproduced defect or a specific open acceptance gate.
 
 **Status: AUTOMATED GATES PASS ON CURRENT PR HEAD / PHYSICAL DEVICE AND OWNER ACCEPTANCE OPEN / RELEASE NO-GO.**
+
+## تصمیم قطعی D-053 — سه روش برنامه‌ریزی مصرف دارو — 2026-12-15
+
+- تصمیم مالک در Issue #1460 ثبت شد و در docs/DECISION_LOG.md با شناسه D-053 درج می‌شود.
+- سه روش: (۱) ساعت‌های مشخص روزانه با یک/چند ساعت دقیق قابل‌تنظیم و بدون جابه‌جایی ساعات بعدی؛ (۲) فاصله زمانی ثابت از اولین مصرف واقعی که anchor آن بعد از اولین تأیید «مصرف کردم» ثابت می‌ماند؛ (۳) فاصله زمانی شناور که هر مصرف واقعی جدید anchor نوبت بعدی می‌شود.
+- زمان ایجاد یادآور، زمان اولین مصرف نیست. زمان‌های scheduledAt، actualTakenAt، reminderAt و تاریخچه planned/actual مستقل و محفوظ می‌مانند.
+- مسیر ایجاد همان «موضوع جدید ← یادآور دارو» است؛ دکمه مستقل Home ممنوع. انتخاب روش باید در create و edit قابل دسترس باشد.
+- ممیزی روی SHA 67b8e60: enum دامنه فقط fixedInterval و dailyTimes دارد؛ medicationDueAfter در fixedInterval برابر anchor + interval است، اما use case ثبت مصرف آن را با takenAt فراخوانی می‌کند؛ بنابراین رفتار فعلی fixedInterval عملاً شناور است و «فاصله از اولین مصرف» هنوز پیاده نشده. فرم ایجاد از مسیر فعلی فقط فاصله ساعت را می‌گیرد و انتخاب روش ندارد؛ فرم ویرایش فقط دو روش فعلی را نشان می‌دهد. مدل فعلی medicationInterval، medicationScheduleMode، medicationDailyTimesMinutes، actualTakenAt و تاریخچه مصرف را دارد.
+- این ممیزی فقط روی SHA 67b8e60da93f934587275896a3ace12664e2a7dc انجام شده؛ پیش از هر تغییر سورس باید HEAD و Actions مجدداً بررسی و فایل‌ها روی HEAD تازه بازخوانی شوند.
+- وضعیت: تصمیم محصول APPROVED؛ پیاده‌سازی سه‌حالته، تست‌های اختصاصی، serialization/backup/restore و اعتبارسنجی اعلان هنوز اثبات نشده‌اند. هیچ PASS فنی از این تصمیم استنتاج نشود.
+- تنها مسیر توسعه canonical-development / PR #339؛ حفظ Full/Simple isolation، داده‌های قبلی، single Timeline source of truth و scheduler canonical.
+- پیش از هر commit جدید Actions بررسی شود؛ هیچ run فعالی cancel نشود. PR #339 همچنان OPEN / DRAFT / UNMERGED / orchestrator:hold بماند تا گیت‌های مستقل پذیرش بسته شوند.
