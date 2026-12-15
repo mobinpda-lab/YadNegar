@@ -148,6 +148,13 @@ void main() {
         type: TimelineItemType.note,
         text: 'موضوع دارو',
         createdAt: planned,
+        subjectType: TrackedSubjectType.medicationReminder,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'نمونه',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        medicationInterval: const Duration(hours: 8),
+        medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
       ),
     );
     final active = TimelineItem(

@@ -187,6 +187,13 @@ void main() {
         type: TimelineItemType.note,
         text: 'موضوع دارو',
         createdAt: planned,
+        subjectType: TrackedSubjectType.medicationReminder,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'نمونه',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        medicationInterval: const Duration(hours: 6),
+        medicationScheduleMode: MedicationScheduleMode.fixedInterval,
       ),
     );
     await repository.upsert(
