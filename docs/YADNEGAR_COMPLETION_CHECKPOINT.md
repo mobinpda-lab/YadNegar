@@ -3737,3 +3737,18 @@ Still open:
 - Checkpoint update uses `[skip ci]` so this documentation-only record does not intentionally start another validation cycle or supersede the existing runs.
 
 **Current status:** UI Evidence PASS for `073762c`; CI and Android Build still pending/in progress; no current failing test/log available; root-cause correction awaits actual failure evidence. Preserve the active runs and recheck them before any source commit.
+
+
+## Checkpoint 97 — 2026-12-16 — exact-run recheck; active validation preserved
+
+- Live canonical branch HEAD and PR #339 head: `5fbad2303972f106241c78daf58ab18373c19061`. This is the documentation-only Checkpoint 96 commit; its parent/source candidate remains `073762ced2482b55974fa3562a395a5379535a88`.
+- PR #339 remains OPEN / DRAFT / UNMERGED; mergeability is reported true by GitHub, but this does not satisfy release/acceptance gates or remove HOLD.
+- Re-read the exact candidate workflow runs on `073762c`:
+  - CI `49676872164`: still IN_PROGRESS. The `simple-quality` job completed SUCCESS, including Simple analyze and tests. The Full `quality` job completed dependency resolution, security scan and Analyze SUCCESS; its Test step is still IN_PROGRESS. No failed test or failure log is available.
+  - Android Build `49676872243`: still PENDING with no jobs assigned/reported. This is queue state, not a build failure.
+  - UI Evidence `49676872296`: COMPLETED SUCCESS; deterministic screenshot rendering and artifact upload succeeded.
+- The current exact candidate has no evidenced failing test yet. No source changes, reruns, cancellations, or workflow-triggering commits were made. Do not interrupt the active CI/Android runs; wait for natural completion and inspect logs only if a real failure appears.
+- Older runs for `502ca2d` were cancelled after a branch advance and are not evidence for the current candidate. An older Android run on `d1f9765` is separate historical work and must not be used to claim a pass for `073762c`.
+- This checkpoint is documentation-only and uses `[skip ci]` to avoid intentionally creating another validation cycle.
+
+**Checkpoint 97 status:** Simple quality PASS; Full analyze PASS / Full tests RUNNING; UI Evidence PASS; Android Build PENDING; root-cause repair not yet indicated by evidence. Preserve the active runs and recheck before any source commit.
