@@ -3553,3 +3553,33 @@ The active PR validation runs still report candidate source/test SHA `a233738667
 - Production signing and owner authorization; real-device notification/restart; encrypted backup/restore/data preservation; UX/accessibility and owner beta acceptance; Issue #19 governance; DEF-014 branch provenance.
 
 **Checkpoint outcome:** prior SHA Android build, smoke/recovery and release-gate workflow jobs all succeeded, but production signing remains explicitly blocked. Fixed-SHA Android build is active. No release authorization established.
+
+
+## Checkpoint 92 — 2026-12-16 — Android Simple build blocked by Maven Central HTTP 429
+
+### Exact-SHA evidence
+- CI #49652222155: SUCCESS on source SHA `41415627baa50821e578e9a537c9cf87c1e541a5`.
+- UI Evidence #49652222251: SUCCESS on the same SHA.
+- Android run #49652222170 is still IN_PROGRESS on that same SHA; no job was cancelled.
+- `simple-apk` job #152934791941 completed FAILURE at `Build Simple-app debug APK`. Flutter dependency resolution completed successfully. Gradle failed while resolving Kotlin artifacts from Maven Central: HTTP 429 Too Many Requests for `kotlin-stdlib:2.0.21`, `kotlin-gradle-plugin:2.0.21`, `kotlin-gradle-plugins-bom:2.0.21`, and `kotlin-gradle-plugin-api:2.0.21`. Flutter retried once, again receiving HTTP 429.
+- This is an upstream dependency repository rate-limit/network failure, not evidence of a Dart compile error, Android source defect, Simple flavor configuration defect, or failed app test. Do not modify application code or dependency versions based on this evidence.
+- In `android-build` job #152934791383, full-app debug APK build completed SUCCESS; Simple-app debug APK build was still IN_PROGRESS at the latest poll. Downstream verification, uploads, release builds and emulator smoke jobs have not yet been confirmed.
+
+### Root-cause disposition
+- Current evidence points to Maven Central rate limiting under concurrent Android Gradle resolution. The workflow launches separate Simple and combined Android jobs concurrently; each resolves the same Gradle/Kotlin artifacts, plausibly increasing request pressure. This is a hypothesis about the trigger, while HTTP 429 is the confirmed immediate cause.
+- No source/configuration changes were made. Do not downgrade Kotlin, alter Gradle plugin versions, add arbitrary mirrors, disable lockfile enforcement, or weaken checks to mask a transient 429.
+- After run #49652222170 completes, inspect the combined job and artifacts. If it also fails with 429, retry only the failed job(s) after the run is complete; preserve all successful work and never cancel active jobs. If repeated rate limiting is reproducible, design a minimal workflow-level mitigation (shared Gradle dependency cache / controlled retry with backoff or serialized dependency resolution) and validate it in a separate run.
+
+### Release governance
+- Prior-SHA Android run #49651107543 completed SUCCESS including emulator smoke/recovery. That evidence belongs to old SHA `a233738...`, not the fixed SHA.
+- Prior release approval output explicitly blocks production signing: `debug-key-release-mode-not-production-signed`, `production_signing=blocked`, `mutation_performed=none`.
+- PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`. No merge, tag, or public release.
+
+### Next actions
+1. Continue monitoring run #49652222170 without cancellation.
+2. Collect final Android job logs and artifacts; distinguish infrastructure 429 from genuine source failures.
+3. Retry only failed Android jobs if the run has fully completed and the failure remains an external transient 429.
+4. Only if repeated evidence justifies it, implement a narrowly scoped workflow reliability fix; keep lockfile and app validations intact.
+5. Keep outstanding product/release gates: fixed-SHA emulator recovery, real-device notification/restart, encrypted backup/restore/data preservation, UX/accessibility + owner beta, Issue #19 governance, DEF-014 provenance, production signing.
+
+**Checkpoint outcome:** confirmed transient Maven Central HTTP 429 blocks Simple APK build in one job; Full debug build passed; combined workflow remains active. No source fix is justified yet and no running workflow was cancelled.
