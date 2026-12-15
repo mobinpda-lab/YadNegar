@@ -574,3 +574,17 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - Physical-device, real notification/restart, practical backup/restore and owner acceptance remain open. PR #339 held.
 
 **Continue phrase:** «ادامه یادنگار کامل»
+
+## Live handoff — 2026-12-15 — Checkpoint SHA c20b7f94
+
+- Canonical branch: `canonical-development`; PR #339 → `main` remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`.
+- Current HEAD: `c20b7f94a9b1c4eb82ee43a0ee4d85902cb330ff`. This commit is documentation-only; source/test baseline remains `a78896e1616cfad37330236cc7fcc65e64d96387`.
+- Exact-head CI `49565104896`: SUCCESS (quality + simple-quality).
+- Exact-head UI Evidence `49565104920`: SUCCESS.
+- Exact-head Android Build `49565104847`: SUCCESS; all six jobs passed, including Full/Simple APK and release-candidate builds, emulator install/recovery smoke, readiness, release draft and approval evidence. Eight non-expired artifacts were listed at audit time.
+- No active/queued run from this validation set remains. No workflow was cancelled.
+- D-053 remains NOT IMPLEMENTED / NOT VERIFIED. Current code still has only legacy `fixedInterval` and `dailyTimes`; Home create boundary does not accept mode/daily times; edit UI has only two options; JSON schema is v14; no independent first-consumption anchor exists.
+- Required next engineering change is atomic across model, active-child anchor, record-consumption logic, QuickCapture, create/edit UI, JSON migration, every TimelineItem reconstruction path, and normal/encrypted backup/restore tests. Keep legacy `fixedInterval` floating. Do not patch only the UI or only the model.
+- Keep scheduler limited to `reminderAt`; keep `scheduledAt`, `actualTakenAt`, and `reminderAt` distinct. Never use creation time or notification-enable time as first consumption.
+- Do not cancel active Actions. Recheck all runs before every HEAD mutation. Keep PR #339 held until physical-device and owner acceptance gates are closed.
+- Continue phrase: «ادامه یادنگار کامل»

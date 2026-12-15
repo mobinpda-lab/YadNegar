@@ -2241,3 +2241,14 @@ Use the verified Full APK for the owner's physical-device acceptance; use Simple
 - مرحله بعد: پیاده‌سازی یکپارچه domain/application/UI/serialization/migration و تست‌ها در یک تغییر کنترل‌شده؛ پس از commit، تمام runها روی SHA دقیق بررسی شوند. تا قبل از گیت‌های دستگاه واقعی و تأیید مالک، PR merge/release نشود.
 
 **وضعیت: AUTOMATED GATES PASS ON 515e7ba / D-053 ROOT CAUSE CONFIRMED / IMPLEMENTATION OPEN / PR #339 HOLD.**
+
+## Live continuation — 2026-12-15 — Android validation completed; D-053 remains open
+
+- Canonical HEAD: `c20b7f94a9b1c4eb82ee43a0ee4d85902cb330ff` on `canonical-development`; source/test baseline: `a78896e1616cfad37330236cc7fcc65e64d96387`. The current head commit changes documentation only.
+- CI `49565104896`, UI Evidence `49565104920`, and Android Build `49565104847` all completed SUCCESS on the exact same SHA `c20b7f94a9b1c4eb82ee43a0ee4d85902cb330ff`.
+- Android Build completed all six jobs: Full/Simple APKs and release candidates, emulator install/recovery smoke, release readiness, release draft, and approval/rollback evidence. Eight artifacts were available and unexpired at audit time.
+- No active run from this exact validation set remains; no workflow was cancelled.
+- D-053 approved product decision: three schedule modes (daily wall-clock times; fixed cadence from first actual consumption; floating interval from latest actual consumption). Implementation remains NOT IMPLEMENTED / NOT VERIFIED.
+- Confirmed current blockers: domain enum still has legacy `fixedInterval` + `dailyTimes`; create dialog/QuickCapture only carry interval; edit UI only has two modes; no independent persisted anchor; schema v14. Existing history edits and TimelineItem reconstruction paths must preserve the new anchor.
+- Next change must be one atomic canonical Timeline implementation with schema migration, create/edit forms, anchor semantics, legacy compatibility, and regression/backup/restore coverage. No parallel medication store, repository, scheduler or Home entry point.
+- PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. No merge, tag or public release. Physical-device, real-notification/restart, practical backup/restore and owner UX/accessibility gates remain open.

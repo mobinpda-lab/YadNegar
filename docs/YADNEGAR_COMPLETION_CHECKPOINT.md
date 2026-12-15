@@ -2985,3 +2985,53 @@ HEAD فعلی شاخه `canonical-development` برابر `db10271081210ec3c2eba
 - PR #339 تا بسته‌شدن گیت‌ها OPEN / DRAFT / UNMERGED / hold باقی بماند.
 
 **نتیجه بخش 72: CHECKPOINT SHA CI/UI/ANDROID ALL SUCCESS / EXACT CREATE-BOUNDARY ROOT CAUSE CONFIRMED / IMPLEMENTATION STILL OPEN / NO WORKFLOW CANCELLED / PR #339 HOLD.**
+
+## 73. تأیید نهایی Workflowهای Checkpoint و آماده‌سازی موج پیاده‌سازی D-053 — 2026-12-15
+
+### وضعیت زنده و SHA دقیق
+- شاخه canonical: `canonical-development`
+- HEAD فعلی و PR #339: `c20b7f94a9b1c4eb82ee43a0ee4d85902cb330ff`
+- commit `c20b7f9` فقط مستندات را تغییر داده است؛ هیچ فایل سورس یا تست در آن تغییر نکرده است.
+- اجرای CI با شناسه `49565104896`: COMPLETED / SUCCESS؛ هر دو job یعنی `quality` و `simple-quality` موفق.
+- اجرای UI Evidence با شناسه `49565104920`: COMPLETED / SUCCESS؛ job تصاویر/شواهد UI موفق.
+- اجرای Android Build با شناسه `49565104847`: COMPLETED / SUCCESS؛ هر شش job موفق:
+  - `android-build` — `152615045079`
+  - `simple-apk` — `152615045981`
+  - `android-smoke-recovery` — `152621646476`
+  - `release-readiness` — `152624631966`
+  - `release-draft` — `152624849307`
+  - `release-approval` — `152625021826`
+- هر دو Debug APK و هر دو Release Candidate ساخته، بررسی و بارگذاری شدند. smoke نصب هم‌زمان و بازیابی در emulator موفق است. readiness، release draft و approval/rollback evidence تولید شدند.
+- هشت Artifact برای همین run ثبت شده‌اند و هنگام بررسی منقضی نشده بودند؛ از جمله APKها، candidateها، smoke/recovery، readiness، draft و approval evidence.
+- اجرای Workflowهای این SHA در inventory بررسی‌شده کامل است؛ هیچ run فعال/queued از این سه Workflow باقی نمانده است. هیچ Workflow توسط این ادامه لغو نشده است.
+
+### وضعیت PR و تصمیم انتشار
+- PR #339: OPEN / DRAFT / UNMERGED.
+- برچسب `orchestrator:hold` همچنان برقرار است.
+- هیچ merge، tag یا انتشار عمومی انجام نشده است.
+- موفقیت emulator و build به معنی پذیرش روی گوشی واقعی یا تأیید مالک نیست.
+
+### ممیزی دقیق D-053 روی HEAD جاری
+- Issue مرجع #1460 باز است؛ تصمیم سه روش تأیید شده، اما پیاده‌سازی همچنان NOT IMPLEMENTED / NOT VERIFIED است.
+- مدل فعلی هنوز enumهای `fixedInterval` و `dailyTimes` را دارد؛ فیلد anchor مستقل وجود ندارد.
+- `fixedInterval` در ثبت مصرف فعلی عملاً شناور است، چون موعد بعدی با زمان واقعی همان مصرف محاسبه می‌شود.
+- فرم Home برای ایجاد دارو فقط interval می‌گیرد و آن را اجباری می‌کند؛ `QuickCapture.capture` نیز mode و daily-times را نمی‌پذیرد. اصلاح UI به‌تنهایی کافی نیست.
+- فرم ویرایش فقط دو روش قدیمی را عرضه می‌کند.
+- `EditTimelineItem`، `RecordMedicationConsumption` و JSON repository مدل را بازسازی می‌کنند؛ هر anchor تازه باید در همه این مسیرها حفظ شود.
+- JSON repository روی schema v14 است. backup/restore از bytes همان repository استفاده می‌کند؛ migration باید در همان مسیر canonical باشد.
+- رکورد فعال داروییِ فرزند، برنامه و تاریخچه را نگه می‌دارد؛ anchor ثابت باید روی همین رکورد ذخیره شود، نه فقط روی root subject.
+- Scheduler همچنان فقط `reminderAt` را زمان‌بندی می‌کند و نباید مسئول محاسبه موعد دارو شود.
+
+### تصمیم اجرایی برای موج بعدی
+1. تغییر atomic در domain + application + create/edit UI + JSON migration + تمام reconstruction paths.
+2. حفظ رفتار legacy `fixedInterval` به‌عنوان floating؛ افزودن دو mode صریح fixed-from-first و floating-from-last.
+3. anchor مستقل و nullable روی رکورد فعال؛ اولین مصرف واقعی تنها نقطه ایجاد anchor در حالت fixed-from-first است.
+4. ویرایش history نباید anchor یا برنامه فعال را تغییر دهد.
+5. migration سازگار با schema v1-v14 و حفظ داده‌های backup/restore.
+6. regression tests برای سه روش، اولین مصرف، تغییر mode، دیر/زود مصرف، daily-times، history edit، restart و normal/encrypted backup/restore.
+7. حفظ مسیر Home → موضوع جدید → یادآور دارو؛ بدون دکمه، repository، scheduler یا مدل موازی.
+
+### مرز ادعا
+این checkpoint فقط سبز بودن CI/UI/Android و تولید evidence روی SHA `c20b7f94a9b1c4eb82ee43a0ee4d85902cb330ff` را ثابت می‌کند. D-053 هنوز پیاده‌سازی نشده و هیچ نتیجه‌ای برای تست‌های اختصاصی D-053 ادعا نمی‌شود. گیت گوشی واقعی، اعلان واقعی پس از restart، Backup/Restore عملی و UX/accessibility/owner acceptance همچنان جداگانه باز هستند.
+
+**نتیجه بخش 73: CI + UI EVIDENCE + ANDROID BUILD SUCCESS ON c20b7f9 / NO ACTIVE RUNS / D-053 IMPLEMENTATION OPEN / PR #339 HOLD / NO MERGE OR PUBLIC RELEASE.**
