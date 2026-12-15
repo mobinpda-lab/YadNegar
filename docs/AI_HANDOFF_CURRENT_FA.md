@@ -649,3 +649,14 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - This is emulator proof only. Physical-device real-notification/restart and practical encrypted backup/restore/data-preservation acceptance remain open. Production signing (Issue #185), required checks (Issue #19), DEF-014 branch audit, owner UX/accessibility acceptance and explicit release authorization remain open.
 - PR #339 stays OPEN / DRAFT / UNMERGED with `orchestrator:hold`; no merge, tag or public release. Do not cancel any in-progress Actions. Check exact-head runs after documentation updates.
 - Continue phrase: «ادامه یادنگار کامل»
+
+
+## Latest continuation handoff — 2026-12-15 — Checkpoint 84
+
+- Continue on canonical-development, official PR #339. Source/test SHA 99f68333b29e1e1daeee7f22cea06c619cafba25; PR remains OPEN / DRAFT / UNMERGED / orchestrator:hold.
+- Exact source-SHA evidence: CI 49635481601 SUCCESS (429 Full + 38 Simple tests), UI 49635481640 SUCCESS, Android 49635481608 SUCCESS (all six jobs). Persian Full/Simple launcher labels verified in Debug and Release candidates.
+- Child medication edit validation root cause fixed in 99f6833; explicit child medication edits now validate amount/unit before persistence. Older e80290e failures are historical.
+- D-052: each consumption record is already rendered as a separately keyed, chronological card alongside ordinary follow-ups and edited by stable record ID. Keep the existing nested MedicationConsumptionRecord within the canonical Timeline store. Do not create a new persisted TimelineItem, repository or scheduler without explicit owner approval. Remaining work is shared subject/follow-up form redesign, responsive paired date/time and planned/reminder grouping.
+- A-29 duplicate fixed by renaming Home inset row to A-33; A-29 stays D-053; A-34 covers Persian launcher labels.
+- Release approval remains blocked for production signing; artifacts are debug-key signed. No tag or release. Real-device notifications/restart, backup/restore, UX/accessibility and owner acceptance remain open; Issue #19 and DEF-014 remain open.
+- Never cancel in-progress Actions. Keep cancel-in-progress false. Continue phrase: «ادامه یادنگار کامل»
