@@ -2610,3 +2610,27 @@ The active PR validation runs still report candidate source/test SHA `a233738667
 - No merge, tag, public release, or publication. No app model/storage/scheduler duplication.
 
 **Checkpoint outcome:** analyzer root cause corrected and committed. Validation on exact fixed SHA is running/queued; product completion is not yet established.
+
+
+## Checkpoint 90 — 2026-12-16 — CI/UI green; Android smoke gate still running
+
+### Verified results
+- Fixed source SHA: `41415627baa50821e578e9a537c9cf87c1e541a5`.
+- CI run #49652222155: both `quality` and `simple-quality` jobs COMPLETED / SUCCESS.
+- UI Evidence run #49652222251: `screenshots` COMPLETED / SUCCESS.
+- Previous Android run #49651107543 (old source SHA `a233738...`): Full and Simple APK build jobs COMPLETED / SUCCESS. The run is not yet complete because `android-smoke-recovery` is IN_PROGRESS at “Run side-by-side install and full-app recovery proof”. This active job was preserved and not cancelled.
+- Android validation for fixed SHA #49652222170 remains PENDING behind the older Android workflow's concurrency group. It has not been cancelled or manually restarted.
+- Artifacts are available on the prior Android run: `yadnegar-android-release-candidates`, `yadnegar-simple-apk-candidate`, and `yadnegar-debug-apks`. Their existence confirms artifact upload, not yet independent installation/metadata verification of the fixed SHA.
+
+### Interpretation
+- The original constructor lint failure is now cleared on the fixed SHA: both CI jobs passed.
+- UI screenshot evidence passed on the fixed SHA.
+- Android Full/Simple build success is currently proven only on the preceding SHA; the full recovery smoke test remains active. The fixed-SHA Android build remains queued.
+- Do not claim APK identity/name or device recovery passed until the relevant smoke/build evidence is complete and inspected.
+
+### Control rules
+- No active or queued workflow was cancelled. No new source commit is permitted while Android recovery smoke and fixed-SHA validation remain active/queued, unless a critical safety issue is found.
+- PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`; no merge/tag/public release.
+- Product/release gates remain: real notification and restart tests, encrypted backup/restore/data preservation, UX/accessibility and owner beta acceptance, Issue #19 governance, DEF-014 provenance, production signing.
+
+**Checkpoint outcome:** code lint fix and UI evidence validated on fixed source SHA; previous Android build jobs succeeded but recovery smoke remains in progress; fixed-SHA Android is pending. Product completion/release readiness not established.
