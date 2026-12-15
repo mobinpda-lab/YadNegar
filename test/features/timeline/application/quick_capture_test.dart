@@ -91,6 +91,24 @@ void main() {
     expect(item.scheduledAt, DateTime.utc(2026, 8, 26, 18));
   });
 
+  test('does not use notification time as a planned medication dose time', () async {
+    final notificationAt = DateTime.utc(2026, 8, 26, 17);
+    final item = await quickCapture.capture(
+      text: 'داروی روزانه',
+      type: TimelineItemType.activity,
+      reminderAt: notificationAt,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی الف',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+
+    expect(item.reminderAt, notificationAt);
+    expect(item.scheduledAt, isNull);
+    expect(repository.upsertedItems.single.scheduledAt, isNull);
+  });
+
   test('rejects incomplete medication subject setup', () async {
     await expectLater(
       quickCapture.capture(

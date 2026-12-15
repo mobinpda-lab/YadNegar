@@ -71,7 +71,7 @@ class QuickCapture {
       medicationUnit: medicationUnit?.trim(),
       medicationInterval: medicationInterval,
       scheduledAt: reminderKind == TimelineReminderKind.medicationConsumption
-          ? scheduledAt ?? reminderAt
+          ? scheduledAt
           : null,
     );
     await repository.upsert(item);
