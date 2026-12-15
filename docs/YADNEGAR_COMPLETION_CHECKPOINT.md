@@ -3690,3 +3690,35 @@ Still open:
 - #1457 Full-only P1–P4 priority implementation/verification.
 
 **Checkpoint 94 outcome:** prior Android run is fully green for emulator/candidate evidence; a real workflow duplication and artifact-hash divergence were found and corrected by reusing the canonical APK. Validation of that correction is still running. No merge, tag, production signing, or release.
+
+
+
+## UI form redesign continuation — 2026-12-16 — Checkpoint 95 (validation pending)
+
+**Owner-approved design authorities re-audited:** D-020 / full-app TimeJot-inspired design system; D-021 Vazirmatn typography; D-028 universal outlined-card contract / Issue #723; D-029 Full Home/detail alignment / Issue #724; D-052 Microsoft To Do-inspired subject and follow-up form redesign. Also reviewed `docs/product/TIMEJOT_INSPIRED_FULL_APP_DESIGN_SYSTEM.md`, `docs/product/TIMEJOT_INSPIRED_HOME_UI.md`, `docs/product/TIMEJOT_SOURCE_REFERENCE_AUDIT.md`, `docs/CANONICAL_GOVERNANCE.md`, `docs/ACCEPTANCE_MATRIX.md`, and the Full-app issues #721/#723/#724.
+
+### Product rules retained
+- Microsoft To Do is the form-organization reference for D-052: clear field grouping, aligned single-column RTL form hierarchy, standard date/time/reminder controls and consistent spacing. It does not replace the full-app TimeJot-inspired language or YadNegar identity.
+- D-020 remains whole-app visual consistency across all existing screens/states; D-028 governs item cards; D-029 governs Full Home/detail. These are complementary, not competing redesigns.
+- D-021 Vazirmatn is mandatory. Existing Persian RTL/Jalali/24-hour pickers, semantic colors, Light/Dark, all product capabilities and canonical data semantics remain binding.
+- D-052 medication history already has separately keyed consumption records and stable-ID editing. Do not duplicate those records or create a new TimelineItem/store/repository/scheduler. Remaining D-052 work includes form hierarchy and visual consistency.
+- Simple is not in this D-052 implementation scope. No Simple source/test file was edited.
+
+### Source changes landed on canonical-development
+- `d1f9765af1f0925c77c5a754bdf3d6e25444d387`: grouped the optional follow-up text field into the shared `TimelineEditorSection`; converted follow-up status from nested padding to the same shared section pattern. Existing field keys and save/status callbacks are preserved.
+- `502ca2d2a005ef0c6460227c00b2257db7a1e1ad`: grouped subject title + type into one «مشخصات موضوع» section and the description into «شرح موضوع», using the existing shared section primitive. Existing field keys, type selection and persistence callbacks are preserved.
+- Shared `TimelineDateTimeFieldGroup` and `TimelineReminderFieldGroup` remain the canonical controls; no duplicate picker, form engine, model or storage was introduced.
+
+### Exact candidate and validation
+- Current source/test candidate SHA: `502ca2d2a005ef0c6460227c00b2257db7a1e1ad`.
+- Exact PR workflow runs discovered for this candidate: CI `49676723391`, UI Evidence `49676723411`, Android Build `49676723378`.
+- At checkpoint write all three were PENDING/QUEUED with no completed job results. **No format/analyze/test/UI/Android PASS is claimed for this candidate yet.** Do not commit further application source while these runs are pending/active. Re-read all three to natural completion and fix any evidenced failure at its root.
+
+### Remaining redesign scope
+- Complete inventory and before/after evidence for every screen family/overlay under D-020.
+- Continue D-052 grouping and alignment across subject edit and follow-up/consumption flows, including planned time vs reminder grouping, while keeping actual consumption time independent.
+- Complete D-028 shared card migration/1 px adjacent spacing and D-029 Home/detail mapping; inspect real rendered evidence, not theme configuration alone.
+- Verify Light/Dark, RTL, narrow widths, long text, text scaling, empty/loading/error/validation states and accessibility; owner UX acceptance remains open.
+- Physical-device notifications/restart and practical encrypted backup/restore remain separate acceptance gates. PR #339 remains OPEN / DRAFT / UNMERGED / HOLD. No merge, tag or release.
+
+**Status:** FIRST FORM-HIERARCHY SLICE IMPLEMENTED; EXACT-CANDIDATE VALIDATION PENDING; FULL UI REDESIGN NOT COMPLETE.
