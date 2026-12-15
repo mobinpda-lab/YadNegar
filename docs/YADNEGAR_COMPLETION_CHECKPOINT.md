@@ -3112,3 +3112,13 @@ HEAD فعلی شاخه `canonical-development` برابر `db10271081210ec3c2eba
 - ادامه مسیر: «ادامه یادنگار کامل»
 
 **نتیجه بخش 77: D-053 IMPLEMENTED / CI 427 PASS / UI EVIDENCE PASS ON b26ce025 / ANDROID EXACT-HEAD PENDING / PR #339 HOLD / NO MERGE OR RELEASE.**
+
+## 78. شروع اعتبارسنجی Android روی HEAD دقیق — 2026-12-15
+
+- Android Build run `49608554692` اکنون برای کد SHA `b26ce025bbda43005bb04b239343f132ebebcecd` در وضعیت IN_PROGRESS است.
+- Jobهای `android-build` و `simple-apk` شروع شده‌اند؛ در آخرین بررسی هر دو در مرحله ساخت Debug APK بودند. نتیجه نهایی APK، Release Candidate، smoke/recovery و readiness هنوز ثبت نشده است.
+- این run فعال است و نباید لغو یا با run دیگری جایگزین شود. workflow با `cancel-in-progress: false` تنظیم شده است.
+- CI 427/427 و UI Evidence روی همین code SHA موفق‌اند. PR #339 همچنان OPEN / DRAFT / UNMERGED / HOLD است.
+- پس از پایان run `49608554692`، Checkpoint را با نتیجه و Artifactهای دقیق آن تکمیل کن. تا آن زمان هیچ merge، tag یا انتشار انجام نشود.
+
+**وضعیت فعلی: D-053 IMPLEMENTED / CI PASS / UI PASS / ANDROID EXACT-HEAD IN PROGRESS / RELEASE NO-GO.**

@@ -2280,3 +2280,10 @@ Use the verified Full APK for the owner's physical-device acceptance; use Simple
 - Android Build `49608554692` was PENDING at this update. Previous Android run `49606923997` on SHA `108bee8e` completed all jobs successfully, including APK/release-candidate builds, emulator side-by-side install/recovery, readiness, release draft and approval evidence; this is not represented as a result for b26.
 - CI/UI/Android workflows use `cancel-in-progress: false`. No active workflow was cancelled; one older pending Android run was superseded by a newer pending run.
 - PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. No merge, tag or public release. Physical-device, real-notification/restart, practical device backup/restore and owner UX/accessibility acceptance gates remain open.
+
+## Android exact-head run — 2026-12-15
+
+- Android Build run `49608554692` is IN_PROGRESS on code SHA `b26ce025bbda43005bb04b239343f132ebebcecd`.
+- Jobs `android-build` and `simple-apk` are running; last observed step on both was Debug APK build. No final Android/recovery/readiness result is claimed yet.
+- Do not cancel or supersede this active run. CI (427 tests, zero failures) and UI Evidence are already successful on the same code SHA.
+- PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`; no merge, tag or release.

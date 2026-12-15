@@ -621,3 +621,10 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - Do not cancel active Actions. The three workflows now set `cancel-in-progress: false`; queued pending runs may be superseded by a newer pending head, but active runs must be allowed to finish.
 - PR #339 remains OPEN / DRAFT / UNMERGED / HOLD. Do not merge or publish until physical-device, actual notification after restart, practical device backup/restore, and owner UX/accessibility acceptance are evidenced.
 - After Android run `49608554692` completes, record its exact result/artifacts in the Checkpoint. Continue phrase: «ادامه یادنگار کامل»
+
+## Active Android handoff — 2026-12-15
+
+- Keep Android Build run `49608554692` alive. It validates exact code SHA `b26ce025bbda43005bb04b239343f132ebebcecd`.
+- Jobs `android-build` and `simple-apk` are active, last observed at Debug APK build. Do not claim Android pass until the full workflow and smoke/recovery jobs complete.
+- CI has 427 passing tests and UI Evidence passes on b26. PR #339 remains on hold; no merge or release.
+- When run `49608554692` completes, record exact conclusion and artifacts in the Checkpoint before any further release decision.
