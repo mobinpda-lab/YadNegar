@@ -720,3 +720,13 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - Previous Android artifacts exist: yadnegar-android-release-candidates, yadnegar-simple-apk-candidate, yadnegar-debug-apks. Existence alone does not prove fixed-SHA APK metadata or device smoke.
 - PR #339 OPEN/DRAFT/UNMERGED/HOLD. No release. Remaining gates: notification/restart, encrypted backup/restore/data preservation, UX/accessibility + owner beta, Issue #19, DEF-014, production signing.
 - Next: re-read old Android smoke job/run; allow completion; then verify fixed-SHA Android run and inspect artifacts/identity. Update Checkpoint after evidence. Avoid source commits while workflows are active/queued.
+
+
+## Handoff — Checkpoint 91 (2026-12-16)
+- Fixed source SHA `41415627baa50821e578e9a537c9cf87c1e541a5`: CI #49652222155 SUCCESS (quality + simple-quality); UI Evidence #49652222251 SUCCESS.
+- Previous Android run #49651107543 on old SHA `a233738...` COMPLETED / SUCCESS across all six jobs: simple-apk, android-build, android-smoke-recovery, release-readiness, release-draft, release-approval.
+- Prior smoke log: startup/recovery passed; storage marker preserved; staging cleanup passed; Simple install/launch/data isolation passed; Simple UI create/entries, process relaunch, persistence, rename/delete passed.
+- Prior release-readiness records Full ID `com.mobinpda.lab.yadnegar`, Simple ID `com.mobinpda.lab.yadnegar.simple` (old SHA only).
+- Important: prior release-approval workflow job is successful as a gate evaluation but its output explicitly says `candidate-ready-production-release-blocked`, `production_signing=blocked`, debug-key not production-signed, mutation_performed=none. No production approval/release.
+- Fixed-SHA Android run #49652222170 now IN_PROGRESS on `41415627baa50821e578e9a537c9cf87c1e541a5`; both Full and Simple jobs active at Flutter setup. Do not cancel or supersede.
+- PR #339 remains OPEN/DRAFT/UNMERGED/HOLD. No source commits while Android jobs active. Next: monitor exact-SHA build and any downstream smoke/recovery jobs, inspect artifacts and metadata, then checkpoint. Remaining: production signing, real-device notification/restart, encrypted backup/restore/data preservation, UX/accessibility + owner beta, Issue #19 governance, DEF-014 provenance.
