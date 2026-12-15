@@ -672,3 +672,14 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - A-35 tracks responsive editor; partial until broader D-052 and device gates close.
 - No active Actions were cancelled. PR remains held; no merge/tag/release/publication. Physical-device notifications/restart, practical encrypted backup/restore, owner UX/accessibility and seven-day personal use remain open.
 - Continue phrase: «ادامه یادنگار کامل»
+
+
+## Continuation handoff — 2026-12-16 — Checkpoint 87 (validation in progress)
+- Canonical branch `canonical-development`; official PR #339 → `main`, OPEN / DRAFT / UNMERGED / `orchestrator:hold`.
+- Candidate source/test SHA: `a233738667f6af62df5a15dd2cef2ddaff6f9b74`.
+- Root-cause correction: `TimelineReminderFieldGroup` now accepts an explicit `sectionKey` and assigns it to the nested `TimelineEditorSection`; both Full subject and follow-up editor call sites and the widget test were updated. Do not duplicate the reminder control implementation.
+- UI Evidence #49651107520 SUCCESS. CI #49651107475 was still running (Simple quality passed; Full quality in Analyze). Android Build #49651107543 was still running (Full and Simple APK debug builds underway). No run was cancelled. Re-read natural completion before claiming current-SHA pass.
+- Full launcher name is `یادنگار`, Simple is `یادنگار نسخه ساده`; distinct app IDs remain `com.mobinpda.lab.yadnegar` and `com.mobinpda.lab.yadnegar.simple`. Gradle flavor config and workflow checks for Debug + Release metadata are present. Current-SHA APK metadata verification is pending Android Build completion.
+- Do not commit application source while these exact-head workflows are active. Preserve `cancel-in-progress: false`. Update checkpoint after results.
+- Physical-device acceptance, encrypted backup/restore, owner UX/accessibility, Issue #19, DEF-014 and production signing for public release remain separate open gates. No merge/tag/release/publication.
+- Continue phrase: «ادامه یادنگار کامل»
