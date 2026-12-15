@@ -711,3 +711,12 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - Full launcher `یادنگار` / `com.mobinpda.lab.yadnegar`; Simple `یادنگار نسخه ساده` / `com.mobinpda.lab.yadnegar.simple`. Fixed-SHA APK metadata pending Android.
 - Device notification/restart, encrypted backup/restore, UX/accessibility/beta, Issue #19, DEF-014 and production signing remain open. No merge/tag/release/publication.
 - Continue phrase: «ادامه یادنگار کامل»
+
+
+## Handoff — Checkpoint 90 (2026-12-16)
+- Fixed source SHA `41415627baa50821e578e9a537c9cf87c1e541a5`: CI #49652222155 quality + simple-quality SUCCESS; UI Evidence #49652222251 screenshots SUCCESS.
+- Previous Android run #49651107543 on old SHA `a233738...`: Full + Simple APK build jobs SUCCESS, but android-smoke-recovery job #152931697971 remains IN_PROGRESS at side-by-side install/full-app recovery proof. Do not cancel.
+- Fixed-SHA Android run #49652222170 remains PENDING behind the older Android concurrency group. Do not cancel/rerun or commit source while active/queued.
+- Previous Android artifacts exist: yadnegar-android-release-candidates, yadnegar-simple-apk-candidate, yadnegar-debug-apks. Existence alone does not prove fixed-SHA APK metadata or device smoke.
+- PR #339 OPEN/DRAFT/UNMERGED/HOLD. No release. Remaining gates: notification/restart, encrypted backup/restore/data preservation, UX/accessibility + owner beta, Issue #19, DEF-014, production signing.
+- Next: re-read old Android smoke job/run; allow completion; then verify fixed-SHA Android run and inspect artifacts/identity. Update Checkpoint after evidence. Avoid source commits while workflows are active/queued.
