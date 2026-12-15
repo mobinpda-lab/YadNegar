@@ -2634,3 +2634,28 @@ The active PR validation runs still report candidate source/test SHA `a233738667
 - Product/release gates remain: real notification and restart tests, encrypted backup/restore/data preservation, UX/accessibility and owner beta acceptance, Issue #19 governance, DEF-014 provenance, production signing.
 
 **Checkpoint outcome:** code lint fix and UI evidence validated on fixed source SHA; previous Android build jobs succeeded but recovery smoke remains in progress; fixed-SHA Android is pending. Product completion/release readiness not established.
+
+
+## Checkpoint 91 — 2026-12-16 — prior Android recovery green; fixed-SHA Android build active
+
+### Newly verified evidence
+- Previous Android run #49651107543 is now COMPLETED / SUCCESS on older source SHA `a233738667f6af62df5a15dd2cef2ddaff6f9b74`.
+- All six jobs succeeded: `simple-apk`, `android-build`, `android-smoke-recovery`, `release-readiness`, `release-draft`, `release-approval`.
+- Smoke recovery job #152931697971 log confirms: `startup=passed`, `recovery=passed`, `storage_marker=preserved`, `staging_cleanup=passed`, `simple_install=passed`, `simple_launch=passed`, `data_isolation=passed`. The Simple flow additionally confirmed UI creation/entries, process relaunch, data persistence, rename and delete.
+- Release-readiness log explicitly reports IDs `com.mobinpda.lab.yadnegar` and `com.mobinpda.lab.yadnegar.simple`, but it is evidence for old SHA only.
+- Release-approval log is NOT production approval: `release_status=candidate-ready-production-release-blocked`, `production_signing=blocked`, `blocker=debug-key-release-mode-not-production-signed`, `approval_state=blocked-production-signing`, `mutation_performed=none`.
+- Fixed-SHA Android run #49652222170 is now IN_PROGRESS on `41415627baa50821e578e9a537c9cf87c1e541a5`; both `android-build` and `simple-apk` jobs are active at Flutter setup. No active run was cancelled.
+- Fixed-SHA CI #49652222155 and UI Evidence #49652222251 remain SUCCESS.
+
+### Interpretation and controls
+- Shared reminder constructor lint root cause is fixed and its exact-SHA CI/UI checks passed.
+- Android build + emulator recovery success is now proven on prior SHA only. Await fixed-SHA Android build and its recovery evidence before declaring that validation current.
+- Do not confuse successful release-readiness/release-approval workflow jobs with production signing approval. Production signing is explicitly blocked.
+- Keep PR #339 OPEN / DRAFT / UNMERGED with `orchestrator:hold`; no merge, tag, or public release.
+- No source changes while fixed-SHA Android jobs are active. Do not cancel or restart any running job.
+
+### Remaining gates
+- Fixed-SHA APK builds and emulator smoke/recovery proof; inspect generated artifacts and metadata.
+- Production signing and owner authorization; real-device notification/restart; encrypted backup/restore/data preservation; UX/accessibility and owner beta acceptance; Issue #19 governance; DEF-014 branch provenance.
+
+**Checkpoint outcome:** prior SHA Android build, smoke/recovery and release-gate workflow jobs all succeeded, but production signing remains explicitly blocked. Fixed-SHA Android build is active. No release authorization established.
