@@ -551,3 +551,26 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - Physical-device, real-notification/restart, practical backup/restore and owner UX/accessibility acceptance remain open. PR #339 remains held; no merge or public release.
 
 **Continue phrase:** «ادامه یادنگار کامل»
+
+
+---
+
+## Live handoff — 2026-12-15 — exact SHA 515e7ba audit
+
+- Current branch HEAD: `515e7ba796c0cfef08cad3be76557595cddbe927` (documentation-only commit after source SHA `a78896e...`).
+- Exact SHA workflows all SUCCESS:
+  - CI `49554761567`: quality + simple-quality pass.
+  - UI Evidence `49554761751`: screenshots pass.
+  - Android Build `49554761807`: all six jobs pass (android-build, simple-apk, android-smoke-recovery, release-readiness, release-draft, release-approval); eight unexpired artifacts.
+- No active/queued runs in latest inventory. No workflow cancelled.
+- PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`.
+- New exact-HEAD D-053 root cause: Home create dialog only captures interval hours; `_createSubject` passes no mode/daily times; `QuickCapture.capture` also lacks mode/daily-time args and requires positive interval. Existing AddTimelineFollowUp daily-time support does not cover root subject creation.
+- New anchor propagation points: `EditTimelineItem.update`, `RecordMedicationConsumption.updateConsumptionRecord`, `RecordMedicationConsumption.updatedAfterConsumption`, JSON parser/serializer and detail schedule-change path all reconstruct or calculate schedule state and must preserve anchor.
+- Detail schedule change currently probes using `widget.clock()`; this is not the first actual consumption.
+- JSON v14; repository snapshot bytes power backup/restore. Extend canonical JSON migration; do not add a second backup codec.
+- Implementation contract recorded in Issue #1460 comment `7738534794`: preserve legacy `fixedInterval` floating behavior; add explicit fixed-from-first and floating-from-last modes; persist nullable active-child anchor; freeze oldest known actual dose once when changing into fixed-first; fixed cadence uses next future slot from anchor; floating uses last actual + interval; dailyTimes independent; root create/edit both expose three modes; no new Home button; keep reminderAt/scheduledAt/actualTakenAt independent.
+- No source/test changes in this audit. D-053 remains NOT IMPLEMENTED / NOT VERIFIED.
+- Next implementation must be atomic across domain, application, create/edit UI, serialization/migration, all reconstruction paths and regression/restore tests. Do not push partial anchor-only patches.
+- Physical-device, real notification/restart, practical backup/restore and owner acceptance remain open. PR #339 held.
+
+**Continue phrase:** «ادامه یادنگار کامل»

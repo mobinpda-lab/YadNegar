@@ -2224,3 +2224,20 @@ Use the verified Full APK for the owner's physical-device acceptance; use Simple
 - پذیرش گوشی واقعی، اعلان/restart، Backup/Restore عملی و تأیید UX مالک باز هستند. هیچ merge یا انتشار عمومی انجام نشود.
 
 **وضعیت: AUTOMATED GATES PASS / D-053 IMPLEMENTATION OPEN / PHYSICAL DEVICE & OWNER ACCEPTANCE OPEN / PR #339 HOLD.**
+
+
+## ادامه ممیزی و اجرای Workflowها — 2026-12-15
+
+- HEAD فعلی شاخه `canonical-development`: `515e7ba796c0cfef08cad3be76557595cddbe927`؛ این commit مستندات است و سورس/تست تغییر نکرده.
+- CI `49554761567`: موفق؛ jobهای quality و simple-quality.
+- UI Evidence `49554761751`: موفق.
+- Android Build `49554761807`: موفق؛ هر شش job ساخت، smoke/recovery، readiness، release draft و approval موفق. هشت Artifact غیرمنقضی موجود است.
+- هیچ Workflow فعال/queued وجود ندارد و هیچ run لغو نشده است.
+- PR #339 همچنان OPEN / DRAFT / UNMERGED با `orchestrator:hold`.
+- ریشه نقص فرم ایجاد دارو تأیید شد: فرم Home فقط interval را می‌گیرد و `QuickCapture.capture` نیز mode و ساعت‌های روزانه را نمی‌پذیرد و interval مثبت را اجباری می‌کند. بنابراین فقط اصلاح UI کافی نیست.
+- مسیرهای بازسازی مدل در EditTimelineItem، RecordMedicationConsumption و JSON باید anchor را حفظ کنند. Detail هنگام تغییر برنامه اکنون از ساعت جاری استفاده می‌کند؛ این نباید به‌عنوان اولین مصرف واقعی ثبت شود.
+- قرارداد D-053 در Issue #1460 comment `7738534794` ثبت شد.
+- سورس/تست در این ممیزی تغییر نکرده؛ D-053 همچنان پیاده‌سازی‌نشده و تأییدنشده است.
+- مرحله بعد: پیاده‌سازی یکپارچه domain/application/UI/serialization/migration و تست‌ها در یک تغییر کنترل‌شده؛ پس از commit، تمام runها روی SHA دقیق بررسی شوند. تا قبل از گیت‌های دستگاه واقعی و تأیید مالک، PR merge/release نشود.
+
+**وضعیت: AUTOMATED GATES PASS ON 515e7ba / D-053 ROOT CAUSE CONFIRMED / IMPLEMENTATION OPEN / PR #339 HOLD.**

@@ -2939,3 +2939,49 @@ HEAD فعلی شاخه `canonical-development` برابر `db10271081210ec3c2eba
 - PR #339 تا بسته‌شدن گیت‌های پذیرش OPEN / DRAFT / UNMERGED / hold باقی بماند. هیچ merge، tag یا انتشار عمومی انجام نشود.
 
 **نتیجه بخش 71: CI/UI/ANDROID ALL SUCCESS ON a78896e / D-053 ROOT CAUSES RECONFIRMED / THREE-MODE IMPLEMENTATION STILL OPEN / NO WORKFLOW CANCELLED / PR #339 HOLD.**
+
+
+## 72. ادامه ممیزی D-053 و تأیید Workflowهای Checkpoint — 2026-12-15
+
+### SHAها و اجراهای دقیق
+- HEAD شاخه `canonical-development` در زمان ممیزی: `515e7ba796c0cfef08cad3be76557595cddbe927`.
+- این SHA، commit مستندات بخش 71 است؛ Source/Test تغییر نکرده است.
+- CI run `49554761567`: SUCCESS؛ هر دو job یعنی `quality` و `simple-quality` موفق.
+- UI Evidence run `49554761751`: SUCCESS؛ job `screenshots` موفق.
+- Android Build run `49554761807`: SUCCESS؛ شش job موفق:
+  - `android-build` — job `152578216408`
+  - `simple-apk` — job `152578217117`
+  - `android-smoke-recovery` — job `152586519161`
+  - `release-readiness` — job `152591228433`
+  - `release-draft` — job `152591727256`
+  - `release-approval` — job `152593127180`
+- هشت Artifact برای run اندروید ثبت شده و در زمان بررسی منقضی نشده بودند: debug APKs، smoke result، release approval، smoke/recovery evidence، release readiness، simple APK candidate، Android release candidates و release draft.
+- آخرین inventory شاخه هیچ run فعال یا queued نشان نداد. هیچ Workflow لغو نشده است.
+- PR #339: OPEN / DRAFT / UNMERGED؛ head = همین SHA؛ label `orchestrator:hold` حفظ شده است.
+
+### ریشه‌یابی تکمیلی D-053 روی همین HEAD
+- فرم Home برای ایجاد موضوع دارویی فقط `medicationIntervalHours` می‌گیرد و فاصله را بدون توجه به نوع برنامه اجباری می‌کند.
+- `_createSubject` فقط نام، مقدار، واحد و فاصله را به `QuickCapture.capture` می‌فرستد.
+- `QuickCapture.capture` پارامترهای `medicationScheduleMode` و `medicationDailyTimesMinutes` ندارد و برای موضوع دارویی interval مثبت را اجباری می‌کند. بنابراین نقص در لایه application هم هست، نه فقط UI.
+- `AddTimelineFollowUp` از قبل می‌تواند dailyTimes و mode را روی رکورد فرزند حمل کند؛ این قابلیت، مسیر ایجاد موضوع ریشه را پوشش نمی‌دهد.
+- `EditTimelineItem.update`، `RecordMedicationConsumption.updateConsumptionRecord` و `updatedAfterConsumption` هر کدام TimelineItem را دوباره می‌سازند. هر anchor جدید باید صریحاً از این مسیرها عبور کند.
+- `TrackedSubjectDetail` هنگام تغییر برنامه، موعد را با `widget.clock()` محاسبه می‌کند؛ این زمان نباید anchor اولین مصرف واقعی تلقی شود.
+- JSON هنوز v14 است. پشتیبان‌گیری snapshot و بازیابی از bytes همان repository استفاده می‌کنند؛ migration باید در مدل/JSON canonical باشد و نباید codec موازی ساخت.
+
+### قرارداد پیاده‌سازی ثبت‌شده
+- مقدار legacy یعنی `fixedInterval` باید رفتار شناور قبلی را حفظ کند؛ هرگز معنای آن بی‌صدا ثابت از اولین مصرف نشود.
+- دو mode جدید و صریح برای fixed-from-first و floating-from-last اضافه شوند و `dailyTimes` حفظ شود.
+- anchor nullable و مستقل از history روی رکورد فعال دارو ذخیره شود. اولین مصرف واقعی فقط در fixed-from-first آن را مقداردهی کند. ویرایش history anchor یا برنامه فعال را تغییر ندهد.
+- در fixed cadence، موعد بعدی باید اولین slot آینده روی شبکه زمانی anchor باشد؛ مصرف دیرهنگام نباید شبکه را جابه‌جا کند. در floating، موعد بعدی = زمان واقعی آخرین مصرف + فاصله. در dailyTimes، ساعت‌های روزانه مستقل از دیر/زود مصرف باقی بمانند.
+- اگر کاربر پس از وجود سوابق به fixed-from-first تغییر داد، anchor یک‌بار از قدیمی‌ترین زمان واقعیِ شناخته‌شده freeze شود؛ پس از آن از history قابل‌ویرایش دوباره استخراج نشود. بدون مصرف واقعی، anchor خالی بماند تا اولین ثبت واقعی.
+- فرم ایجاد و ویرایش باید هر سه روش را در همان مسیرهای موجود عرضه کنند. ایجاد همچنان از Home → «موضوع جدید» → «یادآور دارو» باشد؛ دکمه مستقل Home اضافه نشود.
+- `reminderAt` اعلان، `scheduledAt` موعد برنامه‌ریزی‌شده و `actualTakenAt` مصرف واقعی مستقل بمانند.
+
+### ثبت در Issue و وضعیت کد
+- ممیزی تکمیلی و قرارداد بالا در Issue #1460، comment `7738534794` ثبت شد.
+- در این نوبت سورس/تست تغییر نکرده است. D-053 هنوز NOT IMPLEMENTED / NOT VERIFIED است.
+- موفقیت runهای این بخش فقط وضعیت build/test موجود روی SHA `515e7ba...` را ثابت می‌کند؛ وجود قابلیت سه‌حالته را ثابت نمی‌کند.
+- گیت گوشی واقعی، اعلان واقعی پس از restart، بازیابی عملی و تأیید UX مالک باز هستند.
+- PR #339 تا بسته‌شدن گیت‌ها OPEN / DRAFT / UNMERGED / hold باقی بماند.
+
+**نتیجه بخش 72: CHECKPOINT SHA CI/UI/ANDROID ALL SUCCESS / EXACT CREATE-BOUNDARY ROOT CAUSE CONFIRMED / IMPLEMENTATION STILL OPEN / NO WORKFLOW CANCELLED / PR #339 HOLD.**
