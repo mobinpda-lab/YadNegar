@@ -216,6 +216,35 @@ void main() {
       );
     });
 
+    test('explicit schedule edits retain the persisted next planned time', () {
+      final anchor = DateTime(2026, 12, 11, 8, 37);
+      final actual = DateTime(2026, 12, 11, 17);
+      final fixed = TimelineItem(
+        id: 'fixed-first-edited',
+        type: TimelineItemType.activity,
+        text: 'دارو',
+        createdAt: anchor,
+        actualTakenAt: actual,
+        medicationInterval: const Duration(hours: 8),
+        medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+        medicationScheduleAnchorAt: anchor,
+        scheduledAt: DateTime(2026, 12, 12, 8, 37),
+      );
+      expect(fixed.medicationNextDueAt, DateTime(2026, 12, 12, 8, 37));
+
+      final daily = TimelineItem(
+        id: 'daily-edited',
+        type: TimelineItemType.activity,
+        text: 'دارو',
+        createdAt: anchor,
+        actualTakenAt: DateTime(2026, 12, 11, 9),
+        medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+        medicationDailyTimesMinutes: const [480, 840, 1320],
+        scheduledAt: DateTime(2026, 12, 11, 22),
+      );
+      expect(daily.medicationNextDueAt, DateTime(2026, 12, 11, 22));
+    });
+
     test('floating schedule uses the latest actual consumption', () {
       final taken = DateTime(2026, 12, 11, 17);
       final floating = TimelineItem(

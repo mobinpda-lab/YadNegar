@@ -168,8 +168,21 @@ class TimelineItem {
       reminderKind == TimelineReminderKind.medicationConsumption;
   bool get isGeneralReminder => reminderKind == TimelineReminderKind.general;
 
-  DateTime? get medicationNextDueAt =>
-      actualTakenAt == null ? scheduledAt : medicationDueAfter(actualTakenAt!);
+  DateTime? get medicationNextDueAt {
+    final actual = actualTakenAt;
+    if (actual == null) return scheduledAt;
+
+    // Legacy fixedInterval records historically derive the next due time from
+    // the latest actual dose. New explicit modes persist the next planned
+    // dose in scheduledAt, which may have been recalculated after a schedule
+    // edit (for example, skipping already-missed fixed/daily slots).
+    final isLegacyFloating =
+        medicationScheduleMode == MedicationScheduleMode.fixedInterval ||
+            (medicationScheduleMode == null &&
+                medicationDailyTimesMinutes.isEmpty);
+    if (isLegacyFloating) return medicationDueAfter(actual);
+    return scheduledAt ?? medicationDueAfter(actual);
+  }
 
   /// Resolves old records without rewriting their persisted mode. In
   /// particular, legacy fixedInterval remains floating-from-last-consumption.

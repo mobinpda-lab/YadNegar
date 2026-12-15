@@ -143,7 +143,7 @@ void main() {
       medicationInterval: const Duration(hours: 6),
       medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
       medicationScheduleAnchorAt: firstTaken,
-      scheduledAt: scheduled,
+      scheduledAt: firstTaken.add(const Duration(hours: 6)),
       actualTakenAt: firstTaken,
       medicationConsumptionHistory: <MedicationConsumptionRecord>[
         MedicationConsumptionRecord(
