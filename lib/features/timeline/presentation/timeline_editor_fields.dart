@@ -198,6 +198,7 @@ class TimelineDateTimeFieldGroup extends StatelessWidget {
 /// into next-action or medication planned-time values.
 class TimelineReminderFieldGroup extends StatelessWidget {
   const TimelineReminderFieldGroup({
+    super.key,
     required this.sectionKey,
     required this.valueKey,
     required this.pickKey,
