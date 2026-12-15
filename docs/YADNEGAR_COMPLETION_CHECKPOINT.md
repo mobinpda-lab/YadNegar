@@ -3283,3 +3283,29 @@ This entry supersedes the queued `release-readiness` note in Checkpoint 81.
 ### Next product work
 - D-052 remains the next architectural priority. Consumption history is still nested in a medication reminder rather than represented as independent TimelineItems. Implement first-class dose events using the existing Timeline repository; migrate legacy records idempotently; keep active schedule state separate; preserve sibling events; test edit isolation, process restart, and backup/restore. Do not create a second timeline or medication-history store.
 - Source/test SHA remains `99f6833`; subsequent commits `84d7101` and this checkpoint commit are documentation-only and use `[skip ci]` to preserve the completed exact-SHA evidence without replacing queued/in-progress workflows.
+
+
+## Checkpoint 84 — 2026-12-15 — exact-SHA validation and D-052 scope reconciliation
+
+**Source/test SHA:** 99f68333b29e1e1daeee7f22cea06c619cafba25  
+**PR #339:** OPEN / DRAFT / UNMERGED / orchestrator:hold  
+**Canonical branch:** canonical-development
+
+### Exact-SHA evidence
+- CI 49635481601: SUCCESS — 429 Full tests and 38 Simple tests passed; analysis clean; dependency scan and credential guard passed.
+- UI Evidence 49635481640: SUCCESS.
+- Android Build 49635481608: SUCCESS — all six jobs passed, including APK build, Persian label verification, emulator smoke/recovery, release readiness, release draft and release approval evidence.
+- Full APK launcher label «یادنگار» and Simple APK label «یادنگار نسخه ساده» were verified for Debug and Release candidates. Application IDs remain distinct.
+- Release approval output explicitly blocks production release: production_signing=blocked, approval_state=blocked-production-signing, release_status=candidate-ready-production-release-blocked. No tag or release was created.
+
+### Medication validation root cause
+Older candidates f69ace24 and e80290e failed two boundary tests because explicit edits to child medication reminders bypassed validation. The validation guard had only covered medication root subjects. Commit 99f6833 applies the shared validation to explicit child medication edits before persistence. Current exact-SHA CI passes all 429 Full tests.
+
+### D-052 scope — important correction
+Owner-approved Issue #1401 requires every actual consumption to appear as its own chronological, editable event at the same level as ordinary follow-ups. Current source does this in the subject timeline: each MedicationConsumptionRecord is a separately keyed card, sorted by its actual occurrence time, and its edit action targets the stable record ID. The underlying data remains the existing nested record within the canonical Timeline store. Do not create a new persisted TimelineItem type, duplicate repository, or second scheduler unless Mobin explicitly approves that separate data-model change. Preserve scheduledAt, actualTakenAt and reminderAt semantics, sibling history and active schedule. Remaining D-052 work: redesign shared subject/follow-up create/edit forms, responsive paired date/time controls, and consistent planned-time/reminder grouping.
+
+### Documentation and governance
+- Acceptance Matrix duplicate A-29 corrected: Home bottom navigation inset is A-33; A-29 remains D-053. A-30…A-32 updated and A-34 added for Persian Android launcher labels.
+- PR #339 remains OPEN / DRAFT / UNMERGED / orchestrator:hold; no merge, tag, release or publication.
+- Physical-device install/use, actual notification delivery/cancel/restart, practical encrypted backup/restore, UX/accessibility and owner acceptance remain open. Issue #19 and DEF-014 remain open. Production signing is required before public release.
+- All exact-head workflows completed naturally; no in-progress run was cancelled.
