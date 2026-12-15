@@ -2456,3 +2456,52 @@ The exact source/test SHA `83d612c5b371b53bddf2441a575b20f807ccd7d8` was previou
 - No merge, tag, GitHub Release or public publication was performed in this continuation.
 
 **Current result:** automated exact-head validation is green; D-052 UX work and real-device/owner beta acceptance remain open. Continue only on `canonical-development` through PR #339.
+
+
+## Checkpoint 86 — 1405/09/25 — responsive editor root-cause closure and exact-SHA validation
+
+**Repository:** `mobinpda-lab/YadNegar`  
+**Canonical branch:** `canonical-development`  
+**Official PR:** #339 → `main`  
+**PR state at audit:** OPEN / DRAFT / UNMERGED / `orchestrator:hold`  
+**Latest PR documentation HEAD before this checkpoint:** `b47214eabda61e7421dc0f50f20b12f6f28a597f`  
+**Latest validated source/test SHA:** `df3808f3e1f715c23b1633aaf2ac97cf2a95baa3`
+
+### 1. Root-cause resolution: responsive date/time editor
+- Intermediate source SHA `b1da77e77baf2d7e24b8eabbc9d542867fde611f` failed CI and UI Evidence.
+- UI failure root cause: the shared date/time fields used a Row with cross-axis stretch and forced infinite button width in the unbounded-height Add Follow-up bottom-sheet layout.
+- Successor fix `df3808f`: side-by-side layout only when constraints have bounded width and width >= 340dp; remove forced infinite width and vertical stretch; use safe intrinsic vertical fallback for narrow/unbounded constraints.
+- The shared component is used by both Follow-up Editor and Subject Edit. The wide-layout widget test runs once outside the Light/Dark loop; narrow RTL tests remain.
+- The earlier failure remains historical evidence and is not deleted or relabelled.
+
+### 2. Exact source-SHA validation
+All three required workflows completed successfully on exact source/test SHA `df3808f3e1f715c23b1633aaf2ac97cf2a95baa3`:
+- CI [49644024557](https://github.com/mobinpda-lab/YadNegar/actions/runs/49644024557): SUCCESS; both `quality` and `simple-quality` jobs passed.
+- UI Evidence [49644024492](https://github.com/mobinpda-lab/YadNegar/actions/runs/49644024492): SUCCESS; `screenshots` job passed.
+- Android Build [49644024510](https://github.com/mobinpda-lab/YadNegar/actions/runs/49644024510): SUCCESS; all six jobs passed: `android-build`, `simple-apk`, `android-smoke-recovery`, `release-readiness`, `release-draft`, `release-approval`.
+- Android artifacts were present for Full/Simple APK candidates, smoke/recovery, readiness, release draft and approval evidence.
+- This is automated and emulator evidence, not physical-device acceptance. Do not claim real notification/restart or practical backup/restore acceptance from these runs.
+
+### 3. Recovery escalations reconciled
+The following historical recovery issues were updated with resolution evidence and closed:
+- #1465 — UI Evidence failure on intermediate `b1da77e`; resolved by the constraint-safe successor `df3808f` and exact-SHA UI/CI/Android success.
+- #1466 — CI failure on intermediate `b1da77e`; resolved by `df3808f` and exact-SHA CI/Android success.
+- #1464 — CI failure on `e80290e`; medication child-edit validation was fixed in `99f6833`; exact-SHA CI passed 429 Full + 38 Simple tests, with UI and Android success.
+Historical failures remain preserved in Actions and issue timelines; closure records resolution, not deletion of failures.
+
+### 4. Product scope / anti-duplication
+- D-052 independent medication consumption cards, stable-ID edit, sibling/schedule preservation and final-confirmation timestamp capture were already implemented and automated-verified on source SHA `40fef89`; do not recreate their model, repository or editor.
+- Responsive paired date/time layout is now automated-verified on `df3808f`.
+- Still open under D-052: broader shared subject/follow-up form hierarchy and coherent planned-time/reminder grouping, cross-screen visual consistency, plus physical-device/owner acceptance.
+- `scheduledAt`, `actualTakenAt` and `reminderAt` remain distinct. No new store, scheduler or TimelineItem type is authorized.
+- A-35 now tracks the responsive shared-editor acceptance; it is PARTIAL because the layout passes but broader form/grouping and device gates remain.
+- Issue #1457 approves P1–P4 priorities. A-36 now records the feature as APPROVED / IMPLEMENTATION NOT YET VERIFIED. No implementation is claimed. Next work requires a full audit of the canonical TimelineItem model, JSON persistence, backup/restore, edit forms, filters and theme tokens before any source change. Default P3, legacy fallback and semantic independence must be preserved. Full only; Simple remains isolated.
+
+### 5. Workflow safety and governance
+- No active run from the audited source SHA remained in progress; none was cancelled.
+- PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`; no merge, tag, release or publication.
+- Production signing and public release remain blocked/deferred under existing owner decisions. Personal-beta acceptance still requires physical-device scenarios, real notification/cancel/restart, practical encrypted backup/restore, owner UX/accessibility sign-off and the seven-day use criterion in Issue #1448.
+- Issue #19 Required Checks and DEF-014 branch provenance audit remain open.
+- Documentation updates use `[skip ci]`; do not replace exact-source evidence with documentation-only runs.
+
+**Current result:** responsive editor root cause resolved and exact-SHA automated gates green; D-052 remaining UX work, P1–P4 implementation and real-device/owner acceptance remain open.
