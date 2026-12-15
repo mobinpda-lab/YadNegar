@@ -3064,3 +3064,22 @@ HEAD فعلی شاخه `canonical-development` برابر `db10271081210ec3c2eba
 - هیچ merge، tag، GitHub Release یا انتشار عمومی انجام نشد.
 
 **نتیجه بخش 75: CI + UI EVIDENCE + ANDROID BUILD SUCCESS ON 35d94caa / 10 ARTIFACTS AVAILABLE / D-053 IMPLEMENTATION OPEN / PR #339 HOLD / NO WORKFLOW CANCELLED.**
+
+
+## 76. ادامه زنده — ممیزی سورس دقیق روی HEAD `35d94caaabb9503aace2c824be41ec3b277ccfa2` — 2026-12-15
+
+- HEAD شاخه `canonical-development` و PR #339 در آخرین Checkpoint برابر `35d94caaabb9503aace2c824be41ec3b277ccfa2` است.
+- اجرای exact-head قبلی روی همین SHA: CI `49585405119` SUCCESS (هر دو job quality و simple-quality)، UI Evidence `49585405099` SUCCESS، Android Build `49585405143` SUCCESS (هر شش job). ده Artifact شامل ۱ CI، ۱ UI و ۸ Android در زمان ممیزی موجود و منقضی‌نشده بودند.
+- مقایسه commit `a78896e1616cfad37330236cc7fcc65e64d96387` تا `35d94caaabb9503aace2c824be41ec3b277ccfa2` نشان داد فقط سه سند `docs/AI_HANDOFF_CURRENT_FA.md`، `docs/CURRENT_STATE.md` و `docs/YADNEGAR_COMPLETION_CHECKPOINT.md` تغییر کرده‌اند؛ هیچ فایل سورس یا تستی در این بازه تغییر نکرده است. بنابراین source/test baseline همچنان `a78896e1616cfad37330236cc7fcc65e64d96387` است.
+- بازخوانی مستقیم فایل‌های سورس روی ref دقیق `35d94caa` یافته‌های D-053 را دوباره تأیید کرد:
+  1. `MedicationScheduleMode` فقط `fixedInterval` و `dailyTimes` دارد.
+  2. `TimelineItem.medicationDueAfter(anchor)` در حالت `fixedInterval` برابر `anchor + medicationInterval` است؛ `RecordMedicationConsumption.updatedAfterConsumption` آن را با `takenAt` فراخوانی می‌کند، پس رفتار واقعی legacy شناور است.
+  3. `QuickCapture.capture` هنوز `medicationInterval` مثبت را اجباری می‌کند و mode / daily-time list دریافت نمی‌کند.
+  4. فرم ایجاد Home فقط interval را به QuickCapture می‌فرستد؛ فرم ویرایش هنوز دو روش قدیمی را دارد.
+  5. مسیر ویرایش موضوع در `tracked_subject_detail.dart` هنگام تغییر برنامه، موعد را با `widget.clock()` دوباره محاسبه می‌کند؛ این برای fixed-from-first معتبر نیست.
+  6. مدل فاقد anchor مستقل است و تمام مسیرهای بازسازی `TimelineItem`، ویرایش مصرف و persistence باید آن را حفظ کنند. Schema JSON هنوز v14 است.
+- نتیجه مهندسی: اصلاح UI به‌تنهایی یا تغییر enum بدون migration و propagation، patch ناقص و پرخطر است. پیاده‌سازی باید در یک تغییر اتمیک روی مدل canonical، ثبت مصرف، QuickCapture، فرم‌های ایجاد/ویرایش، JSON migration، تمام reconstruction/copy paths و regression/backup/restore tests انجام شود. مقدار legacy `fixedInterval` باید شناور باقی بماند. `reminderAt` همچنان فقط زمان اعلان است و نباید جای `scheduledAt` یا `actualTakenAt` را بگیرد.
+- در این نوبت هیچ سورس یا تستی تغییر نکرد؛ علت، جلوگیری از commit ناقص و حفظ یکپارچگی تاریخچه و برنامه دارو است. هیچ ادعای رفع D-053 یا PASS تست اختصاصی آن وجود ندارد.
+- PR #339 همچنان OPEN / DRAFT / UNMERGED با `orchestrator:hold` است. گیت گوشی واقعی، اعلان واقعی پس از restart، Backup/Restore عملی و تأیید UX/accessibility مالک باز هستند. Merge، tag و انتشار عمومی انجام نشد.
+
+**نتیجه بخش 76: EXACT-HEAD SOURCE AUDIT RECONFIRMED / SOURCE-TEST BASELINE a78896e / D-053 ROOT FIX STILL OPEN / NO WORKFLOW CANCELLED / PR #339 HOLD.**
