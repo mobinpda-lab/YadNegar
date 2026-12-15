@@ -2810,3 +2810,36 @@ HEAD فعلی شاخه `canonical-development` برابر `db10271081210ec3c2eba
 - طبق Issue #1448، APK Debug برای استفاده شخصی بتا پذیرفته است؛ Production signing، tag و GitHub Release شرط خروج از بتای شخصی نیستند و نباید به‌عنوان انجام‌شده معرفی شوند.
 
 **نتیجه بخش 68: MEDICATION TIMELINE FIX VERIFIED BY EXACT-HEAD CI/UI/ANDROID / ALL THREE WORKFLOWS SUCCESS / FORM REDESIGN STILL OPEN / PHYSICAL-DEVICE + NOTIFICATION + BACKUP/RESTORE + 7-DAY OWNER ACCEPTANCE OPEN / PR #339 OPEN-DRAFT-UNMERGED / NO MERGE OR PUBLIC RELEASE.**
+
+
+## 69. رفع ریشه‌ای Duplicate Widget Key و تأیید اجرای سه‌گانه — 2026-12-15
+
+### مبنای دقیق
+- Repository: `mobinpda-lab/YadNegar`
+- Branch: `canonical-development`
+- Code SHA: `8c8ae6dd7955de443c52fabb583ba616158ea680`
+- PR #339 → `main`: OPEN / DRAFT / UNMERGED.
+
+### ریشه‌یابی و اصلاح
+- در موج یکپارچه‌سازی فرم‌های Full، CI و UI Evidence روی commit قبلی `06886b6145546c1d0f61a6f124a6846a32217d04` شکست‌هایی از نوع duplicate Widget key گزارش کردند.
+- علت مشترک در `lib/features/timeline/presentation/timeline_editor_fields.dart` پیدا شد: key متعلق به Widget بیرونی، دوباره به فرزند داخلی منتقل می‌شد؛ در نتیجه دو Widget با یک key در یک محدوده ساخته می‌شدند.
+- در commit `8c8ae6dd7955de443c52fabb583ba616158ea680` انتقال key به فرزند داخلی حذف شد و key اصلی روی Widget بیرونی باقی ماند. این اصلاح ساختاری است؛ تست‌ها و assertionها حذف یا ضعیف نشده‌اند.
+
+### شواهد روی SHA واحد
+- CI #49483555922: SUCCESS — هر دو مسیر Full و Simple.
+- UI Evidence #49483555925: SUCCESS — screenshots.
+- Android Build #49483555972: SUCCESS — تمام شش job شامل `android-build`, `simple-apk`, `android-smoke-recovery`, `release-readiness`, `release-draft` و `release-approval`.
+- هر سه workflow روی همین SHA تکمیل شده‌اند؛ اجرای فعالی از این مجموعه باقی نمانده است.
+
+### گیت‌های باقی‌مانده
+- تأیید روی گوشی واقعی و بررسی UX مالک هنوز انجام‌نشده/ثبت‌نشده است.
+- صحت اعلان واقعی، backup/restore عملی و پذیرش نهایی محصول همچنان نیازمند شواهد مستقل‌اند.
+- سبز بودن CI/UI/Android معادل پذیرش نهایی یا اجازه انتشار عمومی نیست.
+- PR #339 باز، Draft و ادغام‌نشده باقی می‌ماند؛ Release = NO-GO تا بسته‌شدن معیارهای پذیرش.
+
+### قواعد ادامه
+- تغییر بعدی فقط با بازتولید خطا و اثبات علت انجام شود؛ از ساخت فرم/مدل/مخزن موازی خودداری شود.
+- قبل از هر commit تازه، اجرای فعال بررسی شود؛ هیچ workflow فعالی لغو نشود.
+- این بخش فقط Checkpoint را به‌روز می‌کند و ادعای انجام پذیرش فیزیکی ندارد.
+
+**نتیجه بخش 69: DUPLICATE KEY ROOT CAUSE FIXED / CI PASS / UI EVIDENCE PASS / ANDROID BUILD+SMOKE+READINESS PASS / PHYSICAL DEVICE & OWNER ACCEPTANCE PENDING / PR #339 OPEN-DRAFT-UNMERGED / RELEASE NO-GO.**

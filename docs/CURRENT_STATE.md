@@ -2170,3 +2170,14 @@ Use the verified Full APK for the owner's physical-device acceptance; use Simple
 - Per #1448, debug APK is acceptable for private personal beta; production signing, tag and GitHub Release are deferred and are not beta-exit prerequisites.
 - PR #339 remains OPEN / DRAFT / UNMERGED. No merge or public release. The owner's broad authorization does not waive data-integrity, test, physical-device or acceptance gates.
 - Detailed current status and anti-duplication rules are in section 68 of `docs/YADNEGAR_COMPLETION_CHECKPOINT.md`.
+
+
+## Continuation checkpoint — 2026-12-15 — editor widget-key root fix validated
+
+- Canonical branch: `canonical-development`; code HEAD at validation: `8c8ae6dd7955de443c52fabb583ba616158ea680`.
+- PR #339 → `main`: OPEN / DRAFT / UNMERGED. No merge, tag, GitHub Release or public publication.
+- The shared editor/form integration was previously recorded at `06886b6145546c1d0f61a6f124a6846a32217d04`. Its CI/UI runs exposed duplicate Widget-key failures.
+- Root cause was a parent key being forwarded again to an internal child in `lib/features/timeline/presentation/timeline_editor_fields.dart`. Fix commit `8c8ae6dd7955de443c52fabb583ba616158ea680` removes only the duplicate child key forwarding; the outer widget identity is retained. Tests/assertions were not weakened.
+- Exact-SHA validation on `8c8ae6dd7955de443c52fabb583ba616158ea680`: CI #49483555922 SUCCESS (Full and Simple); UI Evidence #49483555925 SUCCESS; Android Build #49483555972 SUCCESS. Android jobs verified: android-build, simple-apk, android-smoke-recovery, release-readiness, release-draft and release-approval.
+- These are automated CI/UI/emulator and build-evidence results. Physical-device acceptance, real notification behavior, backup/restore owner acceptance and final UX review remain pending; release remains NO-GO until required acceptance gates close.
+- No active workflow from this exact-SHA validation set remains. Do not cancel any later active runs. Keep PR #339 open/draft/unmerged until acceptance requirements are satisfied.
