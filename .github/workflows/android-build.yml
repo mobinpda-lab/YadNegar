@@ -93,7 +93,10 @@ jobs:
           test -s "$release_apk"
           aapt=$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n1)
           test -x "$aapt"
+          "$aapt" dump badging "$debug_apk" | grep -F "package: name='com.mobinpda.lab.yadnegar.simple'"
           "$aapt" dump badging "$release_apk" | grep -F "package: name='com.mobinpda.lab.yadnegar.simple'"
+          "$aapt" dump badging "$debug_apk" | grep -F "application-label:'یادنگار نسخه ساده'"
+          "$aapt" dump badging "$release_apk" | grep -F "application-label:'یادنگار نسخه ساده'"
           mkdir -p build/simple-candidate
           sha256sum "$debug_apk" "$release_apk" > build/simple-candidate/SHA256SUMS.txt
           version=$(awk '$1 == "version:" {print $2; exit}' pubspec.yaml)
@@ -160,10 +163,20 @@ jobs:
       - name: Build Simple-app debug APK
         run: flutter build apk --flavor simple --target lib/simple_main.dart --debug
 
-      - name: Verify both debug APK artifacts
+      - name: Verify both debug APK artifacts and Persian launcher labels
+        shell: bash
         run: |
-          test -s build/app/outputs/flutter-apk/app-full-debug.apk
-          test -s build/app/outputs/flutter-apk/app-simple-debug.apk
+          set -euo pipefail
+          full_debug="build/app/outputs/flutter-apk/app-full-debug.apk"
+          simple_debug="build/app/outputs/flutter-apk/app-simple-debug.apk"
+          test -s "$full_debug"
+          test -s "$simple_debug"
+          aapt=$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n1)
+          test -x "$aapt"
+          "$aapt" dump badging "$full_debug" | grep -F "package: name='com.mobinpda.lab.yadnegar'"
+          "$aapt" dump badging "$simple_debug" | grep -F "package: name='com.mobinpda.lab.yadnegar.simple'"
+          "$aapt" dump badging "$full_debug" | grep -F "application-label:'یادنگار'"
+          "$aapt" dump badging "$simple_debug" | grep -F "application-label:'یادنگار نسخه ساده'"
 
       - name: Upload both debug APKs
         uses: actions/upload-artifact@v4
@@ -199,6 +212,8 @@ jobs:
           test -x "$aapt"
           "$aapt" dump badging "$full_apk" | grep -F "package: name='$full_application_id'"
           "$aapt" dump badging "$simple_apk" | grep -F "package: name='$simple_application_id'"
+          "$aapt" dump badging "$full_apk" | grep -F "application-label:'یادنگار'"
+          "$aapt" dump badging "$simple_apk" | grep -F "application-label:'یادنگار نسخه ساده'"
 
           full_sha=$(sha256sum "$full_apk" | awk '{print $1}')
           simple_sha=$(sha256sum "$simple_apk" | awk '{print $1}')
