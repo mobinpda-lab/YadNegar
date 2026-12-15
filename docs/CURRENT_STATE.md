@@ -2157,3 +2157,16 @@ Use the verified Full APK for the owner's physical-device acceptance; use Simple
 - Android Build #49404665244 attempt 2: Full/Simple APK builds and emulator side-by-side/recovery smoke passed. The dependent `release-readiness` job was still queued at checkpoint time, so the workflow is not yet fully complete.
 - The previous Android attempt was cancelled by GitHub; it was retried without changing the source SHA. No active test was cancelled by this continuation.
 - The Microsoft To Do-inspired shared form-layout redesign (paired date/time controls and consistently grouped reminder/scheduled-time sections) remains pending. Physical-device acceptance and beta exit remain open; PR #339 stays OPEN/DRAFT/UNMERGED/hold.
+
+
+## Live continuation checkpoint — 2026-12-15 — reconciled after section 68
+
+- Current canonical route: `mobinpda-lab/YadNegar` / `canonical-development` / PR #339 → `main`.
+- PR head before this state-document sync: `bdca4ad517ee03f70b4a05f3d0f2dcf96aed05e1`.
+- Current source/test SHA: `6ca5404cd82c4ef0af3dd5ddbfb34b6d37eb3524`. Git compare confirms that the two commits after this source SHA changed documentation only; no product source or tests changed.
+- Latest exact-PR-head validation on the unchanged source/test content: CI #49409246049 SUCCESS (Full and Simple), UI Evidence #49409246107 SUCCESS, Android Build #49409246008 SUCCESS (all six jobs, including APK verification, emulator install/recovery and readiness evidence). All completed; no active runs from this set.
+- Medication timeline D-052 implementation is present and validated by the above exact-head workflows. Every consumption appears as an independently editable chronological event, backed by existing TimelineItem / MedicationConsumptionRecord. No parallel data layer and no Simple source change.
+- **Still pending:** D-052 shared form redesign; remaining physical-device acceptance and UX feedback in #1401; real notification/restart, backup/restore, owner review and seven-day personal-use acceptance in #1448.
+- Per #1448, debug APK is acceptable for private personal beta; production signing, tag and GitHub Release are deferred and are not beta-exit prerequisites.
+- PR #339 remains OPEN / DRAFT / UNMERGED. No merge or public release. The owner's broad authorization does not waive data-integrity, test, physical-device or acceptance gates.
+- Detailed current status and anti-duplication rules are in section 68 of `docs/YADNEGAR_COMPLETION_CHECKPOINT.md`.
