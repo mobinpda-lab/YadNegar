@@ -2571,3 +2571,12 @@ The active PR validation runs still report candidate source/test SHA `a233738667
 - Approved P1–P4 priority work in Issue #1457 remains approved but implementation is not yet verified. It must be audited against the canonical model, JSON persistence, backup/restore, filters and existing semantic theme tokens before implementation. Full-only scope and Simple isolation remain mandatory.
 
 **Checkpoint result:** code review found no additional source defect in the inspected shared reminder change. UI Evidence is green; CI and Android remain active without reported failure. The safe next action is to preserve and re-read these exact-head executions, not cancel or duplicate them.
+
+
+## Checkpoint 88 addendum — 2026-12-16 — CI failure root cause identified
+
+- After the earlier status read, CI #49651107475 completed with FAILURE on source/test SHA `a233738667f6af62df5a15dd2cef2ddaff6f9b74`. Simple quality passed; Full `quality` failed at `flutter analyze`.
+- The complete job log identifies exactly one analyzer issue: `lib/features/timeline/presentation/timeline_editor_fields.dart:200:9` — `use_key_in_widget_constructors` (public widget constructor lacks a named `key` parameter). Dependency resolution and OSV scan completed; the analyzer error is not an OSV vulnerability finding.
+- Root cause is the `TimelineReminderFieldGroup` constructor change: it requires `sectionKey` but removed the conventional `super.key`. Corrective source change is clear: restore optional `super.key` while retaining required `sectionKey`, then rerun analyzer and relevant tests. Do not remove or weaken the lint.
+- Android Build #49651107543 remains IN PROGRESS on the same SHA, with both Full and Simple APK jobs still at debug build. Do not cancel it. Per the checkpoint's concurrency guard, defer the corrective source commit until this run naturally completes; then fix the lint and validate the new exact SHA.
+- No source code was changed in this addendum. CI failure is preserved as historical evidence.
