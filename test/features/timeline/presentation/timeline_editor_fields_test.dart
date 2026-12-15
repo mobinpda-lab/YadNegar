@@ -63,5 +63,46 @@ void main() {
       expect(clears, 1);
       expect(tester.takeException(), isNull);
     });
+
+  testWidgets('date/time editor aligns fields side by side when width permits', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(600, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(12),
+              child: TimelineDateTimeFieldGroup(
+                title: 'زمان پیگیری',
+                icon: Icons.event_outlined,
+                dateKey: const Key('wide-date-field'),
+                timeKey: const Key('wide-time-field'),
+                dateLabel: 'تاریخ',
+                dateValue: '۱۴۰۵/۰۹/۲۴',
+                timeLabel: 'ساعت',
+                timeValue: '۱۲:۳۰',
+                onPickDate: () {},
+                onPickTime: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final dateRect = tester.getRect(find.byKey(const Key('wide-date-field')));
+    final timeRect = tester.getRect(find.byKey(const Key('wide-time-field')));
+    expect(dateRect.top, timeRect.top);
+    expect(dateRect.height, timeRect.height);
+    expect(tester.takeException(), isNull);
+  });
   }
 }

@@ -128,43 +128,65 @@ class TimelineDateTimeFieldGroup extends StatelessWidget {
     return TimelineEditorSection(
       title: title,
       icon: icon,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (summary != null) ...[
-            Text(summary!, key: summaryKey),
-            const SizedBox(height: 10),
-          ],
-          _field(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final dateField = _field(
             context,
             key: dateKey,
             icon: Icons.calendar_month_outlined,
             label: dateLabel,
             value: dateValue,
             onPressed: onPickDate,
-          ),
-          const SizedBox(height: 8),
-          _field(
+          );
+          final timeField = _field(
             context,
             key: timeKey,
             icon: Icons.schedule_outlined,
             label: timeLabel,
             value: timeValue,
             onPressed: onPickTime,
-          ),
-          if (clearKey != null && onClear != null) ...[
-            const SizedBox(height: 4),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                key: clearKey,
-                onPressed: onClear,
-                icon: const Icon(Icons.close),
-                label: Text(clearLabel),
-              ),
-            ),
-          ],
-        ],
+          );
+          final fields = constraints.maxWidth >= 340
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: dateField),
+                    const SizedBox(width: 8),
+                    Expanded(child: timeField),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    dateField,
+                    const SizedBox(height: 8),
+                    timeField,
+                  ],
+                );
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (summary != null) ...[
+                Text(summary!, key: summaryKey),
+                const SizedBox(height: 10),
+              ],
+              fields,
+              if (clearKey != null && onClear != null) ...[
+                const SizedBox(height: 4),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    key: clearKey,
+                    onPressed: onClear,
+                    icon: const Icon(Icons.close),
+                    label: Text(clearLabel),
+                  ),
+                ),
+              ],
+            ],
+          );
+        },
       ),
     );
   }
