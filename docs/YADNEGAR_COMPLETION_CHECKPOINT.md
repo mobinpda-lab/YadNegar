@@ -2843,3 +2843,17 @@ HEAD فعلی شاخه `canonical-development` برابر `db10271081210ec3c2eba
 - این بخش فقط Checkpoint را به‌روز می‌کند و ادعای انجام پذیرش فیزیکی ندارد.
 
 **نتیجه بخش 69: DUPLICATE KEY ROOT CAUSE FIXED / CI PASS / UI EVIDENCE PASS / ANDROID BUILD+SMOKE+READINESS PASS / PHYSICAL DEVICE & OWNER ACCEPTANCE PENDING / PR #339 OPEN-DRAFT-UNMERGED / RELEASE NO-GO.**
+
+## Live continuation checkpoint — 2026-12-15 — exact current PR-head validation
+
+- Repository: mobinpda-lab/YadNegar; canonical branch: canonical-development; official integration PR: #339 → main.
+- Current branch/PR HEAD at reconciliation: 7d42d7102fd18f404695dc2e7ea57e572f6320ea. This HEAD is documentation-only after validated code SHA 8c8ae6dd7955de443c52fabb583ba616158ea680; no product source/test changes were introduced by this checkpoint sync.
+- Exact current PR-head workflow results: CI #49486938378 SUCCESS (Full and Simple quality jobs); UI Evidence #49486938348 SUCCESS; Android Build #49486938361 SUCCESS (Full/Simple APK build, artifact verification, emulator side-by-side install/recovery, readiness, release-draft and approval/rollback evidence). All jobs completed successfully.
+- The preceding source SHA 8c8ae6dd7955de443c52fabb583ba616158ea680 contains the shared Full editor/form refactor from 06886b6145546c1d0f61a6f124a6846a32217d04 plus the root fix for duplicate Widget key forwarding. The fix retains the outer widget key and removes only duplicate forwarding to the internal child; assertions were not weakened. Dedicated tests are in test/features/timeline/presentation/timeline_editor_fields_test.dart.
+- The form refactor consolidates the Full follow-up and tracked-subject edit screens on shared timeline editor fields and grouped date/time/reminder controls. This work is now validated by exact-head CI/UI/Android; do not recreate parallel forms or duplicate controls.
+- Live Actions inventory (latest 100 runs for canonical-development): no queued, in-progress, waiting, requested or pending runs. No active workflow was cancelled by this continuation.
+- PR #339 remains OPEN / DRAFT / UNMERGED with label orchestrator:hold; base main. Do not merge, tag, create a GitHub Release or publish publicly while required physical-device and owner acceptance gates remain open.
+- Issue #1401 and Issue #1448 remain OPEN. Outstanding evidence includes physical-device Full acceptance (CRUD, cascade deletion/data integrity, medication planned-vs-actual and append-only history), real notification schedule/cancel/restart, safe backup/restore on test data, owner UX/RTL/accessibility review, and at least seven days of personal/pilot use. Production signing is deferred and is not a private-beta exit prerequisite under D-051 / #1448.
+- No product source change was needed at this checkpoint because the exact current source candidate passed all three automated workflows. Next work must target only a reproduced physical-device/acceptance defect or a clearly identified remaining gate; preserve Full/Simple isolation and the single Timeline source of truth.
+
+**Result: CURRENT PR HEAD AUTOMATED GATES ALL PASS / NO ACTIVE WORKFLOWS / SHARED FORM REFACTOR AND DUPLICATE-KEY FIX VALIDATED / PHYSICAL-DEVICE + OWNER BETA EXIT GATES OPEN / PR #339 HOLD / NO MERGE OR PUBLIC RELEASE.**

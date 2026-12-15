@@ -2181,3 +2181,15 @@ Use the verified Full APK for the owner's physical-device acceptance; use Simple
 - Exact-SHA validation on `8c8ae6dd7955de443c52fabb583ba616158ea680`: CI #49483555922 SUCCESS (Full and Simple); UI Evidence #49483555925 SUCCESS; Android Build #49483555972 SUCCESS. Android jobs verified: android-build, simple-apk, android-smoke-recovery, release-readiness, release-draft and release-approval.
 - These are automated CI/UI/emulator and build-evidence results. Physical-device acceptance, real notification behavior, backup/restore owner acceptance and final UX review remain pending; release remains NO-GO until required acceptance gates close.
 - No active workflow from this exact-SHA validation set remains. Do not cancel any later active runs. Keep PR #339 open/draft/unmerged until acceptance requirements are satisfied.
+
+## Continuation — 2026-12-15 — current PR-head workflows reconciled
+
+- Live canonical branch and PR #339 HEAD: 7d42d7102fd18f404695dc2e7ea57e572f6320ea (documentation-only after code SHA 8c8ae6dd7955de443c52fabb583ba616158ea680).
+- Exact PR-head CI #49486938378, UI Evidence #49486938348 and Android Build #49486938361 all completed SUCCESS. CI Full/Simple jobs, UI screenshot job, and all Android jobs (Full/Simple APK, artifact verification, emulator install/recovery, readiness and release evidence) passed.
+- Latest 100-run Actions inventory: zero active/queued runs. No active test was cancelled.
+- Shared Full form refactor (06886b6145546c1d0f61a6f124a6846a32217d04) and duplicate Widget-key root fix (8c8ae6dd7955de443c52fabb583ba616158ea680) are included in the tested source history. Dedicated shared-field tests exist. Do not recreate a parallel editor/form.
+- Remaining gates: physical-device acceptance, real notification/restart, safe backup/restore, owner UX/RTL/accessibility review and seven-day personal-use evidence in Issues #1401/#1448.
+- PR #339 remains OPEN / DRAFT / UNMERGED with orchestrator:hold; no merge, tag, GitHub Release or public release. Production signing remains deferred and is not required for private beta exit.
+- No source change was justified by the current automated results. Next change only for a reproduced defect or a specific open acceptance gate.
+
+**Status: AUTOMATED GATES PASS ON CURRENT PR HEAD / PHYSICAL DEVICE AND OWNER ACCEPTANCE OPEN / RELEASE NO-GO.**

@@ -500,3 +500,13 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 2. Fetch exact-head CI, UI Evidence and Android Build; if absent, investigate workflow trigger/permissions without adding speculative commits.
 3. Fix any new failing assertion at its root and validate all three workflows on the final same SHA.
 4. Continue remaining acceptance only through the canonical branch and PR #339; update this handoff and CURRENT_STATE with exact evidence.
+
+## Live handoff — 2026-12-15 — current PR-head reconciliation
+
+- Canonical branch HEAD / PR #339 head: 7d42d7102fd18f404695dc2e7ea57e572f6320ea; validated source/test SHA immediately before documentation-only commits: 8c8ae6dd7955de443c52fabb583ba616158ea680.
+- Exact current PR-head runs: CI #49486938378 SUCCESS (Full + Simple), UI Evidence #49486938348 SUCCESS, Android Build #49486938361 SUCCESS (all jobs, including emulator side-by-side install/recovery and readiness evidence).
+- No active Actions runs were found in the latest 100 branch runs. Do not cancel or duplicate tests.
+- Full shared form/editor refactor commit: 06886b6145546c1d0f61a6f124a6846a32217d04; duplicate Widget-key root fix: 8c8ae6dd7955de443c52fabb583ba616158ea680. Both are validated by the current exact-head workflow set. Do not recreate forms or key infrastructure.
+- PR #339 remains OPEN / DRAFT / UNMERGED with orchestrator:hold. Issues #1401 and #1448 remain OPEN for physical-device acceptance, real notifications/restart, safe backup/restore, owner UX/accessibility review and seven-day personal-use evidence.
+- No source changes are warranted from the green automated runs alone. Continue by closing evidence-based acceptance gates and fixing only reproduced defects. Preserve the single Timeline source of truth, Full/Simple isolation and all medication history/time semantics.
+- No merge, tag, GitHub Release or public release. Production signing remains deferred for personal beta.
