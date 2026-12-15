@@ -3435,3 +3435,33 @@ All IDs below target candidate SHA `a233738667f6af62df5a15dd2cef2ddaff6f9b74` th
 - Keep Full and Simple identities/data/scope separate. No parallel reminder store, scheduler, TimelineItem type or data model was introduced by this work.
 
 **Checkpoint status:** source correction committed; exact-head UI passed; exact-head CI and Android still running at checkpoint time. No claim of full validation until both finish successfully on this SHA.
+
+
+## Checkpoint 88 — 2026-12-16 — continuation audit; preserve active exact-head workflows
+
+**Repository:** `mobinpda-lab/YadNegar`  
+**Canonical branch:** `canonical-development`  
+**Official PR:** #339 → `main`  
+**Current branch / PR HEAD:** `e18d1871e294b507385e8817eb27af851401ad1e` (documentation-only checkpoint commit)  
+**Application source/test SHA under validation:** `a233738667f6af62df5a15dd2cef2ddaff6f9b74`
+
+### 1. Re-audit findings
+- Re-read the shared editor widget, both Full editor call sites and its widget test. The `sectionKey` fix is consistently wired: both callers pass a dedicated key; the reusable widget applies it to the nested `TimelineEditorSection`; the test asserts that section key exists and exercises display, pick, clear and recurrence controls.
+- The extra class-closing brace before `TimelineReminderFieldGroup` is the normal closure of the preceding widget class; no structural syntax defect was identified in the inspected range.
+- The Full and Simple launcher identity configuration remains separate. Full: `com.mobinpda.lab.yadnegar` / `یادنگار`; Simple: `com.mobinpda.lab.yadnegar.simple` / `یادنگار نسخه ساده`. Workflow source contains explicit label and application-ID assertions for both Debug APKs and Release candidates. Current candidate APK output is still not verified until Android workflow completion.
+- No additional application source changes were made in this continuation. No parallel reminder store, scheduler, model or duplicate editor was introduced.
+
+### 2. Exact-head workflow state at latest re-read
+The active PR validation runs still report candidate source/test SHA `a233738667f6af62df5a15dd2cef2ddaff6f9b74`:
+- UI Evidence #49651107520: COMPLETED / SUCCESS.
+- CI #49651107475, attempt 3: IN PROGRESS; `simple-quality` SUCCESS; Full `quality` job remained in post-test evidence upload / cleanup, with no failure conclusion reported.
+- Android Build #49651107543, attempt 1: IN PROGRESS; Full and Simple jobs remained at their debug APK build step, with no failure conclusion reported.
+- GitHub's run status and job status were re-read. The job-log download endpoint returned BlobNotFound, so no log-based root cause can honestly be asserted. These runs are treated as active, not failed or abandoned.
+- No workflow was cancelled, no rerun was initiated, and no source commit was pushed while these runs were active. Preserve `cancel-in-progress: false`; do not supersede these executions. Re-check their natural completion before scheduling any new source validation.
+
+### 3. Governance
+- PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`. No merge, tag, release or publication.
+- Remaining product and release gates are unchanged: real-device notifications/cancel/restart; practical encrypted backup/restore and data-preservation proof; owner UX/accessibility and personal-beta acceptance; Issue #19 required-check governance; DEF-014 branch provenance audit; production signing for public release.
+- Approved P1–P4 priority work in Issue #1457 remains approved but implementation is not yet verified. It must be audited against the canonical model, JSON persistence, backup/restore, filters and existing semantic theme tokens before implementation. Full-only scope and Simple isolation remain mandatory.
+
+**Checkpoint result:** code review found no additional source defect in the inspected shared reminder change. UI Evidence is green; CI and Android remain active without reported failure. The safe next action is to preserve and re-read these exact-head executions, not cancel or duplicate them.
