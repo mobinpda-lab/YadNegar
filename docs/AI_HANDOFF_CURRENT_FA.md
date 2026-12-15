@@ -628,3 +628,15 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - Jobs `android-build` and `simple-apk` are active, last observed at Debug APK build. Do not claim Android pass until the full workflow and smoke/recovery jobs complete.
 - CI has 427 passing tests and UI Evidence passes on b26. PR #339 remains on hold; no merge or release.
 - When run `49608554692` completes, record exact conclusion and artifacts in the Checkpoint before any further release decision.
+
+## Live handoff — 2026-12-15 — exact-head D-053 validation complete
+
+- Continue from `canonical-development`; latest validated PR head before this documentation commit: `aa306582daccea0e8d90a8e62eb484b89b268d8b`. Code implementation SHA remains `b26ce025bbda43005bb04b239343f132ebebcecd`; only docs changed between them.
+- Exact-head CI `49611544820`: SUCCESS, Analyze clean, 427 Full tests pass, Simple quality pass. UI Evidence `49611544846`: SUCCESS. Android `49611544841`: SUCCESS, all six jobs pass, eight artifacts available at audit time.
+- Smoke/recovery evidence confirms startup, full recovery, storage marker preserved, staging cleanup, Simple install/launch and data isolation.
+- Keep production release blocked: release candidates are debug-key-signed. Issue #185 requires owner-provisioned GitHub secrets `YADNEGAR_KEYSTORE_B64`, `YADNEGAR_STORE_PASSWORD`, `YADNEGAR_KEY_ALIAS`, `YADNEGAR_KEY_PASSWORD`; never request or paste their values into chat.
+- Issue #1460 comment `7745486840` records D-053 implementation/evidence; keep issue open until physical-device, actual notification after restart, practical backup/restore and owner UX/accessibility gates are accepted.
+- PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`. Do not merge or publish while these gates remain open, even though GitHub reports mergeable state clean.
+- Android concurrency uses `cancel-in-progress: false`; a superseded pending run had no jobs, while active runs were allowed to finish. Do not cancel any future in-progress Actions.
+- After this docs commit, re-check Actions because PR-wide changed paths may start another validation set. Let any active run complete and update the checkpoint with its exact IDs/results.
+- Continue phrase: «ادامه یادنگار کامل»

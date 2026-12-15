@@ -3122,3 +3122,49 @@ HEAD فعلی شاخه `canonical-development` برابر `db10271081210ec3c2eba
 - پس از پایان run `49608554692`، Checkpoint را با نتیجه و Artifactهای دقیق آن تکمیل کن. تا آن زمان هیچ merge، tag یا انتشار انجام نشود.
 
 **وضعیت فعلی: D-053 IMPLEMENTED / CI PASS / UI PASS / ANDROID EXACT-HEAD IN PROGRESS / RELEASE NO-GO.**
+
+## 79. تکمیل اعتبارسنجی یکپارچه روی HEAD فعلی PR — 2026-12-15
+
+### وضعیت دقیق کد و شاخه
+- شاخه canonical: `canonical-development`
+- HEAD کد D-053: `b26ce025bbda43005bb04b239343f132ebebcecd`
+- HEAD فعلی PR پیش از این Checkpoint: `aa306582daccea0e8d90a8e62eb484b89b268d8b`
+- مقایسه b26 تا aa306 دقیقاً دو commit مستنداتی و فقط سه فایل زیر را نشان داد؛ هیچ فایل سورس یا تست تغییر نکرد:
+  - `docs/AI_HANDOFF_CURRENT_FA.md`
+  - `docs/CURRENT_STATE.md`
+  - `docs/YADNEGAR_COMPLETION_CHECKPOINT.md`
+
+### سه Workflow روی یک HEAD واحد
+همه سه Workflow روی SHA دقیق `aa306582daccea0e8d90a8e62eb484b89b268d8b` تکمیل و موفق شدند:
+- CI run `49611544820`: COMPLETED / SUCCESS؛ Flutter Analyze: `No issues found`؛ Full tests: ۴۲۷ موفق؛ Simple quality هم موفق.
+- UI Evidence run `49611544846`: COMPLETED / SUCCESS.
+- Android Build run `49611544841`: COMPLETED / SUCCESS؛ هر شش Job موفق:
+  1. `android-build`
+  2. `simple-apk`
+  3. `android-smoke-recovery`
+  4. `release-readiness`
+  5. `release-draft`
+  6. `release-approval`
+- هشت Artifact برای Android run ثبت شد: debug APKها، Simple candidate، release candidateهای هر دو flavor، smoke result، smoke/recovery evidence، readiness، release draft و approval/rollback evidence. در زمان ممیزی منقضی نشده بودند.
+- شواهد smoke دقیقاً این موارد را PASS ثبت کردند: startup، recovery، حفظ storage marker، staging cleanup، نصب Simple، اجرای Simple و data isolation.
+- در log شبیه‌ساز پیام‌های SwiftShader و دو خطای ColorBuffer پس از ثبت همه assertionهای موفق و هنگام خاموش‌شدن Emulator دیده شد؛ Job با SUCCESS بسته شد و smoke manifest تمام assertionها را PASS دارد. این پیام‌ها به‌عنوان شکست محصول گزارش نمی‌شوند، اما در شواهد خام باقی می‌مانند.
+
+### تأیید مستقل اجرای کد
+- Android run قبلی `49608554692` نیز روی SHA کد `b26ce025` با هر شش Job موفق تکمیل شده بود.
+- اجرای دقیق HEAD فعلی `aa306` همان موفقیت را تکرار کرد؛ چون اختلاف b26 تا aa306 صرفاً مستنداتی است، هیچ تغییر سورس/تست میان دو اجرا وارد نشده است.
+- اجرای CI/UI/Android روی HEAD فعلی در آخرین inventory بررسی‌شده هیچ run فعال یا queued باقی نگذاشت.
+
+### کنترل عدم توقف آزمایش‌ها
+- workflow مربوط به Android دارای concurrency group و `cancel-in-progress: false` است.
+- اجرای `49611275949` با وضعیت PENDING/queued پیش از شروع هر Job، با ورود اجرای جدیدتر در همان گروه کنار گذاشته شد؛ فهرست Jobs آن خالی است. اجرای فعال `49608554692` لغو نشد و به SUCCESS رسید. هیچ اجرای در حال اجرا توسط این ادامه لغو نشده است.
+- پس از پایان تمام Workflowهای HEAD فعلی، این Checkpoint ثبت می‌شود؛ هر Workflow جدید ناشی از commit مستنداتی نیز باید تا پایان طبیعی اجرا شود.
+
+### وضعیت Issueها، انتشار و گیت‌های باقی‌مانده
+- Issue #1460 با comment `7745486840` به‌روزرسانی شد: D-053 IMPLEMENTED و شواهد exact-head ثبت شدند؛ Issue تا پذیرش دستگاه واقعی و مالک OPEN می‌ماند.
+- Issue #185 برای امضای تولیدی همچنان OPEN و Human Escalation است. workflow امضای تولیدی چهار Secret لازم را می‌خواند: `YADNEGAR_KEYSTORE_B64`، `YADNEGAR_STORE_PASSWORD`، `YADNEGAR_KEY_ALIAS`، `YADNEGAR_KEY_PASSWORD`. هیچ Secret یا keystore در چت/مخزن درخواست یا ثبت نشده است؛ مالک باید آن‌ها را فقط در GitHub Secrets یا محیط امن تأییدشده provision کند.
+- خروجی Readiness و Approval صریحاً `production_signing=blocked`، `approval_state=blocked-production-signing` و `release_status=candidate-ready-production-release-blocked` را گزارش می‌کنند. موفقیت Job مربوط به approval فقط تولید evidence مسدودشده را نشان می‌دهد، نه تأیید انتشار.
+- PR #339: OPEN / DRAFT / UNMERGED / `orchestrator:hold`. mergeability در بررسی آخر clean بود، اما این موضوع گیت‌های محصول و امضا را برطرف نمی‌کند.
+- هیچ merge، tag، GitHub Release یا انتشار عمومی انجام نشد.
+- گیت‌های باز: پذیرش روی گوشی واقعی، اعلان واقعی پس از restart، Backup/Restore عملی روی دستگاه، تأیید نهایی UX/accessibility مالک، و provision امن کلید امضای تولیدی.
+
+**نتیجه بخش 79: D-053 IMPLEMENTED / CI 427 PASS + UI PASS + ANDROID ALL 6 JOBS PASS ON aa306 / 8 ARTIFACTS / NO ACTIVE WORKFLOW CANCELLED / PRODUCTION SIGNING BLOCKED / PR #339 HOLD / NO MERGE OR RELEASE.**

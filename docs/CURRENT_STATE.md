@@ -2287,3 +2287,16 @@ Use the verified Full APK for the owner's physical-device acceptance; use Simple
 - Jobs `android-build` and `simple-apk` are running; last observed step on both was Debug APK build. No final Android/recovery/readiness result is claimed yet.
 - Do not cancel or supersede this active run. CI (427 tests, zero failures) and UI Evidence are already successful on the same code SHA.
 - PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`; no merge, tag or release.
+
+## Live state — 2026-12-15 — exact-head validation complete
+
+- Current PR head before this documentation update: `aa306582daccea0e8d90a8e62eb484b89b268d8b`. The diff from code SHA `b26ce025bbda43005bb04b239343f132ebebcecd` contains only two documentation commits and three documentation files; no source or tests changed.
+- CI run `49611544820`: SUCCESS; Flutter Analyze clean; 427 Full tests passed; Simple quality passed.
+- UI Evidence run `49611544846`: SUCCESS.
+- Android Build run `49611544841`: SUCCESS; all six jobs passed, including side-by-side install/recovery, readiness, release draft, and approval evidence. Eight non-expired artifacts were present at audit time.
+- Smoke assertions passed: startup, recovery, storage marker preservation, staging cleanup, Simple install/launch, and data isolation. Emulator emitted SwiftShader/ColorBuffer shutdown noise after assertions; the smoke job itself completed successfully.
+- Release readiness is explicitly blocked for production signing: candidates are release-mode but debug-key-signed. Issue #185 remains open; four GitHub signing secrets must be provisioned securely by the repository owner. No signing credentials belong in chat or repository.
+- Issue #1460 updated with implementation and exact-head evidence (comment `7745486840`), remains open for physical-device/real-notification/owner acceptance.
+- PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`. No merge, tag or public release.
+- Android workflow has `cancel-in-progress: false`; one older pending run was superseded before any job started; no in-progress run was cancelled. No active/queued runs remained in the last inventory before this docs update.
+- Remaining gates: real physical-device acceptance, notification after restart, practical device backup/restore, owner UX/accessibility sign-off, and secure production signing.
