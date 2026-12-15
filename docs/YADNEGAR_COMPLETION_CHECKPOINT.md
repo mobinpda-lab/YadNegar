@@ -3168,3 +3168,65 @@ HEAD فعلی شاخه `canonical-development` برابر `db10271081210ec3c2eba
 - گیت‌های باز: پذیرش روی گوشی واقعی، اعلان واقعی پس از restart، Backup/Restore عملی روی دستگاه، تأیید نهایی UX/accessibility مالک، و provision امن کلید امضای تولیدی.
 
 **نتیجه بخش 79: D-053 IMPLEMENTED / CI 427 PASS + UI PASS + ANDROID ALL 6 JOBS PASS ON aa306 / 8 ARTIFACTS / NO ACTIVE WORKFLOW CANCELLED / PRODUCTION SIGNING BLOCKED / PR #339 HOLD / NO MERGE OR RELEASE.**
+
+
+## 80. تکمیل D-053 و اعتبارسنجی دقیق HEAD — 2026-12-15
+
+### وضعیت مخزن و نسخه
+- مخزن: `mobinpda-lab/YadNegar`
+- شاخه canonical: `canonical-development`
+- PR رسمی: #339 → `main`
+- HEAD دقیق پیش از ثبت این بخش: `40fef89c8bb34882a70e5ed05ff6948382c8c0cc`
+- کد D-053 در `b26ce025bbda43005bb04b239343f132ebebcecd` پیاده‌سازی شده؛ مقایسه b26 تا HEAD فعلی دقیقاً سه Commit و فقط سه فایل مستنداتی را نشان می‌دهد: `docs/AI_HANDOFF_CURRENT_FA.md`، `docs/CURRENT_STATE.md` و همین Checkpoint. هیچ تغییر سورس/تست در این فاصله وارد نشده است.
+- Main همچنان روی `bc97f20525d56dfadd5bb17914b728c11d3fdc30` است و تغییر نکرده است.
+
+### اعتبارسنجی سه‌گانه روی یک SHA واحد
+هر سه Workflow روی SHA دقیق `40fef89c8bb34882a70e5ed05ff6948382c8c0cc` تکمیل شدند:
+- CI run `49616718983`: SUCCESS؛ Flutter Analyze بدون خطا؛ **۴۲۷ تست موفق**؛ Simple quality نیز موفق؛ dependency/security scan موفق و فایل OSV بدون یافته ثبت‌شده.
+- UI Evidence run `49616719219`: SUCCESS؛ Job تصاویر تکمیل شد؛ Artifact `16917035683` با حجم 822,315 بایت.
+- Android Build run `49616719174`: SUCCESS؛ هر شش Job موفق:
+  1. `android-build`
+  2. `simple-apk`
+  3. `android-smoke-recovery`
+  4. `release-readiness`
+  5. `release-draft`
+  6. `release-approval`
+
+### شواهد نصب و بازیابی Emulator
+Artifactهای Android روی همین SHA شامل APKهای Debug، Release Candidateها، Smoke Result، Smoke/Recovery Evidence، Readiness، Release Draft و Approval/Rollback هستند.
+- Full و Simple کنار هم نصب و اعتبارسنجی شدند؛ جداسازی داده Simple تأیید شد.
+- نتیجه Smoke: `startup=passed`، `recovery=passed`، `storage_marker=preserved`، `staging_cleanup=passed)، `simple_install=passed`، `simple_launch=passed)، `data_isolation=passed`.
+- آزمون Simple در Emulator عملیات ایجاد و مشاهده Entry، راه‌اندازی مجدد فرایند، ماندگاری داده، تغییر نام و حذف Event را نیز PASS ثبت کرد.
+- پس از موفقیت assertionها، هنگام خاموش‌شدن Emulator پیام‌های SwiftShader و خطاهای ColorBuffer دیده شدند؛ Job و Manifest با SUCCESS بسته شدند. این پیام‌های خام حفظ می‌شوند و به‌عنوان PASS فیزیکی دستگاه تعبیر نمی‌شوند.
+- اسکن dependency در Artifact مربوطه فایل OSV با `results: []` ثبت کرده است.
+
+### مشخصات Candidate
+- نسخه: `0.1.0+1`
+- Full application ID: `com.mobinpda.lab.yadnegar`
+- Simple application ID: `com.mobinpda.lab.yadnegar.simple`
+- Full APK SHA-256: `bade5bb57d8050f1b5ae5278f018890392243ddc879b9e7790d75a9fc1d7fe72`
+- Simple APK SHA-256: `fa97335a13e06ca01ab708ad1c74e239944c641f15342604634a27fecd6091dd`
+- هر دو Candidate در حالت Release build شده‌اند، اما با Debug key امضا شده‌اند؛ production-signed نیستند.
+
+### وضعیت تصمیم D-053
+Issue #1460 و comment `7745486840` پیاده‌سازی End-to-End سه روش را ثبت می‌کنند:
+- ساعت‌های روزانه قابل تنظیم؛
+- فاصله ثابت از اولین مصرف واقعی با anchor مستقل و پایدار؛
+- فاصله شناور از آخرین مصرف واقعی.
+Legacy `fixedInterval` رفتار شناور قبلی خود را حفظ می‌کند. مسیر QuickCapture، فرم ایجاد/ویرایش، مدل canonical، migration به JSON Schema v15، مسیرهای بازسازی داده و Backup/Restore به‌روزرسانی شده‌اند. زمان‌های `scheduledAt`، `actualTakenAt` و `reminderAt` مستقل باقی مانده‌اند.
+**D-053: IMPLEMENTED؛ CI/UI/Android روی SHA واحد PASS.** Issue #1460 تا پذیرش گوشی واقعی و تأیید مالک باز می‌ماند.
+
+### اصلاح وضعیت گیت‌های بتا و موارد باز
+- تصمیم D-051 و Issue #1448 مشخص می‌کنند امضای تولیدی، انتشار فروشگاهی/عمومی، Tag و GitHub Release فعلاً شرط پایان بتای شخصی نیستند؛ APK Debug-signed برای نصب شخصی پذیرفته است. بنابراین Issue #185 فقط برای انتشار تولیدی آینده Deferred است و نباید به‌عنوان مانع فنی بتای شخصی گزارش شود.
+- با این حال، موفقیت Emulator جایگزین پذیرش گوشی واقعی نیست. موارد باز بتا: نصب و استفاده واقعی روی گوشی مالک، دریافت/لغو اعلان واقعی و رفتار پس از Restart، Backup/Restore عملی روی دستگاه، بازبینی UX/RTL/دسترس‌پذیری توسط مالک و حداقل ۷ روز استفاده آزمایشی مطابق Issue #1448.
+- D-052 نیز باید جداگانه پیگیری شود: نمایش هر مصرف واقعی به‌عنوان رخداد مستقل و قابل ویرایش در Timeline، بدون آسیب به رخدادهای دیگر یا برنامه فعال. آخرین ثبت Issue #1401 در 2026-12-14 این پیاده‌سازی را هنوز Pending اعلام کرده بود؛ تست سبز D-053 به معنی تکمیل D-052 نیست.
+- Issue #1401 همچنان باز است و بازخوردهای فیزیکی/UX آن نباید صرفاً با موفقیت CI بسته‌شده تلقی شوند.
+- PR #339 همچنان OPEN / DRAFT / UNMERGED با برچسب `orchestrator:hold` است. هیچ Merge، Tag، GitHub Release یا انتشار انجام نشده است. مجوز کلی مالک برای اقدام، گیت‌های محصول و پذیرش واقعی را حذف نمی‌کند.
+
+### آزمایش‌های در جریان و ادامه کار
+- در زمان ممیزی، سه Workflow دقیق HEAD با وضعیت COMPLETED / SUCCESS بودند و اجرای فعال/درصفی برای همین SHA در inventory وجود نداشت.
+- هیچ اجرای فعال لغو نشد.
+- این Checkpoint باید پس از ثبت روی HEAD جدید دوباره از GitHub بررسی شود؛ اگر commit مستنداتی Workflow تازه‌ای ایجاد کرد، آن اجراها باید تا پایان طبیعی حفظ شوند.
+- گام بعدی محصولی: ادامه D-052 و گیت‌های واقعی Issue #1448، بدون ساخت شاخه/PR موازی، بدون تغییر Simple و بدون تکرار آزمون‌های موفق D-053 مگر آنکه تغییر سورس مرتبط، SHA جدید یا ریسک مشخصی آن را لازم کند.
+
+**نتیجه بخش 80: D-053 IMPLEMENTED / CI 427 PASS / UI PASS / ANDROID ALL 6 JOBS PASS ON 40fef89 / PERSONAL BETA STILL REQUIRES REAL-DEVICE + OWNER ACCEPTANCE / PR #339 HOLD / NO MERGE OR RELEASE.**
