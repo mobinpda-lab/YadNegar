@@ -3230,3 +3230,33 @@ Legacy `fixedInterval` رفتار شناور قبلی خود را حفظ می‌
 - گام بعدی محصولی: ادامه D-052 و گیت‌های واقعی Issue #1448، بدون ساخت شاخه/PR موازی، بدون تغییر Simple و بدون تکرار آزمون‌های موفق D-053 مگر آنکه تغییر سورس مرتبط، SHA جدید یا ریسک مشخصی آن را لازم کند.
 
 **نتیجه بخش 80: D-053 IMPLEMENTED / CI 427 PASS / UI PASS / ANDROID ALL 6 JOBS PASS ON 40fef89 / PERSONAL BETA STILL REQUIRES REAL-DEVICE + OWNER ACCEPTANCE / PR #339 HOLD / NO MERGE OR RELEASE.**
+
+
+## Checkpoint 81 — 1405/09/24 — medication edit validation and exact-SHA evidence
+
+### Canonical source/test candidate
+- Source/test SHA: `99f68333b29e1e1daeee7f22cea06c619cafba25`.
+- PR #339 remains OPEN / DRAFT / UNMERGED, base `main`, label `orchestrator:hold`.
+- Checkpoint-only commit follows this SHA; it does not change application code or tests. The evidence below is tied to the exact source/test SHA above.
+
+### Root-cause fix
+- Older CI candidates `f69ace24` and `e80290e` failed the same two newly added edit tests: invalid medication amount and blank medication unit were accepted on a child medication reminder. The failing run reported 427 passed / 2 failed.
+- Root cause: `EditTimelineItem` validated medication fields only when the item was a medication root (`TrackedSubjectType.medicationReminder`). An explicit medication edit on a child reminder bypassed validation and reached `repository.upsert`.
+- Fixed in `99f68333b29e1e1daeee7f22cea06c619cafba25`: shared validation now covers explicit child medication edits as well as medication roots; name/unit must be non-empty, amount finite and positive, configured interval/times valid. Validation happens before persistence. Legacy incomplete details remain editable when medication fields are not being replaced.
+
+### Exact-SHA validation evidence for `99f6833`
+- UI Evidence run [49635481640](https://github.com/mobinpda-lab/YadNegar/actions/runs/49635481640): SUCCESS.
+- CI run [49635481601](https://github.com/mobinpda-lab/YadNegar/actions/runs/49635481601): SUCCESS. Full app: 429 tests passed; Simple app: 38 tests passed; both analysis jobs report no issues; dependency scan and credential-leakage guard succeeded.
+- Android Build run [49635481608](https://github.com/mobinpda-lab/YadNegar/actions/runs/49635481608): APK build and smoke jobs succeeded. Full and Simple debug APKs built; Persian launcher labels verified; both release-mode candidates built; manifest and SHA-256 evidence emitted. Emulator smoke verified startup, recovery, storage marker preservation, staging cleanup, Simple install/launch, data isolation, process relaunch, and Simple event create/list/rename/delete.
+- The Android `release-readiness` job (run job `152883531633`) was QUEUED when this checkpoint was written. Do not mark the overall Android workflow or release-readiness as complete until that job and any dependent draft/approval jobs finish.
+- Artifacts from run 49635481608: `yadnegar-debug-apks`, `yadnegar-android-release-candidates`, `yadnegar-smoke-result`, and `yadnegar-android-smoke-recovery-evidence`.
+- Older pre-fix CI attempt 3 on `e80290e` reproduced the same two failures (427 passed / 2 failed). It is historical evidence only, not a result for the fixed SHA. Android Build on `f69ace2` passed, but that is also a prior SHA and is not substituted for current-SHA evidence.
+
+### Remaining product defect D-052 — not implemented yet
+- Consumption history is still embedded in a medication reminder's `medicationConsumptionHistory`; the UI flattens these records into pseudo timeline cards, and editing writes back into the parent record list. They are not independent TimelineItems.
+- Next implementation must make each actual dose a first-class Timeline event using the existing Timeline repository (no second store/engine), keep the active medication schedule separate, make record/edit atomic where required, migrate legacy embedded history idempotently without losing or duplicating doses, and cover backup/restore plus sibling/schedule isolation tests.
+
+### Release and continuity guard
+- No merge, tag, publication, or release performed. PR #339 remains draft/held.
+- Release-mode candidates are explicitly debug-key signed and not production-signed; this is acceptable for the approved personal-beta path and is not itself a personal-beta blocker. Physical-device checks, real notification/restart behavior, backup/restore validation, and owner/personal-use acceptance remain separate gates.
+- Do not cancel or replace the queued `release-readiness` job. Resume from its result, then continue D-052 without creating duplicate storage or timeline mechanisms.
