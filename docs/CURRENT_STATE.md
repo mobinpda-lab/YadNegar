@@ -2721,3 +2721,78 @@ The active PR validation runs still report candidate source/test SHA `a233738667
 5. Keep remaining gates: real-device notification/restart, encrypted backup/restore/data preservation, UX/accessibility + owner beta, Issue #19 governance, DEF-014 provenance, production signing.
 
 **Checkpoint outcome:** fixed-SHA Full and Simple debug APKs built and passed package/label validation; exact-run debug artifacts uploaded. Release candidate and smoke/recovery validation remain active/pending. No release authorization established.
+
+
+## Checkpoint 94 — Android release candidate audit and duplicate-build correction (2026-12-16)
+
+### Exact-run Android evidence — source SHA 41415627baa50821e578e9a537c9cf87c1e541a5
+Android run #49652222170, attempt 2, completed SUCCESS with all 6 jobs successful:
+- android-build #152945596930
+- simple-apk #152945593339
+- android-smoke-recovery #152945680108
+- release-readiness #152945597763
+- release-draft #152945600041
+- release-approval #152945599606
+
+Artifacts (all non-expired at inspection):
+- release candidates #16934462894 (49,471,461 bytes)
+- standalone Simple candidate #16935885403 (95,? bytes; exact GitHub size available in run artifact listing)
+- emulator recovery evidence #16935435064
+- release readiness #16934078033
+- release draft #16934966332
+- release approval / rollback #16934888029
+- Debug APKs #16933372660
+
+The combined Full/Simple release artifact was downloaded and inspected. Both APK hashes were independently recalculated and matched its SHA256SUMS/RELEASE_MANIFEST:
+- Full APK SHA-256: 731d55a7ac144b710199fb8dda5a439eda4bb1ed09376286feeb8f6d9f05b38c
+- Simple APK SHA-256 in the combined manifest: 55b6deafb46f1f058e8bceed89b7aa29cfa9a850abb892b2ef13f4dd31d61857
+
+The separate Simple job had independently rebuilt the same variant and emitted a different APK SHA-256 (b052fb14f631eb667cb0914733fe22e23938b14e17b5ec069d3ae3107c0a680e). This proves duplicate build outputs existed for the same source/version; it does not by itself prove why the bytes differed. The earlier Maven Central HTTP 429 was a dependency-resolution rate limit, not a Dart/application compile error. Parallel Gradle work is a plausible contributor, not a proven trigger.
+
+### Exact-run emulator evidence
+Smoke/recovery result:
+- startup=passed
+- recovery=passed
+- storage_marker=preserved
+- staging_cleanup=passed
+- simple_install=passed
+- simple_launch=passed
+- data_isolation=passed
+- Simple CRUD and process relaunch/persistence/rename/delete checks passed.
+
+This is emulator evidence only. Physical-device notification/restart acceptance and hands-on encrypted backup/restore remain open.
+
+### Root-cause workflow correction
+Commit `acfdee0153829ea392c5d3b98c0db4be35596bf5` modifies only `.github/workflows/android-build.yml`:
+- `simple-apk` now depends on `android-build`.
+- It downloads the exact-run canonical Simple release APK instead of starting another Gradle build.
+- It verifies package ID and Persian launcher label, compares its SHA-256 against the main release manifest, then packages the same binary as the standalone Simple candidate.
+- No app code, Kotlin/Gradle versions, lockfile, or test assertions were changed or weakened.
+
+### Validation of the workflow correction — IN PROGRESS at checkpoint
+Fresh runs on commit `acfdee0153829ea392c5d3b98c0db4be35596bf5`:
+- Android Build #49659058736: IN_PROGRESS; android-build job #152952357026 was building Full debug APK. The new dependent simple-apk job had not started yet.
+- CI #49659058717: IN_PROGRESS; simple-quality SUCCESS, full quality was running Test.
+- UI Evidence #49659058729: SUCCESS.
+
+Do not cancel these runs or add another source/workflow commit while they are active. After completion, inspect the new standalone Simple artifact and prove its hash equals the combined release manifest hash. If a failure occurs, diagnose only from exact logs. Then append final outcomes to this checkpoint.
+
+### Release and governance boundary
+Release candidate version 0.1.0+1 is verified, but production signing is BLOCKED:
+- signing configuration: debug-key release mode, not production-signed
+- approval artifact: `approval_state=blocked-production-signing`
+- `mutation_performed=none`; no tag, GitHub Release, signing mutation or publication.
+PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`.
+
+Still open:
+- #719 physical Android device acceptance
+- #720 hands-on backup/restore and data-preservation acceptance
+- #721 UX/accessibility and owner acceptance
+- #722 DEF-014 branch provenance audit
+- #723 universal outlined-card UI acceptance
+- #724 Full app Home/detail UX alignment
+- #19 required-check ruleset enforcement (owner/admin action; connected integration has read but no write capability)
+- #185 production signing (owner/admin must provision credentials securely)
+- #1457 Full-only P1–P4 priority implementation/verification.
+
+**Checkpoint 94 outcome:** prior Android run is fully green for emulator/candidate evidence; a real workflow duplication and artifact-hash divergence were found and corrected by reusing the canonical APK. Validation of that correction is still running. No merge, tag, production signing, or release.
