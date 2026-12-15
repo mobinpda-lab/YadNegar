@@ -683,3 +683,14 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - Do not commit application source while these exact-head workflows are active. Preserve `cancel-in-progress: false`. Update checkpoint after results.
 - Physical-device acceptance, encrypted backup/restore, owner UX/accessibility, Issue #19, DEF-014 and production signing for public release remain separate open gates. No merge/tag/release/publication.
 - Continue phrase: «ادامه یادنگار کامل»
+
+
+## Continuation handoff — 2026-12-16 — Checkpoint 88
+- PR #339 → main remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`; canonical branch `canonical-development`.
+- Current branch head `e18d1871e294b507385e8817eb27af851401ad1e` is documentation-only. Candidate application source/test SHA remains `a233738667f6af62df5a15dd2cef2ddaff6f9b74`.
+- Re-audited `TimelineReminderFieldGroup`, both Full editor callers and widget test: explicit `sectionKey` is correctly assigned to nested `TimelineEditorSection`; test asserts section identity and action/recurrence behavior. No further source change made.
+- UI Evidence #49651107520 SUCCESS. CI #49651107475 attempt 3 remained IN PROGRESS (Simple quality passed; Full quality post-test evidence upload/cleanup). Android Build #49651107543 attempt 1 remained IN PROGRESS (Full/Simple debug APK build step). No failure conclusion reported. Log download returned BlobNotFound, so no guessed failure diagnosis.
+- No Actions cancelled or rerun; do not cancel or supersede. Keep `cancel-in-progress: false`. Re-read natural completion before any new source commit or new validation.
+- Full launcher is `یادنگار` / `com.mobinpda.lab.yadnegar`; Simple remains `یادنگار نسخه ساده` / `com.mobinpda.lab.yadnegar.simple`. Workflow asserts metadata in Debug and Release candidate APKs; current SHA artifact proof is pending Android completion.
+- Physical-device notification/restart, encrypted backup/restore, owner UX/accessibility/beta, Issue #19, DEF-014 and production signing remain open. No merge/tag/release/publication.
+- Continue phrase: «ادامه یادنگار کامل»
