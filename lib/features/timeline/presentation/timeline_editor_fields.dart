@@ -95,9 +95,7 @@ class TimelineDateTimeFieldGroup extends StatelessWidget {
     required VoidCallback onPressed,
   }) {
     final theme = Theme.of(context);
-    return SizedBox(
-      width: double.infinity,
-      child: OutlinedButton.icon(
+    return OutlinedButton.icon(
         key: key,
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
@@ -119,7 +117,6 @@ class TimelineDateTimeFieldGroup extends StatelessWidget {
               ),
           ],
         ),
-      ),
     );
   }
 
@@ -146,7 +143,9 @@ class TimelineDateTimeFieldGroup extends StatelessWidget {
             value: timeValue,
             onPressed: onPickTime,
           );
-          final fields = constraints.maxWidth >= 340
+          final canUseRow =
+              constraints.hasBoundedWidth && constraints.maxWidth >= 340;
+          final fields = canUseRow
               ? Row(
                   children: [
                     Expanded(child: dateField),
@@ -155,7 +154,9 @@ class TimelineDateTimeFieldGroup extends StatelessWidget {
                   ],
                 )
               : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  crossAxisAlignment: constraints.hasBoundedWidth
+                      ? CrossAxisAlignment.stretch
+                      : CrossAxisAlignment.start,
                   children: [
                     dateField,
                     const SizedBox(height: 8),
