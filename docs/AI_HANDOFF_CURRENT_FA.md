@@ -749,3 +749,14 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - Old SHA Android run #49651107543 passed smoke/recovery, but does not validate fixed SHA. Old release approval explicitly production signing blocked.
 - No source changes. Checkpoint docs updated using [skip ci] so active workflow was not superseded. PR #339 OPEN/DRAFT/UNMERGED/HOLD. No merge/tag/release.
 - Next: monitor exact-SHA Android run; verify release builds/manifests/artifacts and downstream recovery; diagnose only evidenced failures. Remaining device notification/restart, encrypted backup/restore, UX/accessibility/owner beta, Issue #19, DEF-014, production signing.
+
+
+## Handoff — Checkpoint 94 (2026-12-16)
+- Android run #49652222170 attempt 2: SUCCESS, all 6 jobs. Full and Simple Release Candidate APKs, manifest, readiness, smoke/recovery, release draft and blocked approval artifacts inspected.
+- Full release APK hash verified: `731d55a7ac144b710199fb8dda5a439eda4bb1ed09376286feeb8f6d9f05b38c`; combined-manifest Simple hash: `55b6deafb46f1f058e8bceed89b7aa29cfa9a850abb892b2ef13f4dd31d61857`.
+- Separate Simple job had rebuilt the same variant and produced a different hash `b052fb14f631eb667cb0914733fe22e23938b14e17b5ec069d3ae3107c0a680e`. Duplicate build confirmed; parallel Gradle as a contributor to earlier Maven HTTP 429 remains a hypothesis.
+- Workflow-only fix commit `acfdee0153829ea392c5d3b98c0db4be35596bf5`: simple-apk now depends on android-build, downloads the exact canonical APK, verifies package/label and hash against main manifest, then packages the same binary. No app source/dependency/test weakening.
+- Fresh validation still active at checkpoint: Android #49659058736 (android-build active at Full debug APK); CI #49659058717 (Simple quality passed, Full Test active); UI Evidence #49659058729 SUCCESS. Do not cancel or commit source/workflow changes. When complete, verify standalone Simple artifact hash matches the canonical combined manifest and append final results.
+- Release remains BLOCKED: debug-key signing only; approval artifact explicitly says blocked-production-signing and mutation_performed=none. No tag/release/publication.
+- PR #339 remains OPEN/DRAFT/UNMERGED with orchestrator:hold.
+- Open acceptance/gov gates: #719 physical device; #720 real backup/restore; #721 UX/accessibility owner acceptance; #722 DEF-014 provenance; #723 card system; #724 Full UX alignment; #19 required checks; #185 production signing; #1457 Full-only priority.
