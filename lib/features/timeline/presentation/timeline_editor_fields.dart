@@ -1,0 +1,173 @@
+import 'package:flutter/material.dart';
+
+/// Shared visual section used by Full timeline editors.
+class TimelineEditorSection extends StatelessWidget {
+  const TimelineEditorSection({
+    super.key,
+    required this.title,
+    required this.icon,
+    required this.child,
+  });
+
+  final String title;
+  final IconData icon;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Container(
+      key: key,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        border: Border.all(color: colors.outlineVariant),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: colors.primary, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+/// Consistent, RTL-friendly date/time controls for Full timeline forms.
+class TimelineDateTimeFieldGroup extends StatelessWidget {
+  const TimelineDateTimeFieldGroup({
+    super.key,
+    required this.title,
+    required this.icon,
+    required this.dateKey,
+    required this.timeKey,
+    required this.dateLabel,
+    required this.dateValue,
+    required this.timeLabel,
+    required this.timeValue,
+    required this.onPickDate,
+    required this.onPickTime,
+    this.summary,
+    this.summaryKey,
+    this.clearKey,
+    this.onClear,
+    this.clearLabel = 'پاک کردن',
+  });
+
+  final String title;
+  final IconData icon;
+  final Key dateKey;
+  final Key timeKey;
+  final String dateLabel;
+  final String dateValue;
+  final String timeLabel;
+  final String timeValue;
+  final VoidCallback onPickDate;
+  final VoidCallback onPickTime;
+  final String? summary;
+  final Key? summaryKey;
+  final Key? clearKey;
+  final VoidCallback? onClear;
+  final String clearLabel;
+
+  Widget _field(
+    BuildContext context, {
+    required Key key,
+    required IconData icon,
+    required String label,
+    required String value,
+    required VoidCallback onPressed,
+  }) {
+    final theme = Theme.of(context);
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        key: key,
+        onPressed: onPressed,
+        style: OutlinedButton.styleFrom(
+          alignment: AlignmentDirectional.centerStart,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          minimumSize: const Size.fromHeight(56),
+        ),
+        icon: Icon(icon),
+        label: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+              Text(label, style: theme.textTheme.labelSmall),
+              const SizedBox(height: 2),
+              Text(
+                value,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TimelineEditorSection(
+      key: key,
+      title: title,
+      icon: icon,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (summary != null) ...[
+            Text(summary!, key: summaryKey),
+            const SizedBox(height: 10),
+          ],
+          _field(
+            context,
+            key: dateKey,
+            icon: Icons.calendar_month_outlined,
+            label: dateLabel,
+            value: dateValue,
+            onPressed: onPickDate,
+          ),
+          const SizedBox(height: 8),
+          _field(
+            context,
+            key: timeKey,
+            icon: Icons.schedule_outlined,
+            label: timeLabel,
+            value: timeValue,
+            onPressed: onPickTime,
+          ),
+          if (clearKey != null && onClear != null) ...[
+            const SizedBox(height: 4),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: clearKey,
+                onPressed: onClear,
+                icon: const Icon(Icons.close),
+                label: Text(clearLabel),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

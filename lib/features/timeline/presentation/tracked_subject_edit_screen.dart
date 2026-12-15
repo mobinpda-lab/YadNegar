@@ -10,6 +10,7 @@ import 'package:yadnegar/features/timeline/presentation/category_selection_field
 import 'package:yadnegar/features/timeline/presentation/tag_selection_field.dart';
 import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers.dart';
+import 'package:yadnegar/features/timeline/presentation/timeline_editor_fields.dart';
 
 class TrackedSubjectEditScreen extends StatefulWidget {
   const TrackedSubjectEditScreen({
@@ -367,17 +368,13 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
             ),
             if (_subjectType == TrackedSubjectType.medicationReminder) ...[
               const SizedBox(height: 16),
-              Container(
+              TimelineEditorSection(
                 key: const Key('tracked-subject-edit-medication'),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-                  borderRadius: BorderRadius.circular(16),
-                ),
+                title: 'اطلاعات دارو',
+                icon: Icons.medication_outlined,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text('اطلاعات دارو', style: Theme.of(context).textTheme.titleSmall),
                     const SizedBox(height: 12),
                     TextField(
                       key: const Key('tracked-subject-edit-medication-name'),
@@ -484,48 +481,32 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
             if (_subjectType == TrackedSubjectType.contact ||
                 _subjectType == TrackedSubjectType.eventMeeting) ...[
               const SizedBox(height: 16),
-              Container(
+              TimelineDateTimeFieldGroup(
                 key: const Key('tracked-subject-edit-occurrence-input'),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('زمان تماس / رویداد'),
-                    const SizedBox(height: 6),
-                    Text(
-                      _occurredAt == null ? 'زمانی تعیین نشده است' : _formatter.formatDateTime(_occurredAt!),
-                      key: const Key('tracked-subject-edit-occurrence-value'),
-                    ),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        OutlinedButton.icon(
-                          key: const Key('tracked-subject-edit-occurrence-date'),
-                          onPressed: _pickOccurredAtDate,
-                          icon: const Icon(Icons.calendar_month_outlined),
-                          label: const Text('تاریخ'),
-                        ),
-                        OutlinedButton.icon(
-                          key: const Key('tracked-subject-edit-occurrence-time'),
-                          onPressed: _pickOccurredAtTime,
-                          icon: const Icon(Icons.schedule_outlined),
-                          label: const Text('ساعت'),
-                        ),
-                        if (_occurredAt != null)
-                          TextButton.icon(
-                            key: const Key('tracked-subject-edit-occurrence-clear'),
-                            onPressed: () => setState(() => _occurredAt = null),
-                            icon: const Icon(Icons.close),
-                            label: const Text('پاک کردن'),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
+                title: 'زمان تماس / رویداد',
+                icon: Icons.event_outlined,
+                summary: _occurredAt == null
+                    ? 'زمانی تعیین نشده است'
+                    : _formatter.formatDateTime(_occurredAt!),
+                summaryKey: const Key('tracked-subject-edit-occurrence-value'),
+                dateKey: const Key('tracked-subject-edit-occurrence-date'),
+                timeKey: const Key('tracked-subject-edit-occurrence-time'),
+                dateLabel: 'تاریخ',
+                dateValue: _occurredAt == null
+                    ? 'تعیین نشده'
+                    : _formatter.formatDate(_occurredAt!),
+                timeLabel: 'ساعت',
+                timeValue: _occurredAt == null
+                    ? 'تعیین نشده'
+                    : _formatter.formatTime(_occurredAt!),
+                onPickDate: _pickOccurredAtDate,
+                onPickTime: _pickOccurredAtTime,
+                clearKey: _occurredAt == null
+                    ? null
+                    : const Key('tracked-subject-edit-occurrence-clear'),
+                onClear: _occurredAt == null
+                    ? null
+                    : () => setState(() => _occurredAt = null),
               ),
             ],
             if (widget.manageTaxonomy != null) ...[
@@ -548,57 +529,32 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
             ],
             if (_subjectType == TrackedSubjectType.followUp) ...[
             const SizedBox(height: 16),
-            Padding(
+            TimelineDateTimeFieldGroup(
               key: const Key('tracked-subject-edit-next-action'),
-              padding: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text('اقدام بعدی', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 6),
-                    Text(
-                      _nextActionAt == null
-                          ? 'زمانی تعیین نشده است'
-                          : _formatter.formatDateTime(_nextActionAt!),
-                      key: const Key('tracked-subject-edit-next-action-value'),
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            key: const Key('tracked-subject-edit-next-action-date'),
-                            onPressed: _pickNextActionDate,
-                            icon: const Icon(Icons.calendar_month_outlined),
-                            label: const Text('تاریخ'),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            key: const Key('tracked-subject-edit-next-action-time'),
-                            onPressed: _pickNextActionTime,
-                            icon: const Icon(Icons.schedule_outlined),
-                            label: const Text('ساعت'),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (_nextActionAt != null)
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: TextButton.icon(
-                          key: const Key('tracked-subject-edit-next-action-clear'),
-                          onPressed: () => setState(() => _nextActionAt = null),
-                          icon: const Icon(Icons.close),
-                          label: const Text('پاک کردن'),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+              title: 'اقدام بعدی',
+              icon: Icons.flag_outlined,
+              summary: _nextActionAt == null
+                  ? 'زمانی تعیین نشده است'
+                  : _formatter.formatDateTime(_nextActionAt!),
+              summaryKey: const Key('tracked-subject-edit-next-action-value'),
+              dateKey: const Key('tracked-subject-edit-next-action-date'),
+              timeKey: const Key('tracked-subject-edit-next-action-time'),
+              dateLabel: 'تاریخ',
+              dateValue: _nextActionAt == null
+                  ? 'تعیین نشده'
+                  : _formatter.formatDate(_nextActionAt!),
+              timeLabel: 'ساعت',
+              timeValue: _nextActionAt == null
+                  ? 'تعیین نشده'
+                  : _formatter.formatTime(_nextActionAt!),
+              onPickDate: _pickNextActionDate,
+              onPickTime: _pickNextActionTime,
+              clearKey: _nextActionAt == null
+                  ? null
+                  : const Key('tracked-subject-edit-next-action-clear'),
+              onClear: _nextActionAt == null
+                  ? null
+                  : () => setState(() => _nextActionAt = null),
             ),
             ],
             if (_subjectType == TrackedSubjectType.followUp ||
@@ -607,68 +563,64 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                 _subjectType == TrackedSubjectType.contact ||
                 _subjectType == TrackedSubjectType.eventMeeting) ...[
             const SizedBox(height: 16),
-            Padding(
+            TimelineEditorSection(
               key: const Key('tracked-subject-edit-reminder'),
-              padding: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text('یادآور', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 6),
-                    Text(
-                      _reminderAt == null
-                          ? 'یادآوری تعیین نشده است'
-                          : _formatter.formatDateTime(_reminderAt!),
-                      key: const Key('tracked-subject-edit-reminder-value'),
-                    ),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        OutlinedButton.icon(
-                          key: const Key('tracked-subject-edit-reminder-pick'),
-                          onPressed: _pickReminder,
-                          icon: const Icon(Icons.notifications_active_outlined),
-                          label: Text(_reminderAt == null ? 'تنظیم یادآور' : 'تغییر زمان'),
-                        ),
-                        if (_reminderAt != null)
-                          TextButton.icon(
-                            key: const Key('tracked-subject-edit-reminder-clear'),
-                            onPressed: _clearReminder,
-                            icon: const Icon(Icons.notifications_off_outlined),
-                            label: const Text('پاک کردن'),
-                          ),
-                      ],
-                    ),
-                    if (_reminderAt != null &&
-                        _subjectType != TrackedSubjectType.medicationReminder) ...[
-                      const SizedBox(height: 10),
-                      DropdownButtonFormField<TimelineReminderRecurrence>(
-                        key: const Key('tracked-subject-edit-reminder-recurrence'),
-                        isExpanded: true,
-                        initialValue: _reminderRecurrence,
-                        decoration: const InputDecoration(
-                          labelText: 'تکرار یادآور',
-                          border: OutlineInputBorder(),
-                        ),
-                        items: TimelineReminderRecurrence.values
-                            .map(
-                              (value) => DropdownMenuItem<TimelineReminderRecurrence>(
-                                value: value,
-                                child: Text(_recurrenceLabel(value)),
-                              ),
-                            )
-                            .toList(growable: false),
-                        onChanged: (value) {
-                          if (value != null) setState(() => _reminderRecurrence = value);
-                        },
+              title: 'یادآور',
+              icon: Icons.notifications_active_outlined,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    _reminderAt == null
+                        ? 'یادآوری تعیین نشده است'
+                        : _formatter.formatDateTime(_reminderAt!),
+                    key: const Key('tracked-subject-edit-reminder-value'),
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      OutlinedButton.icon(
+                        key: const Key('tracked-subject-edit-reminder-pick'),
+                        onPressed: _pickReminder,
+                        icon: const Icon(Icons.notifications_active_outlined),
+                        label: Text(_reminderAt == null ? 'تنظیم یادآور' : 'تغییر زمان'),
                       ),
+                      if (_reminderAt != null)
+                        TextButton.icon(
+                          key: const Key('tracked-subject-edit-reminder-clear'),
+                          onPressed: _clearReminder,
+                          icon: const Icon(Icons.notifications_off_outlined),
+                          label: const Text('پاک کردن'),
+                        ),
                     ],
+                  ),
+                  if (_reminderAt != null &&
+                      _subjectType != TrackedSubjectType.medicationReminder) ...[
+                    const SizedBox(height: 10),
+                    DropdownButtonFormField<TimelineReminderRecurrence>(
+                      key: const Key('tracked-subject-edit-reminder-recurrence'),
+                      isExpanded: true,
+                      initialValue: _reminderRecurrence,
+                      decoration: const InputDecoration(
+                        labelText: 'تکرار یادآور',
+                        border: OutlineInputBorder(),
+                      ),
+                      items: TimelineReminderRecurrence.values
+                          .map(
+                            (value) => DropdownMenuItem<TimelineReminderRecurrence>(
+                              value: value,
+                              child: Text(_recurrenceLabel(value)),
+                            ),
+                          )
+                          .toList(growable: false),
+                      onChanged: (value) {
+                        if (value != null) setState(() => _reminderRecurrence = value);
+                      },
+                    ),
                   ],
-                ),
+                ],
               ),
             ),
             ],
