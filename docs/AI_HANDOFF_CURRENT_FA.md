@@ -700,3 +700,14 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - CI #49651107475 completed FAILURE on `a233738667f6af62df5a15dd2cef2ddaff6f9b74`; Simple quality SUCCESS; Full quality failed `flutter analyze` with exactly one issue: `timeline_editor_fields.dart:200:9 use_key_in_widget_constructors`.
 - Cause: `TimelineReminderFieldGroup` constructor removed optional `super.key` when adding required `sectionKey`. Fix: restore `super.key` and keep `sectionKey`; do not suppress/relax lint.
 - Android Build #49651107543 remains active on that SHA (Full + Simple debug APK jobs). Do not cancel. Wait for natural completion before source commit, then fix lint and validate exact successor SHA.
+
+
+## Continuation handoff — 2026-12-16 — Checkpoint 89
+- Canonical branch `canonical-development`; PR #339 → main OPEN / DRAFT / UNMERGED / merge hold.
+- Fixed source SHA `41415627baa50821e578e9a537c9cf87c1e541a5`.
+- Root cause: `use_key_in_widget_constructors` on shared `TimelineReminderFieldGroup`; fixed by restoring `super.key` and retaining required `sectionKey`. No lint suppression. Re-read source confirmed both fields; existing widget test still checks sectionKey.
+- Prior CI #49651107475 failed on old SHA `a233738...`; addressed fix committed. Old Android #49651107543 remained active on old SHA and was not cancelled.
+- New exact-head CI #49652222155 IN PROGRESS; UI Evidence #49652222251 IN PROGRESS; Android #49652222170 PENDING behind previous Android run. Both Android/CI concurrency settings use `cancel-in-progress: false`; preserve runs, do not cancel/rerun. Re-read exact-head results.
+- Full launcher `یادنگار` / `com.mobinpda.lab.yadnegar`; Simple `یادنگار نسخه ساده` / `com.mobinpda.lab.yadnegar.simple`. Fixed-SHA APK metadata pending Android.
+- Device notification/restart, encrypted backup/restore, UX/accessibility/beta, Issue #19, DEF-014 and production signing remain open. No merge/tag/release/publication.
+- Continue phrase: «ادامه یادنگار کامل»
