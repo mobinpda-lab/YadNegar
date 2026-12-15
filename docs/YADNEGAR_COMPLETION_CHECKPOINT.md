@@ -3752,3 +3752,42 @@ Still open:
 - This checkpoint is documentation-only and uses `[skip ci]` to avoid intentionally creating another validation cycle.
 
 **Checkpoint 97 status:** Simple quality PASS; Full analyze PASS / Full tests RUNNING; UI Evidence PASS; Android Build PENDING; root-cause repair not yet indicated by evidence. Preserve the active runs and recheck before any source commit.
+
+
+## Checkpoint 98 — 2026-12-16 — full-app redesign audit; active workflows protected
+
+### Exact branch and validation state
+- Canonical branch / PR #339 head before this checkpoint: `fa02bbfc5f0bfa0678ff1e3eea1d05a905a7f88c` (Checkpoint 97 documentation-only commit; application source remains based on `073762ced2482b55974fa3562a395a5379535a88`).
+- PR #339 remains OPEN / DRAFT / UNMERGED.
+- Rechecked exact source SHA `073762c` runs:
+  - CI `49676872164`: IN_PROGRESS. Latest job listing shows `simple-quality` SUCCESS; Full `quality` job is still running at Flutter setup in the latest attempt. No failing test evidence is available.
+  - Android Build `49676872243`: PENDING, no jobs assigned/reported. Queue state is not a build failure.
+  - UI Evidence `49676872296`: SUCCESS; screenshot render and artifact upload completed.
+- No application source changes, cancellation, rerun or workflow-triggering commit was made. Continue to preserve the active CI and Android runs until natural completion.
+
+### Owner-approved redesign scope consolidated for execution
+- D-020: one coherent TimeJot-inspired visual/interaction language across the whole Full app; preserve YadNegar identity and capabilities.
+- D-021: Vazirmatn only; no silent fallback.
+- D-028 / Issue #723: universal task/subject/follow-up card, quiet surface, 1 px neutral outline, about 16 px radius, no heavy shadow, all item-owned content/actions inside, exactly 1 px gap between adjacent cards, no floating elapsed/interval labels.
+- D-029 / Issue #724: Full Home compact chronological list; title/latest activity/elapsed/optional next action/reminder/date status; undated subjects visible; detail newest-first, no standalone “آخرین ثبت” field, reminder date/time distinct, elapsed label inside the corresponding card.
+- D-052: Microsoft To Do-inspired single-column RTL form grouping, complementary to D-020; shared controls and existing pickers reused.
+- D-033/D-034 remain binding for seven root subject types, type-specific edit/detail/follow-up behavior and filter placement. No Home type chooser; no destructive changes to legacy data.
+- Medication semantics remain separate: planned `scheduledAt`, actual `actualTakenAt`, notification `reminderAt`; preserve stable-ID consumption history and existing single repository/scheduler.
+
+### Read-only source audit findings (current application source)
+- Shared `TimelineEditorSection`, `TimelineDateTimeFieldGroup` and `TimelineReminderFieldGroup` already exist and are reused by subject/follow-up forms. Extend these shared primitives; do not introduce a parallel form engine or picker.
+- Follow-up editor already presents medication planned time and reminder as distinct sections; detail history renders planned and actual consumption values separately. Further visual hierarchy and confirmation-time review is required, but no semantic conflation is justified by this audit.
+- Card implementation is not yet universal: Home/detail include a mix of `Card` and `Container` treatments and differing radii/borders. Detail follow-up list currently inserts an 8 px separator, inconsistent with the exact 1 px external-gap requirement. Medication history card currently uses a 14 px radius. These are presentation findings, not test failures.
+- Home/detail still require full field/action mapping and screen-state inventory against #724; current successful UI Evidence alone does not establish redesign acceptance.
+- Search, Timeline filters, Topics root-type filter, projects, taxonomy, tools/settings, dialogs/sheets and backup/restore overlays remain in the full-app D-020 coverage inventory; preserve existing product behavior while unifying presentation.
+
+### Execution order after active runs finish
+1. Wait for CI and Android Build to complete; inspect exact failing job logs only if a real failure occurs. Fix root causes without skipping/weakening tests.
+2. Implement form hierarchy and explicit planned/actual/reminder grouping using existing shared sections and canonical pickers; add regression tests for time semantics and persistence.
+3. Implement/reuse one universal outlined-card component/style and migrate Full Home/detail/search/timeline/subject/follow-up/medication-history surfaces; verify exact 1 px adjacent spacing and in-card elapsed labels.
+4. Complete D-029 Home/detail mapping and presentation, retaining undated subjects, actions, search/filter integration and every approved Full capability.
+5. Audit and unify remaining D-020 surfaces: search, filters, projects, categories/tags, settings/tools, dialogs/sheets, backup/restore and empty/loading/error/validation states.
+6. Run full tests and exact-SHA CI/UI Evidence/Android validation; inspect light/dark, RTL, narrow widths, long text, text scaling and accessibility; obtain explicit owner acceptance.
+7. Keep PR #339 draft/open/unmerged until device, backup/restore, UX, provenance, required checks and production-signing gates are satisfied. No merge/tag/release by bypass.
+
+**Checkpoint 98 status:** design scope consolidated; source audit completed read-only; active CI/Android validation still pending; no source fix is yet justified by a failing test. Full UI redesign remains NOT COMPLETE.
