@@ -2269,3 +2269,14 @@ Use the verified Full APK for the owner's physical-device acceptance; use Simple
 - No run from this validation set remains active; no run was cancelled.
 - D-053 is still NOT IMPLEMENTED / NOT VERIFIED. No source/test changes in this continuation.
 - PR #339 remains OPEN / DRAFT / UNMERGED / HOLD. Physical-device and owner acceptance remain open; no merge or public release.
+
+## Live state update — 2026-12-15 — D-053 implementation, code HEAD `b26ce025bbda43005bb04b239343f132ebebcecd`
+
+- D-053 is now implemented across the canonical Timeline model, consumption recording, QuickCapture, create/edit UI, JSON Schema v15, reconstruction paths, and backup/restore. The exact diff from prior checkpoint SHA `49b53a33d8e8aec199ac4441b8ed28352daeaeeb` contains 23 files.
+- Three schedule modes are supported: fixed from first actual consumption, floating from latest actual consumption, and daily wall-clock times. Legacy `fixedInterval` remains floating from latest actual consumption.
+- First-consumption anchor is persisted separately and never inferred from subject creation or notification time. `scheduledAt`, `actualTakenAt`, and `reminderAt` remain distinct.
+- New explicit modes respect the persisted next planned time after schedule edits; legacy fixedInterval retains its historical derivation from latest actual consumption.
+- CI `49608554668`: SUCCESS on exact code SHA; Analyze clean, 427 Full tests passed, zero failures, Simple quality passed. UI Evidence `49608554699`: SUCCESS on exact code SHA.
+- Android Build `49608554692` was PENDING at this update. Previous Android run `49606923997` on SHA `108bee8e` completed all jobs successfully, including APK/release-candidate builds, emulator side-by-side install/recovery, readiness, release draft and approval evidence; this is not represented as a result for b26.
+- CI/UI/Android workflows use `cancel-in-progress: false`. No active workflow was cancelled; one older pending Android run was superseded by a newer pending run.
+- PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. No merge, tag or public release. Physical-device, real-notification/restart, practical device backup/restore and owner UX/accessibility acceptance gates remain open.

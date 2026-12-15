@@ -609,3 +609,15 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. Physical-device, real-notification/restart, practical backup/restore and owner UX/accessibility gates remain open.
 - No merge, tag, GitHub Release or public publication.
 - Continue phrase: «ادامه یادنگار کامل»
+
+## Live handoff — 2026-12-15 — D-053 implemented on code SHA `b26ce025bbda43005bb04b239343f132ebebcecd`
+
+- Continue from canonical branch `canonical-development`, current code SHA `b26ce025bbda43005bb04b239343f132ebebcecd`, PR #339.
+- D-053 is implemented atomically across Timeline model, actual-consumption logic, QuickCapture, create/edit forms, JSON Schema v15, all identified reconstruction paths, normal snapshot restore and encrypted backup/restore tests.
+- Schedule modes: fixed from first actual consumption; floating from latest actual consumption; daily wall-clock times. Preserve legacy `fixedInterval` as floating; never reinterpret old records.
+- `medicationScheduleAnchorAt` is set only from actual-consumption evidence. Never derive it from creation time or `reminderAt`. Keep `scheduledAt`, `actualTakenAt`, and `reminderAt` separate.
+- CI `49608554668`: SUCCESS, Analyze clean, 427 Full tests passed / 0 failed, Simple quality passed. UI Evidence `49608554699`: SUCCESS, both on code SHA b26.
+- Android Build `49608554692` was PENDING at checkpoint write. Earlier Android run `49606923997` on SHA `108bee8e` completed all jobs successfully, including APK/release-candidate builds and emulator side-by-side install/recovery, but do not attribute that result to b26.
+- Do not cancel active Actions. The three workflows now set `cancel-in-progress: false`; queued pending runs may be superseded by a newer pending head, but active runs must be allowed to finish.
+- PR #339 remains OPEN / DRAFT / UNMERGED / HOLD. Do not merge or publish until physical-device, actual notification after restart, practical device backup/restore, and owner UX/accessibility acceptance are evidenced.
+- After Android run `49608554692` completes, record its exact result/artifacts in the Checkpoint. Continue phrase: «ادامه یادنگار کامل»

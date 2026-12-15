@@ -3083,3 +3083,32 @@ HEAD فعلی شاخه `canonical-development` برابر `db10271081210ec3c2eba
 - PR #339 همچنان OPEN / DRAFT / UNMERGED با `orchestrator:hold` است. گیت گوشی واقعی، اعلان واقعی پس از restart، Backup/Restore عملی و تأیید UX/accessibility مالک باز هستند. Merge، tag و انتشار عمومی انجام نشد.
 
 **نتیجه بخش 76: EXACT-HEAD SOURCE AUDIT RECONFIRMED / SOURCE-TEST BASELINE a78896e / D-053 ROOT FIX STILL OPEN / NO WORKFLOW CANCELLED / PR #339 HOLD.**
+
+## 77. اجرای یکپارچه D-053 و وضعیت اعتبارسنجی — HEAD کد `b26ce025bbda43005bb04b239343f132ebebcecd` — 2026-12-15
+
+### پیاده‌سازی انجام‌شده
+- D-053 در یک تغییر اتمیک روی مسیر canonical Timeline پیاده شد؛ مقایسه از Checkpoint قبلی `49b53a33d8e8aec199ac4441b8ed28352daeaeeb` تا HEAD کد، ۲۳ فایل را نشان می‌دهد.
+- سه روش برنامه‌ریزی دارو اکنون پشتیبانی می‌شوند: فاصله ثابت از اولین مصرف واقعی، فاصله شناور از آخرین مصرف واقعی، و ساعت‌های مشخص روزانه.
+- مقدار legacy یعنی `fixedInterval` عمداً با همان معنای قبلی حفظ شده و در عمل شناور از آخرین مصرف واقعی باقی می‌ماند؛ داده‌های قدیمی بی‌صدا به روش دیگری تبدیل نمی‌شوند.
+- `medicationScheduleAnchorAt` فقط هنگام ثبت اولین مصرف واقعی یا هنگام انتخاب روش fixed-from-first با وجود تاریخچه واقعی، تثبیت می‌شود. زمان ایجاد موضوع و `reminderAt` هیچ‌وقت anchor محسوب نمی‌شوند.
+- `scheduledAt`، `actualTakenAt` و `reminderAt` مستقل باقی مانده‌اند. برای روش‌های صریح جدید، موعد بعدی ذخیره‌شده پس از ویرایش برنامه معتبر است؛ مسیر legacy fixedInterval همچنان از آخرین مصرف واقعی محاسبه می‌شود.
+- QuickCapture و فرم‌های ایجاد/ویرایش به سه روش متصل شدند؛ dailyTimes بدون interval پذیرفته می‌شود و زمان‌های تکراری/نامعتبر رد می‌شوند.
+- JSON Schema به v15 ارتقا یافت؛ خواندن v14 و حفظ معنای fixedInterval قدیمی پوشش تست دارد. anchor در ذخیره‌سازی، snapshot عادی و Backup رمزگذاری‌شده حفظ می‌شود.
+- هیچ مخزن دارویی، scheduler، repository یا entry point موازی ساخته نشد. سه workflow مربوط به CI/UI/Android روی `cancel-in-progress: false` تنظیم شدند تا اجرای فعال به‌علت commit بعدی لغو نشود.
+
+### اعتبارسنجی دقیق
+- HEAD کد: `b26ce025bbda43005bb04b239343f132ebebcecd`.
+- CI run `49608554668`: COMPLETED / SUCCESS؛ Flutter Analyze بدون ایراد؛ ۴۲۷ تست Full موفق و صفر شکست؛ Simple quality هم موفق.
+- UI Evidence run `49608554699`: COMPLETED / SUCCESS روی همان HEAD کد.
+- Android Build run `49608554692`: در زمان ثبت این Checkpoint هنوز PENDING است؛ اجرای قبلی Android روی SHA `108bee8e24e78b456b1fe0b1b1f62470815340e6` همه jobها را با SUCCESS گذرانده، شامل ساخت APKهای Debug و Release Candidate، نصب هم‌زمان، بازیابی Full، Release Readiness، Release Draft و Approval evidence. این نتایج به‌عنوان نتیجه HEAD جدیدتر جا زده نمی‌شوند.
+- CI قبلی روی SHAهای `f99f9f2c` و `108bee8e` دو شکستِ صرفاً ناسازگاری تست با Schema 15 و متن کارت خلاصه داشت؛ هر دو اصلاح شدند و CI دقیق HEAD `b26ce025` با ۴۲۷ تست موفق تأیید شد.
+- یک Android run قدیمی در وضعیت PENDING با اجرای جدیدتر جایگزین شد؛ هیچ اجرای فعال متوقف/لغو نشد. workflowهای فعال تا تکمیل طبیعی ادامه یافتند.
+
+### گیت انتشار و ادامه
+- PR #339 همچنان OPEN / DRAFT / UNMERGED با برچسب `orchestrator:hold` است.
+- Merge، tag، GitHub Release و انتشار عمومی انجام نشد.
+- پذیرش روی گوشی واقعی، اعلان واقعی پس از restart، Backup/Restore عملی روی دستگاه و تأیید نهایی UX/accessibility مالک همچنان باز هستند؛ موفقیت emulator و CI جایگزین این گیت‌ها نیست.
+- پس از شروع اجرای Android دقیق HEAD `b26ce025`، نتیجه همان run باید ثبت شود. اگر موفق شد، Checkpoint با run ID و artifactهای همان SHA تکمیل شود؛ در غیر این صورت خطای دقیق آن ریشه‌یابی شود.
+- ادامه مسیر: «ادامه یادنگار کامل»
+
+**نتیجه بخش 77: D-053 IMPLEMENTED / CI 427 PASS / UI EVIDENCE PASS ON b26ce025 / ANDROID EXACT-HEAD PENDING / PR #339 HOLD / NO MERGE OR RELEASE.**
