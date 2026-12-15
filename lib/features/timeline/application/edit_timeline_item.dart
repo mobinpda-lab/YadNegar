@@ -124,27 +124,25 @@ class EditTimelineItem {
     final targetMedicationDailyTimes = replaceMedication
         ? List<int>.unmodifiable(medicationDailyTimesMinutes ?? existing.medicationDailyTimesMinutes)
         : existing.medicationDailyTimesMinutes;
-    if (targetSubjectType == TrackedSubjectType.medicationReminder) {
-      // A medication root must never be persisted in an incomplete state,
-      // regardless of which caller initiated the type change.
-      final mode = targetMedicationScheduleMode ??
-          (targetMedicationDailyTimes.isNotEmpty
-              ? MedicationScheduleMode.dailyTimes
-              : MedicationScheduleMode.fixedInterval);
-      final intervalMode = mode != MedicationScheduleMode.dailyTimes;
-      final invalidInterval = intervalMode &&
-          (targetMedicationInterval == null || targetMedicationInterval <= Duration.zero);
-      final invalidDailyTimes = mode == MedicationScheduleMode.dailyTimes &&
-          (targetMedicationDailyTimes.isEmpty ||
-              targetMedicationDailyTimes.any((minute) => minute < 0 || minute >= 1440) ||
-              targetMedicationDailyTimes.toSet().length != targetMedicationDailyTimes.length);
-      if (targetMedicationName == null || targetMedicationName.isEmpty ||
-          targetMedicationAmount == null || !targetMedicationAmount.isFinite ||
-          targetMedicationAmount <= 0 ||
-          targetMedicationUnit == null || targetMedicationUnit.isEmpty ||
-          invalidInterval || invalidDailyTimes) {
-        throw const FormatException('Medication subject fields are incomplete or invalid.');
-      }
+    final requiresMedicationSetup =
+        targetSubjectType == TrackedSubjectType.medicationReminder ||
+            (replaceMedication &&
+                targetReminderKind == TimelineReminderKind.medicationConsumption);
+    if (requiresMedicationSetup) {
+      // Validate every explicit medication edit, including child medication
+      // reminders. Legacy incomplete records remain editable when medication
+      // fields are not being replaced. Only a medication root requires a
+      // configured schedule; a child dose may be recorded without one.
+      _validateMedicationFields(
+        name: targetMedicationName,
+        amount: targetMedicationAmount,
+        unit: targetMedicationUnit,
+        interval: targetMedicationInterval,
+        scheduleMode: targetMedicationScheduleMode,
+        dailyTimes: targetMedicationDailyTimes,
+        requireSchedule:
+            targetSubjectType == TrackedSubjectType.medicationReminder,
+      );
     }
 
     final updated = TimelineItem(
@@ -181,6 +179,41 @@ class EditTimelineItem {
     );
     await repository.upsert(updated);
     return updated;
+  }
+
+  void _validateMedicationFields({
+    required String? name,
+    required double? amount,
+    required String? unit,
+    required Duration? interval,
+    required MedicationScheduleMode? scheduleMode,
+    required List<int> dailyTimes,
+    required bool requireSchedule,
+  }) {
+    final mode = scheduleMode ??
+        (dailyTimes.isNotEmpty
+            ? MedicationScheduleMode.dailyTimes
+            : MedicationScheduleMode.fixedInterval);
+    final intervalMode = mode != MedicationScheduleMode.dailyTimes;
+    final invalidInterval = intervalMode &&
+        (requireSchedule
+            ? interval == null || interval <= Duration.zero
+            : interval != null && interval <= Duration.zero);
+    final invalidDailyTimes = mode == MedicationScheduleMode.dailyTimes &&
+        ((requireSchedule && dailyTimes.isEmpty) ||
+            dailyTimes.any((minute) => minute < 0 || minute >= 1440) ||
+            dailyTimes.toSet().length != dailyTimes.length);
+    if (name == null ||
+        name.isEmpty ||
+        amount == null ||
+        !amount.isFinite ||
+        amount <= 0 ||
+        unit == null ||
+        unit.isEmpty ||
+        invalidInterval ||
+        invalidDailyTimes) {
+      throw const FormatException('Medication fields are incomplete or invalid.');
+    }
   }
 
   bool _supportsOccurredAt(TimelineItemType type) => type == TimelineItemType.event || type == TimelineItemType.activity;
