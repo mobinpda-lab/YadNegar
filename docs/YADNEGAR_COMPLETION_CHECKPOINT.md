@@ -3630,7 +3630,7 @@ Android run #49652222170, attempt 2, completed SUCCESS with all 6 jobs successfu
 
 Artifacts (all non-expired at inspection):
 - release candidates #16934462894 (49,471,461 bytes)
-- standalone Simple candidate #16935885403 (95,? bytes; exact GitHub size available in run artifact listing)
+- standalone Simple candidate #16935885403 (94,983,675 bytes)
 - emulator recovery evidence #16935435064
 - release readiness #16934078033
 - release draft #16934966332
