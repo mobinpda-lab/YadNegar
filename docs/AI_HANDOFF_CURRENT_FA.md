@@ -640,3 +640,12 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - Android concurrency uses `cancel-in-progress: false`; a superseded pending run had no jobs, while active runs were allowed to finish. Do not cancel any future in-progress Actions.
 - After this docs commit, re-check Actions because PR-wide changed paths may start another validation set. Let any active run complete and update the checkpoint with its exact IDs/results.
 - Continue phrase: «ادامه یادنگار کامل»
+
+
+## Latest continuation handoff — 2026-12-15
+
+- Exact source/test SHA `83d612c5b371b53bddf2441a575b20f807ccd7d8` passed CI (427 Full + 38 Simple tests), UI Evidence and all six Android Build jobs, including emulator smoke/recovery and release-readiness evidence.
+- Smoke assertions: full startup/recovery, storage marker preservation, staging cleanup, Simple install/launch/CRUD/relaunch/persistence and app-data isolation all passed. Artifacts and remaining gates are recorded in `docs/CURRENT_STATE.md`.
+- This is emulator proof only. Physical-device real-notification/restart and practical encrypted backup/restore/data-preservation acceptance remain open. Production signing (Issue #185), required checks (Issue #19), DEF-014 branch audit, owner UX/accessibility acceptance and explicit release authorization remain open.
+- PR #339 stays OPEN / DRAFT / UNMERGED with `orchestrator:hold`; no merge, tag or public release. Do not cancel any in-progress Actions. Check exact-head runs after documentation updates.
+- Continue phrase: «ادامه یادنگار کامل»
