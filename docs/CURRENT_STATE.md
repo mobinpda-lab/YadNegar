@@ -2689,3 +2689,35 @@ The active PR validation runs still report candidate source/test SHA `a233738667
 5. Keep outstanding product/release gates: fixed-SHA emulator recovery, real-device notification/restart, encrypted backup/restore/data preservation, UX/accessibility + owner beta, Issue #19 governance, DEF-014 provenance, production signing.
 
 **Checkpoint outcome:** confirmed transient Maven Central HTTP 429 blocks Simple APK build in one job; Full debug build passed; combined workflow remains active. No source fix is justified yet and no running workflow was cancelled.
+
+
+## Checkpoint 93 — 2026-12-16 — fixed-SHA Android debug APKs verified; release builds active
+
+### Exact-SHA results (source `41415627baa50821e578e9a537c9cf87c1e541a5`)
+- CI #49652222155: SUCCESS.
+- UI Evidence #49652222251: SUCCESS.
+- Android run #49652222170: still IN_PROGRESS at last check; no active job cancelled.
+- Combined Android job #152934791383: Full debug build SUCCESS; Simple debug build SUCCESS; both debug APK package IDs and Persian launcher labels verification SUCCESS; debug APK artifact upload SUCCESS.
+- Exact-run debug artifact `yadnegar-debug-apks`, artifact ID `16933372660`, non-expired, size 150,424,720 bytes.
+- The separate Simple-only job #152934791941 failed because Maven Central returned HTTP 429 for Kotlin 2.0.21 artifacts. The combined job subsequently built both debug flavors successfully without source changes, supporting a transient dependency-repository rate-limit diagnosis. Do not treat this as an app source defect.
+- Combined job currently active at `Build full-app release candidate`; Simple release candidate, manifest verification, candidate upload and downstream emulator smoke/recovery are not yet verified.
+
+### Root-cause and workflow decision
+- Confirmed immediate cause of the isolated Simple job failure: Maven Central HTTP 429 Too Many Requests during Gradle Kotlin plugin artifact resolution. Flutter package resolution succeeded; no Dart or application compilation error was reported.
+- Parallel Gradle resolution by two Android jobs is a plausible contributor, not yet proven. Do not change Kotlin/Gradle versions, lockfile, app code, or weaken checks. Consider workflow-only caching/backoff/serialization only if rate limiting recurs with evidence.
+- Debug APKs and labels are verified on the fixed SHA. This does not yet prove release APKs, recovery smoke, real-device behavior, or production readiness.
+
+### Governance
+- Prior-SHA Android #49651107543 succeeded including emulator smoke/recovery, but is not fixed-SHA evidence.
+- Prior-SHA release gate explicitly blocks production signing (debug-key, not production-signed).
+- PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`; no merge, tag, or public release.
+- No source code changes were made in this checkpoint; documentation commits use `[skip ci]` and did not supersede/cancel the running Android validation.
+
+### Next actions
+1. Continue monitoring Android run #49652222170 without cancellation.
+2. Verify both release candidate builds, manifest IDs/labels/hashes, and exact-run artifacts.
+3. Confirm downstream emulator smoke/recovery on the fixed SHA.
+4. If remaining failures are genuine source failures, trace and fix root cause; if HTTP 429 recurs, implement a narrowly scoped workflow reliability fix while retaining lockfile and validations.
+5. Keep remaining gates: real-device notification/restart, encrypted backup/restore/data preservation, UX/accessibility + owner beta, Issue #19 governance, DEF-014 provenance, production signing.
+
+**Checkpoint outcome:** fixed-SHA Full and Simple debug APKs built and passed package/label validation; exact-run debug artifacts uploaded. Release candidate and smoke/recovery validation remain active/pending. No release authorization established.
