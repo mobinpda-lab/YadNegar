@@ -3399,3 +3399,39 @@ Historical failures remain preserved in Actions and issue timelines; closure rec
 - Documentation updates use `[skip ci]`; do not replace exact-source evidence with documentation-only runs.
 
 **Current result:** responsive editor root cause resolved and exact-SHA automated gates green; D-052 remaining UX work, P1–P4 implementation and real-device/owner acceptance remain open.
+
+
+## Checkpoint 87 — 2026-12-16 — shared reminder controls and launcher identity exact-head validation
+
+**Repository:** `mobinpda-lab/YadNegar`  
+**Canonical branch:** `canonical-development`  
+**Official integration PR:** #339 → `main`  
+**Candidate source/test SHA:** `a233738667f6af62df5a15dd2cef2ddaff6f9b74`  
+**PR state at checkpoint:** OPEN / DRAFT / UNMERGED / `orchestrator:hold`
+
+### 1. Recent implementation audit
+- Compared the canonical branch from the previously validated responsive-editor source SHA `df3808f3e1f715c23b1633aaf2ac97cf2a95baa3` to the current candidate. Eight commits are ahead; application changes are limited to the shared Full subject/follow-up date-time and reminder editor work, plus documentation/test updates.
+- `TimelineReminderFieldGroup` now centralizes the reminder section's display, pick, clear and recurrence controls for both Full editors. It does not merge reminder semantics with next-action or medication planned/actual times.
+- The first shared-widget implementation passed its local widget assertions but its section key was forwarded incorrectly: the key belonged to the wrapper rather than the nested `TimelineEditorSection`. Commit `a233738` introduces an explicit `sectionKey`, passes it to the section, updates both editor call sites and adds an assertion for the nested section key. This is a focused root-cause correction, not a duplicated UI implementation.
+- The shared reminder widget test covers displayed value, pick/clear actions, recurrence control and section identity. Current exact-head CI is required before this change is accepted.
+
+### 2. Current exact-head Actions — do not infer completion
+All IDs below target candidate SHA `a233738667f6af62df5a15dd2cef2ddaff6f9b74` through PR #339:
+- UI Evidence #49651107520: COMPLETED / SUCCESS.
+- CI #49651107475: IN PROGRESS at last read. `simple-quality` completed SUCCESS; `quality` was in Analyze after dependency scan. Full tests and remaining quality steps were not yet verified.
+- Android Build #49651107543: IN PROGRESS at last read. Both APK jobs had resolved dependencies and were building debug APKs; label verification, release candidates and remaining jobs were not yet verified.
+- No active run was cancelled, replaced or intentionally superseded. Keep `cancel-in-progress: false`; do not commit application source while these exact-head checks are running. Re-read all three runs and update this checkpoint after natural completion.
+
+### 3. Persian launcher identity — source/config audit
+- `android/app/build.gradle.kts` sets Full flavor `applicationId=com.mobinpda.lab.yadnegar` and `appLabel=یادنگار`.
+- Simple flavor remains separate: `applicationId=com.mobinpda.lab.yadnegar.simple`, `appLabel=یادنگار نسخه ساده`.
+- `AndroidManifest.xml` uses the flavor placeholder `${appLabel}` for the installed application label.
+- Android Build workflow explicitly checks the Full APK label `یادنگار` and Simple label `یادنگار نسخه ساده`, alongside both application IDs, for Debug APKs and Release candidates. The current source/config is correct by inspection; current-SHA artifact verification is PENDING until run #49651107543 completes.
+- Do not change application IDs, data directories or package identity to rename the launcher shortcut.
+
+### 4. Governance and remaining gates
+- PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`; no merge, tag, GitHub Release or publication occurred.
+- Permission for broad corrective work does not close outstanding beta/release gates. Physical-device notification/restart, practical encrypted backup/restore, UX/accessibility and owner acceptance, Issue #19 required checks, DEF-014 branch provenance audit and production signing for public release remain open as previously recorded.
+- Keep Full and Simple identities/data/scope separate. No parallel reminder store, scheduler, TimelineItem type or data model was introduced by this work.
+
+**Checkpoint status:** source correction committed; exact-head UI passed; exact-head CI and Android still running at checkpoint time. No claim of full validation until both finish successfully on this SHA.
