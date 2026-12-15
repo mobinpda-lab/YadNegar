@@ -18,7 +18,6 @@ class TimelineEditorSection extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     return Container(
-      key: key,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: colors.surfaceContainerLow,
@@ -127,7 +126,6 @@ class TimelineDateTimeFieldGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TimelineEditorSection(
-      key: key,
       title: title,
       icon: icon,
       child: Column(
