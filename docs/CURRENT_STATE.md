@@ -2252,3 +2252,10 @@ Use the verified Full APK for the owner's physical-device acceptance; use Simple
 - Confirmed current blockers: domain enum still has legacy `fixedInterval` + `dailyTimes`; create dialog/QuickCapture only carry interval; edit UI only has two modes; no independent persisted anchor; schema v14. Existing history edits and TimelineItem reconstruction paths must preserve the new anchor.
 - Next change must be one atomic canonical Timeline implementation with schema migration, create/edit forms, anchor semantics, legacy compatibility, and regression/backup/restore coverage. No parallel medication store, repository, scheduler or Home entry point.
 - PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. No merge, tag or public release. Physical-device, real-notification/restart, practical backup/restore and owner UX/accessibility gates remain open.
+
+## Live status — 2026-12-15 — validation on `33564f82dc5d671efdf5781d8d82fd3d2bde74d2`
+
+- CI `49571942159`: SUCCESS; UI Evidence `49571942286`: SUCCESS; Android Build `49571942323`: SUCCESS. All three are on the same SHA. Android: six successful jobs, eight available non-expired artifacts at audit time.
+- No active run from this validation set remains; no workflow was cancelled.
+- D-053 remains NOT IMPLEMENTED / NOT VERIFIED. The next code change must be atomic across the canonical Timeline model, application boundary, create/edit UI, anchor schema migration, reconstruction/copy paths, and regression/backup/restore tests. Keep legacy fixedInterval floating.
+- PR #339 remains OPEN / DRAFT / UNMERGED / HOLD. No merge or public release.

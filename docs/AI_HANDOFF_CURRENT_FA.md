@@ -588,3 +588,10 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - Keep scheduler limited to `reminderAt`; keep `scheduledAt`, `actualTakenAt`, and `reminderAt` distinct. Never use creation time or notification-enable time as first consumption.
 - Do not cancel active Actions. Recheck all runs before every HEAD mutation. Keep PR #339 held until physical-device and owner acceptance gates are closed.
 - Continue phrase: «ادامه یادنگار کامل»
+
+## Live handoff update — 2026-12-15 — SHA `33564f82dc5d671efdf5781d8d82fd3d2bde74d2`
+
+- CI `49571942159`, UI Evidence `49571942286`, Android Build `49571942323`: all COMPLETED / SUCCESS on this exact SHA. Android had six successful jobs and eight non-expired artifacts at audit time.
+- No active run from this validation set remains; no run was cancelled.
+- D-053 remains NOT IMPLEMENTED / NOT VERIFIED. Do not claim code completion. Root cause spans model, QuickCapture, create/edit UI, anchor persistence/migration, reconstruction paths, and tests. Implement atomically; preserve legacy `fixedInterval` as floating behavior.
+- PR #339 stays OPEN / DRAFT / UNMERGED / HOLD. Physical-device and owner acceptance gates remain open.
