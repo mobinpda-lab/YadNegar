@@ -384,8 +384,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
               : null,
       initialScheduledAt: isMedicationEntry
           ? _subject.medicationNextDueAt ??
-              _subject.medicationDueAfter(widget.clock()) ??
-              widget.clock().add(_subject.medicationInterval ?? Duration.zero)
+              (_subject.effectiveMedicationScheduleMode == MedicationScheduleMode.dailyTimes
+                  ? _subject.medicationDueAfter(widget.clock())
+                  : null)
           : null,
       clock: widget.clock,
       dateTimeFormatter: widget.dateTimeFormatter,
@@ -461,16 +462,23 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       if (medicationEntries.length == 1) {
         final active = activeMedicationEntry!;
         if (updatedType == TrackedSubjectType.medicationReminder) {
-          final activeMode = active.medicationScheduleMode ??
-              (active.medicationDailyTimesMinutes.isNotEmpty
-                  ? MedicationScheduleMode.dailyTimes
-                  : MedicationScheduleMode.fixedInterval);
-          final updatedMode = updated.medicationScheduleMode ??
-              (updated.medicationDailyTimesMinutes.isNotEmpty
-                  ? MedicationScheduleMode.dailyTimes
-                  : MedicationScheduleMode.fixedInterval);
+          final activeMode = active.effectiveMedicationScheduleMode;
+          final updatedMode = updated.effectiveMedicationScheduleMode;
+          DateTime? earliestActualConsumption;
+          for (final record in active.medicationConsumptionHistory) {
+            if (earliestActualConsumption == null ||
+                record.actualTakenAt.isBefore(earliestActualConsumption)) {
+              earliestActualConsumption = record.actualTakenAt;
+            }
+          }
+          earliestActualConsumption ??= active.actualTakenAt;
+          final nextScheduleAnchorAt =
+              updatedMode == MedicationScheduleMode.fixedFromFirstConsumption
+                  ? active.medicationScheduleAnchorAt ?? earliestActualConsumption
+                  : null;
           final scheduleChanged = activeMode != updatedMode ||
               active.medicationInterval != updated.medicationInterval ||
+              active.medicationScheduleAnchorAt != nextScheduleAnchorAt ||
               !listEquals(
                 active.medicationDailyTimesMinutes,
                 updated.medicationDailyTimesMinutes,
@@ -489,12 +497,30 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
               medicationUnit: updated.medicationUnit,
               medicationInterval: updated.medicationInterval,
               medicationScheduleMode: updatedMode,
+              medicationScheduleAnchorAt: nextScheduleAnchorAt,
               medicationDailyTimesMinutes:
                   updated.medicationDailyTimesMinutes,
             );
-            nextScheduledAt =
-                scheduleProbe.medicationDueAfter(widget.clock()) ??
-                    active.scheduledAt;
+            switch (updatedMode) {
+              case MedicationScheduleMode.dailyTimes:
+                nextScheduledAt =
+                    scheduleProbe.medicationDueAfter(widget.clock()) ??
+                        active.scheduledAt;
+                break;
+              case MedicationScheduleMode.fixedFromFirstConsumption:
+                nextScheduledAt = nextScheduleAnchorAt == null
+                    ? active.scheduledAt
+                    : scheduleProbe.medicationDueAfter(widget.clock()) ??
+                        active.scheduledAt;
+                break;
+              case MedicationScheduleMode.floatingFromLastConsumption:
+              case MedicationScheduleMode.fixedInterval:
+                nextScheduledAt = active.actualTakenAt == null
+                    ? active.scheduledAt
+                    : scheduleProbe.medicationDueAfter(active.actualTakenAt!) ??
+                        active.scheduledAt;
+                break;
+            }
           }
           final updatedEntry = await widget.editTimelineItem.update(
             id: active.id,
@@ -512,6 +538,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             scheduledAt: nextScheduledAt,
             actualTakenAt: active.actualTakenAt,
             medicationScheduleMode: updatedMode,
+            medicationScheduleAnchorAt: nextScheduleAnchorAt,
             medicationDailyTimesMinutes:
                 updated.medicationDailyTimesMinutes,
           );
@@ -909,14 +936,17 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       };
 
   String _medicationScheduleLabel(TimelineItem subject) {
-    final mode = subject.medicationScheduleMode ??
-        (subject.medicationDailyTimesMinutes.isNotEmpty
-            ? MedicationScheduleMode.dailyTimes
-            : MedicationScheduleMode.fixedInterval);
-    if (mode == MedicationScheduleMode.fixedInterval) {
+    final mode = subject.effectiveMedicationScheduleMode;
+    if (mode == MedicationScheduleMode.fixedFromFirstConsumption) {
       return subject.medicationInterval == null
           ? 'تنظیم نشده'
-          : 'هر ${subject.medicationInterval!.inHours} ساعت';
+          : 'هر ${subject.medicationInterval!.inHours} ساعت؛ ثابت از اولین مصرف';
+    }
+    if (mode == MedicationScheduleMode.floatingFromLastConsumption ||
+        mode == MedicationScheduleMode.fixedInterval) {
+      return subject.medicationInterval == null
+          ? 'تنظیم نشده'
+          : 'هر ${subject.medicationInterval!.inHours} ساعت؛ شناور از آخرین مصرف';
     }
     final times = subject.medicationDailyTimesMinutes.toList()..sort();
     if (times.isEmpty) return 'تنظیم نشده';

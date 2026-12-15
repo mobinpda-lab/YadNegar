@@ -95,8 +95,13 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     _useCustomMedicationUnit = storedUnit.isNotEmpty && !_medicationUnits.contains(storedUnit);
     _medicationUnitSelection = _useCustomMedicationUnit ? 'custom' : storedUnit.isEmpty ? 'قرص' : storedUnit;
     _medicationCustomUnitController = TextEditingController(text: _useCustomMedicationUnit ? storedUnit : '');
-    _medicationScheduleMode = widget.subject.medicationScheduleMode ??
-        (widget.subject.medicationDailyTimesMinutes.isNotEmpty ? MedicationScheduleMode.dailyTimes : MedicationScheduleMode.fixedInterval);
+    final storedScheduleMode = widget.subject.medicationScheduleMode ??
+        (widget.subject.medicationDailyTimesMinutes.isNotEmpty
+            ? MedicationScheduleMode.dailyTimes
+            : MedicationScheduleMode.fixedInterval);
+    _medicationScheduleMode = storedScheduleMode == MedicationScheduleMode.fixedInterval
+        ? MedicationScheduleMode.floatingFromLastConsumption
+        : storedScheduleMode;
     final intervalHours = widget.subject.medicationInterval?.inHours;
     _medicationIntervalHours = intervalHours == null || intervalHours <= 0 ? 8 : intervalHours;
     _medicationDailyTimesMinutes = List<int>.of(widget.subject.medicationDailyTimesMinutes)..sort();
@@ -421,12 +426,13 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                       isExpanded: true,
                       decoration: const InputDecoration(labelText: 'روش برنامه‌ریزی مصرف', border: OutlineInputBorder()),
                       items: const [
-                        DropdownMenuItem(value: MedicationScheduleMode.fixedInterval, child: Text('فاصله زمانی ثابت', maxLines: 1, overflow: TextOverflow.ellipsis)),
+                        DropdownMenuItem(value: MedicationScheduleMode.fixedFromFirstConsumption, child: Text('فاصله ثابت از اولین مصرف واقعی', maxLines: 1, overflow: TextOverflow.ellipsis)),
+                        DropdownMenuItem(value: MedicationScheduleMode.floatingFromLastConsumption, child: Text('فاصله شناور از آخرین مصرف واقعی', maxLines: 1, overflow: TextOverflow.ellipsis)),
                         DropdownMenuItem(value: MedicationScheduleMode.dailyTimes, child: Text('ساعت‌های مشخص روزانه', maxLines: 1, overflow: TextOverflow.ellipsis)),
                       ],
                       onChanged: (value) { if (value != null) setState(() => _medicationScheduleMode = value); },
                     ),
-                    if (_medicationScheduleMode == MedicationScheduleMode.fixedInterval) ...[
+                    if (_medicationScheduleMode != MedicationScheduleMode.dailyTimes) ...[
                       const SizedBox(height: 10),
                       DropdownButtonFormField<int>(
                         key: const Key('tracked-subject-edit-medication-interval'),

@@ -30,8 +30,11 @@ enum TimelineItemType {
 }
 
 enum MedicationScheduleMode {
+  /// Legacy value. Its historical behavior is floating from the latest dose.
   fixedInterval,
   dailyTimes,
+  fixedFromFirstConsumption,
+  floatingFromLastConsumption,
 }
 
 enum TimelineReminderRecurrence {
@@ -112,6 +115,7 @@ class TimelineItem {
     this.medicationUnit,
     this.medicationInterval,
     this.medicationScheduleMode,
+    this.medicationScheduleAnchorAt,
     this.medicationDailyTimesMinutes = const <int>[],
     this.scheduledAt,
     this.actualTakenAt,
@@ -143,6 +147,9 @@ class TimelineItem {
   final String? medicationUnit;
   final Duration? medicationInterval;
   final MedicationScheduleMode? medicationScheduleMode;
+  /// Frozen first actual-consumption time for fixed-from-first schedules.
+  /// It is never inferred from creation time or notification time.
+  final DateTime? medicationScheduleAnchorAt;
   /// Daily wall-clock times represented as minutes after midnight (0..1439).
   final List<int> medicationDailyTimesMinutes;
   final DateTime? scheduledAt;
@@ -164,16 +171,44 @@ class TimelineItem {
   DateTime? get medicationNextDueAt =>
       actualTakenAt == null ? scheduledAt : medicationDueAfter(actualTakenAt!);
 
-  DateTime? medicationDueAfter(DateTime anchor) {
-    final mode = medicationScheduleMode ??
+  /// Resolves old records without rewriting their persisted mode. In
+  /// particular, legacy fixedInterval remains floating-from-last-consumption.
+  MedicationScheduleMode get effectiveMedicationScheduleMode {
+    final stored = medicationScheduleMode ??
         (medicationDailyTimesMinutes.isNotEmpty
             ? MedicationScheduleMode.dailyTimes
             : MedicationScheduleMode.fixedInterval);
-    if (mode == MedicationScheduleMode.fixedInterval) {
-      return medicationInterval == null
-          ? null
-          : anchor.add(medicationInterval!);
+    return stored == MedicationScheduleMode.fixedInterval
+        ? MedicationScheduleMode.floatingFromLastConsumption
+        : stored;
+  }
+
+  DateTime? medicationDueAfter(
+    DateTime referenceAt, {
+    DateTime? scheduleAnchorAt,
+  }) {
+    final mode = effectiveMedicationScheduleMode;
+    switch (mode) {
+      case MedicationScheduleMode.fixedInterval:
+      case MedicationScheduleMode.floatingFromLastConsumption:
+        final interval = medicationInterval;
+        return interval == null || interval <= Duration.zero
+            ? null
+            : referenceAt.add(interval);
+      case MedicationScheduleMode.fixedFromFirstConsumption:
+        final anchor = scheduleAnchorAt ?? medicationScheduleAnchorAt;
+        final interval = medicationInterval;
+        if (anchor == null || interval == null || interval <= Duration.zero) {
+          return null;
+        }
+        final elapsed = referenceAt.difference(anchor);
+        if (elapsed.isNegative) return anchor.add(interval);
+        final slots = elapsed.inMicroseconds ~/ interval.inMicroseconds + 1;
+        return anchor.add(interval * slots);
+      case MedicationScheduleMode.dailyTimes:
+        break;
     }
+    final anchor = referenceAt;
     final times = medicationDailyTimesMinutes.toList()..sort();
     if (times.isEmpty) return null;
     for (final minute in times) {

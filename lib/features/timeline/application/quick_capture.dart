@@ -28,6 +28,8 @@ class QuickCapture {
     double? medicationAmount,
     String? medicationUnit,
     Duration? medicationInterval,
+    MedicationScheduleMode? medicationScheduleMode,
+    List<int> medicationDailyTimesMinutes = const <int>[],
     DateTime? scheduledAt,
   }) async {
     final normalizedText = text.trim();
@@ -41,11 +43,24 @@ class QuickCapture {
     final normalizedCategoryId = categoryId?.trim();
     final targetCategoryId = normalizedCategoryId == null || normalizedCategoryId.isEmpty ? null : normalizedCategoryId;
     final targetTagIds = tagIds.map((value) => value.trim()).where((value) => value.isNotEmpty).toSet().toList(growable: false);
+    final selectedMedicationMode = medicationScheduleMode ??
+        (medicationDailyTimesMinutes.isNotEmpty
+            ? MedicationScheduleMode.dailyTimes
+            : MedicationScheduleMode.fixedInterval);
     if (reminderKind == TimelineReminderKind.medicationConsumption) {
+      final intervalMode =
+          selectedMedicationMode != MedicationScheduleMode.dailyTimes;
+      final invalidInterval = intervalMode &&
+          (medicationInterval == null || medicationInterval <= Duration.zero);
+      final invalidDailyTimes =
+          selectedMedicationMode == MedicationScheduleMode.dailyTimes &&
+              (medicationDailyTimesMinutes.isEmpty ||
+                  medicationDailyTimesMinutes.any((minute) => minute < 0 || minute >= 1440) ||
+                  medicationDailyTimesMinutes.toSet().length != medicationDailyTimesMinutes.length);
       if (medicationName == null || medicationName.trim().isEmpty ||
           medicationAmount == null || !medicationAmount.isFinite || medicationAmount <= 0 ||
           medicationUnit == null || medicationUnit.trim().isEmpty ||
-          medicationInterval == null || medicationInterval <= Duration.zero) {
+          invalidInterval || invalidDailyTimes) {
         throw const FormatException('Medication subject fields are incomplete.');
       }
     }
@@ -70,6 +85,12 @@ class QuickCapture {
       medicationAmount: medicationAmount,
       medicationUnit: medicationUnit?.trim(),
       medicationInterval: medicationInterval,
+      medicationScheduleMode: reminderKind == TimelineReminderKind.medicationConsumption
+          ? selectedMedicationMode
+          : null,
+      medicationDailyTimesMinutes: reminderKind == TimelineReminderKind.medicationConsumption
+          ? List<int>.unmodifiable(medicationDailyTimesMinutes)
+          : const <int>[],
       scheduledAt: reminderKind == TimelineReminderKind.medicationConsumption
           ? scheduledAt
           : null,

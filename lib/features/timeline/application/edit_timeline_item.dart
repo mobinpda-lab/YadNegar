@@ -39,6 +39,7 @@ class EditTimelineItem {
     DateTime? scheduledAt,
     DateTime? actualTakenAt,
     MedicationScheduleMode? medicationScheduleMode,
+    DateTime? medicationScheduleAnchorAt,
     List<int>? medicationDailyTimesMinutes,
   }) async {
     final normalizedId = id.trim();
@@ -117,6 +118,9 @@ class EditTimelineItem {
     final targetMedicationScheduleMode = replaceMedication
         ? medicationScheduleMode ?? existing.medicationScheduleMode
         : existing.medicationScheduleMode;
+    final targetMedicationScheduleAnchorAt = replaceMedication
+        ? medicationScheduleAnchorAt
+        : existing.medicationScheduleAnchorAt;
     final targetMedicationDailyTimes = replaceMedication
         ? List<int>.unmodifiable(medicationDailyTimesMinutes ?? existing.medicationDailyTimesMinutes)
         : existing.medicationDailyTimesMinutes;
@@ -127,7 +131,8 @@ class EditTimelineItem {
           (targetMedicationDailyTimes.isNotEmpty
               ? MedicationScheduleMode.dailyTimes
               : MedicationScheduleMode.fixedInterval);
-      final invalidInterval = mode == MedicationScheduleMode.fixedInterval &&
+      final intervalMode = mode != MedicationScheduleMode.dailyTimes;
+      final invalidInterval = intervalMode &&
           (targetMedicationInterval == null || targetMedicationInterval <= Duration.zero);
       final invalidDailyTimes = mode == MedicationScheduleMode.dailyTimes &&
           (targetMedicationDailyTimes.isEmpty ||
@@ -167,6 +172,7 @@ class EditTimelineItem {
       medicationUnit: targetMedicationUnit,
       medicationInterval: targetMedicationInterval,
       medicationScheduleMode: targetMedicationScheduleMode,
+      medicationScheduleAnchorAt: targetMedicationScheduleAnchorAt,
       medicationDailyTimesMinutes: targetMedicationDailyTimes,
       scheduledAt: targetScheduledAt,
       actualTakenAt: targetActualTakenAt,

@@ -67,7 +67,7 @@ class AddTimelineFollowUp {
       // A medication may be tracked before the user has configured a
       // recurring schedule. Missing schedule data is valid for recording an
       // actual dose; only a configured but invalid schedule is rejected.
-      final invalidInterval = selectedScheduleMode == MedicationScheduleMode.fixedInterval &&
+      final invalidInterval = selectedScheduleMode != MedicationScheduleMode.dailyTimes &&
           selectedInterval != null &&
           selectedInterval <= Duration.zero;
       final invalidDailyTimes = selectedScheduleMode == MedicationScheduleMode.dailyTimes &&

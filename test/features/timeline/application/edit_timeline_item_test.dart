@@ -128,6 +128,8 @@ void main() {
       medicationAmount: 1,
       medicationUnit: 'قرص',
       medicationInterval: const Duration(hours: 6),
+      medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+      medicationScheduleAnchorAt: takenAt,
       scheduledAt: DateTime(2026, 8, 28, 8),
       actualTakenAt: takenAt,
       medicationConsumptionHistory: <MedicationConsumptionRecord>[
@@ -151,6 +153,8 @@ void main() {
     expect(updated.text, 'یادآور داروی ویرایش‌شده');
     expect(updated.medicationConsumptionHistory, hasLength(1));
     expect(updated.medicationConsumptionHistory.single.id, 'event-1');
+    expect(updated.medicationScheduleAnchorAt, takenAt);
+    expect(updated.medicationScheduleMode, MedicationScheduleMode.fixedFromFirstConsumption);
   });
 
   test('allows editing a migrated medication reminder when legacy dose details are unknown', () async {

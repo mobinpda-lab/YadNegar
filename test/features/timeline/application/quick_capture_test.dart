@@ -137,4 +137,21 @@ class _RecordingTimelineRepository implements TimelineRepository {
 
   @override
   Future<List<TimelineItem>> listNewestFirst() async => <TimelineItem>[];
+  test('creates a daily-time medication subject without requiring an interval', () async {
+    final item = await quickCapture.capture(
+      text: 'داروی روزانه',
+      type: TimelineItemType.activity,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی الف',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+      medicationDailyTimesMinutes: const [480, 1320],
+    );
+
+    expect(item.medicationInterval, isNull);
+    expect(item.medicationScheduleMode, MedicationScheduleMode.dailyTimes);
+    expect(item.medicationDailyTimesMinutes, [480, 1320]);
+  });
+
 }

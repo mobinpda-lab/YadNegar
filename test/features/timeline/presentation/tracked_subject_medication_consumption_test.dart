@@ -1369,6 +1369,18 @@ void main() {
       'قطره',
     );
     FocusManager.instance.primaryFocus?.unfocus();
+    final scheduleMode = find.byKey(
+      const Key('tracked-subject-edit-medication-schedule-mode'),
+    );
+    await tester.scrollUntilVisible(
+      scheduleMode,
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(scheduleMode);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('فاصله ثابت از اولین مصرف واقعی').last);
+    await tester.pumpAndSettle();
     await tester.pumpAndSettle();
     final clearReminder = find.byKey(const Key('tracked-subject-edit-reminder-clear'));
     await tester.ensureVisible(clearReminder);
@@ -1392,14 +1404,16 @@ void main() {
     final updatedRoot = await repository.findById(root.id);
     final updatedDose = await repository.findById(dose.id);
     expect(updatedRoot?.medicationName, 'داروی جدید');
+    expect(updatedRoot?.medicationScheduleMode, MedicationScheduleMode.fixedFromFirstConsumption);
     expect(updatedRoot?.medicationAmount, 2);
     expect(updatedRoot?.medicationUnit, 'قطره');
     expect(updatedRoot?.reminderAt, isNull);
     expect(updatedDose?.medicationName, 'داروی جدید');
     expect(updatedDose?.medicationAmount, 2);
     expect(updatedDose?.medicationUnit, 'قطره');
-    expect(updatedDose?.scheduledAt, plannedAt);
+    expect(updatedDose?.scheduledAt, DateTime(2026, 12, 11, 17));
     expect(updatedDose?.actualTakenAt, takenAt);
+    expect(updatedDose?.medicationScheduleAnchorAt, takenAt);
     expect(updatedDose?.reminderAt, isNull);
     expect(updatedDose?.medicationConsumptionHistory, hasLength(1));
     expect(

@@ -660,6 +660,15 @@ void main() {
     await tester.tap(find.text('یادآور دارو').last);
     await tester.pumpAndSettle();
 
+    final scheduleMode = find.byKey(
+      const Key('tracked-subject-create-medication-schedule-mode'),
+    );
+    await tester.ensureVisible(scheduleMode);
+    await tester.tap(scheduleMode);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('فاصله ثابت از اولین مصرف واقعی').last);
+    await tester.pumpAndSettle();
+
     final title = find.byKey(const Key('tracked-subject-input'));
     final name = find.byKey(const Key('tracked-subject-create-medication-name'));
     expect(find.byKey(const Key('tracked-subject-create-medication-interval')), findsOneWidget);
@@ -680,6 +689,7 @@ void main() {
     expect(repository.items.single.medicationAmount, 2);
     expect(repository.items.single.medicationUnit, 'قرص');
     expect(repository.items.single.medicationInterval, const Duration(hours: 8));
+    expect(repository.items.single.medicationScheduleMode, MedicationScheduleMode.fixedFromFirstConsumption);
     expect(tester.takeException(), isNull);
   });
 

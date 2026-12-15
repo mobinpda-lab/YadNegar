@@ -282,7 +282,9 @@ void main() {
         medicationAmount: 1,
         medicationUnit: 'drops',
         medicationInterval: const Duration(hours: 6),
-        scheduledAt: scheduled,
+        medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+        medicationScheduleAnchorAt: firstTaken,
+        scheduledAt: firstTaken.add(const Duration(hours: 12)),
         actualTakenAt: secondTaken,
         medicationConsumptionHistory: <MedicationConsumptionRecord>[
           MedicationConsumptionRecord(
@@ -322,6 +324,8 @@ void main() {
     final restored = await targetRepository.findById('medication-1');
     expect(restored, isNotNull);
     expect(restored!.medicationUnit, 'drops');
+    expect(restored.medicationScheduleAnchorAt, firstTaken);
+    expect(restored.medicationScheduleMode, MedicationScheduleMode.fixedFromFirstConsumption);
     expect(
       restored.medicationConsumptionHistory.every(
         (record) => record.medicationUnit == 'drops',

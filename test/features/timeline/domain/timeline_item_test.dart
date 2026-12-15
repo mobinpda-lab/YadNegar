@@ -194,5 +194,40 @@ void main() {
         ]),
       );
     });
+
+    test('fixed-from-first keeps the original actual-consumption cadence', () {
+      final firstTaken = DateTime(2026, 12, 11, 8, 37);
+      final lateTaken = DateTime(2026, 12, 11, 17);
+      final fixed = TimelineItem(
+        id: 'fixed-from-first',
+        type: TimelineItemType.activity,
+        text: 'دارو',
+        createdAt: firstTaken,
+        actualTakenAt: lateTaken,
+        medicationInterval: const Duration(hours: 8),
+        medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+        medicationScheduleAnchorAt: firstTaken,
+      );
+
+      expect(fixed.medicationNextDueAt, DateTime(2026, 12, 12, 0, 37));
+      expect(
+        fixed.medicationDueAfter(DateTime(2026, 12, 11, 15)),
+        DateTime(2026, 12, 11, 16, 37),
+      );
+    });
+
+    test('floating schedule uses the latest actual consumption', () {
+      final taken = DateTime(2026, 12, 11, 17);
+      final floating = TimelineItem(
+        id: 'floating',
+        type: TimelineItemType.activity,
+        text: 'دارو',
+        createdAt: taken,
+        actualTakenAt: taken,
+        medicationInterval: const Duration(hours: 8),
+        medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+      );
+      expect(floating.medicationNextDueAt, DateTime(2026, 12, 12, 1));
+    });
   });
 }

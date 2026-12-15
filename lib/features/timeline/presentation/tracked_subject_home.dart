@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/core/presentation/persian_time_picker.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
@@ -261,9 +262,14 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         medicationName: isMedication ? draft.medicationName : null,
         medicationAmount: isMedication ? draft.medicationAmount : null,
         medicationUnit: isMedication ? draft.medicationUnit : null,
-        medicationInterval: isMedication
+        medicationInterval: isMedication &&
+                draft.medicationScheduleMode != MedicationScheduleMode.dailyTimes
             ? Duration(hours: draft.medicationIntervalHours!)
             : null,
+        medicationScheduleMode: isMedication ? draft.medicationScheduleMode : null,
+        medicationDailyTimesMinutes: isMedication
+            ? draft.medicationDailyTimesMinutes
+            : const <int>[],
       );
       await _reload();
     } catch (_) {
@@ -394,8 +400,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           : null,
       initialScheduledAt: isMedication
           ? subject.medicationNextDueAt ??
-              subject.medicationDueAfter(widget.clock()) ??
-              widget.clock().add(subject.medicationInterval ?? Duration.zero)
+              (subject.effectiveMedicationScheduleMode == MedicationScheduleMode.dailyTimes
+                  ? subject.medicationDueAfter(widget.clock())
+                  : null)
           : null,
       clock: widget.clock,
       dateTimeFormatter: widget.dateTimeFormatter,
@@ -1456,6 +1463,8 @@ class _TrackedSubjectDraft {
     this.medicationAmount,
     this.medicationUnit,
     this.medicationIntervalHours,
+    this.medicationScheduleMode = MedicationScheduleMode.floatingFromLastConsumption,
+    this.medicationDailyTimesMinutes = const <int>[],
   });
 
   final String title;
@@ -1464,6 +1473,8 @@ class _TrackedSubjectDraft {
   final double? medicationAmount;
   final String? medicationUnit;
   final int? medicationIntervalHours;
+  final MedicationScheduleMode medicationScheduleMode;
+  final List<int> medicationDailyTimesMinutes;
 }
 
 class _TrackedSubjectCreateDialog extends StatefulWidget {
@@ -1496,6 +1507,9 @@ class _TrackedSubjectCreateDialogState
   bool _customUnit = false;
   bool _syncingNames = false;
   String? _validationMessage;
+  MedicationScheduleMode _medicationScheduleMode =
+      MedicationScheduleMode.floatingFromLastConsumption;
+  List<int> _medicationDailyTimesMinutes = <int>[];
 
   @override
   void initState() {
@@ -1595,11 +1609,15 @@ class _TrackedSubjectCreateDialogState
         _normalizeNumericInput(_intervalController.text.trim()),
       );
       final unit = _customUnit ? _customUnitController.text.trim() : _unit;
+      final usesInterval = _medicationScheduleMode != MedicationScheduleMode.dailyTimes;
+      final invalidInterval = usesInterval && (interval == null || interval <= 0);
+      final invalidDailyTimes = _medicationScheduleMode == MedicationScheduleMode.dailyTimes &&
+          _medicationDailyTimesMinutes.isEmpty;
       if (_medicationNameController.text.trim().isEmpty ||
           amount == null || !amount.isFinite || amount <= 0 ||
-          unit.isEmpty || interval == null || interval <= 0) {
+          unit.isEmpty || invalidInterval || invalidDailyTimes) {
         setState(() => _validationMessage =
-            'نام دارو، مقدار، واحد و فاصله مصرف معتبر را کامل کنید.');
+            'نام دارو، مقدار، واحد و تنظیمات روش برنامه‌ریزی را کامل کنید.');
         return;
       }
       widget.onSave(_TrackedSubjectDraft(
@@ -1608,7 +1626,10 @@ class _TrackedSubjectCreateDialogState
         medicationName: _medicationNameController.text.trim(),
         medicationAmount: amount,
         medicationUnit: unit,
-        medicationIntervalHours: interval,
+        medicationIntervalHours: usesInterval ? interval : null,
+        medicationScheduleMode: _medicationScheduleMode,
+        medicationDailyTimesMinutes:
+            List<int>.unmodifiable(_medicationDailyTimesMinutes),
       ));
       return;
     }
@@ -1617,6 +1638,21 @@ class _TrackedSubjectCreateDialogState
       subjectType: _subjectType,
     ));
   }
+
+  Future<void> _addMedicationDailyTime() async {
+    final selected = await showYadNegarPersianTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
+    if (selected == null || !mounted) return;
+    final minute = selected.hour * 60 + selected.minute;
+    if (_medicationDailyTimesMinutes.contains(minute)) return;
+    setState(() => _medicationDailyTimesMinutes =
+        [..._medicationDailyTimesMinutes, minute]..sort());
+  }
+
+  String _formatDailyMinute(int minute) =>
+      '${(minute ~/ 60).toString().padLeft(2, '0')}:${(minute % 60).toString().padLeft(2, '0')}';
 
   @override
   void dispose() {
@@ -1728,16 +1764,69 @@ class _TrackedSubjectCreateDialogState
                 ),
               ],
               const SizedBox(height: 10),
-              TextField(
-                key: const Key('tracked-subject-create-medication-interval'),
-                controller: _intervalController,
-                keyboardType: TextInputType.number,
+              DropdownButtonFormField<MedicationScheduleMode>(
+                key: const Key('tracked-subject-create-medication-schedule-mode'),
+                initialValue: _medicationScheduleMode,
+                isExpanded: true,
                 decoration: const InputDecoration(
-                  labelText: 'فاصله مصرف (ساعت)',
-                  hintText: 'مثلاً ۸',
+                  labelText: 'روش برنامه‌ریزی مصرف',
                   border: OutlineInputBorder(),
                 ),
+                items: const [
+                  DropdownMenuItem(
+                    value: MedicationScheduleMode.fixedFromFirstConsumption,
+                    child: Text('فاصله ثابت از اولین مصرف واقعی'),
+                  ),
+                  DropdownMenuItem(
+                    value: MedicationScheduleMode.floatingFromLastConsumption,
+                    child: Text('فاصله شناور از آخرین مصرف واقعی'),
+                  ),
+                  DropdownMenuItem(
+                    value: MedicationScheduleMode.dailyTimes,
+                    child: Text('ساعت‌های مشخص روزانه'),
+                  ),
+                ],
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() => _medicationScheduleMode = value);
+                  }
+                },
               ),
+              if (_medicationScheduleMode != MedicationScheduleMode.dailyTimes) ...[
+                const SizedBox(height: 10),
+                TextField(
+                  key: const Key('tracked-subject-create-medication-interval'),
+                  controller: _intervalController,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'فاصله مصرف (ساعت)',
+                    hintText: 'مثلاً ۸',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
+              if (_medicationScheduleMode == MedicationScheduleMode.dailyTimes) ...[
+                const SizedBox(height: 10),
+                const Text('ساعت‌های مصرف روزانه'),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    ..._medicationDailyTimesMinutes.map((minute) => InputChip(
+                      key: Key('tracked-subject-create-medication-daily-time-$minute'),
+                      label: Text(_formatDailyMinute(minute)),
+                      onDeleted: () => setState(() =>
+                          _medicationDailyTimesMinutes.remove(minute)),
+                    )),
+                    ActionChip(
+                      key: const Key('tracked-subject-create-medication-add-time'),
+                      avatar: const Icon(Icons.add, size: 18),
+                      label: const Text('افزودن ساعت'),
+                      onPressed: _addMedicationDailyTime,
+                    ),
+                  ],
+                ),
+              ],
             ],
             if (_validationMessage != null) ...[
               const SizedBox(height: 8),

@@ -46,7 +46,7 @@ permissions:
 
 concurrency:
   group: yadnegar-android-build-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   simple-apk:

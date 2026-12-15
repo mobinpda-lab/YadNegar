@@ -532,4 +532,63 @@ void main() {
     expect(updated.medicationNextDueAt, isNull);
   });
 
+  test('fixed-from-first anchors only on first actual dose and never drifts', () async {
+    final repository = _MemoryTimelineRepository();
+    final planned = DateTime(2026, 12, 13, 8);
+    final firstTaken = DateTime(2026, 12, 13, 8, 37);
+    final reminder = TimelineItem(
+      id: 'fixed-first-dose',
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: planned,
+      reminderAt: planned,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+      scheduledAt: planned,
+    );
+    repository.item = reminder;
+    final recorder = RecordMedicationConsumption(repository);
+
+    final first = await recorder(reminder: reminder, actualTakenAt: firstTaken);
+    expect(first.medicationScheduleAnchorAt, firstTaken);
+    expect(first.scheduledAt, DateTime(2026, 12, 13, 16, 37));
+
+    final lateTaken = DateTime(2026, 12, 13, 17);
+    final second = await recorder(reminder: first, actualTakenAt: lateTaken);
+    expect(second.medicationScheduleAnchorAt, firstTaken);
+    expect(second.scheduledAt, DateTime(2026, 12, 14, 0, 37));
+    expect(second.medicationConsumptionHistory, hasLength(2));
+  });
+
+  test('new floating mode advances from every latest actual dose', () async {
+    final repository = _MemoryTimelineRepository();
+    final planned = DateTime(2026, 12, 13, 8);
+    final reminder = TimelineItem(
+      id: 'floating-dose',
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: planned,
+      reminderAt: planned,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+      scheduledAt: planned,
+    );
+    repository.item = reminder;
+    final recorder = RecordMedicationConsumption(repository);
+
+    final firstTaken = DateTime(2026, 12, 13, 9);
+    final first = await recorder(reminder: reminder, actualTakenAt: firstTaken);
+    expect(first.medicationScheduleAnchorAt, isNull);
+    expect(first.scheduledAt, DateTime(2026, 12, 13, 17));
+
+    final secondTaken = DateTime(2026, 12, 13, 18, 15);
+    final second = await recorder(reminder: first, actualTakenAt: secondTaken);
+    expect(second.medicationScheduleAnchorAt, isNull);
+    expect(second.scheduledAt, DateTime(2026, 12, 14, 2, 15));
+  });
+
 }

@@ -117,6 +117,7 @@ class RecordMedicationConsumption {
         medicationUnit: current.medicationUnit,
         medicationInterval: current.medicationInterval,
         medicationScheduleMode: current.medicationScheduleMode,
+        medicationScheduleAnchorAt: current.medicationScheduleAnchorAt,
         medicationDailyTimesMinutes: current.medicationDailyTimesMinutes,
         scheduledAt: current.scheduledAt,
         actualTakenAt: current.actualTakenAt,
@@ -145,7 +146,13 @@ class RecordMedicationConsumption {
         (currentReminder.medicationDailyTimesMinutes.isNotEmpty
             ? MedicationScheduleMode.dailyTimes
             : MedicationScheduleMode.fixedInterval);
-    final nextDueAt = currentReminder.medicationDueAfter(takenAt);
+    final scheduleAnchorAt = scheduleMode == MedicationScheduleMode.fixedFromFirstConsumption
+        ? currentReminder.medicationScheduleAnchorAt ?? takenAt
+        : null;
+    final nextDueAt = currentReminder.medicationDueAfter(
+      takenAt,
+      scheduleAnchorAt: scheduleAnchorAt,
+    );
     final interval = currentReminder.medicationInterval;
     final eventId = 'dose-${takenAt.toUtc().microsecondsSinceEpoch}';
     final history = List<MedicationConsumptionRecord>.of(
@@ -190,6 +197,7 @@ class RecordMedicationConsumption {
       medicationUnit: currentReminder.medicationUnit,
       medicationInterval: interval,
       medicationScheduleMode: scheduleMode,
+      medicationScheduleAnchorAt: scheduleAnchorAt,
       medicationDailyTimesMinutes: currentReminder.medicationDailyTimesMinutes,
       // Advance the active reminder to the next planned dose. The consumed
       // dose's original scheduledAt is preserved in the append-only history.

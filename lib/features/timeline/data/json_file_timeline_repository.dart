@@ -70,7 +70,8 @@ class JsonFileTimelineRepository
 
   final TimelineTemporarySnapshotWriter? temporarySnapshotWriter;
 
-  static const int schemaVersion = 14;
+  static const int schemaVersion = 15;
+  static const int medicationScheduleAnchorSchemaVersion = 15;
   static const int medicationScheduleSchemaVersion = 14;
   static const int trackedSubjectTypeSchemaVersion = 13;
   static const int generalReminderSchemaVersion = 12;
@@ -522,6 +523,7 @@ class JsonFileTimelineRepository
     final version = decoded['schemaVersion'];
     if (version is! int ||
         (version != schemaVersion &&
+            version != medicationScheduleSchemaVersion &&
             version != trackedSubjectTypeSchemaVersion &&
             version != generalReminderSchemaVersion &&
             version != medicationHistorySchemaVersion &&
@@ -851,6 +853,9 @@ class JsonFileTimelineRepository
       }
     }
     MedicationScheduleMode? medicationScheduleMode;
+    final medicationScheduleAnchorAt = sourceSchemaVersion >= medicationScheduleAnchorSchemaVersion
+        ? _optionalDateTime(value, 'medicationScheduleAnchorAt')
+        : null;
     var medicationDailyTimesMinutes = const <int>[];
     if (sourceSchemaVersion >= medicationScheduleSchemaVersion) {
       final modeName = _optionalString(value, 'medicationScheduleMode');
@@ -914,6 +919,7 @@ class JsonFileTimelineRepository
       medicationUnit: medicationUnit,
       medicationInterval: medicationInterval,
       medicationScheduleMode: medicationScheduleMode,
+      medicationScheduleAnchorAt: medicationScheduleAnchorAt,
       medicationDailyTimesMinutes: medicationDailyTimesMinutes,
       scheduledAt: scheduledAt,
       actualTakenAt: actualTakenAt,
@@ -943,6 +949,7 @@ class JsonFileTimelineRepository
         'medicationUnit': item.medicationUnit,
         'medicationIntervalMs': item.medicationInterval?.inMilliseconds,
         'medicationScheduleMode': item.medicationScheduleMode?.name,
+        'medicationScheduleAnchorAt': item.medicationScheduleAnchorAt?.toIso8601String(),
         'medicationDailyTimesMinutes': item.medicationDailyTimesMinutes,
         'scheduledAt': item.scheduledAt?.toIso8601String(),
         'actualTakenAt': item.actualTakenAt?.toIso8601String(),
