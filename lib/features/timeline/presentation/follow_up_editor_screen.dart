@@ -541,7 +541,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                         _entryType == TimelineItemType.event))) ...[
             const SizedBox(height: 12),
             TimelineReminderFieldGroup(
-              key: const Key('follow-up-reminder'),
+              sectionKey: const Key('follow-up-reminder'),
               valueKey: const Key('follow-up-reminder-value'),
               pickKey: const Key('follow-up-reminder-pick'),
               clearKey: const Key('follow-up-reminder-clear'),

@@ -125,7 +125,7 @@ void main() {
             body: SingleChildScrollView(
               padding: const EdgeInsets.all(12),
               child: TimelineReminderFieldGroup(
-                key: const Key('shared-reminder-section'),
+                sectionKey: const Key('shared-reminder-section'),
                 valueKey: const Key('shared-reminder-value'),
                 pickKey: const Key('shared-reminder-pick'),
                 clearKey: const Key('shared-reminder-clear'),
@@ -151,6 +151,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const Key('shared-reminder-section')), findsOneWidget);
     expect(find.byKey(const Key('shared-reminder-value')), findsOneWidget);
     expect(find.byKey(const Key('shared-reminder-pick')), findsOneWidget);
     expect(find.byKey(const Key('shared-reminder-clear')), findsOneWidget);

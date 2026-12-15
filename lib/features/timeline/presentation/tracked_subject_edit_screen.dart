@@ -570,7 +570,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                 _subjectType == TrackedSubjectType.eventMeeting) ...[
             const SizedBox(height: 16),
             TimelineReminderFieldGroup(
-              key: const Key('tracked-subject-edit-reminder'),
+              sectionKey: const Key('tracked-subject-edit-reminder'),
               valueKey: const Key('tracked-subject-edit-reminder-value'),
               pickKey: const Key('tracked-subject-edit-reminder-pick'),
               clearKey: const Key('tracked-subject-edit-reminder-clear'),

@@ -191,12 +191,14 @@ class TimelineDateTimeFieldGroup extends StatelessWidget {
     );
   }
 
+}
+
 /// Shared reminder controls used by both Full subject and follow-up editors.
 /// Keeps reminder presentation consistent without merging reminder semantics
 /// into next-action or medication planned-time values.
 class TimelineReminderFieldGroup extends StatelessWidget {
   const TimelineReminderFieldGroup({
-    super.key,
+    required this.sectionKey,
     required this.valueKey,
     required this.pickKey,
     required this.clearKey,
@@ -209,6 +211,7 @@ class TimelineReminderFieldGroup extends StatelessWidget {
     this.recurrenceControl,
   });
 
+  final Key sectionKey;
   final Key valueKey;
   final Key pickKey;
   final Key clearKey;
@@ -223,7 +226,7 @@ class TimelineReminderFieldGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TimelineEditorSection(
-      key: key,
+      key: sectionKey,
       title: 'یادآور',
       icon: Icons.notifications_active_outlined,
       child: Column(
