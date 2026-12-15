@@ -2415,3 +2415,44 @@ Owner-approved Issue #1401 requires every actual consumption to appear as its ow
 - PR #339 remains OPEN / DRAFT / UNMERGED / orchestrator:hold; no merge, tag, release or publication.
 - Physical-device install/use, actual notification delivery/cancel/restart, practical encrypted backup/restore, UX/accessibility and owner acceptance remain open. Issue #19 and DEF-014 remain open. Production signing is required before public release.
 - All exact-head workflows completed naturally; no in-progress run was cancelled.
+
+
+## Checkpoint 85 — 1405/09/25 — exact-head workflow reconciliation and safe continuation
+
+**Repository:** `mobinpda-lab/YadNegar`  
+**Canonical branch:** `canonical-development`  
+**Official integration PR:** #339 → `main`  
+**Documentation head audited:** `068c32adf9a70d5bfd4d4dee50d3b5e5e800bf7b`  
+**Latest source/test SHA recorded:** `83d612c5b371b53bddf2441a575b20f807ccd7d8`
+
+### Latest GitHub Actions reconciliation
+The three latest workflow runs associated with the documentation head completed naturally and successfully:
+- CI: [49623645450](https://github.com/mobinpda-lab/YadNegar/actions/runs/49623645450) — both `quality` and `simple-quality` jobs COMPLETED / SUCCESS.
+- UI Evidence: [49623645180](https://github.com/mobinpda-lab/YadNegar/actions/runs/49623645180) — `screenshots` COMPLETED / SUCCESS.
+- Android Build: [49623645175](https://github.com/mobinpda-lab/YadNegar/actions/runs/49623645175) — all six jobs COMPLETED / SUCCESS: `android-build`, `simple-apk`, `android-smoke-recovery`, `release-readiness`, `release-draft`, `release-approval`.
+
+The exact source/test SHA `83d612c5b371b53bddf2441a575b20f807ccd7d8` was previously validated by CI (427 Full + 38 Simple tests), UI Evidence and all six Android Build jobs (runs 49620494691, 49620494744, 49620494707). The later `068c32a` handoff commit is documentation-only; do not describe it as a new application-code change.
+
+### Preserved product and architecture decisions
+- D-053 remains implemented: daily wall-clock times, fixed interval anchored to first actual consumption, and floating interval anchored to latest actual consumption. Legacy `fixedInterval` retains its floating behavior.
+- Keep `scheduledAt`, `actualTakenAt` and `reminderAt` independent. Never infer actual consumption from a planned reminder.
+- D-052 scope is the reconciled Checkpoint 84 scope: individual consumption records are separately keyed, chronological and editable cards in the subject Timeline, while persisted in the existing canonical Timeline store. Do not introduce a second repository, persisted TimelineItem type, history store or scheduler without a separately approved data-model decision.
+- Remaining D-052 work is shared subject/follow-up create/edit form UX, responsive paired date/time controls, and consistent planned-time/reminder grouping.
+- Full and Simple remain separate in app identity, data and scope. No Simple source/test changes are authorized by this continuation.
+
+### Remaining beta/release gates
+1. Physical-device acceptance of Full, including real notification delivery/cancel and behavior after app/device restart.
+2. Practical encrypted backup/restore and verification that failed restore preserves existing data.
+3. Owner UX/RTL/accessibility acceptance, including narrow screens and light/dark states.
+4. Personal-use beta acceptance period and owner sign-off under Issue #1448.
+5. Issue #19 required-check/branch-protection governance and DEF-014 noncanonical branch audit remain open.
+6. Production signing is deferred for personal beta; any public/production release remains blocked until its separate signing and release requirements are met.
+
+### Execution safety and governance
+- No active run from this latest validation set remained in progress at the audit; no workflow was cancelled.
+- Preserve `cancel-in-progress: false`; never cancel or supersede an active Actions run.
+- Before any new source commit, inspect current Actions and avoid changing the source SHA while relevant runs are active.
+- PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. General owner permission to take necessary actions does not waive unresolved physical-device, data-integrity, beta-acceptance or governance gates. Do not merge or publish while those gates remain unresolved.
+- No merge, tag, GitHub Release or public publication was performed in this continuation.
+
+**Current result:** automated exact-head validation is green; D-052 UX work and real-device/owner beta acceptance remain open. Continue only on `canonical-development` through PR #339.
