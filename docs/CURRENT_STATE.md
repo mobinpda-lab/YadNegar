@@ -2796,3 +2796,9 @@ Still open:
 - #1457 Full-only P1–P4 priority implementation/verification.
 
 **Checkpoint 94 outcome:** prior Android run is fully green for emulator/candidate evidence; a real workflow duplication and artifact-hash divergence were found and corrected by reusing the canonical APK. Validation of that correction is still running. No merge, tag, production signing, or release.
+
+
+
+## UI redesign status — 2026-12-16
+
+D-020 (whole-app TimeJot-inspired design system), D-028/#723 (universal outlined cards), D-029/#724 (Full Home/detail alignment), D-021 (Vazirmatn) and D-052 (Microsoft To Do-inspired subject/follow-up form hierarchy) are complementary binding authorities. A first Full-only form grouping slice landed: follow-up text/status sections in `d1f9765`; subject identity/description sections in `502ca2d`. Exact candidate SHA `502ca2d2a005ef0c6460227c00b2257db7a1e1ad`; CI `49676723391`, UI Evidence `49676723411`, Android Build `49676723378` were pending at the time of this update. No PASS claimed. Simple files untouched. Full UI redesign and owner acceptance remain partial; PR #339 remains OPEN/DRAFT/UNMERGED/HOLD.
