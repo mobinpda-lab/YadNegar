@@ -694,3 +694,9 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - Full launcher is `یادنگار` / `com.mobinpda.lab.yadnegar`; Simple remains `یادنگار نسخه ساده` / `com.mobinpda.lab.yadnegar.simple`. Workflow asserts metadata in Debug and Release candidate APKs; current SHA artifact proof is pending Android completion.
 - Physical-device notification/restart, encrypted backup/restore, owner UX/accessibility/beta, Issue #19, DEF-014 and production signing remain open. No merge/tag/release/publication.
 - Continue phrase: «ادامه یادنگار کامل»
+
+
+## Checkpoint 88 addendum — CI analyzer failure
+- CI #49651107475 completed FAILURE on `a233738667f6af62df5a15dd2cef2ddaff6f9b74`; Simple quality SUCCESS; Full quality failed `flutter analyze` with exactly one issue: `timeline_editor_fields.dart:200:9 use_key_in_widget_constructors`.
+- Cause: `TimelineReminderFieldGroup` constructor removed optional `super.key` when adding required `sectionKey`. Fix: restore `super.key` and keep `sectionKey`; do not suppress/relax lint.
+- Android Build #49651107543 remains active on that SHA (Full + Simple debug APK jobs). Do not cancel. Wait for natural completion before source commit, then fix lint and validate exact successor SHA.
