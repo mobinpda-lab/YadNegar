@@ -739,3 +739,13 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - Likely contributing trigger: concurrent separate Simple and combined Android jobs both resolve same Gradle artifacts; this is a hypothesis, not confirmed. If repeat 429 after completion, consider workflow-only reliability mitigation with cache/backoff/serialization, preserving lockfile and checks.
 - Old SHA Android #49651107543 succeeded including smoke/recovery, but does not validate fixed SHA. Old release approval output explicitly production_signing=blocked; debug-key only; no mutation.
 - PR #339 remains OPEN/DRAFT/UNMERGED/HOLD. No source commit while run active; no merge/tag/release. Next: monitor run #49652222170; after complete inspect logs/artifacts; rerun only failed job if external 429 persists; update checkpoint with final results. Remaining real-device notification/restart, encrypted backup/restore, UX/accessibility/owner beta, Issue #19, DEF-014, production signing.
+
+
+## Handoff — Checkpoint 93 (2026-12-16)
+- Fixed source SHA `41415627baa50821e578e9a537c9cf87c1e541a5`: CI #49652222155 SUCCESS; UI Evidence #49652222251 SUCCESS.
+- Android run #49652222170 still IN_PROGRESS. Combined job #152934791383: Full debug build SUCCESS; Simple debug build SUCCESS; package IDs + Persian launcher labels verification SUCCESS; debug APK upload SUCCESS. Artifact `yadnegar-debug-apks` ID `16933372660`, non-expired, 150,424,720 bytes.
+- Separate simple-apk job #152934791941 failed due Maven Central HTTP 429 on Kotlin plugin artifacts, but combined job built both debug variants successfully without source changes. Treat as transient upstream rate-limit; no source defect confirmed. Parallel resolution is only a hypothesis. Do not alter versions/lockfile or weaken checks.
+- Combined job is active at `Build full-app release candidate`; Simple release build, manifests, release artifact upload and downstream smoke/recovery still pending/unverified. Continue monitoring; never cancel.
+- Old SHA Android run #49651107543 passed smoke/recovery, but does not validate fixed SHA. Old release approval explicitly production signing blocked.
+- No source changes. Checkpoint docs updated using [skip ci] so active workflow was not superseded. PR #339 OPEN/DRAFT/UNMERGED/HOLD. No merge/tag/release.
+- Next: monitor exact-SHA Android run; verify release builds/manifests/artifacts and downstream recovery; diagnose only evidenced failures. Remaining device notification/restart, encrypted backup/restore, UX/accessibility/owner beta, Issue #19, DEF-014, production signing.
