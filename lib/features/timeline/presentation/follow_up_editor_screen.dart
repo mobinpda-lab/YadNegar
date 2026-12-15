@@ -540,43 +540,22 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                         _entryType == TimelineItemType.call ||
                         _entryType == TimelineItemType.event))) ...[
             const SizedBox(height: 12),
-            TimelineEditorSection(
+            TimelineReminderFieldGroup(
               key: const Key('follow-up-reminder'),
-              title: 'یادآور',
-              icon: Icons.notifications_active_outlined,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    _reminderAt == null
-                        ? 'یادآوری تعیین نشده است'
-                        : widget.dateTimeFormatter.formatDateTime(_reminderAt!),
-                    key: const Key('follow-up-reminder-value'),
-                  ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      OutlinedButton.icon(
-                        key: const Key('follow-up-reminder-pick'),
-                        onPressed: _pickReminder,
-                        icon: const Icon(Icons.notifications_active_outlined),
-                        label: Text(_reminderAt == null ? 'تنظیم یادآور' : 'تغییر زمان'),
-                      ),
-                      if (_reminderAt != null)
-                        TextButton.icon(
-                          key: const Key('follow-up-reminder-clear'),
-                          onPressed: _clearReminder,
-                          icon: const Icon(Icons.notifications_off_outlined),
-                          label: const Text('پاک کردن'),
-                        ),
-                    ],
-                  ),
-                  if (_reminderAt != null &&
-                      _reminderKind != TimelineReminderKind.medicationConsumption) ...[
-                    const SizedBox(height: 10),
-                    DropdownButtonFormField<TimelineReminderRecurrence>(
+              valueKey: const Key('follow-up-reminder-value'),
+              pickKey: const Key('follow-up-reminder-pick'),
+              clearKey: const Key('follow-up-reminder-clear'),
+              value: _reminderAt == null
+                  ? null
+                  : widget.dateTimeFormatter.formatDateTime(_reminderAt!),
+              emptyLabel: 'یادآوری تعیین نشده است',
+              pickLabel: 'تنظیم یادآور',
+              changeLabel: 'تغییر زمان',
+              onPick: _pickReminder,
+              onClear: _reminderAt == null ? null : _clearReminder,
+              recurrenceControl: _reminderAt != null &&
+                      _reminderKind != TimelineReminderKind.medicationConsumption
+                  ? DropdownButtonFormField<TimelineReminderRecurrence>(
                       key: const Key('follow-up-reminder-recurrence'),
                       initialValue: _reminderRecurrence,
                       decoration: const InputDecoration(
@@ -594,10 +573,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                       onChanged: (value) {
                         if (value != null) setState(() => _reminderRecurrence = value);
                       },
-                    ),
-                  ],
-                ],
-              ),
+                    )
+                  : null,
             ),
             ],
       ],

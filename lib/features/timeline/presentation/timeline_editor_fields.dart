@@ -190,4 +190,72 @@ class TimelineDateTimeFieldGroup extends StatelessWidget {
       ),
     );
   }
+
+/// Shared reminder controls used by both Full subject and follow-up editors.
+/// Keeps reminder presentation consistent without merging reminder semantics
+/// into next-action or medication planned-time values.
+class TimelineReminderFieldGroup extends StatelessWidget {
+  const TimelineReminderFieldGroup({
+    super.key,
+    required this.valueKey,
+    required this.pickKey,
+    required this.clearKey,
+    required this.value,
+    required this.emptyLabel,
+    required this.pickLabel,
+    required this.changeLabel,
+    required this.onPick,
+    this.onClear,
+    this.recurrenceControl,
+  });
+
+  final Key valueKey;
+  final Key pickKey;
+  final Key clearKey;
+  final String? value;
+  final String emptyLabel;
+  final String pickLabel;
+  final String changeLabel;
+  final VoidCallback onPick;
+  final VoidCallback? onClear;
+  final Widget? recurrenceControl;
+
+  @override
+  Widget build(BuildContext context) {
+    return TimelineEditorSection(
+      key: key,
+      title: 'یادآور',
+      icon: Icons.notifications_active_outlined,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(value ?? emptyLabel, key: valueKey),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                key: pickKey,
+                onPressed: onPick,
+                icon: const Icon(Icons.notifications_active_outlined),
+                label: Text(value == null ? pickLabel : changeLabel),
+              ),
+              if (value != null && onClear != null)
+                TextButton.icon(
+                  key: clearKey,
+                  onPressed: onClear,
+                  icon: const Icon(Icons.notifications_off_outlined),
+                  label: const Text('پاک کردن'),
+                ),
+            ],
+          ),
+          if (recurrenceControl != null) ...[
+            const SizedBox(height: 10),
+            recurrenceControl!,
+          ],
+        ],
+      ),
+    );
+  }
 }

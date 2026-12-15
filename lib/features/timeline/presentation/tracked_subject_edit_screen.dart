@@ -569,43 +569,20 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                 _subjectType == TrackedSubjectType.contact ||
                 _subjectType == TrackedSubjectType.eventMeeting) ...[
             const SizedBox(height: 16),
-            TimelineEditorSection(
+            TimelineReminderFieldGroup(
               key: const Key('tracked-subject-edit-reminder'),
-              title: 'یادآور',
-              icon: Icons.notifications_active_outlined,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    _reminderAt == null
-                        ? 'یادآوری تعیین نشده است'
-                        : _formatter.formatDateTime(_reminderAt!),
-                    key: const Key('tracked-subject-edit-reminder-value'),
-                  ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      OutlinedButton.icon(
-                        key: const Key('tracked-subject-edit-reminder-pick'),
-                        onPressed: _pickReminder,
-                        icon: const Icon(Icons.notifications_active_outlined),
-                        label: Text(_reminderAt == null ? 'تنظیم یادآور' : 'تغییر زمان'),
-                      ),
-                      if (_reminderAt != null)
-                        TextButton.icon(
-                          key: const Key('tracked-subject-edit-reminder-clear'),
-                          onPressed: _clearReminder,
-                          icon: const Icon(Icons.notifications_off_outlined),
-                          label: const Text('پاک کردن'),
-                        ),
-                    ],
-                  ),
-                  if (_reminderAt != null &&
-                      _subjectType != TrackedSubjectType.medicationReminder) ...[
-                    const SizedBox(height: 10),
-                    DropdownButtonFormField<TimelineReminderRecurrence>(
+              valueKey: const Key('tracked-subject-edit-reminder-value'),
+              pickKey: const Key('tracked-subject-edit-reminder-pick'),
+              clearKey: const Key('tracked-subject-edit-reminder-clear'),
+              value: _reminderAt == null ? null : _formatter.formatDateTime(_reminderAt!),
+              emptyLabel: 'یادآوری تعیین نشده است',
+              pickLabel: 'تنظیم یادآور',
+              changeLabel: 'تغییر زمان',
+              onPick: _pickReminder,
+              onClear: _reminderAt == null ? null : _clearReminder,
+              recurrenceControl: _reminderAt != null &&
+                      _subjectType != TrackedSubjectType.medicationReminder
+                  ? DropdownButtonFormField<TimelineReminderRecurrence>(
                       key: const Key('tracked-subject-edit-reminder-recurrence'),
                       isExpanded: true,
                       initialValue: _reminderRecurrence,
@@ -624,10 +601,8 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                       onChanged: (value) {
                         if (value != null) setState(() => _reminderRecurrence = value);
                       },
-                    ),
-                  ],
-                ],
-              ),
+                    )
+                  : null,
             ),
             ],
             if (projectScope != null) ...[

@@ -106,4 +106,63 @@ void main() {
     expect(dateRect.height, timeRect.height);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('shared reminder fields keep actions and recurrence together', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    var picked = 0;
+    var cleared = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(12),
+              child: TimelineReminderFieldGroup(
+                key: const Key('shared-reminder-section'),
+                valueKey: const Key('shared-reminder-value'),
+                pickKey: const Key('shared-reminder-pick'),
+                clearKey: const Key('shared-reminder-clear'),
+                value: '۱۴۰۵/۰۹/۲۵ - ۱۲:۳۰',
+                emptyLabel: 'یادآوری تعیین نشده است',
+                pickLabel: 'تنظیم یادآور',
+                changeLabel: 'تغییر زمان',
+                onPick: () => picked++,
+                onClear: () => cleared++,
+                recurrenceControl: DropdownButtonFormField<String>(
+                  key: const Key('shared-reminder-recurrence'),
+                  initialValue: 'daily',
+                  items: const [
+                    DropdownMenuItem(value: 'daily', child: Text('روزانه')),
+                  ],
+                  onChanged: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('shared-reminder-value')), findsOneWidget);
+    expect(find.byKey(const Key('shared-reminder-pick')), findsOneWidget);
+    expect(find.byKey(const Key('shared-reminder-clear')), findsOneWidget);
+    expect(find.byKey(const Key('shared-reminder-recurrence')), findsOneWidget);
+    expect(find.text('تغییر زمان'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('shared-reminder-pick')));
+    await tester.tap(find.byKey(const Key('shared-reminder-clear')));
+    await tester.pumpAndSettle();
+
+    expect(picked, 1);
+    expect(cleared, 1);
+    expect(tester.takeException(), isNull);
+  });
 }
