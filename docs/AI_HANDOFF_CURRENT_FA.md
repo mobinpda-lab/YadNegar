@@ -760,3 +760,14 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - Release remains BLOCKED: debug-key signing only; approval artifact explicitly says blocked-production-signing and mutation_performed=none. No tag/release/publication.
 - PR #339 remains OPEN/DRAFT/UNMERGED with orchestrator:hold.
 - Open acceptance/gov gates: #719 physical device; #720 real backup/restore; #721 UX/accessibility owner acceptance; #722 DEF-014 provenance; #723 card system; #724 Full UX alignment; #19 required checks; #185 production signing; #1457 Full-only priority.
+
+
+
+## ادامه کار UI/UX — ۱۶ دسامبر ۲۰۲۶
+
+- مرجع جامع: D-020 + سند `TIMEJOT_INSPIRED_FULL_APP_DESIGN_SYSTEM.md` برای تمام صفحات/حالت‌ها؛ D-021 برای Vazirmatn؛ D-028/#723 برای کارت‌ها؛ D-029/#724 برای Home/Detail نسخه کامل؛ D-052 برای فرم‌های موضوع و پیگیری با الهام از Microsoft To Do.
+- D-052 از قبل تصویب شده بود؛ دوباره از مالک تصمیم‌گیری نخواه. چیدمان RTL یک‌ستونی و منظم، گروه‌بندی روشن، تاریخ/ساعت/یادآور استاندارد و رنگ‌های معنایی را اجرا کن. Microsoft To Do مرجع فرم است؛ TimeJot مرجع زبان بصری کل اپ؛ هویت و قابلیت‌های یادنگار حفظ شود.
+- تغییرات کد Full-only: commit `d1f9765af1f0925c77c5a754bdf3d6e25444d387` (گروه‌بندی متن و وضعیت فرم پیگیری) و `502ca2d2a005ef0c6460227c00b2257db7a1e1ad` (گروه‌بندی مشخصات و شرح موضوع). Simple دست‌نخورده است.
+- Exact candidate SHA: `502ca2d2a005ef0c6460227c00b2257db7a1e1ad`. Runs: CI `49676723391`, UI Evidence `49676723411`, Android `49676723378`؛ در زمان ثبت PENDING. قبل از هر source commit وضعیت دقیق را دوباره بخوان و نتیجه را فقط به همین SHA نسبت بده.
+- بعد از تکمیل runها، خطاها را ریشه‌ای رفع کن؛ سپس ادامه D-052 (گروه‌بندی زمان برنامه‌ریزی‌شده/یادآور و انسجام فرم‌ها)، ممیزی تمام صفحات D-020، کارت‌های D-028 و Home/Detail D-029 را انجام بده. UI Evidence واقعی و تست‌های Light/Dark/RTL/عرض باریک/متن بلند/دسترس‌پذیری الزامی است.
+- PR #339 باز، Draft، ادغام‌نشده و HOLD؛ هیچ merge/tag/release انجام نده.
