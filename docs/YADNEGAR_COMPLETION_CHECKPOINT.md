@@ -3722,3 +3722,18 @@ Still open:
 - Physical-device notifications/restart and practical encrypted backup/restore remain separate acceptance gates. PR #339 remains OPEN / DRAFT / UNMERGED / HOLD. No merge, tag or release.
 
 **Status:** FIRST FORM-HIERARCHY SLICE IMPLEMENTED; EXACT-CANDIDATE VALIDATION PENDING; FULL UI REDESIGN NOT COMPLETE.
+
+
+
+## Checkpoint 96 — 2026-12-16 — validation preserved; no failures yet
+
+- Re-read live branch, PR #339 and the latest Actions after Checkpoint 95. Branch and PR head are both `073762ced2482b55974fa3562a395a5379535a88`; PR remains OPEN / DRAFT / UNMERGED.
+- The three runs on this exact SHA were not cancelled or superseded during this continuation:
+  - CI `49676872164`: queued/running; jobs `quality` and `simple-quality` were in progress at Flutter setup; analysis/tests had not started.
+  - Android Build `49676872243`: pending/queued; no jobs reported yet.
+  - UI Evidence `49676872296`: completed SUCCESS. Its screenshot rendering and artifact upload steps both succeeded.
+- The CI and Android runs have not produced a failure, so there is no evidence-based root cause to fix yet. Do not label pending work as failed or pass. No code change was made during this continuation, specifically to avoid superseding the live runs.
+- The earlier exact candidate `502ca2d` had CI and Android runs cancelled after the subsequent documentation commit moved the branch; its UI Evidence was SUCCESS. The active candidate for validation is `073762c`.
+- Checkpoint update uses `[skip ci]` so this documentation-only record does not intentionally start another validation cycle or supersede the existing runs.
+
+**Current status:** UI Evidence PASS for `073762c`; CI and Android Build still pending/in progress; no current failing test/log available; root-cause correction awaits actual failure evidence. Preserve the active runs and recheck them before any source commit.
