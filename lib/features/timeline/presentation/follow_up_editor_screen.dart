@@ -411,16 +411,23 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       children: [
             if (!widget.medicationConsumptionConfirmation &&
                 !_isMedicationScheduleSetup)
-              TextField(
-                key: const Key('follow-up-title-input'),
-                controller: _titleController,
-                autofocus: !_isEditing,
-                minLines: 1,
-                maxLines: 3,
-                decoration: InputDecoration(
-                  labelText: '$_entryTextLabel (اختیاری)',
-                  hintText: 'شرح یا جزئیات را بنویسید…',
-                  border: const OutlineInputBorder(),
+              TimelineEditorSection(
+                key: const Key('follow-up-text-section'),
+                title: _entryTextLabel,
+                icon: Icons.notes_outlined,
+                child: TextField(
+                  key: const Key('follow-up-title-input'),
+                  controller: _titleController,
+                  autofocus: !_isEditing,
+                  minLines: 1,
+                  maxLines: 4,
+                  textInputAction: TextInputAction.newline,
+                  decoration: InputDecoration(
+                    labelText: '$_entryTextLabel (اختیاری)',
+                    hintText: 'شرح یا جزئیات را بنویسید…',
+                    alignLabelWithHint: true,
+                    border: const OutlineInputBorder(),
+                  ),
                 ),
               ),
             if ((_entryType == TimelineItemType.activity ||
@@ -505,16 +512,16 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
             const SizedBox(height: 12),
             if (_entryType == TimelineItemType.activity &&
                 _reminderKind == TimelineReminderKind.standard)
-              Padding(
-              key: const Key('follow-up-status'),
-              padding: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.all(12),
+              TimelineEditorSection(
+                key: const Key('follow-up-status'),
+                title: 'وضعیت پیگیری',
+                icon: Icons.flag_outlined,
                 child: DropdownButtonFormField<TimelineFollowUpStatus>(
                   key: const Key('follow-up-status-field'),
+                  isExpanded: true,
                   initialValue: _followUpStatus,
                   decoration: const InputDecoration(
-                    labelText: 'وضعیت پیگیری',
+                    labelText: 'وضعیت',
                     border: OutlineInputBorder(),
                   ),
                   items: const [
@@ -532,7 +539,6 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                   },
                 ),
               ),
-            ),
             if (_reminderKind == TimelineReminderKind.general ||
                 _reminderKind == TimelineReminderKind.medicationConsumption ||
                 (_reminderKind == TimelineReminderKind.standard &&
