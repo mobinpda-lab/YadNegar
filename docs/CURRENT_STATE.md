@@ -2366,3 +2366,26 @@ PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. No merge, tag,
 - No merge, tag, publication, or release performed. PR #339 remains draft/held.
 - Release-mode candidates are explicitly debug-key signed and not production-signed; this is acceptable for the approved personal-beta path and is not itself a personal-beta blocker. Physical-device checks, real notification/restart behavior, backup/restore validation, and owner/personal-use acceptance remain separate gates.
 - Do not cancel or replace the queued `release-readiness` job. Resume from its result, then continue D-052 without creating duplicate storage or timeline mechanisms.
+
+
+## Checkpoint 82 — 1405/09/24 — exact-SHA Android and release-evidence completion
+
+This entry supersedes the queued `release-readiness` note in Checkpoint 81.
+
+### Final evidence for source/test SHA `99f68333b29e1e1daeee7f22cea06c619cafba25`
+- UI Evidence run [49635481640](https://github.com/mobinpda-lab/YadNegar/actions/runs/49635481640): SUCCESS.
+- CI run [49635481601](https://github.com/mobinpda-lab/YadNegar/actions/runs/49635481601): SUCCESS — Full 429/429 tests, Simple 38/38 tests, analysis clean, dependency scan and credential-leakage guard successful.
+- Android Build run [49635481608](https://github.com/mobinpda-lab/YadNegar/actions/runs/49635481608): COMPLETED / SUCCESS — all six jobs passed: `simple-apk`, `android-build`, `android-smoke-recovery`, `release-readiness`, `release-draft`, and `release-approval`.
+- Smoke/recovery evidence passed: startup, process relaunch, storage marker preserved, staging cleanup, Simple install and launch, data isolation, Simple UI create/list/rename/delete.
+- Release readiness verified the exact source SHA, version, application IDs, APK SHA-256 values, sizes, and smoke markers. Release draft generated deterministic version/notes evidence. Release approval evidence verified proposed tag `v0.1.0` is available.
+- Important distinction: the release-approval job completed successfully as an evidence-generation check, but its output says `approval_state=blocked-production-signing`, `production_signing=blocked`, `rollback_state=pre-release-no-mutation`, and `mutation_performed=none`. No tag, GitHub Release, store publication, signing mutation, or ref mutation occurred.
+- Artifacts available from run 49635481608: `yadnegar-debug-apks`, `yadnegar-android-release-candidates`, `yadnegar-smoke-result`, `yadnegar-android-smoke-recovery-evidence`, `yadnegar-release-readiness`, `yadnegar-release-draft`, and `yadnegar-release-approval`.
+
+### Release / beta decision
+- Production release remains blocked because the release-mode APKs use the debug signing configuration and no verified production rollback target exists. This does not by itself block the previously approved personal-beta path; the personal beta can use the debug-signed APKs.
+- Physical-device acceptance, real notification/restart behavior, backup/restore validation, and the owner's personal-use/acceptance period remain separate product gates. Do not equate emulator smoke success with owner acceptance.
+- PR #339 remains OPEN / DRAFT / UNMERGED, base `main`, label `orchestrator:hold`. No merge, tag, publication, or release was performed.
+
+### Next product work
+- D-052 remains the next architectural priority. Consumption history is still nested in a medication reminder rather than represented as independent TimelineItems. Implement first-class dose events using the existing Timeline repository; migrate legacy records idempotently; keep active schedule state separate; preserve sibling events; test edit isolation, process restart, and backup/restore. Do not create a second timeline or medication-history store.
+- Source/test SHA remains `99f6833`; subsequent commits `84d7101` and this checkpoint commit are documentation-only and use `[skip ci]` to preserve the completed exact-SHA evidence without replacing queued/in-progress workflows.
