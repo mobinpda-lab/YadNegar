@@ -660,3 +660,15 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - A-29 duplicate fixed by renaming Home inset row to A-33; A-29 stays D-053; A-34 covers Persian launcher labels.
 - Release approval remains blocked for production signing; artifacts are debug-key signed. No tag or release. Real-device notifications/restart, backup/restore, UX/accessibility and owner acceptance remain open; Issue #19 and DEF-014 remain open.
 - Never cancel in-progress Actions. Keep cancel-in-progress false. Continue phrase: «ادامه یادنگار کامل»
+
+
+## Latest continuation handoff — 2026-12-16 — Checkpoint 86
+- PR #339 → `main`, canonical branch `canonical-development`; PR remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`.
+- Latest validated source/test SHA: `df3808f3e1f715c23b1633aaf2ac97cf2a95baa3`. Exact runs: CI 49644024557 SUCCESS; UI Evidence 49644024492 SUCCESS; Android Build 49644024510 SUCCESS (all six jobs).
+- Root cause of intermediate `b1da77e` failure: responsive date/time Row cross-axis stretch and forced infinite width inside unbounded bottom-sheet constraints. Fixed in `df3808f` using bounded-width >=340dp gating, no vertical stretch, no forced infinite width and safe vertical fallback.
+- Recovery escalations #1464, #1465, #1466 have resolution evidence and are closed; historical failed runs remain visible.
+- D-052 medication timeline cards and stable-ID edit already exist; do not duplicate. Responsive paired date/time component is automated-verified. Remaining: broader shared form hierarchy, planned-time/reminder grouping, visual consistency and physical-device/owner acceptance.
+- Issue #1457 P1–P4 is approved but not implemented/verified. A-36 tracks it; audit canonical model/JSON/backup/filter/theme before coding. Default P3, old-data fallback P3, semantic independence, Full-only scope and Simple isolation are mandatory.
+- A-35 tracks responsive editor; partial until broader D-052 and device gates close.
+- No active Actions were cancelled. PR remains held; no merge/tag/release/publication. Physical-device notifications/restart, practical encrypted backup/restore, owner UX/accessibility and seven-day personal use remain open.
+- Continue phrase: «ادامه یادنگار کامل»
