@@ -344,32 +344,42 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
           key: const Key('tracked-subject-edit-scroll'),
           padding: const EdgeInsets.all(16),
           children: [
-            TextField(
-              key: const Key('tracked-subject-edit-title'),
-              controller: _titleController,
-              decoration: const InputDecoration(
-                labelText: 'عنوان موضوع',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<TrackedSubjectType>(
-              key: const Key('tracked-subject-edit-type'),
-              initialValue: _subjectType,
-              isExpanded: true,
-              decoration: const InputDecoration(
-                labelText: 'نوع موضوع',
-                border: OutlineInputBorder(),
-              ),
-              items: TrackedSubjectType.values
-                  .map(
-                    (type) => DropdownMenuItem<TrackedSubjectType>(
-                      value: type,
-                      child: Text(_subjectTypeLabel(type)),
+            TimelineEditorSection(
+              key: const Key('tracked-subject-edit-identity-section'),
+              title: 'مشخصات موضوع',
+              icon: Icons.subject_outlined,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TextField(
+                    key: const Key('tracked-subject-edit-title'),
+                    controller: _titleController,
+                    decoration: const InputDecoration(
+                      labelText: 'عنوان موضوع',
+                      border: OutlineInputBorder(),
                     ),
-                  )
-                  .toList(),
-              onChanged: _selectSubjectType,
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<TrackedSubjectType>(
+                    key: const Key('tracked-subject-edit-type'),
+                    initialValue: _subjectType,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'نوع موضوع',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: TrackedSubjectType.values
+                        .map(
+                          (type) => DropdownMenuItem<TrackedSubjectType>(
+                            value: type,
+                            child: Text(_subjectTypeLabel(type)),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: _selectSubjectType,
+                  ),
+                ],
+              ),
             ),
             if (_subjectType == TrackedSubjectType.medicationReminder) ...[
               const SizedBox(height: 16),
@@ -471,17 +481,22 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
               ),
             ],
             const SizedBox(height: 16),
-            TextField(
-              key: const Key('tracked-subject-edit-description'),
-              controller: _descriptionController,
-              minLines: 3,
-              maxLines: 6,
-              textInputAction: TextInputAction.newline,
-              decoration: const InputDecoration(
-                labelText: 'شرح یا خلاصه کار (اختیاری)',
-                hintText: 'جزئیات مهم، زمینه یا نتیجه مورد انتظار',
-                alignLabelWithHint: true,
-                border: OutlineInputBorder(),
+            TimelineEditorSection(
+              key: const Key('tracked-subject-edit-description-section'),
+              title: 'شرح موضوع',
+              icon: Icons.notes_outlined,
+              child: TextField(
+                key: const Key('tracked-subject-edit-description'),
+                controller: _descriptionController,
+                minLines: 3,
+                maxLines: 6,
+                textInputAction: TextInputAction.newline,
+                decoration: const InputDecoration(
+                  labelText: 'شرح یا خلاصه کار (اختیاری)',
+                  hintText: 'جزئیات مهم، زمینه یا نتیجه مورد انتظار',
+                  alignLabelWithHint: true,
+                  border: OutlineInputBorder(),
+                ),
               ),
             ),
             if (_subjectType == TrackedSubjectType.contact ||
