@@ -2300,3 +2300,39 @@ Use the verified Full APK for the owner's physical-device acceptance; use Simple
 - PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`. No merge, tag or public release.
 - Android workflow has `cancel-in-progress: false`; one older pending run was superseded before any job started; no in-progress run was cancelled. No active/queued runs remained in the last inventory before this docs update.
 - Remaining gates: real physical-device acceptance, notification after restart, practical device backup/restore, owner UX/accessibility sign-off, and secure production signing.
+
+
+## Live continuation checkpoint — 2026-12-15 — exact-head validation complete
+
+**Mission:** YADNEGAR-FULL-COMPLETION-001  
+**Canonical branch:** `canonical-development`  
+**Integration PR:** #339 → `main`  
+**Exact source/test SHA validated:** `83d612c5b371b53bddf2441a575b20f807ccd7d8`
+
+### Exact-head GitHub Actions
+All three required workflows completed successfully on the exact SHA above:
+- CI [49620494691](https://github.com/mobinpda-lab/YadNegar/actions/runs/49620494691): SUCCESS — Full app 427 tests passed; Simple app 38 tests passed; analysis and dependency/security checks passed.
+- UI Evidence [49620494744](https://github.com/mobinpda-lab/YadNegar/actions/runs/49620494744): SUCCESS — UI evidence artifact uploaded.
+- Android Build [49620494707](https://github.com/mobinpda-lab/YadNegar/actions/runs/49620494707): SUCCESS — all six jobs passed: full and Simple debug/release-candidate builds, APK verification, emulator smoke/recovery, release readiness, release draft and approval/rollback evidence.
+
+### Android smoke/recovery assertions
+Exact-run emulator evidence confirms: full app startup and recovery passed; storage marker preserved; staging cleanup passed; Simple app installed and launched; Simple create/entries/relaunch/persistence/rename/delete assertions passed; app data isolation passed. Smoke result artifact: `16918418253`; evidence artifact: `16919736476`. Emulator SwiftShader/ColorBuffer shutdown diagnostics appeared after successful assertions; the job concluded SUCCESS. This is emulator evidence, not physical-device acceptance.
+
+### Artifacts
+- Release candidates: `16918657133` (Full + Simple candidate package).
+- Debug APKs: `16916434921`.
+- Simple candidate: `16916484765`.
+- Release readiness: `16918762697`.
+- Release draft: `16917564411`.
+- Release approval/rollback package: `16918852641`.
+- Smoke result/evidence: `16918418253`, `16919736476`.
+
+### Remaining gates — not waived by green CI
+1. Physical-device acceptance, including real notification delivery/cancel/restart and practical encrypted backup/restore/data preservation.
+2. Full UX/accessibility/RTL/narrow-screen owner acceptance.
+3. Issue #185: secure owner-managed production signing secrets and production-signed artifact verification. Current release candidates are not production-signed.
+4. Issue #19: required-check/branch-protection governance.
+5. DEF-014: noncanonical branch provenance/content audit.
+6. Explicit owner acceptance and separate merge/release authorization.
+
+PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. No merge, tag, GitHub Release or public publication. Emulator smoke success does not equal physical-device acceptance. Do not cancel any future in-progress Actions; `cancel-in-progress: false` remains required. After this documentation commit, inspect new exact-head Actions and let them finish before claiming docs-head validation.
