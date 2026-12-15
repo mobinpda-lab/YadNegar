@@ -937,16 +937,12 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
 
   String _medicationScheduleLabel(TimelineItem subject) {
     final mode = subject.effectiveMedicationScheduleMode;
-    if (mode == MedicationScheduleMode.fixedFromFirstConsumption) {
-      return subject.medicationInterval == null
-          ? 'تنظیم نشده'
-          : 'هر ${subject.medicationInterval!.inHours} ساعت؛ ثابت از اولین مصرف';
-    }
-    if (mode == MedicationScheduleMode.floatingFromLastConsumption ||
+    if (mode == MedicationScheduleMode.fixedFromFirstConsumption ||
+        mode == MedicationScheduleMode.floatingFromLastConsumption ||
         mode == MedicationScheduleMode.fixedInterval) {
       return subject.medicationInterval == null
           ? 'تنظیم نشده'
-          : 'هر ${subject.medicationInterval!.inHours} ساعت؛ شناور از آخرین مصرف';
+          : 'هر ${subject.medicationInterval!.inHours} ساعت';
     }
     final times = subject.medicationDailyTimesMinutes.toList()..sort();
     if (times.isEmpty) return 'تنظیم نشده';

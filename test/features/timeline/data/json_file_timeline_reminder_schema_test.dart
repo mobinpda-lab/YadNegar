@@ -238,14 +238,14 @@ void main() {
         await JsonFileTimelineRepository(storageFile).listNewestFirst();
     final reloaded =
         reloadedItems.singleWhere((item) => item.id == 'general-reminder-v12');
-    expect(JsonFileTimelineRepository.schemaVersion, 14);
+    expect(JsonFileTimelineRepository.schemaVersion, 15);
     expect(reloaded.isGeneralReminder, isTrue);
     expect(reloaded.reminderKind, TimelineReminderKind.general);
     expect(reloaded.reminderAt, reminderAt);
 
     final decoded = jsonDecode(await storageFile.readAsString())
         as Map<String, dynamic>;
-    expect(decoded['schemaVersion'], 14);
+    expect(decoded['schemaVersion'], 15);
     final storedItem = (decoded['items'] as List<dynamic>).cast<Map<String, dynamic>>()
         .singleWhere((item) => item['id'] == 'general-reminder-v12');
     expect(storedItem['reminderKind'], 'general');
