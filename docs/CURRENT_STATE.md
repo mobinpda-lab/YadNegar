@@ -2205,3 +2205,22 @@ Use the verified Full APK for the owner's physical-device acceptance; use Simple
 - وضعیت: تصمیم محصول APPROVED؛ پیاده‌سازی سه‌حالته، تست‌های اختصاصی، serialization/backup/restore و اعتبارسنجی اعلان هنوز اثبات نشده‌اند. هیچ PASS فنی از این تصمیم استنتاج نشود.
 - تنها مسیر توسعه canonical-development / PR #339؛ حفظ Full/Simple isolation، داده‌های قبلی، single Timeline source of truth و scheduler canonical.
 - پیش از هر commit جدید Actions بررسی شود؛ هیچ run فعالی cancel نشود. PR #339 همچنان OPEN / DRAFT / UNMERGED / orchestrator:hold بماند تا گیت‌های مستقل پذیرش بسته شوند.
+
+
+## ادامه زنده — 2026-12-15 — تکمیل Android و ممیزی مجدد D-053
+
+- HEAD شاخه `canonical-development` و PR #339: `a78896e1616cfad37330236cc7fcc65e64d96387`.
+- CI run `49550059516`: SUCCESS؛ هر دو Job Full و Simple موفق.
+- UI Evidence run `49550059518`: SUCCESS.
+- Android Build run `49550059510`: SUCCESS؛ هر شش Job، شامل ساخت APK، candidateها، emulator smoke/recovery، readiness و release evidence موفق شدند. هشت Artifact برای همین SHA ثبت شد.
+- هیچ Workflow فعال یا queued باقی نمانده و هیچ آزمایشی لغو نشده است.
+- PR #339 همچنان OPEN / DRAFT / UNMERGED و دارای `orchestrator:hold` است.
+- ممیزی D-053 روی HEAD جاری: enum هنوز دوحالته است؛ `fixedInterval` فعلی در عمل شناور است چون موعد بعدی از `takenAt` هر مصرف محاسبه می‌شود؛ فرم ایجاد و QuickCapture فقط interval می‌گیرند؛ فرم ویرایش فقط دو گزینه دارد؛ schema هنوز v14 است.
+- موضوع ریشه تنظیمات دارو را نگه می‌دارد؛ رکورد فعال فرزند تاریخچه و برنامه جاری را نگه می‌دارد. anchor ثابت باید روی رکورد فعال ذخیره و در همه مسیرهای بازسازی/ویرایش/backup/restore حفظ شود.
+- جدایی Scheduler از منطق موعد درست است: Scheduler فقط `reminderAt` را زمان‌بندی می‌کند.
+- یافته‌ها در Issue #1460، comment شماره `7737063211` ثبت شده‌اند.
+- D-053 هنوز پیاده‌سازی و تأیید فنی نشده است. سبز بودن آزمایش‌های این SHA به معنی تکمیل D-053 نیست.
+- گام بعدی: ممیزی تمام سازنده‌ها و مسیرهای بازسازی مدل، طراحی migration سازگار با legacy، anchor مستقل، تکمیل فرم ایجاد/ویرایش و آزمون‌های persistence و restore. سپس CI/UI/Android روی یک SHA واحد.
+- پذیرش گوشی واقعی، اعلان/restart، Backup/Restore عملی و تأیید UX مالک باز هستند. هیچ merge یا انتشار عمومی انجام نشود.
+
+**وضعیت: AUTOMATED GATES PASS / D-053 IMPLEMENTATION OPEN / PHYSICAL DEVICE & OWNER ACCEPTANCE OPEN / PR #339 HOLD.**

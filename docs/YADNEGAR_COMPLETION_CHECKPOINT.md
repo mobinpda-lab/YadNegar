@@ -2892,3 +2892,50 @@ HEAD فعلی شاخه `canonical-development` برابر `db10271081210ec3c2eba
 - پیاده‌سازی سه‌حالته و آزمون‌های پذیرش: NOT IMPLEMENTED / NOT VERIFIED.
 - نتایج CI/UI/Android قبلی روی SHA 67b8e60 موفق‌اند، اما قابلیت D-053 را آزمایش نمی‌کنند.
 - PR #339: OPEN / DRAFT / UNMERGED / orchestrator:hold؛ هیچ merge، tag یا release در این checkpoint انجام نشود.
+
+
+## 71. ادامه زنده D-053 و تکمیل اعتبارسنجی Android — 2026-12-15
+
+### وضعیت دقیق مخزن و آزمایش‌ها
+- Repository: `mobinpda-lab/YadNegar`
+- Branch: `canonical-development`
+- Source/Test SHA: `a78896e1616cfad37330236cc7fcc65e64d96387`
+- PR #339 → `main`: OPEN / DRAFT / UNMERGED؛ برچسب `orchestrator:hold` برقرار است.
+- CI run `49550059516`: SUCCESS؛ Jobهای Full quality و Simple quality هر دو موفق.
+- UI Evidence run `49550059518`: SUCCESS؛ Job تصاویر/شواهد UI موفق.
+- Android Build run `49550059510`: SUCCESS؛ هر شش Job موفق:
+  - `android-build`
+  - `simple-apk`
+  - `android-smoke-recovery`
+  - `release-readiness`
+  - `release-draft`
+  - `release-approval`
+- تمام مراحل build نسخه‌های Full/Simple، بررسی APKها، ساخت Release Candidate، نصب هم‌زمان و smoke/recovery شبیه‌ساز، readiness و تولید بسته‌های evidence موفق‌اند.
+- هشت Artifact برای همین run ثبت شده‌اند؛ از جمله APKهای Debug، candidateهای Android، smoke/recovery evidence، readiness، release draft و approval/rollback evidence. Artifactها منقضی نشده‌اند.
+- آخرین inventory شاخه هیچ Workflow فعال یا queued نشان نداد. هیچ Workflow توسط این ادامه لغو نشده است.
+
+### ممیزی دوباره D-053 روی HEAD جاری (نه SHA قدیمی)
+1. `MedicationScheduleMode` همچنان فقط `fixedInterval` و `dailyTimes` دارد.
+2. `RecordMedicationConsumption.updatedAfterConsumption`، محاسبه موعد را با `takenAt` انجام می‌دهد؛ بنابراین رفتار واقعی `fixedInterval` موجود، فاصله شناور از آخرین مصرف است.
+3. فرم «موضوع جدید ← یادآور دارو» همچنان فقط فاصله ساعت را می‌گیرد. Draft ایجاد فقط `medicationIntervalHours` دارد و `QuickCapture.capture` نیز mode و فهرست ساعت‌های روزانه را نمی‌پذیرد. پس ایجاد با ساعت‌های مشخص روزانه و تمایز ثابت/شناور ممکن نیست.
+4. فرم ویرایش فقط دو روش قدیمی را نشان می‌دهد. در Detail، هنگام تغییر برنامه، موعد جدید با `widget.clock()` محاسبه می‌شود؛ این زمان، anchor معتبر برای «فاصله ثابت از اولین مصرف واقعی» نیست.
+5. JSON repository هنوز schema v14 است و نام enum مستقیماً ذخیره می‌شود. تغییر معنای mode نیازمند migration سازگار است؛ مقدار legacy به نام `fixedInterval` باید رفتار شناور فعلی خود را حفظ کند و هرگز بی‌صدا به معنای ثابت از اولین مصرف تبدیل نشود.
+6. رکورد دارویی فعالِ فرزند، تاریخچه مصرف و وضعیت جاری برنامه را نگه می‌دارد؛ موضوع ریشه، الگوی تنظیمات ایجاد/ویرایش و بخشی از تنظیمات یادآور را mirror می‌کند. anchor ثابت باید روی رکورد فعال canonical ذخیره و در تمام بازسازی‌ها، ویرایش‌ها، persistence و restore حفظ شود؛ نباید در هر محاسبه از تاریخچه قابل‌ویرایش دوباره استخراج شود.
+7. جدایی Scheduler حفظ شود: scheduler فقط `reminderAt` را زمان‌بندی می‌کند؛ محاسبه موعد دارو در Timeline/domain/application باقی بماند.
+
+### نتیجه و طراحی لازم برای موج پیاده‌سازی
+- D-053: تصمیم محصول APPROVED؛ پیاده‌سازی سه‌حالته هنوز NOT IMPLEMENTED / NOT VERIFIED.
+- این ممیزی روی SHA جاری انجام شد و در Issue #1460 با comment ID `7737063211` ثبت شد.
+- هنوز هیچ تغییر source/test برای D-053 انجام نشده است؛ سبز بودن runهای بالا اثبات‌کننده قابلیت سه‌حالته نیست.
+- راهبرد سازگاری برای پیاده‌سازی باید: modeهای صریح daily / fixed-from-first / floating؛ نگاشت داده legacy `fixedInterval` به رفتار floating؛ anchor مستقل و پایدار روی رکورد فعال؛ و migration schema جدید با حفظ JSON/backup/restore باشد. پیش از تغییر، تمام سازنده‌ها و مسیرهای بازسازی TimelineItem باید بررسی شوند تا anchor ناخواسته حذف نشود.
+- آزمون‌ها باید legacy migration، اولین مصرف واقعی، عدم anchor هنگام ایجاد/لغو، ثابت‌ماندن anchor در حالت fixed، جابه‌جایی anchor در حالت floating، ساعت‌های روزانه مستقل، تغییر mode، ویرایش history، duplicate tap، restart و backup/restore را پوشش دهند.
+- فرم ایجاد باید همان مسیر فعلی «موضوع جدید ← یادآور دارو» را گسترش دهد؛ دکمه مستقل Home ممنوع. هیچ فرم، مدل، repository یا scheduler موازی ساخته نشود.
+
+### ادامه و ایمنی اجرا
+- در این جلسه هیچ source/test commit جدیدی انجام نشده؛ علت: هنوز نیاز به طراحی migration/anchor و ردیابی کامل تمام مسیرهای بازسازی مدل وجود دارد. از patch ناقص و ریسک حذف داده جلوگیری شد.
+- قبل از هر commit بعدی، HEAD و Actions دوباره خوانده شود. هر Workflow فعال باید تا پایان حفظ شود.
+- پس از پیاده‌سازی، CI، UI Evidence و Android Build باید روی یک SHA واحد موفق شوند.
+- آزمون گوشی واقعی، اعلان واقعی و restart، Backup/Restore عملی، UX/accessibility و تأیید مالک همچنان گیت‌های جداگانه‌اند.
+- PR #339 تا بسته‌شدن گیت‌های پذیرش OPEN / DRAFT / UNMERGED / hold باقی بماند. هیچ merge، tag یا انتشار عمومی انجام نشود.
+
+**نتیجه بخش 71: CI/UI/ANDROID ALL SUCCESS ON a78896e / D-053 ROOT CAUSES RECONFIRMED / THREE-MODE IMPLEMENTATION STILL OPEN / NO WORKFLOW CANCELLED / PR #339 HOLD.**

@@ -530,3 +530,24 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 
 ### ادامه کار ضدتکرار
 ابتدا HEAD/PR/Actions را تازه بخوان؛ run فعال را حفظ کن. سپس تمام مسیرهای مدل، serialization، storage، backup/restore، ایجاد/ویرایش، ثبت مصرف، تاریخچه، محاسبه موعد و زمان‌بند اعلان را از یک source of truth ردیابی کن. قبل از افزودن فیلد جدید بررسی کن آیا تاریخچه موجود می‌تواند anchor اولیه را با اطمینان و سازگاری legacy بازسازی کند. فقط یک طراحی کم‌تغییر و سازگار انتخاب کن؛ regression tests کامل؛ سپس exact-head CI/UI/Android. PR #339 همچنان OPEN/DRAFT/UNMERGED/hold تا تکمیل گیت‌های پذیرش.
+
+
+---
+
+## Live handoff — 2026-12-15 — Android gates completed and D-053 exact-HEAD re-audit
+
+- Canonical branch HEAD and PR #339 head: `a78896e1616cfad37330236cc7fcc65e64d96387`.
+- Exact-head CI run `49550059516`: SUCCESS (Full + Simple quality jobs).
+- Exact-head UI Evidence run `49550059518`: SUCCESS (screenshots).
+- Exact-head Android Build run `49550059510`: SUCCESS; all six jobs passed, including Full/Simple APKs, candidate verification, emulator side-by-side install/recovery, readiness, release draft and approval/rollback evidence. Eight unexpired artifacts were produced.
+- No active/queued Actions runs remain in the latest branch inventory. No workflow was cancelled.
+- PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`.
+- D-053 was re-audited against this exact source SHA. Enum still has only `fixedInterval` and `dailyTimes`; consumption currently computes next due from each actual `takenAt`, so legacy `fixedInterval` is floating in behavior. Create dialog and QuickCapture only accept interval hours; edit only offers two modes. JSON schema remains v14.
+- Root/child ownership: root is the medication configuration template and mirrors reminder settings; active medication child holds consumption history and active schedule. Any fixed-first anchor must persist on the active canonical child and survive every reconstruction/edit/restore path. Never derive a frozen anchor repeatedly from mutable/editable history.
+- Scheduler separation remains correct: it schedules `reminderAt`; domain/application computes medication due times.
+- Exact findings and implementation constraints were added to Issue #1460 (comment `7737063211`).
+- No source/test change for D-053 was made in this audit. Its implementation remains NOT IMPLEMENTED / NOT VERIFIED. The green workflows validate SHA `a78896e...`, not the missing three-mode feature.
+- Next: complete constructor/reconstruction/serialization/migration audit; implement explicit daily / fixed-from-first / floating semantics with backward-compatible legacy mapping and a persisted active-child anchor; extend create/edit forms through the existing create path; add regression and restore tests; then run all exact-head gates.
+- Physical-device, real-notification/restart, practical backup/restore and owner UX/accessibility acceptance remain open. PR #339 remains held; no merge or public release.
+
+**Continue phrase:** «ادامه یادنگار کامل»
