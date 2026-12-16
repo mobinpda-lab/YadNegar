@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 
 import 'package:flutter/material.dart';
+import 'package:yadnegar/core/presentation/yadnegar_outlined_item_card.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:yadnegar/core/presentation/persian_date_picker.dart';
@@ -460,7 +461,7 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                             : ListView.separated(
                                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                                 itemCount: events.length,
-                                separatorBuilder: (_, __) => const SizedBox(height: 1),
+                                separatorBuilder: (_, __) => const SizedBox(height: YadNegarOutlinedItemCard.gap),
                                 itemBuilder: (context, index) {
                                   final event = events[index];
                                   final latest = event.entries.isEmpty
@@ -482,8 +483,7 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                                         const _QuickAddEntrySwipeBackground(
                                       alignment: Alignment.centerRight,
                                     ),
-                                    child: Card(
-                                      clipBehavior: Clip.antiAlias,
+                                    child: YadNegarOutlinedItemCard(
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.stretch,
                                         children: [
@@ -583,11 +583,10 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                             : ListView.separated(
                                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                                 itemCount: historyEntries.length,
-                                separatorBuilder: (_, __) => const SizedBox(height: 1),
+                                separatorBuilder: (_, __) => const SizedBox(height: YadNegarOutlinedItemCard.gap),
                                 itemBuilder: (context, index) {
                                   final item = historyEntries[index];
-                                  return Card(
-                                    clipBehavior: Clip.antiAlias,
+                                  return YadNegarOutlinedItemCard(
                                     child: ListTile(
                                     contentPadding: const EdgeInsets.symmetric(
                                       horizontal: 16,
@@ -782,11 +781,10 @@ class _SimpleEventDetailScreenState extends State<SimpleEventDetailScreen> {
                       : ListView.separated(
                           padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
                           itemCount: entries.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 1),
+                          separatorBuilder: (_, __) => const SizedBox(height: YadNegarOutlinedItemCard.gap),
                           itemBuilder: (context, index) {
                             final entry = entries[index];
-                            return Card(
-                              clipBehavior: Clip.antiAlias,
+                            return YadNegarOutlinedItemCard(
                               child: ListTile(
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 4,

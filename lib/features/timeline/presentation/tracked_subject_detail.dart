@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
+import 'package:yadnegar/core/presentation/yadnegar_outlined_item_card.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
@@ -1023,8 +1024,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Card(
-              clipBehavior: Clip.antiAlias,
+            child: YadNegarOutlinedItemCard(
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -1280,15 +1280,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
 
   Widget _buildMedicationConsumptionCard(TimelineItem followUp, MedicationConsumptionRecord record) {
     final theme = Theme.of(context);
-    return Card(
+    return YadNegarOutlinedItemCard(
       key: Key('tracked-subject-medication-history-card-${record.id}'),
-      margin: EdgeInsets.zero,
-      elevation: 0,
-      color: theme.colorScheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: theme.colorScheme.outlineVariant),
-      ),
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12),
         child: Row(
@@ -1361,16 +1354,15 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
       itemCount: entries.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 8),
+      separatorBuilder: (context, index) => const SizedBox(height: YadNegarOutlinedItemCard.gap),
       itemBuilder: (context, index) {
         final entry = entries[index];
         final record = entry.consumptionRecord;
         if (record != null) return _buildMedicationConsumptionCard(entry.followUp, record);
         final followUp = entry.followUp;
         final reminderAt = followUp.reminderAt;
-        return Card(
+        return YadNegarOutlinedItemCard(
           key: Key('follow-up-${followUp.id}'),
-          clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: _recordingMedicationIds.contains(followUp.id)
                 ? null

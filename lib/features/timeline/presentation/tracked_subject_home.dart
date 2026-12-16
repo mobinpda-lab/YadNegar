@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/core/presentation/yadnegar_outlined_item_card.dart';
 import 'package:yadnegar/core/presentation/persian_time_picker.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
@@ -1027,7 +1028,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           else
             for (final subject in visibleSubjects) ...[
               _buildSubjectCard(subject),
-              const SizedBox(height: 1),
+              const SizedBox(height: YadNegarOutlinedItemCard.gap),
             ],
         ],
         ),
@@ -1135,8 +1136,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   }
 
   Widget _buildSubjectCard(TimelineItem subject) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
+    return YadNegarOutlinedItemCard(
       child: Dismissible(
       key: Key('tracked-subject-swipe-${subject.id}'),
       direction: DismissDirection.horizontal,
@@ -1175,7 +1175,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       padding: const EdgeInsets.symmetric(horizontal: 22),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

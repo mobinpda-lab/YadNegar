@@ -1158,6 +1158,13 @@ void main() {
 
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.text('ثبت مصرف دارو'), findsOneWidget);
+    expect(find.text('زمان واقعی مصرف'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-scheduled-at-summary-section')), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('follow-up-scheduled-at-summary'))).data,
+      'برای این نوبت زمان برنامه‌ریزی‌شده تعیین نشده است',
+    );
+    expect(find.byKey(const Key('follow-up-reminder')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-scheduled-date-field')), findsNothing);
@@ -1240,6 +1247,13 @@ void main() {
     await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
     await tester.pumpAndSettle();
     expect(find.text('ثبت مصرف دارو'), findsOneWidget);
+    expect(find.text('زمان واقعی مصرف'), findsOneWidget);
+    expect(find.text('زمان برنامه‌ریزی‌شده مصرف'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('follow-up-scheduled-at-summary'))).data,
+      isNotEmpty,
+    );
+    expect(find.byKey(const Key('follow-up-reminder')), findsOneWidget);
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
     await tester.pumpAndSettle();
 
@@ -1360,7 +1374,12 @@ void main() {
       find.byKey(const Key('tracked-subject-edit-medication-amount')),
       '2',
     );
-    await tester.tap(find.byKey(const Key('tracked-subject-edit-medication-unit')));
+    final medicationUnit = find.byKey(
+      const Key('tracked-subject-edit-medication-unit'),
+    );
+    await tester.ensureVisible(medicationUnit);
+    await tester.pumpAndSettle();
+    await tester.tap(medicationUnit);
     await tester.pumpAndSettle();
     await tester.tap(find.text('واحد دیگر / ورود دستی').last);
     await tester.pumpAndSettle();
