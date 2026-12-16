@@ -2992,10 +2992,14 @@ Historical CI #49796484012 failed only because the medication confirmation widge
 
 ## Current execution — Checkpoint 122 / 2026-12-16
 
-- Canonical HEAD: `f0097f78a034c35144887b6724438201e2eb71d3`; source/test candidate: `fcbf2d77d9d7007a9a35cb378a641389ee63ab14`. Compare confirms 15 intervening commits are documentation-only.
+- Canonical HEAD: `9f0fa9a7d90ea6787f527d832e3aec4e238a6a79`; source/test candidate: `fcbf2d77d9d7007a9a35cb378a641389ee63ab14`. Compare confirms 20 intervening commits are documentation-only.
 - Candidate exact-SHA CI #49812315620: SUCCESS (443 Full + Simple Quality); UI #49812315693: SUCCESS; Android #49812315794: SUCCESS, all six jobs terminal. This validates app code, not exact-current-HEAD workflow runs.
 - Main SHA `a0216630646237452e74168b38e60eecd264c0cc`: CI push run #48962603658 SUCCESS, but orchestrator's selector requires workflow_dispatch and reports CI missing; exact-main Android is missing. No dispatch capability is exposed here.
 - Latest 100 canonical workflow runs: 60 success, 16 failure, 24 historical cancelled, zero active. No workflow was cancelled/rerun/dispatched in this continuation.
 - PR #339 remains OPEN / DRAFT / UNMERGED / hold; head is one commit behind main. Branch protection is disabled. No merge.
 - #560 physical device and #1448 personal beta acceptance remain open. #185 blocks public production signing/release but is not a private debug-beta prerequisite. #19 and DEF-014 remain open.
 - No source/test change, merge, tag or publication. See `docs/checkpoints/CHECKPOINT_122_2026-12-16.md`.
+
+
+### Checkpoint 122 final audit correction
+- Pre-final-checkpoint audited HEAD: `9f0fa9a7d90ea6787f527d832e3aec4e238a6a79`; 20 commits from candidate are docs-only. The final Checkpoint 122 commit becomes the branch tip.
