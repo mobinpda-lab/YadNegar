@@ -86,9 +86,12 @@ void main() {
       (YadNegarTheme.light(), YadNegarPriorityColors.light.p1),
       (YadNegarTheme.dark(), YadNegarPriorityColors.dark.p1),
     ]) {
+      final isDark = entry.$1.brightness == Brightness.dark;
       await tester.pumpWidget(
         MaterialApp(
-          theme: entry.$1,
+          theme: YadNegarTheme.light(),
+          darkTheme: YadNegarTheme.dark(),
+          themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
           home: const Scaffold(
             body: Center(
               child: TrackedSubjectPriorityBadge(
