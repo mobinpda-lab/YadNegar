@@ -105,3 +105,16 @@ This is the only release pipeline. No alternate release branch or independent co
 - Approval artifact `16048905637`: `approval_state=blocked-production-signing`; `production_signing=blocked`; debug-key release-mode artifact is not production-signed; `mutation_performed=none`.
 - This validates the tested source/test SHA only. The current branch HEAD `b66e7c4...` is a documentation-only child, confirmed by GitHub commit metadata. PR #339 remains Draft/open/unmerged. No tag or GitHub Release was created.
 - Physical-device acceptance, production signing (Issue #185), required-check enforcement (Issue #19), full-app UI acceptance, safe branch retirement and Owner acceptance remain hard blockers.
+
+
+## Exact candidate evidence update — 2026-12-16 — SHA `fcbf2d77d9d7007a9a35cb378a641389ee63ab14`
+
+- CI #49812315620: SUCCESS; Full Flutter suite 443 tests passed; Simple Quality SUCCESS.
+- UI Evidence #49812315693: SUCCESS.
+- Android Build #49812315794:
+  - android-build #153473164767 SUCCESS: Full/Simple Debug APKs, launcher metadata checks, both release candidates and candidate manifest.
+  - simple-apk #153480805074 SUCCESS: standalone Simple candidate packaging.
+  - android-smoke-recovery #153480805262 SUCCESS: Full startup/recovery, storage marker preserved, Simple install/launch, persistence and data isolation assertions passed.
+  - release-readiness #153483846244 QUEUED at this update; do not mark entire Android workflow terminal until it completes.
+- Artifacts: debug #17008120450; Full/Simple release candidates #17009150547; Simple candidate #17008535669; smoke result #17009352178; smoke evidence #17009566896. Checksums and exact sizes are recorded in Checkpoint 118.
+- Candidate artifacts are not production-signed by this evidence. Physical-device, production signing (#185), ruleset required checks (#19), encrypted backup/restore, owner UX/accessibility, personal beta and DEF-014 remain gates. PR #339 stays Draft/open/held; no tag/release/publication.
