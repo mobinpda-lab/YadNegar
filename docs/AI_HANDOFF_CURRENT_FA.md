@@ -854,3 +854,22 @@ Fix SHA validation pending: CI #49693204670; Android #49693204646. UI evidence #
 - Release remains blocked: production signing is not established. No merge, tag, GitHub Release or publication.
 - Other open gates remain: physical-device notification/cancel/restart; hands-on encrypted backup/restore and data preservation; owner UX/accessibility acceptance; Issue #19 required-check governance; DEF-014 branch provenance; Issue #185 production signing.
 - This checkpoint update is documentation-only and does not alter application source. Validation is PENDING, not complete.
+
+
+## Checkpoint 105 — 2026-12-16 — priority regression test root causes corrected; exact-SHA validation pending
+
+- Continued from Checkpoint 104 on `canonical-development`; official PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`.
+- Source/test SHA reviewed: `1f6c86fe580a6065ba4580825ca31650200c24c6`.
+- Exact-SHA workflow outcomes after the previous checkpoint:
+  - CI #49701639228: FAILURE in Full `quality` test step; 437 tests passed and 2 failed. Simple quality passed; Full Analyze passed.
+  - UI Evidence #49701639280: SUCCESS.
+  - Android Build #49701639226: SUCCESS across all six jobs, including Full/Simple APK candidates, metadata checks, emulator smoke/recovery, readiness and release evidence.
+- Root causes isolated from CI logs in `tracked_subject_priority_test.dart`:
+  1. Edit-priority test called `ensureVisible` before the keyed control had been materialized in the scrollable form. Updated the test to use `scrollUntilVisible` against the form's keyed ListView for both priority and save controls; assertions and product behavior remain unchanged.
+  2. Light/Dark badge test supplied a dark ThemeData only through `MaterialApp.theme`, without selecting a dark theme mode. Updated the fixture to supply explicit light and dark themes and set `themeMode` for each case. This preserves and correctly tests the intended production theme extension values.
+- Test-only correction committed as `d8452c1ea052f670f9c2d6ebc9c14715b7ed9ec3` (`test(priority): exercise lazy edit form and explicit dark theme`). No production source, schema, persistence, Simple app, or product behavior was changed in this fix.
+- Live workflow lookup for exact fix SHA `d8452c1` returned no push or pull_request runs and combined status returned no checks. Therefore the fix is committed but NOT yet validated by CI; do not mark #1457 complete or claim a pass. UI/Android evidence from parent SHA `1f6c86f` does not transfer to the new test SHA.
+- All workflows inspected for the parent SHA were terminal; no active workflow was cancelled or rerun. Preserve any newly appearing run on `d8452c1`; do not create extra commits while its validation is pending.
+- Next: obtain exact-SHA CI, UI Evidence and Android Build for `d8452c1`; inspect any remaining failure and fix the demonstrated cause only. Keep all tests and assertions. If the workflow trigger does not start automatically, use an authorized repository workflow-dispatch path rather than rewriting application files to force runs.
+- Release remains blocked by production signing and separate owner/device/governance gates: physical-device notification/cancel/restart; hands-on encrypted backup/restore and data preservation; owner UX/accessibility acceptance; Issue #19 required-check governance; DEF-014 branch provenance; Issue #185 production signing.
+- No merge, tag, GitHub Release or publication. Preserve `orchestrator:hold`.
