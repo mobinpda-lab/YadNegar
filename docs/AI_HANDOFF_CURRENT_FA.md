@@ -899,3 +899,13 @@ Fix SHA validation pending: CI #49693204670; Android #49693204646. UI evidence #
 - UI Evidence #1658 / `49752771095` SUCCESS. CI #2282 / `49752771019` QUEUED. Android Build #1847 / `49752771208` IN_PROGRESS at Full debug APK build. Do not claim complete validation until CI and Android are terminal.
 - Root cause addressed in test fixture only: explicit Light/Dark ThemeData and matching ThemeMode. Keep all assertions and production code unchanged.
 - Do not cancel active runs or add more source commits while they are running. PR #339 remains OPEN/DRAFT/UNMERGED/HOLD; no merge/release.
+
+
+## Handoff — Checkpoint 111 / 2026-12-16
+
+- Latest exact validated source/test SHA: `d41e8c83afd27025211103ded23ce662fca95747`.
+- Exact-SHA workflows are now all terminal SUCCESS: UI Evidence #1658 / `49752771095`; CI #2282 / `49752771019` (Simple + Full quality); Android Build #1847 / `49752771208` (Android build, Simple APK, recovery smoke, release readiness/draft/approval jobs).
+- This supersedes the pending status in Handoff/Checkpoint 110. Do not cancel or rerun these completed workflows. No tests were removed or weakened; the correction was test-fixture-only and did not change production behavior.
+- PR #339 remains OPEN / DRAFT / UNMERGED / HOLD on `canonical-development`. Keep `orchestrator:hold`; do not merge, tag, or release while the remaining gates are open.
+- Continue with evidence-led work on the remaining A-36 / Issue #1457 acceptance: semantic independence, RTL/narrow-width, backup/restore edge cases, physical-device and owner UX/accessibility acceptance. Separately resolve Issue #185 signing, Issue #19 required-check governance, DEF-014 provenance and explicit owner release authorization.
+- No workflow was cancelled or rerun. The checkpoint/handoff updates are documentation-only with `[skip ci]`.
