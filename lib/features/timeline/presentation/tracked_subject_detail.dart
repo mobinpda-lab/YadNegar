@@ -1066,44 +1066,36 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                             Text('میزان مصرف: ${_subject.medicationAmount ?? 'ثبت نشده'} ${_subject.medicationUnit ?? ''}', key: const Key('tracked-subject-medication-dose-value')),
                             Text('برنامه مصرف: ${_medicationScheduleLabel(_subject)}', key: const Key('tracked-subject-medication-interval-value')),
                             if (nextMedicationDueAt != null)
-                              Container(
+                              Padding(
                                 key: const Key('tracked-subject-medication-next-dose-card'),
-                                width: double.infinity,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 12,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context).colorScheme.primary,
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
+                                padding: const EdgeInsets.only(top: 12),
                                 child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.schedule_rounded,
-                                      color: Colors.white,
-                                      size: 22,
+                                      color: Theme.of(context).colorScheme.primary,
+                                      size: 20,
                                     ),
                                     const SizedBox(width: 10),
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          const Text(
+                                          Text(
                                             'مصرف بعدی',
-                                            style: TextStyle(
-                                              color: Colors.white,
-                                              fontWeight: FontWeight.w700,
-                                            ),
+                                            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                                  color: Theme.of(context).colorScheme.primary,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
                                           ),
                                           const SizedBox(height: 3),
                                           Text(
                                             widget.dateTimeFormatter.formatDateTime(nextMedicationDueAt),
                                             key: const Key('tracked-subject-medication-next-due'),
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontWeight: FontWeight.w600,
-                                            ),
+                                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                                  fontWeight: FontWeight.w600,
+                                                ),
                                           ),
                                           const SizedBox(height: 4),
                                           Text(
@@ -1115,10 +1107,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                               nowLabel: 'موعد مصرف همین حالاست',
                                             ),
                                             key: const Key('tracked-subject-medication-next-dose-relative'),
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontWeight: FontWeight.w500,
-                                            ),
+                                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                                ),
                                           ),
                                         ],
                                       ),

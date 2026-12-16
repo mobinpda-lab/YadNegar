@@ -10,11 +10,15 @@ void main() {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
         ),
         home: const Scaffold(
-          body: YadNegarOutlinedItemCard(child: Text('مورد نمونه')),
+          body: YadNegarOutlinedItemCard(
+            key: ValueKey('shared-item-card'),
+            child: Text('مورد نمونه'),
+          ),
         ),
       ),
     );
 
+    expect(find.byKey(const ValueKey('shared-item-card')), findsOneWidget);
     final card = tester.widget<Card>(find.byType(Card));
     final shape = card.shape! as RoundedRectangleBorder;
     expect(card.margin, EdgeInsets.zero);

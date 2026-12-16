@@ -1,3 +1,15 @@
+# Owner clarification D-054 — 2026-12-16 — card spacing
+
+This clarification supersedes only the exact 1 px external-gap requirement recorded in older D-028 / D-029 wording and Issues #723/#724.
+
+- Adjacent item cards must have a small, visually balanced and consistent gap: enough to distinguish neighboring cards, never so large that the list feels loose.
+- No exact pixel value is required for the external gap. Choose the rendered spacing according to content density, screen width, and Light/Dark presentation.
+- Keep the remaining shared-card requirements: quiet neutral 1 px outline, approximately 16 px radius, low-contrast surface, no heavy shadow or nested cards, all item-owned content/actions and elapsed labels inside the card, readable internal padding, RTL and responsive wrapping.
+- This is a presentation-only correction; it does not change product behavior, data, persistence or Simple/Full feature boundaries.
+- The exact-gap wording in historical sections below is retained as history, but is no longer an active requirement.
+
+---
+
 # YadNegar — Current State & Continuation Checkpoint
 Last reconciled: 2026-12-09 08:14 UTC — live exact-head reconciliation
 Repository: mobinpda-lab/YadNegar

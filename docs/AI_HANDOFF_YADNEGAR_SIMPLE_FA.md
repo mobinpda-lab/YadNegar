@@ -213,7 +213,7 @@ Overall Simple status: **AUTOMATED QUALITY + UI + EMULATOR GATES PASS; PRODUCT A
 3. Projects/centers/categories/tags/people/reminders/notifications/medication/recurrence/checklists/attachments/calendar sync/dashboards/advanced reports خارج از محدوده Simple هستند. تصمیم ظاهری جدید مجوز افزودن این قابلیت‌ها نیست.
 4. نسخه کامل همچنان از یک TimelineItem/JsonFileTimelineRepository و مسیر داده اصلی خودش استفاده می‌کند؛ داده دو اپ هرگز مخلوط نمی‌شود.
 5. تاریخچه پیگیری‌ها پیش‌فرض جدیدترین به قدیمی‌ترین است و امکان معکوس‌کردن دارد؛ آیکون مرتب‌سازی کنار جست‌وجوی تاریخچه قرار می‌گیرد. فاصله زمانی هر پیگیری با منطق محاسباتی مشترک و بدون موتور موازی نمایش داده می‌شود.
-6. **D-028 / کادرها:** همه محتوای وابسته به هر آیتم داخل یک کادر گوشه‌گرد با خط خنثی ۱ پیکسلی و شعاع حدود ۱۶ پیکسل، سطح آرام و بدون سایه سنگین باشد. زمان سپری‌شده و فاصله بین دو پیگیری هم داخل کادر بماند؛ هیچ برچسب فاصله زمانی شناور بیرون کادر نباشد. فاصله بیرونی کادرهای مجاور دقیقاً ۱ پیکسل است؛ padding داخلی برای خوانایی حفظ شود. در همه صفحات مرتبط Simple و Full، Light/Dark و RTL یکسان باشد. این تغییر فقط presentation است.
+6. **D-028 / کادرها با اصلاح D-054:** همه محتوای وابسته به هر آیتم داخل یک کادر گوشه‌گرد با خط خنثی ۱ پیکسلی و شعاع حدود ۱۶ پیکسل، سطح آرام و بدون سایه سنگین باشد. زمان سپری‌شده و فاصله بین دو پیگیری هم داخل کادر بماند؛ هیچ برچسب فاصله زمانی شناور بیرون کادر نباشد. فاصله بیرونی کادرهای مجاور کم، متعادل و هماهنگ باشد؛ هیچ مقدار دقیق پیکسلی اجباری نیست. padding داخلی برای خوانایی حفظ شود. در همه صفحات مرتبط Simple و Full، Light/Dark و RTL یکسان باشد. این تغییر فقط presentation است.
 7. دامنه اجرا باید به محل‌هایی محدود باشد که آن نوع آیتم واقعاً وجود دارد؛ بخش‌های داشبورد/Today و قابلیت‌های نسخه کامل را به Simple اضافه نکنید. تعارض احتمالی میان عبارت «در همه‌جا» و مرزبندی D-026 با همین تفسیر حل می‌شود: یکسان‌سازی ظاهر در هر دو اپ، نه انتقال قابلیت‌ها.
 
 ### وضعیت زنده تأییدشده در GitHub — 2026-12-11
@@ -285,7 +285,7 @@ The owner explicitly approved applying the Simple app's Home information hierarc
 4. Remove visible “آخرین ثبت”; show reminder date/time separately.
 5. Reorder detail timeline newest-first and render each follow-up in Simple format with elapsed time immediately below, inside the card.
 6. Preserve all full-app flows and test create/edit/delete, follow-up, reminders, search/filter and navigation.
-7. Verify D-028 cards across all affected screens: 1 px outline, ~16 px radius, exactly 1 px adjacent gap, readable internal padding, no floating interval labels/nested cards.
+7. Verify D-028 cards across all affected screens: 1 px outline, ~16 px radius, small balanced consistent adjacent gap (no exact pixel requirement per D-054), readable internal padding, no floating interval labels/nested cards.
 8. Run widget/integration tests and screenshot evidence on exact SHA for light/dark, RTL, narrow screens, long text and text scaling; obtain owner acceptance.
 
 ### Durable continuation instruction

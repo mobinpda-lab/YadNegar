@@ -1164,10 +1164,16 @@ void main() {
       tester.widget<Text>(find.byKey(const Key('follow-up-scheduled-at-summary'))).data,
       'برای این نوبت زمان برنامه‌ریزی‌شده تعیین نشده است',
     );
-    expect(find.byKey(const Key('follow-up-reminder')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-scheduled-date-field')), findsNothing);
+    final reminderSection = find.byKey(const Key('follow-up-reminder'));
+    await tester.scrollUntilVisible(
+      reminderSection,
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(reminderSection, findsOneWidget);
     expect(repository.items, hasLength(1));
 
     await tester.tap(find.byKey(const Key('follow-up-editor-cancel')));
@@ -1253,7 +1259,13 @@ void main() {
       tester.widget<Text>(find.byKey(const Key('follow-up-scheduled-at-summary'))).data,
       isNotEmpty,
     );
-    expect(find.byKey(const Key('follow-up-reminder')), findsOneWidget);
+    final reminderSection = find.byKey(const Key('follow-up-reminder'));
+    await tester.scrollUntilVisible(
+      reminderSection,
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(reminderSection, findsOneWidget);
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
     await tester.pumpAndSettle();
 

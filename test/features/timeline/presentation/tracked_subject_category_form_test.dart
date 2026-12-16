@@ -438,7 +438,7 @@ void main() {
     expect(updated!.tagIds, [tag.id]);
   });
 
-  testWidgets('medication detail replaces dose history with a Primary Blue next-dose card', (tester) async {
+  testWidgets('medication detail presents next-dose information inline without a nested card', (tester) async {
     final repository = _MemoryTimelineRepository();
     final now = DateTime(2026, 12, 8, 12);
     final taxonomy = ManageTaxonomy(
@@ -503,13 +503,28 @@ void main() {
       findsNothing,
     );
 
-    final nextDoseCard = tester.widget<Container>(
-      find.byKey(const Key('tracked-subject-medication-next-dose-card')),
+    final nextDoseSummary = find.byKey(
+      const Key('tracked-subject-medication-next-dose-card'),
     );
-    final decoration = nextDoseCard.decoration! as BoxDecoration;
-    expect(decoration.color, const Color(0xFF4169A1));
+    expect(nextDoseSummary, findsOneWidget);
+    expect(
+      tester.widget<Padding>(nextDoseSummary).padding,
+      const EdgeInsets.only(top: 12),
+    );
+    final nextDoseIcon = tester.widget<Icon>(
+      find.descendant(
+        of: nextDoseSummary,
+        matching: find.byIcon(Icons.schedule_rounded),
+      ),
+    );
+    expect(nextDoseIcon.color, YadNegarTheme.light().colorScheme.primary);
+    expect(
+      find.descendant(of: nextDoseSummary, matching: find.byType(Card)),
+      findsNothing,
+    );
     expect(find.text('مصرف بعدی'), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-medication-next-due')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-medication-next-dose-relative')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
