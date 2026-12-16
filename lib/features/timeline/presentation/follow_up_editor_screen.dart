@@ -279,15 +279,22 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   }
 
   String _medicationScheduleSummary() {
-    if (_medicationScheduleMode == MedicationScheduleMode.fixedInterval) {
-      return _medicationInterval == null
-          ? 'فاصله ثابت تنظیم نشده'
-          : 'هر ${_medicationInterval!.inHours} ساعت';
+    switch (_medicationScheduleMode) {
+      case MedicationScheduleMode.fixedInterval:
+      case MedicationScheduleMode.floatingFromLastConsumption:
+        return _medicationInterval == null
+            ? 'فاصله زمانی تنظیم نشده'
+            : 'هر ${_medicationInterval!.inHours} ساعت؛ شناور از آخرین مصرف';
+      case MedicationScheduleMode.fixedFromFirstConsumption:
+        return _medicationInterval == null
+            ? 'فاصله زمانی تنظیم نشده'
+            : 'هر ${_medicationInterval!.inHours} ساعت؛ ثابت از اولین مصرف';
+      case MedicationScheduleMode.dailyTimes:
+        final times = _medicationDailyTimesMinutes
+            .map((minute) => '${(minute ~/ 60).toString().padLeft(2, '0')}:${(minute % 60).toString().padLeft(2, '0')}')
+            .join('، ');
+        return times.isEmpty ? 'ساعت روزانه تنظیم نشده' : times;
     }
-    final times = _medicationDailyTimesMinutes
-        .map((minute) => '${(minute ~/ 60).toString().padLeft(2, '0')}:${(minute % 60).toString().padLeft(2, '0')}')
-        .join('، ');
-    return times.isEmpty ? 'ساعت روزانه تنظیم نشده' : times;
   }
 
   Future<void> _save() async {
@@ -340,11 +347,17 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         final medicationAmount =
             parseMedicationAmount(_medicationAmountController.text);
         if (_reminderKind == TimelineReminderKind.medicationConsumption) {
-          final invalidInterval = _medicationScheduleMode == MedicationScheduleMode.fixedInterval &&
-              (_medicationInterval == null || _medicationInterval! <= Duration.zero);
-          final invalidDailyTimes = _medicationScheduleMode == MedicationScheduleMode.dailyTimes &&
-              (_medicationDailyTimesMinutes.isEmpty ||
-                  _medicationDailyTimesMinutes.any((minute) => minute < 0 || minute >= 1440));
+          final invalidInterval =
+              _medicationScheduleMode != MedicationScheduleMode.dailyTimes &&
+                  _medicationInterval != null &&
+                  _medicationInterval! <= Duration.zero;
+          final invalidDailyTimes =
+              _medicationScheduleMode == MedicationScheduleMode.dailyTimes &&
+                  (_medicationDailyTimesMinutes.any(
+                        (minute) => minute < 0 || minute >= 1440,
+                      ) ||
+                      _medicationDailyTimesMinutes.toSet().length !=
+                          _medicationDailyTimesMinutes.length);
           if (_medicationNameController.text.trim().isEmpty ||
               medicationAmount == null || medicationAmount <= 0 ||
               _medicationUnitController.text.trim().isEmpty ||
