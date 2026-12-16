@@ -4151,3 +4151,10 @@ Still open:
 - Current main SHA `a0216630646237452e74168b38e60eecd264c0cc` still lacks exact-SHA CI and Android Build proof. Orchestrator #49821144561 correctly paused its queue; no workflow-dispatch operation is available in the connected GitHub toolset. Do not create a fake proof or bypass this gate.
 - Release approval log still says `production_signing=blocked`, `approval_state=blocked-production-signing`, and `mutation_performed=none`. Proposed tag is not created. PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`.
 - No source/test changes, merge, tag or release. Next: obtain authorized exact-main CI/Android proof; complete device, backup/restore and owner beta acceptance; resolve required-check governance and DEF-014 before reconsidering merge.
+
+
+## Checkpoint 121 — 2026-12-16 — failure root cause and current exact-SHA status
+
+The historical failure #49796484012 on `a2c2520d77e7108c96b72a27974fd4fa6ad0f3f7` was one widget-test layout failure: `jalali-day-8` was not present in the picker under the test's prior surface size. The test surface was corrected to 390×844 portrait at DPR 1 with teardown reset; no assertions were removed or weakened. The later exact candidate `fcbf2d77d9d7007a9a35cb378a641389ee63ab14` passes all 443 Full tests and Simple Quality; UI Evidence and all six Android jobs are terminal SUCCESS on that same SHA.
+
+Checkpoint 121 also supersedes the older queued Release Readiness wording: Android run #49812315794 is terminal SUCCESS. This does not unblock release: exact-main CI/Android proof is missing for `a0216630646237452e74168b38e60eecd264c0cc`; production signing, physical-device, backup/restore, owner beta, required-check governance and DEF-014 remain open. No Actions run was active at the latest read; none was cancelled or rerun. PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`. See [the full Checkpoint 121 record](checkpoints/CHECKPOINT_121_2026-12-16.md).
