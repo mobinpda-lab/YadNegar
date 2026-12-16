@@ -526,6 +526,7 @@ class JsonFileTimelineRepository
         (version != schemaVersion &&
             version != medicationScheduleSchemaVersion &&
             version != prioritySchemaVersion &&
+            version != medicationScheduleAnchorSchemaVersion &&
             version != trackedSubjectTypeSchemaVersion &&
             version != generalReminderSchemaVersion &&
             version != medicationHistorySchemaVersion &&
