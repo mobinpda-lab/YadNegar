@@ -771,3 +771,18 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - Exact candidate SHA: `502ca2d2a005ef0c6460227c00b2257db7a1e1ad`. Runs: CI `49676723391`, UI Evidence `49676723411`, Android `49676723378`؛ در زمان ثبت PENDING. قبل از هر source commit وضعیت دقیق را دوباره بخوان و نتیجه را فقط به همین SHA نسبت بده.
 - بعد از تکمیل runها، خطاها را ریشه‌ای رفع کن؛ سپس ادامه D-052 (گروه‌بندی زمان برنامه‌ریزی‌شده/یادآور و انسجام فرم‌ها)، ممیزی تمام صفحات D-020، کارت‌های D-028 و Home/Detail D-029 را انجام بده. UI Evidence واقعی و تست‌های Light/Dark/RTL/عرض باریک/متن بلند/دسترس‌پذیری الزامی است.
 - PR #339 باز، Draft، ادغام‌نشده و HOLD؛ هیچ merge/tag/release انجام نده.
+
+
+## ادامه از Checkpoint 100 — ۱۶ دسامبر ۲۰۲۶
+
+- Repo: `mobinpda-lab/YadNegar`; branch: `canonical-development`; only integration PR: #339 → main.
+- Exact validated code/test SHA: `abbbe9eaf38a7e81db8348187ccac18ee2a7f6d8`.
+- Exact runs all terminal SUCCESS: CI #49683285738; UI Evidence #49683285744 (22 tests / 25 screenshots); Android Build #49683285764 (all six jobs).
+- Android exact-SHA evidence includes Full/Simple debug and release candidates, package IDs and Persian launcher labels, side-by-side installation, emulator smoke/recovery and readiness/draft/approval evidence artifacts. Emulator evidence is not physical-device acceptance.
+- No in-progress run was cancelled. No test was weakened. No merge/tag/release/publication.
+- Source change on this candidate: compact next-medication-dose row replaces the heavy nested blue panel while preserving content and widget keys.
+- D-054 supersedes the older exact 1px card-gap clause. Shared card default is 6dp, not a binding exact-gap requirement.
+- Current UI audit: `docs/product/YADNEGAR_UI_AUDIT_2026-12-16.md`. Full D-020/A-26 and D-052 remain PARTIAL. Next: finish route-by-route screen/state inventory, then implement coherent Full-only vertical slices using existing theme, card, form sections and pickers.
+- Keep planned `scheduledAt`, actual `actualTakenAt` and notification `reminderAt` distinct. Keep canonical Timeline store/repository/scheduler. Do not duplicate medication event model or modify Simple unintentionally.
+- Issue #1457 P1–P4 remains approved but not implemented/verified. Physical device, real notification/cancel/restart, practical encrypted backup/restore, owner UX/accessibility acceptance, Issue #19 and DEF-014 remain open.
+- PR #339 stays OPEN / DRAFT / UNMERGED / `orchestrator:hold`; no merge, tag or release.
