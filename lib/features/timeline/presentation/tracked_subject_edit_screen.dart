@@ -44,6 +44,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
   late DateTime? _reminderAt;
   late TimelineReminderRecurrence _reminderRecurrence;
   late TrackedSubjectType _subjectType;
+  late TrackedSubjectPriority _priority;
   DateTime? _occurredAt;
   late final TextEditingController _medicationNameController;
   late final TextEditingController _medicationAmountController;
@@ -78,6 +79,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
         ? TimelineReminderRecurrence.none
         : widget.subject.reminderRecurrence;
     _subjectType = widget.subject.rootSubjectType ?? TrackedSubjectType.followUp;
+    _priority = widget.subject.rootSubjectPriority ?? TrackedSubjectPriority.p3;
     _occurredAt = widget.subject.occurredAt;
     _medicationNameController = TextEditingController(text: widget.subject.medicationName ?? '');
     if (_subjectType == TrackedSubjectType.medicationReminder) {
@@ -292,6 +294,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
         id: widget.subject.id,
         text: title,
         subjectType: _subjectType,
+        priority: _priority,
         replaceOccurredAt: _subjectType == TrackedSubjectType.contact || _subjectType == TrackedSubjectType.eventMeeting,
         occurredAt: _occurredAt,
         replaceMedication: _subjectType == TrackedSubjectType.medicationReminder,
@@ -377,6 +380,28 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                         )
                         .toList(),
                     onChanged: _selectSubjectType,
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<TrackedSubjectPriority>(
+                    key: const Key('tracked-subject-edit-priority'),
+                    initialValue: _priority,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'اولویت موضوع',
+                      helperText: 'اولویت مستقل از وضعیت و نوع موضوع است.',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: TrackedSubjectPriority.values
+                        .map(
+                          (priority) => DropdownMenuItem<TrackedSubjectPriority>(
+                            value: priority,
+                            child: Text('${priority.label} — ${priority.persianLabel}'),
+                          ),
+                        )
+                        .toList(growable: false),
+                    onChanged: (value) {
+                      if (value != null) setState(() => _priority = value);
+                    },
                   ),
                 ],
               ),
