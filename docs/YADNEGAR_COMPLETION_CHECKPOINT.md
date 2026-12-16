@@ -4035,3 +4035,15 @@ Still open:
 - Do not infer CI or Android outcome until terminal results are read. No active workflow was cancelled, stopped, or rerun. Preserve these exact-SHA runs and inspect their final job results/logs before further test/source changes.
 - PR #339 remains OPEN / DRAFT / UNMERGED on `canonical-development`; preserve `orchestrator:hold`. A-36 / Issue #1457 remains OPEN/PARTIAL pending RTL/narrow-width, encrypted backup/restore edge coverage as applicable, physical-device and owner acceptance. Issue #560 physical-device acceptance, Issue #19 required-check enforcement, Issue #185 production signing and DEF-014 provenance remain open. No merge, tag, GitHub Release or public publication.
 - This checkpoint update is documentation-only and uses `[skip ci]`; it must not cancel or duplicate the existing validation runs.
+
+
+## Checkpoint 113 — 2026-12-16 — CI/UI complete; Android recovery smoke still active
+
+- Exact application/source/test SHA: `fe805e1fc53ab77a9c4f5c13073c02e09795ee32`.
+- UI Evidence #1659 / run `49786746525`: SUCCESS.
+- CI #2283 / run `49786746142`: SUCCESS; both `quality` and `simple-quality` jobs completed SUCCESS.
+- Android Build #1848 / run `49786746073`: STILL IN_PROGRESS at this checkpoint. Job `android-build` (ID `153383654176`) SUCCESS; `simple-apk` (ID `153388370198`) SUCCESS; `android-smoke-recovery` (ID `153388370173`) remains IN_PROGRESS. Therefore the Android workflow is not yet a terminal success and exact-SHA validation is PARTIAL/PENDING.
+- No active workflow was cancelled, stopped, or rerun. Do not push another application/test change or start duplicate validation while recovery smoke remains active. Continue polling the same run and inspect logs only if it terminates unsuccessfully.
+- The test-only additions described in Checkpoint 112 remain the only source/test delta for this wave; no production source, schema, storage or workflow definition changed. No tests were removed, skipped or weakened.
+- This checkpoint update is documentation-only and uses `[skip ci]`; it does not change the validated source/test SHA or interrupt the active Android run.
+- PR #339 remains OPEN / DRAFT / UNMERGED on `canonical-development`; preserve `orchestrator:hold`. A-36 / Issue #1457 remains PARTIAL; physical-device acceptance #560, production signing #185, required-check governance #19, owner UX/accessibility acceptance and DEF-014 provenance remain open. No merge, tag, GitHub Release or public publication.
