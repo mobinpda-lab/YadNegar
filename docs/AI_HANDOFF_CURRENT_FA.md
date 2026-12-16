@@ -802,3 +802,9 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - Preserve active runs; don't push code until the in-progress/pending validation set is terminal, because branch push concurrency can supersede queued attempts.
 - Remaining priority work: create dialog + QuickCapture parameter; detail display; shared reusable badge; widget tests for create/edit/filter and Light/Dark colors. Fix actual failures, do not weaken tests.
 - Do not claim #1457 complete yet. PR #339 stays OPEN/DRAFT/UNMERGED/HOLD. No merge/tag/release.
+
+## Checkpoint 102 — Root-cause correction
+
+CI logs for #49692447525 identified: schema v15 was dropped from the accepted-version set after bump to v16, plus a hard-coded test expectation of 15. Fixed in one atomic commit `7f1eae45c08e5c8cf4bb9752f42707cc134fb77b`: add `medicationScheduleAnchorSchemaVersion` to accepted versions, update expected current version to 16, update migration test wording. Do not weaken tests.
+
+Fix SHA validation pending: CI #49693204670; Android #49693204646. UI evidence #49692579647 passed on parent SHA `5ca452a`; no UI changed in fix commit. Older Android run #49692447618 on `520bdda` remains active and must be allowed to finish; debug APKs and metadata verification succeeded, release candidates are building. No active run was manually cancelled. Do not push further code until these runs are terminal.
