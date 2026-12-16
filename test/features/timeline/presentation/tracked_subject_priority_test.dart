@@ -55,6 +55,67 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  test('root priority remains independent when medication schedule fields are edited', () async {
+    final medicationRoot = TimelineItem(
+      id: 'priority-medication-root',
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      createdAt: DateTime(2026, 12, 16, 8),
+      subjectType: TrackedSubjectType.medicationReminder,
+      priority: TrackedSubjectPriority.p2,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+    );
+    final repository = _MemoryRepository(medicationRoot);
+
+    final updated = await EditTimelineItem(repository: repository).update(
+      id: medicationRoot.id,
+      text: 'یادآور داروی ویرایش‌شده',
+      replaceMedication: true,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 12),
+      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+    );
+
+    expect(updated.reminderKind, TimelineReminderKind.medicationConsumption);
+    expect(updated.medicationInterval, const Duration(hours: 12));
+    expect(updated.priority, TrackedSubjectPriority.p2);
+    expect(updated.rootSubjectPriority, TrackedSubjectPriority.p2);
+  });
+
+  test('waiting-for-response child state never owns or changes root priority', () async {
+    final root = _subject(priority: TrackedSubjectPriority.p1);
+    final child = TimelineItem(
+      id: 'waiting-child',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'در انتظار پاسخ',
+      createdAt: DateTime(2026, 12, 16, 9),
+      reminderKind: TimelineReminderKind.standard,
+      followUpStatus: TimelineFollowUpStatus.open,
+    );
+    final repository = _MemoryRepository(child);
+
+    final updatedChild = await EditTimelineItem(repository: repository).update(
+      id: child.id,
+      text: child.text,
+      replaceFollowUpStatus: true,
+      followUpStatus: TimelineFollowUpStatus.waitingForResponse,
+    );
+
+    expect(updatedChild.isWaitingForResponse, isTrue);
+    expect(updatedChild.rootSubjectPriority, isNull);
+    expect(root.rootSubjectPriority, TrackedSubjectPriority.p1);
+  });
+
   testWidgets('detail displays root priority using the shared badge', (tester) async {
     final subject = _subject(priority: TrackedSubjectPriority.p1);
     final repository = _MemoryRepository(subject);
