@@ -4113,3 +4113,29 @@ Still open:
 - The prior candidate SHA `a2c2520d77e7108c96b72a27974fd4fa6ad0f3f7` remains Full CI FAILED (442 passed / 1 failed); its Android and UI results are historical only. Current candidate CI/UI results supersede it; current Android result is pending.
 - This checkpoint is documentation-only and uses `[skip ci]`; it does not change source/test SHA `fcbf2d77d9d7007a9a35cb378a641389ee63ab14`.
 - PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. No merge, tag, GitHub Release, or public distribution. Production signing, required-check governance, physical-device notification/restart, hands-on backup/restore, owner UX/accessibility acceptance and DEF-014 provenance remain separate release gates.
+
+
+## Checkpoint 118 — 2026-12-16 — D-053 anchor/edit correction and picker regression verified; APK + emulator recovery passed; release readiness queued
+
+- Exact source/test candidate SHA: `fcbf2d77d9d7007a9a35cb378a641389ee63ab14`. Canonical branch's latest documentation-only child before this checkpoint was `537c190977b901b9d0bc1bc60198555a528a2c05`; its commit diff contains only `docs/YADNEGAR_COMPLETION_CHECKPOINT.md`. No source/test changes were added after the validated candidate.
+- Medication edit root-cause correction retained: ordinary metadata edits preserve the fixed-from-first-consumption anchor; changing to floating or daily schedule clears it. Follow-up editor summary and validation distinguish fixed-first, floating and daily-time modes. Regression tests cover preservation and intentional clearing.
+- Picker widget regression correction retained: the test uses a realistic 390x844 portrait viewport and DPR 1 with teardown resets. Existing Jalali date, 24-hour time, recorder payload and planned/actual timestamp assertions remain intact; no assertion was removed or weakened.
+- Exact-SHA CI run #49812315620: SUCCESS. Full Flutter suite: **443 tests passed**; Simple Quality: SUCCESS.
+- Exact-SHA UI Evidence run #49812315693: SUCCESS.
+- Android Build run #49812315794 current job evidence:
+  - `android-build` job #153473164767: SUCCESS. Full + Simple debug APKs built; Persian launcher labels verified; both release candidates built; manifest/metadata checks completed; artifacts uploaded.
+  - `simple-apk` job #153480805074: SUCCESS. Canonical Simple release candidate packaged and uploaded.
+  - `android-smoke-recovery` job #153480805262: SUCCESS. Log assertions passed for Simple create/entries/process relaunch/persistence/rename/delete, Full startup/recovery, preserved storage marker, staging cleanup, Simple install/launch and data isolation.
+  - `release-readiness` job #153483846244: QUEUED at checkpoint time. Therefore the overall Android workflow is NOT YET terminal and must not be called fully successful until this job and any dependent jobs finish.
+- Exact-run artifacts (all non-expired at inspection):
+  - Debug APKs #17008120450, 150,440,982 bytes, SHA-256 `3afd48d2e07bf09e8df77b73b20869789bd78d7c8ea5f2dbad5efa2c7e72c744`.
+  - Full/Simple release candidates #17009150547, 49,492,814 bytes, SHA-256 `381d59bf65b5ade3355679d8f874714605a0a4fbbc35e22cbad9a63ee2cd9b1f`.
+  - Simple candidate package #17008535669, 22,895,417 bytes, SHA-256 `6544e043f27bfbc28fbba1a3c3394d67e0d11e078d054a13e78ae6fa09655e78`.
+  - Smoke result #17009352178, SHA-256 `cc211f79dc282749620ccd1e86e5339ec70b8b90ea2474fae97081b1b500b8ca`.
+  - Emulator evidence #17009566896, SHA-256 `9a3801f1d5e55b771085bfc2b051ee5de48e1e4a733fb39da9aebf171d60f6b6`.
+- Emulator logs contain ColorBuffer/texture diagnostics during the run/shutdown, but the smoke job completed SUCCESS and all explicit smoke/recovery/data-isolation assertions passed. Treat these as non-blocking emulator graphics diagnostics unless a reproducible visual/app failure is evidenced; do not change product code based on these log lines alone.
+- The previous candidate SHA `a2c2520d77e7108c96b72a27974fd4fa6ad0f3f7` remains historically Full CI FAILED (442 passed / 1 failed); it is superseded by the corrected candidate's 443-pass CI and must not be represented as green.
+- No workflow was cancelled. No duplicate test/build was started. Do not cancel the queued/running Release Readiness job; continue monitoring the same run. No new source/test commit until all exact-SHA Android jobs are terminal and inspected.
+- This checkpoint is documentation-only and uses `[skip ci]`; it does not change the tested source/test SHA.
+- PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. No merge, tag, GitHub Release or public distribution. Emulator smoke is not physical-device acceptance. Manual Android notification/restart/permission tests (#560), hands-on encrypted backup/restore, owner UX/accessibility and personal beta acceptance (#1448), production signing (#185), required-check governance (#19), DEF-014 provenance and explicit release gates remain open.
+- Next: finish Release Readiness and inspect its signed/unsigned status; then prioritize owner/device acceptance and remaining UX/data-integrity acceptance. Debug-key release candidates are not production-signed and cannot be published as production.
