@@ -826,3 +826,31 @@ Fix SHA validation pending: CI #49693204670; Android #49693204646. UI evidence #
 - Next execution: implement the remaining root-subject priority UI as one coherent Full-only slice, then validate its exact new SHA with CI, UI Evidence and Android Build. Do not modify Simple or change schema again unless a demonstrated migration need exists.
 - Separate acceptance gates remain open: physical-device notification/cancel/restart; hands-on encrypted backup/restore and data preservation; owner UX/accessibility acceptance; Issue #19 required-check governance; DEF-014 branch provenance; Issue #185 production signing.
 - PR #339 remains OPEN / DRAFT / UNMERGED / HOLD with `orchestrator:hold`. No merge, tag, release or publication.
+
+
+## Checkpoint 104 — 2026-12-16 — root subject priority UI slice (validation pending)
+
+- Canonical branch: `canonical-development`; official integration PR #339 → `main`; PR remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`.
+- Exact application/source/test SHA: `1f6c86fe580a6065ba4580825ca31650200c24c6`.
+- Full-only implementation:
+  - Added P1–P4 selection to the Full create-subject dialog; P3 is the default.
+  - Passed priority through QuickCapture only when an explicit tracked root subject type is supplied. Passing priority without a root subject type is rejected; generic capture paths do not receive a priority value.
+  - Added one reusable `TrackedSubjectPriorityBadge`, used by Full Home and Subject Detail.
+  - Subject Detail displays priority only for a recognized root subject.
+  - No schema change and no duplicate storage/model introduced. Simple source/tests were not edited.
+- Regression coverage added/updated:
+  - Create dialog selects P1 and verifies persisted root priority.
+  - Medication subject creation keeps default P3.
+  - QuickCapture tests explicit priority, P3 default and rejection without root subject type.
+  - Edit test verifies priority selection persists.
+  - Detail test verifies the shared badge.
+  - Light/Dark tests verify semantic priority foreground/background/border colors.
+- Exact-SHA validation:
+  - UI Evidence run #49701639280: SUCCESS; artifact `yadnegar-ui-evidence` ID `16954179716` (868,136 bytes).
+  - CI run #49701639228, attempt 2: IN_PROGRESS at last read. Simple quality job SUCCESS; Full Analyze SUCCESS; Full Test IN_PROGRESS. Do not claim full CI pass until terminal.
+  - Android Build run #49701639226, attempt 2: IN_PROGRESS at last read. The previous attempt failed while resolving Kotlin 2.0.21 artifacts because Maven Central returned HTTP 429 Too Many Requests. This is an upstream dependency-fetch failure, not evidence of a source compile defect. The current attempt is allowed to continue; do not cancel it.
+  - No in-progress workflow was cancelled. No code/workflow commit was pushed after this source SHA.
+- Continue by allowing CI and Android attempt 2 to finish. Inspect any failing test/build logs and fix only demonstrated root causes; do not weaken or remove tests. Re-run exact-SHA gates only when required and preserve all active runs.
+- Release remains blocked: production signing is not established. No merge, tag, GitHub Release or publication.
+- Other open gates remain: physical-device notification/cancel/restart; hands-on encrypted backup/restore and data preservation; owner UX/accessibility acceptance; Issue #19 required-check governance; DEF-014 branch provenance; Issue #185 production signing.
+- This checkpoint update is documentation-only and does not alter application source. Validation is PENDING, not complete.
