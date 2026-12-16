@@ -3962,3 +3962,13 @@ Still open:
 - Open owner/repository acceptance gates remain: Issue #185 production signing credentials and signed-artifact verification; Issue #19 required-check ruleset enforcement (issue remains OPEN and connected tooling has no ruleset-write capability); physical-device notification/cancel/restart and hands-on encrypted backup/restore/data-preservation; owner UX/accessibility acceptance; DEF-014 noncanonical branch provenance audit; explicit owner acceptance and separate merge/release authorization.
 - PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. No merge, tag, GitHub Release, or public publication was performed.
 - This checkpoint entry is documentation-only. Source/test evidence remains tied to SHA `665e27b2c6359da1f364305f23b01e556f63339a`; documentation commits must not be substituted for that validated source/test SHA.
+
+
+## Checkpoint 107 — 2026-12-16 — priority acceptance ledger reconciled
+
+- Continued from Checkpoint 106 without changing application code. Exact validated source/test SHA remains `665e27b2c6359da1f364305f23b01e556f63339a`; CI #2281 (`49735240952`), UI Evidence #1657 (`49735240946`) and Android Build #1846 (`49735240986`) all passed on that exact SHA.
+- Audited the acceptance ledger and found A-36 / Issue #1457 still incorrectly stated “IMPLEMENTATION NOT YET VERIFIED”, despite the implementation and exact-SHA evidence recorded in Checkpoints 101–106.
+- Reconciled A-36 in `docs/ACCEPTANCE_MATRIX.md`: status is now “IMPLEMENTED — EXACT-SHA AUTOMATED VALIDATION PASSED; DEVICE/OWNER ACCEPTANCE PARTIAL”. The row records root-only P1–P4, P3 default/legacy fallback, schema v16 persistence/backup path, create/edit/QuickCapture, Home filter/shared badge/detail, Light/Dark semantic colors, Full-only scope and untouched Simple app.
+- Acceptance boundary retained: do not close Issue #1457 yet. The complete listed independence, RTL/narrow-width and backup/restore edge cases still require a focused acceptance audit plus device/owner sign-off. Automated green does not imply every manual acceptance item is complete.
+- Acceptance matrix documentation commit: `4fcbe754f537aad1993daea03233f7a43d792f7c` (docs-only, `[skip ci]`). No application source, tests, workflow definitions, schema or product behavior changed; no test was weakened.
+- No workflow was cancelled or rerun. PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`. Production signing (#185), required-check governance (#19), device acceptance, encrypted backup/restore hands-on proof, owner UX/accessibility and DEF-014 provenance remain release gates. No merge, tag or release.
