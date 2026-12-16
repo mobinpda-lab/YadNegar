@@ -2507,7 +2507,7 @@ Historical failures remain preserved in Actions and issue timelines; closure rec
 - Still open under D-052: broader shared subject/follow-up form hierarchy and coherent planned-time/reminder grouping, cross-screen visual consistency, plus physical-device/owner acceptance.
 - `scheduledAt`, `actualTakenAt` and `reminderAt` remain distinct. No new store, scheduler or TimelineItem type is authorized.
 - A-35 now tracks the responsive shared-editor acceptance; it is PARTIAL because the layout passes but broader form/grouping and device gates remain.
-- Issue #1457 approves P1–P4 priorities. A-36 now records the feature as APPROVED / IMPLEMENTATION NOT YET VERIFIED. No implementation is claimed. Next work requires a full audit of the canonical TimelineItem model, JSON persistence, backup/restore, edit forms, filters and theme tokens before any source change. Default P3, legacy fallback and semantic independence must be preserved. Full only; Simple remains isolated.
+- Issue #1457 approves P1–P4 priorities. A-36 now records IMPLEMENTED — EXACT-SHA AUTOMATED VALIDATION PASSED; DEVICE/OWNER ACCEPTANCE PARTIAL. Exact tested source SHA `665e27b2c6359da1f364305f23b01e556f63339a` passed CI #2281, UI Evidence #1657 and Android Build #1846. Remaining manual/device acceptance is tracked in Checkpoint 107 and the current A-36 row; do not repeat implementation or create parallel model/theme/storage.
 
 ### 5. Workflow safety and governance
 - No active run from the audited source SHA remained in progress; none was cancelled.
