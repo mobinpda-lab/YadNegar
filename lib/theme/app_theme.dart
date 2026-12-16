@@ -121,6 +121,70 @@ class YadNegarSemanticColors extends ThemeExtension<YadNegarSemanticColors> {
   }
 }
 
+@immutable
+class YadNegarPriorityColors extends ThemeExtension<YadNegarPriorityColors> {
+  const YadNegarPriorityColors({
+    required this.p1,
+    required this.p2,
+    required this.p3,
+    required this.p4,
+  });
+
+  static const light = YadNegarPriorityColors(
+    p1: Color(0xFFDC2626),
+    p2: Color(0xFFD97706),
+    p3: Color(0xFF2563EB),
+    p4: Color(0xFF80829C),
+  );
+
+  static const dark = YadNegarPriorityColors(
+    p1: Color(0xFFFF7770),
+    p2: Color(0xFFFFB454),
+    p3: Color(0xFF82AFFF),
+    p4: Color(0xFFB0B2C7),
+  );
+
+  final Color p1;
+  final Color p2;
+  final Color p3;
+  final Color p4;
+
+  Color colorFor(String priority) => switch (priority) {
+        'p1' => p1,
+        'p2' => p2,
+        'p3' => p3,
+        'p4' => p4,
+        _ => p3,
+      };
+
+  @override
+  YadNegarPriorityColors copyWith({
+    Color? p1,
+    Color? p2,
+    Color? p3,
+    Color? p4,
+  }) => YadNegarPriorityColors(
+        p1: p1 ?? this.p1,
+        p2: p2 ?? this.p2,
+        p3: p3 ?? this.p3,
+        p4: p4 ?? this.p4,
+      );
+
+  @override
+  YadNegarPriorityColors lerp(
+    covariant YadNegarPriorityColors? other,
+    double t,
+  ) {
+    if (other == null) return this;
+    return YadNegarPriorityColors(
+      p1: Color.lerp(p1, other.p1, t)!,
+      p2: Color.lerp(p2, other.p2, t)!,
+      p3: Color.lerp(p3, other.p3, t)!,
+      p4: Color.lerp(p4, other.p4, t)!,
+    );
+  }
+}
+
 abstract final class YadNegarTheme {
   static const Color _seed = Color(0xFF4169A1);
 
@@ -145,6 +209,9 @@ abstract final class YadNegarTheme {
         brightness == Brightness.light
             ? YadNegarSemanticColors.light
             : YadNegarSemanticColors.dark,
+        brightness == Brightness.light
+            ? YadNegarPriorityColors.light
+            : YadNegarPriorityColors.dark,
       ],
       fontFamily: AppFonts.vazirmatnFamily,
       scaffoldBackgroundColor: scheme.surface,
