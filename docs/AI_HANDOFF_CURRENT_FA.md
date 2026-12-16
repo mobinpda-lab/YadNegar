@@ -883,3 +883,11 @@ Fix SHA validation pending: CI #49693204670; Android #49693204646. UI evidence #
 - Do not claim production-ready/publicly released. First resolve Issue #185 production signing, Issue #19 required-check enforcement, physical-device notification/restart, hands-on encrypted backup/restore/data preservation, UX/accessibility owner acceptance and DEF-014 provenance. Then obtain explicit owner acceptance and separately reconcile/authorize PR #339.
 - PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. No merge, tag, release or publication. No workflow was cancelled.
 - Documentation updates are not the validated application SHA; preserve `665e27b2c6359da1f364305f23b01e556f63339a` as the exact tested source/test reference.
+
+
+## Handoff — Checkpoint 107 / 2026-12-16
+
+- Continue from validated source/test SHA `665e27b2c6359da1f364305f23b01e556f63339a`; exact-SHA CI #2281, UI Evidence #1657 and Android Build #1846 passed.
+- Checkpoint 107 corrected stale A-36 status in `docs/ACCEPTANCE_MATRIX.md` (docs-only commit `4fcbe754f537aad1993daea03233f7a43d792f7c`). P1–P4 is implemented and automated validation passed, but A-36/Issue #1457 remains PARTIAL for manual/device/owner acceptance and explicit RTL/narrow-width, independence and backup/restore edge-case audit.
+- Do not close Issue #1457 or claim full acceptance until those remaining criteria have evidence. Simple remains untouched. No application source/test change was made in Checkpoint 107.
+- PR #339 stays OPEN/DRAFT/UNMERGED with `orchestrator:hold`. Production signing #185, ruleset enforcement #19, device proof, encrypted backup/restore and owner acceptance remain open. No merge, tag or release.
