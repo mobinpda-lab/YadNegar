@@ -24,6 +24,7 @@ import 'package:yadnegar/features/timeline/presentation/medication_consumption_t
 import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_backup_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
+import 'package:yadnegar/features/timeline/presentation/tracked_subject_priority_badge.dart';
 
 typedef TrackedSubjectHomeClock = DateTime Function();
 
@@ -260,6 +261,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       await widget.quickCapture.capture(
         text: draft.title,
         type: TimelineItemType.activity,
+        priority: draft.priority,
         subjectType: draft.subjectType,
         reminderKind: isMedication
             ? TimelineReminderKind.medicationConsumption
@@ -1261,7 +1263,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                 ),
           ),
           const SizedBox(height: 5),
-          _PriorityBadge(priority: subject.rootSubjectPriority ?? TrackedSubjectPriority.p3),
+          TrackedSubjectPriorityBadge(priority: subject.rootSubjectPriority ?? TrackedSubjectPriority.p3),
         ],
       ),
       subtitle: Padding(
@@ -1483,38 +1485,6 @@ class _ExpandableLatestFollowUpTextState
   }
 }
 
-class _PriorityBadge extends StatelessWidget {
-  const _PriorityBadge({required this.priority});
-
-  final TrackedSubjectPriority priority;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = Theme.of(context)
-            .extension<YadNegarPriorityColors>()
-            ?.colorFor(priority.name) ??
-        Theme.of(context).colorScheme.primary;
-    return DecoratedBox(
-      key: Key('tracked-subject-priority-${priority.name}'),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withValues(alpha: 0.42)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        child: Text(
-          '${priority.label} • ${priority.persianLabel}',
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: color,
-                fontWeight: FontWeight.w700,
-              ),
-        ),
-      ),
-    );
-  }
-}
-
 class _TodayBucketData {
   const _TodayBucketData(this.bucket, this.label, this.icon, this.color, this.tint);
 
@@ -1529,6 +1499,7 @@ class _TrackedSubjectDraft {
   const _TrackedSubjectDraft({
     required this.title,
     required this.subjectType,
+    required this.priority,
     this.medicationName,
     this.medicationAmount,
     this.medicationUnit,
@@ -1539,6 +1510,7 @@ class _TrackedSubjectDraft {
 
   final String title;
   final TrackedSubjectType subjectType;
+  final TrackedSubjectPriority priority;
   final String? medicationName;
   final double? medicationAmount;
   final String? medicationUnit;
@@ -1573,6 +1545,7 @@ class _TrackedSubjectCreateDialogState
   late final TextEditingController _customUnitController;
   late final TextEditingController _intervalController;
   TrackedSubjectType _subjectType = TrackedSubjectType.followUp;
+  TrackedSubjectPriority _priority = TrackedSubjectPriority.p3;
   String _unit = 'قرص';
   bool _customUnit = false;
   bool _syncingNames = false;
@@ -1693,6 +1666,7 @@ class _TrackedSubjectCreateDialogState
       widget.onSave(_TrackedSubjectDraft(
         title: title,
         subjectType: _subjectType,
+        priority: _priority,
         medicationName: _medicationNameController.text.trim(),
         medicationAmount: amount,
         medicationUnit: unit,
@@ -1706,6 +1680,7 @@ class _TrackedSubjectCreateDialogState
     widget.onSave(_TrackedSubjectDraft(
       title: title,
       subjectType: _subjectType,
+      priority: _priority,
     ));
   }
 
@@ -1776,6 +1751,28 @@ class _TrackedSubjectCreateDialogState
                 border: OutlineInputBorder(),
               ),
               onSubmitted: (_) => _submit(),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<TrackedSubjectPriority>(
+              key: const Key('tracked-subject-create-priority'),
+              initialValue: _priority,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                labelText: 'اولویت موضوع',
+                helperText: 'اولویت مستقل از وضعیت و نوع موضوع است.',
+                border: OutlineInputBorder(),
+              ),
+              items: TrackedSubjectPriority.values
+                  .map(
+                    (priority) => DropdownMenuItem<TrackedSubjectPriority>(
+                      value: priority,
+                      child: Text('${priority.label} — ${priority.persianLabel}'),
+                    ),
+                  )
+                  .toList(growable: false),
+              onChanged: (value) {
+                if (value != null) setState(() => _priority = value);
+              },
             ),
             if (isMedication) ...[
               const SizedBox(height: 12),

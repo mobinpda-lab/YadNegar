@@ -20,6 +20,7 @@ class QuickCapture {
     DateTime? nextActionAt,
     TimelineItemType type = TimelineItemType.note,
     TrackedSubjectType? subjectType,
+    TrackedSubjectPriority? priority,
     DateTime? occurredAt,
     DateTime? reminderAt,
     TimelineReminderRecurrence reminderRecurrence = TimelineReminderRecurrence.none,
@@ -32,6 +33,13 @@ class QuickCapture {
     List<int> medicationDailyTimesMinutes = const <int>[],
     DateTime? scheduledAt,
   }) async {
+    if (priority != null && subjectType == null) {
+      throw ArgumentError.value(
+        priority,
+        'priority',
+        'Priority can only be assigned to a tracked root subject.',
+      );
+    }
     final normalizedText = text.trim();
     if (normalizedText.isEmpty) {
       throw ArgumentError.value(text, 'text', 'Quick Capture text cannot be empty.');
@@ -72,6 +80,9 @@ class QuickCapture {
       text: normalizedText,
       description: targetDescription,
       subjectType: subjectType,
+      priority: subjectType == null
+          ? null
+          : priority ?? TrackedSubjectPriority.p3,
       projectId: targetProjectId,
       categoryId: targetCategoryId,
       tagIds: targetTagIds,

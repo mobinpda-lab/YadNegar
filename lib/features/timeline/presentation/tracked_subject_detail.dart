@@ -22,6 +22,7 @@ import 'package:yadnegar/features/timeline/presentation/medication_consumption_t
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_edit_screen.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_pdf_actions.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_pdf_scope.dart';
+import 'package:yadnegar/features/timeline/presentation/tracked_subject_priority_badge.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers.dart';
 
 typedef TrackedSubjectDetailClock = DateTime Function();
@@ -1041,6 +1042,13 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       'نوع موضوع: ${_subjectTypeLabel(rootType)}',
                       key: const Key('tracked-subject-root-type'),
                     ),
+                    if (_subject.rootSubjectType != null) ...[
+                      const SizedBox(height: 8),
+                      TrackedSubjectPriorityBadge(
+                        priority: _subject.rootSubjectPriority ??
+                            TrackedSubjectPriority.p3,
+                      ),
+                    ],
                     if ((rootType == TrackedSubjectType.contact ||
                             rootType == TrackedSubjectType.eventMeeting) &&
                         _subject.occurredAt != null)
