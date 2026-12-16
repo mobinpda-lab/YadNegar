@@ -4139,3 +4139,15 @@ Still open:
 - This checkpoint is documentation-only and uses `[skip ci]`; it does not change the tested source/test SHA.
 - PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. No merge, tag, GitHub Release or public distribution. Emulator smoke is not physical-device acceptance. Manual Android notification/restart/permission tests (#560), hands-on encrypted backup/restore, owner UX/accessibility and personal beta acceptance (#1448), production signing (#185), required-check governance (#19), DEF-014 provenance and explicit release gates remain open.
 - Next: finish Release Readiness and inspect its signed/unsigned status; then prioritize owner/device acceptance and remaining UX/data-integrity acceptance. Debug-key release candidates are not production-signed and cannot be published as production.
+
+
+## Checkpoint 120 — 2026-12-16 — exact-SHA audit and acceptance ledger reconciliation
+
+- Re-read live branch, PR, Actions inventory, exact-run jobs/artifacts and release-approval logs. No Actions run was active at this read; no run was cancelled or rerun.
+- Tested source/test SHA remains `fcbf2d77d9d7007a9a35cb378a641389ee63ab14`: CI #49812315620 SUCCESS (443 Full tests + Simple Quality), UI Evidence #49812315693 SUCCESS, Android Build #49812315794 SUCCESS with all six jobs terminal SUCCESS.
+- Priority implementation baseline `665e27b2c6359da1f364305f23b01e556f63339a` is an ancestor of the tested SHA (31 commits ahead, zero behind). A-36 / Issue #1457 is therefore implemented and automated-validation verified on the current candidate; remaining acceptance is device/owner, narrow RTL, and practical backup/restore. Issue remains PARTIAL, not closed.
+- D-053 / A-29 medication schedule modes are present in the candidate source and covered by the exact-SHA suite: daily clock times, fixed interval anchored to first real consumption, floating interval anchored to latest real consumption, legacy compatibility, and separation of `scheduledAt`, `actualTakenAt`, `reminderAt`. Manual notification/restart and backup/restore acceptance remains open.
+- Reconciled A-29 and A-36 in `docs/ACCEPTANCE_MATRIX.md`; updated Issues #1457 and #1460 with verified implementation status while preserving their owner-approved requirements.
+- Current main SHA `a0216630646237452e74168b38e60eecd264c0cc` still lacks exact-SHA CI and Android Build proof. Orchestrator #49821144561 correctly paused its queue; no workflow-dispatch operation is available in the connected GitHub toolset. Do not create a fake proof or bypass this gate.
+- Release approval log still says `production_signing=blocked`, `approval_state=blocked-production-signing`, and `mutation_performed=none`. Proposed tag is not created. PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`.
+- No source/test changes, merge, tag or release. Next: obtain authorized exact-main CI/Android proof; complete device, backup/restore and owner beta acceptance; resolve required-check governance and DEF-014 before reconsidering merge.
