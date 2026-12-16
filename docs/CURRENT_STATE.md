@@ -2836,3 +2836,7 @@ PR #339 باز، Draft، ادغام‌نشده و HOLD باقی می‌ماند�
 UI Evidence برای SHA فعلی #49692579647 موفق است. CI #49692579382 و Android Build #49692579354 هنوز Pending هستند؛ تا پایان آن‌ها نتیجه نهایی اعلام نمی‌شود. اجراهای قدیمی‌تر روی SHA `520bdda` نیز هنوز در حال اجرا هستند و لغو نشده‌اند.
 
 باقی‌مانده این قابلیت: انتخاب اولویت در فرم ایجاد موضوع و QuickCapture، نمایش اولویت در جزئیات موضوع، استخراج نشانگر مشترک و تست‌های Widget. PR #339 باز، Draft، ادغام‌نشده و HOLD است.
+
+## Checkpoint 102 — Schema migration regression fixed
+
+CI identified two related compatibility test failures on intermediate SHA `520bdda`: schema v15 was no longer accepted after the v16 bump, and one test still asserted the old current version. Fixed atomically in `7f1eae45c08e5c8cf4bb9752f42707cc134fb77b` by restoring v15 read support and aligning assertions with v16. Latest fix-SHA CI #49693204670 and Android #49693204646 are pending. Older Android build #49692447618 remains in progress; debug builds and metadata verification succeeded, release candidates still building.
