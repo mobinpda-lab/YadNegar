@@ -89,6 +89,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   String? _errorMessage;
   String _query = '';
   TrackedSubjectType? _selectedSubjectType;
+  TrackedSubjectPriority? _selectedPriority;
   TrackedSubjectNextActionBucket? _selectedNextActionBucket;
   String? _selectedProjectId;
   String? _selectedCategoryId;
@@ -100,6 +101,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
   bool get _hasActiveFilters =>
       _selectedSubjectType != null ||
+      _selectedPriority != null ||
       _selectedNextActionBucket != null ||
       _selectedProjectId != null ||
       _selectedCategoryId != null ||
@@ -133,6 +135,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   List<TimelineItem> get _visibleSubjects {
     final visible = _subjects.where((subject) {
       if (_selectedSubjectType != null && subject.rootSubjectType != _selectedSubjectType) return false;
+      if (_selectedPriority != null && subject.rootSubjectPriority != _selectedPriority) return false;
       if (_selectedNextActionBucket != null &&
           _classifyNextAction(subject: subject, now: widget.clock()) !=
               _selectedNextActionBucket) {
@@ -1084,6 +1087,11 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         TrackedSubjectType.idea => 'ایده',
       };
 
+  Color _priorityColor(TrackedSubjectPriority priority) {
+    final colors = Theme.of(context).extension<YadNegarPriorityColors>();
+    return colors?.colorFor(priority.name) ?? Theme.of(context).colorScheme.primary;
+  }
+
   Widget _buildSearch() {
     return Row(
       children: [
@@ -1096,6 +1104,27 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
             const PopupMenuItem<TrackedSubjectType?>(value: null, child: Text('همه انواع')),
             ...TrackedSubjectType.values.map(
               (type) => PopupMenuItem<TrackedSubjectType?>(value: type, child: Text(_subjectTypeLabel(type))),
+            ),
+          ],
+        ),
+        PopupMenuButton<TrackedSubjectPriority?>(
+          key: const Key('tracked-subject-priority-filter'),
+          tooltip: 'فیلتر اولویت',
+          onSelected: (value) => setState(() => _selectedPriority = value),
+          icon: Icon(
+            Icons.flag_outlined,
+            color: _selectedPriority == null ? _muted : _priorityColor(_selectedPriority!),
+          ),
+          itemBuilder: (_) => <PopupMenuEntry<TrackedSubjectPriority?>>[
+            const PopupMenuItem<TrackedSubjectPriority?>(
+              value: null,
+              child: Text('همه اولویت‌ها'),
+            ),
+            ...TrackedSubjectPriority.values.map(
+              (priority) => PopupMenuItem<TrackedSubjectPriority?>(
+                value: priority,
+                child: Text('${priority.label} — ${priority.persianLabel}'),
+              ),
             ),
           ],
         ),
@@ -1218,13 +1247,21 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       key: Key('tracked-subject-${subject.id}'),
       onTap: () => _openSubject(subject),
       contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-      title: Text(
-        subject.text,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            subject.text,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+          ),
+          const SizedBox(height: 5),
+          _PriorityBadge(priority: subject.rootSubjectPriority ?? TrackedSubjectPriority.p3),
+        ],
       ),
       subtitle: Padding(
         padding: const EdgeInsets.only(top: 5),
@@ -1440,6 +1477,38 @@ class _ExpandableLatestFollowUpTextState
         style: style,
         maxLines: _expanded ? null : 2,
         overflow: _expanded ? TextOverflow.visible : TextOverflow.ellipsis,
+      ),
+    );
+  }
+}
+
+class _PriorityBadge extends StatelessWidget {
+  const _PriorityBadge({required this.priority});
+
+  final TrackedSubjectPriority priority;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context)
+            .extension<YadNegarPriorityColors>()
+            ?.colorFor(priority.name) ??
+        Theme.of(context).colorScheme.primary;
+    return DecoratedBox(
+      key: Key('tracked-subject-priority-${priority.name}'),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withValues(alpha: 0.42)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        child: Text(
+          '${priority.label} • ${priority.persianLabel}',
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: color,
+                fontWeight: FontWeight.w700,
+              ),
+        ),
       ),
     );
   }
