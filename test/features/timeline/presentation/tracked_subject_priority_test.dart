@@ -42,7 +42,10 @@ void main() {
     await tester.scrollUntilVisible(
       save,
       240,
-      scrollable: find.byKey(const Key('tracked-subject-edit-scroll')),
+      scrollable: find.descendant(
+        of: find.byKey(const Key('tracked-subject-edit-scroll')),
+        matching: find.byType(Scrollable),
+      ).first,
     );
     await tester.tap(save);
     await tester.pumpAndSettle();
