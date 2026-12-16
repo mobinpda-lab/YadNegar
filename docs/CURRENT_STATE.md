@@ -2983,3 +2983,8 @@ CI identified two related compatibility test failures on intermediate SHA `520bd
 - Main SHA remains `a0216630646237452e74168b38e60eecd264c0cc`; exact-main CI/Android evidence is still missing. Production signing #185, required-check governance #19, physical device #560, beta/owner acceptance #1448 and DEF-014 remain blockers.
 - PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`; no merge/tag/release/publication.
 - Docs-only reconciliation; no application source/test changes. Continue only after exact-main proof and manual acceptance gates are resolved.
+
+
+## Checkpoint 121 delta — 2026-12-16
+
+Historical CI #49796484012 failed only because the medication confirmation widget test could not find `jalali-day-8` under its prior test surface dimensions. The later 390×844 portrait/DPR 1 test-surface correction with teardown reset retained all assertions; candidate SHA `fcbf2d77d9d7007a9a35cb378a641389ee63ab14` then passed 443 Full tests plus Simple Quality. UI Evidence and all six Android jobs also passed on that exact SHA. Android Release Readiness is terminal SUCCESS (not queued). Release remains blocked by missing exact-main CI/Android proof, production signing, physical-device and owner acceptance, backup/restore, required-check governance and DEF-014. No active run was present; no workflow cancelled or rerun. Full record: `docs/checkpoints/CHECKPOINT_121_2026-12-16.md`.
