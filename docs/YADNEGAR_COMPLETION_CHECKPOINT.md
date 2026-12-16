@@ -4162,10 +4162,15 @@ Checkpoint 121 also supersedes the older queued Release Readiness wording: Andro
 
 ## Checkpoint 122 — 2026-12-16 — authoritative live-head reconciliation
 
-- Live canonical HEAD: `f0097f78a034c35144887b6724438201e2eb71d3`; validated application/source/test SHA remains `fcbf2d77d9d7007a9a35cb378a641389ee63ab14`.
-- The 15 commits from candidate to current branch are documentation-only. Exact candidate CI #49812315620 (443 Full tests + Simple Quality), UI #49812315693 and Android #49812315794 (all six jobs terminal SUCCESS) remain valid for application code. They are not exact-current-HEAD Actions runs.
+- Live canonical HEAD: `9f0fa9a7d90ea6787f527d832e3aec4e238a6a79`; validated application/source/test SHA remains `fcbf2d77d9d7007a9a35cb378a641389ee63ab14`.
+- The 20 commits from candidate to current branch are documentation-only. Exact candidate CI #49812315620 (443 Full tests + Simple Quality), UI #49812315693 and Android #49812315794 (all six jobs terminal SUCCESS) remain valid for application code. They are not exact-current-HEAD Actions runs.
 - Checkpoint 121 header's `b041929...` branch SHA was stale; Checkpoint 122 corrects it. PR #339 remains OPEN / DRAFT / UNMERGED / hold and is one commit behind main.
 - Main exact-SHA CI push run #48962603658 succeeded, but the Production Orchestrator only accepts workflow_dispatch in its main-proof selector; it therefore reports CI missing. Exact-main Android Build is missing. Authorized dispatch is required; connected tools here cannot dispatch.
 - No active runs were found in the latest 100 canonical runs. No workflow was cancelled, rerun or dispatched.
 - #560 physical-device and #1448 personal beta acceptance remain open. #185 production signing blocks public production release, not the private debug beta allowed by #1448. #19 and DEF-014 remain open.
 - No source/test changes, merge, tag, signing mutation or publication. Full record: `docs/checkpoints/CHECKPOINT_122_2026-12-16.md`.
+
+
+### Checkpoint 122 final audit correction
+- The documentation reconciliation advanced canonical HEAD to `9f0fa9a7d90ea6787f527d832e3aec4e238a6a79` before the final Checkpoint 122 record was committed. Comparing candidate `fcbf2d77...` to that audited head shows 20 commits and zero application/workflow/test/dependency file changes; the touched paths are the seven docs listed in Checkpoint 122.
+- The final Checkpoint 122 commit is the branch tip; see its file/commit SHA and live PR #339 for the post-write ref.
