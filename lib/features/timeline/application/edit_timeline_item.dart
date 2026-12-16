@@ -12,6 +12,7 @@ class EditTimelineItem {
     required String text,
     TimelineItemType? type,
     TrackedSubjectType? subjectType,
+    TrackedSubjectPriority? priority,
     bool replaceDescription = false,
     String? description,
     bool replaceProjectId = false,
@@ -88,6 +89,9 @@ class EditTimelineItem {
     final targetSubjectType = existing.isTrackedSubject
         ? subjectType ?? existing.rootSubjectType
         : null;
+    final targetPriority = existing.isTrackedSubject
+        ? priority ?? existing.rootSubjectPriority ?? TrackedSubjectPriority.p3
+        : null;
     final changedToTypeWithoutOccurredAt = type != null && !_supportsOccurredAt(targetType) && !existing.isFollowUp;
     final targetReminderAt = replaceReminderAt ? reminderAt : existing.reminderAt;
     final targetFollowUpStatus = existing.isFollowUp && replaceFollowUpStatus
@@ -152,6 +156,7 @@ class EditTimelineItem {
       text: targetText,
       description: targetDescription,
       subjectType: targetSubjectType,
+      priority: targetPriority,
       projectId: targetProjectId,
       categoryId: targetCategoryId,
       tagIds: targetTagIds,
