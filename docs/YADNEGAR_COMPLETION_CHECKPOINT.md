@@ -3791,3 +3791,40 @@ Still open:
 7. Keep PR #339 draft/open/unmerged until device, backup/restore, UX, provenance, required checks and production-signing gates are satisfied. No merge/tag/release by bypass.
 
 **Checkpoint 98 status:** design scope consolidated; source audit completed read-only; active CI/Android validation still pending; no source fix is yet justified by a failing test. Full UI redesign remains NOT COMPLETE.
+
+
+## Checkpoint 99 — 2026-12-16 — D-054 spacing correction, UI audit and exact-SHA validation
+
+### Owner clarification captured
+- The owner withdrew the exact 1 px external-gap requirement. Adjacent cards must instead use a small, balanced, consistent gap; no exact pixel value is required.
+- Authoritative clarification comments were added to Issues #723 and #724 so their older 1 px clauses are explicitly superseded.
+- Retain the remaining card rules: quiet neutral 1 px outline, ~16 px radius, calm surface, no heavy elevation, no nested cards, all item-owned content/actions and elapsed labels inside the item card, readable padding, RTL and responsive wrapping.
+- The user-provided earlier screenshots are diagnostic evidence of current UI inconsistency, not approval of the current rendered appearance. D-020 is a whole-app convergence effort, not a few isolated card fixes.
+
+### Source changes on canonical-development
+- abbbe9eaf38a7e81db8348187ccac18ee2a7f6d8 removes the heavy nested blue medication-next-dose panel and renders next-dose information as a compact themed row within the existing medication summary card.
+- Existing widget keys and semantic date/relative-deadline content remain. The related test was updated to assert the compact non-nested presentation and retained content.
+- Shared YadNegarOutlinedItemCard already exists. Its current default gap is 6 logical pixels, documented as a visual default rather than a fixed product requirement. Home, Timeline and subject-detail history use the shared card in inspected paths.
+- Subject detail also contains nested information groups and other local containers; form editors use repeated outlined section containers with differing vertical gaps. These are candidate convergence points, not grounds for blanket card wrapping.
+- D-020 and its TimeJot reference specify list-first compact rows and restrained separators where grouping does not need a card. D-028/#723 applies the shared card to task-like item content. Do not put every field, setting, menu row or section in a card.
+- A full screen/component inventory is still required for Search/filter, Projects, Categories/Tags, More/Settings, backup/restore, dialogs/sheets, empty/loading/error/validation and both themes. Do not claim whole-app UI acceptance from the current sample.
+
+### Exact-SHA validation
+- Branch and PR #339 source head: abbbe9eaf38a7e81db8348187ccac18ee2a7f6d8.
+- CI run 49683285738: SUCCESS.
+- UI Evidence run 49683285744: SUCCESS; 22 tests executed and 25 screenshot artifacts generated. Reviewed representative Home, subject detail and medication-detail states; evidence is not complete screen-family acceptance.
+- Android Build run 49683285764: android-build SUCCESS; simple-apk SUCCESS; android-smoke-recovery SUCCESS; release-readiness QUEUED at checkpoint write. Do not report the entire Android workflow as completed until this job reaches a terminal state and its artifact is inspected.
+- Earlier failed CI/UI runs on SHA 1438376 are superseded by successful exact-SHA CI/UI runs above; Android on that prior SHA was successful. Do not mix evidence across SHAs.
+- No workflow was cancelled or deliberately rerun. Keep the queued release-readiness job intact.
+
+### Remaining work / next execution
+1. Wait for Android run 49683285764 and inspect release-readiness result/artifact; this documentation-only checkpoint uses [skip ci] and does not change application source.
+2. Build a route-by-route visual inventory against the supplied diagnostic screenshots and D-020 reference pack. Record each inconsistency before editing.
+3. Consolidate existing shared primitives (app bar, row/card, date-group header, detail history row, form section/field, chips, dialogs/sheets, navigation and feedback) rather than create a parallel component library.
+4. Rework full-app subject/follow-up forms as one coherent hierarchy. Make planned time (scheduledAt), actual consumption (actualTakenAt) and notification (reminderAt) visibly distinct; reuse existing pickers and persistence.
+5. Apply card treatment only to task-like item surfaces; use compact list rows/separators for settings, metadata and non-item content. Keep card gap small and balanced, with no exact-pixel assertion.
+6. Continue Home/detail and all other screen families under D-020, preserving D-033/D-034 type behavior, data, search/filter composition and Simple/Full boundaries.
+7. Run exact-SHA CI, UI Evidence and Android validation after each integrated source milestone; inspect actual screenshots in light/dark, RTL, narrow/wide, long-text and text-scale states.
+8. Keep A-26 and overall UI redesign PARTIAL until every screen family is visually reviewed and owner acceptance is recorded. Keep PR #339 OPEN / DRAFT / UNMERGED / HOLD until all release gates are genuinely satisfied.
+
+**Checkpoint 99 status:** latest source candidate has successful CI and UI Evidence, and Android build + smoke/recovery jobs passed. Android release-readiness is still queued. One compact visual inconsistency was corrected; full-app UI convergence remains IN PROGRESS, not complete.
