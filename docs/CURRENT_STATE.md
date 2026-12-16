@@ -2972,3 +2972,14 @@ CI identified two related compatibility test failures on intermediate SHA `520bd
 2. Verify the exact-run release candidate manifests/checksums and confirm production signing remains fail-closed.
 3. Arrange real-device acceptance for notification permission revoke/restore, delivery, cancellation, force-stop/relaunch, reboot and backup/restore; emulator smoke is not a substitute.
 4. Continue owner UX/accessibility and beta acceptance; keep PR #339 held until all required gates are evidenced.
+
+
+## Current execution — Checkpoint 120 / 2026-12-16
+
+- Canonical branch HEAD before this docs reconciliation: `b892a4d02cd263aac3ceb3c2055e642b16967b92`; tested application/source/test SHA remains `fcbf2d77d9d7007a9a35cb378a641389ee63ab14` (31 commits ahead of priority implementation baseline `665e27b2c6359da1f364305f23b01e556f63339a`, zero behind).
+- Exact-SHA CI #49812315620 SUCCESS (443 Full tests + Simple Quality); UI Evidence #49812315693 SUCCESS; Android Build #49812315794 SUCCESS, all six jobs terminal SUCCESS.
+- A-29 / D-053 medication scheduling and A-36 / Issue #1457 P1–P4 are implemented and automated validation is evidenced on the exact candidate. Acceptance matrix rows were reconciled to that SHA and run set. Both issues remain open only for their stated device/owner and practical backup/notification edge acceptance; do not mark fully accepted.
+- No active Actions runs were found at this read. No workflow was cancelled, rerun or newly dispatched.
+- Main SHA remains `a0216630646237452e74168b38e60eecd264c0cc`; exact-main CI/Android evidence is still missing. Production signing #185, required-check governance #19, physical device #560, beta/owner acceptance #1448 and DEF-014 remain blockers.
+- PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`; no merge/tag/release/publication.
+- Docs-only reconciliation; no application source/test changes. Continue only after exact-main proof and manual acceptance gates are resolved.
