@@ -4099,3 +4099,17 @@ Still open:
 - The preceding candidate's Android build and UI evidence remain successful historical evidence for SHA `a2c2520d77e7108c96b72a27974fd4fa6ad0f3f7`; its Full CI remains FAILED and must not be represented as green.
 - This checkpoint is documentation-only and uses `[skip ci]`, so it does not alter source/test SHA `fcbf2d77d9d7007a9a35cb378a641389ee63ab14`.
 - PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. No merge, tag, release or public distribution. Device acceptance, backup/restore, owner UX/accessibility acceptance, production signing, required-check governance and DEF-014 provenance audit remain open.
+
+
+
+## Checkpoint 117 — 2026-12-16 — portrait picker regression verified; CI/UI green; Android dependency retry pending
+
+- Exact source/test SHA remains `fcbf2d77d9d7007a9a35cb378a641389ee63ab14`.
+- Full CI run #49812315620: SUCCESS. Full quality job completed all 13 steps; Flutter Full Test reports **443 tests passed**. Simple Quality also SUCCESS (9/9 steps).
+- UI Evidence run #49812315693: SUCCESS.
+- Android Build run #49812315794: latest attempt remains IN_PROGRESS in job `153473164767` at `Build full-app debug APK`. The first attempt in this same workflow (job `153472325860`) failed before compilation because the runner could not retrieve Kotlin 2.0.21 artifacts from Plugin Portal (Kotlin stdlib, Gradle plugin and BOM returned not found). This exact candidate's Gradle settings already declare Google, Maven Central and Gradle Plugin Portal; the same unchanged Android Gradle configuration built successfully on the preceding candidate SHA. Therefore do not change Kotlin/AGP/Gradle versions or repository declarations based only on this transient dependency-resolution failure.
+- Preserve the current Android Build attempt; do not cancel it or launch a duplicate while it is active. If it completes with the same dependency-resolution failure, inspect the complete logs and repository response before deciding whether a narrowly scoped repository fallback or a retry of only the failed job is justified.
+- Test-only correction remains limited to the failing medication confirmation widget test: realistic portrait viewport (390x844, DPR 1) plus teardown reset. The selected Jalali date, manual 24-hour time, recorder payload, planned timestamp and actual-consumption assertions are unchanged.
+- The prior candidate SHA `a2c2520d77e7108c96b72a27974fd4fa6ad0f3f7` remains Full CI FAILED (442 passed / 1 failed); its Android and UI results are historical only. Current candidate CI/UI results supersede it; current Android result is pending.
+- This checkpoint is documentation-only and uses `[skip ci]`; it does not change source/test SHA `fcbf2d77d9d7007a9a35cb378a641389ee63ab14`.
+- PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. No merge, tag, GitHub Release, or public distribution. Production signing, required-check governance, physical-device notification/restart, hands-on backup/restore, owner UX/accessibility acceptance and DEF-014 provenance remain separate release gates.
