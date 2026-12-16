@@ -3993,3 +3993,17 @@ Still open:
 - Remaining acceptance is still real: semantic independence from waiting/follow-up/type/medication/completion; RTL and narrow-width behavior; backup/restore edge cases; physical-device and owner UX/accessibility acceptance. Issue #1457 stays OPEN until these have evidence.
 - Release gates remain: Issue #185 production signing and signed-artifact verification; Issue #19 required-check governance; physical-device acceptance; hands-on encrypted backup/restore; owner acceptance; DEF-014 provenance. No merge, tag, GitHub Release, or public publication.
 - This checkpoint update is documentation-only. It does not alter app source, tests, schema, or workflow definitions and does not claim new test evidence.
+
+
+## Checkpoint 110 — 2026-12-16 — priority theme fixture correction; exact-SHA validation pending
+
+- Canonical branch: `canonical-development`; official PR #339 remains OPEN / DRAFT / UNMERGED. Preserve `orchestrator:hold`.
+- Test-only correction SHA: `d41e8c83afd27025211103ded23ce662fca95747`.
+- Prior exact-SHA CI #2282 parent run `49728466629` had 438 passing tests and one failure in the Light/Dark priority badge test. The test fixture supplied the dark ThemeData only as `MaterialApp.theme` while the app remained in its default system theme mode, so the runner selected Light. Updated the fixture to provide explicit light and dark themes and select the corresponding `themeMode`. Assertions were preserved; no production source or behavior changed.
+- Exact-SHA workflows on `d41e8c83afd27025211103ded23ce662fca95747`:
+  - UI Evidence #1658 / run `49752771095`: SUCCESS; deterministic screenshots rendered and uploaded.
+  - CI #2282 / run `49752771019`: QUEUED at checkpoint update; Simple quality and Full quality jobs have not started. No pass/fail conclusion yet.
+  - Android Build #1847 / run `49752771208`: IN_PROGRESS at checkpoint update; Full-app debug APK build step running. No pass/fail conclusion yet.
+- No workflow was cancelled, stopped, or rerun. CI and Android remain active/queued against the exact test SHA. The documentation update uses `[skip ci]` and does not change the application/test SHA; allow both existing runs to finish and inspect their logs before further source changes.
+- No tests were removed, skipped, or weakened. Do not claim CI or Android success until terminal results are observed. UI Evidence success alone is not full validation.
+- PR #339 remains OPEN / DRAFT / UNMERGED; no merge, tag, GitHub Release, or public publication. Preserve the existing release hold and separate production signing, governance, device, backup/restore and owner acceptance gates.
