@@ -2947,3 +2947,12 @@ CI identified two related compatibility test failures on intermediate SHA `520bd
 - Added tests for priority independence from medication schedule edits and child `waitingForResponse` state. Existing JSON/legacy/plain-backup priority tests remain in place. No production source or schema changes.
 - UI Evidence #1659 (`49786746525`) SUCCESS. CI #2283 (`49786746142`) IN_PROGRESS (Full + Simple quality). Android Build #1848 (`49786746073`) IN_PROGRESS. Exact-SHA validation remains pending; do not cancel or rerun.
 - PR #339 remains OPEN / DRAFT / UNMERGED / HOLD. A-36 / #1457 remains PARTIAL; device acceptance #560, ruleset #19, production signing #185, owner UX and DEF-014 provenance remain outstanding. No merge/release.
+
+
+## Current execution — Checkpoint 113 / 2026-12-16
+
+- Exact source/test SHA: `fe805e1fc53ab77a9c4f5c13073c02e09795ee32`.
+- UI Evidence #1659 and CI #2283 are SUCCESS (Full + Simple quality).
+- Android Build #1848 remains IN_PROGRESS: Android build SUCCESS, Simple APK SUCCESS, recovery smoke job still IN_PROGRESS. Do not report Android workflow as passed until its run is terminal.
+- Existing recovery smoke run is preserved; no cancel/rerun and no new source/test commit while it is active. Checkpoint update is docs-only with `[skip ci]`.
+- PR #339 OPEN / DRAFT / UNMERGED / HOLD. Device/owner, signing #185, ruleset #19, DEF-014 and UX acceptance remain open; no merge/release.
