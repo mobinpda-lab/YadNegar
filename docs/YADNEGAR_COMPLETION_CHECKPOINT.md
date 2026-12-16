@@ -3981,3 +3981,15 @@ Still open:
 - Documentation commits: CURRENT_STATE `75ba55a60621913482bc4ba6378271d915684f3d`; AI_HANDOFF `92b48a64614c7c7350ccd7948df7edfb4c2bc512`. This Checkpoint entry is documentation-only; no new code/test evidence is claimed.
 - A-36 / Issue #1457 remains PARTIAL pending focused proof of semantic independence, RTL/narrow-width, backup/restore edge cases and device/owner acceptance. Do not reimplement the feature or close the issue prematurely.
 - No active workflow was cancelled or rerun. PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`. Production signing (#185), required-check governance (#19), physical-device acceptance, hands-on encrypted backup/restore, UX/accessibility and DEF-014 provenance remain open. No merge, tag or release.
+
+
+## Checkpoint 109 — 2026-12-16 — Issue #1457 status and workflow safety audit
+
+- Canonical branch HEAD before this documentation update: `27485712ebb0e8cfab6fba91ab111b0458733ecf`; PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`.
+- Rechecked the exact validated application/source/test SHA `665e27b2c6359da1f364305f23b01e556f63339a`: CI #2281 / run `49735240952`, UI Evidence #1657 / run `49735240946`, and Android Build #1846 / run `49735240986` are all terminal SUCCESS. This evidence belongs to that source/test SHA only; the later branch HEAD contains documentation commits and is not being represented as a newly validated app SHA.
+- Checked workflow runs for the current branch HEAD: no push-triggered runs were returned. No workflow was cancelled, restarted, or rerun. No source/test commit was created.
+- Re-audited Issue #1457 and found its original issue description still carries the obsolete opening status `APPROVED / IMPLEMENTATION NOT YET VERIFIED`, although the current acceptance ledger A-36 and Checkpoints 106–108 correctly say implemented with exact-SHA automated validation passed and device/owner acceptance partial. Added a clarifying issue-thread comment so the live issue status is unambiguous; the original description is historical and must not override the newer evidence.
+- Rechecked the active handoff section: current status states P1–P4 is implemented and exact-SHA automated validation passed. Older contradictory statements occur in historical checkpoint/handoff material and are retained as history, not current status. Do not rewrite historical records.
+- Remaining acceptance is still real: semantic independence from waiting/follow-up/type/medication/completion; RTL and narrow-width behavior; backup/restore edge cases; physical-device and owner UX/accessibility acceptance. Issue #1457 stays OPEN until these have evidence.
+- Release gates remain: Issue #185 production signing and signed-artifact verification; Issue #19 required-check governance; physical-device acceptance; hands-on encrypted backup/restore; owner acceptance; DEF-014 provenance. No merge, tag, GitHub Release, or public publication.
+- This checkpoint update is documentation-only. It does not alter app source, tests, schema, or workflow definitions and does not claim new test evidence.
