@@ -1,4 +1,6 @@
 # YadNegar — Canonical Release Pipeline
+
+> Latest execution checkpoint: [Checkpoint 119 — 2026-12-16](checkpoints/CHECKPOINT_119_2026-12-16.md). This additive record supersedes Checkpoint 118's queued Android status: exact-SHA CI/UI/Android are now terminal SUCCESS, while production signing and exact-main CI/Android proof remain blocked/pending. PR #339 remains held.
 Version: 1.0 | Date: 2026-12-06
 This is the only release pipeline. No alternate release branch or independent controller may bypass it.
 
