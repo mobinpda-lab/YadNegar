@@ -3871,3 +3871,13 @@ Still open:
 - Product acceptance remains separate: full device acceptance, notifications, backup/restore operational scenarios, accessibility and remaining beta exit criteria.
 - PR #339 remains OPEN / DRAFT / UNMERGED / HOLD. No merge, tag or release.
 - Next: wait for all current runs to finish; do not push while they are active. Then finish the remaining priority UI paths, run a single consolidated exact-SHA validation, and update this checkpoint with final outcomes.
+
+## Checkpoint 102 — 2026-12-16 — schema compatibility regression isolated and corrected
+
+- Root cause from CI #49692447525 logs: (1) after schemaVersion advanced to 16, `medicationScheduleAnchorSchemaVersion=15` was accidentally omitted from the accepted schema list, so schema v15 snapshots were rejected; (2) `json_file_timeline_reminder_schema_test.dart` hard-coded expected current schema version 15. The repository migration test name also still said canonical v15.
+- Fixed atomically in commit `7f1eae45c08e5c8cf4bb9752f42707cc134fb77b`: retained schema v15 in the allow-list, updated the current-schema assertions to v16, and corrected the migration test name. No production data was rewritten and no test was weakened.
+- Validation for the fix SHA: CI run #49693204670 PENDING; Android Build run #49693204646 PENDING. UI Evidence run #49692579647 SUCCESS on parent code SHA `5ca452ae8ccefe4a4d9b54e4ea4bfdcc12e33d52`; no UI code changed in the fix commit.
+- Older Android build #49692447618 on `520bdda` remains IN_PROGRESS and was not cancelled. Its debug APK builds, Persian metadata verification and debug artifact upload have succeeded; release candidate builds are still in progress.
+- Earlier CI #49692447525 on `520bdda` failed with 2 tests / 432 passed? (log exact total: 430 passed, 2 failed); failure details above. Do not treat this as latest-SHA result.
+- The superseded pending Android attempt on `5ca452a` was cancelled by GitHub after the newer code commit; no active build was cancelled. The still-running `520bdda` Android build remains intact.
+- Next: wait for #49692447618 to finish, then let #49693204670 and #49693204646 validate the fixed SHA. Do not push another code commit while any validation is active. After terminal results, finish create-form/QuickCapture and detail priority UI, add targeted widget tests, and update checkpoint again.
