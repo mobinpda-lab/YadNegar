@@ -4047,3 +4047,20 @@ Still open:
 - The test-only additions described in Checkpoint 112 remain the only source/test delta for this wave; no production source, schema, storage or workflow definition changed. No tests were removed, skipped or weakened.
 - This checkpoint update is documentation-only and uses `[skip ci]`; it does not change the validated source/test SHA or interrupt the active Android run.
 - PR #339 remains OPEN / DRAFT / UNMERGED on `canonical-development`; preserve `orchestrator:hold`. A-36 / Issue #1457 remains PARTIAL; physical-device acceptance #560, production signing #185, required-check governance #19, owner UX/accessibility acceptance and DEF-014 provenance remain open. No merge, tag, GitHub Release or public publication.
+
+
+
+## Checkpoint 114 — 2026-12-16 — exact-SHA validation completed; recovery smoke passed
+
+- Canonical branch: `canonical-development`. Documentation-only branch HEAD before this update: `ccdce4705b7377f8b4d56dd4c4aa4a8571d661dec` (Checkpoint 113, `[skip ci]`). The validated application/source/test SHA remains `fe805e1fc53ab77a9c4f5c13073c02e09795ee32`; this checkpoint does not substitute the documentation HEAD for the source/test SHA.
+- Re-polled the exact-SHA workflows from Checkpoints 112–113. All have now reached terminal SUCCESS:
+  - CI #2283 / run `49786746142`: SUCCESS; `quality` job `153383655571` and `simple-quality` job `153383656127` both SUCCESS.
+  - UI Evidence #1659 / run `49786746525`: SUCCESS; `screenshots` job `153383654663` SUCCESS.
+  - Android Build #1848 / run `49786746073`: SUCCESS; `android-build` `153383654176`, `android-smoke-recovery` `153388370173`, `simple-apk` `153388370198`, `release-readiness` `153390721025`, `release-draft` `153390957197`, and `release-approval` `153391069633` all SUCCESS.
+- This supersedes Checkpoint 113's IN_PROGRESS status for Android recovery smoke. The same existing runs were allowed to finish naturally. No workflow was cancelled, stopped, or rerun; no duplicate validation was started.
+- The test-only priority-independence coverage introduced in Checkpoint 112 remains the only source/test delta for this validation wave. No production source, schema, storage, Simple app, workflow definition, or product behavior was changed. No tests were removed, skipped, or weakened.
+- Historical failures observed during the audit on older SHA `ff17323a6358d07768e5943aac73ecb5ed0a8ffb` (runs `48845682003`, `48845681963`, `48845682004` and their pull_request counterparts) are not the current validated source/test SHA. Their old compile/analyze failures must not be reported as failures of `fe805e1`; the current exact-SHA CI/UI/Android results above are all SUCCESS.
+- Current canonical branch documentation HEAD before this update is `ccdce4705b7377f8b4d56dd4c4aa4a8571d661dec`; compare against `main` shows the branch is still divergent and one commit behind main. Do not infer merge readiness from green checks.
+- PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. Preserve the hold. No merge, tag, GitHub Release, or public publication.
+- Remaining acceptance/release gates are unchanged: Issue #185 production signing and signed-artifact verification; Issue #19 required-check governance enforcement; physical-device notification/cancel/restart and data-preservation acceptance (Issue #560); hands-on encrypted backup/restore; owner UX/accessibility acceptance; DEF-014 noncanonical branch provenance audit; and explicit owner acceptance with separate merge/release authorization. A-36 / Issue #1457 remains PARTIAL pending its outstanding semantic-independence, RTL/narrow-width, backup/restore edge-case, device and owner acceptance.
+- This checkpoint update is documentation-only and uses `[skip ci]`; it must not interrupt or duplicate completed validation runs.
