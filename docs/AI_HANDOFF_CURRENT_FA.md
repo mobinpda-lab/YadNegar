@@ -873,3 +873,13 @@ Fix SHA validation pending: CI #49693204670; Android #49693204646. UI evidence #
 - Next: obtain exact-SHA CI, UI Evidence and Android Build for `d8452c1`; inspect any remaining failure and fix the demonstrated cause only. Keep all tests and assertions. If the workflow trigger does not start automatically, use an authorized repository workflow-dispatch path rather than rewriting application files to force runs.
 - Release remains blocked by production signing and separate owner/device/governance gates: physical-device notification/cancel/restart; hands-on encrypted backup/restore and data preservation; owner UX/accessibility acceptance; Issue #19 required-check governance; DEF-014 branch provenance; Issue #185 production signing.
 - No merge, tag, GitHub Release or publication. Preserve `orchestrator:hold`.
+
+
+## Handoff — Checkpoint 106 / 2026-12-16
+
+- Start from validated source/test SHA: `665e27b2c6359da1f364305f23b01e556f63339a`.
+- Exact-head CI #2281 / run `49735240952`, UI Evidence #1657 / run `49735240946`, Android Build #1846 / run `49735240986`: all completed SUCCESS. CI Full+Simple passed; UI screenshots rendered/uploaded; Android Full+Simple APK candidates, emulator side-by-side install/recovery, readiness, release draft and approval/rollback evidence passed.
+- The only code delta for this wave was test-only `pumpAndSettle()` before the Light/Dark priority badge color assertion. No product source/schema/Simple behavior changed; no test weakened.
+- Do not claim production-ready/publicly released. First resolve Issue #185 production signing, Issue #19 required-check enforcement, physical-device notification/restart, hands-on encrypted backup/restore/data preservation, UX/accessibility owner acceptance and DEF-014 provenance. Then obtain explicit owner acceptance and separately reconcile/authorize PR #339.
+- PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. No merge, tag, release or publication. No workflow was cancelled.
+- Documentation updates are not the validated application SHA; preserve `665e27b2c6359da1f364305f23b01e556f63339a` as the exact tested source/test reference.
