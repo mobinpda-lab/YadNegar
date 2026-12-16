@@ -2915,3 +2915,12 @@ CI identified two related compatibility test failures on intermediate SHA `520bd
 - Automated validation is green; this is not a production release. Issue #185 production signing, Issue #19 required-check governance, physical-device acceptance, hands-on encrypted backup/restore, owner UX/accessibility, DEF-014 provenance and owner release approval remain open.
 - PR #339 stays OPEN / DRAFT / UNMERGED with `orchestrator:hold`; no merge/tag/release/publication.
 - No active workflow was stopped. This update is documentation-only; use the exact source/test SHA above when citing these results.
+
+
+## Checkpoint 107 — 2026-12-16 — priority acceptance ledger reconciled
+
+- A-36 / Issue #1457 had stale “not yet verified” wording. Updated `docs/ACCEPTANCE_MATRIX.md` to reflect implementation and exact-SHA automated validation, while retaining PARTIAL status for device/owner and remaining edge-case acceptance.
+- Validated source/test SHA remains `665e27b2c6359da1f364305f23b01e556f63339a`; CI #2281, UI Evidence #1657 and Android Build #1846 all SUCCESS on that exact SHA.
+- A-36 records root-only P1–P4, P3 default/legacy fallback, schema v16 persistence/backup path, create/edit/QuickCapture, Home filter/badge/detail, Light/Dark semantic colors, Full-only scope; Simple untouched.
+- Issue #1457 stays open pending focused RTL/narrow-width, independence and backup/restore acceptance plus owner/device sign-off. No source or test changes in this checkpoint.
+- Matrix docs commit: `4fcbe754f537aad1993daea03233f7a43d792f7c`. PR #339 remains OPEN/DRAFT/UNMERGED/HOLD. Production signing, ruleset, device and owner acceptance gates remain open; no merge/release.
