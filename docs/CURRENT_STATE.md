@@ -2956,3 +2956,19 @@ CI identified two related compatibility test failures on intermediate SHA `520bd
 - Android Build #1848 remains IN_PROGRESS: Android build SUCCESS, Simple APK SUCCESS, recovery smoke job still IN_PROGRESS. Do not report Android workflow as passed until its run is terminal.
 - Existing recovery smoke run is preserved; no cancel/rerun and no new source/test commit while it is active. Checkpoint update is docs-only with `[skip ci]`.
 - PR #339 OPEN / DRAFT / UNMERGED / HOLD. Device/owner, signing #185, ruleset #19, DEF-014 and UX acceptance remain open; no merge/release.
+
+
+## Current execution — Checkpoint 118 / 2026-12-16
+
+- Candidate source/test SHA: `fcbf2d77d9d7007a9a35cb378a641389ee63ab14`. Docs-only checkpoint commits do not alter this tested code.
+- CI #49812315620 SUCCESS: 443 Full tests passed; Simple Quality SUCCESS. UI Evidence #49812315693 SUCCESS.
+- Android Build #49812315794: android-build, simple-apk and android-smoke-recovery jobs SUCCESS. Full/Simple debug and release-candidate artifacts verified/uploaded; emulator recovery and data isolation passed. Release Readiness #153483846244 was QUEUED at this update, so Android workflow remains non-terminal.
+- Root fixes: preserve fixed-first medication anchor on metadata edits; correctly clear on schedule-mode change; correct three-mode editor summary/validation; use realistic portrait viewport in picker widget test. No test assertions removed or weakened.
+- No workflows cancelled and no duplicate run launched. Preserve the exact-SHA Release Readiness job and inspect all dependent jobs before declaring Android fully green.
+- PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`. Emulator success does not close physical-device #560. Production signing #185, required-check governance #19, encrypted backup/restore, owner UX/accessibility and beta acceptance #1448, DEF-014 provenance remain open. No merge/tag/release/public distribution.
+
+### Next actions
+1. Monitor Android run #49812315794 through terminal completion; inspect Release Readiness and all resulting artifacts.
+2. Verify the exact-run release candidate manifests/checksums and confirm production signing remains fail-closed.
+3. Arrange real-device acceptance for notification permission revoke/restore, delivery, cancellation, force-stop/relaunch, reboot and backup/restore; emulator smoke is not a substitute.
+4. Continue owner UX/accessibility and beta acceptance; keep PR #339 held until all required gates are evidenced.
