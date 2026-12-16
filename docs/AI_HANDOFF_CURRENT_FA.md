@@ -891,3 +891,11 @@ Fix SHA validation pending: CI #49693204670; Android #49693204646. UI evidence #
 - Checkpoint 107 corrected stale A-36 status in `docs/ACCEPTANCE_MATRIX.md` (docs-only commit `4fcbe754f537aad1993daea03233f7a43d792f7c`). P1–P4 is implemented and automated validation passed, but A-36/Issue #1457 remains PARTIAL for manual/device/owner acceptance and explicit RTL/narrow-width, independence and backup/restore edge-case audit.
 - Do not close Issue #1457 or claim full acceptance until those remaining criteria have evidence. Simple remains untouched. No application source/test change was made in Checkpoint 107.
 - PR #339 stays OPEN/DRAFT/UNMERGED with `orchestrator:hold`. Production signing #185, ruleset enforcement #19, device proof, encrypted backup/restore and owner acceptance remain open. No merge, tag or release.
+
+
+## Handoff — Checkpoint 110 / 2026-12-16
+
+- Continue monitoring exact test SHA `d41e8c83afd27025211103ded23ce662fca95747`.
+- UI Evidence #1658 / `49752771095` SUCCESS. CI #2282 / `49752771019` QUEUED. Android Build #1847 / `49752771208` IN_PROGRESS at Full debug APK build. Do not claim complete validation until CI and Android are terminal.
+- Root cause addressed in test fixture only: explicit Light/Dark ThemeData and matching ThemeMode. Keep all assertions and production code unchanged.
+- Do not cancel active runs or add more source commits while they are running. PR #339 remains OPEN/DRAFT/UNMERGED/HOLD; no merge/release.
