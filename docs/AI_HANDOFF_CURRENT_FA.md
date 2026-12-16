@@ -909,3 +909,12 @@ Fix SHA validation pending: CI #49693204670; Android #49693204646. UI evidence #
 - PR #339 remains OPEN / DRAFT / UNMERGED / HOLD on `canonical-development`. Keep `orchestrator:hold`; do not merge, tag, or release while the remaining gates are open.
 - Continue with evidence-led work on the remaining A-36 / Issue #1457 acceptance: semantic independence, RTL/narrow-width, backup/restore edge cases, physical-device and owner UX/accessibility acceptance. Separately resolve Issue #185 signing, Issue #19 required-check governance, DEF-014 provenance and explicit owner release authorization.
 - No workflow was cancelled or rerun. The checkpoint/handoff updates are documentation-only with `[skip ci]`.
+
+
+## Handoff — Checkpoint 112 / 2026-12-16
+
+- Current test commit: `fe805e1fc53ab77a9c4f5c13073c02e09795ee32`.
+- Regression tests now explicitly cover medication schedule edits preserving root priority and waiting-for-response child state remaining independent from parent priority.
+- Exact-SHA UI Evidence #1659 / `49786746525` SUCCESS; CI #2283 / `49786746142` IN_PROGRESS; Android Build #1848 / `49786746073` IN_PROGRESS. Preserve existing runs; no cancellation/rerun. Inspect final results before further source/test edits.
+- PR #339 stays OPEN/DRAFT/UNMERGED/HOLD. Do not close #1457 until RTL/narrow-width, backup/restore and device/owner acceptance are evidenced. Issue #560 physical device, #19 required-check enforcement, #185 production signing, and DEF-014 provenance remain open. No merge/tag/release.
+- This checkpoint/handoff update is documentation-only with `[skip ci]`.
