@@ -25,14 +25,22 @@ void main() {
     await tester.pumpAndSettle();
 
     final priority = find.byKey(const Key('tracked-subject-edit-priority'));
-    await tester.ensureVisible(priority);
+    await tester.scrollUntilVisible(
+      priority,
+      240,
+      scrollable: find.byKey(const Key('tracked-subject-edit-scroll')),
+    );
     await tester.tap(priority);
     await tester.pumpAndSettle();
     await tester.tap(find.text('P2 — مهم و نزدیک').last);
     await tester.pumpAndSettle();
 
     final save = find.byKey(const Key('tracked-subject-edit-confirm'));
-    await tester.ensureVisible(save);
+    await tester.scrollUntilVisible(
+      save,
+      240,
+      scrollable: find.byKey(const Key('tracked-subject-edit-scroll')),
+    );
     await tester.tap(save);
     await tester.pumpAndSettle();
 
@@ -74,7 +82,11 @@ void main() {
     ]) {
       await tester.pumpWidget(
         MaterialApp(
-          theme: entry.$1,
+          theme: YadNegarTheme.light(),
+          darkTheme: YadNegarTheme.dark(),
+          themeMode: entry.$1.brightness == Brightness.dark
+              ? ThemeMode.dark
+              : ThemeMode.light,
           home: const Scaffold(
             body: Center(
               child: TrackedSubjectPriorityBadge(
