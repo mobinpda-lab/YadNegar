@@ -4064,3 +4064,21 @@ Still open:
 - PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. Preserve the hold. No merge, tag, GitHub Release, or public publication.
 - Remaining acceptance/release gates are unchanged: Issue #185 production signing and signed-artifact verification; Issue #19 required-check governance enforcement; physical-device notification/cancel/restart and data-preservation acceptance (Issue #560); hands-on encrypted backup/restore; owner UX/accessibility acceptance; DEF-014 noncanonical branch provenance audit; and explicit owner acceptance with separate merge/release authorization. A-36 / Issue #1457 remains PARTIAL pending its outstanding semantic-independence, RTL/narrow-width, backup/restore edge-case, device and owner acceptance.
 - This checkpoint update is documentation-only and uses `[skip ci]`; it must not interrupt or duplicate completed validation runs.
+
+
+
+## Checkpoint 115 — 2026-12-16 — fixed-first anchor preservation regression corrected; exact-SHA validation active
+
+- Root cause confirmed in the medication follow-up edit path: `FollowUpEditorScreen` called `EditTimelineItem.update(replaceMedication: true)` without resupplying `medicationScheduleAnchorAt`; the application layer treated the omitted anchor as an explicit null and erased the frozen fixed-from-first cadence anchor during an otherwise ordinary metadata edit.
+- Corrected the canonical edit boundary: when the resulting mode is `fixedFromFirstConsumption`, an omitted anchor preserves the existing frozen anchor. When changing to floating or daily-times, the anchor remains cleared. This prevents silent cadence drift without deriving the anchor again from mutable history.
+- Corrected the follow-up editor's schedule summary so legacy `fixedInterval` and explicit `floatingFromLastConsumption` display as floating, `fixedFromFirstConsumption` displays as fixed-from-first, and `dailyTimes` displays its configured wall-clock times.
+- Aligned child medication edit validation with the canonical application rules: invalid supplied intervals and invalid/duplicate daily minute values are rejected; incomplete legacy child schedules are not made impossible to edit solely because an optional schedule field is absent.
+- Added two application regression tests: (1) fixed-first anchor survives medication metadata edit when the caller omits the anchor; (2) switching to floating clears the fixed-first anchor. No tests were removed or weakened.
+- Code/test commit: `a2c2520d77e7108c96b72a27974fd4fa6ad0f3f7` (three-file change; canonical-development advanced by fast-forward from the prior docs checkpoint).
+- Exact-SHA workflow state at checkpoint time:
+  - UI Evidence #49796483871: SUCCESS.
+  - CI #49796484012: IN_PROGRESS; Simple quality job `153417180280` SUCCESS; Full Analyze step SUCCESS; Full Test still IN_PROGRESS in quality job `153417179774`.
+  - Android Build #49796483878: IN_PROGRESS in `android-build` job `153417179390`, at Full debug APK build.
+- Preserve these exact-SHA runs. Do not cancel, rerun, or create another source/test commit while CI Full Test or Android Build remains active. UI Evidence is complete and does not need duplication.
+- The same active runs are being monitored; no workflow was stopped or cancelled. This checkpoint is documentation-only and uses `[skip ci]`; it does not change the validated source/test SHA.
+- PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. No merge, tag, TEST/BETA publication, production release or public distribution. Production signing, required-check governance, physical-device notification/restart, hands-on backup/restore, owner UX/accessibility acceptance and DEF-014 provenance remain separate gates.
