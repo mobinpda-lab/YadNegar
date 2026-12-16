@@ -122,9 +122,13 @@ class EditTimelineItem {
     final targetMedicationScheduleMode = replaceMedication
         ? medicationScheduleMode ?? existing.medicationScheduleMode
         : existing.medicationScheduleMode;
-    final targetMedicationScheduleAnchorAt = replaceMedication
-        ? medicationScheduleAnchorAt
-        : existing.medicationScheduleAnchorAt;
+    final targetMedicationScheduleAnchorAt = !replaceMedication
+        ? existing.medicationScheduleAnchorAt
+        : targetMedicationScheduleMode ==
+                MedicationScheduleMode.fixedFromFirstConsumption
+            ? medicationScheduleAnchorAt ??
+                existing.medicationScheduleAnchorAt
+            : medicationScheduleAnchorAt;
     final targetMedicationDailyTimes = replaceMedication
         ? List<int>.unmodifiable(medicationDailyTimesMinutes ?? existing.medicationDailyTimesMinutes)
         : existing.medicationDailyTimesMinutes;
