@@ -3828,3 +3828,22 @@ Still open:
 8. Keep A-26 and overall UI redesign PARTIAL until every screen family is visually reviewed and owner acceptance is recorded. Keep PR #339 OPEN / DRAFT / UNMERGED / HOLD until all release gates are genuinely satisfied.
 
 **Checkpoint 99 status:** latest source candidate has successful CI and UI Evidence, and Android build + smoke/recovery jobs passed. Android release-readiness is still queued. One compact visual inconsistency was corrected; full-app UI convergence remains IN PROGRESS, not complete.
+
+
+## Checkpoint 100 — 2026-12-16 — exact-SHA validation completed and UI audit advanced
+
+- مخزن: `mobinpda-lab/YadNegar`؛ شاخه canonical: `canonical-development`؛ PR رسمی #339 → main.
+- کد/تست بررسی‌شده: `abbbe9eaf38a7e81db8348187ccac18ee2a7f6d8`.
+- HEAD فعلی شاخه پس از ثبت اسناد: مستندات-only؛ commit قبلی کد همان `abbbe9eaf38a7e81db8348187ccac18ee2a7f6d8` است.
+- CI #49683285738: SUCCESS؛ UI Evidence #49683285744: SUCCESS (۲۲ تست، ۲۵ تصویر)؛ Android Build #49683285764: SUCCESS (هر شش Job).
+- Android دقیق همین SHA: Full/Simple Debug و Release Candidate ساخته و بررسی شدند؛ برچسب فارسی و applicationIdها تأیید شدند؛ نصب هم‌زمان، بازیابی و Smoke در Emulator موفق شد. این نتیجه پذیرش گوشی واقعی یا اعلان واقعی نیست.
+- Artifactهای کلیدی: UI Evidence #16946553421؛ Android Release Candidates #16947803093؛ Simple Candidate #16948555265؛ Smoke/Recovery #16947149734؛ Readiness #16948332222؛ Release Draft #16948461062؛ Release Approval Evidence #16948760536.
+- هیچ اجرای فعال لغو نشد و هیچ تستی برای سبز نشان دادن مصنوعی تضعیف نشد.
+- تغییر محصولی آخر در `abbbe9e`: حذف پنل آبی سنگین و تو‌در‌توی نوبت بعد دارو و نمایش فشرده اطلاعات در همان کارت خلاصه موجود؛ محتوای معنایی و کلیدهای تست حفظ شدند.
+- D-054 معتبر است: الزام فاصله دقیق ۱px بین کارت‌ها لغو شده؛ فاصله کوچک، متعادل و یکپارچه کافی است.
+- ممیزی فعلی منبع در `docs/product/YADNEGAR_UI_AUDIT_2026-12-16.md` ثبت شد. کارت مشترک `YadNegarOutlinedItemCard` و گروه‌های مشترک فرم وجود دارند؛ بااین‌حال ممیزی تمام صفحه‌ها/حالت‌ها و پذیرش بصری کل اپ هنوز کامل نیست.
+- D-020/A-26 و D-052 همچنان PARTIAL هستند. Issue #1457 (اولویت P1–P4) مصوب است اما پیاده‌سازی/تأیید آن جداگانه باقی است.
+- باقی‌مانده: ممیزی مسیر‌به‌مسیر همه صفحات و Overlayها؛ تکمیل سلسله‌مراتب فرم‌های مشترک؛ بررسی Light/Dark، RTL، عرض کم/زیاد، متن بلند، دسترس‌پذیری؛ پذیرش گوشی واقعی، اعلان/لغو/راه‌اندازی مجدد و پشتیبان‌گیری/بازیابی عملی؛ Issue #19 و DEF-014.
+- PR #339 همچنان OPEN / DRAFT / UNMERGED / HOLD است. هیچ Merge، Tag، Release یا انتشار عمومی انجام نشد. مجوز کلی کار روی کد به معنی عبور از گیت‌های پذیرش و انتشار نیست.
+
+**گام بعدی:** ماتریس کامل مسیر/صفحه/حالت را تکمیل کن؛ سپس اصلاحات UI را به‌صورت عمودی و با تست‌های رگرسیون در همان PR #339 ادامه بده. قبل از هر تغییر کد، وضعیت اجرای جدیدی که ممکن است در جریان باشد دوباره بررسی شود.
