@@ -1,6 +1,6 @@
 # YadNegar — Canonical Release Pipeline
 
-> Latest execution checkpoint: [Checkpoint 122 — 2026-12-16](checkpoints/CHECKPOINT_122_2026-12-16.md). Candidate `fcbf2d77d9d7007a9a35cb378a641389ee63ab14` has exact-SHA CI/UI/Android terminal SUCCESS; 15 commits to live canonical HEAD `f0097f78a034c35144887b6724438201e2eb71d3` are documentation-only. Main CI push succeeded (#48962603658) but orchestrator requires workflow_dispatch; exact-main Android proof is missing. Private debug beta and public production release are separate gates. PR #339 remains held.
+> Latest execution checkpoint: [Checkpoint 122 — 2026-12-16](checkpoints/CHECKPOINT_122_2026-12-16.md). Candidate `fcbf2d77d9d7007a9a35cb378a641389ee63ab14` has exact-SHA CI/UI/Android terminal SUCCESS; 20 commits to live canonical HEAD `9f0fa9a7d90ea6787f527d832e3aec4e238a6a79` are documentation-only. Main CI push succeeded (#48962603658) but orchestrator requires workflow_dispatch; exact-main Android proof is missing. Private debug beta and public production release are separate gates. PR #339 remains held.
 Version: 1.0 | Date: 2026-12-06
 This is the only release pipeline. No alternate release branch or independent controller may bypass it.
 
@@ -124,8 +124,11 @@ This is the only release pipeline. No alternate release branch or independent co
 
 ## Live gate reconciliation — Checkpoint 122 — 2026-12-16
 
-- Exact candidate CI/UI/Android evidence remains valid for application code because the 15 commits to current canonical HEAD are docs-only.
+- Exact candidate CI/UI/Android evidence remains valid for application code because the 20 commits to current canonical HEAD are docs-only.
 - Main CI push #48962603658 is green on exact main SHA, but the current orchestrator selector accepts workflow_dispatch only; exact-main Android Build is absent. An authorized dispatch is required.
 - PR #339 is one commit behind main, draft, open and held. Branch protection reports disabled.
 - Private personal beta: follow Issue #1448; debug APK is allowed, but physical-device, encrypted backup/restore, UX/accessibility and seven-day use acceptance remain required.
 - Public production release: production signing #185, post-main exact-SHA proofs, governance #19, DEF-014, rollback and owner authorization remain hard gates.
+
+
+Checkpoint 122 final audit correction: pre-final-checkpoint HEAD was `9f0fa9a7d90ea6787f527d832e3aec4e238a6a79`; all 20 commits since the exact application candidate are documentation-only. The final Checkpoint 122 commit is the canonical branch tip. Main remains one workflow-only commit ahead; do not merge until the base and exact-main gates are reconciled.
