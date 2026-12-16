@@ -193,6 +193,84 @@ void main() {
     expect(updated.medicationConsumptionHistory, hasLength(1));
   });
 
+  test('preserves a fixed-first anchor when medication fields are edited without resupplying it', () async {
+    final anchor = DateTime.utc(2026, 8, 29, 9, 15);
+    final reminder = TimelineItem(
+      id: 'medication-fixed-first-edit',
+      parentId: 'subject-1',
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: DateTime.utc(2026, 8, 28, 8),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 6),
+      medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+      medicationScheduleAnchorAt: anchor,
+      scheduledAt: anchor.add(const Duration(hours: 6)),
+      actualTakenAt: anchor,
+    );
+    repository.items[reminder.id] = reminder;
+
+    final updated = await editTimelineItem.update(
+      id: reminder.id,
+      text: 'مصرف دارو - ویرایش‌شده',
+      replaceMedication: true,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 6),
+      medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+      scheduledAt: reminder.scheduledAt,
+      actualTakenAt: reminder.actualTakenAt,
+    );
+
+    expect(updated.medicationScheduleAnchorAt, anchor);
+    expect(updated.medicationScheduleMode,
+        MedicationScheduleMode.fixedFromFirstConsumption);
+  });
+
+  test('clears the fixed-first anchor when switching to a floating schedule', () async {
+    final anchor = DateTime.utc(2026, 8, 29, 9, 15);
+    final reminder = TimelineItem(
+      id: 'medication-switch-to-floating',
+      parentId: 'subject-1',
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: DateTime.utc(2026, 8, 28, 8),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 6),
+      medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+      medicationScheduleAnchorAt: anchor,
+      scheduledAt: anchor.add(const Duration(hours: 6)),
+      actualTakenAt: anchor,
+    );
+    repository.items[reminder.id] = reminder;
+
+    final updated = await editTimelineItem.update(
+      id: reminder.id,
+      text: reminder.text,
+      replaceMedication: true,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 6),
+      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+      scheduledAt: reminder.scheduledAt,
+      actualTakenAt: reminder.actualTakenAt,
+    );
+
+    expect(updated.medicationScheduleAnchorAt, isNull);
+    expect(updated.medicationScheduleMode,
+        MedicationScheduleMode.floatingFromLastConsumption);
+  });
+
   test('rejects invalid medication amounts without replacing stored data', () async {
     final reminder = TimelineItem(
       id: 'medication-validation-1',
