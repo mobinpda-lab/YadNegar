@@ -3972,3 +3972,12 @@ Still open:
 - Acceptance boundary retained: do not close Issue #1457 yet. The complete listed independence, RTL/narrow-width and backup/restore edge cases still require a focused acceptance audit plus device/owner sign-off. Automated green does not imply every manual acceptance item is complete.
 - Acceptance matrix documentation commit: `4fcbe754f537aad1993daea03233f7a43d792f7c` (docs-only, `[skip ci]`). No application source, tests, workflow definitions, schema or product behavior changed; no test was weakened.
 - No workflow was cancelled or rerun. PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`. Production signing (#185), required-check governance (#19), device acceptance, encrypted backup/restore hands-on proof, owner UX/accessibility and DEF-014 provenance remain release gates. No merge, tag or release.
+
+
+## Checkpoint 108 — 2026-12-16 — stale handoff status removed
+
+- No application source or test changes were made. Validated application SHA remains `665e27b2c6359da1f364305f23b01e556f63339a`; exact-SHA CI #2281, UI Evidence #1657 and Android Build #1846 remain the recorded successful evidence.
+- Fresh review found two older paragraphs in `docs/CURRENT_STATE.md` and `docs/AI_HANDOFF_CURRENT_FA.md` still incorrectly described Issue #1457 P1–P4 as unimplemented, contradicting A-36 and Checkpoint 107. Both stale paragraphs were replaced with the current implementation/automated-validation status and remaining manual acceptance boundary.
+- Documentation commits: CURRENT_STATE `75ba55a60621913482bc4ba6378271d915684f3d`; AI_HANDOFF `92b48a64614c7c7350ccd7948df7edfb4c2bc512`. This Checkpoint entry is documentation-only; no new code/test evidence is claimed.
+- A-36 / Issue #1457 remains PARTIAL pending focused proof of semantic independence, RTL/narrow-width, backup/restore edge cases and device/owner acceptance. Do not reimplement the feature or close the issue prematurely.
+- No active workflow was cancelled or rerun. PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`. Production signing (#185), required-check governance (#19), physical-device acceptance, hands-on encrypted backup/restore, UX/accessibility and DEF-014 provenance remain open. No merge, tag or release.
