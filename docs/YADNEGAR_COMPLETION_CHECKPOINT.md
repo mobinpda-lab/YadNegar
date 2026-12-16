@@ -3847,3 +3847,27 @@ Still open:
 - PR #339 همچنان OPEN / DRAFT / UNMERGED / HOLD است. هیچ Merge، Tag، Release یا انتشار عمومی انجام نشد. مجوز کلی کار روی کد به معنی عبور از گیت‌های پذیرش و انتشار نیست.
 
 **گام بعدی:** ماتریس کامل مسیر/صفحه/حالت را تکمیل کن؛ سپس اصلاحات UI را به‌صورت عمودی و با تست‌های رگرسیون در همان PR #339 ادامه بده. قبل از هر تغییر کد، وضعیت اجرای جدیدی که ممکن است در جریان باشد دوباره بررسی شود.
+
+
+## Checkpoint 101 — 2026-12-16 — P1–P4 priority vertical slice (validation pending)
+
+- Owner-approved scope: Issue #1457. Implementation started on `canonical-development`, preserving the sole integration PR #339.
+- Code SHA under validation: `5ca452ae8ccefe4a4d9b54e4ea4bfdcc12e33d52`.
+- Commits in this slice:
+  - `37c3f16d731b2141bcc1dba5383100f75cca8531`: root-only priority domain enum/getter.
+  - `520bdda37eca9f21cd74f621343a2392455dc6ac`: JSON schema v16, safe legacy default P3 and root-only persistence/restore.
+  - `defc43929cc0204ddd24e760a8f79a94779e79c9`: preserve priority through edit use case.
+  - `b2a7b0d6a125ec1222427239175c2b48d7090aed`: priority selector in subject edit form.
+  - `8887def700e9279eb9cbbee7b82625d2149fa1dd`: shared Light/Dark semantic priority colors.
+  - `699eac753d2e535e305498ff3674b75d0efd8120` + `b3883fe128e6fc8a644d42a2b88bc8247a8e963d`: Full home priority filter and card badge; theme token import.
+  - `5ca452ae8ccefe4a4d9b54e4ea4bfdcc12e33d52`: persistence/backup round-trip, legacy migration and root-only ownership tests.
+- Current code behavior: P1/P2/P3/P4 are stable root-subject values; absent values from legacy schemas resolve to P3; child follow-ups cannot own priority; JSON v16 stores root priority and backup/restore preserves it; edit form can change priority; Full home can filter and show a text+color badge. Simple source was not changed.
+- Current exact-SHA workflow status:
+  - SHA `520bdda37eca9f21cd74f621343a2392455dc6ac`: UI Evidence #49692447357 SUCCESS; CI #49692447525 IN_PROGRESS; Android Build #49692447618 IN_PROGRESS.
+  - SHA `5ca452ae8ccefe4a4d9b54e4ea4bfdcc12e33d52`: UI Evidence #49692579647 SUCCESS; CI #49692579382 PENDING; Android Build #49692579354 PENDING.
+- Existing in-progress runs on SHA `520bdda` were preserved; no active run was manually cancelled. Some superseded runs were still pending when newer commits arrived and GitHub marked those queued attempts cancelled; the in-progress runs listed above remained active.
+- Validation is NOT complete until the latest SHA's CI and Android Build reach terminal success. No test result is inferred from pending/in-progress runs.
+- Remaining implementation: expose priority in the create-subject dialog/QuickCapture path; display it in subject detail; shared badge extraction; add widget tests for edit/create/filter and theme tokens; inspect CI logs if any test fails; rerun only failed jobs after root cause fix.
+- Product acceptance remains separate: full device acceptance, notifications, backup/restore operational scenarios, accessibility and remaining beta exit criteria.
+- PR #339 remains OPEN / DRAFT / UNMERGED / HOLD. No merge, tag or release.
+- Next: wait for all current runs to finish; do not push while they are active. Then finish the remaining priority UI paths, run a single consolidated exact-SHA validation, and update this checkpoint with final outcomes.
