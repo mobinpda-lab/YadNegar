@@ -28,7 +28,10 @@ void main() {
     await tester.scrollUntilVisible(
       priority,
       240,
-      scrollable: find.byKey(const Key('tracked-subject-edit-scroll')),
+      scrollable: find.descendant(
+        of: find.byKey(const Key('tracked-subject-edit-scroll')),
+        matching: find.byType(Scrollable),
+      ).first,
     );
     await tester.tap(priority);
     await tester.pumpAndSettle();
@@ -82,11 +85,7 @@ void main() {
     ]) {
       await tester.pumpWidget(
         MaterialApp(
-          theme: YadNegarTheme.light(),
-          darkTheme: YadNegarTheme.dark(),
-          themeMode: entry.$1.brightness == Brightness.dark
-              ? ThemeMode.dark
-              : ThemeMode.light,
+          theme: entry.$1,
           home: const Scaffold(
             body: Center(
               child: TrackedSubjectPriorityBadge(
