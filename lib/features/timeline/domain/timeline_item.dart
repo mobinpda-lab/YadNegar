@@ -21,6 +21,27 @@ enum TrackedSubjectType {
   idea,
 }
 
+enum TrackedSubjectPriority {
+  p1,
+  p2,
+  p3,
+  p4;
+
+  String get label => switch (this) {
+        TrackedSubjectPriority.p1 => 'P1',
+        TrackedSubjectPriority.p2 => 'P2',
+        TrackedSubjectPriority.p3 => 'P3',
+        TrackedSubjectPriority.p4 => 'P4',
+      };
+
+  String get persianLabel => switch (this) {
+        TrackedSubjectPriority.p1 => 'فوری و بحرانی',
+        TrackedSubjectPriority.p2 => 'مهم و نزدیک',
+        TrackedSubjectPriority.p3 => 'عادی و برنامه‌ریزی‌شده',
+        TrackedSubjectPriority.p4 => 'کم‌اهمیت',
+      };
+}
+
 enum TimelineItemType {
   note,
   event,
@@ -100,6 +121,7 @@ class TimelineItem {
     required this.createdAt,
     this.description,
     this.subjectType,
+    this.priority,
     this.projectId,
     this.categoryId,
     this.tagIds = const <String>[],
@@ -132,6 +154,8 @@ class TimelineItem {
   /// Semantic type of a root subject; child timeline entries never own one.
   /// Null on legacy objects is mapped deterministically by [rootSubjectType].
   final TrackedSubjectType? subjectType;
+  /// Priority belongs to the root subject only; children never own one.
+  final TrackedSubjectPriority? priority;
   final String? projectId;
   final String? categoryId;
   final List<String> tagIds;
@@ -162,6 +186,8 @@ class TimelineItem {
   TrackedSubjectType? get rootSubjectType => isTrackedSubject
       ? subjectType ?? legacyTrackedSubjectType(type: type, reminderKind: reminderKind)
       : null;
+  TrackedSubjectPriority? get rootSubjectPriority =>
+      isTrackedSubject ? priority ?? TrackedSubjectPriority.p3 : null;
   bool get isWaitingForResponse =>
       isFollowUp && followUpStatus == TimelineFollowUpStatus.waitingForResponse;
   bool get isMedicationConsumptionReminder =>
