@@ -4021,3 +4021,17 @@ Still open:
 - PR #339 remains OPEN / DRAFT / UNMERGED on `canonical-development` to `main`; preserve `orchestrator:hold`. Automated validation is green but does not constitute production release approval.
 - Remaining acceptance/release gates remain open: Issue #185 production signing and signed-artifact verification; Issue #19 required-check governance enforcement; physical-device notification/cancel/restart acceptance; hands-on encrypted backup/restore and data-preservation; owner UX/accessibility acceptance; DEF-014 branch provenance audit; and explicit owner release authorization. A-36 / Issue #1457 remains PARTIAL until its outstanding semantic-independence, RTL/narrow-width, backup/restore edge-case, device and owner acceptance evidence is complete.
 - No merge, tag, GitHub Release, or public publication. No application source/test changes in this checkpoint. Documentation commits use `[skip ci]` and do not interrupt or duplicate validation.
+
+
+## Checkpoint 112 — 2026-12-16 — expanded priority-independence acceptance tests; exact-SHA validation in progress
+
+- Test-only acceptance expansion committed as `fe805e1fc53ab77a9c4f5c13073c02e09795ee32` in `test/features/timeline/presentation/tracked_subject_priority_test.dart`.
+- Added regression coverage that editing medication schedule fields on a medication-reminder root preserves its independently assigned P2 priority, and that setting a child follow-up to `waitingForResponse` does not give the child an independent priority or alter the root's P1 priority.
+- The existing repository suite already covers root priority P3 legacy fallback, root/child JSON persistence, plain snapshot backup/restore round-trip, and rejection of a child carrying its own priority. No production source, schema, storage, or workflow definitions were changed in this test expansion.
+- Exact-SHA workflows for `fe805e1fc53ab77a9c4f5c13073c02e09795ee32`:
+  - UI Evidence #1659 / run `49786746525`: SUCCESS.
+  - CI #2283 / run `49786746142`: IN_PROGRESS; both `quality` and `simple-quality` jobs were still running at checkpoint update.
+  - Android Build #1848 / run `49786746073`: IN_PROGRESS; `android-build` job was still running at checkpoint update.
+- Do not infer CI or Android outcome until terminal results are read. No active workflow was cancelled, stopped, or rerun. Preserve these exact-SHA runs and inspect their final job results/logs before further test/source changes.
+- PR #339 remains OPEN / DRAFT / UNMERGED on `canonical-development`; preserve `orchestrator:hold`. A-36 / Issue #1457 remains OPEN/PARTIAL pending RTL/narrow-width, encrypted backup/restore edge coverage as applicable, physical-device and owner acceptance. Issue #560 physical-device acceptance, Issue #19 required-check enforcement, Issue #185 production signing and DEF-014 provenance remain open. No merge, tag, GitHub Release or public publication.
+- This checkpoint update is documentation-only and uses `[skip ci]`; it must not cancel or duplicate the existing validation runs.
