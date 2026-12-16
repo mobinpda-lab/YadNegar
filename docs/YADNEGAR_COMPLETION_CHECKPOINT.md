@@ -3946,3 +3946,19 @@ Still open:
 - Next: obtain exact-SHA CI, UI Evidence and Android Build for `d8452c1`; inspect any remaining failure and fix the demonstrated cause only. Keep all tests and assertions. If the workflow trigger does not start automatically, use an authorized repository workflow-dispatch path rather than rewriting application files to force runs.
 - Release remains blocked by production signing and separate owner/device/governance gates: physical-device notification/cancel/restart; hands-on encrypted backup/restore and data preservation; owner UX/accessibility acceptance; Issue #19 required-check governance; DEF-014 branch provenance; Issue #185 production signing.
 - No merge, tag, GitHub Release or publication. Preserve `orchestrator:hold`.
+
+
+## Checkpoint 106 — 2026-12-16 — priority badge theme-test fix validated on exact SHA
+
+- Canonical branch: `canonical-development`; official integration PR #339 → `main`.
+- Exact source/test SHA validated: `665e27b2c6359da1f364305f23b01e556f63339a`.
+- Change since Checkpoint 105: test-only addition of `await tester.pumpAndSettle();` after theme setup and before reading the priority badge decoration in `test/features/timeline/presentation/tracked_subject_priority_test.dart`. This allows the selected theme transition to settle before the Light/Dark color assertion. No production source, schema, persistence, Simple app, product behavior, or assertions were changed.
+- Exact-SHA workflows, all terminal SUCCESS:
+  - CI #2281 / run `49735240952`: Full quality and Simple quality jobs passed, including analysis, dependency/security checks and tests.
+  - UI Evidence #1657 / run `49735240946`: screenshot render and evidence upload passed.
+  - Android Build #1846 / run `49735240986`: Full and Simple debug APKs, release-mode candidates, artifact/metadata verification, emulator side-by-side install and Full recovery proof, release-readiness evidence, release-draft evidence, and release-approval/rollback evidence all passed.
+- All jobs returned by the exact runs were completed with SUCCESS. No active workflow was cancelled or rerun. No source/test commit was pushed after this validated SHA during this checkpoint update.
+- This establishes exact-SHA automated validation and candidate/readiness evidence only. It does NOT establish production signing or public-release authorization. Android candidate artifacts are not represented here as production-signed.
+- Open owner/repository acceptance gates remain: Issue #185 production signing credentials and signed-artifact verification; Issue #19 required-check ruleset enforcement (issue remains OPEN and connected tooling has no ruleset-write capability); physical-device notification/cancel/restart and hands-on encrypted backup/restore/data-preservation; owner UX/accessibility acceptance; DEF-014 noncanonical branch provenance audit; explicit owner acceptance and separate merge/release authorization.
+- PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. No merge, tag, GitHub Release, or public publication was performed.
+- This checkpoint entry is documentation-only. Source/test evidence remains tied to SHA `665e27b2c6359da1f364305f23b01e556f63339a`; documentation commits must not be substituted for that validated source/test SHA.
