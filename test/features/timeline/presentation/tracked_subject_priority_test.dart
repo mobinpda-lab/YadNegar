@@ -98,6 +98,7 @@ void main() {
           ),
         ),
       );
+      await tester.pumpAndSettle();
       final badgeWidget = tester.widget<DecoratedBox>(
         find.byKey(const Key('tracked-subject-priority-p1')),
       );
