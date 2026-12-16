@@ -2814,3 +2814,14 @@ Still open:
 ## UI redesign status — 2026-12-16
 
 D-020 (whole-app TimeJot-inspired design system), D-028/#723 (universal outlined cards), D-029/#724 (Full Home/detail alignment), D-021 (Vazirmatn) and D-052 (Microsoft To Do-inspired subject/follow-up form hierarchy) are complementary binding authorities. A first Full-only form grouping slice landed: follow-up text/status sections in `d1f9765`; subject identity/description sections in `502ca2d`. Exact candidate SHA `502ca2d2a005ef0c6460227c00b2257db7a1e1ad`; CI `49676723391`, UI Evidence `49676723411`, Android Build `49676723378` were pending at the time of this update. No PASS claimed. Simple files untouched. Full UI redesign and owner acceptance remain partial; PR #339 remains OPEN/DRAFT/UNMERGED/HOLD.
+
+
+## وضعیت زنده — Checkpoint 100 / 2026-12-16
+
+کد/تست دقیق: `abbbe9eaf38a7e81db8348187ccac18ee2a7f6d8`. CI #49683285738، UI Evidence #49683285744 و Android Build #49683285764 همگی SUCCESS؛ Android هر شش Job موفق. UI Evidence شامل ۲۲ تست و ۲۵ تصویر است. Full/Simple APK و Candidateها، شناسه‌ها و برچسب‌های فارسی، نصب هم‌زمان و Smoke/Recovery در Emulator تأیید شدند.
+
+آخرین اصلاح محصولی این SHA، حذف پنل آبی تو‌در‌توی نوبت بعد دارو و حفظ همان اطلاعات در ردیف فشرده داخل کارت خلاصه است. D-054 شرط فاصله دقیق ۱px را لغو کرده است.
+
+ممیزی منبع فعلی در `docs/product/YADNEGAR_UI_AUDIT_2026-12-16.md` ثبت شده است. D-020/A-26 و D-052 هنوز PARTIAL هستند؛ وجود کارت و گروه فرم مشترک به معنی تکمیل یکپارچگی همه صفحه‌ها نیست. پذیرش گوشی واقعی، اعلان واقعی، Backup/Restore عملی، دسترس‌پذیری و تأیید مالک همچنان جداگانه لازم‌اند.
+
+PR #339 باز، Draft، ادغام‌نشده و HOLD باقی می‌ماند؛ هیچ Merge/Tag/Release انجام نشده است. اجرای تست‌های جدید باید پس از بررسی وضعیت زنده و بدون لغو اجراهای فعال انجام شود.
