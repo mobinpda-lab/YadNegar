@@ -2840,3 +2840,21 @@ UI Evidence برای SHA فعلی #49692579647 موفق است. CI #49692579382 
 ## Checkpoint 102 — Schema migration regression fixed
 
 CI identified two related compatibility test failures on intermediate SHA `520bdda`: schema v15 was no longer accepted after the v16 bump, and one test still asserted the old current version. Fixed atomically in `7f1eae45c08e5c8cf4bb9752f42707cc134fb77b` by restoring v15 read support and aligning assertions with v16. Latest fix-SHA CI #49693204670 and Android #49693204646 are pending. Older Android build #49692447618 remains in progress; debug builds and metadata verification succeeded, release candidates still building.
+
+
+## Checkpoint 103 — 2026-12-16 — exact-SHA validation completed
+
+- Validated application/source/test SHA: `7f1eae45c08e5c8cf4bb9752f42707cc134fb77b`. The current PR head is later because of documentation-only checkpoint commits; no application source changed after this validated SHA.
+- Exact-SHA workflows all reached terminal SUCCESS:
+  - CI #49693204670 — Full quality and Simple quality both SUCCESS.
+  - UI Evidence #49693204616 — SUCCESS.
+  - Android Build #49693204646 — SUCCESS across all six jobs: android-build, simple-apk, android-smoke-recovery, release-readiness, release-draft and release-approval.
+- Android exact-run evidence: Full and Simple APK builds and metadata checks passed; emulator side-by-side installation passed; startup/recovery passed; storage marker preserved; staging cleanup passed; Simple install/launch and data isolation passed. Smoke evidence and readiness artifacts were uploaded.
+- Emulator output contained graphics-driver warnings (ColorBuffer/texture binding) after the functional smoke assertions had passed. They did not fail the job; retain as environment warnings, not as an app defect. A Python Element truth-value deprecation warning also appeared in the job output; no failing assertion resulted.
+- Release readiness explicitly reports candidate verified, side-by-side install verified, Simple data isolation verified and smoke/recovery verified. Production signing remains BLOCKED: release-mode APKs are debug-key signed, not production-signed. Approval evidence says `approval_state=blocked-production-signing`, `mutation_performed=none`, and tag proposal only. No tag, GitHub Release or publication was created.
+- Earlier Android run #49692447618 on predecessor SHA `520bdda` also completed SUCCESS; it is historical and not used instead of the exact-SHA evidence above. No active run was manually cancelled.
+- Schema compatibility root cause remains corrected in `7f1eae4`: schema v15 remains readable after schema v16, and current-version tests assert v16. No tests were removed or weakened.
+- Issue #1457 is NOT complete yet. Remaining approved scope: priority selection in the Full create-subject dialog and QuickCapture application path (only for root subjects, not arbitrary child entries), shared reusable priority badge, display in subject detail, and focused create/edit/filter + Light/Dark widget tests. P3 remains the default; child follow-ups must not own priority. Avoid duplicating priority logic or storage.
+- Next execution: implement the remaining root-subject priority UI as one coherent Full-only slice, then validate its exact new SHA with CI, UI Evidence and Android Build. Do not modify Simple or change schema again unless a demonstrated migration need exists.
+- Separate acceptance gates remain open: physical-device notification/cancel/restart; hands-on encrypted backup/restore and data preservation; owner UX/accessibility acceptance; Issue #19 required-check governance; DEF-014 branch provenance; Issue #185 production signing.
+- PR #339 remains OPEN / DRAFT / UNMERGED / HOLD with `orchestrator:hold`. No merge, tag, release or publication.
