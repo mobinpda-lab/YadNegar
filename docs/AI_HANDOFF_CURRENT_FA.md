@@ -786,3 +786,19 @@ Implementation and acceptance: seven-way type persistence/default; conditional E
 - Keep planned `scheduledAt`, actual `actualTakenAt` and notification `reminderAt` distinct. Keep canonical Timeline store/repository/scheduler. Do not duplicate medication event model or modify Simple unintentionally.
 - Issue #1457 P1–P4 remains approved but not implemented/verified. Physical device, real notification/cancel/restart, practical encrypted backup/restore, owner UX/accessibility acceptance, Issue #19 and DEF-014 remain open.
 - PR #339 stays OPEN / DRAFT / UNMERGED / `orchestrator:hold`; no merge, tag or release.
+
+
+## ادامه از Checkpoint 101 — اولویت P1 تا P4
+
+- Branch: `canonical-development`; PR #339 only; do not create a parallel PR.
+- Current code SHA: `5ca452ae8ccefe4a4d9b54e4ea4bfdcc12e33d52`.
+- Domain enum `TrackedSubjectPriority` and `TimelineItem.rootSubjectPriority`: P1/P2/P3/P4, P3 default, root-only.
+- JSON schema v16: legacy snapshots default to P3 without rewriting until next normal write; explicit unknown enum values fail closed; follow-up priority is rejected; backup/restore retains priority.
+- Edit use case and Full subject edit form persist priority. Full home has priority filter and card badge. Shared theme extension contains Light/Dark semantic colors. Simple was not changed.
+- Added repository tests for schema migration through v16, P3 legacy default, backup/restore round-trip, and child ownership rejection.
+- Exact run state:
+  - `520bdda37eca9f21cd74f621343a2392455dc6ac`: UI #49692447357 SUCCESS; CI #49692447525 IN_PROGRESS; Android #49692447618 IN_PROGRESS.
+  - `5ca452ae8ccefe4a4d9b54e4ea4bfdcc12e33d52`: UI #49692579647 SUCCESS; CI #49692579382 PENDING; Android #49692579354 PENDING.
+- Preserve active runs; don't push code until the in-progress/pending validation set is terminal, because branch push concurrency can supersede queued attempts.
+- Remaining priority work: create dialog + QuickCapture parameter; detail display; shared reusable badge; widget tests for create/edit/filter and Light/Dark colors. Fix actual failures, do not weaken tests.
+- Do not claim #1457 complete yet. PR #339 stays OPEN/DRAFT/UNMERGED/HOLD. No merge/tag/release.
