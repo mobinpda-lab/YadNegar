@@ -918,3 +918,11 @@ Fix SHA validation pending: CI #49693204670; Android #49693204646. UI evidence #
 - Exact-SHA UI Evidence #1659 / `49786746525` SUCCESS; CI #2283 / `49786746142` IN_PROGRESS; Android Build #1848 / `49786746073` IN_PROGRESS. Preserve existing runs; no cancellation/rerun. Inspect final results before further source/test edits.
 - PR #339 stays OPEN/DRAFT/UNMERGED/HOLD. Do not close #1457 until RTL/narrow-width, backup/restore and device/owner acceptance are evidenced. Issue #560 physical device, #19 required-check enforcement, #185 production signing, and DEF-014 provenance remain open. No merge/tag/release.
 - This checkpoint/handoff update is documentation-only with `[skip ci]`.
+
+
+## Handoff — Checkpoint 113 / 2026-12-16
+
+- Continue monitoring exact test SHA `fe805e1fc53ab77a9c4f5c13073c02e09795ee32`.
+- UI Evidence #1659 / `49786746525` SUCCESS; CI #2283 / `49786746142` SUCCESS (Full + Simple quality).
+- Android Build #1848 / `49786746073` is still active: `android-build` and `simple-apk` passed; `android-smoke-recovery` job `153388370173` remains IN_PROGRESS. Preserve and poll this same job; do not cancel, rerun, or add source/test commits until it finishes.
+- The docs-only Checkpoint 113 update uses `[skip ci]`; no source/test change. PR #339 remains OPEN/DRAFT/UNMERGED/HOLD; no merge/tag/release. Physical-device/owner acceptance, signing #185, required checks #19, DEF-014 and UX acceptance remain open.
