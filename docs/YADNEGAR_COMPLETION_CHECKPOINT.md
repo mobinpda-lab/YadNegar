@@ -4082,3 +4082,20 @@ Still open:
 - Preserve these exact-SHA runs. Do not cancel, rerun, or create another source/test commit while CI Full Test or Android Build remains active. UI Evidence is complete and does not need duplication.
 - The same active runs are being monitored; no workflow was stopped or cancelled. This checkpoint is documentation-only and uses `[skip ci]`; it does not change the validated source/test SHA.
 - PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. No merge, tag, TEST/BETA publication, production release or public distribution. Production signing, required-check governance, physical-device notification/restart, hands-on backup/restore, owner UX/accessibility acceptance and DEF-014 provenance remain separate gates.
+
+
+
+## Checkpoint 116 — 2026-12-16 — medication picker CI regression isolated; portrait test viewport correction under exact-SHA validation
+
+- Completed the exact-SHA run set for source/test commit `a2c2520d77e7108c96b72a27974fd4fa6ad0f3f7`. UI Evidence succeeded; Android Build succeeded, including full APK, simple APK, recovery smoke, release-readiness, release-draft and release-approval evidence jobs. Full CI failed only in the widget test `medication confirmation passes the date and time selected in Persian pickers to the recorder`: 442 tests passed, 1 failed.
+- Root cause from the failing test log: this interaction opens the canonical follow-up editor in a modal bottom sheet, but the test inherited Flutter's default 800x600 landscape surface. The date field's computed tap point was outside the bottom sheet's hit-testable child area; `tester.tap` missed the field and the expected Jalali day key was consequently absent. The log explicitly reports the hit-test warning at test line 481 and missing `jalali-day-8` at line 484. This is a test viewport/interaction setup defect, not evidence that the picker returned a wrong date or that the medication recorder persisted incorrect data.
+- Corrected only the affected widget test: set a realistic 390x844 portrait phone viewport with devicePixelRatio 1 and register teardown resets. Existing date selection, manual time entry, recorder arguments, planned-dose timestamp and consumption-time assertions remain intact. No production code was changed for this test failure; no assertions were removed or weakened.
+- New exact source/test SHA: `fcbf2d77d9d7007a9a35cb378a641389ee63ab14`.
+- New exact-SHA workflow runs observed:
+  - CI #49812315620 — IN_PROGRESS.
+  - UI Evidence #49812315693 — IN_PROGRESS.
+  - Android Build #49812315794 — IN_PROGRESS.
+- Preserve all three current runs. Do not cancel or duplicate them; do not make another source/test commit until these exact-SHA runs finish and their logs are inspected. No previous result is transferred to this new SHA.
+- The preceding candidate's Android build and UI evidence remain successful historical evidence for SHA `a2c2520d77e7108c96b72a27974fd4fa6ad0f3f7`; its Full CI remains FAILED and must not be represented as green.
+- This checkpoint is documentation-only and uses `[skip ci]`, so it does not alter source/test SHA `fcbf2d77d9d7007a9a35cb378a641389ee63ab14`.
+- PR #339 remains OPEN / DRAFT / UNMERGED with `orchestrator:hold`. No merge, tag, release or public distribution. Device acceptance, backup/restore, owner UX/accessibility acceptance, production signing, required-check governance and DEF-014 provenance audit remain open.
