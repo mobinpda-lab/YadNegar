@@ -1,6 +1,6 @@
 # YadNegar — Canonical Release Pipeline
 
-> Latest execution checkpoint: [Checkpoint 122 — 2026-12-16](checkpoints/CHECKPOINT_122_2026-12-16.md). Candidate `fcbf2d77d9d7007a9a35cb378a641389ee63ab14` has exact-SHA CI/UI/Android terminal SUCCESS; 20 commits to live canonical HEAD `9f0fa9a7d90ea6787f527d832e3aec4e238a6a79` are documentation-only. Main CI push succeeded (#48962603658) but orchestrator requires workflow_dispatch; exact-main Android proof is missing. Private debug beta and public production release are separate gates. PR #339 remains held.
+> Latest execution checkpoint: [Checkpoint 122 — 2026-12-16](checkpoints/CHECKPOINT_122_2026-12-16.md). Candidate `fcbf2d77d9d7007a9a35cb378a641389ee63ab14` has exact-SHA CI/UI/Android terminal SUCCESS; 20 commits to the pre-final-checkpoint audited HEAD `9f0fa9a7d90ea6787f527d832e3aec4e238a6a79` were documentation-only; subsequent checkpoint reconciliation commits are documentation-only as well. Main CI push succeeded (#48962603658) but orchestrator requires workflow_dispatch; exact-main Android proof is missing. Private debug beta and public production release are separate gates. PR #339 remains held.
 Version: 1.0 | Date: 2026-12-06
 This is the only release pipeline. No alternate release branch or independent controller may bypass it.
 
