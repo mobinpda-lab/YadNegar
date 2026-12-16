@@ -4007,3 +4007,17 @@ Still open:
 - No workflow was cancelled, stopped, or rerun. CI and Android remain active/queued against the exact test SHA. The documentation update uses `[skip ci]` and does not change the application/test SHA; allow both existing runs to finish and inspect their logs before further source changes.
 - No tests were removed, skipped, or weakened. Do not claim CI or Android success until terminal results are observed. UI Evidence success alone is not full validation.
 - PR #339 remains OPEN / DRAFT / UNMERGED; no merge, tag, GitHub Release, or public publication. Preserve the existing release hold and separate production signing, governance, device, backup/restore and owner acceptance gates.
+
+
+## Checkpoint 111 — 2026-12-16 — exact-SHA validation completed successfully
+
+- Validated application/source/test SHA: `d41e8c83afd27025211103ded23ce662fca95747`. This is the test-only Light/Dark priority badge fixture correction described in Checkpoint 110; production source and assertions were not changed.
+- All three existing exact-SHA workflows have now reached terminal SUCCESS:
+  - UI Evidence #1658 / run `49752771095`: SUCCESS.
+  - CI #2282 / run `49752771019`: SUCCESS; both `simple-quality` and `quality` jobs completed SUCCESS.
+  - Android Build #1847 / run `49752771208`: SUCCESS; `android-build`, `simple-apk`, `android-smoke-recovery`, `release-readiness`, `release-draft`, and `release-approval` jobs all completed SUCCESS.
+- This supersedes Checkpoint 110's QUEUED / IN_PROGRESS snapshot. The workflows were allowed to finish naturally; none was cancelled, stopped, or rerun. The results are tied to the exact source/test SHA above, not to later documentation-only commits.
+- No tests were removed, skipped, or weakened. The fixture now explicitly supplies light and dark themes and selects the matching theme mode; no production behavior was altered in this correction.
+- PR #339 remains OPEN / DRAFT / UNMERGED on `canonical-development` to `main`; preserve `orchestrator:hold`. Automated validation is green but does not constitute production release approval.
+- Remaining acceptance/release gates remain open: Issue #185 production signing and signed-artifact verification; Issue #19 required-check governance enforcement; physical-device notification/cancel/restart acceptance; hands-on encrypted backup/restore and data-preservation; owner UX/accessibility acceptance; DEF-014 branch provenance audit; and explicit owner release authorization. A-36 / Issue #1457 remains PARTIAL until its outstanding semantic-independence, RTL/narrow-width, backup/restore edge-case, device and owner acceptance evidence is complete.
+- No merge, tag, GitHub Release, or public publication. No application source/test changes in this checkpoint. Documentation commits use `[skip ci]` and do not interrupt or duplicate validation.
