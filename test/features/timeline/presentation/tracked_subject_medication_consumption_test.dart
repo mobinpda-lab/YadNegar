@@ -382,6 +382,15 @@ void main() {
   testWidgets(
     'medication confirmation passes the date and time selected in Persian pickers to the recorder',
     (tester) async {
+      // This interaction opens the canonical editor in a modal bottom sheet.
+      // Use a realistic portrait phone viewport so the date/time controls are
+      // inside the sheet's hit-testable area rather than clipped by the
+      // default 800x600 landscape test surface.
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       final plannedAt = DateTime(2026, 9, 27, 8);
       final initialActualAt = DateTime(2026, 9, 27, 9, 17);
       final selectedActualAt = DateTime(2026, 9, 30, 10, 42);
