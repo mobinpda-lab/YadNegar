@@ -2905,3 +2905,13 @@ CI identified two related compatibility test failures on intermediate SHA `520bd
 - Next: obtain exact-SHA CI, UI Evidence and Android Build for `d8452c1`; inspect any remaining failure and fix the demonstrated cause only. Keep all tests and assertions. If the workflow trigger does not start automatically, use an authorized repository workflow-dispatch path rather than rewriting application files to force runs.
 - Release remains blocked by production signing and separate owner/device/governance gates: physical-device notification/cancel/restart; hands-on encrypted backup/restore and data preservation; owner UX/accessibility acceptance; Issue #19 required-check governance; DEF-014 branch provenance; Issue #185 production signing.
 - No merge, tag, GitHub Release or publication. Preserve `orchestrator:hold`.
+
+
+## Checkpoint 106 — 2026-12-16 — exact-SHA priority-test validation
+
+- Validated source/test SHA: `665e27b2c6359da1f364305f23b01e556f63339a` (test-only theme-settle correction; no production or Simple source changes).
+- Exact-SHA results: CI #2281 / `49735240952` SUCCESS (Full + Simple); UI Evidence #1657 / `49735240946` SUCCESS; Android Build #1846 / `49735240986` SUCCESS (both app candidates, emulator side-by-side install/recovery, readiness, draft and approval/rollback evidence).
+- The previous dark-theme priority badge test issue is now covered by a passing exact-SHA CI run. No test was removed or weakened.
+- Automated validation is green; this is not a production release. Issue #185 production signing, Issue #19 required-check governance, physical-device acceptance, hands-on encrypted backup/restore, owner UX/accessibility, DEF-014 provenance and owner release approval remain open.
+- PR #339 stays OPEN / DRAFT / UNMERGED with `orchestrator:hold`; no merge/tag/release/publication.
+- No active workflow was stopped. This update is documentation-only; use the exact source/test SHA above when citing these results.
