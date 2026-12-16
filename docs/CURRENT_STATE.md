@@ -2924,3 +2924,10 @@ CI identified two related compatibility test failures on intermediate SHA `520bd
 - A-36 records root-only P1–P4, P3 default/legacy fallback, schema v16 persistence/backup path, create/edit/QuickCapture, Home filter/badge/detail, Light/Dark semantic colors, Full-only scope; Simple untouched.
 - Issue #1457 stays open pending focused RTL/narrow-width, independence and backup/restore acceptance plus owner/device sign-off. No source or test changes in this checkpoint.
 - Matrix docs commit: `4fcbe754f537aad1993daea03233f7a43d792f7c`. PR #339 remains OPEN/DRAFT/UNMERGED/HOLD. Production signing, ruleset, device and owner acceptance gates remain open; no merge/release.
+
+
+## Current execution — Checkpoint 110 / 2026-12-16
+
+- Test-only fix SHA: `d41e8c83afd27025211103ded23ce662fca95747`; priority badge Light/Dark test now supplies explicit theme and themeMode. No production code or assertions changed.
+- UI Evidence #1658 (`49752771095`) SUCCESS. CI #2282 (`49752771019`) QUEUED. Android Build #1847 (`49752771208`) IN_PROGRESS at Full-app debug APK build. Exact-SHA validation is PENDING until CI and Android terminate.
+- Preserve active runs; do not cancel or duplicate them. No tests weakened. PR #339 OPEN / DRAFT / UNMERGED / `orchestrator:hold`; no merge or release.
