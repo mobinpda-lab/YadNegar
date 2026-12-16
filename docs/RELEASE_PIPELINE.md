@@ -1,6 +1,6 @@
 # YadNegar — Canonical Release Pipeline
 
-> Latest execution checkpoint: [Checkpoint 121 — 2026-12-16](checkpoints/CHECKPOINT_121_2026-12-16.md). Exact-SHA CI/UI/Android are terminal SUCCESS on `fcbf2d77d9d7007a9a35cb378a641389ee63ab14`; historical Checkpoint 119 queued wording is superseded. Production signing and exact-main CI/Android proof remain blocked/pending. PR #339 remains held.
+> Latest execution checkpoint: [Checkpoint 122 — 2026-12-16](checkpoints/CHECKPOINT_122_2026-12-16.md). Candidate `fcbf2d77d9d7007a9a35cb378a641389ee63ab14` has exact-SHA CI/UI/Android terminal SUCCESS; 15 commits to live canonical HEAD `f0097f78a034c35144887b6724438201e2eb71d3` are documentation-only. Main CI push succeeded (#48962603658) but orchestrator requires workflow_dispatch; exact-main Android proof is missing. Private debug beta and public production release are separate gates. PR #339 remains held.
 Version: 1.0 | Date: 2026-12-06
 This is the only release pipeline. No alternate release branch or independent controller may bypass it.
 
@@ -120,3 +120,12 @@ This is the only release pipeline. No alternate release branch or independent co
   - release-readiness #153483846244 QUEUED at this update; do not mark entire Android workflow terminal until it completes.
 - Artifacts: debug #17008120450; Full/Simple release candidates #17009150547; Simple candidate #17008535669; smoke result #17009352178; smoke evidence #17009566896. Checksums and exact sizes are recorded in Checkpoint 118.
 - Candidate artifacts are not production-signed by this evidence. Physical-device, production signing (#185), ruleset required checks (#19), encrypted backup/restore, owner UX/accessibility, personal beta and DEF-014 remain gates. PR #339 stays Draft/open/held; no tag/release/publication.
+
+
+## Live gate reconciliation — Checkpoint 122 — 2026-12-16
+
+- Exact candidate CI/UI/Android evidence remains valid for application code because the 15 commits to current canonical HEAD are docs-only.
+- Main CI push #48962603658 is green on exact main SHA, but the current orchestrator selector accepts workflow_dispatch only; exact-main Android Build is absent. An authorized dispatch is required.
+- PR #339 is one commit behind main, draft, open and held. Branch protection reports disabled.
+- Private personal beta: follow Issue #1448; debug APK is allowed, but physical-device, encrypted backup/restore, UX/accessibility and seven-day use acceptance remain required.
+- Public production release: production signing #185, post-main exact-SHA proofs, governance #19, DEF-014, rollback and owner authorization remain hard gates.
