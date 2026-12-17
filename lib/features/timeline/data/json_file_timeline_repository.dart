@@ -1213,17 +1213,6 @@ class JsonFileTimelineRepository
     );
   }
 
-  Map<String, Object?> _medicationConsumptionRecordToJson(
-    MedicationConsumptionRecord record,
-  ) => <String, Object?>{
-        'id': record.id,
-        'scheduledAt': record.scheduledAt?.toIso8601String(),
-        'actualTakenAt': record.actualTakenAt.toIso8601String(),
-        'medicationName': record.medicationName,
-        'medicationAmount': record.medicationAmount,
-        'medicationUnit': record.medicationUnit,
-      };
-
   YadNegarProject _projectFromJson(dynamic value) {
     if (value is! Map<String, dynamic>) throw const FormatException('Project must be a JSON object.');
     return YadNegarProject(
