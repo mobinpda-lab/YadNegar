@@ -61,7 +61,7 @@ void main() {
     final restored = await reopened.findById(reminder.id);
 
     expect(restored, isNotNull);
-    expect(restored!.scheduledAt, scheduled);
+    expect(restored!.scheduledAt, taken.add(const Duration(hours: 6)));
     expect(restored.actualTakenAt, taken);
     expect(restored.reminderAt, taken.add(const Duration(hours: 6)));
     expect(restored.medicationName, 'نمونه');
@@ -97,7 +97,7 @@ void main() {
 
     final restored = await target.findById(reminder.id);
     expect(restored, isNotNull);
-    expect(restored!.scheduledAt, scheduled);
+    expect(restored!.scheduledAt, taken.add(const Duration(hours: 8)));
     expect(restored.actualTakenAt, taken);
     expect(restored.reminderAt, taken.add(const Duration(hours: 8)));
     expect(restored.medicationName, 'نمونه');
@@ -137,4 +137,67 @@ void main() {
     expect(items.single.medicationConsumptionHistory.map((record) => record.actualTakenAt), <DateTime>[firstTaken, secondTaken]);
     expect(items.single.reminderAt, secondTaken.add(const Duration(hours: 6)));
   });
+  test('preserves fixed-first anchor through normal snapshot restore', () async {
+    final planned = DateTime.utc(2026, 12, 6, 8);
+    final firstTaken = DateTime.utc(2026, 12, 6, 8, 37);
+    final latestTaken = DateTime.utc(2026, 12, 6, 17);
+    final source = JsonFileTimelineRepository(file);
+    await source.upsert(
+      TimelineItem(
+        id: 'fixed-anchor-subject',
+        type: TimelineItemType.note,
+        text: 'موضوع دارو',
+        createdAt: planned,
+        subjectType: TrackedSubjectType.medicationReminder,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'نمونه',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        medicationInterval: const Duration(hours: 8),
+        medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+      ),
+    );
+    final active = TimelineItem(
+      id: 'fixed-anchor-medication',
+      parentId: 'fixed-anchor-subject',
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: planned,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+      medicationScheduleAnchorAt: firstTaken,
+      scheduledAt: DateTime.utc(2026, 12, 7, 0, 37),
+      actualTakenAt: latestTaken,
+      medicationConsumptionHistory: [
+        MedicationConsumptionRecord(
+          id: 'fixed-anchor-dose-1',
+          scheduledAt: planned,
+          actualTakenAt: firstTaken,
+          medicationName: 'نمونه',
+        ),
+        MedicationConsumptionRecord(
+          id: 'fixed-anchor-dose-2',
+          scheduledAt: DateTime.utc(2026, 12, 6, 16, 37),
+          actualTakenAt: latestTaken,
+          medicationName: 'نمونه',
+        ),
+      ],
+    );
+    await source.upsert(active);
+
+    final snapshot = await source.readValidatedSnapshotBytes();
+    final target = JsonFileTimelineRepository(
+      File('${directory.path}/fixed-anchor-restored/timeline.json'),
+    );
+    await target.restoreValidatedSnapshotBytes(snapshot);
+
+    final restored = await target.findById(active.id);
+    expect(restored, isNotNull);
+    expect(restored!.medicationScheduleAnchorAt, firstTaken);
+    expect(restored.medicationScheduleMode, MedicationScheduleMode.fixedFromFirstConsumption);
+    expect(restored.medicationNextDueAt, DateTime.utc(2026, 12, 7, 0, 37));
+  });
+
 }

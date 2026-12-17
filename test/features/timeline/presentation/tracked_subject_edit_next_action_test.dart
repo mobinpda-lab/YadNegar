@@ -30,11 +30,29 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-edit-next-action-clear')), findsOneWidget);
     expect(find.textContaining('۱۴۰۵'), findsWidgets);
 
-    await tester.tap(find.byKey(const Key('tracked-subject-edit-next-action-clear')));
-    await tester.pump();
-    expect(find.text('زمانی تعیین نشده است'), findsOneWidget);
+    final clearNextAction = find.byKey(
+      const Key('tracked-subject-edit-next-action-clear'),
+    );
+    await tester.scrollUntilVisible(
+      clearNextAction,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(clearNextAction);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(
+        find.byKey(const Key('tracked-subject-edit-next-action-value')),
+      ).data,
+      'زمانی تعیین نشده است',
+    );
 
-    await tester.tap(find.byKey(const Key('tracked-subject-edit-confirm')));
+    final save = find.byKey(const Key('tracked-subject-edit-confirm'));
+    await tester.drag(find.byKey(const Key('tracked-subject-edit-scroll')), const Offset(0, -500));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(save);
+    await tester.tap(save);
     await tester.pumpAndSettle();
 
     expect(repository.item.nextActionAt, isNull);

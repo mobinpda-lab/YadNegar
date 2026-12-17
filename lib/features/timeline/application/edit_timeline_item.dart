@@ -11,6 +11,8 @@ class EditTimelineItem {
     required String id,
     required String text,
     TimelineItemType? type,
+    TrackedSubjectType? subjectType,
+    TrackedSubjectPriority? priority,
     bool replaceDescription = false,
     String? description,
     bool replaceProjectId = false,
@@ -37,6 +39,9 @@ class EditTimelineItem {
     Duration? medicationInterval,
     DateTime? scheduledAt,
     DateTime? actualTakenAt,
+    MedicationScheduleMode? medicationScheduleMode,
+    DateTime? medicationScheduleAnchorAt,
+    List<int>? medicationDailyTimesMinutes,
   }) async {
     final normalizedId = id.trim();
     if (normalizedId.isEmpty) throw ArgumentError.value(id, 'id', 'Timeline item id cannot be empty.');
@@ -44,7 +49,20 @@ class EditTimelineItem {
     if (existing == null) throw StateError('Timeline item "$normalizedId" was not found.');
 
     final normalizedText = text.trim();
-    final targetText = existing.isFollowUp && normalizedText.isEmpty ? 'پیگیری' : normalizedText;
+    final defaultFollowUpText = switch (existing.reminderKind) {
+      TimelineReminderKind.general => 'یادآور',
+      TimelineReminderKind.medicationConsumption => 'مصرف کردم',
+      TimelineReminderKind.standard => switch (existing.type) {
+          TimelineItemType.note => 'یادداشت',
+          TimelineItemType.event => 'رویداد',
+          TimelineItemType.call => 'تماس',
+          TimelineItemType.idea => 'ایده',
+          TimelineItemType.activity => 'پیگیری',
+        },
+    };
+    final targetText = existing.isFollowUp && normalizedText.isEmpty
+        ? defaultFollowUpText
+        : normalizedText;
     if (targetText.isEmpty) throw ArgumentError.value(text, 'text', 'Timeline item text cannot be empty.');
 
     final normalizedDescription = description?.trim();
@@ -68,6 +86,12 @@ class EditTimelineItem {
     final targetNextActionAt = existing.isFollowUp ? null : replaceNextActionAt ? nextActionAt : existing.nextActionAt;
 
     final targetType = type ?? existing.type;
+    final targetSubjectType = existing.isTrackedSubject
+        ? subjectType ?? existing.rootSubjectType
+        : null;
+    final targetPriority = existing.isTrackedSubject
+        ? priority ?? existing.rootSubjectPriority ?? TrackedSubjectPriority.p3
+        : null;
     final changedToTypeWithoutOccurredAt = type != null && !_supportsOccurredAt(targetType) && !existing.isFollowUp;
     final targetReminderAt = replaceReminderAt ? reminderAt : existing.reminderAt;
     final targetFollowUpStatus = existing.isFollowUp && replaceFollowUpStatus
@@ -78,8 +102,11 @@ class EditTimelineItem {
         : replaceReminderRecurrence
             ? (reminderRecurrence ?? TimelineReminderRecurrence.none)
             : existing.reminderRecurrence;
-    final targetReminderKind =
-        replaceMedication ? (reminderKind ?? TimelineReminderKind.standard) : existing.reminderKind;
+    final targetReminderKind = targetSubjectType != null
+        ? targetSubjectType.defaultReminderKind
+        : replaceMedication
+            ? (reminderKind ?? TimelineReminderKind.standard)
+            : existing.reminderKind;
     final targetMedicationName =
         replaceMedication ? medicationName?.trim() : existing.medicationName;
     final targetMedicationAmount =
@@ -92,16 +119,38 @@ class EditTimelineItem {
         replaceMedication ? scheduledAt : existing.scheduledAt;
     final targetActualTakenAt =
         replaceMedication ? actualTakenAt : existing.actualTakenAt;
-    if (replaceMedication && targetReminderKind == TimelineReminderKind.medicationConsumption) {
-      if (targetMedicationName == null || targetMedicationName.isEmpty ||
-          targetMedicationAmount == null || !targetMedicationAmount.isFinite ||
-          targetMedicationAmount <= 0 ||
-          targetMedicationUnit == null || targetMedicationUnit.isEmpty ||
-          targetMedicationInterval == null ||
-          targetMedicationInterval <= Duration.zero ||
-          targetReminderAt == null) {
-        throw const FormatException('Medication reminder fields are incomplete.');
-      }
+    final targetMedicationScheduleMode = replaceMedication
+        ? medicationScheduleMode ?? existing.medicationScheduleMode
+        : existing.medicationScheduleMode;
+    final targetMedicationScheduleAnchorAt = !replaceMedication
+        ? existing.medicationScheduleAnchorAt
+        : targetMedicationScheduleMode ==
+                MedicationScheduleMode.fixedFromFirstConsumption
+            ? medicationScheduleAnchorAt ??
+                existing.medicationScheduleAnchorAt
+            : medicationScheduleAnchorAt;
+    final targetMedicationDailyTimes = replaceMedication
+        ? List<int>.unmodifiable(medicationDailyTimesMinutes ?? existing.medicationDailyTimesMinutes)
+        : existing.medicationDailyTimesMinutes;
+    final requiresMedicationSetup =
+        targetSubjectType == TrackedSubjectType.medicationReminder ||
+            (replaceMedication &&
+                targetReminderKind == TimelineReminderKind.medicationConsumption);
+    if (requiresMedicationSetup) {
+      // Validate every explicit medication edit, including child medication
+      // reminders. Legacy incomplete records remain editable when medication
+      // fields are not being replaced. Only a medication root requires a
+      // configured schedule; a child dose may be recorded without one.
+      _validateMedicationFields(
+        name: targetMedicationName,
+        amount: targetMedicationAmount,
+        unit: targetMedicationUnit,
+        interval: targetMedicationInterval,
+        scheduleMode: targetMedicationScheduleMode,
+        dailyTimes: targetMedicationDailyTimes,
+        requireSchedule:
+            targetSubjectType == TrackedSubjectType.medicationReminder,
+      );
     }
 
     final updated = TimelineItem(
@@ -110,6 +159,8 @@ class EditTimelineItem {
       type: targetType,
       text: targetText,
       description: targetDescription,
+      subjectType: targetSubjectType,
+      priority: targetPriority,
       projectId: targetProjectId,
       categoryId: targetCategoryId,
       tagIds: targetTagIds,
@@ -120,11 +171,16 @@ class EditTimelineItem {
       reminderRecurrence: targetReminderKind == TimelineReminderKind.medicationConsumption
           ? TimelineReminderRecurrence.none
           : targetReminderRecurrence,
-      reminderKind: targetReminderKind,
+      reminderKind: targetSubjectType == TrackedSubjectType.medicationReminder
+          ? TimelineReminderKind.medicationConsumption
+          : targetReminderKind,
       medicationName: targetMedicationName,
       medicationAmount: targetMedicationAmount,
       medicationUnit: targetMedicationUnit,
       medicationInterval: targetMedicationInterval,
+      medicationScheduleMode: targetMedicationScheduleMode,
+      medicationScheduleAnchorAt: targetMedicationScheduleAnchorAt,
+      medicationDailyTimesMinutes: targetMedicationDailyTimes,
       scheduledAt: targetScheduledAt,
       actualTakenAt: targetActualTakenAt,
       medicationConsumptionHistory: existing.medicationConsumptionHistory,
@@ -132,6 +188,41 @@ class EditTimelineItem {
     );
     await repository.upsert(updated);
     return updated;
+  }
+
+  void _validateMedicationFields({
+    required String? name,
+    required double? amount,
+    required String? unit,
+    required Duration? interval,
+    required MedicationScheduleMode? scheduleMode,
+    required List<int> dailyTimes,
+    required bool requireSchedule,
+  }) {
+    final mode = scheduleMode ??
+        (dailyTimes.isNotEmpty
+            ? MedicationScheduleMode.dailyTimes
+            : MedicationScheduleMode.fixedInterval);
+    final intervalMode = mode != MedicationScheduleMode.dailyTimes;
+    final invalidInterval = intervalMode &&
+        (requireSchedule
+            ? interval == null || interval <= Duration.zero
+            : interval != null && interval <= Duration.zero);
+    final invalidDailyTimes = mode == MedicationScheduleMode.dailyTimes &&
+        ((requireSchedule && dailyTimes.isEmpty) ||
+            dailyTimes.any((minute) => minute < 0 || minute >= 1440) ||
+            dailyTimes.toSet().length != dailyTimes.length);
+    if (name == null ||
+        name.isEmpty ||
+        amount == null ||
+        !amount.isFinite ||
+        amount <= 0 ||
+        unit == null ||
+        unit.isEmpty ||
+        invalidInterval ||
+        invalidDailyTimes) {
+      throw const FormatException('Medication fields are incomplete or invalid.');
+    }
   }
 
   bool _supportsOccurredAt(TimelineItemType type) => type == TimelineItemType.event || type == TimelineItemType.activity;

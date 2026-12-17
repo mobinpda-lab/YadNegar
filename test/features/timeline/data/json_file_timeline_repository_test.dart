@@ -1,9 +1,14 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
+import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
+import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
+import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
-import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 
 void main() {
   late Directory tempDirectory;
@@ -33,6 +38,187 @@ void main() {
     }
   });
 
+  test('first-dose insert is atomic and idempotent under concurrent confirmation', () async {
+    final now = DateTime.utc(2026, 12, 13, 8);
+    final root = TimelineItem(
+      id: 'med-root-atomic',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.medicationReminder,
+      text: 'داروی آزمایشی',
+      createdAt: now,
+      medicationName: 'داروی آزمایشی',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      reminderAt: now,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+    );
+    await repository.upsert(root);
+    final actual = now.add(const Duration(minutes: 5));
+    TimelineItem draft(String id) => TimelineItem(
+          id: id,
+          parentId: root.id,
+          type: TimelineItemType.activity,
+          text: 'مصرف کردم',
+          createdAt: now,
+          occurredAt: actual,
+          reminderAt: root.reminderAt,
+          reminderKind: TimelineReminderKind.medicationConsumption,
+          medicationName: root.medicationName,
+          medicationAmount: root.medicationAmount,
+          medicationUnit: root.medicationUnit,
+          medicationInterval: root.medicationInterval,
+          scheduledAt: null,
+        );
+    Future<TimelineItem> commit(String id) =>
+        repository.createAndRecordFirstMedicationConsumption(
+          item: draft(id),
+          actualTakenAt: actual,
+          finalize: RecordMedicationConsumption.updatedAfterConsumption,
+        );
+
+    final results = await Future.wait(<Future<TimelineItem>>[
+      commit('med-dose-a'),
+      commit('med-dose-b'),
+    ]);
+    expect(results[0].id, results[1].id);
+    expect(results.first.actualTakenAt, actual);
+    expect(results.first.scheduledAt, now.add(const Duration(hours: 8, minutes: 5)));
+    expect(results.first.medicationConsumptionHistory, hasLength(1));
+    expect(results.first.medicationConsumptionHistory.single.scheduledAt, isNull);
+    final children = (await repository.listNewestFirst())
+        .where((item) => item.parentId == root.id)
+        .toList();
+    expect(children, hasLength(1));
+  });
+
+  test('failed first-dose snapshot write leaves no partial medication child', () async {
+    final now = DateTime.utc(2026, 12, 13, 8);
+    final root = TimelineItem(
+      id: 'med-root-failure',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.medicationReminder,
+      text: 'داروی آزمایشی',
+      createdAt: now,
+      medicationName: 'داروی آزمایشی',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      reminderAt: now,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+    );
+    await repository.upsert(root);
+    final failingRepository = JsonFileTimelineRepository(
+      storageFile,
+      temporarySnapshotWriter: (file, contents) async {
+        throw FileSystemException('Injected snapshot write failure', file.path);
+      },
+    );
+    final actual = now.add(const Duration(minutes: 5));
+    final draft = TimelineItem(
+      id: 'med-dose-failure',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: now,
+      occurredAt: actual,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: root.medicationName,
+      medicationAmount: root.medicationAmount,
+      medicationUnit: root.medicationUnit,
+      medicationInterval: root.medicationInterval,
+    );
+
+    await expectLater(
+      failingRepository.createAndRecordFirstMedicationConsumption(
+        item: draft,
+        actualTakenAt: actual,
+        finalize: RecordMedicationConsumption.updatedAfterConsumption,
+      ),
+      throwsA(isA<FileSystemException>()),
+    );
+    final reopened = JsonFileTimelineRepository(storageFile);
+    expect(await reopened.findById(draft.id), isNull);
+    expect(
+      (await reopened.listNewestFirst()).where((item) => item.parentId == root.id),
+      isEmpty,
+    );
+  });
+
+  test('migrates every supported schema version through canonical v16 and survives reopen', () async {
+    for (var version = 1; version <= JsonFileTimelineRepository.schemaVersion; version++) {
+      final legacyFile = File('${tempDirectory.path}/schema-v$version.json');
+      final item = <String, Object?>{
+        'id': 'legacy-note-$version',
+        'type': 'note',
+        'text': 'یادداشت نسخه $version',
+        'createdAt': DateTime.utc(2026, 8, 26, 10).toIso8601String(),
+        'occurredAt': null,
+      };
+      if (version >= 2) item['reminderAt'] = null;
+      if (version >= 3) item['reminderRecurrence'] = 'none';
+      if (version >= 4) item['parentId'] = null;
+      if (version >= 5) item['description'] = null;
+      if (version >= 6) item['projectId'] = null;
+      if (version >= 7) item['nextActionAt'] = null;
+      if (version >= 8) {
+        item['categoryId'] = null;
+        item['tagIds'] = <String>[];
+      }
+      if (version >= 9) {
+        item['reminderKind'] = 'standard';
+        item['medicationName'] = null;
+        item['medicationAmount'] = null;
+        item['medicationUnit'] = null;
+        item['medicationIntervalMs'] = null;
+        item['scheduledAt'] = null;
+        item['actualTakenAt'] = null;
+      }
+      if (version >= 10) item['followUpStatus'] = 'open';
+      if (version >= 11) item['medicationConsumptionHistory'] = <Object>[];
+      if (version >= 13) item['subjectType'] = 'note';
+      if (version >= 14) {
+        item['medicationScheduleMode'] = null;
+        item['medicationDailyTimesMinutes'] = <int>[];
+      }
+      if (version >= 16) item['priority'] = 'p3';
+
+      final snapshot = <String, Object?>{
+        'schemaVersion': version,
+        'items': <Object?>[item],
+        if (version >= 6) 'projects': <Object>[],
+        if (version >= 8) 'categories': <Object>[],
+        if (version >= 8) 'tags': <Object>[],
+      };
+      await legacyFile.writeAsString(jsonEncode(snapshot), flush: true);
+
+      final legacyRepository = JsonFileTimelineRepository(legacyFile);
+      final migrated = await legacyRepository.findById('legacy-note-$version');
+      expect(migrated, isNotNull, reason: 'schema v$version must remain readable');
+      expect(migrated!.text, 'یادداشت نسخه $version');
+      expect(migrated.medicationConsumptionHistory, isEmpty);
+      expect(migrated.rootSubjectType, TrackedSubjectType.note);
+      expect(migrated.rootSubjectPriority, TrackedSubjectPriority.p3);
+
+      // The next successful write upgrades the snapshot to the current schema.
+      await legacyRepository.upsert(migrated);
+      final upgraded = jsonDecode(await legacyFile.readAsString()) as Map<String, dynamic>;
+      expect(
+        upgraded['schemaVersion'],
+        JsonFileTimelineRepository.schemaVersion,
+        reason: 'schema v$version must upgrade to the canonical schema',
+      );
+
+      final reopened = JsonFileTimelineRepository(legacyFile);
+      final reloaded = await reopened.findById('legacy-note-$version');
+      expect(reloaded, isNotNull, reason: 'upgraded schema v$version must survive reopen');
+      expect(reloaded!.text, 'یادداشت نسخه $version');
+      expect(reloaded.rootSubjectType, TrackedSubjectType.note);
+      expect(reloaded.rootSubjectPriority, TrackedSubjectPriority.p3);
+      expect(reloaded.medicationConsumptionHistory, isEmpty);
+    }
+  });
+
   test('persists an item and reloads it from disk', () async {
     final item = buildItem();
 
@@ -47,6 +233,78 @@ void main() {
     expect(stored.text, 'اولین یادداشت');
     expect(stored.createdAt, item.createdAt);
     expect(stored.occurredAt, isNull);
+    expect(stored.rootSubjectType, TrackedSubjectType.note);
+  });
+
+  test('round-trips root priority through storage and backup while children own no priority', () async {
+    final root = TimelineItem(
+      id: 'priority-root',
+      type: TimelineItemType.activity,
+      text: 'موضوع با اولویت فوری',
+      createdAt: DateTime.utc(2026, 12, 16, 8),
+      priority: TrackedSubjectPriority.p1,
+    );
+    await repository.upsert(root);
+    final child = TimelineItem(
+      id: 'priority-child',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری بدون اولویت مستقل',
+      createdAt: DateTime.utc(2026, 12, 16, 9),
+    );
+    await repository.upsert(child);
+
+    final reopened = JsonFileTimelineRepository(storageFile);
+    expect((await reopened.findById(root.id))!.rootSubjectPriority, TrackedSubjectPriority.p1);
+    expect((await reopened.findById(child.id))!.rootSubjectPriority, isNull);
+
+    final bytes = await reopened.readValidatedSnapshotBytes();
+    final restored = JsonFileTimelineRepository(
+      File('${tempDirectory.path}/priority-restored.json'),
+    );
+    await restored.restoreValidatedSnapshotBytes(bytes);
+    expect((await restored.findById(root.id))!.rootSubjectPriority, TrackedSubjectPriority.p1);
+    expect((await restored.findById(child.id))!.rootSubjectPriority, isNull);
+
+    final payload = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
+    final childJson = (payload['items'] as List<dynamic>)
+        .cast<Map<String, dynamic>>()
+        .singleWhere((item) => item['id'] == child.id);
+    childJson['priority'] = 'p2';
+    await expectLater(
+      JsonFileTimelineRepository(
+        File('${tempDirectory.path}/invalid-priority.json'),
+      ).restoreValidatedSnapshotBytes(utf8.encode(jsonEncode(payload))),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
+  test('round-trips daily medication schedule through JSON storage and backup restore', () async {
+    final root = TimelineItem(
+      id: 'medication-root', type: TimelineItemType.activity, text: 'دارو',
+      createdAt: DateTime.utc(2026, 12, 11, 8),
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه', medicationAmount: 1, medicationUnit: 'قاشق چای‌خوری',
+      medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+      medicationDailyTimesMinutes: const [480, 840, 1320],
+      actualTakenAt: DateTime.utc(2026, 12, 11, 8),
+    );
+    await repository.upsert(root);
+    final reopened = await JsonFileTimelineRepository(storageFile).findById(root.id);
+    expect(reopened!.rootSubjectType, TrackedSubjectType.medicationReminder);
+    expect(reopened.medicationScheduleMode, MedicationScheduleMode.dailyTimes);
+    expect(reopened.medicationDailyTimesMinutes, [480, 840, 1320]);
+    expect(reopened.medicationUnit, 'قاشق چای‌خوری');
+
+    final bytes = await repository.readValidatedSnapshotBytes();
+    final restoredFile = File('${tempDirectory.path}/restored.json');
+    final restoredRepository = JsonFileTimelineRepository(restoredFile);
+    await restoredRepository.restoreValidatedSnapshotBytes(bytes);
+    final restored = await restoredRepository.findById(root.id);
+    expect(restored!.medicationDailyTimesMinutes, [480, 840, 1320]);
+    expect(restored.medicationUnit, 'قاشق چای‌خوری');
+    expect(restored.actualTakenAt, root.actualTakenAt);
   });
 
   test('successful writes leave no staging files behind', () async {
@@ -80,7 +338,8 @@ void main() {
     expect(await reloadedRepository.findById('note-1'), isNull);
   });
 
-  test('refuses to delete a tracked subject while follow-ups depend on it', () async {
+  test('deletes a subject and every linked follow-up in one atomic write', () async {
+    final actualTakenAt = DateTime.utc(2026, 8, 26, 12);
     await repository.upsert(
       TimelineItem(
         id: 'subject-1',
@@ -98,14 +357,47 @@ void main() {
         createdAt: DateTime.utc(2026, 8, 26, 11),
       ),
     );
-
-    await expectLater(
-      repository.deleteById('subject-1'),
-      throwsA(isA<TimelineItemHasFollowUpsException>()),
+    await repository.upsert(
+      TimelineItem(
+        id: 'medication-entry-1',
+        parentId: 'subject-1',
+        type: TimelineItemType.activity,
+        text: 'مصرف کردم',
+        createdAt: actualTakenAt,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'داروی آزمایشی',
+        scheduledAt: DateTime.utc(2026, 8, 26, 11, 30),
+        actualTakenAt: actualTakenAt,
+        medicationConsumptionHistory: <MedicationConsumptionRecord>[
+          MedicationConsumptionRecord(
+            id: 'dose-history-1',
+            scheduledAt: DateTime.utc(2026, 8, 26, 11, 30),
+            actualTakenAt: actualTakenAt,
+            medicationName: 'داروی آزمایشی',
+            medicationAmount: 1,
+            medicationUnit: 'قرص',
+          ),
+        ],
+      ),
+    );
+    await repository.upsert(
+      TimelineItem(
+        id: 'unrelated-subject',
+        type: TimelineItemType.note,
+        text: 'باقی بماند',
+        createdAt: DateTime.utc(2026, 8, 26, 13),
+      ),
     );
 
-    final reloaded = await JsonFileTimelineRepository(storageFile).listNewestFirst();
-    expect(reloaded.map((item) => item.id).toSet(), <String>{'subject-1', 'follow-up-1'});
+    final deleted = await repository.deleteById('subject-1');
+
+    expect(deleted, isTrue);
+    final reopened = JsonFileTimelineRepository(storageFile);
+    expect(await reopened.findById('subject-1'), isNull);
+    expect(await reopened.findById('follow-up-1'), isNull);
+    expect(await reopened.findById('medication-entry-1'), isNull);
+    expect((await reopened.listNewestFirst()).map((item) => item.id),
+        <String>['unrelated-subject']);
     expect(await temporaryFile.exists(), isFalse);
     expect(await backupFile.exists(), isFalse);
   });
@@ -177,6 +469,56 @@ void main() {
     expect(recovered.single.text, 'نسخه مرحله‌ای سالم');
     expect(await storageFile.exists(), isTrue);
     expect(await temporaryFile.exists(), isFalse);
+  });
+
+  test('recovers a valid backup when primary has dangling follow-up reference', () async {
+    await repository.upsert(buildItem(text: 'نسخه پشتیبان سالم'));
+    final validSnapshot = await storageFile.readAsString();
+
+    await storageFile.writeAsString(
+      jsonEncode(<String, Object?>{
+        'schemaVersion': JsonFileTimelineRepository.schemaVersion,
+        'projects': <Object?>[],
+        'categories': <Object?>[],
+        'tags': <Object?>[],
+        'items': <Object?>[
+          <String, Object?>{
+            'id': 'orphan-follow-up',
+            'type': 'activity',
+            'text': 'پیگیری بدون والد',
+            'description': null,
+            'projectId': null,
+            'categoryId': null,
+            'tagIds': <String>[],
+            'nextActionAt': null,
+            'createdAt': '2026-08-26T11:00:00.000Z',
+            'parentId': 'missing-subject',
+            'occurredAt': null,
+            'reminderAt': null,
+            'reminderRecurrence': 'none',
+            'reminderKind': 'standard',
+            'medicationName': null,
+            'medicationAmount': null,
+            'medicationUnit': null,
+            'medicationIntervalMs': null,
+            'scheduledAt': null,
+            'actualTakenAt': null,
+            'medicationConsumptionHistory': <Object?>[],
+            'followUpStatus': 'open',
+          },
+        ],
+      }),
+      flush: true,
+    );
+    await backupFile.writeAsString(validSnapshot, flush: true);
+
+    final recovered = await JsonFileTimelineRepository(storageFile).listNewestFirst();
+
+    expect(recovered, hasLength(1));
+    expect(recovered.single.id, 'note-1');
+    expect(recovered.single.text, 'نسخه پشتیبان سالم');
+    expect(await storageFile.exists(), isTrue);
+    expect(await backupFile.exists(), isFalse);
   });
 
   test('does not promote a corrupt backup when no valid staged snapshot exists', () async {
@@ -269,6 +611,304 @@ void main() {
     );
   });
 
+  test('rejects a follow-up whose parent subject does not exist', () async {
+    await expectLater(
+      repository.upsert(
+        TimelineItem(
+          id: 'orphan-follow-up',
+          parentId: 'missing-subject',
+          type: TimelineItemType.activity,
+          text: 'پیگیری بدون موضوع',
+          createdAt: DateTime.utc(2026, 8, 26, 11),
+        ),
+      ),
+      throwsA(isA<MissingFollowUpParentReferenceException>()),
+    );
+
+    expect(await storageFile.exists(), isFalse);
+  });
+
+  test('prevents a tracked subject with follow-ups from becoming a follow-up', () async {
+    await repository.upsert(
+      TimelineItem(
+        id: 'subject-1',
+        type: TimelineItemType.note,
+        text: 'موضوع والد',
+        createdAt: DateTime.utc(2026, 8, 26, 10),
+      ),
+    );
+    await repository.upsert(
+      TimelineItem(
+        id: 'follow-up-1',
+        parentId: 'subject-1',
+        type: TimelineItemType.activity,
+        text: 'پیگیری وابسته',
+        createdAt: DateTime.utc(2026, 8, 26, 11),
+      ),
+    );
+
+    await expectLater(
+      repository.upsert(
+        TimelineItem(
+          id: 'subject-1',
+          parentId: 'other-subject',
+          type: TimelineItemType.activity,
+          text: 'تبدیل نامعتبر',
+          createdAt: DateTime.utc(2026, 8, 26, 10),
+        ),
+      ),
+      throwsA(isA<TrackedSubjectCannotBecomeFollowUpException>()),
+    );
+
+    final items = await repository.listNewestFirst();
+    expect(items.map((item) => item.id).toSet(), <String>{'subject-1', 'follow-up-1'});
+    expect((await repository.findById('follow-up-1'))?.parentId, 'subject-1');
+  });
+
+  test('rejects nested follow-ups instead of creating an invalid parent chain', () async {
+    await repository.upsert(
+      TimelineItem(
+        id: 'subject-1',
+        type: TimelineItemType.note,
+        text: 'موضوع',
+        createdAt: DateTime.utc(2026, 8, 26, 10),
+      ),
+    );
+    await repository.upsert(
+      TimelineItem(
+        id: 'follow-up-1',
+        parentId: 'subject-1',
+        type: TimelineItemType.activity,
+        text: 'پیگیری',
+        createdAt: DateTime.utc(2026, 8, 26, 11),
+      ),
+    );
+
+    await expectLater(
+      repository.upsert(
+        TimelineItem(
+          id: 'nested-follow-up',
+          parentId: 'follow-up-1',
+          type: TimelineItemType.activity,
+          text: 'پیگیری تو در تو',
+          createdAt: DateTime.utc(2026, 8, 26, 12),
+        ),
+      ),
+      throwsA(isA<MissingFollowUpParentReferenceException>()),
+    );
+
+    final items = await repository.listNewestFirst();
+    expect(items.map((item) => item.id).toSet(), <String>{'subject-1', 'follow-up-1'});
+  });
+
+  test('rejects missing project, category and tag references on new root writes', () async {
+    await expectLater(
+      repository.upsert(
+        TimelineItem(
+          id: 'missing-project',
+          type: TimelineItemType.note,
+          text: 'پروژه ناموجود',
+          projectId: 'project-x',
+          createdAt: DateTime.utc(2026, 8, 26, 10),
+        ),
+      ),
+      throwsA(isA<MissingProjectReferenceException>()),
+    );
+    await expectLater(
+      repository.upsert(
+        TimelineItem(
+          id: 'missing-category',
+          type: TimelineItemType.note,
+          text: 'دسته ناموجود',
+          categoryId: 'category-x',
+          createdAt: DateTime.utc(2026, 8, 26, 10),
+        ),
+      ),
+      throwsA(isA<MissingCategoryReferenceException>()),
+    );
+    await expectLater(
+      repository.upsert(
+        TimelineItem(
+          id: 'missing-tag',
+          type: TimelineItemType.note,
+          text: 'برچسب ناموجود',
+          tagIds: const <String>['tag-x'],
+          createdAt: DateTime.utc(2026, 8, 26, 10),
+        ),
+      ),
+      throwsA(isA<MissingTagReferenceException>()),
+    );
+
+    expect(await storageFile.exists(), isFalse);
+  });
+
+  test('rejects follow-up-only fields on a follow-up before persistence', () async {
+    await repository.upsert(
+      TimelineItem(
+        id: 'subject-1',
+        type: TimelineItemType.note,
+        text: 'موضوع',
+        createdAt: DateTime.utc(2026, 8, 26, 10),
+      ),
+    );
+
+    await expectLater(
+      repository.upsert(
+        TimelineItem(
+          id: 'follow-up-invalid',
+          parentId: 'subject-1',
+          projectId: 'project-x',
+          type: TimelineItemType.activity,
+          text: 'پیگیری نامعتبر',
+          createdAt: DateTime.utc(2026, 8, 26, 11),
+        ),
+      ),
+      throwsFormatException,
+    );
+
+    expect(await repository.findById('follow-up-invalid'), isNull);
+  });
+
+  test('rejects duplicate medication history ids before persistence', () async {
+    final consumedAt = DateTime.utc(2026, 8, 26, 11);
+    final record = MedicationConsumptionRecord(
+      id: 'dose-1',
+      actualTakenAt: consumedAt,
+      medicationName: 'دارو',
+    );
+
+    await expectLater(
+      repository.upsert(
+        TimelineItem(
+          id: 'medication-1',
+          type: TimelineItemType.activity,
+          text: 'یادآور مصرف',
+          createdAt: DateTime.utc(2026, 8, 26, 10),
+          medicationConsumptionHistory: <MedicationConsumptionRecord>[
+            record,
+            record,
+          ],
+          actualTakenAt: consumedAt,
+        ),
+      ),
+      throwsFormatException,
+    );
+
+    expect(await repository.findById('medication-1'), isNull);
+  });
+
+  test('accepts root references only when their canonical entities exist', () async {
+    await repository.upsertProject(
+      const YadNegarProject(id: 'project-1', title: 'پروژه', colorValue: 1),
+    );
+    await repository.upsertCategory(
+      const YadNegarCategory(id: 'category-1', title: 'دسته', colorValue: 2),
+    );
+    await repository.upsertTag(
+      const YadNegarTag(id: 'tag-1', title: 'برچسب', colorValue: 3),
+    );
+    await repository.upsert(
+      TimelineItem(
+        id: 'subject-1',
+        type: TimelineItemType.note,
+        text: 'موضوع معتبر',
+        projectId: 'project-1',
+        categoryId: 'category-1',
+        tagIds: const <String>['tag-1'],
+        createdAt: DateTime.utc(2026, 8, 26, 10),
+      ),
+    );
+
+    final stored = await repository.findById('subject-1');
+    expect(stored?.projectId, 'project-1');
+    expect(stored?.categoryId, 'category-1');
+    expect(stored?.tagIds, <String>['tag-1']);
+  });
+
+  test('rejects a backup with dangling relationships without replacing current data', () async {
+    await repository.upsert(buildItem(text: 'داده فعلی'));
+    final invalidBackup = <String, Object?>{
+      'schemaVersion': JsonFileTimelineRepository.schemaVersion,
+      'projects': <Object?>[],
+      'categories': <Object?>[],
+      'tags': <Object?>[],
+      'items': <Object?>[
+        <String, Object?>{
+          'id': 'orphan-follow-up',
+          'type': 'activity',
+          'text': 'پیگیری یتیم',
+          'description': null,
+          'projectId': null,
+          'categoryId': null,
+          'tagIds': <String>[],
+          'nextActionAt': null,
+          'createdAt': '2026-08-26T11:00:00.000Z',
+          'parentId': 'missing-subject',
+          'occurredAt': null,
+          'reminderAt': null,
+          'reminderRecurrence': 'none',
+          'reminderKind': 'standard',
+          'medicationName': null,
+          'medicationAmount': null,
+          'medicationUnit': null,
+          'medicationIntervalMs': null,
+          'scheduledAt': null,
+          'actualTakenAt': null,
+          'medicationConsumptionHistory': <Object?>[],
+          'medicationScheduleMode': null,
+          'medicationDailyTimesMinutes': <int>[],
+          'followUpStatus': 'open',
+        },
+      ],
+    };
+
+    await expectLater(
+      repository.restoreValidatedSnapshotBytes(
+        utf8.encode(jsonEncode(invalidBackup)),
+      ),
+      throwsA(isA<MissingFollowUpParentReferenceException>()),
+    );
+
+    final current = await repository.findById('note-1');
+    expect(current?.text, 'داده فعلی');
+  });
+
+  test('preserves unsupported newer primary and older backup without downgrade', () async {
+    await repository.upsert(buildItem(text: 'نسخه پشتیبان قدیمی'));
+    final olderBackupBytes = await storageFile.readAsBytes();
+    await storageFile.copy(backupFile.path);
+
+    const newerPrimary = '{"schemaVersion":99,"items":[{"id":"newer-data"}]}';
+    await storageFile.writeAsString(newerPrimary, flush: true);
+
+    await expectLater(
+      repository.listNewestFirst(),
+      throwsA(isA<UnsupportedTimelineStorageSchemaException>()),
+    );
+
+    expect(await storageFile.readAsString(), newerPrimary);
+    expect(await backupFile.readAsBytes(), olderBackupBytes);
+  });
+
+  test('preserves unsupported newer staged snapshot and older backup without downgrade', () async {
+    await repository.upsert(buildItem(text: 'نسخه پشتیبان قدیمی'));
+    final olderBackupBytes = await storageFile.readAsBytes();
+    await storageFile.copy(backupFile.path);
+    await storageFile.delete();
+
+    const newerStaged = '{"schemaVersion":99,"items":[{"id":"newer-staged-data"}]}';
+    await temporaryFile.writeAsString(newerStaged, flush: true);
+
+    await expectLater(
+      repository.listNewestFirst(),
+      throwsA(isA<UnsupportedTimelineStorageSchemaException>()),
+    );
+
+    expect(await storageFile.exists(), isFalse);
+    expect(await temporaryFile.readAsString(), newerStaged);
+    expect(await backupFile.readAsBytes(), olderBackupBytes);
+  });
+
   test('fails fast for an unsupported storage schema version', () async {
     await storageFile.writeAsString(
       '{"schemaVersion":99,"items":[]}',
@@ -280,4 +920,189 @@ void main() {
       throwsA(isA<FormatException>()),
     );
   });
+  test('serializes concurrent writes across repository instances without lost updates', () async {
+    final secondRepository = JsonFileTimelineRepository(storageFile);
+    final writes = List<Future<void>>.generate(40, (index) {
+      final target = index.isEven ? repository : secondRepository;
+      return target.upsert(
+        TimelineItem(
+          id: 'concurrent-$index',
+          type: TimelineItemType.note,
+          text: 'ثبت هم‌زمان $index',
+          createdAt: DateTime.utc(2026, 8, 26).add(Duration(minutes: index)),
+        ),
+      );
+    });
+
+    await Future.wait(writes);
+
+    final reloaded = await JsonFileTimelineRepository(storageFile).listNewestFirst();
+    expect(reloaded, hasLength(40));
+    expect(reloaded.map((item) => item.id).toSet(), hasLength(40));
+  });
+
+
+  test('atomic update preserves stable identity and returns null for missing items', () async {
+    await repository.upsert(buildItem());
+    final updated = await repository.updateById(
+      'note-1',
+      (current) => TimelineItem(
+        id: current.id,
+        type: current.type,
+        text: 'به‌روزرسانی اتمی',
+        createdAt: current.createdAt,
+        occurredAt: current.occurredAt,
+      ),
+    );
+
+    expect(updated?.id, 'note-1');
+    expect(updated?.text, 'به‌روزرسانی اتمی');
+    expect((await repository.findById('note-1'))?.text, 'به‌روزرسانی اتمی');
+    expect(
+      await repository.updateById('missing-item', (current) => current),
+      isNull,
+    );
+
+    await expectLater(
+      repository.updateById(
+        'note-1',
+        (current) => TimelineItem(
+          id: 'different-id',
+          type: current.type,
+          text: current.text,
+          createdAt: current.createdAt,
+        ),
+      ),
+      throwsFormatException,
+    );
+    expect((await repository.findById('note-1'))?.id, 'note-1');
+  });
+
+
+
+  test('persists all seven subject entry types across repository reconstruction', () async {
+    final now = DateTime.utc(2026, 12, 9, 8, 30);
+    final subject = TimelineItem(
+      id: 'subject-all-entry-types',
+      type: TimelineItemType.activity,
+      text: 'موضوع اصلی',
+      createdAt: now,
+    );
+    await repository.upsert(subject);
+
+    var nextId = 0;
+    final add = AddTimelineFollowUp(
+      repository: repository,
+      clock: () => now,
+      idGenerator: () => 'semantic-entry-${nextId++}',
+    );
+
+    final note = await add.add(
+      subject: subject,
+      type: TimelineItemType.note,
+      text: 'یادداشت مستقل',
+      occurredAt: now,
+    );
+    final followUp = await add.add(
+      subject: subject,
+      type: TimelineItemType.activity,
+      text: 'پیگیری مستقل',
+      occurredAt: now.add(const Duration(minutes: 1)),
+    );
+    final reminder = await add.add(
+      subject: subject,
+      type: TimelineItemType.activity,
+      text: 'یادآور مستقل',
+      occurredAt: now.add(const Duration(minutes: 2)),
+      reminderAt: now.add(const Duration(hours: 2)),
+      reminderKind: TimelineReminderKind.general,
+    );
+    final medication = await add.add(
+      subject: subject,
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      occurredAt: now.add(const Duration(minutes: 3)),
+      reminderAt: now.add(const Duration(hours: 8)),
+      scheduledAt: now.add(const Duration(hours: 7)),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+    final call = await add.add(
+      subject: subject,
+      type: TimelineItemType.call,
+      text: 'تماس ثبت‌شده',
+      occurredAt: now.add(const Duration(minutes: 4)),
+    );
+    final event = await add.add(
+      subject: subject,
+      type: TimelineItemType.event,
+      text: 'جلسه ثبت‌شده',
+      occurredAt: now.add(const Duration(minutes: 5)),
+    );
+    final idea = await add.add(
+      subject: subject,
+      type: TimelineItemType.idea,
+      text: 'ایده ثبت‌شده',
+      occurredAt: now.add(const Duration(minutes: 6)),
+    );
+
+    final reopened = JsonFileTimelineRepository(storageFile);
+    final expected = <TimelineItem>[
+      note,
+      followUp,
+      reminder,
+      medication,
+      call,
+      event,
+      idea,
+    ];
+    for (final created in expected) {
+      final persisted = await reopened.findById(created.id);
+      expect(persisted, isNotNull, reason: 'Missing ${created.text} after reopen');
+      expect(persisted!.parentId, subject.id);
+      expect(persisted.type, created.type);
+      expect(persisted.reminderKind, created.reminderKind);
+      expect(persisted.occurredAt, created.occurredAt);
+      expect(persisted.reminderAt, created.reminderAt);
+    }
+    expect((await reopened.findById(medication.id))!.scheduledAt, now.add(const Duration(hours: 7)));
+    expect(
+      (await reopened.findById(medication.id))!.medicationName,
+      'داروی نمونه',
+    );
+
+    final edit = EditTimelineItem(repository: reopened);
+    final editedCall = await edit.update(
+      id: call.id,
+      text: 'تماس ویرایش‌شده',
+    );
+    expect(editedCall.type, TimelineItemType.call);
+    expect(editedCall.parentId, subject.id);
+
+    final clearedReminder = await edit.update(
+      id: reminder.id,
+      text: reminder.text,
+      replaceReminderAt: true,
+      reminderAt: null,
+    );
+    expect(clearedReminder.reminderAt, isNull);
+    expect(clearedReminder.occurredAt, reminder.occurredAt);
+    expect(clearedReminder.reminderKind, TimelineReminderKind.general);
+
+    final afterEdit = JsonFileTimelineRepository(storageFile);
+    expect((await afterEdit.findById(call.id))!.text, 'تماس ویرایش‌شده');
+    expect((await afterEdit.findById(call.id))!.type, TimelineItemType.call);
+    expect((await afterEdit.findById(reminder.id))!.reminderAt, isNull);
+    expect((await afterEdit.findById(reminder.id))!.occurredAt, reminder.occurredAt);
+
+    expect(await afterEdit.deleteById(idea.id), isTrue);
+    final afterDelete = JsonFileTimelineRepository(storageFile);
+    expect(await afterDelete.findById(idea.id), isNull);
+    expect((await afterDelete.findById(subject.id))!.text, subject.text);
+  });
+
+
 }

@@ -72,7 +72,7 @@ Widget _buildHome(_MemoryTimelineRepository repository) {
 }
 
 void main() {
-  testWidgets('Timeline type filter exposes shared icons and labels',
+  testWidgets('Timeline tab omits the type filter and keeps date filtering',
       (tester) async {
     final searchController = TextEditingController();
     addTearDown(searchController.dispose);
@@ -85,15 +85,15 @@ void main() {
             searchController: searchController,
             onSearchChanged: (_) {},
             onTypeFilterChanged: (_) {},
+            onDateRangeTap: () {},
           ),
         ),
       ),
     );
 
-    await tester.tap(find.byKey(const Key('timeline-type-filter')));
     await tester.pumpAndSettle();
-
-    _expectOpenTypeOptions();
+    expect(find.byKey(const Key('timeline-type-filter')), findsNothing);
+    expect(find.byKey(const Key('timeline-date-filter')), findsOneWidget);
   });
 
   testWidgets('Quick Capture type selector reuses shared type options',
@@ -125,7 +125,7 @@ void main() {
     await tester.pumpWidget(_buildHome(repository));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('مورد قابل ویرایش'));
+    await tester.tap(find.byKey(const Key('timeline-time-edit-item')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('timeline-edit-type')));
     await tester.pumpAndSettle();

@@ -12,10 +12,36 @@ permissions:
   contents: read
 
 concurrency:
-  group: yadnegar-ci-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: true
+  group: yadnegar-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
 
 jobs:
+  simple-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # Pin to a concrete release tag; the floating v2 ref failed runner resolution.
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2.23.0
+        with:
+          flutter-version: '3.35.0'
+          channel: stable
+          cache: true
+
+      - name: Resolve dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Analyze Simple app and tests
+        run: flutter analyze lib/simple lib/simple_main.dart test/simple
+
+      - name: Test Simple app
+        run: flutter test test/simple
+
   quality:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -35,8 +61,9 @@ jobs:
             exit 1
           fi
 
+      # Pin to a concrete release tag; the floating v2 ref failed runner resolution.
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@v2.23.0
         with:
           flutter-version: '3.35.0'
           channel: stable

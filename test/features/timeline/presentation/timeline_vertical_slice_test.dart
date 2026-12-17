@@ -2,7 +2,11 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
+import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline.dart';
+import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
+import 'package:yadnegar/features/timeline/application/load_tracked_subjects.dart';
 import 'package:yadnegar/features/timeline/application/quick_capture.dart';
 import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
@@ -69,6 +73,12 @@ void main() {
       find.byKey(const Key('timeline-empty-state')),
     );
 
+    expect(
+      Theme.of(tester.element(find.byKey(const Key('quick-capture-action'))))
+          .shadowColor,
+      Colors.transparent,
+    );
+
     await tester.tap(find.byKey(const Key('quick-capture-action')));
     await _pumpUntilVisible(
       tester,
@@ -91,7 +101,6 @@ void main() {
 
     expect(find.byKey(const Key('timeline-item-capture-1')), findsOneWidget);
     expect(find.text('خرید شیر'), findsOneWidget);
-    expect(find.text('یادداشت'), findsOneWidget);
     expect(storageFile.existsSync(), isTrue);
 
     final persisted = await tester.runAsync(
@@ -110,6 +119,99 @@ void main() {
     expect(reloadedItems!, hasLength(1));
     expect(reloadedItems.single.id, 'capture-1');
     expect(reloadedItems.single.text, 'خرید شیر');
+  });
+
+  testWidgets('global Timeline shows follow-up owner and opens subject history', (tester) async {
+    debugPrint('[GLOBAL-TIMELINE-DIAG] stage 1: begin and seed root');
+    final subject = TimelineItem(
+      id: 'subject-1',
+      type: TimelineItemType.activity,
+      text: 'سرویس خودرو',
+      createdAt: DateTime(2026, 8, 27, 8),
+    );
+    final addFollowUp = AddTimelineFollowUp(
+      repository: repository,
+      clock: () => DateTime(2026, 8, 28, 9),
+      idGenerator: () => 'follow-up-1',
+    );
+    late final TimelineItem followUp;
+    // File-backed repository operations must run outside testWidgets' fake
+    // async clock; otherwise real dart:io futures never complete and the test
+    // times out before it reaches the Timeline UI.
+    await tester.runAsync(() async {
+      await repository.upsert(subject);
+      followUp = await addFollowUp.add(
+        subject: subject,
+        text: 'بررسی روغن انجام شد',
+        occurredAt: DateTime(2026, 8, 28, 9),
+      );
+    });
+
+    debugPrint('[GLOBAL-TIMELINE-DIAG] stage 2: root and follow-up persisted');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TimelineHome(
+            quickCapture: QuickCapture(
+              repository: repository,
+              clock: () => DateTime(2026, 8, 28, 9),
+              idGenerator: () => 'unused',
+            ),
+            loadTimeline: LoadTimeline(repository: repository),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            loadTrackedSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: addFollowUp,
+          ),
+        ),
+      ),
+    );
+    debugPrint('[GLOBAL-TIMELINE-DIAG] stage 3: TimelineHome mounted');
+    await _pumpUntilVisible(tester, find.byKey(Key('timeline-item-${followUp.id}')));
+    debugPrint('[GLOBAL-TIMELINE-DIAG] stage 4: global follow-up row visible');
+
+    final timelineRow = find.byKey(Key('timeline-item-${followUp.id}'));
+
+    final rowTile = tester.widget<ListTile>(timelineRow);
+    final rowSubtitle = rowTile.subtitle! as Padding;
+    final rowMetadata = rowSubtitle.child as Wrap;
+    expect(
+      rowMetadata.children.map((child) => child.key).toList(),
+      <Key>[
+        Key('timeline-subject-${followUp.id}'),
+        Key('timeline-elapsed-${followUp.id}'),
+        Key('timeline-date-${followUp.id}'),
+        Key('timeline-time-${followUp.id}'),
+      ],
+      reason: 'D-038 requires entry text, parent subject, elapsed time, date, then time capsule.',
+    );
+    expect(find.ancestor(of: timelineRow, matching: find.byType(Card)), findsOneWidget);
+    expect(timelineRow, findsOneWidget);
+    expect(find.byKey(Key('timeline-subject-${followUp.id}')), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(Key('timeline-subject-${followUp.id}'))).data,
+      'سرویس خودرو',
+    );
+    expect(find.byKey(Key('timeline-elapsed-${followUp.id}')), findsOneWidget);
+    expect(find.byKey(Key('timeline-date-${followUp.id}')), findsOneWidget);
+    expect(find.byKey(Key('timeline-type-icon-${followUp.id}')), findsNothing);
+    expect(find.textContaining('یادآور:'), findsNothing);
+    await tester.tap(find.byKey(Key('timeline-item-${followUp.id}')));
+    debugPrint('[GLOBAL-TIMELINE-DIAG] stage 5: follow-up tapped');
+    await _pumpUntilVisible(
+      tester,
+      find.byKey(const Key('tracked-subject-detail-title')),
+    );
+    debugPrint('[GLOBAL-TIMELINE-DIAG] stage 6: subject detail title visible');
+    await _pumpUntilVisible(tester, find.text('بررسی روغن انجام شد'));
+    debugPrint('[GLOBAL-TIMELINE-DIAG] stage 7: follow-up history row visible');
+
+    final detailTitle = tester.widget<Text>(
+      find.byKey(const Key('tracked-subject-detail-title')),
+    );
+    expect(detailTitle.data, 'سرویس خودرو');
+    expect(find.byKey(const Key('tracked-subject-add-follow-up')), findsOneWidget);
   });
 
   testWidgets('empty Quick Capture stays on the empty Timeline', (tester) async {

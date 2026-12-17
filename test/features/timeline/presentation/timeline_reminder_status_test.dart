@@ -31,15 +31,18 @@ Future<void> _pumpTimeline(WidgetTester tester, TimelineItem item) async {
 }
 
 void main() {
-  testWidgets('item without reminder keeps existing card content only', (tester) async {
+  testWidgets('timeline row follows Simple History and keeps reminder details off the row', (tester) async {
     await _pumpTimeline(tester, _item(id: 'none'));
 
     expect(find.byKey(const Key('timeline-reminder-none')), findsNothing);
-    expect(find.text('یادداشت'), findsOneWidget);
-    expect(find.text('زمان ثبت: 2026/08/27 - 08:15'), findsOneWidget);
+    expect(find.text('نمونه یادنگار'), findsOneWidget);
+    expect(find.text('۱۴۰۵/۰۶/۰۵'), findsOneWidget);
+    expect(find.text('۰۸:۱۵'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-elapsed-none')), findsOneWidget);
+    expect(find.byKey(const Key('timeline-type-icon-none')), findsNothing);
   });
 
-  testWidgets('one-shot reminder shows its date and time', (tester) async {
+  testWidgets('one-shot reminder metadata stays on the dedicated subject page, not Timeline row', (tester) async {
     await _pumpTimeline(
       tester,
       _item(
@@ -48,14 +51,11 @@ void main() {
       ),
     );
 
-    expect(
-      find.byKey(const Key('timeline-reminder-one-shot')),
-      findsOneWidget,
-    );
-    expect(find.text('یادآور: 2026/08/28 - 09:30'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-reminder-one-shot')), findsNothing);
+    expect(find.text('نمونه یادنگار'), findsOneWidget);
   });
 
-  testWidgets('daily reminder shows recurrence and local clock time', (tester) async {
+  testWidgets('daily reminder recurrence is not duplicated into Timeline row', (tester) async {
     await _pumpTimeline(
       tester,
       _item(
@@ -65,10 +65,11 @@ void main() {
       ),
     );
 
-    expect(find.text('یادآور: روزانه - 10:05'), findsOneWidget);
+    expect(find.textContaining('یادآور:'), findsNothing);
+    expect(find.text('نمونه یادنگار'), findsOneWidget);
   });
 
-  testWidgets('weekly reminder shows Persian weekday and clock time', (tester) async {
+  testWidgets('weekly reminder recurrence is not duplicated into Timeline row', (tester) async {
     await _pumpTimeline(
       tester,
       _item(
@@ -78,7 +79,8 @@ void main() {
       ),
     );
 
-    expect(find.text('یادآور: هفتگی - جمعه - 18:45'), findsOneWidget);
-    expect(find.text('زمان ثبت: 2026/08/27 - 08:15'), findsOneWidget);
+    expect(find.textContaining('یادآور:'), findsNothing);
+    expect(find.text('۱۴۰۵/۰۶/۰۵'), findsOneWidget);
+    expect(find.text('۰۸:۱۵'), findsOneWidget);
   });
 }

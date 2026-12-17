@@ -1,0 +1,187 @@
+import 'package:flutter/material.dart';
+import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
+
+class CategorySelectionField extends StatefulWidget {
+  const CategorySelectionField({
+    super.key,
+    required this.manageTaxonomy,
+    required this.value,
+    required this.onChanged,
+    this.label = 'دسته‌بندی',
+  });
+
+  final ManageTaxonomy manageTaxonomy;
+  final String? value;
+  final ValueChanged<String?> onChanged;
+  final String label;
+
+  @override
+  State<CategorySelectionField> createState() => _CategorySelectionFieldState();
+}
+
+class _CategorySelectionFieldState extends State<CategorySelectionField> {
+  late Future<List<YadNegarCategory>> _categoriesFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _categoriesFuture = widget.manageTaxonomy.listCategories();
+  }
+
+  @override
+  void didUpdateWidget(covariant CategorySelectionField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.manageTaxonomy != widget.manageTaxonomy) {
+      _categoriesFuture = widget.manageTaxonomy.listCategories();
+    }
+  }
+
+  Future<void> _createCategory() async {
+    final title = await showDialog<String>(
+      context: context,
+      builder: (_) => const _CreateCategoryDialog(),
+    );
+    if (title == null || title.trim().isEmpty || !mounted) return;
+
+    try {
+      final created = await widget.manageTaxonomy.createCategory(
+        title: title,
+        colorValue: 0xFF5B4BDB,
+      );
+      if (!mounted) return;
+      setState(() {
+        _categoriesFuture = widget.manageTaxonomy.listCategories();
+      });
+      widget.onChanged(created.id);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('ساخت دسته‌بندی انجام نشد.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<YadNegarCategory>>(
+      future: _categoriesFuture,
+      builder: (context, snapshot) {
+        final categories = snapshot.data ?? const <YadNegarCategory>[];
+        final selectedId = categories.any((item) => item.id == widget.value)
+            ? widget.value
+            : null;
+        return Row(
+          children: [
+            Expanded(
+              child: DropdownButtonFormField<String?>(
+                key: ValueKey<String?>(
+                  'category-selection-${widget.value}-${categories.length}',
+                ),
+                initialValue: selectedId,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: widget.label,
+                  border: const OutlineInputBorder(),
+                ),
+                items: <DropdownMenuItem<String?>>[
+                  const DropdownMenuItem<String?>(
+                    value: null,
+                    child: Text('بدون دسته‌بندی'),
+                  ),
+                  ...categories.map(
+                    (category) => DropdownMenuItem<String?>(
+                      value: category.id,
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              color: Color(category.colorValue),
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(child: Text(category.title)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+                onChanged: snapshot.hasData ? widget.onChanged : null,
+              ),
+            ),
+            const SizedBox(width: 8),
+            IconButton.filledTonal(
+              key: const Key('category-selection-create'),
+              tooltip: 'دسته‌بندی جدید',
+              onPressed: _createCategory,
+              icon: const Icon(Icons.add),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+
+class _CreateCategoryDialog extends StatefulWidget {
+  const _CreateCategoryDialog();
+
+  @override
+  State<_CreateCategoryDialog> createState() => _CreateCategoryDialogState();
+}
+
+class _CreateCategoryDialogState extends State<_CreateCategoryDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final normalized = _controller.text.trim();
+    if (normalized.isNotEmpty) {
+      Navigator.of(context).pop(normalized);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('دسته‌بندی جدید'),
+      content: TextField(
+        key: const Key('category-inline-title'),
+        controller: _controller,
+        autofocus: true,
+        textDirection: TextDirection.rtl,
+        decoration: const InputDecoration(
+          labelText: 'عنوان دسته‌بندی',
+          border: OutlineInputBorder(),
+        ),
+        onSubmitted: (_) => _submit(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('لغو'),
+        ),
+        FilledButton(
+          key: const Key('category-inline-save'),
+          onPressed: _submit,
+          child: const Text('ذخیره'),
+        ),
+      ],
+    );
+  }
+}
