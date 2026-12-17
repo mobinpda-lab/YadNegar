@@ -608,15 +608,10 @@ void main() {
 
       final persisted = await repository.findById(reminder.id);
       expect(persisted?.actualTakenAt, selectedActualAt);
-      expect(persisted?.medicationConsumptionHistory, hasLength(1));
-      expect(
-        persisted?.medicationConsumptionHistory.single.scheduledAt,
-        plannedAt,
-      );
-      expect(
-        persisted?.medicationConsumptionHistory.single.actualTakenAt,
-        selectedActualAt,
-      );
+      final persistedEvent = repository.items.singleWhere((item) => item.isMedicationConsumptionEvent);
+      expect(persistedEvent.scheduledAt, plannedAt);
+      expect(persistedEvent.actualTakenAt, selectedActualAt);
+      expect(persistedEvent.medicationScheduleSourceId, reminder.id);
       expect(persisted?.scheduledAt, nextDueAt);
       expect(persisted?.reminderAt, nextDueAt);
       expect(scheduler.scheduledItem?.id, reminder.id);
@@ -712,68 +707,68 @@ void main() {
     await tester.pumpAndSettle();
 
     final status = tester.widget<Text>(
-      find.byKey(const Key('tracked-subject-medication-timing-dose-early')),
+      find.byKey(const Key('tracked-subject-medication-timing-medication-dose-subject-early-dose-early')),
     );
     final colors = YadNegarTheme.light().extension<YadNegarSemanticColors>()!;
     expect(status.data, startsWith('زودتر از موعد'));
     expect(status.style?.color, colors.warningForeground);
     final statusPill = tester.widget<DecoratedBox>(
-      find.byKey(const Key('tracked-subject-medication-timing-pill-dose-early')),
+      find.byKey(const Key('tracked-subject-medication-timing-pill-medication-dose-subject-early-dose-early')),
     );
     final pillDecoration = statusPill.decoration as BoxDecoration;
     expect(pillDecoration.color, colors.warningBackground);
     expect(pillDecoration.border, isNotNull);
     final statusIcon = tester.widget<Icon>(
       find.descendant(
-        of: find.byKey(const Key('tracked-subject-medication-timing-pill-dose-early')),
+        of: find.byKey(const Key('tracked-subject-medication-timing-pill-medication-dose-subject-early-dose-early')),
         matching: find.byIcon(Icons.schedule_rounded),
       ),
     );
     expect(statusIcon.color, colors.warningIcon);
     expect(
-      find.byKey(const Key('tracked-subject-medication-history-card-dose-early')),
+      find.byKey(const Key('tracked-subject-medication-history-card-medication-dose-subject-early-dose-early')),
       findsOneWidget,
     );
     expect(
-      find.byKey(const Key('tracked-subject-medication-history-card-dose-late')),
+      find.byKey(const Key('tracked-subject-medication-history-card-medication-dose-subject-early-dose-late')),
       findsOneWidget,
       reason: 'Each consumption history event must render in its own separate card.',
     );
     expect(
-      find.byKey(const Key('tracked-subject-medication-timing-dose-late')),
+      find.byKey(const Key('tracked-subject-medication-timing-medication-dose-subject-early-dose-late')),
       findsOneWidget,
     );
     final lateStatus = tester.widget<Text>(
-      find.byKey(const Key('tracked-subject-medication-timing-dose-late')),
+      find.byKey(const Key('tracked-subject-medication-timing-medication-dose-subject-early-dose-late')),
     );
     expect(lateStatus.data, startsWith('دیرتر از موعد'));
     expect(lateStatus.style?.color, colors.dangerForeground);
     final latePill = tester.widget<DecoratedBox>(
-      find.byKey(const Key('tracked-subject-medication-timing-pill-dose-late')),
+      find.byKey(const Key('tracked-subject-medication-timing-pill-medication-dose-subject-early-dose-late')),
     );
     expect((latePill.decoration as BoxDecoration).color, colors.dangerBackground);
     final lateIcon = tester.widget<Icon>(
       find.descendant(
         of: find.byKey(
-          const Key('tracked-subject-medication-timing-pill-dose-late'),
+          const Key('tracked-subject-medication-timing-pill-medication-dose-subject-early-dose-late'),
         ),
         matching: find.byIcon(Icons.error_outline_rounded),
       ),
     );
     expect(lateIcon.color, colors.dangerIcon);
     final onTimeStatus = tester.widget<Text>(
-      find.byKey(const Key('tracked-subject-medication-timing-dose-on-time')),
+      find.byKey(const Key('tracked-subject-medication-timing-medication-dose-subject-early-dose-on-time')),
     );
     expect(onTimeStatus.data, 'به‌موقع');
     expect(onTimeStatus.style?.color, colors.successForeground);
     final onTimePill = tester.widget<DecoratedBox>(
-      find.byKey(const Key('tracked-subject-medication-timing-pill-dose-on-time')),
+      find.byKey(const Key('tracked-subject-medication-timing-pill-medication-dose-subject-early-dose-on-time')),
     );
     expect((onTimePill.decoration as BoxDecoration).color, colors.successBackground);
     final onTimeIcon = tester.widget<Icon>(
       find.descendant(
         of: find.byKey(
-          const Key('tracked-subject-medication-timing-pill-dose-on-time'),
+          const Key('tracked-subject-medication-timing-pill-medication-dose-subject-early-dose-on-time'),
         ),
         matching: find.byIcon(Icons.check_circle_outline_rounded),
       ),
@@ -831,16 +826,6 @@ void main() {
       medicationScheduleMode: MedicationScheduleMode.fixedInterval,
       scheduledAt: nextDueAt,
       actualTakenAt: takenAt,
-      medicationConsumptionHistory: <MedicationConsumptionRecord>[
-        MedicationConsumptionRecord(
-          id: 'dose-1',
-          scheduledAt: scheduledAt,
-          actualTakenAt: takenAt,
-          medicationName: 'نمونه',
-          medicationAmount: 1,
-          medicationUnit: 'قرص',
-        ),
-      ],
     );
     final repository = _MemoryTimelineRepository([subject, medication]);
     final recorder = _FakeMedicationRecorder(updated, repository);
@@ -903,14 +888,12 @@ void main() {
     expect(recorder.receivedReminder?.scheduledAt, scheduledAt);
     final persistedMedication = repository.items.singleWhere((item) => item.id == medication.id);
     expect(persistedMedication.actualTakenAt, takenAt);
-    expect(
-      persistedMedication.medicationConsumptionHistory.map((record) => record.id),
-      contains('dose-1'),
-      reason: 'The recorder must persist the immutable consumption event before the UI reloads.',
-    );
+    final persistedEvent = repository.items.singleWhere((item) => item.isMedicationConsumptionEvent);
+    expect(persistedEvent.medicationScheduleSourceId, medication.id);
+    expect(persistedEvent.actualTakenAt, takenAt);
     final loadedFollowUps = await LoadTimelineFollowUps(repository: repository).load(subject.id);
-    expect(loadedFollowUps.single.medicationConsumptionHistory.map((record) => record.id), contains('dose-1'),
-        reason: 'The canonical follow-up loader must return the persisted medication history.');
+    expect(loadedFollowUps.where((item) => item.isMedicationConsumptionEvent), hasLength(1),
+        reason: 'The canonical follow-up loader must return the independent dose event.');
     expect(repository.items.singleWhere((item) => item.id == medication.id).reminderAt, nextDueAt);
     expect(repository.items.singleWhere((item) => item.id == subject.id).reminderAt, nextDueAt);
     expect(scheduler.cancelledId, subject.id);
@@ -921,14 +904,15 @@ void main() {
     final medicationAction = find.byKey(const Key('tracked-subject-add-follow-up'));
     expect(medicationAction, findsOneWidget);
     expect(tester.widget<FloatingActionButton>(medicationAction).onPressed, isNotNull);
-    final historyEntry = find.byKey(const Key('tracked-subject-medication-history-dose-1'));
+    final eventId = 'medication-dose-${subject.id}-dose-${takenAt.toUtc().microsecondsSinceEpoch}';
+    final historyEntry = find.byKey(Key('tracked-subject-medication-history-$eventId'));
     expect(historyEntry, findsOneWidget);
     expect(
-      find.byKey(const Key('tracked-subject-medication-history-card-dose-1')),
+      find.byKey(const Key('tracked-subject-medication-history-card-$eventId')),
       findsOneWidget,
       reason: 'Each medication consumption record must have its own independent card.',
     );
-    expect(find.byKey(const Key('medication-consumption-edit-dose-1')), findsOneWidget);
+    expect(find.byKey(const Key('medication-consumption-edit-$eventId')), findsOneWidget);
     expect(
       find.text('دیرتر از موعد • ۱ ساعت و ۱۷ دقیقه'),
       findsOneWidget,
@@ -1042,16 +1026,6 @@ void main() {
       medicationInterval: medication.medicationInterval,
       scheduledAt: medication.scheduledAt,
       actualTakenAt: takenAt,
-      medicationConsumptionHistory: <MedicationConsumptionRecord>[
-        MedicationConsumptionRecord(
-          id: 'dose-permission',
-          scheduledAt: scheduledAt,
-          actualTakenAt: takenAt,
-          medicationName: 'نمونه',
-          medicationAmount: 1,
-          medicationUnit: 'قرص',
-        ),
-      ],
     );
     final repository = _MemoryTimelineRepository([subject, medication]);
     final recorder = _FakeMedicationRecorder(updated, repository);
@@ -1091,7 +1065,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final persisted = await repository.findById(medication.id);
-    expect(persisted?.medicationConsumptionHistory, hasLength(1));
+    expect(repository.items.where((item) => item.isMedicationConsumptionEvent), hasLength(1));
     expect(persisted?.reminderAt, nextDueAt);
     expect(scheduler.scheduleCalls, 1);
     expect(
@@ -1173,7 +1147,7 @@ void main() {
     await tester.pumpAndSettle();
     expect((await repository.findById('daily-med-dose-1'))?.actualTakenAt, lastTaken);
     expect(
-      (await repository.findById('daily-med-dose-1'))?.medicationConsumptionHistory,
+      (await repository.listNewestFirst()).where((item) => item.isMedicationConsumptionEvent),
       isEmpty,
     );
 
@@ -1188,11 +1162,9 @@ void main() {
     expect(updated!.actualTakenAt, now);
     expect(updated.scheduledAt, DateTime(2026, 12, 11, 22));
     expect(updated.reminderAt, DateTime(2026, 12, 11, 22));
-    expect(updated.medicationConsumptionHistory, hasLength(1));
-    expect(
-      updated.medicationConsumptionHistory.single.scheduledAt,
-      DateTime(2026, 12, 11, 14),
-    );
+    final doseEvent = repository.items.singleWhere((item) => item.isMedicationConsumptionEvent);
+    expect(doseEvent.scheduledAt, DateTime(2026, 12, 11, 14));
+    expect(doseEvent.actualTakenAt, now);
     expect(await repository.findById('daily-med-dose-2'), isNull);
     expect(
       (await repository.listNewestFirst())
@@ -1288,17 +1260,17 @@ void main() {
     await tester.pumpAndSettle();
 
     final firstDose = repository.items.singleWhere(
-      (item) => item.parentId == subject.id,
+      (item) => item.parentId == subject.id && item.isMedicationConsumptionReminder,
     );
     expect(firstDose.id, 'first-dose-entry');
     expect(firstDose.text, 'مصرف کردم');
     expect(firstDose.actualTakenAt, now);
     expect(firstDose.occurredAt, now);
     expect(firstDose.scheduledAt, now.add(const Duration(hours: 8)));
-    expect(firstDose.medicationConsumptionHistory, hasLength(1));
-    expect(firstDose.medicationConsumptionHistory.single.scheduledAt, isNull);
-    expect(firstDose.medicationConsumptionHistory.single.actualTakenAt, now);
-    expect(repository.items, hasLength(2));
+    final firstEvent = repository.items.singleWhere((item) => item.isMedicationConsumptionEvent);
+    expect(firstEvent.scheduledAt, isNull);
+    expect(firstEvent.actualTakenAt, now);
+    expect(repository.items, hasLength(3));
     expect(tester.takeException(), isNull);
   });
 
@@ -1370,9 +1342,9 @@ void main() {
       (item) => item.parentId == subject.id,
     );
     expect(firstDose.actualTakenAt, now);
-    expect(firstDose.medicationConsumptionHistory, hasLength(1));
-    expect(firstDose.medicationConsumptionHistory.single.scheduledAt, plannedAt);
-    expect(firstDose.medicationConsumptionHistory.single.actualTakenAt, now);
+    final firstEvent = repository.items.singleWhere((item) => item.isMedicationConsumptionEvent);
+    expect(firstEvent.scheduledAt, plannedAt);
+    expect(firstEvent.actualTakenAt, now);
     expect(firstDose.scheduledAt, nextDueAt);
     expect(firstDose.reminderAt, nextDueAt);
     expect(await repository.findById(subject.id).then((item) => item?.reminderAt), nextDueAt);
@@ -1543,11 +1515,8 @@ void main() {
     expect(updatedDose?.actualTakenAt, takenAt);
     expect(updatedDose?.medicationScheduleAnchorAt, takenAt);
     expect(updatedDose?.reminderAt, isNull);
-    expect(updatedDose?.medicationConsumptionHistory, hasLength(1));
-    expect(
-      updatedDose?.medicationConsumptionHistory.single.medicationUnit,
-      'قرص',
-    );
+    final preservedDoseEvent = repository.items.singleWhere((item) => item.isMedicationConsumptionEvent);
+    expect(preservedDoseEvent.medicationUnit, 'قرص');
     expect(scheduler.cancelledId, dose.id);
     expect(tester.takeException(), isNull);
   });
@@ -1597,11 +1566,11 @@ void main() {
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
     await tester.pumpAndSettle();
 
-    final dose = repository.items.singleWhere((item) => item.parentId == subject.id);
+    final dose = repository.items.singleWhere((item) => item.parentId == subject.id && item.isMedicationConsumptionReminder);
     expect(dose.actualTakenAt, now);
-    expect(dose.medicationConsumptionHistory, hasLength(1));
-    expect(dose.medicationConsumptionHistory.single.actualTakenAt, now);
-    expect(dose.medicationConsumptionHistory.single.scheduledAt, isNull);
+    final doseEvent = repository.items.singleWhere((item) => item.isMedicationConsumptionEvent);
+    expect(doseEvent.actualTakenAt, now);
+    expect(doseEvent.scheduledAt, isNull);
     expect(dose.scheduledAt, isNull);
     expect(dose.reminderAt, isNull);
     expect(find.text('ثبت اولین مصرف دارو انجام نشد. اطلاعات قبلی حفظ شد.'), findsNothing);
