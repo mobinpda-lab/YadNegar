@@ -3040,3 +3040,15 @@ Historical CI #49796484012 failed only because the medication confirmation widge
 - Canonical now contains TEST-BETA workflow; Android and UI path filters include its path; beta version/tag/title derive from exact-run manifest rather than hardcoded `0.1.0+1`.
 - Exact final-SHA push/PR workflow lookup returned no runs; combined status empty; no active run visible; none cancelled/rerun/dispatched. These edits are not yet CI-validated. Last green source remains `fcbf2d77...` (CI #49812315620, UI #49812315693, Android #49812315794).
 - Decision: do not merge #339 while dirty. Establish a clean branch from current main and transplant only reviewed required changes; preserve tests; validate CI/UI/Android on one SHA. Workflow dispatch unavailable in connected tools. No merge or release. Full details: `docs/checkpoints/CHECKPOINT_126_2026-12-17.md`.
+
+
+## Checkpoint 127 — 2026-12-17 — fresh live continuation audit
+
+- Audited canonical HEAD: `be967385278185b046ce91706785163d5a1c113c`; PR #339 remains OPEN/DRAFT/UNMERGED/`orchestrator:hold`, with live `mergeable=false`, `mergeable_state=dirty`.
+- Direct main comparison: DIVERGED, canonical ahead 1,478 and behind 1; main `a0216630646237452e74168b38e60eecd264c0cc`, merge base `bc97f20525d56dfadd5bb17914b728c11d3fdc30`. PR reports 1,478 commits, 134 changed files, 33,192 additions, 3,149 deletions.
+- Four commits after Checkpoint 126 are documentation-only. No application, test, workflow, dependency or schema paths changed in those commits.
+- Live Actions query reports zero in-progress runs; exact current-HEAD push/PR lookup returns none. No run was cancelled, rerun or dispatched.
+- Last green source/test SHA remains `fcbf2d77d9d7007a9a35cb378a641389ee63ab14`: CI #49812315620 (443 Full + Simple Quality), UI #49812315693 and Android #49812315794 SUCCESS. These do not validate the later workflow integration or current HEAD.
+- Do not merge #339 while dirty. Recover via clean branch from current main and reviewed, dependency-aware transfer of required changes across the 134-file PR diff; preserve tests and provenance. Connected GitHub actions do not expose safe rebase/cherry-pick or workflow dispatch.
+- No application defect was reproduced or source/test change made in this audit. No merge/tag/TEST-BETA/production release. Open gates: #560/#1448/#1457/#1460, #19, #185 and DEF-014.
+- Full record: `docs/checkpoints/CHECKPOINT_127_2026-12-17.md`.
