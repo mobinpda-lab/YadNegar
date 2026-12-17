@@ -286,26 +286,38 @@ void main() {
         medicationScheduleAnchorAt: firstTaken,
         scheduledAt: firstTaken.add(const Duration(hours: 12)),
         actualTakenAt: secondTaken,
-        medicationConsumptionHistory: <MedicationConsumptionRecord>[
-          MedicationConsumptionRecord(
-            id: 'dose-1',
-            scheduledAt: scheduled,
-            actualTakenAt: firstTaken,
-            medicationName: 'نمونه',
-            medicationAmount: 1,
-            medicationUnit: 'drops',
-          ),
-          MedicationConsumptionRecord(
-            id: 'dose-2',
-            scheduledAt: secondScheduled,
-            actualTakenAt: secondTaken,
-            medicationName: 'نمونه',
-            medicationAmount: 1,
-            medicationUnit: 'drops',
-          ),
-        ],
       ),
     );
+    await repository.upsert(TimelineItem(
+      id: 'medication-dose-subject-1-dose-1',
+      parentId: 'subject-1',
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: firstTaken,
+      occurredAt: firstTaken,
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'drops',
+      scheduledAt: scheduled,
+      actualTakenAt: firstTaken,
+      medicationScheduleSourceId: 'medication-1',
+    ));
+    await repository.upsert(TimelineItem(
+      id: 'medication-dose-subject-1-dose-2',
+      parentId: 'subject-1',
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: secondTaken,
+      occurredAt: secondTaken,
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'drops',
+      scheduledAt: secondScheduled,
+      actualTakenAt: secondTaken,
+      medicationScheduleSourceId: 'medication-1',
+    ));
     final snapshot = await repository.readValidatedSnapshotBytes();
     final encrypted = await service.encryptSnapshot(
       snapshot,
@@ -326,17 +338,16 @@ void main() {
     expect(restored!.medicationUnit, 'drops');
     expect(restored.medicationScheduleAnchorAt, firstTaken);
     expect(restored.medicationScheduleMode, MedicationScheduleMode.fixedFromFirstConsumption);
+    final restoredEvents = (await targetRepository.listNewestFirst())
+        .where((item) => item.isMedicationConsumptionEvent)
+        .toList();
+    expect(restoredEvents, hasLength(2));
+    expect(restoredEvents.every((event) => event.medicationUnit == 'drops'), isTrue);
     expect(
-      restored.medicationConsumptionHistory.every(
-        (record) => record.medicationUnit == 'drops',
-      ),
-      isTrue,
+      restoredEvents.map((event) => event.actualTakenAt).toSet(),
+      <DateTime>{firstTaken, secondTaken},
     );
-    expect(restored.medicationConsumptionHistory, hasLength(2));
-    expect(
-      restored.medicationConsumptionHistory.map((record) => record.actualTakenAt),
-      <DateTime>[firstTaken, secondTaken],
-    );
+    expect(restoredEvents.every((event) => event.medicationScheduleSourceId == 'medication-1'), isTrue);
     expect(restored.reminderAt, secondTaken.add(const Duration(hours: 6)));
   });
 
