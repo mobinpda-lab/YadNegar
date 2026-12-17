@@ -3031,3 +3031,12 @@ Historical CI #49796484012 failed only because the medication confirmation widge
 - Found trigger gap: CI PR trigger has no path filter, but Android Build and UI Evidence PR path filters exclude `.github/workflows/test-beta-release.yml`. Copying only the publisher to canonical would not create exact-head Android/UI proof. Both workflows expose `workflow_dispatch`, but connected GitHub tools expose no dispatch action.
 - Current canonical head `79d8e0fa6d0b5842a7c07ecb97c9a0cbac294d3b` has no push/PR workflow runs returned; no active run cancelled/rerun/dispatched. Validated app/test candidate `fcbf2d77...` remains green: CI #49812315620 (443 Full + Simple), UI #49812315693, Android #49812315794.
 - No app defect/source change established. PR #339 stays OPEN/DRAFT/UNMERGED/HOLD; no merge/release. Owner/device gates #560/#1448/#1457/#1460, governance #19, signing #185, DEF-014 remain. See `docs/checkpoints/CHECKPOINT_125_2026-12-17.md`.
+
+
+## Checkpoint 126 — 2026-12-17 — PR merge-safety correction
+
+- Current canonical SHA before checkpoint documentation: `dbe57ddeee8e6985308bbe61f37dcf6e0330cf55`. PR #339 remains OPEN/DRAFT/UNMERGED, but GitHub now reports `mergeable=false`, `mergeable_state=dirty`.
+- Direct PR API shows 1,474 commits, 133 changed files, 33,083 additions and 3,149 deletions; `main...PR-head` is diverged (head ahead 1,474, behind 1). This corrects Checkpoint 125's mistaken inference from candidate-to-head comparison: PR-level diff is not docs-only.
+- Canonical now contains TEST-BETA workflow; Android and UI path filters include its path; beta version/tag/title derive from exact-run manifest rather than hardcoded `0.1.0+1`.
+- Exact final-SHA push/PR workflow lookup returned no runs; combined status empty; no active run visible; none cancelled/rerun/dispatched. These edits are not yet CI-validated. Last green source remains `fcbf2d77...` (CI #49812315620, UI #49812315693, Android #49812315794).
+- Decision: do not merge #339 while dirty. Establish a clean branch from current main and transplant only reviewed required changes; preserve tests; validate CI/UI/Android on one SHA. Workflow dispatch unavailable in connected tools. No merge or release. Full details: `docs/checkpoints/CHECKPOINT_126_2026-12-17.md`.
