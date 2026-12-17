@@ -4364,3 +4364,13 @@ Checkpoint 121 also supersedes the older queued Release Readiness wording: Andro
 - Exact-SHA push/PR workflow queries and combined status returned no records. Validation remains PENDING; no CI/UI/Android pass is claimed. No workflow cancelled/stopped/rerun/dispatched; global active-run inventory unavailable.
 - PR #339 remains OPEN/DRAFT/UNMERGED/HOLD; no merge, rebase, tag, APK publication or release.
 - Detailed checkpoint: `docs/checkpoints/CHECKPOINT_134_2026-12-17.md`.
+
+
+## Checkpoint 135 — 2026-12-17 — safe continuation / D-052 validation gate
+- Continued from Checkpoint 134. User requested preserving in-progress experiments; no workflow was cancelled, stopped, rerun or dispatched.
+- PR #339 remains OPEN/DRAFT/UNMERGED; observed head `2211d939a3515a2aca51e5f3c6d1981587e7c104`; GitHub reports `mergeable=false`.
+- D-052 source fix `1e2799587dd9e0ebb82c6ed4b258f3c64c09c46d` and regression-test tip `3d041a824dcaf8afd13833a060e010afb056d4dd` remain the latest inspected source/test changes. Date/time and reminder groups now avoid unconditional stretch under unbounded width; the reminder regression checks that actions and recurrence remain present.
+- Exact-SHA workflow queries returned no records for the PR docs head or tested source/test tip; combined status for the recorded main SHA was empty. These filtered empty results do not prove global Actions idleness or test success. D-052 validation remains PENDING / NOT PROVEN.
+- No application/test/workflow/dependency/schema files changed. No local test execution, merge, rebase, history rewrite, tag, APK publication, signing mutation or release.
+- Physical-device/owner acceptance #560/#1448, required-check governance #19, production signing #185 and DEF-014 provenance remain open. Product PARTIAL; release NO-GO.
+- Detailed record: `docs/checkpoints/CHECKPOINT_135_2026-12-17.md`.
