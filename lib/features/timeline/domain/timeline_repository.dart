@@ -19,15 +19,31 @@ abstract interface class AtomicTimelineItemRepository implements TimelineReposit
   );
 }
 
-/// Optional repository capability for creating and recording a first dose
-/// within one serialized read/modify/write transaction.
-abstract interface class AtomicFirstMedicationConsumptionRepository
+/// Atomic append of one first-class consumption event plus advancement of
+/// the existing active medication reminder in the same Timeline transaction.
+abstract interface class AtomicMedicationConsumptionRepository
     implements AtomicTimelineItemRepository {
+  Future<TimelineItem> recordMedicationConsumption({
+    required String reminderId,
+    required DateTime actualTakenAt,
+    required TimelineItem Function(TimelineItem current, DateTime actualTakenAt)
+        finalize,
+    required TimelineItem Function(TimelineItem current, DateTime actualTakenAt)
+        createEvent,
+  });
+}
+
+/// Optional repository capability for creating the initial reminder and its
+/// first independent consumption event in one storage transaction.
+abstract interface class AtomicFirstMedicationConsumptionRepository
+    implements AtomicMedicationConsumptionRepository {
   Future<TimelineItem> createAndRecordFirstMedicationConsumption({
     required TimelineItem item,
     required DateTime actualTakenAt,
     required TimelineItem Function(TimelineItem item, DateTime actualTakenAt)
         finalize,
+    required TimelineItem Function(TimelineItem item, DateTime actualTakenAt)
+        createEvent,
   });
 }
 
