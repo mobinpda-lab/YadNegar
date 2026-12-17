@@ -3069,3 +3069,12 @@ Historical CI #49796484012 failed only because the medication confirmation widge
 - CI #50026265105: Simple Quality SUCCESS; security/dependency scan and Flutter Analyze SUCCESS; Full Flutter Test still IN_PROGRESS.
 - Android Build #50026265107: Full-app debug APK build IN_PROGRESS; remaining APK/release-candidate verification steps pending.
 - No failed steps seen so far; full CI and Android workflow conclusions remain pending. No run cancelled/rerun; PR head unchanged.
+
+
+## Checkpoint 130 — 2026-12-17 — latest continuation
+- Added `docs/checkpoints/CHECKPOINT_130_2026-12-17.md` after reconciling latest main commit `28f20ff18615b44777219b710dc65b3d0409709b` and canonical Checkpoint 129.
+- Confirmed the latest medication timing correction compares picker-minute buckets while retaining precise elapsed-difference reporting. The correction is separate from D-052.
+- D-052 remains open; medication history migration to first-class Timeline events, deterministic legacy migration, atomic/idempotent persistence and backup/restore compatibility are not claimed complete.
+- PR #339 remains dirty/divergent and is not safe to merge or rewrite. Recent focused PRs #1480–#1482 were merged to main.
+- No source/test code changed; no workflow was cancelled, stopped, rerun or dispatched. No merge, tag, signing change or publication occurred.
+- Remaining gates: #560, #1448, #185, #19 and DEF-014. Full record: `docs/checkpoints/CHECKPOINT_130_2026-12-17.md`.
