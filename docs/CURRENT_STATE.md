@@ -3103,3 +3103,11 @@ Historical CI #49796484012 failed only because the medication confirmation widge
 - Exact-head push/PR run queries and combined status returned no evidence. Validation remains PENDING; no CI/UI/Android pass is claimed. No workflow was cancelled, stopped, rerun or dispatched.
 - PR #339 remains OPEN/DRAFT/UNMERGED/HOLD and divergent from main. No merge/rebase/history rewrite or release.
 - Detailed checkpoint: `docs/checkpoints/CHECKPOINT_133_2026-12-17.md`.
+
+
+## Checkpoint 134 — 2026-12-17
+- D-052: fixed remaining nested unbounded-width stretch in shared date/time and reminder groups.
+- Source fix commit `1e2799587dd9e0ebb82c6ed4b258f3c64c09c46d`; reminder unbounded-width regression commit / tested branch tip `3d041a824dcaf8afd13833a060e010afb056d4dd`.
+- Exact-SHA push/PR workflows and combined status returned no evidence; automated validation remains PENDING, not passed. No test runs were cancelled/stopped/rerun/dispatched.
+- PR #339 remains OPEN/DRAFT/UNMERGED/HOLD. No merge/rebase/release.
+- Detailed record: `docs/checkpoints/CHECKPOINT_134_2026-12-17.md`.
