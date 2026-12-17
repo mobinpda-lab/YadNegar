@@ -19,27 +19,42 @@ class _MemoryTimelineRepository
   final List<TimelineItem> items;
 
   @override
+  Future<TimelineItem> recordMedicationConsumption({
+    required String reminderId,
+    required DateTime actualTakenAt,
+    required TimelineItem Function(TimelineItem current, DateTime actualTakenAt) finalize,
+    required TimelineItem Function(TimelineItem current, DateTime actualTakenAt) createEvent,
+  }) async {
+    final index = items.indexWhere((candidate) => candidate.id == reminderId);
+    if (index < 0) throw StateError('Missing reminder: $reminderId');
+    final current = items[index];
+    final event = createEvent(current, actualTakenAt);
+    if (items.any((candidate) => candidate.id == event.id)) return current;
+    final updated = finalize(current, actualTakenAt);
+    items[index] = updated;
+    items.add(event);
+    return updated;
+  }
+
+  @override
   Future<TimelineItem> createAndRecordFirstMedicationConsumption({
     required TimelineItem item,
     required DateTime actualTakenAt,
-    required TimelineItem Function(TimelineItem item, DateTime actualTakenAt)
-        finalize,
+    required TimelineItem Function(TimelineItem item, DateTime actualTakenAt) finalize,
+    required TimelineItem Function(TimelineItem item, DateTime actualTakenAt) createEvent,
   }) async {
-    final eventId =
-        'dose-${actualTakenAt.toUtc().microsecondsSinceEpoch}';
-    for (final existing in items) {
-      if (existing.parentId == item.parentId &&
-          existing.isMedicationConsumptionReminder &&
-          existing.medicationConsumptionHistory
-              .any((record) => record.id == eventId)) {
-        return existing;
-      }
+    final event = createEvent(item, actualTakenAt);
+    final existingEvent = items.where((candidate) => candidate.id == event.id).toList();
+    if (existingEvent.isNotEmpty) {
+      final active = items.where((candidate) =>
+          candidate.parentId == item.parentId && candidate.isMedicationConsumptionReminder).toList();
+      if (active.length == 1) return active.single;
     }
     if (items.any((candidate) => candidate.id == item.id)) {
       throw StateError('Duplicate timeline item id: ${item.id}');
     }
     final completed = finalize(item, actualTakenAt);
-    items.add(completed);
+    items.addAll(<TimelineItem>[completed, event]);
     return completed;
   }
 
@@ -114,7 +129,7 @@ class _FakeReminderScheduler implements TimelineReminderScheduler {
 }
 
 class _FakeMedicationRecorder extends RecordMedicationConsumption {
-  _FakeMedicationRecorder(this.result, AtomicTimelineItemRepository repository)
+  _FakeMedicationRecorder(this.result, AtomicMedicationConsumptionRepository repository)
       : super(repository);
 
   final TimelineItem result;
