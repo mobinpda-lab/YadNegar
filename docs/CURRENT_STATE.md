@@ -3052,3 +3052,13 @@ Historical CI #49796484012 failed only because the medication confirmation widge
 - Do not merge #339 while dirty. Recover via clean branch from current main and reviewed, dependency-aware transfer of required changes across the 134-file PR diff; preserve tests and provenance. Connected GitHub actions do not expose safe rebase/cherry-pick or workflow dispatch.
 - No application defect was reproduced or source/test change made in this audit. No merge/tag/TEST-BETA/production release. Open gates: #560/#1448/#1457/#1460, #19, #185 and DEF-014.
 - Full record: `docs/checkpoints/CHECKPOINT_127_2026-12-17.md`.
+
+
+## Checkpoint 128 — 2026-12-17 — clean integration underway
+
+- Created `fix/clean-integration-from-main-2026-12-17` from current main `a0216630646237452e74168b38e60eecd264c0cc`; integration commit/PR #1480 head `0adfd9adde9637293d9b66080c4173d9cf24918d`. PR is OPEN/DRAFT/UNMERGED; initial mergeable true / unstable.
+- Transferred 106 non-documentation paths from the last validated candidate `fcbf2d77d9d7007a9a35cb378a641389ee63ab14`; excluded 20 docs/README paths; preserved main's TEST-BETA workflow. PR diff 106 files (+21,665/-3,053), one commit ahead, zero behind.
+- New exact-SHA runs: CI #50026265105, UI #50026265112, Android #50026265107 — all in progress at checkpoint. No run cancelled/rerun; no PR-head edits after launch; workflow concurrency is cancel-in-progress false.
+- Historical green candidate evidence remains CI #49812315620 (443 Full + Simple), UI #49812315693, Android #49812315794; not a substitute for new exact-SHA runs.
+- Old PR #339 remains HOLD/dirty and is not the integration route. No application defect yet reproduced in this continuation. Do not merge #1480 until all exact-SHA runs pass and owner/device gates close.
+- Open gates #560/#1448/#1457/#1460, #19, #185 and DEF-014. No merge/tag/release. Details: `docs/checkpoints/CHECKPOINT_128_2026-12-17.md`.
