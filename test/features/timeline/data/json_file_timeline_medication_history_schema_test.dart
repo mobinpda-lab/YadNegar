@@ -321,12 +321,7 @@ void main() {
         text: 'موضوع دارو',
         createdAt: planned,
         subjectType: TrackedSubjectType.medicationReminder,
-        reminderKind: TimelineReminderKind.medicationConsumption,
-        medicationName: 'نمونه',
-        medicationAmount: 1,
-        medicationUnit: 'قرص',
-        medicationInterval: const Duration(hours: 6),
-        medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+        reminderKind: TimelineReminderKind.standard,
       ),
     );
     await repository.upsert(
@@ -354,7 +349,8 @@ void main() {
       (entry) => entry['id'] == 'legacy-medication',
     );
     medication.remove('medicationScheduleAnchorAt');
-    await file.writeAsString(jsonEncode(payload));
+    medication['medicationConsumptionHistory'] = <Object?>[];
+    await file.writeAsString(jsonEncode(payload), flush: true);
 
     final restored = await JsonFileTimelineRepository(file).findById('legacy-medication');
     expect(restored, isNotNull);

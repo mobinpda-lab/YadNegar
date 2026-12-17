@@ -1227,7 +1227,7 @@ class JsonFileTimelineRepository
       id: _requiredString(value, 'id'),
       scheduledAt: _optionalDateTime(value, 'scheduledAt'),
       actualTakenAt: _requiredDateTime(value, 'actualTakenAt'),
-      medicationName: _requiredString(value, 'medicationName'),
+      medicationName: _optionalString(value, 'medicationName'),
       medicationAmount: amount,
       medicationUnit: _optionalString(value, 'medicationUnit'),
     );
