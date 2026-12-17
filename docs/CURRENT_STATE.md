@@ -3003,3 +3003,14 @@ Historical CI #49796484012 failed only because the medication confirmation widge
 
 ### Checkpoint 122 final audit correction
 - Pre-final-checkpoint audited HEAD: `9f0fa9a7d90ea6787f527d832e3aec4e238a6a79`; 20 commits from candidate are docs-only. The final Checkpoint 122 commit becomes the branch tip.
+
+
+## Checkpoint 123 — 2026-12-17 — fresh continuation audit
+
+- Audited canonical-development HEAD before this documentation update: `522ed5d4da41c7552eb9f59ea507e97cbff3ab4e`; PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`.
+- Compared exact validated application/test candidate `fcbf2d77d9d7007a9a35cb378a641389ee63ab14` to that HEAD: 28 documentation-only commits, zero behind; changed paths are limited to seven docs files. No app, test, workflow, dependency or schema files changed.
+- Exact candidate evidence remains CI #49812315620 SUCCESS (443 Full tests + Simple Quality), UI Evidence #49812315693 SUCCESS, Android Build #49812315794 SUCCESS (all six jobs terminal, including emulator recovery/data isolation).
+- Fresh exact-HEAD workflow lookup returned no runs. No active run was cancelled, rerun or dispatched. No source/test defect was demonstrated in this audit.
+- Main SHA last recorded by Checkpoint 122 is `a0216630646237452e74168b38e60eecd264c0cc`: CI push #48962603658 SUCCESS, but orchestrator workflow_dispatch proof and exact-main Android proof remain missing; connected actions do not expose authorized dispatch.
+- Open acceptance/gov gates: #560 physical device and notifications; #1448 personal beta and owner UX/accessibility/backup-restore; #1457 priority RTL/narrow-width/device/backup acceptance; #1460 medication device/notification/backup acceptance; #19 required-check ruleset; #185 owner-managed production signing; DEF-014 branch provenance.
+- This is docs-only `[skip ci]`. No merge/tag/release/publication. See `docs/checkpoints/CHECKPOINT_123_2026-12-17.md`.
