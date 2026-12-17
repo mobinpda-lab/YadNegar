@@ -184,7 +184,7 @@ class EditTimelineItem {
       medicationDailyTimesMinutes: targetMedicationDailyTimes,
       scheduledAt: targetScheduledAt,
       actualTakenAt: targetActualTakenAt,
-      medicationConsumptionHistory: existing.medicationConsumptionHistory,
+      medicationConsumptionHistory: const <MedicationConsumptionRecord>[],
       followUpStatus: targetFollowUpStatus,
     );
     await repository.upsert(updated);
