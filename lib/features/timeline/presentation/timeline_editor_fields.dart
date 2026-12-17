@@ -108,7 +108,7 @@ class TimelineDateTimeFieldGroup extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           alignment: AlignmentDirectional.centerStart,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          minimumSize: const Size.fromHeight(56),
+          minimumSize: const Size(0, 56),
         ),
         icon: Icon(icon),
         label: Column(
