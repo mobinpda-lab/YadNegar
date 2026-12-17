@@ -526,16 +526,6 @@ void main() {
         medicationScheduleMode: MedicationScheduleMode.fixedInterval,
         scheduledAt: nextDueAt,
         actualTakenAt: selectedActualAt,
-        medicationConsumptionHistory: <MedicationConsumptionRecord>[
-          MedicationConsumptionRecord(
-            id: 'edited-dose-event',
-            scheduledAt: plannedAt,
-            actualTakenAt: selectedActualAt,
-            medicationName: 'نمونه',
-            medicationAmount: 1,
-            medicationUnit: 'قرص',
-          ),
-        ],
       );
       final repository = _MemoryTimelineRepository([subject, reminder]);
       final recorder = _FakeMedicationRecorder(recorded, repository);
