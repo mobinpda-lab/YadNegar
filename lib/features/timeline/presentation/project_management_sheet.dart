@@ -29,7 +29,7 @@ class ProjectManagementSheet {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) {
           Future<void> reload() async {
@@ -60,6 +60,29 @@ class ProjectManagementSheet {
           }
 
           Future<void> deleteProject(YadNegarProject project) async {
+            final confirmed = await showDialog<bool>(
+              context: context,
+              builder: (dialogContext) => AlertDialog(
+                title: const Text('تأیید حذف پروژه'),
+                content: Text('پروژه «${project.title}» حذف شود؟'),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialogContext, false),
+                    child: const Text('انصراف'),
+                  ),
+                  FilledButton(
+                    key: const Key('project-delete-confirm'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Theme.of(dialogContext).colorScheme.error,
+                      foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+                    ),
+                    onPressed: () => Navigator.pop(dialogContext, true),
+                    child: const Text('حذف'),
+                  ),
+                ],
+              ),
+            );
+            if (confirmed != true || !context.mounted) return;
             try {
               await manageProjects.delete(project.id);
               await reload();
@@ -85,7 +108,7 @@ class ProjectManagementSheet {
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
                     child: Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -99,7 +122,9 @@ class ProjectManagementSheet {
                               SizedBox(height: 3),
                               Text(
                                 'پروژه با تگ متفاوت است و گروهی از کارها را نگه می‌دارد.',
-                                style: TextStyle(color: Color(0xFF77788A)),
+                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                ),
                               ),
                             ],
                           ),
@@ -123,58 +148,55 @@ class ProjectManagementSheet {
                             ),
                           )
                         : ListView.separated(
-                            padding: const EdgeInsets.all(16),
+                            padding: const EdgeInsets.symmetric(vertical: 8),
                             itemCount: projects.length,
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(height: 10),
+                            separatorBuilder: (_, __) => const Divider(
+                              height: 1,
+                              indent: 20,
+                              endIndent: 20,
+                            ),
                             itemBuilder: (context, index) {
                               final project = projects[index];
                               final color = Color(project.colorValue);
-                              return Container(
+                              return ListTile(
                                 key: Key('project-card-${project.id}'),
-                                decoration: BoxDecoration(
-                                  color: color.withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(18),
-                                  border: Border.all(
-                                    color: color.withValues(alpha: 0.34),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 20,
+                                  vertical: 2,
+                                ),
+                                leading: Container(
+                                  width: 10,
+                                  height: 10,
+                                  decoration: BoxDecoration(
+                                    color: color,
+                                    shape: BoxShape.circle,
                                   ),
                                 ),
-                                child: ListTile(
-                                  leading: Container(
-                                    width: 14,
-                                    height: 42,
-                                    decoration: BoxDecoration(
-                                      color: color,
-                                      borderRadius: BorderRadius.circular(999),
+                                title: Text(
+                                  project.title,
+                                  style: Theme.of(context).textTheme.titleMedium
+                                      ?.copyWith(fontWeight: FontWeight.w600),
+                                ),
+                                trailing: PopupMenuButton<String>(
+                                  key: Key('project-menu-${project.id}'),
+                                  tooltip: 'عملیات پروژه',
+                                  onSelected: (value) {
+                                    if (value == 'edit') {
+                                      editProject(project);
+                                    } else if (value == 'delete') {
+                                      deleteProject(project);
+                                    }
+                                  },
+                                  itemBuilder: (context) => const [
+                                    PopupMenuItem(
+                                      value: 'edit',
+                                      child: Text('ویرایش پروژه'),
                                     ),
-                                  ),
-                                  title: Text(
-                                    project.title,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w800,
+                                    PopupMenuItem(
+                                      value: 'delete',
+                                      child: Text('حذف پروژه'),
                                     ),
-                                  ),
-                                  subtitle: const Text('گروه کارها'),
-                                  trailing: PopupMenuButton<String>(
-                                    key: Key('project-menu-${project.id}'),
-                                    onSelected: (value) {
-                                      if (value == 'edit') {
-                                        editProject(project);
-                                      } else if (value == 'delete') {
-                                        deleteProject(project);
-                                      }
-                                    },
-                                    itemBuilder: (context) => const [
-                                      PopupMenuItem(
-                                        value: 'edit',
-                                        child: Text('ویرایش پروژه'),
-                                      ),
-                                      PopupMenuItem(
-                                        value: 'delete',
-                                        child: Text('حذف پروژه'),
-                                      ),
-                                    ],
-                                  ),
+                                  ],
                                 ),
                               );
                             },
@@ -193,7 +215,7 @@ class ProjectManagementSheet {
     BuildContext context, {
     YadNegarProject? existing,
   }) async {
-    final controller = TextEditingController(text: existing?.title ?? '');
+    var draftTitle = existing?.title ?? '';
     var selectedColor = existing?.colorValue ?? palette.first;
     final result = await showDialog<_ProjectDraft>(
       context: context,
@@ -204,10 +226,11 @@ class ProjectManagementSheet {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextField(
+              TextFormField(
                 key: const Key('project-title-input'),
-                controller: controller,
+                initialValue: existing?.title ?? '',
                 autofocus: true,
+                onChanged: (value) => draftTitle = value,
                 decoration: const InputDecoration(
                   labelText: 'عنوان پروژه',
                   border: OutlineInputBorder(),
@@ -235,7 +258,7 @@ class ProjectManagementSheet {
                           color: Color(value),
                           shape: BoxShape.circle,
                           border: selectedColor == value
-                              ? Border.all(color: Colors.black87, width: 3)
+                              ? Border.all(color: Theme.of(context).colorScheme.onSurface, width: 3)
                               : null,
                         ),
                       ),
@@ -252,7 +275,7 @@ class ProjectManagementSheet {
             FilledButton(
               key: const Key('project-save'),
               onPressed: () {
-                final title = controller.text.trim();
+                final title = draftTitle.trim();
                 if (title.isEmpty) {
                   return;
                 }
@@ -266,7 +289,6 @@ class ProjectManagementSheet {
         ),
       ),
     );
-    controller.dispose();
     return result;
   }
 }

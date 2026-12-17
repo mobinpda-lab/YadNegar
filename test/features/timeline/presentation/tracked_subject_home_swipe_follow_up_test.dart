@@ -5,6 +5,7 @@ import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
 import 'package:yadnegar/features/timeline/application/load_tracked_subjects.dart';
 import 'package:yadnegar/features/timeline/application/quick_capture.dart';
+import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
@@ -70,6 +71,7 @@ void main() {
 
     await tester.drag(swipe, const Offset(-320, 0));
     await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.byKey(const Key('follow-up-editor-subject')), findsOneWidget);
     expect(find.text('کار پروژه'), findsWidgets);
     await tester.tap(find.byKey(const Key('follow-up-editor-cancel')));
@@ -83,12 +85,355 @@ void main() {
     expect(find.byKey(const Key('follow-up-editor-subject')), findsOneWidget);
     expect(find.text('کار پروژه'), findsWidgets);
   });
+
+
+  testWidgets('Home displays the active medication reminder from its dose entry', (tester) async {
+    final now = DateTime(2026, 12, 11, 14);
+    final root = TimelineItem(
+      id: 'med-display-root',
+      type: TimelineItemType.activity,
+      text: 'داروی روزانه',
+      createdAt: DateTime(2026, 12, 10, 8),
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      reminderAt: null,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+    final activeReminder = TimelineItem(
+      id: 'med-display-entry',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: DateTime(2026, 12, 11, 8),
+      reminderAt: DateTime(2026, 12, 11, 15),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      scheduledAt: DateTime(2026, 12, 11, 16),
+      actualTakenAt: DateTime(2026, 12, 11, 8),
+    );
+    final repository = _MemoryTimelineRepository(<TimelineItem>[root, activeReminder]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'unused-root',
+            ),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'unused-entry',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final elapsedLabel = tester.widget<Text>(
+      find.descendant(
+        of: find.byKey(const Key('tracked-subject-relative-med-display-root')),
+        matching: find.byType(Text),
+      ),
+    );
+    expect(elapsedLabel.style?.color, Colors.green.shade700);
+
+    // D-038 keeps the Home card concise; medication metadata belongs to Detail.
+    expect(find.byKey(const Key('tracked-subject-reminder-med-display-root')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-last-med-display-root')), findsNothing);
+    await tester.tap(find.byKey(const Key('tracked-subject-med-display-root')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-reminder-value')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-medication-last-taken')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-medication-next-due')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('medication Home swipe records on the existing reminder without creating another', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final now = DateTime(2026, 12, 11, 14);
+    final root = TimelineItem(
+      id: 'med-root',
+      type: TimelineItemType.activity,
+      text: 'داروی روزانه',
+      createdAt: DateTime(2026, 12, 10, 8),
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+    final reminder = TimelineItem(
+      id: 'med-entry',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: DateTime(2026, 12, 11, 8),
+      reminderAt: null,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      scheduledAt: DateTime(2026, 12, 11, 8),
+      actualTakenAt: DateTime(2026, 12, 11, 8, 15),
+    );
+    final repository = _MemoryTimelineRepository(<TimelineItem>[root, reminder]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'unused-root',
+            ),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'duplicate-med-entry',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            recordMedicationConsumption: RecordMedicationConsumption(repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final swipe = find.byKey(const Key('tracked-subject-swipe-med-root'));
+    expect(swipe, findsOneWidget);
+    final dismissible = tester.widget<Dismissible>(swipe);
+    final background = dismissible.background! as Container;
+    final backgroundRow = background.child! as Row;
+    expect(backgroundRow.children.whereType<Text>().single.data, 'مصرف کردم');
+
+    await tester.drag(swipe, const Offset(-320, 0));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('follow-up-editor-title')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);
+    expect(
+      (await repository.findById('med-entry'))?.actualTakenAt,
+      DateTime(2026, 12, 11, 8, 15),
+      reason: 'Opening the confirmation sheet must not record a dose.',
+    );
+    await tester.tap(find.byKey(const Key('follow-up-editor-cancel')));
+    await tester.pumpAndSettle();
+    expect(
+      (await repository.findById('med-entry'))?.medicationConsumptionHistory,
+      isEmpty,
+    );
+
+    await tester.drag(swipe, const Offset(-320, 0));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('follow-up-editor-title')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
+    await tester.pumpAndSettle();
+
+    final updated = await repository.findById('med-entry');
+    expect(updated, isNotNull);
+    expect(updated!.actualTakenAt, now);
+    expect(updated.scheduledAt, DateTime(2026, 12, 11, 22));
+    expect(updated.reminderAt, isNull);
+    expect((await repository.findById(root.id))?.reminderAt, isNull);
+    expect(updated.medicationConsumptionHistory, hasLength(1));
+    expect(await repository.findById('duplicate-med-entry'), isNull);
+    expect(
+      repository.items.where(
+        (item) => item.parentId == root.id && item.isMedicationConsumptionReminder,
+      ),
+      hasLength(1),
+    );
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.text('مصرف دارو ثبت شد.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Home opens medication confirmation and automatically records the first dose', (tester) async {
+    final now = DateTime(2026, 12, 11, 9);
+    final root = TimelineItem(
+      id: 'med-root-no-entry',
+      type: TimelineItemType.activity,
+      text: 'داروی بدون نوبت فعال',
+      createdAt: now,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+    );
+    final repository = _MemoryTimelineRepository(<TimelineItem>[root]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'unused-root',
+            ),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'home-first-dose-entry',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            recordMedicationConsumption: RecordMedicationConsumption(repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('مصرف کردم'), findsOneWidget);
+    expect(find.text('تنظیم نوبت اول'), findsNothing);
+    await tester.tap(
+      find.byKey(const Key('tracked-subject-add-first-follow-up-med-root-no-entry')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.text('ثبت مصرف دارو'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
+    expect(repository.items, hasLength(1));
+
+    await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
+    await tester.pumpAndSettle();
+
+    final firstDose = repository.items.singleWhere(
+      (item) => item.parentId == root.id,
+    );
+    expect(firstDose.id, 'home-first-dose-entry');
+    expect(firstDose.text, 'مصرف کردم');
+    expect(firstDose.actualTakenAt, now);
+    expect(firstDose.scheduledAt, now.add(const Duration(hours: 8)));
+    expect(firstDose.medicationConsumptionHistory, hasLength(1));
+    expect(firstDose.medicationConsumptionHistory.single.scheduledAt, isNull);
+    expect(firstDose.medicationConsumptionHistory.single.actualTakenAt, now);
+    expect(repository.items, hasLength(2));
+    expect(find.text('تنظیم نوبت اول'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+
+
+  testWidgets('Home records the first actual dose when no medication schedule exists', (tester) async {
+    final now = DateTime(2026, 12, 13, 9);
+    final root = TimelineItem(
+      id: 'med-root-no-schedule-home',
+      type: TimelineItemType.activity,
+      text: 'داروی بدون برنامه',
+      createdAt: now,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+      medicationInterval: null,
+    );
+    final repository = _MemoryTimelineRepository(<TimelineItem>[root]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(repository: repository, clock: () => now, idGenerator: () => 'unused'),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(repository: repository, clock: () => now, idGenerator: () => 'home-no-schedule-dose'),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            recordMedicationConsumption: RecordMedicationConsumption(repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('tracked-subject-add-first-follow-up-med-root-no-schedule-home')));
+    await tester.pumpAndSettle();
+    expect(find.text('ثبت مصرف دارو'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
+    await tester.pumpAndSettle();
+
+    final dose = repository.items.singleWhere((item) => item.parentId == root.id);
+    expect(dose.actualTakenAt, now);
+    expect(dose.medicationConsumptionHistory, hasLength(1));
+    expect(dose.medicationConsumptionHistory.single.actualTakenAt, now);
+    expect(dose.medicationConsumptionHistory.single.scheduledAt, isNull);
+    expect(dose.scheduledAt, isNull);
+    expect(dose.reminderAt, isNull);
+    expect(find.text('ثبت اولین مصرف دارو انجام نشد. اطلاعات قبلی حفظ شد.'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
 
-class _MemoryTimelineRepository implements TimelineRepository {
+class _MemoryTimelineRepository implements TimelineRepository, AtomicFirstMedicationConsumptionRepository {
   _MemoryTimelineRepository(this.items);
 
   final List<TimelineItem> items;
+
+  @override
+  Future<TimelineItem> createAndRecordFirstMedicationConsumption({
+    required TimelineItem item,
+    required DateTime actualTakenAt,
+    required TimelineItem Function(TimelineItem item, DateTime actualTakenAt)
+        finalize,
+  }) async {
+    final eventId =
+        'dose-${actualTakenAt.toUtc().microsecondsSinceEpoch}';
+    for (final existing in items) {
+      if (existing.parentId == item.parentId &&
+          existing.isMedicationConsumptionReminder &&
+          existing.medicationConsumptionHistory
+              .any((record) => record.id == eventId)) {
+        return existing;
+      }
+    }
+    if (items.any((candidate) => candidate.id == item.id)) {
+      throw StateError('Duplicate timeline item id: ${item.id}');
+    }
+    final completed = finalize(item, actualTakenAt);
+    items.add(completed);
+    return completed;
+  }
 
   @override
   Future<bool> deleteById(String id) async {
@@ -110,6 +455,18 @@ class _MemoryTimelineRepository implements TimelineRepository {
     final result = List<TimelineItem>.of(items)
       ..sort((left, right) => right.timelineAt.compareTo(left.timelineAt));
     return result;
+  }
+
+  @override
+  Future<TimelineItem?> updateById(
+    String id,
+    TimelineItem Function(TimelineItem current) update,
+  ) async {
+    final index = items.indexWhere((candidate) => candidate.id == id);
+    if (index < 0) return null;
+    final updated = update(items[index]);
+    items[index] = updated;
+    return updated;
   }
 
   @override

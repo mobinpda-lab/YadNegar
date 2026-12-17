@@ -92,7 +92,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('ایده برای صفحه جستجو'), findsOneWidget);
-    expect(find.text('ایده'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-item-idea-1')), findsOneWidget);
 
     final stored = await repository.findById('idea-1');
     expect(stored, isNotNull);
@@ -131,7 +131,7 @@ void main() {
     expect(stored, isNotNull);
     expect(stored!.type, TimelineItemType.note);
     expect(stored.occurredAt, isNull);
-    expect(find.text('یادداشت'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-item-note-1')), findsOneWidget);
   });
 
   testWidgets('Event can persist an optional occurredAt from Quick Capture',

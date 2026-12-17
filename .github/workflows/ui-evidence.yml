@@ -1,17 +1,32 @@
 name: YadNegar UI Evidence
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'lib/**'
+      - 'test/**'
+      - 'tool/ui_evidence/**'
+      - 'pubspec.yaml'
+      - '.github/workflows/ui-evidence.yml'
+      - '.github/workflows/android-build.yml'
   pull_request:
     branches: [main]
     paths:
       - 'lib/**'
+      - 'test/**'
       - 'tool/ui_evidence/**'
       - 'pubspec.yaml'
       - '.github/workflows/ui-evidence.yml'
+      - '.github/workflows/android-build.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: yadnegar-ui-evidence-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
 
 jobs:
   screenshots:
@@ -23,8 +38,9 @@ jobs:
         with:
           submodules: recursive
 
+      # Pin to a concrete release tag; the floating v2 ref failed runner resolution.
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@v2.23.0
         with:
           flutter-version: '3.35.0'
           channel: stable

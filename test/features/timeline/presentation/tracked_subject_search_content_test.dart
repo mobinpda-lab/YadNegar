@@ -119,8 +119,12 @@ void main() {
       await tester.pumpAndSettle();
 
       final search = find.byKey(const Key('tracked-subject-search'));
+      final filter = find.byKey(const Key('tracked-subject-type-filter'));
       final homeList = find.byKey(const Key('tracked-subject-home-scroll'));
       expect(find.text('۴ مورد'), findsOneWidget);
+      expect(filter, findsOneWidget);
+      // In RTL, the filter control must be physically to the right of search.
+      expect(tester.getCenter(filter).dx, greaterThan(tester.getCenter(search).dx));
 
       Future<void> expectVisibleResult(String query, Key key) async {
         await tester.enterText(search, query);
@@ -157,4 +161,70 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+  testWidgets('subject type filter applies to root subjects and show-all clears every filter', (tester) async {
+    final followUp = TimelineItem(
+      id: 'filter-follow-up',
+      type: TimelineItemType.activity,
+      text: 'پیگیری قرارداد',
+      createdAt: DateTime(2026, 12, 12, 9),
+      subjectType: TrackedSubjectType.followUp,
+    );
+    final contact = TimelineItem(
+      id: 'filter-contact',
+      type: TimelineItemType.call,
+      text: 'تماس با دفتر',
+      createdAt: DateTime(2026, 12, 12, 10),
+      subjectType: TrackedSubjectType.contact,
+    );
+    final repository = _MemoryTimelineRepository([followUp, contact]);
+    DateTime clock() => DateTime(2026, 12, 12, 14);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(
+              repository: repository,
+              clock: clock,
+              idGenerator: () => 'unused-root',
+            ),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: clock,
+              idGenerator: () => 'unused-follow-up',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            clock: clock,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final typeFilter = find.byKey(const Key('tracked-subject-type-filter'));
+    expect(find.text('۲ مورد'), findsOneWidget);
+
+    await tester.tap(typeFilter);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تماس').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('۱ مورد'), findsOneWidget);
+    expect(find.text('تماس با دفتر'), findsOneWidget);
+    expect(find.text('پیگیری قرارداد'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('tracked-subject-menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tracked-subject-filter-clear')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('۲ مورد'), findsOneWidget);
+    expect(find.text('تماس با دفتر'), findsOneWidget);
+    expect(find.text('پیگیری قرارداد'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }

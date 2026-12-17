@@ -1,9 +1,61 @@
+double? parseMedicationAmount(String input) {
+  const persianDigits = '۰۱۲۳۴۵۶۷۸۹';
+  const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+  var normalized = input.trim();
+  for (var index = 0; index < 10; index++) {
+    normalized = normalized
+        .replaceAll(persianDigits[index], '$index')
+        .replaceAll(arabicDigits[index], '$index');
+  }
+  normalized = normalized.replaceAll('٫', '.').replaceAll('٬', '').replaceAll(',', '.');
+  return double.tryParse(normalized);
+}
+
+enum TrackedSubjectType {
+  followUp,
+  medicationReminder,
+  note,
+  reminder,
+  contact,
+  eventMeeting,
+  idea,
+}
+
+enum TrackedSubjectPriority {
+  p1,
+  p2,
+  p3,
+  p4;
+
+  String get label => switch (this) {
+        TrackedSubjectPriority.p1 => 'P1',
+        TrackedSubjectPriority.p2 => 'P2',
+        TrackedSubjectPriority.p3 => 'P3',
+        TrackedSubjectPriority.p4 => 'P4',
+      };
+
+  String get persianLabel => switch (this) {
+        TrackedSubjectPriority.p1 => 'فوری و بحرانی',
+        TrackedSubjectPriority.p2 => 'مهم و نزدیک',
+        TrackedSubjectPriority.p3 => 'عادی و برنامه‌ریزی‌شده',
+        TrackedSubjectPriority.p4 => 'کم‌اهمیت',
+      };
+}
+
 enum TimelineItemType {
   note,
   event,
   call,
   idea,
   activity,
+}
+
+enum MedicationScheduleMode {
+  /// Legacy value. Its historical behavior is floating from the latest dose.
+  fixedInterval,
+  dailyTimes,
+  fixedFromFirstConsumption,
+  floatingFromLastConsumption,
 }
 
 enum TimelineReminderRecurrence {
@@ -15,11 +67,31 @@ enum TimelineReminderRecurrence {
 enum TimelineReminderKind {
   standard,
   medicationConsumption,
+  /// A standalone reminder entry, distinct from a follow-up with an optional reminder.
+  general,
 }
 
 enum TimelineFollowUpStatus {
   open,
   waitingForResponse,
+}
+
+extension TrackedSubjectTypeDefaults on TrackedSubjectType {
+  TimelineItemType get defaultEntryType => switch (this) {
+        TrackedSubjectType.followUp => TimelineItemType.activity,
+        TrackedSubjectType.medicationReminder => TimelineItemType.activity,
+        TrackedSubjectType.note => TimelineItemType.note,
+        TrackedSubjectType.reminder => TimelineItemType.activity,
+        TrackedSubjectType.contact => TimelineItemType.call,
+        TrackedSubjectType.eventMeeting => TimelineItemType.event,
+        TrackedSubjectType.idea => TimelineItemType.idea,
+      };
+
+  TimelineReminderKind get defaultReminderKind => switch (this) {
+        TrackedSubjectType.medicationReminder => TimelineReminderKind.medicationConsumption,
+        TrackedSubjectType.reminder => TimelineReminderKind.general,
+        _ => TimelineReminderKind.standard,
+      };
 }
 
 class MedicationConsumptionRecord {
@@ -48,6 +120,8 @@ class TimelineItem {
     required this.text,
     required this.createdAt,
     this.description,
+    this.subjectType,
+    this.priority,
     this.projectId,
     this.categoryId,
     this.tagIds = const <String>[],
@@ -62,6 +136,9 @@ class TimelineItem {
     this.medicationAmount,
     this.medicationUnit,
     this.medicationInterval,
+    this.medicationScheduleMode,
+    this.medicationScheduleAnchorAt,
+    this.medicationDailyTimesMinutes = const <int>[],
     this.scheduledAt,
     this.actualTakenAt,
     this.medicationConsumptionHistory = const <MedicationConsumptionRecord>[],
@@ -74,6 +151,11 @@ class TimelineItem {
   final String text;
   final DateTime createdAt;
   final String? description;
+  /// Semantic type of a root subject; child timeline entries never own one.
+  /// Null on legacy objects is mapped deterministically by [rootSubjectType].
+  final TrackedSubjectType? subjectType;
+  /// Priority belongs to the root subject only; children never own one.
+  final TrackedSubjectPriority? priority;
   final String? projectId;
   final String? categoryId;
   final List<String> tagIds;
@@ -88,21 +170,149 @@ class TimelineItem {
   final double? medicationAmount;
   final String? medicationUnit;
   final Duration? medicationInterval;
+  final MedicationScheduleMode? medicationScheduleMode;
+  /// Frozen first actual-consumption time for fixed-from-first schedules.
+  /// It is never inferred from creation time or notification time.
+  final DateTime? medicationScheduleAnchorAt;
+  /// Daily wall-clock times represented as minutes after midnight (0..1439).
+  final List<int> medicationDailyTimesMinutes;
   final DateTime? scheduledAt;
   final DateTime? actualTakenAt;
   final List<MedicationConsumptionRecord> medicationConsumptionHistory;
 
   bool get isTrackedSubject => parentId == null;
   bool get isFollowUp => parentId != null;
+
+  TrackedSubjectType? get rootSubjectType => isTrackedSubject
+      ? subjectType ?? legacyTrackedSubjectType(type: type, reminderKind: reminderKind)
+      : null;
+  TrackedSubjectPriority? get rootSubjectPriority =>
+      isTrackedSubject ? priority ?? TrackedSubjectPriority.p3 : null;
   bool get isWaitingForResponse =>
       isFollowUp && followUpStatus == TimelineFollowUpStatus.waitingForResponse;
   bool get isMedicationConsumptionReminder =>
       reminderKind == TimelineReminderKind.medicationConsumption;
+  bool get isGeneralReminder => reminderKind == TimelineReminderKind.general;
 
-  DateTime? get medicationNextDueAt =>
-      actualTakenAt != null && medicationInterval != null
-          ? actualTakenAt!.add(medicationInterval!)
-          : reminderAt;
+  DateTime? get medicationNextDueAt {
+    final actual = actualTakenAt;
+    if (actual == null) return scheduledAt;
 
-  DateTime get timelineAt => occurredAt ?? createdAt;
+    // Legacy fixedInterval records historically derive the next due time from
+    // the latest actual dose. New explicit modes persist the next planned
+    // dose in scheduledAt, which may have been recalculated after a schedule
+    // edit (for example, skipping already-missed fixed/daily slots).
+    final isLegacyFloating =
+        medicationScheduleMode == MedicationScheduleMode.fixedInterval ||
+            (medicationScheduleMode == null &&
+                medicationDailyTimesMinutes.isEmpty);
+    if (isLegacyFloating) return medicationDueAfter(actual);
+    final planned = scheduledAt;
+    if (planned != null && planned.isAfter(actual)) return planned;
+    return medicationDueAfter(actual) ?? planned;
+  }
+
+  /// Resolves old records without rewriting their persisted mode. In
+  /// particular, legacy fixedInterval remains floating-from-last-consumption.
+  MedicationScheduleMode get effectiveMedicationScheduleMode {
+    final stored = medicationScheduleMode ??
+        (medicationDailyTimesMinutes.isNotEmpty
+            ? MedicationScheduleMode.dailyTimes
+            : MedicationScheduleMode.fixedInterval);
+    return stored == MedicationScheduleMode.fixedInterval
+        ? MedicationScheduleMode.floatingFromLastConsumption
+        : stored;
+  }
+
+  DateTime? medicationDueAfter(
+    DateTime referenceAt, {
+    DateTime? scheduleAnchorAt,
+  }) {
+    final mode = effectiveMedicationScheduleMode;
+    switch (mode) {
+      case MedicationScheduleMode.fixedInterval:
+      case MedicationScheduleMode.floatingFromLastConsumption:
+        final interval = medicationInterval;
+        return interval == null || interval <= Duration.zero
+            ? null
+            : referenceAt.add(interval);
+      case MedicationScheduleMode.fixedFromFirstConsumption:
+        final anchor = scheduleAnchorAt ?? medicationScheduleAnchorAt;
+        final interval = medicationInterval;
+        if (anchor == null || interval == null || interval <= Duration.zero) {
+          return null;
+        }
+        final elapsed = referenceAt.difference(anchor);
+        if (elapsed.isNegative) return anchor.add(interval);
+        final slots = elapsed.inMicroseconds ~/ interval.inMicroseconds + 1;
+        return anchor.add(interval * slots);
+      case MedicationScheduleMode.dailyTimes:
+        break;
+    }
+    final anchor = referenceAt;
+    final times = medicationDailyTimesMinutes.toList()..sort();
+    if (times.isEmpty) return null;
+    for (final minute in times) {
+      final candidate = anchor.isUtc
+          ? DateTime.utc(
+              anchor.year,
+              anchor.month,
+              anchor.day,
+              minute ~/ 60,
+              minute % 60,
+            )
+          : DateTime(
+              anchor.year,
+              anchor.month,
+              anchor.day,
+              minute ~/ 60,
+              minute % 60,
+            );
+      if (candidate.isAfter(anchor)) return candidate;
+    }
+    final first = times.first;
+    return anchor.isUtc
+        ? DateTime.utc(
+            anchor.year,
+            anchor.month,
+            anchor.day + 1,
+            first ~/ 60,
+            first % 60,
+          )
+        : DateTime(
+            anchor.year,
+            anchor.month,
+            anchor.day + 1,
+            first ~/ 60,
+            first % 60,
+          );
+  }
+
+  DateTime get timelineAt {
+    if (isMedicationConsumptionReminder) {
+      return actualTakenAt ?? scheduledAt ?? occurredAt ?? createdAt;
+    }
+    return occurredAt ?? createdAt;
+  }
+}
+
+/// Deterministic migration for records written before root subject types existed.
+/// Child entries are excluded by [TimelineItem.rootSubjectType].
+TrackedSubjectType legacyTrackedSubjectType({
+  required TimelineItemType type,
+  required TimelineReminderKind reminderKind,
+}) {
+  if (reminderKind == TimelineReminderKind.medicationConsumption) {
+    return TrackedSubjectType.medicationReminder;
+  }
+  if (reminderKind == TimelineReminderKind.general) {
+    return TrackedSubjectType.reminder;
+  }
+  return switch (type) {
+    TimelineItemType.note => TrackedSubjectType.note,
+    TimelineItemType.event => TrackedSubjectType.eventMeeting,
+    TimelineItemType.call => TrackedSubjectType.contact,
+    TimelineItemType.idea => TrackedSubjectType.idea,
+    TimelineItemType.activity => TrackedSubjectType.followUp,
+  };
 }

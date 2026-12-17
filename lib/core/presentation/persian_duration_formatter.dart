@@ -9,12 +9,12 @@ class PersianDurationFormatter {
 
   String elapsedSince({required DateTime now, required DateTime latest}) {
     final duration = _nonNegative(now.difference(latest));
-    return '${format(duration)} از آخرین پیگیری گذشته';
+    return '${format(duration)} از آخرین ثبت گذشته';
   }
 
   String intervalBetween({required DateTime newer, required DateTime older}) {
     final duration = _nonNegative(newer.difference(older));
-    return 'فاصله از پیگیری قبلی: ${format(duration)}';
+    return 'فاصله از ثبت قبلی: ${format(duration)}';
   }
 
   String relativeAgo({required DateTime now, required DateTime value}) {

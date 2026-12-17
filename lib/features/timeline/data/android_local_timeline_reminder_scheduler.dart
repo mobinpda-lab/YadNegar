@@ -31,7 +31,8 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
 
     if (item.reminderRecurrence != TimelineReminderRecurrence.none &&
         !_localTimezoneReady) {
-      await cancel(item.id);
+      // Keep any previously scheduled reminder until the replacement can be
+      // calculated safely.
       throw StateError('Local timezone is required for recurring reminders.');
     }
 
@@ -69,14 +70,61 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
       return;
     }
 
-    final pending = await _notifications.pendingNotificationRequests();
-    for (final request in pending) {
-      if (request.payload?.startsWith(_payloadPrefix) ?? false) {
-        await _notifications.cancel(request.id);
+    // Validate and calculate the complete desired set before mutating any
+    // pending notification. A timezone/configuration error must not erase the
+    // reminders that are already scheduled.
+    final allItems = items.toList(growable: false);
+    final medicationEntryCounts = <String, int>{};
+    for (final item in allItems) {
+      if (item.parentId != null && item.isMedicationConsumptionReminder) {
+        medicationEntryCounts.update(
+          item.parentId!,
+          (count) => count + 1,
+          ifAbsent: () => 1,
+        );
       }
     }
-
-    for (final item in items) {
+    final medicationParentsWithEntries = medicationEntryCounts.keys.toSet();
+    final ambiguousMedicationParents = medicationEntryCounts.entries
+        .where((entry) => entry.value > 1)
+        .map((entry) => entry.key)
+        .toSet();
+    final trackedSubjectsById = <String, TimelineItem>{
+      for (final item in allItems)
+        if (item.isTrackedSubject) item.id: item,
+    };
+    final medicationParentsWithWrongType = medicationParentsWithEntries
+        .where((parentId) {
+          final parent = trackedSubjectsById[parentId];
+          // A missing parent is an orphaned historical record. Preserve it,
+          // but never deliver a medication notification without a valid
+          // medication subject owning the entry.
+          return parent == null ||
+              parent.rootSubjectType != TrackedSubjectType.medicationReminder;
+        })
+        .toSet();
+    final desired = <({TimelineItem item, tz.TZDateTime scheduledAt})>[];
+    final desiredPayloads = <String>{};
+    for (final item in allItems) {
+      if (item.isTrackedSubject &&
+          (item.rootSubjectType == TrackedSubjectType.note ||
+              item.rootSubjectType == TrackedSubjectType.idea)) {
+        continue;
+      }
+      // Once a medication has a dose entry, that child owns the active
+      // notification. The root reminder is only the initial template and
+      // must not produce a second notification or re-enable a cleared child.
+      if (item.isTrackedSubject &&
+          item.rootSubjectType == TrackedSubjectType.medicationReminder &&
+          medicationParentsWithEntries.contains(item.id)) {
+        continue;
+      }
+      if (item.isMedicationConsumptionReminder &&
+          item.parentId != null &&
+          (ambiguousMedicationParents.contains(item.parentId) ||
+              medicationParentsWithWrongType.contains(item.parentId))) {
+        continue;
+      }
       if (item.reminderAt == null) {
         continue;
       }
@@ -86,7 +134,36 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
       }
       final scheduledAt = _nextScheduledAt(item);
       if (scheduledAt != null) {
-        await _scheduleWithoutPermission(item, scheduledAt: scheduledAt);
+        desired.add((item: item, scheduledAt: scheduledAt));
+        desiredPayloads.add(_payloadFor(item.id));
+      }
+    }
+
+    // Schedule/update every desired reminder first. With the locked
+    // flutter_local_notifications 19.5.0 Android implementation, scheduling
+    // with an existing notification ID updates its PendingIntent and cached
+    // scheduled notification; do not cancel that ID before the replacement
+    // succeeds.
+    for (final entry in desired) {
+      await _scheduleWithoutPermission(
+        entry.item,
+        scheduledAt: entry.scheduledAt,
+      );
+    }
+
+    // Only after every desired schedule succeeded, remove stale notifications
+    // and duplicate payloads. If scheduling throws above, this cleanup is not
+    // reached and the old pending reminders remain available.
+    final reconciledPending = await _notifications.pendingNotificationRequests();
+    final retainedPayloads = <String>{};
+    for (final request in reconciledPending) {
+      final payload = request.payload;
+      if (payload == null || !payload.startsWith(_payloadPrefix)) {
+        continue;
+      }
+      if (!desiredPayloads.contains(payload) ||
+          !retainedPayloads.add(payload)) {
+        await _notifications.cancel(request.id);
       }
     }
   }
@@ -216,10 +293,9 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
       }
     }
 
-    if (existingId != null) {
-      await _notifications.cancel(existingId);
-    }
-
+    // Reusing the existing ID is an update in flutter_local_notifications
+    // 19.5.0 on Android (PendingIntent.FLAG_UPDATE_CURRENT). Cancelling first
+    // would lose the old reminder if zonedSchedule fails.
     final notificationId = existingId ?? _allocateNotificationId(item.id, usedIds);
 
     await _notifications.zonedSchedule(
