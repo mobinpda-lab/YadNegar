@@ -1,4 +1,5 @@
 name: YadNegar TEST-BETA Release
+# Version and tag are derived from the exact Android run manifest, not hardcoded.
 
 on:
   workflow_dispatch:
