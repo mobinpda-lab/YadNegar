@@ -249,10 +249,11 @@ class JsonFileTimelineRepository
         if (candidate.id == event.id) { duplicate = candidate; break; }
       }
       if (duplicate != null) {
-        if (duplicate.isMedicationConsumptionEvent && duplicate.parentId == item.parentId) {
-          final active = storage.items.where((candidate) =>
-            candidate.parentId == item.parentId && candidate.isMedicationConsumptionReminder).toList();
-          if (active.length == 1) return active.single;
+        final active = storage.items.where((candidate) =>
+          candidate.parentId == item.parentId && candidate.isMedicationConsumptionReminder).toList();
+        if (duplicate.isMedicationConsumptionEvent && duplicate.parentId == item.parentId &&
+            active.length == 1 && duplicate.medicationScheduleSourceId == active.single.id) {
+          return active.single;
         }
         throw DuplicateTimelineItemIdException(event.id);
       }
@@ -528,8 +529,11 @@ class JsonFileTimelineRepository
         allowEmpty: !await _backupFile.exists(),
       );
       final decoded = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
-      if ((decoded['schemaVersion'] as int) < schemaVersion) {
-        // Persist the idempotent migration before exposing the normalized data.
+      if ((decoded['schemaVersion'] as int) < medicationEventSchemaVersion &&
+          storage.items.any((item) => item.isMedicationConsumptionEvent)) {
+        // Persist only when legacy medication history was promoted to
+        // first-class Timeline events; unrelated legacy schemas retain their
+        // established read-only migration behavior.
         await _writeStorage(storage);
       }
       await _cleanupStagingFiles();
@@ -723,10 +727,14 @@ class JsonFileTimelineRepository
     if (item.medicationConsumptionHistory.isNotEmpty) {
       throw const FormatException('Embedded medication consumption history must be migrated to Timeline events.');
     }
+    if (!item.isMedicationConsumptionEvent && item.medicationScheduleSourceId != null) {
+      throw const FormatException('Only medication consumption events may reference a medication schedule source.');
+    }
     if (item.isMedicationConsumptionEvent) {
       if (!item.isFollowUp || item.actualTakenAt == null || item.occurredAt != item.actualTakenAt ||
           item.medicationScheduleSourceId == null || item.reminderAt != null ||
-          item.reminderRecurrence != TimelineReminderRecurrence.none) {
+          item.reminderRecurrence != TimelineReminderRecurrence.none ||
+          item.medicationName == null || item.medicationName!.isEmpty) {
         throw const FormatException('Medication consumption events require an actual time, source reminder and no active notification.');
       }
     }
@@ -1001,7 +1009,7 @@ class JsonFileTimelineRepository
     final scheduledAt = sourceSchemaVersion >= medicationSchemaVersion ? _optionalDateTime(value, 'scheduledAt') : null;
     final actualTakenAt = sourceSchemaVersion >= medicationSchemaVersion ? _optionalDateTime(value, 'actualTakenAt') : null;
     final medicationConsumptionHistory = sourceSchemaVersion >= medicationEventSchemaVersion
-        ? const <MedicationConsumptionRecord>[]
+        ? _rejectLegacyMedicationHistoryInCurrentSchema(value)
         : sourceSchemaVersion >= medicationHistorySchemaVersion
             ? _requiredMedicationConsumptionHistory(value)
             : _migrateLegacyMedicationConsumptionHistory(
@@ -1176,6 +1184,19 @@ class JsonFileTimelineRepository
         medicationUnit: medicationUnit,
       ),
     ];
+  }
+
+  List<MedicationConsumptionRecord> _rejectLegacyMedicationHistoryInCurrentSchema(
+    Map<String, dynamic> json,
+  ) {
+    final raw = json['medicationConsumptionHistory'];
+    if (raw == null) return const <MedicationConsumptionRecord>[];
+    if (raw is! List<dynamic> || raw.isNotEmpty) {
+      throw const FormatException(
+        'Schema v17 stores medication consumption as Timeline events, not embedded history.',
+      );
+    }
+    return const <MedicationConsumptionRecord>[];
   }
 
   List<MedicationConsumptionRecord> _requiredMedicationConsumptionHistory(

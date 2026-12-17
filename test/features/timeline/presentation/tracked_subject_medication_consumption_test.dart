@@ -898,11 +898,11 @@ void main() {
     final historyEntry = find.byKey(Key('tracked-subject-medication-history-$eventId'));
     expect(historyEntry, findsOneWidget);
     expect(
-      find.byKey(const Key('tracked-subject-medication-history-card-$eventId')),
+      find.byKey(Key('tracked-subject-medication-history-card-$eventId')),
       findsOneWidget,
       reason: 'Each medication consumption record must have its own independent card.',
     );
-    expect(find.byKey(const Key('medication-consumption-edit-$eventId')), findsOneWidget);
+    expect(find.byKey(Key('medication-consumption-edit-$eventId')), findsOneWidget);
     expect(
       find.text('دیرتر از موعد • ۱ ساعت و ۱۷ دقیقه'),
       findsOneWidget,
@@ -1329,7 +1329,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final firstDose = repository.items.singleWhere(
-      (item) => item.parentId == subject.id,
+      (item) => item.parentId == subject.id && item.isMedicationConsumptionReminder,
     );
     expect(firstDose.actualTakenAt, now);
     final firstEvent = repository.items.singleWhere((item) => item.isMedicationConsumptionEvent);

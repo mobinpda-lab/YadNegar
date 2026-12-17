@@ -104,7 +104,7 @@ class RecordMedicationConsumption {
       );
     });
     if (updated == null) {
-      throw StateError('Medication consumption event "$event.id" was not found.');
+      throw StateError('Medication consumption event "${event.id}" was not found.');
     }
     return updated;
   }
@@ -118,7 +118,7 @@ class RecordMedicationConsumption {
       throw StateError('A medication schedule must belong to a subject.');
     }
     final eventId =
-        'medication-dose-${parentId}-dose-${takenAt.toUtc().microsecondsSinceEpoch}';
+        'medication-dose-$parentId-dose-${takenAt.toUtc().microsecondsSinceEpoch}';
     return TimelineItem(
       id: eventId,
       type: TimelineItemType.activity,

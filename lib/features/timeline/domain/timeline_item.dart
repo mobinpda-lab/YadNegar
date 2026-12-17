@@ -96,6 +96,9 @@ extension TrackedSubjectTypeDefaults on TrackedSubjectType {
       };
 }
 
+/// Legacy nested representation used only while migrating pre-v17 snapshots.
+/// New dose history is represented by TimelineItems with
+/// [TimelineReminderKind.medicationConsumptionEvent].
 class MedicationConsumptionRecord {
   const MedicationConsumptionRecord({
     required this.id,
@@ -183,6 +186,8 @@ class TimelineItem {
   final List<int> medicationDailyTimesMinutes;
   final DateTime? scheduledAt;
   final DateTime? actualTakenAt;
+  /// Legacy v11-v16 payload retained only for decoding and migration. Schema v17
+  /// persists each consumption as its own TimelineItem instead.
   final List<MedicationConsumptionRecord> medicationConsumptionHistory;
 
   bool get isTrackedSubject => parentId == null;

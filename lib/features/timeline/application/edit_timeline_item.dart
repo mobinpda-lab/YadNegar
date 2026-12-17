@@ -181,6 +181,7 @@ class EditTimelineItem {
       medicationInterval: targetMedicationInterval,
       medicationScheduleMode: targetMedicationScheduleMode,
       medicationScheduleAnchorAt: targetMedicationScheduleAnchorAt,
+      medicationScheduleSourceId: existing.medicationScheduleSourceId,
       medicationDailyTimesMinutes: targetMedicationDailyTimes,
       scheduledAt: targetScheduledAt,
       actualTakenAt: targetActualTakenAt,

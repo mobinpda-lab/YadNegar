@@ -335,6 +335,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           medicationUnit: source.medicationUnit,
           medicationInterval: source.medicationInterval,
           medicationScheduleMode: source.medicationScheduleMode,
+          medicationScheduleSourceId: source.medicationScheduleSourceId,
           medicationDailyTimesMinutes: source.medicationDailyTimesMinutes,
           scheduledAt: source.scheduledAt,
           actualTakenAt: source.actualTakenAt,

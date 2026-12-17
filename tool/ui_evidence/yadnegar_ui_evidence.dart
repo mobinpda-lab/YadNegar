@@ -684,10 +684,10 @@ void main() {
 
     expect(find.byKey(const Key('tracked-subject-medication-last-taken')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-medication-next-due')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-medication-history-medication-dose-${subject.id}-dose-evidence')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-medication-history-card-dose-evidence')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-medication-history-card-dose-evidence-early')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-medication-timing-dose-evidence-early')), findsOneWidget);
+    expect(find.byKey(Key('tracked-subject-medication-history-medication-dose-${subject.id}-dose-evidence')), findsOneWidget);
+    expect(find.byKey(Key('tracked-subject-medication-history-card-medication-dose-${subject.id}-dose-evidence')), findsOneWidget);
+    expect(find.byKey(Key('tracked-subject-medication-history-card-medication-dose-${subject.id}-dose-evidence-early')), findsOneWidget);
+    expect(find.byKey(Key('tracked-subject-medication-timing-medication-dose-${subject.id}-dose-evidence-early')), findsOneWidget);
     expect(find.textContaining('برنامه:'), findsNWidgets(2));
     expect(find.textContaining('مصرف واقعی:'), findsNWidgets(2));
     expect(find.byKey(const Key('tracked-subject-reminder-value')), findsOneWidget);
@@ -705,11 +705,11 @@ void main() {
     await tester.pumpWidget(buildDetailEvidenceApp(
       theme: YadNegarTheme.dark(),
       subject: subject,
-      followUps: [dose],
+      followUps: [dose, latestDoseEvent, earlyDoseEvent],
     ));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('tracked-subject-medication-history-card-dose-evidence')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-medication-history-card-dose-evidence-early')), findsOneWidget);
+    expect(find.byKey(Key('tracked-subject-medication-history-card-medication-dose-${subject.id}-dose-evidence')), findsOneWidget);
+    expect(find.byKey(Key('tracked-subject-medication-history-card-medication-dose-${subject.id}-dose-evidence-early')), findsOneWidget);
     await expectLater(
       find.byType(Scaffold),
       matchesGoldenFile('goldens/yadnegar_medication_subject_detail_dark.png'),

@@ -261,7 +261,10 @@ void main() {
     expect(updated.scheduledAt, DateTime(2026, 12, 11, 22));
     expect(updated.reminderAt, isNull);
     expect((await repository.findById(root.id))?.reminderAt, isNull);
-    expect(updated.medicationConsumptionHistory, hasLength(1));
+    expect(updated.medicationConsumptionHistory, isEmpty);
+    final recordedEvent = repository.items.singleWhere((item) => item.isMedicationConsumptionEvent);
+    expect(recordedEvent.actualTakenAt, now);
+    expect(recordedEvent.medicationScheduleSourceId, 'med-entry');
     expect(await repository.findById('duplicate-med-entry'), isNull);
     expect(
       repository.items.where(
@@ -334,16 +337,17 @@ void main() {
     await tester.pumpAndSettle();
 
     final firstDose = repository.items.singleWhere(
-      (item) => item.parentId == root.id,
+      (item) => item.parentId == root.id && item.isMedicationConsumptionReminder,
     );
     expect(firstDose.id, 'home-first-dose-entry');
     expect(firstDose.text, 'مصرف کردم');
     expect(firstDose.actualTakenAt, now);
     expect(firstDose.scheduledAt, now.add(const Duration(hours: 8)));
-    expect(firstDose.medicationConsumptionHistory, hasLength(1));
-    expect(firstDose.medicationConsumptionHistory.single.scheduledAt, isNull);
-    expect(firstDose.medicationConsumptionHistory.single.actualTakenAt, now);
-    expect(repository.items, hasLength(2));
+    final firstEvent = repository.items.singleWhere((item) => item.isMedicationConsumptionEvent);
+    expect(firstEvent.scheduledAt, isNull);
+    expect(firstEvent.actualTakenAt, now);
+    expect(firstEvent.medicationScheduleSourceId, firstDose.id);
+    expect(repository.items, hasLength(3));
     expect(find.text('تنظیم نوبت اول'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -391,11 +395,12 @@ void main() {
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
     await tester.pumpAndSettle();
 
-    final dose = repository.items.singleWhere((item) => item.parentId == root.id);
+    final dose = repository.items.singleWhere((item) => item.parentId == root.id && item.isMedicationConsumptionReminder);
     expect(dose.actualTakenAt, now);
-    expect(dose.medicationConsumptionHistory, hasLength(1));
-    expect(dose.medicationConsumptionHistory.single.actualTakenAt, now);
-    expect(dose.medicationConsumptionHistory.single.scheduledAt, isNull);
+    final doseEvent = repository.items.singleWhere((item) => item.isMedicationConsumptionEvent);
+    expect(doseEvent.actualTakenAt, now);
+    expect(doseEvent.scheduledAt, isNull);
+    expect(doseEvent.medicationScheduleSourceId, dose.id);
     expect(dose.scheduledAt, isNull);
     expect(dose.reminderAt, isNull);
     expect(find.text('ثبت اولین مصرف دارو انجام نشد. اطلاعات قبلی حفظ شد.'), findsNothing);

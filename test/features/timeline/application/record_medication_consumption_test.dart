@@ -371,6 +371,7 @@ void main() {
     final repository = _MemoryTimelineRepository();
     final reminder = TimelineItem(
       id: 'med-1',
+      parentId: 'subject',
       type: TimelineItemType.activity,
       text: 'مصرف دارو',
       createdAt: DateTime(2026, 9, 7, 8),
@@ -420,6 +421,7 @@ void main() {
     );
     repository.item = TimelineItem(
       id: staleReminder.id,
+      parentId: staleReminder.parentId,
       type: staleReminder.type,
       text: 'یادآور ویرایش‌شده',
       createdAt: staleReminder.createdAt,

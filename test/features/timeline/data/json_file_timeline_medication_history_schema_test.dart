@@ -71,16 +71,17 @@ void main() {
     expect(restoredSubject.reminderKind, TimelineReminderKind.standard);
     expect(restoredSubject.followUpStatus, TimelineFollowUpStatus.open);
     expect(restored, isNotNull);
-    expect(restored!.medicationName, 'نمونه');
-    expect(restored.reminderAt, scheduledAt);
+    final restoredItem = restored!;
+    expect(restoredItem.medicationName, 'نمونه');
+    expect(restoredItem.reminderAt, scheduledAt);
     final event = (await repository.listNewestFirst()).singleWhere((item) => item.isMedicationConsumptionEvent);
     expect(event.actualTakenAt, DateTime.utc(2026, 12, 4, 8, 30));
     expect(event.scheduledAt, isNull);
     expect(event.medicationAmount, isNull);
     expect(event.medicationUnit, isNull);
-    expect(event.medicationScheduleSourceId, restored.id);
+    expect(event.medicationScheduleSourceId, restoredItem.id);
 
-    await repository.upsert(restored);
+    await repository.upsert(restoredItem);
     final migrated = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
     expect(migrated['schemaVersion'], JsonFileTimelineRepository.schemaVersion);
     final items = migrated['items'] as List<dynamic>;
@@ -91,7 +92,112 @@ void main() {
     final eventJson = items.cast<Map<String, dynamic>>().singleWhere((entry) => entry['id'] == event.id);
     expect(eventJson['reminderKind'], 'medicationConsumptionEvent');
     expect(eventJson['actualTakenAt'], '2026-12-04T08:30:00.000Z');
-    expect(eventJson['medicationScheduleSourceId'], restored.id);
+    expect(eventJson['medicationScheduleSourceId'], restoredItem.id);
+  });
+
+  test('migrates schema v16 histories to stable Timeline events exactly once and rolls back failed writes', () async {
+    final seedRepository = JsonFileTimelineRepository(file);
+    final createdAt = DateTime.utc(2026, 12, 17, 7);
+    final plannedOne = DateTime.utc(2026, 12, 17, 8);
+    final actualOne = DateTime.utc(2026, 12, 17, 8, 12);
+    final plannedTwo = DateTime.utc(2026, 12, 17, 16);
+    final actualTwo = DateTime.utc(2026, 12, 17, 16, 5);
+    await seedRepository.upsert(TimelineItem(
+      id: 'subject-v16',
+      type: TimelineItemType.activity,
+      text: 'داروی نسخه ۱۶',
+      createdAt: createdAt,
+      subjectType: TrackedSubjectType.medicationReminder,
+    ));
+    await seedRepository.upsert(TimelineItem(
+      id: 'schedule-v16',
+      parentId: 'subject-v16',
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      createdAt: createdAt,
+      reminderAt: DateTime.utc(2026, 12, 18, 8),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 2,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+      scheduledAt: DateTime.utc(2026, 12, 18, 8),
+      actualTakenAt: actualTwo,
+    ));
+
+    final legacy = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+    legacy['schemaVersion'] = 16;
+    final rawItems = legacy['items'] as List<dynamic>;
+    final scheduleJson = rawItems.cast<Map<String, dynamic>>()
+        .singleWhere((item) => item['id'] == 'schedule-v16');
+    scheduleJson['medicationConsumptionHistory'] = <Map<String, Object?>>[
+      <String, Object?>{
+        'id': 'dose-v16-1',
+        'scheduledAt': plannedOne.toIso8601String(),
+        'actualTakenAt': actualOne.toIso8601String(),
+        'medicationName': 'نمونه',
+        'medicationAmount': 2,
+        'medicationUnit': 'قرص',
+      },
+      <String, Object?>{
+        'id': 'dose-v16-2',
+        'scheduledAt': plannedTwo.toIso8601String(),
+        'actualTakenAt': actualTwo.toIso8601String(),
+        'medicationName': 'نمونه',
+        'medicationAmount': 2,
+        'medicationUnit': 'قرص',
+      },
+    ];
+    await file.writeAsString(jsonEncode(legacy), flush: true);
+
+    final failingRepository = JsonFileTimelineRepository(
+      file,
+      temporarySnapshotWriter: (temporaryFile, contents) async {
+        throw FileSystemException('simulated migration write failure', temporaryFile.path);
+      },
+    );
+    await expectLater(
+      failingRepository.listNewestFirst(),
+      throwsA(isA<FileSystemException>()),
+    );
+    final untouched = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+    expect(untouched['schemaVersion'], 16);
+    final untouchedSchedule = (untouched['items'] as List<dynamic>)
+        .cast<Map<String, dynamic>>()
+        .singleWhere((item) => item['id'] == 'schedule-v16');
+    expect(untouchedSchedule['medicationConsumptionHistory'], hasLength(2));
+
+    final reopened = JsonFileTimelineRepository(file);
+    final items = await reopened.listNewestFirst();
+    final events = items.where((item) => item.isMedicationConsumptionEvent).toList();
+    expect(events, hasLength(2));
+    expect(events.map((event) => event.id).toSet(), <String>{
+      'medication-dose-subject-v16-dose-v16-1',
+      'medication-dose-subject-v16-dose-v16-2',
+    });
+    expect(events.map((event) => event.scheduledAt).toSet(), <DateTime>{
+      plannedOne,
+      plannedTwo,
+    });
+    expect(events.map((event) => event.actualTakenAt).toSet(), <DateTime>{
+      actualOne,
+      actualTwo,
+    });
+    expect(events.every((event) => event.medicationScheduleSourceId == 'schedule-v16'), isTrue);
+    final active = await reopened.findById('schedule-v16');
+    expect(active, isNotNull);
+    expect(active!.medicationConsumptionHistory, isEmpty);
+
+    final persisted = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+    expect(persisted['schemaVersion'], JsonFileTimelineRepository.schemaVersion);
+    final persistedSchedule = (persisted['items'] as List<dynamic>)
+        .cast<Map<String, dynamic>>()
+        .singleWhere((item) => item['id'] == 'schedule-v16');
+    expect(persistedSchedule.containsKey('medicationConsumptionHistory'), isFalse);
+
+    final afterRestart = await JsonFileTimelineRepository(file).listNewestFirst();
+    expect(afterRestart.where((item) => item.isMedicationConsumptionEvent), hasLength(2));
   });
 
   test('rejects malformed medication history instead of silently discarding it', () async {
