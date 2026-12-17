@@ -14,7 +14,9 @@ class _MemoryTimelineRepository
   @override
   Future<bool> deleteById(String id) async {
     if (item?.id == id) { item = null; return true; }
-    return events.removeWhere((event) => event.id == id) > 0;
+    final before = events.length;
+    events.removeWhere((event) => event.id == id);
+    return events.length != before;
   }
 
   @override
@@ -28,7 +30,7 @@ class _MemoryTimelineRepository
 
   @override
   Future<List<TimelineItem>> listNewestFirst() async {
-    final all = <TimelineItem>[...?item == null ? null : <TimelineItem>[item!], ...events]
+    final all = <TimelineItem>[if (item != null) item!, ...events]
       ..sort((left, right) => right.timelineAt.compareTo(left.timelineAt));
     return all;
   }
@@ -209,8 +211,8 @@ void main() {
       actualTakenAt: taken,
     );
 
-    expect(updated.medicationConsumptionHistory.single.scheduledAt, scheduled);
-    expect(updated.medicationConsumptionHistory.single.actualTakenAt, taken);
+    expect(repository.events.single.scheduledAt, scheduled);
+    expect(repository.events.single.actualTakenAt, taken);
     expect(updated.scheduledAt, DateTime(2026, 9, 7, 17, 17));
     expect(updated.reminderAt, DateTime(2026, 9, 7, 17, 17));
   });
@@ -240,8 +242,8 @@ void main() {
       actualTakenAt: taken,
     );
 
-    expect(updated.medicationConsumptionHistory.single.scheduledAt, isNull);
-    expect(updated.medicationConsumptionHistory.single.actualTakenAt, taken);
+    expect(repository.events.single.scheduledAt, isNull);
+    expect(repository.events.single.actualTakenAt, taken);
   });
 
   test('daily clock schedule selects the next configured time after actual consumption', () async {
@@ -273,7 +275,7 @@ void main() {
     expect(updated.actualTakenAt, taken);
     expect(updated.medicationScheduleMode, MedicationScheduleMode.dailyTimes);
     expect(updated.medicationDailyTimesMinutes, [480, 840, 1320]);
-    expect(updated.medicationConsumptionHistory.single.scheduledAt, scheduled);
+    expect(repository.events.single.scheduledAt, scheduled);
   });
 
   test('scheduled dose advances even when notification reminders are disabled', () async {
@@ -303,7 +305,7 @@ void main() {
     expect(updated.scheduledAt, DateTime(2026, 9, 7, 17));
     expect(updated.reminderAt, isNull);
     expect(updated.actualTakenAt, taken);
-    expect(updated.medicationConsumptionHistory.single.scheduledAt, scheduled);
+    expect(repository.events.single.scheduledAt, scheduled);
   });
 
   test('same consumption timestamp is idempotent', () async {
@@ -483,11 +485,13 @@ void main() {
 
     final stored = await firstRepository.findById(reminder.id);
     expect(stored, isNotNull);
-    expect(stored!.medicationConsumptionHistory, hasLength(2));
+    expect(stored, isNotNull);
+    final storedEvents = (await firstRepository.listNewestFirst())
+        .where((item) => item.isMedicationConsumptionEvent)
+        .toList();
+    expect(storedEvents, hasLength(2));
     expect(
-      stored.medicationConsumptionHistory
-          .map((record) => record.actualTakenAt)
-          .toSet(),
+      storedEvents.map((record) => record.actualTakenAt).toSet(),
       <DateTime>{firstTaken, secondTaken},
     );
     expect(
@@ -526,7 +530,7 @@ void main() {
     expect(updated.reminderAt, isNull);
     expect(updated.scheduledAt, takenAt.add(const Duration(hours: 8)));
     expect(updated.medicationNextDueAt, takenAt.add(const Duration(hours: 8)));
-    expect(updated.medicationConsumptionHistory, hasLength(1));
+    expect(repository.events, hasLength(1));
   });
 
 
@@ -557,9 +561,9 @@ void main() {
     );
 
     expect(updated.actualTakenAt, taken);
-    expect(updated.medicationConsumptionHistory, hasLength(1));
-    expect(updated.medicationConsumptionHistory.single.actualTakenAt, taken);
-    expect(updated.medicationConsumptionHistory.single.scheduledAt, planned);
+    expect(repository.events, hasLength(1));
+    expect(repository.events.single.actualTakenAt, taken);
+    expect(repository.events.single.scheduledAt, planned);
     expect(updated.scheduledAt, isNull);
     expect(updated.reminderAt, isNull);
     expect(updated.medicationNextDueAt, isNull);
@@ -591,8 +595,8 @@ void main() {
 
     expect(updated.actualTakenAt, taken);
     expect(updated.medicationConsumptionHistory, hasLength(1));
-    expect(updated.medicationConsumptionHistory.single.actualTakenAt, taken);
-    expect(updated.medicationConsumptionHistory.single.scheduledAt, isNull);
+    expect(repository.events.single.actualTakenAt, taken);
+    expect(repository.events.single.scheduledAt, isNull);
     expect(updated.scheduledAt, isNull);
     expect(updated.reminderAt, isNull);
     expect(updated.medicationNextDueAt, isNull);
