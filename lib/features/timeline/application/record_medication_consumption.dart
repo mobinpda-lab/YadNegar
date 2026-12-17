@@ -7,25 +7,23 @@ import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 class RecordMedicationConsumption {
   const RecordMedicationConsumption(this.repository);
 
-  final AtomicTimelineItemRepository repository;
+  final AtomicMedicationConsumptionRepository repository;
 
   Future<TimelineItem> call({
     required TimelineItem reminder,
     DateTime? actualTakenAt,
   }) async {
     final takenAt = actualTakenAt ?? DateTime.now();
-    final updated = await repository.updateById(
-      reminder.id,
-      (current) => updatedAfterConsumption(current, takenAt),
+    return repository.recordMedicationConsumption(
+      reminderId: reminder.id,
+      actualTakenAt: takenAt,
+      finalize: updatedAfterConsumption,
+      createEvent: _createConsumptionEvent,
     );
-    if (updated == null) {
-      throw StateError('Medication reminder "${reminder.id}" was not found.');
-    }
-    return updated;
   }
 
-  /// Creates the first medication entry and records the actual dose in one
-  /// repository transaction. The draft is never persisted separately.
+  /// Creates the initial active reminder and its first independent dose event
+  /// atomically. The draft is never persisted separately.
   Future<TimelineItem> recordFirstDose({
     required AddTimelineFollowUp addFollowUp,
     required TimelineItem subject,
@@ -57,44 +55,24 @@ class RecordMedicationConsumption {
       item: draft,
       actualTakenAt: actualTakenAt,
       finalize: updatedAfterConsumption,
+      createEvent: _createConsumptionEvent,
     );
   }
 
-  /// Edits only the actual timestamp of one stable consumption record.
-  /// Planned time, reminder schedule and sibling history entries are preserved.
+  /// Edits one independent event only. The active schedule and sibling events
+  /// are untouched; its stable Timeline ID and planned timestamp are retained.
   Future<TimelineItem> updateConsumptionRecord({
-    required TimelineItem reminder,
-    required String recordId,
+    required TimelineItem event,
     required DateTime actualTakenAt,
   }) async {
-    final updated = await repository.updateById(reminder.id, (current) {
-      if (!current.isMedicationConsumptionReminder) {
-        throw ArgumentError.value(
-          current.id,
-          'reminder',
-          'Not a medication reminder.',
-        );
+    if (!event.isMedicationConsumptionEvent) {
+      throw ArgumentError.value(event.id, 'event', 'Not a medication consumption event.');
+    }
+    final updated = await repository.updateById(event.id, (current) {
+      if (!current.isMedicationConsumptionEvent ||
+          current.medicationScheduleSourceId != event.medicationScheduleSourceId) {
+        throw StateError('Medication consumption event identity changed.');
       }
-      final index = current.medicationConsumptionHistory.indexWhere(
-        (record) => record.id == recordId,
-      );
-      if (index < 0) {
-        throw StateError(
-          'Medication consumption record "$recordId" was not found.',
-        );
-      }
-      final history = List<MedicationConsumptionRecord>.of(
-        current.medicationConsumptionHistory,
-      );
-      final previous = history[index];
-      history[index] = MedicationConsumptionRecord(
-        id: previous.id,
-        scheduledAt: previous.scheduledAt,
-        actualTakenAt: actualTakenAt,
-        medicationName: previous.medicationName,
-        medicationAmount: previous.medicationAmount,
-        medicationUnit: previous.medicationUnit,
-      );
       return TimelineItem(
         id: current.id,
         type: current.type,
@@ -102,12 +80,13 @@ class RecordMedicationConsumption {
         createdAt: current.createdAt,
         description: current.description,
         subjectType: current.subjectType,
+        priority: current.priority,
         projectId: current.projectId,
         categoryId: current.categoryId,
         tagIds: current.tagIds,
         nextActionAt: current.nextActionAt,
         parentId: current.parentId,
-        occurredAt: current.occurredAt,
+        occurredAt: actualTakenAt,
         reminderAt: current.reminderAt,
         reminderRecurrence: current.reminderRecurrence,
         reminderKind: current.reminderKind,
@@ -118,17 +97,43 @@ class RecordMedicationConsumption {
         medicationInterval: current.medicationInterval,
         medicationScheduleMode: current.medicationScheduleMode,
         medicationScheduleAnchorAt: current.medicationScheduleAnchorAt,
+        medicationScheduleSourceId: current.medicationScheduleSourceId,
         medicationDailyTimesMinutes: current.medicationDailyTimesMinutes,
         scheduledAt: current.scheduledAt,
-        actualTakenAt: current.actualTakenAt,
-        medicationConsumptionHistory:
-            List<MedicationConsumptionRecord>.unmodifiable(history),
+        actualTakenAt: actualTakenAt,
       );
     });
     if (updated == null) {
-      throw StateError('Medication reminder "${reminder.id}" was not found.');
+      throw StateError('Medication consumption event "${event.id}" was not found.');
     }
     return updated;
+  }
+
+  static TimelineItem _createConsumptionEvent(
+    TimelineItem reminder,
+    DateTime takenAt,
+  ) {
+    final parentId = reminder.parentId;
+    if (parentId == null) {
+      throw StateError('A medication schedule must belong to a subject.');
+    }
+    final eventId =
+        'medication-dose-${parentId}-dose-${takenAt.toUtc().microsecondsSinceEpoch}';
+    return TimelineItem(
+      id: eventId,
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: takenAt,
+      parentId: parentId,
+      occurredAt: takenAt,
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      medicationName: reminder.medicationName ?? reminder.text,
+      medicationAmount: reminder.medicationAmount,
+      medicationUnit: reminder.medicationUnit,
+      scheduledAt: reminder.scheduledAt,
+      actualTakenAt: takenAt,
+      medicationScheduleSourceId: reminder.id,
+    );
   }
 
   static TimelineItem updatedAfterConsumption(
@@ -146,39 +151,19 @@ class RecordMedicationConsumption {
         (currentReminder.medicationDailyTimesMinutes.isNotEmpty
             ? MedicationScheduleMode.dailyTimes
             : MedicationScheduleMode.fixedInterval);
-    final scheduleAnchorAt = scheduleMode == MedicationScheduleMode.fixedFromFirstConsumption
-        ? currentReminder.medicationScheduleAnchorAt ?? takenAt
-        : null;
+    final scheduleAnchorAt =
+        scheduleMode == MedicationScheduleMode.fixedFromFirstConsumption
+            ? currentReminder.medicationScheduleAnchorAt ?? takenAt
+            : null;
     final nextDueAt = currentReminder.medicationDueAfter(
       takenAt,
       scheduleAnchorAt: scheduleAnchorAt,
     );
-    final interval = currentReminder.medicationInterval;
-    final eventId = 'dose-${takenAt.toUtc().microsecondsSinceEpoch}';
-    final history = List<MedicationConsumptionRecord>.of(
-      currentReminder.medicationConsumptionHistory,
-    );
-    if (!history.any((record) => record.id == eventId)) {
-      history.add(
-        MedicationConsumptionRecord(
-          id: eventId,
-          // A notification time is not proof of the planned dose time.
-          // Preserve only the explicit scheduledAt value; unknown stays null.
-          scheduledAt: currentReminder.scheduledAt,
-          actualTakenAt: takenAt,
-          medicationName:
-              currentReminder.medicationName ?? currentReminder.text,
-          medicationAmount: currentReminder.medicationAmount,
-          medicationUnit: currentReminder.medicationUnit,
-        ),
-      );
-    }
 
     return TimelineItem(
       id: currentReminder.id,
       type: currentReminder.type,
-      subjectType: currentReminder.subjectType,
-      text: 'مصرف کردم',
+      text: currentReminder.text,
       description: currentReminder.description,
       projectId: currentReminder.projectId,
       categoryId: currentReminder.categoryId,
@@ -195,16 +180,14 @@ class RecordMedicationConsumption {
       medicationName: currentReminder.medicationName,
       medicationAmount: currentReminder.medicationAmount,
       medicationUnit: currentReminder.medicationUnit,
-      medicationInterval: interval,
+      medicationInterval: currentReminder.medicationInterval,
       medicationScheduleMode: scheduleMode,
       medicationScheduleAnchorAt: scheduleAnchorAt,
       medicationDailyTimesMinutes: currentReminder.medicationDailyTimesMinutes,
-      // Advance the active reminder to the next planned dose. The consumed
-      // dose's original scheduledAt is preserved in the append-only history.
+      // The independent dose event retains the previous planned time. This
+      // item stores only the active next-dose schedule.
       scheduledAt: nextDueAt,
       actualTakenAt: takenAt,
-      medicationConsumptionHistory:
-          List<MedicationConsumptionRecord>.unmodifiable(history),
     );
   }
 }
