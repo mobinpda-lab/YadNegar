@@ -733,8 +733,7 @@ class JsonFileTimelineRepository
     if (item.isMedicationConsumptionEvent) {
       if (!item.isFollowUp || item.actualTakenAt == null || item.occurredAt != item.actualTakenAt ||
           item.medicationScheduleSourceId == null || item.reminderAt != null ||
-          item.reminderRecurrence != TimelineReminderRecurrence.none ||
-          item.medicationName == null || item.medicationName!.isEmpty) {
+          item.reminderRecurrence != TimelineReminderRecurrence.none) {
         throw const FormatException('Medication consumption events require an actual time, source reminder and no active notification.');
       }
     }

@@ -102,6 +102,8 @@ void main() {
     final actualOne = DateTime.utc(2026, 12, 17, 8, 12);
     final plannedTwo = DateTime.utc(2026, 12, 17, 16);
     final actualTwo = DateTime.utc(2026, 12, 17, 16, 5);
+    final plannedThree = DateTime.utc(2026, 12, 18, 0);
+    final actualThree = DateTime.utc(2026, 12, 18, 0, 7);
     await seedRepository.upsert(TimelineItem(
       id: 'subject-v16',
       type: TimelineItemType.activity,
@@ -148,6 +150,14 @@ void main() {
         'medicationAmount': 2,
         'medicationUnit': 'قرص',
       },
+      <String, Object?>{
+        'id': 'dose-v16-3',
+        'scheduledAt': plannedThree.toIso8601String(),
+        'actualTakenAt': actualThree.toIso8601String(),
+        'medicationName': null,
+        'medicationAmount': null,
+        'medicationUnit': null,
+      },
     ];
     await file.writeAsString(jsonEncode(legacy), flush: true);
 
@@ -171,20 +181,27 @@ void main() {
     final reopened = JsonFileTimelineRepository(file);
     final items = await reopened.listNewestFirst();
     final events = items.where((item) => item.isMedicationConsumptionEvent).toList();
-    expect(events, hasLength(2));
+    expect(events, hasLength(3));
     expect(events.map((event) => event.id).toSet(), <String>{
       'medication-dose-subject-v16-dose-v16-1',
       'medication-dose-subject-v16-dose-v16-2',
+      'medication-dose-subject-v16-dose-v16-3',
     });
     expect(events.map((event) => event.scheduledAt).toSet(), <DateTime>{
       plannedOne,
       plannedTwo,
+      plannedThree,
     });
     expect(events.map((event) => event.actualTakenAt).toSet(), <DateTime>{
       actualOne,
       actualTwo,
+      actualThree,
     });
     expect(events.every((event) => event.medicationScheduleSourceId == 'schedule-v16'), isTrue);
+    final incomplete = events.singleWhere((event) => event.id.endsWith('dose-v16-3'));
+    expect(incomplete.medicationName, isNull);
+    expect(incomplete.medicationAmount, isNull);
+    expect(incomplete.medicationUnit, isNull);
     final active = await reopened.findById('schedule-v16');
     expect(active, isNotNull);
     expect(active!.medicationConsumptionHistory, isEmpty);
@@ -197,7 +214,7 @@ void main() {
     expect(persistedSchedule.containsKey('medicationConsumptionHistory'), isFalse);
 
     final afterRestart = await JsonFileTimelineRepository(file).listNewestFirst();
-    expect(afterRestart.where((item) => item.isMedicationConsumptionEvent), hasLength(2));
+    expect(afterRestart.where((item) => item.isMedicationConsumptionEvent), hasLength(3));
   });
 
   test('rejects malformed medication history instead of silently discarding it', () async {
@@ -285,12 +302,13 @@ void main() {
     final restored = await reopened.findById(item.id);
 
     expect(restored, isNotNull);
+    final restoredSchedule = restored!;
     final event = (await reopened.listNewestFirst()).singleWhere((entry) => entry.isMedicationConsumptionEvent);
     expect(event.actualTakenAt, firstTaken);
     expect(event.scheduledAt, scheduled);
     expect(event.medicationScheduleSourceId, item.id);
-    expect(restored.medicationScheduleMode, MedicationScheduleMode.fixedFromFirstConsumption);
-    expect(restored.medicationScheduleAnchorAt, firstTaken);
+    expect(restoredSchedule.medicationScheduleMode, MedicationScheduleMode.fixedFromFirstConsumption);
+    expect(restoredSchedule.medicationScheduleAnchorAt, firstTaken);
   });
   test('schema v14 preserves legacy floating fixedInterval without inventing an anchor', () async {
     final planned = DateTime.utc(2026, 12, 5, 8);
@@ -340,9 +358,46 @@ void main() {
 
     final restored = await JsonFileTimelineRepository(file).findById('legacy-medication');
     expect(restored, isNotNull);
-    expect(restored!.medicationScheduleMode, MedicationScheduleMode.fixedInterval);
-    expect(restored.medicationScheduleAnchorAt, isNull);
-    expect(restored.medicationNextDueAt, taken.add(const Duration(hours: 6)));
+    final restoredItem = restored!;
+    expect(restoredItem.medicationScheduleMode, MedicationScheduleMode.fixedInterval);
+    expect(restoredItem.medicationScheduleAnchorAt, isNull);
+    expect(restoredItem.medicationNextDueAt, taken.add(const Duration(hours: 6)));
   });
+
+
+  test('rejects embedded dose history in schema v17', () async {
+    final now = DateTime.utc(2026, 12, 19, 8);
+    final seedRepository = JsonFileTimelineRepository(file);
+    await seedRepository.upsert(TimelineItem(
+      id: 'subject-v17',
+      type: TimelineItemType.note,
+      text: 'موضوع دارو',
+      createdAt: now,
+    ));
+    await seedRepository.upsert(TimelineItem(
+      id: 'schedule-v17',
+      parentId: 'subject-v17',
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      createdAt: now,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationInterval: const Duration(hours: 6),
+    ));
+    final payload = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+    final items = (payload['items'] as List<dynamic>).cast<Map<String, dynamic>>();
+    items.singleWhere((item) => item['id'] == 'schedule-v17')['medicationConsumptionHistory'] =
+        <Map<String, Object?>>[
+      <String, Object?>{
+        'id': 'unexpected-legacy-dose',
+        'scheduledAt': now.toIso8601String(),
+        'actualTakenAt': now.toIso8601String(),
+        'medicationName': 'نمونه',
+      },
+    ];
+    await file.writeAsString(jsonEncode(payload), flush: true);
+    await expectLater(JsonFileTimelineRepository(file).listNewestFirst(), throwsFormatException);
+  });
+
 
 }
