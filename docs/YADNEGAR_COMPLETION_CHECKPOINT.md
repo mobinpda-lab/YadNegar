@@ -4228,3 +4228,48 @@ Checkpoint 121 also supersedes the older queued Release Readiness wording: Andro
 - No demonstrated application defect or failing test was found in this audit. No source/test changes were made, no assertions removed/weakened, and no active test interrupted.
 - Safe next step: reconcile the main-only workflow commit into the canonical PR through the approved branch flow; in the same reviewed change, ensure UI Evidence and Android Build exact-head runs can be generated (prefer authorized workflow_dispatch; otherwise explicitly extend PR path filters on the base branch and canonical branch with a tested trigger plan). Then collect exact-current-head CI/UI/Android runs and use the exact Android run ID for TEST-BETA. Keep PR #339 DRAFT/HOLD until owner/device gates #560 and #1448, #1457/#1460, governance #19, production signing #185, and DEF-014 are resolved. TEST-BETA is private test distribution, not public production.
 - This checkpoint is documentation-only; no merge, tag, release or publication.
+
+
+# Checkpoint 126 — 2026-12-17 — PR ancestry, workflow triggers and merge-safety audit
+
+## Snapshot
+- Repository: `mobinpda-lab/YadNegar`
+- Branch: `canonical-development`
+- PR #339: OPEN / DRAFT / UNMERGED; base `main`; head `dbe57ddeee8e6985308bbe61f37dcf6e0330cf55`.
+- GitHub reports `mergeable=false`, `mergeable_state=dirty`.
+- PR API reports 1,474 commits, 133 changed files, 33,083 additions and 3,149 deletions. The base SHA recorded by the PR is `bc97f20525d56dfadd5bb17914b728c11d3fdc30`; current main tip is `a0216630646237452e74168b38e60eecd264c0cc`.
+- Compare `main...dbe57dde` is DIVERGED (head ahead 1,474; behind 1) and reports broad application, test, workflow and documentation differences. This disproves the earlier Checkpoint 125 assumption that the PR-level difference was documentation-only. The earlier candidate-to-head comparison was not a substitute for a direct main-to-PR comparison.
+
+## Changes made on canonical-development
+1. Added `.github/workflows/test-beta-release.yml` from the main publisher.
+2. Added that publisher path to the PR and push path filters in `.github/workflows/android-build.yml` and `.github/workflows/ui-evidence.yml`.
+3. Removed the publisher's hardcoded `0.1.0+1` version/tag/title. It now derives `expected_version`, tag and title from the exact Android run's `RELEASE_MANIFEST.txt`.
+4. The integration commits were followed by a final non-`[skip ci]` commit intended to activate validation. Final SHA is `dbe57ddeee8e6985308bbe61f37dcf6e0330cf55`.
+
+## Validation and run safety
+- Static inspection confirms the beta workflow is present at the final canonical SHA, Android and UI path filters both include `.github/workflows/test-beta-release.yml`, and the beta version guard no longer hardcodes `0.1.0+1`.
+- Exact SHA lookup for push and pull_request returned no workflow runs. The repository's latest-runs listing showed only scheduled runs on main; no active test run was visible. Combined commit status was empty.
+- No workflow was cancelled, rerun or dispatched. The connected GitHub tools expose no workflow-dispatch action.
+- Therefore the new workflow edits are NOT yet CI-validated. Do not mark the trigger fix as proven until CI, UI Evidence and Android Build complete successfully on one exact SHA.
+- Last known green candidate remains `fcbf2d77d9d7007a9a35cb378a641389ee63ab14`: CI #49812315620 SUCCESS (443 Full Flutter tests + Simple Quality), UI Evidence #49812315693 SUCCESS, Android Build #49812315794 SUCCESS. Those results do not transfer to the new SHA.
+
+## Root cause and decision
+- There are two separate blockers: (a) the beta workflow path was not part of Android/UI path filters; (b) PR #339 has a very large divergent history and GitHub reports merge conflict state `dirty`.
+- Do NOT merge PR #339 in its current state. The owner's broad authorization does not make an unsafe merge technically safe.
+- Do NOT attempt an automatic merge/rebase through file-content writes. The available GitHub connector does not expose a safe rebase/cherry-pick workflow or a workflow-dispatch action.
+- Safe recovery plan: establish the intended canonical source baseline and ownership of the 133-file PR diff; create a clean integration branch from the current main tip; transplant only reviewed, required changes from canonical-development in dependency-aware batches (not the full 1,474-commit ancestry); preserve all existing tests; then open a fresh PR and validate exact-SHA CI/UI/Android. Keep PR #339 open but HOLD until this comparison is complete.
+- Once exact-SHA runs are green, invoke the existing TEST-BETA workflow through an authorized GitHub Actions dispatch. It remains a debug-key TEST/BETA prerelease, never a production release.
+
+## Remaining acceptance/governance gates
+- Physical device and owner acceptance: #560, #1448.
+- Priority and medication schedule device-level verification: #1457, #1460.
+- Required checks/ruleset: #19.
+- Production signing: #185 (owner-controlled).
+- Branch provenance audit: DEF-014.
+
+## No unsupported claims
+- No application/test defect was reproduced in this audit.
+- No source test was removed, skipped or weakened.
+- No test run was interrupted.
+- No merge, tag, TEST-BETA release or production release occurred.
+- This checkpoint is documentation-only after the workflow integration commits.
