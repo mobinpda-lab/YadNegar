@@ -3078,3 +3078,11 @@ Historical CI #49796484012 failed only because the medication confirmation widge
 - PR #339 remains dirty/divergent and is not safe to merge or rewrite. Recent focused PRs #1480–#1482 were merged to main.
 - No source/test code changed; no workflow was cancelled, stopped, rerun or dispatched. No merge, tag, signing change or publication occurred.
 - Remaining gates: #560, #1448, #185, #19 and DEF-014. Full record: `docs/checkpoints/CHECKPOINT_130_2026-12-17.md`.
+
+
+## Checkpoint 131 — 2026-12-17 — D-052 architecture reconciliation
+- Corrects the specific D-052 interpretation in Checkpoint 130: the approved design does not require migrating consumption records into separate persisted TimelineItems. Preserve canonical TimelineItem + stable-ID MedicationConsumptionRecord and avoid parallel storage; schema changes require demonstrated necessity.
+- Read-only audit confirms separate chronological presentation cards, stable-ID edit of one record, preservation of sibling records/active schedule, atomic first-dose creation/idempotency, persistence/restore coverage and descendant deletion behavior in the current canonical source.
+- D-052 is core-flow implemented but presentation/acceptance remains PARTIAL; current exact-SHA validation and owner/device acceptance are not newly established.
+- Live branch comparison: canonical-development 1510 commits ahead and 5 behind main; PR #339 remains OPEN/DRAFT/UNMERGED/HOLD. No source/test/workflow/release mutation; no Actions run cancelled, stopped, rerun or dispatched.
+- Full record: `docs/checkpoints/CHECKPOINT_131_2026-12-17.md`.
