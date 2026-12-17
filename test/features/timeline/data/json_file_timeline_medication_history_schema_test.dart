@@ -18,7 +18,7 @@ void main() {
     if (await directory.exists()) await directory.delete(recursive: true);
   });
 
-  test('migrates schema v10 without losing reminder data and initializes empty history', () async {
+  test('migrates schema v10 legacy consumption into a first-class Timeline event', () async {
     final scheduledAt = DateTime.utc(2026, 12, 4, 8);
     await file.writeAsString(jsonEncode(<String, Object?>{
       'schemaVersion': 10,
@@ -73,11 +73,12 @@ void main() {
     expect(restored, isNotNull);
     expect(restored!.medicationName, 'نمونه');
     expect(restored.reminderAt, scheduledAt);
-    expect(restored.medicationConsumptionHistory, hasLength(1));
-    expect(restored.medicationConsumptionHistory.single.actualTakenAt, DateTime.utc(2026, 12, 4, 8, 30));
-    expect(restored.medicationConsumptionHistory.single.scheduledAt, isNull);
-    expect(restored.medicationConsumptionHistory.single.medicationAmount, isNull);
-    expect(restored.medicationConsumptionHistory.single.medicationUnit, isNull);
+    final event = (await repository.listNewestFirst()).singleWhere((item) => item.isMedicationConsumptionEvent);
+    expect(event.actualTakenAt, DateTime.utc(2026, 12, 4, 8, 30));
+    expect(event.scheduledAt, isNull);
+    expect(event.medicationAmount, isNull);
+    expect(event.medicationUnit, isNull);
+    expect(event.medicationScheduleSourceId, restored.id);
 
     await repository.upsert(restored);
     final migrated = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
@@ -86,9 +87,11 @@ void main() {
     final item = items.cast<Map<String, dynamic>>().singleWhere((entry) => entry['id'] == 'medication-v10');
     expect(item['id'], 'medication-v10');
     expect(item['medicationName'], 'نمونه');
-    final history = item['medicationConsumptionHistory'] as List<dynamic>;
-    expect(history, hasLength(1));
-    expect((history.single as Map<String, dynamic>)['actualTakenAt'], '2026-12-04T08:30:00.000Z');
+    expect(item.containsKey('medicationConsumptionHistory'), isFalse);
+    final eventJson = items.cast<Map<String, dynamic>>().singleWhere((entry) => entry['id'] == event.id);
+    expect(eventJson['reminderKind'], 'medicationConsumptionEvent');
+    expect(eventJson['actualTakenAt'], '2026-12-04T08:30:00.000Z');
+    expect(eventJson['medicationScheduleSourceId'], restored.id);
   });
 
   test('rejects malformed medication history instead of silently discarding it', () async {
@@ -126,7 +129,7 @@ void main() {
     await expectLater(repository.listNewestFirst(), throwsFormatException);
   });
 
-  test('round-trips full dose history in the canonical Timeline JSON', () async {
+  test('round-trips independent dose events in canonical Timeline JSON', () async {
     final scheduled = DateTime.utc(2026, 12, 4, 8);
     final firstTaken = DateTime.utc(2026, 12, 4, 8, 15);
     final item = TimelineItem(
@@ -145,16 +148,6 @@ void main() {
       medicationScheduleAnchorAt: firstTaken,
       scheduledAt: firstTaken.add(const Duration(hours: 6)),
       actualTakenAt: firstTaken,
-      medicationConsumptionHistory: <MedicationConsumptionRecord>[
-        MedicationConsumptionRecord(
-          id: 'dose-1',
-          scheduledAt: scheduled,
-          actualTakenAt: firstTaken,
-          medicationName: 'نمونه',
-          medicationAmount: 1,
-          medicationUnit: 'قرص',
-        ),
-      ],
     );
 
     final repository = JsonFileTimelineRepository(file);
@@ -167,13 +160,29 @@ void main() {
       ),
     );
     await repository.upsert(item);
+    await repository.upsert(TimelineItem(
+      id: 'medication-dose-subject-1-dose-1',
+      parentId: 'subject-1',
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: firstTaken,
+      occurredAt: firstTaken,
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      scheduledAt: scheduled,
+      actualTakenAt: firstTaken,
+      medicationScheduleSourceId: item.id,
+    ));
     final reopened = JsonFileTimelineRepository(file);
     final restored = await reopened.findById(item.id);
 
     expect(restored, isNotNull);
-    expect(restored!.medicationConsumptionHistory, hasLength(1));
-    expect(restored.medicationConsumptionHistory.single.actualTakenAt, firstTaken);
-    expect(restored.medicationConsumptionHistory.single.scheduledAt, scheduled);
+    final event = (await reopened.listNewestFirst()).singleWhere((entry) => entry.isMedicationConsumptionEvent);
+    expect(event.actualTakenAt, firstTaken);
+    expect(event.scheduledAt, scheduled);
+    expect(event.medicationScheduleSourceId, item.id);
     expect(restored.medicationScheduleMode, MedicationScheduleMode.fixedFromFirstConsumption);
     expect(restored.medicationScheduleAnchorAt, firstTaken);
   });
@@ -211,14 +220,6 @@ void main() {
         medicationScheduleMode: MedicationScheduleMode.fixedInterval,
         scheduledAt: planned,
         actualTakenAt: taken,
-        medicationConsumptionHistory: [
-          MedicationConsumptionRecord(
-            id: 'legacy-dose',
-            scheduledAt: planned,
-            actualTakenAt: taken,
-            medicationName: 'نمونه',
-          ),
-        ],
       ),
     );
 
