@@ -4,51 +4,41 @@ import 'package:yadnegar/features/timeline/domain/medication_consumption_timing.
 void main() {
   final scheduled = DateTime.utc(2026, 12, 12, 8);
 
-  test('classifies a dose taken before its planned time as early', () {
+  test('classifies any earlier instant as early, including a one-second deviation', () {
     expect(
       classifyMedicationConsumptionTiming(
         scheduledAt: scheduled,
-        actualTakenAt: scheduled.subtract(const Duration(minutes: 12)),
+        actualTakenAt: scheduled.subtract(const Duration(seconds: 1)),
       ),
       MedicationConsumptionTiming.early,
     );
   });
 
-  test('keeps exactly ten minutes early green/on time', () {
+  test('classifies a ten-minute early deviation as early, not on time', () {
     expect(
       classifyMedicationConsumptionTiming(
         scheduledAt: scheduled,
         actualTakenAt: scheduled.subtract(const Duration(minutes: 10)),
       ),
-      MedicationConsumptionTiming.onTime,
-    );
-  });
-
-  test('keeps exactly ten minutes late green/on time', () {
-    expect(
-      classifyMedicationConsumptionTiming(
-        scheduledAt: scheduled,
-        actualTakenAt: scheduled.add(const Duration(minutes: 10)),
-      ),
-      MedicationConsumptionTiming.onTime,
-    );
-  });
-
-  test('classifies more than ten minutes early as warning', () {
-    expect(
-      classifyMedicationConsumptionTiming(
-        scheduledAt: scheduled,
-        actualTakenAt: scheduled.subtract(const Duration(minutes: 11)),
-      ),
       MedicationConsumptionTiming.early,
     );
   });
 
-  test('classifies more than ten minutes late as danger', () {
+  test('classifies any later instant as late, including a one-second deviation', () {
     expect(
       classifyMedicationConsumptionTiming(
         scheduledAt: scheduled,
-        actualTakenAt: scheduled.add(const Duration(minutes: 11)),
+        actualTakenAt: scheduled.add(const Duration(seconds: 1)),
+      ),
+      MedicationConsumptionTiming.late,
+    );
+  });
+
+  test('classifies a ten-minute late deviation as late, not on time', () {
+    expect(
+      classifyMedicationConsumptionTiming(
+        scheduledAt: scheduled,
+        actualTakenAt: scheduled.add(const Duration(minutes: 10)),
       ),
       MedicationConsumptionTiming.late,
     );
@@ -61,16 +51,6 @@ void main() {
         actualTakenAt: scheduled,
       ),
       MedicationConsumptionTiming.onTime,
-    );
-  });
-
-  test('classifies a dose taken after its planned time as late', () {
-    expect(
-      classifyMedicationConsumptionTiming(
-        scheduledAt: scheduled,
-        actualTakenAt: scheduled.add(const Duration(minutes: 17)),
-      ),
-      MedicationConsumptionTiming.late,
     );
   });
 
