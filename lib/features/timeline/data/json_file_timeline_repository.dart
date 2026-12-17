@@ -133,6 +133,9 @@ class JsonFileTimelineRepository
       } else {
         items[existingIndex] = item;
       }
+      final candidateStorage = storage.copyWith(items: items);
+      _validateUniqueIds(candidateStorage);
+      _validateRelationships(candidateStorage);
       _sortNewestFirst(items);
       await _writeStorage(storage.copyWith(items: items));
     });
@@ -162,6 +165,9 @@ class JsonFileTimelineRepository
       }
       _validateItemReferences(updated, storage, existing: current);
       items[index] = updated;
+      final candidateStorage = storage.copyWith(items: items);
+      _validateUniqueIds(candidateStorage);
+      _validateRelationships(candidateStorage);
       _sortNewestFirst(items);
       await _writeStorage(storage.copyWith(items: items));
       return updated;
@@ -187,7 +193,10 @@ class JsonFileTimelineRepository
         throw ArgumentError.value(reminderId, 'reminderId', 'Not a medication reminder.');
       }
       final event = createEvent(current, actualTakenAt);
-      final duplicate = items.where((candidate) => candidate.id == event.id).firstOrNull;
+      TimelineItem? duplicate;
+      for (final candidate in items) {
+        if (candidate.id == event.id) { duplicate = candidate; break; }
+      }
       if (duplicate != null) {
         if (duplicate.isMedicationConsumptionEvent &&
             duplicate.parentId == current.parentId &&
@@ -235,7 +244,10 @@ class JsonFileTimelineRepository
       final event = createEvent(item, actualTakenAt);
       // Idempotency is keyed by subject + stable event identity, not by a
       // newly generated reminder draft ID.
-      final duplicate = storage.items.where((candidate) => candidate.id == event.id).firstOrNull;
+      TimelineItem? duplicate;
+      for (final candidate in storage.items) {
+        if (candidate.id == event.id) { duplicate = candidate; break; }
+      }
       if (duplicate != null) {
         if (duplicate.isMedicationConsumptionEvent && duplicate.parentId == item.parentId) {
           final active = storage.items.where((candidate) =>
@@ -673,7 +685,12 @@ class JsonFileTimelineRepository
       }
       if (item.isMedicationConsumptionEvent) {
         final sourceId = item.medicationScheduleSourceId;
-        final source = sourceId == null ? null : storage.items.where((candidate) => candidate.id == sourceId).firstOrNull;
+        TimelineItem? source;
+        if (sourceId != null) {
+          for (final candidate in storage.items) {
+            if (candidate.id == sourceId) { source = candidate; break; }
+          }
+        }
         if (source == null || !source.isMedicationConsumptionReminder || source.parentId != parentId) {
           throw FormatException('Medication consumption event "${item.id}" has an invalid schedule source.');
         }
@@ -879,7 +896,10 @@ class JsonFileTimelineRepository
       for (final record in history) {
         final eventId = 'medication-dose-${item.parentId}-${record.id}';
         if (!existingIds.add(eventId)) {
-          final existing = source.where((candidate) => candidate.id == eventId).firstOrNull;
+          TimelineItem? existing;
+          for (final candidate in source) {
+            if (candidate.id == eventId) { existing = candidate; break; }
+          }
           if (existing != null && existing.isMedicationConsumptionEvent &&
               existing.parentId == item.parentId && existing.medicationScheduleSourceId == item.id) {
             continue;
