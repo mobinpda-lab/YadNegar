@@ -242,6 +242,7 @@ void main() {
       actualTakenAt: taken,
     );
 
+    expect(updated.actualTakenAt, taken);
     expect(repository.events.single.scheduledAt, isNull);
     expect(repository.events.single.actualTakenAt, taken);
   });
@@ -437,6 +438,7 @@ void main() {
       actualTakenAt: taken,
     );
 
+    expect(updated.actualTakenAt, taken);
     final event = repository.events.single;
     expect(event.scheduledAt, currentScheduled);
     expect(event.medicationName, 'داروی جدید');
@@ -492,7 +494,7 @@ void main() {
 
     final stored = await firstRepository.findById(reminder.id);
     expect(stored, isNotNull);
-    expect(stored, isNotNull);
+    final storedReminder = stored!;
     final storedEvents = (await firstRepository.listNewestFirst())
         .where((item) => item.isMedicationConsumptionEvent)
         .toList();
@@ -502,8 +504,8 @@ void main() {
       <DateTime>{firstTaken, secondTaken},
     );
     expect(
-      stored.reminderAt,
-      stored.actualTakenAt!.add(interval),
+      storedReminder.reminderAt,
+      storedReminder.actualTakenAt!.add(interval),
     );
   });
 
