@@ -794,7 +794,7 @@ class JsonFileTimelineRepository
           'Medication consumption record ids must be non-empty and unique.',
         );
       }
-      if (record.medicationName.isEmpty) {
+      if (record.medicationName != null && record.medicationName!.isEmpty) {
         throw const FormatException(
           'Medication consumption name must be non-empty.',
         );
