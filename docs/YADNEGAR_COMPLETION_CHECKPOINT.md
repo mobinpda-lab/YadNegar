@@ -571,14 +571,12 @@ Latest PR #302 head after integrating the build fixes:
 - Scheduler cancel-before-reschedule risk remains intentionally unfixed pending reliable plugin semantics and failure-path tests. Restart/real-device notification acceptance and legacy restore acceptance remain open.
 - Next: collect all exact-head results for `28c08d4...`; correct any failures. Then continue P0 restore/migration/restart verification. PR #302 open/unmerged, PR #301 open/Draft, main unchanged, no production signing or release.
 
-## 46. Prevent unsafe deletion of subjects with dependent follow-ups — 2026-12-04 (UTC)
-- P0 data-integrity audit found that `JsonFileTimelineRepository.deleteById()` removed a tracked subject without checking whether follow-up TimelineItems still referenced its ID. This could leave orphaned follow-ups; automatic cascade deletion would risk silently destroying user history.
-- Corrected in the existing repository (no parallel storage): deletion of a tracked subject now throws `TimelineItemHasFollowUpsException` when dependent follow-ups exist. The original subject and its children remain untouched. Users receive a clear Persian message to move or remove follow-ups first.
-- Added repository regression test proving the delete is blocked and both parent/child IDs remain persisted; added UI regression test proving the user receives the specific explanation.
-- Commits: domain guard `2d0b731d1c4078da0b4c53dbede76d88be70b7be`; repository enforcement `649ec73d771641a3db97756807df97ed03020e36`; repository test `eb44eb67fe22e67c92a0e892dd189a55e424f75b`; UI handling `33792ea2400acf30a6b304684a7bb8b70da58120`; UI test/import cleanup current code head `c350962a72e5ab7fd55d690365503bdda6eccaee`.
-- Exact-head runs for `c350962...`: CI `47406496724`, UI Evidence `47406496623`, Android Build `47406496842`; all were running/queued at last poll. No pass claimed.
-- Existing PR #302 work also includes immutable medication consumption history, v11 migration, backup/restore feedback, and startup reminder-sync warning. These are still pending complete exact-head validation and product acceptance.
-- Next: collect all checks on `c350962...`; then continue relationship-integrity audit for child deletion, project/category/tag references, and restore validation. No merge until P0 data safety and all exact-head gates pass. Main unchanged; no production signing or release.
+## 46. Prevent unsafe deletion of subjects with dependent follow-ups — 2026-12-04 (UTC; historical behavior superseded)
+- Historical record only: the initial P0 audit temporarily blocked deletion of subjects with dependent follow-ups to prevent orphaned records. That guard was later superseded by the owner's explicit D-040 decision requiring complete cascade deletion after clear confirmation.
+- Current implementation is in `JsonFileTimelineRepository.deleteById()`: it computes the full descendant tree and removes it in one existing storage transaction. Medication consumption history is embedded in medication entries and is removed with those descendants; unrelated subjects remain.
+- Current repository regression coverage verifies removal of the subject, linked follow-up, medication entry/history, preservation of unrelated records, and completed storage write. Detail UI warns with dependent follow-up and medication-history counts, requires explicit confirmation, cancels linked reminders, and attempts reminder restoration if storage deletion fails.
+- The earlier `TimelineItemHasFollowUpsException` / block-delete behavior must not be treated as current product behavior. See the 2026-12-17 reconciliation in Checkpoint 142 and Issue #1401 D-040.
+- Physical-device acceptance of deletion and notification cancellation remains open; automated tests do not substitute for owner/device acceptance.
 
 ## 47. Medication history now updates immediately in the open detail screen — 2026-12-04 (UTC)
 - PR #302 head advanced to `5fd7e0be119d65fc3c42b34886ef34b5f126659c`; base main remains `e32b68c0162b4bab67cbd07b6e9bd5c6a4b1377a`.
@@ -816,3 +814,11 @@ Latest PR #302 head after integrating the build fixes:
 - اقدام بعدی: اجرای CI دقیق روی شاخه آزمون cipher؛ پس از موفقیت، PR کوچک مستقل بساز و PR #278 را به‌عنوان superseded ببند. PR #278 پیش از آن merge نمی‌شود.
 - Schema همچنان v11؛ Timeline و JsonFileTimelineRepository منبع واحد داده‌اند. تاریخچه مصرف دارو در همان aggregate است.
 - GitHub Release هنوز وجود ندارد؛ Production signing issue #185 باز است؛ UAT روی گوشی واقعی و آزمون اعلان پس از Restart هنوز اثبات نشده‌اند.
+
+## 26. تطبیق زنده تصمیم حذف موضوع و بازخوردهای مالک — 2026-12-17
+- تصمیم D-040 مالک محصول، حذف کامل موضوع به‌همراه تمام پیگیری‌ها و سوابق مصرف داروی وابسته را پس از تأیید صریح الزامی می‌کند.
+- ممیزی main در SHA `ef019ab8027353cba2e6d4cab379b0ae596d1ab4` تأیید کرد که `JsonFileTimelineRepository.deleteById()` در یک تراکنش درخت کامل فرزندان را حذف می‌کند؛ تست Repository حذف والد/پیگیری/رکورد دارو و حفظ موضوع نامرتبط را بررسی می‌کند.
+- صفحه جزئیات تعداد پیگیری‌ها و سوابق مصرف را در هشدار حذف نشان می‌دهد، تأیید «حذف کامل» می‌گیرد، اعلان‌های مرتبط را لغو می‌کند و در صورت شکست حذف ذخیره‌سازی برای بازگرداندن اعلان‌های لغوشده تلاش می‌کند. تست UI مسیر تأیید/انصراف موجود است.
+- ممیزی همچنین وجود انتخاب نوع موضوع در فرم ایجاد و ویرایش، همگام‌سازی عنوان دارو، رنگ سبز مدت سپری‌شده، کارت مستقل هر سابقه مصرف، انتقال مدیریت پروژه به ابزارهای بیشتر و پنهان/نمایش Bottom Navigation با جهت اسکرول را در سورس/تست‌های main یافت. از پیاده‌سازی مجدد این موارد خودداری شود.
+- Issue #1401 همچنان باز می‌ماند تا آزمون واقعی دستگاه، اعلان‌ها، و پذیرش نهایی مالک انجام شود. سبزی CI/UI/Android به‌تنهایی این پذیرش را نمی‌بندد.
+- مرجع مسیر ادغام: نظر جدید مالک در Issue #1448 مسیر clean PR #1480 و اصلاحات بعدی مبتنی بر main را مجاز کرده و شرط قدیمی PR #339-only را supersede کرده است؛ PR #339 همچنان dirty/divergent و غیرقابل ادغام یک‌جا است.
