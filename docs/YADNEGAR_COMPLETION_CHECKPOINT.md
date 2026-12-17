@@ -4273,3 +4273,14 @@ Checkpoint 121 also supersedes the older queued Release Readiness wording: Andro
 - No test run was interrupted.
 - No merge, tag, TEST-BETA release or production release occurred.
 - This checkpoint is documentation-only after the workflow integration commits.
+
+
+## Checkpoint 127 — 2026-12-17
+
+- Live HEAD `be967385278185b046ce91706785163d5a1c113c`; PR #339 OPEN/DRAFT/UNMERGED/HOLD and not mergeable (`dirty`). Main comparison is diverged: +1,478/-1; PR diff 134 files.
+- Four commits since Checkpoint 126 are docs-only. No app/test/workflow/dependency/schema files changed in that interval.
+- Live Actions in-progress query returned zero; exact current-HEAD push/PR runs absent. No run cancelled/rerun/dispatched.
+- Last green app/test SHA remains `fcbf2d77d9d7007a9a35cb378a641389ee63ab14` (CI 443 + Simple, UI, Android all SUCCESS); this is not proof for the current HEAD or TEST-BETA integration.
+- Safe path: clean integration branch from current main, review and transfer only necessary changes in dependency order, preserve tests, validate one exact SHA. No safe rebase/cherry-pick or dispatch action is exposed by connected GitHub tools.
+- No source defect was reproduced; no source/test change, merge, tag or release. Device/owner gates #560/#1448/#1457/#1460, governance #19, signing #185 and DEF-014 remain open.
+- Detailed checkpoint: `docs/checkpoints/CHECKPOINT_127_2026-12-17.md`.
