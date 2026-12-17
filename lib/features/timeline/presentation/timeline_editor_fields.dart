@@ -172,7 +172,9 @@ class TimelineDateTimeFieldGroup extends StatelessWidget {
                 );
 
           return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: constraints.hasBoundedWidth
+                ? CrossAxisAlignment.stretch
+                : CrossAxisAlignment.start,
             children: [
               if (summary != null) ...[
                 Text(summary!, key: summaryKey),
@@ -237,35 +239,39 @@ class TimelineReminderFieldGroup extends StatelessWidget {
       key: sectionKey,
       title: 'یادآور',
       icon: Icons.notifications_active_outlined,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(value ?? emptyLabel, key: valueKey),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              OutlinedButton.icon(
-                key: pickKey,
-                onPressed: onPick,
-                icon: const Icon(Icons.notifications_active_outlined),
-                label: Text(value == null ? pickLabel : changeLabel),
-              ),
-              if (value != null && onClear != null)
-                TextButton.icon(
-                  key: clearKey,
-                  onPressed: onClear,
-                  icon: const Icon(Icons.notifications_off_outlined),
-                  label: const Text('پاک کردن'),
-                ),
-            ],
-          ),
-          if (recurrenceControl != null) ...[
+      child: LayoutBuilder(
+        builder: (context, constraints) => Column(
+          crossAxisAlignment: constraints.hasBoundedWidth
+              ? CrossAxisAlignment.stretch
+              : CrossAxisAlignment.start,
+          children: [
+            Text(value ?? emptyLabel, key: valueKey),
             const SizedBox(height: 10),
-            recurrenceControl!,
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  key: pickKey,
+                  onPressed: onPick,
+                  icon: const Icon(Icons.notifications_active_outlined),
+                  label: Text(value == null ? pickLabel : changeLabel),
+                ),
+                if (value != null && onClear != null)
+                  TextButton.icon(
+                    key: clearKey,
+                    onPressed: onClear,
+                    icon: const Icon(Icons.notifications_off_outlined),
+                    label: const Text('پاک کردن'),
+                  ),
+              ],
+            ),
+            if (recurrenceControl != null) ...[
+              const SizedBox(height: 10),
+              recurrenceControl!,
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
