@@ -104,7 +104,7 @@ class RecordMedicationConsumption {
       );
     });
     if (updated == null) {
-      throw StateError('Medication consumption event "${event.id}" was not found.');
+      throw StateError('Medication consumption event "$event.id" was not found.');
     }
     return updated;
   }
