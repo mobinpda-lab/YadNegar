@@ -14,9 +14,67 @@ import 'package:yadnegar/theme/app_theme.dart';
 
 class _MemoryTimelineRepository
     implements TimelineRepository, AtomicFirstMedicationConsumptionRepository {
-  _MemoryTimelineRepository(this.items);
+  _MemoryTimelineRepository(this.items) {
+    final original = List<TimelineItem>.of(items);
+    items.clear();
+    for (final item in original) {
+      final history = item.medicationConsumptionHistory;
+      if (history.isEmpty || item.parentId == null || !item.isMedicationConsumptionReminder) {
+        items.add(item);
+        continue;
+      }
+      items.add(_withoutLegacyHistory(item));
+      for (final record in history) {
+        items.add(TimelineItem(
+          id: 'medication-dose-${item.parentId}-${record.id}',
+          parentId: item.parentId,
+          type: TimelineItemType.activity,
+          text: 'مصرف دارو',
+          createdAt: record.actualTakenAt,
+          occurredAt: record.actualTakenAt,
+          reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+          medicationName: record.medicationName,
+          medicationAmount: record.medicationAmount,
+          medicationUnit: record.medicationUnit,
+          scheduledAt: record.scheduledAt,
+          actualTakenAt: record.actualTakenAt,
+          medicationScheduleSourceId: item.id,
+        ));
+      }
+    }
+  }
 
   final List<TimelineItem> items;
+
+  TimelineItem _withoutLegacyHistory(TimelineItem item) => TimelineItem(
+    id: item.id,
+    type: item.type,
+    text: item.text,
+    createdAt: item.createdAt,
+    description: item.description,
+    subjectType: item.subjectType,
+    priority: item.priority,
+    projectId: item.projectId,
+    categoryId: item.categoryId,
+    tagIds: item.tagIds,
+    nextActionAt: item.nextActionAt,
+    parentId: item.parentId,
+    occurredAt: item.occurredAt,
+    reminderAt: item.reminderAt,
+    reminderRecurrence: item.reminderRecurrence,
+    reminderKind: item.reminderKind,
+    followUpStatus: item.followUpStatus,
+    medicationName: item.medicationName,
+    medicationAmount: item.medicationAmount,
+    medicationUnit: item.medicationUnit,
+    medicationInterval: item.medicationInterval,
+    medicationScheduleMode: item.medicationScheduleMode,
+    medicationScheduleAnchorAt: item.medicationScheduleAnchorAt,
+    medicationScheduleSourceId: item.medicationScheduleSourceId,
+    medicationDailyTimesMinutes: item.medicationDailyTimesMinutes,
+    scheduledAt: item.scheduledAt,
+    actualTakenAt: item.actualTakenAt,
+  );
 
   @override
   Future<TimelineItem> recordMedicationConsumption({
