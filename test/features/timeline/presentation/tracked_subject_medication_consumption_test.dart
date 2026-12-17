@@ -59,6 +59,24 @@ class _MemoryTimelineRepository
   }
 
   @override
+  Future<TimelineItem> recordMedicationConsumption({
+    required String reminderId,
+    required DateTime actualTakenAt,
+    required TimelineItem Function(TimelineItem current, DateTime actualTakenAt) finalize,
+    required TimelineItem Function(TimelineItem current, DateTime actualTakenAt) createEvent,
+  }) async {
+    final index = items.indexWhere((candidate) => candidate.id == reminderId);
+    if (index < 0) throw StateError('Missing reminder: $reminderId');
+    final current = items[index];
+    final event = createEvent(current, actualTakenAt);
+    if (items.any((candidate) => candidate.id == event.id)) return current;
+    final updated = finalize(current, actualTakenAt);
+    items[index] = updated;
+    items.add(event);
+    return updated;
+  }
+
+  @override
   Future<bool> deleteById(String id) async {
     final before = items.length;
     items.removeWhere((item) => item.id == id);
@@ -147,13 +165,27 @@ class _FakeMedicationRecorder extends RecordMedicationConsumption {
     receivedReminder = reminder;
     receivedActualTakenAt = actualTakenAt;
     final pending = pendingResult;
-    if (pending != null) {
-      final value = await pending.future;
-      await repository.upsert(value);
-      return value;
+    final value = pending == null ? result : await pending.future;
+    final takenAt = actualTakenAt ?? DateTime.now();
+    await repository.upsert(value);
+    if (reminder.parentId != null) {
+      await repository.upsert(TimelineItem(
+        id: 'medication-dose-${reminder.parentId}-dose-${takenAt.toUtc().microsecondsSinceEpoch}',
+        parentId: reminder.parentId,
+        type: TimelineItemType.activity,
+        text: 'مصرف دارو',
+        createdAt: takenAt,
+        occurredAt: takenAt,
+        reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+        medicationName: reminder.medicationName ?? reminder.text,
+        medicationAmount: reminder.medicationAmount,
+        medicationUnit: reminder.medicationUnit,
+        scheduledAt: reminder.scheduledAt,
+        actualTakenAt: takenAt,
+        medicationScheduleSourceId: reminder.id,
+      ));
     }
-    await repository.upsert(result);
-    return result;
+    return value;
   }
 }
 
