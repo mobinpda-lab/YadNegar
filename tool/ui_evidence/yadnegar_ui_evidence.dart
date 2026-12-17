@@ -643,36 +643,48 @@ void main() {
       medicationScheduleMode: MedicationScheduleMode.fixedInterval,
       scheduledAt: scheduledAt,
       actualTakenAt: actualTakenAt,
-      medicationConsumptionHistory: <MedicationConsumptionRecord>[
-        MedicationConsumptionRecord(
-          id: 'dose-evidence',
-          scheduledAt: scheduledAt,
-          actualTakenAt: actualTakenAt,
-          medicationName: 'داروی نمونه',
-          medicationAmount: 2,
-          medicationUnit: 'قرص',
-        ),
-        MedicationConsumptionRecord(
-          id: 'dose-evidence-early',
-          scheduledAt: scheduledAt.subtract(const Duration(days: 1)),
-          actualTakenAt: scheduledAt.subtract(const Duration(days: 1, minutes: 30)),
-          medicationName: 'داروی نمونه',
-          medicationAmount: 2,
-          medicationUnit: 'قرص',
-        ),
-      ],
+    );
+    final latestDoseEvent = TimelineItem(
+      id: 'medication-dose-${subject.id}-dose-evidence',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: actualTakenAt,
+      occurredAt: actualTakenAt,
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      medicationName: 'داروی نمونه',
+      medicationAmount: 2,
+      medicationUnit: 'قرص',
+      scheduledAt: scheduledAt,
+      actualTakenAt: actualTakenAt,
+      medicationScheduleSourceId: dose.id,
+    );
+    final earlyDoseEvent = TimelineItem(
+      id: 'medication-dose-${subject.id}-dose-evidence-early',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: scheduledAt.subtract(const Duration(days: 1, minutes: 30)),
+      occurredAt: scheduledAt.subtract(const Duration(days: 1, minutes: 30)),
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      medicationName: 'داروی نمونه',
+      medicationAmount: 2,
+      medicationUnit: 'قرص',
+      scheduledAt: scheduledAt.subtract(const Duration(days: 1)),
+      actualTakenAt: scheduledAt.subtract(const Duration(days: 1, minutes: 30)),
+      medicationScheduleSourceId: dose.id,
     );
 
     await tester.pumpWidget(buildDetailEvidenceApp(
       theme: YadNegarTheme.light(),
       subject: subject,
-      followUps: [dose],
+      followUps: [dose, latestDoseEvent, earlyDoseEvent],
     ));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('tracked-subject-medication-last-taken')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-medication-next-due')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-medication-history-dose-evidence')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-medication-history-medication-dose-${subject.id}-dose-evidence')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-medication-history-card-dose-evidence')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-medication-history-card-dose-evidence-early')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-medication-timing-dose-evidence-early')), findsOneWidget);
