@@ -961,3 +961,15 @@ Fix SHA validation pending: CI #49693204670; Android #49693204646. UI evidence #
 - نسخه hardcode شده در publisher در حال حاضر با pubspec یکی است، اما برای نسخه‌های آینده باید از manifest همان run استخراج شود یا با contract test نگه‌داری شود.
 - PR #339 در HOLD بماند؛ پذیرش دستگاه/مالک #560/#1448/#1457/#1460، governance #19، signing #185 و DEF-014 باز هستند. هیچ merge/tag/release انجام نشده.
 - گزارش کامل: `docs/checkpoints/CHECKPOINT_125_2026-12-17.md`.
+
+
+## تحویل ادامه کار — Checkpoint 126 / 2026-12-17
+
+- SHA کانونی پیش از مستندسازی: `dbe57ddeee8e6985308bbe61f37dcf6e0330cf55`.
+- اصلاحات workflow: publisher بتا به canonical اضافه شد؛ path آن در فیلترهای PR/push مربوط Android و UI اضافه شد؛ version/tag/title از `RELEASE_MANIFEST.txt` همان اجرای Android استخراج می‌شوند.
+- اجرای exact-SHA برای push و pull_request هنوز پیدا نشد؛ status خالی است؛ هیچ تستی لغو، rerun یا dispatch نشده. این تغییرات هنوز اعتبارسنجی CI ندارند.
+- یافته حیاتی: PR #339، OPEN/DRAFT/UNMERGED ولی `mergeable=false`, `mergeable_state=dirty`؛ ۱۴۷۴ کامیت، ۱۳۳ فایل، ۳۳۰۸۳ افزودن و ۳۱۴۹ حذف. مقایسه مستقیم main با PR diverged است (head جلو ۱۴۷۴، عقب ۱). برداشت «فقط مستندات» در Checkpoint 125 برای اختلاف کل PR صحیح نبود؛ مقایسه candidate تا head با مقایسه PR تا main یکی نیست.
+- PR #339 را ادغام نکن. شاخه پاک از tip فعلی main بساز و فقط تغییرات ضروری و بازبینی‌شده را دسته‌ای منتقل کن؛ هیچ تستی حذف یا ضعیف نشود. ابزار متصل dispatch workflow ندارد؛ اجرای TEST-BETA نیازمند dispatch مجاز از GitHub Actions است.
+- نامزد سبز قبلی همچنان `fcbf2d77...`: CI #49812315620 (۴۴۳ تست Full + Simple Quality)، UI #49812315693، Android #49812315794؛ این نتایج به SHA جدید تعمیم داده نمی‌شوند.
+- پذیرش‌های باز: #560/#1448/#1457/#1460، governance #19، signing #185، DEF-014. هیچ merge/tag/release انجام نشده.
+- جزئیات: `docs/checkpoints/CHECKPOINT_126_2026-12-17.md`.
