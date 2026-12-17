@@ -3023,3 +3023,11 @@ Historical CI #49796484012 failed only because the medication confirmation widge
 - Available GitHub tools expose no workflow-dispatch operation; no beta release was triggered or claimed. Current canonical head `5a63cfe1becb6fe57ce558f7c3ade1aacdc92175` has no PR/push workflow runs returned; no active run cancelled or rerun.
 - Previously validated source/test candidate `fcbf2d77d9d7007a9a35cb378a641389ee63ab14` still has CI #49812315620, UI #49812315693, Android #49812315794 all SUCCESS, but these do not satisfy new exact-current-head PR workflow gate.
 - No source/test changes, merge, tag or release. Preserve PR #339 HOLD. Manual gates #560/#1448/#1457/#1460, governance #19, signing #185 and DEF-014 remain open. See `docs/checkpoints/CHECKPOINT_124_2026-12-17.md`.
+
+
+## Checkpoint 125 — 2026-12-17 — TEST-BETA exact-SHA integration
+
+- Main-only TEST-BETA publisher was statically checked against canonical Android Build: artifact names and required smoke-result fields match; current app version `0.1.0+1` matches its version guard.
+- Found trigger gap: CI PR trigger has no path filter, but Android Build and UI Evidence PR path filters exclude `.github/workflows/test-beta-release.yml`. Copying only the publisher to canonical would not create exact-head Android/UI proof. Both workflows expose `workflow_dispatch`, but connected GitHub tools expose no dispatch action.
+- Current canonical head `79d8e0fa6d0b5842a7c07ecb97c9a0cbac294d3b` has no push/PR workflow runs returned; no active run cancelled/rerun/dispatched. Validated app/test candidate `fcbf2d77...` remains green: CI #49812315620 (443 Full + Simple), UI #49812315693, Android #49812315794.
+- No app defect/source change established. PR #339 stays OPEN/DRAFT/UNMERGED/HOLD; no merge/release. Owner/device gates #560/#1448/#1457/#1460, governance #19, signing #185, DEF-014 remain. See `docs/checkpoints/CHECKPOINT_125_2026-12-17.md`.
