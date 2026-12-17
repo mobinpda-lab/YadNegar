@@ -13,14 +13,10 @@ MedicationConsumptionTiming classifyMedicationConsumptionTiming({
 }) {
   if (scheduledAt == null) return MedicationConsumptionTiming.unknown;
 
-  // A ten-minute deviation in either direction is an acceptable window.
-  // Keep the boundary inclusive so exactly +/- 10 minutes remains green.
+  // The product contract defines no grace period. Only the exact planned
+  // instant is on time; every earlier or later instant is a deviation.
   final difference = actualTakenAt.difference(scheduledAt);
-  final absoluteDifference =
-      difference.isNegative ? -difference : difference;
-  if (absoluteDifference <= const Duration(minutes: 10)) {
-    return MedicationConsumptionTiming.onTime;
-  }
+  if (difference == Duration.zero) return MedicationConsumptionTiming.onTime;
   return difference.isNegative
       ? MedicationConsumptionTiming.early
       : MedicationConsumptionTiming.late;
