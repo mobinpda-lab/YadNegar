@@ -3062,3 +3062,10 @@ Historical CI #49796484012 failed only because the medication confirmation widge
 - Historical green candidate evidence remains CI #49812315620 (443 Full + Simple), UI #49812315693, Android #49812315794; not a substitute for new exact-SHA runs.
 - Old PR #339 remains HOLD/dirty and is not the integration route. No application defect yet reproduced in this continuation. Do not merge #1480 until all exact-SHA runs pass and owner/device gates close.
 - Open gates #560/#1448/#1457/#1460, #19, #185 and DEF-014. No merge/tag/release. Details: `docs/checkpoints/CHECKPOINT_128_2026-12-17.md`.
+
+
+### Checkpoint 128 progress — exact SHA `0adfd9adde9637293d9b66080c4173d9cf24918d`
+- UI Evidence #50026265112 COMPLETED/SUCCESS.
+- CI #50026265105: Simple Quality SUCCESS; security/dependency scan and Flutter Analyze SUCCESS; Full Flutter Test still IN_PROGRESS.
+- Android Build #50026265107: Full-app debug APK build IN_PROGRESS; remaining APK/release-candidate verification steps pending.
+- No failed steps seen so far; full CI and Android workflow conclusions remain pending. No run cancelled/rerun; PR head unchanged.
