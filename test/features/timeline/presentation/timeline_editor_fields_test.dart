@@ -107,6 +107,46 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('date/time editor safely falls back to vertical layout with unbounded width', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            body: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: TimelineDateTimeFieldGroup(
+                title: 'زمان پیگیری',
+                icon: Icons.event_outlined,
+                dateKey: const Key('unbounded-date-field'),
+                timeKey: const Key('unbounded-time-field'),
+                dateLabel: 'تاریخ',
+                dateValue: '۱۴۰۵/۰۹/۲۴',
+                timeLabel: 'ساعت',
+                timeValue: '۱۲:۳۰',
+                onPickDate: () {},
+                onPickTime: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    final dateRect = tester.getRect(find.byKey(const Key('unbounded-date-field')));
+    final timeRect = tester.getRect(find.byKey(const Key('unbounded-time-field')));
+    expect(timeRect.top, greaterThan(dateRect.bottom));
+  });
+
   testWidgets('shared reminder fields keep actions and recurrence together', (
     tester,
   ) async {
@@ -165,5 +205,46 @@ void main() {
     expect(picked, 1);
     expect(cleared, 1);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('shared reminder fields safely shrink-wrap with unbounded width', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            body: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: TimelineReminderFieldGroup(
+                sectionKey: const Key('unbounded-reminder-section'),
+                valueKey: const Key('unbounded-reminder-value'),
+                pickKey: const Key('unbounded-reminder-pick'),
+                clearKey: const Key('unbounded-reminder-clear'),
+                value: '۱۴۰۵/۰۹/۲۵ - ۱۲:۳۰',
+                emptyLabel: 'یادآوری تعیین نشده است',
+                pickLabel: 'تنظیم یادآور',
+                changeLabel: 'تغییر زمان',
+                onPick: () {},
+                onClear: () {},
+                recurrenceControl: const Text('تکرار روزانه'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const Key('unbounded-reminder-section')), findsOneWidget);
+    expect(find.byKey(const Key('unbounded-reminder-pick')), findsOneWidget);
+    expect(find.text('تکرار روزانه'), findsOneWidget);
   });
 }
