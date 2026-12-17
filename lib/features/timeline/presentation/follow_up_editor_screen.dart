@@ -338,7 +338,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           medicationDailyTimesMinutes: source.medicationDailyTimesMinutes,
           scheduledAt: source.scheduledAt,
           actualTakenAt: source.actualTakenAt,
-          medicationConsumptionHistory: source.medicationConsumptionHistory,
+          medicationConsumptionHistory: const <MedicationConsumptionRecord>[],
         );
         if (mounted) Navigator.of(context).pop(draft);
         return;
