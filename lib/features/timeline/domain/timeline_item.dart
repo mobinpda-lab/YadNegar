@@ -113,7 +113,7 @@ class MedicationConsumptionRecord {
   final String id;
   final DateTime? scheduledAt;
   final DateTime actualTakenAt;
-  final String medicationName;
+  final String? medicationName;
   final double? medicationAmount;
   final String? medicationUnit;
 }

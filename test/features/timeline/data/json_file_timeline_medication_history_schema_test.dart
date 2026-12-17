@@ -345,6 +345,9 @@ void main() {
     final payload = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
     payload['schemaVersion'] = 14;
     final items = payload['items'] as List<dynamic>;
+    for (final entry in items.cast<Map<String, dynamic>>()) {
+      entry['medicationConsumptionHistory'] = <Object?>[];
+    }
     final medication = items.cast<Map<String, dynamic>>().singleWhere(
       (entry) => entry['id'] == 'legacy-medication',
     );

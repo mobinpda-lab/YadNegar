@@ -123,7 +123,7 @@ void main() {
     expect(doseEvent.medicationScheduleSourceId, reminder.id);
   });
 
-  test('repeated consumption keeps one reminder and persists both history events', () async {
+  test('repeated consumption keeps one reminder and persists both Timeline events', () async {
     final scheduled = DateTime(2026, 9, 27, 8);
     final repository = JsonFileTimelineRepository(file);
     final reminder = buildReminder(
@@ -132,6 +132,7 @@ void main() {
       interval: const Duration(hours: 6),
     );
 
+    await seedSubject(repository, scheduled);
     await repository.upsert(reminder);
     final firstTaken = DateTime(2026, 9, 27, 8, 30);
     final first = await RecordMedicationConsumption(repository)(
