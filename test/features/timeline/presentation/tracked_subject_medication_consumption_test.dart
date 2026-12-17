@@ -58,23 +58,6 @@ class _MemoryTimelineRepository
     return completed;
   }
 
-  @override
-  Future<TimelineItem> recordMedicationConsumption({
-    required String reminderId,
-    required DateTime actualTakenAt,
-    required TimelineItem Function(TimelineItem current, DateTime actualTakenAt) finalize,
-    required TimelineItem Function(TimelineItem current, DateTime actualTakenAt) createEvent,
-  }) async {
-    final index = items.indexWhere((candidate) => candidate.id == reminderId);
-    if (index < 0) throw StateError('Missing reminder: $reminderId');
-    final current = items[index];
-    final event = createEvent(current, actualTakenAt);
-    if (items.any((candidate) => candidate.id == event.id)) return current;
-    final updated = finalize(current, actualTakenAt);
-    items[index] = updated;
-    items.add(event);
-    return updated;
-  }
 
   @override
   Future<bool> deleteById(String id) async {
