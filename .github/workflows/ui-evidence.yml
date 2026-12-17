@@ -10,6 +10,7 @@ on:
       - 'pubspec.yaml'
       - '.github/workflows/ui-evidence.yml'
       - '.github/workflows/android-build.yml'
+      - '.github/workflows/test-beta-release.yml'
   pull_request:
     branches: [main]
     paths:
@@ -19,6 +20,7 @@ on:
       - 'pubspec.yaml'
       - '.github/workflows/ui-evidence.yml'
       - '.github/workflows/android-build.yml'
+      - '.github/workflows/test-beta-release.yml'
   workflow_dispatch:
 
 permissions:
