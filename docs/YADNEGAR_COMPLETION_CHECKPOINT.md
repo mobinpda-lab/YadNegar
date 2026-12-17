@@ -4284,3 +4284,33 @@ Checkpoint 121 also supersedes the older queued Release Readiness wording: Andro
 - Safe path: clean integration branch from current main, review and transfer only necessary changes in dependency order, preserve tests, validate one exact SHA. No safe rebase/cherry-pick or dispatch action is exposed by connected GitHub tools.
 - No source defect was reproduced; no source/test change, merge, tag or release. Device/owner gates #560/#1448/#1457/#1460, governance #19, signing #185 and DEF-014 remain open.
 - Detailed checkpoint: `docs/checkpoints/CHECKPOINT_127_2026-12-17.md`.
+
+
+## Checkpoint 132 — 2026-12-17 — mainline medication timing and D-052 presentation audit
+
+### Repository and integration state
+- Latest observed main source commit: `28f20ff18615b44777219b710dc65b3d0409709b` (PR #1482).
+- Focused clean-main integrations:
+  - PR #1480 merged at 2026-12-17T10:32:44Z. Exact head `0adfd9adde9637293d9b66080c4173d9cf24918d`; CI run `50026265105` (Full + Simple quality), UI Evidence run `50026265112`, and Android Build run `50026265107` all terminal SUCCESS. Android's six jobs, including emulator recovery and release evidence, are SUCCESS.
+  - PR #1481 merged at 2026-12-17T11:24:13Z. Removes an undocumented +/-10-minute grace window; only the exact planned instant is on-time, earlier is early, later is late. Regression tests cover exact match, one-second/ten-minute deviations, missing schedule, timezone-equivalent instants and elapsed difference.
+  - PR #1482 merged at 2026-12-17T12:43:06Z. Corrects picker precision: compare epoch-minute buckets, so any actual timestamp in the selected minute is on-time; adjacent minutes are early/late. Seconds-level elapsed-difference reporting remains precise. Regression tests cover minute boundaries, exact match, missing schedule and UTC/local equivalence.
+- For the latest main SHA `28f20ff...`, commit-filtered workflow queries for push and pull_request returned no run records, and combined status returned an empty list. This is inconclusive, not a pass/fail result and not proof that every repository workflow is idle. No run was cancelled, stopped, rerun or dispatched.
+- PR #339 remains OPEN / DRAFT / UNMERGED / `orchestrator:hold`; the canonical branch remains substantially diverged from main and the PR is not a safe merge path. Do not force-merge, rebase or rewrite its history.
+
+### D-052 — source-level presentation audit on current main
+- Audited `lib/features/timeline/presentation/tracked_subject_detail.dart`, `lib/features/timeline/presentation/follow_up_editor_screen.dart`, and `lib/features/timeline/application/record_medication_consumption.dart`.
+- The approved model remains one canonical medication follow-up with stable-ID `MedicationConsumptionRecord` children embedded in its canonical Timeline record; no parallel Timeline item/store/repository/scheduler is required.
+- The detail screen expands each consumption record into its own presentation entry, sorts follow-ups and consumption events together by their own event timestamps (newest first), and renders each consumption in its own outlined card keyed by the stable record ID.
+- Each consumption card displays planned time, actual time, amount/unit when present, timing classification, and a record-specific edit action. Editing passes the stable record ID to `updateConsumptionRecord`; the application updates that record while retaining its ID, scheduled time, medication snapshot and sibling records.
+- First-dose creation remains atomic through the existing repository capability; the draft is not separately persisted. Reminder schedule fields remain separate from actual consumption time.
+- The shared follow-up editor is used in a bounded sheet for Home and Detail; its existing field hierarchy includes occurrence date/time, scheduled date/time, reminder, recurrence and follow-up status. This is a source audit, not proof of full UX acceptance on every viewport/theme/device.
+- No reproducible D-052 production defect was established in this read-only pass. Therefore no speculative schema migration or source edit was made. Existing tests were not removed, skipped, weakened or rewritten.
+
+### Exact evidence and next action
+- The exact successful CI/UI/Android evidence listed above belongs to PR #1480's exact head, not automatically to the later #1481/#1482 commits or the latest main tip.
+- The connected commit-filtered workflow/status queries did not expose exact-head runs for `28f20ff...`; do not claim new current-head validation from empty responses.
+- Continue with a focused D-052 acceptance audit of the actual editor/detail hierarchy: RTL, narrow viewport, Light/Dark, independent record edit, sibling/schedule preservation, reminder-vs-scheduled-vs-actual time separation, and accessibility. Add a regression test only for a reproduced failure; preserve every existing assertion.
+- Before any source/test push, re-check Actions state and preserve all in-flight runs. The available connected GitHub actions in this session do not expose a safe local Flutter runner or workflow-dispatch operation.
+- Remaining non-automated/release gates: physical-device acceptance #560; owner/personal-beta acceptance #1448; priority/medication schedule acceptance #1457/#1460; required-check governance #19; production signing #185; and DEF-014 provenance audit.
+- No merge, tag, TEST/BETA publication, production signing mutation or public release was performed in this checkpoint.
+
