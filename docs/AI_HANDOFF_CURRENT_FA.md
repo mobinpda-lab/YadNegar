@@ -938,3 +938,14 @@ Fix SHA validation pending: CI #49693204670; Android #49693204646. UI evidence #
 - main طبق آخرین ممیزی Checkpoint 122 روی `a0216630646237452e74168b38e60eecd264c0cc` بود؛ CI push موفق است اما مدرک orchestrator از نوع workflow_dispatch و Android exact-main موجود نیست و ابزار متصل dispatch مجاز ارائه نمی‌کند.
 - تغییر این checkpoint فقط مستنداتی و `[skip ci]` است؛ PR را merge نکن، انتشار نده و تا تکمیل گیت‌های مالک/دستگاه/حاکمیتی HOLD را حفظ کن.
 - گزارش کامل: `docs/checkpoints/CHECKPOINT_123_2026-12-17.md`.
+
+
+## تحویل ادامه کار — Checkpoint 124 / 2026-12-17
+
+- مقایسه تازه نشان داد `main` فقط یک کامیت جلوتر از `canonical-development` است؛ کامیت جدید فایل `.github/workflows/test-beta-release.yml` را اضافه کرده است. این Workflow روی main است، نه روی HEAD فعلی canonical.
+- Workflow بتای آزمایشی فقط با `workflow_dispatch` اجرا می‌شود و PR #339، SHA دقیق، CI/UI/Android موفق روی همان SHA و Artifactهای exact-run را بررسی می‌کند؛ خروجی آن فقط TEST/BETA با امضای debug است، نه production.
+- ابزارهای GitHub متصل در این نشست عملیات dispatch ندارند؛ بنابراین اجرا/انتشار بتا انجام نشده و نباید ادعای آن ثبت شود. برای HEAD فعلی run جدید PR/push دیده نشد؛ هیچ اجرای فعالی لغو یا تکرار نشد.
+- شواهد نامزد سورس `fcbf2d77...` هنوز CI #49812315620، UI #49812315693 و Android #49812315794 موفق هستند؛ اما exact-current-head نیستند و گیت جدید بتا را پاس نمی‌کنند.
+- هیچ تغییر سورس/تست، merge، tag یا release انجام نشده. PR #339 در HOLD بماند. گیت‌های #560/#1448/#1457/#1460، #19، #185 و DEF-014 باز هستند.
+- ابتدا یک‌کامیت جدید main و اثرش بر base/PR را ایمن reconcile کن؛ سپس exact-head CI/UI/Android بگیر و با run ID واقعی، TEST-BETA را از GitHub Actions اجرا کن، وقتی dispatch مجاز در دسترس باشد.
+- گزارش کامل: `docs/checkpoints/CHECKPOINT_124_2026-12-17.md`.
