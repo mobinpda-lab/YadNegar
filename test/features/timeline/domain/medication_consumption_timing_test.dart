@@ -4,7 +4,17 @@ import 'package:yadnegar/features/timeline/domain/medication_consumption_timing.
 void main() {
   final scheduled = DateTime.utc(2026, 12, 12, 8);
 
-  test('classifies any earlier instant as early, including a one-second deviation', () {
+  test('classifies different seconds in the scheduled minute as on time', () {
+    expect(
+      classifyMedicationConsumptionTiming(
+        scheduledAt: scheduled,
+        actualTakenAt: scheduled.add(const Duration(seconds: 59)),
+      ),
+      MedicationConsumptionTiming.onTime,
+    );
+  });
+
+  test('classifies the final second of the previous minute as early', () {
     expect(
       classifyMedicationConsumptionTiming(
         scheduledAt: scheduled,
@@ -14,7 +24,17 @@ void main() {
     );
   });
 
-  test('classifies a ten-minute early deviation as early, not on time', () {
+  test('classifies the first instant of the next minute as late', () {
+    expect(
+      classifyMedicationConsumptionTiming(
+        scheduledAt: scheduled,
+        actualTakenAt: scheduled.add(const Duration(minutes: 1)),
+      ),
+      MedicationConsumptionTiming.late,
+    );
+  });
+
+  test('classifies a ten-minute early deviation as early', () {
     expect(
       classifyMedicationConsumptionTiming(
         scheduledAt: scheduled,
@@ -24,17 +44,7 @@ void main() {
     );
   });
 
-  test('classifies any later instant as late, including a one-second deviation', () {
-    expect(
-      classifyMedicationConsumptionTiming(
-        scheduledAt: scheduled,
-        actualTakenAt: scheduled.add(const Duration(seconds: 1)),
-      ),
-      MedicationConsumptionTiming.late,
-    );
-  });
-
-  test('classifies a ten-minute late deviation as late, not on time', () {
+  test('classifies a ten-minute late deviation as late', () {
     expect(
       classifyMedicationConsumptionTiming(
         scheduledAt: scheduled,
@@ -75,7 +85,7 @@ void main() {
     );
   });
 
-  test('returns an absolute difference for early and late doses', () {
+  test('returns an absolute precise difference for early and late doses', () {
     expect(
       medicationConsumptionTimingDifference(
         scheduledAt: scheduled,
@@ -89,6 +99,13 @@ void main() {
         actualTakenAt: scheduled.add(const Duration(minutes: 17)),
       ),
       const Duration(minutes: 17),
+    );
+    expect(
+      medicationConsumptionTimingDifference(
+        scheduledAt: scheduled,
+        actualTakenAt: scheduled.add(const Duration(seconds: 59)),
+      ),
+      const Duration(seconds: 59),
     );
   });
 }
