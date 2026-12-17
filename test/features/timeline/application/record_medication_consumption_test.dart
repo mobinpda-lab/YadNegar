@@ -454,6 +454,13 @@ void main() {
     final secondRepository = JsonFileTimelineRepository(file);
     final scheduled = DateTime.utc(2026, 9, 7, 8);
     final interval = const Duration(hours: 6);
+    await firstRepository.upsert(TimelineItem(
+      id: 'subject',
+      type: TimelineItemType.activity,
+      text: 'داروی آزمایشی',
+      createdAt: scheduled,
+      subjectType: TrackedSubjectType.medicationReminder,
+    ));
     final reminder = TimelineItem(
       id: 'med-concurrent',
       parentId: 'subject',
@@ -594,7 +601,7 @@ void main() {
     );
 
     expect(updated.actualTakenAt, taken);
-    expect(updated.medicationConsumptionHistory, hasLength(1));
+    expect(repository.events, hasLength(1));
     expect(repository.events.single.actualTakenAt, taken);
     expect(repository.events.single.scheduledAt, isNull);
     expect(updated.scheduledAt, isNull);
