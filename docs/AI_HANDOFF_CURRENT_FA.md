@@ -949,3 +949,15 @@ Fix SHA validation pending: CI #49693204670; Android #49693204646. UI evidence #
 - هیچ تغییر سورس/تست، merge، tag یا release انجام نشده. PR #339 در HOLD بماند. گیت‌های #560/#1448/#1457/#1460، #19، #185 و DEF-014 باز هستند.
 - ابتدا یک‌کامیت جدید main و اثرش بر base/PR را ایمن reconcile کن؛ سپس exact-head CI/UI/Android بگیر و با run ID واقعی، TEST-BETA را از GitHub Actions اجرا کن، وقتی dispatch مجاز در دسترس باشد.
 - گزارش کامل: `docs/checkpoints/CHECKPOINT_124_2026-12-17.md`.
+
+
+## تحویل ادامه کار — Checkpoint 125 / 2026-12-17
+
+- PR #339 به `main` باز، Draft و Unmerged است. canonical پیش از این checkpoint روی `79d8e0fa...` و main روی `a0216630...` است؛ main یک کامیت جلوتر و فقط شامل Workflow انتشار TEST-BETA است.
+- شواهد معتبر کد/تست روی `fcbf2d77...`: CI #49812315620 موفق (۴۴۳ تست Full + Simple Quality)، UI #49812315693 موفق، Android #49812315794 موفق. روی HEAD فعلی canonical اجرای تازه‌ای برای push/PR دیده نشد؛ هیچ اجرای فعالی لغو یا تکرار نشد.
+- تطبیق ایستا: نام Artifactها و فیلدهای smoke با Android Build سازگارند؛ نسخه فعلی pubspec یعنی `0.1.0+1` با guard نسخه در TEST-BETA یکسان است.
+- گپ مهم: TEST-BETA فقط روی main است و فقط `workflow_dispatch` دارد. CI برای PR بدون path filter اجرا می‌شود، اما path filterهای Android و UI فایل `.github/workflows/test-beta-release.yml` را شامل نمی‌شوند؛ افزودن تنها فایل بتا به canonical برای گرفتن شواهد exact-head کافی نیست. هر دو workflow اندروید و UI از `workflow_dispatch` پشتیبانی می‌کنند، ولی ابزار متصل در این نشست dispatch ندارد.
+- اقدام بعدی: Workflow main را از مسیر PR و با بازبینی triggerها به canonical وارد کن؛ برای CI/UI/Android exact-head مسیر dispatch مجاز یا اصلاح path filter در base و canonical را با طرح آزمون روشن فراهم کن؛ سپس سه اجرای موفق روی SHA واحد و Android run ID دقیق بگیر و TEST-BETA را اجرا کن.
+- نسخه hardcode شده در publisher در حال حاضر با pubspec یکی است، اما برای نسخه‌های آینده باید از manifest همان run استخراج شود یا با contract test نگه‌داری شود.
+- PR #339 در HOLD بماند؛ پذیرش دستگاه/مالک #560/#1448/#1457/#1460، governance #19، signing #185 و DEF-014 باز هستند. هیچ merge/tag/release انجام نشده.
+- گزارش کامل: `docs/checkpoints/CHECKPOINT_125_2026-12-17.md`.
