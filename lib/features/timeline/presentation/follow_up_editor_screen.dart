@@ -79,6 +79,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         TimelineItemType.activity => switch (_reminderKind) {
             TimelineReminderKind.general => 'یادآور',
             TimelineReminderKind.medicationConsumption => 'مصرف دارو',
+            TimelineReminderKind.medicationConsumptionEvent => 'مصرف دارو',
             TimelineReminderKind.standard => 'پیگیری',
           },
       };
@@ -91,6 +92,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         TimelineItemType.activity => switch (_reminderKind) {
             TimelineReminderKind.general => 'شرح یادآور',
             TimelineReminderKind.medicationConsumption => 'شرح مصرف دارو',
+            TimelineReminderKind.medicationConsumptionEvent => 'شرح مصرف دارو',
             TimelineReminderKind.standard => 'شرح پیگیری',
           },
       };
