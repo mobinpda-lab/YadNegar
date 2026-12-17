@@ -4354,3 +4354,13 @@ Checkpoint 121 also supersedes the older queued Release Readiness wording: Andro
 - Product remains PARTIAL / NOT ACCEPTED for personal beta.
 - PR #339 remains OPEN / DRAFT / UNMERGED / HOLD.
 - No merge, tag, APK publication, TEST/BETA release, production signing mutation or public release was performed.
+
+
+## Checkpoint 134 — 2026-12-17 — D-052 nested unbounded-width fix
+- Root cause: the Checkpoint 133 outer-section fix left unconditional stretch inside the date/time group and reminder group.
+- Source fix: `1e2799587dd9e0ebb82c6ed4b258f3c64c09c46d` — constraint-aware inner date/time and reminder columns.
+- Regression test: `3d041a824dcaf8afd13833a060e010afb056d4dd` — unbounded-width reminder group in RTL horizontal scroll; existing date/time regression retained.
+- No production data model/schema, scheduler, backup, Simple app, or user data changed. No tests/assertions removed or weakened.
+- Exact-SHA push/PR workflow queries and combined status returned no records. Validation remains PENDING; no CI/UI/Android pass is claimed. No workflow cancelled/stopped/rerun/dispatched; global active-run inventory unavailable.
+- PR #339 remains OPEN/DRAFT/UNMERGED/HOLD; no merge, rebase, tag, APK publication or release.
+- Detailed checkpoint: `docs/checkpoints/CHECKPOINT_134_2026-12-17.md`.
