@@ -3014,3 +3014,12 @@ Historical CI #49796484012 failed only because the medication confirmation widge
 - Main SHA last recorded by Checkpoint 122 is `a0216630646237452e74168b38e60eecd264c0cc`: CI push #48962603658 SUCCESS, but orchestrator workflow_dispatch proof and exact-main Android proof remain missing; connected actions do not expose authorized dispatch.
 - Open acceptance/gov gates: #560 physical device and notifications; #1448 personal beta and owner UX/accessibility/backup-restore; #1457 priority RTL/narrow-width/device/backup acceptance; #1460 medication device/notification/backup acceptance; #19 required-check ruleset; #185 owner-managed production signing; DEF-014 branch provenance.
 - This is docs-only `[skip ci]`. No merge/tag/release/publication. See `docs/checkpoints/CHECKPOINT_123_2026-12-17.md`.
+
+
+## Checkpoint 124 — 2026-12-17 — main/TEST-BETA gate audit
+
+- Fresh main-vs-canonical compare: `main` is one commit ahead (`a0216630646237452e74168b38e60eecd264c0cc`; merge base `bc97f20525d56dfadd5bb17914b728c11d3fdc30`). Its new commit adds `.github/workflows/test-beta-release.yml`; the workflow is not on current canonical-development head.
+- TEST-BETA workflow is manual and requires exact current PR #339 SHA, successful exact-SHA PR CI + UI Evidence + Android Build, exact Android run artifacts, manifest/checksum/smoke verification. It publishes only a labeled debug-key TEST/BETA prerelease, not production.
+- Available GitHub tools expose no workflow-dispatch operation; no beta release was triggered or claimed. Current canonical head `5a63cfe1becb6fe57ce558f7c3ade1aacdc92175` has no PR/push workflow runs returned; no active run cancelled or rerun.
+- Previously validated source/test candidate `fcbf2d77d9d7007a9a35cb378a641389ee63ab14` still has CI #49812315620, UI #49812315693, Android #49812315794 all SUCCESS, but these do not satisfy new exact-current-head PR workflow gate.
+- No source/test changes, merge, tag or release. Preserve PR #339 HOLD. Manual gates #560/#1448/#1457/#1460, governance #19, signing #185 and DEF-014 remain open. See `docs/checkpoints/CHECKPOINT_124_2026-12-17.md`.
