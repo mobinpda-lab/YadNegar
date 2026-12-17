@@ -18,7 +18,7 @@ void main() {
     final now = DateTime(2026, 8, 28, 10, 45);
     expect(
       formatter.elapsedSince(now: now, latest: latest),
-      '۳ روز از آخرین پیگیری گذشته',
+      '۳ روز از آخرین ثبت گذشته',
     );
   });
 
@@ -27,7 +27,7 @@ void main() {
     final newer = DateTime(2026, 8, 28, 10, 45);
     expect(
       formatter.intervalBetween(newer: newer, older: older),
-      'فاصله از پیگیری قبلی: ۵ روز و ۳ ساعت',
+      'فاصله از ثبت قبلی: ۵ روز و ۳ ساعت',
     );
   });
 
@@ -40,6 +40,6 @@ void main() {
   test('future timestamps fail closed to zero elapsed time', () {
     final now = DateTime(2026, 8, 28, 10);
     final future = DateTime(2026, 8, 28, 11);
-    expect(formatter.elapsedSince(now: now, latest: future), '۰ دقیقه از آخرین پیگیری گذشته');
+    expect(formatter.elapsedSince(now: now, latest: future), '۰ دقیقه از آخرین ثبت گذشته');
   });
 }

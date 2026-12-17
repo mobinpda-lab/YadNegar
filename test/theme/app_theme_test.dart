@@ -1,0 +1,84 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/theme/app_fonts.dart';
+import 'package:yadnegar/theme/app_theme.dart';
+
+void main() {
+  group('YadNegarTheme — binding D-021 font policy', () {
+    test('Vazirmatn is the only application font constant', () {
+      expect(AppFonts.vazirmatnFamily, 'Vazirmatn');
+    });
+
+    test('light theme fixes Vazirmatn across global text and controls', () {
+      final theme = YadNegarTheme.light();
+
+      expect(theme.brightness, Brightness.light);
+      expect(theme.colorScheme.primary, const Color(0xFF4169A1));
+      expect(theme.textTheme.bodyMedium?.fontFamily, 'Vazirmatn');
+      expect(theme.textTheme.titleLarge?.fontFamily, 'Vazirmatn');
+      expect(theme.appBarTheme.titleTextStyle?.fontFamily, 'Vazirmatn');
+      expect(theme.filledButtonTheme.style?.textStyle?.resolve({})?.fontFamily, 'Vazirmatn');
+      expect(theme.outlinedButtonTheme.style?.textStyle?.resolve({})?.fontFamily, 'Vazirmatn');
+      expect(theme.textButtonTheme.style?.textStyle?.resolve({})?.fontFamily, 'Vazirmatn');
+      expect(theme.filledButtonTheme.style?.minimumSize?.resolve({}), const Size(48, 48));
+      expect(theme.outlinedButtonTheme.style?.minimumSize?.resolve({}), const Size(48, 48));
+      expect(theme.textButtonTheme.style?.minimumSize?.resolve({}), const Size(48, 48));
+      expect(theme.snackBarTheme.contentTextStyle?.fontFamily, 'Vazirmatn');
+      expect(theme.navigationBarTheme.labelTextStyle?.resolve({})?.fontFamily, 'Vazirmatn');
+      expect(theme.scaffoldBackgroundColor, theme.colorScheme.surface);
+      expect(theme.cardTheme.color, theme.colorScheme.surfaceContainerLow);
+      expect(theme.cardTheme.margin, EdgeInsets.zero);
+      expect(theme.cardTheme.elevation, 0);
+      final cardShape = theme.cardTheme.shape! as RoundedRectangleBorder;
+      expect(cardShape.borderRadius, BorderRadius.circular(16));
+      expect(cardShape.side.width, 1);
+      expect(theme.dialogTheme.backgroundColor, theme.colorScheme.surface);
+      expect(theme.floatingActionButtonTheme.elevation, 2);
+      expect(theme.floatingActionButtonTheme.focusElevation, 4);
+      expect(theme.floatingActionButtonTheme.hoverElevation, 4);
+      expect(theme.floatingActionButtonTheme.highlightElevation, 4);
+    });
+
+    test(
+      'light theme provides distinct pastel warning, danger and success tokens',
+      () {
+      final colors =
+          YadNegarTheme.light().extension<YadNegarSemanticColors>()!;
+      expect(colors.warningBackground, const Color(0xFFFFF8D6));
+      expect(colors.warningIcon, const Color(0xFF8A6D00));
+      expect(colors.dangerBackground, const Color(0xFFFDECEC));
+      expect(colors.dangerForeground, const Color(0xFFB42318));
+      expect(colors.successBackground, const Color(0xFFEAF6EE));
+      expect(colors.successForeground, const Color(0xFF237A45));
+    });
+    test(
+      'dark theme provides readable semantic status tokens',
+      () {
+      final colors =
+          YadNegarTheme.dark().extension<YadNegarSemanticColors>()!;
+      expect(colors.warningBackground, const Color(0xFF3E351B));
+      expect(colors.warningForeground, const Color(0xFFFFE38A));
+      expect(colors.dangerBackground, const Color(0xFF44282A));
+      expect(colors.dangerForeground, const Color(0xFFFFB4AB));
+      expect(colors.successBackground, const Color(0xFF1F382A));
+      expect(colors.successForeground, const Color(0xFFA6DDB6));
+    });
+    test('dark theme also fixes Vazirmatn across global typography', () {
+      final theme = YadNegarTheme.dark();
+
+      expect(theme.brightness, Brightness.dark);
+      expect(theme.colorScheme.primary, const Color(0xFF4169A1));
+      expect(theme.textTheme.bodyMedium?.fontFamily, 'Vazirmatn');
+      expect(theme.textTheme.titleLarge?.fontFamily, 'Vazirmatn');
+      expect(theme.appBarTheme.titleTextStyle?.fontFamily, 'Vazirmatn');
+      expect(theme.snackBarTheme.contentTextStyle?.fontFamily, 'Vazirmatn');
+      expect(theme.scaffoldBackgroundColor, theme.colorScheme.surface);
+      expect(theme.bottomSheetTheme.backgroundColor, theme.colorScheme.surface);
+      expect(theme.cardTheme.margin, EdgeInsets.zero);
+      expect(theme.cardTheme.elevation, 0);
+      final cardShape = theme.cardTheme.shape! as RoundedRectangleBorder;
+      expect(cardShape.borderRadius, BorderRadius.circular(16));
+      expect(cardShape.side.width, 1);
+    });
+  });
+}

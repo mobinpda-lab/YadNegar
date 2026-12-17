@@ -128,6 +128,8 @@ void main() {
       medicationAmount: 1,
       medicationUnit: 'قرص',
       medicationInterval: const Duration(hours: 6),
+      medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+      medicationScheduleAnchorAt: takenAt,
       scheduledAt: DateTime(2026, 8, 28, 8),
       actualTakenAt: takenAt,
       medicationConsumptionHistory: <MedicationConsumptionRecord>[
@@ -151,6 +153,8 @@ void main() {
     expect(updated.text, 'یادآور داروی ویرایش‌شده');
     expect(updated.medicationConsumptionHistory, hasLength(1));
     expect(updated.medicationConsumptionHistory.single.id, 'event-1');
+    expect(updated.medicationScheduleAnchorAt, takenAt);
+    expect(updated.medicationScheduleMode, MedicationScheduleMode.fixedFromFirstConsumption);
   });
 
   test('allows editing a migrated medication reminder when legacy dose details are unknown', () async {
@@ -187,6 +191,162 @@ void main() {
     expect(updated.medicationAmount, isNull);
     expect(updated.medicationUnit, isNull);
     expect(updated.medicationConsumptionHistory, hasLength(1));
+  });
+
+  test('preserves a fixed-first anchor when medication fields are edited without resupplying it', () async {
+    final anchor = DateTime.utc(2026, 8, 29, 9, 15);
+    final reminder = TimelineItem(
+      id: 'medication-fixed-first-edit',
+      parentId: 'subject-1',
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: DateTime.utc(2026, 8, 28, 8),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 6),
+      medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+      medicationScheduleAnchorAt: anchor,
+      scheduledAt: anchor.add(const Duration(hours: 6)),
+      actualTakenAt: anchor,
+    );
+    repository.items[reminder.id] = reminder;
+
+    final updated = await editTimelineItem.update(
+      id: reminder.id,
+      text: 'مصرف دارو - ویرایش‌شده',
+      replaceMedication: true,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 6),
+      medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+      scheduledAt: reminder.scheduledAt,
+      actualTakenAt: reminder.actualTakenAt,
+    );
+
+    expect(updated.medicationScheduleAnchorAt, anchor);
+    expect(updated.medicationScheduleMode,
+        MedicationScheduleMode.fixedFromFirstConsumption);
+  });
+
+  test('clears the fixed-first anchor when switching to a floating schedule', () async {
+    final anchor = DateTime.utc(2026, 8, 29, 9, 15);
+    final reminder = TimelineItem(
+      id: 'medication-switch-to-floating',
+      parentId: 'subject-1',
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: DateTime.utc(2026, 8, 28, 8),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 6),
+      medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+      medicationScheduleAnchorAt: anchor,
+      scheduledAt: anchor.add(const Duration(hours: 6)),
+      actualTakenAt: anchor,
+    );
+    repository.items[reminder.id] = reminder;
+
+    final updated = await editTimelineItem.update(
+      id: reminder.id,
+      text: reminder.text,
+      replaceMedication: true,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 6),
+      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+      scheduledAt: reminder.scheduledAt,
+      actualTakenAt: reminder.actualTakenAt,
+    );
+
+    expect(updated.medicationScheduleAnchorAt, isNull);
+    expect(updated.medicationScheduleMode,
+        MedicationScheduleMode.floatingFromLastConsumption);
+  });
+
+  test('rejects invalid medication amounts without replacing stored data', () async {
+    final reminder = TimelineItem(
+      id: 'medication-validation-1',
+      parentId: 'subject-1',
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      createdAt: DateTime.utc(2026, 8, 28, 8),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 2,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+    repository.items[reminder.id] = reminder;
+
+    for (final invalidAmount in <double?>[
+      null,
+      0,
+      -1,
+      double.nan,
+      double.infinity,
+      double.negativeInfinity,
+    ]) {
+      await expectLater(
+        editTimelineItem.update(
+          id: reminder.id,
+          text: reminder.text,
+          replaceMedication: true,
+          reminderKind: TimelineReminderKind.medicationConsumption,
+          medicationName: 'نمونه',
+          medicationAmount: invalidAmount,
+          medicationUnit: 'قرص',
+          medicationInterval: const Duration(hours: 8),
+          medicationScheduleMode:
+              MedicationScheduleMode.floatingFromLastConsumption,
+        ),
+        throwsFormatException,
+      );
+      expect(repository.items[reminder.id], same(reminder));
+      expect(repository.upsertedItems, isEmpty);
+    }
+  });
+
+  test('rejects an empty medication unit without replacing stored data', () async {
+    final reminder = TimelineItem(
+      id: 'medication-validation-unit',
+      parentId: 'subject-1',
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      createdAt: DateTime.utc(2026, 8, 28, 8),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 2,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+    );
+    repository.items[reminder.id] = reminder;
+
+    await expectLater(
+      editTimelineItem.update(
+        id: reminder.id,
+        text: reminder.text,
+        replaceMedication: true,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'نمونه',
+        medicationAmount: 2,
+        medicationUnit: '   ',
+        medicationInterval: const Duration(hours: 8),
+        medicationScheduleMode:
+            MedicationScheduleMode.floatingFromLastConsumption,
+      ),
+      throwsFormatException,
+    );
+
+    expect(repository.items[reminder.id], same(reminder));
+    expect(repository.upsertedItems, isEmpty);
   });
 
   test('rejects empty text before writing', () async {

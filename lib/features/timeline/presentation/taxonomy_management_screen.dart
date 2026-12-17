@@ -15,6 +15,7 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
   List<YadNegarCategory> _categories = const [];
   List<YadNegarTag> _tags = const [];
   bool _loading = true;
+  String? _errorMessage;
 
   @override
   void initState() {
@@ -23,20 +24,35 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
   }
 
   Future<void> _reload() async {
-    final values = await Future.wait<Object>([
-      widget.manageTaxonomy.listCategories(),
-      widget.manageTaxonomy.listTags(),
-    ]);
-    if (!mounted) return;
-    setState(() {
-      _categories = values[0] as List<YadNegarCategory>;
-      _tags = values[1] as List<YadNegarTag>;
-      _loading = false;
-    });
+    if (mounted) {
+      setState(() {
+        _loading = true;
+        _errorMessage = null;
+      });
+    }
+    try {
+      final values = await Future.wait<Object>([
+        widget.manageTaxonomy.listCategories(),
+        widget.manageTaxonomy.listTags(),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _categories = values[0] as List<YadNegarCategory>;
+        _tags = values[1] as List<YadNegarTag>;
+        _loading = false;
+        _errorMessage = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _errorMessage = 'بارگذاری دسته‌بندی‌ها و تگ‌ها انجام نشد.';
+      });
+    }
   }
 
   Future<_Draft?> _draftDialog(String title, {String initial = '', int? color}) async {
-    final controller = TextEditingController(text: initial);
+    var draftTitle = initial;
     var selected = color ?? _palette.first;
     return showDialog<_Draft>(
       context: context,
@@ -44,7 +60,16 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
         builder: (context, setDialogState) => AlertDialog(
           title: Text(title),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(controller: controller, autofocus: true, textDirection: TextDirection.rtl, decoration: const InputDecoration(labelText: 'عنوان', border: OutlineInputBorder())),
+            TextFormField(
+              initialValue: initial,
+              autofocus: true,
+              textDirection: TextDirection.rtl,
+              onChanged: (value) => draftTitle = value,
+              decoration: const InputDecoration(
+                labelText: 'عنوان',
+                border: OutlineInputBorder(),
+              ),
+            ),
             const SizedBox(height: 14),
             Wrap(spacing: 10, runSpacing: 10, children: [
               for (final value in _palette)
@@ -55,11 +80,19 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
             ]),
           ]),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('لغو')),
-            FilledButton(onPressed: () {
-              final value = controller.text.trim();
-              if (value.isNotEmpty) Navigator.pop(dialogContext, _Draft(value, selected));
-            }, child: const Text('ذخیره')),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('لغو'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final value = draftTitle.trim();
+                if (value.isNotEmpty) {
+                  Navigator.pop(dialogContext, _Draft(value, selected));
+                }
+              },
+              child: const Text('ذخیره'),
+            ),
           ],
         ),
       ),
@@ -88,7 +121,34 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
     await _reload();
   }
 
+  Future<bool> _confirmDelete(String title) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('تأیید حذف'),
+        content: Text('«$title» حذف شود؟ این کار قابل بازگشت نیست.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('انصراف'),
+          ),
+          FilledButton(
+            key: const Key('taxonomy-delete-confirm'),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(dialogContext).colorScheme.error,
+              foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('حذف'),
+          ),
+        ],
+      ),
+    );
+    return confirmed ?? false;
+  }
+
   Future<void> _deleteCategory(YadNegarCategory value) async {
+    if (!await _confirmDelete(value.title)) return;
     try {
       await widget.manageTaxonomy.deleteCategory(value.id);
       await _reload();
@@ -98,6 +158,7 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
   }
 
   Future<void> _deleteTag(YadNegarTag value) async {
+    if (!await _confirmDelete(value.title)) return;
     try {
       await widget.manageTaxonomy.deleteTag(value.id);
       await _reload();
@@ -109,20 +170,63 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(title: const Text('دسته‌بندی‌ها و تگ‌ها'), backgroundColor: Colors.white),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: AppBar(title: const Text('دسته‌بندی‌ها و تگ‌ها')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
+          : _errorMessage != null
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _errorMessage!,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodyLarge,
+                        ),
+                        const SizedBox(height: 16),
+                        OutlinedButton.icon(
+                          key: const Key('taxonomy-retry'),
+                          onPressed: _reload,
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('تلاش دوباره'),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
                 _header('دسته‌بندی‌ها', 'هر کار حداکثر یک دسته‌بندی دارد', () => _category()),
                 if (_categories.isEmpty) const _Empty('هنوز دسته‌بندی ساخته نشده است.'),
-                for (final value in _categories) _row(value.title, value.colorValue, () => _category(value), () => _deleteCategory(value)),
-                const SizedBox(height: 24),
+                for (var index = 0; index < _categories.length; index++) ...[
+                  _row(
+                    key: Key('category-row-${_categories[index].id}'),
+                    title: _categories[index].title,
+                    color: _categories[index].colorValue,
+                    edit: () => _category(_categories[index]),
+                    delete: () => _deleteCategory(_categories[index]),
+                  ),
+                  if (index < _categories.length - 1)
+                    const Divider(height: 1, indent: 20, endIndent: 20),
+                ],
+                const SizedBox(height: 28),
                 _header('تگ‌ها', 'هر کار می‌تواند چند تگ داشته باشد', () => _tag()),
                 if (_tags.isEmpty) const _Empty('هنوز تگی ساخته نشده است.'),
-                for (final value in _tags) _row(value.title, value.colorValue, () => _tag(value), () => _deleteTag(value)),
+                for (var index = 0; index < _tags.length; index++) ...[
+                  _row(
+                    key: Key('tag-row-${_tags[index].id}'),
+                    title: _tags[index].title,
+                    color: _tags[index].colorValue,
+                    edit: () => _tag(_tags[index]),
+                    delete: () => _deleteTag(_tags[index]),
+                  ),
+                  if (index < _tags.length - 1)
+                    const Divider(height: 1, indent: 20, endIndent: 20),
+                ],
               ],
             ),
     );
@@ -131,20 +235,39 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
   Widget _header(String title, String subtitle, VoidCallback add) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: Row(children: [
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)), Text(subtitle, style: const TextStyle(color: Color(0xFF77788A)))])),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)), Text(subtitle, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant))])),
           FilledButton.icon(onPressed: add, icon: const Icon(Icons.add), label: const Text('افزودن')),
         ]),
       );
 
-  Widget _row(String title, int color, VoidCallback edit, VoidCallback delete) => Card(
-        color: Colors.white,
-        child: ListTile(
-          leading: CircleAvatar(backgroundColor: Color(color), radius: 9),
-          title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-          trailing: PopupMenuButton<String>(
-            onSelected: (value) => value == 'edit' ? edit() : delete(),
-            itemBuilder: (_) => const [PopupMenuItem(value: 'edit', child: Text('ویرایش')), PopupMenuItem(value: 'delete', child: Text('حذف'))],
-          ),
+  Widget _row({
+    required Key key,
+    required String title,
+    required int color,
+    required VoidCallback edit,
+    required VoidCallback delete,
+  }) =>
+      ListTile(
+        key: key,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+        leading: Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(color: Color(color), shape: BoxShape.circle),
+        ),
+        title: Text(
+          title,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+        ),
+        trailing: PopupMenuButton<String>(
+          tooltip: 'عملیات $title',
+          onSelected: (value) => value == 'edit' ? edit() : delete(),
+          itemBuilder: (_) => const [
+            PopupMenuItem(value: 'edit', child: Text('ویرایش')),
+            PopupMenuItem(value: 'delete', child: Text('حذف')),
+          ],
         ),
       );
 }
@@ -159,5 +282,15 @@ class _Empty extends StatelessWidget {
   const _Empty(this.text);
   final String text;
   @override
-  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.symmetric(vertical: 18), child: Center(child: Text(text, style: const TextStyle(color: Color(0xFF77788A)))));
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 18),
+        child: Center(
+          child: Text(
+            text,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      );
 }

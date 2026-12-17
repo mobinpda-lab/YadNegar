@@ -27,6 +27,16 @@ void main() {
       'tags': <Object>[],
       'items': <Object?>[
         <String, Object?>{
+          'id': 'subject-1',
+          'type': 'note',
+          'text': 'موضوع دارو',
+          'createdAt': DateTime.utc(2026, 12, 3, 8).toIso8601String(),
+          'occurredAt': null,
+          'reminderRecurrence': 'none',
+          'reminderKind': 'standard',
+          'followUpStatus': 'open',
+        },
+        <String, Object?>{
           'id': 'medication-v10',
           'type': 'activity',
           'text': 'یادآور دارو',
@@ -54,7 +64,12 @@ void main() {
 
     final repository = JsonFileTimelineRepository(file);
     final restored = await repository.findById('medication-v10');
+    final restoredSubject = await repository.findById('subject-1');
 
+    expect(restoredSubject, isNotNull);
+    expect(restoredSubject!.reminderRecurrence, TimelineReminderRecurrence.none);
+    expect(restoredSubject.reminderKind, TimelineReminderKind.standard);
+    expect(restoredSubject.followUpStatus, TimelineFollowUpStatus.open);
     expect(restored, isNotNull);
     expect(restored!.medicationName, 'نمونه');
     expect(restored.reminderAt, scheduledAt);
@@ -66,9 +81,9 @@ void main() {
 
     await repository.upsert(restored);
     final migrated = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
-    expect(migrated['schemaVersion'], 11);
+    expect(migrated['schemaVersion'], JsonFileTimelineRepository.schemaVersion);
     final items = migrated['items'] as List<dynamic>;
-    final item = items.single as Map<String, dynamic>;
+    final item = items.cast<Map<String, dynamic>>().singleWhere((entry) => entry['id'] == 'medication-v10');
     expect(item['id'], 'medication-v10');
     expect(item['medicationName'], 'نمونه');
     final history = item['medicationConsumptionHistory'] as List<dynamic>;
@@ -126,7 +141,9 @@ void main() {
       medicationAmount: 1,
       medicationUnit: 'قرص',
       medicationInterval: const Duration(hours: 6),
-      scheduledAt: scheduled,
+      medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+      medicationScheduleAnchorAt: firstTaken,
+      scheduledAt: firstTaken.add(const Duration(hours: 6)),
       actualTakenAt: firstTaken,
       medicationConsumptionHistory: <MedicationConsumptionRecord>[
         MedicationConsumptionRecord(
@@ -141,6 +158,14 @@ void main() {
     );
 
     final repository = JsonFileTimelineRepository(file);
+    await repository.upsert(
+      TimelineItem(
+        id: 'subject-1',
+        type: TimelineItemType.note,
+        text: 'موضوع دارو',
+        createdAt: scheduled,
+      ),
+    );
     await repository.upsert(item);
     final reopened = JsonFileTimelineRepository(file);
     final restored = await reopened.findById(item.id);
@@ -149,5 +174,68 @@ void main() {
     expect(restored!.medicationConsumptionHistory, hasLength(1));
     expect(restored.medicationConsumptionHistory.single.actualTakenAt, firstTaken);
     expect(restored.medicationConsumptionHistory.single.scheduledAt, scheduled);
+    expect(restored.medicationScheduleMode, MedicationScheduleMode.fixedFromFirstConsumption);
+    expect(restored.medicationScheduleAnchorAt, firstTaken);
   });
+  test('schema v14 preserves legacy floating fixedInterval without inventing an anchor', () async {
+    final planned = DateTime.utc(2026, 12, 5, 8);
+    final taken = DateTime.utc(2026, 12, 5, 9);
+    final repository = JsonFileTimelineRepository(file);
+    await repository.upsert(
+      TimelineItem(
+        id: 'legacy-subject',
+        type: TimelineItemType.note,
+        text: 'موضوع دارو',
+        createdAt: planned,
+        subjectType: TrackedSubjectType.medicationReminder,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'نمونه',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        medicationInterval: const Duration(hours: 6),
+        medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+      ),
+    );
+    await repository.upsert(
+      TimelineItem(
+        id: 'legacy-medication',
+        parentId: 'legacy-subject',
+        type: TimelineItemType.activity,
+        text: 'مصرف کردم',
+        createdAt: planned,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'نمونه',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        medicationInterval: const Duration(hours: 6),
+        medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+        scheduledAt: planned,
+        actualTakenAt: taken,
+        medicationConsumptionHistory: [
+          MedicationConsumptionRecord(
+            id: 'legacy-dose',
+            scheduledAt: planned,
+            actualTakenAt: taken,
+            medicationName: 'نمونه',
+          ),
+        ],
+      ),
+    );
+
+    final payload = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+    payload['schemaVersion'] = 14;
+    final items = payload['items'] as List<dynamic>;
+    final medication = items.cast<Map<String, dynamic>>().singleWhere(
+      (entry) => entry['id'] == 'legacy-medication',
+    );
+    medication.remove('medicationScheduleAnchorAt');
+    await file.writeAsString(jsonEncode(payload));
+
+    final restored = await JsonFileTimelineRepository(file).findById('legacy-medication');
+    expect(restored, isNotNull);
+    expect(restored!.medicationScheduleMode, MedicationScheduleMode.fixedInterval);
+    expect(restored.medicationScheduleAnchorAt, isNull);
+    expect(restored.medicationNextDueAt, taken.add(const Duration(hours: 6)));
+  });
+
 }
