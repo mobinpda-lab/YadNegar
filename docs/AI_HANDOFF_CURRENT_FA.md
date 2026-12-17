@@ -926,3 +926,15 @@ Fix SHA validation pending: CI #49693204670; Android #49693204646. UI evidence #
 - UI Evidence #1659 / `49786746525` SUCCESS; CI #2283 / `49786746142` SUCCESS (Full + Simple quality).
 - Android Build #1848 / `49786746073` is still active: `android-build` and `simple-apk` passed; `android-smoke-recovery` job `153388370173` remains IN_PROGRESS. Preserve and poll this same job; do not cancel, rerun, or add source/test commits until it finishes.
 - The docs-only Checkpoint 113 update uses `[skip ci]`; no source/test change. PR #339 remains OPEN/DRAFT/UNMERGED/HOLD; no merge/tag/release. Physical-device/owner acceptance, signing #185, required checks #19, DEF-014 and UX acceptance remain open.
+
+
+## تحویل ادامه کار — Checkpoint 123 / 2026-12-17
+
+- شاخه canonical: `canonical-development`؛ PR رسمی #339 همچنان OPEN / DRAFT / UNMERGED / `orchestrator:hold` است.
+- HEAD ممیزی‌شده پیش از ثبت این checkpoint: `522ed5d4da41c7552eb9f59ea507e97cbff3ab4e`؛ نامزد معتبر سورس/تست: `fcbf2d77d9d7007a9a35cb378a641389ee63ab14`.
+- فاصله ۲۸ commit صرفاً مستنداتی است؛ هیچ فایل app/test/workflow/dependency/schema تغییر نکرده. روی SHA نامزد: CI #49812315620 با ۴۴۳ تست Full و Simple Quality موفق؛ UI #49812315693 موفق؛ Android #49812315794 با هر شش job موفق.
+- برای HEAD مستنداتی فعلی اجرای تازه‌ای ثبت نشده؛ هیچ اجرای فعالی لغو یا تکرار نشده است. خطای سورس تازه‌ای در این ممیزی اثبات نشد.
+- گیت‌های باز: تست گوشی واقعی و اعلان‌ها (#560)، خروج بتای شخصی/پشتیبان‌گیری و UX مالک (#1448)، پذیرش دستی اولویت و زمان‌بندی دارو (#1457/#1460)، required checks (#19)، امضای تولیدی مالک‌محور (#185)، ممیزی DEF-014.
+- main طبق آخرین ممیزی Checkpoint 122 روی `a0216630646237452e74168b38e60eecd264c0cc` بود؛ CI push موفق است اما مدرک orchestrator از نوع workflow_dispatch و Android exact-main موجود نیست و ابزار متصل dispatch مجاز ارائه نمی‌کند.
+- تغییر این checkpoint فقط مستنداتی و `[skip ci]` است؛ PR را merge نکن، انتشار نده و تا تکمیل گیت‌های مالک/دستگاه/حاکمیتی HOLD را حفظ کن.
+- گزارش کامل: `docs/checkpoints/CHECKPOINT_123_2026-12-17.md`.
