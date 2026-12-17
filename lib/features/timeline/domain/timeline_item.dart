@@ -67,6 +67,8 @@ enum TimelineReminderRecurrence {
 enum TimelineReminderKind {
   standard,
   medicationConsumption,
+  /// A persisted, independently editable medication dose event.
+  medicationConsumptionEvent,
   /// A standalone reminder entry, distinct from a follow-up with an optional reminder.
   general,
 }
@@ -138,6 +140,7 @@ class TimelineItem {
     this.medicationInterval,
     this.medicationScheduleMode,
     this.medicationScheduleAnchorAt,
+    this.medicationScheduleSourceId,
     this.medicationDailyTimesMinutes = const <int>[],
     this.scheduledAt,
     this.actualTakenAt,
@@ -174,6 +177,8 @@ class TimelineItem {
   /// Frozen first actual-consumption time for fixed-from-first schedules.
   /// It is never inferred from creation time or notification time.
   final DateTime? medicationScheduleAnchorAt;
+  /// Active medication reminder item that scheduled this independent dose event.
+  final String? medicationScheduleSourceId;
   /// Daily wall-clock times represented as minutes after midnight (0..1439).
   final List<int> medicationDailyTimesMinutes;
   final DateTime? scheduledAt;
@@ -192,6 +197,8 @@ class TimelineItem {
       isFollowUp && followUpStatus == TimelineFollowUpStatus.waitingForResponse;
   bool get isMedicationConsumptionReminder =>
       reminderKind == TimelineReminderKind.medicationConsumption;
+  bool get isMedicationConsumptionEvent =>
+      reminderKind == TimelineReminderKind.medicationConsumptionEvent;
   bool get isGeneralReminder => reminderKind == TimelineReminderKind.general;
 
   DateTime? get medicationNextDueAt {
@@ -289,6 +296,9 @@ class TimelineItem {
   }
 
   DateTime get timelineAt {
+    if (isMedicationConsumptionEvent) {
+      return actualTakenAt ?? occurredAt ?? createdAt;
+    }
     if (isMedicationConsumptionReminder) {
       return actualTakenAt ?? scheduledAt ?? occurredAt ?? createdAt;
     }
