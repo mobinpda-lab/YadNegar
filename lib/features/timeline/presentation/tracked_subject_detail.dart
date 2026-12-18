@@ -1019,7 +1019,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       'نوع موضوع: ${_subjectTypeLabel(rootType)}',
                       key: const Key('tracked-subject-root-type'),
                     ),
-                    if (_subject.rootSubjectType != null) ...[
+                    if (_subject.rootSubjectType != null &&
+                        rootType != TrackedSubjectType.medicationReminder) ...[
                       const SizedBox(height: 8),
                       TrackedSubjectPriorityBadge(
                         priority: _subject.rootSubjectPriority ??
