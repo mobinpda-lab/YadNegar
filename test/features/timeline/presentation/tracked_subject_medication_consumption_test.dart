@@ -1782,6 +1782,10 @@ void main() {
           MaterialApp(
             key: ValueKey<String>('d054-ui-$suffix'),
             theme: theme,
+            builder: (context, child) => Directionality(
+              textDirection: TextDirection.rtl,
+              child: child ?? const SizedBox.shrink(),
+            ),
             home: Directionality(
               textDirection: TextDirection.rtl,
               child: TrackedSubjectDetail(
@@ -1834,17 +1838,21 @@ void main() {
           findsOneWidget,
         );
 
-        await tester.enterText(
-          find.byKey(const Key('medication-consumption-edit-amount')),
-          '2.5',
+        final amountField = find.byKey(
+          const Key('medication-consumption-edit-amount'),
         );
-        await tester.enterText(
-          find.byKey(const Key('medication-consumption-edit-unit')),
-          'میلی‌لیتر',
+        await tester.ensureVisible(amountField);
+        await tester.enterText(amountField, '2.5');
+        final unitField = find.byKey(
+          const Key('medication-consumption-edit-unit'),
         );
-        await tester.tap(
-          find.byKey(const Key('medication-consumption-edit-save')),
+        await tester.ensureVisible(unitField);
+        await tester.enterText(unitField, 'میلی‌لیتر');
+        final saveButton = find.byKey(
+          const Key('medication-consumption-edit-save'),
         );
+        await tester.ensureVisible(saveButton);
+        await tester.tap(saveButton);
         await tester.pumpAndSettle();
 
         final saved = await repository.findById(event.id);
