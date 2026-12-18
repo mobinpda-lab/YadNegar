@@ -79,6 +79,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         TimelineItemType.activity => switch (_reminderKind) {
             TimelineReminderKind.general => 'یادآور',
             TimelineReminderKind.medicationConsumption => 'مصرف دارو',
+            TimelineReminderKind.medicationConsumptionEvent => 'مصرف دارو',
             TimelineReminderKind.standard => 'پیگیری',
           },
       };
@@ -91,6 +92,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         TimelineItemType.activity => switch (_reminderKind) {
             TimelineReminderKind.general => 'شرح یادآور',
             TimelineReminderKind.medicationConsumption => 'شرح مصرف دارو',
+            TimelineReminderKind.medicationConsumptionEvent => 'شرح مصرف دارو',
             TimelineReminderKind.standard => 'شرح پیگیری',
           },
       };
@@ -333,10 +335,11 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           medicationUnit: source.medicationUnit,
           medicationInterval: source.medicationInterval,
           medicationScheduleMode: source.medicationScheduleMode,
+          medicationScheduleSourceId: source.medicationScheduleSourceId,
           medicationDailyTimesMinutes: source.medicationDailyTimesMinutes,
           scheduledAt: source.scheduledAt,
           actualTakenAt: source.actualTakenAt,
-          medicationConsumptionHistory: source.medicationConsumptionHistory,
+          medicationConsumptionHistory: const <MedicationConsumptionRecord>[],
         );
         if (mounted) Navigator.of(context).pop(draft);
         return;

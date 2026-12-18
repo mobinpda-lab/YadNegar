@@ -44,6 +44,7 @@ class AddTimelineFollowUp {
     final defaultText = switch (reminderKind) {
       TimelineReminderKind.general => 'یادآور',
       TimelineReminderKind.medicationConsumption => 'مصرف کردم',
+      TimelineReminderKind.medicationConsumptionEvent => 'مصرف دارو',
       TimelineReminderKind.standard => switch (selectedType) {
           TimelineItemType.note => 'یادداشت',
           TimelineItemType.event => 'رویداد',

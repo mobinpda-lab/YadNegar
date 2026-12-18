@@ -75,6 +75,21 @@ void main() {
           item: draft(id),
           actualTakenAt: actual,
           finalize: RecordMedicationConsumption.updatedAfterConsumption,
+          createEvent: (reminder, takenAt) => TimelineItem(
+            id: 'medication-dose-${reminder.parentId}-dose-${takenAt.toUtc().microsecondsSinceEpoch}',
+            parentId: reminder.parentId,
+            type: TimelineItemType.activity,
+            text: 'مصرف دارو',
+            createdAt: takenAt,
+            occurredAt: takenAt,
+            reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+            medicationName: reminder.medicationName ?? reminder.text,
+            medicationAmount: reminder.medicationAmount,
+            medicationUnit: reminder.medicationUnit,
+            scheduledAt: reminder.scheduledAt,
+            actualTakenAt: takenAt,
+            medicationScheduleSourceId: reminder.id,
+          ),
         );
 
     final results = await Future.wait(<Future<TimelineItem>>[
@@ -84,12 +99,14 @@ void main() {
     expect(results[0].id, results[1].id);
     expect(results.first.actualTakenAt, actual);
     expect(results.first.scheduledAt, now.add(const Duration(hours: 8, minutes: 5)));
-    expect(results.first.medicationConsumptionHistory, hasLength(1));
-    expect(results.first.medicationConsumptionHistory.single.scheduledAt, isNull);
+    final storedEvents = (await repository.listNewestFirst())
+        .where((entry) => entry.isMedicationConsumptionEvent).toList();
+    expect(storedEvents, hasLength(1));
+    expect(storedEvents.single.scheduledAt, isNull);
     final children = (await repository.listNewestFirst())
         .where((item) => item.parentId == root.id)
         .toList();
-    expect(children, hasLength(1));
+    expect(children, hasLength(2));
   });
 
   test('failed first-dose snapshot write leaves no partial medication child', () async {
@@ -134,6 +151,21 @@ void main() {
         item: draft,
         actualTakenAt: actual,
         finalize: RecordMedicationConsumption.updatedAfterConsumption,
+          createEvent: (reminder, takenAt) => TimelineItem(
+            id: 'medication-dose-${reminder.parentId}-dose-${takenAt.toUtc().microsecondsSinceEpoch}',
+            parentId: reminder.parentId,
+            type: TimelineItemType.activity,
+            text: 'مصرف دارو',
+            createdAt: takenAt,
+            occurredAt: takenAt,
+            reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+            medicationName: reminder.medicationName ?? reminder.text,
+            medicationAmount: reminder.medicationAmount,
+            medicationUnit: reminder.medicationUnit,
+            scheduledAt: reminder.scheduledAt,
+            actualTakenAt: takenAt,
+            medicationScheduleSourceId: reminder.id,
+          ),
       ),
       throwsA(isA<FileSystemException>()),
     );
@@ -145,7 +177,7 @@ void main() {
     );
   });
 
-  test('migrates every supported schema version through canonical v16 and survives reopen', () async {
+  test('migrates every supported schema version through canonical v17 and survives reopen', () async {
     for (var version = 1; version <= JsonFileTimelineRepository.schemaVersion; version++) {
       final legacyFile = File('${tempDirectory.path}/schema-v$version.json');
       final item = <String, Object?>{
@@ -368,16 +400,23 @@ void main() {
         medicationName: 'داروی آزمایشی',
         scheduledAt: DateTime.utc(2026, 8, 26, 11, 30),
         actualTakenAt: actualTakenAt,
-        medicationConsumptionHistory: <MedicationConsumptionRecord>[
-          MedicationConsumptionRecord(
-            id: 'dose-history-1',
-            scheduledAt: DateTime.utc(2026, 8, 26, 11, 30),
-            actualTakenAt: actualTakenAt,
-            medicationName: 'داروی آزمایشی',
-            medicationAmount: 1,
-            medicationUnit: 'قرص',
-          ),
-        ],
+      ),
+    );
+    await repository.upsert(
+      TimelineItem(
+        id: 'medication-dose-subject-1-dose-history-1',
+        parentId: 'subject-1',
+        type: TimelineItemType.activity,
+        text: 'مصرف دارو',
+        createdAt: actualTakenAt,
+        occurredAt: actualTakenAt,
+        reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+        medicationName: 'داروی آزمایشی',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        scheduledAt: DateTime.utc(2026, 8, 26, 11, 30),
+        actualTakenAt: actualTakenAt,
+        medicationScheduleSourceId: 'medication-entry-1',
       ),
     );
     await repository.upsert(
@@ -396,6 +435,7 @@ void main() {
     expect(await reopened.findById('subject-1'), isNull);
     expect(await reopened.findById('follow-up-1'), isNull);
     expect(await reopened.findById('medication-entry-1'), isNull);
+    expect(await reopened.findById('medication-dose-subject-1-dose-history-1'), isNull);
     expect((await reopened.listNewestFirst()).map((item) => item.id),
         <String>['unrelated-subject']);
     expect(await temporaryFile.exists(), isFalse);

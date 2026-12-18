@@ -29,6 +29,7 @@ void main() {
   }) =>
       TimelineItem(
         id: id,
+        parentId: 'subject',
         type: TimelineItemType.activity,
         text: 'مصرف دارو',
         createdAt: scheduled,
@@ -41,6 +42,15 @@ void main() {
         scheduledAt: scheduled,
       );
 
+  Future<void> seedSubject(JsonFileTimelineRepository repository, DateTime createdAt) =>
+      repository.upsert(TimelineItem(
+        id: 'subject',
+        type: TimelineItemType.activity,
+        text: 'داروی نمونه',
+        createdAt: createdAt,
+        subjectType: TrackedSubjectType.medicationReminder,
+      ));
+
   test('keeps actual consumption state after repository re-open', () async {
     final scheduled = DateTime(2026, 9, 27, 8);
     final taken = DateTime(2026, 9, 27, 8, 42);
@@ -51,6 +61,7 @@ void main() {
       interval: const Duration(hours: 6),
     );
 
+    await seedSubject(repository, scheduled);
     await repository.upsert(reminder);
     await RecordMedicationConsumption(repository)(
       reminder: reminder,
@@ -68,8 +79,10 @@ void main() {
     expect(restored.medicationAmount, 1);
     expect(restored.medicationUnit, 'قرص');
     expect(restored.medicationInterval, const Duration(hours: 6));
-    expect(restored.medicationConsumptionHistory, hasLength(1));
-    expect(restored.medicationConsumptionHistory.single.actualTakenAt, taken);
+    final doseEvent = await reopened.findById('medication-dose-subject-dose-${taken.toUtc().microsecondsSinceEpoch}');
+    expect(doseEvent, isNotNull);
+    expect(doseEvent!.actualTakenAt, taken);
+    expect(doseEvent.medicationScheduleSourceId, reminder.id);
   });
 
   test('preserves actual consumption state through validated snapshot restore', () async {
@@ -84,6 +97,7 @@ void main() {
       unit: 'کپسول',
     );
 
+    await seedSubject(source, scheduled);
     await source.upsert(reminder);
     await RecordMedicationConsumption(source)(
       reminder: reminder,
@@ -104,11 +118,12 @@ void main() {
     expect(restored.medicationAmount, 2);
     expect(restored.medicationUnit, 'کپسول');
     expect(restored.medicationInterval, const Duration(hours: 8));
-    expect(restored.medicationConsumptionHistory, hasLength(1));
-    expect(restored.medicationConsumptionHistory.single.actualTakenAt, taken);
+    final doseEvent = (await target.listNewestFirst()).singleWhere((item) => item.isMedicationConsumptionEvent);
+    expect(doseEvent.actualTakenAt, taken);
+    expect(doseEvent.medicationScheduleSourceId, reminder.id);
   });
 
-  test('repeated consumption keeps one reminder and persists both history events', () async {
+  test('repeated consumption keeps one reminder and persists both Timeline events', () async {
     final scheduled = DateTime(2026, 9, 27, 8);
     final repository = JsonFileTimelineRepository(file);
     final reminder = buildReminder(
@@ -117,6 +132,7 @@ void main() {
       interval: const Duration(hours: 6),
     );
 
+    await seedSubject(repository, scheduled);
     await repository.upsert(reminder);
     final firstTaken = DateTime(2026, 9, 27, 8, 30);
     final first = await RecordMedicationConsumption(repository)(
@@ -130,12 +146,14 @@ void main() {
     );
 
     final items = await repository.listNewestFirst();
-    expect(items, hasLength(1));
-    expect(items.single.id, reminder.id);
-    expect(items.single.actualTakenAt, secondTaken);
-    expect(items.single.medicationConsumptionHistory, hasLength(2));
-    expect(items.single.medicationConsumptionHistory.map((record) => record.actualTakenAt), <DateTime>[firstTaken, secondTaken]);
-    expect(items.single.reminderAt, secondTaken.add(const Duration(hours: 6)));
+    final active = items.singleWhere((item) => item.isMedicationConsumptionReminder);
+    final events = items.where((item) => item.isMedicationConsumptionEvent).toList();
+    expect(items, hasLength(4));
+    expect(active.id, reminder.id);
+    expect(active.actualTakenAt, secondTaken);
+    expect(events.map((event) => event.actualTakenAt).toSet(), <DateTime>{firstTaken, secondTaken});
+    expect(events.every((event) => event.medicationScheduleSourceId == reminder.id), isTrue);
+    expect(active.reminderAt, secondTaken.add(const Duration(hours: 6)));
   });
   test('preserves fixed-first anchor through normal snapshot restore', () async {
     final planned = DateTime.utc(2026, 12, 6, 8);
@@ -170,22 +188,34 @@ void main() {
       medicationScheduleAnchorAt: firstTaken,
       scheduledAt: DateTime.utc(2026, 12, 7, 0, 37),
       actualTakenAt: latestTaken,
-      medicationConsumptionHistory: [
-        MedicationConsumptionRecord(
-          id: 'fixed-anchor-dose-1',
-          scheduledAt: planned,
-          actualTakenAt: firstTaken,
-          medicationName: 'نمونه',
-        ),
-        MedicationConsumptionRecord(
-          id: 'fixed-anchor-dose-2',
-          scheduledAt: DateTime.utc(2026, 12, 6, 16, 37),
-          actualTakenAt: latestTaken,
-          medicationName: 'نمونه',
-        ),
-      ],
     );
     await source.upsert(active);
+    await source.upsert(TimelineItem(
+      id: 'medication-dose-fixed-anchor-subject-fixed-anchor-dose-1',
+      parentId: 'fixed-anchor-subject',
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: firstTaken,
+      occurredAt: firstTaken,
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      medicationName: 'نمونه',
+      scheduledAt: planned,
+      actualTakenAt: firstTaken,
+      medicationScheduleSourceId: active.id,
+    ));
+    await source.upsert(TimelineItem(
+      id: 'medication-dose-fixed-anchor-subject-fixed-anchor-dose-2',
+      parentId: 'fixed-anchor-subject',
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: latestTaken,
+      occurredAt: latestTaken,
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      medicationName: 'نمونه',
+      scheduledAt: DateTime.utc(2026, 12, 6, 16, 37),
+      actualTakenAt: latestTaken,
+      medicationScheduleSourceId: active.id,
+    ));
 
     final snapshot = await source.readValidatedSnapshotBytes();
     final target = JsonFileTimelineRepository(

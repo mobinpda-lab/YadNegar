@@ -67,6 +67,8 @@ enum TimelineReminderRecurrence {
 enum TimelineReminderKind {
   standard,
   medicationConsumption,
+  /// A persisted, independently editable medication dose event.
+  medicationConsumptionEvent,
   /// A standalone reminder entry, distinct from a follow-up with an optional reminder.
   general,
 }
@@ -94,6 +96,9 @@ extension TrackedSubjectTypeDefaults on TrackedSubjectType {
       };
 }
 
+/// Legacy nested representation used only while migrating pre-v17 snapshots.
+/// New dose history is represented by TimelineItems with
+/// [TimelineReminderKind.medicationConsumptionEvent].
 class MedicationConsumptionRecord {
   const MedicationConsumptionRecord({
     required this.id,
@@ -108,7 +113,7 @@ class MedicationConsumptionRecord {
   final String id;
   final DateTime? scheduledAt;
   final DateTime actualTakenAt;
-  final String medicationName;
+  final String? medicationName;
   final double? medicationAmount;
   final String? medicationUnit;
 }
@@ -138,6 +143,7 @@ class TimelineItem {
     this.medicationInterval,
     this.medicationScheduleMode,
     this.medicationScheduleAnchorAt,
+    this.medicationScheduleSourceId,
     this.medicationDailyTimesMinutes = const <int>[],
     this.scheduledAt,
     this.actualTakenAt,
@@ -174,10 +180,14 @@ class TimelineItem {
   /// Frozen first actual-consumption time for fixed-from-first schedules.
   /// It is never inferred from creation time or notification time.
   final DateTime? medicationScheduleAnchorAt;
+  /// Active medication reminder item that scheduled this independent dose event.
+  final String? medicationScheduleSourceId;
   /// Daily wall-clock times represented as minutes after midnight (0..1439).
   final List<int> medicationDailyTimesMinutes;
   final DateTime? scheduledAt;
   final DateTime? actualTakenAt;
+  /// Legacy v11-v16 payload retained only for decoding and migration. Schema v17
+  /// persists each consumption as its own TimelineItem instead.
   final List<MedicationConsumptionRecord> medicationConsumptionHistory;
 
   bool get isTrackedSubject => parentId == null;
@@ -192,6 +202,8 @@ class TimelineItem {
       isFollowUp && followUpStatus == TimelineFollowUpStatus.waitingForResponse;
   bool get isMedicationConsumptionReminder =>
       reminderKind == TimelineReminderKind.medicationConsumption;
+  bool get isMedicationConsumptionEvent =>
+      reminderKind == TimelineReminderKind.medicationConsumptionEvent;
   bool get isGeneralReminder => reminderKind == TimelineReminderKind.general;
 
   DateTime? get medicationNextDueAt {
@@ -289,6 +301,9 @@ class TimelineItem {
   }
 
   DateTime get timelineAt {
+    if (isMedicationConsumptionEvent) {
+      return actualTakenAt ?? occurredAt ?? createdAt;
+    }
     if (isMedicationConsumptionReminder) {
       return actualTakenAt ?? scheduledAt ?? occurredAt ?? createdAt;
     }

@@ -30,10 +30,9 @@ typedef TrackedSubjectDetailClock = DateTime Function();
 enum TrackedSubjectDetailInitialAction { edit, delete }
 
 class _FollowUpTimelineEntry {
-  const _FollowUpTimelineEntry({required this.followUp, this.consumptionRecord});
+  const _FollowUpTimelineEntry({required this.followUp});
   final TimelineItem followUp;
-  final MedicationConsumptionRecord? consumptionRecord;
-  DateTime get occurredAt => consumptionRecord?.actualTakenAt ?? followUp.timelineAt;
+  DateTime get occurredAt => followUp.timelineAt;
 }
 
 class TrackedSubjectDetail extends StatefulWidget {
@@ -467,10 +466,11 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           final activeMode = active.effectiveMedicationScheduleMode;
           final updatedMode = updated.effectiveMedicationScheduleMode;
           DateTime? earliestActualConsumption;
-          for (final record in active.medicationConsumptionHistory) {
-            if (earliestActualConsumption == null ||
-                record.actualTakenAt.isBefore(earliestActualConsumption)) {
-              earliestActualConsumption = record.actualTakenAt;
+          for (final event in _followUps.where((item) => item.isMedicationConsumptionEvent)) {
+            final actualAt = event.actualTakenAt;
+            if (actualAt != null &&
+                (earliestActualConsumption == null || actualAt.isBefore(earliestActualConsumption))) {
+              earliestActualConsumption = actualAt;
             }
           }
           earliestActualConsumption ??= active.actualTakenAt;
@@ -625,19 +625,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
               actualTakenAt: takenAt,
             );
       if (!mounted) return;
-      // The recorder persists the updated canonical item before returning.
-      // Replace only that item in the current list so its new history is shown
-      // without temporarily clearing/reloading every follow-up.
-      final updatedIndex = _followUps.indexWhere((item) => item.id == updated.id);
-      final refreshedFollowUps = List<TimelineItem>.of(_followUps);
-      if (updatedIndex == -1) {
-        refreshedFollowUps.add(updated);
-      } else {
-        refreshedFollowUps[updatedIndex] = updated;
-      }
-      setState(() {
-        _followUps = List<TimelineItem>.unmodifiable(refreshedFollowUps);
-      });
+      // The reminder and its new dose event are persisted atomically. Reload
+      // the canonical child list so both appear as independent timeline rows.
+      await _reload();
       final rootMirrorSynced =
           await _setSubjectMedicationReminder(updated.reminderAt);
       if (updated.parentId != null) {
@@ -663,23 +653,14 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     }
   }
 
-  Future<void> _editMedicationConsumptionRecord(
-    TimelineItem reminder,
-    MedicationConsumptionRecord record,
-  ) async {
+  Future<void> _editMedicationConsumptionRecord(TimelineItem event) async {
     final recorder = widget.recordMedicationConsumption;
-    if (recorder == null) return;
-    final selected = await pickPersianTimelineDateTime(
-      context,
-      record.actualTakenAt,
-    );
+    final actualAt = event.actualTakenAt;
+    if (recorder == null || actualAt == null) return;
+    final selected = await pickPersianTimelineDateTime(context, actualAt);
     if (selected == null || !mounted) return;
     try {
-      await recorder.updateConsumptionRecord(
-        reminder: reminder,
-        recordId: record.id,
-        actualTakenAt: selected,
-      );
+      await recorder.updateConsumptionRecord(event: event, actualTakenAt: selected);
       await _reload();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -688,9 +669,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('ویرایش سابقه مصرف انجام نشد؛ اطلاعات قبلی حفظ شدند.'),
-        ),
+        const SnackBar(content: Text('ویرایش سابقه مصرف انجام نشد؛ اطلاعات قبلی حفظ شدند.')),
       );
     }
   }
@@ -727,10 +706,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final deleteAction = widget.deleteTimelineItem;
     if (deleteAction == null) return;
 
-    final medicationHistoryCount = _followUps.fold<int>(
-      0,
-      (total, item) => total + item.medicationConsumptionHistory.length,
-    );
+    final medicationHistoryCount = _followUps.where((item) => item.isMedicationConsumptionEvent).length +
+        _followUps.fold<int>(0, (total, item) => total + item.medicationConsumptionHistory.length);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -1277,10 +1254,11 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         medicationEntries.single.id == followUp.id;
   }
 
-  Widget _buildMedicationConsumptionCard(TimelineItem followUp, MedicationConsumptionRecord record) {
+  Widget _buildMedicationConsumptionCard(TimelineItem event) {
     final theme = Theme.of(context);
+    final actualAt = event.actualTakenAt!;
     return YadNegarOutlinedItemCard(
-      key: Key('tracked-subject-medication-history-card-${record.id}'),
+      key: Key('tracked-subject-medication-history-card-${event.id}'),
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12),
         child: Row(
@@ -1295,31 +1273,33 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                   Text('مصرف دارو', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 4),
                   Text(
-                    '${widget.dateTimeFormatter.formatDate(record.actualTakenAt)} • ${widget.dateTimeFormatter.formatTime(record.actualTakenAt)}',
-                    key: Key('tracked-subject-medication-history-${record.id}'),
+                    '${widget.dateTimeFormatter.formatDate(actualAt)} • ${widget.dateTimeFormatter.formatTime(actualAt)}',
+                    key: Key('tracked-subject-medication-history-${event.id}'),
                     style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 6),
-                  Text(record.scheduledAt == null ? 'برنامه: ثبت نشده' : 'برنامه: ${widget.dateTimeFormatter.formatDateTime(record.scheduledAt!)}', style: theme.textTheme.bodySmall),
+                  Text(event.scheduledAt == null ? 'برنامه: ثبت نشده' : 'برنامه: ${widget.dateTimeFormatter.formatDateTime(event.scheduledAt!)}', style: theme.textTheme.bodySmall),
                   Text(
-                    'مصرف واقعی: ${widget.dateTimeFormatter.formatDateTime(record.actualTakenAt)}'
-                    '${record.medicationAmount == null ? '' : ' • مقدار: ${record.medicationAmount} ${record.medicationUnit ?? ''}'}',
+                    'مصرف واقعی: ${widget.dateTimeFormatter.formatDateTime(actualAt)}'
+                    '${event.medicationAmount == null ? '' : ' • مقدار: ${event.medicationAmount} ${event.medicationUnit ?? ''}'}',
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                   const SizedBox(height: 6),
                   MedicationConsumptionTimingBadge(
-                    recordId: record.id,
-                    scheduledAt: record.scheduledAt,
-                    actualTakenAt: record.actualTakenAt,
+                    recordId: event.id,
+                    scheduledAt: event.scheduledAt,
+                    actualTakenAt: actualAt,
                     durationFormatter: widget.durationFormatter,
                   ),
                 ],
               ),
             ),
             IconButton(
-              key: Key('medication-consumption-edit-${record.id}'),
+              key: Key('medication-consumption-edit-${event.id}'),
               tooltip: 'ویرایش این مصرف',
-              onPressed: widget.recordMedicationConsumption == null ? null : () => _editMedicationConsumptionRecord(followUp, record),
+              onPressed: widget.recordMedicationConsumption == null
+                  ? null
+                  : () => _editMedicationConsumptionRecord(event),
               icon: const Icon(Icons.edit_outlined),
             ),
           ],
@@ -1339,14 +1319,10 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         ),
       );
     }
-    final entries = <_FollowUpTimelineEntry>[];
-    for (final followUp in _followUps) {
-      entries.add(_FollowUpTimelineEntry(followUp: followUp));
-      for (final record in followUp.medicationConsumptionHistory) {
-        entries.add(_FollowUpTimelineEntry(followUp: followUp, consumptionRecord: record));
-      }
-    }
-    entries.sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
+    final entries = _followUps
+        .map((followUp) => _FollowUpTimelineEntry(followUp: followUp))
+        .toList(growable: false)
+      ..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
     return ListView.separated(
       key: const Key('tracked-subject-follow-up-list'),
       shrinkWrap: true,
@@ -1356,9 +1332,10 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       separatorBuilder: (context, index) => const SizedBox(height: YadNegarOutlinedItemCard.gap),
       itemBuilder: (context, index) {
         final entry = entries[index];
-        final record = entry.consumptionRecord;
-        if (record != null) return _buildMedicationConsumptionCard(entry.followUp, record);
         final followUp = entry.followUp;
+        if (followUp.isMedicationConsumptionEvent) {
+          return _buildMedicationConsumptionCard(followUp);
+        }
         final reminderAt = followUp.reminderAt;
         return YadNegarOutlinedItemCard(
           key: Key('follow-up-${followUp.id}'),

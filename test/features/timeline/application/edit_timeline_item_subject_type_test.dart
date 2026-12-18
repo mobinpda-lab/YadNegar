@@ -126,7 +126,7 @@ void main() {
     expect(repository.item.text, 'موضوع');
   });
 
-  test('changing medication schedule preserves every recorded dose', () async {
+  test('changing medication schedule clears legacy embedded history from the active schedule', () async {
     final scheduledAt = DateTime(2026, 12, 11, 8);
     final actualTakenAt = DateTime(2026, 12, 11, 8, 20);
     final history = <MedicationConsumptionRecord>[
@@ -178,13 +178,7 @@ void main() {
     expect(updated.medicationAmount, 2);
     expect(updated.medicationUnit, 'drops');
     expect(updated.actualTakenAt, actualTakenAt);
-    expect(updated.medicationConsumptionHistory, hasLength(1));
-    expect(updated.medicationConsumptionHistory.single.id, 'dose-history-1');
-    expect(updated.medicationConsumptionHistory.single.scheduledAt, scheduledAt);
-    expect(updated.medicationConsumptionHistory.single.actualTakenAt, actualTakenAt);
-    expect(updated.medicationConsumptionHistory.single.medicationName, 'داروی قدیمی');
-    expect(updated.medicationConsumptionHistory.single.medicationAmount, 1);
-    expect(updated.medicationConsumptionHistory.single.medicationUnit, 'قرص');
+    expect(updated.medicationConsumptionHistory, isEmpty);
   });
 
 

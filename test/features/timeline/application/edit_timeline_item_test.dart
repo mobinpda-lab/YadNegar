@@ -114,7 +114,7 @@ void main() {
     expect(updated.createdAt, original.createdAt);
   });
 
-  test('preserves medication consumption history when editing a reminder', () async {
+  test('clears legacy embedded consumption history when editing a reminder', () async {
     final takenAt = DateTime(2026, 8, 29, 9, 15);
     final reminder = TimelineItem(
       id: 'medication-1',
@@ -151,8 +151,7 @@ void main() {
     );
 
     expect(updated.text, 'یادآور داروی ویرایش‌شده');
-    expect(updated.medicationConsumptionHistory, hasLength(1));
-    expect(updated.medicationConsumptionHistory.single.id, 'event-1');
+    expect(updated.medicationConsumptionHistory, isEmpty);
     expect(updated.medicationScheduleAnchorAt, takenAt);
     expect(updated.medicationScheduleMode, MedicationScheduleMode.fixedFromFirstConsumption);
   });
@@ -190,7 +189,7 @@ void main() {
     expect(updated.text, 'یادآور ویرایش‌شده');
     expect(updated.medicationAmount, isNull);
     expect(updated.medicationUnit, isNull);
-    expect(updated.medicationConsumptionHistory, hasLength(1));
+    expect(updated.medicationConsumptionHistory, isEmpty);
   });
 
   test('preserves a fixed-first anchor when medication fields are edited without resupplying it', () async {

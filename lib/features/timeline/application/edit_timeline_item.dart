@@ -52,6 +52,7 @@ class EditTimelineItem {
     final defaultFollowUpText = switch (existing.reminderKind) {
       TimelineReminderKind.general => 'یادآور',
       TimelineReminderKind.medicationConsumption => 'مصرف کردم',
+      TimelineReminderKind.medicationConsumptionEvent => 'مصرف دارو',
       TimelineReminderKind.standard => switch (existing.type) {
           TimelineItemType.note => 'یادداشت',
           TimelineItemType.event => 'رویداد',
@@ -180,10 +181,11 @@ class EditTimelineItem {
       medicationInterval: targetMedicationInterval,
       medicationScheduleMode: targetMedicationScheduleMode,
       medicationScheduleAnchorAt: targetMedicationScheduleAnchorAt,
+      medicationScheduleSourceId: existing.medicationScheduleSourceId,
       medicationDailyTimesMinutes: targetMedicationDailyTimes,
       scheduledAt: targetScheduledAt,
       actualTakenAt: targetActualTakenAt,
-      medicationConsumptionHistory: existing.medicationConsumptionHistory,
+      medicationConsumptionHistory: const <MedicationConsumptionRecord>[],
       followUpStatus: targetFollowUpStatus,
     );
     await repository.upsert(updated);
