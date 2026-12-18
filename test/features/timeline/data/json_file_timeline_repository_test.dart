@@ -58,7 +58,7 @@ void main() {
     );
     final event = TimelineItem(
       id: 'd054-event', parentId: root.id, type: TimelineItemType.activity,
-      text: 'مصرف دارو', createdAt: now, occurredAt: now,
+      text: 'مصرف دارو', createdAt: now, occurredAt: DateTime.utc(2026, 12, 14, 8, 5),
       reminderKind: TimelineReminderKind.medicationConsumptionEvent,
       medicationName: 'داروی آزمایشی', medicationAmount: 1,
       medicationUnit: 'قرص', scheduledAt: DateTime.utc(2026, 12, 14, 8),
