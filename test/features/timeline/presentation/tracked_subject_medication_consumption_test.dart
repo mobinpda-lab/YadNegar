@@ -13,7 +13,8 @@ import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.d
 import 'package:yadnegar/theme/app_theme.dart';
 
 class _MemoryTimelineRepository
-    implements TimelineRepository, AtomicFirstMedicationConsumptionRepository {
+    implements TimelineRepository, AtomicFirstMedicationConsumptionRepository,
+        AtomicMedicationConsumptionEditRepository {
   _MemoryTimelineRepository(this.items) {
     final original = List<TimelineItem>.of(items);
     items.clear();
@@ -149,6 +150,35 @@ class _MemoryTimelineRepository
     final updated = update(items[index]);
     items[index] = updated;
     return updated;
+  }
+
+  @override
+  Future<TimelineItem> updateMedicationConsumptionRecord({
+    required String eventId,
+    required TimelineItem Function(TimelineItem current) updateEvent,
+    required TimelineItem Function(TimelineItem current, List<TimelineItem> updatedEvents) updateActiveReminder,
+    required TimelineItem Function(TimelineItem current, TimelineItem activeReminder) updateSubject,
+  }) async {
+    final eventIndex = items.indexWhere((item) => item.id == eventId);
+    if (eventIndex < 0) throw StateError('Missing medication consumption event.');
+    final currentEvent = items[eventIndex];
+    final sourceId = currentEvent.medicationScheduleSourceId;
+    final parentId = currentEvent.parentId;
+    if (sourceId == null || parentId == null) throw StateError('Invalid event relationship.');
+    final activeIndex = items.indexWhere((item) => item.id == sourceId);
+    final subjectIndex = items.indexWhere((item) => item.id == parentId);
+    if (activeIndex < 0 || subjectIndex < 0) throw StateError('Missing active reminder or subject.');
+    final updatedEvent = updateEvent(currentEvent);
+    final updatedEvents = items
+        .where((item) => item.isMedicationConsumptionEvent && item.medicationScheduleSourceId == sourceId)
+        .map((item) => item.id == eventId ? updatedEvent : item)
+        .toList(growable: false);
+    final updatedActive = updateActiveReminder(items[activeIndex], updatedEvents);
+    final updatedSubject = updateSubject(items[subjectIndex], updatedActive);
+    items[eventIndex] = updatedEvent;
+    items[activeIndex] = updatedActive;
+    items[subjectIndex] = updatedSubject;
+    return updatedEvent;
   }
 
   @override
