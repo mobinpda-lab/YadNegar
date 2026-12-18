@@ -1914,4 +1914,120 @@ void main() {
     );
   });
 
+
+  test('D-054 recalculates early/on-time/late/unknown status from the edited event without a grace threshold', () async {
+    Future<void> verify({
+      required String name,
+      required DateTime? scheduledAt,
+      required DateTime actualTakenAt,
+      required MedicationConsumptionTiming expected,
+    }) async {
+      final directory = Directory('${tempDirectory.path}/timing-$name');
+      await directory.create(recursive: true);
+      final caseRepository = JsonFileTimelineRepository(
+        File('${directory.path}/timeline.json'),
+      );
+      final now = DateTime.utc(2026, 12, 19, 8);
+      final root = TimelineItem(
+        id: 'timing-$name-root',
+        type: TimelineItemType.activity,
+        text: 'داروی آزمون زمان‌بندی',
+        createdAt: now,
+        subjectType: TrackedSubjectType.medicationReminder,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+      );
+      final active = TimelineItem(
+        id: 'timing-$name-active',
+        parentId: root.id,
+        type: TimelineItemType.activity,
+        text: 'یادآور دارو',
+        createdAt: now,
+        reminderAt: now.add(const Duration(hours: 8)),
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'داروی آزمون زمان‌بندی',
+        medicationInterval: const Duration(hours: 8),
+        medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+        scheduledAt: now.add(const Duration(hours: 8)),
+        actualTakenAt: now,
+      );
+      final event = TimelineItem(
+        id: 'timing-$name-event',
+        parentId: root.id,
+        type: TimelineItemType.activity,
+        text: 'مصرف دارو',
+        createdAt: now,
+        occurredAt: now,
+        reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+        medicationName: 'داروی آزمون زمان‌بندی',
+        scheduledAt: now,
+        actualTakenAt: now,
+        medicationScheduleSourceId: active.id,
+      );
+      await caseRepository.upsert(root);
+      await caseRepository.upsert(active);
+      await caseRepository.upsert(event);
+
+      final updated = await RecordMedicationConsumption(caseRepository)
+          .updateConsumptionRecord(
+        event: event,
+        scheduledAt: scheduledAt,
+        actualTakenAt: actualTakenAt,
+        medicationAmount: null,
+        medicationUnit: null,
+      );
+      expect(
+        classifyMedicationConsumptionTiming(
+          scheduledAt: updated.scheduledAt,
+          actualTakenAt: updated.actualTakenAt!,
+        ),
+        expected,
+        reason: name,
+      );
+      final reopened = JsonFileTimelineRepository(
+        File('${directory.path}/timeline.json'),
+      );
+      final persisted = (await reopened.findById(event.id))!;
+      expect(
+        classifyMedicationConsumptionTiming(
+          scheduledAt: persisted.scheduledAt,
+          actualTakenAt: persisted.actualTakenAt!,
+        ),
+        expected,
+        reason: 'classification must remain correct after reopen: $name',
+      );
+      expect(persisted.id, event.id);
+      expect(
+        (await reopened.listNewestFirst())
+            .where((item) => item.isMedicationConsumptionEvent),
+        hasLength(1),
+      );
+    }
+
+    final scheduled = DateTime.utc(2026, 12, 19, 8);
+    await verify(
+      name: 'early-one-minute',
+      scheduledAt: scheduled,
+      actualTakenAt: scheduled.subtract(const Duration(minutes: 1)),
+      expected: MedicationConsumptionTiming.early,
+    );
+    await verify(
+      name: 'on-time-same-minute-seconds',
+      scheduledAt: scheduled,
+      actualTakenAt: scheduled.add(const Duration(seconds: 59)),
+      expected: MedicationConsumptionTiming.onTime,
+    );
+    await verify(
+      name: 'late-one-minute-no-grace',
+      scheduledAt: scheduled,
+      actualTakenAt: scheduled.add(const Duration(minutes: 1)),
+      expected: MedicationConsumptionTiming.late,
+    );
+    await verify(
+      name: 'unknown-no-planned-time',
+      scheduledAt: null,
+      actualTakenAt: scheduled,
+      expected: MedicationConsumptionTiming.unknown,
+    );
+  });
+
 }
