@@ -793,15 +793,20 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       final activeReminders = _followUps
           .where((item) => item.isMedicationConsumptionReminder)
           .toList(growable: false);
+      var reminderNeedsAttention = false;
       if (activeReminders.length == 1) {
         final active = activeReminders.single;
-        await widget.reminderScheduler?.cancel(_subject.id);
-        final reminderSynced = await _syncReminder(active);
-        if (!reminderSynced && mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('سابقه ویرایش شد؛ همگام‌سازی اعلان یادآور نیاز به بررسی دارد.')),
-          );
+        var reminderCancellationFailed = false;
+        try {
+          await widget.reminderScheduler?.cancel(_subject.id);
+        } catch (_) {
+          // The Timeline transaction has already committed. A notification
+          // cleanup failure must never be reported as a failed data edit.
+          reminderCancellationFailed = true;
         }
+        final reminderSynced = await _syncReminder(active);
+        reminderNeedsAttention =
+            reminderCancellationFailed || !reminderSynced;
         if (mounted) {
           setState(() {
             _subject = TimelineItem(
@@ -837,7 +842,11 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('زمان برنامه، زمان مصرف و مقدار همین سابقه ویرایش شد.')),
+        SnackBar(
+          content: Text(reminderNeedsAttention
+              ? 'سابقه ویرایش شد؛ اطلاعات ذخیره شدند، اما همگام‌سازی اعلان نیاز به بررسی دارد.'
+              : 'زمان برنامه، زمان مصرف و مقدار همین سابقه ویرایش شد.'),
+        ),
       );
     } catch (_) {
       if (!mounted) return;
