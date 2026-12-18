@@ -657,20 +657,196 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final recorder = widget.recordMedicationConsumption;
     final actualAt = event.actualTakenAt;
     if (recorder == null || actualAt == null) return;
-    final selected = await pickPersianTimelineDateTime(context, actualAt);
-    if (selected == null || !mounted) return;
+    final amountController = TextEditingController(
+      text: event.medicationAmount?.toString() ?? '',
+    );
+    final unitController = TextEditingController(text: event.medicationUnit ?? '');
+    var selectedScheduledAt = event.scheduledAt;
+    var selectedActualAt = actualAt;
+    String? validationError;
+    bool? confirmed;
     try {
-      await recorder.updateConsumptionRecord(event: event, actualTakenAt: selected);
+      confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, setDialogState) => AlertDialog(
+            title: const Text('ویرایش سابقه مصرف دارو'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('زمان برنامه‌ریزی‌شده', style: Theme.of(dialogContext).textTheme.titleSmall),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(selectedScheduledAt == null
+                            ? 'ثبت نشده'
+                            : widget.dateTimeFormatter.formatDateTime(selectedScheduledAt!)),
+                      ),
+                      TextButton(
+                        key: const Key('medication-consumption-edit-scheduled-pick'),
+                        onPressed: () async {
+                          final picked = await pickPersianTimelineDateTime(
+                            dialogContext,
+                            selectedScheduledAt ?? selectedActualAt,
+                          );
+                          if (picked != null) setDialogState(() => selectedScheduledAt = picked);
+                        },
+                        child: const Text('تغییر'),
+                      ),
+                      if (selectedScheduledAt != null)
+                        IconButton(
+                          key: const Key('medication-consumption-edit-scheduled-clear'),
+                          tooltip: 'حذف زمان برنامه',
+                          onPressed: () => setDialogState(() => selectedScheduledAt = null),
+                          icon: const Icon(Icons.clear),
+                        ),
+                    ],
+                  ),
+                  const Divider(),
+                  Text('زمان واقعی مصرف', style: Theme.of(dialogContext).textTheme.titleSmall),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Expanded(child: Text(widget.dateTimeFormatter.formatDateTime(selectedActualAt))),
+                      TextButton(
+                        key: const Key('medication-consumption-edit-actual-pick'),
+                        onPressed: () async {
+                          final picked = await pickPersianTimelineDateTime(dialogContext, selectedActualAt);
+                          if (picked != null) setDialogState(() => selectedActualAt = picked);
+                        },
+                        child: const Text('تغییر'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    key: const Key('medication-consumption-edit-amount'),
+                    controller: amountController,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: const InputDecoration(labelText: 'مقدار مصرف'),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    key: const Key('medication-consumption-edit-unit'),
+                    controller: unitController,
+                    decoration: const InputDecoration(labelText: 'واحد مصرف'),
+                  ),
+                  if (validationError != null) ...[
+                    const SizedBox(height: 8),
+                    Text(validationError!, style: TextStyle(color: Theme.of(dialogContext).colorScheme.error)),
+                  ],
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                key: const Key('medication-consumption-edit-cancel'),
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: const Text('انصراف'),
+              ),
+              FilledButton(
+                key: const Key('medication-consumption-edit-save'),
+                onPressed: () {
+                  final normalizedAmount = amountController.text
+                      .replaceAll('۰', '0').replaceAll('۱', '1').replaceAll('۲', '2')
+                      .replaceAll('۳', '3').replaceAll('۴', '4').replaceAll('۵', '5')
+                      .replaceAll('۶', '6').replaceAll('۷', '7').replaceAll('۸', '8')
+                      .replaceAll('۹', '9').replaceAll('٫', '.').trim();
+                  final amount = normalizedAmount.isEmpty ? null : double.tryParse(normalizedAmount);
+                  final unit = unitController.text.trim();
+                  if (normalizedAmount.isNotEmpty && (amount == null || !amount.isFinite || amount <= 0)) {
+                    setDialogState(() => validationError = 'مقدار باید عددی بزرگ‌تر از صفر باشد.');
+                    return;
+                  }
+                  if ((amount == null) != unit.isEmpty) {
+                    setDialogState(() => validationError = 'برای مقدار مصرف، واحد را هم وارد کنید.');
+                    return;
+                  }
+                  Navigator.of(dialogContext).pop(true);
+                },
+                child: const Text('ذخیره'),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+      final normalizedAmount = amountController.text
+          .replaceAll('۰', '0').replaceAll('۱', '1').replaceAll('۲', '2')
+          .replaceAll('۳', '3').replaceAll('۴', '4').replaceAll('۵', '5')
+          .replaceAll('۶', '6').replaceAll('۷', '7').replaceAll('۸', '8')
+          .replaceAll('۹', '9').replaceAll('٫', '.').trim();
+      final amount = normalizedAmount.isEmpty ? null : double.parse(normalizedAmount);
+      final unit = unitController.text.trim();
+      await recorder.updateConsumptionRecord(
+        event: event,
+        scheduledAt: selectedScheduledAt,
+        actualTakenAt: selectedActualAt,
+        medicationAmount: amount,
+        medicationUnit: unit.isEmpty ? null : unit,
+      );
       await _reload();
       if (!mounted) return;
+      final activeReminders = _followUps
+          .where((item) => item.isMedicationConsumptionReminder)
+          .toList(growable: false);
+      if (activeReminders.length == 1) {
+        final active = activeReminders.single;
+        await widget.reminderScheduler?.cancel(_subject.id);
+        final reminderSynced = await _syncReminder(active);
+        if (!reminderSynced && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('سابقه ویرایش شد؛ همگام‌سازی اعلان یادآور نیاز به بررسی دارد.')),
+          );
+        }
+        if (mounted) {
+          setState(() {
+            _subject = TimelineItem(
+              id: _subject.id,
+              type: _subject.type,
+              text: _subject.text,
+              createdAt: _subject.createdAt,
+              description: _subject.description,
+              subjectType: _subject.subjectType,
+              priority: _subject.priority,
+              projectId: _subject.projectId,
+              categoryId: _subject.categoryId,
+              tagIds: _subject.tagIds,
+              nextActionAt: _subject.nextActionAt,
+              occurredAt: _subject.occurredAt,
+              reminderAt: active.reminderAt,
+              reminderRecurrence: _subject.reminderRecurrence,
+              reminderKind: _subject.reminderKind,
+              followUpStatus: _subject.followUpStatus,
+              medicationName: _subject.medicationName,
+              medicationAmount: _subject.medicationAmount,
+              medicationUnit: _subject.medicationUnit,
+              medicationInterval: _subject.medicationInterval,
+              medicationScheduleMode: _subject.medicationScheduleMode,
+              medicationScheduleAnchorAt: _subject.medicationScheduleAnchorAt,
+              medicationScheduleSourceId: _subject.medicationScheduleSourceId,
+              medicationDailyTimesMinutes: _subject.medicationDailyTimesMinutes,
+              scheduledAt: _subject.scheduledAt,
+              actualTakenAt: _subject.actualTakenAt,
+            );
+          });
+        }
+      }
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('زمان همین سابقه مصرف ویرایش شد.')),
+        const SnackBar(content: Text('زمان برنامه، زمان مصرف و مقدار همین سابقه ویرایش شد.')),
       );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('ویرایش سابقه مصرف انجام نشد؛ اطلاعات قبلی حفظ شدند.')),
       );
+    } finally {
+      amountController.dispose();
+      unitController.dispose();
     }
   }
 
