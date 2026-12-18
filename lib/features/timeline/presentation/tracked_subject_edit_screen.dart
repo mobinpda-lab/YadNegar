@@ -382,7 +382,8 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                     onChanged: _selectSubjectType,
                   ),
                   const SizedBox(height: 12),
-                  DropdownButtonFormField<TrackedSubjectPriority>(
+                  if (_subjectType != TrackedSubjectType.medicationReminder) ...[
+                    DropdownButtonFormField<TrackedSubjectPriority>(
                     key: const Key('tracked-subject-edit-priority'),
                     initialValue: _priority,
                     isExpanded: true,
@@ -403,6 +404,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                       if (value != null) setState(() => _priority = value);
                     },
                   ),
+                  ],
                 ],
               ),
             ),
