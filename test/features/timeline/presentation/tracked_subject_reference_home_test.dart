@@ -199,6 +199,15 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-bismillah')), findsOneWidget);
     expect(find.text('ثبت اتفاق‌ها و پیگیری موضوعات'), findsNothing);
     expect(find.byKey(const Key('tracked-subject-search')), findsOneWidget);
+    final searchField = tester.getRect(find.byKey(const Key('tracked-subject-search')));
+    final eisenhowerFilter = tester.getRect(
+      find.byKey(const Key('tracked-subject-priority-filter')),
+    );
+    expect(
+      eisenhowerFilter.center.dx,
+      lessThan(searchField.left),
+      reason: 'The Eisenhower filter must sit physically to the left of the search field in RTL Home.',
+    );
     expect(find.byKey(const Key('tracked-subject-stats')), findsNothing);
     expect(find.text('موضوعات'), findsWidgets);
     expect(find.text('تماس با علی'), findsOneWidget);
