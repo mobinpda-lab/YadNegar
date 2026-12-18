@@ -1478,11 +1478,11 @@ void main() {
     for (final mode in modes) {
       for (final position in positions) {
         for (final notificationsEnabled in <bool>[true, false]) {
-          final caseId = '${mode.name}-${position}-${notificationsEnabled ? 'enabled' : 'disabled'}';
-          final caseDirectory = Directory('\${tempDirectory.path}/$caseId');
+          final caseId = '$mode.name-$position-${notificationsEnabled ? 'enabled' : 'disabled'}';
+          final caseDirectory = Directory('${tempDirectory.path}/$caseId');
           await caseDirectory.create(recursive: true);
           final caseRepository = JsonFileTimelineRepository(
-            File('\${caseDirectory.path}/timeline.json'),
+            File('${caseDirectory.path}/timeline.json'),
           );
           final firstAt = DateTime.utc(2026, 12, 14, 8, 5);
           final middleAt = DateTime.utc(2026, 12, 14, 16, 5);
