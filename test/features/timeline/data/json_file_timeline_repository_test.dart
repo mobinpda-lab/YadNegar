@@ -99,6 +99,257 @@ void main() {
     expect(storedRoot!.reminderAt, storedActive.reminderAt);
   });
 
+  test('D-054 recalculates fixed-from-first anchor when the earliest event is edited and preserves siblings', () async {
+    final now = DateTime.utc(2026, 12, 14, 8);
+    final firstTaken = now;
+    final latestTaken = DateTime.utc(2026, 12, 14, 16, 10);
+    final root = TimelineItem(
+      id: 'd054-fixed-root',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.medicationReminder,
+      text: 'داروی ثابت',
+      createdAt: now,
+      reminderAt: DateTime.utc(2026, 12, 15),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+    );
+    final active = TimelineItem(
+      id: 'd054-fixed-active',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      createdAt: now,
+      reminderAt: DateTime.utc(2026, 12, 15),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی ثابت',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+      medicationScheduleAnchorAt: firstTaken,
+      scheduledAt: DateTime.utc(2026, 12, 15),
+      actualTakenAt: latestTaken,
+    );
+    TimelineItem event({
+      required String id,
+      required DateTime takenAt,
+      required DateTime plannedAt,
+    }) => TimelineItem(
+      id: id,
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: takenAt,
+      occurredAt: takenAt,
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      medicationName: 'داروی ثابت',
+      scheduledAt: plannedAt,
+      actualTakenAt: takenAt,
+      medicationScheduleSourceId: active.id,
+    );
+    final firstEvent = event(
+      id: 'd054-fixed-first',
+      takenAt: firstTaken,
+      plannedAt: firstTaken,
+    );
+    final latestEvent = event(
+      id: 'd054-fixed-latest',
+      takenAt: latestTaken,
+      plannedAt: DateTime.utc(2026, 12, 14, 16),
+    );
+    final ordinaryFollowUp = TimelineItem(
+      id: 'd054-fixed-follow-up',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'تماس با پزشک',
+      createdAt: now,
+      occurredAt: DateTime.utc(2026, 12, 14, 12),
+    );
+    await repository.upsert(root);
+    await repository.upsert(active);
+    await repository.upsert(firstEvent);
+    await repository.upsert(latestEvent);
+    await repository.upsert(ordinaryFollowUp);
+
+    final updated = await RecordMedicationConsumption(repository)
+        .updateConsumptionRecord(
+      event: firstEvent,
+      scheduledAt: DateTime.utc(2026, 12, 14, 8, 30),
+      actualTakenAt: DateTime.utc(2026, 12, 14, 9),
+      medicationAmount: null,
+      medicationUnit: null,
+    );
+
+    expect(updated.id, firstEvent.id);
+    expect(updated.parentId, root.id);
+    expect(updated.medicationScheduleSourceId, active.id);
+    expect(updated.actualTakenAt, DateTime.utc(2026, 12, 14, 9));
+    final storedActive = (await repository.findById(active.id))!;
+    expect(storedActive.medicationScheduleAnchorAt, DateTime.utc(2026, 12, 14, 9));
+    expect(storedActive.actualTakenAt, latestTaken);
+    expect(storedActive.scheduledAt, DateTime.utc(2026, 12, 14, 17));
+    expect(storedActive.reminderAt, DateTime.utc(2026, 12, 14, 17));
+    expect((await repository.findById(root.id))!.reminderAt, storedActive.reminderAt);
+    expect((await repository.findById(latestEvent.id))!.actualTakenAt, latestTaken);
+    expect((await repository.findById(ordinaryFollowUp.id))!.text, ordinaryFollowUp.text);
+    final allEvents = (await repository.listNewestFirst())
+        .where((item) => item.isMedicationConsumptionEvent)
+        .toList();
+    expect(allEvents, hasLength(2));
+    expect(allEvents.map((item) => item.id).toSet(), {firstEvent.id, latestEvent.id});
+  });
+
+  test('D-054 recalculates daily-times next dose when the latest event is edited', () async {
+    final now = DateTime.utc(2026, 12, 14, 8);
+    final root = TimelineItem(
+      id: 'd054-daily-root',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.medicationReminder,
+      text: 'داروی روزانه',
+      createdAt: now,
+      reminderAt: DateTime.utc(2026, 12, 14, 22),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+    );
+    final active = TimelineItem(
+      id: 'd054-daily-active',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'یادآور روزانه',
+      createdAt: now,
+      reminderAt: DateTime.utc(2026, 12, 14, 22),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی روزانه',
+      medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+      medicationDailyTimesMinutes: const [480, 840, 1320],
+      scheduledAt: DateTime.utc(2026, 12, 14, 22),
+      actualTakenAt: DateTime.utc(2026, 12, 14, 18),
+    );
+    TimelineItem event(String id, DateTime takenAt, DateTime plannedAt) => TimelineItem(
+      id: id,
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: takenAt,
+      occurredAt: takenAt,
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      medicationName: 'داروی روزانه',
+      scheduledAt: plannedAt,
+      actualTakenAt: takenAt,
+      medicationScheduleSourceId: active.id,
+    );
+    final earlier = event(
+      'd054-daily-earlier',
+      DateTime.utc(2026, 12, 14, 14, 5),
+      DateTime.utc(2026, 12, 14, 14),
+    );
+    final latest = event(
+      'd054-daily-latest',
+      DateTime.utc(2026, 12, 14, 18),
+      DateTime.utc(2026, 12, 14, 17),
+    );
+    await repository.upsert(root);
+    await repository.upsert(active);
+    await repository.upsert(earlier);
+    await repository.upsert(latest);
+
+    await RecordMedicationConsumption(repository).updateConsumptionRecord(
+      event: latest,
+      scheduledAt: DateTime.utc(2026, 12, 14, 22),
+      actualTakenAt: DateTime.utc(2026, 12, 14, 23),
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+    );
+
+    final storedActive = (await repository.findById(active.id))!;
+    expect(storedActive.medicationScheduleMode, MedicationScheduleMode.dailyTimes);
+    expect(storedActive.medicationDailyTimesMinutes, [480, 840, 1320]);
+    expect(storedActive.actualTakenAt, DateTime.utc(2026, 12, 14, 23));
+    expect(storedActive.scheduledAt, DateTime.utc(2026, 12, 15, 8));
+    expect(storedActive.reminderAt, DateTime.utc(2026, 12, 15, 8));
+    expect((await repository.findById(root.id))!.reminderAt, storedActive.reminderAt);
+    expect((await repository.findById(earlier.id))!.actualTakenAt, earlier.actualTakenAt);
+    expect(
+      (await repository.listNewestFirst())
+          .where((item) => item.isMedicationConsumptionEvent),
+      hasLength(2),
+    );
+  });
+
+  test('D-054 failed edit snapshot write leaves event, active reminder and subject unchanged', () async {
+    final now = DateTime.utc(2026, 12, 14, 8);
+    final root = TimelineItem(
+      id: 'd054-rollback-root',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.medicationReminder,
+      text: 'داروی بازگشت امن',
+      createdAt: now,
+      reminderAt: DateTime.utc(2026, 12, 14, 16),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+    );
+    final active = TimelineItem(
+      id: 'd054-rollback-active',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      createdAt: now,
+      reminderAt: DateTime.utc(2026, 12, 14, 16),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی بازگشت امن',
+      medicationInterval: const Duration(hours: 8),
+      scheduledAt: DateTime.utc(2026, 12, 14, 16),
+      actualTakenAt: DateTime.utc(2026, 12, 14, 8, 5),
+    );
+    final event = TimelineItem(
+      id: 'd054-rollback-event',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: now,
+      occurredAt: DateTime.utc(2026, 12, 14, 8, 5),
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      medicationName: 'داروی بازگشت امن',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      scheduledAt: now,
+      actualTakenAt: DateTime.utc(2026, 12, 14, 8, 5),
+      medicationScheduleSourceId: active.id,
+    );
+    await repository.upsert(root);
+    await repository.upsert(active);
+    await repository.upsert(event);
+    final failingRepository = JsonFileTimelineRepository(
+      storageFile,
+      temporarySnapshotWriter: (file, contents) async {
+        throw FileSystemException('Injected D-054 edit write failure', file.path);
+      },
+    );
+
+    await expectLater(
+      RecordMedicationConsumption(failingRepository).updateConsumptionRecord(
+        event: event,
+        scheduledAt: DateTime.utc(2026, 12, 14, 9),
+        actualTakenAt: DateTime.utc(2026, 12, 14, 9, 5),
+        medicationAmount: 2,
+        medicationUnit: 'قرص',
+      ),
+      throwsA(isA<FileSystemException>()),
+    );
+
+    final reopened = JsonFileTimelineRepository(storageFile);
+    final storedEvent = (await reopened.findById(event.id))!;
+    final storedActive = (await reopened.findById(active.id))!;
+    final storedRoot = (await reopened.findById(root.id))!;
+    expect(storedEvent.actualTakenAt, event.actualTakenAt);
+    expect(storedEvent.scheduledAt, event.scheduledAt);
+    expect(storedEvent.medicationAmount, event.medicationAmount);
+    expect(storedActive.actualTakenAt, active.actualTakenAt);
+    expect(storedActive.scheduledAt, active.scheduledAt);
+    expect(storedActive.reminderAt, active.reminderAt);
+    expect(storedRoot.reminderAt, root.reminderAt);
+    expect(
+      (await reopened.listNewestFirst())
+          .where((item) => item.isMedicationConsumptionEvent),
+      hasLength(1),
+    );
+  });
+
   test('first-dose insert is atomic and idempotent under concurrent confirmation', () async {
     final now = DateTime.utc(2026, 12, 13, 8);
     final root = TimelineItem(
