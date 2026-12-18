@@ -1113,27 +1113,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
             ),
           ],
         ),
-        PopupMenuButton<TrackedSubjectPriority?>(
-          key: const Key('tracked-subject-priority-filter'),
-          tooltip: 'فیلتر اولویت',
-          onSelected: (value) => setState(() => _selectedPriority = value),
-          icon: Icon(
-            Icons.flag_outlined,
-            color: _selectedPriority == null ? _muted : _priorityColor(_selectedPriority!),
-          ),
-          itemBuilder: (_) => <PopupMenuEntry<TrackedSubjectPriority?>>[
-            const PopupMenuItem<TrackedSubjectPriority?>(
-              value: null,
-              child: Text('همه اولویت‌ها'),
-            ),
-            ...TrackedSubjectPriority.values.map(
-              (priority) => PopupMenuItem<TrackedSubjectPriority?>(
-                value: priority,
-                child: Text('${priority.label} — ${priority.persianLabel}'),
-              ),
-            ),
-          ],
-        ),
         const SizedBox(width: 8),
         Expanded(
           child: TextField(
@@ -1165,6 +1144,28 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
               ),
             ),
           ),
+        ),
+        const SizedBox(width: 8),
+        PopupMenuButton<TrackedSubjectPriority?>(
+          key: const Key('tracked-subject-priority-filter'),
+          tooltip: 'فیلتر آیزنهاور',
+          onSelected: (value) => setState(() => _selectedPriority = value),
+          icon: Icon(
+            Icons.flag_outlined,
+            color: _selectedPriority == null ? _muted : _priorityColor(_selectedPriority!),
+          ),
+          itemBuilder: (_) => <PopupMenuEntry<TrackedSubjectPriority?>>[
+            const PopupMenuItem<TrackedSubjectPriority?>(
+              value: null,
+              child: Text('همه اولویت‌ها'),
+            ),
+            ...TrackedSubjectPriority.values.map(
+              (priority) => PopupMenuItem<TrackedSubjectPriority?>(
+                value: priority,
+                child: Text('${priority.label} — ${priority.persianLabel}'),
+              ),
+            ),
+          ],
         ),
       ],
     );
