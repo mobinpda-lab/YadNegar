@@ -37,7 +37,7 @@ abstract interface class AtomicMedicationConsumptionRepository
 /// reminder/subject state. Implementations must commit every changed item in
 /// one storage transaction or leave the previous snapshot untouched.
 abstract interface class AtomicMedicationConsumptionEditRepository
-    implements AtomicTimelineItemRepository {
+    implements AtomicMedicationConsumptionRepository {
   Future<TimelineItem> updateMedicationConsumptionRecord({
     required String eventId,
     required TimelineItem Function(TimelineItem current) updateEvent,
