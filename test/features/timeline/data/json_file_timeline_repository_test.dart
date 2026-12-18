@@ -7,6 +7,7 @@ import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.da
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+import 'package:yadnegar/features/timeline/domain/medication_consumption_timing.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 
@@ -1469,6 +1470,13 @@ void main() {
 
 
   test('D-054 schedule modes reconcile latest/earliest/historical edits with enabled and disabled notifications', () async {
+    Map<String, dynamic> snapshotItem(List<int> bytes, String id) {
+      final payload = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
+      final items = (payload['items'] as List<dynamic>)
+          .cast<Map<String, dynamic>>();
+      return items.singleWhere((item) => item['id'] == id);
+    }
+
     final modes = <MedicationScheduleMode>[
       MedicationScheduleMode.floatingFromLastConsumption,
       MedicationScheduleMode.fixedFromFirstConsumption,
@@ -1548,6 +1556,7 @@ void main() {
           await caseRepository.upsert(latest);
           await caseRepository.upsert(ordinaryFollowUp);
 
+          final beforeEdit = await caseRepository.readValidatedSnapshotBytes();
           final target = switch (position) {
             'latest' => latest,
             'earliest' => first,
@@ -1565,6 +1574,7 @@ void main() {
             medicationAmount: 2,
             medicationUnit: 'قرص',
           );
+          final afterEdit = await caseRepository.readValidatedSnapshotBytes();
 
           final allItems = await caseRepository.listNewestFirst();
           final storedEvents = allItems
@@ -1577,12 +1587,30 @@ void main() {
           expect(storedTarget.actualTakenAt, editedAt, reason: caseId);
           expect(storedTarget.medicationAmount, 2, reason: caseId);
           expect(storedTarget.medicationUnit, 'قرص', reason: caseId);
+          expect(
+            classifyMedicationConsumptionTiming(
+              scheduledAt: storedTarget.scheduledAt,
+              actualTakenAt: storedTarget.actualTakenAt!,
+            ),
+            MedicationConsumptionTiming.late,
+            reason: '$caseId: classification must be recalculated from the persisted edited timestamps.',
+          );
           for (final sibling in <TimelineItem>[first, middle, latest].where((item) => item.id != target.id)) {
             expect((await caseRepository.findById(sibling.id))!.actualTakenAt,
                 sibling.actualTakenAt, reason: caseId);
+            expect(
+              snapshotItem(afterEdit, sibling.id),
+              equals(snapshotItem(beforeEdit, sibling.id)),
+              reason: '$caseId: every serialized field of each sibling consumption event must remain byte-for-byte unchanged.',
+            );
           }
           expect((await caseRepository.findById(ordinaryFollowUp.id))!.text,
               ordinaryFollowUp.text, reason: caseId);
+          expect(
+            snapshotItem(afterEdit, ordinaryFollowUp.id),
+            equals(snapshotItem(beforeEdit, ordinaryFollowUp.id)),
+            reason: '$caseId: every serialized field of the ordinary follow-up must remain unchanged.',
+          );
 
           final actualTimes = <DateTime>[
             first.id == target.id ? editedAt : firstAt,
