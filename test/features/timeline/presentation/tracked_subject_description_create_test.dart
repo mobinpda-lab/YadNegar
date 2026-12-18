@@ -122,6 +122,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('یادآور دارو').last);
     await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('tracked-subject-create-priority')),
+      findsNothing,
+    );
 
     final titleField = find.byKey(const Key('tracked-subject-input'));
     final medicationNameField = find.byKey(
@@ -181,7 +185,7 @@ void main() {
     expect(created?.text, 'نام نهایی دارو');
     expect(created?.medicationName, 'نام نهایی دارو');
     expect(created?.medicationAmount, 2);
-    expect(created?.priority, TrackedSubjectPriority.p3);
+    expect(created?.priority, isNull);
     expect(tester.takeException(), isNull);
   });
 }
