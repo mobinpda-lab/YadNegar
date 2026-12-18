@@ -186,6 +186,10 @@ void main() {
     expect(created?.medicationName, 'نام نهایی دارو');
     expect(created?.medicationAmount, 2);
     expect(created?.priority, isNull);
+    expect(
+      find.byKey(const Key('tracked-subject-priority-p3')),
+      findsNothing,
+    );
     expect(tester.takeException(), isNull);
   });
 }
