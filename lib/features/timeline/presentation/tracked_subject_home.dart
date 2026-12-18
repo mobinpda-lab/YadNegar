@@ -137,7 +137,11 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   List<TimelineItem> get _visibleSubjects {
     final visible = _subjects.where((subject) {
       if (_selectedSubjectType != null && subject.rootSubjectType != _selectedSubjectType) return false;
-      if (_selectedPriority != null && subject.rootSubjectPriority != _selectedPriority) return false;
+      if (_selectedPriority != null &&
+          subject.rootSubjectType != TrackedSubjectType.medicationReminder &&
+          subject.rootSubjectPriority != _selectedPriority) {
+        return false;
+      }
       if (_selectedNextActionBucket != null &&
           _classifyNextAction(subject: subject, now: widget.clock()) !=
               _selectedNextActionBucket) {
@@ -261,7 +265,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       await widget.quickCapture.capture(
         text: draft.title,
         type: TimelineItemType.activity,
-        priority: draft.priority,
+        priority: isMedication ? null : draft.priority,
         subjectType: draft.subjectType,
         reminderKind: isMedication
             ? TimelineReminderKind.medicationConsumption
@@ -1263,7 +1267,10 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                 ),
           ),
           const SizedBox(height: 5),
-          TrackedSubjectPriorityBadge(priority: subject.rootSubjectPriority ?? TrackedSubjectPriority.p3),
+          if (!isMedicationSubject)
+            TrackedSubjectPriorityBadge(
+              priority: subject.rootSubjectPriority ?? TrackedSubjectPriority.p3,
+            ),
         ],
       ),
       subtitle: Padding(
@@ -1510,7 +1517,7 @@ class _TrackedSubjectDraft {
 
   final String title;
   final TrackedSubjectType subjectType;
-  final TrackedSubjectPriority priority;
+  final TrackedSubjectPriority? priority;
   final String? medicationName;
   final double? medicationAmount;
   final String? medicationUnit;
@@ -1666,7 +1673,7 @@ class _TrackedSubjectCreateDialogState
       widget.onSave(_TrackedSubjectDraft(
         title: title,
         subjectType: _subjectType,
-        priority: _priority,
+        priority: null,
         medicationName: _medicationNameController.text.trim(),
         medicationAmount: amount,
         medicationUnit: unit,
@@ -1753,7 +1760,8 @@ class _TrackedSubjectCreateDialogState
               onSubmitted: (_) => _submit(),
             ),
             const SizedBox(height: 12),
-            DropdownButtonFormField<TrackedSubjectPriority>(
+            if (!isMedication) ...[
+              DropdownButtonFormField<TrackedSubjectPriority>(
               key: const Key('tracked-subject-create-priority'),
               initialValue: _priority,
               isExpanded: true,
@@ -1774,6 +1782,7 @@ class _TrackedSubjectCreateDialogState
                 if (value != null) setState(() => _priority = value);
               },
             ),
+            ],
             if (isMedication) ...[
               const SizedBox(height: 12),
               TextField(

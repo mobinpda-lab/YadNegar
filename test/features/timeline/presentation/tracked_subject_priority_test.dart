@@ -56,6 +56,33 @@ void main() {
   });
 
 
+  testWidgets('medication edit hides priority while preserving legacy stored value', (tester) async {
+    final medication = TimelineItem(
+      id: 'medication-edit-priority',
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      createdAt: DateTime(2026, 12, 16, 8),
+      subjectType: TrackedSubjectType.medicationReminder,
+      priority: TrackedSubjectPriority.p2,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+    );
+    final repository = _MemoryRepository(medication);
+    await tester.pumpWidget(MaterialApp(
+      home: TrackedSubjectEditScreen(
+        subject: medication,
+        editTimelineItem: EditTimelineItem(repository: repository),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-edit-priority')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   test('root priority remains independent when medication schedule fields are edited', () async {
     final medicationRoot = TimelineItem(
       id: 'priority-medication-root',
@@ -138,6 +165,41 @@ void main() {
 
     expect(find.byKey(const Key('tracked-subject-priority-p1')), findsOneWidget);
     expect(find.text('P1 • فوری و بحرانی'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('medication detail does not display subject priority', (tester) async {
+    final medication = TimelineItem(
+      id: 'medication-detail-priority',
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      createdAt: DateTime(2026, 12, 16, 8),
+      subjectType: TrackedSubjectType.medicationReminder,
+      priority: TrackedSubjectPriority.p1,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+    );
+    final repository = _MemoryRepository(medication);
+    await tester.pumpWidget(MaterialApp(
+      theme: YadNegarTheme.light(),
+      home: TrackedSubjectDetail(
+        subject: medication,
+        loadFollowUps: LoadTimelineFollowUps(repository: repository),
+        addFollowUp: AddTimelineFollowUp(
+          repository: repository,
+          clock: () => DateTime(2026, 12, 16, 10),
+          idGenerator: () => 'medication-follow-up',
+        ),
+        editTimelineItem: EditTimelineItem(repository: repository),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-priority-p1')), findsNothing);
+    expect(find.text('P1 • فوری و بحرانی'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
