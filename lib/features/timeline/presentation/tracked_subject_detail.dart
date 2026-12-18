@@ -666,7 +666,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     String? validationError;
     bool? confirmed;
     try {
-      confirmed = await showDialog<bool>(
+      final dialogRoute = DialogRoute<bool>(
         context: context,
         builder: (dialogContext) => StatefulBuilder(
           builder: (dialogContext, setDialogState) => AlertDialog(
@@ -773,6 +773,11 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           ),
         ),
       );
+      confirmed = await Navigator.of(context).push<bool>(dialogRoute);
+      // The route result is delivered as soon as it is popped, but its reverse
+      // transition can still keep the TextFields mounted. Dispose their
+      // controllers only after the dialog route has fully left the overlay.
+      await dialogRoute.completed;
       if (confirmed != true || !mounted) return;
       final normalizedAmount = amountController.text
           .replaceAll('۰', '0').replaceAll('۱', '1').replaceAll('۲', '2')
