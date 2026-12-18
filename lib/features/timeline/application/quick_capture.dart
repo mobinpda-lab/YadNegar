@@ -80,7 +80,8 @@ class QuickCapture {
       text: normalizedText,
       description: targetDescription,
       subjectType: subjectType,
-      priority: subjectType == null
+      priority: subjectType == null ||
+              subjectType == TrackedSubjectType.medicationReminder
           ? null
           : priority ?? TrackedSubjectPriority.p3,
       projectId: targetProjectId,
