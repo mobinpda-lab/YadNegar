@@ -50,11 +50,11 @@ void main() {
     final active = TimelineItem(
       id: 'd054-active', parentId: root.id, type: TimelineItemType.activity,
       text: 'یادآور دارو', createdAt: now,
-      reminderAt: DateTime.utc(2026, 12, 14, 16),
+      reminderAt: DateTime.utc(2026, 12, 14, 20, 5),
       reminderKind: TimelineReminderKind.medicationConsumption,
       medicationName: 'داروی آزمایشی', medicationInterval: const Duration(hours: 8),
-      scheduledAt: DateTime.utc(2026, 12, 14, 16),
-      actualTakenAt: DateTime.utc(2026, 12, 14, 8, 5),
+      scheduledAt: DateTime.utc(2026, 12, 14, 20, 5),
+      actualTakenAt: DateTime.utc(2026, 12, 14, 12, 5),
     );
     final event = TimelineItem(
       id: 'd054-event', parentId: root.id, type: TimelineItemType.activity,
@@ -65,9 +65,19 @@ void main() {
       actualTakenAt: DateTime.utc(2026, 12, 14, 8, 5),
       medicationScheduleSourceId: active.id,
     );
+    final sibling = TimelineItem(
+      id: 'd054-sibling-event', parentId: root.id, type: TimelineItemType.activity,
+      text: 'مصرف دارو', createdAt: DateTime.utc(2026, 12, 14, 12, 5),
+      occurredAt: DateTime.utc(2026, 12, 14, 12, 5),
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      medicationName: 'داروی آزمایشی', scheduledAt: DateTime.utc(2026, 12, 14, 12),
+      actualTakenAt: DateTime.utc(2026, 12, 14, 12, 5),
+      medicationScheduleSourceId: active.id,
+    );
     await repository.upsert(root);
     await repository.upsert(active);
     await repository.upsert(event);
+    await repository.upsert(sibling);
 
     final editedAt = DateTime.utc(2026, 12, 14, 8, 30);
     final updated = await RecordMedicationConsumption(repository)
@@ -89,12 +99,14 @@ void main() {
     final reopened = JsonFileTimelineRepository(storageFile);
     final storedEvents = (await reopened.listNewestFirst())
         .where((item) => item.isMedicationConsumptionEvent).toList();
-    expect(storedEvents, hasLength(1));
-    expect(storedEvents.single.id, event.id);
+    expect(storedEvents, hasLength(2));
+    expect(storedEvents.map((item) => item.id).toSet(), {event.id, sibling.id});
+    final storedSibling = await reopened.findById(sibling.id);
+    expect(storedSibling!.actualTakenAt, sibling.actualTakenAt);
     final storedActive = await reopened.findById(active.id);
-    expect(storedActive!.actualTakenAt, editedAt);
-    expect(storedActive.scheduledAt, DateTime.utc(2026, 12, 14, 16, 30));
-    expect(storedActive.reminderAt, DateTime.utc(2026, 12, 14, 16, 30));
+    expect(storedActive!.actualTakenAt, sibling.actualTakenAt);
+    expect(storedActive.scheduledAt, DateTime.utc(2026, 12, 14, 20, 5));
+    expect(storedActive.reminderAt, DateTime.utc(2026, 12, 14, 20, 5));
     final storedRoot = await reopened.findById(root.id);
     expect(storedRoot!.reminderAt, storedActive.reminderAt);
   });
