@@ -1715,4 +1715,151 @@ void main() {
   });
 
 
+
+  testWidgets(
+    'D-054 edit dialog is RTL and usable in both Light and Dark themes',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      for (final theme in <ThemeData>[
+        YadNegarTheme.light(),
+        YadNegarTheme.dark(),
+      ]) {
+        final suffix = theme.brightness.name;
+        final now = DateTime(2026, 12, 19, 8);
+        final nextDue = now.add(const Duration(hours: 8));
+        final subject = TimelineItem(
+          id: 'd054-ui-root-$suffix',
+          type: TimelineItemType.activity,
+          text: 'داروی آزمون رابط',
+          createdAt: now,
+          subjectType: TrackedSubjectType.medicationReminder,
+          reminderKind: TimelineReminderKind.medicationConsumption,
+          reminderAt: nextDue,
+          medicationName: 'داروی آزمون رابط',
+        );
+        final active = TimelineItem(
+          id: 'd054-ui-active-$suffix',
+          parentId: subject.id,
+          type: TimelineItemType.activity,
+          text: 'یادآور دارو',
+          createdAt: now,
+          reminderAt: nextDue,
+          reminderKind: TimelineReminderKind.medicationConsumption,
+          medicationName: 'داروی آزمون رابط',
+          medicationInterval: const Duration(hours: 8),
+          medicationScheduleMode:
+              MedicationScheduleMode.floatingFromLastConsumption,
+          scheduledAt: nextDue,
+          actualTakenAt: now,
+        );
+        final event = TimelineItem(
+          id: 'd054-ui-event-$suffix',
+          parentId: subject.id,
+          type: TimelineItemType.activity,
+          text: 'مصرف دارو',
+          createdAt: now,
+          occurredAt: now,
+          reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+          medicationName: 'داروی آزمون رابط',
+          medicationAmount: 1,
+          medicationUnit: 'قرص',
+          scheduledAt: now,
+          actualTakenAt: now,
+          medicationScheduleSourceId: active.id,
+        );
+        final repository = _MemoryTimelineRepository([
+          subject,
+          active,
+          event,
+        ]);
+        final scheduler = _FakeReminderScheduler();
+
+        await tester.pumpWidget(
+          MaterialApp(
+            key: ValueKey<String>('d054-ui-$suffix'),
+            theme: theme,
+            home: Directionality(
+              textDirection: TextDirection.rtl,
+              child: TrackedSubjectDetail(
+                subject: subject,
+                loadFollowUps: LoadTimelineFollowUps(repository: repository),
+                addFollowUp: AddTimelineFollowUp(
+                  repository: repository,
+                  clock: () => now,
+                  idGenerator: () => 'unused-d054-ui-$suffix',
+                ),
+                editTimelineItem: EditTimelineItem(repository: repository),
+                reminderScheduler: scheduler,
+                recordMedicationConsumption:
+                    RecordMedicationConsumption(repository),
+                clock: () => now,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final editButton = find.byKey(
+          Key('medication-consumption-edit-${event.id}'),
+        );
+        await tester.ensureVisible(editButton);
+        await tester.tap(editButton);
+        await tester.pumpAndSettle();
+
+        final dialogTitle = find.text('ویرایش سابقه مصرف دارو');
+        expect(dialogTitle, findsOneWidget);
+        final dialogContext = tester.element(dialogTitle);
+        expect(Directionality.of(dialogContext), TextDirection.rtl);
+        expect(Theme.of(dialogContext).brightness, theme.brightness);
+        expect(
+          find.byKey(
+            const Key('medication-consumption-edit-scheduled-pick'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('medication-consumption-edit-actual-pick')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('medication-consumption-edit-amount')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('medication-consumption-edit-unit')),
+          findsOneWidget,
+        );
+
+        await tester.enterText(
+          find.byKey(const Key('medication-consumption-edit-amount')),
+          '2.5',
+        );
+        await tester.enterText(
+          find.byKey(const Key('medication-consumption-edit-unit')),
+          'میلی‌لیتر',
+        );
+        await tester.tap(
+          find.byKey(const Key('medication-consumption-edit-save')),
+        );
+        await tester.pumpAndSettle();
+
+        final saved = await repository.findById(event.id);
+        expect(saved, isNotNull);
+        expect(saved!.id, event.id);
+        expect(saved.medicationAmount, 2.5);
+        expect(saved.medicationUnit, 'میلی‌لیتر');
+        expect(
+          repository.items.where((item) => item.isMedicationConsumptionEvent),
+          hasLength(1),
+        );
+        expect(scheduler.scheduleCalls, 1);
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
+
 }
