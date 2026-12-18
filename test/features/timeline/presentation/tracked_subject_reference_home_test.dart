@@ -102,6 +102,7 @@ void main() {
   
       final homeCard = find.byKey(const Key('tracked-subject-medication-subject'));
       expect(homeCard, findsOneWidget);
+      expect(find.byKey(const Key('tracked-subject-priority-dot-p3')), findsNothing);
       expect(find.text('داروی روزانه'), findsOneWidget);
       expect(find.text('مصرف کردم'), findsOneWidget);
       expect(find.byKey(const Key('tracked-subject-medication-planned-medication-subject')), findsOneWidget);
@@ -151,6 +152,7 @@ void main() {
       id: 'ali',
       type: TimelineItemType.call,
       subjectType: TrackedSubjectType.followUp,
+      priority: TrackedSubjectPriority.p2,
       text: 'تماس با علی',
       createdAt: DateTime(2026, 8, 20, 9),
       nextActionAt: DateTime(2026, 8, 29, 10),
@@ -197,9 +199,23 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-bismillah')), findsOneWidget);
     expect(find.text('ثبت اتفاق‌ها و پیگیری موضوعات'), findsNothing);
     expect(find.byKey(const Key('tracked-subject-search')), findsOneWidget);
+    final searchField = tester.getRect(find.byKey(const Key('tracked-subject-search')));
+    final eisenhowerFilter = tester.getRect(
+      find.byKey(const Key('tracked-subject-priority-filter')),
+    );
+    expect(
+      eisenhowerFilter.center.dx,
+      lessThan(searchField.left),
+      reason: 'The Eisenhower filter must sit physically to the left of the search field in RTL Home.',
+    );
     expect(find.byKey(const Key('tracked-subject-stats')), findsNothing);
     expect(find.text('موضوعات'), findsWidgets);
     expect(find.text('تماس با علی'), findsOneWidget);
+    final priorityDot = tester.widget<DecoratedBox>(
+      find.byKey(const Key('tracked-subject-priority-dot-p2')),
+    );
+    expect((priorityDot.decoration as BoxDecoration).shape, BoxShape.circle);
+    expect(find.byKey(const Key('tracked-subject-priority-p2')), findsNothing);
     expect(
       find.ancestor(
         of: find.byKey(const Key('tracked-subject-ali')),

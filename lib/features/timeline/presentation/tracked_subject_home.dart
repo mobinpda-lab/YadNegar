@@ -24,7 +24,6 @@ import 'package:yadnegar/features/timeline/presentation/medication_consumption_t
 import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_backup_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
-import 'package:yadnegar/features/timeline/presentation/tracked_subject_priority_badge.dart';
 
 typedef TrackedSubjectHomeClock = DateTime Function();
 
@@ -1114,27 +1113,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
             ),
           ],
         ),
-        PopupMenuButton<TrackedSubjectPriority?>(
-          key: const Key('tracked-subject-priority-filter'),
-          tooltip: 'فیلتر اولویت',
-          onSelected: (value) => setState(() => _selectedPriority = value),
-          icon: Icon(
-            Icons.flag_outlined,
-            color: _selectedPriority == null ? _muted : _priorityColor(_selectedPriority!),
-          ),
-          itemBuilder: (_) => <PopupMenuEntry<TrackedSubjectPriority?>>[
-            const PopupMenuItem<TrackedSubjectPriority?>(
-              value: null,
-              child: Text('همه اولویت‌ها'),
-            ),
-            ...TrackedSubjectPriority.values.map(
-              (priority) => PopupMenuItem<TrackedSubjectPriority?>(
-                value: priority,
-                child: Text('${priority.label} — ${priority.persianLabel}'),
-              ),
-            ),
-          ],
-        ),
         const SizedBox(width: 8),
         Expanded(
           child: TextField(
@@ -1167,28 +1145,74 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
             ),
           ),
         ),
+        const SizedBox(width: 8),
+        PopupMenuButton<TrackedSubjectPriority?>(
+          key: const Key('tracked-subject-priority-filter'),
+          tooltip: 'فیلتر آیزنهاور',
+          onSelected: (value) => setState(() => _selectedPriority = value),
+          icon: Icon(
+            Icons.flag_outlined,
+            color: _selectedPriority == null ? _muted : _priorityColor(_selectedPriority!),
+          ),
+          itemBuilder: (_) => <PopupMenuEntry<TrackedSubjectPriority?>>[
+            const PopupMenuItem<TrackedSubjectPriority?>(
+              value: null,
+              child: Text('همه اولویت‌ها'),
+            ),
+            ...TrackedSubjectPriority.values.map(
+              (priority) => PopupMenuItem<TrackedSubjectPriority?>(
+                value: priority,
+                child: Text('${priority.label} — ${priority.persianLabel}'),
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }
 
   Widget _buildSubjectCard(TimelineItem subject) {
+    final priority = subject.rootSubjectPriority ?? TrackedSubjectPriority.p3;
+    final showsPriority = subject.rootSubjectType != TrackedSubjectType.medicationReminder;
     return YadNegarOutlinedItemCard(
-      child: Dismissible(
-      key: Key('tracked-subject-swipe-${subject.id}'),
-      direction: DismissDirection.horizontal,
-      confirmDismiss: (_) async {
-        await _addFollowUpFromHome(subject);
-        return false;
-      },
-      background: _buildFollowUpSwipeBackground(
-        Alignment.centerRight,
-        subject.rootSubjectType ?? TrackedSubjectType.followUp,
-      ),
-      secondaryBackground: _buildFollowUpSwipeBackground(
-        Alignment.centerLeft,
-        subject.rootSubjectType ?? TrackedSubjectType.followUp,
-      ),
-      child: _buildSubjectCardBody(subject),
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          Dismissible(
+            key: Key('tracked-subject-swipe-${subject.id}'),
+            direction: DismissDirection.horizontal,
+            confirmDismiss: (_) async {
+              await _addFollowUpFromHome(subject);
+              return false;
+            },
+            background: _buildFollowUpSwipeBackground(
+              Alignment.centerRight,
+              subject.rootSubjectType ?? TrackedSubjectType.followUp,
+            ),
+            secondaryBackground: _buildFollowUpSwipeBackground(
+              Alignment.centerLeft,
+              subject.rootSubjectType ?? TrackedSubjectType.followUp,
+            ),
+            child: _buildSubjectCardBody(subject),
+          ),
+          if (showsPriority)
+            Positioned(
+              left: 10,
+              top: 10,
+              child: IgnorePointer(
+                child: ExcludeSemantics(
+                  child: DecoratedBox(
+                    key: Key('tracked-subject-priority-dot-${priority.name}'),
+                    decoration: BoxDecoration(
+                      color: _priorityColor(priority),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const SizedBox.square(dimension: 8),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -1266,11 +1290,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   fontWeight: FontWeight.w600,
                 ),
           ),
-          const SizedBox(height: 5),
-          if (!isMedicationSubject)
-            TrackedSubjectPriorityBadge(
-              priority: subject.rootSubjectPriority ?? TrackedSubjectPriority.p3,
-            ),
+
         ],
       ),
       subtitle: Padding(
