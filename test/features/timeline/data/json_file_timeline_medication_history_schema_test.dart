@@ -131,6 +131,11 @@ void main() {
     final legacy = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
     legacy['schemaVersion'] = 16;
     final rawItems = legacy['items'] as List<dynamic>;
+    // Schema v16 requires the legacy history list on every item, including
+    // subjects and non-medication entries with no consumption history.
+    for (final entry in rawItems.cast<Map<String, dynamic>>()) {
+      entry.putIfAbsent('medicationConsumptionHistory', () => <Object?>[]);
+    }
     final scheduleJson = rawItems.cast<Map<String, dynamic>>()
         .singleWhere((item) => item['id'] == 'schedule-v16');
     scheduleJson['medicationConsumptionHistory'] = <Map<String, Object?>>[
@@ -176,7 +181,7 @@ void main() {
     final untouchedSchedule = (untouched['items'] as List<dynamic>)
         .cast<Map<String, dynamic>>()
         .singleWhere((item) => item['id'] == 'schedule-v16');
-    expect(untouchedSchedule['medicationConsumptionHistory'], hasLength(2));
+    expect(untouchedSchedule['medicationConsumptionHistory'], hasLength(3));
 
     final reopened = JsonFileTimelineRepository(file);
     final items = await reopened.listNewestFirst();
