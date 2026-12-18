@@ -64,7 +64,8 @@ typedef TimelineTemporarySnapshotWriter = Future<void> Function(
 
 class JsonFileTimelineRepository
     implements TimelineRepository, AtomicTimelineItemRepository,
-        AtomicMedicationConsumptionRepository, AtomicFirstMedicationConsumptionRepository, ProjectRepository,
+        AtomicMedicationConsumptionRepository, AtomicMedicationConsumptionEditRepository,
+        AtomicFirstMedicationConsumptionRepository, ProjectRepository,
         TaxonomyRepository {
   JsonFileTimelineRepository(this.file, {this.temporarySnapshotWriter});
 
@@ -220,6 +221,86 @@ class JsonFileTimelineRepository
       _sortNewestFirst(candidateItems);
       await _writeStorage(storage.copyWith(items: candidateItems));
       return updated;
+    });
+  }
+
+  @override
+  Future<TimelineItem> updateMedicationConsumptionRecord({
+    required String eventId,
+    required TimelineItem Function(TimelineItem current) updateEvent,
+    required TimelineItem Function(
+      TimelineItem current,
+      List<TimelineItem> updatedEvents,
+    ) updateActiveReminder,
+    required TimelineItem Function(
+      TimelineItem current,
+      TimelineItem activeReminder,
+    ) updateSubject,
+  }) async {
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      final items = List<TimelineItem>.of(storage.items);
+      final eventIndex = items.indexWhere((item) => item.id == eventId);
+      if (eventIndex < 0) throw StateError('Medication consumption event "$eventId" was not found.');
+      final currentEvent = items[eventIndex];
+      if (!currentEvent.isMedicationConsumptionEvent) {
+        throw ArgumentError.value(eventId, 'eventId', 'Not a medication consumption event.');
+      }
+      final sourceId = currentEvent.medicationScheduleSourceId;
+      final parentId = currentEvent.parentId;
+      if (sourceId == null || parentId == null) {
+        throw StateError('Medication consumption event has incomplete parent/source identity.');
+      }
+      final activeIndex = items.indexWhere((item) => item.id == sourceId);
+      final subjectIndex = items.indexWhere((item) => item.id == parentId);
+      if (activeIndex < 0 || subjectIndex < 0) {
+        throw StateError('Medication consumption event has a missing active reminder or subject.');
+      }
+      final currentActive = items[activeIndex];
+      final currentSubject = items[subjectIndex];
+      if (!currentActive.isMedicationConsumptionReminder ||
+          currentActive.parentId != parentId ||
+          !currentSubject.isTrackedSubject) {
+        throw StateError('Medication consumption event parent/source relationship is invalid.');
+      }
+
+      final updatedEvent = updateEvent(currentEvent);
+      if (updatedEvent.id != currentEvent.id ||
+          updatedEvent.parentId != parentId ||
+          updatedEvent.medicationScheduleSourceId != sourceId ||
+          !updatedEvent.isMedicationConsumptionEvent ||
+          updatedEvent.reminderAt != null) {
+        throw StateError('Medication consumption edit changed immutable event identity.');
+      }
+      final updatedEvents = items
+          .where((item) => item.isMedicationConsumptionEvent &&
+              item.medicationScheduleSourceId == sourceId)
+          .map((item) => item.id == eventId ? updatedEvent : item)
+          .toList(growable: false);
+      final updatedActive = updateActiveReminder(currentActive, updatedEvents);
+      if (updatedActive.id != currentActive.id ||
+          updatedActive.parentId != parentId ||
+          !updatedActive.isMedicationConsumptionReminder) {
+        throw StateError('Medication schedule edit changed active reminder identity.');
+      }
+      final updatedSubject = updateSubject(currentSubject, updatedActive);
+      if (updatedSubject.id != currentSubject.id ||
+          !updatedSubject.isTrackedSubject) {
+        throw StateError('Medication schedule edit changed subject identity.');
+      }
+
+      items[eventIndex] = updatedEvent;
+      items[activeIndex] = updatedActive;
+      items[subjectIndex] = updatedSubject;
+      final candidateStorage = storage.copyWith(items: items);
+      _validateItemReferences(updatedEvent, candidateStorage, existing: currentEvent);
+      _validateItemReferences(updatedActive, candidateStorage, existing: currentActive);
+      _validateItemReferences(updatedSubject, candidateStorage, existing: currentSubject);
+      _validateUniqueIds(candidateStorage);
+      _validateRelationships(candidateStorage);
+      _sortNewestFirst(items);
+      await _writeStorage(storage.copyWith(items: items));
+      return updatedEvent;
     });
   }
 
