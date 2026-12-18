@@ -1802,7 +1802,6 @@ void main() {
       createdAt: DateTime.utc(2026, 12, 18, 10),
       description: 'پیگیری عادی و مستقل',
       occurredAt: DateTime.utc(2026, 12, 18, 10),
-      nextActionAt: DateTime.utc(2026, 12, 19, 10),
       reminderAt: DateTime.utc(2026, 12, 19, 9),
       reminderRecurrence: TimelineReminderRecurrence.daily,
       reminderKind: TimelineReminderKind.standard,
