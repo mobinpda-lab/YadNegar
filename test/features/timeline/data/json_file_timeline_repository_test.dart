@@ -6,6 +6,7 @@ import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.da
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
+import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
@@ -36,6 +37,67 @@ void main() {
     if (await tempDirectory.exists()) {
       await tempDirectory.delete(recursive: true);
     }
+  });
+
+  test('D-054 edits the same consumption event and atomically reconciles active reminder and subject', () async {
+    final now = DateTime.utc(2026, 12, 14, 8);
+    final root = TimelineItem(
+      id: 'd054-root', type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.medicationReminder,
+      text: 'داروی آزمایشی', createdAt: now,
+      medicationName: 'داروی آزمایشی', reminderAt: DateTime.utc(2026, 12, 14, 16),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+    );
+    final active = TimelineItem(
+      id: 'd054-active', parentId: root.id, type: TimelineItemType.activity,
+      text: 'یادآور دارو', createdAt: now,
+      reminderAt: DateTime.utc(2026, 12, 14, 16),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی آزمایشی', medicationInterval: const Duration(hours: 8),
+      scheduledAt: DateTime.utc(2026, 12, 14, 16),
+      actualTakenAt: DateTime.utc(2026, 12, 14, 8, 5),
+    );
+    final event = TimelineItem(
+      id: 'd054-event', parentId: root.id, type: TimelineItemType.activity,
+      text: 'مصرف دارو', createdAt: now, occurredAt: now,
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      medicationName: 'داروی آزمایشی', medicationAmount: 1,
+      medicationUnit: 'قرص', scheduledAt: DateTime.utc(2026, 12, 14, 8),
+      actualTakenAt: DateTime.utc(2026, 12, 14, 8, 5),
+      medicationScheduleSourceId: active.id,
+    );
+    await repository.upsert(root);
+    await repository.upsert(active);
+    await repository.upsert(event);
+
+    final editedAt = DateTime.utc(2026, 12, 14, 8, 30);
+    final updated = await RecordMedicationConsumption(repository)
+        .updateConsumptionRecord(
+      event: event,
+      scheduledAt: DateTime.utc(2026, 12, 14, 8, 15),
+      actualTakenAt: editedAt,
+      medicationAmount: 2,
+      medicationUnit: 'قرص',
+    );
+
+    expect(updated.id, event.id);
+    expect(updated.parentId, root.id);
+    expect(updated.medicationScheduleSourceId, active.id);
+    expect(updated.scheduledAt, DateTime.utc(2026, 12, 14, 8, 15));
+    expect(updated.actualTakenAt, editedAt);
+    expect(updated.medicationAmount, 2);
+    expect(updated.medicationUnit, 'قرص');
+    final reopened = JsonFileTimelineRepository(storageFile);
+    final storedEvents = (await reopened.listNewestFirst())
+        .where((item) => item.isMedicationConsumptionEvent).toList();
+    expect(storedEvents, hasLength(1));
+    expect(storedEvents.single.id, event.id);
+    final storedActive = await reopened.findById(active.id);
+    expect(storedActive!.actualTakenAt, editedAt);
+    expect(storedActive.scheduledAt, DateTime.utc(2026, 12, 14, 16, 30));
+    expect(storedActive.reminderAt, DateTime.utc(2026, 12, 14, 16, 30));
+    final storedRoot = await reopened.findById(root.id);
+    expect(storedRoot!.reminderAt, storedActive.reminderAt);
   });
 
   test('first-dose insert is atomic and idempotent under concurrent confirmation', () async {
