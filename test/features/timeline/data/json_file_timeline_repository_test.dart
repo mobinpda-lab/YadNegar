@@ -1478,7 +1478,7 @@ void main() {
     for (final mode in modes) {
       for (final position in positions) {
         for (final notificationsEnabled in <bool>[true, false]) {
-          final caseId = '$mode.name-$position-${notificationsEnabled ? 'enabled' : 'disabled'}';
+          final caseId = '${mode.name}-$position-${notificationsEnabled ? 'enabled' : 'disabled'}';
           final caseDirectory = Directory('${tempDirectory.path}/$caseId');
           await caseDirectory.create(recursive: true);
           final caseRepository = JsonFileTimelineRepository(
