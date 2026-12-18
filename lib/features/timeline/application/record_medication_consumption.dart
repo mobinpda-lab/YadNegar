@@ -79,6 +79,14 @@ class RecordMedicationConsumption {
     if (unit != null && unit.isEmpty) {
       throw ArgumentError.value(medicationUnit, 'medicationUnit', 'Must not be empty.');
     }
+    // Keep amount and unit as one semantic value. The editor validates this
+    // pair too, but enforce it at the application boundary so every caller
+    // (including future non-UI callers) preserves the same invariant.
+    if ((medicationAmount == null) != (unit == null)) {
+      throw ArgumentError(
+        'Medication amount and unit must either both be provided or both be null.',
+      );
+    }
     final repository = this.repository;
     if (repository is! AtomicMedicationConsumptionEditRepository) {
       throw StateError('The Timeline repository does not support atomic medication event editing.');

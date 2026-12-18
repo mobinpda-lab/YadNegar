@@ -109,6 +109,47 @@ class _MemoryTimelineRepository
 }
 
 void main() {
+  test('D-054 rejects amount without unit and unit without amount before persistence', () async {
+    final repository = _MemoryTimelineRepository();
+    final actualAt = DateTime(2026, 12, 14, 8);
+    final event = TimelineItem(
+      id: 'd054-amount-unit-pair',
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: actualAt,
+      occurredAt: actualAt,
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      actualTakenAt: actualAt,
+      medicationScheduleSourceId: 'active-reminder',
+      parentId: 'subject',
+    );
+    final recorder = RecordMedicationConsumption(repository);
+
+    await expectLater(
+      recorder.updateConsumptionRecord(
+        event: event,
+        scheduledAt: null,
+        actualTakenAt: actualAt,
+        medicationAmount: 2,
+        medicationUnit: null,
+      ),
+      throwsArgumentError,
+    );
+    await expectLater(
+      recorder.updateConsumptionRecord(
+        event: event,
+        scheduledAt: null,
+        actualTakenAt: actualAt,
+        medicationAmount: null,
+        medicationUnit: 'قرص',
+      ),
+      throwsArgumentError,
+    );
+
+    expect(repository.events, isEmpty);
+    expect(repository.item, isNull);
+  });
+
   test('editing one consumption updates the same event and recalculates the active schedule', () async {
     final repository = _MemoryTimelineRepository();
     final planned = DateTime(2026, 12, 14, 8);
