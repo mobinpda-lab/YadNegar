@@ -497,8 +497,7 @@ void main() {
     expect(await reopened.findById(draft.id), isNull);
     expect(
       (await reopened.listNewestFirst()).where((item) => item.parentId == root.id),
-      isEmpty,
-    );
+      isEmpty,    );
   });
 
   test('migrates every supported schema version through canonical v17 and survives reopen', () async {
@@ -997,8 +996,7 @@ void main() {
       TimelineItem(
         id: 'subject-1',
         type: TimelineItemType.note,
-        text: 'موضوع والد',
-        createdAt: DateTime.utc(2026, 8, 26, 10),
+        text: 'موضوع والد',        createdAt: DateTime.utc(2026, 8, 26, 10),
       ),
     );
     await repository.upsert(
@@ -1480,7 +1478,7 @@ void main() {
     for (final mode in modes) {
       for (final position in positions) {
         for (final notificationsEnabled in <bool>[true, false]) {
-          final caseId = '\${mode.name}-\${position}-\${notificationsEnabled ? 'enabled' : 'disabled'}';
+          final caseId = '${mode.name}-${position}-${notificationsEnabled ? 'enabled' : 'disabled'}';
           final caseDirectory = Directory('\${tempDirectory.path}/$caseId');
           await caseDirectory.create(recursive: true);
           final caseRepository = JsonFileTimelineRepository(
@@ -1497,8 +1495,7 @@ void main() {
             subjectType: TrackedSubjectType.medicationReminder,
             text: 'داروی ماتریس آزمون',
             createdAt: firstAt,
-            reminderAt: notificationsEnabled ? initialDue : null,
-            reminderKind: TimelineReminderKind.medicationConsumption,
+            reminderAt: notificationsEnabled ? initialDue : null,            reminderKind: TimelineReminderKind.medicationConsumption,
           );
           final active = TimelineItem(
             id: '$caseId-active',
