@@ -1377,6 +1377,11 @@ void main() {
   testWidgets(
     'a notification cancellation failure after atomic edit keeps the saved edit successful',
     (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       final now = DateTime(2026, 12, 18, 8);
       final nextDue = now.add(const Duration(hours: 8));
       final subject = TimelineItem(
@@ -1447,9 +1452,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(
-        find.byKey(const Key('medication-consumption-edit-d054-post-save-event')),
+      final editButton = find.byKey(
+        const Key('medication-consumption-edit-d054-post-save-event'),
       );
+      await tester.ensureVisible(editButton);
+      await tester.tap(editButton);
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const Key('medication-consumption-edit-amount')),
