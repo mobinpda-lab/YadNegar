@@ -196,6 +196,7 @@ class _FakeReminderScheduler implements TimelineReminderScheduler {
   TimelineItem? scheduledItem;
   String? cancelledId;
   bool failScheduling = false;
+  bool failCancellation = false;
   TimelineReminderScheduleResult scheduleResult =
       TimelineReminderScheduleResult.scheduled;
   int scheduleCalls = 0;
@@ -211,6 +212,7 @@ class _FakeReminderScheduler implements TimelineReminderScheduler {
   @override
   Future<void> cancel(String timelineItemId) async {
     cancelledId = timelineItemId;
+    if (failCancellation) throw StateError('notification cancellation failed');
   }
 
   @override
@@ -1371,6 +1373,114 @@ void main() {
     expect(scheduler.scheduleCalls, 1);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'a notification cancellation failure after atomic edit keeps the saved edit successful',
+    (tester) async {
+      final now = DateTime(2026, 12, 18, 8);
+      final nextDue = now.add(const Duration(hours: 8));
+      final subject = TimelineItem(
+        id: 'd054-post-save-root',
+        type: TimelineItemType.activity,
+        text: 'داروی آزمایشی',
+        createdAt: now,
+        subjectType: TrackedSubjectType.medicationReminder,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        reminderAt: nextDue,
+        medicationName: 'داروی آزمایشی',
+        medicationInterval: const Duration(hours: 8),
+        medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+      );
+      final active = TimelineItem(
+        id: 'd054-post-save-active',
+        parentId: subject.id,
+        type: TimelineItemType.activity,
+        text: 'یادآور دارو',
+        createdAt: now,
+        reminderAt: nextDue,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'داروی آزمایشی',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        medicationInterval: const Duration(hours: 8),
+        medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+        scheduledAt: nextDue,
+        actualTakenAt: now,
+      );
+      final event = TimelineItem(
+        id: 'd054-post-save-event',
+        parentId: subject.id,
+        type: TimelineItemType.activity,
+        text: 'مصرف دارو',
+        createdAt: now,
+        occurredAt: now,
+        reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+        medicationName: 'داروی آزمایشی',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        scheduledAt: now,
+        actualTakenAt: now,
+        medicationScheduleSourceId: active.id,
+      );
+      final repository = _MemoryTimelineRepository([subject, active, event]);
+      final scheduler = _FakeReminderScheduler()..failCancellation = true;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: TrackedSubjectDetail(
+              subject: subject,
+              loadFollowUps: LoadTimelineFollowUps(repository: repository),
+              addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'unused-post-save-edit',
+              ),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              reminderScheduler: scheduler,
+              recordMedicationConsumption: RecordMedicationConsumption(repository),
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.byKey(const Key('medication-consumption-edit-d054-post-save-event')),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('medication-consumption-edit-amount')),
+        '2',
+      );
+      await tester.tap(find.byKey(const Key('medication-consumption-edit-save')));
+      await tester.pumpAndSettle();
+
+      final savedEvent = await repository.findById(event.id);
+      final savedActive = await repository.findById(active.id);
+      expect(savedEvent, isNotNull);
+      expect(savedEvent!.id, event.id);
+      expect(savedEvent.medicationAmount, 2);
+      expect(savedActive!.actualTakenAt, now);
+      expect(savedActive.scheduledAt, nextDue);
+      expect(scheduler.cancelledId, subject.id);
+      expect(scheduler.scheduleCalls, 1);
+      expect(scheduler.scheduledItem?.id, active.id);
+      expect(
+        find.text(
+          'سابقه ویرایش شد؛ اطلاعات ذخیره شدند، اما همگام‌سازی اعلان نیاز به بررسی دارد.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text('ویرایش سابقه مصرف انجام نشد؛ اطلاعات قبلی حفظ شدند.'),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('subject Edit synchronizes medication details and preserves dose history', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
