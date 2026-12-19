@@ -173,14 +173,14 @@ abstract final class YadNegarTheme {
         displayColor: scheme.onSurface,
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: scheme.surface,
-        foregroundColor: scheme.onSurface,
+        backgroundColor: isLight ? _seed : scheme.surface,
+        foregroundColor: isLight ? white : scheme.onSurface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
           fontFamily: AppFonts.vazirmatnFamily,
-          color: scheme.onSurface,
+          color: isLight ? white : scheme.onSurface,
           fontSize: 18,
           fontWeight: FontWeight.w700,
         ),
