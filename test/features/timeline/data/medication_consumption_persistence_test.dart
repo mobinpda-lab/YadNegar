@@ -485,4 +485,72 @@ void main() {
     expect((await repository.findById(active.id))?.actualTakenAt, takenAt);
   });
 
+
+  test('deleting the first fixed-from-first dose moves the anchor to the earliest remaining event', () async {
+    final firstTaken = DateTime(2026, 12, 20, 8, 10);
+    final remainingTaken = DateTime(2026, 12, 20, 16, 20);
+    final nextDue = remainingTaken.add(const Duration(hours: 8));
+    final repository = JsonFileTimelineRepository(file);
+    await repository.upsert(TimelineItem(
+      id: 'delete-fixed-subject',
+      type: TimelineItemType.activity,
+      text: 'داروی زمان ثابت',
+      createdAt: DateTime(2026, 12, 1),
+      subjectType: TrackedSubjectType.medicationReminder,
+    ));
+    final active = TimelineItem(
+      id: 'delete-fixed-active',
+      parentId: 'delete-fixed-subject',
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      createdAt: firstTaken,
+      reminderAt: nextDue,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+      medicationScheduleAnchorAt: firstTaken,
+      medicationNotificationsEnabled: true,
+      scheduledAt: nextDue,
+      actualTakenAt: remainingTaken,
+    );
+    final firstEvent = TimelineItem(
+      id: 'delete-fixed-first',
+      parentId: 'delete-fixed-subject',
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: firstTaken,
+      occurredAt: firstTaken,
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      actualTakenAt: firstTaken,
+      medicationScheduleSourceId: active.id,
+    );
+    final remainingEvent = TimelineItem(
+      id: 'delete-fixed-remaining',
+      parentId: 'delete-fixed-subject',
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: remainingTaken,
+      occurredAt: remainingTaken,
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      actualTakenAt: remainingTaken,
+      medicationScheduleSourceId: active.id,
+    );
+    await repository.upsert(active);
+    await repository.upsert(firstEvent);
+    await repository.upsert(remainingEvent);
+
+    final updated = await RecordMedicationConsumption(repository)
+        .deleteConsumptionRecord(event: firstEvent, now: DateTime(2026, 12, 20, 17));
+
+    expect(await repository.findById(firstEvent.id), isNull);
+    expect(await repository.findById(remainingEvent.id), isNotNull);
+    expect(updated.medicationScheduleAnchorAt, remainingTaken);
+    expect(updated.actualTakenAt, remainingTaken);
+    expect(updated.scheduledAt, nextDue);
+    final root = await repository.findById('delete-fixed-subject');
+    expect(root?.medicationScheduleAnchorAt, remainingTaken);
+    expect(root?.actualTakenAt, remainingTaken);
+  });
+
 }
