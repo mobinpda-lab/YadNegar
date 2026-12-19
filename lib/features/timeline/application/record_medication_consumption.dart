@@ -132,10 +132,15 @@ class RecordMedicationConsumption {
       updateActiveReminder: (current, events) {
         if (events.isEmpty) throw StateError('A medication schedule must retain at least one consumption event.');
         final takenTimes = events
-            .map((item) => item.actualTakenAt ?? item.occurredAt ?? item.createdAt)
+            .where((item) => item.isMedicationConsumptionEvent)
+            .map((item) => item.actualTakenAt ?? item.occurredAt)
+            .whereType<DateTime>()
             .toList()
           ..sort((left, right) => left.compareTo(right));
-        final earliestTakenAt = takenTimes.first;
+        if (takenTimes.isEmpty) {
+          throw StateError('Medication consumption events have no actual consumption timestamp.');
+        }
+        final earliestTakenAt = firstMedicationConsumptionAt(events)!;
         final latestTakenAt = takenTimes.last;
         final mode = current.effectiveMedicationScheduleMode;
         final anchor = mode == MedicationScheduleMode.fixedFromFirstConsumption
