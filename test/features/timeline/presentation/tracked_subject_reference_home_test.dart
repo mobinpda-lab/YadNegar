@@ -252,6 +252,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('مدیریت پروژه‌ها'), findsNothing);
     expect(find.text('ابزارهای بیشتر'), findsOneWidget);
+    await tester.ensureVisible(find.text('ابزارهای بیشتر'));
     await tester.tap(find.text('ابزارهای بیشتر'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('home-legacy-tools-destination')), findsOneWidget);
@@ -553,6 +554,9 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-note-root')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-follow-root')), findsOneWidget);
 
+    expect(find.byKey(const Key('tracked-subject-type-filter')), findsNothing);
+    await tester.tap(find.byKey(const Key('tracked-subject-menu')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tracked-subject-type-filter')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('یادداشت').last);
