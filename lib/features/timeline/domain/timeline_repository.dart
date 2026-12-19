@@ -52,6 +52,24 @@ abstract interface class AtomicMedicationConsumptionEditRepository
   });
 }
 
+/// Atomic deletion of one independent medication event plus recalculation of
+/// the active reminder and root subject mirror. Implementations must commit
+/// all three changes in one storage transaction or leave the prior snapshot.
+abstract interface class AtomicMedicationConsumptionDeleteRepository
+    implements AtomicMedicationConsumptionRepository {
+  Future<TimelineItem> deleteMedicationConsumptionRecord({
+    required String eventId,
+    required TimelineItem Function(
+      TimelineItem current,
+      List<TimelineItem> remainingEvents,
+    ) updateActiveReminder,
+    required TimelineItem Function(
+      TimelineItem current,
+      TimelineItem activeReminder,
+    ) updateSubject,
+  });
+}
+
 /// Optional repository capability for creating the initial reminder and its
 /// first independent consumption event in one storage transaction.
 abstract interface class AtomicFirstMedicationConsumptionRepository

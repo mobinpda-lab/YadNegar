@@ -122,6 +122,7 @@ class TimelineItem {
     this.medicationScheduleMode,
     this.medicationScheduleAnchorAt,
     this.medicationScheduleSourceId,
+    this.medicationNotificationsEnabled,
     this.medicationDailyTimesMinutes = const <int>[],
     this.scheduledAt,
     this.actualTakenAt,
@@ -158,6 +159,12 @@ class TimelineItem {
   final DateTime? medicationScheduleAnchorAt;
   /// Active medication reminder item that scheduled this independent dose event.
   final String? medicationScheduleSourceId;
+  /// User preference for medication notifications, independent of whether a
+  /// next dose can currently be calculated. Null decodes legacy snapshots and
+  /// falls back to the historical reminderAt signal.
+  final bool? medicationNotificationsEnabled;
+  bool get isMedicationNotificationEnabled =>
+      medicationNotificationsEnabled ?? reminderAt != null;
   /// Daily wall-clock times represented as minutes after midnight (0..1439).
   final List<int> medicationDailyTimesMinutes;
   final DateTime? scheduledAt;
