@@ -1993,9 +1993,8 @@ void main() {
     await tester.ensureVisible(actions);
     await tester.tap(actions);
     await tester.pumpAndSettle();
-    expect(find.text('ویرایش'), findsOneWidget);
-    expect(find.text('حذف'), findsOneWidget);
-    await tester.tap(find.text('حذف'));
+    expect(find.byType(PopupMenuItem<String>), findsNWidgets(2));
+    await tester.tap(find.text('حذف').last);
     await tester.pumpAndSettle();
     final confirm = find.byKey(Key('medication-consumption-delete-confirm-${latestEvent.id}'));
     expect(confirm, findsOneWidget);

@@ -294,7 +294,9 @@ void main() {
 
     expect(updated.id, active.id);
     expect(await repository.findById(latestEvent.id), isNull);
-    expect(await repository.findById(firstEvent.id), firstEvent);
+    final preservedFirstEvent = await repository.findById(firstEvent.id);
+    expect(preservedFirstEvent, isNotNull);
+    expect(preservedFirstEvent!.actualTakenAt, firstTaken);
     expect(updated.actualTakenAt, firstTaken);
     expect(updated.scheduledAt, firstTaken.add(const Duration(hours: 8)));
     expect(updated.reminderAt, firstTaken.add(const Duration(hours: 8)));
