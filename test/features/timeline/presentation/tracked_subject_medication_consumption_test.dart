@@ -1525,6 +1525,9 @@ void main() {
       medicationUnit: 'قرص',
       medicationInterval: const Duration(hours: 8),
       medicationScheduleMode: MedicationScheduleMode.fixedInterval,
+      // Deliberately stale registration-time anchor: editing to fixed-from-first
+      // must replace it with the first actual "مصرف کردم" event timestamp.
+      medicationScheduleAnchorAt: DateTime(2026, 12, 10, 8),
       scheduledAt: plannedAt,
       actualTakenAt: takenAt,
       medicationConsumptionHistory: [
