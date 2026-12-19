@@ -1594,16 +1594,6 @@ class _TrackedSubjectCreateDialogState
     _syncingNames = false;
   }
 
-  String _typeLabel(TrackedSubjectType type) => switch (type) {
-    TrackedSubjectType.followUp => 'پیگیری',
-    TrackedSubjectType.medicationReminder => 'یادآور دارو',
-    TrackedSubjectType.note => 'یادداشت',
-    TrackedSubjectType.reminder => 'یادآور',
-    TrackedSubjectType.contact => 'تماس',
-    TrackedSubjectType.eventMeeting => 'رویداد/جلسه',
-    TrackedSubjectType.idea => 'ایده',
-  };
-
   void _selectType(TrackedSubjectType? value) {
     if (value == null) return;
     setState(() {
