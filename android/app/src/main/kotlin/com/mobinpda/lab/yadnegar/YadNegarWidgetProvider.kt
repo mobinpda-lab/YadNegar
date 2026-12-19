@@ -188,21 +188,21 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
 
         private fun parseIsoDate(raw: String): Date? {
             if (raw.isBlank()) return null
-            val normalized = raw.replace(Regex("([+-]\\d{2}):(\\d{2})$"), "$1$2")
+            val withMillisPrecision = raw.replace(Regex("\\.(\\d{1,6})")) { match ->
+                "." + match.groupValues[1].padEnd(3, '0').take(3)
+            }
+            val normalized = withMillisPrecision.replace(Regex("([+-]\\d{2}):(\\d{2})$"), "$1$2")
             val hasExplicitZone = normalized.endsWith("Z") ||
                 Regex("[+-]\\d{4}$").containsMatchIn(normalized)
             val patterns = if (hasExplicitZone) {
                 listOf(
-                    "yyyy-MM-dd'T'HH:mm:ss.SSSSSS'Z'",
                     "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
                     "yyyy-MM-dd'T'HH:mm:ss'Z'",
-                    "yyyy-MM-dd'T'HH:mm:ss.SSSSSSZ",
                     "yyyy-MM-dd'T'HH:mm:ss.SSSZ",
                     "yyyy-MM-dd'T'HH:mm:ssZ",
                 )
             } else {
                 listOf(
-                    "yyyy-MM-dd'T'HH:mm:ss.SSSSSS",
                     "yyyy-MM-dd'T'HH:mm:ss.SSS",
                     "yyyy-MM-dd'T'HH:mm:ss",
                 )
