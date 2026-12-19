@@ -537,7 +537,7 @@ void main() {
         item['medicationScheduleMode'] = null;
         item['medicationDailyTimesMinutes'] = <int>[];
       }
-      if (version >= 16) item['priority'] = 'retired-unknown-value';
+      if (version >= 16) item['priority'] = 'p3';
 
       final snapshot = <String, Object?>{
         'schemaVersion': version,
@@ -554,7 +554,7 @@ void main() {
       expect(migrated!.text, 'یادداشت نسخه $version');
       expect(migrated.medicationConsumptionHistory, isEmpty);
       expect(migrated.rootSubjectType, TrackedSubjectType.note);
-      expect(migrated.rootSubjectPriority, isNull);
+      expect(migrated.rootSubjectPriority, TrackedSubjectPriority.p3);
 
       // The next successful write upgrades the snapshot to the current schema.
       await legacyRepository.upsert(migrated);
@@ -570,7 +570,7 @@ void main() {
       expect(reloaded, isNotNull, reason: 'upgraded schema v$version must survive reopen');
       expect(reloaded!.text, 'یادداشت نسخه $version');
       expect(reloaded.rootSubjectType, TrackedSubjectType.note);
-      expect(reloaded.rootSubjectPriority, isNull);
+      expect(reloaded.rootSubjectPriority, TrackedSubjectPriority.p3);
       expect(reloaded.medicationConsumptionHistory, isEmpty);
     }
   });
@@ -592,29 +592,47 @@ void main() {
     expect(stored.rootSubjectType, TrackedSubjectType.note);
   });
 
-  test('ignores legacy priority metadata and omits it from new backups', () async {
+  test('round-trips root priority through storage and backup while children own no priority', () async {
     final root = TimelineItem(
-      id: 'legacy-priority-root',
+      id: 'priority-root',
       type: TimelineItemType.activity,
-      text: 'موضوع قدیمی',
+      text: 'موضوع با اولویت فوری',
       createdAt: DateTime.utc(2026, 12, 16, 8),
       priority: TrackedSubjectPriority.p1,
     );
     await repository.upsert(root);
-    final reopened = JsonFileTimelineRepository(storageFile);
-    expect((await reopened.findById(root.id))!.rootSubjectPriority, isNull);
-    final bytes = await reopened.readValidatedSnapshotBytes();
-    final payload = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
-    final rootJson = (payload['items'] as List<dynamic>)
-        .cast<Map<String, dynamic>>()
-        .singleWhere((item) => item['id'] == root.id);
-    expect(rootJson.containsKey('priority'), isFalse);
-    rootJson['priority'] = 'unknown-retired-value';
-    final restored = JsonFileTimelineRepository(
-      File('${tempDirectory.path}/legacy-priority-restored.json'),
+    final child = TimelineItem(
+      id: 'priority-child',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری بدون اولویت مستقل',
+      createdAt: DateTime.utc(2026, 12, 16, 9),
     );
-    await restored.restoreValidatedSnapshotBytes(utf8.encode(jsonEncode(payload)));
-    expect((await restored.findById(root.id))!.rootSubjectPriority, isNull);
+    await repository.upsert(child);
+
+    final reopened = JsonFileTimelineRepository(storageFile);
+    expect((await reopened.findById(root.id))!.rootSubjectPriority, TrackedSubjectPriority.p1);
+    expect((await reopened.findById(child.id))!.rootSubjectPriority, isNull);
+
+    final bytes = await reopened.readValidatedSnapshotBytes();
+    final restored = JsonFileTimelineRepository(
+      File('${tempDirectory.path}/priority-restored.json'),
+    );
+    await restored.restoreValidatedSnapshotBytes(bytes);
+    expect((await restored.findById(root.id))!.rootSubjectPriority, TrackedSubjectPriority.p1);
+    expect((await restored.findById(child.id))!.rootSubjectPriority, isNull);
+
+    final payload = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
+    final childJson = (payload['items'] as List<dynamic>)
+        .cast<Map<String, dynamic>>()
+        .singleWhere((item) => item['id'] == child.id);
+    childJson['priority'] = 'p2';
+    await expectLater(
+      JsonFileTimelineRepository(
+        File('${tempDirectory.path}/invalid-priority.json'),
+      ).restoreValidatedSnapshotBytes(utf8.encode(jsonEncode(payload))),
+      throwsA(isA<FormatException>()),
+    );
   });
 
   test('round-trips daily medication schedule through JSON storage and backup restore', () async {

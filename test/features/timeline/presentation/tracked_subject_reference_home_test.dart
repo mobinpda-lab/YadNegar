@@ -198,7 +198,6 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-bismillah')), findsOneWidget);
     expect(find.text('ثبت اتفاق‌ها و پیگیری موضوعات'), findsNothing);
     expect(find.byKey(const Key('tracked-subject-search')), findsOneWidget);
-    final searchField = tester.getRect(find.byKey(const Key('tracked-subject-search')));
     expect(find.byKey(const Key('tracked-subject-priority-filter')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-stats')), findsNothing);
     expect(find.text('موضوعات'), findsWidgets);
