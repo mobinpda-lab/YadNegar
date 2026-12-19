@@ -23,6 +23,7 @@ import 'package:yadnegar/features/timeline/presentation/tracked_subject_edit_scr
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_pdf_actions.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_pdf_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers.dart';
+import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
 
 typedef TrackedSubjectDetailClock = DateTime Function();
 
@@ -1194,6 +1195,40 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: YadNegarSubjectTypeColors.forType(rootType).background,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: YadNegarSubjectTypeColors.forType(rootType).border,
+                          ),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                trackedSubjectTypeIcon(rootType),
+                                size: 16,
+                                color: YadNegarSubjectTypeColors.forType(rootType).foreground,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                _subjectTypeLabel(rootType),
+                                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                                  color: YadNegarSubjectTypeColors.forType(rootType).foreground,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                     Text('شرح کار', style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 4),
                     Text(
