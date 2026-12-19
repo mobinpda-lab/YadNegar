@@ -148,27 +148,54 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
         }
 
         private fun matchesTaxonomy(item: JSONObject, projectId: String, categoryId: String, tagId: String): Boolean {
-            if (projectId.isNotEmpty() && item.optString("projectId") != projectId) return false
-            if (categoryId.isNotEmpty() && item.optString("categoryId") != categoryId) return false
-            if (tagId.isNotEmpty()) {
-                val tags = item.optJSONArray("tagIds") ?: return false
-                var found = false
-                for (index in 0 until tags.length()) {
-                    if (tags.optString(index) == tagId) {
-                        found = true
-                        break
-                    }
+            val tags = item.optJSONArray("tagIds")
+            val tagIds = buildList {
+                if (tags != null) {
+                    for (index in 0 until tags.length()) add(tags.optString(index))
                 }
-                if (!found) return false
             }
+            return matchesTaxonomy(
+                item.optString("projectId"),
+                item.optString("categoryId"),
+                tagIds,
+                projectId,
+                categoryId,
+                tagId,
+            )
+        }
+
+        /** Pure taxonomy rule so project/category/tag combinations are testable. */
+        internal fun matchesTaxonomy(
+            itemProjectId: String,
+            itemCategoryId: String,
+            itemTagIds: Collection<String>,
+            projectId: String,
+            categoryId: String,
+            tagId: String,
+        ): Boolean {
+            if (projectId.isNotEmpty() && itemProjectId != projectId) return false
+            if (categoryId.isNotEmpty() && itemCategoryId != categoryId) return false
+            if (tagId.isNotEmpty() && tagId !in itemTagIds) return false
             return true
         }
 
-        private fun matchesTime(item: JSONObject, mode: String?): Boolean {
+        private fun matchesTime(item: JSONObject, mode: String?): Boolean =
+            matchesTime(canonicalHomeDate(item), mode)
+
+        /**
+         * Shared, deterministic date-filter rule used by the widget and its
+         * local unit tests. Week boundaries follow the Persian calendar's
+         * Saturday-to-Friday week and all comparisons use the device timezone.
+         */
+        internal fun matchesTime(
+            rawDate: String,
+            mode: String?,
+            now: Calendar = Calendar.getInstance(),
+        ): Boolean {
             if (mode == "all") return true
-            val instant = parseIsoDate(canonicalHomeDate(item)) ?: return false
-            val target = Calendar.getInstance().apply { time = instant }
-            val today = Calendar.getInstance()
+            val instant = parseIsoDate(rawDate) ?: return false
+            val target = Calendar.getInstance(now.timeZone).apply { time = instant }
+            val today = now.clone() as Calendar
             if (mode == "today") {
                 return target.get(Calendar.ERA) == today.get(Calendar.ERA) &&
                     target.get(Calendar.YEAR) == today.get(Calendar.YEAR) &&
