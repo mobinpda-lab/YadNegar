@@ -1157,7 +1157,10 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   }
 
   Widget _buildSubjectCard(TimelineItem subject) {
+    final subjectType = subject.rootSubjectType ?? TrackedSubjectType.followUp;
+    final typeColors = YadNegarSubjectTypeColors.forType(subjectType);
     return YadNegarOutlinedItemCard(
+      accentColor: typeColors.border,
       child: Dismissible(
         key: Key('tracked-subject-swipe-${subject.id}'),
         direction: DismissDirection.horizontal,
@@ -1729,7 +1732,7 @@ class _TrackedSubjectCreateDialogState
                   .map(
                     (type) => DropdownMenuItem<TrackedSubjectType>(
                       value: type,
-                      child: Text(_typeLabel(type)),
+                      child: TrackedSubjectTypeOption(type: type),
                     ),
                   )
                   .toList(),
