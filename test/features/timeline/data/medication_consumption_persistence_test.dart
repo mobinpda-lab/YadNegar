@@ -385,9 +385,14 @@ void main() {
         await backupRestore.findById('delete-last-subject');
     expect(backupRestoredReminder?.isMedicationNotificationEnabled, isTrue);
     expect(backupRestoredReminder?.actualTakenAt, isNull);
+    expect(backupRestoredReminder?.medicationScheduleAnchorAt, isNull);
     expect(backupRestoredReminder?.scheduledAt, isNull);
+    expect(backupRestoredReminder?.reminderAt, isNull);
     expect(backupRestoredSubject?.isMedicationNotificationEnabled, isTrue);
     expect(backupRestoredSubject?.actualTakenAt, isNull);
+    expect(backupRestoredSubject?.medicationScheduleAnchorAt, isNull);
+    expect(backupRestoredSubject?.scheduledAt, isNull);
+    expect(backupRestoredSubject?.reminderAt, isNull);
   });
 
   test('deleting the last daily-times dose advances to the next explicit clock time', () async {
