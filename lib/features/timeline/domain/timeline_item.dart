@@ -311,8 +311,8 @@ class TimelineItem {
   }
 }
 
-/// Canonical Home date: medication uses its existing next-dose calculation;
-/// ordinary subjects use the earlier of their subject date and reminder date.
+/// Canonical Home date: the earliest applicable planned medication dose,
+/// reminder, or subject date. Every subject shares one chronological ordering.
 /// Earliest actual dose time from the independent "مصرف کردم" Timeline events.
 /// Registration/creation timestamps are deliberately never treated as consumption.
 DateTime? firstMedicationConsumptionAt(Iterable<TimelineItem> events) {
