@@ -33,6 +33,25 @@ abstract interface class AtomicMedicationConsumptionRepository
   });
 }
 
+/// Atomic edit of one medication consumption event and all derived active
+/// reminder/subject state. Implementations must commit every changed item in
+/// one storage transaction or leave the previous snapshot untouched.
+abstract interface class AtomicMedicationConsumptionEditRepository
+    implements AtomicMedicationConsumptionRepository {
+  Future<TimelineItem> updateMedicationConsumptionRecord({
+    required String eventId,
+    required TimelineItem Function(TimelineItem current) updateEvent,
+    required TimelineItem Function(
+      TimelineItem current,
+      List<TimelineItem> updatedEvents,
+    ) updateActiveReminder,
+    required TimelineItem Function(
+      TimelineItem current,
+      TimelineItem activeReminder,
+    ) updateSubject,
+  });
+}
+
 /// Optional repository capability for creating the initial reminder and its
 /// first independent consumption event in one storage transaction.
 abstract interface class AtomicFirstMedicationConsumptionRepository

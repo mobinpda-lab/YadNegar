@@ -59,21 +59,125 @@ class RecordMedicationConsumption {
     );
   }
 
-  /// Edits one independent event only. The active schedule and sibling events
-  /// are untouched; its stable Timeline ID and planned timestamp are retained.
+  /// Edits one stable consumption event and recalculates the active schedule
+  /// from the canonical sibling events in one repository transaction.
   Future<TimelineItem> updateConsumptionRecord({
     required TimelineItem event,
+    required DateTime? scheduledAt,
     required DateTime actualTakenAt,
+    required double? medicationAmount,
+    required String? medicationUnit,
   }) async {
     if (!event.isMedicationConsumptionEvent) {
       throw ArgumentError.value(event.id, 'event', 'Not a medication consumption event.');
     }
-    final updated = await repository.updateById(event.id, (current) {
-      if (!current.isMedicationConsumptionEvent ||
-          current.medicationScheduleSourceId != event.medicationScheduleSourceId) {
-        throw StateError('Medication consumption event identity changed.');
-      }
-      return TimelineItem(
+    if (medicationAmount != null &&
+        (!medicationAmount.isFinite || medicationAmount <= 0)) {
+      throw ArgumentError.value(medicationAmount, 'medicationAmount', 'Must be a positive finite amount.');
+    }
+    final unit = medicationUnit?.trim();
+    if (unit != null && unit.isEmpty) {
+      throw ArgumentError.value(medicationUnit, 'medicationUnit', 'Must not be empty.');
+    }
+    // Keep amount and unit as one semantic value. The editor validates this
+    // pair too, but enforce it at the application boundary so every caller
+    // (including future non-UI callers) preserves the same invariant.
+    if ((medicationAmount == null) != (unit == null)) {
+      throw ArgumentError(
+        'Medication amount and unit must either both be provided or both be null.',
+      );
+    }
+    final repository = this.repository;
+    if (repository is! AtomicMedicationConsumptionEditRepository) {
+      throw StateError('The Timeline repository does not support atomic medication event editing.');
+    }
+    return repository.updateMedicationConsumptionRecord(
+      eventId: event.id,
+      updateEvent: (current) {
+        if (!current.isMedicationConsumptionEvent ||
+            current.parentId != event.parentId ||
+            current.medicationScheduleSourceId != event.medicationScheduleSourceId) {
+          throw StateError('Medication consumption event identity changed.');
+        }
+        return TimelineItem(
+          id: current.id,
+          type: current.type,
+          text: current.text,
+          createdAt: current.createdAt,
+          description: current.description,
+          subjectType: current.subjectType,
+          priority: current.priority,
+          projectId: current.projectId,
+          categoryId: current.categoryId,
+          tagIds: current.tagIds,
+          nextActionAt: current.nextActionAt,
+          parentId: current.parentId,
+          occurredAt: actualTakenAt,
+          reminderAt: null,
+          reminderRecurrence: current.reminderRecurrence,
+          reminderKind: current.reminderKind,
+          followUpStatus: current.followUpStatus,
+          medicationName: current.medicationName,
+          medicationAmount: medicationAmount,
+          medicationUnit: unit,
+          medicationInterval: current.medicationInterval,
+          medicationScheduleMode: current.medicationScheduleMode,
+          medicationScheduleAnchorAt: current.medicationScheduleAnchorAt,
+          medicationScheduleSourceId: current.medicationScheduleSourceId,
+          medicationDailyTimesMinutes: current.medicationDailyTimesMinutes,
+          scheduledAt: scheduledAt,
+          actualTakenAt: actualTakenAt,
+        );
+      },
+      updateActiveReminder: (current, events) {
+        if (events.isEmpty) throw StateError('A medication schedule must retain at least one consumption event.');
+        final takenTimes = events
+            .map((item) => item.actualTakenAt ?? item.occurredAt ?? item.createdAt)
+            .toList()
+          ..sort((left, right) => left.compareTo(right));
+        final earliestTakenAt = takenTimes.first;
+        final latestTakenAt = takenTimes.last;
+        final mode = current.effectiveMedicationScheduleMode;
+        final anchor = mode == MedicationScheduleMode.fixedFromFirstConsumption
+            ? earliestTakenAt
+            : null;
+        final nextDueAt = current.medicationDueAfter(
+          latestTakenAt,
+          scheduleAnchorAt: anchor,
+        );
+        return TimelineItem(
+          id: current.id,
+          type: current.type,
+          text: current.text,
+          createdAt: current.createdAt,
+          description: current.description,
+          subjectType: current.subjectType,
+          priority: current.priority,
+          projectId: current.projectId,
+          categoryId: current.categoryId,
+          tagIds: current.tagIds,
+          nextActionAt: current.nextActionAt,
+          parentId: current.parentId,
+          occurredAt: current.occurredAt,
+          reminderAt: current.reminderAt == null
+              ? null
+              : nextDueAt ?? current.reminderAt,
+          reminderRecurrence: TimelineReminderRecurrence.none,
+          reminderKind: current.reminderKind,
+          followUpStatus: current.followUpStatus,
+          medicationName: current.medicationName,
+          medicationAmount: current.medicationAmount,
+          medicationUnit: current.medicationUnit,
+          medicationInterval: current.medicationInterval,
+          medicationScheduleMode: current.medicationScheduleMode,
+          medicationScheduleAnchorAt: anchor,
+          medicationScheduleSourceId: current.medicationScheduleSourceId,
+          medicationDailyTimesMinutes: current.medicationDailyTimesMinutes,
+          scheduledAt: nextDueAt ?? current.scheduledAt,
+          actualTakenAt: latestTakenAt,
+        );
+      },
+      updateSubject: (current, activeReminder) => TimelineItem(
         id: current.id,
         type: current.type,
         text: current.text,
@@ -86,8 +190,8 @@ class RecordMedicationConsumption {
         tagIds: current.tagIds,
         nextActionAt: current.nextActionAt,
         parentId: current.parentId,
-        occurredAt: actualTakenAt,
-        reminderAt: current.reminderAt,
+        occurredAt: current.occurredAt,
+        reminderAt: activeReminder.reminderAt,
         reminderRecurrence: current.reminderRecurrence,
         reminderKind: current.reminderKind,
         followUpStatus: current.followUpStatus,
@@ -100,13 +204,9 @@ class RecordMedicationConsumption {
         medicationScheduleSourceId: current.medicationScheduleSourceId,
         medicationDailyTimesMinutes: current.medicationDailyTimesMinutes,
         scheduledAt: current.scheduledAt,
-        actualTakenAt: actualTakenAt,
-      );
-    });
-    if (updated == null) {
-      throw StateError('Medication consumption event "${event.id}" was not found.');
-    }
-    return updated;
+        actualTakenAt: current.actualTakenAt,
+      ),
+    );
   }
 
   static TimelineItem _createConsumptionEvent(

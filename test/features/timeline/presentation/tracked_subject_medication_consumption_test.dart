@@ -13,7 +13,8 @@ import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.d
 import 'package:yadnegar/theme/app_theme.dart';
 
 class _MemoryTimelineRepository
-    implements TimelineRepository, AtomicFirstMedicationConsumptionRepository {
+    implements TimelineRepository, AtomicFirstMedicationConsumptionRepository,
+        AtomicMedicationConsumptionEditRepository {
   _MemoryTimelineRepository(this.items) {
     final original = List<TimelineItem>.of(items);
     items.clear();
@@ -152,6 +153,35 @@ class _MemoryTimelineRepository
   }
 
   @override
+  Future<TimelineItem> updateMedicationConsumptionRecord({
+    required String eventId,
+    required TimelineItem Function(TimelineItem current) updateEvent,
+    required TimelineItem Function(TimelineItem current, List<TimelineItem> updatedEvents) updateActiveReminder,
+    required TimelineItem Function(TimelineItem current, TimelineItem activeReminder) updateSubject,
+  }) async {
+    final eventIndex = items.indexWhere((item) => item.id == eventId);
+    if (eventIndex < 0) throw StateError('Missing medication consumption event.');
+    final currentEvent = items[eventIndex];
+    final sourceId = currentEvent.medicationScheduleSourceId;
+    final parentId = currentEvent.parentId;
+    if (sourceId == null || parentId == null) throw StateError('Invalid event relationship.');
+    final activeIndex = items.indexWhere((item) => item.id == sourceId);
+    final subjectIndex = items.indexWhere((item) => item.id == parentId);
+    if (activeIndex < 0 || subjectIndex < 0) throw StateError('Missing active reminder or subject.');
+    final updatedEvent = updateEvent(currentEvent);
+    final updatedEvents = items
+        .where((item) => item.isMedicationConsumptionEvent && item.medicationScheduleSourceId == sourceId)
+        .map((item) => item.id == eventId ? updatedEvent : item)
+        .toList(growable: false);
+    final updatedActive = updateActiveReminder(items[activeIndex], updatedEvents);
+    final updatedSubject = updateSubject(items[subjectIndex], updatedActive);
+    items[eventIndex] = updatedEvent;
+    items[activeIndex] = updatedActive;
+    items[subjectIndex] = updatedSubject;
+    return updatedEvent;
+  }
+
+  @override
   Future<void> upsert(TimelineItem item) async {
     final index = items.indexWhere((candidate) => candidate.id == item.id);
     if (index == -1) {
@@ -166,6 +196,7 @@ class _FakeReminderScheduler implements TimelineReminderScheduler {
   TimelineItem? scheduledItem;
   String? cancelledId;
   bool failScheduling = false;
+  bool failCancellation = false;
   TimelineReminderScheduleResult scheduleResult =
       TimelineReminderScheduleResult.scheduled;
   int scheduleCalls = 0;
@@ -181,6 +212,7 @@ class _FakeReminderScheduler implements TimelineReminderScheduler {
   @override
   Future<void> cancel(String timelineItemId) async {
     cancelledId = timelineItemId;
+    if (failCancellation) throw StateError('notification cancellation failed');
   }
 
   @override
@@ -1342,6 +1374,121 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'a notification cancellation failure after atomic edit keeps the saved edit successful',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final now = DateTime(2026, 12, 18, 8);
+      final nextDue = now.add(const Duration(hours: 8));
+      final subject = TimelineItem(
+        id: 'd054-post-save-root',
+        type: TimelineItemType.activity,
+        text: 'داروی آزمایشی',
+        createdAt: now,
+        subjectType: TrackedSubjectType.medicationReminder,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        reminderAt: nextDue,
+        medicationName: 'داروی آزمایشی',
+        medicationInterval: const Duration(hours: 8),
+        medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+      );
+      final active = TimelineItem(
+        id: 'd054-post-save-active',
+        parentId: subject.id,
+        type: TimelineItemType.activity,
+        text: 'یادآور دارو',
+        createdAt: now,
+        reminderAt: nextDue,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'داروی آزمایشی',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        medicationInterval: const Duration(hours: 8),
+        medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+        scheduledAt: nextDue,
+        actualTakenAt: now,
+      );
+      final event = TimelineItem(
+        id: 'd054-post-save-event',
+        parentId: subject.id,
+        type: TimelineItemType.activity,
+        text: 'مصرف دارو',
+        createdAt: now,
+        occurredAt: now,
+        reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+        medicationName: 'داروی آزمایشی',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        scheduledAt: now,
+        actualTakenAt: now,
+        medicationScheduleSourceId: active.id,
+      );
+      final repository = _MemoryTimelineRepository([subject, active, event]);
+      final scheduler = _FakeReminderScheduler()..failCancellation = true;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: TrackedSubjectDetail(
+              subject: subject,
+              loadFollowUps: LoadTimelineFollowUps(repository: repository),
+              addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'unused-post-save-edit',
+              ),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              reminderScheduler: scheduler,
+              recordMedicationConsumption: RecordMedicationConsumption(repository),
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final editButton = find.byKey(
+        const Key('medication-consumption-edit-d054-post-save-event'),
+      );
+      await tester.ensureVisible(editButton);
+      await tester.tap(editButton);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('medication-consumption-edit-amount')),
+        '2',
+      );
+      await tester.tap(find.byKey(const Key('medication-consumption-edit-save')));
+      await tester.pumpAndSettle();
+
+      final savedEvent = await repository.findById(event.id);
+      final savedActive = await repository.findById(active.id);
+      expect(savedEvent, isNotNull);
+      expect(savedEvent!.id, event.id);
+      expect(savedEvent.medicationAmount, 2);
+      expect(savedActive!.actualTakenAt, now);
+      expect(savedActive.scheduledAt, nextDue);
+      expect(scheduler.cancelledId, subject.id);
+      expect(scheduler.scheduleCalls, 1);
+      expect(scheduler.scheduledItem?.id, active.id);
+      expect(
+        find.text(
+          'سابقه ویرایش شد؛ اطلاعات ذخیره شدند، اما همگام‌سازی اعلان نیاز به بررسی دارد.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text('ویرایش سابقه مصرف انجام نشد؛ اطلاعات قبلی حفظ شدند.'),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('subject Edit synchronizes medication details and preserves dose history', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -1567,5 +1714,160 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+
+  testWidgets(
+    'D-054 edit dialog is RTL and usable in both Light and Dark themes',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      for (final theme in <ThemeData>[
+        YadNegarTheme.light(),
+        YadNegarTheme.dark(),
+      ]) {
+        final suffix = theme.brightness.name;
+        final now = DateTime(2026, 12, 19, 8);
+        final nextDue = now.add(const Duration(hours: 8));
+        final subject = TimelineItem(
+          id: 'd054-ui-root-$suffix',
+          type: TimelineItemType.activity,
+          text: 'داروی آزمون رابط',
+          createdAt: now,
+          subjectType: TrackedSubjectType.medicationReminder,
+          reminderKind: TimelineReminderKind.medicationConsumption,
+          reminderAt: nextDue,
+          medicationName: 'داروی آزمون رابط',
+        );
+        final active = TimelineItem(
+          id: 'd054-ui-active-$suffix',
+          parentId: subject.id,
+          type: TimelineItemType.activity,
+          text: 'یادآور دارو',
+          createdAt: now,
+          reminderAt: nextDue,
+          reminderKind: TimelineReminderKind.medicationConsumption,
+          medicationName: 'داروی آزمون رابط',
+          medicationInterval: const Duration(hours: 8),
+          medicationScheduleMode:
+              MedicationScheduleMode.floatingFromLastConsumption,
+          scheduledAt: nextDue,
+          actualTakenAt: now,
+        );
+        final event = TimelineItem(
+          id: 'd054-ui-event-$suffix',
+          parentId: subject.id,
+          type: TimelineItemType.activity,
+          text: 'مصرف دارو',
+          createdAt: now,
+          occurredAt: now,
+          reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+          medicationName: 'داروی آزمون رابط',
+          medicationAmount: 1,
+          medicationUnit: 'قرص',
+          scheduledAt: now,
+          actualTakenAt: now,
+          medicationScheduleSourceId: active.id,
+        );
+        final repository = _MemoryTimelineRepository([
+          subject,
+          active,
+          event,
+        ]);
+        final scheduler = _FakeReminderScheduler();
+
+        await tester.pumpWidget(
+          MaterialApp(
+            key: ValueKey<String>('d054-ui-$suffix'),
+            theme: theme,
+            builder: (context, child) => Directionality(
+              textDirection: TextDirection.rtl,
+              child: child ?? const SizedBox.shrink(),
+            ),
+            home: Directionality(
+              textDirection: TextDirection.rtl,
+              child: TrackedSubjectDetail(
+                subject: subject,
+                loadFollowUps: LoadTimelineFollowUps(repository: repository),
+                addFollowUp: AddTimelineFollowUp(
+                  repository: repository,
+                  clock: () => now,
+                  idGenerator: () => 'unused-d054-ui-$suffix',
+                ),
+                editTimelineItem: EditTimelineItem(repository: repository),
+                reminderScheduler: scheduler,
+                recordMedicationConsumption:
+                    RecordMedicationConsumption(repository),
+                clock: () => now,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final editButton = find.byKey(
+          Key('medication-consumption-edit-${event.id}'),
+        );
+        await tester.ensureVisible(editButton);
+        await tester.tap(editButton);
+        await tester.pumpAndSettle();
+
+        final dialogTitle = find.text('ویرایش سابقه مصرف دارو');
+        expect(dialogTitle, findsOneWidget);
+        final dialogContext = tester.element(dialogTitle);
+        expect(Directionality.of(dialogContext), TextDirection.rtl);
+        expect(Theme.of(dialogContext).brightness, theme.brightness);
+        expect(
+          find.byKey(
+            const Key('medication-consumption-edit-scheduled-pick'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('medication-consumption-edit-actual-pick')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('medication-consumption-edit-amount')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('medication-consumption-edit-unit')),
+          findsOneWidget,
+        );
+
+        final amountField = find.byKey(
+          const Key('medication-consumption-edit-amount'),
+        );
+        await tester.ensureVisible(amountField);
+        await tester.enterText(amountField, '2.5');
+        final unitField = find.byKey(
+          const Key('medication-consumption-edit-unit'),
+        );
+        await tester.ensureVisible(unitField);
+        await tester.enterText(unitField, 'میلی‌لیتر');
+        final saveButton = find.byKey(
+          const Key('medication-consumption-edit-save'),
+        );
+        await tester.ensureVisible(saveButton);
+        await tester.tap(saveButton);
+        await tester.pumpAndSettle();
+
+        final saved = await repository.findById(event.id);
+        expect(saved, isNotNull);
+        expect(saved!.id, event.id);
+        expect(saved.medicationAmount, 2.5);
+        expect(saved.medicationUnit, 'میلی‌لیتر');
+        expect(
+          repository.items.where((item) => item.isMedicationConsumptionEvent),
+          hasLength(1),
+        );
+        expect(scheduler.scheduleCalls, 1);
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
 
 }
