@@ -22,6 +22,7 @@ import 'package:yadnegar/features/timeline/presentation/follow_up_editor_sheet.d
 import 'package:yadnegar/features/timeline/presentation/medication_consumption_timing_badge.dart';
 import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_backup_scope.dart';
+import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 
 typedef TrackedSubjectHomeClock = DateTime Function();
@@ -1234,10 +1235,22 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
             ? latest.actualTakenAt!
             : latest.timelineAt;
 
+    final subjectType = subject.rootSubjectType ?? TrackedSubjectType.followUp;
+    final typeColors = YadNegarSubjectTypeColors.forType(subjectType);
+
     return ListTile(
       key: Key('tracked-subject-${subject.id}'),
       onTap: () => _openSubject(subject),
       contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      leading: CircleAvatar(
+        radius: 21,
+        backgroundColor: typeColors.background,
+        child: Icon(
+          trackedSubjectTypeIcon(subjectType),
+          color: typeColors.foreground,
+          size: 21,
+        ),
+      ),
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
