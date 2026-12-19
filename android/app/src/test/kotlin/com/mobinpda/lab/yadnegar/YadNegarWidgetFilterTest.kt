@@ -133,6 +133,70 @@ class YadNegarWidgetFilterTest {
         )
     }
 
+    @Test
+    fun deletedTaxonomyFiltersFallBackToAllWhileExistingSelectionsRemain() {
+        val projection = org.json.JSONObject()
+            .put(
+                "projects",
+                org.json.JSONArray().put(org.json.JSONObject().put("id", "project-live")),
+            )
+            .put(
+                "categories",
+                org.json.JSONArray().put(org.json.JSONObject().put("id", "category-live")),
+            )
+            .put(
+                "tags",
+                org.json.JSONArray().put(org.json.JSONObject().put("id", "tag-live")),
+            )
+
+        val resolved = YadNegarWidgetProvider.resolveTaxonomyFilters(
+            projection,
+            projectId = "project-deleted",
+            categoryId = "category-live",
+            tagId = "tag-deleted",
+        )
+
+        assertTrue(resolved.projectId.isEmpty())
+        assertTrue(resolved.categoryId == "category-live")
+        assertTrue(resolved.tagId.isEmpty())
+    }
+
+    @Test
+    fun validTaxonomyFiltersAndExplicitAllSelectionsArePreserved() {
+        val projection = org.json.JSONObject()
+            .put(
+                "projects",
+                org.json.JSONArray().put(org.json.JSONObject().put("id", "project-live")),
+            )
+            .put("categories", org.json.JSONArray())
+            .put("tags", org.json.JSONArray())
+
+        val resolved = YadNegarWidgetProvider.resolveTaxonomyFilters(
+            projection,
+            projectId = "project-live",
+            categoryId = "",
+            tagId = "",
+        )
+
+        assertTrue(resolved.projectId == "project-live")
+        assertTrue(resolved.categoryId.isEmpty())
+        assertTrue(resolved.tagId.isEmpty())
+    }
+
+    @Test
+    fun missingTaxonomySnapshotClearsStaleSelectionsInsteadOfKeepingDeadFilters() {
+        val resolved = YadNegarWidgetProvider.resolveTaxonomyFilters(
+            org.json.JSONObject(),
+            projectId = "deleted-project",
+            categoryId = "deleted-category",
+            tagId = "deleted-tag",
+        )
+
+        assertTrue(resolved.projectId.isEmpty())
+        assertTrue(resolved.categoryId.isEmpty())
+        assertTrue(resolved.tagId.isEmpty())
+    }
+
     private fun tehranCalendar(
         year: Int,
         month: Int,
