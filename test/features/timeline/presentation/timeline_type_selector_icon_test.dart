@@ -90,9 +90,9 @@ void main() {
             : math.pow((normalized + 0.055) / 1.055, 2.4).toDouble();
       }
 
-      return 0.2126 * channel(color.red) +
-          0.7152 * channel(color.green) +
-          0.0722 * channel(color.blue);
+      return 0.2126 * channel((color.r * 255.0).round() & 0xff) +
+          0.7152 * channel((color.g * 255.0).round() & 0xff) +
+          0.0722 * channel((color.b * 255.0).round() & 0xff);
     }
 
     for (final palette in palettes) {
