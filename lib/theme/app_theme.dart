@@ -130,11 +130,27 @@ abstract final class YadNegarTheme {
 
   static ThemeData _build({required Brightness brightness}) {
     // Deliberately not configurable: D-021 requires Vazirmatn everywhere.
-    final scheme = ColorScheme.fromSeed(
+    final isLight = brightness == Brightness.light;
+    final generatedScheme = ColorScheme.fromSeed(
       seedColor: _seed,
       brightness: brightness,
-    ).copyWith(primary: _seed);
-    final isLight = brightness == Brightness.light;
+    );
+    const iceBlue = Color(0xFFF0F5FC);
+    const softBlue = Color(0xFFE5EDF8);
+    const lightNeutral = Color(0xFFF4F6F9);
+    const mainText = Color(0xFF27364B);
+    const white = Color(0xFFFFFFFF);
+    final scheme = generatedScheme.copyWith(
+      primary: _seed,
+      surface: isLight ? iceBlue : generatedScheme.surface,
+      onSurface: isLight ? mainText : generatedScheme.onSurface,
+      onSurfaceVariant: isLight ? const Color(0xFF52627A) : generatedScheme.onSurfaceVariant,
+      surfaceContainerLowest: isLight ? white : generatedScheme.surfaceContainerLowest,
+      surfaceContainerLow: isLight ? white : generatedScheme.surfaceContainerLow,
+      surfaceContainer: isLight ? lightNeutral : generatedScheme.surfaceContainer,
+      surfaceContainerHigh: isLight ? softBlue : generatedScheme.surfaceContainerHigh,
+      surfaceContainerHighest: isLight ? softBlue : generatedScheme.surfaceContainerHighest,
+    );
     final outline = scheme.outlineVariant;
 
     return ThemeData(
@@ -170,7 +186,7 @@ abstract final class YadNegarTheme {
         ),
       ),
       cardTheme: CardThemeData(
-        color: scheme.surfaceContainerLow,
+        color: isLight ? white : scheme.surfaceContainerLow,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         margin: EdgeInsets.zero,
