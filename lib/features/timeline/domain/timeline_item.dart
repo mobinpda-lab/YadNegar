@@ -197,7 +197,10 @@ class TimelineItem {
       ? subjectType ?? legacyTrackedSubjectType(type: type, reminderKind: reminderKind)
       : null;
   TrackedSubjectPriority? get rootSubjectPriority =>
-      isTrackedSubject ? priority ?? TrackedSubjectPriority.p3 : null;
+      isTrackedSubject &&
+              rootSubjectType != TrackedSubjectType.medicationReminder
+          ? priority ?? TrackedSubjectPriority.p3
+          : null;
   bool get isWaitingForResponse =>
       isFollowUp && followUpStatus == TimelineFollowUpStatus.waitingForResponse;
   bool get isMedicationConsumptionReminder =>
