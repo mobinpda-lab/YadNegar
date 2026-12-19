@@ -36,6 +36,57 @@ void main() {
     expect(repository.upsertedItems, <TimelineItem>[updated]);
   });
 
+  test('editing a medication reminder never assigns subject priority', () async {
+    final medication = TimelineItem(
+      id: 'medication-priority-invariant',
+      type: TimelineItemType.activity,
+      text: 'داروی روزانه',
+      createdAt: DateTime.utc(2026, 12, 19, 8),
+      subjectType: TrackedSubjectType.medicationReminder,
+      // Legacy records may contain a priority; medication reminders must
+      // not expose or retain it after an edit.
+      priority: TrackedSubjectPriority.p1,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+    );
+    repository.items[medication.id] = medication;
+
+    expect(medication.rootSubjectPriority, isNull);
+
+    final updated = await editTimelineItem.update(
+      id: medication.id,
+      text: 'داروی روزانه ویرایش‌شده',
+    );
+
+    expect(updated.priority, isNull);
+    expect(updated.rootSubjectPriority, isNull);
+    expect(repository.items[medication.id]!.priority, isNull);
+  });
+
+  test('editing an ordinary subject preserves its existing priority', () async {
+    final subject = TimelineItem(
+      id: 'ordinary-priority-preserved',
+      type: TimelineItemType.activity,
+      text: 'موضوع عادی',
+      createdAt: DateTime.utc(2026, 12, 19, 8),
+      subjectType: TrackedSubjectType.followUp,
+      priority: TrackedSubjectPriority.p2,
+    );
+    repository.items[subject.id] = subject;
+
+    final updated = await editTimelineItem.update(
+      id: subject.id,
+      text: 'موضوع عادی ویرایش‌شده',
+    );
+
+    expect(updated.priority, TrackedSubjectPriority.p2);
+    expect(updated.rootSubjectPriority, TrackedSubjectPriority.p2);
+  });
+
   test('can replace occurredAt without changing identity metadata', () async {
     final occurredAt = DateTime.utc(2026, 8, 27, 9, 15);
 
