@@ -68,7 +68,6 @@ class TrackedSubjectHome extends StatefulWidget {
 
 class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   Color get _primary => Theme.of(context).colorScheme.primary;
-  Color get _surfaceTint => Theme.of(context).colorScheme.surfaceContainerHighest;
   Color get _background => Theme.of(context).scaffoldBackgroundColor;
   Color get _muted => Theme.of(context).colorScheme.onSurfaceVariant;
   Color get _outline => Theme.of(context).colorScheme.outlineVariant;
