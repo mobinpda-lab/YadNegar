@@ -7,7 +7,8 @@ import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 
 class _MemoryTimelineRepository
-    implements TimelineRepository, AtomicMedicationConsumptionRepository {
+    implements TimelineRepository, AtomicMedicationConsumptionRepository,
+        AtomicMedicationConsumptionEditRepository {
   TimelineItem? item;
   final List<TimelineItem> events = <TimelineItem>[];
 
@@ -51,6 +52,29 @@ class _MemoryTimelineRepository
   }
 
   @override
+  Future<TimelineItem> updateMedicationConsumptionRecord({
+    required String eventId,
+    required TimelineItem Function(TimelineItem current) updateEvent,
+    required TimelineItem Function(TimelineItem current, List<TimelineItem> updatedEvents) updateActiveReminder,
+    required TimelineItem Function(TimelineItem current, TimelineItem activeReminder) updateSubject,
+  }) async {
+    final active = item;
+    if (active == null) throw StateError('Missing active reminder.');
+    final index = events.indexWhere((candidate) => candidate.id == eventId);
+    if (index < 0) throw StateError('Missing consumption event.');
+    final updatedEvent = updateEvent(events[index]);
+    final updatedEvents = events
+        .where((candidate) => candidate.isMedicationConsumptionEvent &&
+            candidate.medicationScheduleSourceId == active.id)
+        .map((candidate) => candidate.id == eventId ? updatedEvent : candidate)
+        .toList(growable: false);
+    final updatedActive = updateActiveReminder(active, updatedEvents);
+    events[index] = updatedEvent;
+    item = updatedActive;
+    return updatedEvent;
+  }
+
+  @override
   Future<TimelineItem> recordMedicationConsumption({
     required String reminderId,
     required DateTime actualTakenAt,
@@ -85,7 +109,48 @@ class _MemoryTimelineRepository
 }
 
 void main() {
-  test('editing one consumption changes only that event and preserves active schedule', () async {
+  test('D-054 rejects amount without unit and unit without amount before persistence', () async {
+    final repository = _MemoryTimelineRepository();
+    final actualAt = DateTime(2026, 12, 14, 8);
+    final event = TimelineItem(
+      id: 'd054-amount-unit-pair',
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: actualAt,
+      occurredAt: actualAt,
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      actualTakenAt: actualAt,
+      medicationScheduleSourceId: 'active-reminder',
+      parentId: 'subject',
+    );
+    final recorder = RecordMedicationConsumption(repository);
+
+    await expectLater(
+      recorder.updateConsumptionRecord(
+        event: event,
+        scheduledAt: null,
+        actualTakenAt: actualAt,
+        medicationAmount: 2,
+        medicationUnit: null,
+      ),
+      throwsArgumentError,
+    );
+    await expectLater(
+      recorder.updateConsumptionRecord(
+        event: event,
+        scheduledAt: null,
+        actualTakenAt: actualAt,
+        medicationAmount: null,
+        medicationUnit: 'قرص',
+      ),
+      throwsArgumentError,
+    );
+
+    expect(repository.events, isEmpty);
+    expect(repository.item, isNull);
+  });
+
+  test('editing one consumption updates the same event and recalculates the active schedule', () async {
     final repository = _MemoryTimelineRepository();
     final planned = DateTime(2026, 12, 14, 8);
     final activeDue = DateTime(2026, 12, 14, 16);
@@ -135,15 +200,26 @@ void main() {
     final editedAt = DateTime(2026, 12, 14, 8, 30);
 
     final updated = await RecordMedicationConsumption(repository)
-        .updateConsumptionRecord(event: event, actualTakenAt: editedAt);
+        .updateConsumptionRecord(
+          event: event,
+          scheduledAt: DateTime(2026, 12, 14, 8, 15),
+          actualTakenAt: editedAt,
+          medicationAmount: 2,
+          medicationUnit: 'قرص',
+        );
 
     expect(updated.actualTakenAt, editedAt);
-    expect(updated.scheduledAt, planned);
+    expect(updated.scheduledAt, DateTime(2026, 12, 14, 8, 15));
+    expect(updated.medicationAmount, 2);
+    expect(updated.medicationUnit, 'قرص');
     expect(repository.events[0].actualTakenAt, editedAt);
-    expect(repository.events[0].scheduledAt, planned);
+    expect(repository.events[0].scheduledAt, DateTime(2026, 12, 14, 8, 15));
+    expect(repository.events[0].medicationAmount, 2);
+    expect(repository.events[0].medicationUnit, 'قرص');
     expect(repository.events[1].actualTakenAt, sibling.actualTakenAt);
-    expect(repository.item!.scheduledAt, activeDue);
-    expect(repository.item!.reminderAt, activeDue);
+    expect(repository.item!.actualTakenAt, sibling.actualTakenAt);
+    expect(repository.item!.scheduledAt, DateTime(2026, 12, 15, 0, 2));
+    expect(repository.item!.reminderAt, DateTime(2026, 12, 15, 0, 2));
   });
 
   test('anchors next due to actual consumption and preserves the consumed dose time in history', () async {
