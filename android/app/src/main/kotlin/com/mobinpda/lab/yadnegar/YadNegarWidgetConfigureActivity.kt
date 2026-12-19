@@ -13,6 +13,7 @@ import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.SeekBar
+import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
 import org.json.JSONObject
@@ -52,6 +53,7 @@ class YadNegarWidgetConfigureActivity : Activity() {
             setPadding(0, (20 * density).toInt(), 0, (8 * density).toInt())
         })
 
+        val savedPrefs = getSharedPreferences(PREFS, MODE_PRIVATE)
         val timeGroup = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
         val today = RadioButton(this).apply { text = "امروز"; id = 1001 }
         val week = RadioButton(this).apply { text = "هفته جاری"; id = 1002 }
@@ -59,7 +61,11 @@ class YadNegarWidgetConfigureActivity : Activity() {
         timeGroup.addView(today)
         timeGroup.addView(week)
         timeGroup.addView(all)
-        today.isChecked = true
+        when (savedPrefs.getString("time_filter_$appWidgetId", "today")) {
+            "week" -> week.isChecked = true
+            "all" -> all.isChecked = true
+            else -> today.isChecked = true
+        }
         root.addView(timeGroup)
 
         val projectionRaw = getSharedPreferences(MainActivity.PROJECTION_PREFS, MODE_PRIVATE)
@@ -84,8 +90,13 @@ class YadNegarWidgetConfigureActivity : Activity() {
         val tagSpinner = createSpinner(tagOptions)
         root.addView(tagSpinner)
 
+        restoreSpinnerSelection(projectSpinner, projectOptions, savedPrefs.getString("project_filter_$appWidgetId", ""))
+        restoreSpinnerSelection(categorySpinner, categoryOptions, savedPrefs.getString("category_filter_$appWidgetId", ""))
+        restoreSpinnerSelection(tagSpinner, tagOptions, savedPrefs.getString("tag_filter_$appWidgetId", ""))
+
+        val savedCount = savedPrefs.getInt("item_count_$appWidgetId", 6).coerceIn(3, 15)
         val countLabel = TextView(this).apply {
-            text = "تعداد کارهای قابل نمایش: ۶"
+            text = "تعداد کارهای قابل نمایش: ${toPersianDigits(savedCount.toString())}"
             textSize = 15f
             setTextColor(Color.DKGRAY)
             setPadding(0, (18 * density).toInt(), 0, (6 * density).toInt())
@@ -93,7 +104,7 @@ class YadNegarWidgetConfigureActivity : Activity() {
         root.addView(countLabel)
         val countSeek = SeekBar(this).apply {
             max = 12
-            progress = 3
+            progress = savedCount - 3
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                     countLabel.text = "تعداد کارهای قابل نمایش: ${toPersianDigits((progress + 3).toString())}"
@@ -114,9 +125,9 @@ class YadNegarWidgetConfigureActivity : Activity() {
                 }
                 getSharedPreferences(PREFS, MODE_PRIVATE).edit()
                     .putString("time_filter_$appWidgetId", mode)
-                    .putString("project_filter_$appWidgetId", projectOptions[projectSpinner.selectedItemPosition].id)
-                    .putString("category_filter_$appWidgetId", categoryOptions[categorySpinner.selectedItemPosition].id)
-                    .putString("tag_filter_$appWidgetId", tagOptions[tagSpinner.selectedItemPosition].id)
+                    .putString("project_filter_$appWidgetId", projectOptions[projectSpinner.selectedItemPosition.coerceIn(projectOptions.indices)].id)
+                    .putString("category_filter_$appWidgetId", categoryOptions[categorySpinner.selectedItemPosition.coerceIn(categoryOptions.indices)].id)
+                    .putString("tag_filter_$appWidgetId", tagOptions[tagSpinner.selectedItemPosition.coerceIn(tagOptions.indices)].id)
                     .putInt("item_count_$appWidgetId", countSeek.progress + 3)
                     .apply()
                 YadNegarWidgetProvider.update(this@YadNegarWidgetConfigureActivity, appWidgetId)
@@ -128,7 +139,21 @@ class YadNegarWidgetConfigureActivity : Activity() {
             }
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
-        setContentView(root)
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            addView(root)
+        }
+        setContentView(scroll)
+    }
+
+    private fun restoreSpinnerSelection(
+        spinner: Spinner,
+        options: List<FilterOption>,
+        savedId: String?,
+    ) {
+        val index = options.indexOfFirst { it.id == savedId }
+        // If a project/category/tag was deleted, safely fall back to "all".
+        spinner.setSelection(if (index >= 0) index else 0)
     }
 
     private fun sectionLabel(text: String, density: Float) = TextView(this).apply {
