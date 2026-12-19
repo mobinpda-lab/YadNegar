@@ -186,7 +186,7 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
             return !target.before(firstDay) && target.before(lastDay)
         }
 
-        private fun parseIsoDate(raw: String): Date? {
+        internal fun parseIsoDate(raw: String): Date? {
             if (raw.isBlank()) return null
             val withMillisPrecision = raw.replace(Regex("\\.(\\d{1,6})")) { match ->
                 "." + match.groupValues[1].padEnd(3, '0').take(3)
