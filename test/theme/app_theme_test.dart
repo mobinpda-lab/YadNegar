@@ -29,6 +29,9 @@ void main() {
       expect(theme.colorScheme.surfaceContainerLow, const Color(0xFFFFFFFF));
       expect(theme.colorScheme.surfaceContainerHighest, const Color(0xFFE5EDF8));
       expect(theme.colorScheme.onSurface, const Color(0xFF27364B));
+      expect(theme.appBarTheme.backgroundColor, const Color(0xFF4169A1));
+      expect(theme.appBarTheme.foregroundColor, const Color(0xFFFFFFFF));
+      expect(theme.appBarTheme.titleTextStyle?.color, const Color(0xFFFFFFFF));
       expect(theme.cardTheme.color, const Color(0xFFFFFFFF));
       expect(theme.cardTheme.margin, EdgeInsets.zero);
       expect(theme.cardTheme.elevation, 0);
