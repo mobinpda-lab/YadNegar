@@ -163,9 +163,7 @@ class RecordMedicationConsumption {
           nextActionAt: current.nextActionAt,
           parentId: current.parentId,
           occurredAt: current.occurredAt,
-          reminderAt: current.isMedicationNotificationEnabled
-              ? nextDueAt ?? current.reminderAt
-              : null,
+          reminderAt: current.isMedicationNotificationEnabled ? nextDueAt : null,
           reminderRecurrence: TimelineReminderRecurrence.none,
           reminderKind: current.reminderKind,
           followUpStatus: current.followUpStatus,
@@ -178,7 +176,7 @@ class RecordMedicationConsumption {
           medicationScheduleSourceId: current.medicationScheduleSourceId,
           medicationNotificationsEnabled: current.isMedicationNotificationEnabled,
           medicationDailyTimesMinutes: current.medicationDailyTimesMinutes,
-          scheduledAt: nextDueAt ?? current.scheduledAt,
+          scheduledAt: nextDueAt,
           actualTakenAt: latestTakenAt,
         );
       },
@@ -302,7 +300,7 @@ class RecordMedicationConsumption {
         medicationScheduleMode: current.medicationScheduleMode,
         medicationScheduleAnchorAt: activeReminder.medicationScheduleAnchorAt,
         medicationScheduleSourceId: current.medicationScheduleSourceId,
-        medicationNotificationsEnabled: current.medicationNotificationsEnabled,
+        medicationNotificationsEnabled: activeReminder.medicationNotificationsEnabled,
         medicationDailyTimesMinutes: current.medicationDailyTimesMinutes,
         scheduledAt: activeReminder.scheduledAt,
         actualTakenAt: activeReminder.actualTakenAt,
