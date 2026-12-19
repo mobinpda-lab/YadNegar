@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:yadnegar/features/timeline/domain/project_repository.dart';
 import 'package:yadnegar/features/timeline/domain/taxonomy_repository.dart';
@@ -5,7 +7,7 @@ import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 
 class AndroidWidgetProjection {
-  const AndroidWidgetProjection({
+  AndroidWidgetProjection({
     required this.timelineRepository,
     required this.projectRepository,
     required this.taxonomyRepository,
@@ -18,6 +20,16 @@ class AndroidWidgetProjection {
   final TimelineRepository timelineRepository;
   final ProjectRepository projectRepository;
   final TaxonomyRepository taxonomyRepository;
+
+  Timer? _refreshTimer;
+
+  void scheduleRefresh() {
+    _refreshTimer?.cancel();
+    _refreshTimer = Timer(const Duration(milliseconds: 150), () {
+      _refreshTimer = null;
+      unawaited(refresh().catchError((Object _) {}));
+    });
+  }
 
   Future<void> refresh() async {
     final items = await timelineRepository.listNewestFirst();
