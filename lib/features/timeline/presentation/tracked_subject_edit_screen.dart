@@ -11,6 +11,7 @@ import 'package:yadnegar/features/timeline/presentation/tag_selection_field.dart
 import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_editor_fields.dart';
+import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
 
 class TrackedSubjectEditScreen extends StatefulWidget {
   const TrackedSubjectEditScreen({
@@ -372,7 +373,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                         .map(
                           (type) => DropdownMenuItem<TrackedSubjectType>(
                             value: type,
-                            child: Text(_subjectTypeLabel(type)),
+                            child: TrackedSubjectTypeOption(type: type),
                           ),
                         )
                         .toList(),
