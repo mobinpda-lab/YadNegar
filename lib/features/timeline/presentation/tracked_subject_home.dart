@@ -659,7 +659,42 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   ),
                   const Divider(height: 12),
                   Padding(
-                    padding: EdgeInsets.fromLTRB(12, 4, 12, 4),
+                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+                    child: Text('نوع موضوع', style: TextStyle(color: _muted, fontWeight: FontWeight.w700)),
+                  ),
+                  ListTile(
+                    key: const Key('tracked-subject-type-filter'),
+                    dense: true,
+                    leading: const Icon(Icons.category_outlined),
+                    title: const Text('همه انواع'),
+                    trailing: _selectedSubjectType == null ? Icon(Icons.check, color: _primary) : null,
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      if (mounted) setState(() => _selectedSubjectType = null);
+                    },
+                  ),
+                  for (final type in TrackedSubjectType.values)
+                    ListTile(
+                      key: Key('tracked-subject-type-filter-${type.name}'),
+                      dense: true,
+                      leading: Icon(
+                        Icons.label_outline,
+                        color: _selectedSubjectType == type ? _primary : _muted,
+                      ),
+                      title: Text(_subjectTypeLabel(type)),
+                      trailing: _selectedSubjectType == type ? Icon(Icons.check, color: _primary) : null,
+                      onTap: () {
+                        Navigator.of(sheetContext).pop();
+                        if (mounted) {
+                          setState(() {
+                            _selectedSubjectType = _selectedSubjectType == type ? null : type;
+                          });
+                        }
+                      },
+                    ),
+                  const Divider(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
                     child: Text('اقدام بعدی', style: TextStyle(color: _muted, fontWeight: FontWeight.w700)),
                   ),
                   for (final filter in nextActionFilters)
@@ -1081,19 +1116,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   Widget _buildSearch() {
     return Row(
       children: [
-        PopupMenuButton<TrackedSubjectType?>(
-          key: const Key('tracked-subject-type-filter'),
-          tooltip: 'فیلتر نوع موضوع',
-          onSelected: (value) => setState(() => _selectedSubjectType = value),
-          icon: Icon(Icons.filter_alt_outlined, color: _selectedSubjectType == null ? _muted : _primary),
-          itemBuilder: (_) => <PopupMenuEntry<TrackedSubjectType?>>[
-            const PopupMenuItem<TrackedSubjectType?>(value: null, child: Text('همه انواع')),
-            ...TrackedSubjectType.values.map(
-              (type) => PopupMenuItem<TrackedSubjectType?>(value: type, child: Text(_subjectTypeLabel(type))),
-            ),
-          ],
-        ),
-        const SizedBox(width: 8),
         Expanded(
           child: TextField(
             key: const Key('tracked-subject-search'),
