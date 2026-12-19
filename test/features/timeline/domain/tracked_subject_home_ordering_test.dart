@@ -184,11 +184,11 @@ void main() {
       medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
       medicationInterval: const Duration(days: 3),
     );
-    final ordinary = ordinary(
+    final ordinaryItem = ordinary(
       id: 'ordinary',
       occurredAt: now.add(const Duration(hours: 2)),
     );
-    final values = <TimelineItem>[medication, ordinary]
+    final values = <TimelineItem>[medication, ordinaryItem]
       ..sort(compareTrackedSubjectsForHome);
     expect(values.map((item) => item.id), <String>['ordinary', 'medication']);
   });
