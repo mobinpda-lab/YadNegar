@@ -17,7 +17,7 @@ void main() {
     expect(source, contains('_runEncryptedRestore();'));
     expect(
       source,
-      contains('icon: Icon(Icons.backup_outlined, color: _primary)'),
+      contains('const Icon(Icons.backup_outlined, color: Colors.white)'),
     );
     expect(source, isNot(contains('Icons.notifications_none_rounded')));
   });
