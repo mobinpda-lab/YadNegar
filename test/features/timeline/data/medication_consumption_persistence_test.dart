@@ -372,6 +372,22 @@ void main() {
     final restored = await reopened.findById(active.id);
     expect(restored?.isMedicationNotificationEnabled, isTrue);
     expect(restored?.actualTakenAt, isNull);
+    expect((await reopened.findById('delete-last-subject'))
+        ?.isMedicationNotificationEnabled, isTrue);
+
+    final backup = await reopened.readValidatedSnapshotBytes();
+    final backupRestore = JsonFileTimelineRepository(
+      File('${tempDirectory.path}/delete-last-dose-backup-restore.json'),
+    );
+    await backupRestore.restoreValidatedSnapshotBytes(backup);
+    final backupRestoredReminder = await backupRestore.findById(active.id);
+    final backupRestoredSubject =
+        await backupRestore.findById('delete-last-subject');
+    expect(backupRestoredReminder?.isMedicationNotificationEnabled, isTrue);
+    expect(backupRestoredReminder?.actualTakenAt, isNull);
+    expect(backupRestoredReminder?.scheduledAt, isNull);
+    expect(backupRestoredSubject?.isMedicationNotificationEnabled, isTrue);
+    expect(backupRestoredSubject?.actualTakenAt, isNull);
   });
 
   test('deleting the last daily-times dose advances to the next explicit clock time', () async {
