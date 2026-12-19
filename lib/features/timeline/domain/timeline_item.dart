@@ -196,8 +196,8 @@ class TimelineItem {
   TrackedSubjectType? get rootSubjectType => isTrackedSubject
       ? subjectType ?? legacyTrackedSubjectType(type: type, reminderKind: reminderKind)
       : null;
-  TrackedSubjectPriority? get rootSubjectPriority =>
-      isTrackedSubject ? priority ?? TrackedSubjectPriority.p3 : null;
+  /// Legacy compatibility only; priority is no longer a product concept.
+  TrackedSubjectPriority? get rootSubjectPriority => null;
   bool get isWaitingForResponse =>
       isFollowUp && followUpStatus == TimelineFollowUpStatus.waitingForResponse;
   bool get isMedicationConsumptionReminder =>
@@ -309,6 +309,32 @@ class TimelineItem {
     }
     return occurredAt ?? createdAt;
   }
+}
+
+/// Canonical Home date: medication uses its existing next-dose calculation;
+/// ordinary subjects use the earlier of their subject date and reminder date.
+DateTime? trackedSubjectHomeDate(TimelineItem item) {
+  if (item.rootSubjectType == TrackedSubjectType.medicationReminder) {
+    return item.medicationNextDueAt;
+  }
+  final occurredAt = item.occurredAt;
+  final reminderAt = item.reminderAt;
+  if (occurredAt == null) return reminderAt;
+  if (reminderAt == null) return occurredAt;
+  return occurredAt.isBefore(reminderAt) ? occurredAt : reminderAt;
+}
+
+/// Stable ascending order: nearest date first, undated last, then stable ID.
+int compareTrackedSubjectsForHome(TimelineItem left, TimelineItem right) {
+  final leftDate = trackedSubjectHomeDate(left);
+  final rightDate = trackedSubjectHomeDate(right);
+  if (leftDate == null && rightDate != null) return 1;
+  if (leftDate != null && rightDate == null) return -1;
+  if (leftDate != null && rightDate != null) {
+    final comparison = leftDate.compareTo(rightDate);
+    if (comparison != 0) return comparison;
+  }
+  return left.id.compareTo(right.id);
 }
 
 /// Deterministic migration for records written before root subject types existed.
