@@ -83,7 +83,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  test('root priority remains independent when medication schedule fields are edited', () async {
+  test('editing medication schedule fields clears legacy root priority', () async {
     final medicationRoot = TimelineItem(
       id: 'priority-medication-root',
       type: TimelineItemType.activity,
@@ -114,8 +114,10 @@ void main() {
 
     expect(updated.reminderKind, TimelineReminderKind.medicationConsumption);
     expect(updated.medicationInterval, const Duration(hours: 12));
-    expect(updated.priority, TrackedSubjectPriority.p2);
-    expect(updated.rootSubjectPriority, TrackedSubjectPriority.p2);
+    // Medication reminders are priority-free, including legacy records.
+    // Editing schedule fields must not preserve stale P1-P4 metadata.
+    expect(updated.priority, isNull);
+    expect(updated.rootSubjectPriority, isNull);
   });
 
   test('waiting-for-response child state never owns or changes root priority', () async {
