@@ -377,7 +377,7 @@ void main() {
 
     final backup = await reopened.readValidatedSnapshotBytes();
     final backupRestore = JsonFileTimelineRepository(
-      File('${tempDirectory.path}/delete-last-dose-backup-restore.json'),
+      File('${file.parent.path}/delete-last-dose-backup-restore.json'),
     );
     await backupRestore.restoreValidatedSnapshotBytes(backup);
     final backupRestoredReminder = await backupRestore.findById(active.id);
