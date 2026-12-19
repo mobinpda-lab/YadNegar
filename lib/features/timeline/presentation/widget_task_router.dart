@@ -38,7 +38,7 @@ class WidgetTaskRouter extends StatefulWidget {
 class _WidgetTaskRouterState extends State<WidgetTaskRouter> {
   bool _opening = false;
   String? _queuedId;
-  String? _lastHandledValue;
+  String? _activeRequestId;
 
   @override
   void initState() {
@@ -65,8 +65,10 @@ class _WidgetTaskRouterState extends State<WidgetTaskRouter> {
   void _onRequest() {
     final id = widget.taskRequest.value?.trim();
     if (id == null || id.isEmpty) return;
-    if (id == _lastHandledValue && !_opening) return;
-    _lastHandledValue = id;
+
+    // Deduplicate only while this exact request is active/queued. Retaining the
+    // last ID after a route closes incorrectly blocks a later tap on the same row.
+    if ((_opening && id == _activeRequestId) || id == _queuedId) return;
     _queuedId = id;
     _drain();
   }
@@ -77,6 +79,7 @@ class _WidgetTaskRouterState extends State<WidgetTaskRouter> {
     if (id == null || id.isEmpty) return;
     _queuedId = null;
     _opening = true;
+    _activeRequestId = id;
     try {
       final subjects = await widget.loadSubjects.load();
       TimelineItem? subject;
@@ -101,6 +104,7 @@ class _WidgetTaskRouterState extends State<WidgetTaskRouter> {
       );
     } finally {
       _opening = false;
+      _activeRequestId = null;
       if (_queuedId != null && mounted) {
         WidgetsBinding.instance.addPostFrameCallback((_) => _drain());
       }

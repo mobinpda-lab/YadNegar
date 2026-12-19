@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -70,6 +71,11 @@ class JsonFileTimelineRepository
   JsonFileTimelineRepository(this.file, {this.temporarySnapshotWriter});
 
   final TimelineTemporarySnapshotWriter? temporarySnapshotWriter;
+
+  /// Called after a validated snapshot has been durably replaced.
+  /// The callback is intentionally detached from the storage transaction so
+  /// its projection reads cannot deadlock behind the current storage lock.
+  void Function()? onStorageChanged;
 
   static const int schemaVersion = 17;
   // Schema v16 stored retired Eisenhower metadata; keep the snapshot readable.
@@ -943,6 +949,17 @@ class JsonFileTimelineRepository
       rethrow;
     }
     await _tryDelete(_backupFile);
+    final callback = onStorageChanged;
+    if (callback != null) {
+      unawaited(Future<void>.delayed(Duration.zero, () {
+        try {
+          callback();
+        } catch (_) {
+          // A widget refresh failure must never roll back or fail a saved user
+          // mutation. The next successful mutation/resume retries projection.
+        }
+      }));
+    }
   }
 
   String _encodeStorage(_TimelineStorage storage) {

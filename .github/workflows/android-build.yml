@@ -145,6 +145,9 @@ jobs:
       - name: Build full-app debug APK
         run: flutter build apk --flavor full --target lib/main.dart --debug
 
+      - name: Run Android widget date parser unit tests
+        run: gradle -p android :app:testFullDebugUnitTest --no-daemon
+
       - name: Build Simple-app debug APK
         run: flutter build apk --flavor simple --target lib/simple_main.dart --debug
 
