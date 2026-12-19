@@ -170,6 +170,29 @@ void main() {
     );
   });
 
+  test('medication and ordinary subjects share one global chronological order', () {
+    final medication = TimelineItem(
+      id: 'medication',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      text: 'دارو',
+      createdAt: now,
+      actualTakenAt: now,
+      scheduledAt: now.add(const Duration(days: 3)),
+      reminderAt: now.add(const Duration(hours: 4)),
+      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+      medicationInterval: const Duration(days: 3),
+    );
+    final ordinary = ordinary(
+      id: 'ordinary',
+      occurredAt: now.add(const Duration(hours: 2)),
+    );
+    final values = <TimelineItem>[medication, ordinary]
+      ..sort(compareTrackedSubjectsForHome);
+    expect(values.map((item) => item.id), <String>['ordinary', 'medication']);
+  });
+
   test('sorts nearest first, undated last, with deterministic ID ties', () {
     final values = <TimelineItem>[
       ordinary(id: 'z-later', reminderAt: now.add(const Duration(days: 2))),
