@@ -213,8 +213,13 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       final subjects = homeData.subjects;
       final followUps = homeData.followUpsBySubject;
 
+      final sortReferenceTime = widget.clock();
       final sorted = List<TimelineItem>.of(subjects)
-        ..sort(compareTrackedSubjectsForHome);
+        ..sort((left, right) => compareTrackedSubjectsForHome(
+              left,
+              right,
+              now: sortReferenceTime,
+            ));
 
       if (!mounted) {
         return;

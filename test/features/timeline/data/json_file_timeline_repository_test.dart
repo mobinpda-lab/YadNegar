@@ -554,7 +554,6 @@ void main() {
       expect(migrated!.text, 'یادداشت نسخه $version');
       expect(migrated.medicationConsumptionHistory, isEmpty);
       expect(migrated.rootSubjectType, TrackedSubjectType.note);
-      expect(migrated.rootSubjectPriority, isNull);
 
       // The next successful write upgrades the snapshot to the current schema.
       await legacyRepository.upsert(migrated);
@@ -570,7 +569,6 @@ void main() {
       expect(reloaded, isNotNull, reason: 'upgraded schema v$version must survive reopen');
       expect(reloaded!.text, 'یادداشت نسخه $version');
       expect(reloaded.rootSubjectType, TrackedSubjectType.note);
-      expect(reloaded.rootSubjectPriority, isNull);
       expect(reloaded.medicationConsumptionHistory, isEmpty);
     }
   });
@@ -599,11 +597,9 @@ void main() {
       text: 'موضوع قدیمی',
       createdAt: DateTime.utc(2026, 12, 16, 8),
       subjectType: TrackedSubjectType.followUp,
-      priority: TrackedSubjectPriority.p1,
     );
     await repository.upsert(root);
     final reopened = JsonFileTimelineRepository(storageFile);
-    expect((await reopened.findById(root.id))!.rootSubjectPriority, isNull);
 
     final bytes = await reopened.readValidatedSnapshotBytes();
     final payload = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
@@ -616,7 +612,6 @@ void main() {
       File('${tempDirectory.path}/priority-restored.json'),
     );
     await restored.restoreValidatedSnapshotBytes(utf8.encode(jsonEncode(payload)));
-    expect((await restored.findById(root.id))!.rootSubjectPriority, isNull);
     final restoredPayload = jsonDecode(
       utf8.decode(await restored.readValidatedSnapshotBytes()),
     ) as Map<String, dynamic>;
@@ -2049,7 +2044,6 @@ void main() {
     );
     await restored.restoreValidatedSnapshotBytes(utf8.encode(jsonEncode(payload)));
     final actual = (await restored.findById(root.id))!;
-    expect(actual.rootSubjectPriority, isNull);
     expect(actual.description, 'توضیحات باید حفظ شود');
     expect(actual.occurredAt, root.occurredAt);
     expect(actual.reminderAt, root.reminderAt);

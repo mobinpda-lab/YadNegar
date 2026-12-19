@@ -40,15 +40,13 @@ void main() {
     expect(repository.upsertedItems.single, same(item));
   });
 
-  test('legacy priority input is ignored and creates no active priority semantics', () async {
+  test('creates a follow-up root without legacy priority semantics', () async {
     final item = await quickCapture.capture(
-      text: 'موضوع بدون اولویت',
+      text: 'موضوع پیگیری',
       type: TimelineItemType.activity,
       subjectType: TrackedSubjectType.followUp,
-      priority: TrackedSubjectPriority.p1,
     );
-    expect(item.priority, isNull);
-    expect(item.rootSubjectPriority, isNull);
+    expect(item.rootSubjectType, TrackedSubjectType.followUp);
     expect(repository.upsertedItems.single, same(item));
   });
 

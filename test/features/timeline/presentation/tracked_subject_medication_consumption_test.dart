@@ -54,7 +54,6 @@ class _MemoryTimelineRepository
     createdAt: item.createdAt,
     description: item.description,
     subjectType: item.subjectType,
-    priority: item.priority,
     projectId: item.projectId,
     categoryId: item.categoryId,
     tagIds: item.tagIds,

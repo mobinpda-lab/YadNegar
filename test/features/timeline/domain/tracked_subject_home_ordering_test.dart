@@ -185,6 +185,74 @@ void main() {
     );
   });
 
+
+  test('daily-times medication without a first dose uses the next explicit clock time', () {
+    final item = TimelineItem(
+      id: 'daily-before-first-dose',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      text: 'دارو',
+      createdAt: now.subtract(const Duration(days: 3)),
+      medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+      medicationDailyTimesMinutes: const <int>[540, 1260],
+    );
+    expect(trackedSubjectHomeDate(item, now: now), DateTime(2026, 12, 19, 9));
+  });
+
+  test('fixed interval without a dose anchor stays undated instead of guessing', () {
+    final item = TimelineItem(
+      id: 'fixed-without-anchor',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      text: 'دارو',
+      createdAt: now,
+      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+      medicationInterval: const Duration(hours: 8),
+    );
+    expect(trackedSubjectHomeDate(item, now: now), isNull);
+  });
+
+  test('fixed-from-first and floating-from-last modes use their canonical anchors', () {
+    final firstDose = now.subtract(const Duration(hours: 20));
+    final latestDose = now.subtract(const Duration(hours: 3));
+    final fixedFromFirst = TimelineItem(
+      id: 'fixed-from-first',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      text: 'دارو',
+      createdAt: now,
+      actualTakenAt: latestDose,
+      medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+      medicationScheduleAnchorAt: firstDose,
+      medicationInterval: const Duration(hours: 8),
+    );
+    final floatingFromLast = TimelineItem(
+      id: 'floating-from-last',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      text: 'دارو',
+      createdAt: now,
+      actualTakenAt: latestDose,
+      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+      medicationInterval: const Duration(hours: 8),
+    );
+    expect(trackedSubjectHomeDate(fixedFromFirst), firstDose.add(const Duration(hours: 24)));
+    expect(trackedSubjectHomeDate(floatingFromLast), latestDose.add(const Duration(hours: 8)));
+  });
+
+  test('past-due subjects remain ahead of future subjects in ascending chronology', () {
+    final pastDue = ordinary(id: 'past-due', occurredAt: now.subtract(const Duration(days: 2)));
+    final future = ordinary(id: 'future', reminderAt: now.add(const Duration(days: 1)));
+    final values = <TimelineItem>[future, pastDue]..sort(
+      (left, right) => compareTrackedSubjectsForHome(left, right, now: now),
+    );
+    expect(values.map((item) => item.id), <String>['past-due', 'future']);
+  });
+
   test('medication and ordinary subjects share one global chronological order', () {
     final medication = TimelineItem(
       id: 'medication',
@@ -219,15 +287,4 @@ void main() {
         <String>['a-earlier', 'b-earlier', 'z-later', 'undated']);
   });
 
-  test('legacy priority field has no active product meaning', () {
-    final legacy = TimelineItem(
-      id: 'legacy',
-      type: TimelineItemType.activity,
-      subjectType: TrackedSubjectType.followUp,
-      text: 'موضوع قدیمی',
-      createdAt: now,
-      priority: TrackedSubjectPriority.p1,
-    );
-    expect(legacy.rootSubjectPriority, isNull);
-  });
 }
