@@ -61,6 +61,109 @@ void main() {
     expect(trackedSubjectHomeDate(ordinary(id: 'undated')), isNull);
   });
 
+  test('medication Home date is the earliest of next dose, reminder, and subject date', () {
+    final nextDose = now.add(const Duration(hours: 8));
+    final reminder = now.add(const Duration(hours: 2));
+    final subjectDate = now.add(const Duration(hours: 1));
+    final item = TimelineItem(
+      id: 'medication-earliest-date',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      text: 'دارو',
+      createdAt: now,
+      occurredAt: subjectDate,
+      reminderAt: reminder,
+      actualTakenAt: now,
+      scheduledAt: nextDose,
+      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+      medicationInterval: const Duration(hours: 8),
+    );
+    expect(trackedSubjectHomeDate(item), subjectDate);
+
+    final noSubjectDate = TimelineItem(
+      id: 'medication-reminder-earlier',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      text: 'دارو',
+      createdAt: now,
+      reminderAt: reminder,
+      actualTakenAt: now,
+      scheduledAt: nextDose,
+      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+      medicationInterval: const Duration(hours: 8),
+    );
+    expect(trackedSubjectHomeDate(noSubjectDate), reminder);
+  });
+
+  test('first medication consumption uses the earliest actual dose event, never registration time', () {
+    final registeredAt = DateTime(2026, 12, 17, 9);
+    final firstTakenAt = DateTime(2026, 12, 18, 8, 30);
+    final secondTakenAt = DateTime(2026, 12, 19, 8, 30);
+    final events = <TimelineItem>[
+      TimelineItem(
+        id: 'second-dose',
+        parentId: 'medication',
+        type: TimelineItemType.activity,
+        text: 'مصرف کردم',
+        createdAt: registeredAt,
+        occurredAt: secondTakenAt,
+        reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+        actualTakenAt: secondTakenAt,
+      ),
+      TimelineItem(
+        id: 'first-dose',
+        parentId: 'medication',
+        type: TimelineItemType.activity,
+        text: 'مصرف کردم',
+        createdAt: registeredAt,
+        occurredAt: firstTakenAt,
+        reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+        actualTakenAt: firstTakenAt,
+      ),
+    ];
+    expect(firstMedicationConsumptionAt(events), firstTakenAt);
+    expect(firstMedicationConsumptionAt(const <TimelineItem>[]), isNull);
+  });
+
+  test('first medication consumption may use occurredAt but never createdAt', () {
+    final event = TimelineItem(
+      id: 'dose-without-actual-field',
+      parentId: 'medication',
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: DateTime(2026, 12, 17, 9),
+      occurredAt: DateTime(2026, 12, 18, 8, 30),
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+    );
+    final noActualTimestamp = TimelineItem(
+      id: 'dose-without-consumption-time',
+      parentId: 'medication',
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: DateTime(2026, 12, 17, 9),
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+    );
+    expect(firstMedicationConsumptionAt([event]), DateTime(2026, 12, 18, 8, 30));
+    expect(firstMedicationConsumptionAt([noActualTimestamp]), isNull);
+  });
+
+  test('active reminder latest actualTakenAt is not a first-consumption event', () {
+    final activeReminder = TimelineItem(
+      id: 'active-reminder',
+      parentId: 'medication',
+      type: TimelineItemType.activity,
+      text: 'دارو',
+      createdAt: DateTime(2026, 12, 17, 9),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      actualTakenAt: DateTime(2026, 12, 19, 8, 30),
+    );
+    // The active reminder stores the latest dose only. Without an independent
+    // consumption event, the first-consumption timestamp remains unknown.
+    expect(firstMedicationConsumptionAt([activeReminder]), isNull);
+  });
+
   test('medication ordering reuses fixed interval and daily-times next-dose calculation', () {
     expect(
       trackedSubjectHomeDate(medication(
@@ -80,6 +183,29 @@ void main() {
       )),
       DateTime(2026, 12, 19, 21),
     );
+  });
+
+  test('medication and ordinary subjects share one global chronological order', () {
+    final medication = TimelineItem(
+      id: 'medication',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      text: 'دارو',
+      createdAt: now,
+      actualTakenAt: now,
+      scheduledAt: now.add(const Duration(days: 3)),
+      reminderAt: now.add(const Duration(hours: 4)),
+      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+      medicationInterval: const Duration(days: 3),
+    );
+    final ordinaryItem = ordinary(
+      id: 'ordinary',
+      occurredAt: now.add(const Duration(hours: 2)),
+    );
+    final values = <TimelineItem>[medication, ordinaryItem]
+      ..sort(compareTrackedSubjectsForHome);
+    expect(values.map((item) => item.id), <String>['ordinary', 'medication']);
   });
 
   test('sorts nearest first, undated last, with deterministic ID ties', () {

@@ -311,17 +311,37 @@ class TimelineItem {
   }
 }
 
-/// Canonical Home date: medication uses its existing next-dose calculation;
-/// ordinary subjects use the earlier of their subject date and reminder date.
-DateTime? trackedSubjectHomeDate(TimelineItem item) {
-  if (item.rootSubjectType == TrackedSubjectType.medicationReminder) {
-    return item.medicationNextDueAt;
+/// Canonical Home date: the earliest applicable planned medication dose,
+/// reminder, or subject date. Every subject shares one chronological ordering.
+/// Earliest actual dose time from the independent "مصرف کردم" Timeline events.
+/// Registration/creation timestamps are deliberately never treated as consumption.
+DateTime? firstMedicationConsumptionAt(Iterable<TimelineItem> events) {
+  DateTime? first;
+  for (final event in events) {
+    if (!event.isMedicationConsumptionEvent) continue;
+    final actualAt = event.actualTakenAt ?? event.occurredAt;
+    if (actualAt != null && (first == null || actualAt.isBefore(first))) {
+      first = actualAt;
+    }
   }
-  final occurredAt = item.occurredAt;
-  final reminderAt = item.reminderAt;
-  if (occurredAt == null) return reminderAt;
-  if (reminderAt == null) return occurredAt;
-  return occurredAt.isBefore(reminderAt) ? occurredAt : reminderAt;
+  return first;
+}
+
+DateTime? trackedSubjectHomeDate(TimelineItem item) {
+  final candidates = <DateTime?>[
+    if (item.rootSubjectType == TrackedSubjectType.medicationReminder)
+      item.medicationNextDueAt,
+    item.reminderAt,
+    item.occurredAt,
+  ];
+  DateTime? earliest;
+  for (final candidate in candidates) {
+    if (candidate != null &&
+        (earliest == null || candidate.isBefore(earliest))) {
+      earliest = candidate;
+    }
+  }
+  return earliest;
 }
 
 /// Stable ascending order: nearest date first, undated last, then stable ID.
