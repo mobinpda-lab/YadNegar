@@ -860,6 +860,95 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     }
   }
 
+  Future<void> _deleteMedicationConsumptionRecord(TimelineItem event) async {
+    final recorder = widget.recordMedicationConsumption;
+    if (recorder == null || !event.isMedicationConsumptionEvent) return;
+    final actualAt = event.actualTakenAt ?? event.occurredAt;
+    final dateLabel = actualAt == null
+        ? 'زمان نامشخص'
+        : widget.dateTimeFormatter.formatDateTime(actualAt);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('حذف سابقه مصرف؟'),
+        content: Text(
+          'فقط همین سابقه مصرف در «$dateLabel» حذف می‌شود. '
+          'سایر سوابق مصرف و پیگیری‌های موضوع حفظ می‌شوند.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('انصراف'),
+          ),
+          FilledButton(
+            key: Key('medication-consumption-delete-confirm-${event.id}'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('حذف'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    late final TimelineItem updatedActive;
+    try {
+      updatedActive = await recorder.deleteConsumptionRecord(
+        event: event,
+        now: widget.clock(),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('حذف این سابقه انجام نشد؛ اطلاعات قبلی حفظ شدند.'),
+        ),
+      );
+      return;
+    }
+
+    // Persistence is already committed. Notification failures are reported
+    // separately and must never be described as a failed data deletion.
+    var reminderNeedsAttention = false;
+    final scheduler = widget.reminderScheduler;
+    if (scheduler == null) {
+      reminderNeedsAttention = updatedActive.reminderAt != null;
+    } else {
+      try {
+        await scheduler.cancel(_subject.id);
+      } catch (_) {
+        reminderNeedsAttention = true;
+      }
+      if (updatedActive.reminderAt == null) {
+        try {
+          await scheduler.cancel(updatedActive.id);
+        } catch (_) {
+          reminderNeedsAttention = true;
+        }
+      } else {
+        try {
+          final result = await scheduler.schedule(updatedActive);
+          if (result != TimelineReminderScheduleResult.scheduled) {
+            reminderNeedsAttention = true;
+          }
+        } catch (_) {
+          reminderNeedsAttention = true;
+        }
+      }
+    }
+
+    await _reload();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          reminderNeedsAttention
+              ? 'همین سابقه حذف شد؛ همگام‌سازی اعلان نیاز به بررسی دارد.'
+              : 'همین سابقه مصرف حذف شد و زمان‌بندی از سوابق باقی‌مانده محاسبه شد.',
+        ),
+      ),
+    );
+  }
+
   Future<void> _editFollowUp(TimelineItem followUp) async {
     final updated = await showFollowUpEditorSheet(
       context,
@@ -1143,7 +1232,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final reminderAt = rootType == TrackedSubjectType.medicationReminder
         ? medicationReminderEntries.isEmpty
             ? _subject.reminderAt
-            : activeMedicationReminder?.reminderAt
+            : activeMedicationReminder?.scheduledAt == null
+                ? null
+                : activeMedicationReminder?.reminderAt
         : _subject.reminderAt;
     final medicationEntries = medicationReminderEntries
         .where((item) => item.actualTakenAt != null)
@@ -1509,14 +1600,34 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                 ],
               ),
             ),
-            IconButton(
-              key: Key('medication-consumption-edit-${event.id}'),
-              tooltip: 'ویرایش این مصرف',
-              onPressed: widget.recordMedicationConsumption == null
-                  ? null
-                  : () => _editMedicationConsumptionRecord(event),
-              icon: const Icon(Icons.edit_outlined),
-            ),
+            if (widget.recordMedicationConsumption == null)
+              const Icon(Icons.edit_outlined)
+            else
+              PopupMenuButton<String>(
+                key: Key('medication-consumption-actions-${event.id}'),
+                tooltip: 'عملیات سابقه مصرف',
+                onSelected: (action) {
+                  if (action == 'edit') {
+                    _editMedicationConsumptionRecord(event);
+                  } else if (action == 'delete') {
+                    _deleteMedicationConsumptionRecord(event);
+                  }
+                },
+                itemBuilder: (context) => const [
+                  PopupMenuItem<String>(
+                    value: 'edit',
+                    child: Text('ویرایش'),
+                  ),
+                  PopupMenuItem<String>(
+                    value: 'delete',
+                    child: Text('حذف'),
+                  ),
+                ],
+                child: Icon(
+                  Icons.more_vert,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
           ],
         ),
       ),

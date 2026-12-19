@@ -14,7 +14,8 @@ import 'package:yadnegar/theme/app_theme.dart';
 
 class _MemoryTimelineRepository
     implements TimelineRepository, AtomicFirstMedicationConsumptionRepository,
-        AtomicMedicationConsumptionEditRepository {
+        AtomicMedicationConsumptionEditRepository,
+        AtomicMedicationConsumptionDeleteRepository {
   _MemoryTimelineRepository(this.items) {
     final original = List<TimelineItem>.of(items);
     items.clear();
@@ -178,6 +179,37 @@ class _MemoryTimelineRepository
     items[activeIndex] = updatedActive;
     items[subjectIndex] = updatedSubject;
     return updatedEvent;
+  }
+
+  @override
+  Future<TimelineItem> deleteMedicationConsumptionRecord({
+    required String eventId,
+    required TimelineItem Function(TimelineItem current, List<TimelineItem> remainingEvents) updateActiveReminder,
+    required TimelineItem Function(TimelineItem current, TimelineItem activeReminder) updateSubject,
+  }) async {
+    final eventIndex = items.indexWhere((item) => item.id == eventId);
+    if (eventIndex < 0) throw StateError('Missing medication consumption event.');
+    final event = items[eventIndex];
+    if (!event.isMedicationConsumptionEvent ||
+        event.parentId == null ||
+        event.medicationScheduleSourceId == null) {
+      throw StateError('Invalid medication consumption event relationship.');
+    }
+    final sourceId = event.medicationScheduleSourceId!;
+    final parentId = event.parentId!;
+    final activeIndex = items.indexWhere((item) => item.id == sourceId);
+    final subjectIndex = items.indexWhere((item) => item.id == parentId);
+    if (activeIndex < 0 || subjectIndex < 0) throw StateError('Missing active reminder or subject.');
+    final remaining = items
+        .where((item) => item.isMedicationConsumptionEvent &&
+            item.medicationScheduleSourceId == sourceId && item.id != eventId)
+        .toList(growable: false);
+    final active = updateActiveReminder(items[activeIndex], remaining);
+    final subject = updateSubject(items[subjectIndex], active);
+    items.removeAt(eventIndex);
+    items[items.indexWhere((item) => item.id == sourceId)] = active;
+    items[items.indexWhere((item) => item.id == parentId)] = subject;
+    return active;
   }
 
   @override

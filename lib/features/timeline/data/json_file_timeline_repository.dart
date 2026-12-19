@@ -340,10 +340,14 @@ class JsonFileTimelineRepository
       if (sourceId == null || parentId == null) {
         throw StateError('Medication consumption event has incomplete parent/source identity.');
       }
-      final currentActive = items.where((item) => item.id == sourceId).firstOrNull;
-      final currentSubject = items.where((item) => item.id == parentId).firstOrNull;
-      if (currentActive == null || currentSubject == null ||
-          !currentActive.isMedicationConsumptionReminder ||
+      final currentActiveIndex = items.indexWhere((item) => item.id == sourceId);
+      final currentSubjectIndex = items.indexWhere((item) => item.id == parentId);
+      if (currentActiveIndex < 0 || currentSubjectIndex < 0) {
+        throw StateError('Medication consumption event has a missing active reminder or subject.');
+      }
+      final currentActive = items[currentActiveIndex];
+      final currentSubject = items[currentSubjectIndex];
+      if (!currentActive.isMedicationConsumptionReminder ||
           currentActive.parentId != parentId ||
           !currentSubject.isTrackedSubject) {
         throw StateError('Medication consumption event parent/source relationship is invalid.');
