@@ -1,6 +1,72 @@
 import 'package:flutter/material.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 
+/// Shared pastel palette for subject categories across Home, Detail and editors.
+/// Foreground colors remain saturated enough for readable text and icons.
+class YadNegarSubjectTypeColors {
+  const YadNegarSubjectTypeColors({
+    required this.foreground,
+    required this.background,
+    required this.border,
+  });
+
+  final Color foreground;
+  final Color background;
+  final Color border;
+
+  static YadNegarSubjectTypeColors forType(TrackedSubjectType type) {
+    return switch (type) {
+      TrackedSubjectType.followUp => const YadNegarSubjectTypeColors(
+          foreground: Color(0xFF2563EB),
+          background: Color(0xFFEAF2FF),
+          border: Color(0xFFBBD2FF),
+        ),
+      TrackedSubjectType.medicationReminder => const YadNegarSubjectTypeColors(
+          foreground: Color(0xFF14866D),
+          background: Color(0xFFE3F6EF),
+          border: Color(0xFFAFE2CF),
+        ),
+      TrackedSubjectType.note => const YadNegarSubjectTypeColors(
+          foreground: Color(0xFF6D5CE7),
+          background: Color(0xFFF0EDFF),
+          border: Color(0xFFD0C8FF),
+        ),
+      TrackedSubjectType.reminder => const YadNegarSubjectTypeColors(
+          foreground: Color(0xFFAD7416),
+          background: Color(0xFFFFF5DF),
+          border: Color(0xFFF0D79F),
+        ),
+      TrackedSubjectType.contact => const YadNegarSubjectTypeColors(
+          foreground: Color(0xFF0F8588),
+          background: Color(0xFFE1F5F4),
+          border: Color(0xFFA9DEDA),
+        ),
+      TrackedSubjectType.eventMeeting => const YadNegarSubjectTypeColors(
+          foreground: Color(0xFFC45B4A),
+          background: Color(0xFFFCEDE9),
+          border: Color(0xFFF1C4BA),
+        ),
+      TrackedSubjectType.idea => const YadNegarSubjectTypeColors(
+          foreground: Color(0xFF8753C7),
+          background: Color(0xFFF3EAFE),
+          border: Color(0xFFDCC7F4),
+        ),
+    };
+  }
+}
+
+IconData trackedSubjectTypeIcon(TrackedSubjectType type) {
+  return switch (type) {
+    TrackedSubjectType.followUp => Icons.task_alt_outlined,
+    TrackedSubjectType.medicationReminder => Icons.medication_outlined,
+    TrackedSubjectType.note => Icons.sticky_note_2_outlined,
+    TrackedSubjectType.reminder => Icons.notifications_active_outlined,
+    TrackedSubjectType.contact => Icons.call_outlined,
+    TrackedSubjectType.eventMeeting => Icons.event_available_outlined,
+    TrackedSubjectType.idea => Icons.lightbulb_outline,
+  };
+}
+
 String timelineItemTypeLabel(TimelineItemType type) {
   return switch (type) {
     TimelineItemType.note => 'یادداشت',
