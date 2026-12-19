@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:yadnegar/features/timeline/domain/project_repository.dart';
 import 'package:yadnegar/features/timeline/domain/taxonomy_repository.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 
 class AndroidWidgetProjection {
@@ -24,8 +25,11 @@ class AndroidWidgetProjection {
     final categories = await taxonomyRepository.listCategories();
     final tags = await taxonomyRepository.listTags();
 
-    final rootTasks = items
-        .where((item) => item.isTrackedSubject)
+    // Keep the Android widget a projection of the same canonical Home ordering.
+    // The widget must not independently choose a date or retain repository order.
+    final rootItems = items.where((item) => item.isTrackedSubject).toList()
+      ..sort(compareTrackedSubjectsForHome);
+    final rootTasks = rootItems
         .map<Map<String, Object?>>(
           (item) => <String, Object?>{
             'id': item.id,
@@ -33,6 +37,9 @@ class AndroidWidgetProjection {
             'createdAt': item.createdAt.toIso8601String(),
             'timelineAt': item.timelineAt.toIso8601String(),
             'nextActionAt': item.nextActionAt?.toIso8601String(),
+            'reminderAt': item.reminderAt?.toIso8601String(),
+            'medicationNextDueAt': item.medicationNextDueAt?.toIso8601String(),
+            'homeDate': trackedSubjectHomeDate(item)?.toIso8601String(),
             'projectId': item.projectId,
             'categoryId': item.categoryId,
             'tagIds': item.tagIds,
