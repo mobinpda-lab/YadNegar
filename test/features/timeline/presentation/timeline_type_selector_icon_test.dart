@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
@@ -80,6 +81,32 @@ void main() {
     expect(palettes.map((palette) => palette.foreground).toSet(), hasLength(7));
     expect(palettes.map((palette) => palette.background).toSet(), hasLength(7));
     expect(palettes.every((palette) => palette.foreground != palette.background), isTrue);
+
+    double luminance(Color color) {
+      double channel(int value) {
+        final normalized = value / 255;
+        return normalized <= 0.04045
+            ? normalized / 12.92
+            : math.pow((normalized + 0.055) / 1.055, 2.4).toDouble();
+      }
+
+      return 0.2126 * channel(color.red) +
+          0.7152 * channel(color.green) +
+          0.0722 * channel(color.blue);
+    }
+
+    for (final palette in palettes) {
+      final foreground = luminance(palette.foreground);
+      final background = luminance(palette.background);
+      final lighter = foreground > background ? foreground : background;
+      final darker = foreground > background ? background : foreground;
+      final contrast = (lighter + 0.05) / (darker + 0.05);
+      expect(
+        contrast,
+        greaterThanOrEqualTo(4.5),
+        reason: 'Semantic type labels must meet WCAG AA normal-text contrast.',
+      );
+    }
   });
 
   testWidgets('Timeline tab omits the type filter and keeps date filtering',

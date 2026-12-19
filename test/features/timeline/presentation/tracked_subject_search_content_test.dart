@@ -207,11 +207,13 @@ void main() {
 
     await tester.tap(find.byKey(const Key('tracked-subject-menu')));
     await tester.pumpAndSettle();
-    final typeFilter = find.byKey(const Key('tracked-subject-type-filter'));
-    expect(typeFilter, findsOneWidget);
-    await tester.tap(typeFilter);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('تماس').last);
+    expect(
+      find.byKey(const Key('tracked-subject-type-filter-contact')),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.byKey(const Key('tracked-subject-type-filter-contact')),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('۱ مورد'), findsOneWidget);

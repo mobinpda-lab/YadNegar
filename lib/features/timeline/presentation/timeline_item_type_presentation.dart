@@ -22,32 +22,32 @@ class YadNegarSubjectTypeColors {
           border: Color(0xFFBBD2FF),
         ),
       TrackedSubjectType.medicationReminder => const YadNegarSubjectTypeColors(
-          foreground: Color(0xFF14866D),
+          foreground: Color(0xFF137D66),
           background: Color(0xFFE3F6EF),
           border: Color(0xFFAFE2CF),
         ),
       TrackedSubjectType.note => const YadNegarSubjectTypeColors(
-          foreground: Color(0xFF6D5CE7),
+          foreground: Color(0xFF6958DE),
           background: Color(0xFFF0EDFF),
           border: Color(0xFFD0C8FF),
         ),
       TrackedSubjectType.reminder => const YadNegarSubjectTypeColors(
-          foreground: Color(0xFFAD7416),
+          foreground: Color(0xFF996713),
           background: Color(0xFFFFF5DF),
           border: Color(0xFFF0D79F),
         ),
       TrackedSubjectType.contact => const YadNegarSubjectTypeColors(
-          foreground: Color(0xFF0F8588),
+          foreground: Color(0xFF0E7A7D),
           background: Color(0xFFE1F5F4),
           border: Color(0xFFA9DEDA),
         ),
       TrackedSubjectType.eventMeeting => const YadNegarSubjectTypeColors(
-          foreground: Color(0xFFC45B4A),
+          foreground: Color(0xFFAD5141),
           background: Color(0xFFFCEDE9),
           border: Color(0xFFF1C4BA),
         ),
       TrackedSubjectType.idea => const YadNegarSubjectTypeColors(
-          foreground: Color(0xFF8753C7),
+          foreground: Color(0xFF8552C4),
           background: Color(0xFFF3EAFE),
           border: Color(0xFFDCC7F4),
         ),
@@ -107,7 +107,13 @@ class TrackedSubjectTypeOption extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-        Text(trackedSubjectTypeLabel(type)),
+        Expanded(
+          child: Text(
+            trackedSubjectTypeLabel(type),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
       ],
     );
   }

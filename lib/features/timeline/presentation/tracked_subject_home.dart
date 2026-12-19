@@ -1312,14 +1312,15 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                           'مصرف واقعی:',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 4,
+                        runSpacing: 2,
                         children: [
                           Text(
                             widget.dateTimeFormatter.formatDate(latestAt!),
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
-                          const SizedBox(width: 4),
                           _FullTimeCapsule(
                             time: widget.dateTimeFormatter.formatTime(latestAt),
                             onTap: () => _addFollowUpFromHome(subject),
@@ -1477,7 +1478,9 @@ class _ExpandableLatestFollowUpTextState
     return GestureDetector(
       key: const Key('full-home-latest-follow-up-text'),
       behavior: HitTestBehavior.opaque,
-      onTap: () => setState(() => _expanded = !_expanded),
+      // Keep ordinary taps available to the enclosing subject card's detail
+      // navigation. Expansion is a secondary, deliberate long-press action.
+      onLongPress: () => setState(() => _expanded = !_expanded),
       child: Text(
         widget.text,
         style: style,

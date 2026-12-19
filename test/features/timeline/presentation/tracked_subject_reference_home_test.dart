@@ -557,9 +557,9 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-type-filter')), findsNothing);
     await tester.tap(find.byKey(const Key('tracked-subject-menu')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('tracked-subject-type-filter')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('یادداشت').last);
+    await tester.tap(
+      find.byKey(const Key('tracked-subject-type-filter-note')),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('tracked-subject-note-root')), findsOneWidget);
