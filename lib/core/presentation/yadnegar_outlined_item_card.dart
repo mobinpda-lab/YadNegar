@@ -5,6 +5,8 @@ class YadNegarOutlinedItemCard extends StatelessWidget {
   const YadNegarOutlinedItemCard({
     super.key,
     required this.child,
+    this.accentColor,
+    this.backgroundColor,
   });
 
   /// A compact visual gap that separates neighboring item cards.
@@ -12,6 +14,8 @@ class YadNegarOutlinedItemCard extends StatelessWidget {
   static const double gap = 6;
 
   final Widget child;
+  final Color? accentColor;
+  final Color? backgroundColor;
 
   @override
   Widget build(BuildContext context) {
@@ -20,11 +24,11 @@ class YadNegarOutlinedItemCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       elevation: 0,
-      color: colors.surfaceContainerLow,
+      color: backgroundColor ?? colors.surfaceContainerLow,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color: colors.outlineVariant,
+          color: accentColor ?? colors.outlineVariant,
           width: 1,
         ),
       ),
