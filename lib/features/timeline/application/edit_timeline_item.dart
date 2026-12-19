@@ -90,9 +90,15 @@ class EditTimelineItem {
     final targetSubjectType = existing.isTrackedSubject
         ? subjectType ?? existing.rootSubjectType
         : null;
-    final targetPriority = existing.isTrackedSubject
-        ? priority ?? existing.rootSubjectPriority ?? TrackedSubjectPriority.p3
-        : null;
+    // Medication reminders intentionally do not participate in the
+    // subject-priority model. Keep this invariant in the write path as well
+    // as the editor UI, including when editing legacy records.
+    final targetPriority =
+        targetSubjectType == TrackedSubjectType.medicationReminder
+            ? null
+            : existing.isTrackedSubject
+                ? priority ?? existing.rootSubjectPriority ?? TrackedSubjectPriority.p3
+                : null;
     final changedToTypeWithoutOccurredAt = type != null && !_supportsOccurredAt(targetType) && !existing.isFollowUp;
     final targetReminderAt = replaceReminderAt ? reminderAt : existing.reminderAt;
     final targetFollowUpStatus = existing.isFollowUp && replaceFollowUpStatus
