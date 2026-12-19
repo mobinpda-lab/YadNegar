@@ -302,19 +302,15 @@ DateTime? firstMedicationConsumptionAt(Iterable<TimelineItem> events) {
 }
 
 DateTime? trackedSubjectHomeDate(TimelineItem item, {DateTime? now}) {
-  final medicationNextDue = item.rootSubjectType == TrackedSubjectType.medicationReminder
-      ? item.medicationNextDueAt ??
-          (now != null &&
-                  item.actualTakenAt == null &&
-                  item.effectiveMedicationScheduleMode == MedicationScheduleMode.dailyTimes
-              ? item.medicationDueAfter(now)
-              : null)
-      : null;
-  final candidates = <DateTime?>[
-    medicationNextDue,
-    item.reminderAt,
-    item.occurredAt,
-  ];
+  if (item.rootSubjectType == TrackedSubjectType.medicationReminder) {
+    return item.medicationNextDueAt ??
+        (now != null &&
+                item.actualTakenAt == null &&
+                item.effectiveMedicationScheduleMode == MedicationScheduleMode.dailyTimes
+            ? item.medicationDueAfter(now)
+            : null);
+  }
+  final candidates = <DateTime?>[item.reminderAt, item.occurredAt];
   DateTime? earliest;
   for (final candidate in candidates) {
     if (candidate != null &&

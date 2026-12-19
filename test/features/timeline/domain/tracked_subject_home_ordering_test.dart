@@ -61,7 +61,7 @@ void main() {
     expect(trackedSubjectHomeDate(ordinary(id: 'undated')), isNull);
   });
 
-  test('medication Home date is the earliest of next dose, reminder, and subject date', () {
+  test('medication Home date uses only the canonical next scheduled consumption', () {
     final nextDose = now.add(const Duration(hours: 8));
     final reminder = now.add(const Duration(hours: 2));
     final subjectDate = now.add(const Duration(hours: 1));
@@ -79,7 +79,7 @@ void main() {
       medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
       medicationInterval: const Duration(hours: 8),
     );
-    expect(trackedSubjectHomeDate(item), subjectDate);
+    expect(trackedSubjectHomeDate(item), nextDose);
 
     final noSubjectDate = TimelineItem(
       id: 'medication-reminder-earlier',
@@ -94,7 +94,7 @@ void main() {
       medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
       medicationInterval: const Duration(hours: 8),
     );
-    expect(trackedSubjectHomeDate(noSubjectDate), reminder);
+    expect(trackedSubjectHomeDate(noSubjectDate), nextDose);
   });
 
   test('first medication consumption uses the earliest actual dose event, never registration time', () {

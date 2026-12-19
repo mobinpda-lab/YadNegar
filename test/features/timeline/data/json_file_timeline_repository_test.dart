@@ -2018,6 +2018,59 @@ void main() {
     );
   });
 
+
+  test('schema v17 restore ignores retired priority and preserves independent child events', () async {
+    final root = TimelineItem(
+      id: 'v17-root',
+      type: TimelineItemType.activity,
+      text: 'موضوع اصلی',
+      createdAt: DateTime.utc(2026, 12, 19, 8),
+      subjectType: TrackedSubjectType.followUp,
+      occurredAt: DateTime.utc(2026, 12, 20, 8),
+    );
+    final child = TimelineItem(
+      id: 'v17-child-follow-up',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری مستقل',
+      createdAt: DateTime.utc(2026, 12, 19, 9),
+      occurredAt: DateTime.utc(2026, 12, 19, 9),
+      reminderKind: TimelineReminderKind.standard,
+    );
+    await repository.upsert(root);
+    await repository.upsert(child);
+    final bytes = await repository.readValidatedSnapshotBytes();
+    final payload = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
+    expect(payload['schemaVersion'], 17);
+    final items = (payload['items'] as List<dynamic>).cast<Map<String, dynamic>>();
+    items.singleWhere((item) => item['id'] == root.id)['priority'] = 'retired-unknown-value';
+
+    final restored = JsonFileTimelineRepository(
+      File('${tempDirectory.path}/legacy-v17-with-child.json'),
+    );
+    await restored.restoreValidatedSnapshotBytes(utf8.encode(jsonEncode(payload)));
+    final restoredRoot = await restored.findById(root.id);
+    final restoredChild = await restored.findById(child.id);
+    expect(restoredRoot?.text, root.text);
+    expect(restoredChild?.parentId, root.id);
+    expect(restoredChild?.text, child.text);
+    expect(restoredChild?.occurredAt, child.occurredAt);
+
+    final restoredPayload = jsonDecode(
+      utf8.decode(await restored.readValidatedSnapshotBytes()),
+    ) as Map<String, dynamic>;
+    final restoredItems = (restoredPayload['items'] as List<dynamic>)
+        .cast<Map<String, dynamic>>();
+    expect(
+      restoredItems.singleWhere((item) => item['id'] == root.id).containsKey('priority'),
+      isFalse,
+    );
+    expect(
+      restoredItems.singleWhere((item) => item['id'] == child.id).containsKey('priority'),
+      isFalse,
+    );
+  });
+
   test('schema v16 legacy priority metadata is ignored and removed from new backups', () async {
     final root = TimelineItem(
       id: 'legacy-priority-root',
