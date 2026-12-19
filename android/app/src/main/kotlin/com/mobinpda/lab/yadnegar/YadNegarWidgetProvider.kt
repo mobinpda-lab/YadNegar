@@ -11,6 +11,7 @@ import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONArray
 import org.json.JSONObject
+import java.text.ParsePosition
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -20,6 +21,21 @@ import java.util.TimeZone
 class YadNegarWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         ids.forEach { update(context, it) }
+    }
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        super.onDeleted(context, appWidgetIds)
+        val prefs = context.getSharedPreferences(YadNegarWidgetConfigureActivity.PREFS, Context.MODE_PRIVATE)
+        val editor = prefs.edit()
+        appWidgetIds.forEach { widgetId ->
+            editor.remove("time_filter_$widgetId")
+            editor.remove("project_filter_$widgetId")
+            editor.remove("category_filter_$widgetId")
+            editor.remove("tag_filter_$widgetId")
+            editor.remove("item_count_$widgetId")
+            editor.remove("render_tasks_$widgetId")
+        }
+        editor.apply()
     }
 
     companion object {
@@ -57,7 +73,7 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
                         if (!matchesTaxonomy(item, projectId, categoryId, tagId)) continue
                         val id = item.optString("id").trim()
                         val text = item.optString("text").trim()
-                        val rawDate = item.optString("nextActionAt").ifBlank { item.optString("timelineAt") }
+                        val rawDate = canonicalHomeDate(item)
                         val whenText = parseIsoDate(rawDate)?.let(::formatPersianDateTime).orEmpty()
                         if (id.isNotEmpty() && text.isNotEmpty()) {
                             tasks.add(WidgetTask(id, text, whenText))
@@ -121,6 +137,16 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
             manager.notifyAppWidgetViewDataChanged(widgetId, R.id.widget_tasks)
         }
 
+        private fun canonicalHomeDate(item: JSONObject): String {
+            // New projections carry the exact canonical Home date. The fallback
+            // keeps previously persisted projections readable during upgrade.
+            return item.optString("homeDate").ifBlank {
+                item.optString("nextActionAt").ifBlank {
+                    item.optString("timelineAt")
+                }
+            }
+        }
+
         private fun matchesTaxonomy(item: JSONObject, projectId: String, categoryId: String, tagId: String): Boolean {
             if (projectId.isNotEmpty() && item.optString("projectId") != projectId) return false
             if (categoryId.isNotEmpty() && item.optString("categoryId") != categoryId) return false
@@ -140,8 +166,7 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
 
         private fun matchesTime(item: JSONObject, mode: String?): Boolean {
             if (mode == "all") return true
-            val raw = item.optString("nextActionAt").ifBlank { item.optString("timelineAt") }
-            val instant = parseIsoDate(raw) ?: return false
+            val instant = parseIsoDate(canonicalHomeDate(item)) ?: return false
             val target = Calendar.getInstance().apply { time = instant }
             val today = Calendar.getInstance()
             if (mode == "today") {
@@ -164,20 +189,33 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
         private fun parseIsoDate(raw: String): Date? {
             if (raw.isBlank()) return null
             val normalized = raw.replace(Regex("([+-]\\d{2}):(\\d{2})$"), "$1$2")
-            val patterns = listOf(
-                "yyyy-MM-dd'T'HH:mm:ss.SSSSSS'Z'",
-                "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
-                "yyyy-MM-dd'T'HH:mm:ss'Z'",
-                "yyyy-MM-dd'T'HH:mm:ss.SSSSSSZ",
-                "yyyy-MM-dd'T'HH:mm:ss.SSSZ",
-                "yyyy-MM-dd'T'HH:mm:ssZ",
-            )
+            val hasExplicitZone = normalized.endsWith("Z") ||
+                Regex("[+-]\\d{4}$").containsMatchIn(normalized)
+            val patterns = if (hasExplicitZone) {
+                listOf(
+                    "yyyy-MM-dd'T'HH:mm:ss.SSSSSS'Z'",
+                    "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+                    "yyyy-MM-dd'T'HH:mm:ss'Z'",
+                    "yyyy-MM-dd'T'HH:mm:ss.SSSSSSZ",
+                    "yyyy-MM-dd'T'HH:mm:ss.SSSZ",
+                    "yyyy-MM-dd'T'HH:mm:ssZ",
+                )
+            } else {
+                listOf(
+                    "yyyy-MM-dd'T'HH:mm:ss.SSSSSS",
+                    "yyyy-MM-dd'T'HH:mm:ss.SSS",
+                    "yyyy-MM-dd'T'HH:mm:ss",
+                )
+            }
             for (pattern in patterns) {
                 val parsed = runCatching {
-                    SimpleDateFormat(pattern, Locale.US).apply {
+                    val formatter = SimpleDateFormat(pattern, Locale.US).apply {
                         isLenient = false
-                        timeZone = TimeZone.getTimeZone("UTC")
-                    }.parse(normalized)
+                        timeZone = if (hasExplicitZone) TimeZone.getTimeZone("UTC") else TimeZone.getDefault()
+                    }
+                    val position = ParsePosition(0)
+                    val value = formatter.parse(normalized, position)
+                    if (value != null && position.index == normalized.length) value else null
                 }.getOrNull()
                 if (parsed != null) return parsed
             }
@@ -198,7 +236,7 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
         }
 
         private fun gregorianToJalali(gyInput: Int, gm: Int, gd: Int): Triple<Int, Int, Int> {
-            var gy = gyInput - 1600
+            val gy = gyInput - 1600
             val gdm = intArrayOf(0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334)
             var days = 365 * gy + (gy + 3) / 4 - (gy + 99) / 100 + (gy + 399) / 400
             days += gdm[gm - 1] + gd - 1
