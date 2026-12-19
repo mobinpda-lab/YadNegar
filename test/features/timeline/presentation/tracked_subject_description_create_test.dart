@@ -41,21 +41,15 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-next-action-input')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-reminder-input')), findsNothing);
     await tester.enterText(find.byKey(const Key('tracked-subject-input')), 'پیگیری قرارداد');
-    final priorityDropdown = find.byKey(
-      const Key('tracked-subject-create-priority'),
-    );
-    await tester.ensureVisible(priorityDropdown);
-    await tester.tap(priorityDropdown);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('P1 — فوری و بحرانی').last);
-    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-create-priority')), findsNothing);
     await tester.tap(find.byKey(const Key('tracked-subject-save')));
     await tester.pumpAndSettle();
 
     final created = await repository.findById('new-root');
     expect(created, isNotNull);
     expect(created!.description, isNull);
-    expect(created.priority, TrackedSubjectPriority.p1);
+    expect(created.priority, isNull);
+    expect(created.rootSubjectPriority, isNull);
     final createdTitle = find.text('پیگیری قرارداد');
     await tester.ensureVisible(createdTitle);
     await tester.tap(createdTitle);
