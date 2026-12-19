@@ -2019,9 +2019,9 @@ void main() {
   });
 
 
-  test('schema v17 restore ignores retired priority and preserves independent child events', () async {
+  test('schema v18 restore ignores retired priority and preserves independent child events', () async {
     final root = TimelineItem(
-      id: 'v17-root',
+      id: 'v18-root',
       type: TimelineItemType.activity,
       text: 'موضوع اصلی',
       createdAt: DateTime.utc(2026, 12, 19, 8),
@@ -2029,7 +2029,7 @@ void main() {
       occurredAt: DateTime.utc(2026, 12, 20, 8),
     );
     final child = TimelineItem(
-      id: 'v17-child-follow-up',
+      id: 'v18-child-follow-up',
       parentId: root.id,
       type: TimelineItemType.activity,
       text: 'پیگیری مستقل',
@@ -2041,7 +2041,7 @@ void main() {
     await repository.upsert(child);
     final bytes = await repository.readValidatedSnapshotBytes();
     final payload = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
-    expect(payload['schemaVersion'], 17);
+    expect(payload['schemaVersion'], JsonFileTimelineRepository.schemaVersion);
     final items = (payload['items'] as List<dynamic>).cast<Map<String, dynamic>>();
     items.singleWhere((item) => item['id'] == root.id)['priority'] = 'retired-unknown-value';
 

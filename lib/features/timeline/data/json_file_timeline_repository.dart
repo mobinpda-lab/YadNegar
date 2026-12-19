@@ -66,7 +66,7 @@ typedef TimelineTemporarySnapshotWriter = Future<void> Function(
 class JsonFileTimelineRepository
     implements TimelineRepository, AtomicTimelineItemRepository,
         AtomicMedicationConsumptionRepository, AtomicMedicationConsumptionEditRepository,
-        AtomicFirstMedicationConsumptionRepository, ProjectRepository,
+        AtomicMedicationConsumptionDeleteRepository, AtomicFirstMedicationConsumptionRepository, ProjectRepository,
         TaxonomyRepository {
   JsonFileTimelineRepository(this.file, {this.temporarySnapshotWriter});
 
@@ -77,10 +77,11 @@ class JsonFileTimelineRepository
   /// its projection reads cannot deadlock behind the current storage lock.
   void Function()? onStorageChanged;
 
-  static const int schemaVersion = 17;
+  static const int schemaVersion = 18;
   // Schema v16 stored retired Eisenhower metadata; keep the snapshot readable.
   static const int legacyPrioritySchemaVersion = 16;
   static const int medicationEventSchemaVersion = 17;
+  static const int medicationNotificationPreferenceSchemaVersion = 18;
   static const int medicationScheduleAnchorSchemaVersion = 15;
   static const int medicationScheduleSchemaVersion = 14;
   static const int trackedSubjectTypeSchemaVersion = 13;
@@ -308,6 +309,91 @@ class JsonFileTimelineRepository
       _sortNewestFirst(items);
       await _writeStorage(storage.copyWith(items: items));
       return updatedEvent;
+    });
+  }
+
+  @override
+  Future<TimelineItem> deleteMedicationConsumptionRecord({
+    required String eventId,
+    required TimelineItem Function(
+      TimelineItem current,
+      List<TimelineItem> remainingEvents,
+    ) updateActiveReminder,
+    required TimelineItem Function(
+      TimelineItem current,
+      TimelineItem activeReminder,
+    ) updateSubject,
+  }) async {
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      final items = List<TimelineItem>.of(storage.items);
+      final eventIndex = items.indexWhere((item) => item.id == eventId);
+      if (eventIndex < 0) {
+        throw StateError('Medication consumption event "$eventId" was not found.');
+      }
+      final currentEvent = items[eventIndex];
+      if (!currentEvent.isMedicationConsumptionEvent) {
+        throw ArgumentError.value(eventId, 'eventId', 'Not a medication consumption event.');
+      }
+      final sourceId = currentEvent.medicationScheduleSourceId;
+      final parentId = currentEvent.parentId;
+      if (sourceId == null || parentId == null) {
+        throw StateError('Medication consumption event has incomplete parent/source identity.');
+      }
+      final currentActiveIndex = items.indexWhere((item) => item.id == sourceId);
+      final currentSubjectIndex = items.indexWhere((item) => item.id == parentId);
+      if (currentActiveIndex < 0 || currentSubjectIndex < 0) {
+        throw StateError('Medication consumption event has a missing active reminder or subject.');
+      }
+      final currentActive = items[currentActiveIndex];
+      final currentSubject = items[currentSubjectIndex];
+      if (!currentActive.isMedicationConsumptionReminder ||
+          currentActive.parentId != parentId ||
+          !currentSubject.isTrackedSubject) {
+        throw StateError('Medication consumption event parent/source relationship is invalid.');
+      }
+
+      final sourceEvents = items
+          .where((item) => item.isMedicationConsumptionEvent &&
+              item.medicationScheduleSourceId == sourceId)
+          .toList(growable: false);
+      if (sourceEvents.any((item) => item.parentId != parentId)) {
+        throw StateError('Medication consumption source contains an event from another subject.');
+      }
+      final remainingEvents = sourceEvents
+          .where((item) => item.id != eventId)
+          .toList(growable: false);
+      final updatedActive = updateActiveReminder(
+        currentActive,
+        List<TimelineItem>.unmodifiable(remainingEvents),
+      );
+      if (updatedActive.id != currentActive.id ||
+          updatedActive.parentId != parentId ||
+          !updatedActive.isMedicationConsumptionReminder) {
+        throw StateError('Medication deletion changed active reminder identity.');
+      }
+      final updatedSubject = updateSubject(currentSubject, updatedActive);
+      if (updatedSubject.id != currentSubject.id ||
+          !updatedSubject.isTrackedSubject) {
+        throw StateError('Medication deletion changed subject identity.');
+      }
+
+      items.removeAt(eventIndex);
+      final activeIndex = items.indexWhere((item) => item.id == sourceId);
+      final subjectIndex = items.indexWhere((item) => item.id == parentId);
+      if (activeIndex < 0 || subjectIndex < 0) {
+        throw StateError('Medication deletion lost its active reminder or subject.');
+      }
+      items[activeIndex] = updatedActive;
+      items[subjectIndex] = updatedSubject;
+      final candidateStorage = storage.copyWith(items: items);
+      _validateItemReferences(updatedActive, candidateStorage, existing: currentActive);
+      _validateItemReferences(updatedSubject, candidateStorage, existing: currentSubject);
+      _validateUniqueIds(candidateStorage);
+      _validateRelationships(candidateStorage);
+      _sortNewestFirst(items);
+      await _writeStorage(storage.copyWith(items: items));
+      return updatedActive;
     });
   }
 
@@ -689,6 +775,7 @@ class JsonFileTimelineRepository
     final version = decoded['schemaVersion'];
     if (version is! int ||
         (version != schemaVersion &&
+            version != medicationEventSchemaVersion &&
             version != legacyPrioritySchemaVersion &&
             version != medicationScheduleSchemaVersion &&
             version != medicationScheduleAnchorSchemaVersion &&
@@ -1105,6 +1192,15 @@ class JsonFileTimelineRepository
     final medicationInterval = sourceSchemaVersion >= medicationSchemaVersion ? _optionalDuration(value, 'medicationIntervalMs') : null;
     final scheduledAt = sourceSchemaVersion >= medicationSchemaVersion ? _optionalDateTime(value, 'scheduledAt') : null;
     final actualTakenAt = sourceSchemaVersion >= medicationSchemaVersion ? _optionalDateTime(value, 'actualTakenAt') : null;
+    final notificationPreferenceValue = value['medicationNotificationsEnabled'];
+    if (sourceSchemaVersion >= medicationNotificationPreferenceSchemaVersion &&
+        notificationPreferenceValue != null && notificationPreferenceValue is! bool) {
+      throw const FormatException('Medication notification preference must be a boolean.');
+    }
+    final medicationNotificationsEnabled =
+        sourceSchemaVersion >= medicationNotificationPreferenceSchemaVersion
+            ? notificationPreferenceValue as bool?
+            : null;
     final medicationConsumptionHistory = sourceSchemaVersion >= medicationEventSchemaVersion
         ? _rejectLegacyMedicationHistoryInCurrentSchema(value)
         : sourceSchemaVersion >= medicationHistorySchemaVersion
@@ -1205,6 +1301,7 @@ class JsonFileTimelineRepository
       medicationScheduleSourceId: sourceSchemaVersion >= medicationEventSchemaVersion
           ? _optionalString(value, 'medicationScheduleSourceId')
           : null,
+      medicationNotificationsEnabled: medicationNotificationsEnabled,
       medicationDailyTimesMinutes: medicationDailyTimesMinutes,
       scheduledAt: scheduledAt,
       actualTakenAt: actualTakenAt,
@@ -1239,6 +1336,7 @@ class JsonFileTimelineRepository
         'scheduledAt': item.scheduledAt?.toIso8601String(),
         'actualTakenAt': item.actualTakenAt?.toIso8601String(),
         'medicationScheduleSourceId': item.medicationScheduleSourceId,
+        'medicationNotificationsEnabled': item.medicationNotificationsEnabled ?? (item.reminderAt != null),
         'followUpStatus': item.isFollowUp ? item.followUpStatus.name : TimelineFollowUpStatus.open.name,
       };
 

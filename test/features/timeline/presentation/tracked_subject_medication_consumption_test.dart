@@ -14,7 +14,8 @@ import 'package:yadnegar/theme/app_theme.dart';
 
 class _MemoryTimelineRepository
     implements TimelineRepository, AtomicFirstMedicationConsumptionRepository,
-        AtomicMedicationConsumptionEditRepository {
+        AtomicMedicationConsumptionEditRepository,
+        AtomicMedicationConsumptionDeleteRepository {
   _MemoryTimelineRepository(this.items) {
     final original = List<TimelineItem>.of(items);
     items.clear();
@@ -178,6 +179,37 @@ class _MemoryTimelineRepository
     items[activeIndex] = updatedActive;
     items[subjectIndex] = updatedSubject;
     return updatedEvent;
+  }
+
+  @override
+  Future<TimelineItem> deleteMedicationConsumptionRecord({
+    required String eventId,
+    required TimelineItem Function(TimelineItem current, List<TimelineItem> remainingEvents) updateActiveReminder,
+    required TimelineItem Function(TimelineItem current, TimelineItem activeReminder) updateSubject,
+  }) async {
+    final eventIndex = items.indexWhere((item) => item.id == eventId);
+    if (eventIndex < 0) throw StateError('Missing medication consumption event.');
+    final event = items[eventIndex];
+    if (!event.isMedicationConsumptionEvent ||
+        event.parentId == null ||
+        event.medicationScheduleSourceId == null) {
+      throw StateError('Invalid medication consumption event relationship.');
+    }
+    final sourceId = event.medicationScheduleSourceId!;
+    final parentId = event.parentId!;
+    final activeIndex = items.indexWhere((item) => item.id == sourceId);
+    final subjectIndex = items.indexWhere((item) => item.id == parentId);
+    if (activeIndex < 0 || subjectIndex < 0) throw StateError('Missing active reminder or subject.');
+    final remaining = items
+        .where((item) => item.isMedicationConsumptionEvent &&
+            item.medicationScheduleSourceId == sourceId && item.id != eventId)
+        .toList(growable: false);
+    final active = updateActiveReminder(items[activeIndex], remaining);
+    final subject = updateSubject(items[subjectIndex], active);
+    items.removeAt(eventIndex);
+    items[items.indexWhere((item) => item.id == sourceId)] = active;
+    items[items.indexWhere((item) => item.id == parentId)] = subject;
+    return active;
   }
 
   @override
@@ -933,7 +965,7 @@ void main() {
       findsOneWidget,
       reason: 'Each medication consumption record must have its own independent card.',
     );
-    expect(find.byKey(Key('medication-consumption-edit-$eventId')), findsOneWidget);
+    expect(find.byKey(Key('medication-consumption-actions-$eventId')), findsOneWidget);
     expect(
       find.text('دیرتر از موعد • ۱ ساعت و ۱۷ دقیقه'),
       findsOneWidget,
@@ -1451,11 +1483,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final editButton = find.byKey(
-        const Key('medication-consumption-edit-d054-post-save-event'),
+      final actionsButton = find.byKey(
+        const Key('medication-consumption-actions-d054-post-save-event'),
       );
-      await tester.ensureVisible(editButton);
-      await tester.tap(editButton);
+      await tester.ensureVisible(actionsButton);
+      await tester.tap(actionsButton);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ویرایش').last);
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const Key('medication-consumption-edit-amount')),
@@ -1809,11 +1843,13 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final editButton = find.byKey(
-          Key('medication-consumption-edit-${event.id}'),
+        final actionsButton = find.byKey(
+          Key('medication-consumption-actions-${event.id}'),
         );
-        await tester.ensureVisible(editButton);
-        await tester.tap(editButton);
+        await tester.ensureVisible(actionsButton);
+        await tester.tap(actionsButton);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('ویرایش').last);
         await tester.pumpAndSettle();
 
         final dialogTitle = find.text('ویرایش سابقه مصرف دارو');
@@ -1871,5 +1907,110 @@ void main() {
       }
     },
   );
+
+
+  testWidgets('each medication consumption row exposes independent delete and preserves sibling events', (tester) async {
+    final now = DateTime(2026, 12, 20, 18);
+    final firstTaken = DateTime(2026, 12, 20, 8, 5);
+    final latestTaken = DateTime(2026, 12, 20, 16, 10);
+    final subject = TimelineItem(
+      id: 'med-delete-ui-root',
+      type: TimelineItemType.activity,
+      text: 'داروی آزمایش حذف',
+      createdAt: DateTime(2026, 12, 1),
+      subjectType: TrackedSubjectType.medicationReminder,
+    );
+    final active = TimelineItem(
+      id: 'med-delete-ui-active',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      createdAt: DateTime(2026, 12, 1),
+      reminderAt: latestTaken.add(const Duration(hours: 8)),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+      medicationNotificationsEnabled: true,
+      scheduledAt: latestTaken.add(const Duration(hours: 8)),
+      actualTakenAt: latestTaken,
+    );
+    final firstEvent = TimelineItem(
+      id: 'med-delete-ui-first',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: firstTaken,
+      occurredAt: firstTaken,
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      scheduledAt: firstTaken.subtract(const Duration(minutes: 5)),
+      actualTakenAt: firstTaken,
+      medicationScheduleSourceId: active.id,
+    );
+    final latestEvent = TimelineItem(
+      id: 'med-delete-ui-latest',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: latestTaken,
+      occurredAt: latestTaken,
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      scheduledAt: latestTaken.subtract(const Duration(minutes: 5)),
+      actualTakenAt: latestTaken,
+      medicationScheduleSourceId: active.id,
+    );
+    final repository = _MemoryTimelineRepository([
+      subject,
+      active,
+      firstEvent,
+      latestEvent,
+    ]);
+    final scheduler = _FakeReminderScheduler();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectDetail(
+            subject: subject,
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'unused-med-delete-ui',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            reminderScheduler: scheduler,
+            recordMedicationConsumption: RecordMedicationConsumption(repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final actions = find.byKey(Key('medication-consumption-actions-${latestEvent.id}'));
+    await tester.ensureVisible(actions);
+    await tester.tap(actions);
+    await tester.pumpAndSettle();
+    expect(find.byType(PopupMenuItem<String>), findsNWidgets(2));
+    await tester.tap(find.text('حذف').last);
+    await tester.pumpAndSettle();
+    final confirm = find.byKey(Key('medication-consumption-delete-confirm-${latestEvent.id}'));
+    expect(confirm, findsOneWidget);
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+
+    expect(await repository.findById(latestEvent.id), isNull);
+    expect(await repository.findById(firstEvent.id), isNotNull);
+    final updatedActive = await repository.findById(active.id);
+    expect(updatedActive?.actualTakenAt, firstTaken);
+    expect(updatedActive?.scheduledAt, firstTaken.add(const Duration(hours: 8)));
+    final updatedSubject = await repository.findById(subject.id);
+    expect(updatedSubject?.actualTakenAt, firstTaken);
+    expect(updatedSubject?.scheduledAt, firstTaken.add(const Duration(hours: 8)));
+    expect(scheduler.scheduledItem?.id, active.id);
+    expect(tester.takeException(), isNull);
+  });
 
 }
