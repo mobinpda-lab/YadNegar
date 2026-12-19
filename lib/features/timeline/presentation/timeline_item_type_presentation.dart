@@ -1,6 +1,72 @@
 import 'package:flutter/material.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 
+/// Shared pastel palette for subject categories across Home, Detail and editors.
+/// Foreground colors remain saturated enough for readable text and icons.
+class YadNegarSubjectTypeColors {
+  const YadNegarSubjectTypeColors({
+    required this.foreground,
+    required this.background,
+    required this.border,
+  });
+
+  final Color foreground;
+  final Color background;
+  final Color border;
+
+  static YadNegarSubjectTypeColors forType(TrackedSubjectType type) {
+    return switch (type) {
+      TrackedSubjectType.followUp => const YadNegarSubjectTypeColors(
+          foreground: Color(0xFF2563EB),
+          background: Color(0xFFEAF2FF),
+          border: Color(0xFFBBD2FF),
+        ),
+      TrackedSubjectType.medicationReminder => const YadNegarSubjectTypeColors(
+          foreground: Color(0xFF137D66),
+          background: Color(0xFFE3F6EF),
+          border: Color(0xFFAFE2CF),
+        ),
+      TrackedSubjectType.note => const YadNegarSubjectTypeColors(
+          foreground: Color(0xFF6958DE),
+          background: Color(0xFFF0EDFF),
+          border: Color(0xFFD0C8FF),
+        ),
+      TrackedSubjectType.reminder => const YadNegarSubjectTypeColors(
+          foreground: Color(0xFF996713),
+          background: Color(0xFFFFF5DF),
+          border: Color(0xFFF0D79F),
+        ),
+      TrackedSubjectType.contact => const YadNegarSubjectTypeColors(
+          foreground: Color(0xFF0E7A7D),
+          background: Color(0xFFE1F5F4),
+          border: Color(0xFFA9DEDA),
+        ),
+      TrackedSubjectType.eventMeeting => const YadNegarSubjectTypeColors(
+          foreground: Color(0xFFAD5141),
+          background: Color(0xFFFCEDE9),
+          border: Color(0xFFF1C4BA),
+        ),
+      TrackedSubjectType.idea => const YadNegarSubjectTypeColors(
+          foreground: Color(0xFF8552C4),
+          background: Color(0xFFF3EAFE),
+          border: Color(0xFFDCC7F4),
+        ),
+    };
+  }
+}
+
+IconData trackedSubjectTypeIcon(TrackedSubjectType type) {
+  return switch (type) {
+    TrackedSubjectType.followUp => Icons.task_alt_outlined,
+    TrackedSubjectType.medicationReminder => Icons.medication_outlined,
+    TrackedSubjectType.note => Icons.sticky_note_2_outlined,
+    TrackedSubjectType.reminder => Icons.notifications_active_outlined,
+    TrackedSubjectType.contact => Icons.call_outlined,
+    TrackedSubjectType.eventMeeting => Icons.event_available_outlined,
+    TrackedSubjectType.idea => Icons.lightbulb_outline,
+  };
+}
+
 String timelineItemTypeLabel(TimelineItemType type) {
   return switch (type) {
     TimelineItemType.note => 'یادداشت',
@@ -21,6 +87,50 @@ IconData timelineItemTypeIcon(TimelineItemType type) {
   };
 }
 
+class TrackedSubjectTypeOption extends StatelessWidget {
+  const TrackedSubjectTypeOption({super.key, required this.type});
+
+  final TrackedSubjectType type;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YadNegarSubjectTypeColors.forType(type);
+    return Row(
+      children: [
+        CircleAvatar(
+          radius: 14,
+          backgroundColor: palette.background,
+          child: Icon(
+            trackedSubjectTypeIcon(type),
+            size: 16,
+            color: palette.foreground,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            trackedSubjectTypeLabel(type),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+String trackedSubjectTypeLabel(TrackedSubjectType type) {
+  return switch (type) {
+    TrackedSubjectType.followUp => 'پیگیری',
+    TrackedSubjectType.medicationReminder => 'یادآور دارو',
+    TrackedSubjectType.note => 'یادداشت',
+    TrackedSubjectType.reminder => 'یادآور',
+    TrackedSubjectType.contact => 'تماس',
+    TrackedSubjectType.eventMeeting => 'رویداد/جلسه',
+    TrackedSubjectType.idea => 'ایده',
+  };
+}
+
 class TimelineItemTypeOption extends StatelessWidget {
   const TimelineItemTypeOption({
     super.key,
@@ -36,6 +146,13 @@ class TimelineItemTypeOption extends StatelessWidget {
       children: [
         Icon(
           timelineItemTypeIcon(type),
+          color: switch (type) {
+            TimelineItemType.note => YadNegarSubjectTypeColors.forType(TrackedSubjectType.note).foreground,
+            TimelineItemType.event => YadNegarSubjectTypeColors.forType(TrackedSubjectType.eventMeeting).foreground,
+            TimelineItemType.call => YadNegarSubjectTypeColors.forType(TrackedSubjectType.contact).foreground,
+            TimelineItemType.idea => YadNegarSubjectTypeColors.forType(TrackedSubjectType.idea).foreground,
+            TimelineItemType.activity => YadNegarSubjectTypeColors.forType(TrackedSubjectType.followUp).foreground,
+          },
           size: 20,
           key: Key('timeline-type-option-${type.name}-icon'),
         ),

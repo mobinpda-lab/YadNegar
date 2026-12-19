@@ -72,9 +72,12 @@ void main() {
     expect(find.byKey(const Key('today-center')), findsNothing);
     expect(find.byKey(const Key('today-center-today')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-menu')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-type-filter')), findsNothing);
 
     await tester.tap(find.byKey(const Key('tracked-subject-menu')));
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-type-filter')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-type-filter-medicationReminder')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-filter-next-action-today')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-filter-next-action-overdue')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-filter-next-action-upcoming')), findsOneWidget);

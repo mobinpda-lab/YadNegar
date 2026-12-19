@@ -119,12 +119,10 @@ void main() {
       await tester.pumpAndSettle();
 
       final search = find.byKey(const Key('tracked-subject-search'));
-      final filter = find.byKey(const Key('tracked-subject-type-filter'));
       final homeList = find.byKey(const Key('tracked-subject-home-scroll'));
       expect(find.text('۴ مورد'), findsOneWidget);
-      expect(filter, findsOneWidget);
-      // In RTL, the filter control must be physically to the right of search.
-      expect(tester.getCenter(filter).dx, greaterThan(tester.getCenter(search).dx));
+      // Subject-type filtering is intentionally available only in the hamburger menu.
+      expect(find.byKey(const Key('tracked-subject-type-filter')), findsNothing);
 
       Future<void> expectVisibleResult(String query, Key key) async {
         await tester.enterText(search, query);
@@ -204,12 +202,18 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final typeFilter = find.byKey(const Key('tracked-subject-type-filter'));
     expect(find.text('۲ مورد'), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-type-filter')), findsNothing);
 
-    await tester.tap(typeFilter);
+    await tester.tap(find.byKey(const Key('tracked-subject-menu')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('تماس').last);
+    expect(
+      find.byKey(const Key('tracked-subject-type-filter-contact')),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.byKey(const Key('tracked-subject-type-filter-contact')),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('۱ مورد'), findsOneWidget);

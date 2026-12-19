@@ -11,6 +11,7 @@ import 'package:yadnegar/features/timeline/presentation/tag_selection_field.dart
 import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_editor_fields.dart';
+import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
 
 class TrackedSubjectEditScreen extends StatefulWidget {
   const TrackedSubjectEditScreen({
@@ -225,16 +226,6 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     };
   }
 
-  String _subjectTypeLabel(TrackedSubjectType type) => switch (type) {
-        TrackedSubjectType.followUp => 'پیگیری',
-        TrackedSubjectType.medicationReminder => 'یادآور دارو',
-        TrackedSubjectType.note => 'یادداشت',
-        TrackedSubjectType.reminder => 'یادآور',
-        TrackedSubjectType.contact => 'تماس',
-        TrackedSubjectType.eventMeeting => 'رویداد/جلسه',
-        TrackedSubjectType.idea => 'ایده',
-      };
-
   List<int> get _medicationIntervalOptions {
     final options = List<int>.generate(168, (index) => index + 1);
     final current = _medicationIntervalHours;
@@ -372,7 +363,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                         .map(
                           (type) => DropdownMenuItem<TrackedSubjectType>(
                             value: type,
-                            child: Text(_subjectTypeLabel(type)),
+                            child: TrackedSubjectTypeOption(type: type),
                           ),
                         )
                         .toList(),

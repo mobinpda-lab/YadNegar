@@ -174,7 +174,15 @@ void main() {
     await tester.tap(confirmButton);
     await tester.pumpAndSettle();
 
-    expect(find.text('پیگیری'), findsOneWidget);
+    expect(
+      tester.widget<Text>(
+        find.descendant(
+          of: find.byKey(const Key('follow-up-text-follow-0')),
+          matching: find.byType(Text),
+        ),
+      ).data,
+      'پیگیری',
+    );
     expect(find.byKey(const Key('follow-up-elapsed-car-f1')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-elapsed-follow-0')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-subject-follow-0')), findsOneWidget);
