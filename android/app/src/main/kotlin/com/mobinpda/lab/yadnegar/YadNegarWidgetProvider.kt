@@ -191,15 +191,32 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
                 }
             }
 
-            val validProjects = validIds("projects")
-            val validCategories = validIds("categories")
-            val validTags = validIds("tags")
-            return TaxonomyFilters(
-                projectId = projectId.takeIf { it.isEmpty() || it in validProjects }.orEmpty(),
-                categoryId = categoryId.takeIf { it.isEmpty() || it in validCategories }.orEmpty(),
-                tagId = tagId.takeIf { it.isEmpty() || it in validTags }.orEmpty(),
+            return resolveTaxonomyFilters(
+                validProjects = validIds("projects"),
+                validCategories = validIds("categories"),
+                validTags = validIds("tags"),
+                projectId = projectId,
+                categoryId = categoryId,
+                tagId = tagId,
             )
         }
+
+        /**
+         * Pure filter reconciliation. Keeping this rule independent of Android's
+         * org.json implementation makes the behavior directly unit-testable on the JVM.
+         */
+        internal fun resolveTaxonomyFilters(
+            validProjects: Set<String>,
+            validCategories: Set<String>,
+            validTags: Set<String>,
+            projectId: String,
+            categoryId: String,
+            tagId: String,
+        ): TaxonomyFilters = TaxonomyFilters(
+            projectId = projectId.takeIf { it.isEmpty() || it in validProjects }.orEmpty(),
+            categoryId = categoryId.takeIf { it.isEmpty() || it in validCategories }.orEmpty(),
+            tagId = tagId.takeIf { it.isEmpty() || it in validTags }.orEmpty(),
+        )
 
         internal data class TaxonomyFilters(
             val projectId: String,
