@@ -142,6 +142,9 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get --enforce-lockfile
 
+      - name: Run Android widget date parser unit tests
+        run: cd android && ./gradlew :app:testFullDebugUnitTest --no-daemon
+
       - name: Build full-app debug APK
         run: flutter build apk --flavor full --target lib/main.dart --debug
 
