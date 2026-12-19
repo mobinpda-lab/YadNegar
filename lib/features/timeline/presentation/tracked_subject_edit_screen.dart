@@ -226,16 +226,6 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     };
   }
 
-  String _subjectTypeLabel(TrackedSubjectType type) => switch (type) {
-        TrackedSubjectType.followUp => 'پیگیری',
-        TrackedSubjectType.medicationReminder => 'یادآور دارو',
-        TrackedSubjectType.note => 'یادداشت',
-        TrackedSubjectType.reminder => 'یادآور',
-        TrackedSubjectType.contact => 'تماس',
-        TrackedSubjectType.eventMeeting => 'رویداد/جلسه',
-        TrackedSubjectType.idea => 'ایده',
-      };
-
   List<int> get _medicationIntervalOptions {
     final options = List<int>.generate(168, (index) => index + 1);
     final current = _medicationIntervalHours;
