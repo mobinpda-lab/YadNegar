@@ -22,6 +22,7 @@ import 'package:yadnegar/features/timeline/presentation/follow_up_editor_sheet.d
 import 'package:yadnegar/features/timeline/presentation/medication_consumption_timing_badge.dart';
 import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_backup_scope.dart';
+import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 
 typedef TrackedSubjectHomeClock = DateTime Function();
@@ -68,7 +69,6 @@ class TrackedSubjectHome extends StatefulWidget {
 
 class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   Color get _primary => Theme.of(context).colorScheme.primary;
-  Color get _surfaceTint => Theme.of(context).colorScheme.surfaceContainerHighest;
   Color get _background => Theme.of(context).scaffoldBackgroundColor;
   Color get _muted => Theme.of(context).colorScheme.onSurfaceVariant;
   Color get _outline => Theme.of(context).colorScheme.outlineVariant;
@@ -659,7 +659,42 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   ),
                   const Divider(height: 12),
                   Padding(
-                    padding: EdgeInsets.fromLTRB(12, 4, 12, 4),
+                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+                    child: Text('نوع موضوع', style: TextStyle(color: _muted, fontWeight: FontWeight.w700)),
+                  ),
+                  ListTile(
+                    key: const Key('tracked-subject-type-filter'),
+                    dense: true,
+                    leading: const Icon(Icons.category_outlined),
+                    title: const Text('همه انواع'),
+                    trailing: _selectedSubjectType == null ? Icon(Icons.check, color: _primary) : null,
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      if (mounted) setState(() => _selectedSubjectType = null);
+                    },
+                  ),
+                  for (final type in TrackedSubjectType.values)
+                    ListTile(
+                      key: Key('tracked-subject-type-filter-${type.name}'),
+                      dense: true,
+                      leading: Icon(
+                        Icons.label_outline,
+                        color: _selectedSubjectType == type ? _primary : _muted,
+                      ),
+                      title: Text(_subjectTypeLabel(type)),
+                      trailing: _selectedSubjectType == type ? Icon(Icons.check, color: _primary) : null,
+                      onTap: () {
+                        Navigator.of(sheetContext).pop();
+                        if (mounted) {
+                          setState(() {
+                            _selectedSubjectType = _selectedSubjectType == type ? null : type;
+                          });
+                        }
+                      },
+                    ),
+                  const Divider(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
                     child: Text('اقدام بعدی', style: TextStyle(color: _muted, fontWeight: FontWeight.w700)),
                   ),
                   for (final filter in nextActionFilters)
@@ -981,20 +1016,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
         children: [
-          Padding(
-            padding: EdgeInsets.only(bottom: 6),
-            child: Center(
-              child: Text(
-                'بسم الله الرحمن الرحیم',
-                key: Key('tracked-subject-bismillah'),
-                style: TextStyle(
-                  color: _muted,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-          ),
           _buildHeader(),
           const SizedBox(height: 12),
           _buildSearch(),
@@ -1032,39 +1053,58 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
   Widget _buildHeader() {
     final hasBackup = TimelineBackupScope.maybeOf(context) != null;
-    return Row(
-      children: [
-        IconButton.filledTonal(
-          key: const Key('tracked-subject-menu'),
-          tooltip: 'منو',
-          onPressed: _showMore,
-          icon: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Icon(Icons.menu, color: _primary),
-              if (_hasActiveFilters)
-                Positioned(
-                  top: -2,
-                  left: -2,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(color: _error, shape: BoxShape.circle),
-                    child: const SizedBox(width: 8, height: 8),
-                  ),
-                ),
-            ],
-          ),
-          style: IconButton.styleFrom(backgroundColor: _surfaceTint),
-        ),
-        const SizedBox(width: 12),
-        const Spacer(),
-        if (hasBackup)
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      decoration: BoxDecoration(
+        color: _primary,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
           IconButton(
-            key: const Key('tracked-subject-backup'),
-            tooltip: 'پشتیبان‌گیری',
-            onPressed: _runBackup,
-            icon: Icon(Icons.backup_outlined, color: _primary),
+            key: const Key('tracked-subject-menu'),
+            tooltip: 'منو',
+            onPressed: _showMore,
+            icon: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                const Icon(Icons.menu, color: Colors.white),
+                if (_hasActiveFilters)
+                  Positioned(
+                    top: -2,
+                    left: -2,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(color: _error, shape: BoxShape.circle),
+                      child: const SizedBox(width: 8, height: 8),
+                    ),
+                  ),
+              ],
+            ),
           ),
-      ],
+          const Expanded(
+            child: Text(
+              'بسم الله الرحمن الرحیم',
+              key: Key('tracked-subject-bismillah'),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          if (hasBackup)
+            IconButton(
+              key: const Key('tracked-subject-backup'),
+              tooltip: 'پشتیبان‌گیری',
+              onPressed: _runBackup,
+              icon: const Icon(Icons.backup_outlined, color: Colors.white),
+            )
+          else
+            const SizedBox(width: 48),
+        ],
+      ),
     );
   }
 
@@ -1081,19 +1121,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   Widget _buildSearch() {
     return Row(
       children: [
-        PopupMenuButton<TrackedSubjectType?>(
-          key: const Key('tracked-subject-type-filter'),
-          tooltip: 'فیلتر نوع موضوع',
-          onSelected: (value) => setState(() => _selectedSubjectType = value),
-          icon: Icon(Icons.filter_alt_outlined, color: _selectedSubjectType == null ? _muted : _primary),
-          itemBuilder: (_) => <PopupMenuEntry<TrackedSubjectType?>>[
-            const PopupMenuItem<TrackedSubjectType?>(value: null, child: Text('همه انواع')),
-            ...TrackedSubjectType.values.map(
-              (type) => PopupMenuItem<TrackedSubjectType?>(value: type, child: Text(_subjectTypeLabel(type))),
-            ),
-          ],
-        ),
-        const SizedBox(width: 8),
         Expanded(
           child: TextField(
             key: const Key('tracked-subject-search'),
@@ -1130,7 +1157,10 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   }
 
   Widget _buildSubjectCard(TimelineItem subject) {
+    final subjectType = subject.rootSubjectType ?? TrackedSubjectType.followUp;
+    final typeColors = YadNegarSubjectTypeColors.forType(subjectType);
     return YadNegarOutlinedItemCard(
+      accentColor: typeColors.border,
       child: Dismissible(
         key: Key('tracked-subject-swipe-${subject.id}'),
         direction: DismissDirection.horizontal,
@@ -1208,10 +1238,22 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
             ? latest.actualTakenAt!
             : latest.timelineAt;
 
+    final subjectType = subject.rootSubjectType ?? TrackedSubjectType.followUp;
+    final typeColors = YadNegarSubjectTypeColors.forType(subjectType);
+
     return ListTile(
       key: Key('tracked-subject-${subject.id}'),
       onTap: () => _openSubject(subject),
       contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      leading: CircleAvatar(
+        radius: 21,
+        backgroundColor: typeColors.background,
+        child: Icon(
+          trackedSubjectTypeIcon(subjectType),
+          color: typeColors.foreground,
+          size: 21,
+        ),
+      ),
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -1552,16 +1594,6 @@ class _TrackedSubjectCreateDialogState
     _syncingNames = false;
   }
 
-  String _typeLabel(TrackedSubjectType type) => switch (type) {
-    TrackedSubjectType.followUp => 'پیگیری',
-    TrackedSubjectType.medicationReminder => 'یادآور دارو',
-    TrackedSubjectType.note => 'یادداشت',
-    TrackedSubjectType.reminder => 'یادآور',
-    TrackedSubjectType.contact => 'تماس',
-    TrackedSubjectType.eventMeeting => 'رویداد/جلسه',
-    TrackedSubjectType.idea => 'ایده',
-  };
-
   void _selectType(TrackedSubjectType? value) {
     if (value == null) return;
     setState(() {
@@ -1690,7 +1722,7 @@ class _TrackedSubjectCreateDialogState
                   .map(
                     (type) => DropdownMenuItem<TrackedSubjectType>(
                       value: type,
-                      child: Text(_typeLabel(type)),
+                      child: TrackedSubjectTypeOption(type: type),
                     ),
                   )
                   .toList(),

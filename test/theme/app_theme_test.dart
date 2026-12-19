@@ -25,8 +25,14 @@ void main() {
       expect(theme.textButtonTheme.style?.minimumSize?.resolve({}), const Size(48, 48));
       expect(theme.snackBarTheme.contentTextStyle?.fontFamily, 'Vazirmatn');
       expect(theme.navigationBarTheme.labelTextStyle?.resolve({})?.fontFamily, 'Vazirmatn');
-      expect(theme.scaffoldBackgroundColor, theme.colorScheme.surface);
-      expect(theme.cardTheme.color, theme.colorScheme.surfaceContainerLow);
+      expect(theme.scaffoldBackgroundColor, const Color(0xFFF0F5FC));
+      expect(theme.colorScheme.surfaceContainerLow, const Color(0xFFFFFFFF));
+      expect(theme.colorScheme.surfaceContainerHighest, const Color(0xFFE5EDF8));
+      expect(theme.colorScheme.onSurface, const Color(0xFF27364B));
+      expect(theme.appBarTheme.backgroundColor, const Color(0xFF4169A1));
+      expect(theme.appBarTheme.foregroundColor, const Color(0xFFFFFFFF));
+      expect(theme.appBarTheme.titleTextStyle?.color, const Color(0xFFFFFFFF));
+      expect(theme.cardTheme.color, const Color(0xFFFFFFFF));
       expect(theme.cardTheme.margin, EdgeInsets.zero);
       expect(theme.cardTheme.elevation, 0);
       final cardShape = theme.cardTheme.shape! as RoundedRectangleBorder;

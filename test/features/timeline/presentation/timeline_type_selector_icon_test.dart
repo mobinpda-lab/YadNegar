@@ -72,6 +72,16 @@ Widget _buildHome(_MemoryTimelineRepository repository) {
 }
 
 void main() {
+  test('subject types share seven distinct semantic pastel color roles', () {
+    final palettes = TrackedSubjectType.values
+        .map(YadNegarSubjectTypeColors.forType)
+        .toList(growable: false);
+    expect(palettes, hasLength(7));
+    expect(palettes.map((palette) => palette.foreground).toSet(), hasLength(7));
+    expect(palettes.map((palette) => palette.background).toSet(), hasLength(7));
+    expect(palettes.every((palette) => palette.foreground != palette.background), isTrue);
+  });
+
   testWidgets('Timeline tab omits the type filter and keeps date filtering',
       (tester) async {
     final searchController = TextEditingController();
