@@ -464,18 +464,15 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         if (updatedType == TrackedSubjectType.medicationReminder) {
           final activeMode = active.effectiveMedicationScheduleMode;
           final updatedMode = updated.effectiveMedicationScheduleMode;
-          DateTime? earliestActualConsumption;
-          for (final event in _followUps.where((item) => item.isMedicationConsumptionEvent)) {
-            final actualAt = event.actualTakenAt;
-            if (actualAt != null &&
-                (earliestActualConsumption == null || actualAt.isBefore(earliestActualConsumption))) {
-              earliestActualConsumption = actualAt;
-            }
-          }
-          earliestActualConsumption ??= active.actualTakenAt;
+          // The first-consumption anchor comes from the earliest actual
+          // consumption event, never from subject/reminder creation or a stale
+          // persisted anchor. Legacy active.actualTakenAt is only a fallback
+          // when no independent event timestamp is available.
+          final earliestActualConsumption =
+              firstMedicationConsumptionAt(_followUps) ?? active.actualTakenAt;
           final nextScheduleAnchorAt =
               updatedMode == MedicationScheduleMode.fixedFromFirstConsumption
-                  ? active.medicationScheduleAnchorAt ?? earliestActualConsumption
+                  ? earliestActualConsumption
                   : null;
           final scheduleChanged = activeMode != updatedMode ||
               active.medicationInterval != updated.medicationInterval ||
