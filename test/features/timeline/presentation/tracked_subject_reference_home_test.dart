@@ -127,7 +127,8 @@ void main() {
       expect(find.textContaining('اقدام بعدی'), findsNothing);
       expect(find.textContaining('یادآور'), findsNothing);
   
-      await tester.tap(homeCard);
+      // Tap the subject title, not the nested time capsule whose action records a follow-up.
+      await tester.tap(find.text('داروی روزانه'));
       await tester.pumpAndSettle();
   
       expect(find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);

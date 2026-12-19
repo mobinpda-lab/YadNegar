@@ -176,7 +176,10 @@ void main() {
 
     expect(
       tester.widget<Text>(
-        find.byKey(const Key('follow-up-text-follow-0')),
+        find.descendant(
+          of: find.byKey(const Key('follow-up-text-follow-0')),
+          matching: find.byType(Text),
+        ),
       ).data,
       'پیگیری',
     );
