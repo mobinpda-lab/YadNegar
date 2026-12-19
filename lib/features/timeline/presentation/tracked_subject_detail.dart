@@ -538,6 +538,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             actualTakenAt: active.actualTakenAt,
             medicationScheduleMode: updatedMode,
             medicationScheduleAnchorAt: nextScheduleAnchorAt,
+            medicationNotificationsEnabled: updated.reminderAt != null ||
+                (active.scheduledAt == null && active.isMedicationNotificationEnabled),
             medicationDailyTimesMinutes:
                 updated.medicationDailyTimesMinutes,
           );

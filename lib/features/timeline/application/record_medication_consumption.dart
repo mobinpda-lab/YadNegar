@@ -202,12 +202,12 @@ class RecordMedicationConsumption {
         medicationUnit: current.medicationUnit,
         medicationInterval: current.medicationInterval,
         medicationScheduleMode: current.medicationScheduleMode,
-        medicationScheduleAnchorAt: current.medicationScheduleAnchorAt,
+        medicationScheduleAnchorAt: activeReminder.medicationScheduleAnchorAt,
         medicationScheduleSourceId: current.medicationScheduleSourceId,
-        medicationNotificationsEnabled: current.medicationNotificationsEnabled,
+        medicationNotificationsEnabled: activeReminder.medicationNotificationsEnabled,
         medicationDailyTimesMinutes: current.medicationDailyTimesMinutes,
-        scheduledAt: current.scheduledAt,
-        actualTakenAt: current.actualTakenAt,
+        scheduledAt: activeReminder.scheduledAt,
+        actualTakenAt: activeReminder.actualTakenAt,
       ),
     );
   }
