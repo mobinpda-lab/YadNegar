@@ -2030,4 +2030,46 @@ void main() {
     );
   });
 
+  test('schema v16 legacy priority metadata is ignored and removed from new backups', () async {
+    final root = TimelineItem(
+      id: 'legacy-priority-root',
+      type: TimelineItemType.activity,
+      text: 'موضوع قدیمی',
+      createdAt: DateTime.utc(2026, 12, 19, 8),
+      subjectType: TrackedSubjectType.followUp,
+      occurredAt: DateTime.utc(2026, 12, 22, 8),
+      reminderAt: DateTime.utc(2026, 12, 21, 8),
+      description: 'توضیحات باید حفظ شود',
+    );
+    await repository.upsert(root);
+    final bytes = await repository.readValidatedSnapshotBytes();
+    final payload = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
+    payload['schemaVersion'] = 16;
+    final items = (payload['items'] as List<dynamic>)
+        .cast<Map<String, dynamic>>();
+    final rootJson = items.singleWhere((item) => item['id'] == root.id);
+    rootJson['priority'] = 'retired-unknown-value';
+
+    final restored = JsonFileTimelineRepository(
+      File('${tempDirectory.path}/legacy-v16-restored.json'),
+    );
+    await restored.restoreValidatedSnapshotBytes(utf8.encode(jsonEncode(payload)));
+    final actual = (await restored.findById(root.id))!;
+    expect(actual.rootSubjectPriority, isNull);
+    expect(actual.description, 'توضیحات باید حفظ شود');
+    expect(actual.occurredAt, root.occurredAt);
+    expect(actual.reminderAt, root.reminderAt);
+
+    final restoredBytes = await restored.readValidatedSnapshotBytes();
+    final restoredPayload =
+        jsonDecode(utf8.decode(restoredBytes)) as Map<String, dynamic>;
+    final restoredItems = (restoredPayload['items'] as List<dynamic>)
+        .cast<Map<String, dynamic>>();
+    expect(
+      restoredItems.singleWhere((item) => item['id'] == root.id)
+          .containsKey('priority'),
+      isFalse,
+    );
+  });
+
 }

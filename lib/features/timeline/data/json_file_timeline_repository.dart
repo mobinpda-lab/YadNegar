@@ -72,6 +72,9 @@ class JsonFileTimelineRepository
   final TimelineTemporarySnapshotWriter? temporarySnapshotWriter;
 
   static const int schemaVersion = 17;
+  // Schema v16 stored the retired Eisenhower priority field. Keep it readable,
+  // but deliberately ignore that metadata during decode and never write it.
+  static const int legacyPrioritySchemaVersion = 16;
   static const int medicationEventSchemaVersion = 17;
   static const int medicationScheduleAnchorSchemaVersion = 15;
   static const int medicationScheduleSchemaVersion = 14;
@@ -681,6 +684,7 @@ class JsonFileTimelineRepository
     final version = decoded['schemaVersion'];
     if (version is! int ||
         (version != schemaVersion &&
+            version != legacyPrioritySchemaVersion &&
             version != medicationScheduleSchemaVersion &&
             version != medicationScheduleAnchorSchemaVersion &&
             version != trackedSubjectTypeSchemaVersion &&
