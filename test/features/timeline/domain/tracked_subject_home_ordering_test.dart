@@ -149,6 +149,21 @@ void main() {
     expect(firstMedicationConsumptionAt([noActualTimestamp]), isNull);
   });
 
+  test('active reminder latest actualTakenAt is not a first-consumption event', () {
+    final activeReminder = TimelineItem(
+      id: 'active-reminder',
+      parentId: 'medication',
+      type: TimelineItemType.activity,
+      text: 'دارو',
+      createdAt: DateTime(2026, 12, 17, 9),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      actualTakenAt: DateTime(2026, 12, 19, 8, 30),
+    );
+    // The active reminder stores the latest dose only. Without an independent
+    // consumption event, the first-consumption timestamp remains unknown.
+    expect(firstMedicationConsumptionAt([activeReminder]), isNull);
+  });
+
   test('medication ordering reuses fixed interval and daily-times next-dose calculation', () {
     expect(
       trackedSubjectHomeDate(medication(
