@@ -1016,20 +1016,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
         children: [
-          Padding(
-            padding: EdgeInsets.only(bottom: 6),
-            child: Center(
-              child: Text(
-                'بسم الله الرحمن الرحیم',
-                key: Key('tracked-subject-bismillah'),
-                style: TextStyle(
-                  color: _muted,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-          ),
           _buildHeader(),
           const SizedBox(height: 12),
           _buildSearch(),
@@ -1067,39 +1053,58 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
   Widget _buildHeader() {
     final hasBackup = TimelineBackupScope.maybeOf(context) != null;
-    return Row(
-      children: [
-        IconButton.filledTonal(
-          key: const Key('tracked-subject-menu'),
-          tooltip: 'منو',
-          onPressed: _showMore,
-          icon: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Icon(Icons.menu, color: _primary),
-              if (_hasActiveFilters)
-                Positioned(
-                  top: -2,
-                  left: -2,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(color: _error, shape: BoxShape.circle),
-                    child: const SizedBox(width: 8, height: 8),
-                  ),
-                ),
-            ],
-          ),
-          style: IconButton.styleFrom(backgroundColor: _surfaceTint),
-        ),
-        const SizedBox(width: 12),
-        const Spacer(),
-        if (hasBackup)
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      decoration: BoxDecoration(
+        color: _primary,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
           IconButton(
-            key: const Key('tracked-subject-backup'),
-            tooltip: 'پشتیبان‌گیری',
-            onPressed: _runBackup,
-            icon: Icon(Icons.backup_outlined, color: _primary),
+            key: const Key('tracked-subject-menu'),
+            tooltip: 'منو',
+            onPressed: _showMore,
+            icon: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                const Icon(Icons.menu, color: Colors.white),
+                if (_hasActiveFilters)
+                  Positioned(
+                    top: -2,
+                    left: -2,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(color: _error, shape: BoxShape.circle),
+                      child: const SizedBox(width: 8, height: 8),
+                    ),
+                  ),
+              ],
+            ),
           ),
-      ],
+          const Expanded(
+            child: Text(
+              'بسم الله الرحمن الرحیم',
+              key: Key('tracked-subject-bismillah'),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          if (hasBackup)
+            IconButton(
+              key: const Key('tracked-subject-backup'),
+              tooltip: 'پشتیبان‌گیری',
+              onPressed: _runBackup,
+              icon: const Icon(Icons.backup_outlined, color: Colors.white),
+            )
+          else
+            const SizedBox(width: 48),
+        ],
+      ),
     );
   }
 
