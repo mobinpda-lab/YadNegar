@@ -79,6 +79,7 @@ Future<void> main() async {
     projectRepository: repository,
     taxonomyRepository: repository,
   );
+  repository.onStorageChanged = widgetProjection.scheduleRefresh;
   final widgetTaskRequest = ValueNotifier<String?>(null);
   _widgetChannel.setMethodCallHandler((call) async {
     if (call.method == 'refreshProjection') {
@@ -355,6 +356,7 @@ Future<void> main() async {
             scheduler: reminderScheduler,
             loadItems: repository.listNewestFirst,
           ),
+          refreshWidgetProjection: widgetProjection.refresh,
           home: TimelineBackupScope(
             backupAction: () async {
               final temporaryDirectory = await getTemporaryDirectory();
@@ -491,11 +493,13 @@ class YadNegarApp extends StatefulWidget {
     super.key,
     this.home = const TimelineScreen(),
     this.reconcileReminders,
+    this.refreshWidgetProjection,
     this.themePreference,
   });
 
   final Widget home;
   final Future<bool> Function()? reconcileReminders;
+  final Future<void> Function()? refreshWidgetProjection;
   final ThemeModePreference? themePreference;
 
   @override
@@ -542,17 +546,22 @@ class _YadNegarAppState extends State<YadNegarApp>
 
   Future<void> _reconcileRemindersOnResume() async {
     final reconcile = widget.reconcileReminders;
-    if (reconcile == null || _isReconcilingReminders) return;
+    final refreshProjection = widget.refreshWidgetProjection;
+    if ((reconcile == null && refreshProjection == null) || _isReconcilingReminders) {
+      return;
+    }
 
     _isReconcilingReminders = true;
     try {
-      final succeeded = await reconcile();
-      if (!succeeded && mounted) {
-        _appScaffoldMessengerKey.currentState?.showSnackBar(
-          const SnackBar(
-            content: Text('همگام‌سازی یادآورها با اطلاعات ذخیره‌شده انجام نشد.'),
-          ),
-        );
+      if (reconcile != null) {
+        final succeeded = await reconcile();
+        if (!succeeded && mounted) {
+          _appScaffoldMessengerKey.currentState?.showSnackBar(
+            const SnackBar(
+              content: Text('همگام‌سازی یادآورها با اطلاعات ذخیره‌شده انجام نشد.'),
+            ),
+          );
+        }
       }
     } catch (_) {
       if (mounted) {
@@ -562,6 +571,12 @@ class _YadNegarAppState extends State<YadNegarApp>
           ),
         );
       }
+    }
+    try {
+      await refreshProjection?.call();
+    } catch (_) {
+      // Projection refresh is best-effort; persisted Timeline data remains
+      // authoritative and the next mutation/resume retries it.
     } finally {
       _isReconcilingReminders = false;
     }
