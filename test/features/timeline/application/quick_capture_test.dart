@@ -40,36 +40,15 @@ void main() {
     expect(repository.upsertedItems.single, same(item));
   });
 
-  test('persists explicit priority for a tracked root subject', () async {
+  test('legacy priority arguments are ignored for newly created subjects', () async {
     final item = await quickCapture.capture(
-      text: 'موضوع مهم',
+      text: 'موضوع',
       type: TimelineItemType.activity,
       subjectType: TrackedSubjectType.followUp,
       priority: TrackedSubjectPriority.p1,
     );
-    expect(item.priority, TrackedSubjectPriority.p1);
-    expect(item.rootSubjectPriority, TrackedSubjectPriority.p1);
-  });
-
-  test('defaults tracked root subject priority to P3', () async {
-    final item = await quickCapture.capture(
-      text: 'موضوع عادی',
-      type: TimelineItemType.activity,
-      subjectType: TrackedSubjectType.followUp,
-    );
-    expect(item.priority, TrackedSubjectPriority.p3);
-    expect(item.rootSubjectPriority, TrackedSubjectPriority.p3);
-  });
-
-  test('rejects priority when no tracked root subject type is supplied', () async {
-    await expectLater(
-      quickCapture.capture(
-        text: 'یادداشت عمومی',
-        priority: TrackedSubjectPriority.p1,
-      ),
-      throwsArgumentError,
-    );
-    expect(repository.upsertedItems, isEmpty);
+    expect(item.priority, isNull);
+    expect(item.rootSubjectPriority, isNull);
   });
 
   test('uses the injected clock when occurredAt is omitted', () async {

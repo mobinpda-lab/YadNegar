@@ -73,6 +73,7 @@ class JsonFileTimelineRepository
 
   static const int schemaVersion = 17;
   static const int medicationEventSchemaVersion = 17;
+  // Retained only so legacy v16 snapshots remain accepted; priority data is ignored.
   static const int medicationScheduleAnchorSchemaVersion = 15;
   static const int medicationScheduleSchemaVersion = 14;
   static const int trackedSubjectTypeSchemaVersion = 13;
@@ -682,6 +683,7 @@ class JsonFileTimelineRepository
     if (version is! int ||
         (version != schemaVersion &&
             version != medicationScheduleSchemaVersion &&
+            version != 16 &&
             version != medicationScheduleAnchorSchemaVersion &&
             version != trackedSubjectTypeSchemaVersion &&
             version != generalReminderSchemaVersion &&
