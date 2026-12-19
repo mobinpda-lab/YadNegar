@@ -135,22 +135,10 @@ class YadNegarWidgetFilterTest {
 
     @Test
     fun deletedTaxonomyFiltersFallBackToAllWhileExistingSelectionsRemain() {
-        val projection = org.json.JSONObject()
-            .put(
-                "projects",
-                org.json.JSONArray().put(org.json.JSONObject().put("id", "project-live")),
-            )
-            .put(
-                "categories",
-                org.json.JSONArray().put(org.json.JSONObject().put("id", "category-live")),
-            )
-            .put(
-                "tags",
-                org.json.JSONArray().put(org.json.JSONObject().put("id", "tag-live")),
-            )
-
         val resolved = YadNegarWidgetProvider.resolveTaxonomyFilters(
-            projection,
+            validProjects = setOf("project-live"),
+            validCategories = setOf("category-live"),
+            validTags = setOf("tag-live"),
             projectId = "project-deleted",
             categoryId = "category-live",
             tagId = "tag-deleted",
@@ -163,16 +151,10 @@ class YadNegarWidgetFilterTest {
 
     @Test
     fun validTaxonomyFiltersAndExplicitAllSelectionsArePreserved() {
-        val projection = org.json.JSONObject()
-            .put(
-                "projects",
-                org.json.JSONArray().put(org.json.JSONObject().put("id", "project-live")),
-            )
-            .put("categories", org.json.JSONArray())
-            .put("tags", org.json.JSONArray())
-
         val resolved = YadNegarWidgetProvider.resolveTaxonomyFilters(
-            projection,
+            validProjects = setOf("project-live"),
+            validCategories = emptySet(),
+            validTags = emptySet(),
             projectId = "project-live",
             categoryId = "",
             tagId = "",
@@ -186,7 +168,9 @@ class YadNegarWidgetFilterTest {
     @Test
     fun missingTaxonomySnapshotClearsStaleSelectionsInsteadOfKeepingDeadFilters() {
         val resolved = YadNegarWidgetProvider.resolveTaxonomyFilters(
-            org.json.JSONObject(),
+            validProjects = emptySet(),
+            validCategories = emptySet(),
+            validTags = emptySet(),
             projectId = "deleted-project",
             categoryId = "deleted-category",
             tagId = "deleted-tag",
