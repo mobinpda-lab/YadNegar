@@ -5,6 +5,8 @@ import 'package:yadnegar/features/timeline/domain/project_repository.dart';
 import 'package:yadnegar/features/timeline/domain/taxonomy_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -107,13 +109,13 @@ class _FakeRepositories
   Future<List<TimelineItem>> listNewestFirst() async => items;
 
   @override
-  Future<List<dynamic>> listProjects() async => const <dynamic>[];
+  Future<List<YadNegarProject>> listProjects() async => const <YadNegarProject>[];
 
   @override
-  Future<List<dynamic>> listCategories() async => const <dynamic>[];
+  Future<List<YadNegarCategory>> listCategories() async => const <YadNegarCategory>[];
 
   @override
-  Future<List<dynamic>> listTags() async => const <dynamic>[];
+  Future<List<YadNegarTag>> listTags() async => const <YadNegarTag>[];
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
