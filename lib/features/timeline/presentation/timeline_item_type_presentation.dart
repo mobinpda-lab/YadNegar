@@ -87,6 +87,44 @@ IconData timelineItemTypeIcon(TimelineItemType type) {
   };
 }
 
+class TrackedSubjectTypeOption extends StatelessWidget {
+  const TrackedSubjectTypeOption({super.key, required this.type});
+
+  final TrackedSubjectType type;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YadNegarSubjectTypeColors.forType(type);
+    return Row(
+      children: [
+        CircleAvatar(
+          radius: 14,
+          backgroundColor: palette.background,
+          child: Icon(
+            trackedSubjectTypeIcon(type),
+            size: 16,
+            color: palette.foreground,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Text(trackedSubjectTypeLabel(type)),
+      ],
+    );
+  }
+}
+
+String trackedSubjectTypeLabel(TrackedSubjectType type) {
+  return switch (type) {
+    TrackedSubjectType.followUp => 'پیگیری',
+    TrackedSubjectType.medicationReminder => 'یادآور دارو',
+    TrackedSubjectType.note => 'یادداشت',
+    TrackedSubjectType.reminder => 'یادآور',
+    TrackedSubjectType.contact => 'تماس',
+    TrackedSubjectType.eventMeeting => 'رویداد/جلسه',
+    TrackedSubjectType.idea => 'ایده',
+  };
+}
+
 class TimelineItemTypeOption extends StatelessWidget {
   const TimelineItemTypeOption({
     super.key,
@@ -102,6 +140,13 @@ class TimelineItemTypeOption extends StatelessWidget {
       children: [
         Icon(
           timelineItemTypeIcon(type),
+          color: switch (type) {
+            TimelineItemType.note => YadNegarSubjectTypeColors.forType(TrackedSubjectType.note).foreground,
+            TimelineItemType.event => YadNegarSubjectTypeColors.forType(TrackedSubjectType.eventMeeting).foreground,
+            TimelineItemType.call => YadNegarSubjectTypeColors.forType(TrackedSubjectType.contact).foreground,
+            TimelineItemType.idea => YadNegarSubjectTypeColors.forType(TrackedSubjectType.idea).foreground,
+            TimelineItemType.activity => YadNegarSubjectTypeColors.forType(TrackedSubjectType.followUp).foreground,
+          },
           size: 20,
           key: Key('timeline-type-option-${type.name}-icon'),
         ),
