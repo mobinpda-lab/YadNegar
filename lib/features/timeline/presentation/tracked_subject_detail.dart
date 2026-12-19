@@ -818,7 +818,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
               createdAt: _subject.createdAt,
               description: _subject.description,
               subjectType: _subject.subjectType,
-              priority: _subject.priority,
               projectId: _subject.projectId,
               categoryId: _subject.categoryId,
               tagIds: _subject.tagIds,

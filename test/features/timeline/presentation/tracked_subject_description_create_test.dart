@@ -48,8 +48,6 @@ void main() {
     final created = await repository.findById('new-root');
     expect(created, isNotNull);
     expect(created!.description, isNull);
-    expect(created.priority, isNull);
-    expect(created.rootSubjectPriority, isNull);
     final createdTitle = find.text('پیگیری قرارداد');
     await tester.ensureVisible(createdTitle);
     await tester.tap(createdTitle);
@@ -179,7 +177,6 @@ void main() {
     expect(created?.text, 'نام نهایی دارو');
     expect(created?.medicationName, 'نام نهایی دارو');
     expect(created?.medicationAmount, 2);
-    expect(created?.priority, isNull);
     expect(
       find.byKey(const Key('tracked-subject-priority-p3')),
       findsNothing,

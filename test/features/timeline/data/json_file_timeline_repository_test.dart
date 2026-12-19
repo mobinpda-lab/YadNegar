@@ -554,7 +554,6 @@ void main() {
       expect(migrated!.text, 'یادداشت نسخه $version');
       expect(migrated.medicationConsumptionHistory, isEmpty);
       expect(migrated.rootSubjectType, TrackedSubjectType.note);
-      expect(migrated.rootSubjectPriority, isNull);
 
       // The next successful write upgrades the snapshot to the current schema.
       await legacyRepository.upsert(migrated);
@@ -570,7 +569,6 @@ void main() {
       expect(reloaded, isNotNull, reason: 'upgraded schema v$version must survive reopen');
       expect(reloaded!.text, 'یادداشت نسخه $version');
       expect(reloaded.rootSubjectType, TrackedSubjectType.note);
-      expect(reloaded.rootSubjectPriority, isNull);
       expect(reloaded.medicationConsumptionHistory, isEmpty);
     }
   });
@@ -599,11 +597,9 @@ void main() {
       text: 'موضوع قدیمی',
       createdAt: DateTime.utc(2026, 12, 16, 8),
       subjectType: TrackedSubjectType.followUp,
-      priority: TrackedSubjectPriority.p1,
     );
     await repository.upsert(root);
     final reopened = JsonFileTimelineRepository(storageFile);
-    expect((await reopened.findById(root.id))!.rootSubjectPriority, isNull);
 
     final bytes = await reopened.readValidatedSnapshotBytes();
     final payload = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
@@ -616,7 +612,6 @@ void main() {
       File('${tempDirectory.path}/priority-restored.json'),
     );
     await restored.restoreValidatedSnapshotBytes(utf8.encode(jsonEncode(payload)));
-    expect((await restored.findById(root.id))!.rootSubjectPriority, isNull);
     final restoredPayload = jsonDecode(
       utf8.decode(await restored.readValidatedSnapshotBytes()),
     ) as Map<String, dynamic>;
@@ -2023,6 +2018,59 @@ void main() {
     );
   });
 
+
+  test('schema v17 restore ignores retired priority and preserves independent child events', () async {
+    final root = TimelineItem(
+      id: 'v17-root',
+      type: TimelineItemType.activity,
+      text: 'موضوع اصلی',
+      createdAt: DateTime.utc(2026, 12, 19, 8),
+      subjectType: TrackedSubjectType.followUp,
+      occurredAt: DateTime.utc(2026, 12, 20, 8),
+    );
+    final child = TimelineItem(
+      id: 'v17-child-follow-up',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری مستقل',
+      createdAt: DateTime.utc(2026, 12, 19, 9),
+      occurredAt: DateTime.utc(2026, 12, 19, 9),
+      reminderKind: TimelineReminderKind.standard,
+    );
+    await repository.upsert(root);
+    await repository.upsert(child);
+    final bytes = await repository.readValidatedSnapshotBytes();
+    final payload = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
+    expect(payload['schemaVersion'], 17);
+    final items = (payload['items'] as List<dynamic>).cast<Map<String, dynamic>>();
+    items.singleWhere((item) => item['id'] == root.id)['priority'] = 'retired-unknown-value';
+
+    final restored = JsonFileTimelineRepository(
+      File('${tempDirectory.path}/legacy-v17-with-child.json'),
+    );
+    await restored.restoreValidatedSnapshotBytes(utf8.encode(jsonEncode(payload)));
+    final restoredRoot = await restored.findById(root.id);
+    final restoredChild = await restored.findById(child.id);
+    expect(restoredRoot?.text, root.text);
+    expect(restoredChild?.parentId, root.id);
+    expect(restoredChild?.text, child.text);
+    expect(restoredChild?.occurredAt, child.occurredAt);
+
+    final restoredPayload = jsonDecode(
+      utf8.decode(await restored.readValidatedSnapshotBytes()),
+    ) as Map<String, dynamic>;
+    final restoredItems = (restoredPayload['items'] as List<dynamic>)
+        .cast<Map<String, dynamic>>();
+    expect(
+      restoredItems.singleWhere((item) => item['id'] == root.id).containsKey('priority'),
+      isFalse,
+    );
+    expect(
+      restoredItems.singleWhere((item) => item['id'] == child.id).containsKey('priority'),
+      isFalse,
+    );
+  });
+
   test('schema v16 legacy priority metadata is ignored and removed from new backups', () async {
     final root = TimelineItem(
       id: 'legacy-priority-root',
@@ -2049,7 +2097,6 @@ void main() {
     );
     await restored.restoreValidatedSnapshotBytes(utf8.encode(jsonEncode(payload)));
     final actual = (await restored.findById(root.id))!;
-    expect(actual.rootSubjectPriority, isNull);
     expect(actual.description, 'توضیحات باید حفظ شود');
     expect(actual.occurredAt, root.occurredAt);
     expect(actual.reminderAt, root.reminderAt);
