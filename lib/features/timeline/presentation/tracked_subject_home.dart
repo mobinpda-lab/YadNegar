@@ -90,7 +90,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   String? _errorMessage;
   String _query = '';
   TrackedSubjectType? _selectedSubjectType;
-  TrackedSubjectPriority? _selectedPriority;
   TrackedSubjectNextActionBucket? _selectedNextActionBucket;
   String? _selectedProjectId;
   String? _selectedCategoryId;
@@ -102,7 +101,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
   bool get _hasActiveFilters =>
       _selectedSubjectType != null ||
-      _selectedPriority != null ||
       _selectedNextActionBucket != null ||
       _selectedProjectId != null ||
       _selectedCategoryId != null ||
@@ -136,11 +134,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   List<TimelineItem> get _visibleSubjects {
     final visible = _subjects.where((subject) {
       if (_selectedSubjectType != null && subject.rootSubjectType != _selectedSubjectType) return false;
-      if (_selectedPriority != null &&
-          subject.rootSubjectType != TrackedSubjectType.medicationReminder &&
-          subject.rootSubjectPriority != _selectedPriority) {
-        return false;
-      }
       if (_selectedNextActionBucket != null &&
           _classifyNextAction(subject: subject, now: widget.clock()) !=
               _selectedNextActionBucket) {
@@ -222,13 +215,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       final followUps = homeData.followUpsBySubject;
 
       final sorted = List<TimelineItem>.of(subjects)
-        ..sort((left, right) {
-          final leftFollowUps = followUps[left.id] ?? const <TimelineItem>[];
-          final rightFollowUps = followUps[right.id] ?? const <TimelineItem>[];
-          final leftAt = leftFollowUps.isEmpty ? left.timelineAt : leftFollowUps.first.timelineAt;
-          final rightAt = rightFollowUps.isEmpty ? right.timelineAt : rightFollowUps.first.timelineAt;
-          return rightAt.compareTo(leftAt);
-        });
+        ..sort(compareTrackedSubjectsForHome);
 
       if (!mounted) {
         return;
@@ -264,7 +251,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       await widget.quickCapture.capture(
         text: draft.title,
         type: TimelineItemType.activity,
-        priority: isMedication ? null : draft.priority,
         subjectType: draft.subjectType,
         reminderKind: isMedication
             ? TimelineReminderKind.medicationConsumption
@@ -1093,11 +1079,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         TrackedSubjectType.idea => 'ایده',
       };
 
-  Color _priorityColor(TrackedSubjectPriority priority) {
-    final colors = Theme.of(context).extension<YadNegarPriorityColors>();
-    return colors?.colorFor(priority.name) ?? Theme.of(context).colorScheme.primary;
-  }
-
   Widget _buildSearch() {
     return Row(
       children: [
@@ -1145,74 +1126,28 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
             ),
           ),
         ),
-        const SizedBox(width: 8),
-        PopupMenuButton<TrackedSubjectPriority?>(
-          key: const Key('tracked-subject-priority-filter'),
-          tooltip: 'فیلتر آیزنهاور',
-          onSelected: (value) => setState(() => _selectedPriority = value),
-          icon: Icon(
-            Icons.flag_outlined,
-            color: _selectedPriority == null ? _muted : _priorityColor(_selectedPriority!),
-          ),
-          itemBuilder: (_) => <PopupMenuEntry<TrackedSubjectPriority?>>[
-            const PopupMenuItem<TrackedSubjectPriority?>(
-              value: null,
-              child: Text('همه اولویت‌ها'),
-            ),
-            ...TrackedSubjectPriority.values.map(
-              (priority) => PopupMenuItem<TrackedSubjectPriority?>(
-                value: priority,
-                child: Text('${priority.label} — ${priority.persianLabel}'),
-              ),
-            ),
-          ],
-        ),
       ],
     );
   }
 
   Widget _buildSubjectCard(TimelineItem subject) {
-    final priority = subject.rootSubjectPriority ?? TrackedSubjectPriority.p3;
-    final showsPriority = subject.rootSubjectType != TrackedSubjectType.medicationReminder;
     return YadNegarOutlinedItemCard(
-      child: Stack(
-        fit: StackFit.passthrough,
-        children: [
-          Dismissible(
-            key: Key('tracked-subject-swipe-${subject.id}'),
-            direction: DismissDirection.horizontal,
-            confirmDismiss: (_) async {
-              await _addFollowUpFromHome(subject);
-              return false;
-            },
-            background: _buildFollowUpSwipeBackground(
-              Alignment.centerRight,
-              subject.rootSubjectType ?? TrackedSubjectType.followUp,
-            ),
-            secondaryBackground: _buildFollowUpSwipeBackground(
-              Alignment.centerLeft,
-              subject.rootSubjectType ?? TrackedSubjectType.followUp,
-            ),
-            child: _buildSubjectCardBody(subject),
-          ),
-          if (showsPriority)
-            Positioned(
-              left: 10,
-              top: 10,
-              child: IgnorePointer(
-                child: ExcludeSemantics(
-                  child: DecoratedBox(
-                    key: Key('tracked-subject-priority-dot-${priority.name}'),
-                    decoration: BoxDecoration(
-                      color: _priorityColor(priority),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const SizedBox.square(dimension: 8),
-                  ),
-                ),
-              ),
-            ),
-        ],
+      child: Dismissible(
+        key: Key('tracked-subject-swipe-${subject.id}'),
+        direction: DismissDirection.horizontal,
+        confirmDismiss: (_) async {
+          await _addFollowUpFromHome(subject);
+          return false;
+        },
+        background: _buildFollowUpSwipeBackground(
+          Alignment.centerRight,
+          subject.rootSubjectType ?? TrackedSubjectType.followUp,
+        ),
+        secondaryBackground: _buildFollowUpSwipeBackground(
+          Alignment.centerLeft,
+          subject.rootSubjectType ?? TrackedSubjectType.followUp,
+        ),
+        child: _buildSubjectCardBody(subject),
       ),
     );
   }
@@ -1526,7 +1461,6 @@ class _TrackedSubjectDraft {
   const _TrackedSubjectDraft({
     required this.title,
     required this.subjectType,
-    required this.priority,
     this.medicationName,
     this.medicationAmount,
     this.medicationUnit,
@@ -1537,7 +1471,6 @@ class _TrackedSubjectDraft {
 
   final String title;
   final TrackedSubjectType subjectType;
-  final TrackedSubjectPriority? priority;
   final String? medicationName;
   final double? medicationAmount;
   final String? medicationUnit;
@@ -1572,7 +1505,6 @@ class _TrackedSubjectCreateDialogState
   late final TextEditingController _customUnitController;
   late final TextEditingController _intervalController;
   TrackedSubjectType _subjectType = TrackedSubjectType.followUp;
-  TrackedSubjectPriority _priority = TrackedSubjectPriority.p3;
   String _unit = 'قرص';
   bool _customUnit = false;
   bool _syncingNames = false;
@@ -1693,7 +1625,6 @@ class _TrackedSubjectCreateDialogState
       widget.onSave(_TrackedSubjectDraft(
         title: title,
         subjectType: _subjectType,
-        priority: null,
         medicationName: _medicationNameController.text.trim(),
         medicationAmount: amount,
         medicationUnit: unit,
@@ -1707,7 +1638,6 @@ class _TrackedSubjectCreateDialogState
     widget.onSave(_TrackedSubjectDraft(
       title: title,
       subjectType: _subjectType,
-      priority: _priority,
     ));
   }
 
@@ -1780,29 +1710,6 @@ class _TrackedSubjectCreateDialogState
               onSubmitted: (_) => _submit(),
             ),
             const SizedBox(height: 12),
-            if (!isMedication) ...[
-              DropdownButtonFormField<TrackedSubjectPriority>(
-              key: const Key('tracked-subject-create-priority'),
-              initialValue: _priority,
-              isExpanded: true,
-              decoration: const InputDecoration(
-                labelText: 'اولویت موضوع',
-                helperText: 'اولویت مستقل از وضعیت و نوع موضوع است.',
-                border: OutlineInputBorder(),
-              ),
-              items: TrackedSubjectPriority.values
-                  .map(
-                    (priority) => DropdownMenuItem<TrackedSubjectPriority>(
-                      value: priority,
-                      child: Text('${priority.label} — ${priority.persianLabel}'),
-                    ),
-                  )
-                  .toList(growable: false),
-              onChanged: (value) {
-                if (value != null) setState(() => _priority = value);
-              },
-            ),
-            ],
             if (isMedication) ...[
               const SizedBox(height: 12),
               TextField(

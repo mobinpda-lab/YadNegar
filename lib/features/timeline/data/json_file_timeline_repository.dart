@@ -73,7 +73,6 @@ class JsonFileTimelineRepository
 
   static const int schemaVersion = 17;
   static const int medicationEventSchemaVersion = 17;
-  static const int prioritySchemaVersion = 16;
   static const int medicationScheduleAnchorSchemaVersion = 15;
   static const int medicationScheduleSchemaVersion = 14;
   static const int trackedSubjectTypeSchemaVersion = 13;
@@ -683,7 +682,6 @@ class JsonFileTimelineRepository
     if (version is! int ||
         (version != schemaVersion &&
             version != medicationScheduleSchemaVersion &&
-            version != prioritySchemaVersion &&
             version != medicationScheduleAnchorSchemaVersion &&
             version != trackedSubjectTypeSchemaVersion &&
             version != generalReminderSchemaVersion &&
@@ -1021,7 +1019,6 @@ class JsonFileTimelineRepository
     createdAt: item.createdAt,
     description: item.description,
     subjectType: item.subjectType,
-    priority: item.priority,
     projectId: item.projectId,
     categoryId: item.categoryId,
     tagIds: item.tagIds,
@@ -1102,24 +1099,6 @@ class JsonFileTimelineRepository
         ? _requiredFollowUpStatus(value, 'followUpStatus')
         : TimelineFollowUpStatus.open;
 
-    TrackedSubjectPriority? priority;
-    if (parentId == null && sourceSchemaVersion >= prioritySchemaVersion) {
-      final priorityName = _optionalString(value, 'priority');
-      if (priorityName != null) {
-        for (final candidate in TrackedSubjectPriority.values) {
-          if (candidate.name == priorityName) {
-            priority = candidate;
-            break;
-          }
-        }
-        if (priority == null) {
-          throw FormatException('Unknown tracked subject priority: $priorityName.');
-        }
-      }
-    } else if (parentId != null && value['priority'] != null) {
-      throw const FormatException('FollowUps cannot own a priority.');
-    }
-
     TrackedSubjectType? subjectType;
     if (sourceSchemaVersion >= trackedSubjectTypeSchemaVersion) {
       final subjectTypeName = _optionalString(value, 'subjectType');
@@ -1187,7 +1166,6 @@ class JsonFileTimelineRepository
       text: text,
       description: description,
       subjectType: parentId == null ? subjectType : null,
-      priority: parentId == null ? priority : null,
       projectId: projectId,
       categoryId: categoryId,
       tagIds: tagIds,
@@ -1221,7 +1199,6 @@ class JsonFileTimelineRepository
         'text': item.text,
         'description': item.description,
         'subjectType': item.rootSubjectType?.name,
-        'priority': item.rootSubjectPriority?.name,
         'projectId': item.isTrackedSubject ? item.projectId : null,
         'categoryId': item.isTrackedSubject ? item.categoryId : null,
         'tagIds': item.isTrackedSubject ? item.tagIds : const <String>[],

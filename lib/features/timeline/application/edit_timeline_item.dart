@@ -90,9 +90,7 @@ class EditTimelineItem {
     final targetSubjectType = existing.isTrackedSubject
         ? subjectType ?? existing.rootSubjectType
         : null;
-    final targetPriority = existing.isTrackedSubject
-        ? priority ?? existing.rootSubjectPriority ?? TrackedSubjectPriority.p3
-        : null;
+    const TrackedSubjectPriority? targetPriority = null;
     final changedToTypeWithoutOccurredAt = type != null && !_supportsOccurredAt(targetType) && !existing.isFollowUp;
     final targetReminderAt = replaceReminderAt ? reminderAt : existing.reminderAt;
     final targetFollowUpStatus = existing.isFollowUp && replaceFollowUpStatus
