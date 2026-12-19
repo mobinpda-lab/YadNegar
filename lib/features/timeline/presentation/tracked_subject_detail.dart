@@ -1190,6 +1190,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: YadNegarOutlinedItemCard(
+              accentColor: YadNegarSubjectTypeColors.forType(rootType).border,
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -1473,6 +1474,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final actualAt = event.actualTakenAt!;
     return YadNegarOutlinedItemCard(
       key: Key('tracked-subject-medication-history-card-${event.id}'),
+      accentColor: YadNegarSubjectTypeColors.forType(TrackedSubjectType.medicationReminder).border,
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12),
         child: Row(
@@ -1553,6 +1555,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         final reminderAt = followUp.reminderAt;
         return YadNegarOutlinedItemCard(
           key: Key('follow-up-${followUp.id}'),
+          accentColor: YadNegarSubjectTypeColors.forType(
+            _subject.rootSubjectType ?? TrackedSubjectType.followUp,
+          ).border,
           child: InkWell(
             onTap: _recordingMedicationIds.contains(followUp.id)
                 ? null
