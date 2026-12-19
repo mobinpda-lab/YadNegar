@@ -133,6 +133,54 @@ class YadNegarWidgetFilterTest {
         )
     }
 
+    @Test
+    fun deletedTaxonomyFiltersFallBackToAllWhileExistingSelectionsRemain() {
+        val resolved = YadNegarWidgetProvider.resolveTaxonomyFilters(
+            validProjects = setOf("project-live"),
+            validCategories = setOf("category-live"),
+            validTags = setOf("tag-live"),
+            projectId = "project-deleted",
+            categoryId = "category-live",
+            tagId = "tag-deleted",
+        )
+
+        assertTrue(resolved.projectId.isEmpty())
+        assertTrue(resolved.categoryId == "category-live")
+        assertTrue(resolved.tagId.isEmpty())
+    }
+
+    @Test
+    fun validTaxonomyFiltersAndExplicitAllSelectionsArePreserved() {
+        val resolved = YadNegarWidgetProvider.resolveTaxonomyFilters(
+            validProjects = setOf("project-live"),
+            validCategories = emptySet(),
+            validTags = emptySet(),
+            projectId = "project-live",
+            categoryId = "",
+            tagId = "",
+        )
+
+        assertTrue(resolved.projectId == "project-live")
+        assertTrue(resolved.categoryId.isEmpty())
+        assertTrue(resolved.tagId.isEmpty())
+    }
+
+    @Test
+    fun missingTaxonomySnapshotClearsStaleSelectionsInsteadOfKeepingDeadFilters() {
+        val resolved = YadNegarWidgetProvider.resolveTaxonomyFilters(
+            validProjects = emptySet(),
+            validCategories = emptySet(),
+            validTags = emptySet(),
+            projectId = "deleted-project",
+            categoryId = "deleted-category",
+            tagId = "deleted-tag",
+        )
+
+        assertTrue(resolved.projectId.isEmpty())
+        assertTrue(resolved.categoryId.isEmpty())
+        assertTrue(resolved.tagId.isEmpty())
+    }
+
     private fun tehranCalendar(
         year: Int,
         month: Int,

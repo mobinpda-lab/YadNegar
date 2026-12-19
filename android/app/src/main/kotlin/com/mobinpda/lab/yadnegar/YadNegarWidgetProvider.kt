@@ -50,9 +50,9 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.yadnegar_widget)
             val prefs = context.getSharedPreferences(YadNegarWidgetConfigureActivity.PREFS, Context.MODE_PRIVATE)
             val mode = prefs.getString("time_filter_$widgetId", "today")
-            val projectId = prefs.getString("project_filter_$widgetId", "").orEmpty()
-            val categoryId = prefs.getString("category_filter_$widgetId", "").orEmpty()
-            val tagId = prefs.getString("tag_filter_$widgetId", "").orEmpty()
+            var projectId = prefs.getString("project_filter_$widgetId", "").orEmpty()
+            var categoryId = prefs.getString("category_filter_$widgetId", "").orEmpty()
+            var tagId = prefs.getString("tag_filter_$widgetId", "").orEmpty()
             val count = prefs.getInt("item_count_$widgetId", 6).coerceIn(3, 15)
             val label = when (mode) {
                 "week" -> "هفته جاری"
@@ -66,7 +66,30 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
             val tasks = mutableListOf<WidgetTask>()
             if (!projectionRaw.isNullOrBlank()) {
                 runCatching {
-                    val items = JSONObject(projectionRaw).optJSONArray("items") ?: return@runCatching
+                    val projection = JSONObject(projectionRaw)
+                    val validFilters = resolveTaxonomyFilters(
+                        projection,
+                        projectId,
+                        categoryId,
+                        tagId,
+                    )
+                    if (
+                        validFilters.projectId != projectId ||
+                        validFilters.categoryId != categoryId ||
+                        validFilters.tagId != tagId
+                    ) {
+                        // A deleted taxonomy entry must not leave a stale native
+                        // widget filter that hides every otherwise valid task.
+                        prefs.edit()
+                            .putString("project_filter_$widgetId", validFilters.projectId)
+                            .putString("category_filter_$widgetId", validFilters.categoryId)
+                            .putString("tag_filter_$widgetId", validFilters.tagId)
+                            .apply()
+                        projectId = validFilters.projectId
+                        categoryId = validFilters.categoryId
+                        tagId = validFilters.tagId
+                    }
+                    val items = projection.optJSONArray("items") ?: return@runCatching
                     for (index in 0 until items.length()) {
                         val item = items.optJSONObject(index) ?: continue
                         if (!matchesTime(item, mode)) continue
@@ -146,6 +169,60 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
                 }
             }
         }
+
+        /**
+         * Resolve persisted widget filters against the current taxonomy snapshot.
+         * Empty IDs mean "all"; deleted IDs are cleared so stale filters cannot
+         * hide every item after a project/category/tag is removed.
+         */
+        internal fun resolveTaxonomyFilters(
+            projection: JSONObject,
+            projectId: String,
+            categoryId: String,
+            tagId: String,
+        ): TaxonomyFilters {
+            fun validIds(key: String): Set<String> {
+                val values = projection.optJSONArray(key) ?: return emptySet()
+                return buildSet {
+                    for (index in 0 until values.length()) {
+                        val id = values.optJSONObject(index)?.optString("id")?.trim().orEmpty()
+                        if (id.isNotEmpty()) add(id)
+                    }
+                }
+            }
+
+            return resolveTaxonomyFilters(
+                validProjects = validIds("projects"),
+                validCategories = validIds("categories"),
+                validTags = validIds("tags"),
+                projectId = projectId,
+                categoryId = categoryId,
+                tagId = tagId,
+            )
+        }
+
+        /**
+         * Pure filter reconciliation. Keeping this rule independent of Android's
+         * org.json implementation makes the behavior directly unit-testable on the JVM.
+         */
+        internal fun resolveTaxonomyFilters(
+            validProjects: Set<String>,
+            validCategories: Set<String>,
+            validTags: Set<String>,
+            projectId: String,
+            categoryId: String,
+            tagId: String,
+        ): TaxonomyFilters = TaxonomyFilters(
+            projectId = projectId.takeIf { it.isEmpty() || it in validProjects }.orEmpty(),
+            categoryId = categoryId.takeIf { it.isEmpty() || it in validCategories }.orEmpty(),
+            tagId = tagId.takeIf { it.isEmpty() || it in validTags }.orEmpty(),
+        )
+
+        internal data class TaxonomyFilters(
+            val projectId: String,
+            val categoryId: String,
+            val tagId: String,
+        )
 
         private fun matchesTaxonomy(item: JSONObject, projectId: String, categoryId: String, tagId: String): Boolean {
             val tags = item.optJSONArray("tagIds")
