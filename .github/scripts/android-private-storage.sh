@@ -21,8 +21,21 @@ android_app_uid() {
   local uid
   # Modern Android package dumps may expose appId instead of userId.
   # The package-manager UID listing is the supported, stable source.
+  # The package filter is a prefix match on some Android releases. For
+  # com.example.app it may also return com.example.app.simple first.
+  # Select the exact package row before extracting its UID.
   uid=$(adb shell cmd package list packages -U "$package" | tr -d '\r' |
-    sed -n 's/.*uid:\([0-9][0-9]*\).*/\1/p' | head -n1)
+    awk -v exact="package:$package" '
+      $1 == exact {
+        for (i = 2; i <= NF; i++) {
+          if ($i ~ /^uid:[0-9]+$/) {
+            sub(/^uid:/, "", $i)
+            print $i
+            exit
+          }
+        }
+      }
+    ')
   if [[ -z "$uid" ]]; then
     echo "Could not resolve Android application UID from package manager for $package." >&2
     adb shell dumpsys package "$package" | grep -E 'userId=|appId=' >&2 || true
