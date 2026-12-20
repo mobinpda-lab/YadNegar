@@ -113,7 +113,7 @@ jobs:
               '## Autonomous Recovery Escalation',
               '',
               `- Workflow: **${run.name}**`,
-              `- Source SHA: \`${sourceSha}\``,
+              '- Source SHA: ' + sourceSha,
               `- Run: ${runUrl}`,
               `- Attempts exhausted: **${maxAttempts}**`,
               `- Final conclusion: **${latestRun.conclusion}**`,
@@ -144,7 +144,7 @@ jobs:
                 body: [
                   `Recovery re-confirmed for ${run.name}.`,
                   `Run: ${runUrl}`,
-                  `SHA: \`${sourceSha}\``,
+                  'SHA: ' + sourceSha,
                   `Attempts exhausted: ${maxAttempts}`,
                 ].join('\\n'),
               });
