@@ -56,15 +56,16 @@ class YadNegarWidgetConfigureActivity : Activity() {
         val savedPrefs = getSharedPreferences(PREFS, MODE_PRIVATE)
         val timeGroup = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
         val today = RadioButton(this).apply { text = "امروز"; id = 1001 }
-        val week = RadioButton(this).apply { text = "هفته جاری"; id = 1002 }
+        val week = RadioButton(this).apply { text = "۷ روز آینده"; id = 1002 }
         val all = RadioButton(this).apply { text = "همه"; id = 1003 }
         timeGroup.addView(today)
         timeGroup.addView(week)
         timeGroup.addView(all)
-        when (savedPrefs.getString("time_filter_$appWidgetId", "today")) {
+        when (savedPrefs.getString("time_filter_$appWidgetId", "week")) {
             "week" -> week.isChecked = true
             "all" -> all.isChecked = true
-            else -> today.isChecked = true
+            "today" -> today.isChecked = true
+            else -> week.isChecked = true
         }
         root.addView(timeGroup)
 

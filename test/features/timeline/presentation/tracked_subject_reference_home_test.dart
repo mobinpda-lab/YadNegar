@@ -104,6 +104,11 @@ void main() {
       expect(homeCard, findsOneWidget);
       expect(find.byKey(const Key('tracked-subject-priority-dot-p3')), findsNothing);
       expect(find.text('داروی روزانه'), findsOneWidget);
+      expect(
+        find.descendant(of: homeCard, matching: find.byType(CircleAvatar)),
+        findsNothing,
+        reason: 'Subject type icons are intentionally removed from Home cards.',
+      );
       expect(find.text('مصرف کردم'), findsOneWidget);
       expect(find.byKey(const Key('tracked-subject-medication-planned-medication-subject')), findsOneWidget);
       expect(find.textContaining('زمان برنامه‌ریزی‌شده:'), findsOneWidget);

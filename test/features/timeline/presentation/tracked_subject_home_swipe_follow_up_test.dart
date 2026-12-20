@@ -54,6 +54,15 @@ void main() {
 
     expect(find.byKey(const Key('tracked-subject-bismillah')), findsOneWidget);
     expect(find.text('بسم الله الرحمن الرحیم'), findsOneWidget);
+    final firstFollowUpAction = find.byKey(
+      const Key('tracked-subject-add-first-follow-up-root-1'),
+    );
+    expect(firstFollowUpAction, findsOneWidget);
+    expect(
+      tester.getTopRight(firstFollowUpAction).dx,
+      greaterThan(tester.view.physicalSize.width / tester.view.devicePixelRatio / 2),
+      reason: 'The primary follow-up action must sit on the physical right side in RTL.',
+    );
 
     final swipe = find.byKey(const Key('tracked-subject-swipe-root-1'));
     expect(swipe, findsOneWidget);

@@ -1243,22 +1243,11 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
             ? latest.actualTakenAt!
             : latest.timelineAt;
 
-    final subjectType = subject.rootSubjectType ?? TrackedSubjectType.followUp;
-    final typeColors = YadNegarSubjectTypeColors.forType(subjectType);
-
     return ListTile(
       key: Key('tracked-subject-${subject.id}'),
       onTap: () => _openSubject(subject),
       contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-      leading: CircleAvatar(
-        radius: 21,
-        backgroundColor: typeColors.background,
-        child: Icon(
-          trackedSubjectTypeIcon(subjectType),
-          color: typeColors.foreground,
-          size: 21,
-        ),
-      ),
+      leading: null,
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -1277,20 +1266,22 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       subtitle: Padding(
         padding: const EdgeInsets.only(top: 5),
         child: latest == null
-            ? TextButton.icon(
-                key: Key('tracked-subject-add-first-follow-up-${subject.id}'),
-                onPressed: () => _addFollowUpFromHome(subject),
-                icon: const Icon(Icons.add_comment_outlined, size: 16),
-                label: Text(
-                  isMedicationSubject ? 'مصرف کردم' : 'افزودن پیگیری',
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: const Size(0, 32),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ? Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  key: Key('tracked-subject-add-first-follow-up-${subject.id}'),
+                  onPressed: () => _addFollowUpFromHome(subject),
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(0, 32),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: Text(
+                    isMedicationSubject ? 'مصرف کردم' : 'ثبت پیگیری',
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               )
             : Column(
