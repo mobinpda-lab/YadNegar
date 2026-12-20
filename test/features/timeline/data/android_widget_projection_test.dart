@@ -53,7 +53,15 @@ void main() {
       medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
       medicationInterval: const Duration(hours: 1),
     );
-    final repositories = _FakeRepositories(<TimelineItem>[ordinary, medication]);
+    final latestFollowUp = TimelineItem(
+      id: 'ordinary-follow-up',
+      parentId: ordinary.id,
+      type: TimelineItemType.activity,
+      text: 'تماس گرفتم',
+      createdAt: base.add(const Duration(hours: 3)),
+      occurredAt: base.add(const Duration(hours: 3)),
+    );
+    final repositories = _FakeRepositories(<TimelineItem>[ordinary, medication, latestFollowUp]);
     final projection = AndroidWidgetProjection(
       timelineRepository: repositories,
       projectRepository: repositories,
@@ -69,6 +77,8 @@ void main() {
     expect(projected.first['homeDate'], base.add(const Duration(hours: 1)).toIso8601String());
     expect(projected.first['medicationNextDueAt'], base.add(const Duration(hours: 1)).toIso8601String());
     expect(projected.last['reminderAt'], base.add(const Duration(hours: 2)).toIso8601String());
+    expect(projected.last['lastActionText'], 'تماس گرفتم');
+    expect(projected.last['lastActionAt'], base.add(const Duration(hours: 3)).toIso8601String());
   });
 
   test('local DateTime projection retains no-zone wall-clock ISO representation', () async {
