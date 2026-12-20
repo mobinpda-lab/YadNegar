@@ -49,13 +49,13 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
             val manager = AppWidgetManager.getInstance(context)
             val views = RemoteViews(context.packageName, R.layout.yadnegar_widget)
             val prefs = context.getSharedPreferences(YadNegarWidgetConfigureActivity.PREFS, Context.MODE_PRIVATE)
-            val mode = prefs.getString("time_filter_$widgetId", "today")
+            val mode = prefs.getString("time_filter_$widgetId", "week")
             var projectId = prefs.getString("project_filter_$widgetId", "").orEmpty()
             var categoryId = prefs.getString("category_filter_$widgetId", "").orEmpty()
             var tagId = prefs.getString("tag_filter_$widgetId", "").orEmpty()
             val count = prefs.getInt("item_count_$widgetId", 6).coerceIn(3, 15)
             val label = when (mode) {
-                "week" -> "هفته جاری"
+                "week" -> "۷ روز آینده"
                 "all" -> "همه کارها"
                 else -> "امروز"
             }
@@ -98,8 +98,11 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
                         val text = item.optString("text").trim()
                         val rawDate = canonicalHomeDate(item)
                         val whenText = parseIsoDate(rawDate)?.let(::formatPersianDateTime).orEmpty()
+                        val lastActionText = item.optString("lastActionText").trim()
+                        val elapsedText = parseIsoDate(item.optString("lastActionAt"))
+                            ?.let(::formatRelativeAgo).orEmpty()
                         if (id.isNotEmpty() && text.isNotEmpty()) {
-                            tasks.add(WidgetTask(id, text, whenText))
+                            tasks.add(WidgetTask(id, text, whenText, lastActionText, elapsedText))
                         }
                         if (tasks.size >= count) break
                     }
@@ -112,7 +115,9 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
                     JSONObject()
                         .put("id", task.id)
                         .put("text", task.text)
-                        .put("whenText", task.whenText),
+                        .put("whenText", task.whenText)
+                        .put("lastActionText", task.lastActionText)
+                        .put("elapsedText", task.elapsedText),
                 )
             }
             prefs.edit().putString("render_tasks_$widgetId", renderRows.toString()).apply()
@@ -278,16 +283,10 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
                     target.get(Calendar.YEAR) == today.get(Calendar.YEAR) &&
                     target.get(Calendar.DAY_OF_YEAR) == today.get(Calendar.DAY_OF_YEAR)
             }
-            val firstDay = today.clone() as Calendar
-            firstDay.firstDayOfWeek = Calendar.SATURDAY
-            firstDay.set(Calendar.DAY_OF_WEEK, Calendar.SATURDAY)
-            firstDay.set(Calendar.HOUR_OF_DAY, 0)
-            firstDay.set(Calendar.MINUTE, 0)
-            firstDay.set(Calendar.SECOND, 0)
-            firstDay.set(Calendar.MILLISECOND, 0)
-            val lastDay = firstDay.clone() as Calendar
-            lastDay.add(Calendar.DAY_OF_YEAR, 7)
-            return !target.before(firstDay) && target.before(lastDay)
+            val firstInstant = today.clone() as Calendar
+            val lastInstant = firstInstant.clone() as Calendar
+            lastInstant.add(Calendar.DAY_OF_YEAR, 7)
+            return !target.before(firstInstant) && target.before(lastInstant)
         }
 
         internal fun parseIsoDate(raw: String): Date? {
@@ -324,6 +323,18 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
                 if (parsed != null) return parsed
             }
             return null
+        }
+
+        private fun formatRelativeAgo(date: Date): String {
+            val difference = System.currentTimeMillis() - date.time
+            if (difference < 0) return "آینده"
+            val days = (difference / 86_400_000L).toInt()
+            val label = when {
+                days == 0 -> "امروز"
+                days == 1 -> "دیروز"
+                else -> "${days} روز قبل"
+            }
+            return toPersianDigits(label)
         }
 
         private fun formatPersianDateTime(date: Date): String {
@@ -376,6 +387,12 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
             }.joinToString("")
         }
 
-        private data class WidgetTask(val id: String, val text: String, val whenText: String)
+        private data class WidgetTask(
+            val id: String,
+            val text: String,
+            val whenText: String,
+            val lastActionText: String,
+            val elapsedText: String,
+        )
     }
 }
