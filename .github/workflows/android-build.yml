@@ -273,10 +273,22 @@ jobs:
           name: yadnegar-android-release-candidates
           path: build/smoke-apk
 
-      - name: Verify downloaded release-mode APK candidates
+      - name: Verify downloaded release-mode APK candidates and provenance
+        shell: bash
         run: |
-          test -s build/smoke-apk/app-full-release.apk
-          test -s build/smoke-apk/app-simple-release.apk
+          set -euo pipefail
+          full_apk=build/smoke-apk/app-full-release.apk
+          simple_apk=build/smoke-apk/app-simple-release.apk
+          manifest=$(find build/smoke-apk -type f -name RELEASE_MANIFEST.txt -print -quit)
+          test -s "$full_apk"
+          test -s "$simple_apk"
+          test -s "$manifest"
+          expected_full=$(sed -n 's/^apk_sha256=//p' "$manifest" | head -n1)
+          expected_simple=$(sed -n 's/^simple_apk_sha256=//p' "$manifest" | head -n1)
+          test -n "$expected_full"
+          test -n "$expected_simple"
+          test "$(sha256sum "$full_apk" | awk '{print $1}')" = "$expected_full"
+          test "$(sha256sum "$simple_apk" | awk '{print $1}')" = "$expected_simple"
 
       - name: Enable KVM group permissions
         shell: bash
@@ -349,6 +361,8 @@ jobs:
           set -euo pipefail
           manifest=$(find build/readiness/candidate -type f -name RELEASE_MANIFEST.txt -print -quit)
           smoke=$(find build/readiness/smoke-result -type f -name RESULT.txt -print -quit)
+          full_apk=$(find build/readiness/candidate -type f -name app-full-release.apk -print -quit)
+          simple_apk=$(find build/readiness/candidate -type f -name app-simple-release.apk -print -quit)
           if [[ -z "$manifest" || ! -s "$manifest" ]]; then
             echo "Release manifest is missing or empty." >&2
             find build/readiness/candidate -maxdepth 4 -type f -print >&2
@@ -370,6 +384,12 @@ jobs:
           grep -Eq '^simple_bytes=[1-9][0-9]*$' "$manifest"
           grep -Fx 'signing=debug-key-release-mode-not-production-signed' "$manifest"
           grep -Fx 'release_class=release-mode-candidate-not-production-signed' "$manifest"
+          test -n "$full_apk" && test -s "$full_apk"
+          test -n "$simple_apk" && test -s "$simple_apk"
+          full_expected=$(sed -n 's/^apk_sha256=//p' "$manifest" | head -n1)
+          simple_expected=$(sed -n 's/^simple_apk_sha256=//p' "$manifest" | head -n1)
+          test "$(sha256sum "$full_apk" | awk '{print $1}')" = "$full_expected"
+          test "$(sha256sum "$simple_apk" | awk '{print $1}')" = "$simple_expected"
 
           grep -Fx 'full_release_install=passed' "$smoke"
           grep -Fx 'full_release_launch=passed' "$smoke"
