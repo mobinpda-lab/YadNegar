@@ -38,11 +38,6 @@ jobs:
               return;
             }
 
-            if (!['failure', 'timed_out'].includes(run.conclusion)) {
-              core.info(`run ${run.id}: conclusion=${run.conclusion}; no recovery action`);
-              return;
-            }
-
             const allowedWorkflows = new Set([
               'YadNegar CI',
               'YadNegar UI Evidence',
@@ -53,19 +48,61 @@ jobs:
               return;
             }
 
-            const attempt = Number(run.run_attempt || 1);
-            const sourceSha = run.head_sha || 'unknown';
-            const runUrl = run.html_url || `${context.serverUrl}/${owner}/${repo}/actions/runs/${run.id}`;
+            // workflow_run events can arrive after a manual or automated retry has
+            // already started. Always inspect the latest attempt, not the stale event.
+            const latestResponse = await github.rest.actions.getWorkflowRun({
+              owner,
+              repo,
+              run_id: run.id,
+            });
+            const latestRun = latestResponse.data;
+
+            if (latestRun.status !== 'completed') {
+              core.notice(
+                `run ${run.id}: latest attempt ${latestRun.run_attempt} is ${latestRun.status}; ` +
+                'another attempt is already active, so no duplicate retry is needed',
+              );
+              return;
+            }
+
+            if (!['failure', 'timed_out'].includes(latestRun.conclusion)) {
+              core.info(
+                `run ${run.id}: latest conclusion=${latestRun.conclusion}; no recovery action`,
+              );
+              return;
+            }
+
+            const attempt = Number(latestRun.run_attempt || run.run_attempt || 1);
+            const sourceSha = latestRun.head_sha || run.head_sha || 'unknown';
+            const runUrl = latestRun.html_url ||
+              run.html_url ||
+              `${context.serverUrl}/${owner}/${repo}/actions/runs/${run.id}`;
 
             if (attempt < maxAttempts) {
               core.notice(
                 `run ${run.id}: ${run.name} failed on ${sourceSha}; retrying failed jobs ` +
                 `attempt ${attempt + 1}/${maxAttempts}`,
               );
-              await github.request(
-                'POST /repos/{owner}/{repo}/actions/runs/{run_id}/rerun-failed-jobs',
-                { owner, repo, run_id: run.id },
-              );
+              try {
+                await github.request(
+                  'POST /repos/{owner}/{repo}/actions/runs/{run_id}/rerun-failed-jobs',
+                  { owner, repo, run_id: run.id },
+                );
+              } catch (error) {
+                const status = error.status || error.response?.status;
+                const message = error.message || error.response?.data?.message || '';
+                if (
+                  (status === 403 || status === 409) &&
+                  /already running|in progress/i.test(message)
+                ) {
+                  core.notice(
+                    `run ${run.id}: GitHub reports an attempt is already active; ` +
+                    'treating the duplicate retry request as an idempotent no-op',
+                  );
+                  return;
+                }
+                throw error;
+              }
               return;
             }
 
@@ -79,7 +116,7 @@ jobs:
               `- Source SHA: \`${sourceSha}\``,
               `- Run: ${runUrl}`,
               `- Attempts exhausted: **${maxAttempts}**`,
-              `- Final conclusion: **${run.conclusion}**`,
+              `- Final conclusion: **${latestRun.conclusion}**`,
               '',
               'The recovery controller stopped automatically after the bounded retry limit.',
               'No merge, release, or gate bypass was performed.',
@@ -87,7 +124,7 @@ jobs:
               'Next action: classify root cause and create a scoped fix task/PR. For security,',
               'credential, destructive migration, or ambiguous product failures, keep this issue',
               'in human escalation until an explicit safe decision exists.',
-            ].join('\n');
+            ].join('\\n');
 
             const existing = await github.paginate(github.rest.issues.listForRepo, {
               owner,
@@ -109,7 +146,7 @@ jobs:
                   `Run: ${runUrl}`,
                   `SHA: \`${sourceSha}\``,
                   `Attempts exhausted: ${maxAttempts}`,
-                ].join('\n'),
+                ].join('\\n'),
               });
               core.notice(`#${issue.number}: existing escalation updated`);
               return;
