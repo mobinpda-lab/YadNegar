@@ -840,7 +840,7 @@ Latest PR #302 head after integrating the build fixes:
 - آخرین پیگیری هر موضوع از همان رویدادهای Timeline اصلی استخراج و در ویجت نمایش داده می‌شود؛ تاریخچه یا مخزن موازی ایجاد نشده است.
 - دکمه مصرف/پیگیری در سمت راست فیزیکی RTL قرار گرفت، آیکون نوع موضوع از کارت خانه حذف شد و عنوان بسم‌الله خط زمانی سفید شد. آزمون‌های بازگشتی مربوط افزوده شدند.
 - CI #50654725404 (quality، simple-quality و recovery-controller-tests)، UI Evidence #50654725438 و Android Build #50654725413 همگی روی SHA دقیق PR SUCCESS شدند. Android شامل ساخت، smoke/recovery، APK ساده و ارزیابی آمادگی انتشار است.
-- Artifactها: release candidates `17379081015`؛ debug APKs `17378217673`؛ smoke evidence `17378598197`؛ smoke result `17378472527`؛ readiness `17378937494`؛ release draft `17379041949`؛ release approval `17378598197`؛ Simple APK `17377814309`.
+- Artifactها: release candidates `17379081015`؛ debug APKs `17378217673`؛ smoke evidence `17377749748`؛ smoke result `17378472527`؛ readiness `17378937494`؛ release draft `17379041949`؛ release approval `17378598197`؛ Simple APK `17377814309`.
 - یک خطای واقعی lint در نسخه اولیه مربوط به ترتیب آرگومان‌های TextButton بود؛ اصلاح شد و نسخه جایگزین با همه gateها موفق شد. هیچ آزمون معتبر حذف یا تضعیف نشد و اجرای قبلی Android لغو نشد.
 - وضعیت: IMPLEMENTED + VERIFIED + MERGED. بررسی ظاهری ویجت روی گوشی مالک، پذیرش فیزیکی، و دوره هفت‌روزه استفاده واقعی هنوز باز است. APKها کاندید آزمایشی‌اند؛ امضای تولیدی/انتشار عمومی/Tag انجام نشده است.
 - جزئیات کامل شواهد و محدودیت پذیرش در [CHECKPOINT_164_2026-12-21.md](checkpoints/CHECKPOINT_164_2026-12-21.md) ثبت شده است.
