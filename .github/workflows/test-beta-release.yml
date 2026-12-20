@@ -132,6 +132,7 @@ jobs:
           grep -Fx 'application_id=com.mobinpda.lab.yadnegar' "$manifest"
           grep -Fx 'simple_application_id=com.mobinpda.lab.yadnegar.simple' "$manifest"
           grep -Fx 'signing=debug-key-release-mode-not-production-signed' "$manifest"
+          grep -Fx 'debuggable=false' "$manifest"
           grep -Fx 'release_class=release-mode-candidate-not-production-signed' "$manifest"
 
           full_expected=$(sed -n 's/^apk_sha256=//p' "$manifest" | head -n1)
