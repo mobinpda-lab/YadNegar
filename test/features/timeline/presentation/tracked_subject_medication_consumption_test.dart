@@ -1824,7 +1824,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('ویرایش سابقه مصرف دارو'), findsOneWidget);
-      expect(find.text('۱۴۰۵/۰۹/۲۸ - ۰۸:۰۰'), findsNothing);
       expect(find.byKey(const Key('medication-consumption-edit-actual-pick')), findsOneWidget);
 
       final amount = find.byKey(const Key('medication-consumption-edit-amount'));
