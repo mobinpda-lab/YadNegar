@@ -1271,16 +1271,16 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                 child: TextButton(
                   key: Key('tracked-subject-add-first-follow-up-${subject.id}'),
                   onPressed: () => _addFollowUpFromHome(subject),
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(0, 32),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
                   child: Text(
                     isMedicationSubject ? 'مصرف کردم' : 'ثبت پیگیری',
                     maxLines: 1,
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
-                  ),
-                  style: TextButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    minimumSize: const Size(0, 32),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                 ),
               )
