@@ -1,0 +1,29 @@
+name: YadNegar Recovery Controller Tests
+
+on:
+  pull_request:
+    paths:
+      - '.github/scripts/autonomous-recovery.cjs'
+      - '.github/scripts/autonomous-recovery.test.cjs'
+      - '.github/workflows/autonomous-recovery-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/scripts/autonomous-recovery.cjs'
+      - '.github/scripts/autonomous-recovery.test.cjs'
+      - '.github/workflows/autonomous-recovery-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  recovery-controller-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Test autonomous recovery behavior
+        run: node --test .github/scripts/autonomous-recovery.test.cjs
