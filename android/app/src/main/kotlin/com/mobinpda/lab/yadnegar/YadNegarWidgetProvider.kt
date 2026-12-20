@@ -59,7 +59,7 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
                 "all" -> "همه کارها"
                 else -> "امروز"
             }
-            views.setTextViewText(R.id.widget_header, "یادنگار · $label")
+            views.setTextViewText(R.id.widget_header, label)
 
             val projectionRaw = context.getSharedPreferences(MainActivity.PROJECTION_PREFS, Context.MODE_PRIVATE)
                 .getString(MainActivity.PROJECTION_JSON, null)
@@ -152,15 +152,14 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
             }
 
             val openApp = Intent(context, MainActivity::class.java)
-            views.setOnClickPendingIntent(
-                R.id.widget_open,
-                PendingIntent.getActivity(
+            val openIntent = PendingIntent.getActivity(
                     context,
                     widgetId,
                     openApp,
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-                ),
-            )
+                )
+            views.setOnClickPendingIntent(R.id.widget_open, openIntent)
+            views.setOnClickPendingIntent(R.id.widget_header, openIntent)
             manager.updateAppWidget(widgetId, views)
             manager.notifyAppWidgetViewDataChanged(widgetId, R.id.widget_tasks)
         }
@@ -266,8 +265,8 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
 
         /**
          * Shared, deterministic date-filter rule used by the widget and its
-         * local unit tests. Week boundaries follow the Persian calendar's
-         * Saturday-to-Friday week and all comparisons use the device timezone.
+         * local unit tests. The seven-day window is a rolling interval from
+         * the current device-local instant, not a calendar-week boundary.
          */
         internal fun matchesTime(
             rawDate: String,
