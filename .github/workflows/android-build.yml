@@ -206,6 +206,14 @@ jobs:
           "$aapt" dump badging "$simple_apk" | grep -F "package: name='$simple_application_id'"
           "$aapt" dump badging "$full_apk" | grep -F "application-label:'یادنگار'"
           "$aapt" dump badging "$simple_apk" | grep -F "application-label:'یادنگار نسخه ساده'"
+          if "$aapt" dump badging "$full_apk" | grep -q '^application-debuggable'; then
+            echo "Full release candidate is unexpectedly debuggable." >&2
+            exit 1
+          fi
+          if "$aapt" dump badging "$simple_apk" | grep -q '^application-debuggable'; then
+            echo "Simple release candidate is unexpectedly debuggable." >&2
+            exit 1
+          fi
 
           full_sha=$(sha256sum "$full_apk" | awk '{print $1}')
           simple_sha=$(sha256sum "$simple_apk" | awk '{print $1}')
@@ -241,6 +249,7 @@ jobs:
           bytes=$full_bytes
           simple_bytes=$simple_bytes
           signing=$signing
+          debuggable=false
           release_class=release-mode-candidate-not-production-signed
           EOF
 
@@ -389,6 +398,7 @@ jobs:
           grep -Eq '^bytes=[1-9][0-9]*$' "$manifest"
           grep -Eq '^simple_bytes=[1-9][0-9]*$' "$manifest"
           grep -Fx 'signing=debug-key-release-mode-not-production-signed' "$manifest"
+          grep -Fx 'debuggable=false' "$manifest"
           grep -Fx 'release_class=release-mode-candidate-not-production-signed' "$manifest"
           test -n "$full_apk" && test -s "$full_apk"
           test -n "$simple_apk" && test -s "$simple_apk"
