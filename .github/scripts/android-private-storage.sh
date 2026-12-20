@@ -19,10 +19,13 @@ android_enable_root() {
 android_app_uid() {
   local package="$1"
   local uid
-  uid=$(adb shell dumpsys package "$package" | tr -d '\r' |
-    sed -n 's/.*userId=\([0-9][0-9]*\).*/\1/p' | head -n1)
+  # Modern Android package dumps may expose appId instead of userId.
+  # The package-manager UID listing is the supported, stable source.
+  uid=$(adb shell cmd package list packages -U "$package" | tr -d '\r' |
+    sed -n 's/.*uid:\([0-9][0-9]*\).*/\1/p' | head -n1)
   if [[ -z "$uid" ]]; then
-    echo "Could not resolve Android application UID for $package." >&2
+    echo "Could not resolve Android application UID from package manager for $package." >&2
+    adb shell dumpsys package "$package" | grep -E 'userId=|appId=' >&2 || true
     return 1
   fi
   printf '%s\n' "$uid"
