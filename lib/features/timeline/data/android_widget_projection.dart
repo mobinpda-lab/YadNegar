@@ -48,15 +48,14 @@ class AndroidWidgetProjection {
     final rootItems = items.where((item) => item.isTrackedSubject).toList()
       ..sort(compareTrackedSubjectsForHome);
     final rootTasks = rootItems
-        .map<Map<String, Object?>>(
-          (item) {
-            final followUps = followUpsByParent[item.id] ?? const <TimelineItem>[];
-            final latest = followUps.isEmpty
-                ? null
-                : (followUps.toList()
-                    ..sort((left, right) => right.timelineAt.compareTo(left.timelineAt)))
-                    .first;
-            return <String, Object?>{
+        .map<Map<String, Object?>>((item) {
+          final followUps = followUpsByParent[item.id] ?? const <TimelineItem>[];
+          final latest = followUps.isEmpty
+              ? null
+              : (followUps.toList()
+                  ..sort((left, right) => right.timelineAt.compareTo(left.timelineAt)))
+                  .first;
+          return <String, Object?>{
             'id': item.id,
             'text': item.text,
             'createdAt': item.createdAt.toIso8601String(),
@@ -71,8 +70,7 @@ class AndroidWidgetProjection {
             'categoryId': item.categoryId,
             'tagIds': item.tagIds,
           };
-          },
-        )
+        })
         .toList(growable: false);
 
     await _channel.invokeMethod<void>('writeProjection', <String, Object?>{
