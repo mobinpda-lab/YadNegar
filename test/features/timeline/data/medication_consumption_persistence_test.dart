@@ -574,4 +574,275 @@ void main() {
     expect(root?.actualTakenAt, remainingTaken);
   });
 
+
+  test('D-054 edits atomically recalculate first/latest anchors for every schedule mode and event position', () async {
+    const modes = <MedicationScheduleMode>[
+      MedicationScheduleMode.floatingFromLastConsumption,
+      MedicationScheduleMode.fixedFromFirstConsumption,
+      MedicationScheduleMode.dailyTimes,
+    ];
+    const targets = <String>['first', 'middle', 'latest'];
+    final originalTimes = <String, DateTime>{
+      'first': DateTime(2026, 12, 20, 8),
+      'middle': DateTime(2026, 12, 20, 12),
+      'latest': DateTime(2026, 12, 20, 16),
+    };
+    final editedTimes = <String, DateTime>{
+      'first': DateTime(2026, 12, 20, 13, 30),
+      'middle': DateTime(2026, 12, 20, 18, 30),
+      'latest': DateTime(2026, 12, 20, 10, 30),
+    };
+
+    for (final mode in modes) {
+      for (final target in targets) {
+        for (final notificationsEnabled in <bool>[true, false]) {
+          final caseId = '${mode.name}-$target-$notificationsEnabled';
+          final caseFile = File('${directory.path}/$caseId.json');
+          final repository = JsonFileTimelineRepository(caseFile);
+          final original = originalTimes;
+          final editedAt = editedTimes[target]!;
+          final initialFirst = original.values.reduce((a, b) => a.isBefore(b) ? a : b);
+          final initialLatest = original.values.reduce((a, b) => a.isAfter(b) ? a : b);
+          final interval = const Duration(hours: 4);
+          final dailyTimes = mode == MedicationScheduleMode.dailyTimes
+              ? const <int>[8 * 60, 12 * 60, 16 * 60, 20 * 60]
+              : const <int>[];
+
+          final subject = TimelineItem(
+            id: 'subject-$caseId',
+            type: TimelineItemType.activity,
+            text: 'داروی آزمون',
+            createdAt: DateTime(2026, 12, 1),
+            subjectType: TrackedSubjectType.medicationReminder,
+            reminderKind: TimelineReminderKind.medicationConsumption,
+            medicationName: 'نمونه',
+            medicationAmount: 1,
+            medicationUnit: 'قرص',
+            medicationInterval: mode == MedicationScheduleMode.dailyTimes ? null : interval,
+            medicationScheduleMode: mode,
+            medicationScheduleAnchorAt: mode == MedicationScheduleMode.fixedFromFirstConsumption
+                ? initialFirst
+                : null,
+            medicationNotificationsEnabled: notificationsEnabled,
+            medicationDailyTimesMinutes: dailyTimes,
+          );
+          var active = TimelineItem(
+            id: 'active-$caseId',
+            parentId: subject.id,
+            type: TimelineItemType.activity,
+            text: 'یادآور دارو',
+            createdAt: DateTime(2026, 12, 1),
+            reminderKind: TimelineReminderKind.medicationConsumption,
+            medicationName: 'نمونه',
+            medicationAmount: 1,
+            medicationUnit: 'قرص',
+            medicationInterval: mode == MedicationScheduleMode.dailyTimes ? null : interval,
+            medicationScheduleMode: mode,
+            medicationScheduleAnchorAt: mode == MedicationScheduleMode.fixedFromFirstConsumption
+                ? initialFirst
+                : null,
+            medicationNotificationsEnabled: notificationsEnabled,
+            medicationDailyTimesMinutes: dailyTimes,
+            actualTakenAt: initialLatest,
+          );
+          final initialDue = active.medicationDueAfter(
+            initialLatest,
+            scheduleAnchorAt: active.medicationScheduleAnchorAt,
+          );
+          active = TimelineItem(
+            id: active.id,
+            parentId: active.parentId,
+            type: active.type,
+            text: active.text,
+            createdAt: active.createdAt,
+            reminderKind: active.reminderKind,
+            medicationName: active.medicationName,
+            medicationAmount: active.medicationAmount,
+            medicationUnit: active.medicationUnit,
+            medicationInterval: active.medicationInterval,
+            medicationScheduleMode: active.medicationScheduleMode,
+            medicationScheduleAnchorAt: active.medicationScheduleAnchorAt,
+            medicationNotificationsEnabled: notificationsEnabled,
+            medicationDailyTimesMinutes: dailyTimes,
+            actualTakenAt: initialLatest,
+            scheduledAt: initialDue,
+            reminderAt: notificationsEnabled ? initialDue : null,
+          );
+          final events = <String, TimelineItem>{
+            for (final entry in original.entries)
+              entry.key: TimelineItem(
+                id: 'event-$caseId-${entry.key}',
+                parentId: subject.id,
+                type: TimelineItemType.activity,
+                text: 'مصرف دارو',
+                createdAt: entry.value,
+                occurredAt: entry.value,
+                reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+                medicationName: 'نمونه',
+                medicationAmount: 1,
+                medicationUnit: 'قرص',
+                scheduledAt: entry.value,
+                actualTakenAt: entry.value,
+                medicationScheduleSourceId: active.id,
+              ),
+          };
+
+          await repository.upsert(subject);
+          await repository.upsert(active);
+          for (final event in events.values) {
+            await repository.upsert(event);
+          }
+
+          final selected = events[target]!;
+          final editedScheduledAt = target == 'first'
+              ? null
+              : DateTime(2026, 12, 20, 7, 45);
+          final updated = await RecordMedicationConsumption(repository)
+              .updateConsumptionRecord(
+            event: selected,
+            scheduledAt: editedScheduledAt,
+            actualTakenAt: editedAt,
+            medicationAmount: 2.5,
+            medicationUnit: 'میلی‌لیتر',
+          );
+
+          final persistedEvents = (await repository.listNewestFirst())
+              .where((item) => item.isMedicationConsumptionEvent)
+              .toList(growable: false);
+          final actualTimes = persistedEvents
+              .map((item) => item.actualTakenAt!)
+              .toList(growable: false);
+          final earliest = actualTimes.reduce((a, b) => a.isBefore(b) ? a : b);
+          final latest = actualTimes.reduce((a, b) => a.isAfter(b) ? a : b);
+          final expectedAnchor = mode == MedicationScheduleMode.fixedFromFirstConsumption
+              ? earliest
+              : null;
+          final expectedDue = active.medicationDueAfter(
+            latest,
+            scheduleAnchorAt: expectedAnchor,
+          );
+          final persistedEvent = await repository.findById(selected.id);
+          final persistedActive = await repository.findById(active.id);
+          final persistedSubject = await repository.findById(subject.id);
+
+          expect(updated.id, selected.id, reason: caseId);
+          expect(persistedEvents, hasLength(3), reason: caseId);
+          expect(persistedEvent!.actualTakenAt, editedAt, reason: caseId);
+          expect(persistedEvent.occurredAt, editedAt, reason: caseId);
+          expect(persistedEvent.scheduledAt, editedScheduledAt, reason: caseId);
+          expect(persistedEvent.medicationAmount, 2.5, reason: caseId);
+          expect(persistedEvent.medicationUnit, 'میلی‌لیتر', reason: caseId);
+          expect(persistedEvent.parentId, subject.id, reason: caseId);
+          expect(persistedEvent.medicationScheduleSourceId, active.id, reason: caseId);
+          expect(persistedActive!.actualTakenAt, latest, reason: caseId);
+          expect(persistedActive.medicationScheduleAnchorAt, expectedAnchor, reason: caseId);
+          expect(persistedActive.scheduledAt, expectedDue, reason: caseId);
+          expect(persistedActive.reminderAt, notificationsEnabled ? expectedDue : null, reason: caseId);
+          expect(persistedActive.medicationNotificationsEnabled, notificationsEnabled, reason: caseId);
+          expect(persistedSubject!.actualTakenAt, latest, reason: caseId);
+          expect(persistedSubject.medicationScheduleAnchorAt, expectedAnchor, reason: caseId);
+          expect(persistedSubject.scheduledAt, expectedDue, reason: caseId);
+          expect(persistedSubject.reminderAt, notificationsEnabled ? expectedDue : null, reason: caseId);
+
+          for (final entry in events.entries.where((entry) => entry.key != target)) {
+            final sibling = await repository.findById(entry.value.id);
+            expect(sibling!.actualTakenAt, entry.value.actualTakenAt, reason: caseId);
+            expect(sibling.scheduledAt, entry.value.scheduledAt, reason: caseId);
+            expect(sibling.medicationAmount, entry.value.medicationAmount, reason: caseId);
+            expect(sibling.medicationUnit, entry.value.medicationUnit, reason: caseId);
+            expect(sibling.parentId, entry.value.parentId, reason: caseId);
+            expect(sibling.medicationScheduleSourceId, entry.value.medicationScheduleSourceId, reason: caseId);
+          }
+
+          final reopened = JsonFileTimelineRepository(caseFile);
+          final reopenedEvent = await reopened.findById(selected.id);
+          final reopenedActive = await reopened.findById(active.id);
+          expect(reopenedEvent?.actualTakenAt, editedAt, reason: caseId);
+          expect(reopenedActive?.actualTakenAt, latest, reason: caseId);
+          expect(reopenedActive?.scheduledAt, expectedDue, reason: caseId);
+
+          final snapshot = await reopened.readValidatedSnapshotBytes();
+          final restored = JsonFileTimelineRepository(
+            File('${directory.path}/restore-$caseId/timeline.json'),
+          );
+          await restored.restoreValidatedSnapshotBytes(snapshot);
+          expect((await restored.findById(selected.id))?.actualTakenAt, editedAt, reason: caseId);
+          expect((await restored.findById(active.id))?.medicationScheduleAnchorAt, expectedAnchor, reason: caseId);
+          expect((await restored.findById(subject.id))?.scheduledAt, expectedDue, reason: caseId);
+        }
+      }
+    }
+  });
+
+  test('D-054 failed atomic edit leaves event, active reminder and subject byte-for-byte unchanged', () async {
+    final planned = DateTime(2026, 12, 20, 8);
+    final firstTaken = DateTime(2026, 12, 20, 8, 5);
+    final latestTaken = DateTime(2026, 12, 20, 16, 10);
+    final repository = JsonFileTimelineRepository(file);
+    final subject = TimelineItem(
+      id: 'edit-rollback-subject',
+      type: TimelineItemType.activity,
+      text: 'داروی آزمایشی',
+      createdAt: planned,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+    );
+    final active = TimelineItem(
+      id: 'edit-rollback-active',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      createdAt: planned,
+      reminderAt: latestTaken.add(const Duration(hours: 8)),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+      medicationNotificationsEnabled: true,
+      scheduledAt: latestTaken.add(const Duration(hours: 8)),
+      actualTakenAt: latestTaken,
+    );
+    final event = TimelineItem(
+      id: 'edit-rollback-event',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: firstTaken,
+      occurredAt: firstTaken,
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      scheduledAt: planned,
+      actualTakenAt: firstTaken,
+      medicationScheduleSourceId: active.id,
+    );
+    await repository.upsert(subject);
+    await repository.upsert(active);
+    await repository.upsert(event);
+    final before = await repository.readValidatedSnapshotBytes();
+    final failingRepository = JsonFileTimelineRepository(
+      file,
+      temporarySnapshotWriter: (temporaryFile, contents) async {
+        throw StateError('simulated medication edit snapshot failure');
+      },
+    );
+
+    await expectLater(
+      RecordMedicationConsumption(failingRepository).updateConsumptionRecord(
+        event: event,
+        scheduledAt: DateTime(2026, 12, 20, 9),
+        actualTakenAt: DateTime(2026, 12, 20, 9, 5),
+        medicationAmount: 2,
+        medicationUnit: 'قرص',
+      ),
+      throwsStateError,
+    );
+
+    expect(await repository.readValidatedSnapshotBytes(), before);
+    expect(await repository.findById(event.id), isNotNull);
+    expect((await repository.findById(active.id))?.actualTakenAt, latestTaken);
+    expect((await repository.findById(subject.id))?.actualTakenAt, isNull);
+  });
+
 }
