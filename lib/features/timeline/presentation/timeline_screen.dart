@@ -87,7 +87,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     fontSize: 13,
                     fontWeight: FontWeight.w400,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    color: Colors.white,
                   ),
             ),
           ],
