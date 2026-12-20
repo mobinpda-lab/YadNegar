@@ -844,3 +844,23 @@ Latest PR #302 head after integrating the build fixes:
 - یک خطای واقعی lint در نسخه اولیه مربوط به ترتیب آرگومان‌های TextButton بود؛ اصلاح شد و نسخه جایگزین با همه gateها موفق شد. هیچ آزمون معتبر حذف یا تضعیف نشد و اجرای قبلی Android لغو نشد.
 - وضعیت: IMPLEMENTED + VERIFIED + MERGED. بررسی ظاهری ویجت روی گوشی مالک، پذیرش فیزیکی، و دوره هفت‌روزه استفاده واقعی هنوز باز است. APKها کاندید آزمایشی‌اند؛ امضای تولیدی/انتشار عمومی/Tag انجام نشده است.
 - جزئیات کامل شواهد و محدودیت پذیرش در [CHECKPOINT_164_2026-12-21.md](checkpoints/CHECKPOINT_164_2026-12-21.md) ثبت شده است.
+
+
+## 29. ثبت و بستن بازیابی lint — Checkpoint 165 — 2026-12-21
+- خطای واقعی `sort_child_properties_last` در TextButton در فایل `tracked_subject_home.dart` روی SHA اولیه شناسایی و با جابه‌جایی ترتیب `style` و `child` اصلاح شد.
+- اصلاح محصول در PR #1591 ادغام شد؛ SHA کد تأییدشده `98a1d80a3a5a4ec5ff2df6c24c38de2c057a22f1` و SHA ادغام محصول `9bc40731cfe14ce922e952e47de4f986e6714938`.
+- CI #50654725404، UI Evidence #50654725438 و Android Build #50654725413 روی همان SHA موفق شدند.
+- Checkpoint 165 در PR #1594 ادغام شد؛ SHA ادغام مستندات `1d098556c48db102cba0b99837d68f989d78ebea`.
+- این مورد صرفاً ثبت شواهد و بستن escalation است، نه پیشرفت جدید کد محصول.
+- جزئیات: [CHECKPOINT_165_2026-12-21.md](checkpoints/CHECKPOINT_165_2026-12-21.md).
+
+## 30. اصلاح ریشه‌ای مسیر Android Recovery و آزمون‌های Widget JVM — Checkpoint 167 — 2026-12-21
+- ممیزی سه شکست Android Release smoke علت‌های مستقل را مشخص کرد: استخراج UID ناسازگار با Android 15، fixture قدیمی Schema 2 در برابر Schema 18، و smoke روی APK اشتباه به‌جای Release candidate واقعی.
+- PR #1579 این مسیر را اصلاح کرد: UID از Package Manager، fixture کامل Schema 18، نصب و اجرای Full/Simple Release APK با بررسی checksum و اثبات بازیابی و جداسازی داده‌ها.
+- روی SHA ادغام #1579 یعنی `7cb4b6a6da958ceceacaab585b2426b4491c9f77`: CI #50624577433، UI Evidence #50624577504 و Android Build #50624577431 همگی SUCCESS شدند؛ تمام شش job اندروید از جمله smoke/recovery و release-readiness موفق شدند.
+- سه شکست آزمون Kotlin در run #50516250396 ناشی از استفاده مستقیم تست JVM از Android `org.json` بود. PR #1560 منطق pure Kotlin را جدا کرد و همان سه assertion را حفظ کرد.
+- روی candidate اصلاح‌شده #1560، CI #50519417085 و Android Build #50519417093 موفق شدند؛ روی main merge SHA `9090860fa96996a6169ba6408c8bd84706fb9cc32` نیز Android Build #50522233883 موفق شد.
+- escalationهای #1561، #1562، #1580، #1581 و #1582 پس از ثبت علت و شواهد جایگزین دقیق بسته شدند. شکست‌های تاریخی به‌عنوان شکست تاریخی باقی می‌مانند و pass شمرده نشده‌اند.
+- D-054 دوباره ساخته نشد؛ پیاده‌سازی و آزمون‌های persistence در PR #1575 و آزمون‌های دقیق SHA آن حفظ شده‌اند.
+- پذیرش گوشی واقعی/مالک، دوره هفت‌روزه بتا و امضای تولیدی همچنان باز هستند؛ هیچ انتشار عمومی یا امضای production ادعا نمی‌شود.
+- جزئیات: [CHECKPOINT_167_2026-12-21.md](checkpoints/CHECKPOINT_167_2026-12-21.md).
