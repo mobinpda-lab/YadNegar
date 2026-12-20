@@ -832,3 +832,15 @@ Latest PR #302 head after integrating the build fixes:
 - شواهد: smoke recovery artifact `17374897737`؛ smoke result `17374693127`؛ readiness `17375295922`؛ release draft `17375305836`؛ release approval `17374677507`؛ release candidates `17374651943` و Simple candidate `17374572185`.
 - وضعیت: IMPLEMENTED + VERIFIED + MERGED. پذیرش گوشی فیزیکی/مالک و دوره استفاده واقعی هنوز باز است. Candidateها Release-mode با Debug signing هستند؛ انتشار عمومی یا امضای Production انجام نشده است.
 - جزئیات کامل و مرزبندی پذیرش در [CHECKPOINT_163_2026-12-20.md](checkpoints/CHECKPOINT_163_2026-12-20.md) ثبت شده است.
+
+
+## 28. ویجت مرجع و اصلاحات رابط راست‌به‌چپ — 2026-12-21 (Checkpoint 164)
+- تغییرات محصول در PR #1591 ادغام شد؛ SHA کد PR: `98a1d80a3a5a4ec5ff2df6c24c38de2c057a22f1`؛ SHA ادغام main: `9bc40731cfe14ce922e952e47de4f986e6714938`.
+- ویجت بومی با زمینه هلویی، گوشه‌های گرد، سربرگ گرم‌تر و ردیف‌های فشرده راست‌چین بازطراحی شد. فیلتر پیش‌فرض بازه شناور هفت روز آینده از لحظه فعلی دستگاه است؛ فیلترهای امروز و همه حفظ شده‌اند.
+- آخرین پیگیری هر موضوع از همان رویدادهای Timeline اصلی استخراج و در ویجت نمایش داده می‌شود؛ تاریخچه یا مخزن موازی ایجاد نشده است.
+- دکمه مصرف/پیگیری در سمت راست فیزیکی RTL قرار گرفت، آیکون نوع موضوع از کارت خانه حذف شد و عنوان بسم‌الله خط زمانی سفید شد. آزمون‌های بازگشتی مربوط افزوده شدند.
+- CI #50654725404 (quality، simple-quality و recovery-controller-tests)، UI Evidence #50654725438 و Android Build #50654725413 همگی روی SHA دقیق PR SUCCESS شدند. Android شامل ساخت، smoke/recovery، APK ساده و ارزیابی آمادگی انتشار است.
+- Artifactها: release candidates `17379081015`؛ debug APKs `17378217673`؛ smoke evidence `17377749748`؛ smoke result `17378472527`؛ readiness `17378937494`؛ release draft `17379041949`؛ release approval `17378598197`؛ Simple APK `17377814309`.
+- یک خطای واقعی lint در نسخه اولیه مربوط به ترتیب آرگومان‌های TextButton بود؛ اصلاح شد و نسخه جایگزین با همه gateها موفق شد. هیچ آزمون معتبر حذف یا تضعیف نشد و اجرای قبلی Android لغو نشد.
+- وضعیت: IMPLEMENTED + VERIFIED + MERGED. بررسی ظاهری ویجت روی گوشی مالک، پذیرش فیزیکی، و دوره هفت‌روزه استفاده واقعی هنوز باز است. APKها کاندید آزمایشی‌اند؛ امضای تولیدی/انتشار عمومی/Tag انجام نشده است.
+- جزئیات کامل شواهد و محدودیت پذیرش در [CHECKPOINT_164_2026-12-21.md](checkpoints/CHECKPOINT_164_2026-12-21.md) ثبت شده است.
