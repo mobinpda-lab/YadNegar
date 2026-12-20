@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+set -x
 
 source .github/scripts/android-private-storage.sh
 
@@ -15,6 +16,8 @@ capture_evidence() {
   adb logcat -d > "$evidence/logcat.txt" 2>&1
   adb logcat -d -b crash > "$evidence/crash-buffer.txt" 2>&1
   adb shell dumpsys activity activities > "$evidence/activities.txt" 2>&1
+  adb shell "find /data/user/0/$full_package -maxdepth 3 -type f -name 'timeline.json*' -exec ls -l {} \\;" > "$evidence/full-storage-files.txt" 2>&1
+  adb shell "find /data/user/0/$simple_package -maxdepth 3 -type f -name 'simple_events.json*' -exec ls -l {} \\;" > "$evidence/simple-storage-files.txt" 2>&1
   android_read_private_file "$full_package" "files/timeline.json" > "$evidence/recovered-timeline.json" 2>&1
   android_read_private_file "$simple_package" "files/simple_events.json" > "$evidence/simple-events.json" 2>&1
   adb exec-out screencap -p > "$evidence/screenshot.png" 2>/dev/null
@@ -48,11 +51,13 @@ if android_private_file_exists "$full_package" "files/timeline.json"; then
   exit 1
 fi
 android_private_file_exists "$full_package" "files/timeline.json.bak"
+adb shell "find /data/user/0/$full_package -maxdepth 3 -type f -name 'timeline.json*' -exec ls -l {} \\;" | tee "$evidence/storage-before-recovery.txt"
 
 adb shell am start -W -n "$full_package/$full_activity" | tee "$evidence/recovery-launch.txt"
 sleep 5
 adb shell pidof "$full_package" | tee "$evidence/recovery-pid.txt"
 adb shell dumpsys activity activities | grep -F "$full_package" > "$evidence/recovery-activity.txt"
+adb shell "find /data/user/0/$full_package -maxdepth 3 -type f -name 'timeline.json*' -exec ls -l {} \\;" | tee "$evidence/storage-after-recovery.txt"
 android_private_file_exists "$full_package" "files/timeline.json"
 android_read_private_file "$full_package" "files/timeline.json" | grep -F 'ci-smoke-recovery' > "$evidence/recovered-storage-marker.txt"
 
