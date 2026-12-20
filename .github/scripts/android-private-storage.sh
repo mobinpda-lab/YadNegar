@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+android_enable_root() {
+  local identity
+  identity=$(adb shell id | tr -d '\r')
+  if [[ "$identity" != uid=0* ]]; then
+    adb root
+    adb wait-for-device
+    identity=$(adb shell id | tr -d '\r')
+  fi
+  if [[ "$identity" != uid=0* ]]; then
+    echo "Release-mode emulator smoke requires root access to seed and verify app-private recovery files." >&2
+    echo "The installed APK remains a non-debuggable release build; no debuggable flag is enabled." >&2
+    return 1
+  fi
+}
+
+android_app_uid() {
+  local package="$1"
+  local uid
+  uid=$(adb shell dumpsys package "$package" | tr -d '\r' |
+    sed -n 's/.*userId=\([0-9][0-9]*\).*/\1/p' | head -n1)
+  if [[ -z "$uid" ]]; then
+    echo "Could not resolve Android application UID for $package." >&2
+    return 1
+  fi
+  printf '%s\n' "$uid"
+}
+
+android_write_private_file() {
+  local package="$1"
+  local relative_path="$2"
+  local uid base target
+  uid=$(android_app_uid "$package")
+  base="/data/user/0/$package"
+  target="$base/$relative_path"
+  adb shell "mkdir -p '$base/$(dirname "$relative_path")'"
+  adb shell "chown '$uid:$uid' '$base/$(dirname "$relative_path")' && chmod 700 '$base/$(dirname "$relative_path")'"
+  adb shell "cat > '$target'"
+  adb shell "chown '$uid:$uid' '$target' && chmod 600 '$target'"
+}
+
+android_read_private_file() {
+  local package="$1"
+  local relative_path="$2"
+  adb shell "cat '/data/user/0/$package/$relative_path'"
+}
+
+android_remove_private_file() {
+  local package="$1"
+  local relative_path="$2"
+  adb shell "rm -f '/data/user/0/$package/$relative_path'"
+}
+
+android_move_private_file() {
+  local package="$1"
+  local source="$2"
+  local destination="$3"
+  adb shell "mv '/data/user/0/$package/$source' '/data/user/0/$package/$destination'"
+}
+
+android_private_file_exists() {
+  local package="$1"
+  local relative_path="$2"
+  adb shell "test -e '/data/user/0/$package/$relative_path'"
+}
