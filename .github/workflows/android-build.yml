@@ -286,12 +286,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          full_apk=build/smoke-apk/app-full-release.apk
-          simple_apk=build/smoke-apk/app-simple-release.apk
+          # upload-artifact preserves paths relative to the common workspace root.
+          # Resolve APKs recursively, then normalize their locations for the smoke script.
+          full_apk=$(find build/smoke-apk -type f -name app-full-release.apk -print -quit)
+          simple_apk=$(find build/smoke-apk -type f -name app-simple-release.apk -print -quit)
           manifest=$(find build/smoke-apk -type f -name RELEASE_MANIFEST.txt -print -quit)
-          test -s "$full_apk"
-          test -s "$simple_apk"
-          test -s "$manifest"
+          test -n "$full_apk" && test -s "$full_apk"
+          test -n "$simple_apk" && test -s "$simple_apk"
+          test -n "$manifest" && test -s "$manifest"
+          if [[ "$full_apk" != "build/smoke-apk/app-full-release.apk" ]]; then
+            cp "$full_apk" build/smoke-apk/app-full-release.apk
+          fi
+          if [[ "$simple_apk" != "build/smoke-apk/app-simple-release.apk" ]]; then
+            cp "$simple_apk" build/smoke-apk/app-simple-release.apk
+          fi
           expected_full=$(sed -n 's/^apk_sha256=//p' "$manifest" | head -n1)
           expected_simple=$(sed -n 's/^simple_apk_sha256=//p' "$manifest" | head -n1)
           test -n "$expected_full"
