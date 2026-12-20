@@ -1523,6 +1523,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         ],
         ),
       ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
       floatingActionButton: Theme(
         // Keep the action surface flat without changing focus or splash feedback.
         data: Theme.of(context).copyWith(shadowColor: Colors.transparent),
