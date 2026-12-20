@@ -37,33 +37,33 @@ class YadNegarWidgetFilterTest {
     }
 
     @Test
-    fun weekFilterIncludesSaturdayThroughFridayAndExcludesNextSaturday() {
+    fun weekFilterCoversTheNextSevenDaysFromCurrentInstant() {
         withTehranTimezone {
             val now = tehranCalendar(2026, Calendar.DECEMBER, 23, 12, 0, 0)
             assertTrue(
                 YadNegarWidgetProvider.matchesTime(
-                    "2026-12-19T00:00:00",
+                    "2026-12-23T12:00:00",
                     "week",
                     now,
                 ),
             )
             assertTrue(
                 YadNegarWidgetProvider.matchesTime(
-                    "2026-12-25T23:59:59",
+                    "2026-12-30T11:59:59",
                     "week",
                     now,
                 ),
             )
             assertFalse(
                 YadNegarWidgetProvider.matchesTime(
-                    "2026-12-26T00:00:00",
+                    "2026-12-30T12:00:00",
                     "week",
                     now,
                 ),
             )
             assertFalse(
                 YadNegarWidgetProvider.matchesTime(
-                    "2026-12-18T23:59:59",
+                    "2026-12-23T11:59:59",
                     "week",
                     now,
                 ),
