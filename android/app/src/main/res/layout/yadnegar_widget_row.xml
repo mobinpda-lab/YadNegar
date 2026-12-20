@@ -2,29 +2,79 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
+    android:orientation="horizontal"
     android:layoutDirection="rtl"
-    android:paddingTop="5dp"
-    android:paddingBottom="5dp">
+    android:gravity="center_vertical"
+    android:paddingTop="9dp"
+    android:paddingBottom="9dp"
+    android:minHeight="72dp">
 
-    <TextView
-        android:id="@+id/widget_row_title"
-        android:layout_width="match_parent"
+    <LinearLayout
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:textDirection="rtl"
-        android:textAlignment="viewEnd"
-        android:textColor="#222222"
-        android:textSize="14sp"
-        android:maxLines="2"
-        android:ellipsize="end" />
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:layoutDirection="rtl"
+        android:gravity="end">
 
-    <TextView
-        android:id="@+id/widget_row_time"
-        android:layout_width="match_parent"
+        <TextView
+            android:id="@+id/widget_row_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textDirection="rtl"
+            android:textAlignment="viewEnd"
+            android:textColor="#33241D"
+            android:textStyle="bold"
+            android:textSize="15sp"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
+        <TextView
+            android:id="@+id/widget_row_action"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:textDirection="rtl"
+            android:textAlignment="viewEnd"
+            android:textColor="#765D50"
+            android:textSize="13sp"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textDirection="rtl"
-        android:textAlignment="viewEnd"
-        android:textColor="#777777"
-        android:textSize="11sp"
-        android:maxLines="1" />
+        android:layout_marginStart="10dp"
+        android:orientation="vertical"
+        android:layoutDirection="ltr"
+        android:gravity="start">
+
+        <TextView
+            android:id="@+id/widget_row_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textDirection="ltr"
+            android:textAlignment="viewStart"
+            android:textColor="#A43A2D"
+            android:textStyle="bold"
+            android:textSize="12sp"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/widget_row_elapsed"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:paddingStart="9dp"
+            android:paddingEnd="9dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:background="@drawable/yadnegar_widget_elapsed_background"
+            android:textDirection="rtl"
+            android:textAlignment="center"
+            android:textColor="#765D50"
+            android:textSize="11sp"
+            android:maxLines="1" />
+    </LinearLayout>
 </LinearLayout>
