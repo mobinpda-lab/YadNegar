@@ -107,3 +107,16 @@ jobs:
             pubspec.lock
           if-no-files-found: warn
           retention-days: 14
+
+  recovery-controller-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Test autonomous recovery controller behavior
+        run: node --test .github/scripts/autonomous-recovery.test.cjs
