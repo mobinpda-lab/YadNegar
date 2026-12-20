@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+source .github/scripts/android-private-storage.sh
+android_enable_root
+
 package="com.mobinpda.lab.yadnegar.simple"
 activity="com.mobinpda.lab.yadnegar.MainActivity"
 evidence="build/android-smoke-evidence"
@@ -122,7 +125,7 @@ assert_text() {
 }
 
 assert_store() {
-  adb shell "run-as $package cat files/simple_events.json" > "$evidence/simple-events.json"
+  android_read_private_file "$package" "files/simple_events.json" > "$evidence/simple-events.json"
   python3 - "$evidence/simple-events.json" "$1" "$2" <<'PY'
 import json,sys
 data=json.load(open(sys.argv[1],encoding="utf-8"))
