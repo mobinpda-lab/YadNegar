@@ -39,11 +39,24 @@ class AndroidWidgetProjection {
 
     // Keep the Android widget a projection of the same canonical Home ordering.
     // The widget must not independently choose a date or retain repository order.
+    final followUpsByParent = <String, List<TimelineItem>>{};
+    for (final item in items) {
+      final parentId = item.parentId;
+      if (parentId == null) continue;
+      followUpsByParent.putIfAbsent(parentId, () => <TimelineItem>[]).add(item);
+    }
     final rootItems = items.where((item) => item.isTrackedSubject).toList()
       ..sort(compareTrackedSubjectsForHome);
     final rootTasks = rootItems
         .map<Map<String, Object?>>(
-          (item) => <String, Object?>{
+          (item) {
+            final followUps = followUpsByParent[item.id] ?? const <TimelineItem>[];
+            final latest = followUps.isEmpty
+                ? null
+                : (followUps.toList()
+                    ..sort((left, right) => right.timelineAt.compareTo(left.timelineAt)))
+                    .first;
+            return <String, Object?>{
             'id': item.id,
             'text': item.text,
             'createdAt': item.createdAt.toIso8601String(),
@@ -52,9 +65,12 @@ class AndroidWidgetProjection {
             'reminderAt': item.reminderAt?.toIso8601String(),
             'medicationNextDueAt': item.medicationNextDueAt?.toIso8601String(),
             'homeDate': trackedSubjectHomeDate(item)?.toIso8601String(),
+            'lastActionText': latest?.text ?? '',
+            'lastActionAt': latest?.timelineAt.toIso8601String() ?? '',
             'projectId': item.projectId,
             'categoryId': item.categoryId,
             'tagIds': item.tagIds,
+          };
           },
         )
         .toList(growable: false);
