@@ -34,7 +34,11 @@ class YadNegarWidgetRemoteViewsService : RemoteViewsService() {
             return RemoteViews(context.packageName, R.layout.yadnegar_widget_row).apply {
                 setTextViewText(R.id.widget_row_title, item.text)
                 setTextViewText(R.id.widget_row_time, item.whenText)
+                setTextViewText(R.id.widget_row_action, item.lastActionText)
+                setTextViewText(R.id.widget_row_elapsed, item.elapsedText)
                 setViewVisibility(R.id.widget_row_time, if (item.whenText.isBlank()) View.GONE else View.VISIBLE)
+                setViewVisibility(R.id.widget_row_action, if (item.lastActionText.isBlank()) View.GONE else View.VISIBLE)
+                setViewVisibility(R.id.widget_row_elapsed, if (item.elapsedText.isBlank()) View.GONE else View.VISIBLE)
                 setOnClickFillInIntent(
                     R.id.widget_row_title,
                     Intent().putExtra(MainActivity.EXTRA_WIDGET_TASK_ID, item.id),
@@ -57,12 +61,26 @@ class YadNegarWidgetRemoteViewsService : RemoteViewsService() {
                         val id = item.optString("id").trim()
                         val text = item.optString("text").trim()
                         if (id.isEmpty() || text.isEmpty()) continue
-                        add(Row(id, text, item.optString("whenText").trim()))
+                        add(
+                            Row(
+                                id = id,
+                                text = text,
+                                whenText = item.optString("whenText").trim(),
+                                lastActionText = item.optString("lastActionText").trim(),
+                                elapsedText = item.optString("elapsedText").trim(),
+                            ),
+                        )
                     }
                 }
             }.getOrDefault(emptyList())
         }
 
-        private data class Row(val id: String, val text: String, val whenText: String)
+        private data class Row(
+            val id: String,
+            val text: String,
+            val whenText: String,
+            val lastActionText: String,
+            val elapsedText: String,
+        )
     }
 }
