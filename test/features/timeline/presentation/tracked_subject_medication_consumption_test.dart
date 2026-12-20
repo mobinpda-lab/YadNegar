@@ -909,6 +909,14 @@ void main() {
 
     final action = find.byKey(const Key('tracked-subject-add-follow-up'));
     expect(action, findsOneWidget);
+    final detailScaffold = tester.widget<Scaffold>(
+      find.ancestor(of: action, matching: find.byType(Scaffold)).first,
+    );
+    expect(
+      detailScaffold.floatingActionButtonLocation,
+      FloatingActionButtonLocation.startFloat,
+      reason: 'In RTL this places the medication action on the physical right.',
+    );
 
     recorder.pendingResult = Completer<TimelineItem>();
     await tester.ensureVisible(action);
