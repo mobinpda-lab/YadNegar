@@ -30,7 +30,10 @@ android_enable_root
 adb shell pm path "$full_package" | grep -F "$full_package"
 adb shell pm path "$simple_package" | grep -F "$simple_package"
 
-seed='{"schemaVersion":2,"items":[{"id":"ci-smoke-1","type":"note","text":"ci-smoke-recovery","createdAt":"2026-08-27T00:00:00.000Z","occurredAt":null,"reminderAt":null}]}'
+# Keep this recovery fixture aligned with JsonFileTimelineRepository.schemaVersion.
+# Schema v18 requires the full current item shape; a stale v2 fixture is
+# intentionally rejected by the production fail-closed backup validator.
+seed='{"schemaVersion":18,"projects":[],"categories":[],"tags":[],"items":[{"id":"ci-smoke-1","type":"note","text":"ci-smoke-recovery","description":null,"subjectType":null,"projectId":null,"categoryId":null,"tagIds":[],"nextActionAt":null,"createdAt":"2026-08-27T00:00:00.000Z","parentId":null,"occurredAt":null,"reminderAt":null,"reminderRecurrence":"none","reminderKind":"standard","medicationName":null,"medicationAmount":null,"medicationUnit":null,"medicationIntervalMs":null,"medicationScheduleMode":null,"medicationScheduleAnchorAt":null,"medicationDailyTimesMinutes":[],"scheduledAt":null,"actualTakenAt":null,"medicationScheduleSourceId":null,"medicationNotificationsEnabled":false,"followUpStatus":"open"}]}'
 printf '%s\n' "$seed" | android_write_private_file "$full_package" "files/timeline.json"
 android_read_private_file "$full_package" "files/timeline.json" | grep -F 'ci-smoke-recovery'
 
