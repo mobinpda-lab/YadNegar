@@ -97,7 +97,7 @@ async function recover({ github, context, core }) {
     'Next action: classify root cause and create a scoped fix task/PR. For security,',
     'credential, destructive migration, or ambiguous product failures, keep this issue',
     'in human escalation until an explicit safe decision exists.',
-  ].join('\\n');
+  ].join('\n');
 
   const existing = await github.paginate(github.rest.issues.listForRepo, {
     owner,
@@ -119,7 +119,7 @@ async function recover({ github, context, core }) {
         `Run: ${runUrl}`,
         `SHA: \`${sourceSha}\``,
         `Attempts exhausted: ${MAX_ATTEMPTS}`,
-      ].join('\\n'),
+      ].join('\n'),
     });
     core.notice(`#${issue.number}: existing escalation updated`);
     return { action: 'escalation-updated', issue: issue.number };
