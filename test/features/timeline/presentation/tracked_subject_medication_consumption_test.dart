@@ -2122,4 +2122,113 @@ void main() {
     expect(saved.actualTakenAt, isNull);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'deleting the only medication event clears the visible next dose without stale subject fallback',
+    (tester) async {
+      final now = DateTime(2026, 12, 20, 9);
+      final firstTaken = DateTime(2026, 12, 20, 8);
+      final nextDue = DateTime(2026, 12, 20, 16);
+      final subject = TimelineItem(
+        id: 'med-clear-mirror-subject',
+        type: TimelineItemType.activity,
+        text: 'داروی بدون سابقه',
+        createdAt: DateTime(2026, 12, 1),
+        subjectType: TrackedSubjectType.medicationReminder,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'نمونه',
+        medicationInterval: const Duration(hours: 8),
+        medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+        medicationScheduleAnchorAt: firstTaken,
+        medicationNotificationsEnabled: true,
+        scheduledAt: nextDue,
+        actualTakenAt: firstTaken,
+        reminderAt: nextDue,
+      );
+      final active = TimelineItem(
+        id: 'med-clear-mirror-active',
+        parentId: subject.id,
+        type: TimelineItemType.activity,
+        text: 'یادآور دارو',
+        createdAt: DateTime(2026, 12, 1),
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'نمونه',
+        medicationInterval: const Duration(hours: 8),
+        medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+        medicationScheduleAnchorAt: firstTaken,
+        medicationNotificationsEnabled: true,
+        scheduledAt: nextDue,
+        actualTakenAt: firstTaken,
+        reminderAt: nextDue,
+      );
+      final event = TimelineItem(
+        id: 'med-clear-mirror-event',
+        parentId: subject.id,
+        type: TimelineItemType.activity,
+        text: 'مصرف دارو',
+        createdAt: firstTaken,
+        occurredAt: firstTaken,
+        reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+        scheduledAt: firstTaken,
+        actualTakenAt: firstTaken,
+        medicationScheduleSourceId: active.id,
+      );
+      final repository = _MemoryTimelineRepository([subject, active, event]);
+      final scheduler = _FakeReminderScheduler();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: TrackedSubjectDetail(
+              subject: subject,
+              loadFollowUps: LoadTimelineFollowUps(repository: repository),
+              addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'unused-clear-mirror',
+              ),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              reminderScheduler: scheduler,
+              recordMedicationConsumption: RecordMedicationConsumption(repository),
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const Key('tracked-subject-medication-next-dose-card')),
+        findsOneWidget,
+      );
+      final actions = find.byKey(
+        Key('medication-consumption-actions-${event.id}'),
+      );
+      await tester.ensureVisible(actions);
+      await tester.tap(actions);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('حذف').last);
+      await tester.pumpAndSettle();
+      final confirm = find.byKey(
+        Key('medication-consumption-delete-confirm-${event.id}'),
+      );
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
+
+      final clearedActive = await repository.findById(active.id);
+      final clearedSubject = await repository.findById(subject.id);
+      expect(clearedActive?.actualTakenAt, isNull);
+      expect(clearedActive?.scheduledAt, isNull);
+      expect(clearedActive?.medicationScheduleAnchorAt, isNull);
+      expect(clearedSubject?.actualTakenAt, isNull);
+      expect(clearedSubject?.scheduledAt, isNull);
+      expect(clearedSubject?.medicationScheduleAnchorAt, isNull);
+      expect(
+        find.byKey(const Key('tracked-subject-medication-next-dose-card')),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
