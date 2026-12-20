@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
+set -x
+
+source .github/scripts/android-private-storage.sh
 
 full_package="com.mobinpda.lab.yadnegar"
 simple_package="com.mobinpda.lab.yadnegar.simple"
@@ -13,21 +16,24 @@ capture_evidence() {
   adb logcat -d > "$evidence/logcat.txt" 2>&1
   adb logcat -d -b crash > "$evidence/crash-buffer.txt" 2>&1
   adb shell dumpsys activity activities > "$evidence/activities.txt" 2>&1
-  adb shell "run-as $full_package cat files/timeline.json" > "$evidence/recovered-timeline.json" 2>&1
-  adb shell "run-as $simple_package cat files/simple_events.json" > "$evidence/simple-events.json" 2>&1
+  adb shell "find /data/user/0/$full_package -maxdepth 3 -type f -name 'timeline.json*' -exec ls -l {} \\;" > "$evidence/full-storage-files.txt" 2>&1
+  adb shell "find /data/user/0/$simple_package -maxdepth 3 -type f -name 'simple_events.json*' -exec ls -l {} \\;" > "$evidence/simple-storage-files.txt" 2>&1
+  android_read_private_file "$full_package" "files/timeline.json" > "$evidence/recovered-timeline.json" 2>&1
+  android_read_private_file "$simple_package" "files/simple_events.json" > "$evidence/simple-events.json" 2>&1
   adb exec-out screencap -p > "$evidence/screenshot.png" 2>/dev/null
 }
 trap capture_evidence EXIT
 
-adb install -r build/smoke-apk/app-full-debug.apk
-adb install -r build/smoke-apk/app-simple-debug.apk
+adb install -r build/smoke-apk/app-full-release.apk
+adb install -r build/smoke-apk/app-simple-release.apk
+android_enable_root
 adb shell pm path "$full_package" | grep -F "$full_package"
 adb shell pm path "$simple_package" | grep -F "$simple_package"
 
-adb shell "run-as $full_package sh -c 'mkdir -p files'"
-seed='{"schemaVersion":2,"items":[{"id":"ci-smoke-1","type":"note","text":"ci-smoke-recovery","createdAt":"2026-08-27T00:00:00.000Z","occurredAt":null,"reminderAt":null}]}'
-printf '%s\n' "$seed" | adb shell "run-as $full_package sh -c 'cat > files/timeline.json'"
-adb shell "run-as $full_package sh -c 'test -s files/timeline.json'"
+# Use the same canonical v18 fixture exercised by the repository's Dart recovery test.
+seed="$(cat test/fixtures/timeline_schema_v18_recovery.json)"
+printf '%s\n' "$seed" | android_write_private_file "$full_package" "files/timeline.json"
+android_read_private_file "$full_package" "files/timeline.json" | grep -F 'ci-smoke-recovery'
 
 adb logcat -c
 adb shell am force-stop "$full_package"
@@ -35,28 +41,32 @@ adb shell am start -W -n "$full_package/$full_activity" | tee "$evidence/first-l
 sleep 5
 adb shell pidof "$full_package" | tee "$evidence/first-pid.txt"
 adb shell dumpsys activity activities | grep -F "$full_package" > "$evidence/first-activity.txt"
-adb shell "run-as $full_package cat files/timeline.json" | grep -F 'ci-smoke-recovery' > "$evidence/first-storage-marker.txt"
+android_read_private_file "$full_package" "files/timeline.json" | grep -F 'ci-smoke-recovery' > "$evidence/first-storage-marker.txt"
 
 adb shell am force-stop "$full_package"
-adb shell "run-as $full_package sh -c 'rm -f files/timeline.json.bak files/timeline.json.tmp && mv files/timeline.json files/timeline.json.bak'"
-if adb shell "run-as $full_package sh -c 'test -e files/timeline.json'"; then
+android_remove_private_file "$full_package" "files/timeline.json.bak"
+android_remove_private_file "$full_package" "files/timeline.json.tmp"
+android_move_private_file "$full_package" "files/timeline.json" "files/timeline.json.bak"
+if android_private_file_exists "$full_package" "files/timeline.json"; then
   echo "Primary storage unexpectedly remained before recovery." >&2
   exit 1
 fi
-adb shell "run-as $full_package sh -c 'test -s files/timeline.json.bak'"
+android_private_file_exists "$full_package" "files/timeline.json.bak"
+adb shell "find /data/user/0/$full_package -maxdepth 3 -type f -name 'timeline.json*' -exec ls -l {} \\;" | tee "$evidence/storage-before-recovery.txt"
 
 adb shell am start -W -n "$full_package/$full_activity" | tee "$evidence/recovery-launch.txt"
 sleep 5
 adb shell pidof "$full_package" | tee "$evidence/recovery-pid.txt"
 adb shell dumpsys activity activities | grep -F "$full_package" > "$evidence/recovery-activity.txt"
-adb shell "run-as $full_package sh -c 'test -s files/timeline.json'"
-adb shell "run-as $full_package cat files/timeline.json" | grep -F 'ci-smoke-recovery' > "$evidence/recovered-storage-marker.txt"
+adb shell "find /data/user/0/$full_package -maxdepth 3 -type f -name 'timeline.json*' -exec ls -l {} \\;" | tee "$evidence/storage-after-recovery.txt"
+android_private_file_exists "$full_package" "files/timeline.json"
+android_read_private_file "$full_package" "files/timeline.json" | grep -F 'ci-smoke-recovery' > "$evidence/recovered-storage-marker.txt"
 
-if adb shell "run-as $full_package sh -c 'test -e files/timeline.json.bak'"; then
+if android_private_file_exists "$full_package" "files/timeline.json.bak"; then
   echo "Backup staging file was not cleaned after recovery." >&2
   exit 1
 fi
-if adb shell "run-as $full_package sh -c 'test -e files/timeline.json.tmp'"; then
+if android_private_file_exists "$full_package" "files/timeline.json.tmp"; then
   echo "Temporary staging file was not cleaned after recovery." >&2
   exit 1
 fi
@@ -71,13 +81,13 @@ bash -n .github/scripts/android-simple-crud-smoke.sh
 bash .github/scripts/android-simple-crud-smoke.sh
 
 simple_seed='{"schemaVersion":1,"events":[]}'
-printf '%s\n' "$simple_seed" | adb shell "run-as $simple_package sh -c 'cat > files/simple_events.json'"
-adb shell "run-as $simple_package sh -c 'test -s files/simple_events.json'"
-if adb shell "run-as $full_package sh -c 'test -e files/simple_events.json'"; then
+printf '%s\n' "$simple_seed" | android_write_private_file "$simple_package" "files/simple_events.json"
+android_private_file_exists "$simple_package" "files/simple_events.json"
+if android_private_file_exists "$full_package" "files/simple_events.json"; then
   echo "Simple data leaked into the full-app private directory." >&2
   exit 1
 fi
-if adb shell "run-as $simple_package sh -c 'test -e files/timeline.json'"; then
+if android_private_file_exists "$simple_package" "files/timeline.json"; then
   echo "Full-app timeline data leaked into the Simple private directory." >&2
   exit 1
 fi
@@ -90,4 +100,4 @@ if grep -Fq "$full_package" "$evidence/crash-buffer-final.txt" ||
   exit 1
 fi
 
-printf 'startup=passed\nrecovery=passed\nstorage_marker=preserved\nstaging_cleanup=passed\nsimple_install=passed\nsimple_launch=passed\ndata_isolation=passed\n' | tee "$evidence/RESULT.txt"
+printf 'full_release_install=passed\nfull_release_launch=passed\nfull_release_recovery=passed\nstartup=passed\nrecovery=passed\nstorage_marker=preserved\nstaging_cleanup=passed\nsimple_release_install=passed\nsimple_release_launch=passed\nsimple_install=passed\nsimple_launch=passed\ndata_isolation=passed\n' | tee "$evidence/RESULT.txt"

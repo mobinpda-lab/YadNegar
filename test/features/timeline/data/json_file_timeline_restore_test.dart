@@ -67,6 +67,20 @@ void main() {
     expect(await backupFile.exists(), isFalse);
   });
 
+  test('current v18 backup restores when the primary file is missing', () async {
+    final fixture = File('test/fixtures/timeline_schema_v18_recovery.json');
+    await backupFile.writeAsBytes(await fixture.readAsBytes(), flush: true);
+    await storageFile.delete();
+
+    final restored = await repository.listNewestFirst();
+
+    expect(restored.map((item) => item.id), <String>['ci-smoke-1']);
+    expect(restored.single.text, 'ci-smoke-recovery');
+    expect(await storageFile.exists(), isTrue);
+    expect(await temporaryFile.exists(), isFalse);
+    expect(await backupFile.exists(), isFalse);
+  });
+
   test('malformed snapshot is rejected without changing primary bytes', () async {
     final before = await storageFile.readAsBytes();
 

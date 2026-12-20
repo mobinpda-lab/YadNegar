@@ -19,6 +19,8 @@ on:
       - '.github/workflows/autonomous-recovery.yml'
       - '.github/workflows/autonomous-factory-status.yml'
       - '.github/scripts/android-smoke-recovery.sh'
+      - '.github/scripts/android-simple-crud-smoke.sh'
+      - '.github/scripts/android-private-storage.sh'
       - '.github/scripts/release-draft.sh'
       - '.github/scripts/release-approval.sh'
   pull_request:
@@ -37,6 +39,8 @@ on:
       - '.github/workflows/autonomous-recovery.yml'
       - '.github/workflows/autonomous-factory-status.yml'
       - '.github/scripts/android-smoke-recovery.sh'
+      - '.github/scripts/android-simple-crud-smoke.sh'
+      - '.github/scripts/android-private-storage.sh'
       - '.github/scripts/release-draft.sh'
       - '.github/scripts/release-approval.sh'
   workflow_dispatch:
@@ -202,6 +206,14 @@ jobs:
           "$aapt" dump badging "$simple_apk" | grep -F "package: name='$simple_application_id'"
           "$aapt" dump badging "$full_apk" | grep -F "application-label:'یادنگار'"
           "$aapt" dump badging "$simple_apk" | grep -F "application-label:'یادنگار نسخه ساده'"
+          if "$aapt" dump badging "$full_apk" | grep -q '^application-debuggable'; then
+            echo "Full release candidate is unexpectedly debuggable." >&2
+            exit 1
+          fi
+          if "$aapt" dump badging "$simple_apk" | grep -q '^application-debuggable'; then
+            echo "Simple release candidate is unexpectedly debuggable." >&2
+            exit 1
+          fi
 
           full_sha=$(sha256sum "$full_apk" | awk '{print $1}')
           simple_sha=$(sha256sum "$simple_apk" | awk '{print $1}')
@@ -237,6 +249,7 @@ jobs:
           bytes=$full_bytes
           simple_bytes=$simple_bytes
           signing=$signing
+          debuggable=false
           release_class=release-mode-candidate-not-production-signed
           EOF
 
@@ -263,16 +276,45 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download exact-run debug APKs
+      - name: Download exact-run release-mode APK candidates
         uses: actions/download-artifact@v4
         with:
-          name: yadnegar-debug-apks
+          name: yadnegar-android-release-candidates
           path: build/smoke-apk
 
-      - name: Verify downloaded debug APKs
+      - name: Verify downloaded release-mode APK candidates and provenance
+        shell: bash
         run: |
-          test -s build/smoke-apk/app-full-debug.apk
-          test -s build/smoke-apk/app-simple-debug.apk
+          set -euo pipefail
+          # upload-artifact preserves paths relative to the common workspace root.
+          # Resolve APKs recursively, then normalize their locations for the smoke script.
+          full_apk=$(find build/smoke-apk -type f -name app-full-release.apk -print -quit)
+          simple_apk=$(find build/smoke-apk -type f -name app-simple-release.apk -print -quit)
+          manifest=$(find build/smoke-apk -type f -name RELEASE_MANIFEST.txt -print -quit)
+          test -n "$full_apk" && test -s "$full_apk"
+          test -n "$simple_apk" && test -s "$simple_apk"
+          test -n "$manifest" && test -s "$manifest"
+          if [[ "$full_apk" != "build/smoke-apk/app-full-release.apk" ]]; then
+            cp "$full_apk" build/smoke-apk/app-full-release.apk
+          fi
+          if [[ "$simple_apk" != "build/smoke-apk/app-simple-release.apk" ]]; then
+            cp "$simple_apk" build/smoke-apk/app-simple-release.apk
+          fi
+          expected_full=$(sed -n 's/^apk_sha256=//p' "$manifest" | head -n1)
+          expected_simple=$(sed -n 's/^simple_apk_sha256=//p' "$manifest" | head -n1)
+          test -n "$expected_full"
+          test -n "$expected_simple"
+          test "$(sha256sum "$full_apk" | awk '{print $1}')" = "$expected_full"
+          test "$(sha256sum "$simple_apk" | awk '{print $1}')" = "$expected_simple"
+
+      - name: Validate release-mode smoke script syntax
+        run: |
+          bash -n .github/scripts/android-private-storage.sh
+          bash -n .github/scripts/android-smoke-recovery.sh
+          bash -n .github/scripts/android-simple-crud-smoke.sh
+
+      - name: Test exact Android package UID resolution
+        run: bash .github/scripts/test-android-private-storage.sh
 
       - name: Enable KVM group permissions
         shell: bash
@@ -345,6 +387,8 @@ jobs:
           set -euo pipefail
           manifest=$(find build/readiness/candidate -type f -name RELEASE_MANIFEST.txt -print -quit)
           smoke=$(find build/readiness/smoke-result -type f -name RESULT.txt -print -quit)
+          full_apk=$(find build/readiness/candidate -type f -name app-full-release.apk -print -quit)
+          simple_apk=$(find build/readiness/candidate -type f -name app-simple-release.apk -print -quit)
           if [[ -z "$manifest" || ! -s "$manifest" ]]; then
             echo "Release manifest is missing or empty." >&2
             find build/readiness/candidate -maxdepth 4 -type f -print >&2
@@ -365,8 +409,20 @@ jobs:
           grep -Eq '^bytes=[1-9][0-9]*$' "$manifest"
           grep -Eq '^simple_bytes=[1-9][0-9]*$' "$manifest"
           grep -Fx 'signing=debug-key-release-mode-not-production-signed' "$manifest"
+          grep -Fx 'debuggable=false' "$manifest"
           grep -Fx 'release_class=release-mode-candidate-not-production-signed' "$manifest"
+          test -n "$full_apk" && test -s "$full_apk"
+          test -n "$simple_apk" && test -s "$simple_apk"
+          full_expected=$(sed -n 's/^apk_sha256=//p' "$manifest" | head -n1)
+          simple_expected=$(sed -n 's/^simple_apk_sha256=//p' "$manifest" | head -n1)
+          test "$(sha256sum "$full_apk" | awk '{print $1}')" = "$full_expected"
+          test "$(sha256sum "$simple_apk" | awk '{print $1}')" = "$simple_expected"
 
+          grep -Fx 'full_release_install=passed' "$smoke"
+          grep -Fx 'full_release_launch=passed' "$smoke"
+          grep -Fx 'full_release_recovery=passed' "$smoke"
+          grep -Fx 'simple_release_install=passed' "$smoke"
+          grep -Fx 'simple_release_launch=passed' "$smoke"
           grep -Fx 'startup=passed' "$smoke"
           grep -Fx 'recovery=passed' "$smoke"
           grep -Fx 'storage_marker=preserved' "$smoke"
