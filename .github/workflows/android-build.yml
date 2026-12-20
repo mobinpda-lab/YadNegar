@@ -313,6 +313,9 @@ jobs:
           bash -n .github/scripts/android-smoke-recovery.sh
           bash -n .github/scripts/android-simple-crud-smoke.sh
 
+      - name: Test exact Android package UID resolution
+        run: bash .github/scripts/test-android-private-storage.sh
+
       - name: Enable KVM group permissions
         shell: bash
         run: |
