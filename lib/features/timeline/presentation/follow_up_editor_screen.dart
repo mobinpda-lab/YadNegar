@@ -136,12 +136,18 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
             ? widget.clock()
             : widget.existing!.occurredAt;
     _reminderAt = widget.existing?.reminderAt ?? widget.initialReminderAt;
-    _scheduledAt = widget.existing?.scheduledAt ??
-        widget.initialScheduledAt ??
-        widget.subject.medicationDueAfter(widget.clock()) ??
-        widget.clock().add(
-          widget.subject.medicationInterval ?? const Duration(hours: 8),
-        );
+    // Preserve an explicitly stored null when editing an existing entry.
+    // For a new entry, derive a planned time only from an actual schedule:
+    // daily clock times may provide the next configured slot, while interval
+    // schedules remain unset until there is an actual-dose anchor or an
+    // explicitly selected planned time. Never invent an 8-hour first dose.
+    _scheduledAt = widget.existing != null
+        ? widget.existing!.scheduledAt
+        : widget.initialScheduledAt ??
+            (widget.subject.effectiveMedicationScheduleMode ==
+                    MedicationScheduleMode.dailyTimes
+                ? widget.subject.medicationDueAfter(widget.clock())
+                : widget.subject.medicationNextDueAt);
     _reminderRecurrence =
         widget.existing?.reminderRecurrence ?? TimelineReminderRecurrence.none;
     _followUpStatus =

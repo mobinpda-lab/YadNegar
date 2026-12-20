@@ -10,6 +10,7 @@ import 'package:yadnegar/features/timeline/application/timeline_reminder_schedul
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
+import 'package:yadnegar/features/timeline/presentation/follow_up_editor_screen.dart';
 import 'package:yadnegar/theme/app_theme.dart';
 
 class _MemoryTimelineRepository
@@ -2013,4 +2014,112 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('interval medication setup does not invent a first planned dose before actual consumption', (
+    tester,
+  ) async {
+    final now = DateTime(2026, 12, 20, 8);
+    final subject = TimelineItem(
+      id: 'medication-no-first-dose-anchor',
+      type: TimelineItemType.activity,
+      text: 'داروی آزمایش',
+      createdAt: DateTime(2026, 12, 1),
+      subjectType: TrackedSubjectType.medicationReminder,
+      medicationName: 'داروی آزمایش',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+    );
+    final repository = _MemoryTimelineRepository([subject]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            body: FollowUpEditorScreen(
+              subject: subject,
+              addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'medication-first-schedule',
+              ),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              initialType: TimelineItemType.activity,
+              initialReminderKind: TimelineReminderKind.medicationConsumption,
+              embeddedInSheet: true,
+              clock: () => now,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final plannedValue = tester.widget<Text>(
+      find.byKey(const Key('follow-up-scheduled-at-value')),
+    );
+    expect(plannedValue.data, 'زمان نوبت تعیین نشده است');
+
+    await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
+    await tester.pumpAndSettle();
+
+    final saved = await repository.findById('medication-first-schedule');
+    expect(saved, isNotNull);
+    expect(saved!.scheduledAt, isNull);
+    expect(saved.actualTakenAt, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('daily clock medication setup derives only the next configured clock time', (
+    tester,
+  ) async {
+    final now = DateTime(2026, 12, 20, 8);
+    final subject = TimelineItem(
+      id: 'medication-daily-clock-setup',
+      type: TimelineItemType.activity,
+      text: 'داروی روزانه',
+      createdAt: DateTime(2026, 12, 1),
+      subjectType: TrackedSubjectType.medicationReminder,
+      medicationName: 'داروی روزانه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+      medicationDailyTimesMinutes: const <int>[9 * 60, 21 * 60],
+    );
+    final repository = _MemoryTimelineRepository([subject]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            body: FollowUpEditorScreen(
+              subject: subject,
+              addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'medication-daily-schedule',
+              ),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              initialType: TimelineItemType.activity,
+              initialReminderKind: TimelineReminderKind.medicationConsumption,
+              embeddedInSheet: true,
+              clock: () => now,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
+    await tester.pumpAndSettle();
+
+    final saved = await repository.findById('medication-daily-schedule');
+    expect(saved, isNotNull);
+    expect(saved!.scheduledAt, DateTime(2026, 12, 20, 9));
+    expect(saved.actualTakenAt, isNull);
+    expect(tester.takeException(), isNull);
+  });
 }
