@@ -19,6 +19,8 @@ on:
       - '.github/workflows/autonomous-recovery.yml'
       - '.github/workflows/autonomous-factory-status.yml'
       - '.github/scripts/android-smoke-recovery.sh'
+      - '.github/scripts/android-simple-crud-smoke.sh'
+      - '.github/scripts/android-private-storage.sh'
       - '.github/scripts/release-draft.sh'
       - '.github/scripts/release-approval.sh'
   pull_request:
@@ -37,6 +39,8 @@ on:
       - '.github/workflows/autonomous-recovery.yml'
       - '.github/workflows/autonomous-factory-status.yml'
       - '.github/scripts/android-smoke-recovery.sh'
+      - '.github/scripts/android-simple-crud-smoke.sh'
+      - '.github/scripts/android-private-storage.sh'
       - '.github/scripts/release-draft.sh'
       - '.github/scripts/release-approval.sh'
   workflow_dispatch:
@@ -263,16 +267,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download exact-run debug APKs
+      - name: Download exact-run release-mode APK candidates
         uses: actions/download-artifact@v4
         with:
-          name: yadnegar-debug-apks
+          name: yadnegar-android-release-candidates
           path: build/smoke-apk
 
-      - name: Verify downloaded debug APKs
+      - name: Verify downloaded release-mode APK candidates
         run: |
-          test -s build/smoke-apk/app-full-debug.apk
-          test -s build/smoke-apk/app-simple-debug.apk
+          test -s build/smoke-apk/app-full-release.apk
+          test -s build/smoke-apk/app-simple-release.apk
 
       - name: Enable KVM group permissions
         shell: bash
@@ -367,6 +371,11 @@ jobs:
           grep -Fx 'signing=debug-key-release-mode-not-production-signed' "$manifest"
           grep -Fx 'release_class=release-mode-candidate-not-production-signed' "$manifest"
 
+          grep -Fx 'full_release_install=passed' "$smoke"
+          grep -Fx 'full_release_launch=passed' "$smoke"
+          grep -Fx 'full_release_recovery=passed' "$smoke"
+          grep -Fx 'simple_release_install=passed' "$smoke"
+          grep -Fx 'simple_release_launch=passed' "$smoke"
           grep -Fx 'startup=passed' "$smoke"
           grep -Fx 'recovery=passed' "$smoke"
           grep -Fx 'storage_marker=preserved' "$smoke"
