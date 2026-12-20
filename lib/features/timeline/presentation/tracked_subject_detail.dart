@@ -226,6 +226,40 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     }
   }
 
+  void _applyMedicationReminderMirror(TimelineItem active) {
+    if (!mounted) return;
+    setState(() {
+      _subject = TimelineItem(
+        id: _subject.id,
+        type: _subject.type,
+        text: _subject.text,
+        createdAt: _subject.createdAt,
+        description: _subject.description,
+        subjectType: _subject.subjectType,
+        projectId: _subject.projectId,
+        categoryId: _subject.categoryId,
+        tagIds: _subject.tagIds,
+        nextActionAt: _subject.nextActionAt,
+        occurredAt: _subject.occurredAt,
+        reminderAt: active.reminderAt,
+        reminderRecurrence: _subject.reminderRecurrence,
+        reminderKind: _subject.reminderKind,
+        followUpStatus: _subject.followUpStatus,
+        medicationName: _subject.medicationName,
+        medicationAmount: _subject.medicationAmount,
+        medicationUnit: _subject.medicationUnit,
+        medicationInterval: _subject.medicationInterval,
+        medicationScheduleMode: _subject.medicationScheduleMode,
+        medicationScheduleAnchorAt: active.medicationScheduleAnchorAt,
+        medicationScheduleSourceId: _subject.medicationScheduleSourceId,
+        medicationNotificationsEnabled: active.medicationNotificationsEnabled,
+        medicationDailyTimesMinutes: _subject.medicationDailyTimesMinutes,
+        scheduledAt: active.scheduledAt,
+        actualTakenAt: active.actualTakenAt,
+      );
+    });
+  }
+
   Future<bool> _syncReminder(TimelineItem item) async {
     try {
       if (item.reminderAt == null) {
@@ -629,6 +663,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       await _reload();
       final rootMirrorSynced =
           await _setSubjectMedicationReminder(updated.reminderAt);
+      _applyMedicationReminderMirror(updated);
       if (updated.parentId != null) {
         await widget.reminderScheduler?.cancel(updated.parentId!);
       }
@@ -811,37 +846,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         final reminderSynced = await _syncReminder(active);
         reminderNeedsAttention =
             reminderCancellationFailed || !reminderSynced;
-        if (mounted) {
-          setState(() {
-            _subject = TimelineItem(
-              id: _subject.id,
-              type: _subject.type,
-              text: _subject.text,
-              createdAt: _subject.createdAt,
-              description: _subject.description,
-              subjectType: _subject.subjectType,
-              projectId: _subject.projectId,
-              categoryId: _subject.categoryId,
-              tagIds: _subject.tagIds,
-              nextActionAt: _subject.nextActionAt,
-              occurredAt: _subject.occurredAt,
-              reminderAt: active.reminderAt,
-              reminderRecurrence: _subject.reminderRecurrence,
-              reminderKind: _subject.reminderKind,
-              followUpStatus: _subject.followUpStatus,
-              medicationName: _subject.medicationName,
-              medicationAmount: _subject.medicationAmount,
-              medicationUnit: _subject.medicationUnit,
-              medicationInterval: _subject.medicationInterval,
-              medicationScheduleMode: _subject.medicationScheduleMode,
-              medicationScheduleAnchorAt: _subject.medicationScheduleAnchorAt,
-              medicationScheduleSourceId: _subject.medicationScheduleSourceId,
-              medicationDailyTimesMinutes: _subject.medicationDailyTimesMinutes,
-              scheduledAt: _subject.scheduledAt,
-              actualTakenAt: _subject.actualTakenAt,
-            );
-          });
-        }
+        _applyMedicationReminderMirror(active);
       }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -940,6 +945,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
 
     await _reload();
     if (!mounted) return;
+    _applyMedicationReminderMirror(updatedActive);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
