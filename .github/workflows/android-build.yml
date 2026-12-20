@@ -290,6 +290,12 @@ jobs:
           test "$(sha256sum "$full_apk" | awk '{print $1}')" = "$expected_full"
           test "$(sha256sum "$simple_apk" | awk '{print $1}')" = "$expected_simple"
 
+      - name: Validate release-mode smoke script syntax
+        run: |
+          bash -n .github/scripts/android-private-storage.sh
+          bash -n .github/scripts/android-smoke-recovery.sh
+          bash -n .github/scripts/android-simple-crud-smoke.sh
+
       - name: Enable KVM group permissions
         shell: bash
         run: |
