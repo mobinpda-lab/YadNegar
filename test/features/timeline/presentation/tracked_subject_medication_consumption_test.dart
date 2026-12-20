@@ -1753,6 +1753,109 @@ void main() {
 
 
   testWidgets(
+    'D-054 edits legacy consumption event using occurredAt when actualTakenAt is absent',
+    (tester) async {
+      final now = DateTime(2026, 12, 19, 8);
+      final plannedAt = now.subtract(const Duration(minutes: 5));
+      final subject = TimelineItem(
+        id: 'd054-legacy-root',
+        type: TimelineItemType.activity,
+        text: 'داروی قدیمی',
+        createdAt: now.subtract(const Duration(days: 1)),
+        subjectType: TrackedSubjectType.medicationReminder,
+      );
+      final active = TimelineItem(
+        id: 'd054-legacy-active',
+        parentId: subject.id,
+        type: TimelineItemType.activity,
+        text: 'یادآور دارو',
+        createdAt: now.subtract(const Duration(days: 1)),
+        reminderAt: now.add(const Duration(hours: 8)),
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'داروی قدیمی',
+        medicationInterval: const Duration(hours: 8),
+        medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+        scheduledAt: now.add(const Duration(hours: 8)),
+        actualTakenAt: now,
+      );
+      final event = TimelineItem(
+        id: 'd054-legacy-event',
+        parentId: subject.id,
+        type: TimelineItemType.activity,
+        text: 'مصرف دارو',
+        createdAt: now,
+        occurredAt: now,
+        reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+        medicationName: 'داروی قدیمی',
+        scheduledAt: plannedAt,
+        actualTakenAt: null,
+        medicationScheduleSourceId: active.id,
+      );
+      final repository = _MemoryTimelineRepository([subject, active, event]);
+      final scheduler = _FakeReminderScheduler();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: TrackedSubjectDetail(
+              subject: subject,
+              loadFollowUps: LoadTimelineFollowUps(repository: repository),
+              addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'unused-d054-legacy',
+              ),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              reminderScheduler: scheduler,
+              recordMedicationConsumption: RecordMedicationConsumption(repository),
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final actions = find.byKey(Key('medication-consumption-actions-${event.id}'));
+      await tester.ensureVisible(actions);
+      await tester.tap(actions);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ویرایش').last);
+      await tester.pumpAndSettle();
+
+      expect(find.text('ویرایش سابقه مصرف دارو'), findsOneWidget);
+      expect(find.text('۱۴۰۵/۰۹/۲۸ - ۰۸:۰۰'), findsNothing);
+      expect(find.byKey(const Key('medication-consumption-edit-actual-pick')), findsOneWidget);
+
+      final amount = find.byKey(const Key('medication-consumption-edit-amount'));
+      await tester.ensureVisible(amount);
+      await tester.enterText(amount, '2');
+      final unit = find.byKey(const Key('medication-consumption-edit-unit'));
+      await tester.ensureVisible(unit);
+      await tester.enterText(unit, 'قرص');
+      final save = find.byKey(const Key('medication-consumption-edit-save'));
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+
+      final saved = await repository.findById(event.id);
+      expect(saved, isNotNull);
+      expect(saved!.id, event.id);
+      expect(saved.parentId, subject.id);
+      expect(saved.medicationScheduleSourceId, active.id);
+      expect(saved.actualTakenAt, now);
+      expect(saved.occurredAt, now);
+      expect(saved.medicationAmount, 2);
+      expect(saved.medicationUnit, 'قرص');
+      expect(
+        repository.items.where((item) => item.isMedicationConsumptionEvent),
+        hasLength(1),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
     'D-054 edit dialog is RTL and usable in both Light and Dark themes',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
