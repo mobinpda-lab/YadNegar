@@ -654,7 +654,10 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
 
   Future<void> _editMedicationConsumptionRecord(TimelineItem event) async {
     final recorder = widget.recordMedicationConsumption;
-    final actualAt = event.actualTakenAt;
+    // Older/migrated first-class events may retain their actual timestamp in
+    // occurredAt while actualTakenAt is null. Use that canonical event time;
+    // never substitute the reminder, creation time, or the current clock.
+    final actualAt = event.actualTakenAt ?? event.occurredAt;
     if (recorder == null || actualAt == null) return;
     final amountController = TextEditingController(
       text: event.medicationAmount?.toString() ?? '',
