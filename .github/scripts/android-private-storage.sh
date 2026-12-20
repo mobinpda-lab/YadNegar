@@ -39,7 +39,7 @@ android_write_private_file() {
   parent="$base/$(dirname "$relative_path")"
   adb shell "mkdir -p '$parent'"
   adb shell "chown '$uid:$uid' '$parent' && chmod 700 '$parent'"
-  printf '%s\\n' "$content" | adb shell "cat > '$target'"
+  printf '%s\n' "$content" | adb shell "cat > '$target'"
   adb shell "chown '$uid:$uid' '$target' && chmod 600 '$target'"
 }
 
