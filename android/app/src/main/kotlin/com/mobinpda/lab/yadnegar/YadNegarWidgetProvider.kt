@@ -153,7 +153,7 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
 
             val openApp = Intent(context, MainActivity::class.java)
             views.setOnClickPendingIntent(
-                R.id.widget_header,
+                R.id.widget_open,
                 PendingIntent.getActivity(
                     context,
                     widgetId,
