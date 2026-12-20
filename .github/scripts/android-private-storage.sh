@@ -31,13 +31,15 @@ android_app_uid() {
 android_write_private_file() {
   local package="$1"
   local relative_path="$2"
-  local uid base target
+  local content uid base target parent
+  content="$(cat)"
   uid=$(android_app_uid "$package")
   base="/data/user/0/$package"
   target="$base/$relative_path"
-  adb shell "mkdir -p '$base/$(dirname "$relative_path")'"
-  adb shell "chown '$uid:$uid' '$base/$(dirname "$relative_path")' && chmod 700 '$base/$(dirname "$relative_path")'"
-  adb shell "cat > '$target'"
+  parent="$base/$(dirname "$relative_path")"
+  adb shell "mkdir -p '$parent'"
+  adb shell "chown '$uid:$uid' '$parent' && chmod 700 '$parent'"
+  printf '%s\\n' "$content" | adb shell "cat > '$target'"
   adb shell "chown '$uid:$uid' '$target' && chmod 600 '$target'"
 }
 
