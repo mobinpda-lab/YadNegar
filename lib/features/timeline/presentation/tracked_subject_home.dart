@@ -1030,11 +1030,12 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
             children: [
               Expanded(
                 child: Text(
-                  widget.dateTimeFormatter.formatDateTime(widget.clock()),
+                  widget.dateTimeFormatter.formatHomeHeader(widget.clock()),
                   key: const Key('tracked-subject-section-title'),
                   style: const TextStyle(
                     fontSize: 19,
                     fontWeight: FontWeight.w800,
+                    color: const Color(0xFF007A55),
                   ),
                 ),
               ),
