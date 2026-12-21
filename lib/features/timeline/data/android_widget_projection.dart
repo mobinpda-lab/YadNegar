@@ -54,11 +54,10 @@ class AndroidWidgetProjection {
     final rootTasks = rootItems
         .map<Map<String, Object?>>((item) {
           final followUps = followUpsByParent[item.id] ?? const <TimelineItem>[];
-          final latest = followUps.isEmpty
-              ? null
-              : (followUps.toList()
-                  ..sort((left, right) => right.timelineAt.compareTo(left.timelineAt)))
-                  .first;
+          final latest = latestTrackedSubjectHomeActivity(
+            followUps,
+            parentId: item.id,
+          );
           return <String, Object?>{
             'id': item.id,
             'text': item.text,
