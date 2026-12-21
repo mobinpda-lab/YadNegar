@@ -46,7 +46,11 @@ class AndroidWidgetProjection {
       followUpsByParent.putIfAbsent(parentId, () => <TimelineItem>[]).add(item);
     }
     final rootItems = items.where((item) => item.isTrackedSubject).toList()
-      ..sort(compareTrackedSubjectsForHome);
+      ..sort((left, right) => compareTrackedSubjectsForHome(
+        left,
+        right,
+        followUpsBySubject: followUpsByParent,
+      ));
     final rootTasks = rootItems
         .map<Map<String, Object?>>((item) {
           final followUps = followUpsByParent[item.id] ?? const <TimelineItem>[];
@@ -63,7 +67,10 @@ class AndroidWidgetProjection {
             'nextActionAt': item.nextActionAt?.toIso8601String(),
             'reminderAt': item.reminderAt?.toIso8601String(),
             'medicationNextDueAt': item.medicationNextDueAt?.toIso8601String(),
-            'homeDate': trackedSubjectHomeDate(item)?.toIso8601String(),
+            'homeDate': trackedSubjectHomeDate(
+              item,
+              followUps: followUps,
+            )?.toIso8601String(),
             'lastActionText': latest?.text ?? '',
             'lastActionAt': latest?.timelineAt.toIso8601String() ?? '',
             'projectId': item.projectId,
