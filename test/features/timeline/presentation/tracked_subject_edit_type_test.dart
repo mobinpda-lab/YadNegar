@@ -156,8 +156,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('tracked-subject-edit-occurrence-input')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-edit-occurrence-date')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-edit-occurrence-time')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-occurrence-date-time')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-occurrence-time')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-edit-next-action')), findsNothing);
     final reminderSection = find.byKey(
       const Key('tracked-subject-edit-reminder'),

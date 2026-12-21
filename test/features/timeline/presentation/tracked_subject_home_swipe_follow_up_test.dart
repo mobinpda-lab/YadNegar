@@ -339,8 +339,8 @@ void main() {
 
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.text('ثبت مصرف دارو'), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-date-time-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-time-field')), findsNothing);
     expect(repository.items, hasLength(1));
 
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));

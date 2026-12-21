@@ -627,9 +627,10 @@ void main() {
       expect(recorder.callCount, 0);
       expect((await repository.findById(reminder.id))?.actualTakenAt, isNull);
 
-      final dateField = find.byKey(const Key('follow-up-date-field'));
-      await tester.ensureVisible(dateField);
-      await tester.tap(dateField);
+      final dateTimeField =
+          find.byKey(const Key('follow-up-date-time-field'));
+      await tester.ensureVisible(dateTimeField);
+      await tester.tap(dateTimeField);
       await tester.pumpAndSettle();
       final selectedDay = find.byKey(const ValueKey('jalali-day-8'));
       expect(selectedDay, findsOneWidget);
@@ -637,10 +638,6 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('jalali-date-confirm')));
       await tester.pumpAndSettle();
 
-      final timeField = find.byKey(const Key('follow-up-time-field'));
-      await tester.ensureVisible(timeField);
-      await tester.tap(timeField);
-      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('universal-time-manual-toggle')));
       await tester.pumpAndSettle();
       final manualTime = find.byKey(const ValueKey('universal-time-manual-input'));
@@ -1295,9 +1292,9 @@ void main() {
       tester.widget<Text>(find.byKey(const Key('follow-up-scheduled-at-summary'))).data,
       'برای این نوبت زمان برنامه‌ریزی‌شده تعیین نشده است',
     );
-    expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-scheduled-date-field')), findsNothing);
+    expect(find.byKey(const Key('follow-up-date-time-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-time-field')), findsNothing);
+    expect(find.byKey(const Key('follow-up-scheduled-date-time-field')), findsNothing);
     final reminderSection = find.byKey(const Key('follow-up-reminder'));
     await tester.scrollUntilVisible(
       reminderSection,

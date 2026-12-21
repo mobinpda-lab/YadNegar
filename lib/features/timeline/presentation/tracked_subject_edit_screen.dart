@@ -529,6 +529,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                 onPickDateTime: _pickOccurredAtDateTime,
                 dateKey: const Key('tracked-subject-edit-occurrence-date'),
                 timeKey: const Key('tracked-subject-edit-occurrence-time'),
+                dateTimeKey: const Key('tracked-subject-edit-occurrence-date-time'),
                 dateLabel: 'تاریخ',
                 dateValue: _occurredAt == null
                     ? 'تعیین نشده'
@@ -572,6 +573,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
               onPickDateTime: _pickNextActionDateTime,
               dateKey: const Key('tracked-subject-edit-next-action-date'),
               timeKey: const Key('tracked-subject-edit-next-action-time'),
+              dateTimeKey: const Key('tracked-subject-edit-next-action-date-time'),
               dateLabel: 'تاریخ',
               dateValue: _nextActionAt == null
                   ? 'تعیین نشده'

@@ -3,6 +3,63 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_editor_fields.dart';
 
 void main() {
+  testWidgets('unified date-time field is one line and clears below the calendar', (tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    var picks = 0;
+    var clears = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(12),
+              child: TimelineDateTimeFieldGroup(
+                title: 'زمان پیگیری',
+                icon: Icons.event_outlined,
+                dateKey: const Key('legacy-date-field'),
+                timeKey: const Key('legacy-time-field'),
+                dateTimeKey: const Key('combined-date-time-field'),
+                dateLabel: 'تاریخ',
+                dateValue: '۱۴۰۵/۰۹/۳۰',
+                timeLabel: 'ساعت',
+                timeValue: '۱۵:۲۳',
+                dateTimeValue: 'دوشنبه ۳۰ آذر ۱۴۰۵ _ ۱۵:۲۳',
+                onPickDate: () {},
+                onPickTime: () {},
+                onPickDateTime: () => picks++,
+                clearKey: const Key('combined-date-time-clear'),
+                onClear: () => clears++,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final combined = find.byKey(const Key('combined-date-time-field'));
+    expect(combined, findsOneWidget);
+    expect(find.byKey(const Key('legacy-time-field')), findsNothing);
+    final value = tester.widget<Text>(
+      find.descendant(of: combined, matching: find.byType(Text)),
+    );
+    expect(value.maxLines, 1);
+    expect(value.softWrap, isFalse);
+    expect(tester.getTopLeft(find.byKey(const Key('combined-date-time-clear'))).dy,
+        greaterThan(tester.getBottomRight(combined).dy));
+
+    await tester.tap(combined);
+    await tester.tap(find.byKey(const Key('combined-date-time-clear')));
+    expect(picks, 1);
+    expect(clears, 1);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final brightness in Brightness.values) {
     testWidgets('date/time editor stays usable in RTL at 320dp ($brightness)',
         (tester) async {

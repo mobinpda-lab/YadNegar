@@ -471,18 +471,20 @@ class _TimelineHomeState extends State<TimelineHome> {
                   OutlinedButton.icon(
                     key: const Key('quick-capture-occurred-at'),
                     onPressed: () async {
-                      final value = widget.occurredAtPicker != null
-                          ? await widget.occurredAtPicker!(
-                              dialogContext,
-                              occurredAt ?? DateTime.now(),
-                            )
+                      if (!mounted || !dialogContext.mounted) {
+                        return;
+                      }
+                      final initial = occurredAt ?? DateTime.now();
+                      final picker = widget.occurredAtPicker;
+                      final value = picker != null
+                          ? await picker(context, initial)
                           : await pickPersianTimelineDateTime(
-                              dialogContext,
-                              occurredAt ?? DateTime.now(),
+                              context,
+                              initial,
                               onClear: () =>
                                   setDialogState(() => occurredAt = null),
                             );
-                      if (value == null || !dialogContext.mounted) {
+                      if (value == null || !mounted || !dialogContext.mounted) {
                         return;
                       }
                       setDialogState(() => occurredAt = value);
@@ -502,26 +504,21 @@ class _TimelineHomeState extends State<TimelineHome> {
                 OutlinedButton.icon(
                   key: const Key('quick-capture-reminder-at'),
                   onPressed: () async {
-                    final value = widget.reminderAtPicker != null
-
-                        ? await widget.reminderAtPicker!(
-
-                            dialogContext,
-
-                            reminderAt ?? DateTime.now().add(const Duration(hours: 1)),
-
-                          )
-
+                    if (!mounted || !dialogContext.mounted) {
+                      return;
+                    }
+                    final initial =
+                        reminderAt ?? DateTime.now().add(const Duration(hours: 1));
+                    final picker = widget.reminderAtPicker;
+                    final value = picker != null
+                        ? await picker(context, initial)
                         : await pickPersianFutureReminderDateTime(
-
-                            dialogContext,
-
-                            reminderAt ?? DateTime.now().add(const Duration(hours: 1)),
-
-                            onClear: () => setDialogState(() => reminderAt = null),
-
+                            context,
+                            initial,
+                            onClear: () =>
+                                setDialogState(() => reminderAt = null),
                           );
-                    if (value == null || !dialogContext.mounted) {
+                    if (value == null || !mounted || !dialogContext.mounted) {
                       return;
                     }
                     setDialogState(() => reminderAt = value);
@@ -725,18 +722,20 @@ class _TimelineHomeState extends State<TimelineHome> {
                     OutlinedButton.icon(
                       key: const Key('timeline-edit-occurred-at'),
                       onPressed: () async {
-                        final value = widget.occurredAtPicker != null
-                            ? await widget.occurredAtPicker!(
-                                dialogContext,
-                                occurredAt ?? item.createdAt,
-                              )
+                        if (!mounted || !dialogContext.mounted) {
+                          return;
+                        }
+                        final initial = occurredAt ?? item.createdAt;
+                        final picker = widget.occurredAtPicker;
+                        final value = picker != null
+                            ? await picker(context, initial)
                             : await pickPersianTimelineDateTime(
-                                dialogContext,
-                                occurredAt ?? item.createdAt,
+                                context,
+                                initial,
                                 onClear: () =>
                                     setDialogState(() => occurredAt = null),
                               );
-                        if (value == null || !dialogContext.mounted) {
+                        if (value == null || !mounted || !dialogContext.mounted) {
                           return;
                         }
                         setDialogState(() => occurredAt = value);
@@ -753,26 +752,21 @@ class _TimelineHomeState extends State<TimelineHome> {
                   OutlinedButton.icon(
                     key: const Key('timeline-edit-reminder-at'),
                     onPressed: () async {
-                      final value = widget.reminderAtPicker != null
-
-                          ? await widget.reminderAtPicker!(
-
-                              dialogContext,
-
-                              reminderAt ?? DateTime.now().add(const Duration(hours: 1)),
-
-                            )
-
+                      if (!mounted || !dialogContext.mounted) {
+                        return;
+                      }
+                      final initial =
+                          reminderAt ?? DateTime.now().add(const Duration(hours: 1));
+                      final picker = widget.reminderAtPicker;
+                      final value = picker != null
+                          ? await picker(context, initial)
                           : await pickPersianFutureReminderDateTime(
-
-                              dialogContext,
-
-                              reminderAt ?? DateTime.now().add(const Duration(hours: 1)),
-
-                              onClear: () => setDialogState(() => reminderAt = null),
-
+                              context,
+                              initial,
+                              onClear: () =>
+                                  setDialogState(() => reminderAt = null),
                             );
-                      if (value == null || !dialogContext.mounted) {
+                      if (value == null || !mounted || !dialogContext.mounted) {
                         return;
                       }
                       setDialogState(() => reminderAt = value);
