@@ -1241,23 +1241,13 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       subjectType,
       brightness: Theme.of(context).brightness,
     );
-    final medicationEntries = followUps
-        .where((item) =>
-            item.isMedicationConsumptionReminder && item.actualTakenAt != null)
-        .toList()
-      ..sort((left, right) =>
-          right.actualTakenAt!.compareTo(left.actualTakenAt!));
     final latest = isMedicationSubject
-        ? medicationEntries.isEmpty
-            ? null
-            : medicationEntries.first
-        : followUps.isEmpty
-            ? null
-            : followUps.first;
+        ? latestMedicationConsumptionEntry(followUps)
+        : latestTrackedSubjectHomeActivity(followUps, parentId: subject.id);
     final latestAt = latest == null
         ? null
         : isMedicationSubject
-            ? latest.actualTakenAt!
+            ? latest.actualTakenAt ?? latest.occurredAt!
             : latest.timelineAt;
 
     return InkWell(
