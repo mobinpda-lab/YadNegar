@@ -4,7 +4,12 @@ import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 void main() {
   final now = DateTime(2026, 12, 19, 8);
 
-  TimelineItem ordinary({required String id, DateTime? occurredAt, DateTime? reminderAt}) =>
+  TimelineItem ordinary({
+    required String id,
+    DateTime? occurredAt,
+    DateTime? reminderAt,
+    DateTime? nextActionAt,
+  }) =>
       TimelineItem(
         id: id,
         type: TimelineItemType.activity,
@@ -13,6 +18,7 @@ void main() {
         createdAt: now,
         occurredAt: occurredAt,
         reminderAt: reminderAt,
+        nextActionAt: nextActionAt,
       );
 
   TimelineItem medication({
@@ -131,6 +137,27 @@ void main() {
       reminderAt: now.subtract(const Duration(days: 1)),
     );
     expect(trackedSubjectHomeDate(subject), nextFollowUp);
+  });
+
+  test('medication setup reminder is not mistaken for a recorded consumption event', () {
+    final nextFollowUp = now.add(const Duration(days: 2));
+    final subject = ordinary(
+      id: 'medication-parent',
+      nextActionAt: nextFollowUp,
+    );
+    final setupReminder = TimelineItem(
+      id: 'medication-setup-reminder',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      createdAt: now.subtract(const Duration(days: 5)),
+      scheduledAt: now.subtract(const Duration(days: 4)),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+    );
+    expect(
+      trackedSubjectHomeDate(subject, followUps: [setupReminder]),
+      nextFollowUp,
+    );
   });
 
   test('Home sort uses topic date only when neither event nor next follow-up exists', () {
