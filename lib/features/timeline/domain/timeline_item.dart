@@ -308,27 +308,66 @@ DateTime? firstMedicationConsumptionAt(Iterable<TimelineItem> events) {
   return first;
 }
 
+/// True when a child Timeline item represents a recorded activity rather
+/// than a medication setup reminder or a standalone reminder.
+bool isTrackedSubjectHomeActivity(TimelineItem event) =>
+    !event.isMedicationConsumptionReminder && !event.isGeneralReminder;
+
+/// Returns the latest activity eligible for the first Home-sort priority.
+/// Callers share this selector so cards, sorting and widget projections cannot
+/// disagree about which child records count as real activity.
+TimelineItem? latestTrackedSubjectHomeActivity(
+  Iterable<TimelineItem> events, {
+  String? parentId,
+}) {
+  TimelineItem? latest;
+  for (final event in events) {
+    if ((parentId != null && event.parentId != parentId) ||
+        !isTrackedSubjectHomeActivity(event)) {
+      continue;
+    }
+    if (latest == null || event.timelineAt.isAfter(latest.timelineAt)) {
+      latest = event;
+    }
+  }
+  return latest;
+}
+
+/// Medication Home cards use independent dose events. The legacy reminder
+/// child shape remains readable for already-migrated historical snapshots.
+TimelineItem? latestMedicationConsumptionEntry(
+  Iterable<TimelineItem> events,
+) {
+  TimelineItem? latest;
+  DateTime? latestAt;
+  for (final event in events) {
+    final isLegacyConsumption =
+        event.isMedicationConsumptionReminder && event.actualTakenAt != null;
+    if (!event.isMedicationConsumptionEvent && !isLegacyConsumption) {
+      continue;
+    }
+    final actualAt = event.actualTakenAt ?? event.occurredAt;
+    if (actualAt == null) continue;
+    if (latestAt == null || actualAt.isAfter(latestAt)) {
+      latest = event;
+      latestAt = actualAt;
+    }
+  }
+  return latest;
+}
+
 DateTime? trackedSubjectHomeDate(
   TimelineItem item, {
   DateTime? now,
   Iterable<TimelineItem> followUps = const <TimelineItem>[],
 }) {
-  // Priority 1: latest recorded follow-up or medication-consumption event.
+  // Priority 1: latest recorded follow-up or actual medication-consumption event.
   // This short-circuits every lower-priority date for the owning subject.
-  DateTime? latestRecordedEventAt;
-  for (final event in followUps) {
-    if (event.parentId != item.id ||
-        event.isMedicationConsumptionReminder ||
-        event.isGeneralReminder) {
-      continue;
-    }
-    final eventAt = event.timelineAt;
-    if (latestRecordedEventAt == null ||
-        eventAt.isAfter(latestRecordedEventAt)) {
-      latestRecordedEventAt = eventAt;
-    }
-  }
-  if (latestRecordedEventAt != null) return latestRecordedEventAt;
+  final latestEvent = latestTrackedSubjectHomeActivity(
+    followUps,
+    parentId: item.id,
+  );
+  if (latestEvent != null) return latestEvent.timelineAt;
 
   // Priority 2: the explicitly scheduled next follow-up/action date.
   if (item.nextActionAt != null) return item.nextActionAt;
