@@ -164,7 +164,13 @@ void main() {
       ),
       findsNothing,
     );
-    expect(find.textContaining('۱۱:۳۰'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('follow-up-date-time-field')),
+        matching: find.textContaining('۱۱:۳۰'),
+      ),
+      findsOneWidget,
+    );
 
     final confirmButton = find.byKey(const Key('follow-up-editor-confirm'));
     FocusManager.instance.primaryFocus?.unfocus();

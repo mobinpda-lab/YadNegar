@@ -574,6 +574,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
               dateKey: const Key('tracked-subject-edit-next-action-date'),
               timeKey: const Key('tracked-subject-edit-next-action-time'),
               dateTimeKey: const Key('tracked-subject-edit-next-action-date-time'),
+              summaryKey: const Key('tracked-subject-edit-next-action-value'),
               dateLabel: 'تاریخ',
               dateValue: _nextActionAt == null
                   ? 'تعیین نشده'

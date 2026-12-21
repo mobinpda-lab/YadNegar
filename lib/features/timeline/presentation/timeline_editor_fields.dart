@@ -152,6 +152,7 @@ class TimelineDateTimeFieldGroup extends StatelessWidget {
             icon: const Icon(Icons.event_outlined),
             label: Text(
               dateTimeValue ?? 'تاریخ و ساعت تعیین نشده',
+              key: summaryKey,
               maxLines: 1,
               softWrap: false,
               overflow: TextOverflow.ellipsis,
@@ -262,9 +263,12 @@ class TimelineReminderFieldGroup extends StatelessWidget {
       key: sectionKey,
       title: 'یادآور',
       icon: Icons.notifications_active_outlined,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+      child: LayoutBuilder(
+        builder: (context, constraints) => Column(
+          crossAxisAlignment: constraints.hasBoundedWidth
+              ? CrossAxisAlignment.stretch
+              : CrossAxisAlignment.start,
+          children: [
           OutlinedButton.icon(
             key: pickKey,
             onPressed: onPick,
@@ -281,7 +285,8 @@ class TimelineReminderFieldGroup extends StatelessWidget {
             const SizedBox(height: 10),
             recurrenceControl!,
           ],
-        ],
+          ],
+        ),
       ),
     );
   }

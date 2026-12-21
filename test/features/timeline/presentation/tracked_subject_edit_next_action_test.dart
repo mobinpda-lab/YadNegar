@@ -54,7 +54,7 @@ void main() {
       tester.widget<Text>(
         find.byKey(const Key('tracked-subject-edit-next-action-value')),
       ).data,
-      'زمانی تعیین نشده است',
+      'تعیین نشده',
     );
 
     final save = find.byKey(const Key('tracked-subject-edit-confirm'));
