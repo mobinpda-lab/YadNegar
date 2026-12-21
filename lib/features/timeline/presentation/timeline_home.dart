@@ -477,9 +477,9 @@ class _TimelineHomeState extends State<TimelineHome> {
                       final initial = occurredAt ?? DateTime.now();
                       final picker = widget.occurredAtPicker;
                       final value = picker != null
-                          ? await picker(context, initial)
+                          ? await picker(this.context, initial)
                           : await pickPersianTimelineDateTime(
-                              context,
+                              this.context,
                               initial,
                               onClear: () =>
                                   setDialogState(() => occurredAt = null),
@@ -511,9 +511,9 @@ class _TimelineHomeState extends State<TimelineHome> {
                         reminderAt ?? DateTime.now().add(const Duration(hours: 1));
                     final picker = widget.reminderAtPicker;
                     final value = picker != null
-                        ? await picker(context, initial)
+                        ? await picker(this.context, initial)
                         : await pickPersianFutureReminderDateTime(
-                            context,
+                            this.context,
                             initial,
                             onClear: () =>
                                 setDialogState(() => reminderAt = null),
@@ -728,9 +728,9 @@ class _TimelineHomeState extends State<TimelineHome> {
                         final initial = occurredAt ?? item.createdAt;
                         final picker = widget.occurredAtPicker;
                         final value = picker != null
-                            ? await picker(context, initial)
+                            ? await picker(this.context, initial)
                             : await pickPersianTimelineDateTime(
-                                context,
+                                this.context,
                                 initial,
                                 onClear: () =>
                                     setDialogState(() => occurredAt = null),
@@ -759,9 +759,9 @@ class _TimelineHomeState extends State<TimelineHome> {
                           reminderAt ?? DateTime.now().add(const Duration(hours: 1));
                       final picker = widget.reminderAtPicker;
                       final value = picker != null
-                          ? await picker(context, initial)
+                          ? await picker(this.context, initial)
                           : await pickPersianFutureReminderDateTime(
-                              context,
+                              this.context,
                               initial,
                               onClear: () =>
                                   setDialogState(() => reminderAt = null),
