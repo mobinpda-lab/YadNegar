@@ -1028,11 +1028,14 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           const SizedBox(height: 16),
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'موضوعات',
-                  key: Key('tracked-subject-section-title'),
-                  style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
+                  widget.dateTimeFormatter.formatDateTime(widget.clock()),
+                  key: const Key('tracked-subject-section-title'),
+                  style: const TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
               Text(
