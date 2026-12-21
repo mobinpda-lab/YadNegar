@@ -1,3 +1,4 @@
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 
 class ExportTimelineText {
@@ -22,13 +23,8 @@ class ExportTimelineText {
     ].join('\n');
   }
 
-  String _formatDateTime(DateTime value) {
-    final month = value.month.toString().padLeft(2, '0');
-    final day = value.day.toString().padLeft(2, '0');
-    final hour = value.hour.toString().padLeft(2, '0');
-    final minute = value.minute.toString().padLeft(2, '0');
-    return '${value.year}/$month/$day - $hour:$minute';
-  }
+  String _formatDateTime(DateTime value) =>
+      const PersianDateTimeFormatter().formatFullDateTime(value);
 
   String _typeLabel(TimelineItemType type) {
     return switch (type) {

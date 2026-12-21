@@ -593,9 +593,14 @@ void main() {
     expect(find.text('پیش‌نویس اولیه برای بررسی ارسال شد'), findsOneWidget);
     expect(find.byKey(const Key('follow-up-subject-subject-detail-f2')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-elapsed-subject-detail-f2')), findsOneWidget);
+    final followUpDateTime = tester.widget<Text>(
+      find.byKey(const Key('follow-up-date-time-subject-detail-f2')),
+    );
+    expect(followUpDateTime.data, 'جمعه ۶ شهریور ۱۴۰۵ _ ۱۲:۲۰');
+    expect(followUpDateTime.maxLines, 1);
     expect(find.byKey(const Key('follow-up-date-subject-detail-f2')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-time-subject-detail-f2')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-time-capsule-subject-detail-f2')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-time-capsule-subject-detail-f2')), findsNothing);
     expect(find.byKey(const Key('follow-up-text-subject-detail-f2')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-medication-subject-detail-f2')), findsNothing);
 
@@ -1085,8 +1090,7 @@ void main() {
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.text('ویرایش تماس'), findsOneWidget);
     expect(find.byKey(const Key('follow-up-editor-subject')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-date-time-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-reminder')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-status-field')), findsNothing);
     expect(find.byKey(const Key('follow-up-reminder-kind-field')), findsNothing);
@@ -1309,8 +1313,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(Theme.of(tester.element(find.byType(BottomSheet))).brightness, Brightness.dark);
-    expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-date-time-field')), findsOneWidget);
     await expectLater(
       find.byType(BottomSheet),
       matchesGoldenFile('goldens/yadnegar_follow_up_editor_dark.png'),

@@ -627,7 +627,7 @@ void main() {
       expect(recorder.callCount, 0);
       expect((await repository.findById(reminder.id))?.actualTakenAt, isNull);
 
-      final dateField = find.byKey(const Key('follow-up-date-field'));
+      final dateField = find.byKey(const Key('follow-up-date-time-field'));
       await tester.ensureVisible(dateField);
       await tester.tap(dateField);
       await tester.pumpAndSettle();
@@ -637,10 +637,6 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('jalali-date-confirm')));
       await tester.pumpAndSettle();
 
-      final timeField = find.byKey(const Key('follow-up-time-field'));
-      await tester.ensureVisible(timeField);
-      await tester.tap(timeField);
-      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('universal-time-manual-toggle')));
       await tester.pumpAndSettle();
       final manualTime = find.byKey(const ValueKey('universal-time-manual-input'));
@@ -924,8 +920,9 @@ void main() {
     await tester.tap(action);
     await tester.pumpAndSettle();
     expect(find.text('ثبت مصرف دارو'), findsOneWidget);
-    expect(find.text('تاریخ مصرف'), findsOneWidget);
-    expect(find.text('ساعت مصرف'), findsOneWidget);
+    expect(find.text('زمان واقعی مصرف'), findsOneWidget);
+    expect(find.text('تاریخ مصرف'), findsNothing);
+    expect(find.text('ساعت مصرف'), findsNothing);
     expect(recorder.callCount, 0);
     expect((await repository.findById(medication.id))?.actualTakenAt, isNull);
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
@@ -1295,8 +1292,7 @@ void main() {
       tester.widget<Text>(find.byKey(const Key('follow-up-scheduled-at-summary'))).data,
       'برای این نوبت زمان برنامه‌ریزی‌شده تعیین نشده است',
     );
-    expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-date-time-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-scheduled-date-field')), findsNothing);
     final reminderSection = find.byKey(const Key('follow-up-reminder'));
     await tester.scrollUntilVisible(

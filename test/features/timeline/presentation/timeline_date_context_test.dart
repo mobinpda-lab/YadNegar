@@ -32,18 +32,10 @@ void main() {
 
     expect(find.byKey(const Key('timeline-date-event-1')), findsOneWidget);
     expect(find.byKey(const Key('timeline-time-event-1')), findsOneWidget);
-    expect(
-      find.text('۱۴۰۵/۰۶/۰۶'),
-      findsOneWidget,
-    );
-    expect(find.text('۰۹:۳۰'), findsOneWidget);
+    expect(find.text('جمعه ۶ شهریور ۱۴۰۵ _ ۰۹:۳۰'), findsOneWidget);
 
     expect(find.byKey(const Key('timeline-date-note-1')), findsOneWidget);
     expect(find.byKey(const Key('timeline-time-note-1')), findsOneWidget);
-    expect(
-      find.text('۱۴۰۵/۰۶/۰۴'),
-      findsOneWidget,
-    );
-    expect(find.text('۰۷:۰۵'), findsOneWidget);
+    expect(find.text('چهارشنبه ۴ شهریور ۱۴۰۵ _ ۰۷:۰۵'), findsOneWidget);
   });
 }

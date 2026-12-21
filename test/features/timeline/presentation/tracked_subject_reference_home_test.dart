@@ -76,10 +76,9 @@ void main() {
         type: TimelineItemType.activity,
         text: 'مصرف کردم',
         createdAt: now.subtract(const Duration(hours: 1)),
-        reminderKind: TimelineReminderKind.medicationConsumption,
+        reminderKind: TimelineReminderKind.medicationConsumptionEvent,
         actualTakenAt: now.subtract(const Duration(hours: 1)),
         scheduledAt: now.subtract(const Duration(minutes: 30)),
-        reminderAt: now.add(const Duration(hours: 7)),
       );
       final repository = _MemoryTimelineRepository([subject, consumption]);
   
@@ -206,7 +205,13 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-search')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-priority-filter')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-stats')), findsNothing);
-    expect(find.text('موضوعات'), findsWidgets);
+    expect(find.text('جمعه ۶ شهریور ۱۴۰۵ _ ۱۴:۰۰'), findsOneWidget);
+    final homeDateTitle = tester.widget<Text>(
+      find.byKey(const Key('tracked-subject-section-title')),
+    );
+    expect(homeDateTitle.style?.color, const Color(0xFF007A55));
+    expect(find.text('موضوعات'), findsOneWidget,
+        reason: 'موضوعات remains only as the bottom navigation destination label.');
     expect(find.text('تماس با علی'), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-priority-dot-p2')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-priority-p2')), findsNothing);
@@ -230,8 +235,10 @@ void main() {
     expect(find.text('تقویم'), findsNothing);
 
     expect(find.text('هماهنگی انجام شد'), findsOneWidget);
-    expect(find.text('۱۴۰۵/۰۶/۰۶'), findsOneWidget);
-    expect(find.text('۱۲:۲۰'), findsOneWidget);
+    expect(
+      find.text('جمعه ۶ شهریور ۱۴۰۵ _ ۱۲:۲۰'),
+      findsOneWidget,
+    );
     expect(find.textContaining('آخرین ثبت:'), findsNothing);
     expect(find.textContaining('یادآور:'), findsNothing);
     expect(find.textContaining('اقدام بعدی:'), findsNothing);

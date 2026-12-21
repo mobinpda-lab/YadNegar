@@ -12,6 +12,7 @@ import 'package:yadnegar/features/timeline/application/quick_capture.dart';
 import 'package:yadnegar/features/timeline/application/restore_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/search_timeline.dart';
 import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
+
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
@@ -263,20 +264,6 @@ class _TimelineHomeState extends State<TimelineHome> {
     return pickPersianTimelineDateRange(context, initialRange);
   }
 
-  Future<DateTime?> _showOccurredAtPicker(
-    BuildContext context,
-    DateTime initialDateTime,
-  ) {
-    return pickPersianTimelineDateTime(context, initialDateTime);
-  }
-
-  Future<DateTime?> _showReminderAtPicker(
-    BuildContext context,
-    DateTime initialDateTime,
-  ) {
-    return pickPersianFutureReminderDateTime(context, initialDateTime);
-  }
-
   DateTime _startOfDay(DateTime value) {
     if (value.isUtc) {
       return DateTime.utc(value.year, value.month, value.day);
@@ -284,20 +271,50 @@ class _TimelineHomeState extends State<TimelineHome> {
     return DateTime(value.year, value.month, value.day);
   }
 
-  String _formatDate(DateTime value) {
-    final month = value.month.toString().padLeft(2, '0');
-    final day = value.day.toString().padLeft(2, '0');
-    return '${value.year}/$month/$day';
+  String _formatDateTime(DateTime value) =>
+      const PersianDateTimeFormatter().formatFullDateTime(value);
+
+  Future<DateTime?> _pickOccurredAtWithCalendar(
+    BuildContext context,
+    DateTime initialDateTime,
+    VoidCallback onClear,
+  ) {
+    final picker = widget.occurredAtPicker;
+    if (picker != null) return picker(context, initialDateTime);
+    return pickPersianTimelineDateTime(
+      context,
+      initialDateTime,
+      onClear: onClear,
+    );
   }
 
-  String _formatDateTime(DateTime value) {
-    final hour = value.hour.toString().padLeft(2, '0');
-    final minute = value.minute.toString().padLeft(2, '0');
-    return '${_formatDate(value)} - $hour:$minute';
+  Future<DateTime?> _pickReminderAtWithCalendar(
+    BuildContext context,
+    DateTime initialDateTime,
+    VoidCallback onClear,
+  ) {
+    final picker = widget.reminderAtPicker;
+    if (picker != null) return picker(context, initialDateTime);
+    return pickPersianFutureReminderDateTime(
+      context,
+      initialDateTime,
+      onClear: onClear,
+    );
   }
+
+  TrackedSubjectType _subjectTypeForTimelineType(TimelineItemType type) =>
+      switch (type) {
+        TimelineItemType.note => TrackedSubjectType.note,
+        TimelineItemType.event => TrackedSubjectType.eventMeeting,
+        TimelineItemType.call => TrackedSubjectType.contact,
+        TimelineItemType.idea => TrackedSubjectType.idea,
+        TimelineItemType.activity => TrackedSubjectType.followUp,
+      };
 
   bool _supportsOccurredAt(TimelineItemType type) {
-    return type == TimelineItemType.event || type == TimelineItemType.activity;
+    return type == TimelineItemType.event ||
+        type == TimelineItemType.activity ||
+        type == TimelineItemType.call;
   }
 
   bool _isFutureReminder(DateTime? value) {
@@ -438,7 +455,7 @@ class _TimelineHomeState extends State<TimelineHome> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('نوع مورد'),
+                const Text('نوع موضوع'),
                 const SizedBox(height: 4),
                 DropdownButton<TimelineItemType>(
                   key: const Key('quick-capture-type'),
@@ -480,10 +497,10 @@ class _TimelineHomeState extends State<TimelineHome> {
                   OutlinedButton.icon(
                     key: const Key('quick-capture-occurred-at'),
                     onPressed: () async {
-                      final picker = widget.occurredAtPicker ?? _showOccurredAtPicker;
-                      final value = await picker(
+                      final value = await _pickOccurredAtWithCalendar(
                         dialogContext,
                         occurredAt ?? DateTime.now(),
+                        () => setDialogState(() => occurredAt = null),
                       );
                       if (value == null || !dialogContext.mounted) {
                         return;
@@ -495,23 +512,24 @@ class _TimelineHomeState extends State<TimelineHome> {
                       occurredAt == null
                           ? 'تاریخ و زمان (اختیاری)'
                           : _formatDateTime(occurredAt!),
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  if (occurredAt != null)
-                    TextButton(
-                      key: const Key('quick-capture-occurred-at-clear'),
-                      onPressed: () => setDialogState(() => occurredAt = null),
-                      child: const Text('پاک کردن تاریخ و زمان'),
-                    ),
                 ],
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
                   key: const Key('quick-capture-reminder-at'),
                   onPressed: () async {
-                    final picker = widget.reminderAtPicker ?? _showReminderAtPicker;
-                    final value = await picker(
+                    final value = await _pickReminderAtWithCalendar(
+
                       dialogContext,
+
                       reminderAt ?? DateTime.now().add(const Duration(hours: 1)),
+
+                      () => setDialogState(() => reminderAt = null),
+
                     );
                     if (value == null || !dialogContext.mounted) {
                       return;
@@ -595,6 +613,7 @@ class _TimelineHomeState extends State<TimelineHome> {
       item = await widget.quickCapture.capture(
         text: captureDraft.text,
         type: captureDraft.type,
+        subjectType: _subjectTypeForTimelineType(captureDraft.type),
         occurredAt: captureDraft.occurredAt,
         reminderAt: captureDraft.reminderAt,
         reminderRecurrence: captureDraft.reminderRecurrence,
@@ -603,7 +622,7 @@ class _TimelineHomeState extends State<TimelineHome> {
       _showMessage('متن ثبت سریع نمی‌تواند خالی باشد.');
       return;
     } catch (_) {
-      _showMessage('ثبت مورد جدید انجام نشد.');
+      _showMessage('ثبت موضوع جدید انجام نشد.');
       return;
     }
 
@@ -675,7 +694,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text('نوع مورد'),
+                  const Text('نوع موضوع'),
                   const SizedBox(height: 4),
                   DropdownButton<TimelineItemType>(
                     key: const Key('timeline-edit-type'),
@@ -716,10 +735,10 @@ class _TimelineHomeState extends State<TimelineHome> {
                     OutlinedButton.icon(
                       key: const Key('timeline-edit-occurred-at'),
                       onPressed: () async {
-                        final picker = widget.occurredAtPicker ?? _showOccurredAtPicker;
-                        final value = await picker(
+                        final value = await _pickOccurredAtWithCalendar(
                           dialogContext,
                           occurredAt ?? item.createdAt,
+                          () => setDialogState(() => occurredAt = null),
                         );
                         if (value == null || !dialogContext.mounted) {
                           return;
@@ -733,21 +752,19 @@ class _TimelineHomeState extends State<TimelineHome> {
                             : _formatDateTime(occurredAt!),
                       ),
                     ),
-                    if (occurredAt != null)
-                      TextButton(
-                        key: const Key('timeline-edit-occurred-at-clear'),
-                        onPressed: () => setDialogState(() => occurredAt = null),
-                        child: const Text('پاک کردن تاریخ و زمان'),
-                      ),
                   ],
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
                     key: const Key('timeline-edit-reminder-at'),
                     onPressed: () async {
-                      final picker = widget.reminderAtPicker ?? _showReminderAtPicker;
-                      final value = await picker(
+                      final value = await _pickReminderAtWithCalendar(
+
                         dialogContext,
+
                         reminderAt ?? DateTime.now().add(const Duration(hours: 1)),
+
+                        () => setDialogState(() => reminderAt = null),
+
                       );
                       if (value == null || !dialogContext.mounted) {
                         return;
@@ -759,6 +776,9 @@ class _TimelineHomeState extends State<TimelineHome> {
                       reminderAt == null
                           ? 'یادآور (اختیاری)'
                           : _formatDateTime(reminderAt!),
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   if (reminderAt != null) ...[
@@ -952,7 +972,7 @@ class _TimelineHomeState extends State<TimelineHome> {
       _showMessage('متن ویرایش نمی‌تواند خالی باشد.');
       return;
     } catch (_) {
-      _showMessage('ویرایش مورد انجام نشد.');
+      _showMessage('ویرایش موضوع انجام نشد.');
       return;
     }
 
@@ -983,7 +1003,7 @@ class _TimelineHomeState extends State<TimelineHome> {
       isLoading: _isLoading,
       errorMessage: _errorMessage,
       onQuickCapture: _isLoading ? null : _openQuickCapture,
-      onItemTap: widget.editTimelineItem == null ? null : _openTimelineItem,
+      onItemTap: _openTimelineItem,
       subjectTitlesById: <String, String>{
         for (final entry in _subjectsById.entries) entry.key: entry.value.text,
       },

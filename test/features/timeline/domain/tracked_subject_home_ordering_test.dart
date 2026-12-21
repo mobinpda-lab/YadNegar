@@ -104,6 +104,32 @@ void main() {
   });
 
 
+  test('latest medication Home entry supports independent events and legacy history', () {
+    final actualAt = now.add(const Duration(hours: 2));
+    final legacy = TimelineItem(
+      id: 'legacy-dose',
+      parentId: 'medication',
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: now,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      actualTakenAt: now,
+    );
+    final independent = TimelineItem(
+      id: 'independent-dose',
+      parentId: 'medication',
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: actualAt,
+      occurredAt: actualAt,
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      actualTakenAt: actualAt,
+    );
+
+    expect(latestMedicationConsumptionEntry([legacy]), same(legacy));
+    expect(latestMedicationConsumptionEntry([legacy, independent]), same(independent));
+  });
+
   test('Home sort uses latest recorded follow-up or consumption before all lower priorities', () {
     final subject = ordinary(
       id: 'subject',

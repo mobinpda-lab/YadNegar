@@ -235,8 +235,7 @@ void main() {
       find.byKey(const Key('timeline-date-day-26')),
       findsOneWidget,
     );
-    expect(find.text('۱۴۰۵/۰۶/۰۴'), findsOneWidget);
-    expect(find.text('۲۳:۰۰'), findsOneWidget);
+    expect(find.text('چهارشنبه ۴ شهریور ۱۴۰۵ _ ۲۳:۰۰'), findsOneWidget);
   });
 
   testWidgets('date range composes with text search', (tester) async {

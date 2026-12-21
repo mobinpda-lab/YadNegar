@@ -381,17 +381,21 @@ class _TimelineScreenState extends State<TimelineScreen> {
                           fontWeight: FontWeight.w600,
                         ),
                   ),
-                  Text(
-                    widget.dateTimeFormatter.formatDate(occurredAt),
+                  KeyedSubtree(
                     key: Key('timeline-date-${item.id}'),
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  _TimelineTimeCapsule(
-                    key: Key('timeline-time-${item.id}'),
-                    time: widget.dateTimeFormatter.formatTime(occurredAt),
-                    onTap: widget.onItemTap == null
-                        ? null
-                        : () => widget.onItemTap!(item),
+                    child: KeyedSubtree(
+                      key: Key('timeline-time-${item.id}'),
+                      child: KeyedSubtree(
+                        key: Key('timeline-date-time-${item.id}'),
+                        child: Text(
+                          widget.dateTimeFormatter.formatFullDateTime(occurredAt),
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -408,32 +412,6 @@ class _TimelineScreenState extends State<TimelineScreen> {
     );
   }
 
-}
-
-class _TimelineTimeCapsule extends StatelessWidget {
-  const _TimelineTimeCapsule({super.key, required this.time, this.onTap});
-
-  final String time;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => Material(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        shape: const StadiumBorder(),
-        child: InkWell(
-          onTap: onTap,
-          customBorder: const StadiumBorder(),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
-            child: Text(
-              time,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-            ),
-          ),
-        ),
-      );
 }
 
 class _ExpandableTimelineEntryText extends StatefulWidget {

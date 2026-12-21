@@ -206,6 +206,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     final selected = await pickPersianFutureReminderDateTime(
       context,
       _reminderAt ?? DateTime.now().add(const Duration(hours: 1)),
+      onClear: _clearReminder,
     );
     if (selected == null || !mounted) return;
     setState(() => _reminderAt = selected);
@@ -232,6 +233,30 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     if (current != null && !options.contains(current)) options.add(current);
     options.sort();
     return options;
+  }
+
+  Future<void> _pickOccurredAtDateTime() async {
+    final selected = await pickPersianTimelineDateTime(
+      context,
+      _occurredAt ?? DateTime.now(),
+      onClear: () {
+        if (mounted) setState(() => _occurredAt = null);
+      },
+    );
+    if (selected == null || !mounted) return;
+    setState(() => _occurredAt = selected);
+  }
+
+  Future<void> _pickNextActionDateTime() async {
+    final selected = await pickPersianTimelineDateTime(
+      context,
+      _nextActionAt ?? DateTime.now(),
+      onClear: () {
+        if (mounted) setState(() => _nextActionAt = null);
+      },
+    );
+    if (selected == null || !mounted) return;
+    setState(() => _nextActionAt = selected);
   }
 
   Future<void> _pickOccurredAtDate() async {
@@ -498,10 +523,12 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                 key: const Key('tracked-subject-edit-occurrence-input'),
                 title: 'زمان تماس / رویداد',
                 icon: Icons.event_outlined,
-                summary: _occurredAt == null
-                    ? 'زمانی تعیین نشده است'
-                    : _formatter.formatDateTime(_occurredAt!),
+                dateTimeValue: _occurredAt == null
+                    ? 'بدون تاریخ و ساعت'
+                    : _formatter.formatFullDateTime(_occurredAt!),
                 summaryKey: const Key('tracked-subject-edit-occurrence-value'),
+                onPickDateTime: _pickOccurredAtDateTime,
+                dateTimeKey: const Key('tracked-subject-edit-occurrence-date-time'),
                 dateKey: const Key('tracked-subject-edit-occurrence-date'),
                 timeKey: const Key('tracked-subject-edit-occurrence-time'),
                 dateLabel: 'تاریخ',
@@ -514,12 +541,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                     : _formatter.formatTime(_occurredAt!),
                 onPickDate: _pickOccurredAtDate,
                 onPickTime: _pickOccurredAtTime,
-                clearKey: _occurredAt == null
-                    ? null
-                    : const Key('tracked-subject-edit-occurrence-clear'),
-                onClear: _occurredAt == null
-                    ? null
-                    : () => setState(() => _occurredAt = null),
+
               ),
             ],
             if (widget.manageTaxonomy != null) ...[
@@ -546,10 +568,12 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
               key: const Key('tracked-subject-edit-next-action'),
               title: 'اقدام بعدی',
               icon: Icons.flag_outlined,
-              summary: _nextActionAt == null
+              dateTimeValue: _nextActionAt == null
                   ? 'زمانی تعیین نشده است'
-                  : _formatter.formatDateTime(_nextActionAt!),
+                  : _formatter.formatFullDateTime(_nextActionAt!),
               summaryKey: const Key('tracked-subject-edit-next-action-value'),
+              onPickDateTime: _pickNextActionDateTime,
+              dateTimeKey: const Key('tracked-subject-edit-next-action-date-time'),
               dateKey: const Key('tracked-subject-edit-next-action-date'),
               timeKey: const Key('tracked-subject-edit-next-action-time'),
               dateLabel: 'تاریخ',
@@ -562,12 +586,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                   : _formatter.formatTime(_nextActionAt!),
               onPickDate: _pickNextActionDate,
               onPickTime: _pickNextActionTime,
-              clearKey: _nextActionAt == null
-                  ? null
-                  : const Key('tracked-subject-edit-next-action-clear'),
-              onClear: _nextActionAt == null
-                  ? null
-                  : () => setState(() => _nextActionAt = null),
+
             ),
             ],
             if (_subjectType == TrackedSubjectType.followUp ||
@@ -581,7 +600,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
               valueKey: const Key('tracked-subject-edit-reminder-value'),
               pickKey: const Key('tracked-subject-edit-reminder-pick'),
               clearKey: const Key('tracked-subject-edit-reminder-clear'),
-              value: _reminderAt == null ? null : _formatter.formatDateTime(_reminderAt!),
+              value: _reminderAt == null ? null : _formatter.formatFullDateTime(_reminderAt!),
               emptyLabel: 'یادآوری تعیین نشده است',
               pickLabel: 'تنظیم یادآور',
               changeLabel: 'تغییر زمان',

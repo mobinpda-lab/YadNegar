@@ -34,11 +34,11 @@ class _MemoryTimelineRepository implements TimelineRepository {
 
 const _expected = <TimelineItemType, ({String label, IconData icon})>{
   TimelineItemType.note: (label: 'یادداشت', icon: Icons.note_outlined),
-  TimelineItemType.event: (label: 'رویداد', icon: Icons.event_outlined),
+  TimelineItemType.event: (label: 'رویداد/جلسه', icon: Icons.event_outlined),
   TimelineItemType.call: (label: 'تماس', icon: Icons.call_outlined),
   TimelineItemType.idea: (label: 'ایده', icon: Icons.lightbulb_outline),
   TimelineItemType.activity: (
-    label: 'فعالیت',
+    label: 'پیگیری',
     icon: Icons.check_circle_outline,
   ),
 };

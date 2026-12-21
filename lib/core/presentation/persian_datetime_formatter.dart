@@ -39,6 +39,40 @@ class PersianDateTimeFormatter {
     return '${formatDate(value)} - ${formatTime(value)}';
   }
 
+  String formatFullDateTime(DateTime value) {
+    const weekdays = <String>[
+      'دوشنبه',
+      'سه‌شنبه',
+      'چهارشنبه',
+      'پنجشنبه',
+      'جمعه',
+      'شنبه',
+      'یکشنبه',
+    ];
+    const months = <String>[
+      'فروردین',
+      'اردیبهشت',
+      'خرداد',
+      'تیر',
+      'مرداد',
+      'شهریور',
+      'مهر',
+      'آبان',
+      'آذر',
+      'دی',
+      'بهمن',
+      'اسفند',
+    ];
+    final jalali = toJalali(value);
+    final weekday = weekdays[value.weekday - 1];
+    final date = persianDigits(
+      '${jalali.day} ${months[jalali.month - 1]} ${jalali.year}',
+    );
+    return '$weekday $date _ ${formatTime(value)}';
+  }
+
+  String formatHomeHeader(DateTime value) => formatFullDateTime(value);
+
   String formatDateRange(DateTime start, DateTime end) {
     return '${formatDate(start)} تا ${formatDate(end)}';
   }

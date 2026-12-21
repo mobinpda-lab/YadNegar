@@ -102,7 +102,7 @@ class TrackedSubjectPdfDocument {
           ],
           pw.SizedBox(height: 4),
           pw.Text(
-            'زمان ثبت کار: ${dateTimeFormatter.formatDateTime(entry.subject.timelineAt)}',
+            'زمان ثبت کار: ${dateTimeFormatter.formatFullDateTime(entry.subject.timelineAt)}',
             textAlign: pw.TextAlign.right,
             style: const pw.TextStyle(fontSize: 9),
           ),
@@ -132,7 +132,7 @@ class TrackedSubjectPdfDocument {
                       style: const pw.TextStyle(fontSize: 10),
                     ),
                     pw.Text(
-                      dateTimeFormatter.formatDateTime(followUp.timelineAt),
+                      dateTimeFormatter.formatFullDateTime(followUp.timelineAt),
                       textAlign: pw.TextAlign.right,
                       style: const pw.TextStyle(fontSize: 8),
                     ),

@@ -61,7 +61,18 @@ void main() {
       createdAt: base.add(const Duration(hours: 3)),
       occurredAt: base.add(const Duration(hours: 3)),
     );
-    final repositories = _FakeRepositories(<TimelineItem>[ordinary, medication, latestFollowUp]);
+    final medicationSetupReminder = TimelineItem(
+      id: 'ordinary-medication-setup',
+      parentId: ordinary.id,
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      createdAt: base.add(const Duration(hours: 5)),
+      scheduledAt: base.add(const Duration(hours: 5)),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+    );
+    final repositories = _FakeRepositories(
+      <TimelineItem>[ordinary, medication, latestFollowUp, medicationSetupReminder],
+    );
     final projection = AndroidWidgetProjection(
       timelineRepository: repositories,
       projectRepository: repositories,

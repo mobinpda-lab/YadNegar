@@ -72,7 +72,7 @@ void main() {
     expect(find.byKey(const Key('timeline-item-event-undo')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-event-outside')), findsNothing);
 
-    await tester.tap(find.byKey(const Key('timeline-item-event-undo')));
+    await tester.tap(find.byKey(const Key('timeline-date-time-event-undo')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('timeline-edit-delete')));
     await tester.pumpAndSettle();

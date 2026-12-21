@@ -70,10 +70,10 @@ IconData trackedSubjectTypeIcon(TrackedSubjectType type) {
 String timelineItemTypeLabel(TimelineItemType type) {
   return switch (type) {
     TimelineItemType.note => 'یادداشت',
-    TimelineItemType.event => 'رویداد',
+    TimelineItemType.event => 'رویداد/جلسه',
     TimelineItemType.call => 'تماس',
     TimelineItemType.idea => 'ایده',
-    TimelineItemType.activity => 'فعالیت',
+    TimelineItemType.activity => 'پیگیری',
   };
 }
 

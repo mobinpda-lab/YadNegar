@@ -27,19 +27,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('tracked-subject-edit-next-action')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-edit-next-action-clear')), findsOneWidget);
     expect(find.textContaining('۱۴۰۵'), findsWidgets);
 
-    final clearNextAction = find.byKey(
-      const Key('tracked-subject-edit-next-action-clear'),
-    );
+    final nextActionDateTime =
+        find.byKey(const Key('tracked-subject-edit-next-action-date-time'));
     await tester.scrollUntilVisible(
-      clearNextAction,
+      nextActionDateTime,
       200,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    await tester.tap(clearNextAction);
+    await tester.tap(nextActionDateTime);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('jalali-date-clear')));
     await tester.pumpAndSettle();
     expect(
       tester.widget<Text>(

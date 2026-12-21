@@ -168,12 +168,14 @@ void main() {
       ),
     );
     debugPrint('[GLOBAL-TIMELINE-DIAG] stage 3: TimelineHome mounted');
-    await _pumpUntilVisible(tester, find.byKey(Key('timeline-item-${followUp.id}')));
+    await _pumpUntilVisible(tester, find.byKey(Key('timeline-date-time-${followUp.id}')));
     debugPrint('[GLOBAL-TIMELINE-DIAG] stage 4: global follow-up row visible');
 
-    final timelineRow = find.byKey(Key('timeline-item-${followUp.id}'));
+    final timelineRow = find.byKey(Key('timeline-date-time-${followUp.id}'));
 
-    final rowTile = tester.widget<ListTile>(timelineRow);
+    final rowTile = tester.widget<ListTile>(
+      find.ancestor(of: timelineRow, matching: find.byType(ListTile)).first,
+    );
     final rowSubtitle = rowTile.subtitle! as Padding;
     final rowMetadata = rowSubtitle.child as Wrap;
     expect(
@@ -182,7 +184,6 @@ void main() {
         Key('timeline-subject-${followUp.id}'),
         Key('timeline-elapsed-${followUp.id}'),
         Key('timeline-date-${followUp.id}'),
-        Key('timeline-time-${followUp.id}'),
       ],
       reason: 'D-038 requires entry text, parent subject, elapsed time, date, then time capsule.',
     );
@@ -195,9 +196,10 @@ void main() {
     );
     expect(find.byKey(Key('timeline-elapsed-${followUp.id}')), findsOneWidget);
     expect(find.byKey(Key('timeline-date-${followUp.id}')), findsOneWidget);
+    expect(find.byKey(Key('timeline-time-${followUp.id}')), findsOneWidget);
     expect(find.byKey(Key('timeline-type-icon-${followUp.id}')), findsNothing);
     expect(find.textContaining('یادآور:'), findsNothing);
-    await tester.tap(find.byKey(Key('timeline-item-${followUp.id}')));
+    await tester.tap(find.byKey(Key('timeline-date-time-${followUp.id}')));
     debugPrint('[GLOBAL-TIMELINE-DIAG] stage 5: follow-up tapped');
     await _pumpUntilVisible(
       tester,

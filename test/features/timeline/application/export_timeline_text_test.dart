@@ -30,10 +30,10 @@ void main() {
 
     expect(text, startsWith('یادنگار — خروجی Timeline'));
     expect(text, contains('نوع: رویداد'));
-    expect(text, contains('زمان رخداد: 2026/08/27 - 10:30'));
+    expect(text, contains('زمان رخداد: پنجشنبه ۵ شهریور ۱۴۰۵ _ ۱۰:۳۰'));
     expect(text, contains('متن: جلسه مهم'));
     expect(text, contains('نوع: یادداشت'));
-    expect(text, contains('زمان ثبت: 2026/08/27 - 08:15'));
+    expect(text, contains('زمان ثبت: پنجشنبه ۵ شهریور ۱۴۰۵ _ ۰۸:۱۵'));
     expect(text.indexOf('جلسه مهم'), lessThan(text.indexOf('یادداشت قدیمی')));
   });
 }

@@ -72,6 +72,9 @@ class TimelineDateTimeFieldGroup extends StatelessWidget {
     required this.onPickTime,
     this.summary,
     this.summaryKey,
+    this.dateTimeValue,
+    this.dateTimeKey,
+    this.onPickDateTime,
     this.clearKey,
     this.onClear,
     this.clearLabel = 'پاک کردن',
@@ -89,6 +92,9 @@ class TimelineDateTimeFieldGroup extends StatelessWidget {
   final VoidCallback onPickTime;
   final String? summary;
   final Key? summaryKey;
+  final String? dateTimeValue;
+  final Key? dateTimeKey;
+  final VoidCallback? onPickDateTime;
   final Key? clearKey;
   final VoidCallback? onClear;
   final String clearLabel;
@@ -129,6 +135,32 @@ class TimelineDateTimeFieldGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (onPickDateTime != null) {
+      return TimelineEditorSection(
+        title: title,
+        icon: icon,
+        child: SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            key: dateTimeKey ?? dateKey,
+            onPressed: onPickDateTime,
+            style: OutlinedButton.styleFrom(
+              alignment: AlignmentDirectional.centerStart,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              minimumSize: const Size(0, 52),
+            ),
+            icon: const Icon(Icons.event_outlined),
+            label: Text(
+              dateTimeValue ?? 'تعیین نشده',
+              key: summaryKey,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
+      );
+    }
     return TimelineEditorSection(
       title: title,
       icon: icon,
@@ -245,7 +277,13 @@ class TimelineReminderFieldGroup extends StatelessWidget {
               ? CrossAxisAlignment.stretch
               : CrossAxisAlignment.start,
           children: [
-            Text(value ?? emptyLabel, key: valueKey),
+            Text(
+              value ?? emptyLabel,
+              key: valueKey,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+            ),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,

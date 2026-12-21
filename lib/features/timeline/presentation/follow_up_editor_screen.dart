@@ -99,7 +99,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
 
   String get _occurredDateLabel => switch (_entryType) {
         TimelineItemType.activity => widget.medicationConsumptionConfirmation
-            ? 'تاریخ مصرف'
+            ? 'زمان واقعی مصرف'
             : _reminderKind == TimelineReminderKind.standard ? 'تاریخ پیگیری' : 'تاریخ ثبت',
         TimelineItemType.event => 'تاریخ رویداد',
         TimelineItemType.call => 'تاریخ تماس',
@@ -184,6 +184,37 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     super.dispose();
   }
 
+  Future<void> _pickDateTime() async {
+    final selected = await pickPersianTimelineDateTime(
+      context,
+      _selectedDateTime ?? widget.clock(),
+      onClear: () {
+        if (!mounted) return;
+        setState(() {
+          _consumptionDateTimeManuallyEdited = true;
+          _selectedDateTime = null;
+        });
+      },
+    );
+    if (selected == null || !mounted) return;
+    setState(() {
+      _consumptionDateTimeManuallyEdited = true;
+      _selectedDateTime = selected;
+    });
+  }
+
+  Future<void> _pickScheduledDateTime() async {
+    final selected = await pickPersianTimelineDateTime(
+      context,
+      _scheduledAt ?? widget.clock(),
+      onClear: () {
+        if (mounted) setState(() => _scheduledAt = null);
+      },
+    );
+    if (selected == null || !mounted) return;
+    setState(() => _scheduledAt = selected);
+  }
+
   Future<void> _pickDate() async {
     final selected = await showYadNegarPersianDatePicker(
       context: context,
@@ -266,6 +297,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     final selected = await pickPersianFutureReminderDateTime(
       context,
       _reminderAt ?? widget.clock(),
+      onClear: _clearReminder,
     );
     if (selected == null || !mounted) return;
     setState(() => _reminderAt = selected);
@@ -479,6 +511,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                 icon: Icons.event_note_outlined,
                 dateKey: const Key('follow-up-date-field'),
                 timeKey: const Key('follow-up-time-field'),
+                dateTimeKey: const Key('follow-up-date-time-field'),
                 dateLabel: _occurredDateLabel,
                 dateValue: _selectedDateTime == null
                     ? 'بدون تاریخ'
@@ -487,15 +520,12 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                 timeValue: _selectedDateTime == null
                     ? 'بدون ساعت'
                     : widget.dateTimeFormatter.formatTime(_selectedDateTime!),
+                dateTimeValue: _selectedDateTime == null
+                    ? 'بدون تاریخ و ساعت'
+                    : widget.dateTimeFormatter.formatFullDateTime(_selectedDateTime!),
                 onPickDate: _pickDate,
                 onPickTime: _pickTime,
-                clearKey: _selectedDateTime == null
-                    ? null
-                    : const Key('follow-up-datetime-clear'),
-                onClear: _selectedDateTime == null
-                    ? null
-                    : () => setState(() => _selectedDateTime = null),
-                clearLabel: 'حذف تاریخ و ساعت',
+                onPickDateTime: _pickDateTime,
               ),
             ],
             if (_reminderKind == TimelineReminderKind.medicationConsumption) ...[
@@ -523,7 +553,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                 child: Text(
                   plannedAt == null
                       ? 'برای این نوبت زمان برنامه‌ریزی‌شده تعیین نشده است'
-                      : widget.dateTimeFormatter.formatDateTime(plannedAt),
+                      : widget.dateTimeFormatter.formatFullDateTime(plannedAt),
                   key: const Key('follow-up-scheduled-at-summary'),
                 ),
               ),
@@ -536,6 +566,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                 icon: Icons.event_note_outlined,
                 dateKey: const Key('follow-up-date-field'),
                 timeKey: const Key('follow-up-time-field'),
+                dateTimeKey: const Key('follow-up-date-time-field'),
                 dateLabel: _occurredDateLabel,
                 dateValue: _selectedDateTime == null
                     ? 'بدون تاریخ'
@@ -544,15 +575,12 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                 timeValue: _selectedDateTime == null
                     ? 'بدون ساعت'
                     : widget.dateTimeFormatter.formatTime(_selectedDateTime!),
+                dateTimeValue: _selectedDateTime == null
+                    ? 'بدون تاریخ و ساعت'
+                    : widget.dateTimeFormatter.formatFullDateTime(_selectedDateTime!),
                 onPickDate: _pickDate,
                 onPickTime: _pickTime,
-                clearKey: _selectedDateTime == null
-                    ? null
-                    : const Key('follow-up-datetime-clear'),
-                onClear: _selectedDateTime == null
-                    ? null
-                    : () => setState(() => _selectedDateTime = null),
-                clearLabel: 'حذف تاریخ و ساعت',
+                onPickDateTime: _pickDateTime,
               ),
             ],
             if (_reminderKind == TimelineReminderKind.medicationConsumption &&
@@ -562,12 +590,13 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                 key: const Key('follow-up-scheduled-at-fields'),
                 title: 'زمان برنامه‌ریزی‌شده مصرف',
                 icon: Icons.schedule_outlined,
-                summary: _scheduledAt == null
+                dateTimeValue: _scheduledAt == null
                     ? 'زمان نوبت تعیین نشده است'
-                    : widget.dateTimeFormatter.formatDateTime(_scheduledAt!),
+                    : widget.dateTimeFormatter.formatFullDateTime(_scheduledAt!),
                 summaryKey: const Key('follow-up-scheduled-at-value'),
                 dateKey: const Key('follow-up-scheduled-date-field'),
                 timeKey: const Key('follow-up-scheduled-time-field'),
+                dateTimeKey: const Key('follow-up-scheduled-date-time-field'),
                 dateLabel: 'تاریخ نوبت',
                 dateValue: _scheduledAt == null
                     ? 'تعیین نشده'
@@ -578,6 +607,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                     : widget.dateTimeFormatter.formatTime(_scheduledAt!),
                 onPickDate: _pickScheduledDate,
                 onPickTime: _pickScheduledTime,
+                onPickDateTime: _pickScheduledDateTime,
               ),
             ],
             const SizedBox(height: 12),
@@ -624,7 +654,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               clearKey: const Key('follow-up-reminder-clear'),
               value: _reminderAt == null
                   ? null
-                  : widget.dateTimeFormatter.formatDateTime(_reminderAt!),
+                  : widget.dateTimeFormatter.formatFullDateTime(_reminderAt!),
               emptyLabel: 'یادآوری تعیین نشده است',
               pickLabel: 'تنظیم یادآور',
               changeLabel: 'تغییر زمان',
