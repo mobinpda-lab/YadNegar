@@ -242,26 +242,18 @@ class TimelineReminderFieldGroup extends StatelessWidget {
     required this.sectionKey,
     required this.valueKey,
     required this.pickKey,
-    required this.clearKey,
     required this.value,
     required this.emptyLabel,
-    required this.pickLabel,
-    required this.changeLabel,
     required this.onPick,
-    this.onClear,
     this.recurrenceControl,
   });
 
   final Key sectionKey;
   final Key valueKey;
   final Key pickKey;
-  final Key clearKey;
   final String? value;
   final String emptyLabel;
-  final String pickLabel;
-  final String changeLabel;
   final VoidCallback onPick;
-  final VoidCallback? onClear;
   final Widget? recurrenceControl;
 
   @override
@@ -270,45 +262,26 @@ class TimelineReminderFieldGroup extends StatelessWidget {
       key: sectionKey,
       title: 'یادآور',
       icon: Icons.notifications_active_outlined,
-      child: LayoutBuilder(
-        builder: (context, constraints) => Column(
-          crossAxisAlignment: constraints.hasBoundedWidth
-              ? CrossAxisAlignment.stretch
-              : CrossAxisAlignment.start,
-          children: [
-            Text(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          OutlinedButton.icon(
+            key: pickKey,
+            onPressed: onPick,
+            icon: const Icon(Icons.notifications_active_outlined),
+            label: Text(
               value ?? emptyLabel,
               key: valueKey,
               maxLines: 1,
               softWrap: false,
               overflow: TextOverflow.ellipsis,
             ),
+          ),
+          if (recurrenceControl != null) ...[
             const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                OutlinedButton.icon(
-                  key: pickKey,
-                  onPressed: onPick,
-                  icon: const Icon(Icons.notifications_active_outlined),
-                  label: Text(value == null ? pickLabel : changeLabel),
-                ),
-                if (value != null && onClear != null)
-                  TextButton.icon(
-                    key: clearKey,
-                    onPressed: onClear,
-                    icon: const Icon(Icons.notifications_off_outlined),
-                    label: const Text('پاک کردن'),
-                  ),
-              ],
-            ),
-            if (recurrenceControl != null) ...[
-              const SizedBox(height: 10),
-              recurrenceControl!,
-            ],
+            recurrenceControl!,
           ],
-        ),
+        ],
       ),
     );
   }

@@ -650,13 +650,10 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               sectionKey: const Key('follow-up-reminder'),
               valueKey: const Key('follow-up-reminder-value'),
               pickKey: const Key('follow-up-reminder-pick'),
-              clearKey: const Key('follow-up-reminder-clear'),
               value: _reminderAt == null
                   ? null
                   : widget.dateTimeFormatter.formatFullDateTime(_reminderAt!),
               emptyLabel: 'یادآوری تعیین نشده است',
-              pickLabel: 'تنظیم یادآور',
-              changeLabel: 'تغییر زمان',
               onPick: _pickReminder,
               recurrenceControl: _reminderAt != null &&
                       _reminderKind != TimelineReminderKind.medicationConsumption

@@ -411,29 +411,16 @@ class _TimelineScreenState extends State<TimelineScreen> {
 
 }
 
-class _ExpandableTimelineEntryText extends StatefulWidget {
+class _ExpandableTimelineEntryText extends StatelessWidget {
   const _ExpandableTimelineEntryText({required this.text});
 
   final String text;
 
   @override
-  State<_ExpandableTimelineEntryText> createState() =>
-      _ExpandableTimelineEntryTextState();
-}
-
-class _ExpandableTimelineEntryTextState
-    extends State<_ExpandableTimelineEntryText> {
-  bool _expanded = false;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => Text(
+        text,
         key: const Key('full-timeline-entry-text'),
-        behavior: HitTestBehavior.opaque,
-        onTap: () => setState(() => _expanded = !_expanded),
-        child: Text(
-          widget.text,
-          maxLines: _expanded ? null : 2,
-          overflow: _expanded ? TextOverflow.visible : TextOverflow.ellipsis,
-        ),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
       );
 }

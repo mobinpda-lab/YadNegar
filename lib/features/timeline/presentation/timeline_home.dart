@@ -516,8 +516,10 @@ class _TimelineHomeState extends State<TimelineHome> {
                         : pickPersianFutureReminderDateTime(
                             this.context,
                             initial,
-                            onClear: () =>
-                                setDialogState(() => reminderAt = null),
+                            onClear: () => setDialogState(() {
+                              reminderAt = null;
+                              reminderRecurrence = TimelineReminderRecurrence.none;
+                            }),
                           );
                     final value = await selection;
                     if (value == null || !mounted || !dialogContext.mounted) {
@@ -554,14 +556,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                       setDialogState(() => reminderRecurrence = recurrence);
                     },
                   ),
-                  TextButton(
-                    key: const Key('quick-capture-reminder-at-clear'),
-                    onPressed: () => setDialogState(() {
-                      reminderAt = null;
-                      reminderRecurrence = TimelineReminderRecurrence.none;
-                    }),
-                    child: const Text('پاک کردن یادآور'),
-                  ),
+
                 ],
               ],
             ),
@@ -683,7 +678,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text('نوع مورد'),
+                  const Text('نوع موضوع'),
                   const SizedBox(height: 4),
                   DropdownButton<TimelineItemType>(
                     key: const Key('timeline-edit-type'),
@@ -766,8 +761,10 @@ class _TimelineHomeState extends State<TimelineHome> {
                           : pickPersianFutureReminderDateTime(
                               this.context,
                               initial,
-                              onClear: () =>
-                                  setDialogState(() => reminderAt = null),
+                              onClear: () => setDialogState(() {
+                                reminderAt = null;
+                                reminderRecurrence = TimelineReminderRecurrence.none;
+                              }),
                             );
                       final value = await selection;
                       if (value == null || !mounted || !dialogContext.mounted) {
@@ -807,14 +804,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                         setDialogState(() => reminderRecurrence = recurrence);
                       },
                     ),
-                    TextButton(
-                      key: const Key('timeline-edit-reminder-at-clear'),
-                      onPressed: () => setDialogState(() {
-                        reminderAt = null;
-                        reminderRecurrence = TimelineReminderRecurrence.none;
-                      }),
-                      child: const Text('پاک کردن یادآور'),
-                    ),
+
                   ],
                 ],
               ),

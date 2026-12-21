@@ -1231,27 +1231,58 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final nextActionAt = _subject.nextActionAt;
     final now = widget.clock();
     final rootType = _subject.rootSubjectType ?? TrackedSubjectType.followUp;
-    final medicationReminderEntries = _followUps
-        .where((item) => item.isMedicationConsumptionReminder)
+    final activeMedicationReminders = _followUps
+        .where(
+          (item) =>
+              item.isMedicationConsumptionReminder && item.actualTakenAt == null,
+        )
         .toList(growable: false);
-    final activeMedicationReminder = medicationReminderEntries.length == 1
-        ? medicationReminderEntries.single
+    final activeMedicationReminder = activeMedicationReminders.length == 1
+        ? activeMedicationReminders.single
         : null;
     final reminderAt = rootType == TrackedSubjectType.medicationReminder
-        ? medicationReminderEntries.isEmpty
+        ? activeMedicationReminders.isEmpty
             ? _subject.reminderAt
-            : activeMedicationReminder?.scheduledAt == null
-                ? null
-                : activeMedicationReminder?.reminderAt
+            : activeMedicationReminder?.reminderAt
         : _subject.reminderAt;
-    final medicationEntries = medicationReminderEntries
-        .where((item) => item.actualTakenAt != null)
+    final medicationEntries = _followUps
+        .where(
+          (item) =>
+              item.isMedicationConsumptionEvent ||
+              (item.isMedicationConsumptionReminder &&
+                  (item.actualTakenAt != null || item.occurredAt != null)),
+        )
         .toList()
-      ..sort((left, right) => right.actualTakenAt!.compareTo(left.actualTakenAt!));
-    final latestMedication = medicationEntries.isEmpty ? null : medicationEntries.first;
+      ..sort(
+        (left, right) =>
+            (right.actualTakenAt ?? right.occurredAt ?? right.createdAt)
+                .compareTo(
+          left.actualTakenAt ?? left.occurredAt ?? left.createdAt,
+        ),
+      );
+    final latestMedication =
+        medicationEntries.isEmpty ? null : medicationEntries.first;
+    final earliestMedication =
+        medicationEntries.isEmpty ? null : medicationEntries.last;
+    final latestMedicationAt = latestMedication == null
+        ? null
+        : latestMedication.actualTakenAt ??
+            latestMedication.occurredAt ??
+            latestMedication.createdAt;
+    final earliestMedicationAt = earliestMedication == null
+        ? null
+        : earliestMedication.actualTakenAt ??
+            earliestMedication.occurredAt ??
+            earliestMedication.createdAt;
     final nextMedicationDueAt = latestMedication?.medicationNextDueAt ??
         activeMedicationReminder?.scheduledAt ??
-        _subject.medicationNextDueAt;
+        _subject.medicationNextDueAt ??
+        (latestMedicationAt == null
+            ? null
+            : _subject.medicationDueAfter(
+                latestMedicationAt,
+                scheduleAnchorAt: earliestMedicationAt,
+              ));
     return Scaffold(
       appBar: AppBar(
         title: Text(_subject.text, key: const Key('tracked-subject-detail-title')),

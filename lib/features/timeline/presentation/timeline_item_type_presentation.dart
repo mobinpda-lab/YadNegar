@@ -102,6 +102,7 @@ class TrackedSubjectTypeOption extends StatelessWidget {
           backgroundColor: palette.background,
           child: Icon(
             trackedSubjectTypeIcon(type),
+            key: Key('tracked-subject-type-option-${type.name}-icon'),
             size: 16,
             color: palette.foreground,
           ),

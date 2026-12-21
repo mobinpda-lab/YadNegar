@@ -597,11 +597,8 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
               sectionKey: const Key('tracked-subject-edit-reminder'),
               valueKey: const Key('tracked-subject-edit-reminder-value'),
               pickKey: const Key('tracked-subject-edit-reminder-pick'),
-              clearKey: const Key('tracked-subject-edit-reminder-clear'),
               value: _reminderAt == null ? null : _formatter.formatFullDateTime(_reminderAt!),
               emptyLabel: 'یادآوری تعیین نشده است',
-              pickLabel: 'تنظیم یادآور',
-              changeLabel: 'تغییر زمان',
               onPick: _pickReminder,
               recurrenceControl: _reminderAt != null &&
                       _subjectType != TrackedSubjectType.medicationReminder
