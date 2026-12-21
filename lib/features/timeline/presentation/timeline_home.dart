@@ -12,7 +12,7 @@ import 'package:yadnegar/features/timeline/application/quick_capture.dart';
 import 'package:yadnegar/features/timeline/application/restore_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/search_timeline.dart';
 import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
-import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
+
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
@@ -264,17 +264,11 @@ class _TimelineHomeState extends State<TimelineHome> {
     return pickPersianTimelineDateRange(context, initialRange);
   }
 
-    DateTime _startOfDay(DateTime value) {
+  DateTime _startOfDay(DateTime value) {
     if (value.isUtc) {
       return DateTime.utc(value.year, value.month, value.day);
     }
     return DateTime(value.year, value.month, value.day);
-  }
-
-  String _formatDate(DateTime value) {
-    final month = value.month.toString().padLeft(2, '0');
-    final day = value.day.toString().padLeft(2, '0');
-    return '${value.year}/$month/$day';
   }
 
   String _formatDateTime(DateTime value) =>
@@ -498,8 +492,10 @@ class _TimelineHomeState extends State<TimelineHome> {
                       occurredAt == null
                           ? 'تاریخ و زمان (اختیاری)'
                           : _formatDateTime(occurredAt!),
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                  ),
                   ),
                 ],
                 const SizedBox(height: 12),
@@ -752,7 +748,6 @@ class _TimelineHomeState extends State<TimelineHome> {
                             : _formatDateTime(occurredAt!),
                       ),
                     ),
-                    ),
                   ],
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
@@ -787,6 +782,9 @@ class _TimelineHomeState extends State<TimelineHome> {
                       reminderAt == null
                           ? 'یادآور (اختیاری)'
                           : _formatDateTime(reminderAt!),
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   if (reminderAt != null) ...[

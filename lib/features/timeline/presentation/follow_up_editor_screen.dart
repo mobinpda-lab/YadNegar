@@ -591,7 +591,6 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                 dateTimeValue: _scheduledAt == null
                     ? 'زمان نوبت تعیین نشده است'
                     : widget.dateTimeFormatter.formatFullDateTime(_scheduledAt!),
-                onPickDateTime: _pickScheduledDateTime,
                 dateKey: const Key('follow-up-scheduled-date-field'),
                 timeKey: const Key('follow-up-scheduled-time-field'),
                 dateLabel: 'تاریخ نوبت',
@@ -648,6 +647,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               sectionKey: const Key('follow-up-reminder'),
               valueKey: const Key('follow-up-reminder-value'),
               pickKey: const Key('follow-up-reminder-pick'),
+              clearKey: const Key('follow-up-reminder-clear'),
               value: _reminderAt == null
                   ? null
                   : widget.dateTimeFormatter.formatFullDateTime(_reminderAt!),
