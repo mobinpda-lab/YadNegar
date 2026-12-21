@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:yadnegar/core/presentation/yadnegar_outlined_item_card.dart';
 import 'package:yadnegar/core/presentation/persian_time_picker.dart';
@@ -78,6 +80,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
+  Timer? _clockRefreshTimer;
 
   List<TimelineItem> _subjects = const <TimelineItem>[];
   Map<String, List<TimelineItem>> _followUps = const <String, List<TimelineItem>>{};
@@ -108,6 +111,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   @override
   void initState() {
     super.initState();
+    _clockRefreshTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (mounted) setState(() {});
+    });
     _reload();
   }
 
@@ -125,6 +131,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
   @override
   void dispose() {
+    _clockRefreshTimer?.cancel();
     _searchController.dispose();
     _scrollController.dispose();
     super.dispose();
