@@ -35,7 +35,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('quick-capture-reminder-at')));
     await tester.pumpAndSettle();
-    expect(find.text('2030/01/02 - 09:30'), findsOneWidget);
+    expect(find.text('چهارشنبه ۱۲ دی ۱۴۰۸ _ ۰۹:۳۰'), findsOneWidget);
 
     await tester.enterText(
       find.byKey(const Key('quick-capture-input')),
@@ -125,7 +125,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('timeline-item-reminder-edit-1')));
     await tester.pumpAndSettle();
-    expect(find.text('2030/01/03 - 08:00'), findsOneWidget);
+    expect(find.text('پنجشنبه ۱۳ دی ۱۴۰۸ _ ۰۸:۰۰'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('timeline-edit-reminder-at-clear')));
     await tester.pumpAndSettle();

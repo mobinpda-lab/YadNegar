@@ -150,21 +150,11 @@ class TimelineDateTimeFieldGroup extends StatelessWidget {
               minimumSize: const Size(0, 52),
             ),
             icon: const Icon(Icons.event_outlined),
-            label: Expanded(
-              child: Row(
-                children: [
-                  const Text('تاریخ و ساعت'),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      dateTimeValue ?? 'تعیین نشده',
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
+            label: Text(
+              dateTimeValue ?? 'تعیین نشده',
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ),

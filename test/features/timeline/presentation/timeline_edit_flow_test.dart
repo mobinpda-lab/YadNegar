@@ -126,7 +126,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('timeline-edit-occurred-at')));
     await tester.pumpAndSettle();
-    expect(find.text('2026/08/28 - 10:30'), findsOneWidget);
+    expect(find.text('جمعه ۶ شهریور ۱۴۰۵ _ ۱۰:۳۰'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('timeline-edit-save')));
     await tester.pumpAndSettle();

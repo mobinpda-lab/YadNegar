@@ -527,6 +527,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                     ? 'تعیین نشده'
                     : _formatter.formatFullDateTime(_occurredAt!),
                 onPickDateTime: _pickOccurredAtDateTime,
+                dateTimeKey: const Key('tracked-subject-edit-occurrence-date-time'),
                 dateKey: const Key('tracked-subject-edit-occurrence-date'),
                 timeKey: const Key('tracked-subject-edit-occurrence-time'),
                 dateLabel: 'تاریخ',
@@ -570,6 +571,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                   ? 'تعیین نشده'
                   : _formatter.formatFullDateTime(_nextActionAt!),
               onPickDateTime: _pickNextActionDateTime,
+              dateTimeKey: const Key('tracked-subject-edit-next-action-date-time'),
               dateKey: const Key('tracked-subject-edit-next-action-date'),
               timeKey: const Key('tracked-subject-edit-next-action-time'),
               dateLabel: 'تاریخ',

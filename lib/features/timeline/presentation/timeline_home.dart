@@ -274,6 +274,34 @@ class _TimelineHomeState extends State<TimelineHome> {
   String _formatDateTime(DateTime value) =>
       const PersianDateTimeFormatter().formatFullDateTime(value);
 
+  Future<DateTime?> _pickOccurredAtWithCalendar(
+    BuildContext context,
+    DateTime initialDateTime,
+    VoidCallback onClear,
+  ) {
+    final picker = widget.occurredAtPicker;
+    if (picker != null) return picker(context, initialDateTime);
+    return pickPersianTimelineDateTime(
+      context,
+      initialDateTime,
+      onClear: onClear,
+    );
+  }
+
+  Future<DateTime?> _pickReminderAtWithCalendar(
+    BuildContext context,
+    DateTime initialDateTime,
+    VoidCallback onClear,
+  ) {
+    final picker = widget.reminderAtPicker;
+    if (picker != null) return picker(context, initialDateTime);
+    return pickPersianFutureReminderDateTime(
+      context,
+      initialDateTime,
+      onClear: onClear,
+    );
+  }
+
   TrackedSubjectType _subjectTypeForTimelineType(TimelineItemType type) =>
       switch (type) {
         TimelineItemType.note => TrackedSubjectType.note,
@@ -471,17 +499,11 @@ class _TimelineHomeState extends State<TimelineHome> {
                   OutlinedButton.icon(
                     key: const Key('quick-capture-occurred-at'),
                     onPressed: () async {
-                      final value = widget.occurredAtPicker != null
-                          ? await widget.occurredAtPicker!(
-                              dialogContext,
-                              occurredAt ?? DateTime.now(),
-                            )
-                          : await pickPersianTimelineDateTime(
-                              dialogContext,
-                              occurredAt ?? DateTime.now(),
-                              onClear: () =>
-                                  setDialogState(() => occurredAt = null),
-                            );
+                      final value = await _pickOccurredAtWithCalendar(
+                        dialogContext,
+                        occurredAt ?? DateTime.now(),
+                        () => setDialogState(() => occurredAt = null),
+                      );
                       if (value == null || !dialogContext.mounted) {
                         return;
                       }
@@ -502,25 +524,15 @@ class _TimelineHomeState extends State<TimelineHome> {
                 OutlinedButton.icon(
                   key: const Key('quick-capture-reminder-at'),
                   onPressed: () async {
-                    final value = widget.reminderAtPicker != null
+                    final value = await _pickReminderAtWithCalendar(
 
-                        ? await widget.reminderAtPicker!(
+                      dialogContext,
 
-                            dialogContext,
+                      reminderAt ?? DateTime.now().add(const Duration(hours: 1)),
 
-                            reminderAt ?? DateTime.now().add(const Duration(hours: 1)),
+                      () => setDialogState(() => reminderAt = null),
 
-                          )
-
-                        : await pickPersianFutureReminderDateTime(
-
-                            dialogContext,
-
-                            reminderAt ?? DateTime.now().add(const Duration(hours: 1)),
-
-                            onClear: () => setDialogState(() => reminderAt = null),
-
-                          );
+                    );
                     if (value == null || !dialogContext.mounted) {
                       return;
                     }
@@ -725,17 +737,11 @@ class _TimelineHomeState extends State<TimelineHome> {
                     OutlinedButton.icon(
                       key: const Key('timeline-edit-occurred-at'),
                       onPressed: () async {
-                        final value = widget.occurredAtPicker != null
-                            ? await widget.occurredAtPicker!(
-                                dialogContext,
-                                occurredAt ?? item.createdAt,
-                              )
-                            : await pickPersianTimelineDateTime(
-                                dialogContext,
-                                occurredAt ?? item.createdAt,
-                                onClear: () =>
-                                    setDialogState(() => occurredAt = null),
-                              );
+                        final value = await _pickOccurredAtWithCalendar(
+                          dialogContext,
+                          occurredAt ?? item.createdAt,
+                          () => setDialogState(() => occurredAt = null),
+                        );
                         if (value == null || !dialogContext.mounted) {
                           return;
                         }
@@ -753,25 +759,15 @@ class _TimelineHomeState extends State<TimelineHome> {
                   OutlinedButton.icon(
                     key: const Key('timeline-edit-reminder-at'),
                     onPressed: () async {
-                      final value = widget.reminderAtPicker != null
+                      final value = await _pickReminderAtWithCalendar(
 
-                          ? await widget.reminderAtPicker!(
+                        dialogContext,
 
-                              dialogContext,
+                        reminderAt ?? DateTime.now().add(const Duration(hours: 1)),
 
-                              reminderAt ?? DateTime.now().add(const Duration(hours: 1)),
+                        () => setDialogState(() => reminderAt = null),
 
-                            )
-
-                          : await pickPersianFutureReminderDateTime(
-
-                              dialogContext,
-
-                              reminderAt ?? DateTime.now().add(const Duration(hours: 1)),
-
-                              onClear: () => setDialogState(() => reminderAt = null),
-
-                            );
+                      );
                       if (value == null || !dialogContext.mounted) {
                         return;
                       }

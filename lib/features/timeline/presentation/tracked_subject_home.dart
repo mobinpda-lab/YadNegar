@@ -1039,6 +1039,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                 child: Text(
                   widget.dateTimeFormatter.formatHomeHeader(widget.clock()),
                   key: const Key('tracked-subject-section-title'),
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 19,
                     fontWeight: FontWeight.w800,
