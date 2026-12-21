@@ -317,7 +317,11 @@ DateTime? trackedSubjectHomeDate(
   // This short-circuits every lower-priority date for the owning subject.
   DateTime? latestRecordedEventAt;
   for (final event in followUps) {
-    if (event.parentId != item.id) continue;
+    if (event.parentId != item.id ||
+        event.isMedicationConsumptionReminder ||
+        event.isGeneralReminder) {
+      continue;
+    }
     final eventAt = event.timelineAt;
     if (latestRecordedEventAt == null ||
         eventAt.isAfter(latestRecordedEventAt)) {
