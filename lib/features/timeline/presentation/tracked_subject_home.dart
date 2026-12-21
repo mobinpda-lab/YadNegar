@@ -1320,10 +1320,20 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                             'مصرف واقعی:',
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
-                        Text(
-                          widget.dateTimeFormatter.formatDateTime(latestAt!),
-                          key: Key('tracked-subject-latest-date-\${subject.id}'),
-                          style: Theme.of(context).textTheme.bodySmall,
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 4,
+                          runSpacing: 2,
+                          children: [
+                            Text(
+                              widget.dateTimeFormatter.formatDate(latestAt!),
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                            _FullTimeCapsule(
+                              time: widget.dateTimeFormatter.formatTime(latestAt),
+                              onTap: () => _addFollowUpFromHome(subject),
+                            ),
+                          ],
                         ),
                       ],
                     ),
