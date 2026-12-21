@@ -593,9 +593,8 @@ void main() {
     expect(find.text('پیش‌نویس اولیه برای بررسی ارسال شد'), findsOneWidget);
     expect(find.byKey(const Key('follow-up-subject-subject-detail-f2')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-elapsed-subject-detail-f2')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-date-subject-detail-f2')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-time-subject-detail-f2')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-time-capsule-subject-detail-f2')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-date-time-subject-detail-f2')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-date-time-subject-detail-f2')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-text-subject-detail-f2')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-medication-subject-detail-f2')), findsNothing);
 
