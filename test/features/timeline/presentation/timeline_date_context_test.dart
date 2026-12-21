@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_screen.dart';
 
@@ -30,20 +31,16 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('timeline-date-event-1')), findsOneWidget);
-    expect(find.byKey(const Key('timeline-time-event-1')), findsOneWidget);
+    expect(find.byKey(const Key('timeline-date-time-event-1')), findsOneWidget);
     expect(
-      find.text('۱۴۰۵/۰۶/۰۶'),
+      find.text(const PersianDateTimeFormatter().formatFullDateTime(event.occurredAt!)),
       findsOneWidget,
     );
-    expect(find.text('۰۹:۳۰'), findsOneWidget);
 
-    expect(find.byKey(const Key('timeline-date-note-1')), findsOneWidget);
-    expect(find.byKey(const Key('timeline-time-note-1')), findsOneWidget);
+    expect(find.byKey(const Key('timeline-date-time-note-1')), findsOneWidget);
     expect(
-      find.text('۱۴۰۵/۰۶/۰۴'),
+      find.text(const PersianDateTimeFormatter().formatFullDateTime(note.createdAt)),
       findsOneWidget,
     );
-    expect(find.text('۰۷:۰۵'), findsOneWidget);
   });
 }

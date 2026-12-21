@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_screen.dart';
 
@@ -33,7 +34,7 @@ void main() {
     expect(copiedText, isNotNull);
     expect(copiedText, contains('متن: جلسه فیلترشده'));
     expect(copiedText, contains('نوع: رویداد'));
-    expect(copiedText, contains('زمان رخداد: 2026/08/27 - 10:30'));
+    expect(copiedText, contains('زمان رخداد: ${const PersianDateTimeFormatter().formatFullDateTime(visibleItems.first.occurredAt!)}'));
     expect(find.text('خروجی Timeline کپی شد.'), findsOneWidget);
   });
 

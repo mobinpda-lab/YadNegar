@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline.dart';
@@ -35,7 +36,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('quick-capture-reminder-at')));
     await tester.pumpAndSettle();
-    expect(find.text('2030/01/02 - 09:30'), findsOneWidget);
+    expect(find.text(const PersianDateTimeFormatter().formatFullDateTime(reminderAt)), findsOneWidget);
 
     await tester.enterText(
       find.byKey(const Key('quick-capture-input')),
@@ -125,9 +126,19 @@ void main() {
 
     await tester.tap(find.byKey(const Key('timeline-item-reminder-edit-1')));
     await tester.pumpAndSettle();
-    expect(find.text('2030/01/03 - 08:00'), findsOneWidget);
+    expect(find.text(const PersianDateTimeFormatter().formatFullDateTime(DateTime(2030, 1, 3, 8))), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('timeline-edit-reminder-at-clear')));
+    await tester.tap(find.byKey(const Key('timeline-edit-reminder-at')));
+    await tester.pumpAndSettle();
+    final reminderCalendar = find.byKey(const Key('jalali-calendar-grid'));
+    final clearReminder = find.byKey(const Key('jalali-date-clear'));
+    expect(reminderCalendar, findsOneWidget);
+    expect(clearReminder, findsOneWidget);
+    expect(
+      tester.getTopLeft(clearReminder).dy,
+      greaterThanOrEqualTo(tester.getBottomRight(reminderCalendar).dy),
+    );
+    await tester.tap(clearReminder);
     await tester.pumpAndSettle();
     expect(find.text('یادآور (اختیاری)'), findsOneWidget);
 

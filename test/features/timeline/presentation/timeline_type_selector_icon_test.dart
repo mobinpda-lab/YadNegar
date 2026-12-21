@@ -55,6 +55,24 @@ void _expectOpenTypeOptions() {
   }
 }
 
+void _expectOpenQuickCaptureSubjectOptions() {
+  const options = <({TrackedSubjectType type, String label})>[
+    (type: TrackedSubjectType.note, label: 'یادداشت'),
+    (type: TrackedSubjectType.eventMeeting, label: 'رویداد/جلسه'),
+    (type: TrackedSubjectType.contact, label: 'تماس'),
+    (type: TrackedSubjectType.idea, label: 'ایده'),
+    (type: TrackedSubjectType.followUp, label: 'پیگیری'),
+  ];
+  for (final option in options) {
+    expect(trackedSubjectTypeLabel(option.type), option.label);
+    expect(
+      find.byKey(Key('tracked-subject-type-option-${option.type.name}-icon')),
+      findsWidgets,
+    );
+    expect(find.text(option.label), findsWidgets);
+  }
+}
+
 Widget _buildHome(_MemoryTimelineRepository repository) {
   return MaterialApp(
     home: Directionality(
@@ -145,7 +163,7 @@ void main() {
     await tester.tap(find.byKey(const Key('quick-capture-type')));
     await tester.pumpAndSettle();
 
-    _expectOpenTypeOptions();
+    _expectOpenQuickCaptureSubjectOptions();
   });
 
   testWidgets('Edit type selector reuses shared type options', (tester) async {

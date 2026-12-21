@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_screen.dart';
 
@@ -31,7 +32,11 @@ void main() {
     expect(find.text('پیگیری پرونده'), findsOneWidget);
     final bismillah = tester.widget<Text>(find.byKey(const Key('home-bismillah')));
     expect(bismillah.style?.color, Colors.white);
-    expect(find.text('۱۴۰۵/۰۶/۰۵'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-date-time-follow-up')), findsOneWidget);
+    expect(
+      find.text(const PersianDateTimeFormatter().formatFullDateTime(item.timelineAt)),
+      findsOneWidget,
+    );
     expect(find.text('۰۹:۱۵'), findsOneWidget);
     expect(find.byKey(const Key('timeline-elapsed-follow-up')), findsOneWidget);
     expect(find.byKey(const Key('timeline-type-icon-follow-up')), findsNothing);

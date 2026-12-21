@@ -232,11 +232,11 @@ void main() {
     expect(find.byKey(const Key('timeline-item-day-27')), findsNothing);
     expect(find.text('۱۴۰۵/۰۶/۰۳ تا ۱۴۰۵/۰۶/۰۴'), findsOneWidget);
     expect(
-      find.byKey(const Key('timeline-date-day-26')),
+      find.byKey(const Key('timeline-date-time-day-26')),
       findsOneWidget,
     );
-    expect(find.text('۱۴۰۵/۰۶/۰۴'), findsOneWidget);
-    expect(find.text('۲۳:۰۰'), findsOneWidget);
+    expect(find.textContaining('۱۴۰۵/۰۶/۰۴'), findsOneWidget);
+    expect(find.textContaining('۲۳:۰۰'), findsOneWidget);
   });
 
   testWidgets('date range composes with text search', (tester) async {

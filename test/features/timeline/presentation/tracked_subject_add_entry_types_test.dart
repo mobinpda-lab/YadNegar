@@ -165,9 +165,9 @@ void main() {
       await tester.tap(find.byKey(const Key('follow-up-legacy-empty-date')));
       await tester.pumpAndSettle();
 
-      expect(find.text('بدون تاریخ'), findsOneWidget);
-      expect(find.text('بدون ساعت'), findsOneWidget);
-      expect(find.byKey(const Key('follow-up-reminder-clear')), findsOneWidget);
+      expect(find.text('بدون تاریخ و ساعت'), findsOneWidget);
+      expect(find.text('بدون ساعت'), findsNothing);
+      expect(find.byKey(const Key('follow-up-reminder-pick')), findsOneWidget);
 
       final confirm = find.byKey(const Key('follow-up-editor-confirm'));
       await tester.ensureVisible(confirm);

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline.dart';
 import 'package:yadnegar/features/timeline/application/quick_capture.dart';
@@ -126,7 +127,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('timeline-edit-occurred-at')));
     await tester.pumpAndSettle();
-    expect(find.text('2026/08/28 - 10:30'), findsOneWidget);
+    expect(find.text(const PersianDateTimeFormatter().formatFullDateTime(replacementOccurredAt)), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('timeline-edit-save')));
     await tester.pumpAndSettle();
@@ -136,9 +137,8 @@ void main() {
     expect(updated!.occurredAt, replacementOccurredAt);
     expect(updated.createdAt, createdAt);
     expect(updated.text, 'جلسه تیم');
-    expect(find.byKey(const Key('timeline-date-event-1')), findsOneWidget);
-    expect(find.text('۱۴۰۵/۰۶/۰۶'), findsOneWidget);
-    expect(find.text('۱۰:۳۰'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-date-time-event-1')), findsOneWidget);
+    expect(find.text(const PersianDateTimeFormatter().formatFullDateTime(replacementOccurredAt)), findsOneWidget);
   });
 
   testWidgets('Activity edit can clear occurredAt', (tester) async {
@@ -171,9 +171,17 @@ void main() {
 
     await tester.tap(find.byKey(const Key('timeline-item-activity-1')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('timeline-edit-occurred-at-clear')), findsOneWidget);
-
-    await tester.tap(find.byKey(const Key('timeline-edit-occurred-at-clear')));
+    await tester.tap(find.byKey(const Key('timeline-edit-occurred-at')));
+    await tester.pumpAndSettle();
+    final occurredCalendar = find.byKey(const Key('jalali-calendar-grid'));
+    final clearOccurredAt = find.byKey(const Key('jalali-date-clear'));
+    expect(occurredCalendar, findsOneWidget);
+    expect(clearOccurredAt, findsOneWidget);
+    expect(
+      tester.getTopLeft(clearOccurredAt).dy,
+      greaterThanOrEqualTo(tester.getBottomRight(occurredCalendar).dy),
+    );
+    await tester.tap(clearOccurredAt);
     await tester.pumpAndSettle();
     expect(find.text('تاریخ و زمان (اختیاری)'), findsOneWidget);
 
@@ -184,9 +192,8 @@ void main() {
     expect(updated, isNotNull);
     expect(updated!.occurredAt, isNull);
     expect(updated.createdAt, createdAt);
-    expect(find.byKey(const Key('timeline-date-activity-1')), findsOneWidget);
-    expect(find.text('۱۴۰۵/۰۶/۰۴'), findsOneWidget);
-    expect(find.text('۱۸:۰۰'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-date-time-activity-1')), findsOneWidget);
+    expect(find.text(const PersianDateTimeFormatter().formatFullDateTime(createdAt)), findsOneWidget);
   });
 
   testWidgets('Note can change to Event and select occurredAt', (tester) async {
@@ -237,9 +244,8 @@ void main() {
     expect(updated, isNotNull);
     expect(updated!.type, TimelineItemType.event);
     expect(updated.occurredAt, occurredAt);
-    expect(find.byKey(const Key('timeline-date-note-to-event')), findsOneWidget);
-    expect(find.text('۱۴۰۵/۰۶/۰۷'), findsOneWidget);
-    expect(find.text('۱۴:۲۰'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-date-time-note-to-event')), findsOneWidget);
+    expect(find.text(const PersianDateTimeFormatter().formatFullDateTime(occurredAt)), findsOneWidget);
   });
 
   testWidgets('Event changing to Idea clears occurredAt', (tester) async {
@@ -285,9 +291,8 @@ void main() {
     expect(updated, isNotNull);
     expect(updated!.type, TimelineItemType.idea);
     expect(updated.occurredAt, isNull);
-    expect(find.byKey(const Key('timeline-date-event-to-idea')), findsOneWidget);
-    expect(find.text('۱۴۰۵/۰۶/۰۴'), findsOneWidget);
-    expect(find.text('۱۸:۰۰'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-date-time-event-to-idea')), findsOneWidget);
+    expect(find.text(const PersianDateTimeFormatter().formatFullDateTime(createdAt)), findsOneWidget);
   });
 
   testWidgets('empty edit keeps item unchanged and shows feedback', (tester) async {

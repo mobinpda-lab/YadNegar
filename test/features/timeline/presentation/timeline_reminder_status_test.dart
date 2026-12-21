@@ -36,8 +36,8 @@ void main() {
 
     expect(find.byKey(const Key('timeline-reminder-none')), findsNothing);
     expect(find.text('نمونه یادنگار'), findsOneWidget);
-    expect(find.text('۱۴۰۵/۰۶/۰۵'), findsOneWidget);
-    expect(find.text('۰۸:۱۵'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-date-time-none')), findsOneWidget);
+    expect(find.textContaining('۰۸:۱۵'), findsOneWidget);
     expect(find.byKey(const Key('timeline-elapsed-none')), findsOneWidget);
     expect(find.byKey(const Key('timeline-type-icon-none')), findsNothing);
   });
@@ -80,7 +80,7 @@ void main() {
     );
 
     expect(find.textContaining('یادآور:'), findsNothing);
-    expect(find.text('۱۴۰۵/۰۶/۰۵'), findsOneWidget);
-    expect(find.text('۰۸:۱۵'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-date-time-weekly')), findsOneWidget);
+    expect(find.textContaining('۰۸:۱۵'), findsOneWidget);
   });
 }

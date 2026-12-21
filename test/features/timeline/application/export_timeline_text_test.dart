@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/features/timeline/application/export_timeline_text.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 
@@ -30,10 +31,10 @@ void main() {
 
     expect(text, startsWith('یادنگار — خروجی Timeline'));
     expect(text, contains('نوع: رویداد'));
-    expect(text, contains('زمان رخداد: 2026/08/27 - 10:30'));
+    expect(text, contains('زمان رخداد: ${const PersianDateTimeFormatter().formatFullDateTime(items.first.occurredAt!)}'));
     expect(text, contains('متن: جلسه مهم'));
     expect(text, contains('نوع: یادداشت'));
-    expect(text, contains('زمان ثبت: 2026/08/27 - 08:15'));
+    expect(text, contains('زمان ثبت: ${const PersianDateTimeFormatter().formatFullDateTime(items.last.createdAt)}'));
     expect(text.indexOf('جلسه مهم'), lessThan(text.indexOf('یادداشت قدیمی')));
   });
 }

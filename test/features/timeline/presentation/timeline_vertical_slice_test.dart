@@ -184,7 +184,7 @@ void main() {
         Key('timeline-date-${followUp.id}'),
         Key('timeline-time-${followUp.id}'),
       ],
-      reason: 'D-038 requires entry text, parent subject, elapsed time, date, then time capsule.',
+      reason: 'D-038 requires entry text, parent subject, elapsed time, then one full date-time line.',
     );
     expect(find.ancestor(of: timelineRow, matching: find.byType(Card)), findsOneWidget);
     expect(timelineRow, findsOneWidget);
@@ -194,7 +194,7 @@ void main() {
       'سرویس خودرو',
     );
     expect(find.byKey(Key('timeline-elapsed-${followUp.id}')), findsOneWidget);
-    expect(find.byKey(Key('timeline-date-${followUp.id}')), findsOneWidget);
+    expect(find.byKey(Key('timeline-date-time-${followUp.id}')), findsOneWidget);
     expect(find.byKey(Key('timeline-type-icon-${followUp.id}')), findsNothing);
     expect(find.textContaining('یادآور:'), findsNothing);
     await tester.tap(find.byKey(Key('timeline-item-${followUp.id}')));
