@@ -235,8 +235,10 @@ void main() {
     expect(find.text('تقویم'), findsNothing);
 
     expect(find.text('هماهنگی انجام شد'), findsOneWidget);
-    expect(find.text('۱۴۰۵/۰۶/۰۶'), findsOneWidget);
-    expect(find.text('۱۲:۲۰'), findsOneWidget);
+    expect(
+      find.text('جمعه ۶ شهریور ۱۴۰۵ _ ۱۲:۲۰'),
+      findsOneWidget,
+    );
     expect(find.textContaining('آخرین ثبت:'), findsNothing);
     expect(find.textContaining('یادآور:'), findsNothing);
     expect(find.textContaining('اقدام بعدی:'), findsNothing);

@@ -21,6 +21,17 @@ void main() {
     );
   });
 
+  test('formats weekday, named Jalali date and time on one line', () {
+    expect(
+      formatter.formatFullDateTime(DateTime(2026, 12, 21, 15, 23)),
+      'دوشنبه ۳۰ آذر ۱۴۰۵ _ ۱۵:۲۳',
+    );
+    expect(
+      formatter.formatFullDateTime(DateTime(2026, 8, 28, 9, 7)),
+      'جمعه ۶ شهریور ۱۴۰۵ _ ۰۹:۰۷',
+    );
+  });
+
   test('converts Jalali input back to the intended Gregorian local date', () {
     final gregorian = formatter.toGregorian(const JalaliDate(1405, 6, 6));
     expect(gregorian, DateTime(2026, 8, 28));

@@ -77,6 +77,7 @@ void main() {
     await tester.tap(find.byKey(const Key('quick-capture-action')));
     await tester.pumpAndSettle();
 
+    expect(find.text('نوع موضوع'), findsOneWidget);
     expect(find.text('یادداشت'), findsOneWidget);
     expect(find.byKey(const Key('quick-capture-occurred-at')), findsNothing);
 
@@ -152,7 +153,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('quick-capture-action')));
     await tester.pumpAndSettle();
-    await _selectType(tester, 'رویداد');
+    await _selectType(tester, 'رویداد/جلسه');
 
     expect(find.byKey(const Key('quick-capture-occurred-at')), findsOneWidget);
     expect(find.text('تاریخ و زمان (اختیاری)'), findsOneWidget);
@@ -160,10 +161,10 @@ void main() {
     await tester.tap(find.byKey(const Key('quick-capture-occurred-at')));
     await tester.pumpAndSettle();
 
-    expect(find.text('2026/08/28 - 09:30'), findsOneWidget);
+    expect(find.text('جمعه ۶ شهریور ۱۴۰۵ _ ۰۹:۳۰'), findsOneWidget);
     expect(
       find.byKey(const Key('quick-capture-occurred-at-clear')),
-      findsOneWidget,
+      findsNothing,
     );
 
     await tester.enterText(
@@ -183,7 +184,6 @@ void main() {
 
   testWidgets('Activity can clear occurredAt before saving', (tester) async {
     final createdAt = DateTime.utc(2026, 8, 26, 18, 45);
-    final occurredAt = DateTime.utc(2026, 8, 27, 7, 15);
     final repository = _MemoryTimelineRepository();
 
     await tester.pumpWidget(
@@ -191,24 +191,19 @@ void main() {
         repository: repository,
         createdAt: createdAt,
         id: 'activity-1',
-        occurredAtPicker: (context, initialDateTime) async => occurredAt,
       ),
     );
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('quick-capture-action')));
     await tester.pumpAndSettle();
-    await _selectType(tester, 'فعالیت');
+    await _selectType(tester, 'پیگیری');
 
     expect(find.byKey(const Key('quick-capture-occurred-at')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('quick-capture-occurred-at')));
     await tester.pumpAndSettle();
-    expect(find.text('2026/08/27 - 07:15'), findsOneWidget);
-
-    await tester.tap(
-      find.byKey(const Key('quick-capture-occurred-at-clear')),
-    );
+    await tester.tap(find.byKey(const Key('jalali-date-clear')));
     await tester.pumpAndSettle();
     expect(find.text('تاریخ و زمان (اختیاری)'), findsOneWidget);
 
@@ -243,7 +238,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('quick-capture-action')));
     await tester.pumpAndSettle();
-    await _selectType(tester, 'رویداد');
+    await _selectType(tester, 'رویداد/جلسه');
     await tester.tap(find.byKey(const Key('quick-capture-occurred-at')));
     await tester.pumpAndSettle();
 

@@ -1042,7 +1042,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   style: const TextStyle(
                     fontSize: 19,
                     fontWeight: FontWeight.w800,
-                    color: const Color(0xFF007A55),
+                    color: Color(0xFF007A55),
                   ),
                 ),
               ),
@@ -1279,7 +1279,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                   child: Text(
-                    isMedicationSubject ? 'مصرف کردم' : 'ثبت پیگیری',
+                    isMedicationSubject ? 'مصرف کردم' : 'پیگیری',
                     maxLines: 1,
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
@@ -1290,42 +1290,43 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _ExpandableLatestFollowUpText(text: latest.text),
+                  Text(
+                    isMedicationSubject ? 'مصرف کردم' : 'پیگیری',
+                    key: Key('tracked-subject-latest-label-${subject.id}'),
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                  if (latest.text.trim().isNotEmpty &&
+                      latest.text.trim() !=
+                          (isMedicationSubject ? 'مصرف کردم' : 'پیگیری')) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      latest.text.trim(),
+                      key: const Key('full-home-latest-follow-up-text'),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
                   const SizedBox(height: 4),
                   if (isMedicationSubject)
                     Text(
                       latest.scheduledAt == null
                           ? 'زمان برنامه‌ریزی‌شده: ثبت نشده'
-                          : 'زمان برنامه‌ریزی‌شده: ${widget.dateTimeFormatter.formatDateTime(latest.scheduledAt!)}',
+                          : 'زمان برنامه‌ریزی‌شده: ${widget.dateTimeFormatter.formatFullDateTime(latest.scheduledAt!)}',
                       key: Key('tracked-subject-medication-planned-${subject.id}'),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 4,
-                    runSpacing: 2,
-                    children: [
-                      if (isMedicationSubject)
-                        Text(
-                          'مصرف واقعی:',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 4,
-                        runSpacing: 2,
-                        children: [
-                          Text(
-                            widget.dateTimeFormatter.formatDate(latestAt!),
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                          _FullTimeCapsule(
-                            time: widget.dateTimeFormatter.formatTime(latestAt),
-                            onTap: () => _addFollowUpFromHome(subject),
-                          ),
-                        ],
-                      ),
-                    ],
+                  Text(
+                    isMedicationSubject
+                        ? 'مصرف واقعی: ${widget.dateTimeFormatter.formatFullDateTime(latestAt!)}'
+                        : widget.dateTimeFormatter.formatFullDateTime(latestAt!),
+                    key: Key('tracked-subject-latest-date-time-${subject.id}'),
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
                   if (isMedicationSubject)
                     MedicationConsumptionTimingBadge(
@@ -1408,32 +1409,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   }
 }
 
-class _FullTimeCapsule extends StatelessWidget {
-  const _FullTimeCapsule({required this.time, required this.onTap});
-
-  final String time;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Material(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        shape: const StadiumBorder(),
-        child: InkWell(
-          onTap: onTap,
-          customBorder: const StadiumBorder(),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
-            child: Text(
-              time,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-            ),
-          ),
-        ),
-      );
-}
-
 class _ElapsedSinceLatestLabel extends StatelessWidget {
   const _ElapsedSinceLatestLabel({
     super.key,
@@ -1454,39 +1429,6 @@ class _ElapsedSinceLatestLabel extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
       );
-}
-
-class _ExpandableLatestFollowUpText extends StatefulWidget {
-  const _ExpandableLatestFollowUpText({required this.text});
-
-  final String text;
-
-  @override
-  State<_ExpandableLatestFollowUpText> createState() =>
-      _ExpandableLatestFollowUpTextState();
-}
-
-class _ExpandableLatestFollowUpTextState
-    extends State<_ExpandableLatestFollowUpText> {
-  bool _expanded = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodySmall;
-    return GestureDetector(
-      key: const Key('full-home-latest-follow-up-text'),
-      behavior: HitTestBehavior.opaque,
-      // Keep ordinary taps available to the enclosing subject card's detail
-      // navigation. Expansion is a secondary, deliberate long-press action.
-      onLongPress: () => setState(() => _expanded = !_expanded),
-      child: Text(
-        widget.text,
-        style: style,
-        maxLines: _expanded ? null : 2,
-        overflow: _expanded ? TextOverflow.visible : TextOverflow.ellipsis,
-      ),
-    );
-  }
 }
 
 class _TodayBucketData {

@@ -717,7 +717,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       Expanded(
                         child: Text(selectedScheduledAt == null
                             ? 'ثبت نشده'
-                            : widget.dateTimeFormatter.formatDateTime(selectedScheduledAt!)),
+                            : widget.dateTimeFormatter.formatFullDateTime(selectedScheduledAt!)),
                       ),
                       TextButton(
                         key: const Key('medication-consumption-edit-scheduled-pick'),
@@ -744,7 +744,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      Expanded(child: Text(widget.dateTimeFormatter.formatDateTime(selectedActualAt))),
+                      Expanded(child: Text(widget.dateTimeFormatter.formatFullDateTime(selectedActualAt))),
                       TextButton(
                         key: const Key('medication-consumption-edit-actual-pick'),
                         onPressed: () async {
@@ -873,7 +873,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final actualAt = event.actualTakenAt ?? event.occurredAt;
     final dateLabel = actualAt == null
         ? 'زمان نامشخص'
-        : widget.dateTimeFormatter.formatDateTime(actualAt);
+        : widget.dateTimeFormatter.formatFullDateTime(actualAt);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -1343,7 +1343,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                             rootType == TrackedSubjectType.eventMeeting) &&
                         _subject.occurredAt != null)
                       Text(
-                        'زمان تماس / رویداد: ${widget.dateTimeFormatter.formatDateTime(_subject.occurredAt!)}',
+                        'زمان تماس / رویداد: ${widget.dateTimeFormatter.formatFullDateTime(_subject.occurredAt!)}',
                         key: const Key('tracked-subject-root-occurred-at'),
                       ),
                     if (rootType == TrackedSubjectType.medicationReminder) ...[
@@ -1389,7 +1389,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                           ),
                                           const SizedBox(height: 3),
                                           Text(
-                                            widget.dateTimeFormatter.formatDateTime(nextMedicationDueAt),
+                                            widget.dateTimeFormatter.formatFullDateTime(nextMedicationDueAt),
                                             key: const Key('tracked-subject-medication-next-due'),
                                             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                                   fontWeight: FontWeight.w600,
@@ -1477,7 +1477,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              widget.dateTimeFormatter.formatDateTime(nextActionAt),
+                              widget.dateTimeFormatter.formatFullDateTime(nextActionAt),
                               key: const Key('tracked-subject-next-action-value'),
                             ),
                           ),
@@ -1500,7 +1500,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       Text('یادآور', style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 6),
                       Text(
-                        '${widget.dateTimeFormatter.formatDateTime(reminderAt)} • ${_recurrenceLabel(_subject.reminderRecurrence)}',
+                        '${widget.dateTimeFormatter.formatFullDateTime(reminderAt)} • ${_recurrenceLabel(_subject.reminderRecurrence)}',
                         key: const Key('tracked-subject-reminder-value'),
                       ),
                     ],
@@ -1593,9 +1593,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                     style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 6),
-                  Text(event.scheduledAt == null ? 'برنامه: ثبت نشده' : 'برنامه: ${widget.dateTimeFormatter.formatDateTime(event.scheduledAt!)}', style: theme.textTheme.bodySmall),
+                  Text(event.scheduledAt == null ? 'برنامه: ثبت نشده' : 'برنامه: ${widget.dateTimeFormatter.formatFullDateTime(event.scheduledAt!)}', style: theme.textTheme.bodySmall),
                   Text(
-                    'مصرف واقعی: ${widget.dateTimeFormatter.formatDateTime(actualAt)}'
+                    'مصرف واقعی: ${widget.dateTimeFormatter.formatFullDateTime(actualAt)}'
                     '${event.medicationAmount == null ? '' : ' • مقدار: ${event.medicationAmount} ${event.medicationUnit ?? ''}'}',
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
@@ -1757,13 +1757,13 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                           ),
                         if (reminderAt != null)
                           Text(
-                            'یادآور: ${widget.dateTimeFormatter.formatDateTime(reminderAt)} • ${_recurrenceLabel(followUp.reminderRecurrence)}',
+                            'یادآور: ${widget.dateTimeFormatter.formatFullDateTime(reminderAt)} • ${_recurrenceLabel(followUp.reminderRecurrence)}',
                             key: Key('follow-up-reminder-${followUp.id}'),
                           ),
                         if (_isMissedMedicationDose(followUp)) ...[
                           const SizedBox(height: 6),
                           Text(
-                            'مصرف ثبت‌نشده • برنامه: ${widget.dateTimeFormatter.formatDateTime(followUp.scheduledAt!)}',
+                            'مصرف ثبت‌نشده • برنامه: ${widget.dateTimeFormatter.formatFullDateTime(followUp.scheduledAt!)}',
                             key: Key('tracked-subject-medication-missed-dose-${followUp.id}'),
                             style: Theme.of(context).textTheme.labelMedium?.copyWith(
                                   color: Colors.red.shade700,

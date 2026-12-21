@@ -39,7 +39,7 @@ class PersianDateTimeFormatter {
     return '${formatDate(value)} - ${formatTime(value)}';
   }
 
-  String formatHomeHeader(DateTime value) {
+  String formatFullDateTime(DateTime value) {
     const weekdays = <String>[
       'دوشنبه',
       'سه‌شنبه',
@@ -70,6 +70,8 @@ class PersianDateTimeFormatter {
     );
     return '$weekday $date _ ${formatTime(value)}';
   }
+
+  String formatHomeHeader(DateTime value) => formatFullDateTime(value);
 
   String formatDateRange(DateTime start, DateTime end) {
     return '${formatDate(start)} تا ${formatDate(end)}';

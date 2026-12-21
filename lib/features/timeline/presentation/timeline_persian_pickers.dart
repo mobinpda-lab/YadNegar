@@ -15,11 +15,13 @@ Future<DateTimeRange?> pickPersianTimelineDateRange(
 
 Future<DateTime?> pickPersianTimelineDateTime(
   BuildContext context,
-  DateTime initialDateTime,
-) async {
+  DateTime initialDateTime, {
+  VoidCallback? onClear,
+}) async {
   final date = await showYadNegarPersianDatePicker(
     context: context,
     initialDate: initialDateTime,
+    onClear: onClear,
   );
   if (date == null || !context.mounted) {
     return null;
@@ -47,9 +49,10 @@ Future<DateTime?> pickPersianTimelineDateTime(
 
 Future<DateTime?> pickPersianFutureReminderDateTime(
   BuildContext context,
-  DateTime initialDateTime,
-) async {
+  DateTime initialDateTime, {
+  VoidCallback? onClear,
+}) async {
   final now = DateTime.now();
   final safeInitial = initialDateTime.isBefore(now) ? now : initialDateTime;
-  return pickPersianTimelineDateTime(context, safeInitial);
+  return pickPersianTimelineDateTime(context, safeInitial, onClear: onClear);
 }
