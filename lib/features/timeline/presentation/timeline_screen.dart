@@ -385,11 +385,8 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     key: Key('timeline-date-${item.id}'),
                     child: KeyedSubtree(
                       key: Key('timeline-time-${item.id}'),
-                      child: InkWell(
+                      child: KeyedSubtree(
                         key: Key('timeline-date-time-${item.id}'),
-                        onTap: widget.onItemTap == null
-                            ? null
-                            : () => widget.onItemTap!(item),
                         child: Text(
                           widget.dateTimeFormatter.formatFullDateTime(occurredAt),
                           maxLines: 1,

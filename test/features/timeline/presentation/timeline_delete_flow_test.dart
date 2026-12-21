@@ -43,7 +43,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('timeline-item-delete-me')));
+    await tester.tap(find.byKey(const Key('timeline-date-time-delete-me')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('timeline-edit-delete')));
     await tester.pumpAndSettle();
@@ -89,7 +89,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('timeline-item-parent')));
+    await tester.tap(find.byKey(const Key('timeline-date-time-parent')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('timeline-edit-delete')));
     await tester.pumpAndSettle();
@@ -130,7 +130,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('timeline-item-keep-me')));
+    await tester.tap(find.byKey(const Key('timeline-date-time-keep-me')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('timeline-edit-delete')));
     await tester.pumpAndSettle();
@@ -199,7 +199,7 @@ void main() {
     expect(find.byKey(const Key('timeline-item-filtered-delete')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-outside-range')), findsNothing);
 
-    await tester.tap(find.byKey(const Key('timeline-item-filtered-delete')));
+    await tester.tap(find.byKey(const Key('timeline-date-time-filtered-delete')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('timeline-edit-delete')));
     await tester.pumpAndSettle();

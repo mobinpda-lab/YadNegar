@@ -282,7 +282,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('timeline-item-reminder-delete-1')));
+    await tester.tap(find.byKey(const Key('timeline-date-time-reminder-delete-1')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('timeline-edit-delete')));
     await tester.pumpAndSettle();

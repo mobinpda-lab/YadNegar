@@ -41,7 +41,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('timeline-item-shared-id')));
+    await tester.tap(find.byKey(const Key('timeline-date-time-shared-id')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('timeline-edit-delete')));
     await tester.pumpAndSettle();

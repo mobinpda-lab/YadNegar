@@ -168,10 +168,10 @@ void main() {
       ),
     );
     debugPrint('[GLOBAL-TIMELINE-DIAG] stage 3: TimelineHome mounted');
-    await _pumpUntilVisible(tester, find.byKey(Key('timeline-item-${followUp.id}')));
+    await _pumpUntilVisible(tester, find.byKey(Key('timeline-date-time-${followUp.id}')));
     debugPrint('[GLOBAL-TIMELINE-DIAG] stage 4: global follow-up row visible');
 
-    final timelineRow = find.byKey(Key('timeline-item-${followUp.id}'));
+    final timelineRow = find.byKey(Key('timeline-date-time-${followUp.id}'));
 
     final rowTile = tester.widget<ListTile>(timelineRow);
     final rowSubtitle = rowTile.subtitle! as Padding;
@@ -197,7 +197,7 @@ void main() {
     expect(find.byKey(Key('timeline-time-${followUp.id}')), findsOneWidget);
     expect(find.byKey(Key('timeline-type-icon-${followUp.id}')), findsNothing);
     expect(find.textContaining('یادآور:'), findsNothing);
-    await tester.tap(find.byKey(Key('timeline-item-${followUp.id}')));
+    await tester.tap(find.byKey(Key('timeline-date-time-${followUp.id}')));
     debugPrint('[GLOBAL-TIMELINE-DIAG] stage 5: follow-up tapped');
     await _pumpUntilVisible(
       tester,

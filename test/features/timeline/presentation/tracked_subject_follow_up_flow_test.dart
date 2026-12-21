@@ -120,7 +120,11 @@ void main() {
     expect(rootCard, findsOneWidget);
     expect(find.text('۱ پیگیری'), findsNothing);
     expect(find.byKey(const Key('tracked-subject-relative-car')), findsOneWidget);
-    expect(find.textContaining('جمعه ۶ شهریور ۱۴۰۵ _ ۰۹:۱۵'), findsWidgets);
+    final latestDateTime = tester.widget<Text>(
+      find.byKey(const Key('tracked-subject-latest-date-time-car')),
+    );
+    expect(latestDateTime.data, 'جمعه ۶ شهریور ۱۴۰۵ _ ۰۹:۱۵');
+    expect(latestDateTime.maxLines, 1);
 
     await tester.tap(rootCard);
     await tester.pumpAndSettle();
