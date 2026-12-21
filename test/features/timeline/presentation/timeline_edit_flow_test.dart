@@ -237,7 +237,10 @@ void main() {
     expect(updated!.type, TimelineItemType.event);
     expect(updated.occurredAt, occurredAt);
     final eventDateTime = tester.widget<Text>(
-      find.byKey(const Key('timeline-date-time-note-to-event')),
+      find.descendant(
+        of: find.byKey(const Key('timeline-date-time-note-to-event')),
+        matching: find.byType(Text),
+      ),
     );
     expect(eventDateTime.data, 'شنبه ۷ شهریور ۱۴۰۵ _ ۱۴:۲۰');
     expect(eventDateTime.maxLines, 1);
@@ -289,7 +292,10 @@ void main() {
     expect(updated!.type, TimelineItemType.idea);
     expect(updated.occurredAt, isNull);
     final ideaDateTime = tester.widget<Text>(
-      find.byKey(const Key('timeline-date-time-event-to-idea')),
+      find.descendant(
+        of: find.byKey(const Key('timeline-date-time-event-to-idea')),
+        matching: find.byType(Text),
+      ),
     );
     expect(ideaDateTime.data, 'چهارشنبه ۴ شهریور ۱۴۰۵ _ ۱۸:۰۰');
     expect(ideaDateTime.maxLines, 1);
