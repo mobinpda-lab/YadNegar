@@ -917,3 +917,16 @@ Latest PR #302 head after integrating the build fixes:
 - موارد پذیرش باز: #1401 (پذیرش محصول/گوشی واقعی)، #1506 (تکمیل و پذیرش همه سناریوهای ویرایش مستقل رویداد مصرف دارو)، #1448 (خروج از بتای شخصی و دوره استفاده) و #560 (پذیرش دستگاه فیزیکی). PR #339 همچنان HOLD / traceability-only است.
 - وضعیت نهایی این checkpoint: کد محصول قبلی و اصلاح‌شده = IMPLEMENTED؛ exact-SHA automated CI/UI/Android = VERIFIED؛ دو APK Release-mode candidate = BUILT + checksum-verified + emulator-smoke-verified؛ production signing/public release = BLOCKED / NOT RELEASED؛ owner physical-device acceptance = OPEN.
 - جزئیات: [CHECKPOINT_171_2026-12-21.md](checkpoints/CHECKPOINT_171_2026-12-21.md).
+
+
+## 35. Medication first-dose anchor correction — Checkpoint 172 — 2026-12-21
+- علت ریشه‌ای: مسیر ایجاد اولین رویداد مصرف، زمان برنامه‌ریزی‌شده هنگام تعریف دارو (`subject.scheduledAt`) را روی رویداد دوز اول کپی می‌کرد؛ بنابراین ثبت اولین «مصرف کردم» پس از زمان برنامه‌ریزی‌شده می‌توانست اشتباهاً «زودتر از موعد» تشخیص داده شود.
+- اصلاح در PR #1601: زمان برنامه‌ریزی‌شده اولیه دیگر روی رویداد اول قرار نمی‌گیرد (`scheduledAt = null`). زمان واقعی اولین مصرف (`actualTakenAt`) مبنای شروع محاسبات و برنامه نوبت‌های بعدی می‌شود.
+- آزمون رگرسیون دامنه: تعریف دارو در 10:00 و اولین مصرف واقعی در 10:05؛ رویداد اول فاقد scheduledAt، زمان واقعی 10:05 و نوبت بعدی با فاصله 8 ساعت برابر 18:05 را اثبات می‌کند.
+- آزمون رابط کاربری قدیمی که رفتار متناقض را مطالبه می‌کرد اصلاح شد، نه حذف؛ انتظار جدید حفظ‌نشدن زمان برنامه‌ریزی‌شده برای رویداد اول را بررسی می‌کند و assertions مربوط به زمان واقعی، نوبت بعدی، یادآور و ذخیره‌سازی باقی مانده‌اند.
+- PR #1601 با head نهایی `0ef860a0853810ac07b37b340eb20905361cba80` پس از موفقیت CI #50749219982 (482 آزمون Full)، UI Evidence #50749219914 و Android Build #50749219903 ادغام شد.
+- Merge SHA و main در زمان checkpoint: `61b85a8de7dd89330527538dfe3a45595e3a1043`.
+- اعتبارسنجی پس از ادغام روی همان merge SHA: UI Evidence #50755432921 SUCCESS؛ recovery-controller-tests و simple-quality در CI #50755432894 SUCCESS و گزارش آزمون Full شامل 482 تست موفق است، اما گردش‌کار CI هنوز در حال نهایی‌شدن بود؛ Android Build #50755432864 نیز هنگام ثبت این checkpoint در مرحله ساخت APK Full در حال اجرا بود. هیچ workflow فعالی لغو نشد.
+- artifactهای PR head را به‌عنوان artifactهای main معرفی نکن؛ تا زمان ثبت این checkpoint، APK پس از ادغام main و checksum آن تأیید نشده‌اند.
+- امضای تولیدی/انتشار عمومی انجام نشده است. پذیرش فیزیکی دستگاه و مالک و معیارهای محصول در #1401، #1506، #1448 و #560 باز هستند. PR #339 همچنان HOLD / traceability-only است.
+- جزئیات و اقدام بعدی: [CHECKPOINT_172_2026-12-21.md](checkpoints/CHECKPOINT_172_2026-12-21.md).
