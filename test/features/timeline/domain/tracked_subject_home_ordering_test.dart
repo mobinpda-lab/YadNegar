@@ -97,6 +97,81 @@ void main() {
     expect(trackedSubjectHomeDate(noSubjectDate), nextDose);
   });
 
+
+  test('Home sort uses latest recorded follow-up or consumption before all lower priorities', () {
+    final subject = ordinary(
+      id: 'subject',
+      occurredAt: now.subtract(const Duration(days: 4)),
+      reminderAt: now.subtract(const Duration(days: 3)),
+    );
+    final followUp = TimelineItem(
+      id: 'follow-up',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری',
+      createdAt: now.add(const Duration(days: 2)),
+      occurredAt: now.add(const Duration(days: 2)),
+    );
+    expect(
+      trackedSubjectHomeDate(subject, followUps: [followUp]),
+      followUp.timelineAt,
+    );
+  });
+
+  test('Home sort falls back to next follow-up date only when no event exists', () {
+    final nextFollowUp = now.add(const Duration(days: 2));
+    final subject = TimelineItem(
+      id: 'next-follow-up',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.followUp,
+      text: 'موضوع',
+      createdAt: now,
+      nextActionAt: nextFollowUp,
+      occurredAt: now.subtract(const Duration(days: 2)),
+      reminderAt: now.subtract(const Duration(days: 1)),
+    );
+    expect(trackedSubjectHomeDate(subject), nextFollowUp);
+  });
+
+  test('Home sort uses topic date only when neither event nor next follow-up exists', () {
+    final topicDate = now.add(const Duration(days: 3));
+    final subject = ordinary(
+      id: 'topic-date',
+      occurredAt: topicDate,
+      reminderAt: now.add(const Duration(days: 4)),
+    );
+    expect(trackedSubjectHomeDate(subject), topicDate);
+  });
+
+  test('latest event wins within priority one', () {
+    final subject = ordinary(
+      id: 'subject',
+      nextActionAt: now.subtract(const Duration(days: 10)),
+    );
+    final older = TimelineItem(
+      id: 'older',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری قدیمی',
+      createdAt: now.add(const Duration(days: 1)),
+      occurredAt: now.add(const Duration(days: 1)),
+    );
+    final latest = TimelineItem(
+      id: 'latest',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: now.add(const Duration(days: 3)),
+      occurredAt: now.add(const Duration(days: 3)),
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      actualTakenAt: now.add(const Duration(days: 3)),
+    );
+    expect(
+      trackedSubjectHomeDate(subject, followUps: [older, latest]),
+      latest.timelineAt,
+    );
+  });
+
   test('first medication consumption uses the earliest actual dose event, never registration time', () {
     final registeredAt = DateTime(2026, 12, 17, 9);
     final firstTakenAt = DateTime(2026, 12, 18, 8, 30);
