@@ -64,7 +64,7 @@ jobs:
             if (!signed) {
               await github.rest.issues.createComment({
                 owner, repo, issue_number: 185,
-                body: `<!-- autonomous-release-blocked:${main.data.commit.sha} -->\\nProduction Signing run ${signingRun.id} has no \`yadnegar-production-signed\` artifact. Auto Release stopped fail-closed.`,
+                body: `<!-- autonomous-release-blocked:${main.data.commit.sha} -->\nProduction Signing run ${signingRun.id} has no \`yadnegar-production-signed\` artifact. Auto Release stopped fail-closed.`,
               });
               core.setOutput('ready', 'false');
               return;
@@ -133,7 +133,7 @@ jobs:
         if: steps.guard.outputs.ready == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ steps.verify.outputs.tag }}
+          tag_name: ${{ steps.verify.outputs.tag }}
           target_commitish: ${{ steps.guard.outputs.sha }}
           generate_release_notes: true
           fail_on_unmatched_files: true
