@@ -76,10 +76,9 @@ void main() {
         type: TimelineItemType.activity,
         text: 'مصرف کردم',
         createdAt: now.subtract(const Duration(hours: 1)),
-        reminderKind: TimelineReminderKind.medicationConsumption,
+        reminderKind: TimelineReminderKind.medicationConsumptionEvent,
         actualTakenAt: now.subtract(const Duration(hours: 1)),
         scheduledAt: now.subtract(const Duration(minutes: 30)),
-        reminderAt: now.add(const Duration(hours: 7)),
       );
       final repository = _MemoryTimelineRepository([subject, consumption]);
   
