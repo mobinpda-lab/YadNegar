@@ -1164,9 +1164,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
   Widget _buildSubjectCard(TimelineItem subject) {
     final subjectType = subject.rootSubjectType ?? TrackedSubjectType.followUp;
-    final typeColors = YadNegarSubjectTypeColors.forType(subjectType);
     return YadNegarOutlinedItemCard(
-      accentColor: typeColors.border,
       child: Dismissible(
         key: Key('tracked-subject-swipe-${subject.id}'),
         direction: DismissDirection.horizontal,
@@ -1223,8 +1221,13 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
   Widget _buildSubjectCardBody(TimelineItem subject) {
     final followUps = _followUps[subject.id] ?? const <TimelineItem>[];
+    final subjectType = subject.rootSubjectType ?? TrackedSubjectType.followUp;
     final isMedicationSubject =
-        subject.rootSubjectType == TrackedSubjectType.medicationReminder;
+        subjectType == TrackedSubjectType.medicationReminder;
+    final visual = YadNegarTopicVisualConfig.forType(
+      subjectType,
+      brightness: Theme.of(context).brightness,
+    );
     final medicationEntries = followUps
         .where((item) =>
             item.isMedicationConsumptionReminder && item.actualTakenAt != null)
@@ -1244,127 +1247,160 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
             ? latest.actualTakenAt!
             : latest.timelineAt;
 
-    return ListTile(
-      key: Key('tracked-subject-${subject.id}'),
+    return InkWell(
+      key: Key('tracked-subject-\${subject.id}'),
+      borderRadius: BorderRadius.circular(16),
       onTap: () => _openSubject(subject),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-      leading: null,
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            subject.text,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-          ),
-
-        ],
-      ),
-      subtitle: Padding(
-        padding: const EdgeInsets.only(top: 5),
-        child: latest == null
-            ? Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  key: Key('tracked-subject-add-first-follow-up-${subject.id}'),
-                  onPressed: () => _addFollowUpFromHome(subject),
-                  style: TextButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    minimumSize: const Size(0, 32),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  child: Text(
-                    isMedicationSubject ? 'مصرف کردم' : 'ثبت پیگیری',
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              )
-            : Column(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 12, 12),
+        child: Row(
+          textDirection: TextDirection.rtl,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _ExpandableLatestFollowUpText(text: latest.text),
-                  const SizedBox(height: 4),
-                  if (isMedicationSubject)
-                    Text(
-                      latest.scheduledAt == null
-                          ? 'زمان برنامه‌ریزی‌شده: ثبت نشده'
-                          : 'زمان برنامه‌ریزی‌شده: ${widget.dateTimeFormatter.formatDateTime(latest.scheduledAt!)}',
-                      key: Key('tracked-subject-medication-planned-${subject.id}'),
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 4,
-                    runSpacing: 2,
-                    children: [
-                      if (isMedicationSubject)
-                        Text(
-                          'مصرف واقعی:',
-                          style: Theme.of(context).textTheme.bodySmall,
+                  Text(
+                    subject.text,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
                         ),
-                      Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 4,
-                        runSpacing: 2,
-                        children: [
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    trackedSubjectTypeLabel(subjectType),
+                    key: Key('tracked-subject-type-\${subject.id}'),
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                  const SizedBox(height: 8),
+                  if (latest == null)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton(
+                        key: Key('tracked-subject-add-first-follow-up-\${subject.id}'),
+                        onPressed: () => _addFollowUpFromHome(subject),
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: const Size(0, 32),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: Text(
+                          isMedicationSubject ? 'مصرف کردم' : 'ثبت پیگیری',
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    )
+                  else ...[
+                    _ExpandableLatestFollowUpText(text: latest.text),
+                    const SizedBox(height: 4),
+                    if (isMedicationSubject)
+                      Text(
+                        latest.scheduledAt == null
+                            ? 'زمان برنامه‌ریزی‌شده: ثبت نشده'
+                            : 'زمان برنامه‌ریزی‌شده: \${widget.dateTimeFormatter.formatDateTime(latest.scheduledAt!)}',
+                        key: Key('tracked-subject-medication-planned-\${subject.id}'),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 4,
+                      runSpacing: 2,
+                      children: [
+                        if (isMedicationSubject)
                           Text(
-                            widget.dateTimeFormatter.formatDate(latestAt!),
+                            'مصرف واقعی:',
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
-                          _FullTimeCapsule(
-                            time: widget.dateTimeFormatter.formatTime(latestAt),
-                            onTap: () => _addFollowUpFromHome(subject),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  if (isMedicationSubject)
-                    MedicationConsumptionTimingBadge(
-                      recordId: 'home-${subject.id}',
-                      scheduledAt: latest.scheduledAt,
-                      actualTakenAt: latest.actualTakenAt!,
-                      durationFormatter: widget.durationFormatter,
+                        Text(
+                          widget.dateTimeFormatter.formatDateTime(latestAt!),
+                          key: Key('tracked-subject-latest-date-\${subject.id}'),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
                     ),
-                  _ElapsedSinceLatestLabel(
-                    key: Key('tracked-subject-relative-${subject.id}'),
-                    occurredAt: latestAt,
-                    formatter: widget.durationFormatter,
-                    now: widget.clock,
-                  ),
+                    if (isMedicationSubject)
+                      MedicationConsumptionTimingBadge(
+                        recordId: 'home-\${subject.id}',
+                        scheduledAt: latest.scheduledAt,
+                        actualTakenAt: latest.actualTakenAt!,
+                        durationFormatter: widget.durationFormatter,
+                      ),
+                    _ElapsedSinceLatestLabel(
+                      key: Key('tracked-subject-relative-\${subject.id}'),
+                      occurredAt: latestAt,
+                      formatter: widget.durationFormatter,
+                      now: widget.clock,
+                    ),
+                  ],
                 ],
               ),
-      ),
-      trailing: PopupMenuButton<TrackedSubjectDetailInitialAction>(
-        key: Key('tracked-subject-actions-${subject.id}'),
-        tooltip: 'عملیات موضوع',
-        padding: EdgeInsets.zero,
-        child: const SizedBox(
-          width: 28,
-          height: 40,
-          child: Center(child: Icon(Icons.more_vert, size: 20)),
+            ),
+            const SizedBox(width: 12),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Semantics(
+                  label: 'نوع موضوع: \${trackedSubjectTypeLabel(subjectType)}',
+                  image: true,
+                  child: Container(
+                    key: Key('tracked-subject-type-icon-\${subject.id}'),
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: visual.background,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      visual.icon,
+                      size: 30,
+                      color: visual.foreground,
+                    ),
+                  ),
+                ),
+                PopupMenuButton<TrackedSubjectDetailInitialAction>(
+                  key: Key('tracked-subject-actions-\${subject.id}'),
+                  tooltip: 'عملیات موضوع',
+                  padding: EdgeInsets.zero,
+                  child: SizedBox(
+                    width: 56,
+                    height: 40,
+                    child: Center(
+                      child: Icon(
+                        Icons.more_vert,
+                        size: 20,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  onSelected: (action) =>
+                      _openSubject(subject, initialAction: action),
+                  itemBuilder: (context) => [
+                    const PopupMenuItem<TrackedSubjectDetailInitialAction>(
+                      key: Key('tracked-subject-action-edit'),
+                      value: TrackedSubjectDetailInitialAction.edit,
+                      child: Text('ویرایش'),
+                    ),
+                    const PopupMenuItem<TrackedSubjectDetailInitialAction>(
+                      key: Key('tracked-subject-action-delete'),
+                      value: TrackedSubjectDetailInitialAction.delete,
+                      child: Text('حذف'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
         ),
-        onSelected: (action) =>
-            _openSubject(subject, initialAction: action),
-        itemBuilder: (context) => [
-          const PopupMenuItem<TrackedSubjectDetailInitialAction>(
-            key: Key('tracked-subject-action-edit'),
-            value: TrackedSubjectDetailInitialAction.edit,
-            child: Text('ویرایش'),
-          ),
-          const PopupMenuItem<TrackedSubjectDetailInitialAction>(
-            key: Key('tracked-subject-action-delete'),
-            value: TrackedSubjectDetailInitialAction.delete,
-            child: Text('حذف'),
-          ),
-        ],
       ),
     );
   }
