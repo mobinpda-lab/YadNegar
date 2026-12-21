@@ -1,6 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:yadnegar/theme/app_fonts.dart';
 
+/// Brand and surface tokens shared by Light and Dark themes.
+abstract final class YadNegarBrandColors {
+  static const primary = Color(0xFF4169A1);
+  static const secondary = Color(0xFF7595B5);
+  static const accent = Color(0xFFD5A45C);
+}
+
+abstract final class YadNegarSurfaceColors {
+  static const lightBackground = Color(0xFFF5F7FA);
+  static const lightSurface = Color(0xFFFFFFFF);
+  static const lightSurfaceVariant = Color(0xFFEAF0F6);
+  static const lightTextPrimary = Color(0xFF27364B);
+  static const lightTextSecondary = Color(0xFF64748B);
+  static const lightOutline = Color(0xFFDFE6ED);
+  static const lightDisabled = Color(0xFFEEF1F5);
+
+  static const darkBackground = Color(0xFF1D2935);
+  static const darkSurface = Color(0xFF293847);
+  static const darkSurfaceVariant = Color(0xFF344656);
+  static const darkPrimary = Color(0xFF91B5D0);
+  static const darkSecondary = Color(0xFF9AB8D2);
+  static const darkAccent = Color(0xFFD5B77E);
+  static const darkTextPrimary = Color(0xFFE8EFF4);
+  static const darkTextSecondary = Color(0xFFB7C5CE);
+  static const darkOutline = Color(0xFF405163);
+  static const darkDisabled = Color(0xFF34414D);
+}
+
 /// The shared semantic design system for every YadNegar screen.
 /// Feature screens should use Theme.of(context), not local page palettes.
 @immutable
@@ -18,6 +46,10 @@ class YadNegarSemanticColors extends ThemeExtension<YadNegarSemanticColors> {
     required this.successIcon,
     required this.successBackground,
     required this.successBorder,
+    required this.earlyDoseForeground,
+    required this.earlyDoseIcon,
+    required this.earlyDoseBackground,
+    required this.earlyDoseBorder,
   });
 
   static const light = YadNegarSemanticColors(
@@ -33,6 +65,10 @@ class YadNegarSemanticColors extends ThemeExtension<YadNegarSemanticColors> {
     successIcon: Color(0xFF237A45),
     successBackground: Color(0xFFEAF6EE),
     successBorder: Color(0xFFB7DCC3),
+    earlyDoseForeground: Color(0xFF514900),
+    earlyDoseIcon: Color(0xFF8A7600),
+    earlyDoseBackground: Color(0xFFFFFBD1),
+    earlyDoseBorder: Color(0xFFE9D900),
   );
 
   static const dark = YadNegarSemanticColors(
@@ -48,6 +84,10 @@ class YadNegarSemanticColors extends ThemeExtension<YadNegarSemanticColors> {
     successIcon: Color(0xFF75D394),
     successBackground: Color(0xFF1F382A),
     successBorder: Color(0xFF356B4A),
+    earlyDoseForeground: Color(0xFFFFF2A6),
+    earlyDoseIcon: Color(0xFFFFE34D),
+    earlyDoseBackground: Color(0xFF403A12),
+    earlyDoseBorder: Color(0xFFA58F28),
   );
 
   final Color warningForeground;
@@ -62,6 +102,10 @@ class YadNegarSemanticColors extends ThemeExtension<YadNegarSemanticColors> {
   final Color successIcon;
   final Color successBackground;
   final Color successBorder;
+  final Color earlyDoseForeground;
+  final Color earlyDoseIcon;
+  final Color earlyDoseBackground;
+  final Color earlyDoseBorder;
 
   @override
   YadNegarSemanticColors copyWith({
@@ -77,6 +121,10 @@ class YadNegarSemanticColors extends ThemeExtension<YadNegarSemanticColors> {
     Color? successIcon,
     Color? successBackground,
     Color? successBorder,
+    Color? earlyDoseForeground,
+    Color? earlyDoseIcon,
+    Color? earlyDoseBackground,
+    Color? earlyDoseBorder,
   }) {
     return YadNegarSemanticColors(
       warningForeground: warningForeground ?? this.warningForeground,
@@ -91,6 +139,10 @@ class YadNegarSemanticColors extends ThemeExtension<YadNegarSemanticColors> {
       successIcon: successIcon ?? this.successIcon,
       successBackground: successBackground ?? this.successBackground,
       successBorder: successBorder ?? this.successBorder,
+      earlyDoseForeground: earlyDoseForeground ?? this.earlyDoseForeground,
+      earlyDoseIcon: earlyDoseIcon ?? this.earlyDoseIcon,
+      earlyDoseBackground: earlyDoseBackground ?? this.earlyDoseBackground,
+      earlyDoseBorder: earlyDoseBorder ?? this.earlyDoseBorder,
     );
   }
 
@@ -117,12 +169,16 @@ class YadNegarSemanticColors extends ThemeExtension<YadNegarSemanticColors> {
       successBackground:
           Color.lerp(successBackground, other.successBackground, t)!,
       successBorder: Color.lerp(successBorder, other.successBorder, t)!,
+      earlyDoseForeground: Color.lerp(earlyDoseForeground, other.earlyDoseForeground, t)!,
+      earlyDoseIcon: Color.lerp(earlyDoseIcon, other.earlyDoseIcon, t)!,
+      earlyDoseBackground: Color.lerp(earlyDoseBackground, other.earlyDoseBackground, t)!,
+      earlyDoseBorder: Color.lerp(earlyDoseBorder, other.earlyDoseBorder, t)!,
     );
   }
 }
 
 abstract final class YadNegarTheme {
-  static const Color _seed = Color(0xFF4169A1);
+  static const Color _seed = YadNegarBrandColors.primary;
 
   static ThemeData light() => _build(brightness: Brightness.light);
 
@@ -135,21 +191,20 @@ abstract final class YadNegarTheme {
       seedColor: _seed,
       brightness: brightness,
     );
-    const iceBlue = Color(0xFFF0F5FC);
-    const softBlue = Color(0xFFE5EDF8);
-    const lightNeutral = Color(0xFFF4F6F9);
-    const mainText = Color(0xFF27364B);
-    const white = Color(0xFFFFFFFF);
     final scheme = generatedScheme.copyWith(
-      primary: _seed,
-      surface: isLight ? iceBlue : generatedScheme.surface,
-      onSurface: isLight ? mainText : generatedScheme.onSurface,
-      onSurfaceVariant: isLight ? const Color(0xFF52627A) : generatedScheme.onSurfaceVariant,
-      surfaceContainerLowest: isLight ? white : generatedScheme.surfaceContainerLowest,
-      surfaceContainerLow: isLight ? white : generatedScheme.surfaceContainerLow,
-      surfaceContainer: isLight ? lightNeutral : generatedScheme.surfaceContainer,
-      surfaceContainerHigh: isLight ? softBlue : generatedScheme.surfaceContainerHigh,
-      surfaceContainerHighest: isLight ? softBlue : generatedScheme.surfaceContainerHighest,
+      primary: isLight ? YadNegarBrandColors.primary : YadNegarSurfaceColors.darkPrimary,
+      secondary: isLight ? YadNegarBrandColors.secondary : YadNegarSurfaceColors.darkSecondary,
+      tertiary: isLight ? YadNegarBrandColors.accent : YadNegarSurfaceColors.darkAccent,
+      surface: isLight ? YadNegarSurfaceColors.lightBackground : YadNegarSurfaceColors.darkBackground,
+      onSurface: isLight ? YadNegarSurfaceColors.lightTextPrimary : YadNegarSurfaceColors.darkTextPrimary,
+      onSurfaceVariant: isLight ? YadNegarSurfaceColors.lightTextSecondary : YadNegarSurfaceColors.darkTextSecondary,
+      outline: isLight ? YadNegarSurfaceColors.lightOutline : YadNegarSurfaceColors.darkOutline,
+      outlineVariant: isLight ? YadNegarSurfaceColors.lightOutline : YadNegarSurfaceColors.darkOutline,
+      surfaceContainerLowest: isLight ? YadNegarSurfaceColors.lightSurface : YadNegarSurfaceColors.darkSurface,
+      surfaceContainerLow: isLight ? YadNegarSurfaceColors.lightSurface : YadNegarSurfaceColors.darkSurface,
+      surfaceContainer: isLight ? YadNegarSurfaceColors.lightSurfaceVariant : YadNegarSurfaceColors.darkSurfaceVariant,
+      surfaceContainerHigh: isLight ? YadNegarSurfaceColors.lightDisabled : YadNegarSurfaceColors.darkSurfaceVariant,
+      surfaceContainerHighest: isLight ? YadNegarSurfaceColors.lightSurfaceVariant : YadNegarSurfaceColors.darkSurfaceVariant,
     );
     final outline = scheme.outlineVariant;
 
