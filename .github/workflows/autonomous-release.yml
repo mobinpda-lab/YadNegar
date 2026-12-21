@@ -124,7 +124,7 @@ jobs:
           test "$expected_full" = "$actual_full"
           test "$expected_simple" = "$actual_simple"
 
-          (cd "$dir" && sha256sum --check SHA256SUMS.txt)
+          sha256sum --check "$sums"
           version=$(sed -n 's/^version=//p' "$manifest" | head -n1)
           safe_version=$(printf '%s' "$version" | tr '+' '-')
           printf 'tag=v%s\n' "$safe_version" >> "$GITHUB_OUTPUT"
