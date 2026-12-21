@@ -122,7 +122,7 @@ void main() {
       expect(
         find.descendant(of: homeCard, matching: find.byType(CircleAvatar)),
         findsNothing,
-        reason: 'Subject type icons are intentionally removed from Home cards.',
+        reason: 'The new topic icon uses a rounded square tile, not a CircleAvatar.',
       );
       expect(find.text('مصرف کردم'), findsOneWidget);
       expect(find.byKey(const Key('tracked-subject-medication-planned-medication-subject')), findsOneWidget);
@@ -145,7 +145,7 @@ void main() {
       expect(find.textContaining('میزان مصرف:'), findsNothing);
       expect(find.textContaining('برنامه مصرف:'), findsNothing);
       expect(find.textContaining('اقدام بعدی'), findsNothing);
-      expect(find.textContaining('یادآور'), findsNothing);
+      expect(find.text('یادآور دارو'), findsOneWidget);
   
       // Tap the subject title, not the nested time capsule whose action records a follow-up.
       await tester.tap(find.text('داروی روزانه'));
