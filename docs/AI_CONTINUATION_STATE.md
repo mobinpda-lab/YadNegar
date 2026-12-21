@@ -125,3 +125,27 @@ Success means:
 
 ## Owner Report
 `کجا هستیم | انجام شد | وضعیت | مانع | قدم بعد`
+
+
+---
+
+## Latest Handoff — YadNegar Visual System (2026-12-21)
+
+**Read first:** [Owner-approved visual decision record](product/YADNEGAR_VISUAL_SYSTEM_DECISIONS_FA.md).
+
+- Visual-only UI refactor; no changes permitted to data/schema/IDs/storage, follow-up/timeline, Home sorting, medication behavior, reminders/notifications or Simple app.
+- Implementation PR: [#1642](https://github.com/mobinpda-lab/YadNegar/pull/1642).
+- Branch: `feat/yadnegar-visual-system-icons-2026-12-21`.
+- Candidate SHA at handoff: `c64be1e97cf522d04d98bc25acb93ad5eff53ef5`.
+- Exact-SHA CI run #50844916249: SUCCESS; Flutter Analyze clean; 491 tests reported successful.
+- Exact-SHA UI Evidence #50844916055: SUCCESS; Light/Dark/narrow-width evidence generated.
+- Exact-SHA Android Build #50844916069: IN PROGRESS at handoff. Do not infer success from earlier SHA or other workflows.
+- Physical-device install/acceptance: NOT VERIFIED.
+- PR #1642 is open and not merged. Do not merge or release before Android Build succeeds on the final exact SHA and the real app is inspected.
+- The card's type icon is a product signature: 56×56 soft tile, radius 18, uppermost far-left; overflow menu below it; content column on right.
+- The canonical colors, semantic/medication tokens, seven type-icon mappings, Light/Dark rules and QA checklist are in the visual decision record.
+
+### Next action
+Refresh GitHub state and continue the Android Build run #50844916069. Then verify the full-app APK, install on a physical Android device, inspect Light/Dark/RTL/narrow-width and regression flows, and only then update the next numbered Checkpoint with exact evidence.
+
+This is the current continuation state for the visual redesign and supersedes any older handoff statement about the active task. Historical project records above remain historical.
