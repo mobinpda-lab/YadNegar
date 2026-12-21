@@ -1362,7 +1362,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       ),
                     _ElapsedSinceLatestLabel(
                       key: Key('tracked-subject-relative-${subject.id}'),
-                      occurredAt: latestAt!,
+                      occurredAt: latestAt,
                       formatter: widget.durationFormatter,
                       now: widget.clock,
                     ),

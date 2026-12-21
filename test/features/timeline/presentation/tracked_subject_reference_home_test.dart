@@ -104,13 +104,14 @@ void main() {
       expect(find.byKey(const Key('tracked-subject-type-icon-medication-subject')), findsOneWidget);
       expect(find.byKey(const Key('tracked-subject-category-label-medication-subject')), findsOneWidget);
       expect(find.byKey(const Key('tracked-subject-actions-medication-subject')), findsOneWidget);
-      final medicationTypeTile = tester.widget<Container>(
-        find.byKey(const Key('tracked-subject-type-icon-medication-subject')),
+      final medicationTypeTile = find.byKey(
+        const Key('tracked-subject-type-icon-medication-subject'),
       );
-      expect(medicationTypeTile.width, 56);
-      expect(medicationTypeTile.height, 56);
+      expect(tester.getSize(medicationTypeTile), const Size(56, 56));
+      final medicationTypeDecoration =
+          tester.widget<Container>(medicationTypeTile).decoration! as BoxDecoration;
       expect(
-        (medicationTypeTile.decoration! as BoxDecoration).borderRadius,
+        medicationTypeDecoration.borderRadius,
         BorderRadius.circular(18),
       );
       expect(find.byKey(const Key('tracked-subject-priority-dot-p3')), findsNothing);
