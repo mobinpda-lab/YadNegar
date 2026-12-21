@@ -48,7 +48,7 @@ void main() {
     await tester.tap(find.byKey(const Key('timeline-edit-delete')));
     await tester.pumpAndSettle();
 
-    expect(find.text('حذف این مورد؟'), findsOneWidget);
+    expect(find.text('حذف این موضوع؟'), findsOneWidget);
     expect(await repository.findById('delete-me'), isNotNull);
 
     await tester.tap(find.byKey(const Key('timeline-delete-confirm')));
@@ -57,7 +57,7 @@ void main() {
     expect(await repository.findById('delete-me'), isNull);
     expect(find.text('برای حذف'), findsNothing);
     expect(find.byKey(const Key('timeline-empty-state')), findsOneWidget);
-    expect(find.text('مورد حذف شد.'), findsOneWidget);
+    expect(find.text('موضوع حذف شد.'), findsOneWidget);
   });
 
   testWidgets('parent with follow-ups cannot be deleted and explains why', (

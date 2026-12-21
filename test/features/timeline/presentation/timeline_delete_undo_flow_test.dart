@@ -79,7 +79,7 @@ void main() {
 
     expect(
       find.text(
-        'این مورد از یادنگار حذف می‌شود. پس از حذف می‌توانید آن را بازگردانید.',
+        'این موضوع از یادنگار حذف می‌شود. پس از حذف می‌توانید آن را بازگردانید.',
       ),
       findsOneWidget,
     );
@@ -103,7 +103,7 @@ void main() {
     expect(restored.occurredAt, original.occurredAt);
     expect(find.byKey(const Key('timeline-item-event-undo')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-event-outside')), findsNothing);
-    expect(find.text('مورد بازگردانده شد.'), findsOneWidget);
+    expect(find.text('موضوع بازگردانده شد.'), findsOneWidget);
     expect(find.text('۱۴۰۵/۰۶/۰۵ تا ۱۴۰۵/۰۶/۰۵'), findsOneWidget);
     expect(
       tester

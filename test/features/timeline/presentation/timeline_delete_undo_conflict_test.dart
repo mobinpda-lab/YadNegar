@@ -63,7 +63,7 @@ void main() {
     expect(stored, same(replacement));
     expect(stored!.text, 'نسخه جدیدتر');
     expect(stored.type, TimelineItemType.idea);
-    expect(find.text('این مورد دیگر قابل بازگردانی نیست.'), findsOneWidget);
+    expect(find.text('این موضوع دیگر قابل بازگردانی نیست.'), findsOneWidget);
   });
 }
 
