@@ -512,7 +512,6 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                 dateKey: const Key('follow-up-date-field'),
                 timeKey: const Key('follow-up-time-field'),
                 dateTimeKey: const Key('follow-up-date-time-field'),
-                dateTimeKey: const Key('follow-up-date-time-field'),
                 dateLabel: _occurredDateLabel,
                 dateValue: _selectedDateTime == null
                     ? 'بدون تاریخ'
@@ -567,6 +566,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                 icon: Icons.event_note_outlined,
                 dateKey: const Key('follow-up-date-field'),
                 timeKey: const Key('follow-up-time-field'),
+                dateTimeKey: const Key('follow-up-date-time-field'),
                 dateLabel: _occurredDateLabel,
                 dateValue: _selectedDateTime == null
                     ? 'بدون تاریخ'
