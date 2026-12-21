@@ -770,7 +770,7 @@ void main() {
       find.byKey(const Key('tracked-subject-medication-timing-pill-medication-dose-subject-early-dose-early')),
     );
     final pillDecoration = statusPill.decoration as BoxDecoration;
-    expect(pillDecoration.color, const Color(0xFFFFF7A8));
+    expect(pillDecoration.color, const Color(0xFFFFFBD1));
     expect(pillDecoration.border, isNotNull);
     final statusIcon = tester.widget<Icon>(
       find.descendant(
