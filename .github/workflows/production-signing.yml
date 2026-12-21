@@ -21,7 +21,7 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     env:
       KEYSTORE_B64: ${{ secrets.YADNEGAR_KEYSTORE_B64 }}
       YADNEGAR_STORE_PASSWORD: ${{ secrets.YADNEGAR_STORE_PASSWORD }}
@@ -63,7 +63,13 @@ jobs:
         with:
           ref: ${{ steps.guard.outputs.sha }}
 
-      # Pin to a concrete release tag; the floating v2 ref failed runner resolution.
+      - name: Set up Java 17 for Android Gradle
+        if: steps.guard.outputs.ready == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
       - name: Set up Flutter
         if: steps.guard.outputs.ready == 'true'
         uses: subosito/flutter-action@v2.23.0
@@ -83,39 +89,75 @@ jobs:
           chmod 600 "$keystore"
           echo "YADNEGAR_KEYSTORE_PATH=$keystore" >> "$GITHUB_ENV"
 
-      - name: Build production-signed APK
+      - name: Build both production-signed application flavors
         if: steps.guard.outputs.ready == 'true'
         shell: bash
         run: |
           set -euo pipefail
-          flutter pub get
-          flutter build apk --release
-          test -s build/app/outputs/flutter-apk/app-release.apk
+          flutter pub get --enforce-lockfile
+          flutter build apk --flavor full --target lib/main.dart --release
+          flutter build apk --flavor simple --target lib/simple_main.dart --release
+          test -s build/app/outputs/flutter-apk/app-full-release.apk
+          test -s build/app/outputs/flutter-apk/app-simple-release.apk
 
-      - name: Verify APK signature and emit production manifest
+      - name: Verify both APK identities, release mode and production signatures
         if: steps.guard.outputs.ready == 'true'
         shell: bash
         env:
           SOURCE_SHA: ${{ steps.guard.outputs.sha }}
         run: |
           set -euo pipefail
-          apk="build/app/outputs/flutter-apk/app-release.apk"
-          apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner -print | sort -V | tail -n1)
-          test -n "$apksigner" && test -x "$apksigner"
-          "$apksigner" verify --print-certs "$apk" >/dev/null
+          full_apk="build/app/outputs/flutter-apk/app-full-release.apk"
+          simple_apk="build/app/outputs/flutter-apk/app-simple-release.apk"
+          aapt=$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n1)
+          apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n1)
+          test -x "$aapt"
+          test -x "$apksigner"
+
+          "$aapt" dump badging "$full_apk" | grep -F "package: name='com.mobinpda.lab.yadnegar'"
+          "$aapt" dump badging "$simple_apk" | grep -F "package: name='com.mobinpda.lab.yadnegar.simple'"
+          "$aapt" dump badging "$full_apk" | grep -F "application-label:'یادنگار'"
+          "$aapt" dump badging "$simple_apk" | grep -F "application-label:'یادنگار نسخه ساده'"
+          if "$aapt" dump badging "$full_apk" | grep -q '^application-debuggable'; then
+            echo "Full production APK is unexpectedly debuggable." >&2
+            exit 1
+          fi
+          if "$aapt" dump badging "$simple_apk" | grep -q '^application-debuggable'; then
+            echo "Simple production APK is unexpectedly debuggable." >&2
+            exit 1
+          fi
+
+          "$apksigner" verify --verbose --print-certs "$full_apk" > build-full-signature.txt
+          "$apksigner" verify --verbose --print-certs "$simple_apk" > build-simple-signature.txt
+          full_cert=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' build-full-signature.txt | head -n1)
+          simple_cert=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' build-simple-signature.txt | head -n1)
+          test -n "$full_cert"
+          test -n "$simple_cert"
+          test "$full_cert" = "$simple_cert"
+
           mkdir -p build/production-release
-          sha=$(sha256sum "$apk" | awk '{print $1}')
+          full_sha=$(sha256sum "$full_apk" | awk '{print $1}')
+          simple_sha=$(sha256sum "$simple_apk" | awk '{print $1}')
           version=$(awk '$1 == "version:" {print $2; exit}' pubspec.yaml)
-          cp "$apk" build/production-release/yadnegar-production.apk
+          test -n "$version"
+          cp "$full_apk" build/production-release/yadnegar-full-production.apk
+          cp "$simple_apk" build/production-release/yadnegar-simple-production.apk
+          sha256sum build/production-release/*.apk > build/production-release/SHA256SUMS.txt
           {
-            printf 'format=yadnegar-production-release-v1\n'
+            printf 'format=yadnegar-production-release-v2\n'
             printf 'source_sha=%s\n' "$SOURCE_SHA"
             printf 'version=%s\n' "$version"
+            printf 'full_application_id=com.mobinpda.lab.yadnegar\n'
+            printf 'simple_application_id=com.mobinpda.lab.yadnegar.simple\n'
+            printf 'full_apk_sha256=%s\n' "$full_sha"
+            printf 'simple_apk_sha256=%s\n' "$simple_sha"
             printf 'signing=production\n'
-            printf 'apk_sha256=%s\n' "$sha"
+            printf 'certificate_sha256=%s\n' "$full_cert"
+            printf 'debuggable=false\n'
           } > build/production-release/PRODUCTION_RELEASE_MANIFEST.txt
+          test -s build/production-release/PRODUCTION_RELEASE_MANIFEST.txt
 
-      - name: Upload production-signed artifact
+      - name: Upload both production-signed APKs and evidence
         if: steps.guard.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
