@@ -921,8 +921,9 @@ void main() {
     await tester.tap(action);
     await tester.pumpAndSettle();
     expect(find.text('ثبت مصرف دارو'), findsOneWidget);
-    expect(find.text('تاریخ مصرف'), findsOneWidget);
-    expect(find.text('ساعت مصرف'), findsOneWidget);
+    expect(find.text('زمان واقعی مصرف'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-date-time-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-time-field')), findsNothing);
     expect(recorder.callCount, 0);
     expect((await repository.findById(medication.id))?.actualTakenAt, isNull);
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
@@ -1624,7 +1625,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(reminderPick, findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-edit-reminder-clear')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-reminder-clear')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-edit-reminder-recurrence')), findsNothing);
 
     await tester.enterText(
@@ -1662,12 +1663,19 @@ void main() {
     await tester.tap(find.text('فاصله ثابت از اولین مصرف واقعی').last);
     await tester.pumpAndSettle();
     await tester.pumpAndSettle();
-    final clearReminder = find.byKey(const Key('tracked-subject-edit-reminder-clear'));
-    await tester.ensureVisible(clearReminder);
+    await tester.ensureVisible(reminderPick);
+    await tester.tap(reminderPick);
     await tester.pumpAndSettle();
+    final reminderCalendar = find.byKey(const Key('jalali-calendar-grid'));
+    final clearReminder = find.byKey(const Key('jalali-date-clear'));
+    expect(reminderCalendar, findsOneWidget);
+    expect(clearReminder, findsOneWidget);
+    expect(
+      tester.getTopLeft(clearReminder).dy,
+      greaterThanOrEqualTo(tester.getBottomRight(reminderCalendar).dy),
+    );
     await tester.tap(clearReminder);
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('tracked-subject-edit-reminder-clear')), findsNothing);
     await tester.pumpAndSettle();
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
@@ -2063,7 +2071,10 @@ void main() {
     await tester.pumpAndSettle();
 
     final plannedValue = tester.widget<Text>(
-      find.byKey(const Key('follow-up-scheduled-at-value')),
+      find.descendant(
+        of: find.byKey(const Key('follow-up-scheduled-date-time-field')),
+        matching: find.byType(Text),
+      ),
     );
     expect(plannedValue.data, 'زمان نوبت تعیین نشده است');
 

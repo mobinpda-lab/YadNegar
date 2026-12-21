@@ -3,14 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_editor_fields.dart';
 
 void main() {
-  testWidgets('unified date-time field is one line and clears below the calendar', (tester) async {
+  testWidgets('unified date-time field is a single one-line control', (tester) async {
     tester.view.physicalSize = const Size(320, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
     var picks = 0;
-    var clears = 0;
     await tester.pumpWidget(
       MaterialApp(
         home: Directionality(
@@ -32,8 +31,6 @@ void main() {
                 onPickDate: () {},
                 onPickTime: () {},
                 onPickDateTime: () => picks++,
-                clearKey: const Key('combined-date-time-clear'),
-                onClear: () => clears++,
               ),
             ),
           ),
@@ -50,13 +47,8 @@ void main() {
     );
     expect(value.maxLines, 1);
     expect(value.softWrap, isFalse);
-    expect(tester.getTopLeft(find.byKey(const Key('combined-date-time-clear'))).dy,
-        greaterThan(tester.getBottomRight(combined).dy));
-
     await tester.tap(combined);
-    await tester.tap(find.byKey(const Key('combined-date-time-clear')));
     expect(picks, 1);
-    expect(clears, 1);
     expect(tester.takeException(), isNull);
   });
 
@@ -204,16 +196,10 @@ void main() {
     expect(timeRect.top, greaterThan(dateRect.bottom));
   });
 
-  testWidgets('shared reminder fields keep actions and recurrence together', (
+  testWidgets('shared reminder date-time is one tappable line with recurrence', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(360, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
     var picked = 0;
-    var cleared = 0;
     await tester.pumpWidget(
       MaterialApp(
         home: Directionality(
@@ -225,13 +211,9 @@ void main() {
                 sectionKey: const Key('shared-reminder-section'),
                 valueKey: const Key('shared-reminder-value'),
                 pickKey: const Key('shared-reminder-pick'),
-                clearKey: const Key('shared-reminder-clear'),
-                value: '۱۴۰۵/۰۹/۲۵ - ۱۲:۳۰',
+                value: 'دوشنبه ۳۰ آذر ۱۴۰۵ _ ۱۵:۲۳',
                 emptyLabel: 'یادآوری تعیین نشده است',
-                pickLabel: 'تنظیم یادآور',
-                changeLabel: 'تغییر زمان',
                 onPick: () => picked++,
-                onClear: () => cleared++,
                 recurrenceControl: DropdownButtonFormField<String>(
                   key: const Key('shared-reminder-recurrence'),
                   initialValue: 'daily',
@@ -251,16 +233,18 @@ void main() {
     expect(find.byKey(const Key('shared-reminder-section')), findsOneWidget);
     expect(find.byKey(const Key('shared-reminder-value')), findsOneWidget);
     expect(find.byKey(const Key('shared-reminder-pick')), findsOneWidget);
-    expect(find.byKey(const Key('shared-reminder-clear')), findsOneWidget);
+    expect(find.byKey(const Key('shared-reminder-clear')), findsNothing);
     expect(find.byKey(const Key('shared-reminder-recurrence')), findsOneWidget);
-    expect(find.text('تغییر زمان'), findsOneWidget);
+    final value = tester.widget<Text>(
+      find.byKey(const Key('shared-reminder-value')),
+    );
+    expect(value.maxLines, 1);
+    expect(value.softWrap, isFalse);
 
     await tester.tap(find.byKey(const Key('shared-reminder-pick')));
-    await tester.tap(find.byKey(const Key('shared-reminder-clear')));
     await tester.pumpAndSettle();
 
     expect(picked, 1);
-    expect(cleared, 1);
     expect(tester.takeException(), isNull);
   });
 
@@ -283,13 +267,9 @@ void main() {
                 sectionKey: const Key('unbounded-reminder-section'),
                 valueKey: const Key('unbounded-reminder-value'),
                 pickKey: const Key('unbounded-reminder-pick'),
-                clearKey: const Key('unbounded-reminder-clear'),
-                value: '۱۴۰۵/۰۹/۲۵ - ۱۲:۳۰',
+                value: 'دوشنبه ۳۰ آذر ۱۴۰۵ _ ۱۵:۲۳',
                 emptyLabel: 'یادآوری تعیین نشده است',
-                pickLabel: 'تنظیم یادآور',
-                changeLabel: 'تغییر زمان',
                 onPick: () {},
-                onClear: () {},
                 recurrenceControl: const Text('تکرار روزانه'),
               ),
             ),

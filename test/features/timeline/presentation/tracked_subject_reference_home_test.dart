@@ -142,7 +142,14 @@ void main() {
       expect(find.textContaining('برنامه مصرف:'), findsOneWidget);
       expect(find.byKey(const Key('tracked-subject-next-action-value')), findsNothing,
           reason: 'D-045 treats medication next dose as the only next-action display for medication subjects.');
-      expect(find.byKey(const Key('tracked-subject-reminder-value')), findsOneWidget);
+      expect(find.byKey(const Key('tracked-subject-reminder-value')), findsNothing);
+      expect(find.byKey(const Key('tracked-subject-medication-next-dose-card')), findsOneWidget);
+      expect(
+        find.text(const PersianDateTimeFormatter().formatFullDateTime(
+          now.add(const Duration(hours: 7)),
+        )),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     });
 
