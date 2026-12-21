@@ -205,7 +205,9 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-search')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-priority-filter')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-stats')), findsNothing);
-    expect(find.text('موضوعات'), findsWidgets);
+    expect(find.text('۱۴۰۵/۰۶/۰۶ - ۱۴:۰۰'), findsOneWidget);
+    expect(find.text('موضوعات'), findsOneWidget,
+        reason: 'موضوعات remains only as the bottom navigation destination label.');
     expect(find.text('تماس با علی'), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-priority-dot-p2')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-priority-p2')), findsNothing);
