@@ -101,6 +101,8 @@ void main() {
   
       final homeCard = find.byKey(const Key('tracked-subject-medication-subject'));
       expect(homeCard, findsOneWidget);
+      expect(find.text('۱ موضوع'), findsOneWidget);
+      expect(find.text('۱ مورد'), findsNothing);
       expect(find.byKey(const Key('tracked-subject-priority-dot-p3')), findsNothing);
       expect(find.text('داروی روزانه'), findsOneWidget);
       expect(

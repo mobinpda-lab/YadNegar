@@ -25,6 +25,7 @@ import 'package:yadnegar/features/timeline/presentation/medication_consumption_t
 import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_backup_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
+import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 
 typedef TrackedSubjectHomeClock = DateTime Function();
@@ -1050,7 +1051,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                 ),
               ),
               Text(
-                widget.dateTimeFormatter.persianDigits('${visibleSubjects.length} مورد'),
+                widget.dateTimeFormatter.persianDigits('${visibleSubjects.length} موضوع'),
                 style: TextStyle(color: _primary, fontWeight: FontWeight.w600),
               ),
             ],
@@ -1128,15 +1129,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     );
   }
 
-  String _subjectTypeLabel(TrackedSubjectType type) => switch (type) {
-        TrackedSubjectType.followUp => 'پیگیری',
-        TrackedSubjectType.medicationReminder => 'یادآور دارو',
-        TrackedSubjectType.note => 'یادداشت',
-        TrackedSubjectType.reminder => 'یادآور',
-        TrackedSubjectType.contact => 'تماس',
-        TrackedSubjectType.eventMeeting => 'رویداد/جلسه',
-        TrackedSubjectType.idea => 'ایده',
-      };
+  String _subjectTypeLabel(TrackedSubjectType type) =>
+      trackedSubjectTypeLabel(type);
 
   Widget _buildSearch() {
     return Row(

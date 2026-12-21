@@ -112,7 +112,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
             ),
           IconButton(
             key: const Key('timeline-export-action'),
-            tooltip: 'کپی موارد نمایش‌داده‌شده',
+            tooltip: 'کپی موضوعات نمایش‌داده‌شده',
             onPressed: widget.isLoading ? null : () => _copyExport(context),
             icon: const Icon(Icons.copy_all_outlined),
           ),
@@ -159,7 +159,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
     final text = const ExportTimelineText().export(_visibleItems);
     if (text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('موردی برای کپی وجود ندارد.')),
+        const SnackBar(content: Text('موضوعی برای کپی وجود ندارد.')),
       );
       return;
     }
@@ -210,7 +210,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
                       labelText: 'جستجو در یادنگار',
-                      hintText: 'متن مورد را جستجو کنید',
+                      hintText: 'متن موضوع را جستجو کنید',
                       prefixIcon: const Icon(Icons.search),
                       suffixIcon: widget.searchController!.text.isEmpty
                           ? null
@@ -331,7 +331,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
               ),
               SizedBox(height: 8),
               Text(
-                'Timeline یادنگار پس از ثبت اولین مورد از همین‌جا شروع می‌شود.',
+                'خط زمانی یادنگار پس از ثبت اولین موضوع از همین‌جا شروع می‌شود.',
                 textAlign: TextAlign.center,
               ),
             ],
