@@ -1247,7 +1247,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
             : latest.timelineAt;
 
     return InkWell(
-      key: Key('tracked-subject-\${subject.id}'),
+      key: Key('tracked-subject-${subject.id}'),
       borderRadius: BorderRadius.circular(16),
       onTap: () => _openSubject(subject),
       child: Padding(
@@ -1272,7 +1272,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   const SizedBox(height: 3),
                   Text(
                     trackedSubjectTypeLabel(subjectType),
-                    key: Key('tracked-subject-type-\${subject.id}'),
+                    key: Key('tracked-subject-type-${subject.id}'),
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w600,
@@ -1283,7 +1283,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: TextButton(
-                        key: Key('tracked-subject-add-first-follow-up-\${subject.id}'),
+                        key: Key('tracked-subject-add-first-follow-up-${subject.id}'),
                         onPressed: () => _addFollowUpFromHome(subject),
                         style: TextButton.styleFrom(
                           padding: EdgeInsets.zero,
@@ -1305,8 +1305,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       Text(
                         latest.scheduledAt == null
                             ? 'زمان برنامه‌ریزی‌شده: ثبت نشده'
-                            : 'زمان برنامه‌ریزی‌شده: \${widget.dateTimeFormatter.formatDateTime(latest.scheduledAt!)}',
-                        key: Key('tracked-subject-medication-planned-\${subject.id}'),
+                            : 'زمان برنامه‌ریزی‌شده: ${widget.dateTimeFormatter.formatDateTime(latest.scheduledAt!)}',
+                        key: Key('tracked-subject-medication-planned-${subject.id}'),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     Wrap(
@@ -1338,13 +1338,13 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     ),
                     if (isMedicationSubject)
                       MedicationConsumptionTimingBadge(
-                        recordId: 'home-\${subject.id}',
+                        recordId: 'home-${subject.id}',
                         scheduledAt: latest.scheduledAt,
                         actualTakenAt: latest.actualTakenAt!,
                         durationFormatter: widget.durationFormatter,
                       ),
                     _ElapsedSinceLatestLabel(
-                      key: Key('tracked-subject-relative-\${subject.id}'),
+                      key: Key('tracked-subject-relative-${subject.id}'),
                       occurredAt: latestAt,
                       formatter: widget.durationFormatter,
                       now: widget.clock,
@@ -1358,10 +1358,10 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Semantics(
-                  label: 'نوع موضوع: \${trackedSubjectTypeLabel(subjectType)}',
+                  label: 'نوع موضوع: ${trackedSubjectTypeLabel(subjectType)}',
                   image: true,
                   child: Container(
-                    key: Key('tracked-subject-type-icon-\${subject.id}'),
+                    key: Key('tracked-subject-type-icon-${subject.id}'),
                     width: 56,
                     height: 56,
                     decoration: BoxDecoration(
@@ -1377,7 +1377,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   ),
                 ),
                 PopupMenuButton<TrackedSubjectDetailInitialAction>(
-                  key: Key('tracked-subject-actions-\${subject.id}'),
+                  key: Key('tracked-subject-actions-${subject.id}'),
                   tooltip: 'عملیات موضوع',
                   padding: EdgeInsets.zero,
                   child: SizedBox(
