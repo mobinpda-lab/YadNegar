@@ -754,6 +754,81 @@ void main() {
     expect(await backupFile.exists(), isFalse);
   });
 
+  test('failed subject cascade delete preserves all records and removes partial staging file', () async {
+    final now = DateTime.utc(2026, 8, 26, 10);
+    final subject = TimelineItem(
+      id: 'cascade-rollback-subject',
+      type: TimelineItemType.note,
+      text: 'موضوع برای حفظ',
+      createdAt: now,
+    );
+    final followUp = TimelineItem(
+      id: 'cascade-rollback-follow-up',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری وابسته',
+      createdAt: now.add(const Duration(minutes: 1)),
+    );
+    final medicationReminder = TimelineItem(
+      id: 'cascade-rollback-medication',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      createdAt: now,
+      reminderAt: now.add(const Duration(hours: 8)),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی آزمایشی',
+      medicationInterval: const Duration(hours: 8),
+      scheduledAt: now.add(const Duration(hours: 8)),
+    );
+    final consumptionEvent = TimelineItem(
+      id: 'cascade-rollback-consumption',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: now,
+      occurredAt: now,
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      medicationName: 'داروی آزمایشی',
+      scheduledAt: now,
+      actualTakenAt: now,
+      medicationScheduleSourceId: medicationReminder.id,
+    );
+    final unrelated = TimelineItem(
+      id: 'cascade-rollback-unrelated',
+      type: TimelineItemType.note,
+      text: 'موضوع مستقل',
+      createdAt: now.add(const Duration(days: 1)),
+    );
+    await repository.upsert(subject);
+    await repository.upsert(followUp);
+    await repository.upsert(medicationReminder);
+    await repository.upsert(consumptionEvent);
+    await repository.upsert(unrelated);
+
+    final failingRepository = JsonFileTimelineRepository(
+      storageFile,
+      temporarySnapshotWriter: (file, contents) async {
+        await file.writeAsString('{"partial":', flush: true);
+        throw FileSystemException('Injected partial cascade snapshot failure', file.path);
+      },
+    );
+
+    await expectLater(
+      failingRepository.deleteById(subject.id),
+      throwsA(isA<FileSystemException>()),
+    );
+
+    final reopened = JsonFileTimelineRepository(storageFile);
+    expect(await reopened.findById(subject.id), isNotNull);
+    expect(await reopened.findById(followUp.id), isNotNull);
+    expect(await reopened.findById(medicationReminder.id), isNotNull);
+    expect(await reopened.findById(consumptionEvent.id), isNotNull);
+    expect(await reopened.findById(unrelated.id), isNotNull);
+    expect(await temporaryFile.exists(), isFalse);
+    expect(await backupFile.exists(), isFalse);
+  });
+
   test('delete returns false when id does not exist without staging a write', () async {
     await repository.upsert(buildItem());
 
