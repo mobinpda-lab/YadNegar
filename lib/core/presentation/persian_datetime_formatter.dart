@@ -64,7 +64,7 @@ class PersianDateTimeFormatter {
       'اسفند',
     ];
     final jalali = toJalali(value);
-    final weekday = weekdays[value.weekday % 7];
+    final weekday = weekdays[value.weekday - 1];
     final date = persianDigits(
       '${jalali.day} ${months[jalali.month - 1]} ${jalali.year}',
     );
