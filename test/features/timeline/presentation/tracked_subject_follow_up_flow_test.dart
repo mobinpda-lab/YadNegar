@@ -120,13 +120,13 @@ void main() {
     expect(rootCard, findsOneWidget);
     expect(find.text('۱ پیگیری'), findsNothing);
     expect(find.byKey(const Key('tracked-subject-relative-car')), findsOneWidget);
-    expect(find.textContaining('۱۴۰۵/۰۶/۰۶'), findsWidgets);
+    expect(find.textContaining('۶ شهریور ۱۴۰۵'), findsWidgets);
 
     await tester.tap(rootCard);
     await tester.pumpAndSettle();
 
     expect(find.text('بررسی روغن انجام شد'), findsOneWidget);
-    // Date and time are separate visual elements in the current Timeline row.
+    // Date and time are presented together in one line.
     expect(find.byKey(const Key('follow-up-date-time-car-f1')), findsOneWidget);
     expect(find.textContaining('۰۹:۱۵'), findsOneWidget);
     expect(find.text('تا اقدام بعدی: ۲ روز مانده'), findsOneWidget);
