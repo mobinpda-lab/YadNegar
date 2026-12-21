@@ -181,8 +181,7 @@ void main() {
       <Key>[
         Key('timeline-subject-${followUp.id}'),
         Key('timeline-elapsed-${followUp.id}'),
-        Key('timeline-date-${followUp.id}'),
-        Key('timeline-time-${followUp.id}'),
+        Key('timeline-date-time-${followUp.id}'),
       ],
       reason: 'D-038 requires entry text, parent subject, elapsed time, then one full date-time line.',
     );
