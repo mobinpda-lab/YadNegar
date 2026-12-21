@@ -1275,10 +1275,10 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             earliestMedication.occurredAt ??
             earliestMedication.createdAt;
     final nextMedicationDueAt = latestMedication?.medicationNextDueAt ??
-        activeMedicationReminder?.scheduledAt ??
+        activeMedicationReminder?.reminderAt ??
         _subject.medicationNextDueAt ??
         (latestMedicationAt == null
-            ? null
+            ? activeMedicationReminder?.scheduledAt
             : _subject.medicationDueAfter(
                 latestMedicationAt,
                 scheduleAnchorAt: earliestMedicationAt,
