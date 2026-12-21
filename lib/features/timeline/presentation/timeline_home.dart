@@ -471,6 +471,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                   OutlinedButton.icon(
                     key: const Key('quick-capture-occurred-at'),
                     onPressed: () async {
+                      if (!dialogContext.mounted) return;
                       final value = widget.occurredAtPicker != null
                           ? await widget.occurredAtPicker!(
                               dialogContext,
@@ -502,6 +503,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                 OutlinedButton.icon(
                   key: const Key('quick-capture-reminder-at'),
                   onPressed: () async {
+                    if (!dialogContext.mounted) return;
                     final value = widget.reminderAtPicker != null
 
                         ? await widget.reminderAtPicker!(
@@ -725,6 +727,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                     OutlinedButton.icon(
                       key: const Key('timeline-edit-occurred-at'),
                       onPressed: () async {
+                        if (!dialogContext.mounted) return;
                         final value = widget.occurredAtPicker != null
                             ? await widget.occurredAtPicker!(
                                 dialogContext,
@@ -753,6 +756,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                   OutlinedButton.icon(
                     key: const Key('timeline-edit-reminder-at'),
                     onPressed: () async {
+                      if (!dialogContext.mounted) return;
                       final value = widget.reminderAtPicker != null
 
                           ? await widget.reminderAtPicker!(
