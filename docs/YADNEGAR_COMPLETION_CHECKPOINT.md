@@ -901,3 +901,19 @@ Latest PR #302 head after integrating the build fixes:
 - نسخه قبلی همان کد محصول روی exact PR head `7b26a86315b9ef73ecd5d7301961f8b3a7ec89e8` نیز CI #50723116215، UI #50723116184 و Android #50723116160 را با SUCCESS گذرانده بود؛ تمام شش job اندروید موفق بودند. اما این شواهد جایگزین نتیجه Android Build جاری روی merge SHA نیستند.
 - وضعیت پذیرش: دستگاه فیزیکی/مالک و معیارهای خروج از بتای شخصی در #1401، #1448 و #560 باز هستند. PR #339 همچنان HOLD و traceability-only است. Production signing و انتشار عمومی انجام نشده و نباید از APK دیباگ چنین برداشتی شود.
 - طبقه‌بندی: اصلاح محصول PR #1597 = IMPLEMENTED + VERIFIED روی exact PR head + MERGED؛ main CI/UI = VERIFIED؛ main Android Build = IN PROGRESS هنگام ثبت؛ APK Debug از main merge SHA = BUILT + UPLOADED؛ انتشار عمومی = NOT RELEASED.
+
+
+## 34. تکمیل راستی‌آزمایی Android و تعیین وضعیت کاندید انتشار — Checkpoint 171 — 2026-12-21
+- این به‌روزرسانی نتیجه نهایی اجرای فعال Checkpoint 170 را ثبت می‌کند؛ در طول بررسی هیچ workflow فعالی لغو یا جایگزین نشد.
+- SHA کد محصول آزموده‌شده: `c2c65aaac19ed7ec64a0447849ea6cf2ae8969ff`. SHA فعلی main در زمان ثبت: `41c21d85eafd5a83644be280bd3b9e1396e6fb42`؛ commitهای پس از کد محصول صرفاً مستنداتی‌اند.
+- CI run #50725454597: SUCCESS؛ quality شامل 481 آزمون Full موفق، simple-quality شامل 38 آزمون Simple موفق، و recovery-controller-tests نیز SUCCESS.
+- UI Evidence run #50725454411: SUCCESS؛ job screenshots موفق.
+- Android Build run #50725454419، attempt 2: SUCCESS؛ هر شش job (android-smoke-recovery، android-build، simple-apk، release-readiness، release-draft، release-approval) در وضعیت نهایی SUCCESS. تمام گام‌های build، بررسی artifact و upload موفق شدند.
+- شواهد smoke روی emulator: نصب و اجرای Full Release candidate، startup/recovery، حفظ storage marker، پاک‌سازی staging، نصب و اجرای Simple Release candidate و جداسازی داده Full/Simple همگی PASS. این شواهد جایگزین پذیرش روی گوشی واقعی مالک نیست.
+- Artifact کاندیدهای Release: `yadnegar-android-release-candidates`، ID `17406484261`، قابل دریافت تا 2027-01-04. مسیر دقیق APK کامل در ZIP: `app/outputs/flutter-apk/app-full-release.apk`؛ نام APK ساده: `app/outputs/flutter-apk/app-simple-release.apk`.
+- Manifest نسخه `0.1.0+1`، application ID برابر `com.mobinpda.lab.yadnegar`، source_sha و validation_sha هر دو برابر SHA بالا را ثبت می‌کند. اندازه Full برابر 57,439,543 بایت و SHA256 آن `66652e3fb4e249ec2ae8b0283a6fe0f05191c1463da320a81f688b59eebaa433` است. اندازه Simple برابر 48,289,251 بایت و SHA256 آن `8da75be48db978c00a24c1b78f0b6964434525733fba093bc62b6145dc69bfee` است؛ checksum هر دو APK پس از استخراج مستقل با manifest تطبیق داده شد.
+- تفکیک وضعیت انتشار مهم است: این فایل‌ها Release-mode candidate هستند و `debug-key-release-mode-not-production-signed`؛ بنابراین debuggable=false است، اما امضای تولیدی ندارند. Artifact تأیید انتشار #17406784716 صریحاً `candidate-ready-production-release-blocked` و `production_signing=blocked` را ثبت می‌کند. هیچ tag، GitHub Release، انتشار فروشگاهی یا تغییر signing انجام نشده است.
+- ممیزی این مرحله خطای تازه و قابل‌تکرار در کد محصول اثبات نکرد؛ بنابراین اصلاح کد جدید یا آزمون تکراری ساخته نشد. اصلاح واقعی PR #1597 همچنان IMPLEMENTED + VERIFIED روی exact PR head + MERGED است؛ شواهد جدید main، CI/UI/Android را روی همان SHA کد ادغام‌شده تکمیل می‌کند.
+- موارد پذیرش باز: #1401 (پذیرش محصول/گوشی واقعی)، #1506 (تکمیل و پذیرش همه سناریوهای ویرایش مستقل رویداد مصرف دارو)، #1448 (خروج از بتای شخصی و دوره استفاده) و #560 (پذیرش دستگاه فیزیکی). PR #339 همچنان HOLD / traceability-only است.
+- وضعیت نهایی این checkpoint: کد محصول قبلی و اصلاح‌شده = IMPLEMENTED؛ exact-SHA automated CI/UI/Android = VERIFIED؛ دو APK Release-mode candidate = BUILT + checksum-verified + emulator-smoke-verified؛ production signing/public release = BLOCKED / NOT RELEASED؛ owner physical-device acceptance = OPEN.
+- جزئیات: [CHECKPOINT_171_2026-12-21.md](checkpoints/CHECKPOINT_171_2026-12-21.md).
