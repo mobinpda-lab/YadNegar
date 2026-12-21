@@ -102,6 +102,21 @@ void main() {
   
       final homeCard = find.byKey(const Key('tracked-subject-medication-subject'));
       expect(homeCard, findsOneWidget);
+      expect(find.byKey(const Key('tracked-subject-type-icon-medication-subject')), findsOneWidget);
+      final typeIconTile = find.byKey(
+        const Key('tracked-subject-type-icon-medication-subject'),
+      );
+      expect(tester.getSize(typeIconTile), const Size(56, 56));
+      final actionMenu = find.byKey(
+        const Key('tracked-subject-actions-medication-subject'),
+      );
+      expect(actionMenu, findsOneWidget);
+      expect(
+        tester.getTopLeft(actionMenu).dy,
+        greaterThan(tester.getTopLeft(typeIconTile).dy),
+        reason: 'The three-dot menu must stay below the subject type icon.',
+      );
+
       expect(find.byKey(const Key('tracked-subject-priority-dot-p3')), findsNothing);
       expect(find.text('داروی روزانه'), findsOneWidget);
       expect(
