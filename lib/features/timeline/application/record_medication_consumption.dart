@@ -48,7 +48,10 @@ class RecordMedicationConsumption {
       medicationInterval: subject.medicationInterval,
       medicationScheduleMode: subject.medicationScheduleMode,
       medicationDailyTimesMinutes: subject.medicationDailyTimesMinutes,
-      scheduledAt: subject.scheduledAt,
+      // The first actual dose establishes the medication's start date/time.
+      // A preconfigured schedule is only a future plan and must not classify
+      // this initial dose as early or late.
+      scheduledAt: null,
       persist: false,
     );
     return repository.createAndRecordFirstMedicationConsumption(

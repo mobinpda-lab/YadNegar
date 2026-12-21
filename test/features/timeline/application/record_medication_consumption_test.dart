@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
+import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
@@ -748,6 +749,49 @@ void main() {
     final second = await recorder(reminder: first, actualTakenAt: secondTaken);
     expect(second.medicationScheduleAnchorAt, isNull);
     expect(second.scheduledAt, DateTime(2026, 12, 14, 2, 15));
+  });
+
+  test('first actual dose is the anchor, not an early dose against setup schedule', () async {
+    final directory = await Directory.systemTemp.createTemp('yadnegar-first-dose-');
+    addTearDown(() async => directory.delete(recursive: true));
+    final repository = JsonFileTimelineRepository(
+      File('${directory.path}/timeline.json'),
+    );
+    final planned = DateTime(2026, 12, 21, 10);
+    final actual = DateTime(2026, 12, 21, 10, 5);
+    final subject = TimelineItem(
+      id: 'first-dose-subject',
+      type: TimelineItemType.activity,
+      text: 'داروی الف',
+      createdAt: planned,
+      subjectType: TrackedSubjectType.medicationReminder,
+      medicationName: 'داروی الف',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+      scheduledAt: planned,
+    );
+    await repository.upsert(subject);
+    final addFollowUp = AddTimelineFollowUp(
+      repository: repository,
+      clock: () => actual,
+      idGenerator: () => 'first-dose-reminder',
+    );
+
+    final active = await RecordMedicationConsumption(repository).recordFirstDose(
+      addFollowUp: addFollowUp,
+      subject: subject,
+      actualTakenAt: actual,
+    );
+    final items = await repository.listNewestFirst();
+    final event = items.singleWhere((item) => item.isMedicationConsumptionEvent);
+
+    expect(event.scheduledAt, isNull);
+    expect(event.actualTakenAt, actual);
+    expect(active.medicationScheduleAnchorAt, actual);
+    expect(active.scheduledAt, actual.add(const Duration(hours: 8)));
+    expect(active.actualTakenAt, actual);
   });
 
 }

@@ -1336,7 +1336,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('first consume preserves an explicitly planned time and advances notification separately', (tester) async {
+  testWidgets('first consume anchors the schedule to actual time, not the setup plan', (tester) async {
     final now = DateTime(2026, 12, 11, 9);
     final notificationAt = DateTime(2026, 12, 11, 15);
     final plannedAt = DateTime(2026, 12, 11, 8);
@@ -1405,7 +1405,8 @@ void main() {
     );
     expect(firstDose.actualTakenAt, now);
     final firstEvent = repository.items.singleWhere((item) => item.isMedicationConsumptionEvent);
-    expect(firstEvent.scheduledAt, plannedAt);
+    // A setup plan must not classify the first actual dose as early or late.
+    expect(firstEvent.scheduledAt, isNull);
     expect(firstEvent.actualTakenAt, now);
     expect(firstDose.scheduledAt, nextDueAt);
     expect(firstDose.reminderAt, nextDueAt);
