@@ -761,12 +761,12 @@ void main() {
     );
     final colors = YadNegarTheme.light().extension<YadNegarSemanticColors>()!;
     expect(status.data, startsWith('زودتر از موعد'));
-    expect(status.style?.color, const Color(0xFF514700));
+    expect(status.style?.color, const Color(0xFF514900));
     final statusPill = tester.widget<DecoratedBox>(
       find.byKey(const Key('tracked-subject-medication-timing-pill-medication-dose-subject-early-dose-early')),
     );
     final pillDecoration = statusPill.decoration as BoxDecoration;
-    expect(pillDecoration.color, const Color(0xFFFFF7A8));
+    expect(pillDecoration.color, const Color(0xFFFFFBD1));
     expect(pillDecoration.border, isNotNull);
     final statusIcon = tester.widget<Icon>(
       find.descendant(
@@ -774,7 +774,7 @@ void main() {
         matching: find.byIcon(Icons.schedule_rounded),
       ),
     );
-    expect(statusIcon.color, const Color(0xFF8C7600));
+    expect(statusIcon.color, const Color(0xFF8A7600));
     expect(
       find.byKey(const Key('tracked-subject-medication-history-card-medication-dose-subject-early-dose-early')),
       findsOneWidget,

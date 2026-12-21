@@ -58,19 +58,10 @@ class MedicationConsumptionTimingBadge extends StatelessWidget {
         // Early medication consumption has its own canary-yellow identity.
         // Keep it independent from generic warning semantics so unrelated
         // warning surfaces retain their existing palette.
-        final isLight = theme.brightness == Brightness.light;
-        iconColor = isLight
-            ? const Color(0xFF8C7600)
-            : const Color(0xFFFFE34D);
-        labelColor = isLight
-            ? const Color(0xFF514700)
-            : const Color(0xFFFFF2A6);
-        backgroundColor = isLight
-            ? const Color(0xFFFFF7A8)
-            : const Color(0xFF403A12);
-        borderColor = isLight
-            ? const Color(0xFF9B8300)
-            : const Color(0xFFA58F28);
+        iconColor = semanticColors.earlyDoseIcon;
+        labelColor = semanticColors.earlyDoseForeground;
+        backgroundColor = semanticColors.earlyDoseBackground;
+        borderColor = semanticColors.earlyDoseBorder;
         icon = Icons.schedule_rounded;
         break;
       case MedicationConsumptionTiming.onTime:

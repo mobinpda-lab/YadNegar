@@ -55,14 +55,73 @@ class YadNegarSubjectTypeColors {
   }
 }
 
+/// Stable, independent visual identity for each root subject type.
+/// These colors identify the subject category only; status colors remain semantic.
+@immutable
+class YadNegarTopicVisualConfig {
+  const YadNegarTopicVisualConfig({
+    required this.icon,
+    required this.foreground,
+    required this.background,
+  });
+
+  final IconData icon;
+  final Color foreground;
+  final Color background;
+
+  static YadNegarTopicVisualConfig forType(
+    TrackedSubjectType type, {
+    required Brightness brightness,
+  }) {
+    final isDark = brightness == Brightness.dark;
+    return switch (type) {
+      TrackedSubjectType.followUp => YadNegarTopicVisualConfig(
+          icon: Icons.assignment_outlined,
+          foreground: isDark ? const Color(0xFFB7D0F2) : const Color(0xFF4169A1),
+          background: isDark ? const Color(0xFF30445B) : const Color(0xFFEAF0F8),
+        ),
+      TrackedSubjectType.medicationReminder => YadNegarTopicVisualConfig(
+          icon: Icons.medication_outlined,
+          foreground: isDark ? const Color(0xFFA7D3CA) : const Color(0xFF568B87),
+          background: isDark ? const Color(0xFF294541) : const Color(0xFFE5F1EF),
+        ),
+      TrackedSubjectType.note => YadNegarTopicVisualConfig(
+          icon: Icons.sticky_note_2_outlined,
+          foreground: isDark ? const Color(0xFFB8CDDF) : const Color(0xFF6485A6),
+          background: isDark ? const Color(0xFF304353) : const Color(0xFFEAF0F5),
+        ),
+      TrackedSubjectType.reminder => YadNegarTopicVisualConfig(
+          icon: Icons.notifications_active_outlined,
+          foreground: isDark ? const Color(0xFFE1C18A) : const Color(0xFFA77B35),
+          background: isDark ? const Color(0xFF4B3F2D) : const Color(0xFFF7F0E3),
+        ),
+      TrackedSubjectType.contact => YadNegarTopicVisualConfig(
+          icon: Icons.call_outlined,
+          foreground: isDark ? const Color(0xFFB5D0E5) : const Color(0xFF527D9F),
+          background: isDark ? const Color(0xFF304353) : const Color(0xFFEAF0F5),
+        ),
+      TrackedSubjectType.eventMeeting => YadNegarTopicVisualConfig(
+          icon: Icons.event_outlined,
+          foreground: isDark ? const Color(0xFFB7D0F2) : const Color(0xFF4169A1),
+          background: isDark ? const Color(0xFF30445B) : const Color(0xFFEAF0F8),
+        ),
+      TrackedSubjectType.idea => YadNegarTopicVisualConfig(
+          icon: Icons.lightbulb_outline,
+          foreground: isDark ? const Color(0xFFC2CBD4) : const Color(0xFF7A8796),
+          background: isDark ? const Color(0xFF39434D) : const Color(0xFFEDF0F3),
+        ),
+    };
+  }
+}
+
 IconData trackedSubjectTypeIcon(TrackedSubjectType type) {
   return switch (type) {
-    TrackedSubjectType.followUp => Icons.task_alt_outlined,
+    TrackedSubjectType.followUp => Icons.assignment_outlined,
     TrackedSubjectType.medicationReminder => Icons.medication_outlined,
     TrackedSubjectType.note => Icons.sticky_note_2_outlined,
     TrackedSubjectType.reminder => Icons.notifications_active_outlined,
     TrackedSubjectType.contact => Icons.call_outlined,
-    TrackedSubjectType.eventMeeting => Icons.event_available_outlined,
+    TrackedSubjectType.eventMeeting => Icons.event_outlined,
     TrackedSubjectType.idea => Icons.lightbulb_outline,
   };
 }
@@ -70,10 +129,10 @@ IconData trackedSubjectTypeIcon(TrackedSubjectType type) {
 String timelineItemTypeLabel(TimelineItemType type) {
   return switch (type) {
     TimelineItemType.note => 'یادداشت',
-    TimelineItemType.event => 'رویداد/جلسه',
+    TimelineItemType.event => 'رویداد',
     TimelineItemType.call => 'تماس',
     TimelineItemType.idea => 'ایده',
-    TimelineItemType.activity => 'پیگیری',
+    TimelineItemType.activity => 'فعالیت',
   };
 }
 
@@ -94,14 +153,18 @@ class TrackedSubjectTypeOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = YadNegarSubjectTypeColors.forType(type);
+    final palette = YadNegarTopicVisualConfig.forType(
+      type,
+      brightness: Theme.of(context).brightness,
+    );
     return Row(
       children: [
         CircleAvatar(
           radius: 14,
           backgroundColor: palette.background,
           child: Icon(
-            trackedSubjectTypeIcon(type),
+            key: Key('tracked-subject-type-option-${type.name}-icon'),
+            palette.icon,
             size: 16,
             color: palette.foreground,
           ),

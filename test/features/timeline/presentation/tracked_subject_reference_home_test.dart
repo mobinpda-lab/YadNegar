@@ -101,6 +101,18 @@ void main() {
   
       final homeCard = find.byKey(const Key('tracked-subject-medication-subject'));
       expect(homeCard, findsOneWidget);
+      expect(find.byKey(const Key('tracked-subject-type-icon-medication-subject')), findsOneWidget);
+      expect(find.byKey(const Key('tracked-subject-category-label-medication-subject')), findsOneWidget);
+      expect(find.byKey(const Key('tracked-subject-actions-medication-subject')), findsOneWidget);
+      final medicationTypeTile = tester.widget<Container>(
+        find.byKey(const Key('tracked-subject-type-icon-medication-subject')),
+      );
+      expect(medicationTypeTile.width, 56);
+      expect(medicationTypeTile.height, 56);
+      expect(
+        (medicationTypeTile.decoration! as BoxDecoration).borderRadius,
+        BorderRadius.circular(18),
+      );
       expect(find.byKey(const Key('tracked-subject-priority-dot-p3')), findsNothing);
       expect(find.text('داروی روزانه'), findsOneWidget);
       expect(
@@ -260,7 +272,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final navigation = find.byKey(const Key('tracked-subject-bottom-navigation-container'));
-    expect(tester.getSize(navigation).height, 80);
+    expect(tester.getSize(navigation).height, 144);
     await tester.tap(find.text('بیشتر'));
     await tester.pumpAndSettle();
     expect(find.text('مدیریت پروژه‌ها'), findsNothing);
