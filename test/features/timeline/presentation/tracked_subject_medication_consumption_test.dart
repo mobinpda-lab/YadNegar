@@ -920,8 +920,9 @@ void main() {
     await tester.tap(action);
     await tester.pumpAndSettle();
     expect(find.text('ثبت مصرف دارو'), findsOneWidget);
-    expect(find.text('تاریخ مصرف'), findsOneWidget);
-    expect(find.text('ساعت مصرف'), findsOneWidget);
+    expect(find.text('زمان واقعی مصرف'), findsOneWidget);
+    expect(find.text('تاریخ مصرف'), findsNothing);
+    expect(find.text('ساعت مصرف'), findsNothing);
     expect(recorder.callCount, 0);
     expect((await repository.findById(medication.id))?.actualTakenAt, isNull);
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));

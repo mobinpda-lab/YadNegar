@@ -99,7 +99,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
 
   String get _occurredDateLabel => switch (_entryType) {
         TimelineItemType.activity => widget.medicationConsumptionConfirmation
-            ? 'تاریخ مصرف'
+            ? 'زمان واقعی مصرف'
             : _reminderKind == TimelineReminderKind.standard ? 'تاریخ پیگیری' : 'تاریخ ثبت',
         TimelineItemType.event => 'تاریخ رویداد',
         TimelineItemType.call => 'تاریخ تماس',
@@ -116,7 +116,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       };
 
   String get _occurrenceSectionTitle {
-    if (widget.medicationConsumptionConfirmation) return 'تاریخ مصرف';
+    if (widget.medicationConsumptionConfirmation) return 'زمان واقعی مصرف';
     return switch (_entryType) {
       TimelineItemType.activity =>
         _reminderKind == TimelineReminderKind.standard ? 'زمان پیگیری' : 'زمان ثبت',

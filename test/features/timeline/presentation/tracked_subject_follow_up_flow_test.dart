@@ -120,15 +120,14 @@ void main() {
     expect(rootCard, findsOneWidget);
     expect(find.text('۱ پیگیری'), findsNothing);
     expect(find.byKey(const Key('tracked-subject-relative-car')), findsOneWidget);
-    expect(find.textContaining('۱۴۰۵/۰۶/۰۶'), findsWidgets);
+    expect(find.textContaining('جمعه ۶ شهریور ۱۴۰۵ _ ۰۹:۱۵'), findsWidgets);
 
     await tester.tap(rootCard);
     await tester.pumpAndSettle();
 
     expect(find.text('بررسی روغن انجام شد'), findsOneWidget);
     // Date and time are separate visual elements in the current Timeline row.
-    expect(find.text('۱۴۰۵/۰۶/۰۶'), findsWidgets);
-    expect(find.text('۰۹:۱۵'), findsOneWidget);
+    expect(find.text('جمعه ۶ شهریور ۱۴۰۵ _ ۰۹:۱۵'), findsWidgets);
     expect(find.text('تا اقدام بعدی: ۲ روز مانده'), findsOneWidget);
     // D-038 replaced the old vertical marker with a unified subject-detail card.
     // Assert the current card contract instead of requiring the removed marker.
@@ -164,8 +163,7 @@ void main() {
       ),
       findsNothing,
     );
-    expect(find.text('۱۴۰۵/۰۶/۰۶'), findsWidgets);
-    expect(find.text('۱۱:۳۰'), findsOneWidget);
+    expect(find.text('جمعه ۶ شهریور ۱۴۰۵ _ ۱۱:۳۰'), findsWidgets);
 
     final confirmButton = find.byKey(const Key('follow-up-editor-confirm'));
     FocusManager.instance.primaryFocus?.unfocus();

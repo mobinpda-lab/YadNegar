@@ -1003,7 +1003,7 @@ class _TimelineHomeState extends State<TimelineHome> {
       isLoading: _isLoading,
       errorMessage: _errorMessage,
       onQuickCapture: _isLoading ? null : _openQuickCapture,
-      onItemTap: widget.editTimelineItem == null ? null : _openTimelineItem,
+      onItemTap: _openTimelineItem,
       subjectTitlesById: <String, String>{
         for (final entry in _subjectsById.entries) entry.key: entry.value.text,
       },
