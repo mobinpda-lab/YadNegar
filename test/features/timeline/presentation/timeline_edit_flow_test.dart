@@ -219,7 +219,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('timeline-item-note-to-event')));
+    await tester.tap(find.byKey(const Key('timeline-date-time-note-to-event')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('timeline-edit-type')));
     await tester.pumpAndSettle();
@@ -269,7 +269,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('timeline-item-event-to-idea')));
+    await tester.tap(find.byKey(const Key('timeline-date-time-event-to-idea')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('timeline-edit-type')));
     await tester.pumpAndSettle();

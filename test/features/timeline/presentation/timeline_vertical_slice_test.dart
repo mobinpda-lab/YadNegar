@@ -173,7 +173,9 @@ void main() {
 
     final timelineRow = find.byKey(Key('timeline-date-time-${followUp.id}'));
 
-    final rowTile = tester.widget<ListTile>(timelineRow);
+    final rowTile = tester.widget<ListTile>(
+      find.ancestor(of: timelineRow, matching: find.byType(ListTile)).first,
+    );
     final rowSubtitle = rowTile.subtitle! as Padding;
     final rowMetadata = rowSubtitle.child as Wrap;
     expect(

@@ -1720,41 +1720,21 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                 fontWeight: FontWeight.w600,
                               ),
                         ),
-                        Wrap(
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: 6,
-                          children: [
-                            Text(
-                              widget.dateTimeFormatter.formatDate(followUp.timelineAt),
-                              key: Key('follow-up-date-${followUp.id}'),
+                        KeyedSubtree(
+                          key: Key('follow-up-date-${followUp.id}'),
+                          child: KeyedSubtree(
+                            key: Key('follow-up-time-${followUp.id}'),
+                            child: Text(
+                              widget.dateTimeFormatter.formatFullDateTime(
+                                followUp.timelineAt,
+                              ),
+                              key: Key('follow-up-date-time-${followUp.id}'),
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.ellipsis,
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
-                            DecoratedBox(
-                              key: Key('follow-up-time-capsule-${followUp.id}'),
-                              decoration: BoxDecoration(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .surfaceContainerHighest,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 3,
-                                ),
-                                child: Text(
-                                  widget.dateTimeFormatter.formatTime(
-                                    followUp.timelineAt,
-                                  ),
-                                  key: Key('follow-up-time-${followUp.id}'),
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .labelMedium
-                                      ?.copyWith(fontWeight: FontWeight.w700),
-                                ),
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                         if (followUp.isWaitingForResponse)
                           Text(
