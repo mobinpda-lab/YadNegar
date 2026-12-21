@@ -1019,12 +1019,19 @@ class JsonFileTimelineRepository
     final encoded = _encodeStorage(storage);
     await _tryDelete(_temporaryFile);
     final writer = temporarySnapshotWriter;
-    if (writer == null) {
-      await _temporaryFile.writeAsString(encoded, flush: true);
-    } else {
-      await writer(_temporaryFile, encoded);
+    try {
+      if (writer == null) {
+        await _temporaryFile.writeAsString(encoded, flush: true);
+      } else {
+        await writer(_temporaryFile, encoded);
+      }
+      await _readStorageFrom(_temporaryFile);
+    } catch (_) {
+      // A failed/partial staged snapshot must never be left behind. The
+      // primary snapshot has not been rotated yet, so preserve it unchanged.
+      await _tryDelete(_temporaryFile);
+      rethrow;
     }
-    await _readStorageFrom(_temporaryFile);
     await _tryDelete(_backupFile);
     if (await file.exists()) await file.rename(_backupFile.path);
     try {
