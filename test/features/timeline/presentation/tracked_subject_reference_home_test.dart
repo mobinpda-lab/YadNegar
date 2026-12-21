@@ -205,7 +205,11 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-search')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-priority-filter')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-stats')), findsNothing);
-    expect(find.text('۱۴۰۵/۰۶/۰۶ - ۱۴:۰۰'), findsOneWidget);
+    expect(find.text('جمعه ۶ شهریور ۱۴۰۵ _ ۱۴:۰۰'), findsOneWidget);
+    final homeDateTitle = tester.widget<Text>(
+      find.byKey(const Key('tracked-subject-section-title')),
+    );
+    expect(homeDateTitle.style?.color, const Color(0xFF007A55));
     expect(find.text('موضوعات'), findsOneWidget,
         reason: 'موضوعات remains only as the bottom navigation destination label.');
     expect(find.text('تماس با علی'), findsOneWidget);
