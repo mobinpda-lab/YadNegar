@@ -153,14 +153,17 @@ class TrackedSubjectTypeOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = YadNegarSubjectTypeColors.forType(type);
+    final palette = YadNegarTopicVisualConfig.forType(
+      type,
+      brightness: Theme.of(context).brightness,
+    );
     return Row(
       children: [
         CircleAvatar(
           radius: 14,
           backgroundColor: palette.background,
           child: Icon(
-            trackedSubjectTypeIcon(type),
+            palette.icon,
             size: 16,
             color: palette.foreground,
           ),
