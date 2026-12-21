@@ -219,6 +219,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
               left,
               right,
               now: sortReferenceTime,
+              followUpsBySubject: followUps,
             ));
 
       if (!mounted) {

@@ -308,7 +308,32 @@ DateTime? firstMedicationConsumptionAt(Iterable<TimelineItem> events) {
   return first;
 }
 
-DateTime? trackedSubjectHomeDate(TimelineItem item, {DateTime? now}) {
+DateTime? trackedSubjectHomeDate(
+  TimelineItem item, {
+  DateTime? now,
+  Iterable<TimelineItem> followUps = const <TimelineItem>[],
+}) {
+  // Priority 1: latest recorded follow-up or medication-consumption event.
+  // This short-circuits every lower-priority date for the owning subject.
+  DateTime? latestRecordedEventAt;
+  for (final event in followUps) {
+    if (event.parentId != item.id ||
+        event.isMedicationConsumptionReminder ||
+        event.isGeneralReminder) {
+      continue;
+    }
+    final eventAt = event.timelineAt;
+    if (latestRecordedEventAt == null ||
+        eventAt.isAfter(latestRecordedEventAt)) {
+      latestRecordedEventAt = eventAt;
+    }
+  }
+  if (latestRecordedEventAt != null) return latestRecordedEventAt;
+
+  // Priority 2: the explicitly scheduled next follow-up/action date.
+  if (item.nextActionAt != null) return item.nextActionAt;
+
+  // Priority 3: the subject's own date / medication schedule date.
   if (item.rootSubjectType == TrackedSubjectType.medicationReminder) {
     return item.medicationNextDueAt ??
         (now != null &&
@@ -328,14 +353,24 @@ DateTime? trackedSubjectHomeDate(TimelineItem item, {DateTime? now}) {
   return earliest;
 }
 
-/// Stable ascending order: nearest date first, undated last, then stable ID.
+/// Stable ascending order: nearest selected-priority date first, undated last,
+/// then stable ID. Lower priorities are never consulted when a higher one exists.
 int compareTrackedSubjectsForHome(
   TimelineItem left,
   TimelineItem right, {
   DateTime? now,
+  Map<String, List<TimelineItem>>? followUpsBySubject,
 }) {
-  final leftDate = trackedSubjectHomeDate(left, now: now);
-  final rightDate = trackedSubjectHomeDate(right, now: now);
+  final leftDate = trackedSubjectHomeDate(
+    left,
+    now: now,
+    followUps: followUpsBySubject?[left.id] ?? const <TimelineItem>[],
+  );
+  final rightDate = trackedSubjectHomeDate(
+    right,
+    now: now,
+    followUps: followUpsBySubject?[right.id] ?? const <TimelineItem>[],
+  );
   if (leftDate == null && rightDate != null) return 1;
   if (leftDate != null && rightDate == null) return -1;
   if (leftDate != null && rightDate != null) {
