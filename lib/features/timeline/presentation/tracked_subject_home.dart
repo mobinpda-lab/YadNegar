@@ -1225,23 +1225,13 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     final followUps = _followUps[subject.id] ?? const <TimelineItem>[];
     final isMedicationSubject =
         subject.rootSubjectType == TrackedSubjectType.medicationReminder;
-    final medicationEntries = followUps
-        .where((item) =>
-            item.isMedicationConsumptionReminder && item.actualTakenAt != null)
-        .toList()
-      ..sort((left, right) =>
-          right.actualTakenAt!.compareTo(left.actualTakenAt!));
     final latest = isMedicationSubject
-        ? medicationEntries.isEmpty
-            ? null
-            : medicationEntries.first
-        : followUps.isEmpty
-            ? null
-            : followUps.first;
+        ? latestMedicationConsumptionEntry(followUps)
+        : latestTrackedSubjectHomeActivity(followUps, parentId: subject.id);
     final latestAt = latest == null
         ? null
         : isMedicationSubject
-            ? latest.actualTakenAt!
+            ? latest.actualTakenAt ?? latest.occurredAt!
             : latest.timelineAt;
 
     return ListTile(
@@ -1330,7 +1320,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     MedicationConsumptionTimingBadge(
                       recordId: 'home-${subject.id}',
                       scheduledAt: latest.scheduledAt,
-                      actualTakenAt: latest.actualTakenAt!,
+                      actualTakenAt: latest.actualTakenAt ?? latest.occurredAt!,
                       durationFormatter: widget.durationFormatter,
                     ),
                   _ElapsedSinceLatestLabel(
