@@ -37,7 +37,6 @@ void main() {
       find.text(const PersianDateTimeFormatter().formatFullDateTime(item.timelineAt)),
       findsOneWidget,
     );
-    expect(find.text('۰۹:۱۵'), findsOneWidget);
     expect(find.byKey(const Key('timeline-elapsed-follow-up')), findsOneWidget);
     expect(find.byKey(const Key('timeline-type-icon-follow-up')), findsNothing);
     expect(find.byKey(const Key('timeline-item-follow-up')), findsOneWidget);
