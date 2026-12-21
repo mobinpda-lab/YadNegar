@@ -142,7 +142,11 @@ void main() {
       expect(find.textContaining('میزان مصرف:'), findsNothing);
       expect(find.textContaining('برنامه مصرف:'), findsNothing);
       expect(find.textContaining('اقدام بعدی'), findsNothing);
-      expect(find.textContaining('یادآور'), findsNothing);
+      expect(
+        find.byKey(const Key('tracked-subject-category-label-medication-subject')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('یادآور:'), findsNothing);
   
       // Tap the subject title, not the nested time capsule whose action records a follow-up.
       await tester.tap(find.text('داروی روزانه'));
@@ -382,7 +386,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final navigation = find.byKey(const Key('tracked-subject-bottom-navigation-container'));
-    expect(tester.getSize(navigation).height, 80);
+    expect(tester.getSize(navigation).height, 144);
 
     // Drive the ListView's real ScrollPosition rather than deriving a
     // pointer location from the ListView RenderBox. In this compact test
@@ -413,7 +417,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     await smallScroll;
-    expect(tester.getSize(navigation).height, 80,
+    expect(tester.getSize(navigation).height, 144,
         reason: 'Small scroll noise must not hide the bottom navigation.');
 
     final downwardScroll = scrollable.position.animateTo(
@@ -432,7 +436,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     await upwardScroll;
-    expect(tester.getSize(navigation).height, 80);
+    expect(tester.getSize(navigation).height, 144);
     expect(tester.takeException(), isNull);
   });
 
@@ -481,7 +485,7 @@ void main() {
       const Key('tracked-subject-bottom-navigation-container'),
     );
 
-    expect(tester.getSize(container).height, 104);
+    expect(tester.getSize(container).height, 168);
     expect(tester.getBottomLeft(navigation).dy, 891);
     expect(find.text('موضوعات'), findsWidgets);
     expect(find.text('خط زمانی'), findsOneWidget);
