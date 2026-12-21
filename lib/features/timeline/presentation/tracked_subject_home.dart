@@ -906,76 +906,75 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
               ? 144 + MediaQuery.viewPaddingOf(context).bottom
               : 0,
           color: theme.colorScheme.surface,
-          child: IgnorePointer(
-            ignoring: !_isBottomNavigationVisible,
-            child: SafeArea(
-              top: false,
-              maintainBottomViewPadding: true,
-              child: Column(
-                children: [
-                  SizedBox(
-                    height: 64,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Theme(
-                          data: theme.copyWith(
-                            shadowColor: Colors.transparent,
-                          ),
-                          child: FloatingActionButton(
-                            key: const Key('tracked-subject-add'),
-                            tooltip: 'موضوع جدید',
-                            onPressed: _createSubject,
-                            backgroundColor: _primary,
-                            foregroundColor: Colors.white,
-                            elevation: 2,
-                            child: const Icon(Icons.add),
+          child: _isBottomNavigationVisible
+              ? SafeArea(
+                  top: false,
+                  maintainBottomViewPadding: true,
+                  child: Column(
+                    children: [
+                      SizedBox(
+                        height: 64,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Theme(
+                              data: theme.copyWith(
+                                shadowColor: Colors.transparent,
+                              ),
+                              child: FloatingActionButton(
+                                key: const Key('tracked-subject-add'),
+                                tooltip: 'موضوع جدید',
+                                onPressed: _createSubject,
+                                backgroundColor: _primary,
+                                foregroundColor: Colors.white,
+                                elevation: 2,
+                                child: const Icon(Icons.add),
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                      Expanded(
+                        child: NavigationBar(
+                          key: const Key('tracked-subject-bottom-navigation'),
+                          selectedIndex: 0,
+                          backgroundColor: theme.colorScheme.surface,
+                          elevation: 1,
+                          destinations: const [
+                            NavigationDestination(
+                              icon: Icon(Icons.event_note_outlined),
+                              selectedIcon: Icon(Icons.event_note),
+                              label: 'موضوعات',
+                            ),
+                            NavigationDestination(
+                              icon: Icon(Icons.timeline_outlined),
+                              selectedIcon: Icon(Icons.timeline),
+                              label: 'خط زمانی',
+                            ),
+                            NavigationDestination(
+                              icon: Icon(Icons.more_horiz),
+                              label: 'بیشتر',
+                            ),
+                          ],
+                          onDestinationSelected: (index) {
+                            switch (index) {
+                              case 0:
+                                return;
+                              case 1:
+                                _openTimeline();
+                                return;
+                              case 2:
+                                _showMore();
+                                return;
+                            }
+                          },
+                        ),
+                      ),
+                    ],
                   ),
-                  Expanded(
-                    child: NavigationBar(
-                      key: const Key('tracked-subject-bottom-navigation'),
-                      selectedIndex: 0,
-                      backgroundColor: theme.colorScheme.surface,
-                      elevation: 1,
-                      destinations: const [
-                        NavigationDestination(
-                          icon: Icon(Icons.event_note_outlined),
-                          selectedIcon: Icon(Icons.event_note),
-                          label: 'موضوعات',
-                        ),
-                        NavigationDestination(
-                          icon: Icon(Icons.timeline_outlined),
-                          selectedIcon: Icon(Icons.timeline),
-                          label: 'خط زمانی',
-                        ),
-                        NavigationDestination(
-                          icon: Icon(Icons.more_horiz),
-                          label: 'بیشتر',
-                        ),
-                      ],
-                      onDestinationSelected: (index) {
-                        switch (index) {
-                          case 0:
-                            return;
-                          case 1:
-                            _openTimeline();
-                            return;
-                          case 2:
-                            _showMore();
-                            return;
-                        }
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+                )
+              : const SizedBox.shrink(),
         ),
       ),
     );
