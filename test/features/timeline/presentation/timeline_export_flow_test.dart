@@ -54,7 +54,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(writeCount, 0);
-    expect(find.text('موردی برای کپی وجود ندارد.'), findsOneWidget);
+    expect(find.text('موضوعی برای کپی وجود ندارد.'), findsOneWidget);
   });
 
   testWidgets('clipboard failure reports an error without changing items', (

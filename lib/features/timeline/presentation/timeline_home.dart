@@ -302,15 +302,6 @@ class _TimelineHomeState extends State<TimelineHome> {
     );
   }
 
-  TrackedSubjectType _subjectTypeForTimelineType(TimelineItemType type) =>
-      switch (type) {
-        TimelineItemType.note => TrackedSubjectType.note,
-        TimelineItemType.event => TrackedSubjectType.eventMeeting,
-        TimelineItemType.call => TrackedSubjectType.contact,
-        TimelineItemType.idea => TrackedSubjectType.idea,
-        TimelineItemType.activity => TrackedSubjectType.followUp,
-      };
-
   bool _supportsOccurredAt(TimelineItemType type) {
     return type == TimelineItemType.event ||
         type == TimelineItemType.activity ||
@@ -332,12 +323,12 @@ class _TimelineHomeState extends State<TimelineHome> {
       return switch (result) {
         TimelineReminderScheduleResult.scheduled => null,
         TimelineReminderScheduleResult.permissionDenied =>
-          'مورد ذخیره شد، اما اجازه نمایش اعلان یادآور داده نشد.',
+          'موضوع ذخیره شد، اما اجازه نمایش اعلان یادآور داده نشد.',
         TimelineReminderScheduleResult.skippedPast =>
-          'مورد ذخیره شد، اما زمان یادآور باید در آینده باشد.',
+          'موضوع ذخیره شد، اما زمان یادآور باید در آینده باشد.',
       };
     } catch (_) {
-      return 'مورد ذخیره شد، اما تنظیم اعلان یادآور انجام نشد.';
+      return 'موضوع ذخیره شد، اما تنظیم اعلان یادآور انجام نشد.';
     }
   }
 
@@ -613,7 +604,7 @@ class _TimelineHomeState extends State<TimelineHome> {
       item = await widget.quickCapture.capture(
         text: captureDraft.text,
         type: captureDraft.type,
-        subjectType: _subjectTypeForTimelineType(captureDraft.type),
+        subjectType: trackedSubjectTypeForTimelineItemType(captureDraft.type),
         occurredAt: captureDraft.occurredAt,
         reminderAt: captureDraft.reminderAt,
         reminderRecurrence: captureDraft.reminderRecurrence,
@@ -823,11 +814,11 @@ class _TimelineHomeState extends State<TimelineHome> {
                     final confirmed = await showDialog<bool>(
                       context: dialogContext,
                       builder: (confirmContext) => AlertDialog(
-                        title: const Text('حذف این مورد؟'),
+                        title: const Text('حذف این موضوع؟'),
                         content: Text(
                           widget.restoreTimelineItem == null
-                              ? 'این مورد از یادنگار حذف می‌شود. این کار قابل بازگشت نیست.'
-                              : 'این مورد از یادنگار حذف می‌شود. پس از حذف می‌توانید آن را بازگردانید.',
+                              ? 'این موضوع از یادنگار حذف می‌شود. این کار قابل بازگشت نیست.'
+                              : 'این موضوع از یادنگار حذف می‌شود. پس از حذف می‌توانید آن را بازگردانید.',
                         ),
                         actions: [
                           TextButton(
@@ -903,7 +894,7 @@ class _TimelineHomeState extends State<TimelineHome> {
           return;
         }
         if (!deleted) {
-          _showMessage('مورد برای حذف پیدا نشد.');
+          _showMessage('موضوع برای حذف پیدا نشد.');
           return;
         }
         final reminderWarning = await _cancelReminder(item.id);
@@ -914,7 +905,7 @@ class _TimelineHomeState extends State<TimelineHome> {
         final restoreTimelineItem = widget.restoreTimelineItem;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(reminderWarning ?? 'مورد حذف شد.'),
+            content: Text(reminderWarning ?? 'موضوع حذف شد.'),
             action: restoreTimelineItem == null
                 ? null
                 : SnackBarAction(
@@ -926,7 +917,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                           return;
                         }
                         if (!restored) {
-                          _showMessage('این مورد دیگر قابل بازگردانی نیست.');
+                          _showMessage('این موضوع دیگر قابل بازگردانی نیست.');
                           return;
                         }
                         final warning = await _scheduleReminder(item);
@@ -934,9 +925,9 @@ class _TimelineHomeState extends State<TimelineHome> {
                         if (!mounted) {
                           return;
                         }
-                        _showMessage(warning ?? 'مورد بازگردانده شد.');
+                        _showMessage(warning ?? 'موضوع بازگردانده شد.');
                       } catch (_) {
-                        _showMessage('بازگردانی مورد انجام نشد.');
+                        _showMessage('بازگردانی موضوع انجام نشد.');
                       }
                     },
                   ),
@@ -945,7 +936,7 @@ class _TimelineHomeState extends State<TimelineHome> {
       } on TimelineItemHasFollowUpsException {
         _showMessage('ابتدا پیگیری‌های این موضوع را منتقل یا حذف کنید.');
       } catch (_) {
-        _showMessage('حذف مورد انجام نشد.');
+        _showMessage('حذف موضوع انجام نشد.');
       }
       return;
     }

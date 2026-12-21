@@ -120,7 +120,7 @@ void main() {
 
       final search = find.byKey(const Key('tracked-subject-search'));
       final homeList = find.byKey(const Key('tracked-subject-home-scroll'));
-      expect(find.text('۴ مورد'), findsOneWidget);
+      expect(find.text('۴ موضوع'), findsOneWidget);
       // Subject-type filtering is intentionally available only in the hamburger menu.
       expect(find.byKey(const Key('tracked-subject-type-filter')), findsNothing);
 
@@ -130,7 +130,7 @@ void main() {
         await tester.drag(homeList, const Offset(0, -520));
         await tester.pumpAndSettle();
         final result = find.byKey(key);
-        expect(find.text('۱ مورد'), findsOneWidget);
+        expect(find.text('۱ موضوع'), findsOneWidget);
         expect(result, findsOneWidget);
 
         // Return Home to the top so the persistent search field is mounted
@@ -155,7 +155,7 @@ void main() {
 
       await tester.tap(find.byKey(const Key('tracked-subject-search-clear')));
       await tester.pump();
-      expect(find.text('۴ مورد'), findsOneWidget);
+      expect(find.text('۴ موضوع'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -202,7 +202,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('۲ مورد'), findsOneWidget);
+    expect(find.text('۲ موضوع'), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-type-filter')), findsNothing);
 
     await tester.tap(find.byKey(const Key('tracked-subject-menu')));
@@ -216,7 +216,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('۱ مورد'), findsOneWidget);
+    expect(find.text('۱ موضوع'), findsOneWidget);
     expect(find.text('تماس با دفتر'), findsOneWidget);
     expect(find.text('پیگیری قرارداد'), findsNothing);
 
@@ -225,7 +225,7 @@ void main() {
     await tester.tap(find.byKey(const Key('tracked-subject-filter-clear')));
     await tester.pumpAndSettle();
 
-    expect(find.text('۲ مورد'), findsOneWidget);
+    expect(find.text('۲ موضوع'), findsOneWidget);
     expect(find.text('تماس با دفتر'), findsOneWidget);
     expect(find.text('پیگیری قرارداد'), findsOneWidget);
     expect(tester.takeException(), isNull);

@@ -126,15 +126,8 @@ IconData trackedSubjectTypeIcon(TrackedSubjectType type) {
   };
 }
 
-String timelineItemTypeLabel(TimelineItemType type) {
-  return switch (type) {
-    TimelineItemType.note => 'یادداشت',
-    TimelineItemType.event => 'رویداد/جلسه',
-    TimelineItemType.call => 'تماس',
-    TimelineItemType.idea => 'ایده',
-    TimelineItemType.activity => 'پیگیری',
-  };
-}
+String timelineItemTypeLabel(TimelineItemType type) =>
+    trackedSubjectTypeLabel(trackedSubjectTypeForTimelineItemType(type));
 
 IconData timelineItemTypeIcon(TimelineItemType type) {
   return switch (type) {

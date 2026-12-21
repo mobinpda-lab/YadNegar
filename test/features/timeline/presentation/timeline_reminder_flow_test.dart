@@ -252,7 +252,7 @@ void main() {
     expect(stored, isNotNull);
     expect(stored!.reminderAt, reminderAt);
     expect(
-      find.text('مورد ذخیره شد، اما اجازه نمایش اعلان یادآور داده نشد.'),
+      find.text('موضوع ذخیره شد، اما اجازه نمایش اعلان یادآور داده نشد.'),
       findsOneWidget,
     );
   });
