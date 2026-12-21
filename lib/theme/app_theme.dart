@@ -191,6 +191,7 @@ abstract final class YadNegarTheme {
       seedColor: _seed,
       brightness: brightness,
     );
+    const white = YadNegarSurfaceColors.lightSurface;
     final scheme = generatedScheme.copyWith(
       primary: isLight ? YadNegarBrandColors.primary : YadNegarSurfaceColors.darkPrimary,
       secondary: isLight ? YadNegarBrandColors.secondary : YadNegarSurfaceColors.darkSecondary,
