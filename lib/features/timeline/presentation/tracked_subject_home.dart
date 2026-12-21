@@ -1163,7 +1163,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   }
 
   Widget _buildSubjectCard(TimelineItem subject) {
-    final subjectType = subject.rootSubjectType ?? TrackedSubjectType.followUp;
     return YadNegarOutlinedItemCard(
       child: Dismissible(
         key: Key('tracked-subject-swipe-${subject.id}'),
