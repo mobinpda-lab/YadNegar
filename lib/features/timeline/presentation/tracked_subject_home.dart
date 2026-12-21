@@ -1062,7 +1062,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                 ),
               ),
               Text(
-                widget.dateTimeFormatter.persianDigits('${visibleSubjects.length} مورد'),
+                widget.dateTimeFormatter.persianDigits('${visibleSubjects.length} موضوع'),
                 style: TextStyle(color: _primary, fontWeight: FontWeight.w600),
               ),
             ],
@@ -1140,15 +1140,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     );
   }
 
-  String _subjectTypeLabel(TrackedSubjectType type) => switch (type) {
-        TrackedSubjectType.followUp => 'پیگیری',
-        TrackedSubjectType.medicationReminder => 'یادآور دارو',
-        TrackedSubjectType.note => 'یادداشت',
-        TrackedSubjectType.reminder => 'یادآور',
-        TrackedSubjectType.contact => 'تماس',
-        TrackedSubjectType.eventMeeting => 'رویداد/جلسه',
-        TrackedSubjectType.idea => 'ایده',
-      };
+  String _subjectTypeLabel(TrackedSubjectType type) =>
+      trackedSubjectTypeLabel(type);
 
   Widget _buildSearch() {
     return Row(
@@ -1460,7 +1453,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(20)),
       child: Text(
-        'موردی مطابق جستجو/فیلتر پیدا نشد.',
+        'موضوعی مطابق جستجو/فیلتر پیدا نشد.',
         key: Key('tracked-subject-search-empty'),
         textAlign: TextAlign.center,
         style: TextStyle(color: _muted),

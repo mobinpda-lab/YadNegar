@@ -101,6 +101,8 @@ void main() {
   
       final homeCard = find.byKey(const Key('tracked-subject-medication-subject'));
       expect(homeCard, findsOneWidget);
+      expect(find.text('۱ موضوع'), findsOneWidget);
+      expect(find.text('۱ مورد'), findsNothing);
       expect(find.byKey(const Key('tracked-subject-type-icon-medication-subject')), findsOneWidget);
       expect(find.byKey(const Key('tracked-subject-category-label-medication-subject')), findsOneWidget);
       expect(find.byKey(const Key('tracked-subject-actions-medication-subject')), findsOneWidget);

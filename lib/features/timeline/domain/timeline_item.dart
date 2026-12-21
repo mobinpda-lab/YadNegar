@@ -29,6 +29,19 @@ enum TimelineItemType {
   activity,
 }
 
+/// The canonical subject type behind each item that can be created from
+/// Timeline Quick Capture. Both entry points must resolve to the same subject.
+TrackedSubjectType trackedSubjectTypeForTimelineItemType(
+  TimelineItemType type,
+) =>
+    switch (type) {
+      TimelineItemType.note => TrackedSubjectType.note,
+      TimelineItemType.event => TrackedSubjectType.eventMeeting,
+      TimelineItemType.call => TrackedSubjectType.contact,
+      TimelineItemType.idea => TrackedSubjectType.idea,
+      TimelineItemType.activity => TrackedSubjectType.followUp,
+    };
+
 enum MedicationScheduleMode {
   /// Legacy value. Its historical behavior is floating from the latest dose.
   fixedInterval,
@@ -431,11 +444,5 @@ TrackedSubjectType legacyTrackedSubjectType({
   if (reminderKind == TimelineReminderKind.general) {
     return TrackedSubjectType.reminder;
   }
-  return switch (type) {
-    TimelineItemType.note => TrackedSubjectType.note,
-    TimelineItemType.event => TrackedSubjectType.eventMeeting,
-    TimelineItemType.call => TrackedSubjectType.contact,
-    TimelineItemType.idea => TrackedSubjectType.idea,
-    TimelineItemType.activity => TrackedSubjectType.followUp,
-  };
+  return trackedSubjectTypeForTimelineItemType(type);
 }

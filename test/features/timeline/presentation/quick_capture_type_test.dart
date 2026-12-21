@@ -5,6 +5,7 @@ import 'package:yadnegar/features/timeline/application/quick_capture.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_home.dart';
+import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
 
 class _MemoryTimelineRepository implements TimelineRepository {
   final Map<String, TimelineItem> _items = <String, TimelineItem>{};
@@ -61,6 +62,17 @@ Future<void> _selectType(
 }
 
 void main() {
+  test('Timeline Quick Capture uses the canonical Home subject labels', () {
+    for (final type in TimelineItemType.values) {
+      final subjectType = trackedSubjectTypeForTimelineItemType(type);
+      expect(
+        timelineItemTypeLabel(type),
+        trackedSubjectTypeLabel(subjectType),
+        reason: 'Timeline type ${type.name} must use the Home subject label.',
+      );
+    }
+  });
+
   testWidgets('Quick Capture can persist and render an Idea item', (tester) async {
     final createdAt = DateTime.utc(2026, 8, 26, 18, 45);
     final repository = _MemoryTimelineRepository();
