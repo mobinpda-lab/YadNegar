@@ -1234,7 +1234,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final activeMedicationReminders = _followUps
         .where(
           (item) =>
-              item.isMedicationConsumptionReminder && item.actualTakenAt == null,
+              item.isMedicationConsumptionReminder && item.reminderAt != null,
         )
         .toList(growable: false);
     final activeMedicationReminder = activeMedicationReminders.length == 1
