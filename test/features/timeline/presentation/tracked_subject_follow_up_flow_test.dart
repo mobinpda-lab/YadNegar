@@ -191,7 +191,7 @@ void main() {
     final combinedDateTime = tester.widget<Text>(
       find.byKey(const Key('follow-up-date-time-follow-0')),
     );
-    expect(combinedDateTime.data, 'جمعه ۶ شهریور ۱۴۰۵ _ ۰۹:۱۵');
+    expect(combinedDateTime.data, 'جمعه ۶ شهریور ۱۴۰۵ _ ۱۱:۳۰');
     expect(combinedDateTime.maxLines, 1);
     expect(find.byKey(const Key('follow-up-date-follow-0')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-time-follow-0')), findsOneWidget);

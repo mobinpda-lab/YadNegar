@@ -223,7 +223,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('timeline-edit-type')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('رویداد').last);
+    await tester.tap(find.text('رویداد/جلسه').last);
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('timeline-edit-occurred-at')), findsOneWidget);
@@ -236,9 +236,13 @@ void main() {
     expect(updated, isNotNull);
     expect(updated!.type, TimelineItemType.event);
     expect(updated.occurredAt, occurredAt);
-    expect(find.byKey(const Key('timeline-date-note-to-event')), findsOneWidget);
-    expect(find.text('۱۴۰۵/۰۶/۰۷'), findsOneWidget);
-    expect(find.text('۱۴:۲۰'), findsOneWidget);
+    final eventDateTime = tester.widget<Text>(
+      find.byKey(const Key('timeline-date-time-note-to-event')),
+    );
+    expect(eventDateTime.data, 'شنبه ۷ شهریور ۱۴۰۵ _ ۱۴:۲۰');
+    expect(eventDateTime.maxLines, 1);
+    expect(find.text('۱۴۰۵/۰۶/۰۷'), findsNothing);
+    expect(find.text('۱۴:۲۰'), findsNothing);
   });
 
   testWidgets('Event changing to Idea clears occurredAt', (tester) async {
@@ -284,9 +288,13 @@ void main() {
     expect(updated, isNotNull);
     expect(updated!.type, TimelineItemType.idea);
     expect(updated.occurredAt, isNull);
-    expect(find.byKey(const Key('timeline-date-event-to-idea')), findsOneWidget);
-    expect(find.text('۱۴۰۵/۰۶/۰۴'), findsOneWidget);
-    expect(find.text('۱۸:۰۰'), findsOneWidget);
+    final ideaDateTime = tester.widget<Text>(
+      find.byKey(const Key('timeline-date-time-event-to-idea')),
+    );
+    expect(ideaDateTime.data, 'چهارشنبه ۴ شهریور ۱۴۰۵ _ ۱۸:۰۰');
+    expect(ideaDateTime.maxLines, 1);
+    expect(find.text('۱۴۰۵/۰۶/۰۴'), findsNothing);
+    expect(find.text('۱۸:۰۰'), findsNothing);
   });
 
   testWidgets('empty edit keeps item unchanged and shows feedback', (tester) async {
