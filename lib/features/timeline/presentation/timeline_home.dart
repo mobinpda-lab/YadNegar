@@ -465,9 +465,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                       .map(
                         (type) => DropdownMenuItem<TimelineItemType>(
                           value: type,
-                          child: TrackedSubjectTypeOption(
-                            type: _subjectTypeForTimelineType(type),
-                          ),
+                          child: TimelineItemTypeOption(type: type),
                         ),
                       )
                       .toList(growable: false),
@@ -696,7 +694,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text('نوع مورد'),
+                  const Text('نوع موضوع'),
                   const SizedBox(height: 4),
                   DropdownButton<TimelineItemType>(
                     key: const Key('timeline-edit-type'),

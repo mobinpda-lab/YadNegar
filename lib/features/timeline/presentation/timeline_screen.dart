@@ -381,17 +381,23 @@ class _TimelineScreenState extends State<TimelineScreen> {
                           fontWeight: FontWeight.w600,
                         ),
                   ),
-                  InkWell(
-                    key: Key('timeline-date-time-${item.id}'),
-                    onTap: widget.onItemTap == null
-                        ? null
-                        : () => widget.onItemTap!(item),
-                    child: Text(
-                      widget.dateTimeFormatter.formatFullDateTime(occurredAt),
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall,
+                  KeyedSubtree(
+                    key: Key('timeline-date-${item.id}'),
+                    child: KeyedSubtree(
+                      key: Key('timeline-time-${item.id}'),
+                      child: InkWell(
+                        key: Key('timeline-date-time-${item.id}'),
+                        onTap: widget.onItemTap == null
+                            ? null
+                            : () => widget.onItemTap!(item),
+                        child: Text(
+                          widget.dateTimeFormatter.formatFullDateTime(occurredAt),
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
                     ),
                   ),
                 ],

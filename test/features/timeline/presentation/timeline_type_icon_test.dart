@@ -31,8 +31,8 @@ void main() {
     expect(find.text('پیگیری پرونده'), findsOneWidget);
     final bismillah = tester.widget<Text>(find.byKey(const Key('home-bismillah')));
     expect(bismillah.style?.color, Colors.white);
-    expect(find.text('۱۴۰۵/۰۶/۰۵'), findsOneWidget);
-    expect(find.text('۰۹:۱۵'), findsOneWidget);
+    expect(find.text('پنجشنبه ۵ شهریور ۱۴۰۵ _ ۰۹:۱۵'), findsOneWidget);
+    expect(find.text('پنجشنبه ۵ شهریور ۱۴۰۵ _ ۰۹:۱۵'), findsOneWidget);
     expect(find.byKey(const Key('timeline-elapsed-follow-up')), findsOneWidget);
     expect(find.byKey(const Key('timeline-type-icon-follow-up')), findsNothing);
     expect(find.byKey(const Key('timeline-item-follow-up')), findsOneWidget);

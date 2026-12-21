@@ -116,7 +116,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       };
 
   String get _occurrenceSectionTitle {
-    if (widget.medicationConsumptionConfirmation) return 'زمان واقعی مصرف';
+    if (widget.medicationConsumptionConfirmation) return 'تاریخ مصرف';
     return switch (_entryType) {
       TimelineItemType.activity =>
         _reminderKind == TimelineReminderKind.standard ? 'زمان پیگیری' : 'زمان ثبت',
@@ -593,6 +593,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                 dateTimeValue: _scheduledAt == null
                     ? 'زمان نوبت تعیین نشده است'
                     : widget.dateTimeFormatter.formatFullDateTime(_scheduledAt!),
+                summaryKey: const Key('follow-up-scheduled-at-value'),
                 dateKey: const Key('follow-up-scheduled-date-field'),
                 timeKey: const Key('follow-up-scheduled-time-field'),
                 dateTimeKey: const Key('follow-up-scheduled-date-time-field'),
@@ -658,6 +659,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               pickLabel: 'تنظیم یادآور',
               changeLabel: 'تغییر زمان',
               onPick: _pickReminder,
+              onClear: _reminderAt == null ? null : _clearReminder,
               recurrenceControl: _reminderAt != null &&
                       _reminderKind != TimelineReminderKind.medicationConsumption
                   ? DropdownButtonFormField<TimelineReminderRecurrence>(

@@ -1282,7 +1282,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                   child: Text(
-                    isMedicationSubject ? 'مصرف کردم' : 'پیگیری',
+                    isMedicationSubject ? 'مصرف کردم' : 'ثبت پیگیری',
                     maxLines: 1,
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,

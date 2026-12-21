@@ -75,7 +75,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('quick-capture-type')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('رویداد').last);
+    await tester.tap(find.text('رویداد/جلسه').last);
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('quick-capture-occurred-at')));

@@ -1237,18 +1237,21 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final activeMedicationReminder = medicationReminderEntries.length == 1
         ? medicationReminderEntries.single
         : null;
+    final medicationEntries = _followUps
+        .where(
+          (item) =>
+              item.isMedicationConsumptionEvent && item.actualTakenAt != null,
+        )
+        .toList()
+      ..sort((left, right) => right.actualTakenAt!.compareTo(left.actualTakenAt!));
+    final latestMedication = medicationEntries.isEmpty ? null : medicationEntries.first;
     final reminderAt = rootType == TrackedSubjectType.medicationReminder
         ? medicationReminderEntries.isEmpty
-            ? _subject.reminderAt
+            ? _subject.reminderAt ?? latestMedication?.scheduledAt
             : activeMedicationReminder?.scheduledAt == null
                 ? null
                 : activeMedicationReminder?.reminderAt
         : _subject.reminderAt;
-    final medicationEntries = medicationReminderEntries
-        .where((item) => item.actualTakenAt != null)
-        .toList()
-      ..sort((left, right) => right.actualTakenAt!.compareTo(left.actualTakenAt!));
-    final latestMedication = medicationEntries.isEmpty ? null : medicationEntries.first;
     final nextMedicationDueAt = latestMedication?.medicationNextDueAt ??
         activeMedicationReminder?.scheduledAt ??
         _subject.medicationNextDueAt;
@@ -1502,6 +1505,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       Text(
                         '${widget.dateTimeFormatter.formatFullDateTime(reminderAt)} • ${_recurrenceLabel(_subject.reminderRecurrence)}',
                         key: const Key('tracked-subject-reminder-value'),
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                     const SizedBox(height: 14),

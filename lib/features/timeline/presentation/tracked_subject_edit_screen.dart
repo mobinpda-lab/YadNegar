@@ -524,8 +524,9 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                 title: 'زمان تماس / رویداد',
                 icon: Icons.event_outlined,
                 dateTimeValue: _occurredAt == null
-                    ? 'تعیین نشده'
+                    ? 'بدون تاریخ و ساعت'
                     : _formatter.formatFullDateTime(_occurredAt!),
+                summaryKey: const Key('tracked-subject-edit-occurrence-value'),
                 onPickDateTime: _pickOccurredAtDateTime,
                 dateTimeKey: const Key('tracked-subject-edit-occurrence-date-time'),
                 dateKey: const Key('tracked-subject-edit-occurrence-date'),
@@ -568,8 +569,9 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
               title: 'اقدام بعدی',
               icon: Icons.flag_outlined,
               dateTimeValue: _nextActionAt == null
-                  ? 'تعیین نشده'
+                  ? 'زمانی تعیین نشده است'
                   : _formatter.formatFullDateTime(_nextActionAt!),
+              summaryKey: const Key('tracked-subject-edit-next-action-value'),
               onPickDateTime: _pickNextActionDateTime,
               dateTimeKey: const Key('tracked-subject-edit-next-action-date-time'),
               dateKey: const Key('tracked-subject-edit-next-action-date'),
@@ -603,6 +605,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
               pickLabel: 'تنظیم یادآور',
               changeLabel: 'تغییر زمان',
               onPick: _pickReminder,
+              onClear: _reminderAt == null ? null : _clearReminder,
               recurrenceControl: _reminderAt != null &&
                       _subjectType != TrackedSubjectType.medicationReminder
                   ? DropdownButtonFormField<TimelineReminderRecurrence>(
