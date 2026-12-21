@@ -1251,7 +1251,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       borderRadius: BorderRadius.circular(16),
       onTap: () => _openSubject(subject),
       child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 12, 12),
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 14, 12),
         child: Row(
           textDirection: TextDirection.rtl,
           crossAxisAlignment: CrossAxisAlignment.start,
