@@ -874,3 +874,18 @@ Latest PR #302 head after integrating the build fixes:
 - CI روی main SHA `b33f7bae669703e4a7d26ce46d60882a793b5989` نیز در run #50686920776 موفق شد: 480 آزمون Full و 38 آزمون Simple؛ هر سه job کیفیت، Simple و recovery موفق شدند. چون این SHA برای checkpoint مستنداتی است، UI/Android جدیدی به آن نسبت داده نمی‌شود.
 - وضعیت: اصلاح کد IMPLEMENTED + VERIFIED + MERGED؛ پذیرش گوشی واقعی در #1401 و #1506 و دوره استفاده شخصی در #1448 همچنان باز است. امضای تولیدی/انتشار عمومی انجام نشده است.
 - جزئیات: [CHECKPOINT_168_2026-12-21.md](checkpoints/CHECKPOINT_168_2026-12-21.md).
+
+
+## 32. شکست نوشتن ناقص snapshot و اتمیک‌بودن حذف زنجیره‌ای — Checkpoint 169 — 2026-12-21
+- علت ریشه‌ای: `JsonFileTimelineRepository._writeStorage` فایل staging با پسوند `.tmp` را می‌نوشت و اعتبارسنجی می‌کرد، اما اگر writer پس از نوشتن بخشی از فایل خطا می‌داد یا اعتبارسنجی snapshot شکست می‌خورد، فایل موقت ناقص باقی می‌ماند. فایل اصلی هنوز rotate نشده بود و داده اصلی دست‌نخورده می‌ماند، ولی artifact موقت نامعتبر باقی می‌ماند.
+- اصلاح کد در PR #1597: کل مرحله نوشتن و اعتبارسنجی staging داخل try/catch قرار گرفت؛ در هر شکست، فایل موقت با `_tryDelete` پاک می‌شود و خطای اصلی با `rethrow` حفظ می‌شود. جابه‌جایی فایل اصلی/پشتیبان فقط پس از اعتبارسنجی موفق انجام می‌شود.
+- آزمون رگرسیون جدید، نوشتن ناقص JSON و سپس پرتاب خطا را تزریق می‌کند و ثابت می‌کند موضوع اصلی، پیگیری وابسته، یادآور دارو، رویداد مصرف و موضوع نامرتبط همگی پس از بازگشایی repository باقی می‌مانند و فایل‌های `.tmp` و `.bak` وجود ندارند. آزمون‌های معتبر قبلی حذف یا تضعیف نشدند.
+- PR #1597 با دو فایل تغییرکرده (repository و آزمون repository) و دو commit جلوتر از main بررسی شد؛ هیچ عقب‌ماندگی نسبت به main در زمان مقایسه وجود نداشت.
+- exact PR head: `7b26a86315b9ef73ecd5d7301961f8b3a7ec89e8`.
+- exact-head CI run `50723116215`: SUCCESS؛ jobهای quality، simple-quality و recovery-controller-tests همگی SUCCESS.
+- exact-head UI Evidence run `50723116184`: SUCCESS.
+- exact-head Android Build run `50723116160`: SUCCESS؛ همه شش job شامل android-build، simple-apk، android-smoke-recovery، release-readiness، release-draft و release-approval موفق شدند.
+- PR #1597 ادغام شد؛ merge SHA و SHA فعلی main در زمان بررسی: `c2c65aaac19ed7ec64a0447849ea6cf2ae8969ff`.
+- محدودیت شواهد: سه workflow موفق روی SHA دقیق PR head اجرا شده‌اند. پس از ادغام، در query مربوط به push برای merge SHA اجرای تازه‌ای برنگشت؛ بنابراین این Checkpoint ادعای اجرای مجدد CI/UI/Android روی SHA ادغام را ندارد. merge commit شامل همان تغییرات کد و آزمون تأییدشده است.
+- وضعیت: IMPLEMENTED + VERIFIED روی exact PR head + MERGED. این مورد یک اصلاح واقعی کد و آزمون است، نه صرفاً تغییر مستندات.
+- پذیرش گوشی فیزیکی/مالک و دوره استفاده شخصی در Issueهای #1401، #1506 و #1448 همچنان باز است. APKهای workflow کاندید آزمایشی‌اند؛ امضای تولیدی و انتشار عمومی انجام نشده است. PR #339 همچنان HOLD است و مسیر ادغام یک‌جای آن دنبال نمی‌شود.
