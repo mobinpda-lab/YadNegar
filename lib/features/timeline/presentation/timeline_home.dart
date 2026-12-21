@@ -476,14 +476,15 @@ class _TimelineHomeState extends State<TimelineHome> {
                       }
                       final initial = occurredAt ?? DateTime.now();
                       final picker = widget.occurredAtPicker;
-                      final value = picker != null
-                          ? await picker(this.context, initial)
-                          : await pickPersianTimelineDateTime(
+                      final selection = picker != null
+                          ? picker(this.context, initial)
+                          : pickPersianTimelineDateTime(
                               this.context,
                               initial,
                               onClear: () =>
                                   setDialogState(() => occurredAt = null),
                             );
+                      final value = await selection;
                       if (value == null || !mounted || !dialogContext.mounted) {
                         return;
                       }
@@ -510,14 +511,15 @@ class _TimelineHomeState extends State<TimelineHome> {
                     final initial =
                         reminderAt ?? DateTime.now().add(const Duration(hours: 1));
                     final picker = widget.reminderAtPicker;
-                    final value = picker != null
-                        ? await picker(this.context, initial)
-                        : await pickPersianFutureReminderDateTime(
+                    final selection = picker != null
+                        ? picker(this.context, initial)
+                        : pickPersianFutureReminderDateTime(
                             this.context,
                             initial,
                             onClear: () =>
                                 setDialogState(() => reminderAt = null),
                           );
+                    final value = await selection;
                     if (value == null || !mounted || !dialogContext.mounted) {
                       return;
                     }
@@ -727,14 +729,15 @@ class _TimelineHomeState extends State<TimelineHome> {
                         }
                         final initial = occurredAt ?? item.createdAt;
                         final picker = widget.occurredAtPicker;
-                        final value = picker != null
-                            ? await picker(this.context, initial)
-                            : await pickPersianTimelineDateTime(
+                        final selection = picker != null
+                            ? picker(this.context, initial)
+                            : pickPersianTimelineDateTime(
                                 this.context,
                                 initial,
                                 onClear: () =>
                                     setDialogState(() => occurredAt = null),
                               );
+                        final value = await selection;
                         if (value == null || !mounted || !dialogContext.mounted) {
                           return;
                         }
@@ -758,14 +761,15 @@ class _TimelineHomeState extends State<TimelineHome> {
                       final initial =
                           reminderAt ?? DateTime.now().add(const Duration(hours: 1));
                       final picker = widget.reminderAtPicker;
-                      final value = picker != null
-                          ? await picker(this.context, initial)
-                          : await pickPersianFutureReminderDateTime(
+                      final selection = picker != null
+                          ? picker(this.context, initial)
+                          : pickPersianFutureReminderDateTime(
                               this.context,
                               initial,
                               onClear: () =>
                                   setDialogState(() => reminderAt = null),
                             );
+                      final value = await selection;
                       if (value == null || !mounted || !dialogContext.mounted) {
                         return;
                       }
