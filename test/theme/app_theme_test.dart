@@ -25,9 +25,9 @@ void main() {
       expect(theme.textButtonTheme.style?.minimumSize?.resolve({}), const Size(48, 48));
       expect(theme.snackBarTheme.contentTextStyle?.fontFamily, 'Vazirmatn');
       expect(theme.navigationBarTheme.labelTextStyle?.resolve({})?.fontFamily, 'Vazirmatn');
-      expect(theme.scaffoldBackgroundColor, const Color(0xFFF0F5FC));
+      expect(theme.scaffoldBackgroundColor, const Color(0xFFF5F7FA));
       expect(theme.colorScheme.surfaceContainerLow, const Color(0xFFFFFFFF));
-      expect(theme.colorScheme.surfaceContainerHighest, const Color(0xFFE5EDF8));
+      expect(theme.colorScheme.surfaceContainerHighest, const Color(0xFFEAF0F6));
       expect(theme.colorScheme.onSurface, const Color(0xFF27364B));
       expect(theme.appBarTheme.backgroundColor, const Color(0xFF4169A1));
       expect(theme.appBarTheme.foregroundColor, const Color(0xFFFFFFFF));
@@ -57,6 +57,19 @@ void main() {
       expect(colors.successBackground, const Color(0xFFEAF6EE));
       expect(colors.successForeground, const Color(0xFF237A45));
     });
+    test('early medication dose has dedicated canary tokens in both themes', () {
+      final light = YadNegarTheme.light()
+          .extension<YadNegarSemanticColors>()!;
+      final dark = YadNegarTheme.dark()
+          .extension<YadNegarSemanticColors>()!;
+      expect(light.earlyDoseForeground, const Color(0xFF514900));
+      expect(light.earlyDoseIcon, const Color(0xFF8A7600));
+      expect(light.earlyDoseBackground, const Color(0xFFFFFBD1));
+      expect(light.earlyDoseBorder, const Color(0xFFE9D900));
+      expect(dark.earlyDoseBackground, const Color(0xFF403A12));
+      expect(dark.earlyDoseForeground, const Color(0xFFFFF2A6));
+    });
+
     test(
       'dark theme provides readable semantic status tokens',
       () {
@@ -73,12 +86,14 @@ void main() {
       final theme = YadNegarTheme.dark();
 
       expect(theme.brightness, Brightness.dark);
-      expect(theme.colorScheme.primary, const Color(0xFF4169A1));
+      expect(theme.colorScheme.primary, const Color(0xFF91B5D0));
       expect(theme.textTheme.bodyMedium?.fontFamily, 'Vazirmatn');
       expect(theme.textTheme.titleLarge?.fontFamily, 'Vazirmatn');
       expect(theme.appBarTheme.titleTextStyle?.fontFamily, 'Vazirmatn');
       expect(theme.snackBarTheme.contentTextStyle?.fontFamily, 'Vazirmatn');
-      expect(theme.scaffoldBackgroundColor, theme.colorScheme.surface);
+      expect(theme.scaffoldBackgroundColor, const Color(0xFF1D2935));
+      expect(theme.colorScheme.surfaceContainerLow, const Color(0xFF293847));
+      expect(theme.colorScheme.surfaceContainerHighest, const Color(0xFF344656));
       expect(theme.bottomSheetTheme.backgroundColor, theme.colorScheme.surface);
       expect(theme.cardTheme.margin, EdgeInsets.zero);
       expect(theme.cardTheme.elevation, 0);
