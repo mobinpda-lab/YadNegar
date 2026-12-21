@@ -893,72 +893,87 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
       backgroundColor: _background,
       body: SafeArea(child: _buildBody()),
-      floatingActionButton: Theme(
-        // Flutter 3.35 RawMaterialButton uses Theme.shadowColor for the M3
-        // FAB Material shadow; keep this local so other surfaces retain depth.
-        data: Theme.of(context).copyWith(shadowColor: Colors.transparent),
-        child: FloatingActionButton(
-          key: const Key('tracked-subject-add'),
-          tooltip: 'موضوع جدید',
-          onPressed: _createSubject,
-          backgroundColor: _primary,
-          foregroundColor: Theme.of(context).colorScheme.surface,
-          elevation: 2,
-          child: const Icon(Icons.add),
-        ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
       bottomNavigationBar: ClipRect(
         child: AnimatedContainer(
           key: const Key('tracked-subject-bottom-navigation-container'),
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOutCubic,
           height: _isBottomNavigationVisible
-              ? 80 + MediaQuery.viewPaddingOf(context).bottom
+              ? 144 + MediaQuery.viewPaddingOf(context).bottom
               : 0,
-          color: Theme.of(context).colorScheme.surface,
+          color: theme.colorScheme.surface,
           child: IgnorePointer(
             ignoring: !_isBottomNavigationVisible,
             child: SafeArea(
               top: false,
               maintainBottomViewPadding: true,
-              child: NavigationBar(
-                  key: const Key('tracked-subject-bottom-navigation'),
-                  selectedIndex: 0,
-                  backgroundColor: Theme.of(context).colorScheme.surface,
-                  elevation: 1,
-                  destinations: const [
-                    NavigationDestination(
-                      icon: Icon(Icons.event_note_outlined),
-                      selectedIcon: Icon(Icons.event_note),
-                      label: 'موضوعات',
+              child: Column(
+                children: [
+                  SizedBox(
+                    height: 64,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Theme(
+                          data: theme.copyWith(
+                            shadowColor: Colors.transparent,
+                          ),
+                          child: FloatingActionButton(
+                            key: const Key('tracked-subject-add'),
+                            tooltip: 'موضوع جدید',
+                            onPressed: _createSubject,
+                            backgroundColor: _primary,
+                            foregroundColor: Colors.white,
+                            elevation: 2,
+                            child: const Icon(Icons.add),
+                          ),
+                        ),
+                      ),
                     ),
-                    NavigationDestination(
-                      icon: Icon(Icons.timeline_outlined),
-                      selectedIcon: Icon(Icons.timeline),
-                      label: 'خط زمانی',
+                  ),
+                  Expanded(
+                    child: NavigationBar(
+                      key: const Key('tracked-subject-bottom-navigation'),
+                      selectedIndex: 0,
+                      backgroundColor: theme.colorScheme.surface,
+                      elevation: 1,
+                      destinations: const [
+                        NavigationDestination(
+                          icon: Icon(Icons.event_note_outlined),
+                          selectedIcon: Icon(Icons.event_note),
+                          label: 'موضوعات',
+                        ),
+                        NavigationDestination(
+                          icon: Icon(Icons.timeline_outlined),
+                          selectedIcon: Icon(Icons.timeline),
+                          label: 'خط زمانی',
+                        ),
+                        NavigationDestination(
+                          icon: Icon(Icons.more_horiz),
+                          label: 'بیشتر',
+                        ),
+                      ],
+                      onDestinationSelected: (index) {
+                        switch (index) {
+                          case 0:
+                            return;
+                          case 1:
+                            _openTimeline();
+                            return;
+                          case 2:
+                            _showMore();
+                            return;
+                        }
+                      },
                     ),
-                    NavigationDestination(
-                      icon: Icon(Icons.more_horiz),
-                      label: 'بیشتر',
-                    ),
-                  ],
-                  onDestinationSelected: (index) {
-                    switch (index) {
-                      case 0:
-                        return;
-                      case 1:
-                        _openTimeline();
-                        return;
-                      case 2:
-                        _showMore();
-                        return;
-                    }
-                  },
-                ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -1145,7 +1160,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                 icon: const Icon(Icons.close_rounded),
               ),
               filled: true,
-              fillColor: Theme.of(context).colorScheme.surface,
+              fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
               contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(18),
@@ -1272,7 +1287,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   const SizedBox(height: 3),
                   Text(
                     trackedSubjectTypeLabel(subjectType),
-                    key: Key('tracked-subject-type-${subject.id}'),
+                    key: Key('tracked-subject-category-label-${subject.id}'),
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w600,
