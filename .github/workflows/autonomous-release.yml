@@ -33,9 +33,7 @@ jobs:
             if (context.eventName === 'workflow_run') {
               signingRun = context.payload.workflow_run;
             } else {
-              const runs = await github.rest.actions.listWorkflowRuns({
-                owner, repo, workflow_id: 'production-signing.yml', branch: 'main', status: 'success', per_page: 20,
-              });
+              const runs = await github.rest.actions.listWorkflowRuns({ owner, repo, workflow_id: 'production-signing.yml', branch: 'main', status: 'success', per_page: 20 });
               signingRun = runs.data.workflow_runs[0];
             }
             if (!signingRun) {
@@ -47,8 +45,8 @@ jobs:
               core.setFailed(`Signing proof is stale: run=${signingRun.head_sha} main=${main.data.commit.sha}`);
               return;
             }
-            const allRuns = await github.rest.actions.listWorkflowRunsForRepo({ owner, repo, head_sha: main.data.commit.sha, per_page: 100 });
-            const latest = (name) => allRuns.data.workflow_runs
+            const allRuns = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, { owner, repo, head_sha: main.data.commit.sha, per_page: 100 });
+            const latest = (name) => allRuns
               .filter((candidate) => candidate.name === name && candidate.head_sha === main.data.commit.sha)
               .sort((a, b) => b.id - a.id)[0];
             const ci = latest('YadNegar CI');
@@ -61,14 +59,12 @@ jobs:
               core.setFailed('Current main has no successful exact-main Android proof.');
               return;
             }
-            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
-              owner, repo, run_id: signingRun.id, per_page: 100,
-            });
+            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, { owner, repo, run_id: signingRun.id, per_page: 100 });
             const signed = artifacts.find((artifact) => artifact.name === 'yadnegar-production-signed');
             if (!signed) {
               await github.rest.issues.createComment({
                 owner, repo, issue_number: 185,
-                body: `<!-- autonomous-release-blocked:${main.data.commit.sha} -->\nProduction Signing run ${signingRun.id} has no \`yadnegar-production-signed\` artifact. Auto Release stopped fail-closed.`,
+                body: `<!-- autonomous-release-blocked:${main.data.commit.sha} -->\\nProduction Signing run ${signingRun.id} has no \`yadnegar-production-signed\` artifact. Auto Release stopped fail-closed.`,
               });
               core.setOutput('ready', 'false');
               return;
@@ -92,7 +88,7 @@ jobs:
           run-id: ${{ steps.guard.outputs.run_id }}
           github-token: ${{ github.token }}
 
-      - name: Verify signed release evidence
+      - name: Verify both signed APKs and release evidence
         if: steps.guard.outputs.ready == 'true'
         id: verify
         shell: bash
@@ -100,30 +96,49 @@ jobs:
           SOURCE_SHA: ${{ steps.guard.outputs.sha }}
         run: |
           set -euo pipefail
-          apk=$(find build/production-release -type f -name '*.apk' -print -quit)
-          manifest=$(find build/production-release -type f -name 'PRODUCTION_RELEASE_MANIFEST.txt' -print -quit)
-          test -n "$apk" && test -s "$apk"
-          test -n "$manifest" && test -s "$manifest"
+          dir="build/production-release"
+          full_apk="$dir/yadnegar-full-production.apk"
+          simple_apk="$dir/yadnegar-simple-production.apk"
+          manifest="$dir/PRODUCTION_RELEASE_MANIFEST.txt"
+          sums="$dir/SHA256SUMS.txt"
+          test -s "$full_apk"
+          test -s "$simple_apk"
+          test -s "$manifest"
+          test -s "$sums"
+
           grep -Fx "source_sha=$SOURCE_SHA" "$manifest"
+          grep -Fx 'format=yadnegar-production-release-v2' "$manifest"
           grep -Fx 'signing=production' "$manifest"
+          grep -Fx 'debuggable=false' "$manifest"
+          grep -Fx 'full_application_id=com.mobinpda.lab.yadnegar' "$manifest"
+          grep -Fx 'simple_application_id=com.mobinpda.lab.yadnegar.simple' "$manifest"
           grep -Eq '^version=.+$' "$manifest"
-          grep -Eq '^apk_sha256=[0-9a-f]{64}$' "$manifest"
-          expected=$(sed -n 's/^apk_sha256=//p' "$manifest" | head -n1)
-          actual=$(sha256sum "$apk" | awk '{print $1}')
-          test "$expected" = "$actual"
+          grep -Eq '^certificate_sha256=[0-9a-f]{64}$' "$manifest"
+          grep -Eq '^full_apk_sha256=[0-9a-f]{64}$' "$manifest"
+          grep -Eq '^simple_apk_sha256=[0-9a-f]{64}$' "$manifest"
+
+          expected_full=$(sed -n 's/^full_apk_sha256=//p' "$manifest" | head -n1)
+          expected_simple=$(sed -n 's/^simple_apk_sha256=//p' "$manifest" | head -n1)
+          actual_full=$(sha256sum "$full_apk" | awk '{print $1}')
+          actual_simple=$(sha256sum "$simple_apk" | awk '{print $1}')
+          test "$expected_full" = "$actual_full"
+          test "$expected_simple" = "$actual_simple"
+
+          (cd "$dir" && sha256sum --check SHA256SUMS.txt)
           version=$(sed -n 's/^version=//p' "$manifest" | head -n1)
           safe_version=$(printf '%s' "$version" | tr '+' '-')
           printf 'tag=v%s\n' "$safe_version" >> "$GITHUB_OUTPUT"
-          printf 'apk=%s\n' "$apk" >> "$GITHUB_OUTPUT"
 
       - name: Create immutable GitHub Release
         if: steps.guard.outputs.ready == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.verify.outputs.tag }}
+          tag_name: v${{ steps.verify.outputs.tag }}
           target_commitish: ${{ steps.guard.outputs.sha }}
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
-            ${{ steps.verify.outputs.apk }}
+            build/production-release/yadnegar-full-production.apk
+            build/production-release/yadnegar-simple-production.apk
             build/production-release/PRODUCTION_RELEASE_MANIFEST.txt
+            build/production-release/SHA256SUMS.txt
