@@ -7,11 +7,9 @@ on:
   schedule:
     - cron: '17 * * * *'
   # Production Orchestrator may explicitly dispatch this after exact-main CI + Android proof.
+  # The Production Orchestrator dispatches this after exact-main proof.
+  # Do not subscribe to every Android Build completion: PR builds are not factory-status inputs.
   workflow_dispatch:
-  workflow_run:
-    workflows:
-      - YadNegar Android Build
-    types: [completed]
 
 permissions:
   actions: read
@@ -20,7 +18,8 @@ permissions:
 
 concurrency:
   group: yadnegar-factory-status
-  cancel-in-progress: true
+  # Preserve an active report when push, schedule, or dispatch events overlap.
+  cancel-in-progress: false
 
 jobs:
   report:
