@@ -1594,7 +1594,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                   Text('مصرف دارو', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 4),
                   Text(
-                    '${widget.dateTimeFormatter.formatDate(actualAt)} • ${widget.dateTimeFormatter.formatTime(actualAt)}',
+                    '${widget.dateTimeFormatter.formatDateTime(actualAt)}',
                     key: Key('tracked-subject-medication-history-${event.id}'),
                     style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                   ),
