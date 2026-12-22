@@ -798,7 +798,7 @@ class _SimpleEventDetailScreenState extends State<SimpleEventDetailScreen> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      _formatter.formatDateTime(entry.occurredAt),
+                                      _formatter.formatFullDateTime(entry.occurredAt),
                                       style: Theme.of(context).textTheme.bodySmall,
                                     ),
                                     const SizedBox(height: 2),
