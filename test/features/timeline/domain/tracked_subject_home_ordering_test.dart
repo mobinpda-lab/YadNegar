@@ -41,14 +41,14 @@ void main() {
         medicationDailyTimesMinutes: times,
       );
 
-  test('ordinary subjects use earlier subject/reminder date and keep missing dates unknown', () {
+  test('ordinary subjects use only their own date and keep reminder-only dates unknown', () {
     expect(
       trackedSubjectHomeDate(ordinary(
         id: 'earlier',
         occurredAt: now.add(const Duration(days: 3)),
         reminderAt: now.add(const Duration(days: 1)),
       )),
-      now.add(const Duration(days: 1)),
+      now.add(const Duration(days: 3)),
     );
     expect(
       trackedSubjectHomeDate(ordinary(
@@ -62,7 +62,7 @@ void main() {
         id: 'reminder-only',
         reminderAt: now.add(const Duration(days: 1)),
       )),
-      now.add(const Duration(days: 1)),
+      isNull,
     );
     expect(trackedSubjectHomeDate(ordinary(id: 'undated')), isNull);
   });
@@ -375,7 +375,7 @@ void main() {
 
   test('past-due subjects remain ahead of future subjects in ascending chronology', () {
     final pastDue = ordinary(id: 'past-due', occurredAt: now.subtract(const Duration(days: 2)));
-    final future = ordinary(id: 'future', reminderAt: now.add(const Duration(days: 1)));
+    final future = ordinary(id: 'future', occurredAt: now.add(const Duration(days: 1)));
     final values = <TimelineItem>[future, pastDue]..sort(
       (left, right) => compareTrackedSubjectsForHome(left, right, now: now),
     );
@@ -407,10 +407,10 @@ void main() {
 
   test('sorts nearest first, undated last, with deterministic ID ties', () {
     final values = <TimelineItem>[
-      ordinary(id: 'z-later', reminderAt: now.add(const Duration(days: 2))),
-      ordinary(id: 'b-earlier', reminderAt: now.add(const Duration(days: 1))),
+      ordinary(id: 'z-later', occurredAt: now.add(const Duration(days: 2))),
+      ordinary(id: 'b-earlier', occurredAt: now.add(const Duration(days: 1)), reminderAt: now.subtract(const Duration(days: 2))),
       ordinary(id: 'undated'),
-      ordinary(id: 'a-earlier', reminderAt: now.add(const Duration(days: 1))),
+      ordinary(id: 'a-earlier', occurredAt: now.add(const Duration(days: 1))),
     ]..sort(compareTrackedSubjectsForHome);
     expect(values.map((item) => item.id),
         <String>['a-earlier', 'b-earlier', 'z-later', 'undated']);
