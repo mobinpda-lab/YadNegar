@@ -16,7 +16,9 @@ Future<DateTime?> showYadNegarPersianDatePicker({
 }) {
   // The shared product contract has no arbitrary +/-100-year default window.
   // Consumers may still provide explicit bounds for workflows that require them.
-  final first = DateUtils.dateOnly(firstDate ?? DateTime(1, 1, 1));
+  final first = DateUtils.dateOnly(
+    firstDate ?? formatter.toGregorian(const JalaliDate(1, 1, 1)),
+  );
   final last = DateUtils.dateOnly(lastDate ?? DateTime(9999, 12, 31));
   assert(!last.isBefore(first));
 
