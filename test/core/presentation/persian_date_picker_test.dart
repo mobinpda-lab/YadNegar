@@ -390,6 +390,11 @@ void main() {
         ),
       ),
     ];
+    expect(
+      expected[5].difference(today).inDays,
+      inInclusiveRange(1, 7),
+      reason: 'next week must be the immediate next Saturday',
+    );
 
     await tester.pumpWidget(
       MaterialApp(
