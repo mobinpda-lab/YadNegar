@@ -343,9 +343,13 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
                 calendar.get(Calendar.MONTH) + 1,
                 calendar.get(Calendar.DAY_OF_MONTH),
             )
+            val months = arrayOf(
+                "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
+                "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند",
+            )
             val hour = calendar.get(Calendar.HOUR_OF_DAY).toString().padStart(2, '0')
             val minute = calendar.get(Calendar.MINUTE).toString().padStart(2, '0')
-            val text = "%04d/%02d/%02d %s:%s".format(Locale.US, jy, jm, jd, hour, minute)
+            val text = "%d %s %04d - %s:%s".format(Locale.US, jd, months[jm - 1], jy, hour, minute)
             return toPersianDigits(text)
         }
 
