@@ -191,7 +191,8 @@ void main() {
     final subject = ordinary(
       id: 'topic-date',
       occurredAt: topicDate,
-      reminderAt: now.add(const Duration(days: 4)),
+      // A nearer reminder must not override the subject-date priority.
+      reminderAt: now.subtract(const Duration(days: 1)),
     );
     expect(trackedSubjectHomeDate(subject), topicDate);
   });
