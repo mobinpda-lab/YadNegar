@@ -529,9 +529,26 @@ void main() {
     final newerY = tester.getTopLeft(find.text('پیگیری جدیدتر')).dy;
     final olderY = tester.getTopLeft(find.text('پیگیری قدیمی‌تر')).dy;
     expect(newerY, lessThan(olderY));
+    final newerRow = find.ancestor(
+      of: find.text('پیگیری جدیدتر'),
+      matching: find.byType(ListTile),
+    ).first;
+    final newerRowTexts = tester
+        .widgetList<Text>(
+          find.descendant(
+            of: newerRow,
+            matching: find.byType(Text, skipOffstage: false),
+          ),
+        )
+        .map((widget) => widget.data)
+        .whereType<String>()
+        .toList();
+    final expectedTimestamp = const PersianDateTimeFormatter()
+        .formatFullDateTime(store.events.single.entries.last.occurredAt);
     expect(
-      find.text(const PersianDateTimeFormatter().formatFullDateTime(DateTime(2026, 12, 9, 9, 15))),
-      findsOneWidget,
+      newerRowTexts,
+      contains(expectedTimestamp),
+      reason: 'متن‌های ردیف پیگیری جدیدتر: ${newerRowTexts.join(' | ')}',
     );
 
     await tester.tap(find.byTooltip('تاریخچه · جدیدتر به قدیمی‌تر'));
