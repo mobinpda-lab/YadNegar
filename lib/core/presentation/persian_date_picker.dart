@@ -446,7 +446,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                     child: TextField(
                       key: const ValueKey('jalali-month-year-year'),
                       controller: _draftYearController,
-                      keyboardType: TextInputType.number,
+                      keyboardType: const TextInputType.numberWithOptions(signed: true),
                       textAlign: TextAlign.center,
                       maxLength: 5,
                       decoration: const InputDecoration(

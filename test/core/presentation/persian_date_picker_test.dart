@@ -232,6 +232,74 @@ void main() {
     );
   });
 
+
+  testWidgets('explicit date bounds remain enforced by direct year entry',
+      (tester) async {
+    DateTime? selected;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-bounded-year-calendar'),
+              onPressed: () async {
+                selected = await showYadNegarPersianDatePicker(
+                  context: context,
+                  initialDate: DateTime(2026, 8, 27),
+                  firstDate: DateTime(2020, 1, 1),
+                  lastDate: DateTime(2030, 12, 31),
+                );
+              },
+              child: const Text('باز کردن'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-bounded-year-calendar')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('jalali-month-year-open')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('jalali-month-year-year')),
+      '۱۵۰۰',
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<FilledButton>(
+        find.byKey(const Key('jalali-month-year-confirm')),
+      ).onPressed,
+      isNull,
+    );
+
+    await tester.enterText(
+      find.byKey(const Key('jalali-month-year-year')),
+      '۱۴۰۶',
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<FilledButton>(
+        find.byKey(const Key('jalali-month-year-confirm')),
+      ).onPressed,
+      isNotNull,
+    );
+    await tester.tap(find.byKey(const Key('jalali-month-option-7')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('jalali-month-year-confirm')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('jalali-date-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(
+      selected,
+      const PersianDateTimeFormatter().toGregorian(
+        const JalaliDate(1406, 7, 5),
+      ),
+    );
+  });
+
+
   testWidgets('all six Jalali quick-date shortcuts return their target dates',
       (tester) async {
     DateTime? selected;
