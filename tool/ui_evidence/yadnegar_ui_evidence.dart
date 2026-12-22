@@ -768,7 +768,7 @@ void main() {
   });
 
 
-  testWidgets('render the Simple-style plain new subject form', (tester) async {
+  testWidgets('render the compact plain new subject form', (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
