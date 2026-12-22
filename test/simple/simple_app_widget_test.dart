@@ -529,6 +529,10 @@ void main() {
     final newerY = tester.getTopLeft(find.text('پیگیری جدیدتر')).dy;
     final olderY = tester.getTopLeft(find.text('پیگیری قدیمی‌تر')).dy;
     expect(newerY, lessThan(olderY));
+    expect(
+      find.text(const PersianDateTimeFormatter().formatFullDateTime(DateTime(2026, 12, 9, 9, 15))),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byTooltip('تاریخچه · جدیدتر به قدیمی‌تر'));
     await tester.pumpAndSettle();
