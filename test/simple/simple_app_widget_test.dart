@@ -550,6 +550,7 @@ void main() {
       contains(expectedTimestamp),
       reason: 'متن‌های ردیف پیگیری جدیدتر: ${newerRowTexts.join(' | ')}',
     );
+    expect(newerRowTexts, contains('ثبت پیگیری'));
 
     await tester.tap(find.byTooltip('تاریخچه · جدیدتر به قدیمی‌تر'));
     await tester.pumpAndSettle();
