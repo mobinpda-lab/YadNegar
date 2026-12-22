@@ -247,8 +247,11 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
         return today.add(Duration(days: untilFriday));
       case 5:
         // "Next week" selects the next Saturday, the first day of the grid week.
-        final untilSaturday = (DateTime.saturday - today.weekday + 7) % 7;
-        return today.add(Duration(days: untilSaturday + 7));
+        final daysUntilSaturday =
+            (DateTime.saturday - today.weekday + 7) % 7;
+        return today.add(
+          Duration(days: daysUntilSaturday == 0 ? 7 : daysUntilSaturday),
+        );
       default:
         throw RangeError.index(index, const [0, 1, 2, 3, 4, 5]);
     }

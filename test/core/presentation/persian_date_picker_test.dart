@@ -382,7 +382,11 @@ void main() {
       today.add(Duration(days: (DateTime.friday - today.weekday + 7) % 7)),
       today.add(
         Duration(
-          days: ((DateTime.saturday - today.weekday + 7) % 7) + 7,
+          days: (() {
+            final daysUntilSaturday =
+                (DateTime.saturday - today.weekday + 7) % 7;
+            return daysUntilSaturday == 0 ? 7 : daysUntilSaturday;
+          })(),
         ),
       ),
     ];
