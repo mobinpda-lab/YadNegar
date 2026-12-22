@@ -74,4 +74,145 @@ void main() {
     expect(cleared, isTrue);
     expect(selected, isNull);
   });
+
+
+  testWidgets('today shortcut selects the current local calendar date',
+      (tester) async {
+    DateTime? selected;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-shortcut-calendar'),
+              onPressed: () async {
+                selected = await showYadNegarPersianDatePicker(
+                  context: context,
+                  initialDate: DateTime(2026, 8, 27),
+                  firstDate: DateTime(2020, 1, 1),
+                  lastDate: DateTime(2030, 12, 31),
+                );
+              },
+              child: const Text('باز کردن'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-shortcut-calendar')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('jalali-shortcut-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('jalali-date-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(selected, today);
+  });
+
+  testWidgets('month and year selector applies the chosen Jalali month',
+      (tester) async {
+    DateTime? selected;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-month-year-calendar'),
+              onPressed: () async {
+                selected = await showYadNegarPersianDatePicker(
+                  context: context,
+                  initialDate: DateTime(2026, 8, 27),
+                  firstDate: DateTime(2020, 1, 1),
+                  lastDate: DateTime(2030, 12, 31),
+                );
+              },
+              child: const Text('باز کردن'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-month-year-calendar')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('jalali-month-year-open')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('jalali-month-year-grid')), findsOneWidget);
+    expect(find.byKey(const Key('jalali-calendar-grid')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('jalali-month-year-year')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('۱۴۰۶').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('jalali-month-option-7')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('jalali-month-year-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('jalali-calendar-grid')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('jalali-date-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(selected, const PersianDateTimeFormatter().toGregorian(
+      const JalaliDate(1406, 7, 5),
+    ));
+  });
+
+
+  testWidgets('all six Jalali quick-date shortcuts return their target dates',
+      (tester) async {
+    DateTime? selected;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final expected = <DateTime>[
+      today.subtract(const Duration(days: 1)),
+      today,
+      today.add(const Duration(days: 1)),
+      today.add(const Duration(days: 2)),
+      today.add(Duration(days: (DateTime.friday - today.weekday + 7) % 7)),
+      today.add(
+        Duration(
+          days: ((DateTime.saturday - today.weekday + 7) % 7) + 7,
+        ),
+      ),
+    ];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-all-shortcuts-calendar'),
+              onPressed: () async {
+                selected = await showYadNegarPersianDatePicker(
+                  context: context,
+                  initialDate: DateTime(2026, 8, 27),
+                  firstDate: DateTime(2020, 1, 1),
+                  lastDate: DateTime(2030, 12, 31),
+                );
+              },
+              child: const Text('باز کردن'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    for (var index = 0; index < expected.length; index++) {
+      await tester.tap(find.byKey(const Key('open-all-shortcuts-calendar')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ValueKey('jalali-shortcut-$index')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('jalali-date-confirm')));
+      await tester.pumpAndSettle();
+      expect(selected, expected[index], reason: 'shortcut index $index');
+    }
+  });
 }
