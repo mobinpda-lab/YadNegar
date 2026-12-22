@@ -610,11 +610,11 @@ class _SimpleEventsScreenState extends State<SimpleEventsScreen> {
                                             now: widget.now,
                                           ),
                                           Text(
-                                            _formatter.formatDate(item.entry.occurredAt),
+                                            _formatter.formatFullDateTime(item.entry.occurredAt),
                                             style: Theme.of(context).textTheme.bodySmall,
                                           ),
                                           _TimeCapsule(
-                                            time: _formatter.formatTime(item.entry.occurredAt),
+                                            time: 'ثبت پیگیری',
                                             onTap: () => _quickAddEntry(item.event),
                                           ),
                                         ],
