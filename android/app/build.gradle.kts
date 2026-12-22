@@ -47,11 +47,6 @@ android {
             applicationId = "com.mobinpda.lab.yadnegar"
             manifestPlaceholders["appLabel"] = "یادنگار"
         }
-        create("simple") {
-            dimension = "edition"
-            applicationId = "com.mobinpda.lab.yadnegar.simple"
-            manifestPlaceholders["appLabel"] = "یادنگار نسخه ساده"
-        }
     }
 
     signingConfigs {
