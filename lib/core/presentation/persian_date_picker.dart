@@ -473,27 +473,27 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                   ),
                 ],
               ),
-              GridView.count(
+              Wrap(
                 key: const ValueKey('jalali-month-year-grid'),
-                crossAxisCount: 3,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 6,
-                crossAxisSpacing: 6,
-                childAspectRatio: 2.2,
+                spacing: 6,
+                runSpacing: 6,
                 children: [
                   for (var month = 1; month <= 12; month++)
-                    OutlinedButton(
-                      key: ValueKey('jalali-month-option-$month'),
-                      onPressed: _isMonthAllowed(_draftYear, month)
-                          ? () => setState(() => _draftMonth = month)
-                          : null,
-                      style: OutlinedButton.styleFrom(
-                        backgroundColor: _draftMonth == month
-                            ? colorScheme.primaryContainer
+                    SizedBox(
+                      width: 100,
+                      height: 42,
+                      child: OutlinedButton(
+                        key: ValueKey('jalali-month-option-$month'),
+                        onPressed: _isMonthAllowed(_draftYear, month)
+                            ? () => setState(() => _draftMonth = month)
                             : null,
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: _draftMonth == month
+                              ? colorScheme.primaryContainer
+                              : null,
+                        ),
+                        child: Text(_monthNames[month - 1]),
                       ),
-                      child: Text(_monthNames[month - 1]),
                     ),
                 ],
               ),
