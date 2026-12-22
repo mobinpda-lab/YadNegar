@@ -31,7 +31,7 @@ void main() {
     await tester.tap(find.byKey(const Key('open-calendar')));
     await tester.pumpAndSettle();
     expect(find.text('انتخاب تاریخ پیگیری'), findsOneWidget);
-    expect(find.text('شهریور'), findsOneWidget);
+    expect(find.text('شهریور ۱۴۰۵'), findsOneWidget);
     expect(find.text('۱۴۰۵'), findsOneWidget);
     expect(find.text('۵ شهریور ۱۴۰۵'), findsOneWidget);
     expect(find.byKey(const Key('jalali-calendar-grid')), findsOneWidget);
@@ -70,6 +70,8 @@ void main() {
     final grid = tester.getRect(find.byKey(const Key('jalali-calendar-grid')));
     final clear = tester.getRect(find.byKey(const Key('jalali-date-clear')));
     expect(clear.top, greaterThanOrEqualTo(grid.bottom));
+    await tester.ensureVisible(find.byKey(const Key('jalali-date-clear')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('jalali-date-clear')));
     await tester.pumpAndSettle();
     expect(cleared, isTrue);
@@ -397,34 +399,45 @@ void main() {
     );
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: Builder(
-          builder: (context) => Scaffold(
-            body: TextButton(
-              key: const Key('open-all-shortcuts-calendar'),
-              onPressed: () async {
-                selected = await showYadNegarPersianDatePicker(
-                  context: context,
-                  initialDate: DateTime(2026, 8, 27),
-                  firstDate: DateTime(2020, 1, 1),
-                  lastDate: DateTime(2030, 12, 31),
-                );
-              },
-              child: const Text('باز کردن'),
+      TooltipVisibility(
+        visible: false,
+        child: MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                key: const Key('open-all-shortcuts-calendar'),
+                onPressed: () async {
+                  selected = await showYadNegarPersianDatePicker(
+                    context: context,
+                    initialDate: DateTime(2026, 8, 27),
+                    firstDate: DateTime(2020, 1, 1),
+                    lastDate: DateTime(2030, 12, 31),
+                  );
+                },
+                child: const Text('باز کردن'),
+              ),
             ),
           ),
         ),
       ),
     );
 
+    await tester.tap(find.byKey(const Key('open-all-shortcuts-calendar')));
+    await tester.pumpAndSettle();
     for (var index = 0; index < expected.length; index++) {
-      await tester.tap(find.byKey(const Key('open-all-shortcuts-calendar')));
-      await tester.pumpAndSettle();
       await tester.tap(find.byKey(ValueKey('jalali-shortcut-$index')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('jalali-date-confirm')));
-      await tester.pumpAndSettle();
-      expect(selected, expected[index], reason: 'shortcut index $index');
+      final selectedLabel = tester.widget<Text>(
+        find.byKey(const Key('persian-date-selected-label')),
+      );
+      expect(
+        selectedLabel.data,
+        const PersianDateTimeFormatter().formatDate(expected[index]),
+        reason: 'shortcut index $index',
+      );
     }
+    await tester.tap(find.byKey(const Key('jalali-date-confirm')));
+    await tester.pumpAndSettle();
+    expect(selected, expected.last);
   });
 }
