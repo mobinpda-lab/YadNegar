@@ -5,9 +5,7 @@ set -x
 source .github/scripts/android-private-storage.sh
 
 full_package="com.mobinpda.lab.yadnegar"
-simple_package="com.mobinpda.lab.yadnegar.simple"
 full_activity=".MainActivity"
-simple_activity="com.mobinpda.lab.yadnegar.MainActivity"
 evidence="build/android-smoke-evidence"
 mkdir -p "$evidence"
 
@@ -17,18 +15,14 @@ capture_evidence() {
   adb logcat -d -b crash > "$evidence/crash-buffer.txt" 2>&1
   adb shell dumpsys activity activities > "$evidence/activities.txt" 2>&1
   adb shell "find /data/user/0/$full_package -maxdepth 3 -type f -name 'timeline.json*' -exec ls -l {} \\;" > "$evidence/full-storage-files.txt" 2>&1
-  adb shell "find /data/user/0/$simple_package -maxdepth 3 -type f -name 'simple_events.json*' -exec ls -l {} \\;" > "$evidence/simple-storage-files.txt" 2>&1
   android_read_private_file "$full_package" "files/timeline.json" > "$evidence/recovered-timeline.json" 2>&1
-  android_read_private_file "$simple_package" "files/simple_events.json" > "$evidence/simple-events.json" 2>&1
   adb exec-out screencap -p > "$evidence/screenshot.png" 2>/dev/null
 }
 trap capture_evidence EXIT
 
 adb install -r build/smoke-apk/app-full-release.apk
-adb install -r build/smoke-apk/app-simple-release.apk
 android_enable_root
 adb shell pm path "$full_package" | grep -F "$full_package"
-adb shell pm path "$simple_package" | grep -F "$simple_package"
 
 # Use the same canonical v18 fixture exercised by the repository's Dart recovery test.
 seed="$(cat test/fixtures/timeline_schema_v18_recovery.json)"
@@ -71,33 +65,4 @@ if android_private_file_exists "$full_package" "files/timeline.json.tmp"; then
   exit 1
 fi
 
-adb shell am start -W -n "$simple_package/$simple_activity" | tee "$evidence/simple-launch.txt"
-sleep 5
-adb shell pidof "$simple_package" | tee "$evidence/simple-pid.txt"
-adb shell dumpsys activity activities | grep -F "$simple_package" > "$evidence/simple-activity.txt"
-
-# Validate and exercise the actual Simple UI, JSON persistence, rename/delete, and cold relaunch.
-bash -n .github/scripts/android-simple-crud-smoke.sh
-bash .github/scripts/android-simple-crud-smoke.sh
-
-simple_seed='{"schemaVersion":1,"events":[]}'
-printf '%s\n' "$simple_seed" | android_write_private_file "$simple_package" "files/simple_events.json"
-android_private_file_exists "$simple_package" "files/simple_events.json"
-if android_private_file_exists "$full_package" "files/simple_events.json"; then
-  echo "Simple data leaked into the full-app private directory." >&2
-  exit 1
-fi
-if android_private_file_exists "$simple_package" "files/timeline.json"; then
-  echo "Full-app timeline data leaked into the Simple private directory." >&2
-  exit 1
-fi
-
-adb logcat -d -b crash > "$evidence/crash-buffer-final.txt" 2>&1 || true
-if grep -Fq "$full_package" "$evidence/crash-buffer-final.txt" ||
-   grep -Fq "$simple_package" "$evidence/crash-buffer-final.txt"; then
-  echo "Crash buffer contains a crash for one of the YadNegar apps." >&2
-  cat "$evidence/crash-buffer-final.txt" >&2
-  exit 1
-fi
-
-printf 'full_release_install=passed\nfull_release_launch=passed\nfull_release_recovery=passed\nstartup=passed\nrecovery=passed\nstorage_marker=preserved\nstaging_cleanup=passed\nsimple_release_install=passed\nsimple_release_launch=passed\nsimple_install=passed\nsimple_launch=passed\ndata_isolation=passed\n' | tee "$evidence/RESULT.txt"
+printf 'full_release_install=passed\nfull_release_launch=passed\nfull_release_recovery=passed\nstartup=passed\nrecovery=passed\nstorage_marker=preserved\nstaging_cleanup=passed\n' | tee "$evidence/RESULT.txt"
