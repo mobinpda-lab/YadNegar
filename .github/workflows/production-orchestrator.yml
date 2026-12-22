@@ -2,14 +2,8 @@ name: YadNegar Production Orchestrator
 
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '*/15 * * * *'
   workflow_dispatch:
-  workflow_run:
-    workflows:
-      - YadNegar CI
-      - YadNegar UI Evidence
-      - YadNegar Android Build
-    types: [completed]
 
 concurrency:
   group: yadnegar-production-orchestrator
