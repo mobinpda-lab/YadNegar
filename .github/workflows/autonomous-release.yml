@@ -1,135 +1,78 @@
 name: YadNegar Autonomous Release
-
 on:
   workflow_run:
     workflows: [YadNegar Production Signing]
     types: [completed]
   workflow_dispatch:
-
 permissions:
   actions: read
   contents: write
-  issues: write
-
 concurrency:
   group: yadnegar-autonomous-release
   cancel-in-progress: false
-
 jobs:
   release:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
-      - name: Resolve and verify releasable current main
+      - name: Verify exact-main CI, Android, UI and signing proofs
         id: guard
         uses: actions/github-script@v8
         with:
           script: |
-            const { owner, repo } = context.repo;
-            let signingRun;
-            if (context.eventName === 'workflow_run') {
-              signingRun = context.payload.workflow_run;
-            } else {
-              const runs = await github.rest.actions.listWorkflowRuns({ owner, repo, workflow_id: 'production-signing.yml', branch: 'main', status: 'success', per_page: 20 });
-              signingRun = runs.data.workflow_runs[0];
+            const {owner,repo}=context.repo;
+            let signing=context.eventName==='workflow_run'?context.payload.workflow_run:null;
+            if(!signing){
+              const r=await github.rest.actions.listWorkflowRuns({owner,repo,workflow_id:'production-signing.yml',branch:'main',status:'success',per_page:20});
+              signing=r.data.workflow_runs[0];
             }
-            if (!signingRun) {
-              core.setFailed('No successful Production Signing run on main found.');
-              return;
+            if(!signing){core.setFailed('No successful production-signing run.');return;}
+            const main=await github.rest.repos.getBranch({owner,repo,branch:'main'});
+            if(signing.head_sha!==main.data.commit.sha){core.setFailed('Signing proof does not match current main.');return;}
+            const runs=await github.paginate(github.rest.actions.listWorkflowRunsForRepo,{owner,repo,head_sha:main.data.commit.sha,per_page:100});
+            for(const name of ['YadNegar CI','YadNegar Android Build','YadNegar UI Evidence']){
+              const p=runs.filter(x=>x.name===name&&x.head_sha===main.data.commit.sha&&x.status==='completed'&&x.conclusion==='success').sort((a,b)=>b.id-a.id)[0];
+              if(!p){core.setFailed(name+' lacks successful exact-SHA evidence.');return;}
             }
-            const main = await github.rest.repos.getBranch({ owner, repo, branch: 'main' });
-            if (signingRun.head_sha !== main.data.commit.sha) {
-              core.setFailed(`Signing proof is stale: run=${signingRun.head_sha} main=${main.data.commit.sha}`);
-              return;
-            }
-            const allRuns = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, { owner, repo, head_sha: main.data.commit.sha, per_page: 100 });
-            const latest = (name) => allRuns
-              .filter((candidate) => candidate.name === name && candidate.head_sha === main.data.commit.sha)
-              .sort((a, b) => b.id - a.id)[0];
-            const ci = latest('YadNegar CI');
-            const android = latest('YadNegar Android Build');
-            if (!ci || ci.status !== 'completed' || ci.conclusion !== 'success') {
-              core.setFailed('Current main has no successful exact-main CI proof.');
-              return;
-            }
-            if (!android || android.status !== 'completed' || android.conclusion !== 'success') {
-              core.setFailed('Current main has no successful exact-main Android proof.');
-              return;
-            }
-            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, { owner, repo, run_id: signingRun.id, per_page: 100 });
-            const signed = artifacts.find((artifact) => artifact.name === 'yadnegar-production-signed');
-            if (!signed) {
-              await github.rest.issues.createComment({
-                owner, repo, issue_number: 185,
-                body: `<!-- autonomous-release-blocked:${main.data.commit.sha} -->\nProduction Signing run ${signingRun.id} has no \`yadnegar-production-signed\` artifact. Auto Release stopped fail-closed.`,
-              });
-              core.setOutput('ready', 'false');
-              return;
-            }
-            core.setOutput('ready', 'true');
-            core.setOutput('run_id', String(signingRun.id));
-            core.setOutput('sha', main.data.commit.sha);
-
-      - name: Checkout exact main
+            const artifacts=await github.paginate(github.rest.actions.listWorkflowRunArtifacts,{owner,repo,run_id:signing.id,per_page:100});
+            if(!artifacts.some(a=>a.name==='yadnegar-production-signed'&&!a.expired)){core.setFailed('Production-signed Full artifact is missing.');return;}
+            core.setOutput('ready','true');core.setOutput('sha',main.data.commit.sha);core.setOutput('run_id',String(signing.id));
+      - uses: actions/checkout@v4
         if: steps.guard.outputs.ready == 'true'
-        uses: actions/checkout@v4
         with:
           ref: ${{ steps.guard.outputs.sha }}
-
-      - name: Download production-signed artifact
+      - uses: actions/download-artifact@v4
         if: steps.guard.outputs.ready == 'true'
-        uses: actions/download-artifact@v4
         with:
           name: yadnegar-production-signed
           path: build/production-release
           run-id: ${{ steps.guard.outputs.run_id }}
           github-token: ${{ github.token }}
-
-      - name: Verify both signed APKs and release evidence
+      - name: Verify Full artifact provenance and checksum
         if: steps.guard.outputs.ready == 'true'
         id: verify
-        shell: bash
         env:
           SOURCE_SHA: ${{ steps.guard.outputs.sha }}
         run: |
           set -euo pipefail
-          dir="build/production-release"
-          full_apk="$dir/yadnegar-full-production.apk"
-          simple_apk="$dir/yadnegar-simple-production.apk"
-          manifest="$dir/PRODUCTION_RELEASE_MANIFEST.txt"
-          sums="$dir/SHA256SUMS.txt"
-          test -s "$full_apk"
-          test -s "$simple_apk"
-          test -s "$manifest"
-          test -s "$sums"
-
+          d=build/production-release
+          apk="$d/yadnegar-full-production.apk"
+          manifest="$d/PRODUCTION_RELEASE_MANIFEST.txt"
+          test -s "$apk" && test -s "$manifest" && test -s "$d/SHA256SUMS.txt"
           grep -Fx "source_sha=$SOURCE_SHA" "$manifest"
-          grep -Fx 'format=yadnegar-production-release-v2' "$manifest"
+          grep -Fx 'format=yadnegar-full-production-release-v1' "$manifest"
+          grep -Fx 'application_id=com.mobinpda.lab.yadnegar' "$manifest"
           grep -Fx 'signing=production' "$manifest"
           grep -Fx 'debuggable=false' "$manifest"
-          grep -Fx 'full_application_id=com.mobinpda.lab.yadnegar' "$manifest"
-          grep -Fx 'simple_application_id=com.mobinpda.lab.yadnegar.simple' "$manifest"
-          grep -Eq '^version=.+$' "$manifest"
-          grep -Eq '^certificate_sha256=[0-9a-f]{64}$' "$manifest"
-          grep -Eq '^full_apk_sha256=[0-9a-f]{64}$' "$manifest"
-          grep -Eq '^simple_apk_sha256=[0-9a-f]{64}$' "$manifest"
-
-          expected_full=$(sed -n 's/^full_apk_sha256=//p' "$manifest" | head -n1)
-          expected_simple=$(sed -n 's/^simple_apk_sha256=//p' "$manifest" | head -n1)
-          actual_full=$(sha256sum "$full_apk" | awk '{print $1}')
-          actual_simple=$(sha256sum "$simple_apk" | awk '{print $1}')
-          test "$expected_full" = "$actual_full"
-          test "$expected_simple" = "$actual_simple"
-
-          sha256sum --check "$sums"
+          expected=$(sed -n 's/^apk_sha256=//p' "$manifest" | head -n1)
+          test "$expected" = "$(sha256sum "$apk" | awk '{print $1}')"
+          sha256sum --check "$d/SHA256SUMS.txt"
           version=$(sed -n 's/^version=//p' "$manifest" | head -n1)
-          safe_version=$(printf '%s' "$version" | tr '+' '-')
-          printf 'tag=v%s\n' "$safe_version" >> "$GITHUB_OUTPUT"
-
-      - name: Create immutable GitHub Release
+          safe=${version//+/-}
+          echo "tag=v$ safe" | tr -d ' ' >> "$GITHUB_OUTPUT"
+      - name: Publish Full production release
         if: steps.guard.outputs.ready == 'true'
         uses: softprops/action-gh-release@v2
         with:
@@ -139,6 +82,5 @@ jobs:
           fail_on_unmatched_files: true
           files: |
             build/production-release/yadnegar-full-production.apk
-            build/production-release/yadnegar-simple-production.apk
             build/production-release/PRODUCTION_RELEASE_MANIFEST.txt
             build/production-release/SHA256SUMS.txt
