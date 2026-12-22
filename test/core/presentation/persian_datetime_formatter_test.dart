@@ -21,6 +21,13 @@ void main() {
     );
   });
 
+  test('matches the approved product example exactly', () {
+    expect(
+      formatter.formatFullDateTime(DateTime(2026, 10, 27, 12, 20)),
+      '۵ آبان ۱۴۰۵ - ۱۲:۲۰',
+    );
+  });
+
   test('formats named Jalali date and time using the canonical product format', () {
     expect(
       formatter.formatFullDateTime(DateTime(2026, 12, 21, 15, 23)),
