@@ -71,7 +71,7 @@ jobs:
           sha256sum --check "$d/SHA256SUMS.txt"
           version=$(sed -n 's/^version=//p' "$manifest" | head -n1)
           safe=${version//+/-}
-          echo "tag=v$ safe" | tr -d ' ' >> "$GITHUB_OUTPUT"
+          printf 'tag=v%s\n' "$safe" >> "$GITHUB_OUTPUT"
       - name: Publish Full production release
         if: steps.guard.outputs.ready == 'true'
         uses: softprops/action-gh-release@v2
