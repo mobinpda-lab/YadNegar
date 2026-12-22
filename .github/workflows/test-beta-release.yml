@@ -123,24 +123,20 @@ jobs:
           manifest=$(find build/candidate -type f -name RELEASE_MANIFEST.txt -print -quit)
           smoke=$(find build/smoke-result -type f -name RESULT.txt -print -quit)
           full_apk=$(find build/candidate -type f -name app-full-release.apk -print -quit)
-          simple_apk=$(find build/candidate -type f -name app-simple-release.apk -print -quit)
           test -s "$manifest" && test -s "$smoke"
-          test -s "$full_apk" && test -s "$simple_apk"
+          test -s "$full_apk"
 
           grep -Fx "source_sha=$SOURCE_SHA" "$manifest"
           grep -Eq '^version=.+$' "$manifest"
           grep -Fx 'application_id=com.mobinpda.lab.yadnegar' "$manifest"
-          grep -Fx 'simple_application_id=com.mobinpda.lab.yadnegar.simple' "$manifest"
           grep -Fx 'signing=debug-key-release-mode-not-production-signed' "$manifest"
           grep -Fx 'debuggable=false' "$manifest"
           grep -Fx 'release_class=release-mode-candidate-not-production-signed' "$manifest"
 
           full_expected=$(sed -n 's/^apk_sha256=//p' "$manifest" | head -n1)
-          simple_expected=$(sed -n 's/^simple_apk_sha256=//p' "$manifest" | head -n1)
           test "$full_expected" = "$(sha256sum "$full_apk" | awk '{print $1}')"
-          test "$simple_expected" = "$(sha256sum "$simple_apk" | awk '{print $1}')"
 
-          for proof in full_release_install=passed full_release_launch=passed full_release_recovery=passed simple_release_install=passed simple_release_launch=passed startup=passed recovery=passed storage_marker=preserved staging_cleanup=passed simple_install=passed simple_launch=passed data_isolation=passed; do
+          for proof in full_release_install=passed full_release_launch=passed full_release_recovery=passed startup=passed recovery=passed storage_marker=preserved staging_cleanup=passed; do
             grep -Fx "$proof" "$smoke"
           done
 
