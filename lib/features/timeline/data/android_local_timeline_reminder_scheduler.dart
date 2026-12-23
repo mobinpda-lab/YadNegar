@@ -137,6 +137,10 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
       if (item.reminderAt == null) {
         continue;
       }
+      if (!item.reminderAtHasTime && _dateOnlyReminderTime() == null) {
+        // Do not let an unconfigured date-only item block unrelated reminders.
+        continue;
+      }
       if (item.reminderRecurrence != TimelineReminderRecurrence.none &&
           !_localTimezoneReady) {
         throw StateError('Local timezone is required for recurring reminders.');
