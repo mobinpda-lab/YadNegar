@@ -6,7 +6,7 @@ import 'package:yadnegar/core/presentation/persian_time_picker.dart';
 Future<DateTimeRange?> pickPersianTimelineDateRange(
   BuildContext context,
   DateTimeRange? initialRange, {
-  int firstWeekday = DateTime.saturday,
+  int? firstWeekday,
 }) {
   return showYadNegarPersianDateRangePicker(
     context: context,
