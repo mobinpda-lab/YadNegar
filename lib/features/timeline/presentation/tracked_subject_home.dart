@@ -1506,6 +1506,7 @@ class _ElapsedSinceLatestLabel extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
       );
+  }
 }
 
 class _TodayBucketData {
