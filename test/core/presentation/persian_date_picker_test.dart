@@ -168,6 +168,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.byKey(const Key('jalali-month-option-7')));
     await tester.tap(find.byKey(const Key('jalali-month-option-7')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('jalali-month-year-confirm')));
@@ -224,7 +225,8 @@ void main() {
         ).onPressed,
         isNotNull,
       );
-      await tester.tap(find.byKey(const Key('jalali-month-option-7')));
+      await tester.ensureVisible(find.byKey(const Key('jalali-month-option-7')));
+    await tester.tap(find.byKey(const Key('jalali-month-option-7')));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(const Key('jalali-month-year-confirm')));
     await tester.pumpAndSettle();
@@ -374,6 +376,7 @@ void main() {
       ).onPressed,
       isNotNull,
     );
+    await tester.ensureVisible(find.byKey(const Key('jalali-month-option-7')));
     await tester.tap(find.byKey(const Key('jalali-month-option-7')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('jalali-month-year-confirm')));
