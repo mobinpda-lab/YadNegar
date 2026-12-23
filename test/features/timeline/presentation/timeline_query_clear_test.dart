@@ -114,7 +114,7 @@ void main() {
     expect(find.byKey(const Key('timeline-item-inside-match')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-inside-other')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-outside-match')), findsNothing);
-    expect(find.text('۳ شهریور ۱۴۰۵ تا ۴ شهریور ۱۴۰۵'), findsOneWidget);
+    expect(find.text('سه‌شنبه ۳ شهریور ۱۴۰۵ تا چهارشنبه ۴ شهریور ۱۴۰۵'), findsOneWidget);
 
     await tester.enterText(
       find.byKey(const Key('timeline-search-input')),
@@ -133,7 +133,7 @@ void main() {
     expect(find.byKey(const Key('timeline-item-inside-match')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-inside-other')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-outside-match')), findsNothing);
-    expect(find.text('۳ شهریور ۱۴۰۵ تا ۴ شهریور ۱۴۰۵'), findsOneWidget);
+    expect(find.text('سه‌شنبه ۳ شهریور ۱۴۰۵ تا چهارشنبه ۴ شهریور ۱۴۰۵'), findsOneWidget);
     expect(find.byKey(const Key('timeline-date-filter-clear')), findsOneWidget);
     expect(find.byKey(const Key('timeline-search-clear')), findsNothing);
     expect(find.byKey(const Key('timeline-query-clear')), findsNothing);
