@@ -124,7 +124,7 @@ void main() {
     expect(find.byKey(const Key('timeline-item-inside-match')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-outside-match')), findsNothing);
     expect(find.byKey(const Key('timeline-date-filter-clear')), findsOneWidget);
-    expect(find.text('۱۴۰۵/۰۶/۰۳ تا ۱۴۰۵/۰۶/۰۴'), findsOneWidget);
+    expect(find.text('۳ شهریور ۱۴۰۵ تا ۴ شهریور ۱۴۰۵'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('timeline-date-filter-clear')));
     await tester.pumpAndSettle();
