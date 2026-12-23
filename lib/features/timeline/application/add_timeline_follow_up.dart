@@ -20,8 +20,10 @@ class AddTimelineFollowUp {
     TimelineItemType? type,
     String text = '',
     DateTime? occurredAt,
+    bool occurredAtHasTime = true,
     bool clearOccurredAt = false,
     DateTime? reminderAt,
+    bool reminderAtHasTime = true,
     TimelineReminderRecurrence reminderRecurrence = TimelineReminderRecurrence.none,
     TimelineFollowUpStatus followUpStatus = TimelineFollowUpStatus.open,
     TimelineReminderKind reminderKind = TimelineReminderKind.standard,
@@ -91,7 +93,9 @@ class AddTimelineFollowUp {
       text: normalized.isEmpty ? defaultText : normalized,
       createdAt: now,
       occurredAt: clearOccurredAt ? null : occurredAt ?? now,
+      occurredAtHasTime: !clearOccurredAt && (occurredAt != null || occurredAtHasTime),
       reminderAt: reminderAt,
+      reminderAtHasTime: reminderAt != null && reminderAtHasTime,
       reminderRecurrence: reminderKind == TimelineReminderKind.medicationConsumption
           ? TimelineReminderRecurrence.none
           : reminderRecurrence,
