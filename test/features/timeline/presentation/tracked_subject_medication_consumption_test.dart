@@ -788,7 +788,7 @@ void main() {
     final earlyHistoryDate = tester.widget<Text>(
       find.byKey(const Key('tracked-subject-medication-history-medication-dose-subject-early-dose-early')),
     );
-    expect(earlyHistoryDate.data, '۲۱ آذر ۱۴۰۵ - ۰۷:۳۰');
+    expect(earlyHistoryDate.data, 'شنبه ۲۱ آذر ۱۴۰۵ _ ۰۷:۳۰');
     expect(
       find.byKey(const Key('tracked-subject-medication-history-card-medication-dose-subject-early-dose-late')),
       findsOneWidget,
