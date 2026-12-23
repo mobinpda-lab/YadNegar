@@ -51,6 +51,8 @@ void main() {
         expected[index],
       );
     }
+    await tester.tap(find.byKey(const Key('jalali-date-confirm')));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('calendar header follows the configured first weekday', (tester) async {
