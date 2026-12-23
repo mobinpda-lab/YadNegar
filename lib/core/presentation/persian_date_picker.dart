@@ -231,7 +231,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
   }
 
   DateTime _shortcutDate(int index) {
-    final now = DateTime.now();
+    final now = widget.today ?? DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     switch (index) {
       case 0:
