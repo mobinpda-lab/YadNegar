@@ -378,12 +378,14 @@ class _ClockFace extends StatelessWidget {
     final values = choosingMinute
         ? List<int>.generate(12, (index) => index * 5)
         : List<int>.generate(12, (index) => index == 0 ? 12 : index);
+    final outerRadius = math.min(94.0, center - 22.0);
+    final innerRadius = math.min(64.0, outerRadius * 0.68);
     final selectedAngle = choosingMinute
         ? (minute * 2 * math.pi / 60) - math.pi / 2
         : ((hour % 12) * 2 * math.pi / 12) - math.pi / 2;
     final selectedRadius = choosingMinute
-        ? 94.0
-        : (hour == 0 || hour > 12 ? 64.0 : 94.0);
+        ? outerRadius
+        : (hour == 0 || hour > 12 ? innerRadius : outerRadius);
     final children = <Widget>[
       Positioned.fill(
         child: IgnorePointer(
@@ -416,9 +418,8 @@ class _ClockFace extends StatelessWidget {
       final isSelected = choosingMinute
           ? minute == value
           : hour == value;
-      const radius = 94.0;
-      final x = center + radius * math.cos(angle);
-      final y = center + radius * math.sin(angle);
+      final x = center + outerRadius * math.cos(angle);
+      final y = center + outerRadius * math.sin(angle);
       final labelValue = formatter.persianDigits(
         choosingMinute
             ? value.toString().padLeft(2, '0')
@@ -474,8 +475,8 @@ class _ClockFace extends StatelessWidget {
       for (var index = 0; index < innerValues.length; index++) {
         final value = innerValues[index];
         final angle = (index * 2 * math.pi / 12) - math.pi / 2;
-        final x = center + 64 * math.cos(angle);
-        final y = center + 64 * math.sin(angle);
+        final x = center + innerRadius * math.cos(angle);
+        final y = center + innerRadius * math.sin(angle);
         final isSelected = hour == value;
         final display = formatter.persianDigits(
           value.toString().padLeft(2, '0'),
