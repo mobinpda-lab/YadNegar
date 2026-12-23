@@ -37,7 +37,7 @@ class TimelineTemporalPreferences extends ChangeNotifier {
           }
           final rawTime = decoded['dateOnlyReminderExecutionTime'];
           if (rawTime is String) {
-            final match = RegExp(r'^(\d{2}):(\d{2})
+            final match = RegExp(r'^(\d{2}):(\d{2})$').firstMatch(rawTime);
             if (match != null) {
               final hour = int.parse(match.group(1)!);
               final minute = int.parse(match.group(2)!);
