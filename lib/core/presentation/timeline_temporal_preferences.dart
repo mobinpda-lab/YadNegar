@@ -37,7 +37,151 @@ class TimelineTemporalPreferences extends ChangeNotifier {
           }
           final rawTime = decoded['dateOnlyReminderExecutionTime'];
           if (rawTime is String) {
-            final match = RegExp(r'^(\d{2}):(\d{2}).firstMatch(rawTime);
+            final match = RegExp(r'^(\d{2}):(\d{2})
+            if (match != null) {
+              final hour = int.parse(match.group(1)!);
+              final minute = int.parse(match.group(2)!);
+              if (hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59) {
+                executionTime = TimeOfDay(hour: hour, minute: minute);
+              }
+            }
+          }
+        }
+      }
+    } catch (_) {
+      // Invalid preferences must not prevent the app from starting.
+    }
+    return TimelineTemporalPreferences(
+      file: file,
+      weekStartWeekday: weekStartWeekday,
+      dateOnlyReminderExecutionTime: executionTime,
+    );
+  }
+
+  Future<void> setWeekStartWeekday(int value) async {
+    final valid = _validWeekday(value);
+    if (_weekStartWeekday == valid) return;
+    _weekStartWeekday = valid;
+    await _persist();
+    notifyListeners();
+  }
+
+  Future<void> setDateOnlyReminderExecutionTime(TimeOfDay? value) async {
+    if (_dateOnlyReminderExecutionTime == value) return;
+    _dateOnlyReminderExecutionTime = value;
+    await _persist();
+    notifyListeners();
+  }
+
+  Future<void> _persist() async {
+    await file.parent.create(recursive: true);
+    final time = _dateOnlyReminderExecutionTime;
+    await file.writeAsString(
+      jsonEncode(<String, Object?>{
+        'schemaVersion': 1,
+        'weekStartWeekday': _weekStartWeekday,
+        'dateOnlyReminderExecutionTime': time == null
+            ? null
+            : '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
+      }),
+      flush: true,
+    );
+  }
+}
+
+class TimelineTemporalPreferencesScope
+    extends InheritedNotifier<TimelineTemporalPreferences> {
+  const TimelineTemporalPreferencesScope({
+    required TimelineTemporalPreferences preferences,
+    required super.child,
+    super.key,
+  }) : super(notifier: preferences);
+
+  static TimelineTemporalPreferences? maybeOf(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<
+              TimelineTemporalPreferencesScope>()
+          ?.notifier;
+
+  static TimelineTemporalPreferences of(BuildContext context) {
+    final preferences = maybeOf(context);
+    assert(preferences != null, 'TimelineTemporalPreferencesScope is missing.');
+    return preferences!;
+  }
+}
+).firstMatch(rawTime);
+            if (match != null) {
+              final hour = int.parse(match.group(1)!);
+              final minute = int.parse(match.group(2)!);
+              if (hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59) {
+                executionTime = TimeOfDay(hour: hour, minute: minute);
+              }
+            }
+          }
+        }
+      }
+    } catch (_) {
+      // Invalid preferences must not prevent the app from starting.
+    }
+    return TimelineTemporalPreferences(
+      file: file,
+      weekStartWeekday: weekStartWeekday,
+      dateOnlyReminderExecutionTime: executionTime,
+    );
+  }
+
+  Future<void> setWeekStartWeekday(int value) async {
+    final valid = _validWeekday(value);
+    if (_weekStartWeekday == valid) return;
+    _weekStartWeekday = valid;
+    await _persist();
+    notifyListeners();
+  }
+
+  Future<void> setDateOnlyReminderExecutionTime(TimeOfDay? value) async {
+    if (_dateOnlyReminderExecutionTime == value) return;
+    _dateOnlyReminderExecutionTime = value;
+    await _persist();
+    notifyListeners();
+  }
+
+  Future<void> _persist() async {
+    await file.parent.create(recursive: true);
+    final time = _dateOnlyReminderExecutionTime;
+    await file.writeAsString(
+      jsonEncode(<String, Object?>{
+        'schemaVersion': 1,
+        'weekStartWeekday': _weekStartWeekday,
+        'dateOnlyReminderExecutionTime': time == null
+            ? null
+            : '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
+      }),
+      flush: true,
+    );
+  }
+}
+
+class TimelineTemporalPreferencesScope
+    extends InheritedNotifier<TimelineTemporalPreferences> {
+  const TimelineTemporalPreferencesScope({
+    required TimelineTemporalPreferences preferences,
+    required super.child,
+    super.key,
+  }) : super(notifier: preferences);
+
+  static TimelineTemporalPreferences? maybeOf(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<
+              TimelineTemporalPreferencesScope>()
+          ?.notifier;
+
+  static TimelineTemporalPreferences of(BuildContext context) {
+    final preferences = maybeOf(context);
+    assert(preferences != null, 'TimelineTemporalPreferencesScope is missing.');
+    return preferences!;
+  }
+}
+).firstMatch(rawTime);
             if (match != null) {
               final hour = int.parse(match.group(1)!);
               final minute = int.parse(match.group(2)!);
