@@ -3,12 +3,12 @@
 **Last verified:** 2026-12-23  
 **Repository:** mobinpda-lab/YadNegar  
 **Branch:** main  
-**Exact main SHA:** ca2bada47f89d9cfb7869d01072a35777a80722e  
+**Exact main SHA:** e727c4521070f98ed43639beab7d8d18fcc49e4f  
 **Product scope:** Full-only
 
-## Source of truth and execution contract
+## Execution contract
 
-GitHub live main and exact-SHA workflow evidence are authoritative. Do not infer success from stale checkpoints or transfer evidence between SHAs. The required chain is:
+GitHub live main and exact-SHA workflow evidence are authoritative. The required chain is:
 
 Root cause → minimal code/test correction → exact-SHA tests → inspect logs/artifacts → merge after gates → post-main proof → checkpoint.
 
@@ -20,47 +20,37 @@ Root cause → minimal code/test correction → exact-SHA tests → inspect logs
 - No active Simple product path; historical Git records remain only for audit.
 - Do not merge or rebase the historical divergent PR #339.
 
-## Exact-main evidence — ca2bada47f89d9cfb7869d01072a35777a80722e
+## Latest merged product correction — PR #1806
 
-### CI run 51396000390
-- SUCCESS; both quality and recovery-controller-tests jobs passed.
-- Flutter Analyze: `No issues found!`
-- Flutter tests: **518 passed**.
-- No target hit-test warning was found in the CI log.
+- Fix: medication consumption edit UI now uses canonical `parseMedicationAmount` for both validation and save.
+- Root cause: duplicated UI parser accepted Persian numerals but rejected Arabic-Indic numerals/separator.
+- Regression: D-054 RTL Light/Dark widget test enters `٢٫٥` and verifies `2.5`, stable event ID and unchanged event count.
+- PR head `30ffa66becc3178a4a4440548b878e5e493a1133`; merged main before CI standardization `c6700e862691a1365af14758f14e21acfcd9f819`.
+- Exact PR CI: 518 tests + Analyze success; UI Evidence success; Android full chain success.
+- Post-main c670 CI, UI Evidence and Android full chain all succeeded. Candidate checksum independently matched: `e6ab315e5b436a550e91b558f583b223a3b7b6f5b2cec0322463dc14f488b460`.
 
-### Android Build run 51396005529
-- SUCCESS; all five jobs passed: android-build, android-smoke-recovery, release-readiness, release-draft and release-approval.
-- Full debug APK and identity verification passed.
-- Android widget date parser tests passed.
-- Full release-mode candidate and provenance manifest passed.
-- Emulator install, launch, startup, storage recovery, storage-marker preservation and staging cleanup passed.
+## CI standardization — PR #1807
 
-### Exact-SHA artifacts
-- Debug APK: `17689324625`
-- Release candidate: `17691155340`
-- Smoke/recovery evidence: `17691251305`
-- Release readiness: `17690632806`
-- Release draft: `17690881421`
-- Release approval / rollback: `17690687813`
-- Smoke result: `17690382308`
+- Added Dart formatter enforcement to the existing CI quality job for every changed Dart file.
+- Uses `dart format --output=none --set-exit-if-changed`; full git history is fetched for exact base/head diff.
+- Baseline audit: 139/165 Dart files need formatting (48 lib, 90 test, 1 tool); 26 already clean. A full-tree check exposed this debt. It was not hidden or mass-reformatted in a broad unrelated change.
+- Policy: changed Dart files must be formatted; legacy debt is reduced incrementally.
+- Exact PR head `5ee73f03db1a6738e50e7735a6dc3c989bf09479`: CI 518 tests + Analyze + OSV + formatter check success; Android full chain success; candidate checksum independently matched: `aa7fa349299e19eeef479bbefd5c47f493faf3f04f867a64e29b68dbd9041f2d`.
+- Merged current main: `e727c4521070f98ed43639beab7d8d18fcc49e4f`.
 
-Candidate identity:
-- Package: `com.mobinpda.lab.yadnegar`
-- Label: یادنگار
-- Version: `0.1.0+1`
-- Source SHA: `ca2bada47f89d9cfb7869d01072a35777a80722e`
-- APK SHA-256: `eea3237ebbd88c4c4d5e71e973716d3932ca1fd72c277704bf2a3ebe20ec4c17` (independently recalculated and matched)
-- `debuggable=false`
-- Signing: debug key; not production-signed.
+## Current-main post-merge evidence
 
-Release state:
-- Candidate ready for further personal-beta acceptance.
-- Public production release blocked by missing production signing provisioning.
-- No tag, GitHub Release or store publication was created.
-- Signing is not a reason to stop product implementation or personal-beta testing.
+### CI run 51415931891 — SUCCESS
+- Analyze clean.
+- **518 Flutter tests passed.**
+- Credential leakage guard passed.
+- OSV scanner returned no findings.
+- Changed-Dart formatter gate passed; no Dart files changed in the workflow-only merge.
 
-### UI Evidence
-No UI Evidence workflow was triggered for this exact SHA because the main update was documentation-only and the workflow path filters exclude these docs. Previous UI Evidence run `51387567108` belongs to parent product SHA `ccdec19b3b64370f0eaafa213ff4e01d080d7729`; do not claim it as an exact-`ca2bada47f89d9cfb7869d01072a35777a80722e` result. UI Evidence for this SHA is NOT RUN / NOT VERIFIED.
+### Android Build run 51415932203 — IN PROGRESS at Checkpoint 210
+- Current active step when checkpoint was prepared: Build Full debug APK.
+- Do not claim post-main Android success until the run and its dependent smoke/recovery/readiness/release jobs complete.
+- PR-head Android full chain for the same workflow change passed on `5ee73f03db1a6738e50e7735a6dc3c989bf09479`; this is separate evidence and is not transferred to current main.
 
 ## Product architecture invariants
 
@@ -68,9 +58,9 @@ No UI Evidence workflow was triggered for this exact SHA because the main update
 - Canonical persistence: TimelineItem / JsonFileTimelineRepository; current schema v19.
 - Each medication consumption is an independent Timeline event with stable identity; no parallel medication store, repository or scheduler.
 - Scheduled/planned time and actual consumption time remain independent.
-- Medication schedule modes remain floating-from-last, fixed-from-first and daily-times.
-- First actual consumption anchors the schedule; setup-only future plan must not classify the first actual event as early/late.
-- Medication consumption event edit updates the existing stable event; it must not append a duplicate or mutate siblings.
+- Medication schedule modes: floating-from-last, fixed-from-first, daily-times.
+- First actual consumption anchors schedule; setup-only future plan must not classify first actual event as early/late.
+- Editing a consumption event updates its stable event; it must not append a duplicate or mutate siblings.
 - One active reminder drives notifications; history events never schedule independent notifications.
 - Persian/Jalali date handling and 24-hour analog clock: outer ring 1–12, inner ring 13–23 and 00.
 - Date/time standardization applies only where date/time is displayed or edited.
@@ -79,13 +69,24 @@ No UI Evidence workflow was triggered for this exact SHA because the main update
 ## Current acceptance queue
 
 1. **#1448 and #560 — personal-beta physical-device acceptance:** install exact Full candidate on a real Android device; record device model/Android version; exercise create/read/update/delete, force-close/restart, persistence, background/resume and notifications with sanitized evidence.
-2. **#1506 / D-054 — medication event editing acceptance:** planned time, actual time, amount and unit; stable event ID; no duplicate; unchanged siblings; all three schedule modes; early/on-time/late/unknown boundaries; notifications enabled/disabled; scheduler reconciliation; restart; backup/restore; write-failure atomicity; RTL light/dark.
+2. **#1506 / D-054 — medication event editing acceptance:** planned time, actual time, amount and unit; stable event ID; no duplicate; unchanged siblings; all three schedule modes; early/on-time/late/unknown boundaries; notifications enabled/disabled; scheduler reconciliation; restart; backup/restore; write-failure atomicity; RTL light/dark. Arabic-Indic amount parsing defect is fixed; full matrix remains open.
 3. **#224 — real notification acceptance:** permissions, delivery, cancellation/replacement, restart/reboot and restore reconciliation on a physical device.
-4. **#19 — Required Checks:** repository ruleset administration gap; do not weaken the existing branch protection.
+4. **#19 — Required Checks:** repository ruleset administration gap; do not weaken branch protection.
 5. **#185 — production signing:** owner/admin provisions release credentials only through GitHub Secrets or an approved secret manager. Never place signing credentials in chat, issues, commits or logs. Workflow must fail closed; never fall back to debug signing for production.
 
-## Latest continuation result
+## Current standardization state
 
-No reproducible product-code defect was found in this pass; therefore no speculative code change was made. D-054 event editing/deletion and active-schedule recalculation already exist in main with automated coverage. Physical-device acceptance remains the real product gate, not another documentation commit.
+- Analyze clean; 518 Flutter tests green; credential leakage guard passed; OSV scan no findings.
+- Changed Dart files now have an enforced formatter gate.
+- 139 legacy Dart files remain formatter-drift debt; reduce incrementally without mass unrelated diffs.
+- No physical-device acceptance is claimed from emulator tests.
+- Release-mode candidate is not production-signed; no public release is claimed.
 
-**Status:** exact-main CI and Android automation VERIFIED; exact-SHA UI Evidence NOT RUN; physical-device beta/notifications OPEN; public production release NOT PUBLISHED.
+## Next steps
+
+1. Let Android run 51415932203 finish without cancellation; inspect exact-main candidate, checksum, smoke and readiness artifacts.
+2. If it fails, diagnose from the exact log and fix the root cause. If it passes, record exact-main proof.
+3. Continue D-054/#1506 and real-device #1448/#560/#224 acceptance.
+4. Reduce legacy formatting debt incrementally as product files are changed.
+
+**Current status:** product fix merged and verified; formatter gate merged; current-main CI verified; current-main Android post-merge proof still in progress.
