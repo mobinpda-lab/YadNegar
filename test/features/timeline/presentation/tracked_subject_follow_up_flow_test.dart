@@ -123,7 +123,7 @@ void main() {
     final latestDateTime = tester.widget<Text>(
       find.byKey(const Key('tracked-subject-latest-date-time-car')),
     );
-    expect(latestDateTime.data, 'جمعه جمعه ۶ شهریور ۱۴۰۵ _ ۰۹:۱۵');
+    expect(latestDateTime.data, 'جمعه ۶ شهریور ۱۴۰۵ _ ۰۹:۱۵');
     expect(latestDateTime.maxLines, 1);
 
     await tester.tap(rootCard);
