@@ -348,28 +348,44 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
             return null
         }
 
-        private fun formatRelativeAgo(date: Date, hasTime: Boolean): String {
-            val now = Calendar.getInstance()
-            val then = Calendar.getInstance().apply { time = date }
-            if (!hasTime) {
-                now.set(Calendar.HOUR_OF_DAY, 0)
-                now.set(Calendar.MINUTE, 0)
-                now.set(Calendar.SECOND, 0)
-                now.set(Calendar.MILLISECOND, 0)
-                then.set(Calendar.HOUR_OF_DAY, 0)
-                then.set(Calendar.MINUTE, 0)
-                then.set(Calendar.SECOND, 0)
-                then.set(Calendar.MILLISECOND, 0)
+        internal fun formatRelativeAgo(
+            date: Date,
+            hasTime: Boolean,
+            now: Calendar = Calendar.getInstance(),
+        ): String {
+            val then = Calendar.getInstance(now.timeZone, Locale.US).apply { time = date }
+            val days = if (hasTime) {
+                val difference = now.timeInMillis - date.time
+                if (difference < 0) return "آینده"
+                (difference / 86_400_000L).toInt()
+            } else {
+                // A local calendar day is not always 24 hours: DST transitions
+                // create 23-hour and 25-hour days. Compare date ordinals in UTC
+                // after extracting each device-local year/month/day instead.
+                val todayOrdinal = localCalendarDayOrdinal(now)
+                val thenOrdinal = localCalendarDayOrdinal(then)
+                val difference = todayOrdinal - thenOrdinal
+                if (difference < 0) return "آینده"
+                difference.toInt()
             }
-            val difference = now.timeInMillis - then.timeInMillis
-            if (difference < 0) return "آینده"
-            val days = (difference / 86_400_000L).toInt()
             val label = when {
                 days == 0 -> "امروز"
                 days == 1 -> "دیروز"
                 else -> "${days} روز قبل"
             }
             return toPersianDigits(label)
+        }
+
+        private fun localCalendarDayOrdinal(calendar: Calendar): Long {
+            val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC"), Locale.US).apply {
+                clear()
+                set(
+                    calendar.get(Calendar.YEAR),
+                    calendar.get(Calendar.MONTH),
+                    calendar.get(Calendar.DAY_OF_MONTH),
+                )
+            }
+            return utc.timeInMillis / 86_400_000L
         }
 
         internal fun formatPersianDateTime(date: Date, hasTime: Boolean): String {
