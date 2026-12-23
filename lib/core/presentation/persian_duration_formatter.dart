@@ -21,6 +21,16 @@ class PersianDurationFormatter {
     return '${format(_nonNegative(now.difference(value)))} پیش';
   }
 
+  String relativeDate({required DateTime now, required DateTime value}) {
+    final today = DateTime(now.year, now.month, now.day);
+    final date = DateTime(value.year, value.month, value.day);
+    final days = today.difference(date).inDays;
+    if (days < 0) return 'در آینده';
+    if (days == 0) return 'امروز';
+    if (days == 1) return 'دیروز';
+    return '${dateTimeFormatter.persianDigits(days.toString())} روز پیش';
+  }
+
   String format(Duration duration) {
     final safe = _nonNegative(duration);
     final totalMinutes = safe.inMinutes;
