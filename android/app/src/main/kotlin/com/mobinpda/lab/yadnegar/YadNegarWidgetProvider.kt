@@ -372,7 +372,7 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
             return toPersianDigits(label)
         }
 
-        private fun formatPersianDateTime(date: Date, hasTime: Boolean): String {
+        internal fun formatPersianDateTime(date: Date, hasTime: Boolean): String {
             val calendar = Calendar.getInstance().apply { time = date }
             val (jy, jm, jd) = gregorianToJalali(
                 calendar.get(Calendar.YEAR),
