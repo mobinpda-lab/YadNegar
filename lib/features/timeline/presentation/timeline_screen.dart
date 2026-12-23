@@ -388,7 +388,9 @@ class _TimelineScreenState extends State<TimelineScreen> {
                       child: KeyedSubtree(
                         key: Key('timeline-date-time-${item.id}'),
                         child: Text(
-                          widget.dateTimeFormatter.formatFullDateTime(occurredAt),
+                          item.timelineAtHasTime
+                              ? widget.dateTimeFormatter.formatFullDateTime(occurredAt)
+                              : widget.dateTimeFormatter.formatDate(occurredAt),
                           maxLines: 1,
                           softWrap: false,
                           overflow: TextOverflow.ellipsis,
