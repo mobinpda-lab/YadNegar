@@ -2223,4 +2223,23 @@ void main() {
     expect(restored.reminderAt, dateOnly);
     expect(restored.reminderAtHasTime, isFalse);
   });
+
+  test('schema v18 midnight timestamps remain time-bearing during v19 migration', () async {
+    final legacy = jsonDecode(
+      await File('test/fixtures/timeline_schema_v18_recovery.json').readAsString(),
+    ) as Map<String, dynamic>;
+    final legacyItem = (legacy['items'] as List<dynamic>).single as Map<String, dynamic>;
+    legacyItem['occurredAt'] = '2026-12-21T00:00:00.000Z';
+    legacyItem['nextActionAt'] = '2026-12-21T00:00:00.000Z';
+    legacyItem['reminderAt'] = '2026-12-21T00:00:00.000Z';
+    await storageFile.writeAsString(jsonEncode(legacy));
+
+    final restored = (await repository.listNewestFirst()).single;
+    expect(restored.occurredAt, DateTime.utc(2026, 12, 21));
+    expect(restored.occurredAtHasTime, isTrue);
+    expect(restored.nextActionAt, DateTime.utc(2026, 12, 21));
+    expect(restored.nextActionAtHasTime, isTrue);
+    expect(restored.reminderAt, DateTime.utc(2026, 12, 21));
+    expect(restored.reminderAtHasTime, isTrue);
+  });
 }
