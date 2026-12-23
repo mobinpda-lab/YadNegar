@@ -567,11 +567,12 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
             const SizedBox(height: 8),
             Row(
               children: [
-                for (final weekday in _weekdays)
+                for (var index = 0; index < _weekdays.length; index++)
                   Expanded(
                     child: Center(
                       child: Text(
-                        weekday,
+                        _weekdays[index],
+                        key: ValueKey('jalali-weekday-header-$index'),
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w700,
