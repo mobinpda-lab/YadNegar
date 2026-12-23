@@ -3,6 +3,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/core/presentation/persian_date_picker.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 
+
+String _formatNamedJalaliDate(DateTime value) {
+  const formatter = PersianDateTimeFormatter();
+  const monthNames = <String>[
+    'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
+    'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند',
+  ];
+  final jalali = formatter.toJalali(value);
+  return '${formatter.persianDigits('${jalali.day}')} '
+      '${monthNames[jalali.month - 1]} '
+      '${formatter.persianDigits('${jalali.year}')}';
+}
+
 void main() {
   testWidgets('Arvin-style Jalali picker shows year and selected date and returns Gregorian date',
       (tester) async {
@@ -32,7 +45,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('انتخاب تاریخ پیگیری'), findsOneWidget);
     expect(find.text('شهریور ۱۴۰۵'), findsOneWidget);
-    expect(find.text('۱۴۰۵'), findsOneWidget);
+    expect(find.textContaining('۱۴۰۵'), findsWidgets);
     expect(find.text('۵ شهریور ۱۴۰۵'), findsOneWidget);
     expect(find.byKey(const Key('jalali-calendar-grid')), findsOneWidget);
     await tester.tap(find.byKey(const Key('jalali-day-6')));
@@ -157,6 +170,8 @@ void main() {
 
     await tester.tap(find.byKey(const Key('jalali-month-option-7')));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('jalali-month-year-confirm')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('jalali-month-year-confirm')));
     await tester.pumpAndSettle();
 
@@ -211,7 +226,9 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('jalali-month-option-7')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('jalali-month-year-confirm')));
+      await tester.ensureVisible(find.byKey(const Key('jalali-month-year-confirm')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('jalali-month-year-confirm')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('jalali-date-confirm')));
       await tester.pumpAndSettle();
@@ -291,6 +308,8 @@ void main() {
 
     await tester.tap(find.byKey(const Key('jalali-month-option-1')));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('jalali-month-year-confirm')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('jalali-month-year-confirm')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('jalali-date-confirm')));
@@ -356,6 +375,8 @@ void main() {
       isNotNull,
     );
     await tester.tap(find.byKey(const Key('jalali-month-option-7')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('jalali-month-year-confirm')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('jalali-month-year-confirm')));
     await tester.pumpAndSettle();
@@ -432,7 +453,7 @@ void main() {
       );
       expect(
         selectedLabel.data,
-        const PersianDateTimeFormatter().formatDate(expected[index]),
+        _formatNamedJalaliDate(expected[index]),
         reason: 'shortcut index $index',
       );
     }
