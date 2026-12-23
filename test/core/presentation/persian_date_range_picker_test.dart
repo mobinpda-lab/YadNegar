@@ -38,7 +38,7 @@ void main() {
         expected[index],
       );
     }
-    await tester.tap(find.byKey(const Key('persian-date-range-cancel')));
+    await tester.tap(find.text('انصراف'));
     await tester.pumpAndSettle();
   });
 
