@@ -8,22 +8,74 @@ import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 
 void main() {
-  for (final scenario in <({String name, TimelineItemType itemType, TrackedSubjectType subjectType})>[
-    (name: 'contact', itemType: TimelineItemType.call, subjectType: TrackedSubjectType.contact),
-    (name: 'event', itemType: TimelineItemType.event, subjectType: TrackedSubjectType.eventMeeting),
-  ]) {
+  const scenarios = <({
+    String name,
+    String editTitle,
+    TimelineItemType itemType,
+    TrackedSubjectType subjectType,
+    TimelineReminderKind reminderKind,
+  })>[
+    (
+      name: 'follow-up',
+      editTitle: 'ویرایش موضوع',
+      itemType: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.followUp,
+      reminderKind: TimelineReminderKind.standard,
+    ),
+    (
+      name: 'note',
+      editTitle: 'ویرایش یادداشت',
+      itemType: TimelineItemType.note,
+      subjectType: TrackedSubjectType.note,
+      reminderKind: TimelineReminderKind.standard,
+    ),
+    (
+      name: 'reminder',
+      editTitle: 'ویرایش یادآور',
+      itemType: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.reminder,
+      reminderKind: TimelineReminderKind.general,
+    ),
+    (
+      name: 'contact',
+      editTitle: 'ویرایش تماس',
+      itemType: TimelineItemType.call,
+      subjectType: TrackedSubjectType.contact,
+      reminderKind: TimelineReminderKind.standard,
+    ),
+    (
+      name: 'event',
+      editTitle: 'ویرایش رویداد',
+      itemType: TimelineItemType.event,
+      subjectType: TrackedSubjectType.eventMeeting,
+      reminderKind: TimelineReminderKind.standard,
+    ),
+    (
+      name: 'idea',
+      editTitle: 'ویرایش ایده',
+      itemType: TimelineItemType.idea,
+      subjectType: TrackedSubjectType.idea,
+      reminderKind: TimelineReminderKind.standard,
+    ),
+  ];
+
+  for (final scenario in scenarios) {
     testWidgets('${scenario.name} subject can be edited from its detail page', (tester) async {
       tester.view.physicalSize = const Size(320, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      final occurredAt = DateTime(2026, 12, 20, 10, 30);
+      final occurredAt = scenario.subjectType == TrackedSubjectType.contact ||
+              scenario.subjectType == TrackedSubjectType.eventMeeting
+          ? DateTime(2026, 12, 20, 10, 30)
+          : null;
       final original = TimelineItem(
         id: 'root-${scenario.name}',
         type: scenario.itemType,
         text: 'عنوان اولیه',
         subjectType: scenario.subjectType,
+        reminderKind: scenario.reminderKind,
         occurredAt: occurredAt,
         createdAt: DateTime(2026, 12, 19, 9),
       );
@@ -50,9 +102,14 @@ void main() {
       await tester.tap(editAction);
       await tester.pumpAndSettle();
 
-      expect(find.text(scenario.name == 'contact' ? 'ویرایش تماس' : 'ویرایش رویداد'), findsOneWidget);
+      expect(find.text(scenario.editTitle), findsOneWidget);
       expect(find.byKey(const Key('tracked-subject-edit-title')), findsOneWidget);
-      expect(find.byKey(const Key('tracked-subject-edit-occurrence-input')), findsOneWidget);
+      final occurrenceEditor = find.byKey(const Key('tracked-subject-edit-occurrence-input'));
+      if (occurredAt == null) {
+        expect(occurrenceEditor, findsNothing);
+      } else {
+        expect(occurrenceEditor, findsOneWidget);
+      }
       await tester.enterText(
         find.byKey(const Key('tracked-subject-edit-title')),
         'عنوان اصلاح‌شده',
@@ -72,6 +129,7 @@ void main() {
       final saved = await repository.findById(original.id);
       expect(saved, isNotNull);
       expect(saved!.text, 'عنوان اصلاح‌شده');
+      expect(saved.type, scenario.itemType);
       expect(saved.rootSubjectType, scenario.subjectType);
       expect(saved.occurredAt, occurredAt);
       expect(find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
@@ -80,6 +138,7 @@ void main() {
     });
   }
 }
+
 
 class _MemoryRepository implements TimelineRepository {
   _MemoryRepository(this.item);
