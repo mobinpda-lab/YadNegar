@@ -220,16 +220,24 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       context: context,
       initialDate: _selectedDateTime ?? widget.clock(),
       formatter: widget.dateTimeFormatter,
+      onClear: () {
+        if (!mounted) return;
+        setState(() {
+          _consumptionDateTimeManuallyEdited = true;
+          _selectedDateTime = null;
+        });
+      },
     );
     if (selected == null || !mounted) return;
+    final current = _selectedDateTime ?? widget.clock();
     setState(() {
       _consumptionDateTimeManuallyEdited = true;
       _selectedDateTime = DateTime(
         selected.year,
         selected.month,
         selected.day,
-        (_selectedDateTime ?? widget.clock()).hour,
-        (_selectedDateTime ?? widget.clock()).minute,
+        current.hour,
+        current.minute,
       );
     });
   }
@@ -259,6 +267,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       context: context,
       initialDate: initial,
       formatter: widget.dateTimeFormatter,
+      onClear: () {
+        if (mounted) setState(() => _scheduledAt = null);
+      },
     );
     if (selected == null || !mounted) return;
     final current = _scheduledAt ?? initial;

@@ -37,18 +37,34 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    await tester.tap(nextActionDateTime);
+
+    // The date and time have independent hit targets. Cancelling time
+    // selection must preserve the previously saved value.
+    final nextActionTime = find.byKey(
+      const Key('tracked-subject-edit-next-action-time'),
+    );
+    await tester.tap(nextActionTime);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('universal-time-picker-dialog')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const Key('universal-time-cancel')));
+    await tester.pumpAndSettle();
+    expect(find.text('۰۹:۳۰'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('tracked-subject-edit-next-action-date')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('jalali-date-clear')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('jalali-date-clear')));
     await tester.pumpAndSettle();
     expect(
-      tester.widget<Text>(
-        find.byKey(const Key('tracked-subject-edit-next-action-value')),
-      ).data,
-      'زمانی تعیین نشده است',
+      find.byKey(const Key('tracked-subject-edit-next-action-value')),
+      findsOneWidget,
     );
+    expect(find.text('بدون تاریخ'), findsOneWidget);
+    expect(find.text('بدون ساعت'), findsOneWidget);
 
     final save = find.byKey(const Key('tracked-subject-edit-confirm'));
     await tester.drag(find.byKey(const Key('tracked-subject-edit-scroll')), const Offset(0, -500));

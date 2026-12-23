@@ -169,6 +169,9 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     final selected = await showYadNegarPersianDatePicker(
       context: context,
       initialDate: initial,
+      onClear: () {
+        if (mounted) setState(() => _nextActionAt = null);
+      },
     );
     if (selected == null || !mounted) return;
     final current = _nextActionAt ?? initial;
@@ -264,8 +267,11 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     final selected = await showYadNegarPersianDatePicker(
       context: context,
       initialDate: initial,
+      onClear: () {
+        if (mounted) setState(() => _occurredAt = null);
+      },
     );
-    if (selected == null) return;
+    if (selected == null || !mounted) return;
     final current = _occurredAt ?? initial;
     setState(() => _occurredAt = DateTime(
       selected.year, selected.month, selected.day, current.hour, current.minute,
@@ -278,7 +284,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
       context: context,
       initialTime: TimeOfDay.fromDateTime(initial),
     );
-    if (selected == null) return;
+    if (selected == null || !mounted) return;
     final current = _occurredAt ?? initial;
     setState(() => _occurredAt = DateTime(
       current.year, current.month, current.day, selected.hour, selected.minute,

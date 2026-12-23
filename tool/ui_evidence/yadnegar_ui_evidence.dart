@@ -962,6 +962,8 @@ void main() {
     expect(find.text('ویرایش تماس'), findsOneWidget);
     expect(find.byKey(const Key('follow-up-editor-subject')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-date-time-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-reminder')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-status-field')), findsNothing);
     expect(find.byKey(const Key('follow-up-reminder-kind-field')), findsNothing);
@@ -1185,6 +1187,8 @@ void main() {
 
     expect(Theme.of(tester.element(find.byType(BottomSheet))).brightness, Brightness.dark);
     expect(find.byKey(const Key('follow-up-date-time-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
     await expectLater(
       find.byType(BottomSheet),
       matchesGoldenFile('goldens/yadnegar_follow_up_editor_dark.png'),

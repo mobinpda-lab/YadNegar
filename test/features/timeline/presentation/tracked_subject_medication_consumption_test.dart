@@ -627,7 +627,7 @@ void main() {
       expect(recorder.callCount, 0);
       expect((await repository.findById(reminder.id))?.actualTakenAt, isNull);
 
-      final dateField = find.byKey(const Key('follow-up-date-time-field'));
+      final dateField = find.byKey(const Key('follow-up-date-field'));
       await tester.ensureVisible(dateField);
       await tester.tap(dateField);
       await tester.pumpAndSettle();
@@ -637,6 +637,9 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('jalali-date-confirm')));
       await tester.pumpAndSettle();
 
+      // Date confirmation leaves the time untouched until its own target is tapped.
+      await tester.tap(find.byKey(const Key('follow-up-time-field')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('universal-time-manual-toggle')));
       await tester.pumpAndSettle();
       final manualTime = find.byKey(const ValueKey('universal-time-manual-input'));
