@@ -9,10 +9,12 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
     required FlutterLocalNotificationsPlugin notifications,
     required DateTime Function() clock,
     required bool localTimezoneReady,
+    Future<bool> Function()? ensureLocalTimezone,
     required TimeOfDay? Function() dateOnlyReminderTime,
   })  : _notifications = notifications,
         _clock = clock,
         _localTimezoneReady = localTimezoneReady,
+        _ensureLocalTimezoneCallback = ensureLocalTimezone,
         _dateOnlyReminderTime = dateOnlyReminderTime;
 
   static const String _payloadPrefix = 'yadnegar:timeline:';
@@ -22,8 +24,17 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
 
   final FlutterLocalNotificationsPlugin _notifications;
   final DateTime Function() _clock;
-  final bool _localTimezoneReady;
+  bool _localTimezoneReady;
+  final Future<bool> Function()? _ensureLocalTimezoneCallback;
   final TimeOfDay? Function() _dateOnlyReminderTime;
+
+  Future<bool> _ensureLocalTimezone() async {
+    if (_localTimezoneReady) return true;
+    final ensure = _ensureLocalTimezoneCallback;
+    if (ensure == null) return false;
+    _localTimezoneReady = await ensure();
+    return _localTimezoneReady;
+  }
 
   @override
   Future<TimelineReminderScheduleResult> schedule(TimelineItem item) async {
@@ -38,8 +49,7 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
       return TimelineReminderScheduleResult.skippedUnconfigured;
     }
 
-    if (item.reminderRecurrence != TimelineReminderRecurrence.none &&
-        !_localTimezoneReady) {
+    if (_requiresLocalTimezone(item) && !await _ensureLocalTimezone()) {
       // Keep any previously scheduled reminder until the replacement can be
       // calculated safely.
       throw StateError('Local timezone is required for recurring reminders.');
@@ -141,8 +151,7 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
         // Do not let an unconfigured date-only item block unrelated reminders.
         continue;
       }
-      if (item.reminderRecurrence != TimelineReminderRecurrence.none &&
-          !_localTimezoneReady) {
+      if (_requiresLocalTimezone(item) && !await _ensureLocalTimezone()) {
         throw StateError('Local timezone is required for recurring reminders.');
       }
       final scheduledAt = _nextScheduledAt(item);
@@ -196,6 +205,10 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
     final granted = await android.requestNotificationsPermission();
     return granted ?? true;
   }
+
+  bool _requiresLocalTimezone(TimelineItem item) =>
+      !item.reminderAtHasTime ||
+      item.reminderRecurrence != TimelineReminderRecurrence.none;
 
   tz.TZDateTime? _nextScheduledAt(TimelineItem item) {
     final reminderAt = item.reminderAt;
