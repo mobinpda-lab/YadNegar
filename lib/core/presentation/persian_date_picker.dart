@@ -257,7 +257,19 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
     }
   }
 
+  void _openCustomDateSelection() {
+    setState(() {
+      _draftYear = _visibleYear;
+      _draftMonth = _visibleMonth;
+      _showMonthYearSelector = true;
+    });
+  }
+
   void _selectShortcut(int index) {
+    if (index == 6) {
+      _openCustomDateSelection();
+      return;
+    }
     final date = _calendar.toJalali(_shortcutDate(index));
     if (!_isAllowed(date)) return;
     setState(() {
@@ -334,7 +346,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
     final daysInMonth = _calendar.daysInJalaliMonth(_visibleYear, _visibleMonth);
     final today = _calendar.toJalali(DateTime.now());
 
-    const shortcutLabels = <String>['دیروز', 'امروز', 'فردا', 'پس‌فردا', 'آخر هفته', 'هفته آینده'];
+    const shortcutLabels = <String>['دیروز', 'امروز', 'فردا', 'پس‌فردا', 'آخر هفته', 'هفته آینده', 'تاریخ دلخواه'];
 
     final dayCells = <Widget>[
       for (var index = 0; index < 42; index++)
@@ -425,11 +437,13 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                   ActionChip(
                     key: ValueKey('jalali-shortcut-$index'),
                     label: Text(shortcutLabels[index]),
-                    onPressed: _isAllowed(
-                      _calendar.toJalali(_shortcutDate(index)),
-                    )
-                        ? () => _selectShortcut(index)
-                        : null,
+                    onPressed: index == 6
+                        ? _openCustomDateSelection
+                        : _isAllowed(
+                            _calendar.toJalali(_shortcutDate(index)),
+                          )
+                            ? () => _selectShortcut(index)
+                            : null,
                   ),
               ],
             ),
