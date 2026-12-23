@@ -68,9 +68,6 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
-      - name: Verify Dart formatter availability
-        run: dart format --output=none --set-exit-if-changed lib/main.dart
-
       - name: Verify formatting of changed Dart files
         shell: bash
         env:
