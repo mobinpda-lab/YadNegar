@@ -18,6 +18,24 @@ class JalaliDate {
   int get hashCode => Object.hash(year, month, day);
 }
 
+enum LocalDateTimeStatus { valid, nonexistent, ambiguous }
+
+class LocalDateTimeResolution {
+  const LocalDateTimeResolution._(this.status, this.value);
+
+  const LocalDateTimeResolution.valid(DateTime value)
+      : this._(LocalDateTimeStatus.valid, value);
+  const LocalDateTimeResolution.nonexistent()
+      : this._(LocalDateTimeStatus.nonexistent, null);
+  const LocalDateTimeResolution.ambiguous()
+      : this._(LocalDateTimeStatus.ambiguous, null);
+
+  final LocalDateTimeStatus status;
+  final DateTime? value;
+
+  bool get isValid => status == LocalDateTimeStatus.valid;
+}
+
 class PersianDateTimeFormatter {
   const PersianDateTimeFormatter();
 
@@ -114,6 +132,46 @@ class PersianDateTimeFormatter {
       second,
       millisecond,
     ).toDateTime();
+  }
+
+  LocalDateTimeResolution resolveLocalDateAndTime(
+    DateTime date, {
+    required int hour,
+    required int minute,
+  }) {
+    final candidate = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      hour,
+      minute,
+    );
+    if (candidate.year != date.year ||
+        candidate.month != date.month ||
+        candidate.day != date.day ||
+        candidate.hour != hour ||
+        candidate.minute != minute) {
+      return const LocalDateTimeResolution.nonexistent();
+    }
+
+    final candidateUtc = candidate.toUtc();
+    for (var deltaMinutes = -180; deltaMinutes <= 180; deltaMinutes++) {
+      if (deltaMinutes == 0) continue;
+      final alternative = DateTime.fromMillisecondsSinceEpoch(
+        candidateUtc.millisecondsSinceEpoch + deltaMinutes * 60000,
+        isUtc: true,
+      ).toLocal();
+      final sameWallClock = alternative.year == date.year &&
+          alternative.month == date.month &&
+          alternative.day == date.day &&
+          alternative.hour == hour &&
+          alternative.minute == minute;
+      if (sameWallClock &&
+          alternative.timeZoneOffset != candidate.timeZoneOffset) {
+        return const LocalDateTimeResolution.ambiguous();
+      }
+    }
+    return LocalDateTimeResolution.valid(candidate);
   }
 
   DateTime get minimumGregorianDate => shamsi.Jalali.min.toDateTime();
