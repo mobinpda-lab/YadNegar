@@ -93,7 +93,7 @@ class AddTimelineFollowUp {
       text: normalized.isEmpty ? defaultText : normalized,
       createdAt: now,
       occurredAt: clearOccurredAt ? null : occurredAt ?? now,
-      occurredAtHasTime: !clearOccurredAt && (occurredAt != null || occurredAtHasTime),
+      occurredAtHasTime: !clearOccurredAt && (occurredAt == null || occurredAtHasTime),
       reminderAt: reminderAt,
       reminderAtHasTime: reminderAt != null && reminderAtHasTime,
       reminderRecurrence: reminderKind == TimelineReminderKind.medicationConsumption
