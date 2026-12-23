@@ -335,7 +335,10 @@ void main() {
     await tester.tap(find.byKey(const Key('tracked-subject-menu')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('tracked-subject-filter-next-action-noNextAction')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('tracked-subject-filter-next-action-noNextAction')));
+    final noNextActionFilter =
+        find.byKey(const Key('tracked-subject-filter-next-action-noNextAction'));
+    await tester.ensureVisible(noNextActionFilter);
+    await tester.tap(noNextActionFilter);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('tracked-subject-undated-subject')), findsOneWidget);
     expect(find.byKey(const Key('today-center')), findsNothing);
