@@ -96,7 +96,6 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
                         if (!matchesTaxonomy(item, projectId, categoryId, tagId)) continue
                         val id = item.optString("id").trim()
                         val text = item.optString("text").trim()
-                        val rawDate = canonicalHomeDate(item)
                         val whenText = item.optString("homeDateDisplay").ifBlank { "بدون تاریخ" }
                         val lastActionText = item.optString("lastActionText").trim()
                         val elapsedText = parseIsoDate(item.optString("lastActionAt"))
