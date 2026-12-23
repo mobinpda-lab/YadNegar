@@ -183,6 +183,11 @@ void main() {
     },
   );
   testWidgets('note subject Add opens a note-only editor and uses its blank fallback', (tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     final now = DateTime(2026, 12, 8, 20, 30);
     final subject = TimelineItem(
       id: 'note-subject',
