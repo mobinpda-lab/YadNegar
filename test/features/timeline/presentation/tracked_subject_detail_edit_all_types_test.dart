@@ -25,7 +25,6 @@ void main() {
         text: 'عنوان اولیه',
         subjectType: scenario.subjectType,
         occurredAt: occurredAt,
-        occurredAtHasTime: true,
         createdAt: DateTime(2026, 12, 19, 9),
       );
       final repository = _MemoryRepository(original);
@@ -70,7 +69,6 @@ void main() {
       expect(saved!.text, 'عنوان اصلاح‌شده');
       expect(saved.rootSubjectType, scenario.subjectType);
       expect(saved.occurredAt, occurredAt);
-      expect(saved.occurredAtHasTime, isTrue);
       expect(find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
       expect(find.text('عنوان اصلاح‌شده'), findsOneWidget);
       expect(tester.takeException(), isNull);
