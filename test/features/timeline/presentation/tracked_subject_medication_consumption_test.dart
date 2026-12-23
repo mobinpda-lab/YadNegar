@@ -1308,7 +1308,10 @@ void main() {
     await tester.scrollUntilVisible(
       reminderSection,
       240,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.byType(Scrollable),
+      ).first,
     );
     expect(reminderSection, findsOneWidget);
     expect(repository.items, hasLength(1));
