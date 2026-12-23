@@ -192,6 +192,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('universal-time-clock-hand')), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.byKey(const Key('universal-time-cancel')));
     await tester.tap(find.byKey(const Key('universal-time-cancel')));
     await tester.pumpAndSettle();
     tester.view.resetPhysicalSize();
