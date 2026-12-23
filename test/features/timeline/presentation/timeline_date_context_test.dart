@@ -36,6 +36,6 @@ void main() {
 
     expect(find.byKey(const Key('timeline-date-note-1')), findsOneWidget);
     expect(find.byKey(const Key('timeline-time-note-1')), findsOneWidget);
-    expect(find.text('۴ شهریور ۱۴۰۵ - ۰۷:۰۵'), findsOneWidget);
+    expect(find.text('چهارشنبه ۴ شهریور ۱۴۰۵ _ ۰۷:۰۵'), findsOneWidget);
   });
 }
