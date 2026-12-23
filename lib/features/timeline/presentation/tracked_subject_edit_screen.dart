@@ -217,7 +217,11 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
       context: context,
       initialTime: TimeOfDay.fromDateTime(current),
       onWithoutTime: () {
-        if (mounted) setState(() => _nextActionAtHasTime = false);
+        if (!mounted) return;
+        setState(() {
+          _nextActionAt = DateTime(current.year, current.month, current.day);
+          _nextActionAtHasTime = false;
+        });
       },
     );
     if (selected == null || !mounted) return;
@@ -375,7 +379,11 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
       context: context,
       initialTime: TimeOfDay.fromDateTime(current),
       onWithoutTime: () {
-        if (mounted) setState(() => _occurredAtHasTime = false);
+        if (!mounted) return;
+        setState(() {
+          _occurredAt = DateTime(current.year, current.month, current.day);
+          _occurredAtHasTime = false;
+        });
       },
     );
     if (selected == null || !mounted) return;
