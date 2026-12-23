@@ -325,7 +325,11 @@ Future<void> main() async {
     restoreTimelineSnapshot: restoreTimelineSnapshot,
     searchTimeline: searchTimeline,
     filterTimelineByDateRange: dateFilter,
-    dateRangePicker: pickPersianTimelineDateRange,
+    dateRangePicker: (context, initialRange) => pickPersianTimelineDateRange(
+      context,
+      initialRange,
+      firstWeekday: calendarWeekStartPreference.firstWeekday,
+    ),
     occurredAtPicker: (
       context,
       initialDateTime, {
