@@ -1493,14 +1493,11 @@ class _ElapsedSinceLatestLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final current = now();
-    final effectiveNow = hasTime
-        ? current
-        : DateTime(current.year, current.month, current.day);
-    final effectiveOccurredAt = hasTime
-        ? occurredAt
-        : DateTime(occurredAt.year, occurredAt.month, occurredAt.day);
+    final label = hasTime
+        ? formatter.relativeAgo(now: current, value: occurredAt)
+        : formatter.relativeDate(now: current, value: occurredAt);
     return Text(
-        formatter.relativeAgo(now: effectiveNow, value: effectiveOccurredAt),
+        label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color: Colors.green.shade700,
               fontWeight: FontWeight.w600,
