@@ -211,7 +211,7 @@ void main() {
       throwsA(isA<FormatException>()),
     );
   });
-  test('current schema v14 round-trips standalone general reminder semantics', () async {
+  test('current schema v19 round-trips standalone general reminder semantics', () async {
     final now = DateTime.utc(2026, 12, 8, 17, 0);
     final reminderAt = now.add(const Duration(hours: 2));
     final subject = TimelineItem(
@@ -245,7 +245,7 @@ void main() {
 
     final decoded = jsonDecode(await storageFile.readAsString())
         as Map<String, dynamic>;
-    expect(decoded['schemaVersion'], 18);
+    expect(decoded['schemaVersion'], 19);
     final storedItem = (decoded['items'] as List<dynamic>).cast<Map<String, dynamic>>()
         .singleWhere((item) => item['id'] == 'general-reminder-v12');
     expect(storedItem['reminderKind'], 'general');
