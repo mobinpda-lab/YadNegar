@@ -93,4 +93,4 @@ jobs:
         with:
           node-version: '20'
       - name: Test autonomous recovery controller behavior
-        run: node --test .github/scripts/autonomous-recovery.test.cjs
+        run: node --test .github/scripts/autonomous-recovery.test.cjs .github/scripts/production-signing-contract.test.cjs
