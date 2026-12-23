@@ -180,7 +180,9 @@ void main() {
       find.byKey(const Key('universal-time-picker-dialog')),
       findsOneWidget,
     );
-    await tester.tap(find.byKey(const Key('universal-time-cancel')));
+    final cancelTime = find.byKey(const Key('universal-time-cancel'));
+    await tester.ensureVisible(cancelTime);
+    await tester.tap(cancelTime);
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('tracked-subject-edit-next-action')), findsNothing);
