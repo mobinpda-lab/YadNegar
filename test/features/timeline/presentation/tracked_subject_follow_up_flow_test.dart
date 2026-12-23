@@ -131,7 +131,7 @@ void main() {
 
     expect(find.text('بررسی روغن انجام شد'), findsOneWidget);
     // Date and time are separate visual elements in the current Timeline row.
-    expect(find.text('جمعه جمعه ۶ شهریور ۱۴۰۵ _ ۰۹:۱۵'), findsWidgets);
+    expect(find.text('جمعه ۶ شهریور ۱۴۰۵ _ ۰۹:۱۵'), findsWidgets);
     expect(find.text('تا اقدام بعدی: ۲ روز مانده'), findsOneWidget);
     // D-038 replaced the old vertical marker with a unified subject-detail card.
     // Assert the current card contract instead of requiring the removed marker.
@@ -192,7 +192,7 @@ void main() {
     final combinedDateTime = tester.widget<Text>(
       find.byKey(const Key('follow-up-date-time-follow-0')),
     );
-    expect(combinedDateTime.data, 'جمعه ۶ شهریور ۱۴۰۵ - ۱۱:۳۰');
+    expect(combinedDateTime.data, 'جمعه ۶ شهریور ۱۴۰۵ _ ۱۱:۳۰');
     expect(combinedDateTime.maxLines, 1);
     expect(find.byKey(const Key('follow-up-date-follow-0')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-time-follow-0')), findsOneWidget);
