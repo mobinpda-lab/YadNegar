@@ -224,7 +224,7 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-search')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-priority-filter')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-stats')), findsNothing);
-    expect(find.text('۶ شهریور ۱۴۰۵ - ۱۴:۰۰'), findsOneWidget);
+    expect(find.text('جمعه ۶ شهریور ۱۴۰۵ _ ۱۴:۰۰'), findsOneWidget);
     final homeDateTitle = tester.widget<Text>(
       find.byKey(const Key('tracked-subject-section-title')),
     );
