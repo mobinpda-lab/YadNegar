@@ -136,6 +136,7 @@ void main() {
     expect(projected['reminderAtHasTime'], isFalse);
     expect(projected['homeDate'], '2026-12-21');
     expect(projected['homeDateHasTime'], isFalse);
+    expect(projected['homeDateDisplay'], 'دوشنبه ۳۰ آذر ۱۴۰۵');
     expect(projected['lastActionAt'], '2026-12-21');
     expect(projected['lastActionAtHasTime'], isFalse);
   });
