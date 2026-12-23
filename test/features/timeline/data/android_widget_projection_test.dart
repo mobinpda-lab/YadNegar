@@ -92,6 +92,54 @@ void main() {
     expect(projected.last['lastActionAt'], base.add(const Duration(hours: 3)).toIso8601String());
   });
 
+
+  test('projection preserves date-only Home, timeline, next-action and reminder values', () async {
+    final dateOnly = DateTime(2026, 12, 21);
+    final subject = TimelineItem(
+      id: 'date-only-widget',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.followUp,
+      text: 'موضوع بدون ساعت',
+      createdAt: DateTime.utc(2026, 12, 20, 10),
+      occurredAt: dateOnly,
+      occurredAtHasTime: false,
+      nextActionAt: dateOnly,
+      nextActionAtHasTime: false,
+      reminderAt: dateOnly,
+      reminderAtHasTime: false,
+    );
+    final followUp = TimelineItem(
+      id: 'date-only-widget-follow-up',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری بدون ساعت',
+      createdAt: DateTime.utc(2026, 12, 20, 11),
+      occurredAt: dateOnly,
+      occurredAtHasTime: false,
+    );
+    final repositories = _FakeRepositories(<TimelineItem>[subject, followUp]);
+    final projection = AndroidWidgetProjection(
+      timelineRepository: repositories,
+      projectRepository: repositories,
+      taxonomyRepository: repositories,
+    );
+
+    await projection.refresh();
+
+    final projected = (writtenProjections.single['items'] as List<Object?>).single
+        as Map<Object?, Object?>;
+    expect(projected['timelineAt'], '2026-12-21');
+    expect(projected['timelineAtHasTime'], isFalse);
+    expect(projected['nextActionAt'], '2026-12-21');
+    expect(projected['nextActionAtHasTime'], isFalse);
+    expect(projected['reminderAt'], '2026-12-21');
+    expect(projected['reminderAtHasTime'], isFalse);
+    expect(projected['homeDate'], '2026-12-21');
+    expect(projected['homeDateHasTime'], isFalse);
+    expect(projected['lastActionAt'], '2026-12-21');
+    expect(projected['lastActionAtHasTime'], isFalse);
+  });
+
   test('local DateTime projection retains no-zone wall-clock ISO representation', () async {
     final localDate = DateTime(2026, 12, 19, 14, 35, 12, 123, 456);
     final item = TimelineItem(
