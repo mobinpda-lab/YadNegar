@@ -61,6 +61,21 @@ void main() {
     expect(formatter.formatDateTime(value), 'دوشنبه ۹ شهریور ۱۴۰۵ _ ۱۰:۲۵');
   });
 
+  test('uses the Jalali library for leap-year rules and supported bounds', () {
+    expect(formatter.isJalaliLeapYear(1403), isTrue);
+    expect(formatter.isJalaliLeapYear(1404), isFalse);
+    expect(formatter.toJalali(formatter.minimumGregorianDate), const JalaliDate(-61, 1, 1));
+    expect(formatter.toJalali(formatter.maximumGregorianDate), const JalaliDate(3177, 10, 11));
+  });
+
+  test('normalizes UTC instants to device-local time for display', () {
+    final utc = DateTime.utc(2026, 8, 28, 9, 7);
+    expect(
+      formatter.formatDateTime(utc),
+      formatter.formatDateTime(utc.toLocal()),
+    );
+  });
+
   test('reports Esfand day count across leap boundary', () {
     expect(formatter.daysInJalaliMonth(1403, 12), 30);
     expect(formatter.daysInJalaliMonth(1404, 12), 29);
