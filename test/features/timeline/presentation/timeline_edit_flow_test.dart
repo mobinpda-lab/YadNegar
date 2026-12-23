@@ -173,6 +173,8 @@ void main() {
     final occurredAtField = find.byKey(const Key('timeline-edit-occurred-at'));
     await tester.tap(occurredAtField);
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('jalali-date-clear')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('jalali-date-clear')));
     await tester.pumpAndSettle();
     expect(find.text('تاریخ و زمان (اختیاری)'), findsOneWidget);
