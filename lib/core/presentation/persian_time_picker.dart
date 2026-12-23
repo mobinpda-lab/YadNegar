@@ -363,7 +363,25 @@ class _ClockFace extends StatelessWidget {
     final values = choosingMinute
         ? List<int>.generate(12, (index) => index * 5)
         : List<int>.generate(12, (index) => index == 0 ? 12 : index);
+    final selectedAngle = choosingMinute
+        ? (minute * 2 * math.pi / 60) - math.pi / 2
+        : ((hour % 12) * 2 * math.pi / 12) - math.pi / 2;
+    final selectedRadius = choosingMinute
+        ? 94.0
+        : (hour == 0 || hour > 12 ? 64.0 : 94.0);
     final children = <Widget>[
+      Positioned.fill(
+        child: IgnorePointer(
+          child: CustomPaint(
+            key: const ValueKey('universal-time-clock-hand'),
+            painter: _ClockHandPainter(
+              angle: selectedAngle,
+              length: selectedRadius,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          ),
+        ),
+      ),
       Positioned(
         left: center - 2,
         top: center - 2,
@@ -495,4 +513,39 @@ class _ClockFace extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ClockHandPainter extends CustomPainter {
+  const _ClockHandPainter({
+    required this.angle,
+    required this.length,
+    required this.color,
+  });
+
+  final double angle;
+  final double length;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final end = center + Offset(math.cos(angle), math.sin(angle)) * length;
+    final handPaint = Paint()
+      ..color = color
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(center, end, handPaint);
+    canvas.drawCircle(end, 3.5, Paint()..color = color);
+    canvas.drawCircle(
+      center,
+      4.0,
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _ClockHandPainter oldDelegate) =>
+      oldDelegate.angle != angle ||
+      oldDelegate.length != length ||
+      oldDelegate.color != color;
 }
