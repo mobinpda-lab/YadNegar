@@ -1561,7 +1561,7 @@ class JsonFileTimelineRepository
     // Before schema v19 every persisted value was a timestamp, including
     // midnight values. Never infer date-only from a legacy 00:00 clock.
     if (sourceSchemaVersion < dateOnlySchemaVersion) return true;
-    return raw.contains('T');
+    return !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(raw);
   }
 
   String? _dateTimeToJson(DateTime? value, bool hasTime) {
