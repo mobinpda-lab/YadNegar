@@ -1,3 +1,5 @@
+import 'package:shamsi_date/shamsi_date.dart' as shamsi;
+
 class JalaliDate {
   const JalaliDate(this.year, this.month, this.day);
 
@@ -56,13 +58,19 @@ class PersianDateTimeFormatter {
   }
 
   String formatTime(DateTime value) {
-    final hour = value.hour.toString().padLeft(2, '0');
-    final minute = value.minute.toString().padLeft(2, '0');
-    return persianDigits('$hour:$minute');
+    final local = value.isUtc ? value.toLocal() : value;
+    return formatTimeParts(local.hour, local.minute);
+  }
+
+  String formatTimeParts(int hour, int minute) {
+    final formattedHour = hour.toString().padLeft(2, '0');
+    final formattedMinute = minute.toString().padLeft(2, '0');
+    return persianDigits('$formattedHour:$formattedMinute');
   }
 
   String formatDateTime(DateTime value) {
-    return '${formatDate(value)} _ ${formatTime(value)}';
+    final local = value.isUtc ? value.toLocal() : value;
+    return '${formatDate(local)} _ ${formatTime(local)}';
   }
 
   // All full date-time surfaces share the product's canonical display format.
@@ -75,61 +83,9 @@ class PersianDateTimeFormatter {
   }
 
   JalaliDate toJalali(DateTime value) {
-    var gy = value.year;
-    final gm = value.month;
-    final gd = value.day;
-    const gregorianMonthDays = <int>[
-      0,
-      31,
-      59,
-      90,
-      120,
-      151,
-      181,
-      212,
-      243,
-      273,
-      304,
-      334,
-    ];
-
-    late int jy;
-    if (gy > 1600) {
-      jy = 979;
-      gy -= 1600;
-    } else {
-      jy = 0;
-      gy -= 621;
-    }
-
-    final gy2 = gm > 2 ? gy + 1 : gy;
-    var days = 365 * gy +
-        ((gy2 + 3) ~/ 4) -
-        ((gy2 + 99) ~/ 100) +
-        ((gy2 + 399) ~/ 400) -
-        80 +
-        gd +
-        gregorianMonthDays[gm - 1];
-
-    jy += 33 * (days ~/ 12053);
-    days %= 12053;
-    jy += 4 * (days ~/ 1461);
-    days %= 1461;
-
-    if (days > 365) {
-      jy += (days - 1) ~/ 365;
-      days = (days - 1) % 365;
-    }
-
-    if (days < 186) {
-      return JalaliDate(jy, 1 + (days ~/ 31), 1 + (days % 31));
-    }
-
-    return JalaliDate(
-      jy,
-      7 + ((days - 186) ~/ 30),
-      1 + ((days - 186) % 30),
-    );
+    final local = value.isUtc ? value.toLocal() : value;
+    final jalali = shamsi.Jalali.fromDateTime(local);
+    return JalaliDate(jalali.year, jalali.month, jalali.day);
   }
 
   DateTime toGregorian(
@@ -139,85 +95,24 @@ class PersianDateTimeFormatter {
     int second = 0,
     int millisecond = 0,
   }) {
-    var jy = date.year + 1595;
-    var days = -355668 +
-        (365 * jy) +
-        ((jy ~/ 33) * 8) +
-        (((jy % 33) + 3) ~/ 4) +
-        date.day +
-        (date.month < 7
-            ? (date.month - 1) * 31
-            : ((date.month - 7) * 30) + 186);
-
-    var gy = 400 * (days ~/ 146097);
-    days %= 146097;
-
-    if (days > 36524) {
-      days -= 1;
-      gy += 100 * (days ~/ 36524);
-      days %= 36524;
-      if (days >= 365) {
-        days += 1;
-      }
-    }
-
-    gy += 4 * (days ~/ 1461);
-    days %= 1461;
-
-    if (days > 365) {
-      gy += (days - 1) ~/ 365;
-      days = (days - 1) % 365;
-    }
-
-    var gd = days + 1;
-    final leap = (gy % 4 == 0 && gy % 100 != 0) || gy % 400 == 0;
-    final monthDays = <int>[
-      0,
-      31,
-      leap ? 29 : 28,
-      31,
-      30,
-      31,
-      30,
-      31,
-      31,
-      30,
-      31,
-      30,
-      31,
-    ];
-    var gm = 1;
-    while (gm <= 12 && gd > monthDays[gm]) {
-      gd -= monthDays[gm];
-      gm += 1;
-    }
-
-    return DateTime(
-      gy,
-      gm,
-      gd,
+    return shamsi.Jalali(
+      date.year,
+      date.month,
+      date.day,
       hour,
       minute,
       second,
       millisecond,
-    );
+    ).toDateTime();
   }
 
+  DateTime get minimumGregorianDate => shamsi.Jalali.min.toDateTime();
+
+  DateTime get maximumGregorianDate => shamsi.Jalali.max.toDateTime();
+
+  bool isJalaliLeapYear(int year) => shamsi.Jalali(year).isLeapYear();
+
   int daysInJalaliMonth(int year, int month) {
-    if (month < 1 || month > 12) {
-      throw ArgumentError.value(month, 'month', 'must be between 1 and 12');
-    }
-    if (month <= 6) {
-      return 31;
-    }
-    if (month <= 11) {
-      return 30;
-    }
-    final lastDayOfYear = toJalali(
-      toGregorian(JalaliDate(year + 1, 1, 1)).subtract(
-        const Duration(days: 1),
-      ),
-    );
-    return lastDayOfYear.day;
+    return shamsi.Jalali(year, month, 1).monthLength;
   }
 }
