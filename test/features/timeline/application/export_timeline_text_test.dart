@@ -30,7 +30,7 @@ void main() {
 
     expect(text, startsWith('یادنگار — خروجی Timeline'));
     expect(text, contains('نوع: رویداد'));
-    expect(text, contains('زمان رخداد: ۵ شهریور ۱۴۰۵ - ۱۰:۳۰'));
+    expect(text, contains('زمان رخداد: پنجشنبه ۵ شهریور ۱۴۰۵ _ ۱۰:۳۰'));
     expect(text, contains('متن: جلسه مهم'));
     expect(text, contains('نوع: یادداشت'));
     expect(text, contains('زمان ثبت: ۵ شهریور ۱۴۰۵ - ۰۸:۱۵'));
