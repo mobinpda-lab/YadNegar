@@ -262,17 +262,6 @@ class _UniversalArvinTimePickerDialogState
                   label: Text(_manualEntry ? 'صفحه ساعت' : 'ورود ساعت دقیق'),
                 ),
               ),
-              if (widget.onWithoutTime != null) ...[
-                const SizedBox(height: 4),
-                TextButton(
-                  key: const ValueKey('universal-time-without-time'),
-                  onPressed: () {
-                    widget.onWithoutTime!.call();
-                    Navigator.of(context).pop();
-                  },
-                  child: const Text('بدون ساعت'),
-                ),
-              ],
               const SizedBox(height: 6),
               Row(
                 children: [
@@ -311,6 +300,17 @@ class _UniversalArvinTimePickerDialogState
                   ),
                 ],
               ),
+              if (widget.onWithoutTime != null) ...[
+                const SizedBox(height: 4),
+                TextButton(
+                  key: const ValueKey('universal-time-without-time'),
+                  onPressed: () {
+                    widget.onWithoutTime!.call();
+                    Navigator.of(context).pop();
+                  },
+                  child: const Text('بدون ساعت'),
+                ),
+              ],
             ],
           ),
         ),
