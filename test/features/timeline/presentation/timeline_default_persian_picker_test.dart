@@ -90,7 +90,10 @@ void main() {
     expect(find.text('انتخاب ساعت ۲۴ ساعته'), findsOneWidget);
     expect(find.text('تأیید'), findsOneWidget);
 
-    await tester.tap(find.text('لغو').last);
+    final timePickerCancel = find.byKey(const Key('universal-time-cancel'));
+    await tester.ensureVisible(timePickerCancel);
+    await tester.pumpAndSettle();
+    await tester.tap(timePickerCancel);
     await tester.pumpAndSettle();
     await tester.tap(find.text('انصراف').last);
     await tester.pumpAndSettle();
