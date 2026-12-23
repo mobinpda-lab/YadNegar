@@ -342,8 +342,13 @@ class _TimelineHomeState extends State<TimelineHome> {
         type == TimelineItemType.call;
   }
 
-  bool _isFutureReminder(DateTime? value) {
-    return value == null || value.isAfter(DateTime.now());
+  bool _isFutureReminder(DateTime? value, {bool hasTime = true}) {
+    if (value == null) return true;
+    final now = DateTime.now();
+    if (hasTime) return value.isAfter(now);
+    final date = DateTime(value.year, value.month, value.day);
+    final today = DateTime(now.year, now.month, now.day);
+    return !date.isBefore(today);
   }
 
   Future<String?> _scheduleReminder(TimelineItem item) async {
@@ -652,7 +657,10 @@ class _TimelineHomeState extends State<TimelineHome> {
     if (captureDraft == null) {
       return;
     }
-    if (!_isFutureReminder(captureDraft.reminderAt)) {
+    if (!_isFutureReminder(
+      captureDraft.reminderAt,
+      hasTime: captureDraft.reminderAtHasTime,
+    )) {
       _showMessage('زمان یادآور باید در آینده باشد.');
       return;
     }
@@ -1025,7 +1033,11 @@ class _TimelineHomeState extends State<TimelineHome> {
       return;
     }
 
-    if (editDraft.replaceReminderAt && !_isFutureReminder(editDraft.reminderAt)) {
+    if (editDraft.replaceReminderAt &&
+        !_isFutureReminder(
+          editDraft.reminderAt,
+          hasTime: editDraft.reminderAtHasTime,
+        )) {
       _showMessage('زمان یادآور باید در آینده باشد.');
       return;
     }
