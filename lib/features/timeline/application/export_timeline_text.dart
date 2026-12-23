@@ -18,13 +18,15 @@ class ExportTimelineText {
     final timeLabel = item.occurredAt == null ? 'زمان ثبت' : 'زمان رخداد';
     return <String>[
       'نوع: ${_typeLabel(item.type)}',
-      '$timeLabel: ${_formatDateTime(item.timelineAt)}',
+      '$timeLabel: ${_formatDateTime(item.timelineAt, hasTime: item.timelineAtHasTime)}',
       'متن: ${item.text}',
     ].join('\n');
   }
 
-  String _formatDateTime(DateTime value) =>
-      const PersianDateTimeFormatter().formatFullDateTime(value);
+  String _formatDateTime(DateTime value, {required bool hasTime}) {
+    final formatter = const PersianDateTimeFormatter();
+    return hasTime ? formatter.formatFullDateTime(value) : formatter.formatDate(value);
+  }
 
   String _typeLabel(TimelineItemType type) {
     return switch (type) {

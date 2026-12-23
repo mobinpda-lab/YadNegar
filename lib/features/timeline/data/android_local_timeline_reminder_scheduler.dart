@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
@@ -8,9 +9,11 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
     required FlutterLocalNotificationsPlugin notifications,
     required DateTime Function() clock,
     required bool localTimezoneReady,
+    required TimeOfDay? Function() dateOnlyReminderTime,
   })  : _notifications = notifications,
         _clock = clock,
-        _localTimezoneReady = localTimezoneReady;
+        _localTimezoneReady = localTimezoneReady,
+        _dateOnlyReminderTime = dateOnlyReminderTime;
 
   static const String _payloadPrefix = 'yadnegar:timeline:';
   static const String _channelId = 'timeline_reminders';
@@ -20,6 +23,7 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
   final FlutterLocalNotificationsPlugin _notifications;
   final DateTime Function() _clock;
   final bool _localTimezoneReady;
+  final TimeOfDay? Function() _dateOnlyReminderTime;
 
   @override
   Future<TimelineReminderScheduleResult> schedule(TimelineItem item) async {
@@ -27,6 +31,11 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
     if (reminderAt == null) {
       await cancel(item.id);
       return TimelineReminderScheduleResult.skippedPast;
+    }
+
+    if (!item.reminderAtHasTime && _dateOnlyReminderTime() == null) {
+      await cancel(item.id);
+      return TimelineReminderScheduleResult.skippedUnconfigured;
     }
 
     if (item.reminderRecurrence != TimelineReminderRecurrence.none &&
@@ -128,6 +137,10 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
       if (item.reminderAt == null) {
         continue;
       }
+      if (!item.reminderAtHasTime && _dateOnlyReminderTime() == null) {
+        // Do not let an unconfigured date-only item block unrelated reminders.
+        continue;
+      }
       if (item.reminderRecurrence != TimelineReminderRecurrence.none &&
           !_localTimezoneReady) {
         throw StateError('Local timezone is required for recurring reminders.');
@@ -190,7 +203,33 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
       return null;
     }
 
+    final isDateOnly = !item.reminderAtHasTime;
+    final dateOnlyTime = isDateOnly ? _dateOnlyReminderTime() : null;
+    // An unset preference means "do not schedule date-only reminders". This
+    // deliberately avoids inventing midnight and lets reconciliation remove
+    // any stale notification without blocking unrelated reminders.
+    if (isDateOnly && dateOnlyTime == null) {
+      return null;
+    }
+    if (isDateOnly && !_localTimezoneReady) {
+      throw StateError(
+        'Local timezone is required for date-only reminders.',
+      );
+    }
+
     if (item.reminderRecurrence == TimelineReminderRecurrence.none) {
+      if (isDateOnly) {
+        final now = tz.TZDateTime.from(_clock().toUtc(), tz.local);
+        final candidate = tz.TZDateTime(
+          tz.local,
+          reminderAt.year,
+          reminderAt.month,
+          reminderAt.day,
+          dateOnlyTime!.hour,
+          dateOnlyTime.minute,
+        );
+        return candidate.isAfter(now) ? candidate : null;
+      }
       if (!reminderAt.isAfter(_clock())) {
         return null;
       }
@@ -202,27 +241,34 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
     }
 
     final now = tz.TZDateTime.from(_clock().toUtc(), tz.local);
-    final anchor = reminderAt.isUtc
-        ? tz.TZDateTime.from(reminderAt, tz.local)
-        : tz.TZDateTime(
+    final anchor = isDateOnly
+        ? tz.TZDateTime(
             tz.local,
             reminderAt.year,
             reminderAt.month,
             reminderAt.day,
-            reminderAt.hour,
-            reminderAt.minute,
-            reminderAt.second,
-            reminderAt.millisecond,
-            reminderAt.microsecond,
-          );
+            dateOnlyTime!.hour,
+            dateOnlyTime.minute,
+          )
+        : reminderAt.isUtc
+            ? tz.TZDateTime.from(reminderAt, tz.local)
+            : tz.TZDateTime(
+                tz.local,
+                reminderAt.year,
+                reminderAt.month,
+                reminderAt.day,
+                reminderAt.hour,
+                reminderAt.minute,
+                reminderAt.second,
+                reminderAt.millisecond,
+                reminderAt.microsecond,
+              );
 
     switch (item.reminderRecurrence) {
       case TimelineReminderRecurrence.none:
         return null;
       case TimelineReminderRecurrence.daily:
-        // A recurrence must not fire before its configured start date. Once
-        // that first occurrence is reached, Android repeats at this wall-clock
-        // time each day through matchDateTimeComponents.
+        // Preserve the selected start date for the first daily occurrence.
         if (anchor.isAfter(now)) return anchor;
         var candidate = tz.TZDateTime(
           tz.local,
@@ -250,8 +296,7 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
         }
         return candidate;
       case TimelineReminderRecurrence.weekly:
-        // Preserve the selected start date for the first notification. After
-        // it, the weekday/time components drive the weekly recurrence.
+        // Preserve the selected start date for the first weekly occurrence.
         if (anchor.isAfter(now)) return anchor;
         var daysUntil = (anchor.weekday - now.weekday) % DateTime.daysPerWeek;
         var candidate = tz.TZDateTime(

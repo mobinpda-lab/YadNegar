@@ -38,4 +38,22 @@ class YadNegarWidgetProviderTest {
         assertEquals(utc!!.time, offset!!.time)
         assertEquals(123, utc.time % 1000)
     }
+
+    @Test
+    fun dateOnlyProjectionUsesLocalCalendarDateWithoutSyntheticClock() {
+        val previous = TimeZone.getDefault()
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone("Asia/Tehran"))
+            val parsed = YadNegarWidgetProvider.parseIsoDate("2026-12-21")
+            assertNotNull(parsed)
+            val calendar = Calendar.getInstance(TimeZone.getTimeZone("Asia/Tehran"), Locale.US)
+                .apply { time = parsed!! }
+            assertEquals(2026, calendar.get(Calendar.YEAR))
+            assertEquals(Calendar.DECEMBER, calendar.get(Calendar.MONTH))
+            assertEquals(21, calendar.get(Calendar.DAY_OF_MONTH))
+            assertEquals("دوشنبه ۳۰ آذر ۱۴۰۵", YadNegarWidgetProvider.formatPersianDateTime(parsed!!, false))
+        } finally {
+            TimeZone.setDefault(previous)
+        }
+    }
 }

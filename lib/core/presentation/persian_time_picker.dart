@@ -13,6 +13,7 @@ Future<TimeOfDay?> showYadNegarPersianTimePicker({
   required TimeOfDay initialTime,
   PersianDateTimeFormatter formatter = const PersianDateTimeFormatter(),
   String helpText = 'انتخاب ساعت ۲۴ ساعته',
+  VoidCallback? onWithoutTime,
 }) {
   return showDialog<TimeOfDay>(
     context: context,
@@ -26,6 +27,7 @@ Future<TimeOfDay?> showYadNegarPersianTimePicker({
           initialTime: initialTime,
           title: helpText,
           formatter: formatter,
+          onWithoutTime: onWithoutTime,
         ),
       ),
     ),
@@ -37,11 +39,13 @@ class _UniversalArvinTimePickerDialog extends StatefulWidget {
     required this.initialTime,
     required this.title,
     required this.formatter,
+    this.onWithoutTime,
   });
 
   final TimeOfDay initialTime;
   final String title;
   final PersianDateTimeFormatter formatter;
+  final VoidCallback? onWithoutTime;
 
   @override
   State<_UniversalArvinTimePickerDialog> createState() =>
@@ -258,24 +262,20 @@ class _UniversalArvinTimePickerDialogState
                   label: Text(_manualEntry ? 'صفحه ساعت' : 'ورود ساعت دقیق'),
                 ),
               ),
+              if (widget.onWithoutTime != null) ...[
+                const SizedBox(height: 4),
+                TextButton(
+                  key: const ValueKey('universal-time-without-time'),
+                  onPressed: () {
+                    widget.onWithoutTime!.call();
+                    Navigator.of(context).pop();
+                  },
+                  child: const Text('بدون ساعت'),
+                ),
+              ],
               const SizedBox(height: 6),
               Row(
                 children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      key: const ValueKey('universal-time-cancel'),
-                      onPressed: () => Navigator.of(context).pop(),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Theme.of(context).colorScheme.onSurface,
-                        minimumSize: const Size.fromHeight(48),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      child: const Text('لغو'),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
                   Expanded(
                     child: FilledButton(
                       key: const ValueKey('universal-time-save'),
@@ -292,6 +292,21 @@ class _UniversalArvinTimePickerDialogState
                         ),
                       ),
                       child: const Text('تأیید'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton(
+                      key: const ValueKey('universal-time-cancel'),
+                      onPressed: () => Navigator.of(context).pop(),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Theme.of(context).colorScheme.onSurface,
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: const Text('لغو'),
                     ),
                   ),
                 ],
@@ -363,7 +378,27 @@ class _ClockFace extends StatelessWidget {
     final values = choosingMinute
         ? List<int>.generate(12, (index) => index * 5)
         : List<int>.generate(12, (index) => index == 0 ? 12 : index);
+    final outerRadius = math.min(94.0, center - 22.0);
+    final innerRadius = math.min(64.0, outerRadius * 0.68);
+    final selectedAngle = choosingMinute
+        ? (minute * 2 * math.pi / 60) - math.pi / 2
+        : ((hour % 12) * 2 * math.pi / 12) - math.pi / 2;
+    final selectedRadius = choosingMinute
+        ? outerRadius
+        : (hour == 0 || hour > 12 ? innerRadius : outerRadius);
     final children = <Widget>[
+      Positioned.fill(
+        child: IgnorePointer(
+          child: CustomPaint(
+            key: const ValueKey('universal-time-clock-hand'),
+            painter: _ClockHandPainter(
+              angle: selectedAngle,
+              length: selectedRadius,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          ),
+        ),
+      ),
       Positioned(
         left: center - 2,
         top: center - 2,
@@ -383,9 +418,8 @@ class _ClockFace extends StatelessWidget {
       final isSelected = choosingMinute
           ? minute == value
           : hour == value;
-      const radius = 94.0;
-      final x = center + radius * math.cos(angle);
-      final y = center + radius * math.sin(angle);
+      final x = center + outerRadius * math.cos(angle);
+      final y = center + outerRadius * math.sin(angle);
       final labelValue = formatter.persianDigits(
         choosingMinute
             ? value.toString().padLeft(2, '0')
@@ -441,8 +475,8 @@ class _ClockFace extends StatelessWidget {
       for (var index = 0; index < innerValues.length; index++) {
         final value = innerValues[index];
         final angle = (index * 2 * math.pi / 12) - math.pi / 2;
-        final x = center + 64 * math.cos(angle);
-        final y = center + 64 * math.sin(angle);
+        final x = center + innerRadius * math.cos(angle);
+        final y = center + innerRadius * math.sin(angle);
         final isSelected = hour == value;
         final display = formatter.persianDigits(
           value.toString().padLeft(2, '0'),
@@ -495,4 +529,39 @@ class _ClockFace extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ClockHandPainter extends CustomPainter {
+  const _ClockHandPainter({
+    required this.angle,
+    required this.length,
+    required this.color,
+  });
+
+  final double angle;
+  final double length;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final end = center + Offset(math.cos(angle), math.sin(angle)) * length;
+    final handPaint = Paint()
+      ..color = color
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(center, end, handPaint);
+    canvas.drawCircle(end, 3.5, Paint()..color = color);
+    canvas.drawCircle(
+      center,
+      4.0,
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _ClockHandPainter oldDelegate) =>
+      oldDelegate.angle != angle ||
+      oldDelegate.length != length ||
+      oldDelegate.color != color;
 }

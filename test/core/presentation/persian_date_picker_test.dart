@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/core/presentation/persian_date_picker.dart';
+import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 
 
@@ -17,6 +18,123 @@ String _formatNamedJalaliDate(DateTime value) {
 }
 
 void main() {
+  testWidgets('date picker inherits the app calendar week-start scope', (tester) async {
+    await tester.pumpWidget(
+      CalendarWeekStartScope(
+        firstWeekday: DateTime.monday,
+        child: MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                key: const Key('open-scoped-calendar'),
+                onPressed: () => showYadNegarPersianDatePicker(
+                  context: context,
+                  initialDate: DateTime(2026, 8, 27),
+                ),
+                child: const Text('باز کردن'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-scoped-calendar')));
+    await tester.pumpAndSettle();
+
+    const expected = <String>['د', 'س', 'چ', 'پ', 'ج', 'ش', 'ی'];
+    for (var index = 0; index < expected.length; index++) {
+      expect(
+        tester.widget<Text>(
+          find.byKey(Key('jalali-weekday-header-$index')),
+        ).data,
+        expected[index],
+      );
+    }
+    await tester.tap(find.byKey(const Key('jalali-date-confirm')));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('calendar header follows the configured first weekday', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-monday-first-calendar'),
+              onPressed: () => showYadNegarPersianDatePicker(
+                context: context,
+                initialDate: DateTime(2026, 8, 27),
+                firstWeekday: DateTime.monday,
+              ),
+              child: const Text('باز کردن'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('open-monday-first-calendar')));
+    await tester.pumpAndSettle();
+
+    const expected = <String>['د', 'س', 'چ', 'پ', 'ج', 'ش', 'ی'];
+    for (var index = 0; index < expected.length; index++) {
+      expect(
+        tester.widget<Text>(
+          find.byKey(Key('jalali-weekday-header-$index')),
+        ).data,
+        expected[index],
+      );
+    }
+  });
+
+  testWidgets('week-end and next-week shortcuts use the configured week start', (tester) async {
+    DateTime? selected;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final daysUntilSunday = (DateTime.sunday - today.weekday + 7) % 7;
+    final expectedWeekEnd = today.add(Duration(days: daysUntilSunday));
+    final daysUntilMonday = (DateTime.monday - today.weekday + 7) % 7;
+    final expectedNextWeek = today.add(
+      Duration(days: daysUntilMonday == 0 ? 7 : daysUntilMonday),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-configured-week-calendar'),
+              onPressed: () async {
+                selected = await showYadNegarPersianDatePicker(
+                  context: context,
+                  initialDate: today,
+                  firstWeekday: DateTime.monday,
+                );
+              },
+              child: const Text('باز کردن'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-configured-week-calendar')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('jalali-shortcut-4')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('jalali-date-confirm')));
+    await tester.pumpAndSettle();
+    expect(selected, expectedWeekEnd);
+
+    await tester.tap(find.byKey(const Key('open-configured-week-calendar')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('jalali-shortcut-5')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('jalali-date-confirm')));
+    await tester.pumpAndSettle();
+    expect(selected, expectedNextWeek);
+  });
+
   testWidgets('Arvin-style Jalali picker shows year and selected date and returns Gregorian date',
       (tester) async {
     DateTime? selected;
@@ -168,6 +286,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.byKey(const Key('jalali-month-option-7')));
     await tester.tap(find.byKey(const Key('jalali-month-option-7')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('jalali-month-year-confirm')));
@@ -224,7 +343,8 @@ void main() {
         ).onPressed,
         isNotNull,
       );
-      await tester.tap(find.byKey(const Key('jalali-month-option-7')));
+      await tester.ensureVisible(find.byKey(const Key('jalali-month-option-7')));
+    await tester.tap(find.byKey(const Key('jalali-month-option-7')));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(const Key('jalali-month-year-confirm')));
     await tester.pumpAndSettle();
@@ -374,6 +494,7 @@ void main() {
       ).onPressed,
       isNotNull,
     );
+    await tester.ensureVisible(find.byKey(const Key('jalali-month-option-7')));
     await tester.tap(find.byKey(const Key('jalali-month-option-7')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('jalali-month-year-confirm')));
@@ -392,7 +513,7 @@ void main() {
   });
 
 
-  testWidgets('all six Jalali quick-date shortcuts return their target dates',
+  testWidgets('six quick-date shortcuts and custom-date shortcut work',
       (tester) async {
     DateTime? selected;
     final now = DateTime.now();
@@ -457,6 +578,12 @@ void main() {
         reason: 'shortcut index $index',
       );
     }
+    await tester.tap(find.byKey(const Key('jalali-shortcut-6')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('jalali-month-year-grid')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('jalali-month-year-cancel')));
+    await tester.pumpAndSettle();
+
     await tester.tap(find.byKey(const Key('jalali-date-confirm')));
     await tester.pumpAndSettle();
     expect(selected, expected.last);

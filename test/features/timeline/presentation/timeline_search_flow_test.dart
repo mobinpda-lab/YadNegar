@@ -230,12 +230,12 @@ void main() {
     expect(find.byKey(const Key('timeline-item-day-25')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-day-26')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-day-27')), findsNothing);
-    expect(find.text('۳ شهریور ۱۴۰۵ تا ۴ شهریور ۱۴۰۵'), findsOneWidget);
+    expect(find.text('سه‌شنبه ۳ شهریور ۱۴۰۵ تا چهارشنبه ۴ شهریور ۱۴۰۵'), findsOneWidget);
     expect(
       find.byKey(const Key('timeline-date-day-26')),
       findsOneWidget,
     );
-    expect(find.text('۴ شهریور ۱۴۰۵ - ۲۳:۰۰'), findsOneWidget);
+    expect(find.text('چهارشنبه ۴ شهریور ۱۴۰۵ _ ۲۳:۰۰'), findsOneWidget);
   });
 
   testWidgets('date range composes with text search', (tester) async {

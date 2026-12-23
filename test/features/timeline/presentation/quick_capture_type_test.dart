@@ -158,7 +158,7 @@ void main() {
         repository: repository,
         createdAt: createdAt,
         id: 'event-1',
-        occurredAtPicker: (context, initialDateTime) async => occurredAt,
+        occurredAtPicker: (context, initialDateTime, {VoidCallback? onClear, ValueChanged<DateTime>? onDateOnly}) async => occurredAt,
       ),
     );
     await tester.pumpAndSettle();
@@ -173,7 +173,7 @@ void main() {
     await tester.tap(find.byKey(const Key('quick-capture-occurred-at')));
     await tester.pumpAndSettle();
 
-    expect(find.text('۶ شهریور ۱۴۰۵ - ۰۹:۳۰'), findsOneWidget);
+    expect(find.text('جمعه ۶ شهریور ۱۴۰۵ _ ۰۹:۳۰'), findsOneWidget);
     expect(
       find.byKey(const Key('quick-capture-occurred-at-clear')),
       findsNothing,
@@ -245,7 +245,7 @@ void main() {
         repository: repository,
         createdAt: createdAt,
         id: 'idea-after-event',
-        occurredAtPicker: (context, initialDateTime) async => occurredAt,
+        occurredAtPicker: (context, initialDateTime, {VoidCallback? onClear, ValueChanged<DateTime>? onDateOnly}) async => occurredAt,
       ),
     );
     await tester.pumpAndSettle();

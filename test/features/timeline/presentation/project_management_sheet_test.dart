@@ -165,6 +165,22 @@ void main() {
     final preference = loadedPreference ??
         (throw StateError('ThemeModePreference.load returned no value.'));
     addTearDown(preference.dispose);
+    final dateOnlyReminderTimePreference = await tester.runAsync(
+      () => DateOnlyReminderTimePreference.load(
+        File('${Directory.systemTemp.path}/yadnegar-tools-hub-date-only-time.txt'),
+      ),
+    );
+    final calendarWeekStartPreference = await tester.runAsync(
+      () => CalendarWeekStartPreference.load(
+        File('${Directory.systemTemp.path}/yadnegar-tools-hub-week-start.txt'),
+      ),
+    );
+    if (dateOnlyReminderTimePreference == null ||
+        calendarWeekStartPreference == null) {
+      throw StateError('Could not load tools hub calendar preferences.');
+    }
+    addTearDown(dateOnlyReminderTimePreference.dispose);
+    addTearDown(calendarWeekStartPreference.dispose);
     final manageTaxonomy = ManageTaxonomy(
       taxonomyRepository: _MemoryTaxonomyRepository(),
       timelineRepository: timelineRepository,
@@ -178,6 +194,8 @@ void main() {
           manageProjects: manageProjects,
           legacyTimeline: const Scaffold(),
           themePreference: preference,
+          dateOnlyReminderTimePreference: dateOnlyReminderTimePreference,
+          calendarWeekStartPreference: calendarWeekStartPreference,
         ),
       ),
     );
@@ -189,6 +207,8 @@ void main() {
 
     final entry = find.byKey(const Key('tools-hub-project-management'));
     expect(entry, findsOneWidget);
+    await tester.ensureVisible(entry);
+    await tester.pump();
     await tester.tap(entry);
     // Advance the finite modal-route transition directly. Waiting for global
     // scheduler quiescence is unnecessary for this navigation assertion.

@@ -126,10 +126,19 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   String _relativeDeadlineLabel({
     required DateTime deadline,
     required DateTime now,
+    bool hasTime = true,
     required String futureLabel,
     required String overdueLabel,
     required String nowLabel,
   }) {
+    if (!hasTime) {
+      final today = DateTime(now.year, now.month, now.day);
+      final date = DateTime(deadline.year, deadline.month, deadline.day);
+      final days = date.difference(today).inDays;
+      if (days == 0) return nowLabel;
+      if (days < 0) return '$overdueLabel ${-days} روز گذشته';
+      return '$futureLabel $days روز مانده';
+    }
     final until = deadline.difference(now);
     if (until.inSeconds.abs() < 60) return nowLabel;
     if (until.isNegative) {
@@ -240,8 +249,11 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         categoryId: _subject.categoryId,
         tagIds: _subject.tagIds,
         nextActionAt: _subject.nextActionAt,
+        nextActionAtHasTime: _subject.nextActionAtHasTime,
         occurredAt: _subject.occurredAt,
+        occurredAtHasTime: _subject.occurredAtHasTime,
         reminderAt: active.reminderAt,
+        reminderAtHasTime: active.reminderAtHasTime,
         reminderRecurrence: _subject.reminderRecurrence,
         reminderKind: _subject.reminderKind,
         followUpStatus: _subject.followUpStatus,
@@ -560,6 +572,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             text: active.text,
             replaceReminderAt: true,
             reminderAt: updated.reminderAt,
+            reminderAtHasTime: updated.reminderAtHasTime,
             replaceReminderRecurrence: true,
             reminderRecurrence: TimelineReminderRecurrence.none,
             replaceMedication: true,
@@ -1346,7 +1359,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                             rootType == TrackedSubjectType.eventMeeting) &&
                         _subject.occurredAt != null)
                       Text(
-                        'زمان تماس / رویداد: ${widget.dateTimeFormatter.formatFullDateTime(_subject.occurredAt!)}',
+                        'زمان تماس / رویداد: ${_subject.occurredAtHasTime
+                            ? widget.dateTimeFormatter.formatFullDateTime(_subject.occurredAt!)
+                            : widget.dateTimeFormatter.formatDate(_subject.occurredAt!)}',
                         key: const Key('tracked-subject-root-occurred-at'),
                       ),
                     if (rootType == TrackedSubjectType.medicationReminder) ...[
@@ -1480,7 +1495,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              widget.dateTimeFormatter.formatFullDateTime(nextActionAt),
+                              _subject.nextActionAtHasTime
+                                  ? widget.dateTimeFormatter.formatFullDateTime(nextActionAt)
+                                  : widget.dateTimeFormatter.formatDate(nextActionAt),
                               key: const Key('tracked-subject-next-action-value'),
                             ),
                           ),
@@ -1491,6 +1508,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                         _relativeDeadlineLabel(
                           deadline: nextActionAt,
                           now: now,
+                          hasTime: _subject.nextActionAtHasTime,
                           futureLabel: 'تا اقدام بعدی:',
                           overdueLabel: 'از موعد اقدام بعدی:',
                           nowLabel: 'موعد اقدام بعدی همین حالاست',
@@ -1503,7 +1521,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       Text('یادآور', style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 6),
                       Text(
-                        '${widget.dateTimeFormatter.formatFullDateTime(reminderAt)} • ${_recurrenceLabel(_subject.reminderRecurrence)}',
+                        '${_subject.reminderAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(reminderAt) : widget.dateTimeFormatter.formatDate(reminderAt)} • ${_recurrenceLabel(_subject.reminderRecurrence)}',
                         key: const Key('tracked-subject-reminder-value'),
                         maxLines: 1,
                         softWrap: false,
@@ -1725,9 +1743,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                           child: KeyedSubtree(
                             key: Key('follow-up-time-${followUp.id}'),
                             child: Text(
-                              widget.dateTimeFormatter.formatFullDateTime(
-                                followUp.timelineAt,
-                              ),
+                              followUp.timelineAtHasTime
+                                  ? widget.dateTimeFormatter.formatFullDateTime(followUp.timelineAt)
+                                  : widget.dateTimeFormatter.formatDate(followUp.timelineAt),
                               key: Key('follow-up-date-time-${followUp.id}'),
                               maxLines: 1,
                               softWrap: false,
@@ -1743,7 +1761,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                           ),
                         if (reminderAt != null)
                           Text(
-                            'یادآور: ${widget.dateTimeFormatter.formatFullDateTime(reminderAt)} • ${_recurrenceLabel(followUp.reminderRecurrence)}',
+                            'یادآور: ${followUp.reminderAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(reminderAt) : widget.dateTimeFormatter.formatDate(reminderAt)} • ${_recurrenceLabel(followUp.reminderRecurrence)}',
                             key: Key('follow-up-reminder-${followUp.id}'),
                           ),
                         if (_isMissedMedicationDose(followUp)) ...[

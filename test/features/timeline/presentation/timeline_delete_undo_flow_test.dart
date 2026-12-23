@@ -104,7 +104,7 @@ void main() {
     expect(find.byKey(const Key('timeline-item-event-undo')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-event-outside')), findsNothing);
     expect(find.text('موضوع بازگردانده شد.'), findsOneWidget);
-    expect(find.text('۵ شهریور ۱۴۰۵ تا ۵ شهریور ۱۴۰۵'), findsOneWidget);
+    expect(find.text('پنجشنبه ۵ شهریور ۱۴۰۵ تا پنجشنبه ۵ شهریور ۱۴۰۵'), findsOneWidget);
     expect(
       tester
           .widget<TextField>(find.byKey(const Key('timeline-search-input')))

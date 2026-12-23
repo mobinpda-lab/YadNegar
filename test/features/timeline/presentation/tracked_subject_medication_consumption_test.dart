@@ -60,9 +60,12 @@ class _MemoryTimelineRepository
     categoryId: item.categoryId,
     tagIds: item.tagIds,
     nextActionAt: item.nextActionAt,
+    nextActionAtHasTime: item.nextActionAtHasTime,
     parentId: item.parentId,
     occurredAt: item.occurredAt,
+    occurredAtHasTime: item.occurredAtHasTime,
     reminderAt: item.reminderAt,
+    reminderAtHasTime: item.reminderAtHasTime,
     reminderRecurrence: item.reminderRecurrence,
     reminderKind: item.reminderKind,
     followUpStatus: item.followUpStatus,
@@ -627,7 +630,7 @@ void main() {
       expect(recorder.callCount, 0);
       expect((await repository.findById(reminder.id))?.actualTakenAt, isNull);
 
-      final dateField = find.byKey(const Key('follow-up-date-time-field'));
+      final dateField = find.byKey(const Key('follow-up-date-field'));
       await tester.ensureVisible(dateField);
       await tester.tap(dateField);
       await tester.pumpAndSettle();
@@ -637,6 +640,9 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('jalali-date-confirm')));
       await tester.pumpAndSettle();
 
+      // Date confirmation leaves the time untouched until its own target is tapped.
+      await tester.tap(find.byKey(const Key('follow-up-time-field')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('universal-time-manual-toggle')));
       await tester.pumpAndSettle();
       final manualTime = find.byKey(const ValueKey('universal-time-manual-input'));
@@ -782,7 +788,7 @@ void main() {
     final earlyHistoryDate = tester.widget<Text>(
       find.byKey(const Key('tracked-subject-medication-history-medication-dose-subject-early-dose-early')),
     );
-    expect(earlyHistoryDate.data, '۲۱ آذر ۱۴۰۵ - ۰۷:۳۰');
+    expect(earlyHistoryDate.data, 'شنبه ۲۱ آذر ۱۴۰۵ _ ۰۷:۳۰');
     expect(
       find.byKey(const Key('tracked-subject-medication-history-card-medication-dose-subject-early-dose-late')),
       findsOneWidget,
@@ -2065,10 +2071,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final plannedValue = tester.widget<Text>(
+    final plannedValue = tester.widget<Semantics>(
       find.byKey(const Key('follow-up-scheduled-at-value')),
     );
-    expect(plannedValue.data, 'زمان نوبت تعیین نشده است');
+    expect(plannedValue.properties.label, 'زمان نوبت تعیین نشده است');
 
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
     await tester.pumpAndSettle();

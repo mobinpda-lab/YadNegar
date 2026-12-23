@@ -25,7 +25,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: yadnegar-ui-evidence-${{ github.event.pull_request.number || github.ref }}
+  group: yadnegar-ui-evidence-${{ github.event.pull_request.number || github.ref }}-${{ github.event.pull_request.head.sha || github.sha }}
   cancel-in-progress: false
 
 jobs:

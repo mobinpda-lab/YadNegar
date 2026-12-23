@@ -376,6 +376,56 @@ void main() {
     expect(repository.findRequests, <String>['missing']);
     expect(repository.upsertedItems, isEmpty);
   });
+  test('stores explicit date-only precision for occurrence, next action and reminder', () async {
+    final dateOnly = DateTime(2026, 12, 21);
+    final updated = await editTimelineItem.update(
+      id: original.id,
+      text: 'موضوع با تاریخ بدون ساعت',
+      replaceOccurredAt: true,
+      occurredAt: dateOnly,
+      occurredAtHasTime: false,
+      replaceNextActionAt: true,
+      nextActionAt: dateOnly,
+      nextActionAtHasTime: false,
+      replaceReminderAt: true,
+      reminderAt: dateOnly,
+      reminderAtHasTime: false,
+    );
+
+    expect(updated.occurredAt, dateOnly);
+    expect(updated.occurredAtHasTime, isFalse);
+    expect(updated.nextActionAt, dateOnly);
+    expect(updated.nextActionAtHasTime, isFalse);
+    expect(updated.reminderAt, dateOnly);
+    expect(updated.reminderAtHasTime, isFalse);
+  });
+
+  test('preserves date-only precision when editing unrelated fields', () async {
+    final dateOnly = DateTime(2026, 12, 21);
+    final item = TimelineItem(
+      id: 'date-only-edit',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.followUp,
+      text: 'موضوع',
+      createdAt: DateTime.utc(2026, 12, 20, 10),
+      occurredAt: dateOnly,
+      occurredAtHasTime: false,
+      nextActionAt: dateOnly,
+      nextActionAtHasTime: false,
+      reminderAt: dateOnly,
+      reminderAtHasTime: false,
+    );
+    repository.items[item.id] = item;
+
+    final updated = await editTimelineItem.update(
+      id: item.id,
+      text: 'متن ویرایش‌شده',
+    );
+
+    expect(updated.occurredAtHasTime, isFalse);
+    expect(updated.nextActionAtHasTime, isFalse);
+    expect(updated.reminderAtHasTime, isFalse);
+  });
 }
 
 class _RecordingTimelineRepository implements TimelineRepository {
@@ -402,4 +452,5 @@ class _RecordingTimelineRepository implements TimelineRepository {
 
   @override
   Future<List<TimelineItem>> listNewestFirst() async => items.values.toList();
+
 }

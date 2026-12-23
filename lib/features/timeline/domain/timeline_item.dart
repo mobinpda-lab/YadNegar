@@ -122,9 +122,12 @@ class TimelineItem {
     this.categoryId,
     this.tagIds = const <String>[],
     this.nextActionAt,
+    this.nextActionAtHasTime = true,
     this.parentId,
     this.occurredAt,
+    this.occurredAtHasTime = true,
     this.reminderAt,
+    this.reminderAtHasTime = true,
     TimelineReminderRecurrence reminderRecurrence = TimelineReminderRecurrence.none,
     this.reminderKind = TimelineReminderKind.standard,
     this.followUpStatus = TimelineFollowUpStatus.open,
@@ -156,9 +159,15 @@ class TimelineItem {
   final String? categoryId;
   final List<String> tagIds;
   final DateTime? nextActionAt;
+  /// False means [nextActionAt] is a calendar date, not a timestamp at midnight.
+  final bool nextActionAtHasTime;
   final String? parentId;
   final DateTime? occurredAt;
+  /// False means [occurredAt] is a calendar date, not a timestamp at midnight.
+  final bool occurredAtHasTime;
   final DateTime? reminderAt;
+  /// False means [reminderAt] is a calendar date, not a timestamp at midnight.
+  final bool reminderAtHasTime;
   final TimelineReminderRecurrence reminderRecurrence;
   final TimelineReminderKind reminderKind;
   final TimelineFollowUpStatus followUpStatus;
@@ -303,6 +312,13 @@ class TimelineItem {
     }
     return occurredAt ?? createdAt;
   }
+
+  /// Whether [timelineAt] represents a real timestamp or only a calendar date.
+  bool get timelineAtHasTime {
+    if (actualTakenAt != null || scheduledAt != null) return true;
+    if (occurredAt != null) return occurredAtHasTime;
+    return true; // createdAt is always a real timestamp.
+  }
 }
 
 /// Canonical Home date: the earliest applicable planned medication dose,
@@ -367,6 +383,29 @@ TimelineItem? latestMedicationConsumptionEntry(
     }
   }
   return latest;
+}
+
+bool trackedSubjectHomeDateHasTime(
+  TimelineItem item, {
+  DateTime? now,
+  Iterable<TimelineItem> followUps = const <TimelineItem>[],
+}) {
+  final latestEvent = latestTrackedSubjectHomeActivity(
+    followUps,
+    parentId: item.id,
+  );
+  if (latestEvent != null) return latestEvent.timelineAtHasTime;
+  if (item.nextActionAt != null) return item.nextActionAtHasTime;
+  if (item.rootSubjectType == TrackedSubjectType.medicationReminder) {
+    if (item.medicationNextDueAt != null) return true;
+    if (now != null &&
+        item.actualTakenAt == null &&
+        item.effectiveMedicationScheduleMode == MedicationScheduleMode.dailyTimes) {
+      return item.medicationDueAfter(now) != null;
+    }
+  }
+  if (item.occurredAt != null) return item.occurredAtHasTime;
+  return false;
 }
 
 DateTime? trackedSubjectHomeDate(

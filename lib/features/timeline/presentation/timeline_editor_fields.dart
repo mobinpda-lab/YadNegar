@@ -150,12 +150,50 @@ class TimelineDateTimeFieldGroup extends StatelessWidget {
               minimumSize: const Size(0, 52),
             ),
             icon: const Icon(Icons.event_outlined),
-            label: Text(
-              dateTimeValue ?? 'تعیین نشده',
+            label: Semantics(
               key: summaryKey,
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.ellipsis,
+              label: dateTimeValue ?? '$dateValue - $timeValue',
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Tooltip(
+                      message: dateLabel,
+                      child: GestureDetector(
+                        key: dateKey,
+                        behavior: HitTestBehavior.opaque,
+                        onTap: onPickDate,
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            dateValue,
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const Text(' - '),
+                  Flexible(
+                    fit: FlexFit.loose,
+                    child: Tooltip(
+                      message: timeLabel,
+                      child: GestureDetector(
+                        key: timeKey,
+                        behavior: HitTestBehavior.opaque,
+                        onTap: onPickTime,
+                        child: Text(
+                          timeValue,
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

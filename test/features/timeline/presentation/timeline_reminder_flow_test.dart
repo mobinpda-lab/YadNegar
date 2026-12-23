@@ -24,7 +24,7 @@ void main() {
         scheduler: scheduler,
         createdAt: createdAt,
         id: 'reminder-quick-1',
-        reminderAtPicker: (context, initialDateTime) async => reminderAt,
+        reminderAtPicker: (context, initialDateTime, {VoidCallback? onClear, ValueChanged<DateTime>? onDateOnly}) async => reminderAt,
       ),
     );
     await tester.pumpAndSettle();
@@ -35,7 +35,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('quick-capture-reminder-at')));
     await tester.pumpAndSettle();
-    expect(find.text('۱۳ دی ۱۴۰۸ - ۰۹:۳۰'), findsOneWidget);
+    expect(find.text('چهارشنبه ۱۳ دی ۱۴۰۸ _ ۰۹:۳۰'), findsOneWidget);
 
     await tester.enterText(
       find.byKey(const Key('quick-capture-input')),
@@ -65,7 +65,7 @@ void main() {
         scheduler: scheduler,
         createdAt: DateTime(2026, 8, 27, 10),
         id: 'reminder-daily-1',
-        reminderAtPicker: (context, initialDateTime) async => reminderAt,
+        reminderAtPicker: (context, initialDateTime, {VoidCallback? onClear, ValueChanged<DateTime>? onDateOnly}) async => reminderAt,
       ),
     );
     await tester.pumpAndSettle();
@@ -125,7 +125,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('timeline-date-time-reminder-edit-1')));
     await tester.pumpAndSettle();
-    expect(find.text('۱۴ دی ۱۴۰۸ - ۰۸:۰۰'), findsOneWidget);
+    expect(find.text('پنجشنبه ۱۴ دی ۱۴۰۸ _ ۰۸:۰۰'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('timeline-edit-reminder-at-clear')));
     await tester.pumpAndSettle();
@@ -232,7 +232,7 @@ void main() {
         scheduler: scheduler,
         createdAt: DateTime(2026, 8, 27, 10),
         id: 'permission-denied-1',
-        reminderAtPicker: (context, initialDateTime) async => reminderAt,
+        reminderAtPicker: (context, initialDateTime, {VoidCallback? onClear, ValueChanged<DateTime>? onDateOnly}) async => reminderAt,
       ),
     );
     await tester.pumpAndSettle();
