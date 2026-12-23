@@ -473,7 +473,7 @@ void main() {
 
   testWidgets('week shortcuts follow configured week start', (tester) async {
     DateTime? selected;
-    Future<void> openPicker(WidgetTester tester, BuildContext context) async {
+    Future<void> openPicker(BuildContext context) async {
       selected = await showYadNegarPersianDatePicker(
         context: context,
         initialDate: DateTime(2026, 12, 23),
@@ -482,16 +482,14 @@ void main() {
       );
     }
 
-    late BuildContext hostContext;
     await tester.pumpWidget(
       MaterialApp(
         home: Builder(
           builder: (context) {
-            hostContext = context;
             return Scaffold(
               body: TextButton(
                 key: const Key('open-week-preference-calendar'),
-                onPressed: () => openPicker(tester, context),
+                onPressed: () => openPicker(context),
                 child: const Text('باز کردن'),
               ),
             );
