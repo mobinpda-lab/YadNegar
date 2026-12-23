@@ -35,15 +35,15 @@ Future<DateTime?> pickPersianTimelineDateTime(
     return null;
   }
 
+  // The picker exposes minute precision only. Carrying hidden seconds or
+  // fractional seconds from the old value would persist a time the user did
+  // not select and could shift reminders or timeline ordering.
   return DateTime(
     date.year,
     date.month,
     date.day,
     time.hour,
     time.minute,
-    initialDateTime.second,
-    initialDateTime.millisecond,
-    initialDateTime.microsecond,
   );
 }
 
