@@ -1305,7 +1305,15 @@ void main() {
     expect(find.byKey(const Key('follow-up-date-time-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-scheduled-date-field')), findsNothing);
     final reminderSection = find.byKey(const Key('follow-up-reminder'));
-    await tester.ensureVisible(reminderSection);
+    final editorScroll = find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.byType(Scrollable),
+    ).first;
+    await tester.scrollUntilVisible(
+      reminderSection,
+      200,
+      scrollable: editorScroll,
+    );
     await tester.pumpAndSettle();
     expect(reminderSection, findsOneWidget);
     expect(repository.items, hasLength(1));
@@ -1394,7 +1402,15 @@ void main() {
       isNotEmpty,
     );
     final reminderSection = find.byKey(const Key('follow-up-reminder'));
-    await tester.ensureVisible(reminderSection);
+    final editorScroll = find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.byType(Scrollable),
+    ).first;
+    await tester.scrollUntilVisible(
+      reminderSection,
+      200,
+      scrollable: editorScroll,
+    );
     await tester.pumpAndSettle();
     expect(reminderSection, findsOneWidget);
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
