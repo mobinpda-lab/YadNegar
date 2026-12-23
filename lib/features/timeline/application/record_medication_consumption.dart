@@ -385,8 +385,10 @@ class RecordMedicationConsumption {
       categoryId: currentReminder.categoryId,
       tagIds: currentReminder.tagIds,
       nextActionAt: currentReminder.nextActionAt,
+      nextActionAtHasTime: currentReminder.nextActionAtHasTime,
       parentId: currentReminder.parentId,
       occurredAt: currentReminder.occurredAt,
+      occurredAtHasTime: currentReminder.occurredAtHasTime,
       createdAt: currentReminder.createdAt,
       // A cleared reminder remains disabled after recording consumption.
       // Only an already-enabled reminder advances to the next scheduled dose.
