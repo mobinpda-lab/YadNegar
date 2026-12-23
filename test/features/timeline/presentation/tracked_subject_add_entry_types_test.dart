@@ -216,7 +216,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('ثبت یادداشت'), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-date-field')), findsNothing);
+    expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-status-field')), findsOneWidget);
     final reminderSection = find.byKey(const Key('follow-up-reminder'));
     await tester.scrollUntilVisible(
