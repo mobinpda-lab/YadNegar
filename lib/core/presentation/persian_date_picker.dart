@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
+import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 
 
 Future<DateTime?> showYadNegarPersianDatePicker({
@@ -13,9 +14,12 @@ Future<DateTime?> showYadNegarPersianDatePicker({
   String cancelText = 'لغو',
   String confirmText = 'تأیید',
   VoidCallback? onClear,
-  int firstWeekday = DateTime.saturday,
+  int? firstWeekday,
 }) {
-  assert(firstWeekday >= DateTime.monday && firstWeekday <= DateTime.sunday);
+  final effectiveFirstWeekday =
+      firstWeekday ?? CalendarWeekStartScope.of(context);
+  assert(effectiveFirstWeekday >= DateTime.monday &&
+      effectiveFirstWeekday <= DateTime.sunday);
   // The shared product contract has no arbitrary +/-100-year default window.
   // Consumers may still provide explicit bounds for workflows that require them.
   final first = DateUtils.dateOnly(
@@ -41,7 +45,7 @@ Future<DateTime?> showYadNegarPersianDatePicker({
         cancelText: cancelText,
         confirmText: confirmText,
         onClear: onClear,
-        firstWeekday: firstWeekday,
+        firstWeekday: effectiveFirstWeekday,
       ),
     ),
   );
