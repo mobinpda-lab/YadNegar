@@ -22,11 +22,26 @@ class PersianDateTimeFormatter {
     return buffer.toString();
   }
 
+  static const _months = <String>[
+    'فروردین',
+    'اردیبهشت',
+    'خرداد',
+    'تیر',
+    'مرداد',
+    'شهریور',
+    'مهر',
+    'آبان',
+    'آذر',
+    'دی',
+    'بهمن',
+    'اسفند',
+  ];
+
   String formatDate(DateTime value) {
     final jalali = toJalali(value);
-    final month = jalali.month.toString().padLeft(2, '0');
-    final day = jalali.day.toString().padLeft(2, '0');
-    return persianDigits('${jalali.year}/$month/$day');
+    return persianDigits(
+      '${jalali.day} ${_months[jalali.month - 1]} ${jalali.year}',
+    );
   }
 
   String formatTime(DateTime value) {
@@ -39,37 +54,8 @@ class PersianDateTimeFormatter {
     return '${formatDate(value)} - ${formatTime(value)}';
   }
 
-  String formatFullDateTime(DateTime value) {
-    const weekdays = <String>[
-      'دوشنبه',
-      'سه‌شنبه',
-      'چهارشنبه',
-      'پنجشنبه',
-      'جمعه',
-      'شنبه',
-      'یکشنبه',
-    ];
-    const months = <String>[
-      'فروردین',
-      'اردیبهشت',
-      'خرداد',
-      'تیر',
-      'مرداد',
-      'شهریور',
-      'مهر',
-      'آبان',
-      'آذر',
-      'دی',
-      'بهمن',
-      'اسفند',
-    ];
-    final jalali = toJalali(value);
-    final weekday = weekdays[value.weekday - 1];
-    final date = persianDigits(
-      '${jalali.day} ${months[jalali.month - 1]} ${jalali.year}',
-    );
-    return '$weekday $date _ ${formatTime(value)}';
-  }
+  // All full date-time surfaces share the product's canonical display format.
+  String formatFullDateTime(DateTime value) => formatDateTime(value);
 
   String formatHomeHeader(DateTime value) => formatFullDateTime(value);
 
