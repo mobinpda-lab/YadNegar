@@ -23,6 +23,7 @@ void main() {
   String? failingBody;
 
   setUp(() {
+    tz.setLocalLocation(tz.getLocation('UTC'));
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     AndroidFlutterLocalNotificationsPlugin.registerWith();
     pending.clear();
