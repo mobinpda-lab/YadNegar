@@ -50,6 +50,7 @@ void main() {
       await tester.tap(editAction);
       await tester.pumpAndSettle();
 
+      expect(find.text(scenario.name == 'contact' ? 'ویرایش تماس' : 'ویرایش رویداد'), findsOneWidget);
       expect(find.byKey(const Key('tracked-subject-edit-title')), findsOneWidget);
       expect(find.byKey(const Key('tracked-subject-edit-occurrence-input')), findsOneWidget);
       await tester.enterText(
