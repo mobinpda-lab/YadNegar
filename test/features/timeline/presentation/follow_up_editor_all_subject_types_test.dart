@@ -7,6 +7,7 @@ import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 import 'package:yadnegar/features/timeline/presentation/follow_up_editor_screen.dart';
+import 'package:yadnegar/features/timeline/presentation/follow_up_editor_screen.dart';
 
 void main() {
   const subjectTypes = <TrackedSubjectType>[
@@ -83,6 +84,61 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('medication dose events never expose generic follow-up controls', (tester) async {
+    final now = DateTime(2026, 12, 23, 12);
+    final subject = TimelineItem(
+      id: 'medication-event-root',
+      type: TimelineItemType.activity,
+      text: 'دارو',
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'دارو',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      createdAt: now.subtract(const Duration(days: 1)),
+    );
+    final doseEvent = TimelineItem(
+      id: 'medication-dose-event',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      medicationName: 'دارو',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      scheduledAt: now,
+      actualTakenAt: now,
+      occurredAt: now,
+      createdAt: now,
+    );
+    final repository = _MemoryRepository(subject);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FollowUpEditorScreen(
+          subject: subject,
+          existing: doseEvent,
+          addFollowUp: AddTimelineFollowUp(
+            repository: repository,
+            clock: () => now,
+            idGenerator: () => 'unused-dose-event',
+          ),
+          editTimelineItem: EditTimelineItem(repository: repository),
+          initialType: TimelineItemType.activity,
+          initialReminderKind: TimelineReminderKind.medicationConsumptionEvent,
+          clock: () => now,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('follow-up-status-field')), findsNothing);
+    expect(find.byKey(const Key('follow-up-reminder')), findsNothing);
+    expect(find.byKey(const Key('follow-up-date-time-field')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('medication consumption confirmation keeps its dedicated flow', (tester) async {
     final now = DateTime(2026, 12, 23, 12);
