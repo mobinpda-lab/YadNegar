@@ -139,6 +139,7 @@ void main() {
     expect(projected['homeDateDisplay'], 'دوشنبه ۳۰ آذر ۱۴۰۵');
     expect(projected['lastActionAt'], '2026-12-21');
     expect(projected['lastActionAtHasTime'], isFalse);
+    expect(projected['lastActionElapsedDisplay'], isNotEmpty);
   });
 
   test('local DateTime projection retains no-zone wall-clock ISO representation', () async {
