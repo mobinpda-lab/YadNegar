@@ -80,12 +80,14 @@ void main() {
 
   AndroidLocalTimelineReminderScheduler scheduler({
     bool localTimezoneReady = false,
+    Future<bool> Function()? ensureLocalTimezone,
     TimeOfDay? dateOnlyReminderTime,
   }) {
     return AndroidLocalTimelineReminderScheduler(
       notifications: FlutterLocalNotificationsPlugin(),
       clock: () => DateTime.utc(2026, 12, 7, 10),
       localTimezoneReady: localTimezoneReady,
+      ensureLocalTimezone: ensureLocalTimezone,
       dateOnlyReminderTime: () => dateOnlyReminderTime,
     );
   }
@@ -265,6 +267,54 @@ void main() {
     );
 
     expect(pending.single['id'], 62);
+    expect(calls.where((call) => call.method == 'cancel'), isEmpty);
+    expect(calls.where((call) => call.method == 'zonedSchedule'), isEmpty);
+  });
+
+  test('retries timezone initialization when scheduling a recurring reminder', () async {
+    var attempts = 0;
+    final result = await scheduler(
+      ensureLocalTimezone: () async {
+        attempts++;
+        if (attempts == 1) return false;
+        tz.setLocalLocation(tz.getLocation('Europe/Berlin'));
+        return true;
+      },
+    ).schedule(
+      item(
+        'daily-retry',
+        'یادآور روزانه',
+        recurrence: TimelineReminderRecurrence.daily,
+      ),
+    );
+
+    expect(result, TimelineReminderScheduleResult.scheduled);
+    expect(attempts, 2);
+    expect(calls.where((call) => call.method == 'zonedSchedule'), hasLength(1));
+  });
+
+  test('does not mutate existing reminders when timezone retries are exhausted', () async {
+    pending.add(stored(63, 'daily-unavailable', 'existing daily reminder'));
+    var attempts = 0;
+
+    await expectLater(
+      scheduler(
+        ensureLocalTimezone: () async {
+          attempts++;
+          return false;
+        },
+      ).schedule(
+        item(
+          'daily-unavailable',
+          'replacement daily reminder',
+          recurrence: TimelineReminderRecurrence.daily,
+        ),
+      ),
+      throwsA(isA<StateError>()),
+    );
+
+    expect(attempts, 1);
+    expect(pending.single['body'], 'existing daily reminder');
     expect(calls.where((call) => call.method == 'cancel'), isEmpty);
     expect(calls.where((call) => call.method == 'zonedSchedule'), isEmpty);
   });
