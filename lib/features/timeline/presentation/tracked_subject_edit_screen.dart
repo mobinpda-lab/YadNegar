@@ -61,6 +61,16 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     'عدد', 'قرص', 'میلی‌لیتر', 'قاشق غذاخوری', 'قاشق چای‌خوری',
   ];
 
+  String get _editTitle => switch (_subjectType) {
+        TrackedSubjectType.contact => 'ویرایش تماس',
+        TrackedSubjectType.eventMeeting => 'ویرایش رویداد',
+        TrackedSubjectType.note => 'ویرایش یادداشت',
+        TrackedSubjectType.reminder => 'ویرایش یادآور',
+        TrackedSubjectType.medicationReminder => 'ویرایش دارو',
+        TrackedSubjectType.idea => 'ویرایش ایده',
+        TrackedSubjectType.followUp => 'ویرایش موضوع',
+      };
+
   @override
   void initState() {
     super.initState();
@@ -345,7 +355,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ویرایش کار انجام نشد.')),
+        const SnackBar(content: Text('ویرایش موضوع انجام نشد.')),
       );
     }
   }
@@ -354,7 +364,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
   Widget build(BuildContext context) {
     final projectScope = ProjectScope.maybeOf(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('ویرایش کار')),
+      appBar: AppBar(title: Text(_editTitle)),
       body: SafeArea(
         child: ListView(
           key: const Key('tracked-subject-edit-scroll'),
