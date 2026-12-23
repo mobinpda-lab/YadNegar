@@ -1,92 +1,70 @@
+
 # YadNegar — Live Continuation State
 
-**Last verified:** 2026-12-23  
-**Repository:** mobinpda-lab/YadNegar  
-**Branch:** main  
-**Exact main SHA:** e727c4521070f98ed43639beab7d8d18fcc49e4f  
-**Product scope:** Full-only
+Last verified: 2026-12-23  
+Repository: mobinpda-lab/YadNegar  
+Branch: main  
+Exact main SHA: 75d1669b7c01315a0f9787715dd1c08c61c2cb20  
+Product scope: Full-only
 
 ## Execution contract
-
-GitHub live main and exact-SHA workflow evidence are authoritative. The required chain is:
-
+GitHub live main and exact-SHA workflow evidence are authoritative. Required chain:
 Root cause → minimal code/test correction → exact-SHA tests → inspect logs/artifacts → merge after gates → post-main proof → checkpoint.
 
-- Never cancel or stop an active test run.
-- Never remove or weaken a valid test/assertion to obtain a green result.
-- Do not create speculative code changes without a reproducible defect.
-- A documentation-only commit is not product progress.
-- Keep one canonical implementation for Timeline, medication, reminders, persistence and scheduling.
-- No active Simple product path; historical Git records remain only for audit.
-- Do not merge or rebase the historical divergent PR #339.
+- Never cancel an active test run.
+- Never remove/weaken valid assertions.
+- Do not infer success from a different SHA.
+- Documentation-only commits are not product progress.
+- Reuse canonical Timeline, repository, reminder/scheduler, search and backup foundations; no parallel stores/engines.
+- No active Simple product path; historical Git records are archival only.
 
-## Latest merged product correction — PR #1806
+## Latest security correction — PR #1811
+- Root cause: Android manifest did not explicitly define backup rules; default Auto Backup behavior had no YadNegar-specific E2E requirement for personal/medication data.
+- Fix: explicit legacy and Android 12+ rules. Cloud backup requires client-side/E2E encryption; D2D transfer is explicitly allow-listed for app-private files, databases and shared preferences.
+- Regression: .github/scripts/test-android-backup-policy.py wired into existing Android Build workflow.
+- PR head 140a4fd6eefdaa8285730086e9cf0d98fa1880b7; merged main 75d1669b7c01315a0f9787715dd1c08c61c2cb20.
+- Exact PR CI 51424268046: 518 tests, Analyze and Recovery Controller passed; UI Evidence 51424267920 passed; Android full chain 51424267910 passed.
+- Post-main current SHA: CI 51427403252 passed (518 tests, Analyze, Recovery Controller); UI Evidence 51427403341 passed; Android full chain 51427403189 passed all five jobs.
+- Post-main candidate artifact 17703328406; APK SHA-256 5fd9914d8fb088c16cc720290436bef873313c3aea687f80e626659f020252db; 57,719,175 bytes. Independent checksum matched.
+- Smoke/recovery: install, launch, recovery, storage marker preservation and staging cleanup passed.
+- Release readiness is candidate-ready / production-release-blocked. No public release or tag created.
 
-- Fix: medication consumption edit UI now uses canonical `parseMedicationAmount` for both validation and save.
-- Root cause: duplicated UI parser accepted Persian numerals but rejected Arabic-Indic numerals/separator.
-- Regression: D-054 RTL Light/Dark widget test enters `٢٫٥` and verifies `2.5`, stable event ID and unchanged event count.
-- PR head `30ffa66becc3178a4a4440548b878e5e493a1133`; merged main before CI standardization `c6700e862691a1365af14758f14e21acfcd9f819`.
-- Exact PR CI: 518 tests + Analyze success; UI Evidence success; Android full chain success.
-- Post-main c670 CI, UI Evidence and Android full chain all succeeded. Candidate checksum independently matched: `e6ab315e5b436a550e91b558f583b223a3b7b6f5b2cec0322463dc14f488b460`.
-
-## CI standardization — PR #1807
-
-- Added Dart formatter enforcement to the existing CI quality job for every changed Dart file.
-- Uses `dart format --output=none --set-exit-if-changed`; full git history is fetched for exact base/head diff.
-- Baseline audit: 139/165 Dart files need formatting (48 lib, 90 test, 1 tool); 26 already clean. A full-tree check exposed this debt. It was not hidden or mass-reformatted in a broad unrelated change.
-- Policy: changed Dart files must be formatted; legacy debt is reduced incrementally.
-- Exact PR head `5ee73f03db1a6738e50e7735a6dc3c989bf09479`: CI 518 tests + Analyze + OSV + formatter check success; Android full chain success; candidate checksum independently matched: `aa7fa349299e19eeef479bbefd5c47f493faf3f04f867a64e29b68dbd9041f2d`.
-- Merged current main: `e727c4521070f98ed43639beab7d8d18fcc49e4f`.
-
-## Current-main post-merge evidence
-
-### CI run 51415931891 — SUCCESS
-- Analyze clean.
-- **518 Flutter tests passed.**
-- Credential leakage guard passed.
-- OSV scanner returned no findings.
-- Changed-Dart formatter gate passed; no Dart files changed in the workflow-only merge.
-
-### Android Build run 51415932203 — IN PROGRESS at Checkpoint 210
-- Current active step when checkpoint was prepared: Build Full debug APK.
-- Do not claim post-main Android success until the run and its dependent smoke/recovery/readiness/release jobs complete.
-- PR-head Android full chain for the same workflow change passed on `5ee73f03db1a6738e50e7735a6dc3c989bf09479`; this is separate evidence and is not transferred to current main.
+## Prior merged fixes and quality controls
+- PR #1806: canonical amount parser now accepts Arabic-Indic numerals in medication history edit; regression uses ٢٫٥. See Checkpoint 210.
+- PR #1807: changed-Dart-file formatter gate added to existing CI. Baseline formatting drift: 139/165 Dart files (48 lib, 90 test, 1 tool); 26 clean. Pay down incrementally; don't mass-format unrelated files.
+- CI: 518 Flutter tests; Analyze; credential leakage guard; OSV dependency scan; changed-Dart formatter gate.
+- Existing encrypted backup Argon2id parameters (19 MiB, t=2, p=1) align with OWASP recommended minimum; AES-256-GCM with fresh salt/nonce and authenticated data. This is not a formal certification.
 
 ## Product architecture invariants
-
 - One canonical subject root and child events in one shared Timeline.
 - Canonical persistence: TimelineItem / JsonFileTimelineRepository; current schema v19.
-- Each medication consumption is an independent Timeline event with stable identity; no parallel medication store, repository or scheduler.
+- Each medication consumption is an independent Timeline event with stable identity; no parallel medication store/repository/scheduler.
 - Scheduled/planned time and actual consumption time remain independent.
-- Medication schedule modes: floating-from-last, fixed-from-first, daily-times.
-- First actual consumption anchors schedule; setup-only future plan must not classify first actual event as early/late.
-- Editing a consumption event updates its stable event; it must not append a duplicate or mutate siblings.
+- Schedule modes: floating-from-last, fixed-from-first, daily-times.
+- First actual consumption anchors schedule; setup-only plan must not classify first actual event early/late.
+- Editing consumption updates stable event; it must not append duplicate or mutate siblings.
 - One active reminder drives notifications; history events never schedule independent notifications.
-- Persian/Jalali date handling and 24-hour analog clock: outer ring 1–12, inner ring 13–23 and 00.
+- Persian/Jalali date handling and 24-hour analog clock: outer 1–12, inner 13–23 and 00.
 - Date/time standardization applies only where date/time is displayed or edited.
-- Full-only; no Simple code/UI/build/test/workflow/artifact path.
+- Full-only.
 
 ## Current acceptance queue
+1. #1506 / D-054: full medication event edit/schedule-mode/identity/sibling/atomicity/notification/backup/restart matrix and owner physical-device evidence.
+2. #1448 / #560: personal-beta install and core-flow acceptance on a real Android device; record device model, Android version, candidate SHA/artifact/checksum and sanitized evidence.
+3. #224: real notification delivery, permissions, cancel/reschedule, restart/reboot and restore reconciliation on physical device.
+4. #19: platform Required Checks ruleset administration; don't claim enforcement until live ruleset read-back proves it.
+5. #185: production signing provisioning via GitHub Secrets or approved secret manager; never expose keys/passwords or bypass fail-closed behavior.
 
-1. **#1448 and #560 — personal-beta physical-device acceptance:** install exact Full candidate on a real Android device; record device model/Android version; exercise create/read/update/delete, force-close/restart, persistence, background/resume and notifications with sanitized evidence.
-2. **#1506 / D-054 — medication event editing acceptance:** planned time, actual time, amount and unit; stable event ID; no duplicate; unchanged siblings; all three schedule modes; early/on-time/late/unknown boundaries; notifications enabled/disabled; scheduler reconciliation; restart; backup/restore; write-failure atomicity; RTL light/dark. Arabic-Indic amount parsing defect is fixed; full matrix remains open.
-3. **#224 — real notification acceptance:** permissions, delivery, cancellation/replacement, restart/reboot and restore reconciliation on a physical device.
-4. **#19 — Required Checks:** repository ruleset administration gap; do not weaken branch protection.
-5. **#185 — production signing:** owner/admin provisions release credentials only through GitHub Secrets or an approved secret manager. Never place signing credentials in chat, issues, commits or logs. Workflow must fail closed; never fall back to debug signing for production.
-
-## Current standardization state
-
-- Analyze clean; 518 Flutter tests green; credential leakage guard passed; OSV scan no findings.
-- Changed Dart files now have an enforced formatter gate.
-- 139 legacy Dart files remain formatter-drift debt; reduce incrementally without mass unrelated diffs.
-- No physical-device acceptance is claimed from emulator tests.
-- Release-mode candidate is not production-signed; no public release is claimed.
+## Standards status
+- Android backup: explicit legacy client-side encryption and Android 12+ cloud E2E policy; D2D continuity retained; automated regression check passed on PR and post-main.
+- OWASP Argon2id baseline aligned in encrypted backup implementation.
+- ISO/IEC 25010, OWASP MASVS and WCAG conformance are not certified or claimed; continue measurable, risk-based coverage.
+- Android candidate is Release-mode, debuggable=false, but debug-key signed and not production-signed.
 
 ## Next steps
+1. Continue the physical-device acceptance queue; emulator proof is not device-owner proof.
+2. Find the next reproducible product defect; fix root cause with focused tests on same SHA.
+3. Reduce legacy formatter drift incrementally.
+4. Preserve Full-only and reuse-first architecture.
 
-1. Let Android run 51415932203 finish without cancellation; inspect exact-main candidate, checksum, smoke and readiness artifacts.
-2. If it fails, diagnose from the exact log and fix the root cause. If it passes, record exact-main proof.
-3. Continue D-054/#1506 and real-device #1448/#560/#224 acceptance.
-4. Reduce legacy formatting debt incrementally as product files are changed.
-
-**Current status:** product fix merged and verified; formatter gate merged; current-main CI verified; current-main Android post-merge proof still in progress.
+Current status: medication parser fix merged; Android backup privacy policy hardened and merged; CI/UI/Android post-main proof green on 75d1669; release candidate independently verified; owner-device and production-signing gates remain open.
