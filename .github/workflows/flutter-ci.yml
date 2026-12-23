@@ -67,6 +67,9 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
+      - name: Verify Dart formatting
+        run: dart format --output=none --set-exit-if-changed lib test tool
+
       - name: Test
         run: flutter test
 
