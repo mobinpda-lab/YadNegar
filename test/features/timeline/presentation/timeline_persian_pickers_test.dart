@@ -139,4 +139,47 @@ void main() {
     expect(selected, isNull);
     expect(dateOnly, DateTime(2026, 8, 27));
   });
+
+  testWidgets(
+    'future reminder helper inherits the app week-start scope',
+    (tester) async {
+      await tester.pumpWidget(
+        CalendarWeekStartScope(
+          firstWeekday: DateTime.monday,
+          child: MaterialApp(
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: TextButton(
+                  key: const Key('open-scoped-future-reminder'),
+                  onPressed: () => pickPersianFutureReminderDateTime(
+                    context,
+                    DateTime(2026, 8, 27, 14, 30),
+                  ),
+                  child: const Text('انتخاب یادآور'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('open-scoped-future-reminder')));
+      await tester.pumpAndSettle();
+
+      const expected = <String>['د', 'س', 'چ', 'پ', 'ج', 'ش', 'ی'];
+      for (var index = 0; index < expected.length; index++) {
+        expect(
+          tester.widget<Text>(
+            find.byKey(Key('jalali-weekday-header-$index')),
+          ).data,
+          expected[index],
+        );
+      }
+
+      await tester.tap(find.byKey(const Key('jalali-date-confirm')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('universal-time-cancel')));
+      await tester.pumpAndSettle();
+    },
+  );
 }
