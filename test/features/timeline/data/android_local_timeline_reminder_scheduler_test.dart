@@ -123,7 +123,7 @@ void main() {
         reminderAtHasTime: false,
       ),
     );
-    expect(result, TimelineReminderScheduleResult.skippedPast);
+    expect(result, TimelineReminderScheduleResult.skippedUnconfigured);
     expect(pending, isEmpty);
     expect(calls.where((call) => call.method == 'zonedSchedule'), isEmpty);
     expect(calls.where((call) => call.method == 'cancel'), hasLength(1));
