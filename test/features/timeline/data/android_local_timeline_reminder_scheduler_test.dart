@@ -297,6 +297,27 @@ void main() {
     expect(calls.where((call) => call.method == 'zonedSchedule'), hasLength(1));
   });
 
+  test('refreshes device timezone even when startup initialization succeeded', () async {
+    var refreshes = 0;
+    await scheduler(
+      localTimezoneReady: true,
+      ensureLocalTimezone: () async {
+        refreshes++;
+        tz.setLocalLocation(tz.getLocation('Europe/Berlin'));
+        return true;
+      },
+    ).schedule(
+      item(
+        'daily-timezone-refresh',
+        'یادآور روزانه',
+        recurrence: TimelineReminderRecurrence.daily,
+      ),
+    );
+
+    expect(refreshes, 1);
+    expect(calls.where((call) => call.method == 'zonedSchedule'), hasLength(1));
+  });
+
   test('does not mutate existing reminders when timezone retries are exhausted', () async {
     pending.add(stored(63, 'daily-unavailable', 'existing daily reminder'));
     var attempts = 0;
