@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -71,11 +72,13 @@ void main() {
 
   AndroidLocalTimelineReminderScheduler scheduler({
     bool localTimezoneReady = false,
+    TimeOfDay? dateOnlyReminderTime,
   }) {
     return AndroidLocalTimelineReminderScheduler(
       notifications: FlutterLocalNotificationsPlugin(),
       clock: () => DateTime.utc(2026, 12, 7, 10),
       localTimezoneReady: localTimezoneReady,
+      dateOnlyReminderTime: () => dateOnlyReminderTime,
     );
   }
 
@@ -107,6 +110,45 @@ void main() {
       'payload': 'yadnegar:timeline:$timelineId',
     };
   }
+
+  test('does not schedule a date-only reminder without an explicit execution time', () async {
+    pending.add(stored(70, 'date-only', 'existing reminder'));
+    await expectLater(
+      scheduler(localTimezoneReady: true).schedule(
+        TimelineItem(
+          id: 'date-only',
+          type: TimelineItemType.activity,
+          text: 'یادآور تاریخ‌محور',
+          createdAt: DateTime.utc(2026, 12, 1),
+          reminderAt: DateTime(2027, 1, 2),
+          reminderAtHasTime: false,
+        ),
+      ),
+      throwsA(isA<StateError>()),
+    );
+    expect(pending.single['body'], 'existing reminder');
+    expect(calls.where((call) => call.method == 'zonedSchedule'), isEmpty);
+    expect(calls.where((call) => call.method == 'cancel'), isEmpty);
+  });
+
+  test('schedules a date-only reminder at the configured local wall-clock time', () async {
+    final dateOnly = TimelineItem(
+      id: 'date-only-configured',
+      type: TimelineItemType.activity,
+      text: 'یادآور تاریخ‌محور',
+      createdAt: DateTime.utc(2026, 12, 1),
+      reminderAt: DateTime(2027, 1, 2),
+      reminderAtHasTime: false,
+    );
+    await scheduler(
+      localTimezoneReady: true,
+      dateOnlyReminderTime: const TimeOfDay(hour: 9, minute: 30),
+    ).schedule(dateOnly);
+    final scheduleCall = calls.singleWhere((call) => call.method == 'zonedSchedule');
+    final args = Map<dynamic, dynamic>.from(scheduleCall.arguments as Map);
+    expect(args['scheduledDateTime'], DateTime.utc(2027, 1, 2, 9, 30).millisecondsSinceEpoch);
+    expect(pending.single['payload'], 'yadnegar:timeline:date-only-configured');
+  });
 
   test(
     'keeps unscheduled old reminders when a later schedule fails',
