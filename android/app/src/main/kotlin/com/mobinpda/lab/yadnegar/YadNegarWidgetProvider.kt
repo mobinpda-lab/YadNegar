@@ -98,9 +98,7 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
                         val text = item.optString("text").trim()
                         val whenText = item.optString("homeDateDisplay").ifBlank { "بدون تاریخ" }
                         val lastActionText = item.optString("lastActionText").trim()
-                        val elapsedText = parseIsoDate(item.optString("lastActionAt"))
-                            ?.let { formatRelativeAgo(it, item.optBoolean("lastActionAtHasTime", true)) }
-                            .orEmpty()
+                        val elapsedText = item.optString("lastActionElapsedDisplay").trim()
                         if (id.isNotEmpty() && text.isNotEmpty()) {
                             tasks.add(WidgetTask(id, text, whenText, lastActionText, elapsedText))
                         }
@@ -279,39 +277,6 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
                 if (parsed != null) return parsed
             }
             return null
-        }
-
-        private fun formatRelativeAgo(date: Date, hasTime: Boolean): String {
-            val now = Calendar.getInstance()
-            val then = Calendar.getInstance().apply { time = date }
-            if (!hasTime) {
-                now.set(Calendar.HOUR_OF_DAY, 0)
-                now.set(Calendar.MINUTE, 0)
-                now.set(Calendar.SECOND, 0)
-                now.set(Calendar.MILLISECOND, 0)
-                then.set(Calendar.HOUR_OF_DAY, 0)
-                then.set(Calendar.MINUTE, 0)
-                then.set(Calendar.SECOND, 0)
-                then.set(Calendar.MILLISECOND, 0)
-            }
-            val difference = now.timeInMillis - then.timeInMillis
-            if (difference < 0) return "آینده"
-            val days = (difference / 86_400_000L).toInt()
-            val label = when {
-                days == 0 -> "امروز"
-                days == 1 -> "دیروز"
-                else -> "${days} روز قبل"
-            }
-            return toPersianDigits(label)
-        }
-
-        private fun toPersianDigits(value: String): String {
-            val latin = "0123456789"
-            val persian = "۰۱۲۳۴۵۶۷۸۹"
-            return value.map { digit ->
-                val index = latin.indexOf(digit)
-                if (index >= 0) persian[index] else digit
-            }.joinToString("")
         }
 
         private data class WidgetTask(
