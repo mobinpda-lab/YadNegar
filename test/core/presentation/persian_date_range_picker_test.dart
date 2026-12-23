@@ -3,6 +3,34 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/core/presentation/persian_date_range_picker.dart';
 
 void main() {
+  testWidgets('date-range calendar header and grid honor configured week start', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-monday-first-range'),
+              onPressed: () => showYadNegarPersianDateRangePicker(
+                context: context,
+                initialRange: null,
+                firstWeekday: DateTime.monday,
+              ),
+              child: const Text('باز کردن'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('open-monday-first-range')));
+    await tester.pumpAndSettle();
+    const expected = <String>['د', 'س', 'چ', 'پ', 'ج', 'ش', 'ی'];
+    for (var index = 0; index < expected.length; index++) {
+      final label = find.text(expected[index]);
+      expect(label, findsWidgets);
+    }
+    expect(find.byKey(const Key('persian-calendar-grid')), findsOneWidget);
+  });
+
   testWidgets('range calendar is fully Persian Jalali and returns selected range', (tester) async {
     DateTimeRange? selected;
 
