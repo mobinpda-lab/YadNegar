@@ -28,27 +28,35 @@ typedef TimelineDateRangePicker = Future<DateTimeRange?> Function(
 
 typedef TimelineOccurredAtPicker = Future<DateTime?> Function(
   BuildContext context,
-  DateTime initialDateTime,
-);
+  DateTime initialDateTime, {
+  VoidCallback? onClear,
+  ValueChanged<DateTime>? onDateOnly,
+});
 
 typedef TimelineReminderAtPicker = Future<DateTime?> Function(
   BuildContext context,
-  DateTime initialDateTime,
-);
+  DateTime initialDateTime, {
+  VoidCallback? onClear,
+  ValueChanged<DateTime>? onDateOnly,
+});
 
 class _QuickCaptureDraft {
   const _QuickCaptureDraft({
     required this.text,
     required this.type,
     this.occurredAt,
+    this.occurredAtHasTime = true,
     this.reminderAt,
+    this.reminderAtHasTime = true,
     this.reminderRecurrence = TimelineReminderRecurrence.none,
   });
 
   final String text;
   final TimelineItemType type;
   final DateTime? occurredAt;
+  final bool occurredAtHasTime;
   final DateTime? reminderAt;
+  final bool reminderAtHasTime;
   final TimelineReminderRecurrence reminderRecurrence;
 }
 
@@ -60,7 +68,9 @@ class _EditTimelineDraft {
     required this.replaceReminderRecurrence,
     this.replacementType,
     this.occurredAt,
+    this.occurredAtHasTime = true,
     this.reminderAt,
+    this.reminderAtHasTime = true,
     this.reminderRecurrence = TimelineReminderRecurrence.none,
     this.deleteRequested = false,
   });
@@ -69,8 +79,10 @@ class _EditTimelineDraft {
   final TimelineItemType? replacementType;
   final bool replaceOccurredAt;
   final DateTime? occurredAt;
+  final bool occurredAtHasTime;
   final bool replaceReminderAt;
   final DateTime? reminderAt;
+  final bool reminderAtHasTime;
   final bool replaceReminderRecurrence;
   final TimelineReminderRecurrence reminderRecurrence;
   final bool deleteRequested;
@@ -271,20 +283,33 @@ class _TimelineHomeState extends State<TimelineHome> {
     return DateTime(value.year, value.month, value.day);
   }
 
-  String _formatDateTime(DateTime value) =>
-      const PersianDateTimeFormatter().formatFullDateTime(value);
+  String _formatDateTime(DateTime value, {bool hasTime = true}) {
+    final formatter = const PersianDateTimeFormatter();
+    return hasTime
+        ? formatter.formatFullDateTime(value)
+        : formatter.formatDate(value);
+  }
 
   Future<DateTime?> _pickOccurredAtWithCalendar(
     BuildContext context,
     DateTime initialDateTime,
     VoidCallback onClear,
+    ValueChanged<DateTime> onDateOnly,
   ) {
     final picker = widget.occurredAtPicker;
-    if (picker != null) return picker(context, initialDateTime);
+    if (picker != null) {
+      return picker(
+        context,
+        initialDateTime,
+        onClear: onClear,
+        onDateOnly: onDateOnly,
+      );
+    }
     return pickPersianTimelineDateTime(
       context,
       initialDateTime,
       onClear: onClear,
+      onDateOnly: onDateOnly,
     );
   }
 
@@ -292,13 +317,22 @@ class _TimelineHomeState extends State<TimelineHome> {
     BuildContext context,
     DateTime initialDateTime,
     VoidCallback onClear,
+    ValueChanged<DateTime> onDateOnly,
   ) {
     final picker = widget.reminderAtPicker;
-    if (picker != null) return picker(context, initialDateTime);
+    if (picker != null) {
+      return picker(
+        context,
+        initialDateTime,
+        onClear: onClear,
+        onDateOnly: onDateOnly,
+      );
+    }
     return pickPersianFutureReminderDateTime(
       context,
       initialDateTime,
       onClear: onClear,
+      onDateOnly: onDateOnly,
     );
   }
 
@@ -433,7 +467,9 @@ class _TimelineHomeState extends State<TimelineHome> {
     var draft = '';
     var selectedType = TimelineItemType.note;
     DateTime? occurredAt;
+    var occurredAtHasTime = true;
     DateTime? reminderAt;
+    var reminderAtHasTime = true;
     var reminderRecurrence = TimelineReminderRecurrence.none;
 
     final captureDraft = await showDialog<_QuickCaptureDraft>(
@@ -468,6 +504,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                       selectedType = type;
                       if (!_supportsOccurredAt(type)) {
                         occurredAt = null;
+                        occurredAtHasTime = false;
                       }
                     });
                   },
@@ -491,18 +528,28 @@ class _TimelineHomeState extends State<TimelineHome> {
                       final value = await _pickOccurredAtWithCalendar(
                         dialogContext,
                         occurredAt ?? DateTime.now(),
-                        () => setDialogState(() => occurredAt = null),
+                        () => setDialogState(() {
+                          occurredAt = null;
+                          occurredAtHasTime = false;
+                        }),
+                        (date) => setDialogState(() {
+                          occurredAt = date;
+                          occurredAtHasTime = false;
+                        }),
                       );
                       if (value == null || !dialogContext.mounted) {
                         return;
                       }
-                      setDialogState(() => occurredAt = value);
+                      setDialogState(() {
+                        occurredAt = value;
+                        occurredAtHasTime = true;
+                      });
                     },
                     icon: const Icon(Icons.event),
                     label: Text(
                       occurredAt == null
                           ? 'تاریخ و زمان (اختیاری)'
-                          : _formatDateTime(occurredAt!),
+                          : _formatDateTime(occurredAt!, hasTime: occurredAtHasTime),
                       maxLines: 1,
                       softWrap: false,
                       overflow: TextOverflow.ellipsis,
@@ -514,24 +561,30 @@ class _TimelineHomeState extends State<TimelineHome> {
                   key: const Key('quick-capture-reminder-at'),
                   onPressed: () async {
                     final value = await _pickReminderAtWithCalendar(
-
                       dialogContext,
-
                       reminderAt ?? DateTime.now().add(const Duration(hours: 1)),
-
-                      () => setDialogState(() => reminderAt = null),
-
+                      () => setDialogState(() {
+                        reminderAt = null;
+                        reminderAtHasTime = false;
+                      }),
+                      (date) => setDialogState(() {
+                        reminderAt = date;
+                        reminderAtHasTime = false;
+                      }),
                     );
                     if (value == null || !dialogContext.mounted) {
                       return;
                     }
-                    setDialogState(() => reminderAt = value);
+                    setDialogState(() {
+                      reminderAt = value;
+                      reminderAtHasTime = true;
+                    });
                   },
                   icon: const Icon(Icons.notifications_none),
                   label: Text(
                     reminderAt == null
                         ? 'یادآور (اختیاری)'
-                        : _formatDateTime(reminderAt!),
+                        : _formatDateTime(reminderAt!, hasTime: reminderAtHasTime),
                   ),
                 ),
                 if (reminderAt != null) ...[
@@ -560,6 +613,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                     key: const Key('quick-capture-reminder-at-clear'),
                     onPressed: () => setDialogState(() {
                       reminderAt = null;
+                      reminderAtHasTime = false;
                       reminderRecurrence = TimelineReminderRecurrence.none;
                     }),
                     child: const Text('پاک کردن یادآور'),
@@ -580,7 +634,9 @@ class _TimelineHomeState extends State<TimelineHome> {
                   text: draft,
                   type: selectedType,
                   occurredAt: occurredAt,
+                  occurredAtHasTime: occurredAtHasTime,
                   reminderAt: reminderAt,
+                  reminderAtHasTime: reminderAtHasTime,
                   reminderRecurrence: reminderRecurrence,
                 ),
               ),
@@ -606,7 +662,9 @@ class _TimelineHomeState extends State<TimelineHome> {
         type: captureDraft.type,
         subjectType: trackedSubjectTypeForTimelineItemType(captureDraft.type),
         occurredAt: captureDraft.occurredAt,
+        occurredAtHasTime: captureDraft.occurredAtHasTime,
         reminderAt: captureDraft.reminderAt,
+        reminderAtHasTime: captureDraft.reminderAtHasTime,
         reminderRecurrence: captureDraft.reminderRecurrence,
       );
     } on ArgumentError {
@@ -670,7 +728,9 @@ class _TimelineHomeState extends State<TimelineHome> {
     var draft = item.text;
     var selectedType = item.type;
     var occurredAt = item.occurredAt;
+    var occurredAtHasTime = item.occurredAtHasTime;
     var reminderAt = item.reminderAt;
+    var reminderAtHasTime = item.reminderAtHasTime;
     var reminderRecurrence = item.reminderRecurrence;
 
     final editDraft = await showDialog<_EditTimelineDraft>(
@@ -707,6 +767,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                         selectedType = type;
                         if (!_supportsOccurredAt(type)) {
                           occurredAt = null;
+                          occurredAtHasTime = false;
                         }
                       });
                     },
@@ -729,18 +790,28 @@ class _TimelineHomeState extends State<TimelineHome> {
                         final value = await _pickOccurredAtWithCalendar(
                           dialogContext,
                           occurredAt ?? item.createdAt,
-                          () => setDialogState(() => occurredAt = null),
+                          () => setDialogState(() {
+                            occurredAt = null;
+                            occurredAtHasTime = false;
+                          }),
+                          (date) => setDialogState(() {
+                            occurredAt = date;
+                            occurredAtHasTime = false;
+                          }),
                         );
                         if (value == null || !dialogContext.mounted) {
                           return;
                         }
-                        setDialogState(() => occurredAt = value);
+                        setDialogState(() {
+                          occurredAt = value;
+                          occurredAtHasTime = true;
+                        });
                       },
                       icon: const Icon(Icons.event),
                       label: Text(
                         occurredAt == null
                             ? 'تاریخ و زمان (اختیاری)'
-                            : _formatDateTime(occurredAt!),
+                            : _formatDateTime(occurredAt!, hasTime: occurredAtHasTime),
                       ),
                     ),
                   ],
@@ -749,24 +820,30 @@ class _TimelineHomeState extends State<TimelineHome> {
                     key: const Key('timeline-edit-reminder-at'),
                     onPressed: () async {
                       final value = await _pickReminderAtWithCalendar(
-
                         dialogContext,
-
                         reminderAt ?? DateTime.now().add(const Duration(hours: 1)),
-
-                        () => setDialogState(() => reminderAt = null),
-
+                        () => setDialogState(() {
+                          reminderAt = null;
+                          reminderAtHasTime = false;
+                        }),
+                        (date) => setDialogState(() {
+                          reminderAt = date;
+                          reminderAtHasTime = false;
+                        }),
                       );
                       if (value == null || !dialogContext.mounted) {
                         return;
                       }
-                      setDialogState(() => reminderAt = value);
+                      setDialogState(() {
+                        reminderAt = value;
+                        reminderAtHasTime = true;
+                      });
                     },
                     icon: const Icon(Icons.notifications_none),
                     label: Text(
                       reminderAt == null
                           ? 'یادآور (اختیاری)'
-                          : _formatDateTime(reminderAt!),
+                          : _formatDateTime(reminderAt!, hasTime: reminderAtHasTime),
                       maxLines: 1,
                       softWrap: false,
                       overflow: TextOverflow.ellipsis,
@@ -798,6 +875,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                       key: const Key('timeline-edit-reminder-at-clear'),
                       onPressed: () => setDialogState(() {
                         reminderAt = null;
+                        reminderAtHasTime = false;
                         reminderRecurrence = TimelineReminderRecurrence.none;
                       }),
                       child: const Text('پاک کردن یادآور'),
@@ -842,8 +920,10 @@ class _TimelineHomeState extends State<TimelineHome> {
                         replacementType: selectedType == item.type ? null : selectedType,
                         replaceOccurredAt: supportsOccurredAt,
                         occurredAt: occurredAt,
+                        occurredAtHasTime: occurredAtHasTime,
                         replaceReminderAt: false,
                         reminderAt: reminderAt,
+                        reminderAtHasTime: reminderAtHasTime,
                         replaceReminderRecurrence: false,
                         reminderRecurrence: reminderRecurrence,
                         deleteRequested: true,
@@ -864,8 +944,10 @@ class _TimelineHomeState extends State<TimelineHome> {
                     replacementType: selectedType == item.type ? null : selectedType,
                     replaceOccurredAt: supportsOccurredAt,
                     occurredAt: occurredAt,
-                    replaceReminderAt: reminderAt != item.reminderAt,
+                    occurredAtHasTime: occurredAtHasTime,
+                    replaceReminderAt: reminderAt != item.reminderAt || reminderAtHasTime != item.reminderAtHasTime,
                     reminderAt: reminderAt,
+                    reminderAtHasTime: reminderAtHasTime,
                     replaceReminderRecurrence:
                         reminderRecurrence != item.reminderRecurrence,
                     reminderRecurrence: reminderRecurrence,
@@ -954,8 +1036,10 @@ class _TimelineHomeState extends State<TimelineHome> {
         type: editDraft.replacementType,
         replaceOccurredAt: editDraft.replaceOccurredAt,
         occurredAt: editDraft.occurredAt,
+        occurredAtHasTime: editDraft.occurredAtHasTime,
         replaceReminderAt: editDraft.replaceReminderAt,
         reminderAt: editDraft.reminderAt,
+        reminderAtHasTime: editDraft.reminderAtHasTime,
         replaceReminderRecurrence: editDraft.replaceReminderRecurrence,
         reminderRecurrence: editDraft.reminderRecurrence,
       );
