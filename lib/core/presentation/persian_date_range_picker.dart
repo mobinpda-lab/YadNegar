@@ -169,11 +169,12 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
     return Row(
       textDirection: TextDirection.rtl,
       children: [
-        for (final day in _weekDays)
+        for (var index = 0; index < _weekDays.length; index++)
           Expanded(
             child: Center(
               child: Text(
-                day,
+                _weekDays[index],
+                key: ValueKey('persian-range-weekday-header-$index'),
                 style: const TextStyle(
                   color: Color(0xFF797A8D),
                   fontSize: 12,
