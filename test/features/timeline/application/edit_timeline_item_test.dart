@@ -376,33 +376,6 @@ void main() {
     expect(repository.findRequests, <String>['missing']);
     expect(repository.upsertedItems, isEmpty);
   });
-}
-
-class _RecordingTimelineRepository implements TimelineRepository {
-  _RecordingTimelineRepository(this.items);
-
-  final Map<String, TimelineItem> items;
-  final List<String> findRequests = <String>[];
-  final List<TimelineItem> upsertedItems = <TimelineItem>[];
-
-  @override
-  Future<bool> deleteById(String id) async => false;
-
-  @override
-  Future<TimelineItem?> findById(String id) async {
-    findRequests.add(id);
-    return items[id];
-  }
-
-  @override
-  Future<void> upsert(TimelineItem item) async {
-    upsertedItems.add(item);
-    items[item.id] = item;
-  }
-
-  @override
-  Future<List<TimelineItem>> listNewestFirst() async => items.values.toList();
-
   test('stores explicit date-only precision for occurrence, next action and reminder', () async {
     final dateOnly = DateTime(2026, 12, 21);
     final updated = await editTimelineItem.update(
@@ -453,4 +426,31 @@ class _RecordingTimelineRepository implements TimelineRepository {
     expect(updated.nextActionAtHasTime, isFalse);
     expect(updated.reminderAtHasTime, isFalse);
   });
+}
+
+class _RecordingTimelineRepository implements TimelineRepository {
+  _RecordingTimelineRepository(this.items);
+
+  final Map<String, TimelineItem> items;
+  final List<String> findRequests = <String>[];
+  final List<TimelineItem> upsertedItems = <TimelineItem>[];
+
+  @override
+  Future<bool> deleteById(String id) async => false;
+
+  @override
+  Future<TimelineItem?> findById(String id) async {
+    findRequests.add(id);
+    return items[id];
+  }
+
+  @override
+  Future<void> upsert(TimelineItem item) async {
+    upsertedItems.add(item);
+    items[item.id] = item;
+  }
+
+  @override
+  Future<List<TimelineItem>> listNewestFirst() async => items.values.toList();
+
 }
