@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:yadnegar/core/presentation/persian_date_picker.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_date_range_picker.dart';
 import 'package:yadnegar/core/presentation/persian_time_picker.dart';
 
@@ -11,6 +12,31 @@ Future<DateTimeRange?> pickPersianTimelineDateRange(
     context: context,
     initialRange: initialRange,
   );
+}
+
+DateTime? resolvePersianLocalDateAndTime(
+  BuildContext context,
+  DateTime date,
+  TimeOfDay time,
+) {
+  final resolution = const PersianDateTimeFormatter().resolveLocalDateAndTime(
+    date,
+    hour: time.hour,
+    minute: time.minute,
+  );
+  if (resolution.isValid) return resolution.value;
+
+  final message = switch (resolution.status) {
+    LocalDateTimeStatus.nonexistent =>
+      'این ساعت در منطقه زمانی دستگاه وجود ندارد؛ ساعت دیگری انتخاب کنید.',
+    LocalDateTimeStatus.ambiguous =>
+      'این ساعت به دلیل تغییر ساعت رسمی دو بار رخ می‌دهد؛ ساعت دیگری انتخاب کنید.',
+    LocalDateTimeStatus.valid => '',
+  };
+  ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+    SnackBar(content: Text(message)),
+  );
+  return null;
 }
 
 Future<DateTime?> pickPersianTimelineDateTime(
@@ -47,13 +73,7 @@ Future<DateTime?> pickPersianTimelineDateTime(
   // The picker exposes minute precision only. Carrying hidden seconds or
   // fractional seconds from the old value would persist a time the user did
   // not select and could shift reminders or timeline ordering.
-  return DateTime(
-    date.year,
-    date.month,
-    date.day,
-    time.hour,
-    time.minute,
-  );
+  return resolvePersianLocalDateAndTime(context, date, time);
 }
 
 Future<DateTime?> pickPersianFutureReminderDateTime(
