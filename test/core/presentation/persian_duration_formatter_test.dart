@@ -37,6 +37,26 @@ void main() {
     expect(formatter.relativeAgo(now: now, value: value), '۳ روز پیش');
   });
 
+  test('date-only relative labels use calendar days, not midnight elapsed hours', () {
+    final now = DateTime(2026, 12, 23, 9, 30);
+    expect(
+      formatter.relativeDate(now: now, value: DateTime(2026, 12, 23)),
+      'امروز',
+    );
+    expect(
+      formatter.relativeDate(now: now, value: DateTime(2026, 12, 22)),
+      'دیروز',
+    );
+    expect(
+      formatter.relativeDate(now: now, value: DateTime(2026, 12, 20)),
+      '۳ روز پیش',
+    );
+    expect(
+      formatter.relativeDate(now: now, value: DateTime(2026, 12, 24)),
+      'در آینده',
+    );
+  });
+
   test('future timestamps fail closed to zero elapsed time', () {
     final now = DateTime(2026, 8, 28, 10);
     final future = DateTime(2026, 8, 28, 11);
