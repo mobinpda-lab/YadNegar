@@ -57,11 +57,15 @@ void main() {
       expect(find.byKey(const Key('follow-up-status-field')), findsOneWidget);
       expect(find.byKey(const Key('follow-up-occurrence-fields')), findsOneWidget);
 
+      final editorScroll = find.descendant(
+        of: find.byType(FollowUpEditorScreen),
+        matching: find.byType(Scrollable),
+      ).first;
       final statusField = find.byKey(const Key('follow-up-status-field'));
       await tester.scrollUntilVisible(
         statusField,
         160,
-        scrollable: find.byType(Scrollable).last,
+        scrollable: editorScroll,
       );
       await tester.tap(statusField);
       await tester.pumpAndSettle();
@@ -72,7 +76,7 @@ void main() {
       await tester.scrollUntilVisible(
         reminderSection,
         200,
-        scrollable: find.byType(Scrollable).last,
+        scrollable: editorScroll,
       );
       expect(reminderSection, findsOneWidget);
 
