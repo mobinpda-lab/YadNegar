@@ -61,7 +61,11 @@ void main() {
       await tester.pumpAndSettle();
 
       final save = find.byKey(const Key('tracked-subject-edit-confirm'));
-      await tester.ensureVisible(save);
+      await tester.scrollUntilVisible(
+        save,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
       await tester.tap(save);
       await tester.pumpAndSettle();
 
