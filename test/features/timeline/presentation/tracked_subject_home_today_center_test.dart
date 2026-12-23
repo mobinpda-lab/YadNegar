@@ -22,7 +22,8 @@ void main() {
         type: TimelineItemType.activity,
         text: 'کار امروز',
         createdAt: DateTime(2026, 8, 20),
-        nextActionAt: DateTime(2026, 8, 29, 8),
+        nextActionAt: DateTime(2026, 8, 29),
+        nextActionAtHasTime: false,
       ),
       TimelineItem(
         id: 'overdue',
