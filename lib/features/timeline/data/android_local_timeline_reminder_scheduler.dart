@@ -32,6 +32,23 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
       await cancel(item.id);
       return TimelineReminderScheduleResult.skippedPast;
     }
+    if (!item.reminderAtHasTime) {
+      final reminderDate = DateTime(
+        reminderAt.year,
+        reminderAt.month,
+        reminderAt.day,
+      );
+      final now = _clock();
+      final today = DateTime(now.year, now.month, now.day);
+      if (reminderDate.isBefore(today)) {
+        await cancel(item.id);
+        return TimelineReminderScheduleResult.skippedPast;
+      }
+      if (_temporalPreferences?.dateOnlyReminderExecutionTime == null) {
+        await cancel(item.id);
+        return TimelineReminderScheduleResult.requiresExecutionTime;
+      }
+    }
 
     if (item.reminderRecurrence != TimelineReminderRecurrence.none &&
         !_localTimezoneReady) {
