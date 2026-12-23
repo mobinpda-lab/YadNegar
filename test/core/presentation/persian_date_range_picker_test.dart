@@ -25,8 +25,12 @@ void main() {
     await tester.pumpAndSettle();
     const expected = <String>['د', 'س', 'چ', 'پ', 'ج', 'ش', 'ی'];
     for (var index = 0; index < expected.length; index++) {
-      final label = find.text(expected[index]);
-      expect(label, findsWidgets);
+      expect(
+        tester.widget<Text>(
+          find.byKey(Key('persian-range-weekday-header-$index')),
+        ).data,
+        expected[index],
+      );
     }
     expect(find.byKey(const Key('persian-calendar-grid')), findsOneWidget);
   });
