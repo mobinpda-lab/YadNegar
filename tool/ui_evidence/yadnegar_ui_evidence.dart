@@ -467,7 +467,7 @@ void main() {
     final followUpDateTime = tester.widget<Text>(
       find.byKey(const Key('follow-up-date-time-subject-detail-f2')),
     );
-    expect(followUpDateTime.data, '۶ شهریور ۱۴۰۵ - ۱۲:۲۰');
+    expect(followUpDateTime.data, 'جمعه ۶ شهریور ۱۴۰۵ _ ۱۲:۲۰');
     expect(followUpDateTime.maxLines, 1);
     expect(find.byKey(const Key('follow-up-date-subject-detail-f2')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-time-subject-detail-f2')), findsOneWidget);
