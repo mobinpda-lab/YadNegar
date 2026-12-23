@@ -6,6 +6,7 @@ import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
+import 'package:yadnegar/features/timeline/presentation/follow_up_editor_screen.dart';
 
 void main() {
   const subjectTypes = <TrackedSubjectType>[
@@ -93,25 +94,21 @@ void main() {
     final repository = _MemoryRepository(subject);
     await tester.pumpWidget(
       MaterialApp(
-        home: Directionality(
-          textDirection: TextDirection.rtl,
-          child: TrackedSubjectDetail(
-            subject: subject,
-            loadFollowUps: LoadTimelineFollowUps(repository: repository),
-            addFollowUp: AddTimelineFollowUp(
-              repository: repository,
-              clock: () => now,
-              idGenerator: () => 'unused-medication-child',
-            ),
-            editTimelineItem: EditTimelineItem(repository: repository),
+        home: FollowUpEditorScreen(
+          subject: subject,
+          addFollowUp: AddTimelineFollowUp(
+            repository: repository,
             clock: () => now,
+            idGenerator: () => 'unused-medication-child',
           ),
+          editTimelineItem: EditTimelineItem(repository: repository),
+          initialType: TimelineItemType.activity,
+          initialReminderKind: TimelineReminderKind.medicationConsumption,
+          medicationConsumptionConfirmation: true,
+          clock: () => now,
         ),
       ),
     );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
     await tester.pumpAndSettle();
 
     expect(find.text('ثبت مصرف دارو'), findsOneWidget);
@@ -119,6 +116,7 @@ void main() {
     expect(find.byKey(const Key('follow-up-scheduled-at-summary')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
 }
 
 class _MemoryRepository implements TimelineRepository {
