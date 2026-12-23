@@ -33,9 +33,5 @@ Future<bool> initializeLocalTimezone({
       }
     }
   }
-  if (lastError != null && lastStackTrace != null && onFailure == null) {
-    // Keep the failure observable to diagnostics without crashing startup.
-    Zone.current.handleUncaughtError(lastError, lastStackTrace);
-  }
   return false;
 }
