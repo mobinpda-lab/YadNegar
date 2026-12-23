@@ -360,6 +360,8 @@ class _TimelineHomeState extends State<TimelineHome> {
           'موضوع ذخیره شد، اما اجازه نمایش اعلان یادآور داده نشد.',
         TimelineReminderScheduleResult.skippedPast =>
           'موضوع ذخیره شد، اما زمان یادآور باید در آینده باشد.',
+        TimelineReminderScheduleResult.skippedUnconfigured =>
+          'موضوع ذخیره شد، اما برای یادآور بدون ساعت باید زمان اجرا را در تنظیمات تعیین کنید.',
       };
     } catch (_) {
       return 'موضوع ذخیره شد، اما تنظیم اعلان یادآور انجام نشد.';
