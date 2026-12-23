@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:yadnegar/features/timeline/domain/project_repository.dart';
 import 'package:yadnegar/features/timeline/domain/taxonomy_repository.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 
@@ -66,6 +67,11 @@ class AndroidWidgetProjection {
             item,
             followUps: followUps,
           );
+          final homeDateDisplay = homeDate == null
+              ? ''
+              : homeDateHasTime
+                  ? const PersianDateTimeFormatter().formatFullDateTime(homeDate)
+                  : const PersianDateTimeFormatter().formatDate(homeDate);
           return <String, Object?>{
             'id': item.id,
             'text': item.text,
@@ -79,6 +85,7 @@ class AndroidWidgetProjection {
             'medicationNextDueAt': item.medicationNextDueAt?.toIso8601String(),
             'homeDate': _projectDate(homeDate, homeDateHasTime),
             'homeDateHasTime': homeDateHasTime,
+            'homeDateDisplay': homeDateDisplay,
             'lastActionText': latest?.text ?? '',
             'lastActionAt': latest == null
                 ? ''
