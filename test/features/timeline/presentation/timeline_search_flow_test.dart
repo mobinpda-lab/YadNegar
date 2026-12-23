@@ -230,7 +230,7 @@ void main() {
     expect(find.byKey(const Key('timeline-item-day-25')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-day-26')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-day-27')), findsNothing);
-    expect(find.text('۳ شهریور ۱۴۰۵ تا ۴ شهریور ۱۴۰۵'), findsOneWidget);
+    expect(find.text('سه‌شنبه ۳ شهریور ۱۴۰۵ تا چهارشنبه ۴ شهریور ۱۴۰۵'), findsOneWidget);
     expect(
       find.byKey(const Key('timeline-date-day-26')),
       findsOneWidget,
