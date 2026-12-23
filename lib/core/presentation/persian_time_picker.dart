@@ -13,6 +13,7 @@ Future<TimeOfDay?> showYadNegarPersianTimePicker({
   required TimeOfDay initialTime,
   PersianDateTimeFormatter formatter = const PersianDateTimeFormatter(),
   String helpText = 'انتخاب ساعت ۲۴ ساعته',
+  VoidCallback? onWithoutTime,
 }) {
   return showDialog<TimeOfDay>(
     context: context,
@@ -26,6 +27,7 @@ Future<TimeOfDay?> showYadNegarPersianTimePicker({
           initialTime: initialTime,
           title: helpText,
           formatter: formatter,
+          onWithoutTime: onWithoutTime,
         ),
       ),
     ),
@@ -37,11 +39,13 @@ class _UniversalArvinTimePickerDialog extends StatefulWidget {
     required this.initialTime,
     required this.title,
     required this.formatter,
+    this.onWithoutTime,
   });
 
   final TimeOfDay initialTime;
   final String title;
   final PersianDateTimeFormatter formatter;
+  final VoidCallback? onWithoutTime;
 
   @override
   State<_UniversalArvinTimePickerDialog> createState() =>
@@ -258,24 +262,20 @@ class _UniversalArvinTimePickerDialogState
                   label: Text(_manualEntry ? 'صفحه ساعت' : 'ورود ساعت دقیق'),
                 ),
               ),
+              if (widget.onWithoutTime != null) ...[
+                const SizedBox(height: 4),
+                TextButton(
+                  key: const ValueKey('universal-time-without-time'),
+                  onPressed: () {
+                    widget.onWithoutTime!.call();
+                    Navigator.of(context).pop();
+                  },
+                  child: const Text('بدون ساعت'),
+                ),
+              ],
               const SizedBox(height: 6),
               Row(
                 children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      key: const ValueKey('universal-time-cancel'),
-                      onPressed: () => Navigator.of(context).pop(),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Theme.of(context).colorScheme.onSurface,
-                        minimumSize: const Size.fromHeight(48),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      child: const Text('لغو'),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
                   Expanded(
                     child: FilledButton(
                       key: const ValueKey('universal-time-save'),
@@ -292,6 +292,21 @@ class _UniversalArvinTimePickerDialogState
                         ),
                       ),
                       child: const Text('تأیید'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton(
+                      key: const ValueKey('universal-time-cancel'),
+                      onPressed: () => Navigator.of(context).pop(),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Theme.of(context).colorScheme.onSurface,
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: const Text('لغو'),
                     ),
                   ),
                 ],
