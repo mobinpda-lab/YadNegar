@@ -1262,6 +1262,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         : isMedicationSubject
             ? latest.actualTakenAt ?? latest.occurredAt!
             : latest.timelineAt;
+    final latestAtHasTime = latest == null || isMedicationSubject
+        ? true
+        : latest.timelineAtHasTime;
 
     return InkWell(
       key: Key('tracked-subject-${subject.id}'),
@@ -1347,7 +1350,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     Text(
                       isMedicationSubject
                           ? 'مصرف واقعی: ${widget.dateTimeFormatter.formatFullDateTime(latestAt!)}'
-                          : widget.dateTimeFormatter.formatFullDateTime(latestAt!),
+                          : latestAtHasTime
+                              ? widget.dateTimeFormatter.formatFullDateTime(latestAt!)
+                              : widget.dateTimeFormatter.formatDate(latestAt!),
                       key: Key('tracked-subject-latest-date-time-${subject.id}'),
                       maxLines: 1,
                       softWrap: false,
@@ -1364,6 +1369,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     _ElapsedSinceLatestLabel(
                       key: Key('tracked-subject-relative-${subject.id}'),
                       occurredAt: latestAt,
+                      hasTime: latestAtHasTime,
                       formatter: widget.durationFormatter,
                       now: widget.clock,
                     ),
@@ -1474,17 +1480,27 @@ class _ElapsedSinceLatestLabel extends StatelessWidget {
   const _ElapsedSinceLatestLabel({
     super.key,
     required this.occurredAt,
+    required this.hasTime,
     required this.formatter,
     required this.now,
   });
 
   final DateTime occurredAt;
+  final bool hasTime;
   final PersianDurationFormatter formatter;
   final DateTime Function() now;
 
   @override
-  Widget build(BuildContext context) => Text(
-        formatter.relativeAgo(now: now(), value: occurredAt),
+  Widget build(BuildContext context) {
+    final current = now();
+    final effectiveNow = hasTime
+        ? current
+        : DateTime(current.year, current.month, current.day);
+    final effectiveOccurredAt = hasTime
+        ? occurredAt
+        : DateTime(occurredAt.year, occurredAt.month, occurredAt.day);
+    return Text(
+        formatter.relativeAgo(now: effectiveNow, value: effectiveOccurredAt),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color: Colors.green.shade700,
               fontWeight: FontWeight.w600,
