@@ -217,8 +217,8 @@ void main() {
 
     expect(find.text('ثبت یادداشت'), findsOneWidget);
     expect(find.byKey(const Key('follow-up-date-field')), findsNothing);
-    expect(find.byKey(const Key('follow-up-reminder')), findsNothing);
-    expect(find.byKey(const Key('follow-up-status-field')), findsNothing);
+    expect(find.byKey(const Key('follow-up-reminder')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-status-field')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
     await tester.pumpAndSettle();
