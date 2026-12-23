@@ -17,6 +17,7 @@ Future<DateTime?> pickPersianTimelineDateTime(
   BuildContext context,
   DateTime initialDateTime, {
   VoidCallback? onClear,
+  ValueChanged<DateTime>? onDateOnly,
 }) async {
   final date = await showYadNegarPersianDatePicker(
     context: context,
@@ -27,10 +28,18 @@ Future<DateTime?> pickPersianTimelineDateTime(
     return null;
   }
 
+  var selectedWithoutTime = false;
   final time = await showYadNegarPersianTimePicker(
     context: context,
     initialTime: TimeOfDay.fromDateTime(initialDateTime),
+    onWithoutTime: onDateOnly == null
+        ? null
+        : () => selectedWithoutTime = true,
   );
+  if (selectedWithoutTime) {
+    onDateOnly?.call(DateTime(date.year, date.month, date.day));
+    return null;
+  }
   if (time == null) {
     return null;
   }
@@ -51,8 +60,14 @@ Future<DateTime?> pickPersianFutureReminderDateTime(
   BuildContext context,
   DateTime initialDateTime, {
   VoidCallback? onClear,
+  ValueChanged<DateTime>? onDateOnly,
 }) async {
   final now = DateTime.now();
   final safeInitial = initialDateTime.isBefore(now) ? now : initialDateTime;
-  return pickPersianTimelineDateTime(context, safeInitial, onClear: onClear);
+  return pickPersianTimelineDateTime(
+    context,
+    safeInitial,
+    onClear: onClear,
+    onDateOnly: onDateOnly,
+  );
 }
