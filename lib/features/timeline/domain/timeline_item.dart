@@ -122,9 +122,12 @@ class TimelineItem {
     this.categoryId,
     this.tagIds = const <String>[],
     this.nextActionAt,
+    this.nextActionAtHasTime = true,
     this.parentId,
     this.occurredAt,
+    this.occurredAtHasTime = true,
     this.reminderAt,
+    this.reminderAtHasTime = true,
     TimelineReminderRecurrence reminderRecurrence = TimelineReminderRecurrence.none,
     this.reminderKind = TimelineReminderKind.standard,
     this.followUpStatus = TimelineFollowUpStatus.open,
@@ -156,9 +159,15 @@ class TimelineItem {
   final String? categoryId;
   final List<String> tagIds;
   final DateTime? nextActionAt;
+  /// False means [nextActionAt] is a calendar date, not a timestamp at midnight.
+  final bool nextActionAtHasTime;
   final String? parentId;
   final DateTime? occurredAt;
+  /// False means [occurredAt] is a calendar date, not a timestamp at midnight.
+  final bool occurredAtHasTime;
   final DateTime? reminderAt;
+  /// False means [reminderAt] is a calendar date, not a timestamp at midnight.
+  final bool reminderAtHasTime;
   final TimelineReminderRecurrence reminderRecurrence;
   final TimelineReminderKind reminderKind;
   final TimelineFollowUpStatus followUpStatus;
