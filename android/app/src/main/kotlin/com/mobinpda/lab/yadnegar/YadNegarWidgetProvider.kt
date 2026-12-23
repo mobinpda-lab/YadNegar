@@ -97,9 +97,7 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
                         val id = item.optString("id").trim()
                         val text = item.optString("text").trim()
                         val rawDate = canonicalHomeDate(item)
-                        val whenText = parseIsoDate(rawDate)?.let {
-                            formatPersianDateTime(it, canonicalHomeDateHasTime(item))
-                        }.orEmpty()
+                        val whenText = item.optString("homeDateDisplay").ifBlank { "بدون تاریخ" }
                         val lastActionText = item.optString("lastActionText").trim()
                         val elapsedText = parseIsoDate(item.optString("lastActionAt"))
                             ?.let { formatRelativeAgo(it, item.optBoolean("lastActionAtHasTime", true)) }
@@ -176,70 +174,6 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
                 }
             }
         }
-
-        private fun canonicalHomeDateHasTime(item: JSONObject): Boolean {
-            if (item.optString("homeDate").isNotBlank()) {
-                return item.optBoolean("homeDateHasTime", true)
-            }
-            if (item.optString("nextActionAt").isNotBlank()) {
-                return item.optBoolean("nextActionAtHasTime", true)
-            }
-            return item.optBoolean("timelineAtHasTime", true)
-        }
-
-        /**
-         * Resolve persisted widget filters against the current taxonomy snapshot.
-         * Empty IDs mean "all"; deleted IDs are cleared so stale filters cannot
-         * hide every item after a project/category/tag is removed.
-         */
-        internal fun resolveTaxonomyFilters(
-            projection: JSONObject,
-            projectId: String,
-            categoryId: String,
-            tagId: String,
-        ): TaxonomyFilters {
-            fun validIds(key: String): Set<String> {
-                val values = projection.optJSONArray(key) ?: return emptySet()
-                return buildSet {
-                    for (index in 0 until values.length()) {
-                        val id = values.optJSONObject(index)?.optString("id")?.trim().orEmpty()
-                        if (id.isNotEmpty()) add(id)
-                    }
-                }
-            }
-
-            return resolveTaxonomyFilters(
-                validProjects = validIds("projects"),
-                validCategories = validIds("categories"),
-                validTags = validIds("tags"),
-                projectId = projectId,
-                categoryId = categoryId,
-                tagId = tagId,
-            )
-        }
-
-        /**
-         * Pure filter reconciliation. Keeping this rule independent of Android's
-         * org.json implementation makes the behavior directly unit-testable on the JVM.
-         */
-        internal fun resolveTaxonomyFilters(
-            validProjects: Set<String>,
-            validCategories: Set<String>,
-            validTags: Set<String>,
-            projectId: String,
-            categoryId: String,
-            tagId: String,
-        ): TaxonomyFilters = TaxonomyFilters(
-            projectId = projectId.takeIf { it.isEmpty() || it in validProjects }.orEmpty(),
-            categoryId = categoryId.takeIf { it.isEmpty() || it in validCategories }.orEmpty(),
-            tagId = tagId.takeIf { it.isEmpty() || it in validTags }.orEmpty(),
-        )
-
-        internal data class TaxonomyFilters(
-            val projectId: String,
-            val categoryId: String,
-            val tagId: String,
-        )
 
         private fun matchesTaxonomy(item: JSONObject, projectId: String, categoryId: String, tagId: String): Boolean {
             val tags = item.optJSONArray("tagIds")
@@ -370,61 +304,6 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
                 else -> "${days} روز قبل"
             }
             return toPersianDigits(label)
-        }
-
-        internal fun formatPersianDateTime(date: Date, hasTime: Boolean): String {
-            val calendar = Calendar.getInstance().apply { time = date }
-            val (jy, jm, jd) = gregorianToJalali(
-                calendar.get(Calendar.YEAR),
-                calendar.get(Calendar.MONTH) + 1,
-                calendar.get(Calendar.DAY_OF_MONTH),
-            )
-            val months = arrayOf(
-                "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
-                "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند",
-            )
-            val weekday = when (calendar.get(Calendar.DAY_OF_WEEK)) {
-                Calendar.SATURDAY -> "شنبه"
-                Calendar.SUNDAY -> "یکشنبه"
-                Calendar.MONDAY -> "دوشنبه"
-                Calendar.TUESDAY -> "سه‌شنبه"
-                Calendar.WEDNESDAY -> "چهارشنبه"
-                Calendar.THURSDAY -> "پنجشنبه"
-                else -> "جمعه"
-            }
-            val dateText = "$weekday $jd ${months[jm - 1]} $jy"
-            if (!hasTime) return toPersianDigits(dateText)
-            val hour = calendar.get(Calendar.HOUR_OF_DAY).toString().padStart(2, '0')
-            val minute = calendar.get(Calendar.MINUTE).toString().padStart(2, '0')
-            return toPersianDigits("$dateText _ $hour:$minute")
-        }
-
-        private fun gregorianToJalali(gyInput: Int, gm: Int, gd: Int): Triple<Int, Int, Int> {
-            val gy = gyInput - 1600
-            val gdm = intArrayOf(0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334)
-            var days = 365 * gy + (gy + 3) / 4 - (gy + 99) / 100 + (gy + 399) / 400
-            days += gdm[gm - 1] + gd - 1
-            if (gm > 2 && ((gyInput % 4 == 0 && gyInput % 100 != 0) || gyInput % 400 == 0)) days += 1
-
-            var jDays = days - 79
-            val jNp = jDays / 12053
-            jDays %= 12053
-            var jy = 979 + 33 * jNp + 4 * (jDays / 1461)
-            jDays %= 1461
-            if (jDays >= 366) {
-                jy += (jDays - 1) / 365
-                jDays = (jDays - 1) % 365
-            }
-            val jm: Int
-            val jd: Int
-            if (jDays < 186) {
-                jm = 1 + jDays / 31
-                jd = 1 + jDays % 31
-            } else {
-                jm = 7 + (jDays - 186) / 30
-                jd = 1 + (jDays - 186) % 30
-            }
-            return Triple(jy, jm, jd)
         }
 
         private fun toPersianDigits(value: String): String {
