@@ -14,7 +14,11 @@ void main() {
     expect(formatter.formatDate(DateTime(2025, 3, 21)), 'جمعه ۱ فروردین ۱۴۰۴');
   });
 
-  test('formats date-only values with Persian weekday and no synthetic time', () {\n    expect(formatter.formatDate(DateTime(2026, 12, 21)), 'دوشنبه ۳۰ آذر ۱۴۰۵');\n  });\n\n  test('keeps local clock while presenting Persian date-time digits', () {
+  test('formats date-only values with Persian weekday and no synthetic time', () {
+    expect(formatter.formatDate(DateTime(2026, 12, 21)), 'دوشنبه ۳۰ آذر ۱۴۰۵');
+  });
+
+  test('keeps local clock while presenting Persian date-time digits', () {
     expect(
       formatter.formatDateTime(DateTime(2026, 8, 28, 9, 7)),
       'جمعه ۶ شهریور ۱۴۰۵ _ ۰۹:۰۷',
