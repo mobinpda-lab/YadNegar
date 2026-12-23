@@ -166,4 +166,35 @@ void main() {
     expect(save.onPressed, isNull);
     expect(selected, isNull);
   });
+
+  testWidgets('clock dial fits a compact mobile viewport without overflow',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 480);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-compact-clock'),
+              onPressed: () => showYadNegarPersianTimePicker(
+                context: context,
+                initialTime: const TimeOfDay(hour: 17, minute: 37),
+              ),
+              child: const Text('باز کردن'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-compact-clock')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('universal-time-clock-hand')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byKey(const Key('universal-time-cancel')));
+    await tester.pumpAndSettle();
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
 }
