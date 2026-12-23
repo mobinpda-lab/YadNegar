@@ -114,7 +114,7 @@ class TimelineToolsHub extends StatelessWidget {
                             child: Text(
                               time == null
                                   ? 'زمان اجرای یادآور بدون ساعت: تنظیم نشده'
-                                  : 'زمان اجرای یادآور بدون ساعت: ${const PersianDateTimeFormatter().formatTime(time)}',
+                                  : 'زمان اجرای یادآور بدون ساعت: ${const PersianDateTimeFormatter().formatTimeParts(time.hour, time.minute)}',
                               style: Theme.of(context).textTheme.bodyMedium,
                             ),
                           ),
