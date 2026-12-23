@@ -87,6 +87,18 @@ void main() {
         () => ThemeModePreference.load(preferenceFile),
       ))!;
       addTearDown(preference.dispose);
+      final dateOnlyReminderTimePreference = (await tester.runAsync(
+        () => DateOnlyReminderTimePreference.load(
+          File('${directory.path}/settings/date_only_reminder_time'),
+        ),
+      ))!;
+      final calendarWeekStartPreference = (await tester.runAsync(
+        () => CalendarWeekStartPreference.load(
+          File('${directory.path}/settings/calendar_week_start'),
+        ),
+      ))!;
+      addTearDown(dateOnlyReminderTimePreference.dispose);
+      addTearDown(calendarWeekStartPreference.dispose);
       final repository = JsonFileTimelineRepository(
         File('${directory.path}/timeline.json'),
       );
@@ -107,6 +119,8 @@ void main() {
             ),
             legacyTimeline: const Scaffold(body: Text('ابزار خط زمانی')),
             themePreference: preference,
+            dateOnlyReminderTimePreference: dateOnlyReminderTimePreference,
+            calendarWeekStartPreference: calendarWeekStartPreference,
           ),
         ),
       );
