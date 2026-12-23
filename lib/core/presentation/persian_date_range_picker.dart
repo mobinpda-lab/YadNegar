@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
+import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 
 Future<DateTimeRange?> showYadNegarPersianDateRangePicker({
   required BuildContext context,
   DateTimeRange? initialRange,
   PersianDateTimeFormatter formatter = const PersianDateTimeFormatter(),
-  int firstWeekday = DateTime.saturday,
+  int? firstWeekday,
 }) {
-  assert(firstWeekday >= DateTime.monday && firstWeekday <= DateTime.sunday);
+  final effectiveFirstWeekday =
+      firstWeekday ?? CalendarWeekStartScope.of(context);
+  assert(effectiveFirstWeekday >= DateTime.monday &&
+      effectiveFirstWeekday <= DateTime.sunday);
   return showDialog<DateTimeRange>(
     context: context,
     builder: (context) => _PersianDateRangeDialog(
       initialRange: initialRange,
       formatter: formatter,
-      firstWeekday: firstWeekday,
+      firstWeekday: effectiveFirstWeekday,
     ),
   );
 }
