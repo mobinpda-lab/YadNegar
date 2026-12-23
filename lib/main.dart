@@ -11,6 +11,7 @@ import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:yadnegar/core/presentation/timeline_temporal_preferences.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/build_tracked_subject_export.dart';
 import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
@@ -70,6 +71,9 @@ Future<void> main() async {
   final supportDirectory = await getApplicationSupportDirectory();
   final themePreference = await ThemeModePreference.load(
     File('${supportDirectory.path}/settings/theme_mode'),
+  );
+  final temporalPreferences = await TimelineTemporalPreferences.load(
+    File('${supportDirectory.path}/settings/temporal_preferences'),
   );
   final repository = JsonFileTimelineRepository(
     File('${supportDirectory.path}/timeline.json'),
@@ -171,6 +175,7 @@ Future<void> main() async {
     notifications: notifications,
     clock: DateTime.now,
     localTimezoneReady: localTimezoneReady,
+    temporalPreferences: temporalPreferences,
   );
 
   final startupReminderSyncSucceeded = await reconcileTimelineReminders(
@@ -352,6 +357,7 @@ Future<void> main() async {
         loadSubjects: loadSubjects.load,
         child: YadNegarApp(
           themePreference: themePreference,
+          temporalPreferences: temporalPreferences,
           reconcileReminders: () => reconcileTimelineReminders(
             scheduler: reminderScheduler,
             loadItems: repository.listNewestFirst,
@@ -495,12 +501,14 @@ class YadNegarApp extends StatefulWidget {
     this.reconcileReminders,
     this.refreshWidgetProjection,
     this.themePreference,
+    this.temporalPreferences,
   });
 
   final Widget home;
   final Future<bool> Function()? reconcileReminders;
   final Future<void> Function()? refreshWidgetProjection;
   final ThemeModePreference? themePreference;
+  final TimelineTemporalPreferences? temporalPreferences;
 
   @override
   State<YadNegarApp> createState() => _YadNegarAppState();
@@ -515,10 +523,18 @@ class _YadNegarAppState extends State<YadNegarApp>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     widget.themePreference?.addListener(_handleThemePreferenceChanged);
+    widget.temporalPreferences?.addListener(_handleTemporalPreferencesChanged);
   }
 
   void _handleThemePreferenceChanged() {
     if (mounted) setState(() {});
+  }
+
+  void _handleTemporalPreferencesChanged() {
+    if (mounted) {
+      setState(() {});
+      _reconcileRemindersOnResume();
+    }
   }
 
   @override
@@ -528,11 +544,16 @@ class _YadNegarAppState extends State<YadNegarApp>
       oldWidget.themePreference?.removeListener(_handleThemePreferenceChanged);
       widget.themePreference?.addListener(_handleThemePreferenceChanged);
     }
+    if (oldWidget.temporalPreferences != widget.temporalPreferences) {
+      oldWidget.temporalPreferences?.removeListener(_handleTemporalPreferencesChanged);
+      widget.temporalPreferences?.addListener(_handleTemporalPreferencesChanged);
+    }
   }
 
   @override
   void dispose() {
     widget.themePreference?.removeListener(_handleThemePreferenceChanged);
+    widget.temporalPreferences?.removeListener(_handleTemporalPreferencesChanged);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -592,10 +613,19 @@ class _YadNegarAppState extends State<YadNegarApp>
       theme: YadNegarTheme.light(),
       darkTheme: YadNegarTheme.dark(),
       themeMode: widget.themePreference?.themeMode ?? ThemeMode.system,
-      builder: (context, child) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: child ?? const SizedBox.shrink(),
-      ),
+      builder: (context, child) {
+        final content = Directionality(
+          textDirection: TextDirection.rtl,
+          child: child ?? const SizedBox.shrink(),
+        );
+        final preferences = widget.temporalPreferences;
+        return preferences == null
+            ? content
+            : TimelineTemporalPreferencesScope(
+                preferences: preferences,
+                child: content,
+              );
+      },
       home: widget.home,
     );
   }
