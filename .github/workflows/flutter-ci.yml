@@ -58,10 +58,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          docker run --rm \
-            -v "$PWD:/src" \
-            -w /src \
-            ghcr.io/google/osv-scanner:v2.3.6 \
+          docker run --rm \\
+            -v "$PWD:/src" \\
+            -w /src \\
+            ghcr.io/google/osv-scanner:v2.3.6 \\
             scan source --format=json --output-file=/src/build/quality/osv-results.json pubspec.lock
           test -s build/quality/osv-results.json
 
@@ -75,12 +75,26 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
+
+          # pull_request supplies base.sha; push supplies before. Manual
+          # workflow_dispatch supplies neither, so compare against the checked
+          # out commit's first parent instead of passing an empty revision to git.
+          if [[ -z "${BASE_SHA:-}" || "$BASE_SHA" =~ ^0{40}$ ]]; then
+            BASE_SHA="$(git rev-parse "${HEAD_SHA}^")"
+          fi
+
+          # Fail closed if either endpoint is unavailable; never silently skip
+          # the formatter gate because an event payload omitted its base SHA.
+          git cat-file -e "${BASE_SHA}^{commit}"
+          git cat-file -e "${HEAD_SHA}^{commit}"
+          echo "Formatter comparison: $BASE_SHA..$HEAD_SHA"
+
           files="$(git diff --name-only --diff-filter=ACMR "$BASE_SHA" "$HEAD_SHA" -- '*.dart')"
           if [[ -z "$files" ]]; then
             echo 'No Dart source/test/tool files changed; formatter gate not applicable.'
             exit 0
           fi
-          printf '%s\n' "$files"
+          printf '%s\\n' "$files"
           while IFS= read -r file; do
             dart format --output=none --set-exit-if-changed "$file"
           done <<< "$files"
