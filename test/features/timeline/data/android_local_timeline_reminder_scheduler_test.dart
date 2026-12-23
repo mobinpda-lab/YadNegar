@@ -76,12 +76,14 @@ void main() {
   AndroidLocalTimelineReminderScheduler scheduler({
     bool localTimezoneReady = false,
     TimelineTemporalPreferences? temporalPreferences,
+    Future<bool> Function()? refreshLocalTimezone,
   }) {
     return AndroidLocalTimelineReminderScheduler(
       notifications: FlutterLocalNotificationsPlugin(),
       clock: () => DateTime.utc(2026, 12, 7, 10),
       localTimezoneReady: localTimezoneReady,
       temporalPreferences: temporalPreferences,
+      refreshLocalTimezone: refreshLocalTimezone,
     );
   }
 
@@ -116,6 +118,26 @@ void main() {
       'payload': 'yadnegar:timeline:$timelineId',
     };
   }
+
+  test('refreshes device timezone before recurring reminder scheduling', () async {
+    var refreshed = false;
+    final result = await scheduler(
+      localTimezoneReady: true,
+      refreshLocalTimezone: () async {
+        refreshed = true;
+        return true;
+      },
+    ).schedule(
+      item(
+        'timezone-refresh',
+        'یادآور تکرارشونده',
+        recurrence: TimelineReminderRecurrence.daily,
+      ),
+    );
+
+    expect(refreshed, isTrue);
+    expect(result, TimelineReminderScheduleResult.scheduled);
+  });
 
   test('date-only reminder never schedules midnight without explicit execution time', () async {
     pending.add(stored(71, 'date-only-no-setting', 'old reminder'));
