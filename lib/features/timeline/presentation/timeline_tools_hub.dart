@@ -101,9 +101,9 @@ class TimelineToolsHub extends StatelessWidget {
                           DropdownMenuItem(value: DateTime.thursday, child: Text('پنجشنبه')),
                           DropdownMenuItem(value: DateTime.friday, child: Text('جمعه')),
                         ],
-                        onChanged: (value) {
+                        onChanged: (value) async {
                           if (value != null) {
-                            temporalPreferences.setWeekStartWeekday(value);
+                            await temporalPreferences.setWeekStartWeekday(value);
                           }
                         },
                       ),
@@ -139,7 +139,7 @@ class TimelineToolsHub extends StatelessWidget {
                           alignment: AlignmentDirectional.centerStart,
                           child: TextButton(
                             key: const Key('clear-date-only-reminder-time-setting'),
-                            onPressed: () => temporalPreferences
+                            onPressed: () async => temporalPreferences
                                 .setDateOnlyReminderExecutionTime(null),
                             child: const Text('حذف زمان پیش‌فرض'),
                           ),
