@@ -152,7 +152,9 @@ void main() {
     ).schedule(dateOnly);
     final scheduleCall = calls.singleWhere((call) => call.method == 'zonedSchedule');
     final args = Map<dynamic, dynamic>.from(scheduleCall.arguments as Map);
-    expect(args['scheduledDateTime'], DateTime.utc(2027, 1, 2, 9, 30).millisecondsSinceEpoch);
+    // flutter_local_notifications serializes TZDateTime as an ISO-8601 local
+    // wall-clock string on its method channel, not epoch milliseconds.
+    expect(args['scheduledDateTime'], '2027-01-02T09:30:00');
     expect(pending.single['payload'], 'yadnegar:timeline:date-only-configured');
   });
 
