@@ -2188,4 +2188,39 @@ void main() {
     );
   });
 
+
+  test('schema v19 stores date-only fields as calendar strings and restores their precision', () async {
+    final dateOnly = DateTime(2026, 12, 21);
+    final item = TimelineItem(
+      id: 'date-only-round-trip',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.followUp,
+      text: 'پیگیری بدون ساعت',
+      createdAt: DateTime.utc(2026, 12, 20, 10),
+      occurredAt: dateOnly,
+      occurredAtHasTime: false,
+      nextActionAt: dateOnly,
+      nextActionAtHasTime: false,
+      reminderAt: dateOnly,
+      reminderAtHasTime: false,
+    );
+
+    await repository.upsert(item);
+
+    final raw = jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
+    expect(raw['schemaVersion'], 19);
+    final stored = (raw['items'] as List<dynamic>).single as Map<String, dynamic>;
+    expect(stored['occurredAt'], '2026-12-21');
+    expect(stored['nextActionAt'], '2026-12-21');
+    expect(stored['reminderAt'], '2026-12-21');
+
+    final reopened = JsonFileTimelineRepository(storageFile);
+    final restored = await reopened.findById(item.id);
+    expect(restored!.occurredAt, dateOnly);
+    expect(restored.occurredAtHasTime, isFalse);
+    expect(restored.nextActionAt, dateOnly);
+    expect(restored.nextActionAtHasTime, isFalse);
+    expect(restored.reminderAt, dateOnly);
+    expect(restored.reminderAtHasTime, isFalse);
+  });
 }
