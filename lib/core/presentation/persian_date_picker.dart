@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
+import 'package:yadnegar/core/presentation/timeline_temporal_preferences.dart';
 
 
 Future<DateTime?> showYadNegarPersianDatePicker({
@@ -242,16 +243,19 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
       case 3:
         return today.add(const Duration(days: 2));
       case 4:
-        // The existing Jalali grid starts on Saturday; Friday closes that week.
-        final untilFriday = (DateTime.friday - today.weekday + 7) % 7;
-        return today.add(Duration(days: untilFriday));
-      case 5:
-        // "Next week" selects the next Saturday, the first day of the grid week.
-        final daysUntilSaturday =
-            (DateTime.saturday - today.weekday + 7) % 7;
-        return today.add(
-          Duration(days: daysUntilSaturday == 0 ? 7 : daysUntilSaturday),
+        final daysSinceWeekStart =
+            (today.weekday - weekStartWeekday + 7) % 7;
+        final weekStart = today.subtract(
+          Duration(days: daysSinceWeekStart),
         );
+        return weekStart.add(const Duration(days: 6));
+      case 5:
+        final daysSinceWeekStart =
+            (today.weekday - weekStartWeekday + 7) % 7;
+        final weekStart = today.subtract(
+          Duration(days: daysSinceWeekStart),
+        );
+        return weekStart.add(const Duration(days: 7));
       default:
         throw RangeError.index(index, const [0, 1, 2, 3, 4, 5]);
     }
