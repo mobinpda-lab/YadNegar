@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/core/presentation/persian_time_picker.dart';
+import 'package:yadnegar/core/presentation/timeline_temporal_preferences.dart';
 import 'package:yadnegar/features/timeline/application/manage_projects.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/presentation/project_management_sheet.dart';
@@ -21,6 +23,7 @@ class TimelineToolsHub extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final temporalPreferences = TimelineTemporalPreferencesScope.maybeOf(context);
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(title: const Text('ابزارها و تنظیمات')),
@@ -66,6 +69,87 @@ class TimelineToolsHub extends StatelessWidget {
             ),
           ),
           const Divider(height: 1),
+          if (temporalPreferences != null) ...[
+            const ListTile(
+              contentPadding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              leading: Icon(Icons.calendar_month_outlined),
+              title: Text('تقویم و یادآورها'),
+              subtitle: Text('تنظیم شروع هفته و زمان اجرای یادآورهای بدون ساعت'),
+            ),
+            AnimatedBuilder(
+              animation: temporalPreferences,
+              builder: (context, _) {
+                final time = temporalPreferences.dateOnlyReminderExecutionTime;
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      DropdownButtonFormField<int>(
+                        key: const Key('week-start-preference'),
+                        value: temporalPreferences.weekStartWeekday,
+                        decoration: const InputDecoration(
+                          labelText: 'روز آغاز هفته',
+                        ),
+                        items: const [
+                          DropdownMenuItem(value: DateTime.saturday, child: Text('شنبه')),
+                          DropdownMenuItem(value: DateTime.sunday, child: Text('یکشنبه')),
+                          DropdownMenuItem(value: DateTime.monday, child: Text('دوشنبه')),
+                          DropdownMenuItem(value: DateTime.tuesday, child: Text('سه‌شنبه')),
+                          DropdownMenuItem(value: DateTime.wednesday, child: Text('چهارشنبه')),
+                          DropdownMenuItem(value: DateTime.thursday, child: Text('پنجشنبه')),
+                          DropdownMenuItem(value: DateTime.friday, child: Text('جمعه')),
+                        ],
+                        onChanged: (value) {
+                          if (value != null) {
+                            temporalPreferences.setWeekStartWeekday(value);
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              time == null
+                                  ? 'زمان اجرای یادآور بدون ساعت: تنظیم نشده'
+                                  : 'زمان اجرای یادآور بدون ساعت: ${time.format(context)}',
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ),
+                          TextButton(
+                            key: const Key('date-only-reminder-time-setting'),
+                            onPressed: () async {
+                              final selected = await showYadNegarPersianTimePicker(
+                                context: context,
+                                initialTime: time ?? const TimeOfDay(hour: 9, minute: 0),
+                              );
+                              if (selected != null) {
+                                await temporalPreferences
+                                    .setDateOnlyReminderExecutionTime(selected);
+                              }
+                            },
+                            child: Text(time == null ? 'انتخاب زمان' : 'تغییر'),
+                          ),
+                        ],
+                      ),
+                      if (time != null)
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: TextButton(
+                            key: const Key('clear-date-only-reminder-time-setting'),
+                            onPressed: () => temporalPreferences
+                                .setDateOnlyReminderExecutionTime(null),
+                            child: const Text('حذف زمان پیش‌فرض'),
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
+            ),
+            const Divider(height: 1),
+          ],
 
           ListTile(
             key: const Key('taxonomy-management-entry'),
