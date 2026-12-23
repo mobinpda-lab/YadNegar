@@ -1,0 +1,64 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers.dart';
+
+void main() {
+  testWidgets(
+    'timeline date-time picker stores the selected minute without hidden old seconds',
+    (tester) async {
+      DateTime? selected;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                key: const Key('open-timeline-date-time'),
+                onPressed: () async {
+                  selected = await pickPersianTimelineDateTime(
+                    context,
+                    DateTime(2026, 8, 27, 14, 30, 45, 123, 456),
+                  );
+                },
+                child: const Text('انتخاب تاریخ و ساعت'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('open-timeline-date-time')));
+      await tester.pumpAndSettle();
+
+      // Keep the original date and proceed to the shared time picker.
+      await tester.tap(find.byKey(const Key('jalali-date-confirm')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('universal-time-picker-dialog')),
+        findsOneWidget,
+      );
+
+      // Select 09 and enter the exact non-five-minute value 37.
+      await tester.tap(
+        find.byKey(const Key('universal-time-hour-outer-9')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const Key('universal-time-manual-toggle')),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('universal-time-manual-input')),
+        '۰۹:۳۷',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('universal-time-save')));
+      await tester.pumpAndSettle();
+
+      expect(selected, DateTime(2026, 8, 27, 9, 37));
+      expect(selected!.second, 0);
+      expect(selected!.millisecond, 0);
+      expect(selected!.microsecond, 0);
+    },
+  );
+}

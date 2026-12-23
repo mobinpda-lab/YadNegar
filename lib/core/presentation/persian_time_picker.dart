@@ -445,7 +445,7 @@ class _ClockFace extends StatelessWidget {
         final y = center + 64 * math.sin(angle);
         final isSelected = hour == value;
         final display = formatter.persianDigits(
-          value == 0 ? '24' : value.toString(),
+          value.toString().padLeft(2, '0'),
         );
         children.add(
           Positioned(
