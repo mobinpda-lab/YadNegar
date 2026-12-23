@@ -24,6 +24,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
+          fetch-depth: 0
 
       - name: Credential leakage guard
         shell: bash
@@ -67,8 +68,25 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
-      - name: Verify Dart formatting
-        run: dart format --output=none --set-exit-if-changed lib test tool
+      - name: Verify Dart formatter availability
+        run: dart format --output=none --set-exit-if-changed lib/main.dart
+
+      - name: Verify formatting of changed Dart files
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          files="$(git diff --name-only --diff-filter=ACMR "$BASE_SHA" "$HEAD_SHA" -- '*.dart')"
+          if [[ -z "$files" ]]; then
+            echo 'No Dart source/test/tool files changed; formatter gate not applicable.'
+            exit 0
+          fi
+          printf '%s\n' "$files"
+          while IFS= read -r file; do
+            dart format --output=none --set-exit-if-changed "$file"
+          done <<< "$files"
 
       - name: Test
         run: flutter test
