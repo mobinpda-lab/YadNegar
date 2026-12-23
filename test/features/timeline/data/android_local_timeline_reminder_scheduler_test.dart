@@ -1,7 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/core/presentation/timeline_temporal_preferences.dart';
 import 'package:yadnegar/features/timeline/data/android_local_timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 
@@ -71,11 +75,13 @@ void main() {
 
   AndroidLocalTimelineReminderScheduler scheduler({
     bool localTimezoneReady = false,
+    TimelineTemporalPreferences? temporalPreferences,
   }) {
     return AndroidLocalTimelineReminderScheduler(
       notifications: FlutterLocalNotificationsPlugin(),
       clock: () => DateTime.utc(2026, 12, 7, 10),
       localTimezoneReady: localTimezoneReady,
+      temporalPreferences: temporalPreferences,
     );
   }
 
@@ -83,6 +89,8 @@ void main() {
     String id,
     String text, {
     TimelineReminderRecurrence recurrence = TimelineReminderRecurrence.none,
+    DateTime? reminderAt,
+    bool reminderAtHasTime = true,
   }) {
     return TimelineItem(
       id: id,
@@ -90,7 +98,8 @@ void main() {
       text: text,
       createdAt: DateTime.utc(2026, 12, 1),
       subjectType: TrackedSubjectType.followUp,
-      reminderAt: DateTime.utc(2027, 1, 2, 9),
+      reminderAt: reminderAt ?? DateTime.utc(2027, 1, 2, 9),
+      reminderAtHasTime: reminderAtHasTime,
       reminderRecurrence: recurrence,
     );
   }
@@ -107,6 +116,46 @@ void main() {
       'payload': 'yadnegar:timeline:$timelineId',
     };
   }
+
+  test('date-only reminder never schedules midnight without explicit execution time', () async {
+    pending.add(stored(71, 'date-only-no-setting', 'old reminder'));
+    final dateOnly = item(
+      'date-only-no-setting',
+      'یادآور فقط با تاریخ',
+      reminderAt: DateTime(2026, 12, 8),
+      reminderAtHasTime: false,
+    );
+
+    final result = await scheduler().schedule(dateOnly);
+
+    expect(result, TimelineReminderScheduleResult.requiresExecutionTime);
+    expect(pending, isEmpty);
+    expect(calls.where((call) => call.method == 'zonedSchedule'), isEmpty);
+    expect(calls.where((call) => call.method == 'cancel'), isNotEmpty);
+  });
+
+  test('date-only reminder uses the configured local execution time', () async {
+    final preferences = TimelineTemporalPreferences(
+      file: File('unused-temporal-preferences'),
+      dateOnlyReminderExecutionTime: const TimeOfDay(hour: 8, minute: 15),
+    );
+    final dateOnly = item(
+      'date-only-configured',
+      'یادآور فقط با تاریخ',
+      reminderAt: DateTime(2026, 12, 8),
+      reminderAtHasTime: false,
+    );
+
+    final result = await scheduler(
+      temporalPreferences: preferences,
+    ).schedule(dateOnly);
+
+    expect(result, TimelineReminderScheduleResult.scheduled);
+    final scheduleCall = calls.singleWhere((call) => call.method == 'zonedSchedule');
+    final args = Map<dynamic, dynamic>.from(scheduleCall.arguments as Map);
+    expect(args['scheduledDateTime'].toString(), contains('08:15'));
+    expect(args['scheduledDateTime'].toString(), isNot(contains('00:00')));
+  });
 
   test(
     'keeps unscheduled old reminders when a later schedule fails',
