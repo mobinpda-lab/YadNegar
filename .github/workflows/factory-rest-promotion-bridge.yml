@@ -1,12 +1,7 @@
 name: Factory REST Promotion Bridge
 
 on:
-  schedule:
-    - cron: '*/5 * * * *'
   workflow_dispatch:
-  workflow_run:
-    workflows: ['YadNegar CI', 'YadNegar UI Evidence', 'YadNegar Android Build']
-    types: [completed]
 
 permissions:
   contents: read
