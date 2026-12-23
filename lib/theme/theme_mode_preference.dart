@@ -99,3 +99,50 @@ class DateOnlyReminderTimePreference extends ChangeNotifier {
     notifyListeners();
   }
 }
+
+
+/// User-configurable first weekday for calendar grids and relative-week shortcuts.
+class CalendarWeekStartPreference extends ChangeNotifier {
+  CalendarWeekStartPreference._(this._file, this._firstWeekday);
+
+  final File _file;
+  int _firstWeekday;
+
+  int get firstWeekday => _firstWeekday;
+
+  static const supportedWeekdays = <int>[
+    DateTime.saturday,
+    DateTime.sunday,
+    DateTime.monday,
+  ];
+
+  static Future<CalendarWeekStartPreference> load(File file) async {
+    var firstWeekday = DateTime.saturday;
+    try {
+      if (await file.exists()) {
+        final stored = int.tryParse((await file.readAsString()).trim());
+        if (stored != null && supportedWeekdays.contains(stored)) {
+          firstWeekday = stored;
+        }
+      }
+    } on FileSystemException {
+      // Preserve the existing Saturday-first calendar when no preference exists.
+    }
+    return CalendarWeekStartPreference._(file, firstWeekday);
+  }
+
+  Future<void> setFirstWeekday(int weekday) async {
+    if (!supportedWeekdays.contains(weekday)) {
+      throw ArgumentError.value(
+        weekday,
+        'weekday',
+        'Only Saturday, Sunday and Monday are supported.',
+      );
+    }
+    if (_firstWeekday == weekday) return;
+    await _file.parent.create(recursive: true);
+    await _file.writeAsString('$weekday', flush: true);
+    _firstWeekday = weekday;
+    notifyListeners();
+  }
+}
