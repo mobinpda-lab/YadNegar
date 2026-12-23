@@ -14,8 +14,6 @@ Future<bool> initializeLocalTimezone({
   if (maxAttempts < 1) {
     throw ArgumentError.value(maxAttempts, 'maxAttempts', 'Must be at least 1.');
   }
-  Object? lastError;
-  StackTrace? lastStackTrace;
   for (var attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
       final identifier = (await loadIdentifier()).trim();
@@ -25,8 +23,6 @@ Future<bool> initializeLocalTimezone({
       applyIdentifier(identifier);
       return true;
     } catch (error, stackTrace) {
-      lastError = error;
-      lastStackTrace = stackTrace;
       onFailure?.call(error, stackTrace);
       if (attempt < maxAttempts && retryDelay > Duration.zero) {
         await Future<void>.delayed(retryDelay);
