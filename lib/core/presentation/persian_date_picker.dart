@@ -14,6 +14,8 @@ Future<DateTime?> showYadNegarPersianDatePicker({
   String cancelText = 'لغو',
   String confirmText = 'تأیید',
   VoidCallback? onClear,
+  int? weekStartWeekday,
+  DateTime? today,
 }) {
   // The shared product contract has no arbitrary +/-100-year default window.
   // Consumers may still provide explicit bounds for workflows that require them.
@@ -40,6 +42,10 @@ Future<DateTime?> showYadNegarPersianDatePicker({
         cancelText: cancelText,
         confirmText: confirmText,
         onClear: onClear,
+        weekStartWeekday: weekStartWeekday ??
+            TimelineTemporalPreferencesScope.maybeOf(context)?.weekStartWeekday ??
+            DateTime.saturday,
+        today: today,
       ),
     ),
   );
@@ -55,6 +61,8 @@ class _PersianDatePickerDialog extends StatefulWidget {
     required this.cancelText,
     required this.confirmText,
     this.onClear,
+    required this.weekStartWeekday,
+    this.today,
   });
 
   final PersianDateTimeFormatter formatter;
@@ -65,6 +73,8 @@ class _PersianDatePickerDialog extends StatefulWidget {
   final String cancelText;
   final String confirmText;
   final VoidCallback? onClear;
+  final int weekStartWeekday;
+  final DateTime? today;
 
   @override
   State<_PersianDatePickerDialog> createState() =>
