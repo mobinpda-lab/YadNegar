@@ -220,6 +220,10 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
       case TimelineReminderRecurrence.none:
         return null;
       case TimelineReminderRecurrence.daily:
+        // A recurrence must not fire before its configured start date. Once
+        // that first occurrence is reached, Android repeats at this wall-clock
+        // time each day through matchDateTimeComponents.
+        if (anchor.isAfter(now)) return anchor;
         var candidate = tz.TZDateTime(
           tz.local,
           now.year,
@@ -246,6 +250,9 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
         }
         return candidate;
       case TimelineReminderRecurrence.weekly:
+        // Preserve the selected start date for the first notification. After
+        // it, the weekday/time components drive the weekly recurrence.
+        if (anchor.isAfter(now)) return anchor;
         var daysUntil = (anchor.weekday - now.weekday) % DateTime.daysPerWeek;
         var candidate = tz.TZDateTime(
           tz.local,

@@ -2,11 +2,18 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
 import 'package:yadnegar/features/timeline/data/android_local_timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() {
+    tzdata.initializeTimeZones();
+    tz.setLocalLocation(tz.getLocation('UTC'));
+  });
 
   const channel = MethodChannel('dexterous.com/flutter/local_notifications');
   final pending = <Map<String, Object?>>[];
@@ -403,6 +410,35 @@ void main() {
     await scheduler().reconcile(<TimelineItem>[orphan]);
 
     expect(pending, isEmpty);
+  });
+
+
+  test('daily recurrence does not fire before its configured start date', () async {
+    await scheduler(localTimezoneReady: true).schedule(
+      item(
+        'daily-future-start',
+        'یادآور روزانه',
+        recurrence: TimelineReminderRecurrence.daily,
+      ),
+    );
+    final call = calls.singleWhere((call) => call.method == 'zonedSchedule');
+    final args = Map<dynamic, dynamic>.from(call.arguments as Map);
+    expect(args['scheduledDateTime'], '2027-01-02T09:00:00');
+  });
+
+  test('weekly recurrence does not fire on an earlier matching weekday', () async {
+    await scheduler(localTimezoneReady: true).schedule(
+      item(
+        'weekly-future-start',
+        'یادآور هفتگی',
+        recurrence: TimelineReminderRecurrence.weekly,
+      ),
+    );
+    final call = calls.singleWhere((call) => call.method == 'zonedSchedule');
+    final args = Map<dynamic, dynamic>.from(call.arguments as Map);
+    // The configured start is Saturday 2027-01-02. The old calculation
+    // incorrectly scheduled Saturday 2026-12-12, before the selected date.
+    expect(args['scheduledDateTime'], '2027-01-02T09:00:00');
   });
 
 }
