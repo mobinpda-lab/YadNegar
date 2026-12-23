@@ -581,6 +581,7 @@ void main() {
     await tester.tap(find.byKey(const Key('jalali-shortcut-6')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('jalali-month-year-grid')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('jalali-month-year-cancel')));
     await tester.tap(find.byKey(const Key('jalali-month-year-cancel')));
     await tester.pumpAndSettle();
 
