@@ -306,6 +306,14 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         }
         return false;
       }
+      if (result == TimelineReminderScheduleResult.requiresExecutionTime) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('تاریخ یادآور ذخیره شد؛ زمان اجرای یادآورهای بدون ساعت را در تنظیمات تعیین کنید.')),
+          );
+        }
+        return false;
+      }
       return true;
     } catch (_) {
       if (!mounted) return false;
@@ -1173,6 +1181,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                           final result = await scheduler.schedule(followUp);
                           if (result == TimelineReminderScheduleResult.permissionDenied) {
                             restoreWarning = 'رکورد بازگردانده شد؛ اجازه اعلان داده نشد.';
+                          } else if (result == TimelineReminderScheduleResult.requiresExecutionTime) {
+                            restoreWarning = 'رکورد بازگردانده شد؛ زمان اجرای یادآورهای بدون ساعت را در تنظیمات تعیین کنید.';
                           }
                         }
                       }
