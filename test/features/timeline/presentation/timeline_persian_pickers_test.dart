@@ -1,8 +1,50 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers.dart';
 
 void main() {
+  testWidgets('timeline date-time helper inherits the app week-start scope',
+      (tester) async {
+    await tester.pumpWidget(
+      CalendarWeekStartScope(
+        firstWeekday: DateTime.monday,
+        child: MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                key: const Key('open-scoped-timeline-date-time'),
+                onPressed: () => pickPersianTimelineDateTime(
+                  context,
+                  DateTime(2026, 8, 27, 14, 30),
+                ),
+                child: const Text('انتخاب تاریخ و ساعت'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-scoped-timeline-date-time')));
+    await tester.pumpAndSettle();
+
+    const expected = <String>['د', 'س', 'چ', 'پ', 'ج', 'ش', 'ی'];
+    for (var index = 0; index < expected.length; index++) {
+      expect(
+        tester.widget<Text>(
+          find.byKey(Key('jalali-weekday-header-$index')),
+        ).data,
+        expected[index],
+      );
+    }
+
+    await tester.tap(find.byKey(const Key('jalali-date-confirm')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('universal-time-cancel')));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets(
     'timeline date-time picker stores the selected minute without hidden old seconds',
     (tester) async {
