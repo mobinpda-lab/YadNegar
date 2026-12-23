@@ -498,7 +498,6 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           followUpStatus: _followUpStatus,
           replaceMedication: _reminderKind == TimelineReminderKind.medicationConsumption,
           reminderKind: _reminderKind,
-          followUpStatus: _followUpStatus,
           medicationName: _medicationNameController.text,
           medicationAmount: medicationAmount,
           medicationUnit: _medicationUnitController.text,
@@ -528,6 +527,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               ? TimelineReminderRecurrence.none
               : _reminderRecurrence,
           reminderKind: _reminderKind,
+          followUpStatus: _followUpStatus,
           medicationName: _medicationNameController.text,
           medicationAmount: medicationAmount,
           medicationUnit: _medicationUnitController.text,
