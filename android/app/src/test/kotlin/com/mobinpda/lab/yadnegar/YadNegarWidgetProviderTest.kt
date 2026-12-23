@@ -51,7 +51,7 @@ class YadNegarWidgetProviderTest {
             assertEquals(2026, calendar.get(Calendar.YEAR))
             assertEquals(Calendar.DECEMBER, calendar.get(Calendar.MONTH))
             assertEquals(21, calendar.get(Calendar.DAY_OF_MONTH))
-            assertEquals("دوشنبه ۳۰ آذر ۱۴۰۵", YadNegarWidgetProvider.formatPersianDateTime(parsed, false))
+            assertEquals("دوشنبه ۳۰ آذر ۱۴۰۵", YadNegarWidgetProvider.formatPersianDateTime(parsed!!, false))
         } finally {
             TimeZone.setDefault(previous)
         }
