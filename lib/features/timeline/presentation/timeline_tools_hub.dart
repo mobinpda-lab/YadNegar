@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_time_picker.dart';
 import 'package:yadnegar/core/presentation/timeline_temporal_preferences.dart';
 import 'package:yadnegar/features/timeline/application/manage_projects.dart';
@@ -113,7 +114,7 @@ class TimelineToolsHub extends StatelessWidget {
                             child: Text(
                               time == null
                                   ? 'زمان اجرای یادآور بدون ساعت: تنظیم نشده'
-                                  : 'زمان اجرای یادآور بدون ساعت: ${time.format(context)}',
+                                  : 'زمان اجرای یادآور بدون ساعت: ${const PersianDateTimeFormatter().formatTime(time)}',
                               style: Theme.of(context).textTheme.bodyMedium,
                             ),
                           ),
