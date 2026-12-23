@@ -12,6 +12,7 @@ import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/build_tracked_subject_export.dart';
 import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
@@ -403,8 +404,14 @@ Future<void> main() async {
         sharePdf: shareTrackedSubjectPdf,
         printPdf: printTrackedSubjectPdf,
         loadSubjects: loadSubjects.load,
-        child: YadNegarApp(
-          themePreference: themePreference,
+        child: AnimatedBuilder(
+          animation: calendarWeekStartPreference,
+          builder: (context, child) => CalendarWeekStartScope(
+            firstWeekday: calendarWeekStartPreference.firstWeekday,
+            child: child!,
+          ),
+          child: YadNegarApp(
+            themePreference: themePreference,
           reconcileReminders: () => reconcileTimelineReminders(
             scheduler: reminderScheduler,
             loadItems: repository.listNewestFirst,
@@ -516,6 +523,7 @@ Future<void> main() async {
               recordMedicationConsumption: recordMedicationConsumption,
               child: trackedSubjectHome,
             ),
+          ),
           ),
         ),
       ),
