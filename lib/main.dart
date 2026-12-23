@@ -71,6 +71,10 @@ Future<void> main() async {
   final themePreference = await ThemeModePreference.load(
     File('${supportDirectory.path}/settings/theme_mode'),
   );
+  final dateOnlyReminderTimePreference =
+      await DateOnlyReminderTimePreference.load(
+    File('${supportDirectory.path}/settings/date_only_reminder_time'),
+  );
   final repository = JsonFileTimelineRepository(
     File('${supportDirectory.path}/timeline.json'),
   );
@@ -171,6 +175,7 @@ Future<void> main() async {
     notifications: notifications,
     clock: DateTime.now,
     localTimezoneReady: localTimezoneReady,
+    dateOnlyReminderTime: () => dateOnlyReminderTimePreference.time,
   );
 
   final startupReminderSyncSucceeded = await reconcileTimelineReminders(
@@ -326,6 +331,7 @@ Future<void> main() async {
     manageProjects: manageProjects,
     legacyTimeline: legacyTimelineHome,
     themePreference: themePreference,
+    dateOnlyReminderTimePreference: dateOnlyReminderTimePreference,
   );
 
   final trackedSubjectHome = TrackedSubjectHome(
