@@ -2,10 +2,10 @@ name: YadNegar Android Build
 on:
   push:
     branches: [main, 'platform/**']
-    paths: ['lib/**','test/**','tool/ui_evidence/**','.github/workflows/**','.github/scripts/android-smoke-recovery.sh','.github/scripts/android-private-storage.sh','.github/scripts/release-draft.sh','.github/scripts/release-approval.sh','android/**','assets/**','pubspec.yaml','pubspec.lock']
+    paths: ['lib/**','test/**','tool/ui_evidence/**','.github/workflows/**','.github/scripts/android-smoke-recovery.sh','.github/scripts/android-private-storage.sh','.github/scripts/release-draft.sh','.github/scripts/release-approval.sh','android/**','assets/**','pubspec.yaml','pubspec.lock','docs/checkpoints/**']
   pull_request:
     branches: [main]
-    paths: ['lib/**','test/**','tool/ui_evidence/**','.github/workflows/**','.github/scripts/android-smoke-recovery.sh','.github/scripts/android-private-storage.sh','.github/scripts/release-draft.sh','.github/scripts/release-approval.sh','android/**','assets/**','pubspec.yaml','pubspec.lock']
+    paths: ['lib/**','test/**','tool/ui_evidence/**','.github/workflows/**','.github/scripts/android-smoke-recovery.sh','.github/scripts/android-private-storage.sh','.github/scripts/release-draft.sh','.github/scripts/release-approval.sh','android/**','assets/**','pubspec.yaml','pubspec.lock','docs/checkpoints/**']
   workflow_dispatch:
 permissions:
   contents: read

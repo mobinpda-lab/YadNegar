@@ -35,7 +35,7 @@ jobs:
             if(sha!==main.data.commit.sha){core.setFailed('Signing proof is stale.');return;}
             const ready=Boolean(process.env.KEYSTORE_B64&&process.env.YADNEGAR_STORE_PASSWORD&&process.env.YADNEGAR_KEY_ALIAS&&process.env.YADNEGAR_KEY_PASSWORD);
             core.setOutput('sha',sha); core.setOutput('ready',ready?'true':'false');
-            if(!ready) core.notice('Production signing is blocked: required signing secrets are missing.');
+            if(!ready) core.setFailed('Production signing blocked: required signing secrets are missing.');
       - uses: actions/checkout@v4
         if: steps.guard.outputs.ready == 'true'
         with:
