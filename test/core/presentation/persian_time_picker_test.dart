@@ -28,6 +28,11 @@ void main() {
     await tester.tap(find.byKey(const Key('open-clock')));
     await tester.pumpAndSettle();
 
+    expect(
+      find.byKey(const Key('universal-time-clock-hand')),
+      findsOneWidget,
+    );
+
     await tester.tap(
       find.byKey(const Key('universal-time-hour-inner-۰۰')),
     );
@@ -44,6 +49,44 @@ void main() {
 
     expect(selected, const TimeOfDay(hour: 0, minute: 5));
     expect(selected!.hour, 0);
+  });
+
+  testWidgets('inner ring selects 17 and clock hand remains visible', (tester) async {
+    TimeOfDay? selected;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-clock-17'),
+              onPressed: () async {
+                selected = await showYadNegarPersianTimePicker(
+                  context: context,
+                  initialTime: const TimeOfDay(hour: 9, minute: 30),
+                );
+              },
+              child: const Text('باز کردن'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-clock-17')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const Key('universal-time-hour-inner-۱۷')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('۱۷'), findsWidgets);
+    expect(find.byKey(const Key('universal-time-clock-hand')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('universal-time-minute-45')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('universal-time-save')));
+    await tester.pumpAndSettle();
+
+    expect(selected, const TimeOfDay(hour: 17, minute: 45));
   });
 
   testWidgets('manual entry accepts exact 24-hour values', (tester) async {
@@ -122,5 +165,37 @@ void main() {
     );
     expect(save.onPressed, isNull);
     expect(selected, isNull);
+  });
+
+  testWidgets('clock dial fits a compact mobile viewport without overflow',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 480);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-compact-clock'),
+              onPressed: () => showYadNegarPersianTimePicker(
+                context: context,
+                initialTime: const TimeOfDay(hour: 17, minute: 37),
+              ),
+              child: const Text('باز کردن'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-compact-clock')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('universal-time-clock-hand')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.byKey(const Key('universal-time-cancel')));
+    await tester.tap(find.byKey(const Key('universal-time-cancel')));
+    await tester.pumpAndSettle();
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
   });
 }

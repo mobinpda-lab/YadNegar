@@ -27,11 +27,18 @@ class ClassifyTrackedSubjectNextAction {
       return TrackedSubjectNextActionBucket.noNextAction;
     }
 
+    // Timed actions become overdue as soon as their selected instant passes.
+    // Date-only actions remain Today for the entire selected local calendar day.
+    if (subject.nextActionAtHasTime && nextActionAt.isBefore(now)) {
+      return TrackedSubjectNextActionBucket.overdue;
+    }
+
+    final localAction = nextActionAt.toLocal();
     final today = DateTime(now.year, now.month, now.day);
     final actionDay = DateTime(
-      nextActionAt.year,
-      nextActionAt.month,
-      nextActionAt.day,
+      localAction.year,
+      localAction.month,
+      localAction.day,
     );
 
     if (actionDay.isBefore(today)) {

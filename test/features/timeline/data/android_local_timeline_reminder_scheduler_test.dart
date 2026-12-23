@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/data/android_local_timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 
@@ -21,6 +23,7 @@ void main() {
   String? failingBody;
 
   setUp(() {
+    tz.setLocalLocation(tz.getLocation('UTC'));
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     AndroidFlutterLocalNotificationsPlugin.registerWith();
     pending.clear();
@@ -78,11 +81,15 @@ void main() {
 
   AndroidLocalTimelineReminderScheduler scheduler({
     bool localTimezoneReady = false,
+    Future<bool> Function()? ensureLocalTimezone,
+    TimeOfDay? dateOnlyReminderTime,
   }) {
     return AndroidLocalTimelineReminderScheduler(
       notifications: FlutterLocalNotificationsPlugin(),
       clock: () => DateTime.utc(2026, 12, 7, 10),
       localTimezoneReady: localTimezoneReady,
+      ensureLocalTimezone: ensureLocalTimezone,
+      dateOnlyReminderTime: () => dateOnlyReminderTime,
     );
   }
 
@@ -114,6 +121,69 @@ void main() {
       'payload': 'yadnegar:timeline:$timelineId',
     };
   }
+
+  test('does not schedule a date-only reminder without an explicit execution time', () async {
+    pending.add(stored(70, 'date-only', 'existing reminder'));
+    final result = await scheduler(localTimezoneReady: true).schedule(
+      TimelineItem(
+        id: 'date-only',
+        type: TimelineItemType.activity,
+        text: 'یادآور تاریخ‌محور',
+        createdAt: DateTime.utc(2026, 12, 1),
+        reminderAt: DateTime(2027, 1, 2),
+        reminderAtHasTime: false,
+      ),
+    );
+    expect(result, TimelineReminderScheduleResult.skippedUnconfigured);
+    expect(pending, isEmpty);
+    expect(calls.where((call) => call.method == 'zonedSchedule'), isEmpty);
+    expect(calls.where((call) => call.method == 'cancel'), hasLength(1));
+  });
+
+  test('schedules a date-only reminder at the configured local wall-clock time', () async {
+    final dateOnly = TimelineItem(
+      id: 'date-only-configured',
+      type: TimelineItemType.activity,
+      text: 'یادآور تاریخ‌محور',
+      createdAt: DateTime.utc(2026, 12, 1),
+      reminderAt: DateTime(2027, 1, 2),
+      reminderAtHasTime: false,
+    );
+    await scheduler(
+      localTimezoneReady: true,
+      dateOnlyReminderTime: const TimeOfDay(hour: 9, minute: 30),
+    ).schedule(dateOnly);
+    final scheduleCall = calls.singleWhere((call) => call.method == 'zonedSchedule');
+    final args = Map<dynamic, dynamic>.from(scheduleCall.arguments as Map);
+    // flutter_local_notifications serializes TZDateTime as an ISO-8601 local
+    // wall-clock string on its method channel, not epoch milliseconds.
+    expect(args['scheduledDateTime'], '2027-01-02T09:30:00');
+    expect(pending.single['payload'], 'yadnegar:timeline:date-only-configured');
+  });
+
+  test('unconfigured date-only reminders do not block other reminders during reconciliation', () async {
+    pending.add(stored(71, 'date-only-old', 'old date-only alert'));
+    final dateOnly = TimelineItem(
+      id: 'date-only-unconfigured',
+      type: TimelineItemType.activity,
+      text: 'یادآور فقط تاریخ',
+      createdAt: DateTime.utc(2026, 12, 1),
+      reminderAt: DateTime(2027, 1, 2),
+      reminderAtHasTime: false,
+      reminderRecurrence: TimelineReminderRecurrence.weekly,
+    );
+
+    await scheduler().reconcile(<TimelineItem>[
+      dateOnly,
+      item('timed', 'یادآور ساعت‌دار'),
+    ]);
+
+    expect(
+      pending.map((entry) => entry['payload']).toSet(),
+      <String>{'yadnegar:timeline:timed'},
+    );
+    expect(calls.where((call) => call.method == 'zonedSchedule'), hasLength(1));
+  });
 
   test(
     'keeps unscheduled old reminders when a later schedule fails',
@@ -198,6 +268,78 @@ void main() {
     );
 
     expect(pending.single['id'], 62);
+    expect(calls.where((call) => call.method == 'cancel'), isEmpty);
+    expect(calls.where((call) => call.method == 'zonedSchedule'), isEmpty);
+  });
+
+  test('retries timezone initialization when scheduling a recurring reminder', () async {
+    var attempts = 0;
+    final result = await scheduler(
+      ensureLocalTimezone: () async {
+        for (var attempt = 0; attempt < 3; attempt++) {
+          attempts++;
+          if (attempt == 0) continue;
+          tz.setLocalLocation(tz.getLocation('Europe/Berlin'));
+          return true;
+        }
+        return false;
+      },
+    ).schedule(
+      item(
+        'daily-retry',
+        'یادآور روزانه',
+        recurrence: TimelineReminderRecurrence.daily,
+      ),
+    );
+
+    expect(result, TimelineReminderScheduleResult.scheduled);
+    expect(attempts, 2);
+    expect(calls.where((call) => call.method == 'zonedSchedule'), hasLength(1));
+  });
+
+  test('refreshes device timezone even when startup initialization succeeded', () async {
+    var refreshes = 0;
+    await scheduler(
+      localTimezoneReady: true,
+      ensureLocalTimezone: () async {
+        refreshes++;
+        tz.setLocalLocation(tz.getLocation('Europe/Berlin'));
+        return true;
+      },
+    ).schedule(
+      item(
+        'daily-timezone-refresh',
+        'یادآور روزانه',
+        recurrence: TimelineReminderRecurrence.daily,
+      ),
+    );
+
+    expect(refreshes, 1);
+    expect(calls.where((call) => call.method == 'zonedSchedule'), hasLength(1));
+  });
+
+  test('does not mutate existing reminders when timezone retries are exhausted', () async {
+    pending.add(stored(63, 'daily-unavailable', 'existing daily reminder'));
+    var attempts = 0;
+
+    await expectLater(
+      scheduler(
+        ensureLocalTimezone: () async {
+          attempts++;
+          return false;
+        },
+      ).schedule(
+        item(
+          'daily-unavailable',
+          'replacement daily reminder',
+          recurrence: TimelineReminderRecurrence.daily,
+        ),
+      ),
+      throwsA(isA<StateError>()),
+    );
+
+    expect(attempts, 1);
+    expect(pending.single['body'], 'existing daily reminder');
     expect(calls.where((call) => call.method == 'cancel'), isEmpty);
     expect(calls.where((call) => call.method == 'zonedSchedule'), isEmpty);
   });
@@ -426,7 +568,7 @@ void main() {
     expect(args['scheduledDateTime'], '2027-01-02T09:00:00');
   });
 
-  test('weekly recurrence does not fire on an earlier matching weekday', () async {
+  test('weekly recurrence does not fire before its configured start date', () async {
     await scheduler(localTimezoneReady: true).schedule(
       item(
         'weekly-future-start',
@@ -436,8 +578,6 @@ void main() {
     );
     final call = calls.singleWhere((call) => call.method == 'zonedSchedule');
     final args = Map<dynamic, dynamic>.from(call.arguments as Map);
-    // The configured start is Saturday 2027-01-02. The old calculation
-    // incorrectly scheduled Saturday 2026-12-12, before the selected date.
     expect(args['scheduledDateTime'], '2027-01-02T09:00:00');
   });
 

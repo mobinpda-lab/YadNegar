@@ -58,20 +58,32 @@ class AndroidWidgetProjection {
             followUps,
             parentId: item.id,
           );
+          final homeDate = trackedSubjectHomeDate(
+            item,
+            followUps: followUps,
+          );
+          final homeDateHasTime = trackedSubjectHomeDateHasTime(
+            item,
+            followUps: followUps,
+          );
           return <String, Object?>{
             'id': item.id,
             'text': item.text,
             'createdAt': item.createdAt.toIso8601String(),
-            'timelineAt': item.timelineAt.toIso8601String(),
-            'nextActionAt': item.nextActionAt?.toIso8601String(),
-            'reminderAt': item.reminderAt?.toIso8601String(),
+            'timelineAt': _projectDate(item.timelineAt, item.timelineAtHasTime),
+            'timelineAtHasTime': item.timelineAtHasTime,
+            'nextActionAt': _projectDate(item.nextActionAt, item.nextActionAtHasTime),
+            'nextActionAtHasTime': item.nextActionAtHasTime,
+            'reminderAt': _projectDate(item.reminderAt, item.reminderAtHasTime),
+            'reminderAtHasTime': item.reminderAtHasTime,
             'medicationNextDueAt': item.medicationNextDueAt?.toIso8601String(),
-            'homeDate': trackedSubjectHomeDate(
-              item,
-              followUps: followUps,
-            )?.toIso8601String(),
+            'homeDate': _projectDate(homeDate, homeDateHasTime),
+            'homeDateHasTime': homeDateHasTime,
             'lastActionText': latest?.text ?? '',
-            'lastActionAt': latest?.timelineAt.toIso8601String() ?? '',
+            'lastActionAt': latest == null
+                ? ''
+                : _projectDate(latest.timelineAt, latest.timelineAtHasTime),
+            'lastActionAtHasTime': latest?.timelineAtHasTime ?? false,
             'projectId': item.projectId,
             'categoryId': item.categoryId,
             'tagIds': item.tagIds,
@@ -92,4 +104,14 @@ class AndroidWidgetProjection {
           .toList(growable: false),
     });
   }
+}
+
+
+String? _projectDate(DateTime? value, bool hasTime) {
+  if (value == null) return null;
+  if (hasTime) return value.toIso8601String();
+  final year = value.year.toString().padLeft(4, '0');
+  final month = value.month.toString().padLeft(2, '0');
+  final day = value.day.toString().padLeft(2, '0');
+  return '$year-$month-$day';
 }

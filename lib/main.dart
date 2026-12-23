@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
@@ -11,6 +12,8 @@ import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
+import 'package:yadnegar/core/time/local_timezone_initializer.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/build_tracked_subject_export.dart';
 import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
@@ -54,12 +57,17 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   tzdata.initializeTimeZones();
 
-  var localTimezoneReady = false;
-  try {
-    final timezoneInfo = await FlutterTimezone.getLocalTimezone();
-    tz.setLocalLocation(tz.getLocation(timezoneInfo.identifier));
-    localTimezoneReady = true;
-  } catch (_) {}
+  Future<bool> ensureLocalTimezone() => initializeLocalTimezone(
+        loadIdentifier: () async =>
+            (await FlutterTimezone.getLocalTimezone()).identifier,
+        applyIdentifier: (identifier) =>
+            tz.setLocalLocation(tz.getLocation(identifier)),
+        onFailure: (error, stackTrace) {
+          debugPrint('YadNegar: device timezone initialization failed: $error');
+          debugPrintStack(stackTrace: stackTrace);
+        },
+      );
+  final localTimezoneReady = await ensureLocalTimezone();
 
   final notifications = FlutterLocalNotificationsPlugin();
   await notifications.initialize(
@@ -70,6 +78,13 @@ Future<void> main() async {
   final supportDirectory = await getApplicationSupportDirectory();
   final themePreference = await ThemeModePreference.load(
     File('${supportDirectory.path}/settings/theme_mode'),
+  );
+  final dateOnlyReminderTimePreference =
+      await DateOnlyReminderTimePreference.load(
+    File('${supportDirectory.path}/settings/date_only_reminder_time'),
+  );
+  final calendarWeekStartPreference = await CalendarWeekStartPreference.load(
+    File('${supportDirectory.path}/settings/calendar_week_start'),
   );
   final repository = JsonFileTimelineRepository(
     File('${supportDirectory.path}/timeline.json'),
@@ -171,7 +186,23 @@ Future<void> main() async {
     notifications: notifications,
     clock: DateTime.now,
     localTimezoneReady: localTimezoneReady,
+    ensureLocalTimezone: ensureLocalTimezone,
+    dateOnlyReminderTime: () => dateOnlyReminderTimePreference.time,
   );
+
+  dateOnlyReminderTimePreference.addListener(() {
+    unawaited(() async {
+      try {
+        await reminderScheduler.reconcile(await repository.listNewestFirst());
+      } catch (_) {
+        _appScaffoldMessengerKey.currentState?.showSnackBar(
+          const SnackBar(
+            content: Text('به‌روزرسانی یادآورهای بدون ساعت انجام نشد.'),
+          ),
+        );
+      }
+    }());
+  });
 
   final startupReminderSyncSucceeded = await reconcileTimelineReminders(
     scheduler: reminderScheduler,
@@ -317,15 +348,45 @@ Future<void> main() async {
     restoreTimelineSnapshot: restoreTimelineSnapshot,
     searchTimeline: searchTimeline,
     filterTimelineByDateRange: dateFilter,
-    dateRangePicker: pickPersianTimelineDateRange,
-    occurredAtPicker: pickPersianTimelineDateTime,
-    reminderAtPicker: pickPersianFutureReminderDateTime,
+    dateRangePicker: (context, initialRange) => pickPersianTimelineDateRange(
+      context,
+      initialRange,
+      firstWeekday: calendarWeekStartPreference.firstWeekday,
+    ),
+    occurredAtPicker: (
+      context,
+      initialDateTime, {
+      onClear,
+      onDateOnly,
+    }) =>
+        pickPersianTimelineDateTime(
+      context,
+      initialDateTime,
+      onClear: onClear,
+      onDateOnly: onDateOnly,
+      firstWeekday: calendarWeekStartPreference.firstWeekday,
+    ),
+    reminderAtPicker: (
+      context,
+      initialDateTime, {
+      onClear,
+      onDateOnly,
+    }) =>
+        pickPersianFutureReminderDateTime(
+      context,
+      initialDateTime,
+      onClear: onClear,
+      onDateOnly: onDateOnly,
+      firstWeekday: calendarWeekStartPreference.firstWeekday,
+    ),
   );
   final toolsHub = TimelineToolsHub(
     manageTaxonomy: manageTaxonomy,
     manageProjects: manageProjects,
     legacyTimeline: legacyTimelineHome,
     themePreference: themePreference,
+    dateOnlyReminderTimePreference: dateOnlyReminderTimePreference,
+    calendarWeekStartPreference: calendarWeekStartPreference,
   );
 
   final trackedSubjectHome = TrackedSubjectHome(
@@ -350,119 +411,126 @@ Future<void> main() async {
         sharePdf: shareTrackedSubjectPdf,
         printPdf: printTrackedSubjectPdf,
         loadSubjects: loadSubjects.load,
-        child: YadNegarApp(
-          themePreference: themePreference,
-          reconcileReminders: () => reconcileTimelineReminders(
-            scheduler: reminderScheduler,
-            loadItems: repository.listNewestFirst,
+        child: AnimatedBuilder(
+          animation: calendarWeekStartPreference,
+          builder: (context, child) => CalendarWeekStartScope(
+            firstWeekday: calendarWeekStartPreference.firstWeekday,
+            child: child!,
           ),
-          refreshWidgetProjection: widgetProjection.refresh,
-          home: TimelineBackupScope(
-            backupAction: () async {
-              final temporaryDirectory = await getTemporaryDirectory();
-              final snapshot = await backupService.createSnapshot(
-                temporaryDirectory,
-              );
-              await Share.shareXFiles(
-                <XFile>[XFile(snapshot.path)],
-                subject: 'پشتیبان یادنگار',
-                text: 'فایل پشتیبان یادنگار',
-              );
-            },
-            encryptedBackupAction: (context) async {
-              final password = await requestBackupPassword(context, confirmation: true);
-              if (password == null) return false;
-              try {
+          child: YadNegarApp(
+            themePreference: themePreference,
+            reconcileReminders: () => reconcileTimelineReminders(
+              scheduler: reminderScheduler,
+              loadItems: repository.listNewestFirst,
+            ),
+            refreshWidgetProjection: widgetProjection.refresh,
+            home: TimelineBackupScope(
+              backupAction: () async {
                 final temporaryDirectory = await getTemporaryDirectory();
-                final snapshot = await encryptedBackupService.createEncryptedSnapshot(
+                final snapshot = await backupService.createSnapshot(
                   temporaryDirectory,
-                  password: password,
                 );
                 await Share.shareXFiles(
                   <XFile>[XFile(snapshot.path)],
-                  subject: 'پشتیبان رمزگذاری‌شده یادنگار',
-                  text: 'فایل پشتیبان رمزگذاری‌شده یادنگار',
+                  subject: 'پشتیبان یادنگار',
+                  text: 'فایل پشتیبان یادنگار',
                 );
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('پشتیبان رمزگذاری‌شده آماده شد.')),
-                  );
-                }
-                return true;
-              } catch (_) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('ساخت پشتیبان رمزگذاری‌شده انجام نشد.')),
-                  );
-                }
-                return false;
-              }
-            },
-            encryptedRestoreAction: (context) async {
-              final password = await requestBackupPassword(context, confirmation: false);
-              if (password == null) return false;
-              final result = await FilePicker.platform.pickFiles(
-                type: FileType.custom,
-                allowedExtensions: <String>['ydb'],
-                withData: true,
-              );
-              if (result == null || result.files.isEmpty) return false;
-              final selected = result.files.single;
-              final bytes = selected.bytes ??
-                  (selected.path == null ? null : await File(selected.path!).readAsBytes());
-              if (bytes == null) return false;
-              try {
-                await encryptedBackupService.restoreEncryptedSnapshot(
-                  bytes,
-                  password: password,
-                );
-                var reminderSyncFailed = false;
+              },
+              encryptedBackupAction: (context) async {
+                final password = await requestBackupPassword(context, confirmation: true);
+                if (password == null) return false;
                 try {
-                  await reminderScheduler.reconcile(await repository.listNewestFirst());
+                  final temporaryDirectory = await getTemporaryDirectory();
+                  final snapshot = await encryptedBackupService.createEncryptedSnapshot(
+                    temporaryDirectory,
+                    password: password,
+                  );
+                  await Share.shareXFiles(
+                    <XFile>[XFile(snapshot.path)],
+                    subject: 'پشتیبان رمزگذاری‌شده یادنگار',
+                    text: 'فایل پشتیبان رمزگذاری‌شده یادنگار',
+                  );
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('پشتیبان رمزگذاری‌شده آماده شد.')),
+                    );
+                  }
+                  return true;
                 } catch (_) {
-                  reminderSyncFailed = true;
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('ساخت پشتیبان رمزگذاری‌شده انجام نشد.')),
+                    );
+                  }
+                  return false;
                 }
+              },
+              encryptedRestoreAction: (context) async {
+                final password = await requestBackupPassword(context, confirmation: false);
+                if (password == null) return false;
+                final result = await FilePicker.platform.pickFiles(
+                  type: FileType.custom,
+                  allowedExtensions: <String>['ydb'],
+                  withData: true,
+                );
+                if (result == null || result.files.isEmpty) return false;
+                final selected = result.files.single;
+                final bytes = selected.bytes ??
+                    (selected.path == null ? null : await File(selected.path!).readAsBytes());
+                if (bytes == null) return false;
                 try {
-                  await widgetProjection.refresh();
-                } catch (_) {}
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        reminderSyncFailed
-                            ? 'اطلاعات بازیابی شد؛ اما همگام‌سازی یادآورها انجام نشد.'
-                            : 'بازیابی پشتیبان رمزگذاری‌شده با موفقیت انجام شد.',
+                  await encryptedBackupService.restoreEncryptedSnapshot(
+                    bytes,
+                    password: password,
+                  );
+                  var reminderSyncFailed = false;
+                  try {
+                    await reminderScheduler.reconcile(await repository.listNewestFirst());
+                  } catch (_) {
+                    reminderSyncFailed = true;
+                  }
+                  try {
+                    await widgetProjection.refresh();
+                  } catch (_) {}
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          reminderSyncFailed
+                              ? 'اطلاعات بازیابی شد؛ اما همگام‌سازی یادآورها انجام نشد.'
+                              : 'بازیابی پشتیبان رمزگذاری‌شده با موفقیت انجام شد.',
+                        ),
                       ),
-                    ),
-                  );
+                    );
+                  }
+                  return true;
+                } on FormatException {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('رمز نادرست است یا فایل پشتیبان معتبر نیست.')),
+                    );
+                  }
+                  return false;
+                } catch (_) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('بازیابی پشتیبان رمزگذاری‌شده انجام نشد.')),
+                    );
+                  }
+                  return false;
                 }
-                return true;
-              } on FormatException {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('رمز نادرست است یا فایل پشتیبان معتبر نیست.')),
-                  );
-                }
-                return false;
-              } catch (_) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('بازیابی پشتیبان رمزگذاری‌شده انجام نشد.')),
-                  );
-                }
-                return false;
-              }
-            },
-            child: WidgetTaskRouter(
-              taskRequest: widgetTaskRequest,
-              loadSubjects: loadSubjects,
-              loadFollowUps: loadFollowUps,
-              addFollowUp: addFollowUp,
-              editTimelineItem: editTimelineItem,
-              reminderScheduler: reminderScheduler,
-              recordMedicationConsumption: recordMedicationConsumption,
-              child: trackedSubjectHome,
-            ),
+              },
+              child: WidgetTaskRouter(
+                taskRequest: widgetTaskRequest,
+                loadSubjects: loadSubjects,
+                loadFollowUps: loadFollowUps,
+                addFollowUp: addFollowUp,
+                editTimelineItem: editTimelineItem,
+                reminderScheduler: reminderScheduler,
+                recordMedicationConsumption: recordMedicationConsumption,
+                child: trackedSubjectHome,
+              ),
+          ),
           ),
         ),
       ),

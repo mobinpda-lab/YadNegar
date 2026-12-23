@@ -33,7 +33,7 @@ void main() {
     expect(copiedText, isNotNull);
     expect(copiedText, contains('متن: جلسه فیلترشده'));
     expect(copiedText, contains('نوع: رویداد'));
-    expect(copiedText, contains('زمان رخداد: ۵ شهریور ۱۴۰۵ - ۱۰:۳۰'));
+    expect(copiedText, contains('زمان رخداد: پنجشنبه ۵ شهریور ۱۴۰۵ _ ۱۰:۳۰'));
     expect(find.text('خروجی Timeline کپی شد.'), findsOneWidget);
   });
 

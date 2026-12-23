@@ -157,6 +157,32 @@ void main() {
 
     expect(find.byKey(const Key('tracked-subject-edit-occurrence-input')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-edit-occurrence-date-time')), findsOneWidget);
+    final occurrenceDate = find.byKey(
+      const Key('tracked-subject-edit-occurrence-date'),
+    );
+    final occurrenceTime = find.byKey(
+      const Key('tracked-subject-edit-occurrence-time'),
+    );
+    expect(occurrenceDate, findsOneWidget);
+    expect(occurrenceTime, findsOneWidget);
+
+    await tester.ensureVisible(occurrenceDate);
+    await tester.tap(occurrenceDate);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('jalali-calendar-grid')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('jalali-date-confirm')));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(occurrenceTime);
+    await tester.tap(occurrenceTime);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('universal-time-picker-dialog')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const Key('universal-time-cancel')));
+    await tester.pumpAndSettle();
+
     expect(find.byKey(const Key('tracked-subject-edit-next-action')), findsNothing);
     final reminderSection = find.byKey(
       const Key('tracked-subject-edit-reminder'),

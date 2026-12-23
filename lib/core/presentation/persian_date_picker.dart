@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
+import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 
 
 Future<DateTime?> showYadNegarPersianDatePicker({
@@ -13,7 +14,12 @@ Future<DateTime?> showYadNegarPersianDatePicker({
   String cancelText = 'لغو',
   String confirmText = 'تأیید',
   VoidCallback? onClear,
+  int? firstWeekday,
 }) {
+  final effectiveFirstWeekday =
+      firstWeekday ?? CalendarWeekStartScope.of(context);
+  assert(effectiveFirstWeekday >= DateTime.monday &&
+      effectiveFirstWeekday <= DateTime.sunday);
   // The shared product contract has no arbitrary +/-100-year default window.
   // Consumers may still provide explicit bounds for workflows that require them.
   final first = DateUtils.dateOnly(
@@ -39,6 +45,7 @@ Future<DateTime?> showYadNegarPersianDatePicker({
         cancelText: cancelText,
         confirmText: confirmText,
         onClear: onClear,
+        firstWeekday: effectiveFirstWeekday,
       ),
     ),
   );
@@ -54,6 +61,7 @@ class _PersianDatePickerDialog extends StatefulWidget {
     required this.cancelText,
     required this.confirmText,
     this.onClear,
+    required this.firstWeekday,
   });
 
   final PersianDateTimeFormatter formatter;
@@ -64,6 +72,7 @@ class _PersianDatePickerDialog extends StatefulWidget {
   final String cancelText;
   final String confirmText;
   final VoidCallback? onClear;
+  final int firstWeekday;
 
   @override
   State<_PersianDatePickerDialog> createState() =>
@@ -72,7 +81,24 @@ class _PersianDatePickerDialog extends StatefulWidget {
 
 class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
   late final PersianDateTimeFormatter _calendar = widget.formatter;
-  static const _weekdays = <String>['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
+  static const _weekdayNumbers = <int>[
+    DateTime.saturday,
+    DateTime.sunday,
+    DateTime.monday,
+    DateTime.tuesday,
+    DateTime.wednesday,
+    DateTime.thursday,
+    DateTime.friday,
+  ];
+  static const _weekdayLabels = <String>['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
+  List<String> get _weekdays {
+    final start = _weekdayNumbers.indexOf(widget.firstWeekday);
+    return List<String>.generate(
+      7,
+      (index) => _weekdayLabels[(start + index) % 7],
+      growable: false,
+    );
+  }
   static const _monthNames = <String>['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
 
   late JalaliDate _selected;
@@ -242,22 +268,38 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
       case 3:
         return today.add(const Duration(days: 2));
       case 4:
-        // The existing Jalali grid starts on Saturday; Friday closes that week.
-        final untilFriday = (DateTime.friday - today.weekday + 7) % 7;
-        return today.add(Duration(days: untilFriday));
+        final lastWeekday = widget.firstWeekday == DateTime.monday
+            ? DateTime.sunday
+            : widget.firstWeekday - 1;
+        final daysUntilWeekEnd =
+            (lastWeekday - today.weekday + DateTime.daysPerWeek) %
+                DateTime.daysPerWeek;
+        return today.add(Duration(days: daysUntilWeekEnd));
       case 5:
-        // "Next week" selects the next Saturday, the first day of the grid week.
-        final daysUntilSaturday =
-            (DateTime.saturday - today.weekday + 7) % 7;
+        final daysUntilWeekStart =
+            (widget.firstWeekday - today.weekday + DateTime.daysPerWeek) %
+                DateTime.daysPerWeek;
         return today.add(
-          Duration(days: daysUntilSaturday == 0 ? 7 : daysUntilSaturday),
+          Duration(days: daysUntilWeekStart == 0 ? 7 : daysUntilWeekStart),
         );
       default:
         throw RangeError.index(index, const [0, 1, 2, 3, 4, 5]);
     }
   }
 
+  void _openCustomDateSelection() {
+    setState(() {
+      _draftYear = _visibleYear;
+      _draftMonth = _visibleMonth;
+      _showMonthYearSelector = true;
+    });
+  }
+
   void _selectShortcut(int index) {
+    if (index == 6) {
+      _openCustomDateSelection();
+      return;
+    }
     final date = _calendar.toJalali(_shortcutDate(index));
     if (!_isAllowed(date)) return;
     setState(() {
@@ -330,11 +372,13 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
     final colorScheme = theme.colorScheme;
     final monthStart =
         _calendar.toGregorian(JalaliDate(_visibleYear, _visibleMonth, 1));
-    final firstOffset = (monthStart.weekday + 1) % 7;
+    final firstOffset =
+        (monthStart.weekday - widget.firstWeekday + DateTime.daysPerWeek) %
+            DateTime.daysPerWeek;
     final daysInMonth = _calendar.daysInJalaliMonth(_visibleYear, _visibleMonth);
     final today = _calendar.toJalali(DateTime.now());
 
-    const shortcutLabels = <String>['دیروز', 'امروز', 'فردا', 'پس‌فردا', 'آخر هفته', 'هفته آینده'];
+    const shortcutLabels = <String>['دیروز', 'امروز', 'فردا', 'پس‌فردا', 'آخر هفته', 'هفته آینده', 'تاریخ دلخواه'];
 
     final dayCells = <Widget>[
       for (var index = 0; index < 42; index++)
@@ -425,11 +469,13 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                   ActionChip(
                     key: ValueKey('jalali-shortcut-$index'),
                     label: Text(shortcutLabels[index]),
-                    onPressed: _isAllowed(
-                      _calendar.toJalali(_shortcutDate(index)),
-                    )
-                        ? () => _selectShortcut(index)
-                        : null,
+                    onPressed: index == 6
+                        ? _openCustomDateSelection
+                        : _isAllowed(
+                            _calendar.toJalali(_shortcutDate(index)),
+                          )
+                            ? () => _selectShortcut(index)
+                            : null,
                   ),
               ],
             ),
@@ -525,11 +571,12 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
             const SizedBox(height: 8),
             Row(
               children: [
-                for (final weekday in _weekdays)
+                for (var index = 0; index < _weekdays.length; index++)
                   Expanded(
                     child: Center(
                       child: Text(
-                        weekday,
+                        _weekdays[index],
+                        key: ValueKey('jalali-weekday-header-$index'),
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w700,

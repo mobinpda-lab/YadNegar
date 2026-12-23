@@ -97,10 +97,13 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
                         val id = item.optString("id").trim()
                         val text = item.optString("text").trim()
                         val rawDate = canonicalHomeDate(item)
-                        val whenText = parseIsoDate(rawDate)?.let(::formatPersianDateTime).orEmpty()
+                        val whenText = parseIsoDate(rawDate)?.let {
+                            formatPersianDateTime(it, canonicalHomeDateHasTime(item))
+                        }.orEmpty()
                         val lastActionText = item.optString("lastActionText").trim()
                         val elapsedText = parseIsoDate(item.optString("lastActionAt"))
-                            ?.let(::formatRelativeAgo).orEmpty()
+                            ?.let { formatRelativeAgo(it, item.optBoolean("lastActionAtHasTime", true)) }
+                            .orEmpty()
                         if (id.isNotEmpty() && text.isNotEmpty()) {
                             tasks.add(WidgetTask(id, text, whenText, lastActionText, elapsedText))
                         }
@@ -172,6 +175,16 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
                     item.optString("timelineAt")
                 }
             }
+        }
+
+        private fun canonicalHomeDateHasTime(item: JSONObject): Boolean {
+            if (item.optString("homeDate").isNotBlank()) {
+                return item.optBoolean("homeDateHasTime", true)
+            }
+            if (item.optString("nextActionAt").isNotBlank()) {
+                return item.optBoolean("nextActionAtHasTime", true)
+            }
+            return item.optBoolean("timelineAtHasTime", true)
         }
 
         /**
@@ -290,6 +303,17 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
 
         internal fun parseIsoDate(raw: String): Date? {
             if (raw.isBlank()) return null
+            if (Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(raw)) {
+                return runCatching {
+                    val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+                        isLenient = false
+                        timeZone = TimeZone.getDefault()
+                    }
+                    val position = ParsePosition(0)
+                    val value = formatter.parse(raw, position)
+                    if (value != null && position.index == raw.length) value else null
+                }.getOrNull()
+            }
             val withMillisPrecision = raw.replace(Regex("\\.(\\d{1,6})")) { match ->
                 "." + match.groupValues[1].padEnd(3, '0').take(3)
             }
@@ -324,10 +348,26 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
             return null
         }
 
-        private fun formatRelativeAgo(date: Date): String {
-            val difference = System.currentTimeMillis() - date.time
-            if (difference < 0) return "آینده"
-            val days = (difference / 86_400_000L).toInt()
+        internal fun formatRelativeAgo(
+            date: Date,
+            hasTime: Boolean,
+            now: Calendar = Calendar.getInstance(),
+        ): String {
+            val then = Calendar.getInstance(now.timeZone, Locale.US).apply { time = date }
+            val days = if (hasTime) {
+                val difference = now.timeInMillis - date.time
+                if (difference < 0) return "آینده"
+                (difference / 86_400_000L).toInt()
+            } else {
+                // A local calendar day is not always 24 hours: DST transitions
+                // create 23-hour and 25-hour days. Compare date ordinals in UTC
+                // after extracting each device-local year/month/day instead.
+                val todayOrdinal = localCalendarDayOrdinal(now)
+                val thenOrdinal = localCalendarDayOrdinal(then)
+                val difference = todayOrdinal - thenOrdinal
+                if (difference < 0) return "آینده"
+                difference.toInt()
+            }
             val label = when {
                 days == 0 -> "امروز"
                 days == 1 -> "دیروز"
@@ -336,7 +376,19 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
             return toPersianDigits(label)
         }
 
-        private fun formatPersianDateTime(date: Date): String {
+        private fun localCalendarDayOrdinal(calendar: Calendar): Long {
+            val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC"), Locale.US).apply {
+                clear()
+                set(
+                    calendar.get(Calendar.YEAR),
+                    calendar.get(Calendar.MONTH),
+                    calendar.get(Calendar.DAY_OF_MONTH),
+                )
+            }
+            return utc.timeInMillis / 86_400_000L
+        }
+
+        internal fun formatPersianDateTime(date: Date, hasTime: Boolean): String {
             val calendar = Calendar.getInstance().apply { time = date }
             val (jy, jm, jd) = gregorianToJalali(
                 calendar.get(Calendar.YEAR),
@@ -347,10 +399,20 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
                 "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
                 "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند",
             )
+            val weekday = when (calendar.get(Calendar.DAY_OF_WEEK)) {
+                Calendar.SATURDAY -> "شنبه"
+                Calendar.SUNDAY -> "یکشنبه"
+                Calendar.MONDAY -> "دوشنبه"
+                Calendar.TUESDAY -> "سه‌شنبه"
+                Calendar.WEDNESDAY -> "چهارشنبه"
+                Calendar.THURSDAY -> "پنجشنبه"
+                else -> "جمعه"
+            }
+            val dateText = "$weekday $jd ${months[jm - 1]} $jy"
+            if (!hasTime) return toPersianDigits(dateText)
             val hour = calendar.get(Calendar.HOUR_OF_DAY).toString().padStart(2, '0')
             val minute = calendar.get(Calendar.MINUTE).toString().padStart(2, '0')
-            val text = "%d %s %04d - %s:%s".format(Locale.US, jd, months[jm - 1], jy, hour, minute)
-            return toPersianDigits(text)
+            return toPersianDigits("$dateText _ $hour:$minute")
         }
 
         private fun gregorianToJalali(gyInput: Int, gm: Int, gd: Int): Triple<Int, Int, Int> {

@@ -67,7 +67,7 @@ void main() {
     expect(await backupFile.exists(), isFalse);
   });
 
-  test('current v18 backup restores when the primary file is missing', () async {
+  test('legacy v18 backup restores when the primary file is missing', () async {
     final fixture = File('test/fixtures/timeline_schema_v18_recovery.json');
     await backupFile.writeAsBytes(await fixture.readAsBytes(), flush: true);
     await storageFile.delete();

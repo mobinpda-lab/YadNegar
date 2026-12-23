@@ -42,10 +42,13 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
   late String? _categoryId;
   late List<String> _tagIds;
   late DateTime? _nextActionAt;
+  late bool _nextActionAtHasTime;
   late DateTime? _reminderAt;
+  late bool _reminderAtHasTime;
   late TimelineReminderRecurrence _reminderRecurrence;
   late TrackedSubjectType _subjectType;
   DateTime? _occurredAt;
+  late bool _occurredAtHasTime;
   late final TextEditingController _medicationNameController;
   late final TextEditingController _medicationAmountController;
   late final TextEditingController _medicationCustomUnitController;
@@ -82,14 +85,19 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     _categoryId = widget.subject.categoryId;
     _tagIds = List<String>.of(widget.subject.tagIds);
     _nextActionAt = widget.subject.nextActionAt;
+    _nextActionAtHasTime = widget.subject.nextActionAtHasTime;
     _reminderAt = widget.useInitialReminderAt
         ? widget.initialReminderAt
         : widget.subject.reminderAt;
+    _reminderAtHasTime = widget.useInitialReminderAt
+        ? true
+        : widget.subject.reminderAtHasTime;
     _reminderRecurrence = widget.useInitialReminderAt
         ? TimelineReminderRecurrence.none
         : widget.subject.reminderRecurrence;
     _subjectType = widget.subject.rootSubjectType ?? TrackedSubjectType.followUp;
     _occurredAt = widget.subject.occurredAt;
+    _occurredAtHasTime = widget.subject.occurredAtHasTime;
     _medicationNameController = TextEditingController(text: widget.subject.medicationName ?? '');
     if (_subjectType == TrackedSubjectType.medicationReminder) {
       final medicationName = _medicationNameController.text.trim();
@@ -179,28 +187,54 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     final selected = await showYadNegarPersianDatePicker(
       context: context,
       initialDate: initial,
+      onClear: () {
+        if (mounted) {
+          setState(() {
+            _nextActionAt = null;
+            _nextActionAtHasTime = false;
+          });
+        }
+      },
     );
     if (selected == null || !mounted) return;
-    final current = _nextActionAt ?? initial;
+    final current = _nextActionAt;
     setState(() {
       _nextActionAt = DateTime(
         selected.year,
         selected.month,
         selected.day,
-        current.hour,
-        current.minute,
+        current?.hour ?? 0,
+        current?.minute ?? 0,
       );
+      _nextActionAtHasTime = current != null && _nextActionAtHasTime;
     });
   }
 
   Future<void> _pickNextActionTime() async {
-    final initial = _nextActionAt ?? DateTime.now();
+    if (_nextActionAt == null) {
+      final date = await showYadNegarPersianDatePicker(
+        context: context,
+        initialDate: DateTime.now(),
+      );
+      if (date == null || !mounted) return;
+      setState(() {
+        _nextActionAt = DateTime(date.year, date.month, date.day);
+        _nextActionAtHasTime = false;
+      });
+    }
+    final current = _nextActionAt!;
     final selected = await showYadNegarPersianTimePicker(
       context: context,
-      initialTime: TimeOfDay.fromDateTime(initial),
+      initialTime: TimeOfDay.fromDateTime(current),
+      onWithoutTime: () {
+        if (!mounted) return;
+        setState(() {
+          _nextActionAt = DateTime(current.year, current.month, current.day);
+          _nextActionAtHasTime = false;
+        });
+      },
     );
     if (selected == null || !mounted) return;
-    final current = _nextActionAt ?? initial;
     setState(() {
       _nextActionAt = DateTime(
         current.year,
@@ -209,6 +243,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
         selected.hour,
         selected.minute,
       );
+      _nextActionAtHasTime = true;
     });
   }
 
@@ -217,14 +252,25 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
       context,
       _reminderAt ?? DateTime.now().add(const Duration(hours: 1)),
       onClear: _clearReminder,
+      onDateOnly: (date) {
+        if (!mounted) return;
+        setState(() {
+          _reminderAt = date;
+          _reminderAtHasTime = false;
+        });
+      },
     );
     if (selected == null || !mounted) return;
-    setState(() => _reminderAt = selected);
+    setState(() {
+      _reminderAt = selected;
+      _reminderAtHasTime = true;
+    });
   }
 
   void _clearReminder() {
     setState(() {
       _reminderAt = null;
+      _reminderAtHasTime = false;
       _reminderRecurrence = TimelineReminderRecurrence.none;
     });
   }
@@ -250,11 +296,27 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
       context,
       _occurredAt ?? DateTime.now(),
       onClear: () {
-        if (mounted) setState(() => _occurredAt = null);
+        if (mounted) {
+          setState(() {
+            _occurredAt = null;
+            _occurredAtHasTime = false;
+          });
+        }
+      },
+      onDateOnly: (date) {
+        if (mounted) {
+          setState(() {
+            _occurredAt = date;
+            _occurredAtHasTime = false;
+          });
+        }
       },
     );
     if (selected == null || !mounted) return;
-    setState(() => _occurredAt = selected);
+    setState(() {
+      _occurredAt = selected;
+      _occurredAtHasTime = true;
+    });
   }
 
   Future<void> _pickNextActionDateTime() async {
@@ -262,11 +324,27 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
       context,
       _nextActionAt ?? DateTime.now(),
       onClear: () {
-        if (mounted) setState(() => _nextActionAt = null);
+        if (mounted) {
+          setState(() {
+            _nextActionAt = null;
+            _nextActionAtHasTime = false;
+          });
+        }
+      },
+      onDateOnly: (date) {
+        if (mounted) {
+          setState(() {
+            _nextActionAt = date;
+            _nextActionAtHasTime = false;
+          });
+        }
       },
     );
     if (selected == null || !mounted) return;
-    setState(() => _nextActionAt = selected);
+    setState(() {
+      _nextActionAt = selected;
+      _nextActionAtHasTime = true;
+    });
   }
 
   Future<void> _pickOccurredAtDate() async {
@@ -274,25 +352,57 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     final selected = await showYadNegarPersianDatePicker(
       context: context,
       initialDate: initial,
+      onClear: () {
+        if (mounted) {
+          setState(() {
+            _occurredAt = null;
+            _occurredAtHasTime = false;
+          });
+        }
+      },
     );
-    if (selected == null) return;
-    final current = _occurredAt ?? initial;
-    setState(() => _occurredAt = DateTime(
-      selected.year, selected.month, selected.day, current.hour, current.minute,
-    ));
+    if (selected == null || !mounted) return;
+    final current = _occurredAt;
+    setState(() {
+      _occurredAt = DateTime(
+        selected.year, selected.month, selected.day,
+        current?.hour ?? 0, current?.minute ?? 0,
+      );
+      _occurredAtHasTime = current != null && _occurredAtHasTime;
+    });
   }
 
   Future<void> _pickOccurredAtTime() async {
-    final initial = _occurredAt ?? DateTime.now();
+    if (_occurredAt == null) {
+      final date = await showYadNegarPersianDatePicker(
+        context: context,
+        initialDate: DateTime.now(),
+      );
+      if (date == null || !mounted) return;
+      setState(() {
+        _occurredAt = DateTime(date.year, date.month, date.day);
+        _occurredAtHasTime = false;
+      });
+    }
+    final current = _occurredAt!;
     final selected = await showYadNegarPersianTimePicker(
       context: context,
-      initialTime: TimeOfDay.fromDateTime(initial),
+      initialTime: TimeOfDay.fromDateTime(current),
+      onWithoutTime: () {
+        if (!mounted) return;
+        setState(() {
+          _occurredAt = DateTime(current.year, current.month, current.day);
+          _occurredAtHasTime = false;
+        });
+      },
     );
-    if (selected == null) return;
-    final current = _occurredAt ?? initial;
-    setState(() => _occurredAt = DateTime(
-      current.year, current.month, current.day, selected.hour, selected.minute,
-    ));
+    if (selected == null || !mounted) return;
+    setState(() {
+      _occurredAt = DateTime(
+        current.year, current.month, current.day, selected.hour, selected.minute,
+      );
+      _occurredAtHasTime = true;
+    });
   }
 
   String _formatDailyMinute(int minute) =>
@@ -320,6 +430,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
         subjectType: _subjectType,
         replaceOccurredAt: _subjectType == TrackedSubjectType.contact || _subjectType == TrackedSubjectType.eventMeeting,
         occurredAt: _occurredAt,
+        occurredAtHasTime: _occurredAtHasTime,
         replaceMedication: _subjectType == TrackedSubjectType.medicationReminder,
         reminderKind: TimelineReminderKind.medicationConsumption,
         medicationName: _medicationNameController.text.trim(),
@@ -340,7 +451,9 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
         tagIds: _tagIds,
         replaceNextActionAt: true,
         nextActionAt: _nextActionAt,
+        nextActionAtHasTime: _nextActionAtHasTime,
         replaceReminderAt: true,
+        reminderAtHasTime: _reminderAtHasTime,
         reminderAt: _subjectType == TrackedSubjectType.note ||
                 _subjectType == TrackedSubjectType.idea
             ? null
@@ -535,7 +648,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                 icon: Icons.event_outlined,
                 dateTimeValue: _occurredAt == null
                     ? 'بدون تاریخ و ساعت'
-                    : _formatter.formatFullDateTime(_occurredAt!),
+                    : _occurredAtHasTime ? _formatter.formatFullDateTime(_occurredAt!) : _formatter.formatDate(_occurredAt!),
                 summaryKey: const Key('tracked-subject-edit-occurrence-value'),
                 onPickDateTime: _pickOccurredAtDateTime,
                 dateTimeKey: const Key('tracked-subject-edit-occurrence-date-time'),
@@ -543,11 +656,11 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                 timeKey: const Key('tracked-subject-edit-occurrence-time'),
                 dateLabel: 'تاریخ',
                 dateValue: _occurredAt == null
-                    ? 'تعیین نشده'
+                    ? 'بدون تاریخ'
                     : _formatter.formatDate(_occurredAt!),
                 timeLabel: 'ساعت',
-                timeValue: _occurredAt == null
-                    ? 'تعیین نشده'
+                timeValue: _occurredAt == null || !_occurredAtHasTime
+                    ? 'بدون ساعت'
                     : _formatter.formatTime(_occurredAt!),
                 onPickDate: _pickOccurredAtDate,
                 onPickTime: _pickOccurredAtTime,
@@ -579,8 +692,8 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
               title: 'اقدام بعدی',
               icon: Icons.flag_outlined,
               dateTimeValue: _nextActionAt == null
-                  ? 'زمانی تعیین نشده است'
-                  : _formatter.formatFullDateTime(_nextActionAt!),
+                  ? 'بدون تاریخ و ساعت'
+                  : _nextActionAtHasTime ? _formatter.formatFullDateTime(_nextActionAt!) : _formatter.formatDate(_nextActionAt!),
               summaryKey: const Key('tracked-subject-edit-next-action-value'),
               onPickDateTime: _pickNextActionDateTime,
               dateTimeKey: const Key('tracked-subject-edit-next-action-date-time'),
@@ -588,11 +701,11 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
               timeKey: const Key('tracked-subject-edit-next-action-time'),
               dateLabel: 'تاریخ',
               dateValue: _nextActionAt == null
-                  ? 'تعیین نشده'
+                  ? 'بدون تاریخ'
                   : _formatter.formatDate(_nextActionAt!),
               timeLabel: 'ساعت',
-              timeValue: _nextActionAt == null
-                  ? 'تعیین نشده'
+              timeValue: _nextActionAt == null || !_nextActionAtHasTime
+                  ? 'بدون ساعت'
                   : _formatter.formatTime(_nextActionAt!),
               onPickDate: _pickNextActionDate,
               onPickTime: _pickNextActionTime,
@@ -610,7 +723,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
               valueKey: const Key('tracked-subject-edit-reminder-value'),
               pickKey: const Key('tracked-subject-edit-reminder-pick'),
               clearKey: const Key('tracked-subject-edit-reminder-clear'),
-              value: _reminderAt == null ? null : _formatter.formatFullDateTime(_reminderAt!),
+              value: _reminderAt == null ? null : _reminderAtHasTime ? _formatter.formatFullDateTime(_reminderAt!) : _formatter.formatDate(_reminderAt!),
               emptyLabel: 'یادآوری تعیین نشده است',
               pickLabel: 'تنظیم یادآور',
               changeLabel: 'تغییر زمان',

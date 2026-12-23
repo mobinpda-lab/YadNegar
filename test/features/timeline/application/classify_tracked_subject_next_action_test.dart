@@ -6,17 +6,42 @@ void main() {
   const classify = ClassifyTrackedSubjectNextAction();
   final now = DateTime(2026, 8, 29, 14, 30);
 
-  TimelineItem root({DateTime? nextActionAt}) => TimelineItem(
+  TimelineItem root({
+    DateTime? nextActionAt,
+    bool nextActionAtHasTime = true,
+  }) =>
+      TimelineItem(
         id: 'root-1',
         type: TimelineItemType.activity,
         text: 'کار',
         createdAt: DateTime(2026, 8, 20),
         nextActionAt: nextActionAt,
+        nextActionAtHasTime: nextActionAtHasTime,
       );
 
-  test('same calendar day remains Today even when time already passed', () {
+  test('a passed timed action becomes Overdue on the same calendar day', () {
     expect(
       classify(subject: root(nextActionAt: DateTime(2026, 8, 29, 8)), now: now),
+      TrackedSubjectNextActionBucket.overdue,
+    );
+  });
+
+  test('a future timed action remains Today on the same calendar day', () {
+    expect(
+      classify(subject: root(nextActionAt: DateTime(2026, 8, 29, 18)), now: now),
+      TrackedSubjectNextActionBucket.today,
+    );
+  });
+
+  test('date-only action remains Today until its local calendar day ends', () {
+    expect(
+      classify(
+        subject: root(
+          nextActionAt: DateTime(2026, 8, 29),
+          nextActionAtHasTime: false,
+        ),
+        now: now,
+      ),
       TrackedSubjectNextActionBucket.today,
     );
   });

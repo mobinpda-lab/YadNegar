@@ -38,4 +38,68 @@ class YadNegarWidgetProviderTest {
         assertEquals(utc!!.time, offset!!.time)
         assertEquals(123, utc.time % 1000)
     }
+
+    @Test
+    fun dateOnlyProjectionUsesLocalCalendarDateWithoutSyntheticClock() {
+        val previous = TimeZone.getDefault()
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone("Asia/Tehran"))
+            val parsed = YadNegarWidgetProvider.parseIsoDate("2026-12-21")
+            assertNotNull(parsed)
+            val calendar = Calendar.getInstance(TimeZone.getTimeZone("Asia/Tehran"), Locale.US)
+                .apply { time = parsed!! }
+            assertEquals(2026, calendar.get(Calendar.YEAR))
+            assertEquals(Calendar.DECEMBER, calendar.get(Calendar.MONTH))
+            assertEquals(21, calendar.get(Calendar.DAY_OF_MONTH))
+            assertEquals("دوشنبه ۳۰ آذر ۱۴۰۵", YadNegarWidgetProvider.formatPersianDateTime(parsed!!, false))
+        } finally {
+            TimeZone.setDefault(previous)
+        }
+    }
+    @Test
+    fun dateOnlyRelativeAgeUsesCalendarDaysAcrossSpringForward() {
+        val zone = TimeZone.getTimeZone("Europe/Berlin")
+        val previous = TimeZone.getDefault()
+        try {
+            TimeZone.setDefault(zone)
+            val yesterday = Calendar.getInstance(zone, Locale.US).apply {
+                clear()
+                set(2026, Calendar.MARCH, 28, 12, 0, 0)
+            }.time
+            val now = Calendar.getInstance(zone, Locale.US).apply {
+                clear()
+                set(2026, Calendar.MARCH, 29, 12, 0, 0)
+            }
+            assertEquals(
+                "دیروز",
+                YadNegarWidgetProvider.formatRelativeAgo(yesterday, false, now),
+            )
+        } finally {
+            TimeZone.setDefault(previous)
+        }
+    }
+
+    @Test
+    fun dateOnlyRelativeAgeUsesCalendarDaysAcrossFallBack() {
+        val zone = TimeZone.getTimeZone("Europe/Berlin")
+        val previous = TimeZone.getDefault()
+        try {
+            TimeZone.setDefault(zone)
+            val yesterday = Calendar.getInstance(zone, Locale.US).apply {
+                clear()
+                set(2026, Calendar.OCTOBER, 24, 12, 0, 0)
+            }.time
+            val now = Calendar.getInstance(zone, Locale.US).apply {
+                clear()
+                set(2026, Calendar.OCTOBER, 25, 12, 0, 0)
+            }
+            assertEquals(
+                "دیروز",
+                YadNegarWidgetProvider.formatRelativeAgo(yesterday, false, now),
+            )
+        } finally {
+            TimeZone.setDefault(previous)
+        }
+    }
+
 }

@@ -5,37 +5,41 @@ void main() {
   const formatter = PersianDateTimeFormatter();
 
   test('converts project date to Jalali with Persian digits', () {
-    expect(formatter.formatDate(DateTime(2026, 8, 28)), '۶ شهریور ۱۴۰۵');
+    expect(formatter.formatDate(DateTime(2026, 8, 28)), 'جمعه ۶ شهریور ۱۴۰۵');
   });
 
   test('handles Nowruz and leap Esfand boundaries', () {
-    expect(formatter.formatDate(DateTime(2026, 3, 21)), '۱ فروردین ۱۴۰۵');
-    expect(formatter.formatDate(DateTime(2025, 3, 20)), '۳۰ اسفند ۱۴۰۳');
-    expect(formatter.formatDate(DateTime(2025, 3, 21)), '۱ فروردین ۱۴۰۴');
+    expect(formatter.formatDate(DateTime(2026, 3, 21)), 'شنبه ۱ فروردین ۱۴۰۵');
+    expect(formatter.formatDate(DateTime(2025, 3, 20)), 'پنجشنبه ۳۰ اسفند ۱۴۰۳');
+    expect(formatter.formatDate(DateTime(2025, 3, 21)), 'جمعه ۱ فروردین ۱۴۰۴');
+  });
+
+  test('formats date-only values with Persian weekday and no synthetic time', () {
+    expect(formatter.formatDate(DateTime(2026, 12, 21)), 'دوشنبه ۳۰ آذر ۱۴۰۵');
   });
 
   test('keeps local clock while presenting Persian date-time digits', () {
     expect(
       formatter.formatDateTime(DateTime(2026, 8, 28, 9, 7)),
-      '۶ شهریور ۱۴۰۵ - ۰۹:۰۷',
+      'جمعه ۶ شهریور ۱۴۰۵ _ ۰۹:۰۷',
     );
   });
 
   test('matches the approved product example exactly', () {
     expect(
       formatter.formatFullDateTime(DateTime(2026, 10, 27, 12, 20)),
-      '۵ آبان ۱۴۰۵ - ۱۲:۲۰',
+      'سه‌شنبه ۵ آبان ۱۴۰۵ _ ۱۲:۲۰',
     );
   });
 
   test('formats named Jalali date and time using the canonical product format', () {
     expect(
       formatter.formatFullDateTime(DateTime(2026, 12, 21, 15, 23)),
-      '۳۰ آذر ۱۴۰۵ - ۱۵:۲۳',
+      'دوشنبه ۳۰ آذر ۱۴۰۵ _ ۱۵:۲۳',
     );
     expect(
       formatter.formatFullDateTime(DateTime(2026, 8, 28, 9, 7)),
-      '۶ شهریور ۱۴۰۵ - ۰۹:۰۷',
+      'جمعه ۶ شهریور ۱۴۰۵ _ ۰۹:۰۷',
     );
   });
 
@@ -54,7 +58,7 @@ void main() {
       minute: 25,
     );
     expect(value, DateTime(2026, 8, 31, 10, 25));
-    expect(formatter.formatDateTime(value), '۹ شهریور ۱۴۰۵ - ۱۰:۲۵');
+    expect(formatter.formatDateTime(value), 'دوشنبه ۹ شهریور ۱۴۰۵ _ ۱۰:۲۵');
   });
 
   test('reports Esfand day count across leap boundary', () {

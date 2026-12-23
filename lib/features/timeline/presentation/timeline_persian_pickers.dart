@@ -5,11 +5,13 @@ import 'package:yadnegar/core/presentation/persian_time_picker.dart';
 
 Future<DateTimeRange?> pickPersianTimelineDateRange(
   BuildContext context,
-  DateTimeRange? initialRange,
-) {
+  DateTimeRange? initialRange, {
+  int? firstWeekday,
+}) {
   return showYadNegarPersianDateRangePicker(
     context: context,
     initialRange: initialRange,
+    firstWeekday: firstWeekday,
   );
 }
 
@@ -17,20 +19,31 @@ Future<DateTime?> pickPersianTimelineDateTime(
   BuildContext context,
   DateTime initialDateTime, {
   VoidCallback? onClear,
+  ValueChanged<DateTime>? onDateOnly,
+  int? firstWeekday,
 }) async {
   final date = await showYadNegarPersianDatePicker(
     context: context,
     initialDate: initialDateTime,
     onClear: onClear,
+    firstWeekday: firstWeekday,
   );
   if (date == null || !context.mounted) {
     return null;
   }
 
+  var selectedWithoutTime = false;
   final time = await showYadNegarPersianTimePicker(
     context: context,
     initialTime: TimeOfDay.fromDateTime(initialDateTime),
+    onWithoutTime: onDateOnly == null
+        ? null
+        : () => selectedWithoutTime = true,
   );
+  if (selectedWithoutTime) {
+    onDateOnly?.call(DateTime(date.year, date.month, date.day));
+    return null;
+  }
   if (time == null) {
     return null;
   }
@@ -51,8 +64,16 @@ Future<DateTime?> pickPersianFutureReminderDateTime(
   BuildContext context,
   DateTime initialDateTime, {
   VoidCallback? onClear,
+  ValueChanged<DateTime>? onDateOnly,
+  int? firstWeekday,
 }) async {
   final now = DateTime.now();
   final safeInitial = initialDateTime.isBefore(now) ? now : initialDateTime;
-  return pickPersianTimelineDateTime(context, safeInitial, onClear: onClear);
+  return pickPersianTimelineDateTime(
+    context,
+    safeInitial,
+    onClear: onClear,
+    onDateOnly: onDateOnly,
+    firstWeekday: firstWeekday,
+  );
 }
