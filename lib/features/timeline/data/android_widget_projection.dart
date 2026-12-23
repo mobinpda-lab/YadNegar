@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:yadnegar/features/timeline/domain/project_repository.dart';
 import 'package:yadnegar/features/timeline/domain/taxonomy_repository.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
+import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 
@@ -67,6 +68,17 @@ class AndroidWidgetProjection {
             item,
             followUps: followUps,
           );
+          final lastActionElapsedDisplay = latest == null
+              ? ''
+              : latest.timelineAtHasTime
+                  ? const PersianDurationFormatter().relativeAgo(
+                      now: now,
+                      value: latest.timelineAt,
+                    )
+                  : const PersianDurationFormatter().relativeDate(
+                      now: now,
+                      value: latest.timelineAt,
+                    );
           final homeDateDisplay = homeDate == null
               ? ''
               : homeDateHasTime
@@ -91,6 +103,7 @@ class AndroidWidgetProjection {
                 ? ''
                 : _projectDate(latest.timelineAt, latest.timelineAtHasTime),
             'lastActionAtHasTime': latest?.timelineAtHasTime ?? false,
+            'lastActionElapsedDisplay': lastActionElapsedDisplay,
             'projectId': item.projectId,
             'categoryId': item.categoryId,
             'tagIds': item.tagIds,
