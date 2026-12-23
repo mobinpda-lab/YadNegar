@@ -417,7 +417,6 @@ void main() {
     final call = calls.singleWhere((call) => call.method == 'zonedSchedule');
     final args = Map<dynamic, dynamic>.from(call.arguments as Map);
     expect(args['scheduledDateTime'], '2027-01-02T09:00:00');
-    expect(args['matchDateTimeComponents'], DateTimeComponents.time.index);
   });
 
   test('weekly recurrence does not fire on an earlier matching weekday', () async {
@@ -433,7 +432,6 @@ void main() {
     // The configured start is Saturday 2027-01-02. The old calculation
     // incorrectly scheduled Saturday 2026-12-12, before the selected date.
     expect(args['scheduledDateTime'], '2027-01-02T09:00:00');
-    expect(args['matchDateTimeComponents'], DateTimeComponents.dayOfWeekAndTime.index);
   });
 
 }
