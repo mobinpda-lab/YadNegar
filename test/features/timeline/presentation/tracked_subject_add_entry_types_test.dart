@@ -229,6 +229,8 @@ void main() {
       200,
       scrollable: editorScroll,
     );
+    await tester.ensureVisible(reminderSection);
+    await tester.pumpAndSettle();
     expect(reminderSection, findsOneWidget);
 
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
