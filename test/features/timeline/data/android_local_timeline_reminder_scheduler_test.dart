@@ -148,6 +148,30 @@ void main() {
     expect(pending.single['payload'], 'yadnegar:timeline:date-only-configured');
   });
 
+  test('unconfigured date-only reminders do not block other reminders during reconciliation', () async {
+    pending.add(stored(71, 'date-only-old', 'old date-only alert'));
+    final dateOnly = TimelineItem(
+      id: 'date-only-unconfigured',
+      type: TimelineItemType.activity,
+      text: 'یادآور فقط تاریخ',
+      createdAt: DateTime.utc(2026, 12, 1),
+      reminderAt: DateTime(2027, 1, 2),
+      reminderAtHasTime: false,
+      reminderRecurrence: TimelineReminderRecurrence.weekly,
+    );
+
+    await scheduler().reconcile(<TimelineItem>[
+      dateOnly,
+      item('timed', 'یادآور ساعت‌دار'),
+    ]);
+
+    expect(
+      pending.map((entry) => entry['payload']).toSet(),
+      <String>{'yadnegar:timeline:timed'},
+    );
+    expect(calls.where((call) => call.method == 'zonedSchedule'), hasLength(1));
+  });
+
   test(
     'keeps unscheduled old reminders when a later schedule fails',
     () async {
