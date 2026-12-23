@@ -126,10 +126,19 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   String _relativeDeadlineLabel({
     required DateTime deadline,
     required DateTime now,
+    bool hasTime = true,
     required String futureLabel,
     required String overdueLabel,
     required String nowLabel,
   }) {
+    if (!hasTime) {
+      final today = DateTime(now.year, now.month, now.day);
+      final date = DateTime(deadline.year, deadline.month, deadline.day);
+      final days = date.difference(today).inDays;
+      if (days == 0) return nowLabel;
+      if (days < 0) return '$overdueLabel ${-days} روز گذشته';
+      return '$futureLabel $days روز مانده';
+    }
     final until = deadline.difference(now);
     if (until.inSeconds.abs() < 60) return nowLabel;
     if (until.isNegative) {
@@ -1499,6 +1508,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                         _relativeDeadlineLabel(
                           deadline: nextActionAt,
                           now: now,
+                          hasTime: _subject.nextActionAtHasTime,
                           futureLabel: 'تا اقدام بعدی:',
                           overdueLabel: 'از موعد اقدام بعدی:',
                           nowLabel: 'موعد اقدام بعدی همین حالاست',
