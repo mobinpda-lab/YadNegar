@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
@@ -180,6 +181,20 @@ Future<void> main() async {
     localTimezoneReady: localTimezoneReady,
     dateOnlyReminderTime: () => dateOnlyReminderTimePreference.time,
   );
+
+  dateOnlyReminderTimePreference.addListener(() {
+    unawaited(() async {
+      try {
+        await reminderScheduler.reconcile(await repository.listNewestFirst());
+      } catch (_) {
+        _appScaffoldMessengerKey.currentState?.showSnackBar(
+          const SnackBar(
+            content: Text('به‌روزرسانی یادآورهای بدون ساعت انجام نشد.'),
+          ),
+        );
+      }
+    }());
+  });
 
   final startupReminderSyncSucceeded = await reconcileTimelineReminders(
     scheduler: reminderScheduler,
