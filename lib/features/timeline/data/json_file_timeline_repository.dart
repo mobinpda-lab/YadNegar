@@ -777,6 +777,7 @@ class JsonFileTimelineRepository
     if (version is! int ||
         (version != schemaVersion &&
             version != medicationEventSchemaVersion &&
+            version != medicationNotificationPreferenceSchemaVersion &&
             version != legacyPrioritySchemaVersion &&
             version != medicationScheduleSchemaVersion &&
             version != medicationScheduleAnchorSchemaVersion &&
