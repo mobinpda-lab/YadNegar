@@ -385,6 +385,29 @@ TimelineItem? latestMedicationConsumptionEntry(
   return latest;
 }
 
+bool trackedSubjectHomeDateHasTime(
+  TimelineItem item, {
+  DateTime? now,
+  Iterable<TimelineItem> followUps = const <TimelineItem>[],
+}) {
+  final latestEvent = latestTrackedSubjectHomeActivity(
+    followUps,
+    parentId: item.id,
+  );
+  if (latestEvent != null) return latestEvent.timelineAtHasTime;
+  if (item.nextActionAt != null) return item.nextActionAtHasTime;
+  if (item.rootSubjectType == TrackedSubjectType.medicationReminder) {
+    if (item.medicationNextDueAt != null) return true;
+    if (now != null &&
+        item.actualTakenAt == null &&
+        item.effectiveMedicationScheduleMode == MedicationScheduleMode.dailyTimes) {
+      return item.medicationDueAfter(now) != null;
+    }
+  }
+  if (item.occurredAt != null) return item.occurredAtHasTime;
+  return false;
+}
+
 DateTime? trackedSubjectHomeDate(
   TimelineItem item, {
   DateTime? now,
