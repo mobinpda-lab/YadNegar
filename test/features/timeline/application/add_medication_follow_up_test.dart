@@ -271,4 +271,33 @@ void main() {
     expect(created.medicationInterval, const Duration(hours: 8));
   });
 
+
+  test('creates a follow-up with a calendar date and no selected clock time', () async {
+    final repository = _MemoryTimelineRepository();
+    final now = DateTime(2026, 12, 20, 10);
+    final dateOnly = DateTime(2026, 12, 21);
+    final subject = TimelineItem(
+      id: 'subject-date-only',
+      type: TimelineItemType.activity,
+      text: 'پیگیری قرارداد',
+      createdAt: now,
+    );
+
+    final created = await AddTimelineFollowUp(
+      repository: repository,
+      clock: () => now,
+      idGenerator: () => 'follow-up-date-only',
+    ).add(
+      subject: subject,
+      occurredAt: dateOnly,
+      occurredAtHasTime: false,
+      reminderAt: dateOnly,
+      reminderAtHasTime: false,
+    );
+
+    expect(created.occurredAt, dateOnly);
+    expect(created.occurredAtHasTime, isFalse);
+    expect(created.reminderAt, dateOnly);
+    expect(created.reminderAtHasTime, isFalse);
+  });
 }
