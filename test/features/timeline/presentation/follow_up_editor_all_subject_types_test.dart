@@ -20,6 +20,11 @@ void main() {
 
   for (final subjectType in subjectTypes) {
     testWidgets('${subjectType.name} follow-ups expose and persist shared fields', (tester) async {
+      tester.view.physicalSize = const Size(320, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       final now = DateTime(2026, 12, 23, 12);
       final subject = TimelineItem(
         id: 'root-${subjectType.name}',
