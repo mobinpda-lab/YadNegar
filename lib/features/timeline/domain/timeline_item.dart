@@ -312,6 +312,13 @@ class TimelineItem {
     }
     return occurredAt ?? createdAt;
   }
+
+  /// Whether [timelineAt] represents a real timestamp or only a calendar date.
+  bool get timelineAtHasTime {
+    if (actualTakenAt != null || scheduledAt != null) return true;
+    if (occurredAt != null) return occurredAtHasTime;
+    return true; // createdAt is always a real timestamp.
+  }
 }
 
 /// Canonical Home date: the earliest applicable planned medication dose,
