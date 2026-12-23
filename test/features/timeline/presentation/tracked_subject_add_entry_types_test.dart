@@ -9,6 +9,7 @@ import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
+import 'package:yadnegar/features/timeline/presentation/follow_up_editor_screen.dart';
 
 class _MemoryTimelineRepository implements TimelineRepository {
   _MemoryTimelineRepository(TimelineItem subject) {
@@ -219,10 +220,14 @@ void main() {
     expect(find.byKey(const Key('follow-up-date-time-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-status-field')), findsOneWidget);
     final reminderSection = find.byKey(const Key('follow-up-reminder'));
+    final editorScroll = find.descendant(
+      of: find.byType(FollowUpEditorScreen),
+      matching: find.byType(Scrollable),
+    ).first;
     await tester.scrollUntilVisible(
       reminderSection,
       200,
-      scrollable: find.byType(Scrollable).last,
+      scrollable: editorScroll,
     );
     expect(reminderSection, findsOneWidget);
 
