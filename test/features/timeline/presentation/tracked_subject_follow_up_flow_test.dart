@@ -167,7 +167,8 @@ void main() {
       ),
       findsNothing,
     );
-    expect(find.text('۶ شهریور ۱۴۰۵ - ۱۱:۳۰'), findsWidgets);
+    expect(find.text('۶ شهریور ۱۴۰۵'), findsWidgets);
+    expect(find.text('۱۱:۳۰'), findsWidgets);
 
     final confirmButton = find.byKey(const Key('follow-up-editor-confirm'));
     FocusManager.instance.primaryFocus?.unfocus();

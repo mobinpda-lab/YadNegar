@@ -59,10 +59,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('jalali-date-clear')));
     await tester.pumpAndSettle();
-    expect(
+    final emptyNextActionSemantics = tester.widget<Semantics>(
       find.byKey(const Key('tracked-subject-edit-next-action-value')),
-      findsOneWidget,
     );
+    expect(emptyNextActionSemantics.properties.label, 'بدون تاریخ و ساعت');
     expect(find.text('بدون تاریخ'), findsOneWidget);
     expect(find.text('بدون ساعت'), findsOneWidget);
 

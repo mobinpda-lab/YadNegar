@@ -2068,10 +2068,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final plannedValue = tester.widget<Text>(
+    final plannedValue = tester.widget<Semantics>(
       find.byKey(const Key('follow-up-scheduled-at-value')),
     );
-    expect(plannedValue.data, 'زمان نوبت تعیین نشده است');
+    expect(plannedValue.properties.label, 'زمان نوبت تعیین نشده است');
 
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
     await tester.pumpAndSettle();

@@ -539,11 +539,11 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                 timeKey: const Key('tracked-subject-edit-occurrence-time'),
                 dateLabel: 'تاریخ',
                 dateValue: _occurredAt == null
-                    ? 'تعیین نشده'
+                    ? 'بدون تاریخ'
                     : _formatter.formatDate(_occurredAt!),
                 timeLabel: 'ساعت',
                 timeValue: _occurredAt == null
-                    ? 'تعیین نشده'
+                    ? 'بدون ساعت'
                     : _formatter.formatTime(_occurredAt!),
                 onPickDate: _pickOccurredAtDate,
                 onPickTime: _pickOccurredAtTime,
@@ -575,7 +575,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
               title: 'اقدام بعدی',
               icon: Icons.flag_outlined,
               dateTimeValue: _nextActionAt == null
-                  ? 'زمانی تعیین نشده است'
+                  ? 'بدون تاریخ و ساعت'
                   : _formatter.formatFullDateTime(_nextActionAt!),
               summaryKey: const Key('tracked-subject-edit-next-action-value'),
               onPickDateTime: _pickNextActionDateTime,
@@ -584,11 +584,11 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
               timeKey: const Key('tracked-subject-edit-next-action-time'),
               dateLabel: 'تاریخ',
               dateValue: _nextActionAt == null
-                  ? 'تعیین نشده'
+                  ? 'بدون تاریخ'
                   : _formatter.formatDate(_nextActionAt!),
               timeLabel: 'ساعت',
               timeValue: _nextActionAt == null
-                  ? 'تعیین نشده'
+                  ? 'بدون ساعت'
                   : _formatter.formatTime(_nextActionAt!),
               onPickDate: _pickNextActionDate,
               onPickTime: _pickNextActionTime,
