@@ -52,16 +52,20 @@ const MethodChannel _widgetChannel = MethodChannel('com.mobinpda.lab.yadnegar/wi
 final GlobalKey<ScaffoldMessengerState> _appScaffoldMessengerKey =
     GlobalKey<ScaffoldMessengerState>();
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  tzdata.initializeTimeZones();
-
-  var localTimezoneReady = false;
+Future<bool> _refreshLocalTimezone() async {
   try {
     final timezoneInfo = await FlutterTimezone.getLocalTimezone();
     tz.setLocalLocation(tz.getLocation(timezoneInfo.identifier));
-    localTimezoneReady = true;
-  } catch (_) {}
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  tzdata.initializeTimeZones();
+  final localTimezoneReady = await _refreshLocalTimezone();
 
   final notifications = FlutterLocalNotificationsPlugin();
   await notifications.initialize(
@@ -177,6 +181,7 @@ Future<void> main() async {
     clock: DateTime.now,
     localTimezoneReady: localTimezoneReady,
     temporalPreferences: temporalPreferences,
+    refreshLocalTimezone: _refreshLocalTimezone,
   );
 
   final startupReminderSyncSucceeded = await reconcileTimelineReminders(
