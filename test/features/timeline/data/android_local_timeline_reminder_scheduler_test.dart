@@ -275,10 +275,13 @@ void main() {
     var attempts = 0;
     final result = await scheduler(
       ensureLocalTimezone: () async {
-        attempts++;
-        if (attempts == 1) return false;
-        tz.setLocalLocation(tz.getLocation('Europe/Berlin'));
-        return true;
+        for (var attempt = 0; attempt < 3; attempt++) {
+          attempts++;
+          if (attempt == 0) continue;
+          tz.setLocalLocation(tz.getLocation('Europe/Berlin'));
+          return true;
+        }
+        return false;
       },
     ).schedule(
       item(
