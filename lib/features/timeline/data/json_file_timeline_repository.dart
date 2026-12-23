@@ -77,7 +77,8 @@ class JsonFileTimelineRepository
   /// its projection reads cannot deadlock behind the current storage lock.
   void Function()? onStorageChanged;
 
-  static const int schemaVersion = 18;
+  static const int schemaVersion = 19;
+  static const int dateOnlySchemaVersion = 19;
   // Schema v16 stored retired Eisenhower metadata; keep the snapshot readable.
   static const int legacyPrioritySchemaVersion = 16;
   static const int medicationEventSchemaVersion = 17;
@@ -1137,9 +1138,12 @@ class JsonFileTimelineRepository
     categoryId: item.categoryId,
     tagIds: item.tagIds,
     nextActionAt: item.nextActionAt,
+    nextActionAtHasTime: item.nextActionAtHasTime,
     parentId: item.parentId,
     occurredAt: item.occurredAt,
+    occurredAtHasTime: item.occurredAtHasTime,
     reminderAt: item.reminderAt,
+    reminderAtHasTime: item.reminderAtHasTime,
     reminderRecurrence: item.reminderRecurrence,
     reminderKind: item.reminderKind,
     followUpStatus: item.followUpStatus,
@@ -1178,9 +1182,21 @@ class JsonFileTimelineRepository
     final categoryId = sourceSchemaVersion >= taxonomySchemaVersion ? _optionalString(value, 'categoryId') : null;
     final tagIds = sourceSchemaVersion >= taxonomySchemaVersion ? _optionalStringList(value, 'tagIds') : const <String>[];
     final nextActionAt = sourceSchemaVersion >= nextActionSchemaVersion ? _optionalDateTime(value, 'nextActionAt') : null;
+    final nextActionAtHasTime = _hasTimeComponent(
+      value['nextActionAt'],
+      sourceSchemaVersion: sourceSchemaVersion,
+    );
     final parentId = sourceSchemaVersion >= followUpSchemaVersion ? _optionalString(value, 'parentId') : null;
     final occurredAt = _optionalDateTime(value, 'occurredAt');
+    final occurredAtHasTime = _hasTimeComponent(
+      value['occurredAt'],
+      sourceSchemaVersion: sourceSchemaVersion,
+    );
     final reminderAt = sourceSchemaVersion >= reminderSchemaVersion ? _optionalDateTime(value, 'reminderAt') : null;
+    final reminderAtHasTime = _hasTimeComponent(
+      value['reminderAt'],
+      sourceSchemaVersion: sourceSchemaVersion,
+    );
     final reminderRecurrence = sourceSchemaVersion >= recurrenceSchemaVersion
         ? _requiredReminderRecurrence(value, 'reminderRecurrence')
         : TimelineReminderRecurrence.none;
@@ -1293,10 +1309,13 @@ class JsonFileTimelineRepository
       categoryId: categoryId,
       tagIds: tagIds,
       nextActionAt: nextActionAt,
+      nextActionAtHasTime: nextActionAtHasTime,
       createdAt: createdAt,
       parentId: parentId,
       occurredAt: occurredAt,
+      occurredAtHasTime: occurredAtHasTime,
       reminderAt: reminderAt,
+      reminderAtHasTime: reminderAtHasTime,
       reminderRecurrence: reminderRecurrence,
       reminderKind: reminderKind,
       medicationName: medicationName,
@@ -1326,11 +1345,13 @@ class JsonFileTimelineRepository
         'projectId': item.isTrackedSubject ? item.projectId : null,
         'categoryId': item.isTrackedSubject ? item.categoryId : null,
         'tagIds': item.isTrackedSubject ? item.tagIds : const <String>[],
-        'nextActionAt': item.isTrackedSubject ? item.nextActionAt?.toIso8601String() : null,
+        'nextActionAt': item.isTrackedSubject
+            ? _dateTimeToJson(item.nextActionAt, item.nextActionAtHasTime)
+            : null,
         'createdAt': item.createdAt.toIso8601String(),
         'parentId': item.parentId,
-        'occurredAt': item.occurredAt?.toIso8601String(),
-        'reminderAt': item.reminderAt?.toIso8601String(),
+        'occurredAt': _dateTimeToJson(item.occurredAt, item.occurredAtHasTime),
+        'reminderAt': _dateTimeToJson(item.reminderAt, item.reminderAtHasTime),
         'reminderRecurrence': item.reminderRecurrence.name,
         'reminderKind': item.reminderKind.name,
         'medicationName': item.medicationName,
@@ -1523,10 +1544,34 @@ class JsonFileTimelineRepository
   DateTime? _optionalDateTime(Map<String, dynamic> json, String key) {
     final raw = json[key];
     if (raw == null) return null;
-    if (raw is! String) throw FormatException('$key must be an ISO-8601 string.');
+    if (raw is! String) throw FormatException('$key must be an ISO-8601 string or date-only value.');
     final value = DateTime.tryParse(raw);
     if (value == null) throw FormatException('Invalid $key value: $raw.');
     return value;
+  }
+
+  bool _hasTimeComponent(
+    dynamic raw, {
+    required int sourceSchemaVersion,
+  }) {
+    if (raw == null) return false;
+    if (raw is! String) {
+      throw const FormatException('Date/time values must be strings.');
+    }
+    // Before schema v19 every persisted value was a timestamp, including
+    // midnight values. Never infer date-only from a legacy 00:00 clock.
+    if (sourceSchemaVersion < dateOnlySchemaVersion) return true;
+    return raw.contains('T');
+  }
+
+  String? _dateTimeToJson(DateTime? value, bool hasTime) {
+    if (value == null) return null;
+    if (hasTime) return value.toIso8601String();
+    // A date-only value is serialized as YYYY-MM-DD, not a midnight timestamp.
+    final year = value.year.toString().padLeft(4, '0');
+    final month = value.month.toString().padLeft(2, '0');
+    final day = value.day.toString().padLeft(2, '0');
+    return '$year-$month-$day';
   }
 
   TimelineReminderRecurrence _requiredReminderRecurrence(Map<String, dynamic> json, String key) {
