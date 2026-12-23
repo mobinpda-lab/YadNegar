@@ -40,7 +40,7 @@ class YadNegarWidgetProviderTest {
     }
 
     @Test
-    fun dateOnlyProjectionUsesLocalCalendarDateWithoutSyntheticClock() {
+    fun dateOnlyProjectionParsesAsLocalCalendarDateWithoutSyntheticClock() {
         val previous = TimeZone.getDefault()
         try {
             TimeZone.setDefault(TimeZone.getTimeZone("Asia/Tehran"))
