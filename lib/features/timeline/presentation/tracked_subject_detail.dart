@@ -797,14 +797,10 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
               FilledButton(
                 key: const Key('medication-consumption-edit-save'),
                 onPressed: () {
-                  final normalizedAmount = amountController.text
-                      .replaceAll('۰', '0').replaceAll('۱', '1').replaceAll('۲', '2')
-                      .replaceAll('۳', '3').replaceAll('۴', '4').replaceAll('۵', '5')
-                      .replaceAll('۶', '6').replaceAll('۷', '7').replaceAll('۸', '8')
-                      .replaceAll('۹', '9').replaceAll('٫', '.').trim();
-                  final amount = normalizedAmount.isEmpty ? null : double.tryParse(normalizedAmount);
+                  final amount = parseMedicationAmount(amountController.text);
                   final unit = unitController.text.trim();
-                  if (normalizedAmount.isNotEmpty && (amount == null || !amount.isFinite || amount <= 0)) {
+                  if (amountController.text.trim().isNotEmpty &&
+                      (amount == null || !amount.isFinite || amount <= 0)) {
                     setDialogState(() => validationError = 'مقدار باید عددی بزرگ‌تر از صفر باشد.');
                     return;
                   }
@@ -826,12 +822,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       // controllers only after the dialog route has fully left the overlay.
       await dialogRoute.completed;
       if (confirmed != true || !mounted) return;
-      final normalizedAmount = amountController.text
-          .replaceAll('۰', '0').replaceAll('۱', '1').replaceAll('۲', '2')
-          .replaceAll('۳', '3').replaceAll('۴', '4').replaceAll('۵', '5')
-          .replaceAll('۶', '6').replaceAll('۷', '7').replaceAll('۸', '8')
-          .replaceAll('۹', '9').replaceAll('٫', '.').trim();
-      final amount = normalizedAmount.isEmpty ? null : double.parse(normalizedAmount);
+      final amount = parseMedicationAmount(amountController.text);
       final unit = unitController.text.trim();
       await recorder.updateConsumptionRecord(
         event: event,

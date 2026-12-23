@@ -1906,7 +1906,8 @@ void main() {
           const Key('medication-consumption-edit-amount'),
         );
         await tester.ensureVisible(amountField);
-        await tester.enterText(amountField, '2.5');
+        // Arabic-Indic digits and decimal separator must use the same domain parser.
+        await tester.enterText(amountField, '٢٫٥');
         final unitField = find.byKey(
           const Key('medication-consumption-edit-unit'),
         );
