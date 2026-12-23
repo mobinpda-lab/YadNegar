@@ -61,4 +61,40 @@ void main() {
       expect(selected!.microsecond, 0);
     },
   );
+
+  testWidgets('without-time action returns date-only separately from cancel',
+      (tester) async {
+    DateTime? selected;
+    DateTime? dateOnly;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-date-only-picker'),
+              onPressed: () async {
+                selected = await pickPersianTimelineDateTime(
+                  context,
+                  DateTime(2026, 8, 27, 14, 30),
+                  onDateOnly: (date) => dateOnly = date,
+                );
+              },
+              child: const Text('انتخاب تاریخ'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-date-only-picker')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('jalali-date-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('universal-time-without-time')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('universal-time-without-time')));
+    await tester.pumpAndSettle();
+
+    expect(selected, isNull);
+    expect(dateOnly, DateTime(2026, 8, 27));
+  });
 }
