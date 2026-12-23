@@ -1,4 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:yadnegar/core/presentation/timeline_temporal_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
@@ -8,9 +10,11 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
     required FlutterLocalNotificationsPlugin notifications,
     required DateTime Function() clock,
     required bool localTimezoneReady,
+    TimelineTemporalPreferences? temporalPreferences,
   })  : _notifications = notifications,
         _clock = clock,
-        _localTimezoneReady = localTimezoneReady;
+        _localTimezoneReady = localTimezoneReady,
+        _temporalPreferences = temporalPreferences;
 
   static const String _payloadPrefix = 'yadnegar:timeline:';
   static const String _channelId = 'timeline_reminders';
@@ -20,6 +24,7 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
   final FlutterLocalNotificationsPlugin _notifications;
   final DateTime Function() _clock;
   final bool _localTimezoneReady;
+  final TimelineTemporalPreferences? _temporalPreferences;
 
   @override
   Future<TimelineReminderScheduleResult> schedule(TimelineItem item) async {
@@ -128,6 +133,12 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
       if (item.reminderAt == null) {
         continue;
       }
+      if (!item.reminderAtHasTime &&
+          _temporalPreferences?.dateOnlyReminderExecutionTime == null) {
+        // No guessed midnight/default: leave it out of the desired set so a
+        // previous time-based notification is removed by reconciliation.
+        continue;
+      }
       if (item.reminderRecurrence != TimelineReminderRecurrence.none &&
           !_localTimezoneReady) {
         throw StateError('Local timezone is required for recurring reminders.');
@@ -184,8 +195,24 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
     return granted ?? true;
   }
 
-  tz.TZDateTime? _nextScheduledAt(TimelineItem item) {
+  DateTime? _effectiveReminderAt(TimelineItem item) {
     final reminderAt = item.reminderAt;
+    if (reminderAt == null) return null;
+    if (item.reminderAtHasTime) return reminderAt;
+    final executionTime =
+        _temporalPreferences?.dateOnlyReminderExecutionTime;
+    if (executionTime == null) return null;
+    return DateTime(
+      reminderAt.year,
+      reminderAt.month,
+      reminderAt.day,
+      executionTime.hour,
+      executionTime.minute,
+    );
+  }
+
+  tz.TZDateTime? _nextScheduledAt(TimelineItem item) {
+    final reminderAt = _effectiveReminderAt(item);
     if (reminderAt == null) {
       return null;
     }
