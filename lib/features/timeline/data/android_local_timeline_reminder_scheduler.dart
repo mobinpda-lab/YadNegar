@@ -53,7 +53,7 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
     if (_requiresLocalTimezone(item) && !await _ensureLocalTimezone()) {
       // Keep any previously scheduled reminder until the replacement can be
       // calculated safely.
-      throw StateError('Local timezone is required for recurring reminders.');
+      throw StateError('Local timezone is required for local reminders.');
     }
 
     final scheduledAt = _nextScheduledAt(item);
@@ -125,6 +125,7 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
         .toSet();
     final desired = <({TimelineItem item, tz.TZDateTime scheduledAt})>[];
     final desiredPayloads = <String>{};
+    var timezoneRefreshedForReconciliation = false;
     for (final item in allItems) {
       if (item.isTrackedSubject &&
           (item.rootSubjectType == TrackedSubjectType.note ||
@@ -152,8 +153,11 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
         // Do not let an unconfigured date-only item block unrelated reminders.
         continue;
       }
-      if (_requiresLocalTimezone(item) && !await _ensureLocalTimezone()) {
-        throw StateError('Local timezone is required for recurring reminders.');
+      if (_requiresLocalTimezone(item) && !timezoneRefreshedForReconciliation) {
+        if (!await _ensureLocalTimezone()) {
+          throw StateError('Local timezone is required for local reminders.');
+        }
+        timezoneRefreshedForReconciliation = true;
       }
       final scheduledAt = _nextScheduledAt(item);
       if (scheduledAt != null) {
