@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
@@ -533,7 +534,7 @@ class _YadNegarAppState extends State<YadNegarApp>
   void _handleTemporalPreferencesChanged() {
     if (mounted) {
       setState(() {});
-      _reconcileRemindersOnResume();
+      unawaited(_reconcileRemindersOnResume());
     }
   }
 
