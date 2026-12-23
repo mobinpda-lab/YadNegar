@@ -158,7 +158,7 @@ void main() {
         repository: repository,
         createdAt: createdAt,
         id: 'event-1',
-        occurredAtPicker: (context, initialDateTime) async => occurredAt,
+        occurredAtPicker: (context, initialDateTime, {VoidCallback? onClear, ValueChanged<DateTime>? onDateOnly}) async => occurredAt,
       ),
     );
     await tester.pumpAndSettle();
@@ -245,7 +245,7 @@ void main() {
         repository: repository,
         createdAt: createdAt,
         id: 'idea-after-event',
-        occurredAtPicker: (context, initialDateTime) async => occurredAt,
+        occurredAtPicker: (context, initialDateTime, {VoidCallback? onClear, ValueChanged<DateTime>? onDateOnly}) async => occurredAt,
       ),
     );
     await tester.pumpAndSettle();
