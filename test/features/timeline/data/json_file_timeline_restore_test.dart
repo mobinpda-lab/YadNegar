@@ -81,6 +81,37 @@ void main() {
     expect(await backupFile.exists(), isFalse);
   });
 
+  test('schema v19 backup restores date-only precision after primary loss', () async {
+    final dateOnly = DateTime(2026, 12, 21);
+    await repository.upsert(
+      TimelineItem(
+        id: 'date-only-backup',
+        type: TimelineItemType.activity,
+        subjectType: TrackedSubjectType.followUp,
+        text: 'تاریخ بدون ساعت',
+        createdAt: DateTime.utc(2026, 12, 20, 10),
+        occurredAt: dateOnly,
+        occurredAtHasTime: false,
+        reminderAt: dateOnly,
+        reminderAtHasTime: false,
+      ),
+    );
+    final snapshot = await storageFile.readAsBytes();
+    await backupFile.writeAsBytes(snapshot, flush: true);
+    await storageFile.delete();
+
+    final restored = JsonFileTimelineRepository(storageFile);
+    final item = await restored.findById('date-only-backup');
+
+    expect(item, isNotNull);
+    expect(item!.occurredAt, dateOnly);
+    expect(item.occurredAtHasTime, isFalse);
+    expect(item.reminderAt, dateOnly);
+    expect(item.reminderAtHasTime, isFalse);
+    expect(await storageFile.exists(), isTrue);
+    expect(await backupFile.exists(), isFalse);
+  });
+
   test('malformed snapshot is rejected without changing primary bytes', () async {
     final before = await storageFile.readAsBytes();
 
