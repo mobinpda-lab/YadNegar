@@ -56,4 +56,50 @@ class YadNegarWidgetProviderTest {
             TimeZone.setDefault(previous)
         }
     }
+    @Test
+    fun dateOnlyRelativeAgeUsesCalendarDaysAcrossSpringForward() {
+        val zone = TimeZone.getTimeZone("Europe/Berlin")
+        val previous = TimeZone.getDefault()
+        try {
+            TimeZone.setDefault(zone)
+            val yesterday = Calendar.getInstance(zone, Locale.US).apply {
+                clear()
+                set(2026, Calendar.MARCH, 28, 12, 0, 0)
+            }.time
+            val now = Calendar.getInstance(zone, Locale.US).apply {
+                clear()
+                set(2026, Calendar.MARCH, 29, 12, 0, 0)
+            }
+            assertEquals(
+                "دیروز",
+                YadNegarWidgetProvider.formatRelativeAgo(yesterday, false, now),
+            )
+        } finally {
+            TimeZone.setDefault(previous)
+        }
+    }
+
+    @Test
+    fun dateOnlyRelativeAgeUsesCalendarDaysAcrossFallBack() {
+        val zone = TimeZone.getTimeZone("Europe/Berlin")
+        val previous = TimeZone.getDefault()
+        try {
+            TimeZone.setDefault(zone)
+            val yesterday = Calendar.getInstance(zone, Locale.US).apply {
+                clear()
+                set(2026, Calendar.OCTOBER, 24, 12, 0, 0)
+            }.time
+            val now = Calendar.getInstance(zone, Locale.US).apply {
+                clear()
+                set(2026, Calendar.OCTOBER, 25, 12, 0, 0)
+            }
+            assertEquals(
+                "دیروز",
+                YadNegarWidgetProvider.formatRelativeAgo(yesterday, false, now),
+            )
+        } finally {
+            TimeZone.setDefault(previous)
+        }
+    }
+
 }
