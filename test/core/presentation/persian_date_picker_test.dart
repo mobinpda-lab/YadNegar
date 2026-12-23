@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/core/presentation/persian_date_picker.dart';
+import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 
 
@@ -17,6 +18,43 @@ String _formatNamedJalaliDate(DateTime value) {
 }
 
 void main() {
+  testWidgets('date picker inherits the app calendar week-start scope', (tester) async {
+    await tester.pumpWidget(
+      CalendarWeekStartScope(
+        firstWeekday: DateTime.monday,
+        child: MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                key: const Key('open-scoped-calendar'),
+                onPressed: () => showYadNegarPersianDatePicker(
+                  context: context,
+                  initialDate: DateTime(2026, 8, 27),
+                ),
+                child: const Text('باز کردن'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-scoped-calendar')));
+    await tester.pumpAndSettle();
+
+    const expected = <String>['د', 'س', 'چ', 'پ', 'ج', 'ش', 'ی'];
+    for (var index = 0; index < expected.length; index++) {
+      expect(
+        tester.widget<Text>(
+          find.byKey(Key('jalali-weekday-header-$index')),
+        ).data,
+        expected[index],
+      );
+    }
+    await tester.tap(find.byKey(const Key('jalali-date-cancel')));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('calendar header follows the configured first weekday', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
