@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/core/presentation/persian_time_picker.dart';
 import 'package:yadnegar/features/timeline/application/manage_projects.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/presentation/project_management_sheet.dart';
@@ -12,12 +13,14 @@ class TimelineToolsHub extends StatelessWidget {
     required this.manageProjects,
     required this.legacyTimeline,
     required this.themePreference,
+    required this.dateOnlyReminderTimePreference,
   });
 
   final ManageTaxonomy manageTaxonomy;
   final ManageProjects manageProjects;
   final Widget legacyTimeline;
   final ThemeModePreference themePreference;
+  final DateOnlyReminderTimePreference dateOnlyReminderTimePreference;
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +67,59 @@ class TimelineToolsHub extends StatelessWidget {
                 },
               ),
             ),
+          ),
+          const Divider(height: 1),
+          const ListTile(
+            contentPadding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            leading: Icon(Icons.notifications_active_outlined),
+            title: Text('زمان یادآورهای بدون ساعت'),
+            subtitle: Text(
+              'برای یادآوری‌هایی که فقط تاریخ دارند، ساعت اجرای اعلان را جداگانه تعیین کنید.',
+            ),
+          ),
+          AnimatedBuilder(
+            animation: dateOnlyReminderTimePreference,
+            builder: (context, _) {
+              final time = dateOnlyReminderTimePreference.time;
+              final label = time == null
+                  ? 'تنظیم نشده'
+                  : '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        time == null
+                            ? 'تا زمان تعیین ساعت، یادآورهای بدون ساعت زمان‌بندی نمی‌شوند.'
+                            : 'اعلان تاریخ‌محور در ساعت $label اجرا می‌شود.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                    TextButton(
+                      key: const Key('date-only-reminder-time-setting'),
+                      onPressed: () async {
+                        final selected = await showYadNegarPersianTimePicker(
+                          context: context,
+                          initialTime: time ?? const TimeOfDay(hour: 9, minute: 0),
+                          helpText: 'ساعت اجرای یادآورهای بدون ساعت',
+                        );
+                        if (selected != null) {
+                          await dateOnlyReminderTimePreference.setTime(selected);
+                        }
+                      },
+                      child: Text(time == null ? 'تعیین ساعت' : 'تغییر ساعت'),
+                    ),
+                    if (time != null)
+                      IconButton(
+                        tooltip: 'پاک‌کردن ساعت',
+                        onPressed: dateOnlyReminderTimePreference.clear,
+                        icon: const Icon(Icons.close),
+                      ),
+                  ],
+                ),
+              );
+            },
           ),
           const Divider(height: 1),
 
