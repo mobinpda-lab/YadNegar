@@ -90,7 +90,9 @@ void main() {
     expect(find.text('انتخاب ساعت ۲۴ ساعته'), findsOneWidget);
     expect(find.text('تأیید'), findsOneWidget);
 
-    await tester.tap(find.text('لغو').last);
+    final cancelTime = find.text('لغو').last;
+    await tester.ensureVisible(cancelTime);
+    await tester.tap(cancelTime);
     await tester.pumpAndSettle();
     await tester.tap(find.text('انصراف').last);
     await tester.pumpAndSettle();
