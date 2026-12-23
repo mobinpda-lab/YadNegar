@@ -640,9 +640,10 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                   },
                 ),
               ),
-            if (_reminderKind != TimelineReminderKind.medicationConsumption &&
-                !_isMedicationScheduleSetup &&
-                !widget.medicationConsumptionConfirmation) ...[
+            if (_reminderKind == TimelineReminderKind.medicationConsumption ||
+                (_reminderKind != TimelineReminderKind.medicationConsumption &&
+                    !_isMedicationScheduleSetup &&
+                    !widget.medicationConsumptionConfirmation)) ...[
             const SizedBox(height: 12),
             TimelineReminderFieldGroup(
               sectionKey: const Key('follow-up-reminder'),
