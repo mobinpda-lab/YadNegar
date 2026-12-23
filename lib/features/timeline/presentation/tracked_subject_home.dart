@@ -487,6 +487,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     final rootMirrorSynced =
         await _mirrorMedicationReminderToRoot(updated);
     var reminderSynced = true;
+    String? reminderSyncWarning;
     try {
       final scheduler = widget.reminderScheduler;
       if (medicationEntry.parentId != null) {
@@ -499,6 +500,13 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       } else {
         final result = await scheduler.schedule(updated);
         reminderSynced = result == TimelineReminderScheduleResult.scheduled;
+        if (result == TimelineReminderScheduleResult.requiresExecutionTime) {
+          reminderSyncWarning = 'زمان اجرای یادآورهای بدون ساعت را در تنظیمات تعیین کنید.';
+        } else if (result == TimelineReminderScheduleResult.permissionDenied) {
+          reminderSyncWarning = 'اجازه نمایش اعلان داده نشده است.';
+        } else if (result == TimelineReminderScheduleResult.skippedPast) {
+          reminderSyncWarning = 'زمان یادآور گذشته است.';
+        }
       }
     } catch (_) {
       reminderSynced = false;
@@ -511,7 +519,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       SnackBar(
         content: Text(reminderSynced
             ? 'مصرف دارو ثبت شد.'
-            : 'مصرف ثبت شد؛ اما همگام‌سازی یادآور انجام نشد.'),
+            : 'مصرف ثبت شد؛ ${reminderSyncWarning ?? 'همگام‌سازی یادآور انجام نشد.'}'),
       ),
     );
   }
