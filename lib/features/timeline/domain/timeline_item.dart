@@ -122,12 +122,12 @@ class TimelineItem {
     this.categoryId,
     this.tagIds = const <String>[],
     this.nextActionAt,
-    this.nextActionAtHasTime = true,
+    bool nextActionAtHasTime = true,
     this.parentId,
     this.occurredAt,
-    this.occurredAtHasTime = true,
+    bool occurredAtHasTime = true,
     this.reminderAt,
-    this.reminderAtHasTime = true,
+    bool reminderAtHasTime = true,
     TimelineReminderRecurrence reminderRecurrence = TimelineReminderRecurrence.none,
     this.reminderKind = TimelineReminderKind.standard,
     this.followUpStatus = TimelineFollowUpStatus.open,
@@ -143,7 +143,10 @@ class TimelineItem {
     this.scheduledAt,
     this.actualTakenAt,
     this.medicationConsumptionHistory = const <MedicationConsumptionRecord>[],
-  }) : reminderRecurrence = reminderAt == null
+  })  : nextActionAtHasTime = nextActionAt != null && nextActionAtHasTime,
+        occurredAtHasTime = occurredAt != null && occurredAtHasTime,
+        reminderAtHasTime = reminderAt != null && reminderAtHasTime,
+        reminderRecurrence = reminderAt == null
             ? TimelineReminderRecurrence.none
             : reminderRecurrence;
 
