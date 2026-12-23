@@ -207,6 +207,8 @@ void main() {
 
     final entry = find.byKey(const Key('tools-hub-project-management'));
     expect(entry, findsOneWidget);
+    await tester.ensureVisible(entry);
+    await tester.pump();
     await tester.tap(entry);
     // Advance the finite modal-route transition directly. Waiting for global
     // scheduler quiescence is unnecessary for this navigation assertion.
