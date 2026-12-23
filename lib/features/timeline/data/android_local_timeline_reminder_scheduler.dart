@@ -29,9 +29,10 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
   final TimeOfDay? Function() _dateOnlyReminderTime;
 
   Future<bool> _ensureLocalTimezone() async {
-    if (_localTimezoneReady) return true;
     final ensure = _ensureLocalTimezoneCallback;
-    if (ensure == null) return false;
+    if (ensure == null) return _localTimezoneReady;
+    // Refresh on every local-time schedule/reconciliation so a device timezone
+    // change is applied without requiring an app restart.
     _localTimezoneReady = await ensure();
     return _localTimezoneReady;
   }
