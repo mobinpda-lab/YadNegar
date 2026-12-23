@@ -65,7 +65,7 @@ Future<DateTime?> pickPersianFutureReminderDateTime(
   DateTime initialDateTime, {
   VoidCallback? onClear,
   ValueChanged<DateTime>? onDateOnly,
-  int firstWeekday = DateTime.saturday,
+  int? firstWeekday,
 }) async {
   final now = DateTime.now();
   final safeInitial = initialDateTime.isBefore(now) ? now : initialDateTime;
