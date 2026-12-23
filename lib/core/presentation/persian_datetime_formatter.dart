@@ -37,10 +37,21 @@ class PersianDateTimeFormatter {
     'اسفند',
   ];
 
+  static const _weekdays = <String>[
+    'دوشنبه',
+    'سه‌شنبه',
+    'چهارشنبه',
+    'پنجشنبه',
+    'جمعه',
+    'شنبه',
+    'یکشنبه',
+  ];
+
   String formatDate(DateTime value) {
     final jalali = toJalali(value);
+    final weekday = _weekdays[value.weekday - 1];
     return persianDigits(
-      '${jalali.day} ${_months[jalali.month - 1]} ${jalali.year}',
+      '$weekday ${jalali.day} ${_months[jalali.month - 1]} ${jalali.year}',
     );
   }
 
@@ -51,7 +62,7 @@ class PersianDateTimeFormatter {
   }
 
   String formatDateTime(DateTime value) {
-    return '${formatDate(value)} - ${formatTime(value)}';
+    return '${formatDate(value)} _ ${formatTime(value)}';
   }
 
   // All full date-time surfaces share the product's canonical display format.
