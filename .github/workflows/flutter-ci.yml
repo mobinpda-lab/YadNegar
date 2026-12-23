@@ -75,6 +75,20 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
+
+          # pull_request supplies base.sha; push supplies before. Manual
+          # workflow_dispatch supplies neither, so compare against the checked
+          # out commit's first parent instead of passing an empty revision to git.
+          if [[ -z "${BASE_SHA:-}" || "$BASE_SHA" =~ ^0{40}$ ]]; then
+            BASE_SHA="$(git rev-parse "${HEAD_SHA}^")"
+          fi
+
+          # Fail closed if either endpoint is unavailable; never silently skip
+          # the formatter gate because an event payload omitted its base SHA.
+          git cat-file -e "${BASE_SHA}^{commit}"
+          git cat-file -e "${HEAD_SHA}^{commit}"
+          echo "Formatter comparison: $BASE_SHA..$HEAD_SHA"
+
           files="$(git diff --name-only --diff-filter=ACMR "$BASE_SHA" "$HEAD_SHA" -- '*.dart')"
           if [[ -z "$files" ]]; then
             echo 'No Dart source/test/tool files changed; formatter gate not applicable.'
