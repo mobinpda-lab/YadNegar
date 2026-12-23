@@ -392,7 +392,7 @@ void main() {
   });
 
 
-  testWidgets('all six Jalali quick-date shortcuts return their target dates',
+  testWidgets('six quick-date shortcuts and custom-date shortcut work',
       (tester) async {
     DateTime? selected;
     final now = DateTime.now();
@@ -457,6 +457,12 @@ void main() {
         reason: 'shortcut index $index',
       );
     }
+    await tester.tap(find.byKey(const Key('jalali-shortcut-6')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('jalali-month-year-grid')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('jalali-month-year-cancel')));
+    await tester.pumpAndSettle();
+
     await tester.tap(find.byKey(const Key('jalali-date-confirm')));
     await tester.pumpAndSettle();
     expect(selected, expected.last);
