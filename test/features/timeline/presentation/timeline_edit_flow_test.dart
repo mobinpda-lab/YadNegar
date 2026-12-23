@@ -110,7 +110,7 @@ void main() {
             ),
             loadTimeline: LoadTimeline(repository: repository),
             editTimelineItem: EditTimelineItem(repository: repository),
-            occurredAtPicker: (context, initialDateTime) async {
+            occurredAtPicker: (context, initialDateTime, {VoidCallback? onClear, ValueChanged<DateTime>? onDateOnly}) async {
               expect(initialDateTime, originalOccurredAt);
               return replacementOccurredAt;
             },
@@ -214,7 +214,7 @@ void main() {
             ),
             loadTimeline: LoadTimeline(repository: repository),
             editTimelineItem: EditTimelineItem(repository: repository),
-            occurredAtPicker: (context, initialDateTime) async => occurredAt,
+            occurredAtPicker: (context, initialDateTime, {VoidCallback? onClear, ValueChanged<DateTime>? onDateOnly}) async => occurredAt,
           ),
         ),
       ),
