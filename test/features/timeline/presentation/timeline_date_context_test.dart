@@ -32,7 +32,7 @@ void main() {
 
     expect(find.byKey(const Key('timeline-date-event-1')), findsOneWidget);
     expect(find.byKey(const Key('timeline-time-event-1')), findsOneWidget);
-    expect(find.text('۶ شهریور ۱۴۰۵ - ۰۹:۳۰'), findsOneWidget);
+    expect(find.text('جمعه ۶ شهریور ۱۴۰۵ _ ۰۹:۳۰'), findsOneWidget);
 
     expect(find.byKey(const Key('timeline-date-note-1')), findsOneWidget);
     expect(find.byKey(const Key('timeline-time-note-1')), findsOneWidget);
