@@ -5,12 +5,15 @@ Future<DateTimeRange?> showYadNegarPersianDateRangePicker({
   required BuildContext context,
   DateTimeRange? initialRange,
   PersianDateTimeFormatter formatter = const PersianDateTimeFormatter(),
+  int firstWeekday = DateTime.saturday,
 }) {
+  assert(firstWeekday >= DateTime.monday && firstWeekday <= DateTime.sunday);
   return showDialog<DateTimeRange>(
     context: context,
     builder: (context) => _PersianDateRangeDialog(
       initialRange: initialRange,
       formatter: formatter,
+      firstWeekday: firstWeekday,
     ),
   );
 }
@@ -19,10 +22,12 @@ class _PersianDateRangeDialog extends StatefulWidget {
   const _PersianDateRangeDialog({
     required this.initialRange,
     required this.formatter,
+    required this.firstWeekday,
   });
 
   final DateTimeRange? initialRange;
   final PersianDateTimeFormatter formatter;
+  final int firstWeekday;
 
   @override
   State<_PersianDateRangeDialog> createState() => _PersianDateRangeDialogState();
@@ -44,7 +49,24 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
     'بهمن',
     'اسفند',
   ];
-  static const _weekDays = <String>['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
+  static const _weekdayNumbers = <int>[
+    DateTime.saturday,
+    DateTime.sunday,
+    DateTime.monday,
+    DateTime.tuesday,
+    DateTime.wednesday,
+    DateTime.thursday,
+    DateTime.friday,
+  ];
+  static const _weekdayLabels = <String>['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
+  List<String> get _weekDays {
+    final start = _weekdayNumbers.indexOf(widget.firstWeekday);
+    return List<String>.generate(
+      7,
+      (index) => _weekdayLabels[(start + index) % 7],
+      growable: false,
+    );
+  }
 
   late JalaliDate _visibleMonth;
   JalaliDate? _start;
@@ -166,7 +188,9 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
 
   Widget _buildMonthGrid() {
     final firstGregorian = widget.formatter.toGregorian(_visibleMonth);
-    final leadingBlanks = (firstGregorian.weekday + 1) % 7;
+    final leadingBlanks =
+        (firstGregorian.weekday - widget.firstWeekday + DateTime.daysPerWeek) %
+            DateTime.daysPerWeek;
     final dayCount = widget.formatter.daysInJalaliMonth(
       _visibleMonth.year,
       _visibleMonth.month,
