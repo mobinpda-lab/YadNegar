@@ -56,7 +56,13 @@ void main() {
 
       expect(find.byKey(const Key('follow-up-status-field')), findsOneWidget);
       expect(find.byKey(const Key('follow-up-occurrence-fields')), findsOneWidget);
-      expect(find.byKey(const Key('follow-up-reminder')), findsOneWidget);
+      final reminderSection = find.byKey(const Key('follow-up-reminder'));
+      await tester.scrollUntilVisible(
+        reminderSection,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(reminderSection, findsOneWidget);
 
       await tester.tap(find.byKey(const Key('follow-up-status-field')));
       await tester.pumpAndSettle();
