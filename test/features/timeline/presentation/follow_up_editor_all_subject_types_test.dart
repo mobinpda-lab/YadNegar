@@ -57,7 +57,13 @@ void main() {
       expect(find.byKey(const Key('follow-up-status-field')), findsOneWidget);
       expect(find.byKey(const Key('follow-up-occurrence-fields')), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('follow-up-status-field')));
+      final statusField = find.byKey(const Key('follow-up-status-field'));
+      await tester.scrollUntilVisible(
+        statusField,
+        160,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.tap(statusField);
       await tester.pumpAndSettle();
       await tester.tap(find.text('منتظر پاسخ').last);
       await tester.pumpAndSettle();
