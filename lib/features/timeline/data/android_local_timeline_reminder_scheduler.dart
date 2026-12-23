@@ -10,10 +10,12 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
     required DateTime Function() clock,
     required bool localTimezoneReady,
     TimelineTemporalPreferences? temporalPreferences,
+    Future<bool> Function()? refreshLocalTimezone,
   })  : _notifications = notifications,
         _clock = clock,
         _localTimezoneReady = localTimezoneReady,
-        _temporalPreferences = temporalPreferences;
+        _temporalPreferences = temporalPreferences,
+        _refreshLocalTimezone = refreshLocalTimezone;
 
   static const String _payloadPrefix = 'yadnegar:timeline:';
   static const String _channelId = 'timeline_reminders';
@@ -22,8 +24,9 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
 
   final FlutterLocalNotificationsPlugin _notifications;
   final DateTime Function() _clock;
-  final bool _localTimezoneReady;
+  bool _localTimezoneReady;
   final TimelineTemporalPreferences? _temporalPreferences;
+  final Future<bool> Function()? _refreshLocalTimezone;
 
   @override
   Future<TimelineReminderScheduleResult> schedule(TimelineItem item) async {
@@ -50,6 +53,10 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
       }
     }
 
+    if (item.reminderRecurrence != TimelineReminderRecurrence.none) {
+      final refresh = _refreshLocalTimezone;
+      if (refresh != null) _localTimezoneReady = await refresh();
+    }
     if (item.reminderRecurrence != TimelineReminderRecurrence.none &&
         !_localTimezoneReady) {
       // Keep any previously scheduled reminder until the replacement can be
