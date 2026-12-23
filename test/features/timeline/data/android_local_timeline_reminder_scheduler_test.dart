@@ -8,6 +8,11 @@ import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  setUpAll(() {
+    tzdata.initializeTimeZones();
+    tz.setLocalLocation(tz.getLocation('UTC'));
+  });
+
   const channel = MethodChannel('dexterous.com/flutter/local_notifications');
   final pending = <Map<String, Object?>>[];
   final calls = <MethodCall>[];
