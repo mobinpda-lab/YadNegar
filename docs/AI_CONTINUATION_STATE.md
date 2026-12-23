@@ -1,127 +1,50 @@
-# YadNegar AI Continuation State
+# وضعیت زندهٔ ادامهٔ پروژه یادنگار
 
-Last verified: 2026-09-26
+**آخرین ممیزی:** 2026-12-23  
+**مخزن:** mobinpda-lab/YadNegar  
+**شاخه:** main  
+**SHA تأییدشده:** ccdec19b3b64370f0eaafa213ff4e01d080d7729  
+**دامنه:** Full-only
 
-## Source of Truth
-`GitHub Reality > owner-approved product contract > canonical governance > current-state docs > conversation memory`
+## منبع حقیقت
+ترتیب اعتبار: GitHub زنده → قراردادهای تأییدشدهٔ محصول → سند اجرایی/معماری → این وضعیت زنده → حافظهٔ گفتگو. پیش از هر تغییر یا ادعای وضعیت، SHA و گردش‌کارهای جاری دوباره خوانده شوند. شواهد یک SHA هرگز به SHA دیگر منتقل نمی‌شود.
 
-Fresh-audit GitHub before every write, merge, SHA/status claim or progress claim. Historical Green never transfers to a new head.
+## شواهد تأییدشده روی main
+- CI run 51387567021: SUCCESS؛ Flutter Analyze بدون خطا و 518 آزمون موفق.
+- UI Evidence run 51387567108: SUCCESS؛ artifact 17686621105.
+- Android Build run 51387566708: SUCCESS؛ هر پنج job ساخت، Smoke/Recovery، Readiness، Release Draft و Release Approval موفق.
+- Full release-mode candidate artifact 17687375442؛ package com.mobinpda.lab.yadnegar؛ label یادنگار؛ version 0.1.0+1؛ debuggable=false.
+- Emulator install/launch/recovery موفق؛ storage marker حفظ شده و staging cleanup موفق.
+- candidate با debug key امضا شده است؛ production-signed نیست. هیچ tag یا GitHub Release یا انتشار فروشگاهی ساخته نشده است.
 
-## Current Main
-Repository: `mobinpda-lab/YadNegar`  
-Branch: `main`  
-Current verified main SHA: `146ffab08da161baecce00fe99bcdb19fe76bc59`
+## معماری و قرارداد محصول
+- مدل اصلی: موضوع ریشه‌ای + پیگیری‌های فرزند در یک Timeline مشترک.
+- منبع یگانهٔ داده: TimelineItem / JsonFileTimelineRepository؛ schema جاری v19.
+- هر مصرف دارو یک TimelineItem مستقل است؛ یادآور فعال تنها منبع برنامه و اعلان باقی می‌ماند.
+- حالت‌های برنامهٔ دارو: floating-from-last، fixed-from-first، daily-times.
+- زمان برنامه‌ریزی‌شده و زمان واقعی مصرف مستقل‌اند؛ وضعیت early/on-time/late با قاعدهٔ دقیقه‌ای محاسبه می‌شود.
+- Home: آخرین رویداد ثبت‌شده، سپس اقدام بعدی، سپس تاریخ موضوع/برنامهٔ canonical دارو.
+- تاریخ جلالی و ساعت عقربه‌ای ۲۴ساعته؛ حلقه بیرونی ۱–۱۲ و حلقه داخلی ۱۳–۲۳ و ۰۰.
+- Search، Projects/Categories/Tags، Today/Next Action، Waiting، اعلان، Widget، PDF/Share/Print و Backup/Restore از foundationهای موجود استفاده می‌کنند.
+- هیچ نسخه، Store، Repository، Scheduler یا جریان موازی Simple/Medication/Reminder ساخته نشود.
 
-## Latest Product Work
-### Encrypted Backup foundation — PR #280
-- merged: 2026-09-25
-- exact PR head: `5e8021ec1a8473bab4880efef457a6d4d6035ffc`
-- merge commit: `d26eb12126d35b971d381a2164eb8a417015b80c`
-- exact-head CI #610: success
-- exact-head Android Build #327: success
-- exact-head UI Evidence #153: success
-- implementation reuses the existing JSON snapshot/restore path
-- AES-256-GCM + Argon2id, versioned envelope, fresh salt/nonce, wrong-password/tamper rejection
-- no second storage/repository
+## پذیرش‌های باز
+1. #1448 و #560 — بتای شخصی روی دستگاه واقعی: نصب candidate فعلی Full، ثبت مدل دستگاه و نسخه Android، مسیرهای CRUD، restart/force-close، اعلان و شواهد پاک‌سازی‌شده.
+2. #1506 — ویرایش مستقل رویداد مصرف: چهار فیلد زمان برنامه، زمان واقعی، مقدار و واحد؛ شناسه و روابط ثابت؛ siblingها بدون تغییر؛ بازمحاسبهٔ برنامه و backup/restore روی دستگاه واقعی.
+3. #224 — اعلان واقعی: تحویل، permission، لغو/جایگزینی، restart/reboot و reconcile پس از restore روی دستگاه واقعی.
+4. #19 — Required Checks پلتفرمی: ابزار متصل read دارد ولی Ruleset write ندارد؛ این gap مانع مستقل و خارج از مسیر محصول است.
+5. #185 — امضای Production: برای انتشار عمومی لازم است؛ بتای شخصی طبق #1448 به امضای Production وابسته نیست. هیچ credential در repo، Issue یا گفتگو ذخیره نشود.
 
-### Encrypted Backup UI — PR #284
-- merged: 2026-09-25
-- exact PR head: `252a1a00a6e7dfc3d7c0b0e645d38d968817dd11`
-- merge commit / current main: `146ffab08da161baecce00fe99bcdb19fe76bc59`
-- adds encrypted backup and encrypted restore actions to the real product UI
-- password entry/confirmation is in the UI
-- restore reuses the existing repository and triggers reminder/widget reconciliation
-- source-level UI test coverage exists
-- post-merge workflow evidence for current main is **نامشخص**
+## مسیر یگانهٔ اجرا
+Fresh Audit → Reproduce → Root Cause → Minimal Code/Test Change → Exact-SHA CI/UI/Android → Evidence Review → Expected-Head Merge → Post-main Proof → Checkpoint.
 
-## Backup Acceptance — Current Truth
-Implemented:
-- encrypted snapshot creation
-- AES-256-GCM
-- Argon2id
-- fresh salt/nonce
-- version/algorithm validation
-- wrong-password/tamper fail-closed
-- encrypted backup UI entry
-- encrypted restore UI entry
-- existing repository reuse
-- reminder/widget reconciliation after successful restore
+- تست معتبر یا assertion حذف/ضعیف نمی‌شود.
+- هیچ اجرای در جریان لغو نمی‌شود.
+- فقط یک PR محدود برای هر defect واقعی نگه داشته شود.
+- شاخه‌های قدیمی و واگرا بدون ممیزی و دلیل محصولی ادغام نشوند.
+- گزارش یا commit مستنداتی به‌تنهایی پیشرفت محصول نیست.
 
-Still **نامشخص / not fully proven**:
-- real Android restart → encrypted restore acceptance
-- real product-data identity after encrypted restore
-- medication reminder preservation through encrypted backup/restore
-- end-to-end UI interaction beyond source-level assertions
-- explicit user-facing success/error detail for every restore failure class
-- legacy unencrypted backup compatibility after encrypted feature integration
-- current-main post-merge CI/Android/UI evidence for `146ffab...`
+## قدم بعدی
+تمرکز بعدی، دریافت شواهد دستگاه واقعی برای #1448/#560، سپس سناریوهای دقیق #1506 و #224 است. هر FAIL باید با reproduction و root cause به تغییر کد/آزمون محدود تبدیل شود؛ اگر defect قابل بازتولید وجود نداشته باشد، کد حدسی تغییر نکند.
 
-Issue #278 remains open until these acceptance gaps are reconciled with evidence.
-
-## Product Foundation
-Canonical model:
-`Tracked Task Root → Persistent FollowUps → Jalali/Persian History → Search → PDF/Share/Print`
-
-Existing foundations include:
-- persistent tracked-task root and FollowUps
-- Waiting-for-response
-- Persian Search v2
-- Projects / Categories / Tags
-- Today / Next Action foundation
-- Jalali/Persian UI
-- Reminder + recurrence
-- Android widget / notifications
-- PDF / Print / Share
-- JSON Backup/Restore
-- encrypted Backup/Restore slice
-- schema migrations and crash-safe persistence
-
-Architecture law:
-- one canonical repository/storage foundation
-- reuse before add
-- no duplicate Task/FollowUp store
-- no duplicate Reminder scheduler
-- no duplicate Search/PDF/Backup foundation
-
-## Next Product Lane
-1. Fresh-audit current main `146ffab...` and impacted Backup/Restore paths.
-2. Add real behavioral tests for encrypted UI actions instead of source-only assertions where practical.
-3. Add explicit restore confirmation and useful Persian error/success feedback without exposing passwords.
-4. Prove restart + encrypted restore + medication/reminder preservation on Android.
-5. Re-run exact-head CI, UI Evidence and Android Build on the resulting PR.
-6. Only then reconcile/close Issue #278.
-7. Keep factory blockers separate from Product First.
-
-## Open Governance / Factory Work
-Open documentation/factory PRs based on stale main must not be merged blindly:
-- PR #283 is based on old main SHA `594ce8a4...`
-- PR #242 is an old draft based on an older main
-They require fresh rebase/audit before any promotion.
-
-Known factory blockers remain independent:
-- production signing credentials
-- persistent autonomous code-worker E2E evidence
-- platform Ruleset write capability
-- real release publication/monitoring evidence
-
-No Level-10/100% factory claim is made from workflow health alone.
-
-## Anti-Rework / Continuation Rule
-Required cycle:
-`Fresh Audit → Last-Failure Classification → Reuse/Compare → Single Hypothesis → Small Change → Exact-Head Validation → Decision → Continue/Change Path`
-
-Never reuse historical CI as proof for a new head.
-
-## PRODUCT FIRST
-**کارخانه وسیله است؛ یادنگار محصول نهایی است.**
-
-Every factory, automation, workflow, governance or documentation change must directly serve production, completion, testing or delivery of YadNegar.
-
-Success means:
-**YadNegar usable and Release-Ready — not merely a healthy factory.**
-
-## Trigger
-`ادامه یادنگار`
-
-## Owner Report
-`کجا هستیم | انجام شد | وضعیت | مانع | قدم بعد`
+**وضعیت فعلی:** اتوماسیون exact-main VERIFIED؛ بتای فیزیکی و اعلان واقعی OPEN؛ انتشار عمومی NOT PUBLISHED.
