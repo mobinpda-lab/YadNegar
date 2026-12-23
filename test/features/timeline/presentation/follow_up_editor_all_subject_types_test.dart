@@ -67,6 +67,8 @@ void main() {
         160,
         scrollable: editorScroll,
       );
+      await tester.ensureVisible(statusField);
+      await tester.pumpAndSettle();
       await tester.tap(statusField);
       await tester.pumpAndSettle();
       await tester.tap(find.text('منتظر پاسخ').last);
