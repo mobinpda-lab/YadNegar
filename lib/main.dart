@@ -13,6 +13,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
+import 'package:yadnegar/core/time/local_timezone_initializer.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/build_tracked_subject_export.dart';
 import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
@@ -56,12 +57,17 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   tzdata.initializeTimeZones();
 
-  var localTimezoneReady = false;
-  try {
-    final timezoneInfo = await FlutterTimezone.getLocalTimezone();
-    tz.setLocalLocation(tz.getLocation(timezoneInfo.identifier));
-    localTimezoneReady = true;
-  } catch (_) {}
+  Future<bool> ensureLocalTimezone() => initializeLocalTimezone(
+        loadIdentifier: () async =>
+            (await FlutterTimezone.getLocalTimezone()).identifier,
+        applyIdentifier: (identifier) =>
+            tz.setLocalLocation(tz.getLocation(identifier)),
+        onFailure: (error, stackTrace) {
+          debugPrint('YadNegar: device timezone initialization failed: $error');
+          debugPrintStack(stackTrace: stackTrace);
+        },
+      );
+  final localTimezoneReady = await ensureLocalTimezone();
 
   final notifications = FlutterLocalNotificationsPlugin();
   await notifications.initialize(
@@ -180,6 +186,7 @@ Future<void> main() async {
     notifications: notifications,
     clock: DateTime.now,
     localTimezoneReady: localTimezoneReady,
+    ensureLocalTimezone: ensureLocalTimezone,
     dateOnlyReminderTime: () => dateOnlyReminderTimePreference.time,
   );
 
