@@ -394,15 +394,9 @@ DateTime? trackedSubjectHomeDate(
             ? item.medicationDueAfter(now)
             : null);
   }
-  final candidates = <DateTime?>[item.reminderAt, item.occurredAt];
-  DateTime? earliest;
-  for (final candidate in candidates) {
-    if (candidate != null &&
-        (earliest == null || candidate.isBefore(earliest))) {
-      earliest = candidate;
-    }
-  }
-  return earliest;
+  // Priority 3 is the subject's own date only. Reminder delivery time is
+  // independent and must not replace the subject date in Home ordering.
+  return item.occurredAt;
 }
 
 /// Stable ascending order: nearest selected-priority date first, undated last,
