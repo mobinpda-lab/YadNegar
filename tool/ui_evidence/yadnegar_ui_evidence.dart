@@ -1219,6 +1219,22 @@ void main() {
       throw StateError('Could not load Tools evidence theme preference.');
     }
     addTearDown(preference.dispose);
+    final dateOnlyReminderTimePreference = await tester.runAsync(
+      () => DateOnlyReminderTimePreference.load(
+        File('${directory.path}/date_only_reminder_time'),
+      ),
+    );
+    final calendarWeekStartPreference = await tester.runAsync(
+      () => CalendarWeekStartPreference.load(
+        File('${directory.path}/calendar_week_start'),
+      ),
+    );
+    if (dateOnlyReminderTimePreference == null ||
+        calendarWeekStartPreference == null) {
+      throw StateError('Could not load calendar/reminder evidence preferences.');
+    }
+    addTearDown(dateOnlyReminderTimePreference.dispose);
+    addTearDown(calendarWeekStartPreference.dispose);
 
     final timelineRepository = _MemoryTimelineRepository(<TimelineItem>[]);
     final taxonomyRepository = _MemoryTaxonomyRepository([
@@ -1251,6 +1267,8 @@ void main() {
               body: Center(child: Text('ابزارهای خط زمانی')),
             ),
             themePreference: preference,
+            dateOnlyReminderTimePreference: dateOnlyReminderTimePreference,
+            calendarWeekStartPreference: calendarWeekStartPreference,
           ),
         ),
       ),
