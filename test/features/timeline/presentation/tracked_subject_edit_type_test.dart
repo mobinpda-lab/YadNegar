@@ -170,7 +170,7 @@ void main() {
     await tester.tap(occurrenceDate);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('jalali-calendar-grid')), findsOneWidget);
-    await tester.tap(find.text('لغو').last);
+    await tester.tap(find.byKey(const Key('jalali-date-confirm')));
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(occurrenceTime);
