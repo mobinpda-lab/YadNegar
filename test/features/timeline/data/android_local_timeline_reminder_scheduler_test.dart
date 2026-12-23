@@ -113,22 +113,20 @@ void main() {
 
   test('does not schedule a date-only reminder without an explicit execution time', () async {
     pending.add(stored(70, 'date-only', 'existing reminder'));
-    await expectLater(
-      scheduler(localTimezoneReady: true).schedule(
-        TimelineItem(
-          id: 'date-only',
-          type: TimelineItemType.activity,
-          text: 'یادآور تاریخ‌محور',
-          createdAt: DateTime.utc(2026, 12, 1),
-          reminderAt: DateTime(2027, 1, 2),
-          reminderAtHasTime: false,
-        ),
+    final result = await scheduler(localTimezoneReady: true).schedule(
+      TimelineItem(
+        id: 'date-only',
+        type: TimelineItemType.activity,
+        text: 'یادآور تاریخ‌محور',
+        createdAt: DateTime.utc(2026, 12, 1),
+        reminderAt: DateTime(2027, 1, 2),
+        reminderAtHasTime: false,
       ),
-      throwsA(isA<StateError>()),
     );
-    expect(pending.single['body'], 'existing reminder');
+    expect(result, TimelineReminderScheduleResult.skippedPast);
+    expect(pending, isEmpty);
     expect(calls.where((call) => call.method == 'zonedSchedule'), isEmpty);
-    expect(calls.where((call) => call.method == 'cancel'), isEmpty);
+    expect(calls.where((call) => call.method == 'cancel'), hasLength(1));
   });
 
   test('schedules a date-only reminder at the configured local wall-clock time', () async {
