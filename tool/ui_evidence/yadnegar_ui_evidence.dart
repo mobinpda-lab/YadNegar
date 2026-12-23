@@ -965,7 +965,7 @@ void main() {
     expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-reminder')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-status-field')), findsNothing);
+    expect(find.byKey(const Key('follow-up-status-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-reminder-kind-field')), findsNothing);
 
     await expectLater(
