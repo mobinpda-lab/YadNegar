@@ -196,10 +196,11 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
 
     final isDateOnly = !item.reminderAtHasTime;
     final dateOnlyTime = isDateOnly ? _dateOnlyReminderTime() : null;
+    // An unset preference means "do not schedule date-only reminders". This
+    // deliberately avoids inventing midnight and lets reconciliation remove
+    // any stale notification without blocking unrelated reminders.
     if (isDateOnly && dateOnlyTime == null) {
-      throw StateError(
-        'A date-only reminder requires a configured execution time.',
-      );
+      return null;
     }
     if (isDateOnly && !_localTimezoneReady) {
       throw StateError(
