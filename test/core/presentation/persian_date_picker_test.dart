@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:yadnegar/core/presentation/timeline_temporal_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/core/presentation/persian_date_picker.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
@@ -477,14 +480,18 @@ void main() {
       selected = await showYadNegarPersianDatePicker(
         context: context,
         initialDate: DateTime(2026, 12, 23),
-        weekStartWeekday: DateTime.monday,
         today: DateTime(2026, 12, 23),
       );
     }
 
     await tester.pumpWidget(
       MaterialApp(
-        home: Builder(
+        home: TimelineTemporalPreferencesScope(
+          preferences: TimelineTemporalPreferences(
+            file: File('unused-week-start-preference'),
+            weekStartWeekday: DateTime.monday,
+          ),
+          child: Builder(
           builder: (context) {
             return Scaffold(
               body: TextButton(
@@ -494,6 +501,7 @@ void main() {
               ),
             );
           },
+          ),
         ),
       ),
     );
