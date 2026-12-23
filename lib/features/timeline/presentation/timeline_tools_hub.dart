@@ -14,6 +14,7 @@ class TimelineToolsHub extends StatelessWidget {
     required this.legacyTimeline,
     required this.themePreference,
     required this.dateOnlyReminderTimePreference,
+    required this.calendarWeekStartPreference,
   });
 
   final ManageTaxonomy manageTaxonomy;
@@ -21,6 +22,7 @@ class TimelineToolsHub extends StatelessWidget {
   final Widget legacyTimeline;
   final ThemeModePreference themePreference;
   final DateOnlyReminderTimePreference dateOnlyReminderTimePreference;
+  final CalendarWeekStartPreference calendarWeekStartPreference;
 
   @override
   Widget build(BuildContext context) {
@@ -120,6 +122,33 @@ class TimelineToolsHub extends StatelessWidget {
                 ),
               );
             },
+          ),
+          const Divider(height: 1),
+          const ListTile(
+            contentPadding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            leading: Icon(Icons.calendar_view_week_outlined),
+            title: Text('روز آغاز هفته'),
+            subtitle: Text('چیدمان تقویم و میانبرهای «آخر هفته» و «هفته آینده»'),
+          ),
+          AnimatedBuilder(
+            animation: calendarWeekStartPreference,
+            builder: (context, _) => Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+              child: SegmentedButton<int>(
+                key: const Key('calendar-week-start-preference'),
+                segments: const [
+                  ButtonSegment(value: DateTime.saturday, label: Text('شنبه')),
+                  ButtonSegment(value: DateTime.sunday, label: Text('یکشنبه')),
+                  ButtonSegment(value: DateTime.monday, label: Text('دوشنبه')),
+                ],
+                selected: {calendarWeekStartPreference.firstWeekday},
+                onSelectionChanged: (selection) {
+                  if (selection.isNotEmpty) {
+                    calendarWeekStartPreference.setFirstWeekday(selection.first);
+                  }
+                },
+              ),
+            ),
           ),
           const Divider(height: 1),
 
