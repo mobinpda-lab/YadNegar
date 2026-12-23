@@ -20,7 +20,7 @@ Future<DateTime?> pickPersianTimelineDateTime(
   DateTime initialDateTime, {
   VoidCallback? onClear,
   ValueChanged<DateTime>? onDateOnly,
-  int firstWeekday = DateTime.saturday,
+  int? firstWeekday,
 }) async {
   final date = await showYadNegarPersianDatePicker(
     context: context,
