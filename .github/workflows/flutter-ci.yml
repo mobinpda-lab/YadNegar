@@ -58,10 +58,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          docker run --rm \\
-            -v "$PWD:/src" \\
-            -w /src \\
-            ghcr.io/google/osv-scanner:v2.3.6 \\
+          docker run --rm \
+            -v "$PWD:/src" \
+            -w /src \
+            ghcr.io/google/osv-scanner:v2.3.6 \
             scan source --format=json --output-file=/src/build/quality/osv-results.json pubspec.lock
           test -s build/quality/osv-results.json
 
@@ -94,7 +94,7 @@ jobs:
             echo 'No Dart source/test/tool files changed; formatter gate not applicable.'
             exit 0
           fi
-          printf '%s\\n' "$files"
+          printf '%s\n' "$files"
           while IFS= read -r file; do
             dart format --output=none --set-exit-if-changed "$file"
           done <<< "$files"
