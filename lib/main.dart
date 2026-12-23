@@ -75,6 +75,9 @@ Future<void> main() async {
       await DateOnlyReminderTimePreference.load(
     File('${supportDirectory.path}/settings/date_only_reminder_time'),
   );
+  final calendarWeekStartPreference = await CalendarWeekStartPreference.load(
+    File('${supportDirectory.path}/settings/calendar_week_start'),
+  );
   final repository = JsonFileTimelineRepository(
     File('${supportDirectory.path}/timeline.json'),
   );
@@ -323,8 +326,32 @@ Future<void> main() async {
     searchTimeline: searchTimeline,
     filterTimelineByDateRange: dateFilter,
     dateRangePicker: pickPersianTimelineDateRange,
-    occurredAtPicker: pickPersianTimelineDateTime,
-    reminderAtPicker: pickPersianFutureReminderDateTime,
+    occurredAtPicker: (
+      context,
+      initialDateTime, {
+      onClear,
+      onDateOnly,
+    }) =>
+        pickPersianTimelineDateTime(
+      context,
+      initialDateTime,
+      onClear: onClear,
+      onDateOnly: onDateOnly,
+      firstWeekday: calendarWeekStartPreference.firstWeekday,
+    ),
+    reminderAtPicker: (
+      context,
+      initialDateTime, {
+      onClear,
+      onDateOnly,
+    }) =>
+        pickPersianFutureReminderDateTime(
+      context,
+      initialDateTime,
+      onClear: onClear,
+      onDateOnly: onDateOnly,
+      firstWeekday: calendarWeekStartPreference.firstWeekday,
+    ),
   );
   final toolsHub = TimelineToolsHub(
     manageTaxonomy: manageTaxonomy,
@@ -332,6 +359,7 @@ Future<void> main() async {
     legacyTimeline: legacyTimelineHome,
     themePreference: themePreference,
     dateOnlyReminderTimePreference: dateOnlyReminderTimePreference,
+    calendarWeekStartPreference: calendarWeekStartPreference,
   );
 
   final trackedSubjectHome = TrackedSubjectHome(
