@@ -22,10 +22,13 @@ class EditTimelineItem {
     List<String>? tagIds,
     bool replaceNextActionAt = false,
     DateTime? nextActionAt,
+    bool? nextActionAtHasTime,
     bool replaceOccurredAt = false,
     DateTime? occurredAt,
+    bool? occurredAtHasTime,
     bool replaceReminderAt = false,
     DateTime? reminderAt,
+    bool? reminderAtHasTime,
     bool replaceReminderRecurrence = false,
     TimelineReminderRecurrence? reminderRecurrence,
     bool replaceFollowUpStatus = false,
@@ -85,6 +88,11 @@ class EditTimelineItem {
       throw ArgumentError.value(nextActionAt, 'nextActionAt', 'FollowUps cannot own a next action.');
     }
     final targetNextActionAt = existing.isFollowUp ? null : replaceNextActionAt ? nextActionAt : existing.nextActionAt;
+    final targetNextActionAtHasTime = targetNextActionAt == null
+        ? false
+        : replaceNextActionAt
+            ? nextActionAtHasTime ?? true
+            : existing.nextActionAtHasTime;
 
     final targetType = type ?? existing.type;
     final targetSubjectType = existing.isTrackedSubject
@@ -92,6 +100,21 @@ class EditTimelineItem {
         : null;
     final changedToTypeWithoutOccurredAt = type != null && !_supportsOccurredAt(targetType) && !existing.isFollowUp;
     final targetReminderAt = replaceReminderAt ? reminderAt : existing.reminderAt;
+    final targetReminderAtHasTime = targetReminderAt == null
+        ? false
+        : replaceReminderAt
+            ? reminderAtHasTime ?? true
+            : existing.reminderAtHasTime;
+    final targetOccurredAt = changedToTypeWithoutOccurredAt
+        ? null
+        : replaceOccurredAt
+            ? occurredAt
+            : existing.occurredAt;
+    final targetOccurredAtHasTime = targetOccurredAt == null
+        ? false
+        : replaceOccurredAt
+            ? occurredAtHasTime ?? true
+            : existing.occurredAtHasTime;
     final targetFollowUpStatus = existing.isFollowUp && replaceFollowUpStatus
         ? (followUpStatus ?? TimelineFollowUpStatus.open)
         : existing.followUpStatus;
@@ -166,9 +189,12 @@ class EditTimelineItem {
       categoryId: targetCategoryId,
       tagIds: targetTagIds,
       nextActionAt: targetNextActionAt,
+      nextActionAtHasTime: targetNextActionAtHasTime,
       createdAt: existing.createdAt,
-      occurredAt: changedToTypeWithoutOccurredAt ? null : replaceOccurredAt ? occurredAt : existing.occurredAt,
+      occurredAt: targetOccurredAt,
+      occurredAtHasTime: targetOccurredAtHasTime,
       reminderAt: targetReminderAt,
+      reminderAtHasTime: targetReminderAtHasTime,
       reminderRecurrence: targetReminderKind == TimelineReminderKind.medicationConsumption
           ? TimelineReminderRecurrence.none
           : targetReminderRecurrence,
