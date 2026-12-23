@@ -71,6 +71,15 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       _reminderKind == TimelineReminderKind.medicationConsumption &&
       !widget.medicationConsumptionConfirmation;
 
+  bool get _isMedicationEntry =>
+      _reminderKind == TimelineReminderKind.medicationConsumption ||
+      _reminderKind == TimelineReminderKind.medicationConsumptionEvent;
+
+  bool get _showGenericFollowUpFields =>
+      !_isMedicationEntry &&
+      !_isMedicationScheduleSetup &&
+      !widget.medicationConsumptionConfirmation;
+
   String get _entryLabel => switch (_entryType) {
         TimelineItemType.note => 'یادداشت',
         TimelineItemType.event => 'رویداد / جلسه',
@@ -500,9 +509,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                 ),
               ),
 
-            if (_reminderKind != TimelineReminderKind.medicationConsumption &&
-                !_isMedicationScheduleSetup &&
-                !widget.medicationConsumptionConfirmation) ...[
+            if (_showGenericFollowUpFields) ...[
               const SizedBox(height: 12),
               TimelineDateTimeFieldGroup(
                 key: const Key('follow-up-occurrence-fields'),
@@ -610,9 +617,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               ),
             ],
             const SizedBox(height: 12),
-            if (_reminderKind != TimelineReminderKind.medicationConsumption &&
-                !_isMedicationScheduleSetup &&
-                !widget.medicationConsumptionConfirmation)
+            if (_showGenericFollowUpFields)
               TimelineEditorSection(
                 key: const Key('follow-up-status'),
                 title: 'وضعیت پیگیری',
@@ -641,9 +646,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                 ),
               ),
             if (_reminderKind == TimelineReminderKind.medicationConsumption ||
-                (_reminderKind != TimelineReminderKind.medicationConsumption &&
-                    !_isMedicationScheduleSetup &&
-                    !widget.medicationConsumptionConfirmation)) ...[
+                _showGenericFollowUpFields) ...[
             const SizedBox(height: 12),
             TimelineReminderFieldGroup(
               sectionKey: const Key('follow-up-reminder'),
