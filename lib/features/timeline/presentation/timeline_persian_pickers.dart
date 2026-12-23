@@ -18,11 +18,13 @@ Future<DateTime?> pickPersianTimelineDateTime(
   DateTime initialDateTime, {
   VoidCallback? onClear,
   ValueChanged<DateTime>? onDateOnly,
+  int firstWeekday = DateTime.saturday,
 }) async {
   final date = await showYadNegarPersianDatePicker(
     context: context,
     initialDate: initialDateTime,
     onClear: onClear,
+    firstWeekday: firstWeekday,
   );
   if (date == null || !context.mounted) {
     return null;
@@ -61,6 +63,7 @@ Future<DateTime?> pickPersianFutureReminderDateTime(
   DateTime initialDateTime, {
   VoidCallback? onClear,
   ValueChanged<DateTime>? onDateOnly,
+  int firstWeekday = DateTime.saturday,
 }) async {
   final now = DateTime.now();
   final safeInitial = initialDateTime.isBefore(now) ? now : initialDateTime;
@@ -69,5 +72,6 @@ Future<DateTime?> pickPersianFutureReminderDateTime(
     safeInitial,
     onClear: onClear,
     onDateOnly: onDateOnly,
+    firstWeekday: firstWeekday,
   );
 }
