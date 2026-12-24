@@ -9,6 +9,7 @@ import 'package:yadnegar/features/timeline/domain/project_repository.dart';
 import 'package:yadnegar/features/timeline/domain/taxonomy_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_snapshot_repository.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 
@@ -27,7 +28,8 @@ class SqliteTimelineRepository
         AtomicMedicationConsumptionDeleteRepository,
         AtomicFirstMedicationConsumptionRepository,
         ProjectRepository,
-        TaxonomyRepository {
+        TaxonomyRepository,
+        TimelineSnapshotRepository {
   SqliteTimelineRepository({
     required this.databasePath,
     required this.legacyJsonFile,
@@ -201,7 +203,7 @@ class SqliteTimelineRepository
     }
 
     await database.transaction((txn) async {
-      final currentCount = Sqflite.firstIntValue(
+      final currentCount = sqflite.Sqflite.firstIntValue(
             await txn.rawQuery('SELECT COUNT(*) FROM timeline_items'),
           ) ??
           0;
