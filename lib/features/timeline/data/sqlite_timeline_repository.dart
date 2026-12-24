@@ -91,7 +91,8 @@ class SqliteTimelineRepository
           );
           final busyTimeout = busyTimeoutRows.isEmpty
               ? -1
-              : int.tryParse(busyTimeoutRows.first.values.first.toString()) ?? -1;
+              : int.tryParse(busyTimeoutRows.first.values.first.toString()) ??
+                  -1;
           if (busyTimeout != 5000) {
             throw StateError('SQLite could not set the 5000ms busy timeout.');
           }
