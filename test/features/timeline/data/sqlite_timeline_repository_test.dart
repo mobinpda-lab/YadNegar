@@ -219,6 +219,38 @@ void main() {
     expect((await restored.findById(root.id))?.text, root.text);
   });
 
+  test('refuses to overwrite a partially populated database without migration marker', () async {
+    await repository.initialize();
+    await repository.upsertProject(
+      const YadNegarProject(
+        id: 'preserve-project',
+        title: 'پروژه موجود',
+        colorValue: 0xff4169a1,
+      ),
+    );
+    await repository.close();
+
+    final database = await databaseFactoryFfi.openDatabase(
+      '${directory.path}/yadnegar.sqlite3',
+    );
+    try {
+      await database.delete(
+        'metadata',
+        where: 'key = ?',
+        whereArgs: <Object?>['legacy_json_schema_19_imported'],
+      );
+    } finally {
+      await database.close();
+    }
+
+    repository = SqliteTimelineRepository(
+      databasePath: '${directory.path}/yadnegar.sqlite3',
+      legacyJsonFile: legacyFile,
+      databaseFactory: databaseFactoryFfi,
+    );
+    await expectLater(repository.initialize(), throwsA(isA<StateError>()));
+  });
+
   test('invalid parent reference rolls back the SQLite transaction', () async {
     await repository.initialize();
     final valid = TimelineItem(
