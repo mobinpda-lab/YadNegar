@@ -786,7 +786,11 @@ class SqliteTimelineRepository
   ) {
     return TimelineItem(
       id: row['id']! as String,
-      type: _enumValue(TimelineItemType.values, row['type'], 'Timeline item type'),
+      type: _enumValue(
+        TimelineItemType.values,
+        row['type'],
+        'Timeline item type',
+      ),
       text: row['text']! as String,
       description: row['description'] as String?,
       subjectType: _nullableEnumValue(
