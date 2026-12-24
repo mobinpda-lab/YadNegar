@@ -69,7 +69,10 @@ void main() {
     expect(normalizeIanaTimezoneIdentifier('Etc/GMT+0'), 'UTC');
     expect(normalizeIanaTimezoneIdentifier('Etc/GMT-0'), 'UTC');
     expect(normalizeIanaTimezoneIdentifier('Europe/Berlin'), 'Europe/Berlin');
-    expect(tz.getLocation(normalizeIanaTimezoneIdentifier('Etc/UTC')).name, 'UTC');
+    expect(
+      tz.getLocation(normalizeIanaTimezoneIdentifier('Etc/UTC')).name,
+      'UTC',
+    );
   });
 
   test('rejects empty timezone identifiers and reports the failure', () async {
