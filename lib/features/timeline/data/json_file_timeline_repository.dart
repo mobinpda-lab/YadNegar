@@ -6,27 +6,27 @@ import 'package:yadnegar/features/timeline/domain/project_repository.dart';
 import 'package:yadnegar/features/timeline/domain/taxonomy_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
-import 'package:yadnegar/features/timeline/domain/timeline_snapshot_repository.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 
 class UnsupportedTimelineStorageSchemaException extends FormatException {
   UnsupportedTimelineStorageSchemaException(Object? version)
-    : super('Unsupported Timeline storage schema version: $version.');
+      : super('Unsupported Timeline storage schema version: $version.');
 }
 
 class DuplicateTimelineItemIdException extends FormatException {
   DuplicateTimelineItemIdException(String id)
-    : super('Duplicate Timeline item id: $id.');
+      : super('Duplicate Timeline item id: $id.');
 }
 
 class DuplicateProjectIdException extends FormatException {
-  DuplicateProjectIdException(String id) : super('Duplicate Project id: $id.');
+  DuplicateProjectIdException(String id)
+      : super('Duplicate Project id: $id.');
 }
 
 class DuplicateCategoryIdException extends FormatException {
   DuplicateCategoryIdException(String id)
-    : super('Duplicate Category id: $id.');
+      : super('Duplicate Category id: $id.');
 }
 
 class DuplicateTagIdException extends FormatException {
@@ -35,45 +35,39 @@ class DuplicateTagIdException extends FormatException {
 
 class MissingFollowUpParentReferenceException extends FormatException {
   MissingFollowUpParentReferenceException(String id)
-    : super('FollowUp parent must reference an existing tracked subject: $id.');
+      : super('FollowUp parent must reference an existing tracked subject: $id.');
 }
 
 class MissingProjectReferenceException extends FormatException {
   MissingProjectReferenceException(String id)
-    : super('Tracked subject references a missing Project: $id.');
+      : super('Tracked subject references a missing Project: $id.');
 }
 
 class MissingCategoryReferenceException extends FormatException {
   MissingCategoryReferenceException(String id)
-    : super('Tracked subject references a missing Category: $id.');
+      : super('Tracked subject references a missing Category: $id.');
 }
 
 class MissingTagReferenceException extends FormatException {
   MissingTagReferenceException(String id)
-    : super('Tracked subject references a missing Tag: $id.');
+      : super('Tracked subject references a missing Tag: $id.');
 }
 
 class TrackedSubjectCannotBecomeFollowUpException extends FormatException {
   TrackedSubjectCannotBecomeFollowUpException(String id)
-    : super(
-        'A Timeline item with existing FollowUps cannot become a FollowUp: $id.',
-      );
+      : super('A Timeline item with existing FollowUps cannot become a FollowUp: $id.');
 }
 
-typedef TimelineTemporarySnapshotWriter =
-    Future<void> Function(File file, String contents);
+typedef TimelineTemporarySnapshotWriter = Future<void> Function(
+  File file,
+  String contents,
+);
 
 class JsonFileTimelineRepository
-    implements
-        TimelineRepository,
-        AtomicTimelineItemRepository,
-        AtomicMedicationConsumptionRepository,
-        AtomicMedicationConsumptionEditRepository,
-        AtomicMedicationConsumptionDeleteRepository,
-        AtomicFirstMedicationConsumptionRepository,
-        ProjectRepository,
-        TaxonomyRepository,
-        TimelineSnapshotRepository {
+    implements TimelineRepository, AtomicTimelineItemRepository,
+        AtomicMedicationConsumptionRepository, AtomicMedicationConsumptionEditRepository,
+        AtomicMedicationConsumptionDeleteRepository, AtomicFirstMedicationConsumptionRepository, ProjectRepository,
+        TaxonomyRepository {
   JsonFileTimelineRepository(this.file, {this.temporarySnapshotWriter});
 
   final TimelineTemporarySnapshotWriter? temporarySnapshotWriter;
@@ -143,9 +137,7 @@ class JsonFileTimelineRepository
       }
       _validateItemReferences(item, storage, existing: existing);
       final items = List<TimelineItem>.of(storage.items);
-      final existingIndex = items.indexWhere(
-        (candidate) => candidate.id == item.id,
-      );
+      final existingIndex = items.indexWhere((candidate) => candidate.id == item.id);
       if (existingIndex == -1) {
         items.add(item);
       } else {
@@ -197,31 +189,23 @@ class JsonFileTimelineRepository
     required String reminderId,
     required DateTime actualTakenAt,
     required TimelineItem Function(TimelineItem current, DateTime actualTakenAt)
-    finalize,
+        finalize,
     required TimelineItem Function(TimelineItem current, DateTime actualTakenAt)
-    createEvent,
+        createEvent,
   }) async {
     return _withStorageLock(() async {
       final storage = await _readStorage();
       final items = List<TimelineItem>.of(storage.items);
       final index = items.indexWhere((candidate) => candidate.id == reminderId);
-      if (index < 0)
-        throw StateError('Medication reminder "$reminderId" was not found.');
+      if (index < 0) throw StateError('Medication reminder "$reminderId" was not found.');
       final current = items[index];
       if (!current.isMedicationConsumptionReminder) {
-        throw ArgumentError.value(
-          reminderId,
-          'reminderId',
-          'Not a medication reminder.',
-        );
+        throw ArgumentError.value(reminderId, 'reminderId', 'Not a medication reminder.');
       }
       final event = createEvent(current, actualTakenAt);
       TimelineItem? duplicate;
       for (final candidate in items) {
-        if (candidate.id == event.id) {
-          duplicate = candidate;
-          break;
-        }
+        if (candidate.id == event.id) { duplicate = candidate; break; }
       }
       if (duplicate != null) {
         if (duplicate.isMedicationConsumptionEvent &&
@@ -233,9 +217,7 @@ class JsonFileTimelineRepository
       }
       final updated = finalize(current, actualTakenAt);
       if (updated.id != current.id || updated.parentId != current.parentId) {
-        throw StateError(
-          'Medication schedule update changed its identity or subject.',
-        );
+        throw StateError('Medication schedule update changed its identity or subject.');
       }
       final candidateItems = List<TimelineItem>.of(items);
       candidateItems[index] = updated;
@@ -258,52 +240,37 @@ class JsonFileTimelineRepository
     required TimelineItem Function(
       TimelineItem current,
       List<TimelineItem> updatedEvents,
-    )
-    updateActiveReminder,
+    ) updateActiveReminder,
     required TimelineItem Function(
       TimelineItem current,
       TimelineItem activeReminder,
-    )
-    updateSubject,
+    ) updateSubject,
   }) async {
     return _withStorageLock(() async {
       final storage = await _readStorage();
       final items = List<TimelineItem>.of(storage.items);
       final eventIndex = items.indexWhere((item) => item.id == eventId);
-      if (eventIndex < 0)
-        throw StateError(
-          'Medication consumption event "$eventId" was not found.',
-        );
+      if (eventIndex < 0) throw StateError('Medication consumption event "$eventId" was not found.');
       final currentEvent = items[eventIndex];
       if (!currentEvent.isMedicationConsumptionEvent) {
-        throw ArgumentError.value(
-          eventId,
-          'eventId',
-          'Not a medication consumption event.',
-        );
+        throw ArgumentError.value(eventId, 'eventId', 'Not a medication consumption event.');
       }
       final sourceId = currentEvent.medicationScheduleSourceId;
       final parentId = currentEvent.parentId;
       if (sourceId == null || parentId == null) {
-        throw StateError(
-          'Medication consumption event has incomplete parent/source identity.',
-        );
+        throw StateError('Medication consumption event has incomplete parent/source identity.');
       }
       final activeIndex = items.indexWhere((item) => item.id == sourceId);
       final subjectIndex = items.indexWhere((item) => item.id == parentId);
       if (activeIndex < 0 || subjectIndex < 0) {
-        throw StateError(
-          'Medication consumption event has a missing active reminder or subject.',
-        );
+        throw StateError('Medication consumption event has a missing active reminder or subject.');
       }
       final currentActive = items[activeIndex];
       final currentSubject = items[subjectIndex];
       if (!currentActive.isMedicationConsumptionReminder ||
           currentActive.parentId != parentId ||
           !currentSubject.isTrackedSubject) {
-        throw StateError(
-          'Medication consumption event parent/source relationship is invalid.',
-        );
+        throw StateError('Medication consumption event parent/source relationship is invalid.');
       }
 
       final updatedEvent = updateEvent(currentEvent);
@@ -312,25 +279,18 @@ class JsonFileTimelineRepository
           updatedEvent.medicationScheduleSourceId != sourceId ||
           !updatedEvent.isMedicationConsumptionEvent ||
           updatedEvent.reminderAt != null) {
-        throw StateError(
-          'Medication consumption edit changed immutable event identity.',
-        );
+        throw StateError('Medication consumption edit changed immutable event identity.');
       }
       final updatedEvents = items
-          .where(
-            (item) =>
-                item.isMedicationConsumptionEvent &&
-                item.medicationScheduleSourceId == sourceId,
-          )
+          .where((item) => item.isMedicationConsumptionEvent &&
+              item.medicationScheduleSourceId == sourceId)
           .map((item) => item.id == eventId ? updatedEvent : item)
           .toList(growable: false);
       final updatedActive = updateActiveReminder(currentActive, updatedEvents);
       if (updatedActive.id != currentActive.id ||
           updatedActive.parentId != parentId ||
           !updatedActive.isMedicationConsumptionReminder) {
-        throw StateError(
-          'Medication schedule edit changed active reminder identity.',
-        );
+        throw StateError('Medication schedule edit changed active reminder identity.');
       }
       final updatedSubject = updateSubject(currentSubject, updatedActive);
       if (updatedSubject.id != currentSubject.id ||
@@ -342,21 +302,9 @@ class JsonFileTimelineRepository
       items[activeIndex] = updatedActive;
       items[subjectIndex] = updatedSubject;
       final candidateStorage = storage.copyWith(items: items);
-      _validateItemReferences(
-        updatedEvent,
-        candidateStorage,
-        existing: currentEvent,
-      );
-      _validateItemReferences(
-        updatedActive,
-        candidateStorage,
-        existing: currentActive,
-      );
-      _validateItemReferences(
-        updatedSubject,
-        candidateStorage,
-        existing: currentSubject,
-      );
+      _validateItemReferences(updatedEvent, candidateStorage, existing: currentEvent);
+      _validateItemReferences(updatedActive, candidateStorage, existing: currentActive);
+      _validateItemReferences(updatedSubject, candidateStorage, existing: currentSubject);
       _validateUniqueIds(candidateStorage);
       _validateRelationships(candidateStorage);
       _sortNewestFirst(items);
@@ -371,70 +319,47 @@ class JsonFileTimelineRepository
     required TimelineItem Function(
       TimelineItem current,
       List<TimelineItem> remainingEvents,
-    )
-    updateActiveReminder,
+    ) updateActiveReminder,
     required TimelineItem Function(
       TimelineItem current,
       TimelineItem activeReminder,
-    )
-    updateSubject,
+    ) updateSubject,
   }) async {
     return _withStorageLock(() async {
       final storage = await _readStorage();
       final items = List<TimelineItem>.of(storage.items);
       final eventIndex = items.indexWhere((item) => item.id == eventId);
       if (eventIndex < 0) {
-        throw StateError(
-          'Medication consumption event "$eventId" was not found.',
-        );
+        throw StateError('Medication consumption event "$eventId" was not found.');
       }
       final currentEvent = items[eventIndex];
       if (!currentEvent.isMedicationConsumptionEvent) {
-        throw ArgumentError.value(
-          eventId,
-          'eventId',
-          'Not a medication consumption event.',
-        );
+        throw ArgumentError.value(eventId, 'eventId', 'Not a medication consumption event.');
       }
       final sourceId = currentEvent.medicationScheduleSourceId;
       final parentId = currentEvent.parentId;
       if (sourceId == null || parentId == null) {
-        throw StateError(
-          'Medication consumption event has incomplete parent/source identity.',
-        );
+        throw StateError('Medication consumption event has incomplete parent/source identity.');
       }
-      final currentActiveIndex = items.indexWhere(
-        (item) => item.id == sourceId,
-      );
-      final currentSubjectIndex = items.indexWhere(
-        (item) => item.id == parentId,
-      );
+      final currentActiveIndex = items.indexWhere((item) => item.id == sourceId);
+      final currentSubjectIndex = items.indexWhere((item) => item.id == parentId);
       if (currentActiveIndex < 0 || currentSubjectIndex < 0) {
-        throw StateError(
-          'Medication consumption event has a missing active reminder or subject.',
-        );
+        throw StateError('Medication consumption event has a missing active reminder or subject.');
       }
       final currentActive = items[currentActiveIndex];
       final currentSubject = items[currentSubjectIndex];
       if (!currentActive.isMedicationConsumptionReminder ||
           currentActive.parentId != parentId ||
           !currentSubject.isTrackedSubject) {
-        throw StateError(
-          'Medication consumption event parent/source relationship is invalid.',
-        );
+        throw StateError('Medication consumption event parent/source relationship is invalid.');
       }
 
       final sourceEvents = items
-          .where(
-            (item) =>
-                item.isMedicationConsumptionEvent &&
-                item.medicationScheduleSourceId == sourceId,
-          )
+          .where((item) => item.isMedicationConsumptionEvent &&
+              item.medicationScheduleSourceId == sourceId)
           .toList(growable: false);
       if (sourceEvents.any((item) => item.parentId != parentId)) {
-        throw StateError(
-          'Medication consumption source contains an event from another subject.',
-        );
+        throw StateError('Medication consumption source contains an event from another subject.');
       }
       final remainingEvents = sourceEvents
           .where((item) => item.id != eventId)
@@ -446,9 +371,7 @@ class JsonFileTimelineRepository
       if (updatedActive.id != currentActive.id ||
           updatedActive.parentId != parentId ||
           !updatedActive.isMedicationConsumptionReminder) {
-        throw StateError(
-          'Medication deletion changed active reminder identity.',
-        );
+        throw StateError('Medication deletion changed active reminder identity.');
       }
       final updatedSubject = updateSubject(currentSubject, updatedActive);
       if (updatedSubject.id != currentSubject.id ||
@@ -460,23 +383,13 @@ class JsonFileTimelineRepository
       final activeIndex = items.indexWhere((item) => item.id == sourceId);
       final subjectIndex = items.indexWhere((item) => item.id == parentId);
       if (activeIndex < 0 || subjectIndex < 0) {
-        throw StateError(
-          'Medication deletion lost its active reminder or subject.',
-        );
+        throw StateError('Medication deletion lost its active reminder or subject.');
       }
       items[activeIndex] = updatedActive;
       items[subjectIndex] = updatedSubject;
       final candidateStorage = storage.copyWith(items: items);
-      _validateItemReferences(
-        updatedActive,
-        candidateStorage,
-        existing: currentActive,
-      );
-      _validateItemReferences(
-        updatedSubject,
-        candidateStorage,
-        existing: currentSubject,
-      );
+      _validateItemReferences(updatedActive, candidateStorage, existing: currentActive);
+      _validateItemReferences(updatedSubject, candidateStorage, existing: currentSubject);
       _validateUniqueIds(candidateStorage);
       _validateRelationships(candidateStorage);
       _sortNewestFirst(items);
@@ -490,9 +403,9 @@ class JsonFileTimelineRepository
     required TimelineItem item,
     required DateTime actualTakenAt,
     required TimelineItem Function(TimelineItem item, DateTime actualTakenAt)
-    finalize,
+        finalize,
     required TimelineItem Function(TimelineItem item, DateTime actualTakenAt)
-    createEvent,
+        createEvent,
   }) async {
     return _withStorageLock(() async {
       if (!item.isFollowUp || !item.isMedicationConsumptionReminder) {
@@ -508,23 +421,13 @@ class JsonFileTimelineRepository
       // newly generated reminder draft ID.
       TimelineItem? duplicate;
       for (final candidate in storage.items) {
-        if (candidate.id == event.id) {
-          duplicate = candidate;
-          break;
-        }
+        if (candidate.id == event.id) { duplicate = candidate; break; }
       }
       if (duplicate != null) {
-        final active = storage.items
-            .where(
-              (candidate) =>
-                  candidate.parentId == item.parentId &&
-                  candidate.isMedicationConsumptionReminder,
-            )
-            .toList();
-        if (duplicate.isMedicationConsumptionEvent &&
-            duplicate.parentId == item.parentId &&
-            active.length == 1 &&
-            duplicate.medicationScheduleSourceId == active.single.id) {
+        final active = storage.items.where((candidate) =>
+          candidate.parentId == item.parentId && candidate.isMedicationConsumptionReminder).toList();
+        if (duplicate.isMedicationConsumptionEvent && duplicate.parentId == item.parentId &&
+            active.length == 1 && duplicate.medicationScheduleSourceId == active.single.id) {
           return active.single;
         }
         throw DuplicateTimelineItemIdException(event.id);
@@ -540,12 +443,9 @@ class JsonFileTimelineRepository
           event.parentId != completed.parentId ||
           !event.isMedicationConsumptionEvent ||
           event.actualTakenAt != actualTakenAt) {
-        throw StateError(
-          'First-dose finalization produced an incomplete event.',
-        );
+        throw StateError('First-dose finalization produced an incomplete event.');
       }
-      final items = List<TimelineItem>.of(storage.items)
-        ..addAll(<TimelineItem>[completed, event]);
+      final items = List<TimelineItem>.of(storage.items)..addAll(<TimelineItem>[completed, event]);
       final candidateStorage = storage.copyWith(items: items);
       _validateItemReferences(completed, storage);
       _validateItemReferences(event, candidateStorage);
@@ -640,9 +540,7 @@ class JsonFileTimelineRepository
     return _withStorageLock(() async {
       final storage = await _readStorage();
       final projects = List<YadNegarProject>.of(storage.projects);
-      final index = projects.indexWhere(
-        (candidate) => candidate.id == project.id,
-      );
+      final index = projects.indexWhere((candidate) => candidate.id == project.id);
       if (index == -1) {
         projects.add(project);
       } else {
@@ -658,9 +556,7 @@ class JsonFileTimelineRepository
       final storage = await _readStorage();
       // A project is optional root metadata, but deleting it must not leave
       // existing tracked subjects with a dangling projectId.
-      if (storage.items.any(
-        (item) => item.isTrackedSubject && item.projectId == id,
-      )) {
+      if (storage.items.any((item) => item.isTrackedSubject && item.projectId == id)) {
         return false;
       }
       final projects = List<YadNegarProject>.of(storage.projects);
@@ -719,9 +615,7 @@ class JsonFileTimelineRepository
     return _withStorageLock(() async {
       final storage = await _readStorage();
       final categories = List<YadNegarCategory>.of(storage.categories);
-      final index = categories.indexWhere(
-        (candidate) => candidate.id == category.id,
-      );
+      final index = categories.indexWhere((candidate) => candidate.id == category.id);
       if (index == -1) {
         categories.add(category);
       } else {
@@ -750,9 +644,7 @@ class JsonFileTimelineRepository
   Future<bool> deleteCategoryById(String id) async {
     return _withStorageLock(() async {
       final storage = await _readStorage();
-      if (storage.items.any(
-        (item) => item.isTrackedSubject && item.categoryId == id,
-      )) {
+      if (storage.items.any((item) => item.isTrackedSubject && item.categoryId == id)) {
         return false;
       }
       final categories = List<YadNegarCategory>.of(storage.categories);
@@ -768,9 +660,7 @@ class JsonFileTimelineRepository
   Future<bool> deleteTagById(String id) async {
     return _withStorageLock(() async {
       final storage = await _readStorage();
-      if (storage.items.any(
-        (item) => item.isTrackedSubject && item.tagIds.contains(id),
-      )) {
+      if (storage.items.any((item) => item.isTrackedSubject && item.tagIds.contains(id))) {
         return false;
       }
       final tags = List<YadNegarTag>.of(storage.tags);
@@ -782,7 +672,6 @@ class JsonFileTimelineRepository
     });
   }
 
-  @override
   Future<List<int>> readValidatedSnapshotBytes() async {
     return _withStorageLock(() async {
       final storage = await _readStorage();
@@ -791,7 +680,6 @@ class JsonFileTimelineRepository
     });
   }
 
-  @override
   Future<void> restoreValidatedSnapshotBytes(List<int> bytes) async {
     return _withStorageLock(() async {
       final raw = utf8.decode(bytes, allowMalformed: false);
@@ -815,8 +703,7 @@ class JsonFileTimelineRepository
         file,
         allowEmpty: !await _backupFile.exists(),
       );
-      final decoded =
-          jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+      final decoded = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
       if ((decoded['schemaVersion'] as int) < medicationEventSchemaVersion &&
           storage.items.any((item) => item.isMedicationConsumptionEvent)) {
         // Persist only when legacy medication history was promoted to
@@ -884,9 +771,7 @@ class JsonFileTimelineRepository
   _TimelineStorage _decodeStorage(String raw) {
     final decoded = jsonDecode(raw);
     if (decoded is! Map<String, dynamic>) {
-      throw const FormatException(
-        'Timeline storage root must be a JSON object.',
-      );
+      throw const FormatException('Timeline storage root must be a JSON object.');
     }
     final version = decoded['schemaVersion'];
     if (version is! int ||
@@ -914,14 +799,10 @@ class JsonFileTimelineRepository
 
     final rawItems = decoded['items'];
     if (rawItems is! List<dynamic>) {
-      throw const FormatException(
-        'Timeline storage items must be a JSON list.',
-      );
+      throw const FormatException('Timeline storage items must be a JSON list.');
     }
     final decodedItems = rawItems
-        .map<TimelineItem>(
-          (value) => _itemFromJson(value, sourceSchemaVersion: version),
-        )
+        .map<TimelineItem>((value) => _itemFromJson(value, sourceSchemaVersion: version))
         .toList(growable: true);
     final items = _migrateEmbeddedMedicationConsumptionEvents(decodedItems);
 
@@ -929,9 +810,7 @@ class JsonFileTimelineRepository
     if (version >= projectSchemaVersion) {
       final rawProjects = decoded['projects'];
       if (rawProjects is! List<dynamic>) {
-        throw const FormatException(
-          'Timeline storage projects must be a JSON list.',
-        );
+        throw const FormatException('Timeline storage projects must be a JSON list.');
       }
       projects.addAll(rawProjects.map<YadNegarProject>(_projectFromJson));
     }
@@ -942,14 +821,10 @@ class JsonFileTimelineRepository
       final rawCategories = decoded['categories'];
       final rawTags = decoded['tags'];
       if (rawCategories is! List<dynamic>) {
-        throw const FormatException(
-          'Timeline storage categories must be a JSON list.',
-        );
+        throw const FormatException('Timeline storage categories must be a JSON list.');
       }
       if (rawTags is! List<dynamic>) {
-        throw const FormatException(
-          'Timeline storage tags must be a JSON list.',
-        );
+        throw const FormatException('Timeline storage tags must be a JSON list.');
       }
       categories.addAll(rawCategories.map<YadNegarCategory>(_categoryFromJson));
       tags.addAll(rawTags.map<YadNegarTag>(_tagFromJson));
@@ -985,9 +860,7 @@ class JsonFileTimelineRepository
           break;
         }
       }
-      if ((parent == null ||
-              !parent.isTrackedSubject ||
-              parent.id == item.id) &&
+      if ((parent == null || !parent.isTrackedSubject || parent.id == item.id) &&
           existing?.parentId != parentId) {
         throw MissingFollowUpParentReferenceException(parentId);
       }
@@ -996,18 +869,11 @@ class JsonFileTimelineRepository
         TimelineItem? source;
         if (sourceId != null) {
           for (final candidate in storage.items) {
-            if (candidate.id == sourceId) {
-              source = candidate;
-              break;
-            }
+            if (candidate.id == sourceId) { source = candidate; break; }
           }
         }
-        if (source == null ||
-            !source.isMedicationConsumptionReminder ||
-            source.parentId != parentId) {
-          throw FormatException(
-            'Medication consumption event "${item.id}" has an invalid schedule source.',
-          );
+        if (source == null || !source.isMedicationConsumptionReminder || source.parentId != parentId) {
+          throw FormatException('Medication consumption event "${item.id}" has an invalid schedule source.');
         }
       }
       return;
@@ -1033,31 +899,19 @@ class JsonFileTimelineRepository
 
   void _validateItemShape(TimelineItem item) {
     if (item.id.isEmpty || item.text.isEmpty) {
-      throw const FormatException(
-        'Timeline item id and text must be non-empty.',
-      );
+      throw const FormatException('Timeline item id and text must be non-empty.');
     }
     if (item.medicationConsumptionHistory.isNotEmpty) {
-      throw const FormatException(
-        'Embedded medication consumption history must be migrated to Timeline events.',
-      );
+      throw const FormatException('Embedded medication consumption history must be migrated to Timeline events.');
     }
-    if (!item.isMedicationConsumptionEvent &&
-        item.medicationScheduleSourceId != null) {
-      throw const FormatException(
-        'Only medication consumption events may reference a medication schedule source.',
-      );
+    if (!item.isMedicationConsumptionEvent && item.medicationScheduleSourceId != null) {
+      throw const FormatException('Only medication consumption events may reference a medication schedule source.');
     }
     if (item.isMedicationConsumptionEvent) {
-      if (!item.isFollowUp ||
-          item.actualTakenAt == null ||
-          item.occurredAt != item.actualTakenAt ||
-          item.medicationScheduleSourceId == null ||
-          item.reminderAt != null ||
+      if (!item.isFollowUp || item.actualTakenAt == null || item.occurredAt != item.actualTakenAt ||
+          item.medicationScheduleSourceId == null || item.reminderAt != null ||
           item.reminderRecurrence != TimelineReminderRecurrence.none) {
-        throw const FormatException(
-          'Medication consumption events require an actual time, source reminder and no active notification.',
-        );
+        throw const FormatException('Medication consumption events require an actual time, source reminder and no active notification.');
       }
     }
     if (item.isFollowUp) {
@@ -1146,18 +1000,15 @@ class JsonFileTimelineRepository
   void _validateUniqueIds(_TimelineStorage storage) {
     final seenItemIds = <String>{};
     for (final item in storage.items) {
-      if (!seenItemIds.add(item.id))
-        throw DuplicateTimelineItemIdException(item.id);
+      if (!seenItemIds.add(item.id)) throw DuplicateTimelineItemIdException(item.id);
     }
     final seenProjectIds = <String>{};
     for (final project in storage.projects) {
-      if (!seenProjectIds.add(project.id))
-        throw DuplicateProjectIdException(project.id);
+      if (!seenProjectIds.add(project.id)) throw DuplicateProjectIdException(project.id);
     }
     final seenCategoryIds = <String>{};
     for (final category in storage.categories) {
-      if (!seenCategoryIds.add(category.id))
-        throw DuplicateCategoryIdException(category.id);
+      if (!seenCategoryIds.add(category.id)) throw DuplicateCategoryIdException(category.id);
     }
     final seenTagIds = <String>{};
     for (final tag in storage.tags) {
@@ -1196,28 +1047,22 @@ class JsonFileTimelineRepository
     await _tryDelete(_backupFile);
     final callback = onStorageChanged;
     if (callback != null) {
-      unawaited(
-        Future<void>.delayed(Duration.zero, () {
-          try {
-            callback();
-          } catch (_) {
-            // A widget refresh failure must never roll back or fail a saved user
-            // mutation. The next successful mutation/resume retries projection.
-          }
-        }),
-      );
+      unawaited(Future<void>.delayed(Duration.zero, () {
+        try {
+          callback();
+        } catch (_) {
+          // A widget refresh failure must never roll back or fail a saved user
+          // mutation. The next successful mutation/resume retries projection.
+        }
+      }));
     }
   }
 
   String _encodeStorage(_TimelineStorage storage) {
     final payload = <String, Object>{
       'schemaVersion': schemaVersion,
-      'projects': storage.projects
-          .map<Map<String, Object?>>(_projectToJson)
-          .toList(),
-      'categories': storage.categories
-          .map<Map<String, Object?>>(_categoryToJson)
-          .toList(),
+      'projects': storage.projects.map<Map<String, Object?>>(_projectToJson).toList(),
+      'categories': storage.categories.map<Map<String, Object?>>(_categoryToJson).toList(),
       'tags': storage.tags.map<Map<String, Object?>>(_tagToJson).toList(),
       'items': storage.items.map<Map<String, Object?>>(_itemToJson).toList(),
     };
@@ -1237,9 +1082,7 @@ class JsonFileTimelineRepository
     }
   }
 
-  List<TimelineItem> _migrateEmbeddedMedicationConsumptionEvents(
-    List<TimelineItem> source,
-  ) {
+  List<TimelineItem> _migrateEmbeddedMedicationConsumptionEvents(List<TimelineItem> source) {
     final result = <TimelineItem>[];
     final existingIds = source.map((item) => item.id).toSet();
     for (final item in source) {
@@ -1249,9 +1092,7 @@ class JsonFileTimelineRepository
         continue;
       }
       if (item.parentId == null || !item.isMedicationConsumptionReminder) {
-        throw FormatException(
-          'Legacy medication history on "${item.id}" has no valid medication subject/source relationship.',
-        );
+        throw FormatException('Legacy medication history on "${item.id}" has no valid medication subject/source relationship.');
       }
       result.add(_withoutLegacyMedicationHistory(item));
       for (final record in history) {
@@ -1259,78 +1100,67 @@ class JsonFileTimelineRepository
         if (!existingIds.add(eventId)) {
           TimelineItem? existing;
           for (final candidate in source) {
-            if (candidate.id == eventId) {
-              existing = candidate;
-              break;
-            }
+            if (candidate.id == eventId) { existing = candidate; break; }
           }
-          if (existing != null &&
-              existing.isMedicationConsumptionEvent &&
-              existing.parentId == item.parentId &&
-              existing.medicationScheduleSourceId == item.id) {
+          if (existing != null && existing.isMedicationConsumptionEvent &&
+              existing.parentId == item.parentId && existing.medicationScheduleSourceId == item.id) {
             continue;
           }
           throw DuplicateTimelineItemIdException(eventId);
         }
-        result.add(
-          TimelineItem(
-            id: eventId,
-            type: TimelineItemType.activity,
-            text: 'مصرف دارو',
-            createdAt: record.actualTakenAt,
-            parentId: item.parentId,
-            occurredAt: record.actualTakenAt,
-            reminderKind: TimelineReminderKind.medicationConsumptionEvent,
-            medicationName: record.medicationName,
-            medicationAmount: record.medicationAmount,
-            medicationUnit: record.medicationUnit,
-            scheduledAt: record.scheduledAt,
-            actualTakenAt: record.actualTakenAt,
-            medicationScheduleSourceId: item.id,
-          ),
-        );
+        result.add(TimelineItem(
+          id: eventId,
+          type: TimelineItemType.activity,
+          text: 'مصرف دارو',
+          createdAt: record.actualTakenAt,
+          parentId: item.parentId,
+          occurredAt: record.actualTakenAt,
+          reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+          medicationName: record.medicationName,
+          medicationAmount: record.medicationAmount,
+          medicationUnit: record.medicationUnit,
+          scheduledAt: record.scheduledAt,
+          actualTakenAt: record.actualTakenAt,
+          medicationScheduleSourceId: item.id,
+        ));
       }
     }
     return result;
   }
 
-  TimelineItem _withoutLegacyMedicationHistory(TimelineItem item) =>
-      TimelineItem(
-        id: item.id,
-        type: item.type,
-        text: item.text,
-        createdAt: item.createdAt,
-        description: item.description,
-        subjectType: item.subjectType,
-        projectId: item.projectId,
-        categoryId: item.categoryId,
-        tagIds: item.tagIds,
-        nextActionAt: item.nextActionAt,
-        nextActionAtHasTime: item.nextActionAtHasTime,
-        parentId: item.parentId,
-        occurredAt: item.occurredAt,
-        occurredAtHasTime: item.occurredAtHasTime,
-        reminderAt: item.reminderAt,
-        reminderAtHasTime: item.reminderAtHasTime,
-        reminderRecurrence: item.reminderRecurrence,
-        reminderKind: item.reminderKind,
-        followUpStatus: item.followUpStatus,
-        medicationName: item.medicationName,
-        medicationAmount: item.medicationAmount,
-        medicationUnit: item.medicationUnit,
-        medicationInterval: item.medicationInterval,
-        medicationScheduleMode: item.medicationScheduleMode,
-        medicationScheduleAnchorAt: item.medicationScheduleAnchorAt,
-        medicationScheduleSourceId: item.medicationScheduleSourceId,
-        medicationDailyTimesMinutes: item.medicationDailyTimesMinutes,
-        scheduledAt: item.scheduledAt,
-        actualTakenAt: item.actualTakenAt,
-      );
+  TimelineItem _withoutLegacyMedicationHistory(TimelineItem item) => TimelineItem(
+    id: item.id,
+    type: item.type,
+    text: item.text,
+    createdAt: item.createdAt,
+    description: item.description,
+    subjectType: item.subjectType,
+    projectId: item.projectId,
+    categoryId: item.categoryId,
+    tagIds: item.tagIds,
+    nextActionAt: item.nextActionAt,
+    nextActionAtHasTime: item.nextActionAtHasTime,
+    parentId: item.parentId,
+    occurredAt: item.occurredAt,
+    occurredAtHasTime: item.occurredAtHasTime,
+    reminderAt: item.reminderAt,
+    reminderAtHasTime: item.reminderAtHasTime,
+    reminderRecurrence: item.reminderRecurrence,
+    reminderKind: item.reminderKind,
+    followUpStatus: item.followUpStatus,
+    medicationName: item.medicationName,
+    medicationAmount: item.medicationAmount,
+    medicationUnit: item.medicationUnit,
+    medicationInterval: item.medicationInterval,
+    medicationScheduleMode: item.medicationScheduleMode,
+    medicationScheduleAnchorAt: item.medicationScheduleAnchorAt,
+    medicationScheduleSourceId: item.medicationScheduleSourceId,
+    medicationDailyTimesMinutes: item.medicationDailyTimesMinutes,
+    scheduledAt: item.scheduledAt,
+    actualTakenAt: item.actualTakenAt,
+  );
 
-  TimelineItem _itemFromJson(
-    dynamic value, {
-    required int sourceSchemaVersion,
-  }) {
+  TimelineItem _itemFromJson(dynamic value, {required int sourceSchemaVersion}) {
     if (value is! Map<String, dynamic>) {
       throw const FormatException('Timeline item must be a JSON object.');
     }
@@ -1346,39 +1176,24 @@ class JsonFileTimelineRepository
         break;
       }
     }
-    if (type == null)
-      throw FormatException('Unknown Timeline item type: $typeName.');
+    if (type == null) throw FormatException('Unknown Timeline item type: $typeName.');
 
-    final description = sourceSchemaVersion >= descriptionSchemaVersion
-        ? _optionalString(value, 'description')
-        : null;
-    final projectId = sourceSchemaVersion >= projectSchemaVersion
-        ? _optionalString(value, 'projectId')
-        : null;
-    final categoryId = sourceSchemaVersion >= taxonomySchemaVersion
-        ? _optionalString(value, 'categoryId')
-        : null;
-    final tagIds = sourceSchemaVersion >= taxonomySchemaVersion
-        ? _optionalStringList(value, 'tagIds')
-        : const <String>[];
-    final nextActionAt = sourceSchemaVersion >= nextActionSchemaVersion
-        ? _optionalDateTime(value, 'nextActionAt')
-        : null;
+    final description = sourceSchemaVersion >= descriptionSchemaVersion ? _optionalString(value, 'description') : null;
+    final projectId = sourceSchemaVersion >= projectSchemaVersion ? _optionalString(value, 'projectId') : null;
+    final categoryId = sourceSchemaVersion >= taxonomySchemaVersion ? _optionalString(value, 'categoryId') : null;
+    final tagIds = sourceSchemaVersion >= taxonomySchemaVersion ? _optionalStringList(value, 'tagIds') : const <String>[];
+    final nextActionAt = sourceSchemaVersion >= nextActionSchemaVersion ? _optionalDateTime(value, 'nextActionAt') : null;
     final nextActionAtHasTime = _hasTimeComponent(
       value['nextActionAt'],
       sourceSchemaVersion: sourceSchemaVersion,
     );
-    final parentId = sourceSchemaVersion >= followUpSchemaVersion
-        ? _optionalString(value, 'parentId')
-        : null;
+    final parentId = sourceSchemaVersion >= followUpSchemaVersion ? _optionalString(value, 'parentId') : null;
     final occurredAt = _optionalDateTime(value, 'occurredAt');
     final occurredAtHasTime = _hasTimeComponent(
       value['occurredAt'],
       sourceSchemaVersion: sourceSchemaVersion,
     );
-    final reminderAt = sourceSchemaVersion >= reminderSchemaVersion
-        ? _optionalDateTime(value, 'reminderAt')
-        : null;
+    final reminderAt = sourceSchemaVersion >= reminderSchemaVersion ? _optionalDateTime(value, 'reminderAt') : null;
     final reminderAtHasTime = _hasTimeComponent(
       value['reminderAt'],
       sourceSchemaVersion: sourceSchemaVersion,
@@ -1395,42 +1210,26 @@ class JsonFileTimelineRepository
         'General reminder entries require Timeline schema v12 or newer.',
       );
     }
-    final medicationName = sourceSchemaVersion >= medicationSchemaVersion
-        ? _optionalString(value, 'medicationName')
-        : null;
-    final medicationAmount = sourceSchemaVersion >= medicationSchemaVersion
-        ? _optionalDouble(value, 'medicationAmount')
-        : null;
-    final medicationUnit = sourceSchemaVersion >= medicationSchemaVersion
-        ? _optionalString(value, 'medicationUnit')
-        : null;
-    final medicationInterval = sourceSchemaVersion >= medicationSchemaVersion
-        ? _optionalDuration(value, 'medicationIntervalMs')
-        : null;
-    final scheduledAt = sourceSchemaVersion >= medicationSchemaVersion
-        ? _optionalDateTime(value, 'scheduledAt')
-        : null;
-    final actualTakenAt = sourceSchemaVersion >= medicationSchemaVersion
-        ? _optionalDateTime(value, 'actualTakenAt')
-        : null;
+    final medicationName = sourceSchemaVersion >= medicationSchemaVersion ? _optionalString(value, 'medicationName') : null;
+    final medicationAmount = sourceSchemaVersion >= medicationSchemaVersion ? _optionalDouble(value, 'medicationAmount') : null;
+    final medicationUnit = sourceSchemaVersion >= medicationSchemaVersion ? _optionalString(value, 'medicationUnit') : null;
+    final medicationInterval = sourceSchemaVersion >= medicationSchemaVersion ? _optionalDuration(value, 'medicationIntervalMs') : null;
+    final scheduledAt = sourceSchemaVersion >= medicationSchemaVersion ? _optionalDateTime(value, 'scheduledAt') : null;
+    final actualTakenAt = sourceSchemaVersion >= medicationSchemaVersion ? _optionalDateTime(value, 'actualTakenAt') : null;
     final notificationPreferenceValue = value['medicationNotificationsEnabled'];
     if (sourceSchemaVersion >= medicationNotificationPreferenceSchemaVersion &&
-        notificationPreferenceValue != null &&
-        notificationPreferenceValue is! bool) {
-      throw const FormatException(
-        'Medication notification preference must be a boolean.',
-      );
+        notificationPreferenceValue != null && notificationPreferenceValue is! bool) {
+      throw const FormatException('Medication notification preference must be a boolean.');
     }
     final medicationNotificationsEnabled =
         sourceSchemaVersion >= medicationNotificationPreferenceSchemaVersion
-        ? notificationPreferenceValue as bool?
-        : null;
-    final medicationConsumptionHistory =
-        sourceSchemaVersion >= medicationEventSchemaVersion
+            ? notificationPreferenceValue as bool?
+            : null;
+    final medicationConsumptionHistory = sourceSchemaVersion >= medicationEventSchemaVersion
         ? _rejectLegacyMedicationHistoryInCurrentSchema(value)
         : sourceSchemaVersion >= medicationHistorySchemaVersion
-        ? _requiredMedicationConsumptionHistory(value)
-        : _migrateLegacyMedicationConsumptionHistory(
+            ? _requiredMedicationConsumptionHistory(value)
+            : _migrateLegacyMedicationConsumptionHistory(
             actualTakenAt: actualTakenAt,
             medicationName: medicationName ?? text,
             medicationAmount: medicationAmount,
@@ -1451,15 +1250,12 @@ class JsonFileTimelineRepository
           }
         }
         if (subjectType == null) {
-          throw FormatException(
-            'Unknown tracked subject type: $subjectTypeName.',
-          );
+          throw FormatException('Unknown tracked subject type: $subjectTypeName.');
         }
       }
     }
     MedicationScheduleMode? medicationScheduleMode;
-    final medicationScheduleAnchorAt =
-        sourceSchemaVersion >= medicationScheduleAnchorSchemaVersion
+    final medicationScheduleAnchorAt = sourceSchemaVersion >= medicationScheduleAnchorSchemaVersion
         ? _optionalDateTime(value, 'medicationScheduleAnchorAt')
         : null;
     var medicationDailyTimesMinutes = const <int>[];
@@ -1478,20 +1274,14 @@ class JsonFileTimelineRepository
       }
       final rawTimes = value['medicationDailyTimesMinutes'];
       if (rawTimes is! List<dynamic>) {
-        throw const FormatException(
-          'Medication daily times must be a JSON list.',
-        );
+        throw const FormatException('Medication daily times must be a JSON list.');
       }
-      medicationDailyTimesMinutes = rawTimes
-          .map<int>((entry) {
-            if (entry is! int) {
-              throw const FormatException(
-                'Medication daily time must be an integer minute value.',
-              );
-            }
-            return entry;
-          })
-          .toList(growable: false);
+      medicationDailyTimesMinutes = rawTimes.map<int>((entry) {
+        if (entry is! int) {
+          throw const FormatException('Medication daily time must be an integer minute value.');
+        }
+        return entry;
+      }).toList(growable: false);
     }
 
     if (parentId != null && projectId != null) {
@@ -1507,9 +1297,7 @@ class JsonFileTimelineRepository
       throw const FormatException('FollowUps cannot own tagIds.');
     }
     if (parentId == null && followUpStatus != TimelineFollowUpStatus.open) {
-      throw const FormatException(
-        'Tracked subjects cannot own a follow-up status.',
-      );
+      throw const FormatException('Tracked subjects cannot own a follow-up status.');
     }
 
     return TimelineItem(
@@ -1537,8 +1325,7 @@ class JsonFileTimelineRepository
       medicationInterval: medicationInterval,
       medicationScheduleMode: medicationScheduleMode,
       medicationScheduleAnchorAt: medicationScheduleAnchorAt,
-      medicationScheduleSourceId:
-          sourceSchemaVersion >= medicationEventSchemaVersion
+      medicationScheduleSourceId: sourceSchemaVersion >= medicationEventSchemaVersion
           ? _optionalString(value, 'medicationScheduleSourceId')
           : null,
       medicationNotificationsEnabled: medicationNotificationsEnabled,
@@ -1551,40 +1338,36 @@ class JsonFileTimelineRepository
   }
 
   Map<String, Object?> _itemToJson(TimelineItem item) => <String, Object?>{
-    'id': item.id,
-    'type': item.type.name,
-    'text': item.text,
-    'description': item.description,
-    'subjectType': item.rootSubjectType?.name,
-    'projectId': item.isTrackedSubject ? item.projectId : null,
-    'categoryId': item.isTrackedSubject ? item.categoryId : null,
-    'tagIds': item.isTrackedSubject ? item.tagIds : const <String>[],
-    'nextActionAt': item.isTrackedSubject
-        ? _dateTimeToJson(item.nextActionAt, item.nextActionAtHasTime)
-        : null,
-    'createdAt': item.createdAt.toIso8601String(),
-    'parentId': item.parentId,
-    'occurredAt': _dateTimeToJson(item.occurredAt, item.occurredAtHasTime),
-    'reminderAt': _dateTimeToJson(item.reminderAt, item.reminderAtHasTime),
-    'reminderRecurrence': item.reminderRecurrence.name,
-    'reminderKind': item.reminderKind.name,
-    'medicationName': item.medicationName,
-    'medicationAmount': item.medicationAmount,
-    'medicationUnit': item.medicationUnit,
-    'medicationIntervalMs': item.medicationInterval?.inMilliseconds,
-    'medicationScheduleMode': item.medicationScheduleMode?.name,
-    'medicationScheduleAnchorAt': item.medicationScheduleAnchorAt
-        ?.toIso8601String(),
-    'medicationDailyTimesMinutes': item.medicationDailyTimesMinutes,
-    'scheduledAt': item.scheduledAt?.toIso8601String(),
-    'actualTakenAt': item.actualTakenAt?.toIso8601String(),
-    'medicationScheduleSourceId': item.medicationScheduleSourceId,
-    'medicationNotificationsEnabled':
-        item.medicationNotificationsEnabled ?? (item.reminderAt != null),
-    'followUpStatus': item.isFollowUp
-        ? item.followUpStatus.name
-        : TimelineFollowUpStatus.open.name,
-  };
+        'id': item.id,
+        'type': item.type.name,
+        'text': item.text,
+        'description': item.description,
+        'subjectType': item.rootSubjectType?.name,
+        'projectId': item.isTrackedSubject ? item.projectId : null,
+        'categoryId': item.isTrackedSubject ? item.categoryId : null,
+        'tagIds': item.isTrackedSubject ? item.tagIds : const <String>[],
+        'nextActionAt': item.isTrackedSubject
+            ? _dateTimeToJson(item.nextActionAt, item.nextActionAtHasTime)
+            : null,
+        'createdAt': item.createdAt.toIso8601String(),
+        'parentId': item.parentId,
+        'occurredAt': _dateTimeToJson(item.occurredAt, item.occurredAtHasTime),
+        'reminderAt': _dateTimeToJson(item.reminderAt, item.reminderAtHasTime),
+        'reminderRecurrence': item.reminderRecurrence.name,
+        'reminderKind': item.reminderKind.name,
+        'medicationName': item.medicationName,
+        'medicationAmount': item.medicationAmount,
+        'medicationUnit': item.medicationUnit,
+        'medicationIntervalMs': item.medicationInterval?.inMilliseconds,
+        'medicationScheduleMode': item.medicationScheduleMode?.name,
+        'medicationScheduleAnchorAt': item.medicationScheduleAnchorAt?.toIso8601String(),
+        'medicationDailyTimesMinutes': item.medicationDailyTimesMinutes,
+        'scheduledAt': item.scheduledAt?.toIso8601String(),
+        'actualTakenAt': item.actualTakenAt?.toIso8601String(),
+        'medicationScheduleSourceId': item.medicationScheduleSourceId,
+        'medicationNotificationsEnabled': item.medicationNotificationsEnabled ?? (item.reminderAt != null),
+        'followUpStatus': item.isFollowUp ? item.followUpStatus.name : TimelineFollowUpStatus.open.name,
+      };
 
   List<MedicationConsumptionRecord> _migrateLegacyMedicationConsumptionHistory({
     required DateTime? actualTakenAt,
@@ -1607,8 +1390,9 @@ class JsonFileTimelineRepository
     ];
   }
 
-  List<MedicationConsumptionRecord>
-  _rejectLegacyMedicationHistoryInCurrentSchema(Map<String, dynamic> json) {
+  List<MedicationConsumptionRecord> _rejectLegacyMedicationHistoryInCurrentSchema(
+    Map<String, dynamic> json,
+  ) {
     final raw = json['medicationConsumptionHistory'];
     if (raw == null) return const <MedicationConsumptionRecord>[];
     if (raw is! List<dynamic> || raw.isNotEmpty) {
@@ -1624,37 +1408,25 @@ class JsonFileTimelineRepository
   ) {
     final raw = json['medicationConsumptionHistory'];
     if (raw is! List<dynamic>) {
-      throw const FormatException(
-        'Medication consumption history must be a JSON list.',
-      );
+      throw const FormatException('Medication consumption history must be a JSON list.');
     }
-    final records = raw
-        .map<MedicationConsumptionRecord>(_medicationConsumptionRecordFromJson)
-        .toList();
+    final records = raw.map<MedicationConsumptionRecord>(_medicationConsumptionRecordFromJson).toList();
     final seenIds = <String>{};
     for (final record in records) {
       if (!seenIds.add(record.id)) {
-        throw FormatException(
-          'Duplicate medication consumption record id: ${record.id}.',
-        );
+        throw FormatException('Duplicate medication consumption record id: ${record.id}.');
       }
     }
     return List<MedicationConsumptionRecord>.unmodifiable(records);
   }
 
-  MedicationConsumptionRecord _medicationConsumptionRecordFromJson(
-    dynamic value,
-  ) {
+  MedicationConsumptionRecord _medicationConsumptionRecordFromJson(dynamic value) {
     if (value is! Map<String, dynamic>) {
-      throw const FormatException(
-        'Medication consumption record must be a JSON object.',
-      );
+      throw const FormatException('Medication consumption record must be a JSON object.');
     }
     final amount = _optionalDouble(value, 'medicationAmount');
     if (amount != null && (!amount.isFinite || amount <= 0)) {
-      throw const FormatException(
-        'Medication consumption amount must be positive when provided.',
-      );
+      throw const FormatException('Medication consumption amount must be positive when provided.');
     }
     return MedicationConsumptionRecord(
       id: _requiredString(value, 'id'),
@@ -1667,8 +1439,7 @@ class JsonFileTimelineRepository
   }
 
   YadNegarProject _projectFromJson(dynamic value) {
-    if (value is! Map<String, dynamic>)
-      throw const FormatException('Project must be a JSON object.');
+    if (value is! Map<String, dynamic>) throw const FormatException('Project must be a JSON object.');
     return YadNegarProject(
       id: _requiredString(value, 'id'),
       title: _requiredString(value, 'title'),
@@ -1676,16 +1447,14 @@ class JsonFileTimelineRepository
     );
   }
 
-  Map<String, Object?> _projectToJson(YadNegarProject value) =>
-      <String, Object?>{
+  Map<String, Object?> _projectToJson(YadNegarProject value) => <String, Object?>{
         'id': value.id,
         'title': value.title,
         'colorValue': value.colorValue,
       };
 
   YadNegarCategory _categoryFromJson(dynamic value) {
-    if (value is! Map<String, dynamic>)
-      throw const FormatException('Category must be a JSON object.');
+    if (value is! Map<String, dynamic>) throw const FormatException('Category must be a JSON object.');
     return YadNegarCategory(
       id: _requiredString(value, 'id'),
       title: _requiredString(value, 'title'),
@@ -1693,16 +1462,14 @@ class JsonFileTimelineRepository
     );
   }
 
-  Map<String, Object?> _categoryToJson(YadNegarCategory value) =>
-      <String, Object?>{
+  Map<String, Object?> _categoryToJson(YadNegarCategory value) => <String, Object?>{
         'id': value.id,
         'title': value.title,
         'colorValue': value.colorValue,
       };
 
   YadNegarTag _tagFromJson(dynamic value) {
-    if (value is! Map<String, dynamic>)
-      throw const FormatException('Tag must be a JSON object.');
+    if (value is! Map<String, dynamic>) throw const FormatException('Tag must be a JSON object.');
     return YadNegarTag(
       id: _requiredString(value, 'id'),
       title: _requiredString(value, 'title'),
@@ -1711,15 +1478,14 @@ class JsonFileTimelineRepository
   }
 
   Map<String, Object?> _tagToJson(YadNegarTag value) => <String, Object?>{
-    'id': value.id,
-    'title': value.title,
-    'colorValue': value.colorValue,
-  };
+        'id': value.id,
+        'title': value.title,
+        'colorValue': value.colorValue,
+      };
 
   int _requiredColor(Map<String, dynamic> json, String entity) {
     final colorValue = json['colorValue'];
-    if (colorValue is! int)
-      throw FormatException('$entity colorValue must be an integer.');
+    if (colorValue is! int) throw FormatException('$entity colorValue must be an integer.');
     return colorValue;
   }
 
@@ -1757,8 +1523,7 @@ class JsonFileTimelineRepository
   List<String> _optionalStringList(Map<String, dynamic> json, String key) {
     final value = json[key];
     if (value == null) return const <String>[];
-    if (value is! List<dynamic>)
-      throw FormatException('$key must be a JSON list.');
+    if (value is! List<dynamic>) throw FormatException('$key must be a JSON list.');
     final result = <String>[];
     final seen = <String>{};
     for (final entry in value) {
@@ -1773,24 +1538,23 @@ class JsonFileTimelineRepository
   DateTime _requiredDateTime(Map<String, dynamic> json, String key) {
     final raw = _requiredString(json, key);
     final value = DateTime.tryParse(raw);
-    if (value == null)
-      throw FormatException('$key must be a valid ISO-8601 value.');
+    if (value == null) throw FormatException('$key must be a valid ISO-8601 value.');
     return value;
   }
 
   DateTime? _optionalDateTime(Map<String, dynamic> json, String key) {
     final raw = json[key];
     if (raw == null) return null;
-    if (raw is! String)
-      throw FormatException(
-        '$key must be an ISO-8601 string or date-only value.',
-      );
+    if (raw is! String) throw FormatException('$key must be an ISO-8601 string or date-only value.');
     final value = DateTime.tryParse(raw);
     if (value == null) throw FormatException('Invalid $key value: $raw.');
     return value;
   }
 
-  bool _hasTimeComponent(dynamic raw, {required int sourceSchemaVersion}) {
+  bool _hasTimeComponent(
+    dynamic raw, {
+    required int sourceSchemaVersion,
+  }) {
     if (raw == null) return false;
     if (raw is! String) {
       throw const FormatException('Date/time values must be strings.');
@@ -1811,10 +1575,7 @@ class JsonFileTimelineRepository
     return '$year-$month-$day';
   }
 
-  TimelineReminderRecurrence _requiredReminderRecurrence(
-    Map<String, dynamic> json,
-    String key,
-  ) {
+  TimelineReminderRecurrence _requiredReminderRecurrence(Map<String, dynamic> json, String key) {
     final name = _requiredString(json, key);
     for (final candidate in TimelineReminderRecurrence.values) {
       if (candidate.name == name) return candidate;
@@ -1822,10 +1583,7 @@ class JsonFileTimelineRepository
     throw FormatException('Unknown Timeline reminder recurrence: $name.');
   }
 
-  TimelineFollowUpStatus _requiredFollowUpStatus(
-    Map<String, dynamic> json,
-    String key,
-  ) {
+  TimelineFollowUpStatus _requiredFollowUpStatus(Map<String, dynamic> json, String key) {
     final name = _requiredString(json, key);
     for (final candidate in TimelineFollowUpStatus.values) {
       if (candidate.name == name) return candidate;
@@ -1833,10 +1591,7 @@ class JsonFileTimelineRepository
     throw FormatException('Unknown Timeline follow-up status: $name.');
   }
 
-  TimelineReminderKind _requiredReminderKind(
-    Map<String, dynamic> json,
-    String key,
-  ) {
+  TimelineReminderKind _requiredReminderKind(Map<String, dynamic> json, String key) {
     final name = _requiredString(json, key);
     for (final candidate in TimelineReminderKind.values) {
       if (candidate.name == name) return candidate;
@@ -1864,10 +1619,10 @@ class _TimelineStorage {
   });
 
   const _TimelineStorage.empty()
-    : items = const <TimelineItem>[],
-      projects = const <YadNegarProject>[],
-      categories = const <YadNegarCategory>[],
-      tags = const <YadNegarTag>[];
+      : items = const <TimelineItem>[],
+        projects = const <YadNegarProject>[],
+        categories = const <YadNegarCategory>[],
+        tags = const <YadNegarTag>[];
 
   final List<TimelineItem> items;
   final List<YadNegarProject> projects;
