@@ -54,8 +54,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('early consumption uses accessible canary yellow in light theme',
-      (
+  testWidgets('early dose is canary yellow in light theme', (
     tester,
   ) async {
     await tester.pumpWidget(
