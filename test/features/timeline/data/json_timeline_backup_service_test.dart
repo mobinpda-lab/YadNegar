@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
+import 'package:yadnegar/features/timeline/data/json_file_timeline_snapshot_repository.dart';
 import 'package:yadnegar/features/timeline/data/json_timeline_backup_service.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 
@@ -18,7 +19,7 @@ void main() {
     storageFile = File('${tempDirectory.path}/timeline.json');
     repository = JsonFileTimelineRepository(storageFile);
     service = JsonTimelineBackupService(
-      repository: repository,
+      repository: JsonFileTimelineSnapshotRepository(repository),
       clock: () => DateTime.utc(2026, 8, 27, 1, 2, 3),
     );
   });
