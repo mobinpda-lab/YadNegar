@@ -190,8 +190,8 @@ class SqliteTimelineRepository
     if (marker.isNotEmpty) return;
 
     _Store imported = _Store.empty();
-    final legacyBackupFile = File(legacyJsonFile.path + '.bak');
-    final legacyTemporaryFile = File(legacyJsonFile.path + '.tmp');
+    final legacyBackupFile = File('${legacyJsonFile.path}.bak');
+    final legacyTemporaryFile = File('${legacyJsonFile.path}.tmp');
     if (await legacyJsonFile.exists() ||
         await legacyBackupFile.exists() ||
         await legacyTemporaryFile.exists()) {
@@ -208,10 +208,10 @@ class SqliteTimelineRepository
           await legacyJsonFile.copy(stagedFile.path);
         }
         if (await legacyBackupFile.exists()) {
-          await legacyBackupFile.copy(stagedFile.path + '.bak');
+          await legacyBackupFile.copy('${stagedFile.path}.bak');
         }
         if (await legacyTemporaryFile.exists()) {
-          await legacyTemporaryFile.copy(stagedFile.path + '.tmp');
+          await legacyTemporaryFile.copy('${stagedFile.path}.tmp');
         }
         final legacy = JsonFileTimelineRepository(stagedFile);
         imported = _Store(
