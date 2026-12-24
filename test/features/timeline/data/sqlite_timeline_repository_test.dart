@@ -149,6 +149,8 @@ void main() {
         expect(timeTable, hasLength(1));
         final mode = await database.rawQuery('PRAGMA journal_mode');
         expect(mode.single.values.single.toString().toLowerCase(), 'wal');
+        final busyTimeout = await database.rawQuery('PRAGMA busy_timeout');
+        expect(busyTimeout.single.values.single, 5000);
       } finally {
         await database.close();
       }
