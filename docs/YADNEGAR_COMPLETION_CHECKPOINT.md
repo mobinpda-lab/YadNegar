@@ -936,6 +936,8 @@ Latest PR #302 head after integrating the build fixes:
 
 
 
+
+
 ## Checkpoint 215 — 2026-12-24
 
 - Repository: `mobinpda-lab/YadNegar`
@@ -999,6 +1001,25 @@ No active workflow was cancelled, stopped, or replaced.
 - The previous SHA run #51604813460, plus the corrective SHA's CI/UI runs, were not cancelled. No active run was stopped.
 - PR #1896 remains OPEN / NOT MERGED. Do not merge until the exact-SHA Android Build, smoke recovery, and Release Readiness all pass.
 
+## Final verification and merge
+- Corrective PR #1896 was merged after every required exact-SHA check passed.
+- Merged main SHA: `b15d6fc85677a4095fe1f079dec62c05332f7eaa`.
+- Pre-merge corrective SHA fully verified: `b08bd6d7b2f0d9c2e68ace8b9549b936221609f6`.
+- Corrective Android workflow run #51604886501: SUCCESS across all five jobs:
+  - android-build: SUCCESS (debug APK, Android widget tests, release-mode candidate, manifest/provenance).
+  - android-smoke-recovery: SUCCESS (full install, launch, recovery, storage marker, SQLite checks).
+  - release-readiness: SUCCESS.
+  - release-draft: SUCCESS.
+  - release-approval: SUCCESS (approval package emitted; production signing remains explicitly blocked).
+- Corrective CI run #51604886288: SUCCESS; 526 Flutter tests passed, Analyze and formatter passed, Recovery Controller tests passed.
+- Corrective UI Evidence run #51604886324: SUCCESS.
+- Attempt-specific smoke proof artifact: `yadnegar-smoke-result-51604886501-1`, ID `17775079353`; downloaded and inspected. It contains `status=success` and all expected proof fields, including SQLite integrity, foreign-key check, migration marker, legacy JSON non-reactivation and staging cleanup.
+- Release-readiness artifact ID `17776137342`: `candidate-ready-production-release-blocked`.
+- Release candidate artifact ID `17777016344`; manifest source SHA matches the tested SHA. APK SHA-256 independently recomputed from downloaded artifact: `6e6813c3ff0b1453d6ebdd60fe166c039d2923a67a8369486558487f109229ff`; manifest and SHA256SUMS agree. APK is non-debuggable and release-mode, but signed with debug key; it is NOT a production-signed release.
+- Release approval correctly reports `production_signing=blocked`, `approval_state=blocked-production-signing`, and `mutation_performed=none`. No tag, GitHub Release, store publication, or production signing operation was performed.
+- Post-merge main workflows triggered on SHA `b15d6fc85677a4095fe1f079dec62c05332f7eaa`: CI #51607018240, UI Evidence #51607018228, Android Build #51607018347. They were queued at the time of this checkpoint update and were not cancelled.
+- Main merge is complete; post-merge verification remains a separate gate.
+
 ## Status
 - Test coverage change: IMPLEMENTED.
 - Exact-SHA CI: VERIFIED.
@@ -1007,4 +1028,4 @@ No active workflow was cancelled, stopped, or replaced.
 - Corrective SHA CI/UI: VERIFIED; Android Build / Release Readiness: IN PROGRESS.
 - PR #1896: OPEN / NOT MERGED.
 - Main branch unchanged by this checkpoint.
-- Next action: finish Android widget tests, release-mode build, attempt-scoped smoke proof and Release Readiness on corrective SHA `b08bd6d7b2f0d9c2e68ace8b9549b936221609f6`; inspect all artifacts, then merge PR #1896 only if all required checks pass. If Android fails, fix the root cause without cancelling any other active run and rerun on the new exact SHA.
+- Next action: verify CI/UI/Android workflows on merged main SHA `b15d6fc85677a4095fe1f079dec62c05332f7eaa`; production publication remains blocked until valid owner-controlled signing material is available. If Android fails, fix the root cause without cancelling any other active run and rerun on the new exact SHA.
