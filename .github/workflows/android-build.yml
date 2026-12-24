@@ -156,6 +156,7 @@ jobs:
           apk=$(find build/readiness/candidate -type f -name app-full-release.apk -print -quit)
           smoke=$(find build/readiness/smoke -type f -name RESULT.txt -print -quit)
           test -s "$manifest" && test -s "$apk" && test -s "$smoke"
+          grep -Fx 'status=success' "$smoke"
           grep -Fx "source_sha=$SOURCE_SHA" "$manifest"
           grep -Fx 'application_id=com.mobinpda.lab.yadnegar' "$manifest"
           grep -Fx 'signing=debug-key-release-mode-not-production-signed' "$manifest"
