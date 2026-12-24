@@ -123,7 +123,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: yadnegar-smoke-result
+          name: yadnegar-smoke-result-${{ github.run_id }}-${{ github.run_attempt }}
           path: build/android-smoke-evidence/RESULT.txt
           if-no-files-found: error
           retention-days: 14
@@ -143,7 +143,9 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {name: yadnegar-android-release-candidates, path: build/readiness/candidate}
       - uses: actions/download-artifact@v4
-        with: {name: yadnegar-smoke-result, path: build/readiness/smoke}
+        with:
+          name: yadnegar-smoke-result-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/readiness/smoke
       - name: Verify exact-SHA candidate and recovery proof
         shell: bash
         env:
