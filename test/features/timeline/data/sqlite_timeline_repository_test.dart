@@ -237,7 +237,7 @@ void main() {
       await database.delete(
         'metadata',
         where: 'key = ?',
-        whereArgs: <Object?>['legacy_json_schema_19_imported'],
+        whereArgs: <Object?>['legacy_json_import_completed'],
       );
     } finally {
       await database.close();
