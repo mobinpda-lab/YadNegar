@@ -181,8 +181,9 @@ Future<void> main() async {
               onPressed: () {
                 final password = passwordController.text;
                 if (password.trim().length < 8) return;
-                if (confirmation && confirmationController.text != password)
+                if (confirmation && confirmationController.text != password) {
                   return;
+                }
                 Navigator.of(dialogContext).pop(password);
               },
               child: const Text('ادامه'),
