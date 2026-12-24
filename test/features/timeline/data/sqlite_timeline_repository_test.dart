@@ -413,50 +413,62 @@ void main() {
       await repository.upsert(item);
       await repository.close();
 
-      final database = await databaseFactoryFfi.openDatabase(
-        '${directory.path}/yadnegar.sqlite3',
-      );
-      try {
-        const invalidValues = <String, String>{
-          'type': 'unknown_item_type',
-          'reminder_recurrence': 'unknown_recurrence',
-          'reminder_kind': 'unknown_reminder_kind',
-          'follow_up_status': 'unknown_follow_up_status',
-        };
-        const validValues = <String, String>{
-          'type': 'note',
-          'reminder_recurrence': 'none',
-          'reminder_kind': 'standard',
-          'follow_up_status': 'open',
-        };
+      const invalidValues = <String, String>{
+        'type': 'unknown_item_type',
+        'reminder_recurrence': 'unknown_recurrence',
+        'reminder_kind': 'unknown_reminder_kind',
+        'follow_up_status': 'unknown_follow_up_status',
+      };
+      const validValues = <String, String>{
+        'type': 'note',
+        'reminder_recurrence': 'none',
+        'reminder_kind': 'standard',
+        'follow_up_status': 'open',
+      };
 
-        for (final entry in invalidValues.entries) {
+      for (final entry in invalidValues.entries) {
+        final database = await databaseFactoryFfi.openDatabase(
+          '${directory.path}/yadnegar.sqlite3',
+        );
+        try {
           await database.update(
             'timeline_items',
             <String, Object?>{entry.key: entry.value},
             where: 'id = ?',
             whereArgs: <Object?>[item.id],
           );
-          repository = SqliteTimelineRepository(
-            databasePath: '${directory.path}/yadnegar.sqlite3',
-            legacyJsonFile: legacyFile,
-            databaseFactory: databaseFactoryFfi,
-          );
+        } finally {
+          await database.close();
+        }
+
+        repository = SqliteTimelineRepository(
+          databasePath: '${directory.path}/yadnegar.sqlite3',
+          legacyJsonFile: legacyFile,
+          databaseFactory: databaseFactoryFfi,
+        );
+        try {
           await expectLater(
             repository.findById(item.id),
             throwsA(isA<FormatException>()),
             reason: 'Unknown ${entry.key} must fail closed.',
           );
+        } finally {
           await repository.close();
-          await database.update(
+        }
+
+        final resetDatabase = await databaseFactoryFfi.openDatabase(
+          '${directory.path}/yadnegar.sqlite3',
+        );
+        try {
+          await resetDatabase.update(
             'timeline_items',
             <String, Object?>{entry.key: validValues[entry.key]},
             where: 'id = ?',
             whereArgs: <Object?>[item.id],
           );
+        } finally {
+          await resetDatabase.close();
         }
-      } finally {
-        await database.close();
       }
     },
   );
