@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:yadnegar/features/timeline/data/encrypted_timeline_backup_service.dart';
 import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/data/sqlite_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
@@ -184,6 +185,39 @@ void main() {
       expect(actual.occurredAtHasTime, isFalse);
     },
   );
+
+  test('encrypted backup reads from and restores to SQLite', () async {
+    await repository.initialize();
+    final root = TimelineItem(
+      id: 'encrypted-root',
+      type: TimelineItemType.note,
+      text: 'پشتیبان رمزگذاری‌شده',
+      createdAt: DateTime(2026, 12, 24, 9),
+      subjectType: TrackedSubjectType.note,
+    );
+    await repository.upsert(root);
+    final sourceBackup = EncryptedTimelineBackupService(repository: repository);
+    final encryptedFile = await sourceBackup.createEncryptedSnapshot(
+      directory,
+      password: 'correct-horse-battery',
+      clock: () => DateTime.utc(2026, 12, 24, 9),
+    );
+
+    final restored = SqliteTimelineRepository(
+      databasePath: '${directory.path}/encrypted-restored.sqlite3',
+      legacyJsonFile: File('${directory.path}/missing-encrypted-legacy.json'),
+      databaseFactory: databaseFactoryFfi,
+    );
+    addTearDown(restored.close);
+    await restored.initialize();
+    final targetBackup = EncryptedTimelineBackupService(repository: restored);
+    await targetBackup.restoreEncryptedSnapshot(
+      await encryptedFile.readAsBytes(),
+      password: 'correct-horse-battery',
+    );
+
+    expect((await restored.findById(root.id))?.text, root.text);
+  });
 
   test('invalid parent reference rolls back the SQLite transaction', () async {
     await repository.initialize();
