@@ -673,6 +673,7 @@ class JsonFileTimelineRepository
     });
   }
 
+  @override
   Future<List<int>> readValidatedSnapshotBytes() async {
     return _withStorageLock(() async {
       final storage = await _readStorage();
@@ -681,6 +682,7 @@ class JsonFileTimelineRepository
     });
   }
 
+  @override
   Future<void> restoreValidatedSnapshotBytes(List<int> bytes) async {
     return _withStorageLock(() async {
       final raw = utf8.decode(bytes, allowMalformed: false);
