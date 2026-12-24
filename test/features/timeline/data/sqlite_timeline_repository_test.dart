@@ -400,7 +400,6 @@ void main() {
     },
   );
 
-
   test(
     'rejects unknown persisted enum values instead of silently defaulting',
     () async {
