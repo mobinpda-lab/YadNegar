@@ -796,6 +796,7 @@ class SqliteTimelineRepository
       subjectType: _nullableEnumValue(
         TrackedSubjectType.values,
         row['subject_type'],
+        'subject type',
       ),
       projectId: row['project_id'] as String?,
       categoryId: row['category_id'] as String?,
@@ -832,6 +833,7 @@ class SqliteTimelineRepository
       medicationScheduleMode: _nullableEnumValue(
         MedicationScheduleMode.values,
         row['medication_schedule_mode'],
+        'medication schedule mode',
       ),
       medicationScheduleAnchorAt: _parseDate(
         row['medication_schedule_anchor_at'],
@@ -859,12 +861,16 @@ class SqliteTimelineRepository
     throw FormatException('Unknown persisted $field value: $raw');
   }
 
-  static T? _nullableEnumValue<T extends Enum>(List<T> values, Object? raw) {
+  static T? _nullableEnumValue<T extends Enum>(
+    List<T> values,
+    Object? raw,
+    String field,
+  ) {
     if (raw == null) return null;
     for (final value in values) {
       if (value.name == raw) return value;
     }
-    throw FormatException('Unknown persisted enum value: $raw');
+    throw FormatException('Unknown persisted $field value: $raw');
   }
 
   static bool _asBool(Object? value) => value == 1 || value == true;
