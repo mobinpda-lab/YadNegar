@@ -50,7 +50,9 @@ import 'package:yadnegar/theme/app_theme.dart';
 import 'package:yadnegar/theme/theme_mode_preference.dart';
 
 final Random _secureRandom = Random.secure();
-const MethodChannel _widgetChannel = MethodChannel('com.mobinpda.lab.yadnegar/widget');
+const MethodChannel _widgetChannel = MethodChannel(
+  'com.mobinpda.lab.yadnegar/widget',
+);
 final GlobalKey<ScaffoldMessengerState> _appScaffoldMessengerKey =
     GlobalKey<ScaffoldMessengerState>();
 
@@ -59,15 +61,15 @@ Future<void> main() async {
   tzdata.initializeTimeZones();
 
   Future<bool> ensureLocalTimezone() => initializeLocalTimezone(
-        loadIdentifier: () async =>
-            (await FlutterTimezone.getLocalTimezone()).identifier,
-        applyIdentifier: (identifier) =>
-            tz.setLocalLocation(tz.getLocation(identifier)),
-        onFailure: (error, stackTrace) {
-          debugPrint('YadNegar: device timezone initialization failed: $error');
-          debugPrintStack(stackTrace: stackTrace);
-        },
-      );
+    loadIdentifier: () async =>
+        (await FlutterTimezone.getLocalTimezone()).identifier,
+    applyIdentifier: (identifier) =>
+        tz.setLocalLocation(tz.getLocation(identifier)),
+    onFailure: (error, stackTrace) {
+      debugPrint('YadNegar: device timezone initialization failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    },
+  );
   final localTimezoneReady = await ensureLocalTimezone();
 
   final notifications = FlutterLocalNotificationsPlugin();
@@ -82,8 +84,8 @@ Future<void> main() async {
   );
   final dateOnlyReminderTimePreference =
       await DateOnlyReminderTimePreference.load(
-    File('${supportDirectory.path}/settings/date_only_reminder_time'),
-  );
+        File('${supportDirectory.path}/settings/date_only_reminder_time'),
+      );
   final calendarWeekStartPreference = await CalendarWeekStartPreference.load(
     File('${supportDirectory.path}/settings/calendar_week_start'),
   );
@@ -116,7 +118,9 @@ Future<void> main() async {
     await widgetProjection.refresh();
   } catch (_) {}
   try {
-    final pendingTask = await _widgetChannel.invokeMethod<String>('takePendingTask');
+    final pendingTask = await _widgetChannel.invokeMethod<String>(
+      'takePendingTask',
+    );
     final taskId = pendingTask?.trim();
     if (taskId != null && taskId.isNotEmpty) {
       widgetTaskRequest.value = taskId;
@@ -139,7 +143,11 @@ Future<void> main() async {
       return await showDialog<String>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: Text(confirmation ? 'پشتیبان رمزگذاری‌شده' : 'بازیابی پشتیبان رمزگذاری‌شده'),
+          title: Text(
+            confirmation
+                ? 'پشتیبان رمزگذاری‌شده'
+                : 'بازیابی پشتیبان رمزگذاری‌شده',
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -157,7 +165,9 @@ Future<void> main() async {
                 TextField(
                   controller: confirmationController,
                   obscureText: true,
-                  decoration: const InputDecoration(labelText: 'تکرار رمز عبور'),
+                  decoration: const InputDecoration(
+                    labelText: 'تکرار رمز عبور',
+                  ),
                 ),
               ],
             ],
@@ -171,7 +181,8 @@ Future<void> main() async {
               onPressed: () {
                 final password = passwordController.text;
                 if (password.trim().length < 8) return;
-                if (confirmation && confirmationController.text != password) return;
+                if (confirmation && confirmationController.text != password)
+                  return;
                 Navigator.of(dialogContext).pop(password);
               },
               child: const Text('ادامه'),
@@ -247,7 +258,9 @@ Future<void> main() async {
   const trackedSubjectPdfDocument = TrackedSubjectPdfDocument();
 
   Future<Uint8List> buildTrackedSubjectPdf(Set<String>? subjectIds) async {
-    final export = await buildTrackedSubjectExport.build(subjectIds: subjectIds);
+    final export = await buildTrackedSubjectExport.build(
+      subjectIds: subjectIds,
+    );
     final regular = await rootBundle.load(
       'assets/fonts/vazirmatn/Vazirmatn-UI-FD-Regular.ttf',
     );
@@ -305,8 +318,11 @@ Future<void> main() async {
       return TimelineSnapshotRestoreResult.cancelled;
     }
     final selected = result.files.single;
-    final bytes = selected.bytes ??
-        (selected.path == null ? null : await File(selected.path!).readAsBytes());
+    final bytes =
+        selected.bytes ??
+        (selected.path == null
+            ? null
+            : await File(selected.path!).readAsBytes());
     if (bytes == null) return TimelineSnapshotRestoreResult.invalidBackup;
     try {
       await repository.restoreValidatedSnapshotBytes(bytes);
@@ -356,32 +372,22 @@ Future<void> main() async {
       initialRange,
       firstWeekday: calendarWeekStartPreference.firstWeekday,
     ),
-    occurredAtPicker: (
-      context,
-      initialDateTime, {
-      onClear,
-      onDateOnly,
-    }) =>
+    occurredAtPicker: (context, initialDateTime, {onClear, onDateOnly}) =>
         pickPersianTimelineDateTime(
-      context,
-      initialDateTime,
-      onClear: onClear,
-      onDateOnly: onDateOnly,
-      firstWeekday: calendarWeekStartPreference.firstWeekday,
-    ),
-    reminderAtPicker: (
-      context,
-      initialDateTime, {
-      onClear,
-      onDateOnly,
-    }) =>
+          context,
+          initialDateTime,
+          onClear: onClear,
+          onDateOnly: onDateOnly,
+          firstWeekday: calendarWeekStartPreference.firstWeekday,
+        ),
+    reminderAtPicker: (context, initialDateTime, {onClear, onDateOnly}) =>
         pickPersianFutureReminderDateTime(
-      context,
-      initialDateTime,
-      onClear: onClear,
-      onDateOnly: onDateOnly,
-      firstWeekday: calendarWeekStartPreference.firstWeekday,
-    ),
+          context,
+          initialDateTime,
+          onClear: onClear,
+          onDateOnly: onDateOnly,
+          firstWeekday: calendarWeekStartPreference.firstWeekday,
+        ),
   );
   final toolsHub = TimelineToolsHub(
     manageTaxonomy: manageTaxonomy,
@@ -440,14 +446,18 @@ Future<void> main() async {
                 );
               },
               encryptedBackupAction: (context) async {
-                final password = await requestBackupPassword(context, confirmation: true);
+                final password = await requestBackupPassword(
+                  context,
+                  confirmation: true,
+                );
                 if (password == null) return false;
                 try {
                   final temporaryDirectory = await getTemporaryDirectory();
-                  final snapshot = await encryptedBackupService.createEncryptedSnapshot(
-                    temporaryDirectory,
-                    password: password,
-                  );
+                  final snapshot = await encryptedBackupService
+                      .createEncryptedSnapshot(
+                        temporaryDirectory,
+                        password: password,
+                      );
                   await Share.shareXFiles(
                     <XFile>[XFile(snapshot.path)],
                     subject: 'پشتیبان رمزگذاری‌شده یادنگار',
@@ -455,21 +465,28 @@ Future<void> main() async {
                   );
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('پشتیبان رمزگذاری‌شده آماده شد.')),
+                      const SnackBar(
+                        content: Text('پشتیبان رمزگذاری‌شده آماده شد.'),
+                      ),
                     );
                   }
                   return true;
                 } catch (_) {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('ساخت پشتیبان رمزگذاری‌شده انجام نشد.')),
+                      const SnackBar(
+                        content: Text('ساخت پشتیبان رمزگذاری‌شده انجام نشد.'),
+                      ),
                     );
                   }
                   return false;
                 }
               },
               encryptedRestoreAction: (context) async {
-                final password = await requestBackupPassword(context, confirmation: false);
+                final password = await requestBackupPassword(
+                  context,
+                  confirmation: false,
+                );
                 if (password == null) return false;
                 final result = await FilePicker.platform.pickFiles(
                   type: FileType.custom,
@@ -478,8 +495,11 @@ Future<void> main() async {
                 );
                 if (result == null || result.files.isEmpty) return false;
                 final selected = result.files.single;
-                final bytes = selected.bytes ??
-                    (selected.path == null ? null : await File(selected.path!).readAsBytes());
+                final bytes =
+                    selected.bytes ??
+                    (selected.path == null
+                        ? null
+                        : await File(selected.path!).readAsBytes());
                 if (bytes == null) return false;
                 try {
                   await encryptedBackupService.restoreEncryptedSnapshot(
@@ -488,7 +508,9 @@ Future<void> main() async {
                   );
                   var reminderSyncFailed = false;
                   try {
-                    await reminderScheduler.reconcile(await repository.listNewestFirst());
+                    await reminderScheduler.reconcile(
+                      await repository.listNewestFirst(),
+                    );
                   } catch (_) {
                     reminderSyncFailed = true;
                   }
@@ -510,14 +532,22 @@ Future<void> main() async {
                 } on FormatException {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('رمز نادرست است یا فایل پشتیبان معتبر نیست.')),
+                      const SnackBar(
+                        content: Text(
+                          'رمز نادرست است یا فایل پشتیبان معتبر نیست.',
+                        ),
+                      ),
                     );
                   }
                   return false;
                 } catch (_) {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('بازیابی پشتیبان رمزگذاری‌شده انجام نشد.')),
+                      const SnackBar(
+                        content: Text(
+                          'بازیابی پشتیبان رمزگذاری‌شده انجام نشد.',
+                        ),
+                      ),
                     );
                   }
                   return false;
@@ -533,7 +563,7 @@ Future<void> main() async {
                 recordMedicationConsumption: recordMedicationConsumption,
                 child: trackedSubjectHome,
               ),
-          ),
+            ),
           ),
         ),
       ),
@@ -577,8 +607,7 @@ class YadNegarApp extends StatefulWidget {
   State<YadNegarApp> createState() => _YadNegarAppState();
 }
 
-class _YadNegarAppState extends State<YadNegarApp>
-    with WidgetsBindingObserver {
+class _YadNegarAppState extends State<YadNegarApp> with WidgetsBindingObserver {
   bool _isReconcilingReminders = false;
 
   @override
@@ -618,7 +647,8 @@ class _YadNegarAppState extends State<YadNegarApp>
   Future<void> _reconcileRemindersOnResume() async {
     final reconcile = widget.reconcileReminders;
     final refreshProjection = widget.refreshWidgetProjection;
-    if ((reconcile == null && refreshProjection == null) || _isReconcilingReminders) {
+    if ((reconcile == null && refreshProjection == null) ||
+        _isReconcilingReminders) {
       return;
     }
 
@@ -629,7 +659,9 @@ class _YadNegarAppState extends State<YadNegarApp>
         if (!succeeded && mounted) {
           _appScaffoldMessengerKey.currentState?.showSnackBar(
             const SnackBar(
-              content: Text('همگام‌سازی یادآورها با اطلاعات ذخیره‌شده انجام نشد.'),
+              content: Text(
+                'همگام‌سازی یادآورها با اطلاعات ذخیره‌شده انجام نشد.',
+              ),
             ),
           );
         }
@@ -638,7 +670,9 @@ class _YadNegarAppState extends State<YadNegarApp>
       if (mounted) {
         _appScaffoldMessengerKey.currentState?.showSnackBar(
           const SnackBar(
-            content: Text('همگام‌سازی یادآورها با اطلاعات ذخیره‌شده انجام نشد.'),
+            content: Text(
+              'همگام‌سازی یادآورها با اطلاعات ذخیره‌شده انجام نشد.',
+            ),
           ),
         );
       }

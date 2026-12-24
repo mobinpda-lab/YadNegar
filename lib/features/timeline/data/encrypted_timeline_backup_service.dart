@@ -7,9 +7,7 @@ import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.da
 import 'package:yadnegar/features/timeline/domain/timeline_snapshot_repository.dart';
 
 class EncryptedTimelineBackupService {
-  EncryptedTimelineBackupService({
-    required this.repository,
-  });
+  EncryptedTimelineBackupService({required this.repository});
 
   static const int envelopeVersion = 1;
   static const int saltLength = 16;
@@ -98,7 +96,9 @@ class EncryptedTimelineBackupService {
     final raw = utf8.decode(encryptedBytes, allowMalformed: false);
     final decoded = jsonDecode(raw);
     if (decoded is! Map<String, dynamic>) {
-      throw const FormatException('Encrypted backup root must be a JSON object.');
+      throw const FormatException(
+        'Encrypted backup root must be a JSON object.',
+      );
     }
     if (decoded['format'] != 'yadnegar-encrypted-backup') {
       throw const FormatException('Unsupported encrypted backup format.');
@@ -162,10 +162,7 @@ class EncryptedTimelineBackupService {
     List<int> encryptedBytes, {
     required String password,
   }) async {
-    final snapshot = await decryptSnapshot(
-      encryptedBytes,
-      password: password,
-    );
+    final snapshot = await decryptSnapshot(encryptedBytes, password: password);
     await repository.restoreValidatedSnapshotBytes(snapshot);
   }
 
