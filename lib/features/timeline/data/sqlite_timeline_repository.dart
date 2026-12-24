@@ -638,7 +638,7 @@ class SqliteTimelineRepository
       if (item.parentId != null) {
         final parent = byId[item.parentId];
         if (parent == null || !parent.isTrackedSubject || parent.id == item.id) {
-          throw FormatException('Invalid or missing parent reference: ' + item.parentId!);
+          throw FormatException('Invalid or missing parent reference: ${item.parentId}');
         }
       }
       if (item.isMedicationConsumptionEvent) {
@@ -655,7 +655,7 @@ class SqliteTimelineRepository
         throw const FormatException('Only medication events may reference a schedule source.');
       }
       if (item.isFollowUp && byId.values.any((candidate) => candidate.parentId == item.id)) {
-        throw FormatException('A follow-up cannot become a parent: ' + item.id);
+        throw FormatException('A follow-up cannot become a parent: ${item.id}');
       }
     }
   }
@@ -877,7 +877,7 @@ class SqliteTimelineRepository
               duplicate.single.medicationScheduleSourceId == active.single.id) {
             return active.single;
           }
-          throw FormatException('Duplicate Timeline item id: ' + event.id);
+          throw FormatException('Duplicate Timeline item id: ${event.id}');
         }
         if (store.items.any((candidate) => candidate.id == item.id)) {
           throw FormatException('Duplicate Timeline item id: ${item.id}');
