@@ -25,11 +25,15 @@ dependencies:
   # image 4.10.2 uses decodeBytes and archive ^4.0.9; 4.11+ requires archive 4.4+,
   # which conflicts with pdf 3.12.0's archive <4.1.0 constraint.
   image: ">=4.10.2 <4.11.0"
+  sqflite: ^2.4.2
+  sqflite_common: ^2.5.5
+
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
+  sqflite_common_ffi: ^2.3.7
 
 flutter:
   default-flavor: full

@@ -12,7 +12,11 @@ Future<bool> initializeLocalTimezone({
   void Function(Object error, StackTrace stackTrace)? onFailure,
 }) async {
   if (maxAttempts < 1) {
-    throw ArgumentError.value(maxAttempts, 'maxAttempts', 'Must be at least 1.');
+    throw ArgumentError.value(
+      maxAttempts,
+      'maxAttempts',
+      'Must be at least 1.',
+    );
   }
   for (var attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
@@ -20,7 +24,7 @@ Future<bool> initializeLocalTimezone({
       if (identifier.isEmpty) {
         throw StateError('The device returned an empty timezone identifier.');
       }
-      applyIdentifier(identifier);
+      applyIdentifier(normalizeIanaTimezoneIdentifier(identifier));
       return true;
     } catch (error, stackTrace) {
       onFailure?.call(error, stackTrace);
@@ -30,4 +34,13 @@ Future<bool> initializeLocalTimezone({
     }
   }
   return false;
+}
+
+/// Normalizes Android's UTC aliases to the canonical timezone database key.
+String normalizeIanaTimezoneIdentifier(String identifier) {
+  final normalized = identifier.trim();
+  return switch (normalized) {
+    'Etc/UTC' || 'Etc/GMT' || 'Etc/GMT+0' || 'Etc/GMT-0' => 'UTC',
+    _ => normalized,
+  };
 }

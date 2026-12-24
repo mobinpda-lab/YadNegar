@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_snapshot_repository.dart';
 
 class JsonTimelineBackupService {
   const JsonTimelineBackupService({
@@ -8,7 +9,7 @@ class JsonTimelineBackupService {
     required this.clock,
   });
 
-  final JsonFileTimelineRepository repository;
+  final TimelineSnapshotRepository repository;
   final DateTime Function() clock;
 
   Future<File> createSnapshot(Directory destinationDirectory) async {

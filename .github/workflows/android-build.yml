@@ -160,7 +160,7 @@ jobs:
           grep -Fx 'debuggable=false' "$manifest"
           expected=$(sed -n 's/^apk_sha256=//p' "$manifest" | head -n1)
           test "$expected" = "$(sha256sum "$apk" | awk '{print $1}')"
-          for proof in full_release_install=passed full_release_launch=passed full_release_recovery=passed startup=passed recovery=passed storage_marker=preserved staging_cleanup=passed; do grep -Fx "$proof" "$smoke"; done
+          for proof in full_release_install=passed full_release_launch=passed full_release_recovery=passed startup=passed recovery=passed storage_marker=preserved sqlite_integrity=passed foreign_key_check=passed sqlite_migration_marker=passed legacy_json_not_reactivated=passed staging_cleanup=passed; do grep -Fx "$proof" "$smoke"; done
           version=$(sed -n 's/^version=//p' "$manifest" | head -n1)
           mkdir -p build/release-readiness
           cat > build/release-readiness/RELEASE_READINESS.txt <<EOF
