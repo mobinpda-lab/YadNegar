@@ -57,6 +57,14 @@ void main() {
     expect(applied, 'Asia/Tehran');
   });
 
+  test('normalizes Android Etc UTC aliases to canonical UTC', () async {
+    expect(normalizeIanaTimezoneIdentifier('Etc/UTC'), 'UTC');
+    expect(normalizeIanaTimezoneIdentifier('Etc/GMT'), 'UTC');
+    expect(normalizeIanaTimezoneIdentifier('Etc/GMT+0'), 'UTC');
+    expect(normalizeIanaTimezoneIdentifier('Etc/GMT-0'), 'UTC');
+    expect(normalizeIanaTimezoneIdentifier('Europe/Berlin'), 'Europe/Berlin');
+  });
+
   test('rejects empty timezone identifiers and reports the failure', () async {
     final failures = <Object>[];
     final ready = await initializeLocalTimezone(
