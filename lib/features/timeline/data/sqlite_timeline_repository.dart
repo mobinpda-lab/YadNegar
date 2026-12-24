@@ -44,7 +44,7 @@ class SqliteTimelineRepository
   void Function()? onStorageChanged;
 
   static const int databaseVersion = 1;
-  static const String _migrationKey = 'legacy_json_schema_19_imported';
+  static const String _migrationKey = 'legacy_json_import_completed';
 
   Future<void> initialize() async {
     await _database;
