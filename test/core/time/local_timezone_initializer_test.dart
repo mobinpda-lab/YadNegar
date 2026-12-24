@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
 import 'package:yadnegar/core/time/local_timezone_initializer.dart';
 
 void main() {
+  setUpAll(tzdata.initializeTimeZones);
   test('retries a transient device timezone lookup failure', () async {
     var attempts = 0;
     String? applied;
@@ -66,6 +69,7 @@ void main() {
     expect(normalizeIanaTimezoneIdentifier('Etc/GMT+0'), 'UTC');
     expect(normalizeIanaTimezoneIdentifier('Etc/GMT-0'), 'UTC');
     expect(normalizeIanaTimezoneIdentifier('Europe/Berlin'), 'Europe/Berlin');
+    expect(tz.getLocation(normalizeIanaTimezoneIdentifier('Etc/UTC')).name, 'UTC');
   });
 
   test('rejects empty timezone identifiers and reports the failure', () async {
