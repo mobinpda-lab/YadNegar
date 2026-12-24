@@ -786,11 +786,7 @@ class SqliteTimelineRepository
   ) {
     return TimelineItem(
       id: row['id']! as String,
-      type: _enumValue(
-        TimelineItemType.values,
-        row['type'],
-        TimelineItemType.activity,
-      ),
+      type: _enumValue(TimelineItemType.values, row['type'], 'Timeline item type'),
       text: row['text']! as String,
       description: row['description'] as String?,
       subjectType: _nullableEnumValue(
@@ -811,17 +807,17 @@ class SqliteTimelineRepository
       reminderRecurrence: _enumValue(
         TimelineReminderRecurrence.values,
         row['reminder_recurrence'],
-        TimelineReminderRecurrence.none,
+        'reminder recurrence',
       ),
       reminderKind: _enumValue(
         TimelineReminderKind.values,
         row['reminder_kind'],
-        TimelineReminderKind.standard,
+        'reminder kind',
       ),
       followUpStatus: _enumValue(
         TimelineFollowUpStatus.values,
         row['follow_up_status'],
-        TimelineFollowUpStatus.open,
+        'follow-up status',
       ),
       medicationName: row['medication_name'] as String?,
       medicationAmount: (row['medication_amount'] as num?)?.toDouble(),
@@ -848,11 +844,15 @@ class SqliteTimelineRepository
     );
   }
 
-  static T _enumValue<T extends Enum>(List<T> values, Object? raw, T fallback) {
+  static T _enumValue<T extends Enum>(
+    List<T> values,
+    Object? raw,
+    String field,
+  ) {
     for (final value in values) {
       if (value.name == raw) return value;
     }
-    return fallback;
+    throw FormatException('Unknown persisted $field value: $raw');
   }
 
   static T? _nullableEnumValue<T extends Enum>(List<T> values, Object? raw) {
