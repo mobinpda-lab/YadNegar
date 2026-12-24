@@ -28,7 +28,7 @@ jobs:
       # workflow_run is privileged: checkout only the trusted default branch,
       # never the triggering PR's head.
       - name: Checkout trusted default-branch recovery code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.repository.default_branch }}
 

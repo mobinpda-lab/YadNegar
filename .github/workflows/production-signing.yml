@@ -36,7 +36,7 @@ jobs:
             const ready=Boolean(process.env.KEYSTORE_B64&&process.env.YADNEGAR_STORE_PASSWORD&&process.env.YADNEGAR_KEY_ALIAS&&process.env.YADNEGAR_KEY_PASSWORD);
             core.setOutput('sha',sha); core.setOutput('ready',ready?'true':'false');
             if(!ready) core.setFailed('Production signing blocked: required signing secrets are missing.');
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.guard.outputs.ready == 'true'
         with:
           ref: ${{ steps.guard.outputs.sha }}
@@ -84,7 +84,7 @@ jobs:
           {
             printf 'format=yadnegar-full-production-release-v1\nsource_sha=%s\nversion=%s\napplication_id=com.mobinpda.lab.yadnegar\napk_sha256=%s\nsigning=production\ncertificate_sha256=%s\ndebuggable=false\n' "$SOURCE_SHA" "$version" "$sha" "$cert"
           } > build/production-release/PRODUCTION_RELEASE_MANIFEST.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.guard.outputs.ready == 'true'
         with:
           name: yadnegar-production-signed
