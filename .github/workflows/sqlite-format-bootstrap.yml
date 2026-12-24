@@ -6,8 +6,11 @@ on:
       - "lib/features/timeline/data/sqlite_timeline_repository.dart"
       - "lib/features/timeline/data/encrypted_timeline_backup_service.dart"
       - "lib/features/timeline/data/json_timeline_backup_service.dart"
+      - "lib/features/timeline/data/json_file_timeline_snapshot_repository.dart"
       - "lib/main.dart"
       - "test/features/timeline/data/sqlite_timeline_repository_test.dart"
+      - "test/features/timeline/data/encrypted_timeline_backup_service_test.dart"
+      - "test/features/timeline/data/json_timeline_backup_service_test.dart"
       - ".github/workflows/sqlite-format-bootstrap.yml"
 
 permissions:
@@ -37,8 +40,11 @@ jobs:
             lib/features/timeline/data/sqlite_timeline_repository.dart \
             lib/features/timeline/data/encrypted_timeline_backup_service.dart \
             lib/features/timeline/data/json_timeline_backup_service.dart \
+            lib/features/timeline/data/json_file_timeline_snapshot_repository.dart \
             lib/main.dart \
-            test/features/timeline/data/sqlite_timeline_repository_test.dart
+            test/features/timeline/data/sqlite_timeline_repository_test.dart \
+            test/features/timeline/data/encrypted_timeline_backup_service_test.dart \
+            test/features/timeline/data/json_timeline_backup_service_test.dart
       - name: Commit formatter output to this PR branch
         run: |
           if git diff --quiet -- '*.dart'; then
