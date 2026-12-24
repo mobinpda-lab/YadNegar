@@ -73,7 +73,13 @@ class SqliteTimelineRepository
         version: databaseVersion,
         onConfigure: (db) async {
           await db.execute('PRAGMA foreign_keys = ON');
-          await db.execute('PRAGMA journal_mode = WAL');
+          final journalModeRows = await db.rawQuery('PRAGMA journal_mode = WAL');
+          final journalMode = journalModeRows.isEmpty
+              ? ''
+              : journalModeRows.first.values.first.toString().toLowerCase();
+          if (journalMode != 'wal') {
+            throw StateError('SQLite could not enable WAL journal mode.');
+          }
           await db.execute('PRAGMA synchronous = FULL');
           await db.execute('PRAGMA busy_timeout = 5000');
         },
