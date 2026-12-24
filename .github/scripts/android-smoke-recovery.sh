@@ -131,6 +131,7 @@ startup=passed
 recovery=passed
 storage_marker=preserved
 sqlite_integrity=passed
+foreign_key_check=passed
 sqlite_migration_marker=passed
 legacy_json_not_reactivated=passed
 staging_cleanup=passed
