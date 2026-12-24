@@ -278,54 +278,58 @@ class SqliteTimelineRepository
         'SQLite migration verification failed: entity counts differ.',
       );
     }
+    final actualItemsById = <String, TimelineItem>{
+      for (final item in actual.items) item.id: item,
+    };
     final expectedIds = expected.items.map((item) => item.id).toSet();
-    final actualIds = actual.items.map((item) => item.id).toSet();
-    if (expectedIds.length != actualIds.length ||
-        !expectedIds.containsAll(actualIds) ||
-        !actualIds.containsAll(expectedIds)) {
+    if (expectedIds.length != actualItemsById.length ||
+        !expectedIds.containsAll(actualItemsById.keys)) {
       throw StateError(
         'SQLite migration verification failed: Timeline IDs differ.',
       );
     }
     for (final item in expected.items) {
-      final restored = actual.items.where(
-        (candidate) => candidate.id == item.id,
-      );
-      if (restored.length != 1 || !_sameItem(item, restored.single)) {
+      final restored = actualItemsById[item.id];
+      if (restored == null || !_sameItem(item, restored)) {
         throw StateError(
           'SQLite migration verification failed for item ${item.id}',
         );
       }
     }
+    final actualProjectsById = <String, YadNegarProject>{
+      for (final project in actual.projects) project.id: project,
+    };
     for (final project in expected.projects) {
-      final restored = actual.projects.where(
-        (candidate) => candidate.id == project.id,
-      );
-      if (restored.length != 1 ||
-          restored.single.title != project.title ||
-          restored.single.colorValue != project.colorValue) {
+      final restored = actualProjectsById[project.id];
+      if (restored == null ||
+          restored.title != project.title ||
+          restored.colorValue != project.colorValue) {
         throw StateError(
           'SQLite migration verification failed for project ${project.id}',
         );
       }
     }
+    final actualCategoriesById = <String, YadNegarCategory>{
+      for (final category in actual.categories) category.id: category,
+    };
     for (final category in expected.categories) {
-      final restored = actual.categories.where(
-        (candidate) => candidate.id == category.id,
-      );
-      if (restored.length != 1 ||
-          restored.single.title != category.title ||
-          restored.single.colorValue != category.colorValue) {
+      final restored = actualCategoriesById[category.id];
+      if (restored == null ||
+          restored.title != category.title ||
+          restored.colorValue != category.colorValue) {
         throw StateError(
           'SQLite migration verification failed for category ${category.id}',
         );
       }
     }
+    final actualTagsById = <String, YadNegarTag>{
+      for (final tag in actual.tags) tag.id: tag,
+    };
     for (final tag in expected.tags) {
-      final restored = actual.tags.where((candidate) => candidate.id == tag.id);
-      if (restored.length != 1 ||
-          restored.single.title != tag.title ||
-          restored.single.colorValue != tag.colorValue) {
+      final restored = actualTagsById[tag.id];
+      if (restored == null ||
+          restored.title != tag.title ||
+          restored.colorValue != tag.colorValue) {
         throw StateError(
           'SQLite migration verification failed for tag ${tag.id}',
         );
@@ -939,6 +943,10 @@ class SqliteTimelineRepository
     final byId = <String, TimelineItem>{
       for (final item in store.items) item.id: item,
     };
+    final childParentIds = <String>{
+      for (final item in store.items)
+        if (item.parentId != null) item.parentId!,
+    };
     for (final item in store.items) {
       if (item.parentId != null) {
         final parent = byId[item.parentId];
@@ -970,8 +978,7 @@ class SqliteTimelineRepository
           'Only medication events may reference a schedule source.',
         );
       }
-      if (item.isFollowUp &&
-          byId.values.any((candidate) => candidate.parentId == item.id)) {
+      if (item.isFollowUp && childParentIds.contains(item.id)) {
         throw FormatException('A follow-up cannot become a parent: ${item.id}');
       }
     }
