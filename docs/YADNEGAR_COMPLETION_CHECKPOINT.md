@@ -1029,3 +1029,26 @@ No active workflow was cancelled, stopped, or replaced.
 - PR #1896: OPEN / NOT MERGED.
 - Main branch unchanged by this checkpoint.
 - Next action: verify CI/UI/Android workflows on merged main SHA `b15d6fc85677a4095fe1f079dec62c05332f7eaa`; production publication remains blocked until valid owner-controlled signing material is available. If Android fails, fix the root cause without cancelling any other active run and rerun on the new exact SHA.
+
+
+## Final post-merge verification — supersedes earlier pending statuses
+Date: 2026-12-24
+
+- PR #1896 is MERGED. The resulting main SHA is `b15d6fc85677a4095fe1f079dec62c05332f7eaa`.
+- Post-merge CI run #51607018240: SUCCESS on this exact main SHA. Analyze, formatter, 526 Flutter tests, and Recovery Controller tests passed.
+- Post-merge UI Evidence run #51607018228: SUCCESS on this exact main SHA.
+- Post-merge Android Build run #51607018347: SUCCESS on this exact main SHA. Debug APK identity, Android widget date-parser tests, release-mode candidate, and provenance manifest passed.
+- Post-merge Android smoke/recovery job #159514647090: SUCCESS. Exact-run proof artifact `yadnegar-smoke-result-51607018347-1`, ID `17778125901`, was downloaded and inspected. It reports full release install/launch/recovery, startup, storage marker preservation, SQLite integrity, foreign-key check, migration marker, legacy JSON non-reactivation, and staging cleanup all passed.
+- Post-merge Release Readiness job #159515942176: SUCCESS. Artifact ID `17777007540` was downloaded and inspected; source SHA and APK SHA-256 match the candidate manifest.
+- Release candidate artifact ID `17777362920`; APK size 58,260,079 bytes; SHA-256 `eae62174898f88d20bf173a24cccffd46e82ca3c331e81f1bd823c24db3f3c31`. Manifest source SHA is exactly the merged main SHA. Candidate is release-mode and non-debuggable, but uses the debug signing key; it is NOT production-signed.
+- Release readiness status is `candidate-ready-production-release-blocked`.
+- Production Signing workflow run #51609043393 failed at its guard because all four owner-controlled GitHub Actions secrets were absent: `YADNEGAR_KEYSTORE_B64`, `YADNEGAR_STORE_PASSWORD`, `YADNEGAR_KEY_ALIAS`, and `YADNEGAR_KEY_PASSWORD`. This is a credentials/configuration prerequisite, not an application or SQLite test failure. No credentials were fabricated, no signing guard was bypassed, and no tag, GitHub Release, store publication, or production signing operation was performed.
+- Release approval artifact ID `17777162274` explicitly reports `approval_state=blocked-production-signing` and `mutation_performed=none`.
+- SQLite remains the sole operational durable data store and the only backup source; post-merge recovery proof confirms integrity and that legacy JSON backup was not reactivated.
+- No active workflow was cancelled. The separate checkpoint-documentation PR #1902 is not a product-code change and must not be counted as technical progress.
+
+### Final state
+- Code/test/CI/UI/Android/recovery/readiness gates on merged main SHA: VERIFIED.
+- Production signing and public release: BLOCKED pending owner-provided production keystore and credentials.
+- No APK is represented as production-signed or ready for store publication.
+- Next action: owner must configure the four production signing secrets in repository Actions secrets, then rerun the production-signing workflow against the exact current main SHA. After signing, verify certificate fingerprint, APK signature, SHA-256, and provenance before tagging or publishing.
