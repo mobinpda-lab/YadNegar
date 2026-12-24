@@ -18,9 +18,9 @@ void main() {
 
   setUp(() async {
     directory = await Directory.systemTemp.createTemp('yadnegar-sqlite-test-');
-    legacyFile = File('\${directory.path}/timeline.json');
+    legacyFile = File('${directory.path}/timeline.json');
     repository = SqliteTimelineRepository(
-      databasePath: '\${directory.path}/yadnegar.sqlite3',
+      databasePath: '${directory.path}/yadnegar.sqlite3',
       legacyJsonFile: legacyFile,
       databaseFactory: databaseFactoryFfi,
     );
@@ -97,7 +97,7 @@ void main() {
     await legacyFile.writeAsString('{broken legacy file', flush: true);
     await repository.close();
     repository = SqliteTimelineRepository(
-      databasePath: '\${directory.path}/yadnegar.sqlite3',
+      databasePath: '${directory.path}/yadnegar.sqlite3',
       legacyJsonFile: legacyFile,
       databaseFactory: databaseFactoryFfi,
     );
@@ -126,7 +126,7 @@ void main() {
     final stored = await repository.findById(item.id);
     expect(stored!.medicationDailyTimesMinutes, <int>[480, 720, 1200]);
     final database = await databaseFactoryFfi.openDatabase(
-      '\${directory.path}/yadnegar.sqlite3',
+      '${directory.path}/yadnegar.sqlite3',
     );
     try {
       final tagTable = await database.rawQuery(
@@ -159,8 +159,8 @@ void main() {
     final snapshot = await repository.readValidatedSnapshotBytes();
 
     final restored = SqliteTimelineRepository(
-      databasePath: '\${directory.path}/restored.sqlite3',
-      legacyJsonFile: File('\${directory.path}/no-legacy.json'),
+      databasePath: '${directory.path}/restored.sqlite3',
+      legacyJsonFile: File('${directory.path}/no-legacy.json'),
       databaseFactory: databaseFactoryFfi,
     );
     addTearDown(restored.close);
