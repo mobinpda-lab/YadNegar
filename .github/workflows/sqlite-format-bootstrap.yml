@@ -1,0 +1,54 @@
+name: SQLite Dart formatter bootstrap
+
+on:
+  pull_request:
+    paths:
+      - "lib/features/timeline/data/sqlite_timeline_repository.dart"
+      - "lib/features/timeline/data/encrypted_timeline_backup_service.dart"
+      - "lib/features/timeline/data/json_file_timeline_repository.dart"
+      - "lib/features/timeline/data/json_timeline_backup_service.dart"
+      - "lib/main.dart"
+      - "test/features/timeline/data/sqlite_timeline_repository_test.dart"
+      - ".github/workflows/sqlite-format-bootstrap.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sqlite-format-bootstrap-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact PR head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2.23.0
+        with:
+          flutter-version: "3.35.0"
+          channel: stable
+          cache: true
+      - name: Format changed SQLite integration files
+        run: |
+          dart format \
+            lib/features/timeline/data/sqlite_timeline_repository.dart \
+            lib/features/timeline/data/encrypted_timeline_backup_service.dart \
+            lib/features/timeline/data/json_file_timeline_repository.dart \
+            lib/features/timeline/data/json_timeline_backup_service.dart \
+            lib/main.dart \
+            test/features/timeline/data/sqlite_timeline_repository_test.dart
+      - name: Commit formatter output to this PR branch
+        run: |
+          if git diff --quiet -- '*.dart'; then
+            echo "Dart files are already formatted"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- '*.dart'
+          git commit -m "style(storage): format SQLite integration"
+          git push origin "HEAD:refs/heads/${{ github.head_ref }}"
