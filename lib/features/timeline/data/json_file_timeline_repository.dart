@@ -6,6 +6,7 @@ import 'package:yadnegar/features/timeline/domain/project_repository.dart';
 import 'package:yadnegar/features/timeline/domain/taxonomy_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_snapshot_repository.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 
@@ -67,7 +68,7 @@ class JsonFileTimelineRepository
     implements TimelineRepository, AtomicTimelineItemRepository,
         AtomicMedicationConsumptionRepository, AtomicMedicationConsumptionEditRepository,
         AtomicMedicationConsumptionDeleteRepository, AtomicFirstMedicationConsumptionRepository, ProjectRepository,
-        TaxonomyRepository {
+        TaxonomyRepository, TimelineSnapshotRepository {
   JsonFileTimelineRepository(this.file, {this.temporarySnapshotWriter});
 
   final TimelineTemporarySnapshotWriter? temporarySnapshotWriter;
