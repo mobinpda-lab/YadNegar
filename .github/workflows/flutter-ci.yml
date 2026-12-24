@@ -94,8 +94,10 @@ jobs:
             echo 'No Dart source/test/tool files changed; formatter gate not applicable.'
             exit 0
           fi
-          printf '%s\n' "$files"
+          printf '%s\\n' "$files"
           while IFS= read -r file; do
+            echo "Formatted preview for $file:"
+            dart format --output=show "$file"
             dart format --output=none --set-exit-if-changed "$file"
           done <<< "$files"
 
