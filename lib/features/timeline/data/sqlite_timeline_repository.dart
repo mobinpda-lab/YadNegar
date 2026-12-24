@@ -203,10 +203,10 @@ class SqliteTimelineRepository
     }
 
     await database.transaction((txn) async {
-      final currentCount = sqflite.Sqflite.firstIntValue(
-            await txn.rawQuery('SELECT COUNT(*) FROM timeline_items'),
-          ) ??
-          0;
+      final countRows = await txn.rawQuery(
+        'SELECT COUNT(*) AS count FROM timeline_items',
+      );
+      final currentCount = countRows.single['count']! as int;
       if (currentCount > 0) {
         throw StateError(
           'SQLite contains records but its one-time legacy import marker is missing.',
@@ -240,6 +240,30 @@ class SqliteTimelineRepository
       final restored = actual.items.where((candidate) => candidate.id == item.id);
       if (restored.length != 1 || !_sameItem(item, restored.single)) {
         throw StateError('SQLite migration verification failed for item ' + item.id);
+      }
+    }
+    for (final project in expected.projects) {
+      final restored = actual.projects.where((candidate) => candidate.id == project.id);
+      if (restored.length != 1 ||
+          restored.single.title != project.title ||
+          restored.single.colorValue != project.colorValue) {
+        throw StateError('SQLite migration verification failed for project ' + project.id);
+      }
+    }
+    for (final category in expected.categories) {
+      final restored = actual.categories.where((candidate) => candidate.id == category.id);
+      if (restored.length != 1 ||
+          restored.single.title != category.title ||
+          restored.single.colorValue != category.colorValue) {
+        throw StateError('SQLite migration verification failed for category ' + category.id);
+      }
+    }
+    for (final tag in expected.tags) {
+      final restored = actual.tags.where((candidate) => candidate.id == tag.id);
+      if (restored.length != 1 ||
+          restored.single.title != tag.title ||
+          restored.single.colorValue != tag.colorValue) {
+        throw StateError('SQLite migration verification failed for tag ' + tag.id);
       }
     }
   }
