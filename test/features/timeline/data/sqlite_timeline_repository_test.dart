@@ -75,8 +75,10 @@ void main() {
     );
     await legacy.upsert(root);
     await legacy.upsert(followUp);
+    final originalLegacyBytes = await legacyFile.readAsBytes();
 
     await repository.initialize();
+    expect(await legacyFile.readAsBytes(), originalLegacyBytes);
 
     final importedRoot = await repository.findById(root.id);
     final importedFollowUp = await repository.findById(followUp.id);
