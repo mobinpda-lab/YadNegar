@@ -728,44 +728,44 @@ class SqliteTimelineRepository
   }
 
   Map<String, Object?> _itemToRow(TimelineItem item) => <String, Object?>{
-    'id': item.id,
-    'type': item.type.name,
-    'text': item.text,
-    'description': item.description,
-    'subject_type': item.rootSubjectType?.name,
-    'project_id': item.isTrackedSubject ? item.projectId : null,
-    'category_id': item.isTrackedSubject ? item.categoryId : null,
-    'next_action_at': _dateToStorage(
-      item.nextActionAt,
-      item.nextActionAtHasTime,
-    ),
-    'next_action_at_has_time': item.nextActionAtHasTime ? 1 : 0,
-    'created_at': item.createdAt.toIso8601String(),
-    'parent_id': item.parentId,
-    'occurred_at': _dateToStorage(item.occurredAt, item.occurredAtHasTime),
-    'occurred_at_has_time': item.occurredAtHasTime ? 1 : 0,
-    'reminder_at': _dateToStorage(item.reminderAt, item.reminderAtHasTime),
-    'reminder_at_has_time': item.reminderAtHasTime ? 1 : 0,
-    'reminder_recurrence': item.reminderRecurrence.name,
-    'reminder_kind': item.reminderKind.name,
-    'follow_up_status': item.isFollowUp
-        ? item.followUpStatus.name
-        : TimelineFollowUpStatus.open.name,
-    'medication_name': item.medicationName,
-    'medication_amount': item.medicationAmount,
-    'medication_unit': item.medicationUnit,
-    'medication_interval_ms': item.medicationInterval?.inMilliseconds,
-    'medication_schedule_mode': item.medicationScheduleMode?.name,
-    'medication_schedule_anchor_at': item.medicationScheduleAnchorAt
-        ?.toIso8601String(),
-    'medication_schedule_source_id': item.medicationScheduleSourceId,
-    'medication_notifications_enabled':
-        item.medicationNotificationsEnabled == null
-        ? null
-        : (item.medicationNotificationsEnabled! ? 1 : 0),
-    'scheduled_at': item.scheduledAt?.toIso8601String(),
-    'actual_taken_at': item.actualTakenAt?.toIso8601String(),
-  };
+        'id': item.id,
+        'type': item.type.name,
+        'text': item.text,
+        'description': item.description,
+        'subject_type': item.rootSubjectType?.name,
+        'project_id': item.isTrackedSubject ? item.projectId : null,
+        'category_id': item.isTrackedSubject ? item.categoryId : null,
+        'next_action_at': _dateToStorage(
+          item.nextActionAt,
+          item.nextActionAtHasTime,
+        ),
+        'next_action_at_has_time': item.nextActionAtHasTime ? 1 : 0,
+        'created_at': item.createdAt.toIso8601String(),
+        'parent_id': item.parentId,
+        'occurred_at': _dateToStorage(item.occurredAt, item.occurredAtHasTime),
+        'occurred_at_has_time': item.occurredAtHasTime ? 1 : 0,
+        'reminder_at': _dateToStorage(item.reminderAt, item.reminderAtHasTime),
+        'reminder_at_has_time': item.reminderAtHasTime ? 1 : 0,
+        'reminder_recurrence': item.reminderRecurrence.name,
+        'reminder_kind': item.reminderKind.name,
+        'follow_up_status': item.isFollowUp
+            ? item.followUpStatus.name
+            : TimelineFollowUpStatus.open.name,
+        'medication_name': item.medicationName,
+        'medication_amount': item.medicationAmount,
+        'medication_unit': item.medicationUnit,
+        'medication_interval_ms': item.medicationInterval?.inMilliseconds,
+        'medication_schedule_mode': item.medicationScheduleMode?.name,
+        'medication_schedule_anchor_at':
+            item.medicationScheduleAnchorAt?.toIso8601String(),
+        'medication_schedule_source_id': item.medicationScheduleSourceId,
+        'medication_notifications_enabled':
+            item.medicationNotificationsEnabled == null
+                ? null
+                : (item.medicationNotificationsEnabled! ? 1 : 0),
+        'scheduled_at': item.scheduledAt?.toIso8601String(),
+        'actual_taken_at': item.actualTakenAt?.toIso8601String(),
+      };
 
   TimelineItem _itemFromRow(
     Map<String, Object?> row,
@@ -828,8 +828,8 @@ class SqliteTimelineRepository
           row['medication_schedule_source_id'] as String?,
       medicationNotificationsEnabled:
           row['medication_notifications_enabled'] == null
-          ? null
-          : _asBool(row['medication_notifications_enabled']),
+              ? null
+              : _asBool(row['medication_notifications_enabled']),
       medicationDailyTimesMinutes: List<int>.unmodifiable(dailyTimes),
       scheduledAt: _parseDate(row['scheduled_at']),
       actualTakenAt: _parseDate(row['actual_taken_at']),
@@ -996,83 +996,85 @@ class SqliteTimelineRepository
 
   @override
   Future<void> upsert(TimelineItem item) => _mutate((txn, store) async {
-    final index = store.items.indexWhere(
-      (candidate) => candidate.id == item.id,
-    );
-    if (item.isFollowUp &&
-        store.items.any((candidate) => candidate.parentId == item.id)) {
-      throw TrackedSubjectCannotBecomeFollowUpException(item.id);
-    }
-    if (index < 0) {
-      store.items.add(item);
-    } else {
-      store.items[index] = item;
-    }
-    _sortNewestFirst(store.items);
-  });
+        final index = store.items.indexWhere(
+          (candidate) => candidate.id == item.id,
+        );
+        if (item.isFollowUp &&
+            store.items.any((candidate) => candidate.parentId == item.id)) {
+          throw TrackedSubjectCannotBecomeFollowUpException(item.id);
+        }
+        if (index < 0) {
+          store.items.add(item);
+        } else {
+          store.items[index] = item;
+        }
+        _sortNewestFirst(store.items);
+      });
 
   @override
   Future<TimelineItem?> updateById(
     String id,
     TimelineItem Function(TimelineItem current) update,
-  ) => _mutate((txn, store) async {
-    final index = store.items.indexWhere((item) => item.id == id);
-    if (index < 0) return null;
-    final current = store.items[index];
-    final updated = update(current);
-    if (updated.id != id) {
-      throw const FormatException(
-        'An atomic Timeline update cannot change item identity.',
-      );
-    }
-    if (updated.isFollowUp &&
-        store.items.any((candidate) => candidate.parentId == updated.id)) {
-      throw TrackedSubjectCannotBecomeFollowUpException(updated.id);
-    }
-    store.items[index] = updated;
-    _sortNewestFirst(store.items);
-    return updated;
-  });
+  ) =>
+      _mutate((txn, store) async {
+        final index = store.items.indexWhere((item) => item.id == id);
+        if (index < 0) return null;
+        final current = store.items[index];
+        final updated = update(current);
+        if (updated.id != id) {
+          throw const FormatException(
+            'An atomic Timeline update cannot change item identity.',
+          );
+        }
+        if (updated.isFollowUp &&
+            store.items.any((candidate) => candidate.parentId == updated.id)) {
+          throw TrackedSubjectCannotBecomeFollowUpException(updated.id);
+        }
+        store.items[index] = updated;
+        _sortNewestFirst(store.items);
+        return updated;
+      });
 
   @override
   Future<TimelineItem> recordMedicationConsumption({
     required String reminderId,
     required DateTime actualTakenAt,
     required TimelineItem Function(TimelineItem current, DateTime actualTakenAt)
-    finalize,
+        finalize,
     required TimelineItem Function(TimelineItem current, DateTime actualTakenAt)
-    createEvent,
-  }) => _mutate((txn, store) async {
-    final index = store.items.indexWhere((item) => item.id == reminderId);
-    if (index < 0) throw StateError('Medication reminder was not found.');
-    final current = store.items[index];
-    if (!current.isMedicationConsumptionReminder) {
-      throw ArgumentError.value(
-        reminderId,
-        'reminderId',
-        'Not a medication reminder.',
-      );
-    }
-    final event = createEvent(current, actualTakenAt);
-    final duplicate = store.items.where((item) => item.id == event.id);
-    if (duplicate.isNotEmpty) {
-      final existing = duplicate.single;
-      if (existing.isMedicationConsumptionEvent &&
-          existing.parentId == current.parentId &&
-          existing.medicationScheduleSourceId == current.id) {
-        return current;
-      }
-      throw FormatException('Duplicate Timeline item id: ${event.id}');
-    }
-    final updated = finalize(current, actualTakenAt);
-    if (updated.id != current.id || updated.parentId != current.parentId) {
-      throw StateError('Medication schedule update changed identity.');
-    }
-    store.items[index] = updated;
-    store.items.add(event);
-    _sortNewestFirst(store.items);
-    return updated;
-  });
+        createEvent,
+  }) =>
+      _mutate((txn, store) async {
+        final index = store.items.indexWhere((item) => item.id == reminderId);
+        if (index < 0) throw StateError('Medication reminder was not found.');
+        final current = store.items[index];
+        if (!current.isMedicationConsumptionReminder) {
+          throw ArgumentError.value(
+            reminderId,
+            'reminderId',
+            'Not a medication reminder.',
+          );
+        }
+        final event = createEvent(current, actualTakenAt);
+        final duplicate = store.items.where((item) => item.id == event.id);
+        if (duplicate.isNotEmpty) {
+          final existing = duplicate.single;
+          if (existing.isMedicationConsumptionEvent &&
+              existing.parentId == current.parentId &&
+              existing.medicationScheduleSourceId == current.id) {
+            return current;
+          }
+          throw FormatException('Duplicate Timeline item id: ${event.id}');
+        }
+        final updated = finalize(current, actualTakenAt);
+        if (updated.id != current.id || updated.parentId != current.parentId) {
+          throw StateError('Medication schedule update changed identity.');
+        }
+        store.items[index] = updated;
+        store.items.add(event);
+        _sortNewestFirst(store.items);
+        return updated;
+      });
 
   @override
   Future<TimelineItem> updateMedicationConsumptionRecord({
@@ -1081,71 +1083,74 @@ class SqliteTimelineRepository
     required TimelineItem Function(
       TimelineItem current,
       List<TimelineItem> updatedEvents,
-    )
-    updateActiveReminder,
+    ) updateActiveReminder,
     required TimelineItem Function(
       TimelineItem current,
       TimelineItem activeReminder,
-    )
-    updateSubject,
-  }) => _mutate((txn, store) async {
-    final eventIndex = store.items.indexWhere((item) => item.id == eventId);
-    if (eventIndex < 0) throw StateError('Medication event was not found.');
-    final currentEvent = store.items[eventIndex];
-    if (!currentEvent.isMedicationConsumptionEvent) {
-      throw ArgumentError.value(eventId, 'eventId', 'Not a medication event.');
-    }
-    final sourceId = currentEvent.medicationScheduleSourceId;
-    final parentId = currentEvent.parentId;
-    if (sourceId == null || parentId == null) {
-      throw StateError(
-        'Medication event has incomplete relationship identity.',
-      );
-    }
-    final activeIndex = store.items.indexWhere((item) => item.id == sourceId);
-    final subjectIndex = store.items.indexWhere((item) => item.id == parentId);
-    if (activeIndex < 0 || subjectIndex < 0) {
-      throw StateError('Medication event source or subject is missing.');
-    }
-    final currentActive = store.items[activeIndex];
-    final currentSubject = store.items[subjectIndex];
-    if (!currentActive.isMedicationConsumptionReminder ||
-        currentActive.parentId != parentId ||
-        !currentSubject.isTrackedSubject) {
-      throw StateError('Medication event relationship is invalid.');
-    }
-    final updatedEvent = updateEvent(currentEvent);
-    if (updatedEvent.id != eventId ||
-        updatedEvent.parentId != parentId ||
-        updatedEvent.medicationScheduleSourceId != sourceId ||
-        !updatedEvent.isMedicationConsumptionEvent ||
-        updatedEvent.reminderAt != null) {
-      throw StateError('Medication event edit changed immutable identity.');
-    }
-    final updatedEvents = store.items
-        .where(
-          (item) =>
-              item.isMedicationConsumptionEvent &&
-              item.medicationScheduleSourceId == sourceId,
-        )
-        .map((item) => item.id == eventId ? updatedEvent : item)
-        .toList(growable: false);
-    final updatedActive = updateActiveReminder(currentActive, updatedEvents);
-    if (updatedActive.id != sourceId ||
-        updatedActive.parentId != parentId ||
-        !updatedActive.isMedicationConsumptionReminder) {
-      throw StateError('Medication edit changed active reminder identity.');
-    }
-    final updatedSubject = updateSubject(currentSubject, updatedActive);
-    if (updatedSubject.id != parentId || !updatedSubject.isTrackedSubject) {
-      throw StateError('Medication edit changed subject identity.');
-    }
-    store.items[eventIndex] = updatedEvent;
-    store.items[activeIndex] = updatedActive;
-    store.items[subjectIndex] = updatedSubject;
-    _sortNewestFirst(store.items);
-    return updatedEvent;
-  });
+    ) updateSubject,
+  }) =>
+      _mutate((txn, store) async {
+        final eventIndex = store.items.indexWhere((item) => item.id == eventId);
+        if (eventIndex < 0) throw StateError('Medication event was not found.');
+        final currentEvent = store.items[eventIndex];
+        if (!currentEvent.isMedicationConsumptionEvent) {
+          throw ArgumentError.value(
+              eventId, 'eventId', 'Not a medication event.');
+        }
+        final sourceId = currentEvent.medicationScheduleSourceId;
+        final parentId = currentEvent.parentId;
+        if (sourceId == null || parentId == null) {
+          throw StateError(
+            'Medication event has incomplete relationship identity.',
+          );
+        }
+        final activeIndex =
+            store.items.indexWhere((item) => item.id == sourceId);
+        final subjectIndex =
+            store.items.indexWhere((item) => item.id == parentId);
+        if (activeIndex < 0 || subjectIndex < 0) {
+          throw StateError('Medication event source or subject is missing.');
+        }
+        final currentActive = store.items[activeIndex];
+        final currentSubject = store.items[subjectIndex];
+        if (!currentActive.isMedicationConsumptionReminder ||
+            currentActive.parentId != parentId ||
+            !currentSubject.isTrackedSubject) {
+          throw StateError('Medication event relationship is invalid.');
+        }
+        final updatedEvent = updateEvent(currentEvent);
+        if (updatedEvent.id != eventId ||
+            updatedEvent.parentId != parentId ||
+            updatedEvent.medicationScheduleSourceId != sourceId ||
+            !updatedEvent.isMedicationConsumptionEvent ||
+            updatedEvent.reminderAt != null) {
+          throw StateError('Medication event edit changed immutable identity.');
+        }
+        final updatedEvents = store.items
+            .where(
+              (item) =>
+                  item.isMedicationConsumptionEvent &&
+                  item.medicationScheduleSourceId == sourceId,
+            )
+            .map((item) => item.id == eventId ? updatedEvent : item)
+            .toList(growable: false);
+        final updatedActive =
+            updateActiveReminder(currentActive, updatedEvents);
+        if (updatedActive.id != sourceId ||
+            updatedActive.parentId != parentId ||
+            !updatedActive.isMedicationConsumptionReminder) {
+          throw StateError('Medication edit changed active reminder identity.');
+        }
+        final updatedSubject = updateSubject(currentSubject, updatedActive);
+        if (updatedSubject.id != parentId || !updatedSubject.isTrackedSubject) {
+          throw StateError('Medication edit changed subject identity.');
+        }
+        store.items[eventIndex] = updatedEvent;
+        store.items[activeIndex] = updatedActive;
+        store.items[subjectIndex] = updatedSubject;
+        _sortNewestFirst(store.items);
+        return updatedEvent;
+      });
 
   @override
   Future<TimelineItem> deleteMedicationConsumptionRecord({
@@ -1153,187 +1158,195 @@ class SqliteTimelineRepository
     required TimelineItem Function(
       TimelineItem current,
       List<TimelineItem> remainingEvents,
-    )
-    updateActiveReminder,
+    ) updateActiveReminder,
     required TimelineItem Function(
       TimelineItem current,
       TimelineItem activeReminder,
-    )
-    updateSubject,
-  }) => _mutate((txn, store) async {
-    final eventIndex = store.items.indexWhere((item) => item.id == eventId);
-    if (eventIndex < 0) throw StateError('Medication event was not found.');
-    final event = store.items[eventIndex];
-    if (!event.isMedicationConsumptionEvent) {
-      throw ArgumentError.value(eventId, 'eventId', 'Not a medication event.');
-    }
-    final sourceId = event.medicationScheduleSourceId;
-    final parentId = event.parentId;
-    if (sourceId == null || parentId == null) {
-      throw StateError(
-        'Medication event has incomplete relationship identity.',
-      );
-    }
-    final activeIndex = store.items.indexWhere((item) => item.id == sourceId);
-    final subjectIndex = store.items.indexWhere((item) => item.id == parentId);
-    if (activeIndex < 0 || subjectIndex < 0) {
-      throw StateError('Medication event source or subject is missing.');
-    }
-    final active = store.items[activeIndex];
-    final subject = store.items[subjectIndex];
-    final sourceEvents = store.items
-        .where(
-          (item) =>
-              item.isMedicationConsumptionEvent &&
-              item.medicationScheduleSourceId == sourceId,
-        )
-        .toList(growable: false);
-    if (sourceEvents.any((item) => item.parentId != parentId)) {
-      throw StateError(
-        'Medication source contains an event from another subject.',
-      );
-    }
-    final remaining = sourceEvents.where((item) => item.id != eventId).toList();
-    final updatedActive = updateActiveReminder(
-      active,
-      List.unmodifiable(remaining),
-    );
-    if (updatedActive.id != sourceId ||
-        updatedActive.parentId != parentId ||
-        !updatedActive.isMedicationConsumptionReminder) {
-      throw StateError('Medication deletion changed active reminder identity.');
-    }
-    final updatedSubject = updateSubject(subject, updatedActive);
-    if (updatedSubject.id != parentId || !updatedSubject.isTrackedSubject) {
-      throw StateError('Medication deletion changed subject identity.');
-    }
-    store.items.removeAt(eventIndex);
-    final newActiveIndex = store.items.indexWhere(
-      (item) => item.id == sourceId,
-    );
-    final newSubjectIndex = store.items.indexWhere(
-      (item) => item.id == parentId,
-    );
-    store.items[newActiveIndex] = updatedActive;
-    store.items[newSubjectIndex] = updatedSubject;
-    _sortNewestFirst(store.items);
-    return updatedActive;
-  });
+    ) updateSubject,
+  }) =>
+      _mutate((txn, store) async {
+        final eventIndex = store.items.indexWhere((item) => item.id == eventId);
+        if (eventIndex < 0) throw StateError('Medication event was not found.');
+        final event = store.items[eventIndex];
+        if (!event.isMedicationConsumptionEvent) {
+          throw ArgumentError.value(
+              eventId, 'eventId', 'Not a medication event.');
+        }
+        final sourceId = event.medicationScheduleSourceId;
+        final parentId = event.parentId;
+        if (sourceId == null || parentId == null) {
+          throw StateError(
+            'Medication event has incomplete relationship identity.',
+          );
+        }
+        final activeIndex =
+            store.items.indexWhere((item) => item.id == sourceId);
+        final subjectIndex =
+            store.items.indexWhere((item) => item.id == parentId);
+        if (activeIndex < 0 || subjectIndex < 0) {
+          throw StateError('Medication event source or subject is missing.');
+        }
+        final active = store.items[activeIndex];
+        final subject = store.items[subjectIndex];
+        final sourceEvents = store.items
+            .where(
+              (item) =>
+                  item.isMedicationConsumptionEvent &&
+                  item.medicationScheduleSourceId == sourceId,
+            )
+            .toList(growable: false);
+        if (sourceEvents.any((item) => item.parentId != parentId)) {
+          throw StateError(
+            'Medication source contains an event from another subject.',
+          );
+        }
+        final remaining =
+            sourceEvents.where((item) => item.id != eventId).toList();
+        final updatedActive = updateActiveReminder(
+          active,
+          List.unmodifiable(remaining),
+        );
+        if (updatedActive.id != sourceId ||
+            updatedActive.parentId != parentId ||
+            !updatedActive.isMedicationConsumptionReminder) {
+          throw StateError(
+              'Medication deletion changed active reminder identity.');
+        }
+        final updatedSubject = updateSubject(subject, updatedActive);
+        if (updatedSubject.id != parentId || !updatedSubject.isTrackedSubject) {
+          throw StateError('Medication deletion changed subject identity.');
+        }
+        store.items.removeAt(eventIndex);
+        final newActiveIndex = store.items.indexWhere(
+          (item) => item.id == sourceId,
+        );
+        final newSubjectIndex = store.items.indexWhere(
+          (item) => item.id == parentId,
+        );
+        store.items[newActiveIndex] = updatedActive;
+        store.items[newSubjectIndex] = updatedSubject;
+        _sortNewestFirst(store.items);
+        return updatedActive;
+      });
 
   @override
   Future<TimelineItem> createAndRecordFirstMedicationConsumption({
     required TimelineItem item,
     required DateTime actualTakenAt,
     required TimelineItem Function(TimelineItem item, DateTime actualTakenAt)
-    finalize,
+        finalize,
     required TimelineItem Function(TimelineItem item, DateTime actualTakenAt)
-    createEvent,
-  }) => _mutate((txn, store) async {
-    if (!item.isFollowUp || !item.isMedicationConsumptionReminder) {
-      throw ArgumentError.value(
-        item.id,
-        'item',
-        'First dose must be a medication follow-up.',
-      );
-    }
-    final event = createEvent(item, actualTakenAt);
-    final duplicate = store.items.where(
-      (candidate) => candidate.id == event.id,
-    );
-    if (duplicate.isNotEmpty) {
-      final active = store.items
-          .where(
-            (candidate) =>
-                candidate.parentId == item.parentId &&
-                candidate.isMedicationConsumptionReminder,
-          )
-          .toList();
-      if (duplicate.single.isMedicationConsumptionEvent &&
-          duplicate.single.parentId == item.parentId &&
-          active.length == 1 &&
-          duplicate.single.medicationScheduleSourceId == active.single.id) {
-        return active.single;
-      }
-      throw FormatException('Duplicate Timeline item id: ${event.id}');
-    }
-    if (store.items.any((candidate) => candidate.id == item.id)) {
-      throw FormatException('Duplicate Timeline item id: ${item.id}');
-    }
-    final completed = finalize(item, actualTakenAt);
-    if (completed.id != item.id ||
-        completed.parentId != item.parentId ||
-        completed.actualTakenAt != actualTakenAt ||
-        event.medicationScheduleSourceId != completed.id ||
-        event.parentId != completed.parentId ||
-        !event.isMedicationConsumptionEvent ||
-        event.actualTakenAt != actualTakenAt) {
-      throw StateError('First-dose finalization produced an incomplete event.');
-    }
-    store.items.addAll(<TimelineItem>[completed, event]);
-    _sortNewestFirst(store.items);
-    return completed;
-  });
+        createEvent,
+  }) =>
+      _mutate((txn, store) async {
+        if (!item.isFollowUp || !item.isMedicationConsumptionReminder) {
+          throw ArgumentError.value(
+            item.id,
+            'item',
+            'First dose must be a medication follow-up.',
+          );
+        }
+        final event = createEvent(item, actualTakenAt);
+        final duplicate = store.items.where(
+          (candidate) => candidate.id == event.id,
+        );
+        if (duplicate.isNotEmpty) {
+          final active = store.items
+              .where(
+                (candidate) =>
+                    candidate.parentId == item.parentId &&
+                    candidate.isMedicationConsumptionReminder,
+              )
+              .toList();
+          if (duplicate.single.isMedicationConsumptionEvent &&
+              duplicate.single.parentId == item.parentId &&
+              active.length == 1 &&
+              duplicate.single.medicationScheduleSourceId == active.single.id) {
+            return active.single;
+          }
+          throw FormatException('Duplicate Timeline item id: ${event.id}');
+        }
+        if (store.items.any((candidate) => candidate.id == item.id)) {
+          throw FormatException('Duplicate Timeline item id: ${item.id}');
+        }
+        final completed = finalize(item, actualTakenAt);
+        if (completed.id != item.id ||
+            completed.parentId != item.parentId ||
+            completed.actualTakenAt != actualTakenAt ||
+            event.medicationScheduleSourceId != completed.id ||
+            event.parentId != completed.parentId ||
+            !event.isMedicationConsumptionEvent ||
+            event.actualTakenAt != actualTakenAt) {
+          throw StateError(
+              'First-dose finalization produced an incomplete event.');
+        }
+        store.items.addAll(<TimelineItem>[completed, event]);
+        _sortNewestFirst(store.items);
+        return completed;
+      });
 
   @override
   Future<bool> deleteById(String id) => _mutate((txn, store) async {
-    if (!store.items.any((item) => item.id == id)) return false;
-    final idsToDelete = <String>{id};
-    var changed = true;
-    while (changed) {
-      changed = false;
-      for (final item in store.items) {
-        if (((item.parentId != null && idsToDelete.contains(item.parentId)) ||
-                (item.medicationScheduleSourceId != null &&
-                    idsToDelete.contains(item.medicationScheduleSourceId))) &&
-            idsToDelete.add(item.id)) {
-          changed = true;
+        if (!store.items.any((item) => item.id == id)) return false;
+        final idsToDelete = <String>{id};
+        var changed = true;
+        while (changed) {
+          changed = false;
+          for (final item in store.items) {
+            if (((item.parentId != null &&
+                        idsToDelete.contains(item.parentId)) ||
+                    (item.medicationScheduleSourceId != null &&
+                        idsToDelete
+                            .contains(item.medicationScheduleSourceId))) &&
+                idsToDelete.add(item.id)) {
+              changed = true;
+            }
+          }
         }
-      }
-    }
-    store.items.removeWhere((item) => idsToDelete.contains(item.id));
-    _sortNewestFirst(store.items);
-    return true;
-  });
+        store.items.removeWhere((item) => idsToDelete.contains(item.id));
+        _sortNewestFirst(store.items);
+        return true;
+      });
 
   @override
   Future<TimelineItem?> findById(String id) => _read((txn) async {
-    final store = await _readStore(txn);
-    for (final item in store.items) {
-      if (item.id == id) return item;
-    }
-    return null;
-  });
+        final store = await _readStore(txn);
+        for (final item in store.items) {
+          if (item.id == id) return item;
+        }
+        return null;
+      });
 
   @override
   Future<List<TimelineItem>> listNewestFirst() => _read((txn) async {
-    final store = await _readStore(txn);
-    _sortNewestFirst(store.items);
-    return List<TimelineItem>.unmodifiable(store.items);
-  });
+        final store = await _readStore(txn);
+        _sortNewestFirst(store.items);
+        return List<TimelineItem>.unmodifiable(store.items);
+      });
 
   @override
   Future<List<YadNegarProject>> listProjects() => _read((txn) async {
-    final store = await _readStore(txn);
-    store.projects.sort((a, b) => a.title.compareTo(b.title));
-    return List<YadNegarProject>.unmodifiable(store.projects);
-  });
+        final store = await _readStore(txn);
+        store.projects.sort((a, b) => a.title.compareTo(b.title));
+        return List<YadNegarProject>.unmodifiable(store.projects);
+      });
 
   @override
   Future<YadNegarProject?> findProjectById(String id) => _read((txn) async {
-    final rows = await txn.query(
-      'projects',
-      where: 'id = ?',
-      whereArgs: <Object?>[id],
-      limit: 1,
-    );
-    if (rows.isEmpty) return null;
-    final row = rows.single;
-    return YadNegarProject(
-      id: row['id']! as String,
-      title: row['title']! as String,
-      colorValue: row['color_value']! as int,
-    );
-  });
+        final rows = await txn.query(
+          'projects',
+          where: 'id = ?',
+          whereArgs: <Object?>[id],
+          limit: 1,
+        );
+        if (rows.isEmpty) return null;
+        final row = rows.single;
+        return YadNegarProject(
+          id: row['id']! as String,
+          title: row['title']! as String,
+          colorValue: row['color_value']! as int,
+        );
+      });
 
   @override
   Future<void> upsertProject(YadNegarProject project) =>
@@ -1348,63 +1361,63 @@ class SqliteTimelineRepository
 
   @override
   Future<bool> deleteProjectById(String id) => _mutate((txn, store) async {
-    if (store.items.any(
-      (item) => item.isTrackedSubject && item.projectId == id,
-    )) {
-      return false;
-    }
-    final before = store.projects.length;
-    store.projects.removeWhere((project) => project.id == id);
-    return before != store.projects.length;
-  });
+        if (store.items.any(
+          (item) => item.isTrackedSubject && item.projectId == id,
+        )) {
+          return false;
+        }
+        final before = store.projects.length;
+        store.projects.removeWhere((project) => project.id == id);
+        return before != store.projects.length;
+      });
 
   @override
   Future<List<YadNegarCategory>> listCategories() => _read((txn) async {
-    final store = await _readStore(txn);
-    store.categories.sort((a, b) => a.title.compareTo(b.title));
-    return List<YadNegarCategory>.unmodifiable(store.categories);
-  });
+        final store = await _readStore(txn);
+        store.categories.sort((a, b) => a.title.compareTo(b.title));
+        return List<YadNegarCategory>.unmodifiable(store.categories);
+      });
 
   @override
   Future<List<YadNegarTag>> listTags() => _read((txn) async {
-    final store = await _readStore(txn);
-    store.tags.sort((a, b) => a.title.compareTo(b.title));
-    return List<YadNegarTag>.unmodifiable(store.tags);
-  });
+        final store = await _readStore(txn);
+        store.tags.sort((a, b) => a.title.compareTo(b.title));
+        return List<YadNegarTag>.unmodifiable(store.tags);
+      });
 
   @override
   Future<YadNegarCategory?> findCategoryById(String id) => _read((txn) async {
-    final rows = await txn.query(
-      'categories',
-      where: 'id = ?',
-      whereArgs: <Object?>[id],
-      limit: 1,
-    );
-    if (rows.isEmpty) return null;
-    final row = rows.single;
-    return YadNegarCategory(
-      id: row['id']! as String,
-      title: row['title']! as String,
-      colorValue: row['color_value']! as int,
-    );
-  });
+        final rows = await txn.query(
+          'categories',
+          where: 'id = ?',
+          whereArgs: <Object?>[id],
+          limit: 1,
+        );
+        if (rows.isEmpty) return null;
+        final row = rows.single;
+        return YadNegarCategory(
+          id: row['id']! as String,
+          title: row['title']! as String,
+          colorValue: row['color_value']! as int,
+        );
+      });
 
   @override
   Future<YadNegarTag?> findTagById(String id) => _read((txn) async {
-    final rows = await txn.query(
-      'tags',
-      where: 'id = ?',
-      whereArgs: <Object?>[id],
-      limit: 1,
-    );
-    if (rows.isEmpty) return null;
-    final row = rows.single;
-    return YadNegarTag(
-      id: row['id']! as String,
-      title: row['title']! as String,
-      colorValue: row['color_value']! as int,
-    );
-  });
+        final rows = await txn.query(
+          'tags',
+          where: 'id = ?',
+          whereArgs: <Object?>[id],
+          limit: 1,
+        );
+        if (rows.isEmpty) return null;
+        final row = rows.single;
+        return YadNegarTag(
+          id: row['id']! as String,
+          title: row['title']! as String,
+          colorValue: row['color_value']! as int,
+        );
+      });
 
   @override
   Future<void> upsertCategory(YadNegarCategory category) =>
@@ -1419,114 +1432,115 @@ class SqliteTimelineRepository
 
   @override
   Future<void> upsertTag(YadNegarTag tag) => _mutate((txn, store) async {
-    final index = store.tags.indexWhere((t) => t.id == tag.id);
-    if (index < 0) {
-      store.tags.add(tag);
-    } else {
-      store.tags[index] = tag;
-    }
-  });
+        final index = store.tags.indexWhere((t) => t.id == tag.id);
+        if (index < 0) {
+          store.tags.add(tag);
+        } else {
+          store.tags[index] = tag;
+        }
+      });
 
   @override
   Future<bool> deleteCategoryById(String id) => _mutate((txn, store) async {
-    if (store.items.any(
-      (item) => item.isTrackedSubject && item.categoryId == id,
-    )) {
-      return false;
-    }
-    final before = store.categories.length;
-    store.categories.removeWhere((category) => category.id == id);
-    return before != store.categories.length;
-  });
+        if (store.items.any(
+          (item) => item.isTrackedSubject && item.categoryId == id,
+        )) {
+          return false;
+        }
+        final before = store.categories.length;
+        store.categories.removeWhere((category) => category.id == id);
+        return before != store.categories.length;
+      });
 
   @override
   Future<bool> deleteTagById(String id) => _mutate((txn, store) async {
-    if (store.items.any(
-      (item) => item.isTrackedSubject && item.tagIds.contains(id),
-    )) {
-      return false;
-    }
-    final before = store.tags.length;
-    store.tags.removeWhere((tag) => tag.id == id);
-    return before != store.tags.length;
-  });
+        if (store.items.any(
+          (item) => item.isTrackedSubject && item.tagIds.contains(id),
+        )) {
+          return false;
+        }
+        final before = store.tags.length;
+        store.tags.removeWhere((tag) => tag.id == id);
+        return before != store.tags.length;
+      });
 
   /// A consistent export is read from the committed SQLite transaction state.
   /// JSON is an interchange envelope only; it is never reopened as live storage.
   @override
   Future<List<int>> readValidatedSnapshotBytes() => _read((txn) async {
-    final store = await _readStore(txn);
-    _validateStore(store);
-    final payload = <String, Object?>{
-      'schemaVersion': JsonFileTimelineRepository.schemaVersion,
-      'projects': store.projects
-          .map(
-            (p) => <String, Object?>{
-              'id': p.id,
-              'title': p.title,
-              'colorValue': p.colorValue,
-            },
-          )
-          .toList(),
-      'categories': store.categories
-          .map(
-            (c) => <String, Object?>{
-              'id': c.id,
-              'title': c.title,
-              'colorValue': c.colorValue,
-            },
-          )
-          .toList(),
-      'tags': store.tags
-          .map(
-            (t) => <String, Object?>{
-              'id': t.id,
-              'title': t.title,
-              'colorValue': t.colorValue,
-            },
-          )
-          .toList(),
-      'items': store.items.map(_itemToJson).toList(),
-    };
-    return utf8.encode(const JsonEncoder.withIndent('  ').convert(payload));
-  });
+        final store = await _readStore(txn);
+        _validateStore(store);
+        final payload = <String, Object?>{
+          'schemaVersion': JsonFileTimelineRepository.schemaVersion,
+          'projects': store.projects
+              .map(
+                (p) => <String, Object?>{
+                  'id': p.id,
+                  'title': p.title,
+                  'colorValue': p.colorValue,
+                },
+              )
+              .toList(),
+          'categories': store.categories
+              .map(
+                (c) => <String, Object?>{
+                  'id': c.id,
+                  'title': c.title,
+                  'colorValue': c.colorValue,
+                },
+              )
+              .toList(),
+          'tags': store.tags
+              .map(
+                (t) => <String, Object?>{
+                  'id': t.id,
+                  'title': t.title,
+                  'colorValue': t.colorValue,
+                },
+              )
+              .toList(),
+          'items': store.items.map(_itemToJson).toList(),
+        };
+        return utf8.encode(const JsonEncoder.withIndent('  ').convert(payload));
+      });
 
   Map<String, Object?> _itemToJson(TimelineItem item) => <String, Object?>{
-    'id': item.id,
-    'type': item.type.name,
-    'text': item.text,
-    'description': item.description,
-    'subjectType': item.rootSubjectType?.name,
-    'projectId': item.isTrackedSubject ? item.projectId : null,
-    'categoryId': item.isTrackedSubject ? item.categoryId : null,
-    'tagIds': item.isTrackedSubject ? item.tagIds : const <String>[],
-    'nextActionAt': _dateToStorage(item.nextActionAt, item.nextActionAtHasTime),
-    'nextActionAtHasTime': item.nextActionAtHasTime,
-    'createdAt': item.createdAt.toIso8601String(),
-    'parentId': item.parentId,
-    'occurredAt': _dateToStorage(item.occurredAt, item.occurredAtHasTime),
-    'occurredAtHasTime': item.occurredAtHasTime,
-    'reminderAt': _dateToStorage(item.reminderAt, item.reminderAtHasTime),
-    'reminderAtHasTime': item.reminderAtHasTime,
-    'reminderRecurrence': item.reminderRecurrence.name,
-    'reminderKind': item.reminderKind.name,
-    'medicationName': item.medicationName,
-    'medicationAmount': item.medicationAmount,
-    'medicationUnit': item.medicationUnit,
-    'medicationIntervalMs': item.medicationInterval?.inMilliseconds,
-    'medicationScheduleMode': item.medicationScheduleMode?.name,
-    'medicationScheduleAnchorAt': item.medicationScheduleAnchorAt
-        ?.toIso8601String(),
-    'medicationDailyTimesMinutes': item.medicationDailyTimesMinutes,
-    'scheduledAt': item.scheduledAt?.toIso8601String(),
-    'actualTakenAt': item.actualTakenAt?.toIso8601String(),
-    'medicationScheduleSourceId': item.medicationScheduleSourceId,
-    'medicationNotificationsEnabled':
-        item.medicationNotificationsEnabled ?? item.reminderAt != null,
-    'followUpStatus': item.isFollowUp
-        ? item.followUpStatus.name
-        : TimelineFollowUpStatus.open.name,
-  };
+        'id': item.id,
+        'type': item.type.name,
+        'text': item.text,
+        'description': item.description,
+        'subjectType': item.rootSubjectType?.name,
+        'projectId': item.isTrackedSubject ? item.projectId : null,
+        'categoryId': item.isTrackedSubject ? item.categoryId : null,
+        'tagIds': item.isTrackedSubject ? item.tagIds : const <String>[],
+        'nextActionAt':
+            _dateToStorage(item.nextActionAt, item.nextActionAtHasTime),
+        'nextActionAtHasTime': item.nextActionAtHasTime,
+        'createdAt': item.createdAt.toIso8601String(),
+        'parentId': item.parentId,
+        'occurredAt': _dateToStorage(item.occurredAt, item.occurredAtHasTime),
+        'occurredAtHasTime': item.occurredAtHasTime,
+        'reminderAt': _dateToStorage(item.reminderAt, item.reminderAtHasTime),
+        'reminderAtHasTime': item.reminderAtHasTime,
+        'reminderRecurrence': item.reminderRecurrence.name,
+        'reminderKind': item.reminderKind.name,
+        'medicationName': item.medicationName,
+        'medicationAmount': item.medicationAmount,
+        'medicationUnit': item.medicationUnit,
+        'medicationIntervalMs': item.medicationInterval?.inMilliseconds,
+        'medicationScheduleMode': item.medicationScheduleMode?.name,
+        'medicationScheduleAnchorAt':
+            item.medicationScheduleAnchorAt?.toIso8601String(),
+        'medicationDailyTimesMinutes': item.medicationDailyTimesMinutes,
+        'scheduledAt': item.scheduledAt?.toIso8601String(),
+        'actualTakenAt': item.actualTakenAt?.toIso8601String(),
+        'medicationScheduleSourceId': item.medicationScheduleSourceId,
+        'medicationNotificationsEnabled':
+            item.medicationNotificationsEnabled ?? item.reminderAt != null,
+        'followUpStatus': item.isFollowUp
+            ? item.followUpStatus.name
+            : TimelineFollowUpStatus.open.name,
+      };
 
   @override
   Future<void> restoreValidatedSnapshotBytes(List<int> bytes) async {
@@ -1580,11 +1594,11 @@ class _Store {
   });
 
   factory _Store.empty() => _Store(
-    items: <TimelineItem>[],
-    projects: <YadNegarProject>[],
-    categories: <YadNegarCategory>[],
-    tags: <YadNegarTag>[],
-  );
+        items: <TimelineItem>[],
+        projects: <YadNegarProject>[],
+        categories: <YadNegarCategory>[],
+        tags: <YadNegarTag>[],
+      );
 
   final List<TimelineItem> items;
   final List<YadNegarProject> projects;
@@ -1592,11 +1606,11 @@ class _Store {
   final List<YadNegarTag> tags;
 
   _Store copy() => _Store(
-    items: List<TimelineItem>.of(items),
-    projects: List<YadNegarProject>.of(projects),
-    categories: List<YadNegarCategory>.of(categories),
-    tags: List<YadNegarTag>.of(tags),
-  );
+        items: List<TimelineItem>.of(items),
+        projects: List<YadNegarProject>.of(projects),
+        categories: List<YadNegarCategory>.of(categories),
+        tags: List<YadNegarTag>.of(tags),
+      );
 }
 
 class _MutationResult<T> {

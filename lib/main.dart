@@ -61,15 +61,15 @@ Future<void> main() async {
   tzdata.initializeTimeZones();
 
   Future<bool> ensureLocalTimezone() => initializeLocalTimezone(
-    loadIdentifier: () async =>
-        (await FlutterTimezone.getLocalTimezone()).identifier,
-    applyIdentifier: (identifier) =>
-        tz.setLocalLocation(tz.getLocation(identifier)),
-    onFailure: (error, stackTrace) {
-      debugPrint('YadNegar: device timezone initialization failed: $error');
-      debugPrintStack(stackTrace: stackTrace);
-    },
-  );
+        loadIdentifier: () async =>
+            (await FlutterTimezone.getLocalTimezone()).identifier,
+        applyIdentifier: (identifier) =>
+            tz.setLocalLocation(tz.getLocation(identifier)),
+        onFailure: (error, stackTrace) {
+          debugPrint('YadNegar: device timezone initialization failed: $error');
+          debugPrintStack(stackTrace: stackTrace);
+        },
+      );
   final localTimezoneReady = await ensureLocalTimezone();
 
   final notifications = FlutterLocalNotificationsPlugin();
@@ -84,8 +84,8 @@ Future<void> main() async {
   );
   final dateOnlyReminderTimePreference =
       await DateOnlyReminderTimePreference.load(
-        File('${supportDirectory.path}/settings/date_only_reminder_time'),
-      );
+    File('${supportDirectory.path}/settings/date_only_reminder_time'),
+  );
   final calendarWeekStartPreference = await CalendarWeekStartPreference.load(
     File('${supportDirectory.path}/settings/calendar_week_start'),
   );
@@ -319,8 +319,7 @@ Future<void> main() async {
       return TimelineSnapshotRestoreResult.cancelled;
     }
     final selected = result.files.single;
-    final bytes =
-        selected.bytes ??
+    final bytes = selected.bytes ??
         (selected.path == null
             ? null
             : await File(selected.path!).readAsBytes());
@@ -375,20 +374,20 @@ Future<void> main() async {
     ),
     occurredAtPicker: (context, initialDateTime, {onClear, onDateOnly}) =>
         pickPersianTimelineDateTime(
-          context,
-          initialDateTime,
-          onClear: onClear,
-          onDateOnly: onDateOnly,
-          firstWeekday: calendarWeekStartPreference.firstWeekday,
-        ),
+      context,
+      initialDateTime,
+      onClear: onClear,
+      onDateOnly: onDateOnly,
+      firstWeekday: calendarWeekStartPreference.firstWeekday,
+    ),
     reminderAtPicker: (context, initialDateTime, {onClear, onDateOnly}) =>
         pickPersianFutureReminderDateTime(
-          context,
-          initialDateTime,
-          onClear: onClear,
-          onDateOnly: onDateOnly,
-          firstWeekday: calendarWeekStartPreference.firstWeekday,
-        ),
+      context,
+      initialDateTime,
+      onClear: onClear,
+      onDateOnly: onDateOnly,
+      firstWeekday: calendarWeekStartPreference.firstWeekday,
+    ),
   );
   final toolsHub = TimelineToolsHub(
     manageTaxonomy: manageTaxonomy,
@@ -454,11 +453,11 @@ Future<void> main() async {
                 if (password == null) return false;
                 try {
                   final temporaryDirectory = await getTemporaryDirectory();
-                  final snapshot = await encryptedBackupService
-                      .createEncryptedSnapshot(
-                        temporaryDirectory,
-                        password: password,
-                      );
+                  final snapshot =
+                      await encryptedBackupService.createEncryptedSnapshot(
+                    temporaryDirectory,
+                    password: password,
+                  );
                   await Share.shareXFiles(
                     <XFile>[XFile(snapshot.path)],
                     subject: 'پشتیبان رمزگذاری‌شده یادنگار',
@@ -496,8 +495,7 @@ Future<void> main() async {
                 );
                 if (result == null || result.files.isEmpty) return false;
                 final selected = result.files.single;
-                final bytes =
-                    selected.bytes ??
+                final bytes = selected.bytes ??
                     (selected.path == null
                         ? null
                         : await File(selected.path!).readAsBytes());
@@ -583,10 +581,8 @@ Future<void> main() async {
 
 String _generateTimelineId() {
   final timestamp = DateTime.now().toUtc().microsecondsSinceEpoch;
-  final randomPart = _secureRandom
-      .nextInt(1 << 32)
-      .toRadixString(16)
-      .padLeft(8, '0');
+  final randomPart =
+      _secureRandom.nextInt(1 << 32).toRadixString(16).padLeft(8, '0');
   return '$timestamp-$randomPart';
 }
 

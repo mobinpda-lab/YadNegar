@@ -143,26 +143,22 @@ void main() {
     await seed();
     final snapshot = await repository.readValidatedSnapshotBytes();
 
-    final first =
-        jsonDecode(
-              utf8.decode(
-                await service.encryptSnapshot(
-                  snapshot,
-                  password: 'correct-horse-battery',
-                ),
-              ),
-            )
-            as Map<String, dynamic>;
-    final second =
-        jsonDecode(
-              utf8.decode(
-                await service.encryptSnapshot(
-                  snapshot,
-                  password: 'correct-horse-battery',
-                ),
-              ),
-            )
-            as Map<String, dynamic>;
+    final first = jsonDecode(
+      utf8.decode(
+        await service.encryptSnapshot(
+          snapshot,
+          password: 'correct-horse-battery',
+        ),
+      ),
+    ) as Map<String, dynamic>;
+    final second = jsonDecode(
+      utf8.decode(
+        await service.encryptSnapshot(
+          snapshot,
+          password: 'correct-horse-battery',
+        ),
+      ),
+    ) as Map<String, dynamic>;
 
     expect(first['salt'], isNot(equals(second['salt'])));
     expect(first['nonce'], isNot(equals(second['nonce'])));
@@ -225,16 +221,14 @@ void main() {
   test('rejects ciphertext tampering without restoring data', () async {
     await seed();
     final snapshot = await repository.readValidatedSnapshotBytes();
-    final envelope =
-        jsonDecode(
-              utf8.decode(
-                await service.encryptSnapshot(
-                  snapshot,
-                  password: 'correct-horse-battery',
-                ),
-              ),
-            )
-            as Map<String, dynamic>;
+    final envelope = jsonDecode(
+      utf8.decode(
+        await service.encryptSnapshot(
+          snapshot,
+          password: 'correct-horse-battery',
+        ),
+      ),
+    ) as Map<String, dynamic>;
     final cipherText = base64Decode(envelope['cipherText'] as String);
     cipherText[0] ^= 1;
     envelope['cipherText'] = base64Encode(cipherText);
@@ -466,16 +460,14 @@ void main() {
     'tampered ciphertext cannot partially replace existing restore data',
     () async {
       await seed();
-      final envelope =
-          jsonDecode(
-                utf8.decode(
-                  await service.encryptSnapshot(
-                    await repository.readValidatedSnapshotBytes(),
-                    password: 'correct-horse-battery',
-                  ),
-                ),
-              )
-              as Map<String, dynamic>;
+      final envelope = jsonDecode(
+        utf8.decode(
+          await service.encryptSnapshot(
+            await repository.readValidatedSnapshotBytes(),
+            password: 'correct-horse-battery',
+          ),
+        ),
+      ) as Map<String, dynamic>;
       final cipherText = base64Decode(envelope['cipherText'] as String);
       cipherText[0] ^= 1;
       envelope['cipherText'] = base64Encode(cipherText);
@@ -509,16 +501,14 @@ void main() {
     'unsupported encrypted envelope fails closed without replacing data',
     () async {
       await seed();
-      final envelope =
-          jsonDecode(
-                utf8.decode(
-                  await service.encryptSnapshot(
-                    await repository.readValidatedSnapshotBytes(),
-                    password: 'correct-horse-battery',
-                  ),
-                ),
-              )
-              as Map<String, dynamic>;
+      final envelope = jsonDecode(
+        utf8.decode(
+          await service.encryptSnapshot(
+            await repository.readValidatedSnapshotBytes(),
+            password: 'correct-horse-battery',
+          ),
+        ),
+      ) as Map<String, dynamic>;
       envelope['kdf'] = <String, Object?>{
         ...Map<String, dynamic>.from(envelope['kdf'] as Map),
         'algorithm': 'unsupported-kdf',
@@ -555,16 +545,14 @@ void main() {
   );
   test('unsupported cipher cannot replace existing restore data', () async {
     await seed();
-    final envelope =
-        jsonDecode(
-              utf8.decode(
-                await service.encryptSnapshot(
-                  await repository.readValidatedSnapshotBytes(),
-                  password: 'correct-horse-battery',
-                ),
-              ),
-            )
-            as Map<String, dynamic>;
+    final envelope = jsonDecode(
+      utf8.decode(
+        await service.encryptSnapshot(
+          await repository.readValidatedSnapshotBytes(),
+          password: 'correct-horse-battery',
+        ),
+      ),
+    ) as Map<String, dynamic>;
     envelope['cipher'] = <String, Object?>{
       ...Map<String, dynamic>.from(envelope['cipher'] as Map),
       'algorithm': 'unsupported-cipher',
