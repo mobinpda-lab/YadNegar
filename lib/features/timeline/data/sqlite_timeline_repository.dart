@@ -237,9 +237,14 @@ class SqliteTimelineRepository
     }
 
     await database.transaction((txn) async {
-      final countRows = await txn.rawQuery(
-        'SELECT COUNT(*) AS count FROM timeline_items',
-      );
+      final countRows = await txn.rawQuery('''
+        SELECT
+          (SELECT COUNT(*) FROM timeline_items) +
+          (SELECT COUNT(*) FROM projects) +
+          (SELECT COUNT(*) FROM categories) +
+          (SELECT COUNT(*) FROM tags) +
+          (SELECT COUNT(*) FROM metadata) AS count
+      ''');
       final currentCount = countRows.single['count']! as int;
       if (currentCount > 0) {
         throw StateError(
@@ -509,6 +514,10 @@ class SqliteTimelineRepository
           'minute_of_day': minute,
         });
       }
+    }
+    final foreignKeyViolations = await db.rawQuery('PRAGMA foreign_key_check');
+    if (foreignKeyViolations.isNotEmpty) {
+      throw StateError('SQLite foreign-key integrity check failed.');
     }
   }
 
