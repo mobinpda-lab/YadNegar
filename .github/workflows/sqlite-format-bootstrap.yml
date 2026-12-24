@@ -5,7 +5,6 @@ on:
     paths:
       - "lib/features/timeline/data/sqlite_timeline_repository.dart"
       - "lib/features/timeline/data/encrypted_timeline_backup_service.dart"
-      - "lib/features/timeline/data/json_file_timeline_repository.dart"
       - "lib/features/timeline/data/json_timeline_backup_service.dart"
       - "lib/main.dart"
       - "test/features/timeline/data/sqlite_timeline_repository_test.dart"
@@ -37,7 +36,6 @@ jobs:
           dart format \
             lib/features/timeline/data/sqlite_timeline_repository.dart \
             lib/features/timeline/data/encrypted_timeline_backup_service.dart \
-            lib/features/timeline/data/json_file_timeline_repository.dart \
             lib/features/timeline/data/json_timeline_backup_service.dart \
             lib/main.dart \
             test/features/timeline/data/sqlite_timeline_repository_test.dart
