@@ -934,6 +934,8 @@ Latest PR #302 head after integrating the build fixes:
 
 
 
+
+
 ## Checkpoint 215 — 2026-12-24
 
 - Repository: `mobinpda-lab/YadNegar`
@@ -980,11 +982,29 @@ No active workflow was cancelled, stopped, or replaced.
 - Production signing credentials remain owner-controlled; no signing secret was invented, changed, or bypassed. This PR does not constitute a production release.
 - Product/device acceptance and remaining roadmap gates remain open; automated tests do not alone establish full product completion.
 
+## Follow-up — Release Readiness artifact collision and fix
+- Previous Android run #51600088116 on SHA `78cf6314d4da7073979ce67f967b8ca04209dbe0`:
+  - Android build, Android widget tests, release-mode candidate creation, candidate identity/provenance checks, and emulator install/launch/storage-recovery job succeeded.
+  - Release-readiness gate failed because the workflow downloaded a duplicate/stale artifact with the shared name `yadnegar-smoke-result`; inspection of the downloaded ZIP showed only `status=failure` and `exit_code=1`, while the successful recovery job had separately uploaded a complete `status=success` proof artifact.
+  - The successful proof included `sqlite_integrity=passed`, `foreign_key_check=passed`, `sqlite_migration_marker=passed`, `legacy_json_not_reactivated=passed`, and `staging_cleanup=passed`.
+- Root cause: artifact naming was not isolated by workflow run attempt, allowing the release-readiness consumer to select an artifact from a different attempt with the same name.
+- Corrective workflow change committed to PR #1896:
+  - Smoke result artifact name now includes `github.run_id` and `github.run_attempt`.
+  - Release-readiness downloads the matching run/attempt-specific artifact.
+  - Release-readiness explicitly requires `status=success` before accepting the individual proof lines.
+- Corrective SHA: `b08bd6d7b2f0d9c2e68ace8b9549b936221609f6`.
+- Exact-SHA CI run #51604886288: SUCCESS; Flutter Analyze, formatter, and **526 Flutter tests passed**; Recovery Controller tests passed.
+- Exact-SHA UI Evidence run #51604886324: SUCCESS.
+- Exact-SHA Android Build run #51604886501: IN PROGRESS at checkpoint update. Debug APK build and identity verification succeeded; Android widget date-parser unit tests are still running; release candidate and readiness gates have not yet completed.
+- The previous SHA run #51604813460, plus the corrective SHA's CI/UI runs, were not cancelled. No active run was stopped.
+- PR #1896 remains OPEN / NOT MERGED. Do not merge until the exact-SHA Android Build, smoke recovery, and Release Readiness all pass.
+
 ## Status
 - Test coverage change: IMPLEMENTED.
 - Exact-SHA CI: VERIFIED.
 - Exact-SHA UI Evidence: VERIFIED.
-- Exact-SHA Android Build: IN PROGRESS.
+- Exact-SHA Android Build on initial test SHA: FAILED at Release Readiness due to artifact collision; underlying Android build and smoke proof succeeded.
+- Corrective SHA CI/UI: VERIFIED; Android Build / Release Readiness: IN PROGRESS.
 - PR #1896: OPEN / NOT MERGED.
 - Main branch unchanged by this checkpoint.
-- Next action: wait for the existing exact-SHA Android Build to finish, inspect every Android gate and artifact provenance, then merge PR #1896 only if the required checks pass. If Android fails, fix the root cause without cancelling any other active run and rerun on the new exact SHA.
+- Next action: finish Android widget tests, release-mode build, attempt-scoped smoke proof and Release Readiness on corrective SHA `b08bd6d7b2f0d9c2e68ace8b9549b936221609f6`; inspect all artifacts, then merge PR #1896 only if all required checks pass. If Android fails, fix the root cause without cancelling any other active run and rerun on the new exact SHA.
