@@ -133,6 +133,7 @@ void main() {
 
       final stored = await repository.findById(item.id);
       expect(stored!.medicationDailyTimesMinutes, <int>[480, 720, 1200]);
+    expect(stored.tagIds, <String>['tag']);
       final database = await databaseFactoryFfi.openDatabase(
         '${directory.path}/yadnegar.sqlite3',
       );
