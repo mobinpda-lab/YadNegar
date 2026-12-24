@@ -126,6 +126,7 @@ void main() {
         text: 'دارو',
         createdAt: DateTime(2026, 12, 1),
         subjectType: TrackedSubjectType.medicationReminder,
+        tagIds: const <String>['tag'],
         medicationScheduleMode: MedicationScheduleMode.dailyTimes,
         medicationDailyTimesMinutes: const <int>[480, 720, 1200],
       );
