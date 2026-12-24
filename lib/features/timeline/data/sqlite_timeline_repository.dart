@@ -191,14 +191,35 @@ class SqliteTimelineRepository
 
     _Store imported = _Store.empty();
     if (await legacyJsonFile.exists()) {
-      final legacy = JsonFileTimelineRepository(legacyJsonFile);
-      imported = _Store(
-        items: await legacy.listNewestFirst(),
-        projects: await legacy.listProjects(),
-        categories: await legacy.listCategories(),
-        tags: await legacy.listTags(),
+      // Parse a staged copy so legacy schema upgrades/recovery never mutate
+      // the original source before the SQLite import has been verified.
+      final stagingDirectory = await Directory.systemTemp.createTemp(
+        'yadnegar-sqlite-legacy-import-',
       );
-      _validateStore(imported);
+      try {
+        final stagedFile = File(
+          '${stagingDirectory.path}${Platform.pathSeparator}timeline.json',
+        );
+        await legacyJsonFile.copy(stagedFile.path);
+        final legacyBackup = File(legacyJsonFile.path + '.bak');
+        if (await legacyBackup.exists()) {
+          await legacyBackup.copy(stagedFile.path + '.bak');
+        }
+        final legacyTemporary = File(legacyJsonFile.path + '.tmp');
+        if (await legacyTemporary.exists()) {
+          await legacyTemporary.copy(stagedFile.path + '.tmp');
+        }
+        final legacy = JsonFileTimelineRepository(stagedFile);
+        imported = _Store(
+          items: await legacy.listNewestFirst(),
+          projects: await legacy.listProjects(),
+          categories: await legacy.listCategories(),
+          tags: await legacy.listTags(),
+        );
+        _validateStore(imported);
+      } finally {
+        await stagingDirectory.delete(recursive: true);
+      }
     }
 
     await database.transaction((txn) async {
