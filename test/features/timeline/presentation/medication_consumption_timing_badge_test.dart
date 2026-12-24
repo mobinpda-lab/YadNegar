@@ -54,11 +54,10 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'early consumption uses accessible canary yellow in light theme',
-    (
-      tester,
-    ) async {
+  testWidgets('early consumption uses accessible canary yellow in light theme',
+      (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: YadNegarTheme.light(),
