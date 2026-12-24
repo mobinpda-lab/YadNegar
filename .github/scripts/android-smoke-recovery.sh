@@ -55,7 +55,7 @@ android_read_private_file "$full_package" "files/timeline.json" | grep -F 'ci-sm
 
 adb logcat -c
 adb shell am force-stop "$full_package"
-adb shell am start -W --wait-timeout 30000 -n "$full_package/$full_activity" | tee "$evidence/first-launch.txt"
+adb shell am start -W -n "$full_package/$full_activity" | tee "$evidence/first-launch.txt"
 grep -F 'Status: ok' "$evidence/first-launch.txt"
 sleep 5
 adb shell pidof "$full_package" | tee "$evidence/first-pid.txt"
@@ -74,7 +74,7 @@ if android_private_file_exists "$full_package" "files/timeline.json"; then
 fi
 adb shell "find /data/user/0/$full_package -maxdepth 3 -type f \( -name 'timeline.json*' -o -name 'yadnegar.sqlite3*' \) -exec ls -l {} \;" | tee "$evidence/storage-before-recovery.txt"
 
-adb shell am start -W --wait-timeout 30000 -n "$full_package/$full_activity" | tee "$evidence/recovery-launch.txt"
+adb shell am start -W -n "$full_package/$full_activity" | tee "$evidence/recovery-launch.txt"
 grep -F 'Status: ok' "$evidence/recovery-launch.txt"
 sleep 5
 adb shell pidof "$full_package" | tee "$evidence/recovery-pid.txt"
