@@ -25,7 +25,9 @@ void main() {
     );
 
     final pill = tester.widget<DecoratedBox>(
-      find.byKey(const Key('tracked-subject-medication-timing-pill-dark-early')),
+      find.byKey(
+        const Key('tracked-subject-medication-timing-pill-dark-early'),
+      ),
     );
     final decoration = pill.decoration as BoxDecoration;
     expect(decoration.color, const Color(0xFF403A12));
@@ -72,7 +74,9 @@ void main() {
     );
 
     final pill = tester.widget<DecoratedBox>(
-      find.byKey(const Key('tracked-subject-medication-timing-pill-light-early')),
+      find.byKey(
+        const Key('tracked-subject-medication-timing-pill-light-early'),
+      ),
     );
     final decoration = pill.decoration as BoxDecoration;
     expect(decoration.color, const Color(0xFFFFFBD1));
