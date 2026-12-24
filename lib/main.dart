@@ -34,6 +34,7 @@ import 'package:yadnegar/features/timeline/data/android_local_timeline_reminder_
 import 'package:yadnegar/features/timeline/data/android_widget_projection.dart';
 import 'package:yadnegar/features/timeline/data/encrypted_timeline_backup_service.dart';
 import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
+import 'package:yadnegar/features/timeline/data/sqlite_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/data/json_timeline_backup_service.dart';
 import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_backup_scope.dart';
@@ -86,9 +87,11 @@ Future<void> main() async {
   final calendarWeekStartPreference = await CalendarWeekStartPreference.load(
     File('${supportDirectory.path}/settings/calendar_week_start'),
   );
-  final repository = JsonFileTimelineRepository(
-    File('${supportDirectory.path}/timeline.json'),
+  final repository = SqliteTimelineRepository(
+    databasePath: '${supportDirectory.path}/yadnegar.sqlite3',
+    legacyJsonFile: File('${supportDirectory.path}/timeline.json'),
   );
+  await repository.initialize();
   final widgetProjection = AndroidWidgetProjection(
     timelineRepository: repository,
     projectRepository: repository,
