@@ -930,3 +930,125 @@ Latest PR #302 head after integrating the build fixes:
 - artifactهای PR head را به‌عنوان artifactهای main معرفی نکن؛ تا زمان ثبت این checkpoint، APK پس از ادغام main و checksum آن تأیید نشده‌اند.
 - امضای تولیدی/انتشار عمومی انجام نشده است. پذیرش فیزیکی دستگاه و مالک و معیارهای محصول در #1401، #1506، #1448 و #560 باز هستند. PR #339 همچنان HOLD / traceability-only است.
 - جزئیات و اقدام بعدی: [CHECKPOINT_172_2026-12-21.md](checkpoints/CHECKPOINT_172_2026-12-21.md).
+
+
+
+
+
+
+
+
+## Checkpoint 215 — 2026-12-24
+
+- Repository: `mobinpda-lab/YadNegar`
+- Base/main SHA at checkpoint creation: `254fb2b53e8f80e5de91aab013461f711bd7565e`
+- PR: #1896 — medication early-consumption canary-yellow light-theme regression coverage.
+- Exact PR head under validation: `78cf6314d4da7073979ce67f967b8ca04209dbe0`
+- PR remains OPEN and NOT MERGED. Do not treat PR-head artifacts as main artifacts.
+
+## Root cause and implementation
+- The added light-theme regression test was valid, but its long test name triggered a formatter rewrite under the repository's pinned Flutter/Dart 3.35.0 toolchain.
+- Earlier manual formatting attempts did not match the formatter's emitted output; CI therefore failed at the formatting gate and correctly skipped the test step.
+- The diagnostic formatter preview exposed the exact emitted formatting. The test name was shortened to a formatter-stable declaration.
+- The temporary diagnostic workflow edit was reverted to the main workflow version; no diagnostic behavior remains in the PR diff.
+- Existing dark-theme assertions were retained and normalized; the new light-theme test checks canary-yellow surface, border, label, icon, and absence of the generic warning color.
+- No application runtime source was changed in this continuation. This is test coverage implementation, not a claim that a product runtime defect was fixed.
+
+## Exact-SHA validation on 78cf6314d4da7073979ce67f967b8ca04209dbe0
+- CI run #51600088287: SUCCESS.
+  - quality job #159486417969: SUCCESS.
+  - Credential leakage guard, locked dependency resolution, OSV scan, Analyze, Dart formatter: SUCCESS.
+  - Flutter Test: **526 tests passed**.
+  - recovery-controller-tests job #159486418431: SUCCESS.
+- UI Evidence run #51600088196: SUCCESS.
+  - screenshots job #159486418122: SUCCESS.
+  - artifact `yadnegar-ui-evidence`, ID `17774381586`.
+- Android Build run #51600088116: IN_PROGRESS at checkpoint creation.
+  - android-build job #159486417424 passed privacy-policy verification, Java/Flutter setup and locked dependency resolution.
+  - Full debug APK build: SUCCESS; debug identity verification: SUCCESS.
+  - Debug APK artifact: `yadnegar-full-debug-apk`, ID `17772839101` (same exact SHA).
+  - Android widget date-parser unit tests: IN_PROGRESS.
+  - Full release-mode candidate build, provenance manifest and release-candidate artifact upload: PENDING.
+  - Android workflow remains IN_PROGRESS; no release-candidate or final Android success is claimed.
+
+## Other in-flight runs — preserved, not cancelled
+The following earlier runs were left untouched:
+- #51599992087 CI and #51599992107 Android Build on SHA `929f33957b87cc36a15b9cf49e45d9a0d63f1ed9`; UI Evidence #51599992478 completed SUCCESS.
+- #51599964987 CI on SHA `e169dc97e20227fbfd4647ae9dec13c23af7e3d9`: SUCCESS; Android Build #51599964923 remains IN_PROGRESS. UI Evidence #51599964990: SUCCESS.
+- #51598833885 Android Build on SHA `8bb8f4c5da59b3705217fa2aa3b110d237704374`: SUCCESS.
+No active workflow was cancelled, stopped, or replaced.
+
+## SQLite and release constraints
+- SQLite remains the sole operational durable data store and the only source for Timeline backup snapshots. JSON is not to be reactivated as an operational backup source.
+- Android backup privacy-policy gate passed on the exact PR head.
+- Production signing credentials remain owner-controlled; no signing secret was invented, changed, or bypassed. This PR does not constitute a production release.
+- Product/device acceptance and remaining roadmap gates remain open; automated tests do not alone establish full product completion.
+
+## Follow-up — Release Readiness artifact collision and fix
+- Previous Android run #51600088116 on SHA `78cf6314d4da7073979ce67f967b8ca04209dbe0`:
+  - Android build, Android widget tests, release-mode candidate creation, candidate identity/provenance checks, and emulator install/launch/storage-recovery job succeeded.
+  - Release-readiness gate failed because the workflow downloaded a duplicate/stale artifact with the shared name `yadnegar-smoke-result`; inspection of the downloaded ZIP showed only `status=failure` and `exit_code=1`, while the successful recovery job had separately uploaded a complete `status=success` proof artifact.
+  - The successful proof included `sqlite_integrity=passed`, `foreign_key_check=passed`, `sqlite_migration_marker=passed`, `legacy_json_not_reactivated=passed`, and `staging_cleanup=passed`.
+- Root cause: artifact naming was not isolated by workflow run attempt, allowing the release-readiness consumer to select an artifact from a different attempt with the same name.
+- Corrective workflow change committed to PR #1896:
+  - Smoke result artifact name now includes `github.run_id` and `github.run_attempt`.
+  - Release-readiness downloads the matching run/attempt-specific artifact.
+  - Release-readiness explicitly requires `status=success` before accepting the individual proof lines.
+- Corrective SHA: `b08bd6d7b2f0d9c2e68ace8b9549b936221609f6`.
+- Exact-SHA CI run #51604886288: SUCCESS; Flutter Analyze, formatter, and **526 Flutter tests passed**; Recovery Controller tests passed.
+- Exact-SHA UI Evidence run #51604886324: SUCCESS.
+- Exact-SHA Android Build run #51604886501: IN PROGRESS at checkpoint update. Debug APK build and identity verification succeeded; Android widget date-parser unit tests are still running; release candidate and readiness gates have not yet completed.
+- The previous SHA run #51604813460, plus the corrective SHA's CI/UI runs, were not cancelled. No active run was stopped.
+- PR #1896 remains OPEN / NOT MERGED. Do not merge until the exact-SHA Android Build, smoke recovery, and Release Readiness all pass.
+
+## Final verification and merge
+- Corrective PR #1896 was merged after every required exact-SHA check passed.
+- Merged main SHA: `b15d6fc85677a4095fe1f079dec62c05332f7eaa`.
+- Pre-merge corrective SHA fully verified: `b08bd6d7b2f0d9c2e68ace8b9549b936221609f6`.
+- Corrective Android workflow run #51604886501: SUCCESS across all five jobs:
+  - android-build: SUCCESS (debug APK, Android widget tests, release-mode candidate, manifest/provenance).
+  - android-smoke-recovery: SUCCESS (full install, launch, recovery, storage marker, SQLite checks).
+  - release-readiness: SUCCESS.
+  - release-draft: SUCCESS.
+  - release-approval: SUCCESS (approval package emitted; production signing remains explicitly blocked).
+- Corrective CI run #51604886288: SUCCESS; 526 Flutter tests passed, Analyze and formatter passed, Recovery Controller tests passed.
+- Corrective UI Evidence run #51604886324: SUCCESS.
+- Attempt-specific smoke proof artifact: `yadnegar-smoke-result-51604886501-1`, ID `17775079353`; downloaded and inspected. It contains `status=success` and all expected proof fields, including SQLite integrity, foreign-key check, migration marker, legacy JSON non-reactivation and staging cleanup.
+- Release-readiness artifact ID `17776137342`: `candidate-ready-production-release-blocked`.
+- Release candidate artifact ID `17777016344`; manifest source SHA matches the tested SHA. APK SHA-256 independently recomputed from downloaded artifact: `6e6813c3ff0b1453d6ebdd60fe166c039d2923a67a8369486558487f109229ff`; manifest and SHA256SUMS agree. APK is non-debuggable and release-mode, but signed with debug key; it is NOT a production-signed release.
+- Release approval correctly reports `production_signing=blocked`, `approval_state=blocked-production-signing`, and `mutation_performed=none`. No tag, GitHub Release, store publication, or production signing operation was performed.
+- Post-merge main workflows triggered on SHA `b15d6fc85677a4095fe1f079dec62c05332f7eaa`: CI #51607018240, UI Evidence #51607018228, Android Build #51607018347. They were queued at the time of this checkpoint update and were not cancelled.
+- Main merge is complete; post-merge verification remains a separate gate.
+
+## Status
+- Test coverage change: IMPLEMENTED.
+- Exact-SHA CI: VERIFIED.
+- Exact-SHA UI Evidence: VERIFIED.
+- Exact-SHA Android Build on initial test SHA: FAILED at Release Readiness due to artifact collision; underlying Android build and smoke proof succeeded.
+- Corrective SHA CI/UI: VERIFIED; Android Build / Release Readiness: IN PROGRESS.
+- PR #1896: OPEN / NOT MERGED.
+- Main branch unchanged by this checkpoint.
+- Next action: verify CI/UI/Android workflows on merged main SHA `b15d6fc85677a4095fe1f079dec62c05332f7eaa`; production publication remains blocked until valid owner-controlled signing material is available. If Android fails, fix the root cause without cancelling any other active run and rerun on the new exact SHA.
+
+
+## Final post-merge verification — supersedes earlier pending statuses
+Date: 2026-12-24
+
+- PR #1896 is MERGED. The resulting main SHA is `b15d6fc85677a4095fe1f079dec62c05332f7eaa`.
+- Post-merge CI run #51607018240: SUCCESS on this exact main SHA. Analyze, formatter, 526 Flutter tests, and Recovery Controller tests passed.
+- Post-merge UI Evidence run #51607018228: SUCCESS on this exact main SHA.
+- Post-merge Android Build run #51607018347: SUCCESS on this exact main SHA. Debug APK identity, Android widget date-parser tests, release-mode candidate, and provenance manifest passed.
+- Post-merge Android smoke/recovery job #159514647090: SUCCESS. Exact-run proof artifact `yadnegar-smoke-result-51607018347-1`, ID `17778125901`, was downloaded and inspected. It reports full release install/launch/recovery, startup, storage marker preservation, SQLite integrity, foreign-key check, migration marker, legacy JSON non-reactivation, and staging cleanup all passed.
+- Post-merge Release Readiness job #159515942176: SUCCESS. Artifact ID `17777007540` was downloaded and inspected; source SHA and APK SHA-256 match the candidate manifest.
+- Release candidate artifact ID `17777362920`; APK size 58,260,079 bytes; SHA-256 `eae62174898f88d20bf173a24cccffd46e82ca3c331e81f1bd823c24db3f3c31`. Manifest source SHA is exactly the merged main SHA. Candidate is release-mode and non-debuggable, but uses the debug signing key; it is NOT production-signed.
+- Release readiness status is `candidate-ready-production-release-blocked`.
+- Production Signing workflow run #51609043393 failed at its guard because all four owner-controlled GitHub Actions secrets were absent: `YADNEGAR_KEYSTORE_B64`, `YADNEGAR_STORE_PASSWORD`, `YADNEGAR_KEY_ALIAS`, and `YADNEGAR_KEY_PASSWORD`. This is a credentials/configuration prerequisite, not an application or SQLite test failure. No credentials were fabricated, no signing guard was bypassed, and no tag, GitHub Release, store publication, or production signing operation was performed.
+- Release approval artifact ID `17777162274` explicitly reports `approval_state=blocked-production-signing` and `mutation_performed=none`.
+- SQLite remains the sole operational durable data store and the only backup source; post-merge recovery proof confirms integrity and that legacy JSON backup was not reactivated.
+- No active workflow was cancelled. The separate checkpoint-documentation PR #1902 is not a product-code change and must not be counted as technical progress.
+
+### Final state
+- Code/test/CI/UI/Android/recovery/readiness gates on merged main SHA: VERIFIED.
+- Production signing and public release: BLOCKED pending owner-provided production keystore and credentials.
+- No APK is represented as production-signed or ready for store publication.
+- Next action: owner must configure the four production signing secrets in repository Actions secrets, then rerun the production-signing workflow against the exact current main SHA. After signing, verify certificate fingerprint, APK signature, SHA-256, and provenance before tagging or publishing.
