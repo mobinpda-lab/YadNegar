@@ -190,7 +190,11 @@ class SqliteTimelineRepository
     if (marker.isNotEmpty) return;
 
     _Store imported = _Store.empty();
-    if (await legacyJsonFile.exists()) {
+    final legacyBackupFile = File(legacyJsonFile.path + '.bak');
+    final legacyTemporaryFile = File(legacyJsonFile.path + '.tmp');
+    if (await legacyJsonFile.exists() ||
+        await legacyBackupFile.exists() ||
+        await legacyTemporaryFile.exists()) {
       // Parse a staged copy so legacy schema upgrades/recovery never mutate
       // the original source before the SQLite import has been verified.
       final stagingDirectory = await Directory.systemTemp.createTemp(
@@ -200,14 +204,14 @@ class SqliteTimelineRepository
         final stagedFile = File(
           '${stagingDirectory.path}${Platform.pathSeparator}timeline.json',
         );
-        await legacyJsonFile.copy(stagedFile.path);
-        final legacyBackup = File(legacyJsonFile.path + '.bak');
-        if (await legacyBackup.exists()) {
-          await legacyBackup.copy(stagedFile.path + '.bak');
+        if (await legacyJsonFile.exists()) {
+          await legacyJsonFile.copy(stagedFile.path);
         }
-        final legacyTemporary = File(legacyJsonFile.path + '.tmp');
-        if (await legacyTemporary.exists()) {
-          await legacyTemporary.copy(stagedFile.path + '.tmp');
+        if (await legacyBackupFile.exists()) {
+          await legacyBackupFile.copy(stagedFile.path + '.bak');
+        }
+        if (await legacyTemporaryFile.exists()) {
+          await legacyTemporaryFile.copy(stagedFile.path + '.tmp');
         }
         final legacy = JsonFileTimelineRepository(stagedFile);
         imported = _Store(
