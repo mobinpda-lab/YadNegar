@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:cryptography/helpers.dart';
-import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_snapshot_repository.dart';
 
 class EncryptedTimelineBackupService {
   EncryptedTimelineBackupService({
@@ -18,7 +18,7 @@ class EncryptedTimelineBackupService {
   static const int argon2Parallelism = 1;
   static const int argon2Iterations = 2;
 
-  final JsonFileTimelineRepository repository;
+  final TimelineSnapshotRepository repository;
 
   Future<File> createEncryptedSnapshot(
     Directory destinationDirectory, {
