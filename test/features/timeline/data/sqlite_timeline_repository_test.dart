@@ -133,7 +133,7 @@ void main() {
 
       final stored = await repository.findById(item.id);
       expect(stored!.medicationDailyTimesMinutes, <int>[480, 720, 1200]);
-    expect(stored.tagIds, <String>['tag']);
+      expect(stored.tagIds, <String>['tag']);
       final database = await databaseFactoryFfi.openDatabase(
         '${directory.path}/yadnegar.sqlite3',
       );
@@ -220,37 +220,40 @@ void main() {
     expect((await restored.findById(root.id))?.text, root.text);
   });
 
-  test('refuses to overwrite a partially populated database without migration marker', () async {
-    await repository.initialize();
-    await repository.upsertProject(
-      const YadNegarProject(
-        id: 'preserve-project',
-        title: 'پروژه موجود',
-        colorValue: 0xff4169a1,
-      ),
-    );
-    await repository.close();
-
-    final database = await databaseFactoryFfi.openDatabase(
-      '${directory.path}/yadnegar.sqlite3',
-    );
-    try {
-      await database.delete(
-        'metadata',
-        where: 'key = ?',
-        whereArgs: <Object?>['legacy_json_import_completed'],
+  test(
+    'refuses to overwrite a partially populated database without migration marker',
+    () async {
+      await repository.initialize();
+      await repository.upsertProject(
+        const YadNegarProject(
+          id: 'preserve-project',
+          title: 'پروژه موجود',
+          colorValue: 0xff4169a1,
+        ),
       );
-    } finally {
-      await database.close();
-    }
+      await repository.close();
 
-    repository = SqliteTimelineRepository(
-      databasePath: '${directory.path}/yadnegar.sqlite3',
-      legacyJsonFile: legacyFile,
-      databaseFactory: databaseFactoryFfi,
-    );
-    await expectLater(repository.initialize(), throwsA(isA<StateError>()));
-  });
+      final database = await databaseFactoryFfi.openDatabase(
+        '${directory.path}/yadnegar.sqlite3',
+      );
+      try {
+        await database.delete(
+          'metadata',
+          where: 'key = ?',
+          whereArgs: <Object?>['legacy_json_import_completed'],
+        );
+      } finally {
+        await database.close();
+      }
+
+      repository = SqliteTimelineRepository(
+        databasePath: '${directory.path}/yadnegar.sqlite3',
+        legacyJsonFile: legacyFile,
+        databaseFactory: databaseFactoryFfi,
+      );
+      await expectLater(repository.initialize(), throwsA(isA<StateError>()));
+    },
+  );
 
   test('invalid parent reference rolls back the SQLite transaction', () async {
     await repository.initialize();

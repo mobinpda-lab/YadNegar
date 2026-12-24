@@ -12,7 +12,11 @@ Future<bool> initializeLocalTimezone({
   void Function(Object error, StackTrace stackTrace)? onFailure,
 }) async {
   if (maxAttempts < 1) {
-    throw ArgumentError.value(maxAttempts, 'maxAttempts', 'Must be at least 1.');
+    throw ArgumentError.value(
+      maxAttempts,
+      'maxAttempts',
+      'Must be at least 1.',
+    );
   }
   for (var attempt = 1; attempt <= maxAttempts; attempt++) {
     try {

@@ -73,7 +73,9 @@ class SqliteTimelineRepository
         version: databaseVersion,
         onConfigure: (db) async {
           await db.execute('PRAGMA foreign_keys = ON');
-          final journalModeRows = await db.rawQuery('PRAGMA journal_mode = WAL');
+          final journalModeRows = await db.rawQuery(
+            'PRAGMA journal_mode = WAL',
+          );
           final journalMode = journalModeRows.isEmpty
               ? ''
               : journalModeRows.first.values.first.toString().toLowerCase();
@@ -593,7 +595,9 @@ class SqliteTimelineRepository
     }
 
     if (changed) {
-      final foreignKeyViolations = await db.rawQuery('PRAGMA foreign_key_check');
+      final foreignKeyViolations = await db.rawQuery(
+        'PRAGMA foreign_key_check',
+      );
       if (foreignKeyViolations.isNotEmpty) {
         throw StateError('SQLite foreign-key integrity check failed.');
       }
@@ -1569,11 +1573,11 @@ class _Store {
   });
 
   factory _Store.empty() => _Store(
-        items: <TimelineItem>[],
-        projects: <YadNegarProject>[],
-        categories: <YadNegarCategory>[],
-        tags: <YadNegarTag>[],
-      );
+    items: <TimelineItem>[],
+    projects: <YadNegarProject>[],
+    categories: <YadNegarCategory>[],
+    tags: <YadNegarTag>[],
+  );
 
   final List<TimelineItem> items;
   final List<YadNegarProject> projects;
@@ -1581,11 +1585,11 @@ class _Store {
   final List<YadNegarTag> tags;
 
   _Store copy() => _Store(
-        items: List<TimelineItem>.of(items),
-        projects: List<YadNegarProject>.of(projects),
-        categories: List<YadNegarCategory>.of(categories),
-        tags: List<YadNegarTag>.of(tags),
-      );
+    items: List<TimelineItem>.of(items),
+    projects: List<YadNegarProject>.of(projects),
+    categories: List<YadNegarCategory>.of(categories),
+    tags: List<YadNegarTag>.of(tags),
+  );
 }
 
 class _MutationResult<T> {
