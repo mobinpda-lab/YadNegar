@@ -6,11 +6,12 @@ Issue: #169 / #172
 `YadNegar Production Orchestrator` is the repository-native controller that advances eligible pull requests without bypassing YadNegar's existing quality gates.
 
 ## Cadence
-- scheduled every 8 minutes with `*/8 * * * *`
-- runs immediately after completion of `YadNegar CI`, `YadNegar UI Evidence`, or `YadNegar Android Build`
+- scheduled every 15 minutes with `*/15 * * * *`
+- triggered after completion of `YadNegar CI`, `YadNegar UI Evidence`, or `YadNegar Android Build` via `workflow_run`
+- can also be started manually with `workflow_dispatch`
 - can be started manually with `workflow_dispatch`
 
-GitHub scheduled workflows are best-effort, so the 8-minute cron is the requested cadence rather than a real-time guarantee. Gate-completion triggers reduce waiting when Actions finishes between scheduled cycles.
+GitHub scheduled workflows are best-effort, so the 15-minute cron is a fallback cadence rather than a real-time guarantee. Gate-completion triggers reduce waiting after the exact-head CI, UI, or Android workflow completes.
 
 ## Safety contract
 The orchestrator:
