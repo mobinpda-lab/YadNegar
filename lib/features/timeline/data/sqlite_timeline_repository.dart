@@ -382,25 +382,217 @@ class SqliteTimelineRepository
   ) async {
     final database = await _database;
     final result = await database.transaction((txn) async {
-      final store = await _readStore(txn);
-      final value = await action(txn, store);
-      _validateStore(store);
-      await _writeStore(txn, store);
-      return value;
+      final before = await _readStore(txn);
+      final after = before.copy();
+      final value = await action(txn, after);
+      _validateStore(after);
+      final changed = await _persistDiff(txn, before, after);
+      return _MutationResult<T>(value, changed);
     }, exclusive: true);
-    final callback = onStorageChanged;
-    if (callback != null) {
-      unawaited(
-        Future<void>.delayed(Duration.zero, () {
-          try {
-            callback();
-          } catch (_) {
-            // Projection refresh must never roll back a committed user mutation.
-          }
-        }),
-      );
+    if (result.changed) _notifyStorageChanged();
+    return result.value;
+  }
+
+  Future<bool> _persistDiff(
+    DatabaseExecutor db,
+    _Store before,
+    _Store after,
+  ) async {
+    var changed = false;
+    final beforeProjects = <String, YadNegarProject>{
+      for (final value in before.projects) value.id: value,
+    };
+    final afterProjects = <String, YadNegarProject>{
+      for (final value in after.projects) value.id: value,
+    };
+    final beforeCategories = <String, YadNegarCategory>{
+      for (final value in before.categories) value.id: value,
+    };
+    final afterCategories = <String, YadNegarCategory>{
+      for (final value in after.categories) value.id: value,
+    };
+    final beforeTags = <String, YadNegarTag>{
+      for (final value in before.tags) value.id: value,
+    };
+    final afterTags = <String, YadNegarTag>{
+      for (final value in after.tags) value.id: value,
+    };
+    final beforeItems = <String, TimelineItem>{
+      for (final value in before.items) value.id: value,
+    };
+    final afterItems = <String, TimelineItem>{
+      for (final value in after.items) value.id: value,
+    };
+
+    for (final value in after.projects) {
+      final previous = beforeProjects[value.id];
+      if (previous == null) {
+        await db.insert('projects', <String, Object?>{
+          'id': value.id,
+          'title': value.title,
+          'color_value': value.colorValue,
+        });
+        changed = true;
+      } else if (previous.title != value.title ||
+          previous.colorValue != value.colorValue) {
+        await db.update(
+          'projects',
+          <String, Object?>{
+            'title': value.title,
+            'color_value': value.colorValue,
+          },
+          where: 'id = ?',
+          whereArgs: <Object?>[value.id],
+        );
+        changed = true;
+      }
     }
-    return result;
+    for (final value in after.categories) {
+      final previous = beforeCategories[value.id];
+      if (previous == null) {
+        await db.insert('categories', <String, Object?>{
+          'id': value.id,
+          'title': value.title,
+          'color_value': value.colorValue,
+        });
+        changed = true;
+      } else if (previous.title != value.title ||
+          previous.colorValue != value.colorValue) {
+        await db.update(
+          'categories',
+          <String, Object?>{
+            'title': value.title,
+            'color_value': value.colorValue,
+          },
+          where: 'id = ?',
+          whereArgs: <Object?>[value.id],
+        );
+        changed = true;
+      }
+    }
+    for (final value in after.tags) {
+      final previous = beforeTags[value.id];
+      if (previous == null) {
+        await db.insert('tags', <String, Object?>{
+          'id': value.id,
+          'title': value.title,
+          'color_value': value.colorValue,
+        });
+        changed = true;
+      } else if (previous.title != value.title ||
+          previous.colorValue != value.colorValue) {
+        await db.update(
+          'tags',
+          <String, Object?>{
+            'title': value.title,
+            'color_value': value.colorValue,
+          },
+          where: 'id = ?',
+          whereArgs: <Object?>[value.id],
+        );
+        changed = true;
+      }
+    }
+
+    // Upsert surviving items before deleting removed parents. A child can
+    // then move to another parent atomically without a cascade deleting it.
+    for (final item in after.items) {
+      final previous = beforeItems[item.id];
+      if (previous == null) {
+        await db.insert('timeline_items', _itemToRow(item));
+        changed = true;
+      } else if (!_sameItem(previous, item)) {
+        await db.update(
+          'timeline_items',
+          _itemToRow(item),
+          where: 'id = ?',
+          whereArgs: <Object?>[item.id],
+        );
+        changed = true;
+      }
+      if (previous == null || !_sameStrings(previous.tagIds, item.tagIds)) {
+        await db.delete(
+          'timeline_item_tags',
+          where: 'item_id = ?',
+          whereArgs: <Object?>[item.id],
+        );
+        for (final tagId
+            in item.isTrackedSubject ? item.tagIds : const <String>[]) {
+          await db.insert('timeline_item_tags', <String, Object?>{
+            'item_id': item.id,
+            'tag_id': tagId,
+          });
+        }
+        changed = true;
+      }
+      if (previous == null ||
+          !_sameInts(
+            previous.medicationDailyTimesMinutes,
+            item.medicationDailyTimesMinutes,
+          )) {
+        await db.delete(
+          'medication_daily_times',
+          where: 'item_id = ?',
+          whereArgs: <Object?>[item.id],
+        );
+        for (final minute in item.medicationDailyTimesMinutes) {
+          await db.insert('medication_daily_times', <String, Object?>{
+            'item_id': item.id,
+            'minute_of_day': minute,
+          });
+        }
+        changed = true;
+      }
+    }
+
+    for (final previous in before.items) {
+      if (!afterItems.containsKey(previous.id)) {
+        await db.delete(
+          'timeline_items',
+          where: 'id = ?',
+          whereArgs: <Object?>[previous.id],
+        );
+        changed = true;
+      }
+    }
+    for (final previous in before.tags) {
+      if (!afterTags.containsKey(previous.id)) {
+        await db.delete(
+          'tags',
+          where: 'id = ?',
+          whereArgs: <Object?>[previous.id],
+        );
+        changed = true;
+      }
+    }
+    for (final previous in before.categories) {
+      if (!afterCategories.containsKey(previous.id)) {
+        await db.delete(
+          'categories',
+          where: 'id = ?',
+          whereArgs: <Object?>[previous.id],
+        );
+        changed = true;
+      }
+    }
+    for (final previous in before.projects) {
+      if (!afterProjects.containsKey(previous.id)) {
+        await db.delete(
+          'projects',
+          where: 'id = ?',
+          whereArgs: <Object?>[previous.id],
+        );
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      final foreignKeyViolations = await db.rawQuery('PRAGMA foreign_key_check');
+      if (foreignKeyViolations.isNotEmpty) {
+        throw StateError('SQLite foreign-key integrity check failed.');
+      }
+    }
+    return changed;
   }
 
   Future<_Store> _readStore(DatabaseExecutor db) async {
@@ -1371,14 +1563,28 @@ class _Store {
   });
 
   factory _Store.empty() => _Store(
-    items: <TimelineItem>[],
-    projects: <YadNegarProject>[],
-    categories: <YadNegarCategory>[],
-    tags: <YadNegarTag>[],
-  );
+        items: <TimelineItem>[],
+        projects: <YadNegarProject>[],
+        categories: <YadNegarCategory>[],
+        tags: <YadNegarTag>[],
+      );
 
   final List<TimelineItem> items;
   final List<YadNegarProject> projects;
   final List<YadNegarCategory> categories;
   final List<YadNegarTag> tags;
+
+  _Store copy() => _Store(
+        items: List<TimelineItem>.of(items),
+        projects: List<YadNegarProject>.of(projects),
+        categories: List<YadNegarCategory>.of(categories),
+        tags: List<YadNegarTag>.of(tags),
+      );
+}
+
+class _MutationResult<T> {
+  const _MutationResult(this.value, this.changed);
+
+  final T value;
+  final bool changed;
 }
