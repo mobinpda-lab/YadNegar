@@ -418,12 +418,16 @@ void main() {
         'reminder_recurrence': 'unknown_recurrence',
         'reminder_kind': 'unknown_reminder_kind',
         'follow_up_status': 'unknown_follow_up_status',
+        'subject_type': 'unknown_subject_type',
+        'medication_schedule_mode': 'unknown_medication_schedule_mode',
       };
-      const validValues = <String, String>{
+      const validValues = <String, Object?>{
         'type': 'note',
         'reminder_recurrence': 'none',
         'reminder_kind': 'standard',
         'follow_up_status': 'open',
+        'subject_type': null,
+        'medication_schedule_mode': null,
       };
 
       for (final entry in invalidValues.entries) {
