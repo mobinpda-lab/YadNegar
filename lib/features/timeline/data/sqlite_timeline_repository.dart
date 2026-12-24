@@ -40,7 +40,6 @@ class SqliteTimelineRepository
   final File legacyJsonFile;
   final DatabaseFactory _databaseFactory;
 
-  Database? _database;
   Future<Database>? _opening;
   void Function()? onStorageChanged;
 
@@ -239,7 +238,7 @@ class SqliteTimelineRepository
     for (final item in expected.items) {
       final restored = actual.items.where((candidate) => candidate.id == item.id);
       if (restored.length != 1 || !_sameItem(item, restored.single)) {
-        throw StateError('SQLite migration verification failed for item ' + item.id);
+        throw StateError('SQLite migration verification failed for item ${item.id}');
       }
     }
     for (final project in expected.projects) {
@@ -247,7 +246,7 @@ class SqliteTimelineRepository
       if (restored.length != 1 ||
           restored.single.title != project.title ||
           restored.single.colorValue != project.colorValue) {
-        throw StateError('SQLite migration verification failed for project ' + project.id);
+        throw StateError('SQLite migration verification failed for project ${project.id}');
       }
     }
     for (final category in expected.categories) {
@@ -255,7 +254,7 @@ class SqliteTimelineRepository
       if (restored.length != 1 ||
           restored.single.title != category.title ||
           restored.single.colorValue != category.colorValue) {
-        throw StateError('SQLite migration verification failed for category ' + category.id);
+        throw StateError('SQLite migration verification failed for category ${category.id}');
       }
     }
     for (final tag in expected.tags) {
@@ -263,7 +262,7 @@ class SqliteTimelineRepository
       if (restored.length != 1 ||
           restored.single.title != tag.title ||
           restored.single.colorValue != tag.colorValue) {
-        throw StateError('SQLite migration verification failed for tag ' + tag.id);
+        throw StateError('SQLite migration verification failed for tag ${tag.id}');
       }
     }
   }
@@ -535,7 +534,7 @@ class SqliteTimelineRepository
     for (final value in values) {
       if (value.name == raw) return value;
     }
-    throw FormatException('Unknown persisted enum value: ' + raw.toString());
+    throw FormatException('Unknown persisted enum value: $raw');
   }
 
   static bool _asBool(Object? value) => value == 1 || value == true;
@@ -549,7 +548,7 @@ class SqliteTimelineRepository
     final year = value.year.toString().padLeft(4, '0');
     final month = value.month.toString().padLeft(2, '0');
     final day = value.day.toString().padLeft(2, '0');
-    return year + '-' + month + '-' + day;
+    return '$year-$month-$day';
   }
 
   void _validateStore(_Store store) {
@@ -564,7 +563,7 @@ class SqliteTimelineRepository
     }
     for (final item in store.items) {
       if (item.id.isEmpty || item.text.isEmpty || !itemIds.add(item.id)) {
-        throw FormatException('Invalid or duplicate Timeline item identity: ' + item.id);
+        throw FormatException('Invalid or duplicate Timeline item identity: ${item.id}');
       }
       if (item.medicationConsumptionHistory.isNotEmpty) {
         throw const FormatException('Embedded medication history must be migrated to Timeline events.');
@@ -582,15 +581,15 @@ class SqliteTimelineRepository
         throw const FormatException('Tracked subjects cannot own follow-up status.');
       }
       if (item.projectId != null && !projectIds.contains(item.projectId)) {
-        throw FormatException('Missing project reference: ' + item.projectId!);
+        throw FormatException('Missing project reference: ${item.projectId}');
       }
       if (item.categoryId != null && !categoryIds.contains(item.categoryId)) {
-        throw FormatException('Missing category reference: ' + item.categoryId!);
+        throw FormatException('Missing category reference: ${item.categoryId}');
       }
       final itemTags = <String>{};
       for (final id in item.tagIds) {
         if (id.isEmpty || !itemTags.add(id) || !tagIds.contains(id)) {
-          throw FormatException('Invalid tag reference: ' + id);
+          throw FormatException('Invalid tag reference: $id');
         }
       }
       if (item.medicationAmount != null &&
@@ -706,7 +705,7 @@ class SqliteTimelineRepository
               existing.medicationScheduleSourceId == current.id) {
             return current;
           }
-          throw FormatException('Duplicate Timeline item id: ' + event.id);
+          throw FormatException('Duplicate Timeline item id: ${event.id}');
         }
         final updated = finalize(current, actualTakenAt);
         if (updated.id != current.id || updated.parentId != current.parentId) {
@@ -856,7 +855,7 @@ class SqliteTimelineRepository
           throw FormatException('Duplicate Timeline item id: ' + event.id);
         }
         if (store.items.any((candidate) => candidate.id == item.id)) {
-          throw FormatException('Duplicate Timeline item id: ' + item.id);
+          throw FormatException('Duplicate Timeline item id: ${item.id}');
         }
         final completed = finalize(item, actualTakenAt);
         if (completed.id != item.id ||
@@ -1029,6 +1028,7 @@ class SqliteTimelineRepository
 
   /// A consistent export is read from the committed SQLite transaction state.
   /// JSON is an interchange envelope only; it is never reopened as live storage.
+  @override
   Future<List<int>> readValidatedSnapshotBytes() => _read((txn) async {
         final store = await _readStore(txn);
         _validateStore(store);
@@ -1087,10 +1087,11 @@ class SqliteTimelineRepository
         'followUpStatus': item.isFollowUp ? item.followUpStatus.name : TimelineFollowUpStatus.open.name,
       };
 
+  @override
   Future<void> restoreValidatedSnapshotBytes(List<int> bytes) async {
     final temporaryDirectory = await Directory.systemTemp.createTemp('yadnegar-sqlite-restore-');
     try {
-      final temporaryFile = File(temporaryDirectory.path + Platform.pathSeparator + 'timeline.json');
+      final temporaryFile = File('${temporaryDirectory.path}${Platform.pathSeparator}timeline.json');
       await temporaryFile.writeAsBytes(bytes, flush: true);
       final validator = JsonFileTimelineRepository(temporaryFile);
       final imported = _Store(
