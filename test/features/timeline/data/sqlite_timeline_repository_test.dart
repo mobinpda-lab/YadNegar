@@ -1,0 +1,199 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
+import 'package:yadnegar/features/timeline/data/sqlite_timeline_repository.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  sqfliteFfiInit();
+
+  late Directory directory;
+  late File legacyFile;
+  late SqliteTimelineRepository repository;
+
+  setUp(() async {
+    directory = await Directory.systemTemp.createTemp('yadnegar-sqlite-test-');
+    legacyFile = File('\${directory.path}/timeline.json');
+    repository = SqliteTimelineRepository(
+      databasePath: '\${directory.path}/yadnegar.sqlite3',
+      legacyJsonFile: legacyFile,
+      databaseFactory: databaseFactoryFfi,
+    );
+  });
+
+  tearDown(() async {
+    await repository.close();
+    if (await directory.exists()) {
+      await directory.delete(recursive: true);
+    }
+  });
+
+  test('imports schema 19 once and preserves identities, relations and date-only values', () async {
+    final legacy = JsonFileTimelineRepository(legacyFile);
+    await legacy.upsertProject(const YadNegarProject(
+      id: 'project-1',
+      title: 'پروژه',
+      colorValue: 0xff4169a1,
+    ));
+    await legacy.upsertCategory(const YadNegarCategory(
+      id: 'category-1',
+      title: 'دسته',
+      colorValue: 0xff7595b5,
+    ));
+    await legacy.upsertTag(const YadNegarTag(
+      id: 'tag-1',
+      title: 'برچسب',
+      colorValue: 0xffd5a45c,
+    ));
+    final root = TimelineItem(
+      id: 'subject-1',
+      type: TimelineItemType.activity,
+      text: 'موضوع',
+      createdAt: DateTime(2026, 12, 1, 9),
+      subjectType: TrackedSubjectType.followUp,
+      projectId: 'project-1',
+      categoryId: 'category-1',
+      tagIds: const <String>['tag-1'],
+      occurredAt: DateTime(2026, 12, 10),
+      occurredAtHasTime: false,
+      nextActionAt: DateTime(2026, 12, 24),
+      nextActionAtHasTime: false,
+    );
+    final followUp = TimelineItem(
+      id: 'follow-up-1',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری',
+      createdAt: DateTime(2026, 12, 11, 12),
+      occurredAt: DateTime(2026, 12, 11),
+      occurredAtHasTime: false,
+    );
+    await legacy.upsert(root);
+    await legacy.upsert(followUp);
+
+    await repository.initialize();
+
+    final importedRoot = await repository.findById(root.id);
+    final importedFollowUp = await repository.findById(followUp.id);
+    expect(importedRoot, isNotNull);
+    expect(importedRoot!.projectId, 'project-1');
+    expect(importedRoot.categoryId, 'category-1');
+    expect(importedRoot.tagIds, <String>['tag-1']);
+    expect(importedRoot.occurredAt, DateTime(2026, 12, 10));
+    expect(importedRoot.occurredAtHasTime, isFalse);
+    expect(importedRoot.nextActionAtHasTime, isFalse);
+    expect(importedFollowUp!.parentId, root.id);
+    expect(await repository.listProjects(), hasLength(1));
+    expect(await repository.listCategories(), hasLength(1));
+    expect(await repository.listTags(), hasLength(1));
+
+    // The marker makes SQLite authoritative after import; a damaged legacy
+    // file must not be read again or replace the committed database.
+    await legacyFile.writeAsString('{broken legacy file', flush: true);
+    await repository.close();
+    repository = SqliteTimelineRepository(
+      databasePath: '\${directory.path}/yadnegar.sqlite3',
+      legacyJsonFile: legacyFile,
+      databaseFactory: databaseFactoryFfi,
+    );
+    await repository.initialize();
+    expect((await repository.findById(root.id))?.text, 'موضوع');
+  });
+
+  test('stores tags and medication daily times in normalized relation tables', () async {
+    await repository.initialize();
+    await repository.upsertTag(const YadNegarTag(
+      id: 'tag',
+      title: 'برچسب',
+      colorValue: 0xff4169a1,
+    ));
+    final item = TimelineItem(
+      id: 'medication',
+      type: TimelineItemType.activity,
+      text: 'دارو',
+      createdAt: DateTime(2026, 12, 1),
+      subjectType: TrackedSubjectType.medicationReminder,
+      medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+      medicationDailyTimesMinutes: const <int>[480, 720, 1200],
+    );
+    await repository.upsert(item);
+
+    final stored = await repository.findById(item.id);
+    expect(stored!.medicationDailyTimesMinutes, <int>[480, 720, 1200]);
+    final database = await databaseFactoryFfi.openDatabase(
+      '\${directory.path}/yadnegar.sqlite3',
+    );
+    try {
+      final tagTable = await database.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'timeline_item_tags'",
+      );
+      final timeTable = await database.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'medication_daily_times'",
+      );
+      expect(tagTable, hasLength(1));
+      expect(timeTable, hasLength(1));
+      final mode = await database.rawQuery('PRAGMA journal_mode');
+      expect(mode.single.values.single.toString().toLowerCase(), 'wal');
+    } finally {
+      await database.close();
+    }
+  });
+
+  test('encrypted-backup interchange snapshot restores into SQLite atomically', () async {
+    await repository.initialize();
+    final root = TimelineItem(
+      id: 'backup-root',
+      type: TimelineItemType.note,
+      text: 'یادداشت',
+      createdAt: DateTime(2026, 12, 24, 8),
+      subjectType: TrackedSubjectType.note,
+      occurredAt: DateTime(2026, 12, 24),
+      occurredAtHasTime: false,
+    );
+    await repository.upsert(root);
+    final snapshot = await repository.readValidatedSnapshotBytes();
+
+    final restored = SqliteTimelineRepository(
+      databasePath: '\${directory.path}/restored.sqlite3',
+      legacyJsonFile: File('\${directory.path}/no-legacy.json'),
+      databaseFactory: databaseFactoryFfi,
+    );
+    addTearDown(restored.close);
+    await restored.initialize();
+    await restored.restoreValidatedSnapshotBytes(snapshot);
+
+    final actual = await restored.findById(root.id);
+    expect(actual, isNotNull);
+    expect(actual!.text, root.text);
+    expect(actual.occurredAt, root.occurredAt);
+    expect(actual.occurredAtHasTime, isFalse);
+  });
+
+  test('invalid parent reference rolls back the SQLite transaction', () async {
+    await repository.initialize();
+    final valid = TimelineItem(
+      id: 'valid-root',
+      type: TimelineItemType.note,
+      text: 'معتبر',
+      createdAt: DateTime(2026, 12, 24),
+      subjectType: TrackedSubjectType.note,
+    );
+    await repository.upsert(valid);
+    final invalid = TimelineItem(
+      id: 'orphan-follow-up',
+      parentId: 'missing-parent',
+      type: TimelineItemType.activity,
+      text: 'یتیم',
+      createdAt: DateTime(2026, 12, 24),
+    );
+
+    await expectLater(repository.upsert(invalid), throwsA(isA<FormatException>()));
+    expect(await repository.findById(valid.id), isNotNull);
+    expect(await repository.findById(invalid.id), isNull);
+  });
+}
