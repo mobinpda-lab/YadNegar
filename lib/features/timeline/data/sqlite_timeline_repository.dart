@@ -83,7 +83,18 @@ class SqliteTimelineRepository
             throw StateError('SQLite could not enable WAL journal mode.');
           }
           await db.execute('PRAGMA synchronous = FULL');
-          await db.execute('PRAGMA busy_timeout = 5000');
+          // Android's SQLiteDatabase only permits query-producing PRAGMAs
+          // through rawQuery. Using execute here aborts onConfigure before
+          // onCreate can build the schema, leaving an empty database file.
+          final busyTimeoutRows = await db.rawQuery(
+            'PRAGMA busy_timeout = 5000',
+          );
+          final busyTimeout = busyTimeoutRows.isEmpty
+              ? -1
+              : int.tryParse(busyTimeoutRows.first.values.first.toString()) ?? -1;
+          if (busyTimeout != 5000) {
+            throw StateError('SQLite could not set the 5000ms busy timeout.');
+          }
         },
         onCreate: (db, version) async {
           await _createSchema(db);
