@@ -1138,12 +1138,19 @@ class SqliteTimelineRepository
             updatedEvent.reminderAt != null) {
           throw StateError('Medication event edit changed immutable identity.');
         }
-        final updatedEvents = store.items
+        final sourceEvents = store.items
             .where(
               (item) =>
                   item.isMedicationConsumptionEvent &&
                   item.medicationScheduleSourceId == sourceId,
             )
+            .toList(growable: false);
+        if (sourceEvents.any((item) => item.parentId != parentId)) {
+          throw StateError(
+            'Medication source contains an event from another subject.',
+          );
+        }
+        final updatedEvents = sourceEvents
             .map((item) => item.id == eventId ? updatedEvent : item)
             .toList(growable: false);
         final updatedActive =
