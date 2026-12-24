@@ -30,6 +30,8 @@ jobs:
           flutter-version: "3.35.0"
           channel: stable
           cache: true
+      - name: Resolve locked Flutter dependencies
+        run: flutter pub get --enforce-lockfile
       - name: Format changed SQLite migration Dart files
         run: |
           dart format \
