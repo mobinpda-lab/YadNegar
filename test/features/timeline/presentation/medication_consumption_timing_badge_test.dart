@@ -57,8 +57,8 @@ void main() {
   testWidgets(
     'early consumption uses accessible canary yellow in light theme',
     (
-    tester,
-  ) async {
+      tester,
+    ) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: YadNegarTheme.light(),
