@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/data/encrypted_timeline_backup_service.dart';
 import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
+import 'package:yadnegar/features/timeline/data/json_file_timeline_snapshot_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
@@ -19,7 +20,7 @@ void main() {
     repository = JsonFileTimelineRepository(
       File('${tempDirectory.path}/timeline.json'),
     );
-    service = EncryptedTimelineBackupService(repository: repository);
+    service = EncryptedTimelineBackupService(repository: JsonFileTimelineSnapshotRepository(repository));
   });
 
   tearDown(() async {
@@ -78,7 +79,7 @@ void main() {
     final targetRepository = JsonFileTimelineRepository(
       File('${tempDirectory.path}/all-entities-restored.json'),
     );
-    await EncryptedTimelineBackupService(repository: targetRepository)
+    await EncryptedTimelineBackupService(repository: JsonFileTimelineSnapshotRepository(targetRepository))
         .restoreEncryptedSnapshot(encrypted, password: 'correct-horse-battery');
 
     final restoredSubject = await targetRepository.findById('subject-stable');
@@ -164,7 +165,7 @@ void main() {
       ),
     );
     final targetService = EncryptedTimelineBackupService(
-      repository: targetRepository,
+      repository: JsonFileTimelineSnapshotRepository(targetRepository),
     );
 
     await expectLater(
@@ -215,7 +216,7 @@ void main() {
       File('${tempDirectory.path}/restored.json'),
     );
     final otherService = EncryptedTimelineBackupService(
-      repository: otherRepository,
+      repository: JsonFileTimelineSnapshotRepository(otherRepository),
     );
     await otherService.restoreEncryptedSnapshot(
       encrypted,
@@ -245,7 +246,7 @@ void main() {
       ),
     );
     final targetService = EncryptedTimelineBackupService(
-      repository: targetRepository,
+      repository: JsonFileTimelineSnapshotRepository(targetRepository),
     );
     final truncated = encrypted.sublist(0, encrypted.length ~/ 2);
 
@@ -326,7 +327,7 @@ void main() {
     final targetRepository = JsonFileTimelineRepository(
       File('${tempDirectory.path}/encrypted-history-restored.json'),
     );
-    final targetService = EncryptedTimelineBackupService(repository: targetRepository);
+    final targetService = EncryptedTimelineBackupService(repository: JsonFileTimelineSnapshotRepository(targetRepository));
 
     await targetService.restoreEncryptedSnapshot(
       encrypted,
@@ -365,7 +366,7 @@ void main() {
     final encrypted = await service.encryptSnapshot(await repository.readValidatedSnapshotBytes(), password: 'correct-horse-battery');
     final targetRepository = JsonFileTimelineRepository(File('${tempDirectory.path}/wrong-password-target.json'));
     await targetRepository.upsert(TimelineItem(id: 'preserve-wrong-password', type: TimelineItemType.note, text: 'اطلاعات مقصد باید حفظ شود', createdAt: DateTime.utc(2026, 12, 5, 8)));
-    await expectLater(EncryptedTimelineBackupService(repository: targetRepository).restoreEncryptedSnapshot(encrypted, password: 'wrong-password'), throwsA(isA<FormatException>()));
+    await expectLater(EncryptedTimelineBackupService(repository: JsonFileTimelineSnapshotRepository(targetRepository)).restoreEncryptedSnapshot(encrypted, password: 'wrong-password'), throwsA(isA<FormatException>()));
     final unchanged = await targetRepository.listNewestFirst();
     expect(unchanged.map((item) => item.id), <String>['preserve-wrong-password']);
     expect(unchanged.single.text, 'اطلاعات مقصد باید حفظ شود');
@@ -380,7 +381,7 @@ void main() {
     final tampered = utf8.encode(const JsonEncoder.withIndent('  ').convert(envelope));
     final targetRepository = JsonFileTimelineRepository(File('${tempDirectory.path}/tampered-target.json'));
     await targetRepository.upsert(TimelineItem(id: 'preserve-tampered', type: TimelineItemType.note, text: 'اطلاعات مقصد دستکاری‌شده نباید تغییر کند', createdAt: DateTime.utc(2026, 12, 5, 9)));
-    await expectLater(EncryptedTimelineBackupService(repository: targetRepository).restoreEncryptedSnapshot(tampered, password: 'correct-horse-battery'), throwsA(isA<FormatException>()));
+    await expectLater(EncryptedTimelineBackupService(repository: JsonFileTimelineSnapshotRepository(targetRepository)).restoreEncryptedSnapshot(tampered, password: 'correct-horse-battery'), throwsA(isA<FormatException>()));
     final unchanged = await targetRepository.listNewestFirst();
     expect(unchanged.map((item) => item.id), <String>['preserve-tampered']);
     expect(unchanged.single.text, 'اطلاعات مقصد دستکاری‌شده نباید تغییر کند');
@@ -393,7 +394,7 @@ void main() {
     final unsupported = utf8.encode(const JsonEncoder.withIndent('  ').convert(envelope));
     final targetRepository = JsonFileTimelineRepository(File('${tempDirectory.path}/unsupported-envelope-target.json'));
     await targetRepository.upsert(TimelineItem(id: 'preserve-unsupported', type: TimelineItemType.note, text: 'اطلاعات مقصد باید باقی بماند', createdAt: DateTime.utc(2026, 12, 5, 10)));
-    await expectLater(EncryptedTimelineBackupService(repository: targetRepository).restoreEncryptedSnapshot(unsupported, password: 'correct-horse-battery'), throwsA(isA<FormatException>()));
+    await expectLater(EncryptedTimelineBackupService(repository: JsonFileTimelineSnapshotRepository(targetRepository)).restoreEncryptedSnapshot(unsupported, password: 'correct-horse-battery'), throwsA(isA<FormatException>()));
     final unchanged = await targetRepository.listNewestFirst();
     expect(unchanged.map((item) => item.id), <String>['preserve-unsupported']);
     expect(unchanged.single.text, 'اطلاعات مقصد باید باقی بماند');
@@ -405,7 +406,7 @@ void main() {
     final unsupported = utf8.encode(const JsonEncoder.withIndent('  ').convert(envelope));
     final targetRepository = JsonFileTimelineRepository(File('${tempDirectory.path}/unsupported-cipher-target.json'));
     await targetRepository.upsert(TimelineItem(id: 'preserve-unsupported-cipher', type: TimelineItemType.note, text: 'اطلاعات مقصد باید باقی بماند', createdAt: DateTime.utc(2026, 12, 5, 11)));
-    await expectLater(EncryptedTimelineBackupService(repository: targetRepository).restoreEncryptedSnapshot(unsupported, password: 'correct-horse-battery'), throwsA(isA<FormatException>()));
+    await expectLater(EncryptedTimelineBackupService(repository: JsonFileTimelineSnapshotRepository(targetRepository)).restoreEncryptedSnapshot(unsupported, password: 'correct-horse-battery'), throwsA(isA<FormatException>()));
     final unchanged = await targetRepository.listNewestFirst();
     expect(unchanged.map((item) => item.id), <String>['preserve-unsupported-cipher']);
     expect(unchanged.single.text, 'اطلاعات مقصد باید باقی بماند');
