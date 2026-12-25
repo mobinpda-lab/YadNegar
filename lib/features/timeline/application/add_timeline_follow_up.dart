@@ -58,13 +58,13 @@ class AddTimelineFollowUp {
     final selectedMedicationName = medicationName?.trim() ?? subject.medicationName;
     final selectedMedicationUnit = medicationUnit?.trim() ?? subject.medicationUnit;
     final selectedMedicationAmount = medicationAmount ?? subject.medicationAmount;
-    final selectedScheduleMode = medicationScheduleMode ??
-        subject.medicationScheduleMode ??
-        (medicationDailyTimesMinutes?.isNotEmpty == true
-            ? MedicationScheduleMode.dailyTimes
-            : MedicationScheduleMode.fixedInterval);
     final selectedDailyTimes = medicationDailyTimesMinutes ??
         subject.medicationDailyTimesMinutes;
+    final selectedScheduleMode = medicationScheduleMode ??
+        subject.medicationScheduleMode ??
+        (selectedDailyTimes.isNotEmpty
+            ? MedicationScheduleMode.dailyTimes
+            : MedicationScheduleMode.fixedFromFirstConsumption);
     final selectedInterval = medicationInterval ?? subject.medicationInterval;
     if (reminderKind == TimelineReminderKind.medicationConsumption) {
       // A medication may be tracked before the user has configured a
