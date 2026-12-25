@@ -111,7 +111,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   String get _occurredDateLabel => switch (_entryType) {
         TimelineItemType.activity => widget.medicationConsumptionConfirmation
             ? 'زمان واقعی مصرف'
-            : _reminderKind == TimelineReminderKind.standard ? 'تاریخ پیگیری' : 'تاریخ ثبت',
+            : _reminderKind == TimelineReminderKind.standard
+                ? 'تاریخ پیگیری'
+                : 'تاریخ ثبت',
         TimelineItemType.event => 'تاریخ رویداد',
         TimelineItemType.call => 'تاریخ تماس',
         TimelineItemType.note || TimelineItemType.idea => 'تاریخ ثبت',
@@ -120,7 +122,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   String get _occurredTimeLabel => switch (_entryType) {
         TimelineItemType.activity => widget.medicationConsumptionConfirmation
             ? 'ساعت مصرف'
-            : _reminderKind == TimelineReminderKind.standard ? 'ساعت پیگیری' : 'ساعت ثبت',
+            : _reminderKind == TimelineReminderKind.standard
+                ? 'ساعت پیگیری'
+                : 'ساعت ثبت',
         TimelineItemType.event => 'ساعت رویداد',
         TimelineItemType.call => 'ساعت تماس',
         TimelineItemType.note || TimelineItemType.idea => 'ساعت ثبت',
@@ -130,7 +134,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     if (widget.medicationConsumptionConfirmation) return 'زمان واقعی مصرف';
     return switch (_entryType) {
       TimelineItemType.activity =>
-        _reminderKind == TimelineReminderKind.standard ? 'زمان پیگیری' : 'زمان ثبت',
+        _reminderKind == TimelineReminderKind.standard
+            ? 'زمان پیگیری'
+            : 'زمان ثبت',
       TimelineItemType.event => 'زمان رویداد',
       TimelineItemType.call => 'زمان تماس',
       TimelineItemType.note || TimelineItemType.idea => 'زمان ثبت',
@@ -165,17 +171,24 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         widget.existing?.reminderRecurrence ?? TimelineReminderRecurrence.none;
     _followUpStatus =
         widget.existing?.followUpStatus ?? TimelineFollowUpStatus.open;
-    _reminderKind =
-        widget.existing?.reminderKind ?? widget.initialReminderKind;
+    _reminderKind = widget.existing?.reminderKind ?? widget.initialReminderKind;
     _medicationNameController = TextEditingController(
-      text: widget.existing?.medicationName ?? widget.subject.medicationName ?? '',
+      text: widget.existing?.medicationName ??
+          widget.subject.medicationName ??
+          '',
     );
     _medicationAmountController = TextEditingController(
-      text: (widget.existing?.medicationAmount ?? widget.subject.medicationAmount)?.toString() ?? '',
+      text:
+          (widget.existing?.medicationAmount ?? widget.subject.medicationAmount)
+                  ?.toString() ??
+              '',
     );
-    _medicationUnitController =
-        TextEditingController(text: widget.existing?.medicationUnit ?? widget.subject.medicationUnit ?? '');
-    _medicationInterval = widget.existing?.medicationInterval ?? widget.subject.medicationInterval;
+    _medicationUnitController = TextEditingController(
+        text: widget.existing?.medicationUnit ??
+            widget.subject.medicationUnit ??
+            '');
+    _medicationInterval = widget.existing?.medicationInterval ??
+        widget.subject.medicationInterval;
     _medicationScheduleMode = widget.existing?.medicationScheduleMode ??
         widget.subject.medicationScheduleMode ??
         (widget.subject.medicationDailyTimesMinutes.isNotEmpty
@@ -293,7 +306,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               if (!mounted) return;
               setState(() {
                 _consumptionDateTimeManuallyEdited = true;
-                _selectedDateTime = DateTime(current.year, current.month, current.day);
+                _selectedDateTime =
+                    DateTime(current.year, current.month, current.day);
                 _selectedDateTimeHasTime = false;
               });
             },
@@ -404,7 +418,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
             : 'هر ${_medicationInterval!.inHours} ساعت؛ ثابت از اولین مصرف';
       case MedicationScheduleMode.dailyTimes:
         final times = _medicationDailyTimesMinutes
-            .map((minute) => '${(minute ~/ 60).toString().padLeft(2, '0')}:${(minute % 60).toString().padLeft(2, '0')}')
+            .map((minute) =>
+                '${(minute ~/ 60).toString().padLeft(2, '0')}:${(minute % 60).toString().padLeft(2, '0')}')
             .join('، ');
         return times.isEmpty ? 'ساعت روزانه تنظیم نشده' : times;
     }
@@ -417,7 +432,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       if (widget.medicationConsumptionConfirmation) {
         final source = widget.existing ?? widget.subject;
         if (!source.isMedicationConsumptionReminder) {
-          throw StateError('Medication confirmation requires a medication subject or reminder.');
+          throw StateError(
+              'Medication confirmation requires a medication subject or reminder.');
         }
         // Return a draft only. The repository is untouched until the recorder
         // appends the consumption event after the user confirms this sheet.
@@ -475,10 +491,13 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                       _medicationDailyTimesMinutes.toSet().length !=
                           _medicationDailyTimesMinutes.length);
           if (_medicationNameController.text.trim().isEmpty ||
-              medicationAmount == null || medicationAmount <= 0 ||
+              medicationAmount == null ||
+              medicationAmount <= 0 ||
               _medicationUnitController.text.trim().isEmpty ||
-              invalidInterval || invalidDailyTimes) {
-            throw const FormatException('Medication reminder fields are incomplete.');
+              invalidInterval ||
+              invalidDailyTimes) {
+            throw const FormatException(
+                'Medication reminder fields are incomplete.');
           }
         }
         saved = await widget.editTimelineItem.update(
@@ -491,12 +510,14 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           reminderAt: _reminderAt,
           reminderAtHasTime: _reminderAtHasTime,
           replaceReminderRecurrence: true,
-          reminderRecurrence: _reminderKind == TimelineReminderKind.medicationConsumption
-              ? TimelineReminderRecurrence.none
-              : _reminderRecurrence,
+          reminderRecurrence:
+              _reminderKind == TimelineReminderKind.medicationConsumption
+                  ? TimelineReminderRecurrence.none
+                  : _reminderRecurrence,
           replaceFollowUpStatus: true,
           followUpStatus: _followUpStatus,
-          replaceMedication: _reminderKind == TimelineReminderKind.medicationConsumption,
+          replaceMedication:
+              _reminderKind == TimelineReminderKind.medicationConsumption,
           reminderKind: _reminderKind,
           medicationName: _medicationNameController.text,
           medicationAmount: medicationAmount,
@@ -515,17 +536,20 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           subject: widget.subject,
           type: widget.initialType,
           text: _isMedicationScheduleSetup ? 'نوبت مصرف' : rawTitle,
-          occurredAt: _reminderKind == TimelineReminderKind.medicationConsumption
-              ? null
-              : _selectedDateTime,
-          clearOccurredAt: _reminderKind == TimelineReminderKind.medicationConsumption ||
-              _selectedDateTime == null,
+          occurredAt:
+              _reminderKind == TimelineReminderKind.medicationConsumption
+                  ? null
+                  : _selectedDateTime,
+          clearOccurredAt:
+              _reminderKind == TimelineReminderKind.medicationConsumption ||
+                  _selectedDateTime == null,
           reminderAt: _reminderAt,
           reminderAtHasTime: _reminderAtHasTime,
           occurredAtHasTime: _selectedDateTimeHasTime,
-          reminderRecurrence: _reminderKind == TimelineReminderKind.medicationConsumption
-              ? TimelineReminderRecurrence.none
-              : _reminderRecurrence,
+          reminderRecurrence:
+              _reminderKind == TimelineReminderKind.medicationConsumption
+                  ? TimelineReminderRecurrence.none
+                  : _reminderRecurrence,
           reminderKind: _reminderKind,
           followUpStatus: _followUpStatus,
           medicationName: _medicationNameController.text,
@@ -534,9 +558,10 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           medicationInterval: _medicationInterval,
           medicationScheduleMode: _medicationScheduleMode,
           medicationDailyTimesMinutes: _medicationDailyTimesMinutes,
-          scheduledAt: _reminderKind == TimelineReminderKind.medicationConsumption
-              ? _scheduledAt
-              : null,
+          scheduledAt:
+              _reminderKind == TimelineReminderKind.medicationConsumption
+                  ? _scheduledAt
+                  : null,
         );
       }
       if (mounted) Navigator.of(context).pop(saved);
@@ -557,208 +582,212 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       children: [
-            if (!widget.medicationConsumptionConfirmation &&
-                !_isMedicationScheduleSetup)
-              TimelineEditorSection(
-                key: const Key('follow-up-text-section'),
-                title: _entryTextLabel,
-                icon: Icons.notes_outlined,
-                child: TextField(
-                  key: const Key('follow-up-title-input'),
-                  controller: _titleController,
-                  autofocus: !_isEditing,
-                  minLines: 1,
-                  maxLines: 4,
-                  textInputAction: TextInputAction.newline,
-                  decoration: InputDecoration(
-                    labelText: '$_entryTextLabel (اختیاری)',
-                    hintText: 'شرح یا جزئیات را بنویسید…',
-                    alignLabelWithHint: true,
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
+        if (!widget.medicationConsumptionConfirmation &&
+            !_isMedicationScheduleSetup)
+          TimelineEditorSection(
+            key: const Key('follow-up-text-section'),
+            title: _entryTextLabel,
+            icon: Icons.notes_outlined,
+            child: TextField(
+              key: const Key('follow-up-title-input'),
+              controller: _titleController,
+              autofocus: !_isEditing,
+              minLines: 1,
+              maxLines: 4,
+              textInputAction: TextInputAction.newline,
+              decoration: InputDecoration(
+                labelText: '$_entryTextLabel (اختیاری)',
+                hintText: 'شرح یا جزئیات را بنویسید…',
+                alignLabelWithHint: true,
+                border: const OutlineInputBorder(),
               ),
-
-            if (_showGenericFollowUpFields) ...[
-              const SizedBox(height: 12),
-              TimelineDateTimeFieldGroup(
-                key: const Key('follow-up-occurrence-fields'),
-                title: _occurrenceSectionTitle,
-                icon: Icons.event_note_outlined,
-                dateKey: const Key('follow-up-date-field'),
-                timeKey: const Key('follow-up-time-field'),
-                dateTimeKey: const Key('follow-up-date-time-field'),
-                dateLabel: _occurredDateLabel,
-                dateValue: _selectedDateTime == null
-                    ? 'بدون تاریخ'
-                    : widget.dateTimeFormatter.formatDate(_selectedDateTime!),
-                timeLabel: _occurredTimeLabel,
-                timeValue: _selectedDateTime == null || !_selectedDateTimeHasTime
-                    ? 'بدون ساعت'
-                    : widget.dateTimeFormatter.formatTime(_selectedDateTime!),
-                dateTimeValue: _selectedDateTime == null
-                    ? 'بدون تاریخ و ساعت'
-                    : _selectedDateTimeHasTime
-                      ? widget.dateTimeFormatter.formatFullDateTime(_selectedDateTime!)
-                      : widget.dateTimeFormatter.formatDate(_selectedDateTime!),
-                onPickDate: _pickDate,
-                onPickTime: _pickTime,
-                onPickDateTime: _pickDateTime,
-              ),
-            ],
-            if (_reminderKind == TimelineReminderKind.medicationConsumption) ...[
-              const SizedBox(height: 12),
-              TimelineEditorSection(
-                key: const Key('follow-up-medication-summary'),
-                title: 'اطلاعات دارو',
-                icon: Icons.medication_outlined,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('دارو: ${_medicationNameController.text}'),
-                    Text('مقدار: ${_medicationAmountController.text} ${_medicationUnitController.text}'),
-                    Text('برنامه مصرف: ${_medicationScheduleSummary()}'),
-                  ],
-                ),
-              ),
-            ],
-            if (widget.medicationConsumptionConfirmation) ...[
-              const SizedBox(height: 12),
-              TimelineEditorSection(
-                key: const Key('follow-up-scheduled-at-summary-section'),
-                title: 'زمان برنامه‌ریزی‌شده مصرف',
-                icon: Icons.schedule_outlined,
-                child: Text(
-                  plannedAt == null
-                      ? 'برای این نوبت زمان برنامه‌ریزی‌شده تعیین نشده است'
-                      : widget.dateTimeFormatter.formatFullDateTime(plannedAt),
-                  key: const Key('follow-up-scheduled-at-summary'),
-                ),
-              ),
-            ],
-            if (widget.medicationConsumptionConfirmation) ...[
-              const SizedBox(height: 12),
-              TimelineDateTimeFieldGroup(
-                key: const Key('follow-up-occurrence-fields'),
-                title: _occurrenceSectionTitle,
-                icon: Icons.event_note_outlined,
-                dateKey: const Key('follow-up-date-field'),
-                timeKey: const Key('follow-up-time-field'),
-                dateTimeKey: const Key('follow-up-date-time-field'),
-                dateLabel: _occurredDateLabel,
-                dateValue: _selectedDateTime == null
-                    ? 'بدون تاریخ'
-                    : widget.dateTimeFormatter.formatDate(_selectedDateTime!),
-                timeLabel: _occurredTimeLabel,
-                timeValue: _selectedDateTime == null
-                    ? 'بدون ساعت'
-                    : widget.dateTimeFormatter.formatTime(_selectedDateTime!),
-                dateTimeValue: _selectedDateTime == null
-                    ? 'بدون تاریخ و ساعت'
-                    : widget.dateTimeFormatter.formatFullDateTime(_selectedDateTime!),
-                onPickDate: _pickDate,
-                onPickTime: _pickTime,
-                onPickDateTime: _pickDateTime,
-              ),
-            ],
-            if (_reminderKind == TimelineReminderKind.medicationConsumption &&
-                !widget.medicationConsumptionConfirmation) ...[
-              const SizedBox(height: 12),
-              TimelineDateTimeFieldGroup(
-                key: const Key('follow-up-scheduled-at-fields'),
-                title: 'زمان برنامه‌ریزی‌شده مصرف',
-                icon: Icons.schedule_outlined,
-                dateTimeValue: _scheduledAt == null
-                    ? 'زمان نوبت تعیین نشده است'
-                    : widget.dateTimeFormatter.formatFullDateTime(_scheduledAt!),
-                summaryKey: const Key('follow-up-scheduled-at-value'),
-                dateKey: const Key('follow-up-scheduled-date-field'),
-                timeKey: const Key('follow-up-scheduled-time-field'),
-                dateTimeKey: const Key('follow-up-scheduled-date-time-field'),
-                dateLabel: 'تاریخ نوبت',
-                dateValue: _scheduledAt == null
-                    ? 'تعیین نشده'
-                    : widget.dateTimeFormatter.formatDate(_scheduledAt!),
-                timeLabel: 'ساعت نوبت',
-                timeValue: _scheduledAt == null
-                    ? 'تعیین نشده'
-                    : widget.dateTimeFormatter.formatTime(_scheduledAt!),
-                onPickDate: _pickScheduledDate,
-                onPickTime: _pickScheduledTime,
-                onPickDateTime: _pickScheduledDateTime,
-              ),
-            ],
-            const SizedBox(height: 12),
-            if (_showGenericFollowUpFields)
-              TimelineEditorSection(
-                key: const Key('follow-up-status'),
-                title: 'وضعیت پیگیری',
-                icon: Icons.flag_outlined,
-                child: DropdownButtonFormField<TimelineFollowUpStatus>(
-                  key: const Key('follow-up-status-field'),
-                  isExpanded: true,
-                  initialValue: _followUpStatus,
-                  decoration: const InputDecoration(
-                    labelText: 'وضعیت',
-                    border: OutlineInputBorder(),
-                  ),
-                  items: const [
-                    DropdownMenuItem<TimelineFollowUpStatus>(
-                      value: TimelineFollowUpStatus.open,
-                      child: Text('پیگیری باز'),
-                    ),
-                    DropdownMenuItem<TimelineFollowUpStatus>(
-                      value: TimelineFollowUpStatus.waitingForResponse,
-                      child: Text('منتظر پاسخ'),
-                    ),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) setState(() => _followUpStatus = value);
-                  },
-                ),
-              ),
-            if (_reminderKind == TimelineReminderKind.medicationConsumption ||
-                _showGenericFollowUpFields) ...[
-            const SizedBox(height: 12),
-            TimelineReminderFieldGroup(
-              sectionKey: const Key('follow-up-reminder'),
-              valueKey: const Key('follow-up-reminder-value'),
-              pickKey: const Key('follow-up-reminder-pick'),
-              clearKey: const Key('follow-up-reminder-clear'),
-              value: _reminderAt == null
-                  ? null
-                  : _reminderAtHasTime
-                      ? widget.dateTimeFormatter.formatFullDateTime(_reminderAt!)
-                      : widget.dateTimeFormatter.formatDate(_reminderAt!),
-              emptyLabel: 'یادآوری تعیین نشده است',
-              pickLabel: 'تنظیم یادآور',
-              changeLabel: 'تغییر زمان',
-              onPick: _pickReminder,
-              onClear: _reminderAt == null ? null : _clearReminder,
-              recurrenceControl: _reminderAt != null &&
-                      _reminderKind != TimelineReminderKind.medicationConsumption
-                  ? DropdownButtonFormField<TimelineReminderRecurrence>(
-                      key: const Key('follow-up-reminder-recurrence'),
-                      initialValue: _reminderRecurrence,
-                      decoration: const InputDecoration(
-                        labelText: 'تکرار یادآور',
-                        border: OutlineInputBorder(),
-                      ),
-                      items: TimelineReminderRecurrence.values
-                          .map(
-                            (value) => DropdownMenuItem<TimelineReminderRecurrence>(
-                              value: value,
-                              child: Text(_recurrenceLabel(value)),
-                            ),
-                          )
-                          .toList(growable: false),
-                      onChanged: (value) {
-                        if (value != null) setState(() => _reminderRecurrence = value);
-                      },
-                    )
-                  : null,
             ),
-            ],
+          ),
+        if (_showGenericFollowUpFields) ...[
+          const SizedBox(height: 12),
+          TimelineDateTimeFieldGroup(
+            key: const Key('follow-up-occurrence-fields'),
+            title: _occurrenceSectionTitle,
+            icon: Icons.event_note_outlined,
+            dateKey: const Key('follow-up-date-field'),
+            timeKey: const Key('follow-up-time-field'),
+            dateTimeKey: const Key('follow-up-date-time-field'),
+            dateLabel: _occurredDateLabel,
+            dateValue: _selectedDateTime == null
+                ? 'بدون تاریخ'
+                : widget.dateTimeFormatter.formatDate(_selectedDateTime!),
+            timeLabel: _occurredTimeLabel,
+            timeValue: _selectedDateTime == null || !_selectedDateTimeHasTime
+                ? 'بدون ساعت'
+                : widget.dateTimeFormatter.formatTime(_selectedDateTime!),
+            dateTimeValue: _selectedDateTime == null
+                ? 'بدون تاریخ و ساعت'
+                : _selectedDateTimeHasTime
+                    ? widget.dateTimeFormatter
+                        .formatFullDateTime(_selectedDateTime!)
+                    : widget.dateTimeFormatter.formatDate(_selectedDateTime!),
+            onPickDate: _pickDate,
+            onPickTime: _pickTime,
+            onPickDateTime: _pickDateTime,
+          ),
+        ],
+        if (_reminderKind == TimelineReminderKind.medicationConsumption) ...[
+          const SizedBox(height: 12),
+          TimelineEditorSection(
+            key: const Key('follow-up-medication-summary'),
+            title: 'اطلاعات دارو',
+            icon: Icons.medication_outlined,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('دارو: ${_medicationNameController.text}'),
+                Text(
+                    'مقدار: ${_medicationAmountController.text} ${_medicationUnitController.text}'),
+                Text('برنامه مصرف: ${_medicationScheduleSummary()}'),
+              ],
+            ),
+          ),
+        ],
+        if (widget.medicationConsumptionConfirmation) ...[
+          const SizedBox(height: 12),
+          TimelineEditorSection(
+            key: const Key('follow-up-scheduled-at-summary-section'),
+            title: 'زمان برنامه‌ریزی‌شده مصرف',
+            icon: Icons.schedule_outlined,
+            child: Text(
+              plannedAt == null
+                  ? 'برای این نوبت زمان برنامه‌ریزی‌شده تعیین نشده است'
+                  : widget.dateTimeFormatter.formatFullDateTime(plannedAt),
+              key: const Key('follow-up-scheduled-at-summary'),
+            ),
+          ),
+        ],
+        if (widget.medicationConsumptionConfirmation) ...[
+          const SizedBox(height: 12),
+          TimelineDateTimeFieldGroup(
+            key: const Key('follow-up-occurrence-fields'),
+            title: _occurrenceSectionTitle,
+            icon: Icons.event_note_outlined,
+            dateKey: const Key('follow-up-date-field'),
+            timeKey: const Key('follow-up-time-field'),
+            dateTimeKey: const Key('follow-up-date-time-field'),
+            dateLabel: _occurredDateLabel,
+            dateValue: _selectedDateTime == null
+                ? 'بدون تاریخ'
+                : widget.dateTimeFormatter.formatDate(_selectedDateTime!),
+            timeLabel: _occurredTimeLabel,
+            timeValue: _selectedDateTime == null
+                ? 'بدون ساعت'
+                : widget.dateTimeFormatter.formatTime(_selectedDateTime!),
+            dateTimeValue: _selectedDateTime == null
+                ? 'بدون تاریخ و ساعت'
+                : widget.dateTimeFormatter
+                    .formatFullDateTime(_selectedDateTime!),
+            onPickDate: _pickDate,
+            onPickTime: _pickTime,
+            onPickDateTime: _pickDateTime,
+          ),
+        ],
+        if (_reminderKind == TimelineReminderKind.medicationConsumption &&
+            !widget.medicationConsumptionConfirmation) ...[
+          const SizedBox(height: 12),
+          TimelineDateTimeFieldGroup(
+            key: const Key('follow-up-scheduled-at-fields'),
+            title: 'زمان برنامه‌ریزی‌شده مصرف',
+            icon: Icons.schedule_outlined,
+            dateTimeValue: _scheduledAt == null
+                ? 'زمان نوبت تعیین نشده است'
+                : widget.dateTimeFormatter.formatFullDateTime(_scheduledAt!),
+            summaryKey: const Key('follow-up-scheduled-at-value'),
+            dateKey: const Key('follow-up-scheduled-date-field'),
+            timeKey: const Key('follow-up-scheduled-time-field'),
+            dateTimeKey: const Key('follow-up-scheduled-date-time-field'),
+            dateLabel: 'تاریخ نوبت',
+            dateValue: _scheduledAt == null
+                ? 'تعیین نشده'
+                : widget.dateTimeFormatter.formatDate(_scheduledAt!),
+            timeLabel: 'ساعت نوبت',
+            timeValue: _scheduledAt == null
+                ? 'تعیین نشده'
+                : widget.dateTimeFormatter.formatTime(_scheduledAt!),
+            onPickDate: _pickScheduledDate,
+            onPickTime: _pickScheduledTime,
+            onPickDateTime: _pickScheduledDateTime,
+          ),
+        ],
+        const SizedBox(height: 12),
+        if (_showGenericFollowUpFields)
+          TimelineEditorSection(
+            key: const Key('follow-up-status'),
+            title: 'وضعیت پیگیری',
+            icon: Icons.flag_outlined,
+            child: DropdownButtonFormField<TimelineFollowUpStatus>(
+              key: const Key('follow-up-status-field'),
+              isExpanded: true,
+              initialValue: _followUpStatus,
+              decoration: const InputDecoration(
+                labelText: 'وضعیت',
+                border: OutlineInputBorder(),
+              ),
+              items: const [
+                DropdownMenuItem<TimelineFollowUpStatus>(
+                  value: TimelineFollowUpStatus.open,
+                  child: Text('پیگیری باز'),
+                ),
+                DropdownMenuItem<TimelineFollowUpStatus>(
+                  value: TimelineFollowUpStatus.waitingForResponse,
+                  child: Text('منتظر پاسخ'),
+                ),
+              ],
+              onChanged: (value) {
+                if (value != null) setState(() => _followUpStatus = value);
+              },
+            ),
+          ),
+        if (_reminderKind == TimelineReminderKind.medicationConsumption ||
+            _showGenericFollowUpFields) ...[
+          const SizedBox(height: 12),
+          TimelineReminderFieldGroup(
+            sectionKey: const Key('follow-up-reminder'),
+            valueKey: const Key('follow-up-reminder-value'),
+            pickKey: const Key('follow-up-reminder-pick'),
+            clearKey: const Key('follow-up-reminder-clear'),
+            value: _reminderAt == null
+                ? null
+                : _reminderAtHasTime
+                    ? widget.dateTimeFormatter.formatFullDateTime(_reminderAt!)
+                    : widget.dateTimeFormatter.formatDate(_reminderAt!),
+            emptyLabel: 'یادآوری تعیین نشده است',
+            pickLabel: 'تنظیم یادآور',
+            changeLabel: 'تغییر زمان',
+            onPick: _pickReminder,
+            onClear: _reminderAt == null ? null : _clearReminder,
+            recurrenceControl: _reminderAt != null &&
+                    _reminderKind != TimelineReminderKind.medicationConsumption
+                ? DropdownButtonFormField<TimelineReminderRecurrence>(
+                    key: const Key('follow-up-reminder-recurrence'),
+                    initialValue: _reminderRecurrence,
+                    decoration: const InputDecoration(
+                      labelText: 'تکرار یادآور',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: TimelineReminderRecurrence.values
+                        .map(
+                          (value) =>
+                              DropdownMenuItem<TimelineReminderRecurrence>(
+                            value: value,
+                            child: Text(_recurrenceLabel(value)),
+                          ),
+                        )
+                        .toList(growable: false),
+                    onChanged: (value) {
+                      if (value != null)
+                        setState(() => _reminderRecurrence = value);
+                    },
+                  )
+                : null,
+          ),
+        ],
       ],
     );
   }
@@ -808,7 +837,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                       ? 'ثبت مصرف دارو'
                       : _isMedicationScheduleSetup
                           ? 'تنظیم نوبت اول دارو'
-                          : _isEditing ? 'ویرایش $_entryLabel' : 'ثبت $_entryLabel',
+                          : _isEditing
+                              ? 'ویرایش $_entryLabel'
+                              : 'ثبت $_entryLabel',
                   style: theme.textTheme.titleLarge,
                 ),
                 const SizedBox(height: 4),
@@ -853,7 +884,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
             ? 'ثبت مصرف دارو'
             : _isMedicationScheduleSetup
                 ? 'تنظیم نوبت اول دارو'
-                : _isEditing ? 'ویرایش $_entryLabel' : 'ثبت $_entryLabel'),
+                : _isEditing
+                    ? 'ویرایش $_entryLabel'
+                    : 'ثبت $_entryLabel'),
       ),
       body: SafeArea(
         child: Column(
@@ -866,3 +899,4 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     );
   }
 }
+Formatted 1 file (1 changed) in 0.39 seconds.
