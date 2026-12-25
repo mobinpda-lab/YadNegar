@@ -140,8 +140,17 @@ class EditTimelineItem {
         replaceMedication ? scheduledAt : existing.scheduledAt;
     final targetActualTakenAt =
         replaceMedication ? actualTakenAt : existing.actualTakenAt;
+    final targetMedicationDailyTimes = replaceMedication
+        ? List<int>.unmodifiable(
+            medicationDailyTimesMinutes ?? existing.medicationDailyTimesMinutes,
+          )
+        : existing.medicationDailyTimesMinutes;
     final targetMedicationScheduleMode = replaceMedication
-        ? medicationScheduleMode ?? existing.medicationScheduleMode
+        ? medicationScheduleMode ??
+            existing.medicationScheduleMode ??
+            (targetMedicationDailyTimes.isNotEmpty
+                ? MedicationScheduleMode.dailyTimes
+                : MedicationScheduleMode.fixedFromFirstConsumption)
         : existing.medicationScheduleMode;
     final targetMedicationScheduleAnchorAt = !replaceMedication
         ? existing.medicationScheduleAnchorAt
@@ -154,9 +163,6 @@ class EditTimelineItem {
         ? medicationNotificationsEnabled ??
             (replaceReminderAt ? reminderAt != null : existing.isMedicationNotificationEnabled)
         : existing.medicationNotificationsEnabled;
-    final targetMedicationDailyTimes = replaceMedication
-        ? List<int>.unmodifiable(medicationDailyTimesMinutes ?? existing.medicationDailyTimesMinutes)
-        : existing.medicationDailyTimesMinutes;
     final requiresMedicationSetup =
         targetSubjectType == TrackedSubjectType.medicationReminder ||
             (replaceMedication &&
@@ -231,7 +237,7 @@ class EditTimelineItem {
     final mode = scheduleMode ??
         (dailyTimes.isNotEmpty
             ? MedicationScheduleMode.dailyTimes
-            : MedicationScheduleMode.fixedInterval);
+            : MedicationScheduleMode.fixedFromFirstConsumption);
     final intervalMode = mode != MedicationScheduleMode.dailyTimes;
     final invalidInterval = intervalMode &&
         (requireSchedule

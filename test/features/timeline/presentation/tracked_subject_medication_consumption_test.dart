@@ -366,7 +366,6 @@ void main() {
   });
 
 
-
   testWidgets('medication next-dose relative label refreshes for future, now and overdue times', (
     tester,
   ) async {
@@ -1191,7 +1190,8 @@ void main() {
             ),
             editTimelineItem: EditTimelineItem(repository: repository),
             reminderScheduler: _FakeReminderScheduler(),
-            recordMedicationConsumption: RecordMedicationConsumption(repository),
+            recordMedicationConsumption:
+                RecordMedicationConsumption(repository),
             clock: () => now,
           ),
         ),
@@ -1248,7 +1248,6 @@ void main() {
     expect(reminderValue.data, isNot(contains('یادآوری تعیین نشده است')));
     expect(tester.takeException(), isNull);
   });
-
 
   testWidgets('first consume opens confirmation and creates the first dose only after confirmation', (tester) async {
     final now = DateTime(2026, 12, 11, 9);
@@ -1451,7 +1450,8 @@ void main() {
         reminderAt: nextDue,
         medicationName: 'داروی آزمایشی',
         medicationInterval: const Duration(hours: 8),
-        medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+        medicationScheduleMode:
+          MedicationScheduleMode.floatingFromLastConsumption,
       );
       final active = TimelineItem(
         id: 'd054-post-save-active',
@@ -1720,7 +1720,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-
   testWidgets('Detail records the first actual dose when no medication schedule exists', (tester) async {
     final now = DateTime(2026, 12, 13, 9);
     final subject = TimelineItem(
@@ -1775,7 +1774,6 @@ void main() {
     expect(find.text('ثبت اولین مصرف دارو انجام نشد. اطلاعات قبلی حفظ شد.'), findsNothing);
     expect(tester.takeException(), isNull);
   });
-
 
 
   testWidgets(
@@ -2005,8 +2003,9 @@ void main() {
     },
   );
 
-
-  testWidgets('each medication consumption row exposes independent delete and preserves sibling events', (tester) async {
+  testWidgets(
+      'each medication consumption row exposes independent delete and preserves sibling events',
+      (tester) async {
     final now = DateTime(2026, 12, 20, 18);
     final firstTaken = DateTime(2026, 12, 20, 8, 5);
     final latestTaken = DateTime(2026, 12, 20, 16, 10);
@@ -2086,14 +2085,16 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final actions = find.byKey(Key('medication-consumption-actions-${latestEvent.id}'));
+    final actions =
+        find.byKey(Key('medication-consumption-actions-${latestEvent.id}'));
     await tester.ensureVisible(actions);
     await tester.tap(actions);
     await tester.pumpAndSettle();
     expect(find.byType(PopupMenuItem<String>), findsNWidgets(2));
     await tester.tap(find.text('حذف').last);
     await tester.pumpAndSettle();
-    final confirm = find.byKey(Key('medication-consumption-delete-confirm-${latestEvent.id}'));
+    final confirm = find
+        .byKey(Key('medication-consumption-delete-confirm-${latestEvent.id}'));
     expect(confirm, findsOneWidget);
     await tester.tap(confirm);
     await tester.pumpAndSettle();
@@ -2102,17 +2103,21 @@ void main() {
     expect(await repository.findById(firstEvent.id), isNotNull);
     final updatedActive = await repository.findById(active.id);
     expect(updatedActive?.actualTakenAt, firstTaken);
-    expect(updatedActive?.scheduledAt, firstTaken.add(const Duration(hours: 8)));
+    expect(
+        updatedActive?.scheduledAt, firstTaken.add(const Duration(hours: 8)));
     final updatedSubject = await repository.findById(subject.id);
     expect(updatedSubject?.actualTakenAt, firstTaken);
-    expect(updatedSubject?.scheduledAt, firstTaken.add(const Duration(hours: 8)));
+    expect(
+        updatedSubject?.scheduledAt, firstTaken.add(const Duration(hours: 8)));
     expect(scheduler.scheduledItem?.id, active.id);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('interval medication setup does not invent a first planned dose before actual consumption', (
-    tester,
-  ) async {
+  testWidgets(
+    'interval medication setup does not invent a first planned dose before actual consumption',
+    (
+      tester,
+    ) async {
     final now = DateTime(2026, 12, 20, 8);
     final subject = TimelineItem(
       id: 'medication-no-first-dose-anchor',
@@ -2167,9 +2172,11 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('daily clock medication setup derives only the next configured clock time', (
-    tester,
-  ) async {
+  testWidgets(
+    'daily clock medication setup derives only the next configured clock time',
+    (
+      tester,
+    ) async {
     final now = DateTime(2026, 12, 20, 8);
     final subject = TimelineItem(
       id: 'medication-daily-clock-setup',
