@@ -367,14 +367,23 @@ TimelineItem? latestTrackedSubjectHomeActivity(
 TimelineItem? latestMedicationConsumptionEntry(
   Iterable<TimelineItem> events,
 ) {
+  // Independent dose events are authoritative whenever present. The active
+  // reminder also mirrors actualTakenAt for scheduling; treating that mirror
+  // as a legacy dose can compare the last dose against the *next* due time and
+  // incorrectly label the Home card "early".
+  final independentEvents = events
+      .where((event) => event.isMedicationConsumptionEvent)
+      .toList(growable: false);
+  final candidates = independentEvents.isNotEmpty
+      ? independentEvents
+      : events.where(
+          (event) =>
+              event.isMedicationConsumptionReminder &&
+              event.actualTakenAt != null,
+        );
   TimelineItem? latest;
   DateTime? latestAt;
-  for (final event in events) {
-    final isLegacyConsumption =
-        event.isMedicationConsumptionReminder && event.actualTakenAt != null;
-    if (!event.isMedicationConsumptionEvent && !isLegacyConsumption) {
-      continue;
-    }
+  for (final event in candidates) {
     final actualAt = event.actualTakenAt ?? event.occurredAt;
     if (actualAt == null) continue;
     if (latestAt == null || actualAt.isAfter(latestAt)) {
