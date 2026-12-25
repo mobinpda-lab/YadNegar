@@ -339,5 +339,5 @@ void main() {
     expect(saved.isMedicationConsumptionEvent, isFalse);
     expect(tester.takeException(), isNull);
   });
-
 }
+Formatted 1 file (1 changed) in 0.17 seconds.
