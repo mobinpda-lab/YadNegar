@@ -110,6 +110,8 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
   late int _draftYear;
   late int _draftMonth;
   late final TextEditingController _draftYearController;
+  late final FixedExtentScrollController _draftMonthWheelController;
+  late final FixedExtentScrollController _draftYearWheelController;
   bool _draftYearInputValid = true;
 
   @override
@@ -125,11 +127,19 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
     _draftYearController = TextEditingController(
       text: _calendar.persianDigits('$_draftYear'),
     );
+    _draftMonthWheelController = FixedExtentScrollController(
+      initialItem: _draftMonth - 1,
+    );
+    _draftYearWheelController = FixedExtentScrollController(
+      initialItem: _draftYear - _firstJalali.year,
+    );
   }
 
   @override
   void dispose() {
     _draftYearController.dispose();
+    _draftMonthWheelController.dispose();
+    _draftYearWheelController.dispose();
     super.dispose();
   }
 
@@ -214,6 +224,14 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
         _draftMonth = month;
       }
     });
+    if (year != null) {
+      if (_draftYearWheelController.hasClients) {
+        _draftYearWheelController.jumpToItem(year - _firstJalali.year);
+      }
+      if (_draftMonthWheelController.hasClients) {
+        _draftMonthWheelController.jumpToItem(_draftMonth - 1);
+      }
+    }
   }
 
   void _selectDraftYear(int year) {
@@ -233,6 +251,35 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
         text: text,
         selection: TextSelection.collapsed(offset: text.length),
       );
+    });
+    if (_draftYearWheelController.hasClients) {
+      _draftYearWheelController.jumpToItem(year - _firstJalali.year);
+    }
+    if (_draftMonthWheelController.hasClients) {
+      _draftMonthWheelController.jumpToItem(month - 1);
+    }
+  }
+
+  void _openMonthYearSelector() {
+    setState(() {
+      _draftYear = _visibleYear;
+      _draftMonth = _visibleMonth;
+      _draftYearInputValid = true;
+      final text = _calendar.persianDigits('$_draftYear');
+      _draftYearController.value = TextEditingValue(
+        text: text,
+        selection: TextSelection.collapsed(offset: text.length),
+      );
+      _showMonthYearSelector = true;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_draftYearWheelController.hasClients) {
+        _draftYearWheelController.jumpToItem(_draftYear - _firstJalali.year);
+      }
+      if (_draftMonthWheelController.hasClients) {
+        _draftMonthWheelController.jumpToItem(_draftMonth - 1);
+      }
     });
   }
 
@@ -287,13 +334,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
     }
   }
 
-  void _openCustomDateSelection() {
-    setState(() {
-      _draftYear = _visibleYear;
-      _draftMonth = _visibleMonth;
-      _showMonthYearSelector = true;
-    });
-  }
+  void _openCustomDateSelection() => _openMonthYearSelector();
 
   void _selectShortcut(int index) {
     if (index == 6) {
@@ -437,11 +478,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                   child: Center(
                     child: TextButton(
                       key: const ValueKey('jalali-month-year-open'),
-                      onPressed: () => setState(() {
-                        _draftYear = _visibleYear;
-                        _draftMonth = _visibleMonth;
-                        _showMonthYearSelector = true;
-                      }),
+                      onPressed: _openMonthYearSelector,
                       child: Text(
                         '${_monthNames[_visibleMonth - 1]} ${_calendar.persianDigits('$_visibleYear')}',
                         key: const ValueKey('persian-date-month-name'),
@@ -481,9 +518,159 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
             ),
             if (_showMonthYearSelector) ...[
               const SizedBox(height: 8),
+              const Text('انتخاب ماه و سال'),
+              const SizedBox(height: 6),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Text('ماه', style: theme.textTheme.labelLarge),
+                        const SizedBox(height: 4),
+                        Container(
+                          key: const ValueKey('jalali-month-year-month-wheel-box'),
+                          height: 142,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: colorScheme.outlineVariant),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: ListWheelScrollView.useDelegate(
+                            key: const ValueKey('jalali-month-year-month-wheel'),
+                            controller: _draftMonthWheelController,
+                            itemExtent: 38,
+                            diameterRatio: 1.8,
+                            physics: const FixedExtentScrollPhysics(),
+                            onSelectedItemChanged: (index) {
+                              setState(() => _draftMonth = index + 1);
+                            },
+                            childDelegate: ListWheelChildBuilderDelegate(
+                              childCount: 12,
+                              builder: (context, index) {
+                                if (index < 0 || index >= 12) return null;
+                                final month = index + 1;
+                                return GestureDetector(
+                                  key: ValueKey('jalali-month-option-$month'),
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: () => _draftMonthWheelController.animateToItem(
+                                    index,
+                                    duration: const Duration(milliseconds: 180),
+                                    curve: Curves.easeOutCubic,
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      _monthNames[index],
+                                      style: theme.textTheme.bodyMedium?.copyWith(
+                                        fontWeight: _draftMonth == month
+                                            ? FontWeight.w800
+                                            : FontWeight.w500,
+                                        color: _isMonthAllowed(_draftYear, month)
+                                            ? colorScheme.onSurface
+                                            : colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Text('سال', style: theme.textTheme.labelLarge),
+                        const SizedBox(height: 4),
+                        Container(
+                          key: const ValueKey('jalali-month-year-year-wheel-box'),
+                          height: 142,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: colorScheme.outlineVariant),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: ListWheelScrollView.useDelegate(
+                            key: const ValueKey('jalali-month-year-year-wheel'),
+                            controller: _draftYearWheelController,
+                            itemExtent: 38,
+                            diameterRatio: 1.8,
+                            physics: const FixedExtentScrollPhysics(),
+                            onSelectedItemChanged: (index) {
+                              final year = _firstJalali.year + index;
+                              var month = _draftMonth;
+                              if (!_isMonthAllowed(year, month)) {
+                                month = year == _firstJalali.year
+                                    ? _firstJalali.month
+                                    : _lastJalali.month;
+                              }
+                              final text = _calendar.persianDigits('$year');
+                              setState(() {
+                                _draftYear = year;
+                                _draftMonth = month;
+                                _draftYearInputValid = true;
+                                _draftYearController.value = TextEditingValue(
+                                  text: text,
+                                  selection: TextSelection.collapsed(offset: text.length),
+                                );
+                              });
+                              if (_draftMonthWheelController.hasClients) {
+                                _draftMonthWheelController.jumpToItem(month - 1);
+                              }
+                            },
+                            childDelegate: ListWheelChildBuilderDelegate(
+                              childCount: _lastJalali.year - _firstJalali.year + 1,
+                              builder: (context, index) {
+                                final year = _firstJalali.year + index;
+                                return GestureDetector(
+                                  key: ValueKey('jalali-year-option-$year'),
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: () => _draftYearWheelController.animateToItem(
+                                    index,
+                                    duration: const Duration(milliseconds: 180),
+                                    curve: Curves.easeOutCubic,
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      _calendar.persianDigits('$year'),
+                                      style: theme.textTheme.bodyMedium?.copyWith(
+                                        fontWeight: _draftYear == year
+                                            ? FontWeight.w800
+                                            : FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        SizedBox(
+                          width: 112,
+                          child: TextField(
+                            key: const ValueKey('jalali-month-year-year'),
+                            controller: _draftYearController,
+                            keyboardType: const TextInputType.numberWithOptions(signed: true),
+                            textAlign: TextAlign.center,
+                            maxLength: 5,
+                            decoration: const InputDecoration(
+                              labelText: 'ورود مستقیم سال',
+                              counterText: '',
+                              isDense: true,
+                              border: OutlineInputBorder(),
+                            ),
+                            onChanged: _updateDraftYearFromInput,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
               Row(
                 children: [
-                  const Expanded(child: Text('انتخاب ماه و سال')),
                   IconButton(
                     key: const ValueKey('jalali-year-previous'),
                     tooltip: 'سال قبل',
@@ -492,23 +679,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                         : null,
                     icon: const Icon(Icons.chevron_right),
                   ),
-                  SizedBox(
-                    width: 88,
-                    child: TextField(
-                      key: const ValueKey('jalali-month-year-year'),
-                      controller: _draftYearController,
-                      keyboardType: const TextInputType.numberWithOptions(signed: true),
-                      textAlign: TextAlign.center,
-                      maxLength: 5,
-                      decoration: const InputDecoration(
-                        labelText: 'سال',
-                        counterText: '',
-                        isDense: true,
-                        border: OutlineInputBorder(),
-                      ),
-                      onChanged: _updateDraftYearFromInput,
-                    ),
-                  ),
+                  const Spacer(),
                   IconButton(
                     key: const ValueKey('jalali-year-next'),
                     tooltip: 'سال بعد',
@@ -517,30 +688,6 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                         : null,
                     icon: const Icon(Icons.chevron_left),
                   ),
-                ],
-              ),
-              Wrap(
-                key: const ValueKey('jalali-month-year-grid'),
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (var month = 1; month <= 12; month++)
-                    SizedBox(
-                      width: 100,
-                      height: 42,
-                      child: OutlinedButton(
-                        key: ValueKey('jalali-month-option-$month'),
-                        onPressed: _isMonthAllowed(_draftYear, month)
-                            ? () => setState(() => _draftMonth = month)
-                            : null,
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: _draftMonth == month
-                              ? colorScheme.primaryContainer
-                              : null,
-                        ),
-                        child: Text(_monthNames[month - 1]),
-                      ),
-                    ),
                 ],
               ),
               Row(
