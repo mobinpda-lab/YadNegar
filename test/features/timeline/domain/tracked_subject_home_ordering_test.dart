@@ -128,6 +128,25 @@ void main() {
 
     expect(latestMedicationConsumptionEntry([legacy]), same(legacy));
     expect(latestMedicationConsumptionEntry([legacy, independent]), same(independent));
+
+    final activeReminder = TimelineItem(
+      id: 'active-reminder',
+      parentId: 'medication',
+      type: TimelineItemType.activity,
+      text: 'دارو',
+      createdAt: actualAt,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      actualTakenAt: actualAt,
+      scheduledAt: actualAt.add(const Duration(hours: 8)),
+      medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+      medicationScheduleAnchorAt: actualAt,
+    );
+    // Equal timestamps must still prefer the independent event, not the
+    // active reminder's next scheduled time.
+    expect(
+      latestMedicationConsumptionEntry([activeReminder, independent]),
+      same(independent),
+    );
   });
 
   test('Home sort uses latest recorded follow-up or consumption before all lower priorities', () {
