@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 
-
 Future<DateTime?> showYadNegarPersianDatePicker({
   required BuildContext context,
   required DateTime initialDate,
@@ -99,7 +98,21 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
       growable: false,
     );
   }
-  static const _monthNames = <String>['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+
+  static const _monthNames = <String>[
+    'فروردین',
+    'اردیبهشت',
+    'خرداد',
+    'تیر',
+    'مرداد',
+    'شهریور',
+    'مهر',
+    'آبان',
+    'آذر',
+    'دی',
+    'بهمن',
+    'اسفند'
+  ];
 
   late JalaliDate _selected;
   late int _visibleYear;
@@ -201,9 +214,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
           .replaceAll(arabicDigits[index], '$index');
     }
     final year = int.tryParse(normalized);
-    if (year == null ||
-        year < _firstJalali.year ||
-        year > _lastJalali.year) {
+    if (year == null || year < _firstJalali.year || year > _lastJalali.year) {
       return null;
     }
     return year;
@@ -238,9 +249,8 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
     if (year < _firstJalali.year || year > _lastJalali.year) return;
     var month = _draftMonth;
     if (!_isMonthAllowed(year, month)) {
-      month = year == _firstJalali.year
-          ? _firstJalali.month
-          : _lastJalali.month;
+      month =
+          year == _firstJalali.year ? _firstJalali.month : _lastJalali.month;
     }
     final text = _calendar.persianDigits('$year');
     setState(() {
@@ -418,10 +428,19 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
     final firstOffset =
         (monthStart.weekday - widget.firstWeekday + DateTime.daysPerWeek) %
             DateTime.daysPerWeek;
-    final daysInMonth = _calendar.daysInJalaliMonth(_visibleYear, _visibleMonth);
+    final daysInMonth =
+        _calendar.daysInJalaliMonth(_visibleYear, _visibleMonth);
     final today = _calendar.toJalali(DateTime.now());
 
-    const shortcutLabels = <String>['دیروز', 'امروز', 'فردا', 'پس‌فردا', 'آخر هفته', 'هفته آینده', 'تاریخ دلخواه'];
+    const shortcutLabels = <String>[
+      'دیروز',
+      'امروز',
+      'فردا',
+      'پس‌فردا',
+      'آخر هفته',
+      'هفته آینده',
+      'تاریخ دلخواه'
+    ];
 
     final dayCells = <Widget>[
       for (var index = 0; index < 42; index++)
@@ -739,38 +758,38 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
               ),
             ],
             if (!_showMonthYearSelector) ...[
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                for (var index = 0; index < _weekdays.length; index++)
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        _weekdays[index],
-                        key: ValueKey('jalali-weekday-header-$index'),
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w700,
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  for (var index = 0; index < _weekdays.length; index++)
+                    Expanded(
+                      child: Center(
+                        child: Text(
+                          _weekdays[index],
+                          key: ValueKey('jalali-weekday-header-$index'),
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Table(
-              key: const ValueKey('jalali-calendar-grid'),
-              defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-              children: [
-                for (var row = 0; row < 6; row++)
-                  TableRow(
-                    children: [
-                      for (var column = 0; column < 7; column++)
-                        dayCells[(row * 7) + column],
-                    ],
-                  ),
-              ],
-            ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Table(
+                key: const ValueKey('jalali-calendar-grid'),
+                defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                children: [
+                  for (var row = 0; row < 6; row++)
+                    TableRow(
+                      children: [
+                        for (var column = 0; column < 7; column++)
+                          dayCells[(row * 7) + column],
+                      ],
+                    ),
+                ],
+              ),
             ],
             if (widget.onClear != null) ...[
               const SizedBox(height: 8),
