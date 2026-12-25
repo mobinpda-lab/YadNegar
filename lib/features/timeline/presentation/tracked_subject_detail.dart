@@ -77,6 +77,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   late TimelineItem _subject;
   List<TimelineItem> _followUps = const <TimelineItem>[];
   YadNegarCategory? _category;
+  List<YadNegarCategory> _availableCategories = const <YadNegarCategory>[];
   List<YadNegarTag> _tags = const <YadNegarTag>[];
   YadNegarProject? _project;
   bool _projectLoadStarted = false;
@@ -189,6 +190,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       if (mounted) {
         setState(() {
           _category = null;
+          _availableCategories = const <YadNegarCategory>[];
           _tags = const <YadNegarTag>[];
         });
       }
@@ -210,6 +212,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           .toList(growable: false);
       setState(() {
         _category = match;
+        _availableCategories = categories;
         _tags = selectedTags;
       });
     } catch (_) {
@@ -1403,6 +1406,25 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     }
   }
 
+  Future<void> _setCategoryPreset(String categoryId) async {
+    try {
+      final updated = await widget.editTimelineItem.update(
+        id: _subject.id,
+        text: _subject.text,
+        replaceCategoryId: true,
+        categoryId: categoryId,
+      );
+      if (!mounted) return;
+      setState(() => _subject = updated);
+      await _reloadCategory();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تغییر دسته‌بندی انجام نشد.')),
+      );
+    }
+  }
+
   Future<void> _setReminderDatePreset(int daysFromToday) async {
     try {
       final hasTime = _subject.reminderAt != null && _subject.reminderAtHasTime;
@@ -1708,14 +1730,57 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         ),
       );
     }
-    if (_category != null) {
+    if (widget.manageTaxonomy != null || _category != null) {
       addActionRow(
-        _buildActionRow(
-          key: const Key('tracked-subject-detail-category'),
-          icon: Icons.label_outline,
-          title: 'دسته‌بندی',
-          value: Text(_category!.title),
-          onTap: _editSubject,
+        YadNegarFloatingMenuButton<String>(
+          key: const Key('tracked-subject-category-presets'),
+          tooltip: 'انتخاب سریع دسته‌بندی',
+          padding: EdgeInsets.zero,
+          child: _buildActionRow(
+            key: const Key('tracked-subject-detail-category'),
+            icon: Icons.label_outline,
+            title: 'دسته‌بندی',
+            value: Text(_category?.title ?? 'بدون دسته‌بندی'),
+            trailing: const Icon(Icons.expand_more_rounded),
+          ),
+          onSelected: (value) {
+            if (value == '__custom__') {
+              _editSubject();
+            } else {
+              _setCategoryPreset(value);
+            }
+          },
+          itemBuilder: (context) => [
+            PopupMenuItem<String>(
+              value: '',
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('بدون دسته‌بندی'),
+                  if (_category == null)
+                    const Icon(Icons.check_rounded, size: 18),
+                ],
+              ),
+            ),
+            ..._availableCategories.map(
+              (category) => PopupMenuItem<String>(
+                value: category.id,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(category.title),
+                    if (_category?.id == category.id)
+                      const Icon(Icons.check_rounded, size: 18),
+                  ],
+                ),
+              ),
+            ),
+            const PopupMenuDivider(),
+            const PopupMenuItem<String>(
+              value: '__custom__',
+              child: Text('تنظیمات کامل'),
+            ),
+          ],
         ),
       );
     }
