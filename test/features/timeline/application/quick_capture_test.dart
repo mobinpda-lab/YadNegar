@@ -171,4 +171,3 @@ class _RecordingTimelineRepository implements TimelineRepository {
   @override
   Future<List<TimelineItem>> listNewestFirst() async => <TimelineItem>[];
 }
-Formatted 1 file (1 changed) in 0.25 seconds.

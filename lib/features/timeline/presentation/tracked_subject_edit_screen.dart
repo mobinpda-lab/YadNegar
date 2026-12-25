@@ -915,4 +915,3 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     );
   }
 }
-Formatted 1 file (1 changed) in 0.39 seconds.

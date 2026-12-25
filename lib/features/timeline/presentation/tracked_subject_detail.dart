@@ -2002,4 +2002,3 @@ class _ExpandableFollowUpTextState extends State<_ExpandableFollowUpText> {
         ),
       );
 }
-Formatted 1 file (1 changed) in 0.46 seconds.

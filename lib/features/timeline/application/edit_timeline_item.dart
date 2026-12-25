@@ -309,4 +309,3 @@ class EditTimelineItem {
   bool _supportsOccurredAt(TimelineItemType type) =>
       type == TimelineItemType.event || type == TimelineItemType.activity;
 }
-Formatted 1 file (1 changed) in 0.28 seconds.
