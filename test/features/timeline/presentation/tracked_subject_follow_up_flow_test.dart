@@ -241,7 +241,9 @@ void main() {
     expect(editedFollowUp.parentId, root.id);
     expect(repository.items.where((item) => item.parentId == root.id), hasLength(2));
 
-    await tester.tap(find.byKey(const Key('tracked-subject-edit')));
+    await tester.tap(find.byKey(const Key('tracked-subject-card-actions')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش موضوع').last);
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const Key('tracked-subject-edit-title')),
@@ -306,7 +308,9 @@ void main() {
 
     await tester.tap(find.byKey(const Key('tracked-subject-delete-root')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('tracked-subject-delete')));
+    await tester.tap(find.byKey(const Key('tracked-subject-card-actions')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حذف موضوع').last);
     await tester.pumpAndSettle();
 
     expect(find.text('حذف کامل موضوع؟'), findsOneWidget);
