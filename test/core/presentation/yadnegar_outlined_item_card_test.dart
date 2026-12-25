@@ -9,11 +9,13 @@ void main() {
     for (final theme in [YadNegarTheme.light(), YadNegarTheme.dark()]) {
       await tester.pumpWidget(
         MaterialApp(
-          theme: theme,
-          home: const Scaffold(
-            body: YadNegarFloatingItemCard(
-              key: ValueKey('shared-item-card'),
-              child: Text('مورد نمونه'),
+          home: Theme(
+            data: theme,
+            child: const Scaffold(
+              body: YadNegarFloatingItemCard(
+                key: ValueKey('shared-item-card'),
+                child: Text('مورد نمونه'),
+              ),
             ),
           ),
         ),
