@@ -457,8 +457,9 @@ void main() {
       find.byKey(const Key('jalali-month-year-month-wheel-box')),
     );
     await tester.pumpAndSettle();
-    await tester.ensureVisible(
-      find.byKey(const Key('jalali-month-option-1')),
+    await tester.drag(
+      find.byKey(const Key('jalali-month-year-grid')),
+      const Offset(0, 200),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('jalali-month-option-1')));
