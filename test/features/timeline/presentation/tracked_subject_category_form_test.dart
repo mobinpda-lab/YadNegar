@@ -237,7 +237,7 @@ void main() {
   });
 
   testWidgets(
-      'subject detail keeps project, category, tags, reminder and medication inside one card',
+      'subject detail groups metadata rows in one floating settings card',
       (tester) async {
     final repository = _MemoryTimelineRepository();
     final taxonomy = ManageTaxonomy(
