@@ -811,7 +811,7 @@ void main() {
       medicationAmount: 1,
       medicationUnit: 'قرص',
       medicationInterval: const Duration(hours: 8),
-      medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+      // An unset mode must resolve to the default first-actual-dose anchor.
       scheduledAt: planned,
     );
     await repository.upsert(subject);
@@ -831,6 +831,8 @@ void main() {
     final event =
         items.singleWhere((item) => item.isMedicationConsumptionEvent);
 
+    expect(active.effectiveMedicationScheduleMode,
+        MedicationScheduleMode.fixedFromFirstConsumption);
     expect(event.scheduledAt, isNull);
     expect(event.actualTakenAt, actual);
     expect(active.medicationScheduleAnchorAt, actual);
