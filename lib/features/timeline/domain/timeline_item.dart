@@ -247,7 +247,7 @@ class TimelineItem {
     final stored = medicationScheduleMode ??
         (medicationDailyTimesMinutes.isNotEmpty
             ? MedicationScheduleMode.dailyTimes
-            : MedicationScheduleMode.fixedInterval);
+            : MedicationScheduleMode.fixedFromFirstConsumption);
     return stored == MedicationScheduleMode.fixedInterval
         ? MedicationScheduleMode.floatingFromLastConsumption
         : stored;
