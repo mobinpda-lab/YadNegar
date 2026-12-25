@@ -502,4 +502,102 @@ void main() {
     expect(await repository.findById(valid.id), isNotNull);
     expect(await repository.findById(invalid.id), isNull);
   });
+
+  test(
+    'deletes a subject with all Timeline descendants and preserves unrelated records',
+    () async {
+      await repository.initialize();
+      final plannedAt = DateTime(2026, 12, 24, 8);
+      final subject = TimelineItem(
+        id: 'cascade-subject',
+        type: TimelineItemType.note,
+        text: 'موضوع دارویی',
+        createdAt: plannedAt,
+        subjectType: TrackedSubjectType.medicationReminder,
+      );
+      final followUp = TimelineItem(
+        id: 'cascade-follow-up',
+        parentId: subject.id,
+        type: TimelineItemType.activity,
+        text: 'پیگیری وابسته',
+        createdAt: plannedAt.add(const Duration(hours: 1)),
+      );
+      final activeReminder = TimelineItem(
+        id: 'cascade-active-reminder',
+        parentId: subject.id,
+        type: TimelineItemType.activity,
+        text: 'یادآور دارو',
+        createdAt: plannedAt,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'داروی آزمایشی',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        medicationInterval: const Duration(hours: 8),
+        medicationNotificationsEnabled: true,
+        scheduledAt: plannedAt,
+      );
+      final consumption = TimelineItem(
+        id: 'cascade-consumption-event',
+        parentId: subject.id,
+        type: TimelineItemType.activity,
+        text: 'مصرف دارو',
+        createdAt: plannedAt.add(const Duration(minutes: 5)),
+        reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+        medicationName: 'داروی آزمایشی',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        scheduledAt: plannedAt,
+        actualTakenAt: plannedAt.add(const Duration(minutes: 5)),
+        occurredAt: plannedAt.add(const Duration(minutes: 5)),
+        medicationScheduleSourceId: activeReminder.id,
+      );
+      final unrelated = TimelineItem(
+        id: 'unrelated-subject',
+        type: TimelineItemType.note,
+        text: 'موضوع مستقل',
+        createdAt: plannedAt,
+        subjectType: TrackedSubjectType.note,
+      );
+
+      await repository.upsert(subject);
+      await repository.upsert(followUp);
+      await repository.upsert(activeReminder);
+      await repository.upsert(consumption);
+      await repository.upsert(unrelated);
+
+      expect(await repository.deleteById(subject.id), isTrue);
+
+      for (final deletedId in <String>[
+        subject.id,
+        followUp.id,
+        activeReminder.id,
+        consumption.id,
+      ]) {
+        expect(
+          await repository.findById(deletedId),
+          isNull,
+          reason: 'All linked Timeline records must be removed.',
+        );
+      }
+      expect((await repository.findById(unrelated.id))?.text, unrelated.text);
+      expect(
+        (await repository.listNewestFirst()).map((item) => item.id),
+        <String>[unrelated.id],
+      );
+      expect(await repository.deleteById(subject.id), isFalse);
+
+      await repository.close();
+      final database = await databaseFactoryFfi.openDatabase(
+        '${directory.path}/yadnegar.sqlite3',
+      );
+      try {
+        final integrity = await database.rawQuery('PRAGMA integrity_check');
+        expect(integrity, hasLength(1));
+        expect(integrity.single.values.single, 'ok');
+        expect(await database.rawQuery('PRAGMA foreign_key_check'), isEmpty);
+      } finally {
+        await database.close();
+      }
+    },
+  );
 }
