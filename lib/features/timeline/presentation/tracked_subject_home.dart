@@ -1434,7 +1434,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
-                    if (isMedicationSubject && !isFirstDoseBaseline)
+                    if (isMedicationSubject)
                       MedicationConsumptionTimingBadge(
                         recordId: 'home-${subject.id}',
                         scheduledAt: latestScheduledAt,
