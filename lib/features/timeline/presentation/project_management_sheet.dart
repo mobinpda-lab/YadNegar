@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/core/presentation/yadnegar_floating_menu_button.dart';
 import 'package:yadnegar/features/timeline/application/manage_projects.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
 
@@ -177,7 +178,7 @@ class ProjectManagementSheet {
                                   style: Theme.of(context).textTheme.titleMedium
                                       ?.copyWith(fontWeight: FontWeight.w600),
                                 ),
-                                trailing: PopupMenuButton<String>(
+                                trailing: YadNegarFloatingMenuButton<String>(
                                   key: Key('project-menu-${project.id}'),
                                   tooltip: 'عملیات پروژه',
                                   onSelected: (value) {
