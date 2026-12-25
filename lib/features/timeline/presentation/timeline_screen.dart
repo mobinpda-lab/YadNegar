@@ -124,10 +124,10 @@ class _TimelineScreenState extends State<TimelineScreen> {
         // Match the circular FABs without removing focus or splash feedback.
         data: Theme.of(context).copyWith(
           shadowColor: Theme.of(context).colorScheme.shadow.withValues(
-            alpha: Theme.of(context).brightness == Brightness.light
-                ? YadNegarShadowOpacity.floatingActionLight
-                : YadNegarShadowOpacity.floatingActionDark,
-          ),
+                alpha: Theme.of(context).brightness == Brightness.light
+                    ? YadNegarShadowOpacity.floatingActionLight
+                    : YadNegarShadowOpacity.floatingActionDark,
+              ),
         ),
         child: FloatingActionButton.extended(
           key: const Key('quick-capture-action'),
@@ -150,7 +150,8 @@ class _TimelineScreenState extends State<TimelineScreen> {
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('فایل پشتیبان برای اشتراک‌گذاری آماده شد.')),
+        const SnackBar(
+            content: Text('فایل پشتیبان برای اشتراک‌گذاری آماده شد.')),
       );
     } catch (_) {
       if (!context.mounted) {
@@ -308,7 +309,10 @@ class _TimelineScreenState extends State<TimelineScreen> {
                 'نتیجه‌ای پیدا نشد',
                 key: Key('timeline-search-empty-state'),
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w600),
               ),
               SizedBox(height: 8),
               Text(
@@ -334,7 +338,10 @@ class _TimelineScreenState extends State<TimelineScreen> {
                 'هنوز چیزی ثبت نشده',
                 key: Key('timeline-empty-state'),
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+                style: Theme.of(context)
+                    .textTheme
+                    .titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w600),
               ),
               SizedBox(height: 8),
               Text(
@@ -351,7 +358,8 @@ class _TimelineScreenState extends State<TimelineScreen> {
       key: const Key('timeline-list'),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
       itemCount: visibleItems.length,
-      separatorBuilder: (context, index) => const SizedBox(height: YadNegarFloatingItemCard.gap),
+      separatorBuilder: (context, index) =>
+          const SizedBox(height: YadNegarFloatingItemCard.gap),
       itemBuilder: (context, index) {
         final item = visibleItems[index];
         final subjectTitle = item.parentId == null
@@ -362,7 +370,8 @@ class _TimelineScreenState extends State<TimelineScreen> {
         return YadNegarFloatingItemCard(
           child: ListTile(
             key: Key('timeline-item-${item.id}'),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
             title: _ExpandableTimelineEntryText(text: item.text),
             subtitle: Padding(
               padding: const EdgeInsets.only(top: 5),
@@ -396,7 +405,8 @@ class _TimelineScreenState extends State<TimelineScreen> {
                         key: Key('timeline-date-time-${item.id}'),
                         child: Text(
                           item.timelineAtHasTime
-                              ? widget.dateTimeFormatter.formatFullDateTime(occurredAt)
+                              ? widget.dateTimeFormatter
+                                  .formatFullDateTime(occurredAt)
                               : widget.dateTimeFormatter.formatDate(occurredAt),
                           maxLines: 1,
                           softWrap: false,
@@ -411,16 +421,15 @@ class _TimelineScreenState extends State<TimelineScreen> {
             ),
             trailing: widget.onItemTap == null
                 ? null
-                : Icon(Icons.chevron_left_rounded, color: colors.onSurfaceVariant),
-            onTap: widget.onItemTap == null
-                ? null
-                : () => widget.onItemTap!(item),
+                : Icon(Icons.chevron_left_rounded,
+                    color: colors.onSurfaceVariant),
+            onTap:
+                widget.onItemTap == null ? null : () => widget.onItemTap!(item),
           ),
         );
       },
     );
   }
-
 }
 
 class _ExpandableTimelineEntryText extends StatefulWidget {
@@ -449,3 +458,4 @@ class _ExpandableTimelineEntryTextState
         ),
       );
 }
+Formatted 1 file (1 changed) in 0.18 seconds.
