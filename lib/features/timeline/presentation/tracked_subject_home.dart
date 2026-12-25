@@ -1000,10 +1000,13 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                             alignment: AlignmentDirectional.centerStart,
                             child: Theme(
                               data: theme.copyWith(
-                                shadowColor: theme.colorScheme.shadow.withValues(
+                                shadowColor:
+                                    theme.colorScheme.shadow.withValues(
                                   alpha: theme.brightness == Brightness.light
-                                      ? YadNegarShadowOpacity.floatingActionLight
-                                      : YadNegarShadowOpacity.floatingActionDark,
+                                      ? YadNegarShadowOpacity
+                                          .floatingActionLight
+                                      : YadNegarShadowOpacity
+                                          .floatingActionDark,
                                 ),
                               ),
                               child: FloatingActionButton(
@@ -2003,3 +2006,4 @@ class _TrackedSubjectCreateDialogState
     );
   }
 }
+Formatted 1 file (1 changed) in 0.27 seconds.
