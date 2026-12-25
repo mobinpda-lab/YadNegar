@@ -531,10 +531,14 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                         Text('ماه', style: theme.textTheme.labelLarge),
                         const SizedBox(height: 4),
                         Container(
-                          key: const ValueKey('jalali-month-year-month-wheel-box'),
+                          key: const ValueKey(
+                            'jalali-month-year-month-wheel-box',
+                          ),
                           height: 142,
                           decoration: BoxDecoration(
-                            border: Border.all(color: colorScheme.outlineVariant),
+                            border: Border.all(
+                              color: colorScheme.outlineVariant,
+                            ),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: ListWheelScrollView.useDelegate(
@@ -554,7 +558,8 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                                 return GestureDetector(
                                   key: ValueKey('jalali-month-option-$month'),
                                   behavior: HitTestBehavior.opaque,
-                                  onTap: () => _draftMonthWheelController.animateToItem(
+                                  onTap: () =>
+                                      _draftMonthWheelController.animateToItem(
                                     index,
                                     duration: const Duration(milliseconds: 180),
                                     curve: Curves.easeOutCubic,
@@ -562,7 +567,8 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                                   child: Center(
                                     child: Text(
                                       _monthNames[index],
-                                      style: theme.textTheme.bodyMedium?.copyWith(
+                                      style:
+                                          theme.textTheme.bodyMedium?.copyWith(
                                         fontWeight: _draftMonth == month
                                             ? FontWeight.w800
                                             : FontWeight.w500,
@@ -590,7 +596,9 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                         Text('سال', style: theme.textTheme.labelLarge),
                         const SizedBox(height: 4),
                         Container(
-                          key: const ValueKey('jalali-month-year-year-wheel-box'),
+                          key: const ValueKey(
+                            'jalali-month-year-year-wheel-box',
+                          ),
                           height: 142,
                           decoration: BoxDecoration(
                             border: Border.all(color: colorScheme.outlineVariant),
@@ -623,7 +631,9 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                                 );
                               });
                               if (_draftMonthWheelController.hasClients) {
-                                _draftMonthWheelController.jumpToItem(month - 1);
+                                _draftMonthWheelController.jumpToItem(
+                                  month - 1,
+                                );
                               }
                             },
                             childDelegate: ListWheelChildBuilderDelegate(
@@ -634,7 +644,8 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                                 return GestureDetector(
                                   key: ValueKey('jalali-year-option-$year'),
                                   behavior: HitTestBehavior.opaque,
-                                  onTap: () => _draftYearWheelController.animateToItem(
+                                  onTap: () =>
+                                      _draftYearWheelController.animateToItem(
                                     index,
                                     duration: const Duration(milliseconds: 180),
                                     curve: Curves.easeOutCubic,
