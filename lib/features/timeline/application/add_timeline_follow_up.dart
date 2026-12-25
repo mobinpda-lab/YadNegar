@@ -62,7 +62,7 @@ class AddTimelineFollowUp {
         subject.medicationScheduleMode ??
         (medicationDailyTimesMinutes?.isNotEmpty == true
             ? MedicationScheduleMode.dailyTimes
-            : MedicationScheduleMode.fixedFromFirstConsumption);
+            : MedicationScheduleMode.fixedInterval);
     final selectedDailyTimes = medicationDailyTimesMinutes ??
         subject.medicationDailyTimesMinutes;
     final selectedInterval = medicationInterval ?? subject.medicationInterval;

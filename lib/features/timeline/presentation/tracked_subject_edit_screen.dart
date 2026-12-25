@@ -117,7 +117,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     final storedScheduleMode = widget.subject.medicationScheduleMode ??
         (widget.subject.medicationDailyTimesMinutes.isNotEmpty
             ? MedicationScheduleMode.dailyTimes
-            : MedicationScheduleMode.fixedFromFirstConsumption);
+            : MedicationScheduleMode.fixedInterval);
     _medicationScheduleMode = storedScheduleMode == MedicationScheduleMode.fixedInterval
         ? MedicationScheduleMode.floatingFromLastConsumption
         : storedScheduleMode;

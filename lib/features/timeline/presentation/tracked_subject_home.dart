@@ -1333,10 +1333,16 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         : isMedicationSubject
             ? latest.actualTakenAt ?? latest.occurredAt!
             : latest.timelineAt;
-    // Home and the detail timeline share the same first-dose baseline rule,
-    // including legacy events that still carry the original planned time.
+    // Older builds may have persisted the setup reminder's planned time on
+    // the first dose event. The active schedule's frozen anchor identifies
+    // that event as the baseline, so Home must not call it early/late.
+    final firstDoseAt = firstMedicationConsumptionAt(followUps);
+    // The earliest actual dose is the anchor for the medication schedule.
+    // Never compare that baseline dose with the setup-time plan on Home,
+    // including legacy records whose event still carries the old planned time.
     final isFirstDoseBaseline = latest != null &&
-        isFirstMedicationConsumptionEvent(latest, followUps);
+        firstDoseAt != null &&
+        (latest.actualTakenAt ?? latest.occurredAt) == firstDoseAt;
     final latestScheduledAt = isFirstDoseBaseline ? null : latest?.scheduledAt;
 
     return InkWell(
@@ -1434,7 +1440,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
-                    if (isMedicationSubject && !isFirstDoseBaseline)
+                    if (isMedicationSubject)
                       MedicationConsumptionTimingBadge(
                         recordId: 'home-${subject.id}',
                         scheduledAt: latestScheduledAt,

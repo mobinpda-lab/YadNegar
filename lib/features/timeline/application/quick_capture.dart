@@ -49,7 +49,7 @@ class QuickCapture {
     final selectedMedicationMode = medicationScheduleMode ??
         (medicationDailyTimesMinutes.isNotEmpty
             ? MedicationScheduleMode.dailyTimes
-            : MedicationScheduleMode.fixedFromFirstConsumption);
+            : MedicationScheduleMode.fixedInterval);
     if (reminderKind == TimelineReminderKind.medicationConsumption) {
       final intervalMode =
           selectedMedicationMode != MedicationScheduleMode.dailyTimes;

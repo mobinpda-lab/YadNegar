@@ -1586,8 +1586,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   Widget _buildMedicationConsumptionCard(TimelineItem event) {
     final theme = Theme.of(context);
     final actualAt = event.actualTakenAt!;
-    final isFirstDoseBaseline =
-        isFirstMedicationConsumptionEvent(event, _followUps);
     return YadNegarOutlinedItemCard(
       key: Key('tracked-subject-medication-history-card-${event.id}'),
       accentColor: YadNegarSubjectTypeColors.forType(TrackedSubjectType.medicationReminder).border,
@@ -1610,28 +1608,19 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                     style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 6),
-                  Text(
-                    event.scheduledAt == null
-                        ? 'برنامه: ثبت نشده'
-                        : isFirstDoseBaseline
-                            ? 'برنامه اولیه (صرفاً سابقه): ${widget.dateTimeFormatter.formatFullDateTime(event.scheduledAt!)}'
-                            : 'برنامه: ${widget.dateTimeFormatter.formatFullDateTime(event.scheduledAt!)}',
-                    style: theme.textTheme.bodySmall,
-                  ),
+                  Text(event.scheduledAt == null ? 'برنامه: ثبت نشده' : 'برنامه: ${widget.dateTimeFormatter.formatFullDateTime(event.scheduledAt!)}', style: theme.textTheme.bodySmall),
                   Text(
                     'مصرف واقعی: ${widget.dateTimeFormatter.formatFullDateTime(actualAt)}'
                     '${event.medicationAmount == null ? '' : ' • مقدار: ${event.medicationAmount} ${event.medicationUnit ?? ''}'}',
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
-                  if (!isFirstDoseBaseline) ...[
-                    const SizedBox(height: 6),
-                    MedicationConsumptionTimingBadge(
-                      recordId: event.id,
-                      scheduledAt: event.scheduledAt,
-                      actualTakenAt: actualAt,
-                      durationFormatter: widget.durationFormatter,
-                    ),
-                  ],
+                  const SizedBox(height: 6),
+                  MedicationConsumptionTimingBadge(
+                    recordId: event.id,
+                    scheduledAt: event.scheduledAt,
+                    actualTakenAt: actualAt,
+                    durationFormatter: widget.durationFormatter,
+                  ),
                 ],
               ),
             ),

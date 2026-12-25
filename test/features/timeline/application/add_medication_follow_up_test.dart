@@ -94,6 +94,40 @@ void main() {
     expect(created.actualTakenAt, isNull);
   });
 
+  test(
+    'defaults new interval medication follow-ups to first-consumption anchoring',
+    () async {
+      final repository = _MemoryTimelineRepository();
+      final now = DateTime(2026, 12, 12, 9);
+      final subject = TimelineItem(
+        id: 'subject-medication-default-anchor',
+        type: TimelineItemType.activity,
+        text: 'داروی با فاصله ثابت',
+        createdAt: now,
+        subjectType: TrackedSubjectType.medicationReminder,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'نمونه',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        medicationInterval: const Duration(hours: 8),
+      );
+
+      final created = await AddTimelineFollowUp(
+        repository: repository,
+        clock: () => now,
+        idGenerator: () => 'default-first-anchor',
+      ).add(
+        subject: subject,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+      );
+
+      expect(
+        created.medicationScheduleMode,
+        MedicationScheduleMode.fixedFromFirstConsumption,
+      );
+    },
+  );
+
   test('allows first medication consumption without a configured schedule', () async {
     final repository = _MemoryTimelineRepository();
     final now = DateTime(2026, 12, 13, 9);

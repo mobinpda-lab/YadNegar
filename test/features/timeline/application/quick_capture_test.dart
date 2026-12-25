@@ -98,6 +98,10 @@ void main() {
     expect(item.medicationAmount, 1);
     expect(item.medicationUnit, 'قرص');
     expect(item.medicationInterval, const Duration(hours: 8));
+    expect(
+      item.medicationScheduleMode,
+      MedicationScheduleMode.fixedFromFirstConsumption,
+    );
     expect(item.scheduledAt, DateTime.utc(2026, 8, 26, 18));
   });
 

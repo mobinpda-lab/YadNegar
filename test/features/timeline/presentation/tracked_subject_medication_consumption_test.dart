@@ -1779,6 +1779,76 @@ void main() {
 
 
   testWidgets(
+    'detail timeline does not classify the first real dose against its setup plan',
+    (tester) async {
+      final now = DateTime(2026, 12, 13, 9);
+      final plannedAt = now.add(const Duration(hours: 2));
+      final subject = TimelineItem(
+        id: 'med-detail-first-dose-baseline',
+        type: TimelineItemType.activity,
+        text: 'داروی نمونه',
+        createdAt: now,
+        subjectType: TrackedSubjectType.medicationReminder,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'نمونه',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        medicationInterval: const Duration(hours: 8),
+        medicationScheduleMode:
+            MedicationScheduleMode.fixedFromFirstConsumption,
+      );
+      final event = TimelineItem(
+        id: 'med-detail-first-dose-event',
+        parentId: subject.id,
+        type: TimelineItemType.activity,
+        text: 'مصرف دارو',
+        createdAt: now,
+        occurredAt: now,
+        reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+        actualTakenAt: now,
+        scheduledAt: plannedAt,
+        medicationScheduleSourceId: subject.id,
+      );
+      final repository = _MemoryTimelineRepository([subject, event]);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: TrackedSubjectDetail(
+              subject: subject,
+              loadFollowUps: LoadTimelineFollowUps(repository: repository),
+              addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'unused-dose',
+              ),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              recordMedicationConsumption:
+                  RecordMedicationConsumption(repository),
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(Key('tracked-subject-medication-history-card-${event.id}')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(Key('tracked-subject-medication-timing-${event.id}')),
+        findsNothing,
+      );
+      expect(find.textContaining('زودتر از موعد'), findsNothing);
+      expect(find.textContaining('دیرتر از موعد'), findsNothing);
+      expect(find.textContaining('برنامه اولیه (صرفاً سابقه)'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
     'D-054 edit dialog is RTL and usable in both Light and Dark themes',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);

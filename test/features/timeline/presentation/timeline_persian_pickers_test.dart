@@ -32,7 +32,19 @@ void main() {
 
     await tester.tap(find.byKey(const Key('open-date-time-shortcut-menu')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('امروز بعداً'), findsOneWidget);
+    const weekdays = <int, String>{
+      DateTime.saturday: 'شنبه',
+      DateTime.sunday: 'یکشنبه',
+      DateTime.monday: 'دوشنبه',
+      DateTime.tuesday: 'سه‌شنبه',
+      DateTime.wednesday: 'چهارشنبه',
+      DateTime.thursday: 'پنجشنبه',
+      DateTime.friday: 'جمعه',
+    };
+    expect(
+      find.text('امروز بعداً (${weekdays[now.weekday]}، ۱۷:۰۰)'),
+      findsOneWidget,
+    );
     expect(find.textContaining('فردا ('), findsOneWidget);
     expect(find.textContaining('هفته آینده ('), findsOneWidget);
     expect(find.text('تاریخ و ساعت را انتخاب کنید'), findsOneWidget);

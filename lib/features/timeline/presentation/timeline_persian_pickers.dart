@@ -64,9 +64,7 @@ Future<DateTime?> pickPersianTimelineDateTime(
         child: ListTile(
           dense: true,
           leading: Icon(Icons.history_rounded),
-          title: Text(
-            'امروز بعداً (${_persianWeekdayName(now.weekday)}، ۱۷:۰۰)',
-          ),
+          title: Text('امروز بعداً (۱۷:۰۰)'),
         ),
       ),
       PopupMenuItem(
