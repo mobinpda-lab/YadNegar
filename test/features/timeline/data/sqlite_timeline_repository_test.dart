@@ -502,6 +502,7 @@ void main() {
     expect(await repository.findById(valid.id), isNotNull);
     expect(await repository.findById(invalid.id), isNull);
   });
+
   test(
     'deletes a subject with all Timeline descendants and preserves unrelated records',
     () async {
@@ -600,5 +601,4 @@ void main() {
       }
     },
   );
-
 }
