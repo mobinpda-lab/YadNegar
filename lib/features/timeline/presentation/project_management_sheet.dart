@@ -74,8 +74,10 @@ class ProjectManagementSheet {
                   FilledButton(
                     key: const Key('project-delete-confirm'),
                     style: FilledButton.styleFrom(
-                      backgroundColor: Theme.of(dialogContext).colorScheme.error,
-                      foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+                      backgroundColor:
+                          Theme.of(dialogContext).colorScheme.error,
+                      foregroundColor:
+                          Theme.of(dialogContext).colorScheme.onError,
                     ),
                     onPressed: () => Navigator.pop(dialogContext, true),
                     child: const Text('حذف'),
@@ -123,9 +125,14 @@ class ProjectManagementSheet {
                               SizedBox(height: 3),
                               Text(
                                 'پروژه با تگ متفاوت است و گروهی از کارها را نگه می‌دارد.',
-                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                ),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant,
+                                    ),
                               ),
                             ],
                           ),
@@ -175,7 +182,9 @@ class ProjectManagementSheet {
                                 ),
                                 title: Text(
                                   project.title,
-                                  style: Theme.of(context).textTheme.titleMedium
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleMedium
                                       ?.copyWith(fontWeight: FontWeight.w600),
                                 ),
                                 trailing: YadNegarFloatingMenuButton<String>(
@@ -259,7 +268,10 @@ class ProjectManagementSheet {
                           color: Color(value),
                           shape: BoxShape.circle,
                           border: selectedColor == value
-                              ? Border.all(color: Theme.of(context).colorScheme.onSurface, width: 3)
+                              ? Border.all(
+                                  color:
+                                      Theme.of(context).colorScheme.onSurface,
+                                  width: 3)
                               : null,
                         ),
                       ),
@@ -299,3 +311,4 @@ class _ProjectDraft {
   final String title;
   final int colorValue;
 }
+Formatted 1 file (1 changed) in 0.17 seconds.
