@@ -485,6 +485,23 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     await _reload();
   }
 
+  Future<void> _addOrdinaryFollowUp() async {
+    final saved = await showFollowUpEditorSheet(
+      context,
+      subject: _subject,
+      addFollowUp: widget.addFollowUp,
+      editTimelineItem: widget.editTimelineItem,
+      initialType: TimelineItemType.activity,
+      initialReminderKind: TimelineReminderKind.standard,
+      clock: widget.clock,
+      dateTimeFormatter: widget.dateTimeFormatter,
+    );
+
+    if (saved == null || !mounted) return;
+    await _syncReminder(saved);
+    await _reload();
+  }
+
   Future<void> _editSubject() async {
     final currentType = _subject.rootSubjectType ?? TrackedSubjectType.followUp;
     final medicationEntries = _followUps
@@ -2044,37 +2061,64 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         top: false,
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 12),
-          child: Align(
-            heightFactor: 1,
-            alignment: AlignmentDirectional.centerStart,
-            child: Theme(
-              data: Theme.of(context).copyWith(
-                shadowColor: Theme.of(context).colorScheme.shadow.withValues(
-                      alpha: Theme.of(context).brightness == Brightness.light
-                          ? YadNegarShadowOpacity.floatingActionLight
-                          : YadNegarShadowOpacity.floatingActionDark,
+          child: Theme(
+            data: Theme.of(context).copyWith(
+              shadowColor: Theme.of(context).colorScheme.shadow.withValues(
+                    alpha: Theme.of(context).brightness == Brightness.light
+                        ? YadNegarShadowOpacity.floatingActionLight
+                        : YadNegarShadowOpacity.floatingActionDark,
+                  ),
+            ),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: FloatingActionButton.small(
+                    key: const Key('tracked-subject-edit-action'),
+                    heroTag: 'tracked-subject-edit-${_subject.id}',
+                    tooltip: 'ویرایش موضوع',
+                    onPressed: _editSubject,
+                    child: const Icon(Icons.edit_outlined),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                if (rootType == TrackedSubjectType.medicationReminder) ...[
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const Key('tracked-subject-add-follow-up'),
+                      onPressed: _recordingMedicationIds.isNotEmpty
+                          ? null
+                          : _addFollowUp,
+                      icon: const Icon(Icons.medication_outlined),
+                      label: Text(
+                        _recordingMedicationIds.isNotEmpty
+                            ? 'در حال ثبت...'
+                            : 'مصرف کردم',
+                      ),
                     ),
-              ),
-              child: FloatingActionButton.extended(
-                key: const Key('tracked-subject-add-follow-up'),
-                tooltip: rootType == TrackedSubjectType.medicationReminder
-                    ? 'مصرف کردم'
-                    : 'ثبت پیگیری',
-                onPressed:
-                    _recordingMedicationIds.isNotEmpty ? null : _addFollowUp,
-                icon: Icon(
-                  rootType == TrackedSubjectType.medicationReminder
-                      ? Icons.medication_outlined
-                      : Icons.add,
-                ),
-                label: Text(
-                  _recordingMedicationIds.isNotEmpty
-                      ? 'در حال ثبت...'
-                      : rootType == TrackedSubjectType.medicationReminder
-                          ? 'مصرف کردم'
-                          : 'ثبت پیگیری',
-                ),
-              ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: FilledButton.icon(
+                      key: const Key('tracked-subject-add-ordinary-follow-up'),
+                      onPressed: _recordingMedicationIds.isNotEmpty
+                          ? null
+                          : _addOrdinaryFollowUp,
+                      icon: const Icon(Icons.note_add_outlined),
+                      label: const Text('ثبت پیگیری'),
+                    ),
+                  ),
+                ] else
+                  Expanded(
+                    child: FilledButton.icon(
+                      key: const Key('tracked-subject-add-follow-up'),
+                      onPressed: _addFollowUp,
+                      icon: const Icon(Icons.add),
+                      label: const Text('ثبت پیگیری'),
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
