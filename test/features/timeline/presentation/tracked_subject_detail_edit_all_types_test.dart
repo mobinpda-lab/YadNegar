@@ -152,6 +152,118 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('detail quick date presets update dates and preserve selected time',
+      (tester) async {
+    final now = DateTime(2026, 12, 25, 10);
+    final original = TimelineItem(
+      id: 'quick-date-subject',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.followUp,
+      text: 'پیگیری قرارداد',
+      createdAt: DateTime(2026, 12, 20, 9),
+      nextActionAt: DateTime(2026, 12, 25, 16, 30),
+      nextActionAtHasTime: true,
+      reminderAt: DateTime(2026, 12, 26, 8, 45),
+      reminderAtHasTime: true,
+    );
+    final repository = _MemoryRepository(original);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectDetail(
+          subject: original,
+          loadFollowUps: LoadTimelineFollowUps(repository: repository),
+          addFollowUp: AddTimelineFollowUp(
+            repository: repository,
+            clock: () => now,
+            idGenerator: () => 'quick-date-follow-up',
+          ),
+          editTimelineItem: EditTimelineItem(repository: repository),
+          clock: () => now,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final nextActionPresets =
+        find.byKey(const Key('tracked-subject-next-action-presets'));
+    await tester.ensureVisible(nextActionPresets);
+    await tester.tap(nextActionPresets);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('فردا').last);
+    await tester.pumpAndSettle();
+
+    expect(repository.item.nextActionAt, DateTime(2026, 12, 26, 16, 30));
+    expect(repository.item.nextActionAtHasTime, isTrue);
+
+    final reminderPresets =
+        find.byKey(const Key('tracked-subject-reminder-presets'));
+    await tester.ensureVisible(reminderPresets);
+    await tester.tap(reminderPresets);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('هفته بعد').last);
+    await tester.pumpAndSettle();
+
+    expect(repository.item.reminderAt, DateTime(2027, 1, 1, 8, 45));
+    expect(repository.item.reminderAtHasTime, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('empty next-action and reminder rows offer quick date presets',
+      (tester) async {
+    final now = DateTime(2026, 12, 25, 10);
+    final original = TimelineItem(
+      id: 'empty-quick-date-subject',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.followUp,
+      text: 'موضوع بدون زمان',
+      createdAt: DateTime(2026, 12, 20, 9),
+    );
+    final repository = _MemoryRepository(original);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectDetail(
+          subject: original,
+          loadFollowUps: LoadTimelineFollowUps(repository: repository),
+          addFollowUp: AddTimelineFollowUp(
+            repository: repository,
+            clock: () => now,
+            idGenerator: () => 'empty-quick-date-follow-up',
+          ),
+          editTimelineItem: EditTimelineItem(repository: repository),
+          clock: () => now,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('تنظیم نشده'), findsNWidgets(2));
+
+    final nextActionPresets =
+        find.byKey(const Key('tracked-subject-next-action-presets'));
+    await tester.ensureVisible(nextActionPresets);
+    await tester.tap(nextActionPresets);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('امروز').last);
+    await tester.pumpAndSettle();
+
+    expect(repository.item.nextActionAt, DateTime(2026, 12, 25));
+    expect(repository.item.nextActionAtHasTime, isFalse);
+
+    final reminderPresets =
+        find.byKey(const Key('tracked-subject-reminder-presets'));
+    await tester.ensureVisible(reminderPresets);
+    await tester.tap(reminderPresets);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('فردا').last);
+    await tester.pumpAndSettle();
+
+    expect(repository.item.reminderAt, DateTime(2026, 12, 26));
+    expect(repository.item.reminderAtHasTime, isFalse);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 class _MemoryRepository implements TimelineRepository {
