@@ -1906,6 +1906,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 12),
           child: Align(
+            heightFactor: 1,
             alignment: AlignmentDirectional.centerStart,
             child: Theme(
               data: Theme.of(context).copyWith(
