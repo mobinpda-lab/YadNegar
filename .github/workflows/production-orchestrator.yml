@@ -104,8 +104,10 @@ jobs:
               };
             }
             const mainCiRun = latestMainRun(gates.ci);
+            const mainUiRun = latestMainRun(gates.ui);
             const mainAndroidRun = latestMainRun(gates.android);
             const mainCi = mainProof(mainCiRun);
+            const mainUi = mainProof(mainUiRun);
             const mainAndroid = mainProof(mainAndroidRun);
 
             // A missing exact-main proof is bootstrap work, not a permanent
@@ -113,6 +115,7 @@ jobs:
             // queued/in-progress run is allowed to finish without duplication.
             const missingMainProofs = [];
             if (!mainCiRun) missingMainProofs.push('flutter-ci.yml');
+            if (!mainUiRun) missingMainProofs.push('ui-evidence.yml');
             if (!mainAndroidRun) missingMainProofs.push('android-build.yml');
             if (missingMainProofs.length) {
               for (const workflow_id of missingMainProofs) {
@@ -129,10 +132,11 @@ jobs:
               return;
             }
 
-            if (!mainCi?.ok || !mainAndroid?.ok) {
+            if (!mainCi?.ok || !mainUi?.ok || !mainAndroid?.ok) {
               core.info(
                 `main ${currentMain} post-main proof not complete: ` +
                 `CI=${mainCi?.conclusion ?? mainCi?.status ?? 'missing'} ` +
+                `UI=${mainUi?.conclusion ?? mainUi?.status ?? 'missing'} ` +
                 `Android=${mainAndroid?.conclusion ?? mainAndroid?.status ?? 'missing'}; queue paused without retrying an existing run`,
               );
               return;
@@ -298,7 +302,7 @@ jobs:
                 return;
               }
 
-              for (const workflow_id of ['flutter-ci.yml', 'android-build.yml']) {
+              for (const workflow_id of ['flutter-ci.yml', 'ui-evidence.yml', 'android-build.yml']) {
                 await github.rest.actions.createWorkflowDispatch({
                   owner,
                   repo,
@@ -312,6 +316,53 @@ jobs:
               );
               return;
             }
+
+            // Release automation is a separate, fail-closed stage. Main must have
+            // exact-SHA CI, UI and Android proof before signing or publication.
+            function latestReleaseRun(name) {
+              return mainRuns
+                .filter((run) =>
+                  run.name === name &&
+                  run.head_sha === currentMain &&
+                  ['push', 'workflow_dispatch', 'workflow_run'].includes(run.event)
+                )
+                .sort((a, b) => b.id - a.id)[0] ?? null;
+            }
+
+            const signingRun = latestReleaseRun('YadNegar Production Signing');
+            if (!signingRun) {
+              await github.rest.actions.createWorkflowDispatch({
+                owner, repo, workflow_id: 'production-signing.yml', ref: 'main',
+              });
+              core.notice(`main ${currentMain}: dispatched exact-main production signing once.`);
+              return;
+            }
+            if (signingRun.status !== 'completed') {
+              core.info(`main ${currentMain}: production signing ${signingRun.id} is ${signingRun.status}; waiting without duplicate dispatch.`);
+              return;
+            }
+            if (signingRun.conclusion !== 'success') {
+              core.warning(`main ${currentMain}: production signing blocked (${signingRun.conclusion}); no retry or gate bypass.`);
+              return;
+            }
+
+            const releaseRun = latestReleaseRun('YadNegar Autonomous Release');
+            if (!releaseRun) {
+              await github.rest.actions.createWorkflowDispatch({
+                owner, repo, workflow_id: 'autonomous-release.yml', ref: 'main',
+              });
+              core.notice(`main ${currentMain}: exact-main signing succeeded; dispatched provenance-verified production release once.`);
+              return;
+            }
+            if (releaseRun.status !== 'completed') {
+              core.info(`main ${currentMain}: autonomous release ${releaseRun.id} is ${releaseRun.status}; waiting without duplicate dispatch.`);
+              return;
+            }
+            if (releaseRun.conclusion !== 'success') {
+              core.warning(`main ${currentMain}: autonomous release blocked (${releaseRun.conclusion}); no retry or gate bypass.`);
+              return;
+            }
+            core.notice(`main ${currentMain}: exact-main production signature and autonomous release succeeded.`);
 
             const currentFactoryStatusRun = mainRuns
               .filter((run) =>
