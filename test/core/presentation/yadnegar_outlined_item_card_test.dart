@@ -40,7 +40,8 @@ void main() {
       expect(theme.bottomSheetTheme.modalElevation, greaterThan(0));
       expect(theme.dialogTheme.elevation, greaterThan(0));
       expect(theme.popupMenuTheme.elevation, greaterThan(0));
-      expect(theme.floatingActionButtonTheme.shadowColor?.opacity, greaterThan(0));
+      // Flutter 3.35 FloatingActionButtonThemeData has no shadowColor field.
+      // Elevation remains the supported theme-level shadow control.
     }
   });
 }
