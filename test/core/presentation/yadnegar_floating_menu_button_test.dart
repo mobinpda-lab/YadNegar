@@ -79,7 +79,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('shared floating menu stays inside a short viewport', (tester) async {
+  testWidgets('shared floating menu stays inside a short viewport',
+      (tester) async {
     tester.view.physicalSize = const Size(320, 480);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
