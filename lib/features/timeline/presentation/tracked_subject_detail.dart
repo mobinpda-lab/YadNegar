@@ -1377,6 +1377,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
 
   Future<void> _setNextActionDatePreset(int daysFromToday) async {
     try {
+      final hasTime =
+          _subject.nextActionAt != null && _subject.nextActionAtHasTime;
       final updated = await widget.editTimelineItem.update(
         id: _subject.id,
         text: _subject.text,
@@ -1384,10 +1386,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         nextActionAt: _datePresetValue(
           current: _subject.nextActionAt,
           daysFromToday: daysFromToday,
-          hasTime:
-              _subject.nextActionAt != null && _subject.nextActionAtHasTime,
+          hasTime: hasTime,
         ),
-        nextActionAtHasTime: _subject.nextActionAtHasTime,
+        nextActionAtHasTime: hasTime,
       );
       if (!mounted) return;
       setState(() => _subject = updated);
@@ -1401,6 +1402,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
 
   Future<void> _setReminderDatePreset(int daysFromToday) async {
     try {
+      final hasTime = _subject.reminderAt != null && _subject.reminderAtHasTime;
       final updated = await widget.editTimelineItem.update(
         id: _subject.id,
         text: _subject.text,
@@ -1408,9 +1410,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         reminderAt: _datePresetValue(
           current: _subject.reminderAt,
           daysFromToday: daysFromToday,
-          hasTime: _subject.reminderAt != null && _subject.reminderAtHasTime,
+          hasTime: hasTime,
         ),
-        reminderAtHasTime: _subject.reminderAtHasTime,
+        reminderAtHasTime: hasTime,
       );
       if (!mounted) return;
       setState(() => _subject = updated);
