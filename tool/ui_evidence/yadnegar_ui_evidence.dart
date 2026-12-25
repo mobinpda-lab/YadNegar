@@ -817,7 +817,6 @@ void main() {
     );
   });
 
-
   testWidgets('render the compact plain new subject form', (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
@@ -966,7 +965,8 @@ void main() {
         matchesGoldenFile('goldens/yadnegar_subject_edit_medication.png'));
   });
 
-  testWidgets('render follow-up editor form and paired Jalali date/time controls',
+  testWidgets(
+      'render follow-up editor form and paired Jalali date/time controls',
       (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
