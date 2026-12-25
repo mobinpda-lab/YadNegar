@@ -393,16 +393,6 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
         _calendar.daysInJalaliMonth(_visibleYear, _visibleMonth);
     final today = _calendar.toJalali(DateTime.now());
 
-    const shortcutLabels = <String>[
-      'دیروز',
-      'امروز',
-      'فردا',
-      'پس‌فردا',
-      'آخر هفته',
-      'هفته آینده',
-      'تاریخ دلخواه'
-    ];
-
     final dayCells = <Widget>[
       for (var index = 0; index < 42; index++)
         _buildDayCell(
