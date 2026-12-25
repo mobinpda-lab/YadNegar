@@ -606,8 +606,9 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                         if (value == null) return;
                         setState(() {
                           _useCustomMedicationUnit = value == 'custom';
-                          if (!_useCustomMedicationUnit)
+                          if (!_useCustomMedicationUnit) {
                             _medicationUnitSelection = value;
+                          }
                         });
                       },
                     ),
@@ -648,8 +649,9 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                                 maxLines: 1, overflow: TextOverflow.ellipsis)),
                       ],
                       onChanged: (value) {
-                        if (value != null)
+                        if (value != null) {
                           setState(() => _medicationScheduleMode = value);
+                        }
                       },
                     ),
                     if (_medicationScheduleMode !=
@@ -839,8 +841,9 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                             )
                             .toList(growable: false),
                         onChanged: (value) {
-                          if (value != null)
+                          if (value != null) {
                             setState(() => _reminderRecurrence = value);
+                          }
                         },
                       )
                     : null,

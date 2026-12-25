@@ -758,8 +758,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                             dialogContext,
                             selectedScheduledAt ?? selectedActualAt,
                           );
-                          if (picked != null)
+                          if (picked != null) {
                             setDialogState(() => selectedScheduledAt = picked);
+                          }
                         },
                         child: const Text('تغییر'),
                       ),
@@ -789,8 +790,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                         onPressed: () async {
                           final picked = await pickPersianTimelineDateTime(
                               dialogContext, selectedActualAt);
-                          if (picked != null)
+                          if (picked != null) {
                             setDialogState(() => selectedActualAt = picked);
+                          }
                         },
                         child: const Text('تغییر'),
                       ),

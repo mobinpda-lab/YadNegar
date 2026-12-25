@@ -179,17 +179,20 @@ class _MemoryTimelineRepository
         updateSubject,
   }) async {
     final eventIndex = items.indexWhere((item) => item.id == eventId);
-    if (eventIndex < 0)
+    if (eventIndex < 0) {
       throw StateError('Missing medication consumption event.');
+    }
     final currentEvent = items[eventIndex];
     final sourceId = currentEvent.medicationScheduleSourceId;
     final parentId = currentEvent.parentId;
-    if (sourceId == null || parentId == null)
+    if (sourceId == null || parentId == null) {
       throw StateError('Invalid event relationship.');
+    }
     final activeIndex = items.indexWhere((item) => item.id == sourceId);
     final subjectIndex = items.indexWhere((item) => item.id == parentId);
-    if (activeIndex < 0 || subjectIndex < 0)
+    if (activeIndex < 0 || subjectIndex < 0) {
       throw StateError('Missing active reminder or subject.');
+    }
     final updatedEvent = updateEvent(currentEvent);
     final updatedEvents = items
         .where((item) =>
@@ -217,8 +220,9 @@ class _MemoryTimelineRepository
         updateSubject,
   }) async {
     final eventIndex = items.indexWhere((item) => item.id == eventId);
-    if (eventIndex < 0)
+    if (eventIndex < 0) {
       throw StateError('Missing medication consumption event.');
+    }
     final event = items[eventIndex];
     if (!event.isMedicationConsumptionEvent ||
         event.parentId == null ||
@@ -229,8 +233,9 @@ class _MemoryTimelineRepository
     final parentId = event.parentId!;
     final activeIndex = items.indexWhere((item) => item.id == sourceId);
     final subjectIndex = items.indexWhere((item) => item.id == parentId);
-    if (activeIndex < 0 || subjectIndex < 0)
+    if (activeIndex < 0 || subjectIndex < 0) {
       throw StateError('Missing active reminder or subject.');
+    }
     final remaining = items
         .where((item) =>
             item.isMedicationConsumptionEvent &&

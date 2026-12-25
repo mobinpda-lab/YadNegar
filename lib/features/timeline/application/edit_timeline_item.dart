@@ -48,11 +48,13 @@ class EditTimelineItem {
     List<int>? medicationDailyTimesMinutes,
   }) async {
     final normalizedId = id.trim();
-    if (normalizedId.isEmpty)
+    if (normalizedId.isEmpty) {
       throw ArgumentError.value(id, 'id', 'Timeline item id cannot be empty.');
+    }
     final existing = await repository.findById(normalizedId);
-    if (existing == null)
+    if (existing == null) {
       throw StateError('Timeline item "$normalizedId" was not found.');
+    }
 
     final normalizedText = text.trim();
     final defaultFollowUpText = switch (existing.reminderKind) {
@@ -70,9 +72,10 @@ class EditTimelineItem {
     final targetText = existing.isFollowUp && normalizedText.isEmpty
         ? defaultFollowUpText
         : normalizedText;
-    if (targetText.isEmpty)
+    if (targetText.isEmpty) {
       throw ArgumentError.value(
           text, 'text', 'Timeline item text cannot be empty.');
+    }
 
     final normalizedDescription = description?.trim();
     final replacementDescription =

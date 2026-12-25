@@ -94,8 +94,9 @@ class QuickCapture {
       }
     }
     final id = idGenerator().trim();
-    if (id.isEmpty)
+    if (id.isEmpty) {
       throw StateError('Quick Capture id generator returned an empty id.');
+    }
     final item = TimelineItem(
       id: id,
       type: type,
