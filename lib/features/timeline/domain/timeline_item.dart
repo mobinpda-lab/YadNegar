@@ -7,7 +7,8 @@ double? parseMedicationAmount(String input) {
         .replaceAll(persianDigits[index], '$index')
         .replaceAll(arabicDigits[index], '$index');
   }
-  normalized = normalized.replaceAll('٫', '.').replaceAll('٬', '').replaceAll(',', '.');
+  normalized =
+      normalized.replaceAll('٫', '.').replaceAll('٬', '').replaceAll(',', '.');
   return double.tryParse(normalized);
 }
 
@@ -59,8 +60,10 @@ enum TimelineReminderRecurrence {
 enum TimelineReminderKind {
   standard,
   medicationConsumption,
+
   /// A persisted, independently editable medication dose event.
   medicationConsumptionEvent,
+
   /// A standalone reminder entry, distinct from a follow-up with an optional reminder.
   general,
 }
@@ -82,7 +85,8 @@ extension TrackedSubjectTypeDefaults on TrackedSubjectType {
       };
 
   TimelineReminderKind get defaultReminderKind => switch (this) {
-        TrackedSubjectType.medicationReminder => TimelineReminderKind.medicationConsumption,
+        TrackedSubjectType.medicationReminder =>
+          TimelineReminderKind.medicationConsumption,
         TrackedSubjectType.reminder => TimelineReminderKind.general,
         _ => TimelineReminderKind.standard,
       };
@@ -128,7 +132,8 @@ class TimelineItem {
     this.occurredAtHasTime = true,
     this.reminderAt,
     this.reminderAtHasTime = true,
-    TimelineReminderRecurrence reminderRecurrence = TimelineReminderRecurrence.none,
+    TimelineReminderRecurrence reminderRecurrence =
+        TimelineReminderRecurrence.none,
     this.reminderKind = TimelineReminderKind.standard,
     this.followUpStatus = TimelineFollowUpStatus.open,
     this.medicationName,
@@ -152,6 +157,7 @@ class TimelineItem {
   final String text;
   final DateTime createdAt;
   final String? description;
+
   /// Semantic type of a root subject; child timeline entries never own one.
   /// Null on legacy objects is mapped deterministically by [rootSubjectType].
   final TrackedSubjectType? subjectType;
@@ -159,13 +165,16 @@ class TimelineItem {
   final String? categoryId;
   final List<String> tagIds;
   final DateTime? nextActionAt;
+
   /// False means [nextActionAt] is a calendar date, not a timestamp at midnight.
   final bool nextActionAtHasTime;
   final String? parentId;
   final DateTime? occurredAt;
+
   /// False means [occurredAt] is a calendar date, not a timestamp at midnight.
   final bool occurredAtHasTime;
   final DateTime? reminderAt;
+
   /// False means [reminderAt] is a calendar date, not a timestamp at midnight.
   final bool reminderAtHasTime;
   final TimelineReminderRecurrence reminderRecurrence;
@@ -176,21 +185,26 @@ class TimelineItem {
   final String? medicationUnit;
   final Duration? medicationInterval;
   final MedicationScheduleMode? medicationScheduleMode;
+
   /// Frozen first actual-consumption time for fixed-from-first schedules.
   /// It is never inferred from creation time or notification time.
   final DateTime? medicationScheduleAnchorAt;
+
   /// Active medication reminder item that scheduled this independent dose event.
   final String? medicationScheduleSourceId;
+
   /// User preference for medication notifications, independent of whether a
   /// next dose can currently be calculated. Null decodes legacy snapshots and
   /// falls back to the historical reminderAt signal.
   final bool? medicationNotificationsEnabled;
   bool get isMedicationNotificationEnabled =>
       medicationNotificationsEnabled ?? reminderAt != null;
+
   /// Daily wall-clock times represented as minutes after midnight (0..1439).
   final List<int> medicationDailyTimesMinutes;
   final DateTime? scheduledAt;
   final DateTime? actualTakenAt;
+
   /// Legacy v11-v16 payload retained only for decoding and migration. Schema v17
   /// persists each consumption as its own TimelineItem instead.
   final List<MedicationConsumptionRecord> medicationConsumptionHistory;
@@ -199,7 +213,8 @@ class TimelineItem {
   bool get isFollowUp => parentId != null;
 
   TrackedSubjectType? get rootSubjectType => isTrackedSubject
-      ? subjectType ?? legacyTrackedSubjectType(type: type, reminderKind: reminderKind)
+      ? subjectType ??
+          legacyTrackedSubjectType(type: type, reminderKind: reminderKind)
       : null;
   bool get isWaitingForResponse =>
       isFollowUp && followUpStatus == TimelineFollowUpStatus.waitingForResponse;
@@ -217,10 +232,9 @@ class TimelineItem {
     // the latest actual dose. New explicit modes persist the next planned
     // dose in scheduledAt, which may have been recalculated after a schedule
     // edit (for example, skipping already-missed fixed/daily slots).
-    final isLegacyFloating =
-        medicationScheduleMode == MedicationScheduleMode.fixedInterval ||
-            (medicationScheduleMode == null &&
-                medicationDailyTimesMinutes.isEmpty);
+    final isLegacyFloating = medicationScheduleMode ==
+            MedicationScheduleMode.fixedInterval ||
+        (medicationScheduleMode == null && medicationDailyTimesMinutes.isEmpty);
     if (isLegacyFloating) return medicationDueAfter(actual);
     final planned = scheduledAt;
     if (planned != null && planned.isAfter(actual)) return planned;
@@ -409,7 +423,8 @@ bool trackedSubjectHomeDateHasTime(
     if (item.medicationNextDueAt != null) return true;
     if (now != null &&
         item.actualTakenAt == null &&
-        item.effectiveMedicationScheduleMode == MedicationScheduleMode.dailyTimes) {
+        item.effectiveMedicationScheduleMode ==
+            MedicationScheduleMode.dailyTimes) {
       return item.medicationDueAfter(now) != null;
     }
   }
@@ -438,7 +453,8 @@ DateTime? trackedSubjectHomeDate(
     return item.medicationNextDueAt ??
         (now != null &&
                 item.actualTakenAt == null &&
-                item.effectiveMedicationScheduleMode == MedicationScheduleMode.dailyTimes
+                item.effectiveMedicationScheduleMode ==
+                    MedicationScheduleMode.dailyTimes
             ? item.medicationDueAfter(now)
             : null);
   }
