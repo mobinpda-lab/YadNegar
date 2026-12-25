@@ -57,7 +57,9 @@ class _RecordingReminderScheduler implements TimelineReminderScheduler {
 }
 
 void main() {
-  testWidgets('subject Add opens its type-appropriate editor without a generic chooser', (tester) async {
+  testWidgets(
+      'subject Add opens its type-appropriate editor without a generic chooser',
+      (tester) async {
     tester.view.physicalSize = const Size(1080, 1920);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -116,7 +118,8 @@ void main() {
 
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
     await tester.pumpAndSettle();
-    final saved = repository.items.values.singleWhere((item) => item.parentId == subject.id);
+    final saved = repository.items.values
+        .singleWhere((item) => item.parentId == subject.id);
     expect(saved.text, 'پیگیری');
     expect(saved.parentId, subject.id);
     expect(saved.reminderKind, TimelineReminderKind.standard);
@@ -196,7 +199,9 @@ void main() {
       expect(scheduler.cancelledIds, isNot(contains(legacyEntry.id)));
     },
   );
-  testWidgets('note subject Add opens a note-only editor and uses its blank fallback', (tester) async {
+  testWidgets(
+      'note subject Add opens a note-only editor and uses its blank fallback',
+      (tester) async {
     tester.view.physicalSize = const Size(320, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -239,10 +244,12 @@ void main() {
     expect(find.byKey(const Key('follow-up-date-time-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-status-field')), findsOneWidget);
     final reminderSection = find.byKey(const Key('follow-up-reminder'));
-    final editorScroll = find.descendant(
-      of: find.byType(FollowUpEditorScreen),
-      matching: find.byType(Scrollable),
-    ).first;
+    final editorScroll = find
+        .descendant(
+          of: find.byType(FollowUpEditorScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
     await tester.scrollUntilVisible(
       reminderSection,
       200,
@@ -254,11 +261,11 @@ void main() {
 
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
     await tester.pumpAndSettle();
-    final saved = repository.items.values.singleWhere((item) => item.parentId == subject.id);
+    final saved = repository.items.values
+        .singleWhere((item) => item.parentId == subject.id);
     expect(saved.type, TimelineItemType.note);
     expect(saved.text, 'یادداشت');
     expect(saved.parentId, subject.id);
     expect(tester.takeException(), isNull);
   });
-
 }
