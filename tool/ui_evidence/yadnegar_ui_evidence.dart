@@ -459,6 +459,13 @@ void main() {
       ).shadowColor,
       isNot(Colors.transparent),
     );
+    final detailBodyRect = tester.getRect(
+      find.byKey(const Key('tracked-subject-detail-scroll')),
+    );
+    final detailActionRect = tester.getRect(
+      find.byKey(const Key('tracked-subject-add-follow-up')),
+    );
+    expect(detailBodyRect.bottom, lessThanOrEqualTo(detailActionRect.top));
     expect(find.byKey(const Key('tracked-subject-start-date')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-description')), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-next-action')), findsOneWidget);
@@ -577,6 +584,17 @@ void main() {
       followUps: [dose, latestDoseEvent, earlyDoseEvent],
     ));
     await tester.pumpAndSettle();
+
+    final medicationDetailBodyRect = tester.getRect(
+      find.byKey(const Key('tracked-subject-detail-scroll')),
+    );
+    final medicationDetailActionRect = tester.getRect(
+      find.byKey(const Key('tracked-subject-add-follow-up')),
+    );
+    expect(
+      medicationDetailBodyRect.bottom,
+      lessThanOrEqualTo(medicationDetailActionRect.top),
+    );
 
     expect(find.byKey(const Key('tracked-subject-medication-last-taken')),
         findsNothing);
