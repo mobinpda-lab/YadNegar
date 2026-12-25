@@ -311,4 +311,3 @@ class _ProjectDraft {
   final String title;
   final int colorValue;
 }
-Formatted 1 file (1 changed) in 0.17 seconds.
