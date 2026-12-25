@@ -1333,16 +1333,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         : isMedicationSubject
             ? latest.actualTakenAt ?? latest.occurredAt!
             : latest.timelineAt;
-    TimelineItem? activeMedicationReminder;
-    if (isMedicationSubject) {
-      for (final entry in followUps) {
-        if (entry.isMedicationConsumptionReminder &&
-            entry.parentId == subject.id) {
-          activeMedicationReminder = entry;
-          break;
-        }
-      }
-    }
     // Older builds may have persisted the setup reminder's planned time on
     // the first dose event. The active schedule's frozen anchor identifies
     // that event as the baseline, so Home must not call it early/late.
