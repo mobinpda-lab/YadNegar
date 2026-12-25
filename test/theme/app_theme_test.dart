@@ -47,7 +47,10 @@ void main() {
       final cardShape = theme.cardTheme.shape! as RoundedRectangleBorder;
       expect(cardShape.borderRadius, BorderRadius.circular(16));
       expect(cardShape.side.width, 1);
-      expect(theme.dialogTheme.backgroundColor, theme.colorScheme.surface);
+      expect(
+        theme.dialogTheme.backgroundColor,
+        theme.colorScheme.surfaceContainerLow,
+      );
       expect(theme.floatingActionButtonTheme.elevation, 2);
       expect(theme.floatingActionButtonTheme.focusElevation, 4);
       expect(theme.floatingActionButtonTheme.hoverElevation, 4);
