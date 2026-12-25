@@ -575,7 +575,7 @@ void main() {
         expect(
           await repository.findById(deletedId),
           isNull,
-          reason: 'Deleting a subject must remove every linked Timeline record.',
+          reason: 'All linked Timeline records must be removed.',
         );
       }
       expect((await repository.findById(unrelated.id))?.text, unrelated.text);
@@ -590,11 +590,9 @@ void main() {
         '${directory.path}/yadnegar.sqlite3',
       );
       try {
-        expect(await database.rawQuery('PRAGMA integrity_check'), hasLength(1));
-        expect(
-          (await database.rawQuery('PRAGMA integrity_check')).single.values.single,
-          'ok',
-        );
+        final integrity = await database.rawQuery('PRAGMA integrity_check');
+        expect(integrity, hasLength(1));
+        expect(integrity.single.values.single, 'ok');
         expect(await database.rawQuery('PRAGMA foreign_key_check'), isEmpty);
       } finally {
         await database.close();
