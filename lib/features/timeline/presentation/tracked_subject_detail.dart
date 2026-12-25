@@ -79,6 +79,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   YadNegarCategory? _category;
   List<YadNegarCategory> _availableCategories = const <YadNegarCategory>[];
   List<YadNegarTag> _tags = const <YadNegarTag>[];
+  bool _categoryLoading = false;
+  bool _categoryLoadFailed = false;
   YadNegarProject? _project;
   bool _projectLoadStarted = false;
   bool _isLoading = true;
@@ -192,9 +194,17 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           _category = null;
           _availableCategories = const <YadNegarCategory>[];
           _tags = const <YadNegarTag>[];
+          _categoryLoading = false;
+          _categoryLoadFailed = false;
         });
       }
       return;
+    }
+    if (mounted) {
+      setState(() {
+        _categoryLoading = true;
+        _categoryLoadFailed = false;
+      });
     }
     try {
       final categories = await taxonomy.listCategories();
@@ -214,9 +224,15 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         _category = match;
         _availableCategories = categories;
         _tags = selectedTags;
+        _categoryLoading = false;
+        _categoryLoadFailed = false;
       });
     } catch (_) {
-      // Taxonomy metadata must never block the subject timeline.
+      if (!mounted) return;
+      setState(() {
+        _categoryLoading = false;
+        _categoryLoadFailed = true;
+      });
     }
   }
 
@@ -1740,17 +1756,30 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             key: const Key('tracked-subject-detail-category'),
             icon: Icons.label_outline,
             title: 'دسته‌بندی',
-            value: Text(_category?.title ?? 'بدون دسته‌بندی'),
+            value: Text(
+              _categoryLoading
+                  ? 'در حال بارگذاری…'
+                  : _categoryLoadFailed
+                      ? 'بارگذاری ناموفق'
+                      : _category?.title ?? 'بدون دسته‌بندی',
+            ),
             trailing: const Icon(Icons.expand_more_rounded),
           ),
           onSelected: (value) {
             if (value == '__custom__') {
               _editSubject();
+            } else if (value == '__retry__') {
+              _reloadCategory();
             } else {
               _setCategoryPreset(value);
             }
           },
           itemBuilder: (context) => [
+            if (_categoryLoadFailed)
+              const PopupMenuItem<String>(
+                value: '__retry__',
+                child: Text('تلاش دوباره برای بارگذاری'),
+              ),
             PopupMenuItem<String>(
               value: '',
               child: Row(
