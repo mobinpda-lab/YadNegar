@@ -11,6 +11,17 @@ enum _TimelineDateTimeShortcut {
   custom,
 }
 
+String _persianWeekdayName(int weekday) => switch (weekday) {
+      DateTime.saturday => 'شنبه',
+      DateTime.sunday => 'یکشنبه',
+      DateTime.monday => 'دوشنبه',
+      DateTime.tuesday => 'سه‌شنبه',
+      DateTime.wednesday => 'چهارشنبه',
+      DateTime.thursday => 'پنجشنبه',
+      DateTime.friday => 'جمعه',
+      _ => '',
+    };
+
 Future<DateTimeRange?> pickPersianTimelineDateRange(
   BuildContext context,
   DateTimeRange? initialRange, {
@@ -30,6 +41,14 @@ Future<DateTime?> pickPersianTimelineDateTime(
   ValueChanged<DateTime>? onDateOnly,
   int? firstWeekday,
 }) async {
+  final now = DateTime.now();
+  final tomorrow = DateTime(now.year, now.month, now.day + 1);
+  final weekStart = firstWeekday ?? CalendarWeekStartScope.of(context);
+  final daysUntilStart =
+      (weekStart - now.weekday + DateTime.daysPerWeek) %
+          DateTime.daysPerWeek;
+  final daysToNextWeek = daysUntilStart == 0 ? 7 : daysUntilStart;
+  final nextWeek = DateTime(now.year, now.month, now.day + daysToNextWeek);
   final screen = MediaQuery.sizeOf(context);
   final shortcut = await showMenu<_TimelineDateTimeShortcut>(
     context: context,
@@ -39,7 +58,7 @@ Future<DateTime?> pickPersianTimelineDateTime(
       screen.width * 0.18,
       screen.height * 0.28,
     ),
-    items: const [
+    items: [
       PopupMenuItem(
         key: ValueKey('timeline-date-time-shortcut-today-later'),
         value: _TimelineDateTimeShortcut.todayLater,
@@ -55,7 +74,7 @@ Future<DateTime?> pickPersianTimelineDateTime(
         child: ListTile(
           dense: true,
           leading: Icon(Icons.access_time_rounded),
-          title: Text('فردا (۰۹:۰۰)'),
+          title: Text('فردا (${_persianWeekdayName(tomorrow.weekday)} ۰۹:۰۰)'),
         ),
       ),
       PopupMenuItem(
@@ -64,7 +83,7 @@ Future<DateTime?> pickPersianTimelineDateTime(
         child: ListTile(
           dense: true,
           leading: Icon(Icons.update_rounded),
-          title: Text('هفته آینده (۰۹:۰۰)'),
+          title: Text('هفته آینده (${_persianWeekdayName(nextWeek.weekday)} ۰۹:۰۰)'),
         ),
       ),
       PopupMenuItem(
@@ -80,21 +99,12 @@ Future<DateTime?> pickPersianTimelineDateTime(
   );
   if (shortcut == null || !context.mounted) return null;
 
-  final now = DateTime.now();
   switch (shortcut) {
     case _TimelineDateTimeShortcut.todayLater:
       return DateTime(now.year, now.month, now.day, 17);
     case _TimelineDateTimeShortcut.tomorrow:
-      final tomorrow = DateTime(now.year, now.month, now.day + 1);
       return DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 9);
     case _TimelineDateTimeShortcut.nextWeek:
-      final weekStart = firstWeekday ?? CalendarWeekStartScope.of(context);
-      final daysUntilStart =
-          (weekStart - now.weekday + DateTime.daysPerWeek) %
-              DateTime.daysPerWeek;
-      final daysToNextWeek =
-          daysUntilStart == 0 ? 7 : daysUntilStart;
-      final nextWeek = DateTime(now.year, now.month, now.day + daysToNextWeek);
       return DateTime(nextWeek.year, nextWeek.month, nextWeek.day, 9);
     case _TimelineDateTimeShortcut.custom:
       break;
