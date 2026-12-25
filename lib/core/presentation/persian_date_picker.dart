@@ -248,7 +248,11 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
       if (!mounted || !_draftMonthWheelController.hasClients) {
         return;
       }
-      _draftMonthWheelController.jumpToItem(_draftMonth - 1);
+      _draftMonthWheelController.animateToItem(
+        _draftMonth - 1,
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
+      );
     });
   }
 
