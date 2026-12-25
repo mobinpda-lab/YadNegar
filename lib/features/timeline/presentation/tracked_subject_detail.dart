@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:yadnegar/theme/app_theme.dart';
 import 'package:yadnegar/core/presentation/yadnegar_floating_item_card.dart';
+import 'package:yadnegar/core/presentation/yadnegar_floating_menu_button.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
@@ -1334,7 +1335,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       );
     }
 
-    return PopupMenuButton<int>(
+    return YadNegarFloatingMenuButton<int>(
       key: key,
       tooltip: 'انتخاب سریع تاریخ',
       onSelected: (value) {
@@ -1793,7 +1794,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             title: 'تکرار',
             value: Text(_recurrenceLabel(_subject.reminderRecurrence)),
             onTap: _editSubject,
-            trailing: PopupMenuButton<String>(
+            trailing: YadNegarFloatingMenuButton<String>(
               key: const Key('tracked-subject-reminder-recurrence-presets'),
               tooltip: 'انتخاب سریع تکرار',
               onSelected: (value) {
@@ -1990,7 +1991,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                           ],
                         ),
                       ),
-                      PopupMenuButton<String>(
+                      YadNegarFloatingMenuButton<String>(
                         key: const Key('tracked-subject-card-actions'),
                         tooltip: 'مدیریت موضوع',
                         onSelected: (action) {
@@ -2160,7 +2161,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             if (widget.recordMedicationConsumption == null)
               const Icon(Icons.edit_outlined)
             else
-              PopupMenuButton<String>(
+              YadNegarFloatingMenuButton<String>(
                 key: Key('medication-consumption-actions-${event.id}'),
                 tooltip: 'عملیات سابقه مصرف',
                 onSelected: (action) {
@@ -2322,7 +2323,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       ),
                     )
                   else
-                    PopupMenuButton<String>(
+                    YadNegarFloatingMenuButton<String>(
                       key: Key('follow-up-actions-${followUp.id}'),
                       tooltip: 'عملیات رکورد',
                       onSelected: (action) {
