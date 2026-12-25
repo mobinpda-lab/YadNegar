@@ -315,7 +315,7 @@ void main() {
         find.ancestor(of: find.byKey(key), matching: find.byType(Card)),
         findsOneWidget,
         reason:
-            'All subject metadata must stay inside the single Simple-style card.',
+            'All subject metadata rows must stay inside the shared floating settings card.',
       );
     }
     expect(find.text('برنامه سلامت'), findsOneWidget);
