@@ -797,10 +797,12 @@ void main() {
       const Key('tracked-subject-create-medication-schedule-mode'),
     );
     await tester.ensureVisible(scheduleMode);
-    await tester.tap(scheduleMode);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('فاصله ثابت از اولین مصرف واقعی').last);
-    await tester.pumpAndSettle();
+    expect(
+      find.text('فاصله ثابت از اولین مصرف واقعی'),
+      findsOneWidget,
+      reason: 'New medication subjects default to the first actual dose anchor.',
+    );
 
     final title = find.byKey(const Key('tracked-subject-input'));
     final name =
