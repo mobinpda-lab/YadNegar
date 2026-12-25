@@ -365,7 +365,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-
   testWidgets('medication next-dose relative label refreshes for future, now and overdue times', (
     tester,
   ) async {
@@ -1280,7 +1279,8 @@ void main() {
             ),
             editTimelineItem: EditTimelineItem(repository: repository),
             reminderScheduler: _FakeReminderScheduler(),
-            recordMedicationConsumption: RecordMedicationConsumption(repository),
+            recordMedicationConsumption:
+                RecordMedicationConsumption(repository),
             clock: () => now,
           ),
         ),
@@ -1465,7 +1465,8 @@ void main() {
         medicationAmount: 1,
         medicationUnit: 'قرص',
         medicationInterval: const Duration(hours: 8),
-        medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+        medicationScheduleMode:
+          MedicationScheduleMode.floatingFromLastConsumption,
         scheduledAt: nextDue,
         actualTakenAt: now,
       );
@@ -1774,7 +1775,6 @@ void main() {
     expect(find.text('ثبت اولین مصرف دارو انجام نشد. اطلاعات قبلی حفظ شد.'), findsNothing);
     expect(tester.takeException(), isNull);
   });
-
 
   testWidgets(
     'detail timeline does not classify the first real dose against its setup plan',
