@@ -53,7 +53,11 @@ void main() {
     await tester.tap(createdTitle);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('tracked-subject-edit')));
+    await tester.tap(
+      find.byKey(const Key('tracked-subject-card-actions')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش موضوع').last);
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const Key('tracked-subject-edit-description')),
