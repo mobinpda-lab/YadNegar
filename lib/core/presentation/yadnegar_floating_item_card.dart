@@ -33,7 +33,9 @@ class YadNegarFloatingItemCard extends StatelessWidget {
       color: backgroundColor ?? colors.surfaceContainerLow,
       surfaceTintColor: Colors.transparent,
       shadowColor: colors.shadow.withValues(
-        alpha: isLight ? YadNegarShadowOpacity.cardLight : YadNegarShadowOpacity.cardDark,
+        alpha: isLight
+            ? YadNegarShadowOpacity.cardLight
+            : YadNegarShadowOpacity.cardDark,
       ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
@@ -43,3 +45,4 @@ class YadNegarFloatingItemCard extends StatelessWidget {
     );
   }
 }
+Formatted 1 file (1 changed) in 0.13 seconds.
