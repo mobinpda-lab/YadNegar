@@ -351,6 +351,18 @@ DateTime? firstMedicationConsumptionAt(Iterable<TimelineItem> events) {
   return first;
 }
 
+/// Identifies the first real dose event so Home and the detail timeline never
+/// compare its setup-time plan against the actual first consumption.
+bool isFirstMedicationConsumptionEvent(
+  TimelineItem event,
+  Iterable<TimelineItem> events,
+) {
+  if (!event.isMedicationConsumptionEvent) return false;
+  final firstAt = firstMedicationConsumptionAt(events);
+  final actualAt = event.actualTakenAt ?? event.occurredAt;
+  return firstAt != null && actualAt == firstAt;
+}
+
 /// True when a child Timeline item represents a recorded activity rather
 /// than a medication setup reminder or a standalone reminder.
 bool isTrackedSubjectHomeActivity(TimelineItem event) =>

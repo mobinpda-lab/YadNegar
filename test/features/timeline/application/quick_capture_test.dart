@@ -98,10 +98,15 @@ void main() {
     expect(item.medicationAmount, 1);
     expect(item.medicationUnit, 'قرص');
     expect(item.medicationInterval, const Duration(hours: 8));
+    expect(
+      item.medicationScheduleMode,
+      MedicationScheduleMode.fixedFromFirstConsumption,
+    );
     expect(item.scheduledAt, DateTime.utc(2026, 8, 26, 18));
   });
 
-  test('does not use notification time as a planned medication dose time', () async {
+  test('does not use notification time as a planned medication dose time',
+      () async {
     final notificationAt = DateTime.utc(2026, 8, 26, 17);
     final item = await quickCapture.capture(
       text: 'داروی روزانه',
@@ -130,7 +135,8 @@ void main() {
     expect(repository.upsertedItems, isEmpty);
   });
 
-  test('creates a daily-time medication subject without requiring an interval', () async {
+  test('creates a daily-time medication subject without requiring an interval',
+      () async {
     final item = await quickCapture.capture(
       text: 'داروی روزانه',
       type: TimelineItemType.activity,
@@ -164,6 +170,4 @@ class _RecordingTimelineRepository implements TimelineRepository {
 
   @override
   Future<List<TimelineItem>> listNewestFirst() async => <TimelineItem>[];
-
-
 }

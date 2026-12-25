@@ -20,7 +20,8 @@ class _MemoryTimelineRepository implements TimelineRepository {
 }
 
 void main() {
-  test('creates a medication follow-up on the existing Timeline aggregate', () async {
+  test('creates a medication follow-up on the existing Timeline aggregate',
+      () async {
     final repository = _MemoryTimelineRepository();
     final scheduled = DateTime(2026, 9, 25, 8);
     final subject = TimelineItem(
@@ -57,7 +58,9 @@ void main() {
     expect(repository.items, contains('med-1'));
   });
 
-  test('inherits medication setup from its root and uses the approved blank fallback', () async {
+  test(
+      'inherits medication setup from its root and uses the approved blank fallback',
+      () async {
     final repository = _MemoryTimelineRepository();
     final now = DateTime(2026, 12, 11, 9);
     final subject = TimelineItem(
@@ -94,7 +97,42 @@ void main() {
     expect(created.actualTakenAt, isNull);
   });
 
-  test('allows first medication consumption without a configured schedule', () async {
+  test(
+    'defaults new interval medication follow-ups to first-consumption anchoring',
+    () async {
+      final repository = _MemoryTimelineRepository();
+      final now = DateTime(2026, 12, 12, 9);
+      final subject = TimelineItem(
+        id: 'subject-medication-default-anchor',
+        type: TimelineItemType.activity,
+        text: 'داروی با فاصله ثابت',
+        createdAt: now,
+        subjectType: TrackedSubjectType.medicationReminder,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'نمونه',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        medicationInterval: const Duration(hours: 8),
+      );
+
+      final created = await AddTimelineFollowUp(
+        repository: repository,
+        clock: () => now,
+        idGenerator: () => 'default-first-anchor',
+      ).add(
+        subject: subject,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+      );
+
+      expect(
+        created.medicationScheduleMode,
+        MedicationScheduleMode.fixedFromFirstConsumption,
+      );
+    },
+  );
+
+  test('allows first medication consumption without a configured schedule',
+      () async {
     final repository = _MemoryTimelineRepository();
     final now = DateTime(2026, 12, 13, 9);
     final subject = TimelineItem(
@@ -186,7 +224,8 @@ void main() {
     expect(repository.items['entry-without-time']?.occurredAt, isNull);
   });
 
-  test('persists the selected child activity type and its default title', () async {
+  test('persists the selected child activity type and its default title',
+      () async {
     final repository = _MemoryTimelineRepository();
     final now = DateTime(2026, 12, 8, 20);
     final subject = TimelineItem(
@@ -210,7 +249,9 @@ void main() {
     expect(created.text, 'یادداشت');
     expect(repository.items['note-entry-1']?.type, TimelineItemType.note);
   });
-  test('creates a standalone general reminder using the canonical Timeline item', () async {
+  test(
+      'creates a standalone general reminder using the canonical Timeline item',
+      () async {
     final repository = _MemoryTimelineRepository();
     final now = DateTime(2026, 12, 8, 20, 30);
     final subject = TimelineItem(
@@ -242,7 +283,8 @@ void main() {
         TimelineReminderKind.general);
   });
 
-  test('allows a medication reminder without a scheduled notification time', () async {
+  test('allows a medication reminder without a scheduled notification time',
+      () async {
     final repository = _MemoryTimelineRepository();
     final now = DateTime(2026, 12, 8, 21);
     final subject = TimelineItem(
@@ -271,8 +313,8 @@ void main() {
     expect(created.medicationInterval, const Duration(hours: 8));
   });
 
-
-  test('creates a follow-up with a calendar date and no selected clock time', () async {
+  test('creates a follow-up with a calendar date and no selected clock time',
+      () async {
     final repository = _MemoryTimelineRepository();
     final now = DateTime(2026, 12, 20, 10);
     final dateOnly = DateTime(2026, 12, 21);
