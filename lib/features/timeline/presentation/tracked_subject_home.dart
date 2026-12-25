@@ -1254,6 +1254,28 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         : isMedicationSubject
             ? latest.actualTakenAt ?? latest.occurredAt!
             : latest.timelineAt;
+    TimelineItem? activeMedicationReminder;
+    if (isMedicationSubject) {
+      for (final entry in followUps) {
+        if (entry.isMedicationConsumptionReminder &&
+            entry.parentId == subject.id) {
+          activeMedicationReminder = entry;
+          break;
+        }
+      }
+    }
+    // Older builds may have persisted the setup reminder's planned time on
+    // the first dose event. The active schedule's frozen anchor identifies
+    // that event as the baseline, so Home must not call it early/late.
+    final isFirstDoseBaseline = latest != null &&
+        activeMedicationReminder
+                ?.effectiveMedicationScheduleMode ==
+            MedicationScheduleMode.fixedFromFirstConsumption &&
+        activeMedicationReminder?.medicationScheduleAnchorAt != null &&
+        latest.actualTakenAt ==
+            activeMedicationReminder?.medicationScheduleAnchorAt;
+    final latestScheduledAt =
+        isFirstDoseBaseline ? null : latest?.scheduledAt;
 
     return InkWell(
       key: Key('tracked-subject-${subject.id}'),
@@ -1330,9 +1352,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     const SizedBox(height: 4),
                     if (isMedicationSubject)
                       Text(
-                        latest.scheduledAt == null
+                        latestScheduledAt == null
                             ? 'زمان برنامه‌ریزی‌شده: ثبت نشده'
-                            : 'زمان برنامه‌ریزی‌شده: ${widget.dateTimeFormatter.formatFullDateTime(latest.scheduledAt!)}',
+                            : 'زمان برنامه‌ریزی‌شده: ${widget.dateTimeFormatter.formatFullDateTime(latestScheduledAt)}',
                         key: Key('tracked-subject-medication-planned-${subject.id}'),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
@@ -1349,7 +1371,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     if (isMedicationSubject)
                       MedicationConsumptionTimingBadge(
                         recordId: 'home-${subject.id}',
-                        scheduledAt: latest.scheduledAt,
+                        scheduledAt: latestScheduledAt,
                         actualTakenAt: latest.actualTakenAt ?? latest.occurredAt!,
                         durationFormatter: widget.durationFormatter,
                       ),
