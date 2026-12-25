@@ -29,6 +29,24 @@ abstract final class YadNegarSurfaceColors {
   static const darkDisabled = Color(0xFF34414D);
 }
 
+abstract final class YadNegarElevation {
+  static const double card = 1.5;
+  static const double darkCard = 1;
+  static const double bottomSheet = 4;
+  static const double modalBottomSheet = 6;
+  static const double dialog = 6;
+  static const double popupMenu = 3;
+}
+
+abstract final class YadNegarShadowOpacity {
+  static const double cardLight = 0.12;
+  static const double cardDark = 0.20;
+  static const double modalLight = 0.16;
+  static const double modalDark = 0.24;
+  static const double floatingActionLight = 0.16;
+  static const double floatingActionDark = 0.22;
+}
+
 /// The shared semantic design system for every YadNegar screen.
 /// Feature screens should use Theme.of(context), not local page palettes.
 @immutable
@@ -159,9 +177,11 @@ class YadNegarSemanticColors extends ThemeExtension<YadNegarSemanticColors> {
       warningBackground:
           Color.lerp(warningBackground, other.warningBackground, t)!,
       warningBorder: Color.lerp(warningBorder, other.warningBorder, t)!,
-      dangerForeground: Color.lerp(dangerForeground, other.dangerForeground, t)!,
+      dangerForeground:
+          Color.lerp(dangerForeground, other.dangerForeground, t)!,
       dangerIcon: Color.lerp(dangerIcon, other.dangerIcon, t)!,
-      dangerBackground: Color.lerp(dangerBackground, other.dangerBackground, t)!,
+      dangerBackground:
+          Color.lerp(dangerBackground, other.dangerBackground, t)!,
       dangerBorder: Color.lerp(dangerBorder, other.dangerBorder, t)!,
       successForeground:
           Color.lerp(successForeground, other.successForeground, t)!,
@@ -169,9 +189,11 @@ class YadNegarSemanticColors extends ThemeExtension<YadNegarSemanticColors> {
       successBackground:
           Color.lerp(successBackground, other.successBackground, t)!,
       successBorder: Color.lerp(successBorder, other.successBorder, t)!,
-      earlyDoseForeground: Color.lerp(earlyDoseForeground, other.earlyDoseForeground, t)!,
+      earlyDoseForeground:
+          Color.lerp(earlyDoseForeground, other.earlyDoseForeground, t)!,
       earlyDoseIcon: Color.lerp(earlyDoseIcon, other.earlyDoseIcon, t)!,
-      earlyDoseBackground: Color.lerp(earlyDoseBackground, other.earlyDoseBackground, t)!,
+      earlyDoseBackground:
+          Color.lerp(earlyDoseBackground, other.earlyDoseBackground, t)!,
       earlyDoseBorder: Color.lerp(earlyDoseBorder, other.earlyDoseBorder, t)!,
     );
   }
@@ -193,19 +215,45 @@ abstract final class YadNegarTheme {
     );
     const white = YadNegarSurfaceColors.lightSurface;
     final scheme = generatedScheme.copyWith(
-      primary: isLight ? YadNegarBrandColors.primary : YadNegarSurfaceColors.darkPrimary,
-      secondary: isLight ? YadNegarBrandColors.secondary : YadNegarSurfaceColors.darkSecondary,
-      tertiary: isLight ? YadNegarBrandColors.accent : YadNegarSurfaceColors.darkAccent,
-      surface: isLight ? YadNegarSurfaceColors.lightBackground : YadNegarSurfaceColors.darkBackground,
-      onSurface: isLight ? YadNegarSurfaceColors.lightTextPrimary : YadNegarSurfaceColors.darkTextPrimary,
-      onSurfaceVariant: isLight ? YadNegarSurfaceColors.lightTextSecondary : YadNegarSurfaceColors.darkTextSecondary,
-      outline: isLight ? YadNegarSurfaceColors.lightOutline : YadNegarSurfaceColors.darkOutline,
-      outlineVariant: isLight ? YadNegarSurfaceColors.lightOutline : YadNegarSurfaceColors.darkOutline,
-      surfaceContainerLowest: isLight ? YadNegarSurfaceColors.lightSurface : YadNegarSurfaceColors.darkSurface,
-      surfaceContainerLow: isLight ? YadNegarSurfaceColors.lightSurface : YadNegarSurfaceColors.darkSurface,
-      surfaceContainer: isLight ? YadNegarSurfaceColors.lightSurfaceVariant : YadNegarSurfaceColors.darkSurfaceVariant,
-      surfaceContainerHigh: isLight ? YadNegarSurfaceColors.lightDisabled : YadNegarSurfaceColors.darkSurfaceVariant,
-      surfaceContainerHighest: isLight ? YadNegarSurfaceColors.lightSurfaceVariant : YadNegarSurfaceColors.darkSurfaceVariant,
+      primary: isLight
+          ? YadNegarBrandColors.primary
+          : YadNegarSurfaceColors.darkPrimary,
+      secondary: isLight
+          ? YadNegarBrandColors.secondary
+          : YadNegarSurfaceColors.darkSecondary,
+      tertiary: isLight
+          ? YadNegarBrandColors.accent
+          : YadNegarSurfaceColors.darkAccent,
+      surface: isLight
+          ? YadNegarSurfaceColors.lightBackground
+          : YadNegarSurfaceColors.darkBackground,
+      onSurface: isLight
+          ? YadNegarSurfaceColors.lightTextPrimary
+          : YadNegarSurfaceColors.darkTextPrimary,
+      onSurfaceVariant: isLight
+          ? YadNegarSurfaceColors.lightTextSecondary
+          : YadNegarSurfaceColors.darkTextSecondary,
+      outline: isLight
+          ? YadNegarSurfaceColors.lightOutline
+          : YadNegarSurfaceColors.darkOutline,
+      outlineVariant: isLight
+          ? YadNegarSurfaceColors.lightOutline
+          : YadNegarSurfaceColors.darkOutline,
+      surfaceContainerLowest: isLight
+          ? YadNegarSurfaceColors.lightSurface
+          : YadNegarSurfaceColors.darkSurface,
+      surfaceContainerLow: isLight
+          ? YadNegarSurfaceColors.lightSurface
+          : YadNegarSurfaceColors.darkSurface,
+      surfaceContainer: isLight
+          ? YadNegarSurfaceColors.lightSurfaceVariant
+          : YadNegarSurfaceColors.darkSurfaceVariant,
+      surfaceContainerHigh: isLight
+          ? YadNegarSurfaceColors.lightDisabled
+          : YadNegarSurfaceColors.darkSurfaceVariant,
+      surfaceContainerHighest: isLight
+          ? YadNegarSurfaceColors.lightSurfaceVariant
+          : YadNegarSurfaceColors.darkSurfaceVariant,
     );
     final outline = scheme.outlineVariant;
 
@@ -224,10 +272,10 @@ abstract final class YadNegarTheme {
       dividerColor: outline,
       visualDensity: VisualDensity.standard,
       textTheme: Typography.material2021().black.apply(
-        fontFamily: AppFonts.vazirmatnFamily,
-        bodyColor: scheme.onSurface,
-        displayColor: scheme.onSurface,
-      ),
+            fontFamily: AppFonts.vazirmatnFamily,
+            bodyColor: scheme.onSurface,
+            displayColor: scheme.onSurface,
+          ),
       appBarTheme: AppBarTheme(
         backgroundColor: isLight ? _seed : scheme.surface,
         foregroundColor: isLight ? white : scheme.onSurface,
@@ -244,12 +292,18 @@ abstract final class YadNegarTheme {
       cardTheme: CardThemeData(
         color: isLight ? white : scheme.surfaceContainerLow,
         surfaceTintColor: Colors.transparent,
-        elevation: 0,
+        elevation:
+            isLight ? YadNegarElevation.card : YadNegarElevation.darkCard,
+        shadowColor: scheme.shadow.withValues(
+          alpha: isLight
+              ? YadNegarShadowOpacity.cardLight
+              : YadNegarShadowOpacity.cardDark,
+        ),
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(
-            color: outline.withValues(alpha: isLight ? 0.7 : 0.45),
+            color: outline.withValues(alpha: isLight ? 0.55 : 0.35),
             width: 1,
           ),
         ),
@@ -262,8 +316,10 @@ abstract final class YadNegarTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: scheme.surfaceContainerHighest.withValues(alpha: isLight ? 0.48 : 0.65),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        fillColor: scheme.surfaceContainerHighest
+            .withValues(alpha: isLight ? 0.48 : 0.65),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(color: outline),
@@ -280,21 +336,26 @@ abstract final class YadNegarTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(48, 48),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          textStyle: TextStyle(fontFamily: AppFonts.vazirmatnFamily, fontWeight: FontWeight.w600),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          textStyle: TextStyle(
+              fontFamily: AppFonts.vazirmatnFamily,
+              fontWeight: FontWeight.w600),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(48, 48),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           side: BorderSide(color: outline),
-          textStyle: TextStyle(fontFamily: AppFonts.vazirmatnFamily, fontWeight: FontWeight.w600),
+          textStyle: TextStyle(
+              fontFamily: AppFonts.vazirmatnFamily,
+              fontWeight: FontWeight.w600),
         ),
       ),
-      // Keep primary floating actions visually quiet and consistent across screens.
-      // Explicit elevations avoid the heavy Material 3 default shadow in dense RTL layouts.
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      // Floating actions retain a soft, predictable shadow in both themes.
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
         elevation: 2,
         focusElevation: 4,
         hoverElevation: 4,
@@ -303,7 +364,9 @@ abstract final class YadNegarTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           minimumSize: const Size(48, 48),
-          textStyle: TextStyle(fontFamily: AppFonts.vazirmatnFamily, fontWeight: FontWeight.w600),
+          textStyle: TextStyle(
+              fontFamily: AppFonts.vazirmatnFamily,
+              fontWeight: FontWeight.w600),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
@@ -311,32 +374,56 @@ abstract final class YadNegarTheme {
         indicatorColor: scheme.secondaryContainer,
         elevation: 0,
         labelTextStyle: WidgetStatePropertyAll(
-          TextStyle(fontFamily: AppFonts.vazirmatnFamily, color: scheme.onSurfaceVariant, fontSize: 12),
+          TextStyle(
+              fontFamily: AppFonts.vazirmatnFamily,
+              color: scheme.onSurfaceVariant,
+              fontSize: 12),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: scheme.surface,
+        backgroundColor: scheme.surfaceContainerLow,
         surfaceTintColor: Colors.transparent,
+        elevation: YadNegarElevation.bottomSheet,
+        modalElevation: YadNegarElevation.modalBottomSheet,
+        shadowColor: scheme.shadow.withValues(
+          alpha: isLight
+              ? YadNegarShadowOpacity.modalLight
+              : YadNegarShadowOpacity.modalDark,
+        ),
         showDragHandle: true,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: scheme.surface,
+        backgroundColor: scheme.surfaceContainerLow,
         surfaceTintColor: Colors.transparent,
+        elevation: YadNegarElevation.dialog,
+        shadowColor: scheme.shadow.withValues(
+          alpha: isLight
+              ? YadNegarShadowOpacity.modalLight
+              : YadNegarShadowOpacity.modalDark,
+        ),
         insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: scheme.inverseSurface,
-        contentTextStyle: TextStyle(fontFamily: AppFonts.vazirmatnFamily, color: scheme.onInverseSurface),
+        contentTextStyle: TextStyle(
+            fontFamily: AppFonts.vazirmatnFamily,
+            color: scheme.onInverseSurface),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       dividerTheme: DividerThemeData(color: outline, thickness: 1, space: 1),
       popupMenuTheme: PopupMenuThemeData(
-        color: scheme.surfaceContainer,
+        color: scheme.surfaceContainerLow,
+        elevation: YadNegarElevation.popupMenu,
+        shadowColor: scheme.shadow.withValues(
+          alpha: isLight
+              ? YadNegarShadowOpacity.modalLight
+              : YadNegarShadowOpacity.modalDark,
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     );

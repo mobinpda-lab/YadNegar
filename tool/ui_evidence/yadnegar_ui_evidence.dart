@@ -374,7 +374,7 @@ void main() {
     expect(
       Theme.of(tester.element(find.byKey(const Key('tracked-subject-add'))))
           .shadowColor,
-      Colors.transparent,
+      isNot(Colors.transparent),
     );
     expect(find.text('بسم الله الرحمن الرحیم'), findsOneWidget);
     expect(find.text('یادنگار'), findsNothing);
@@ -457,7 +457,25 @@ void main() {
       Theme.of(
         tester.element(find.byKey(const Key('tracked-subject-add-follow-up'))),
       ).shadowColor,
-      Colors.transparent,
+      isNot(Colors.transparent),
+    );
+    final detailBodyRect = tester.getRect(
+      find.byKey(const Key('tracked-subject-detail-scroll')),
+    );
+    final detailActionRect = tester.getRect(
+      find.byKey(const Key('tracked-subject-add-follow-up')),
+    );
+    expect(detailBodyRect.bottom, lessThanOrEqualTo(detailActionRect.top));
+    expect(find.byKey(const Key('tracked-subject-start-date')), findsOneWidget);
+    expect(
+        find.byKey(const Key('tracked-subject-description')), findsOneWidget);
+    expect(
+        find.byKey(const Key('tracked-subject-next-action')), findsOneWidget);
+    expect(
+        find.byKey(const Key('tracked-subject-reminder-row')), findsOneWidget);
+    expect(
+      find.byKey(const Key('tracked-subject-reminder-recurrence-presets')),
+      findsOneWidget,
     );
     expect(
         find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
@@ -570,6 +588,17 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
+    final medicationDetailBodyRect = tester.getRect(
+      find.byKey(const Key('tracked-subject-detail-scroll')),
+    );
+    final medicationDetailActionRect = tester.getRect(
+      find.byKey(const Key('tracked-subject-add-follow-up')),
+    );
+    expect(
+      medicationDetailBodyRect.bottom,
+      lessThanOrEqualTo(medicationDetailActionRect.top),
+    );
+
     expect(find.byKey(const Key('tracked-subject-medication-last-taken')),
         findsNothing);
     expect(find.byKey(const Key('tracked-subject-medication-next-due')),
@@ -681,7 +710,7 @@ void main() {
     expect(
       Theme.of(tester.element(find.byKey(const Key('quick-capture-action'))))
           .shadowColor,
-      Colors.transparent,
+      isNot(Colors.transparent),
     );
     expect(find.text('بسم الله الرحمن الرحیم'), findsOneWidget);
     expect(find.text('یادنگار'), findsNothing);
@@ -889,7 +918,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.byType(Dialog), findsNothing);
-    expect(find.text('ثبت پیگیری'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('tracked-subject-add-follow-up')),
+        matching: find.text('ثبت پیگیری'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('ثبت پیگیری'),
+      ),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('follow-up-editor-subject')), findsOneWidget);
     expect(find.byKey(const Key('add-entry-choice-followUp')), findsNothing);
     expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);

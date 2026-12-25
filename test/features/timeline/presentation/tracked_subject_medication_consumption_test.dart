@@ -563,8 +563,12 @@ void main() {
 
     expect(find.text('اقدام بعدی'), findsOneWidget);
     expect(find.text('تا اقدام بعدی: ۲ ساعت مانده'), findsOneWidget);
-    expect(find.text('یادآور'), findsNothing);
-    expect(find.text('یادآوری تعیین نشده است'), findsNothing);
+    expect(find.text('یادآور'), findsOneWidget);
+    expect(find.text('تنظیم نشده'), findsOneWidget);
+    expect(
+      find.byKey(const Key('tracked-subject-reminder-presets')),
+      findsOneWidget,
+    );
 
     now = dueAt;
     await tester.pump(const Duration(minutes: 1));
@@ -1012,10 +1016,16 @@ void main() {
     final detailScaffold = tester.widget<Scaffold>(
       find.ancestor(of: action, matching: find.byType(Scaffold)).first,
     );
+    expect(detailScaffold.floatingActionButton, isNull);
+    expect(detailScaffold.bottomNavigationBar, isNotNull);
+    final detailBodyRect = tester.getRect(
+      find.byKey(const Key('tracked-subject-detail-scroll')),
+    );
+    final detailActionRect = tester.getRect(action);
     expect(
-      detailScaffold.floatingActionButtonLocation,
-      FloatingActionButtonLocation.startFloat,
-      reason: 'In RTL this places the medication action on the physical right.',
+      detailBodyRect.bottom,
+      lessThanOrEqualTo(detailActionRect.top),
+      reason: 'The docked medication action must not cover timeline content.',
     );
 
     recorder.pendingResult = Completer<TimelineItem>();
@@ -1032,7 +1042,7 @@ void main() {
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
     await tester.pump();
     expect(find.text('در حال ثبت...'), findsOneWidget);
-    expect(tester.widget<FloatingActionButton>(action).onPressed, isNull);
+    expect(tester.widget<OutlinedButton>(action).onPressed, isNull);
     // D-038 changed the follow-up row from ListTile to a Card/InkWell layout.
     // Keep verifying that an in-flight medication record cannot be edited.
     final medicationCard = find.byKey(const Key('follow-up-med-1'));
@@ -1089,8 +1099,10 @@ void main() {
     final medicationAction =
         find.byKey(const Key('tracked-subject-add-follow-up'));
     expect(medicationAction, findsOneWidget);
-    expect(tester.widget<FloatingActionButton>(medicationAction).onPressed,
-        isNotNull);
+    expect(
+      tester.widget<OutlinedButton>(medicationAction).onPressed,
+      isNotNull,
+    );
     final eventId =
         'medication-dose-${subject.id}-dose-${takenAt.toUtc().microsecondsSinceEpoch}';
     final historyEntry =
@@ -1806,7 +1818,11 @@ void main() {
     );
     expect(followUpElapsed.style?.color, Colors.green.shade700);
 
-    await tester.tap(find.byKey(const Key('tracked-subject-edit')));
+    await tester.tap(
+      find.byKey(const Key('tracked-subject-card-actions')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش موضوع').last);
     await tester.pumpAndSettle();
 
     final reminderPick = find.byKey(

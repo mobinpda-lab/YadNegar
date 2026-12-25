@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
-import 'package:yadnegar/core/presentation/yadnegar_outlined_item_card.dart';
+import 'package:yadnegar/theme/app_theme.dart';
+import 'package:yadnegar/core/presentation/yadnegar_floating_item_card.dart';
+import 'package:yadnegar/core/presentation/yadnegar_floating_menu_button.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
@@ -75,7 +77,10 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   late TimelineItem _subject;
   List<TimelineItem> _followUps = const <TimelineItem>[];
   YadNegarCategory? _category;
+  List<YadNegarCategory> _availableCategories = const <YadNegarCategory>[];
   List<YadNegarTag> _tags = const <YadNegarTag>[];
+  bool _categoryLoading = false;
+  bool _categoryLoadFailed = false;
   YadNegarProject? _project;
   bool _projectLoadStarted = false;
   bool _isLoading = true;
@@ -187,10 +192,19 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       if (mounted) {
         setState(() {
           _category = null;
+          _availableCategories = const <YadNegarCategory>[];
           _tags = const <YadNegarTag>[];
+          _categoryLoading = false;
+          _categoryLoadFailed = false;
         });
       }
       return;
+    }
+    if (mounted) {
+      setState(() {
+        _categoryLoading = true;
+        _categoryLoadFailed = false;
+      });
     }
     try {
       final categories = await taxonomy.listCategories();
@@ -208,10 +222,17 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           .toList(growable: false);
       setState(() {
         _category = match;
+        _availableCategories = categories;
         _tags = selectedTags;
+        _categoryLoading = false;
+        _categoryLoadFailed = false;
       });
     } catch (_) {
-      // Taxonomy metadata must never block the subject timeline.
+      if (!mounted) return;
+      setState(() {
+        _categoryLoading = false;
+        _categoryLoadFailed = true;
+      });
     }
   }
 
@@ -479,6 +500,23 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       }
     }
 
+    await _syncReminder(saved);
+    await _reload();
+  }
+
+  Future<void> _addOrdinaryFollowUp() async {
+    final saved = await showFollowUpEditorSheet(
+      context,
+      subject: _subject,
+      addFollowUp: widget.addFollowUp,
+      editTimelineItem: widget.editTimelineItem,
+      initialType: TimelineItemType.activity,
+      initialReminderKind: TimelineReminderKind.standard,
+      clock: widget.clock,
+      dateTimeFormatter: widget.dateTimeFormatter,
+    );
+
+    if (saved == null || !mounted) return;
     await _syncReminder(saved);
     await _reload();
   }
@@ -1283,6 +1321,210 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         TimelineReminderRecurrence.weekly => 'هر هفته',
       };
 
+  DateTime _datePresetValue({
+    required DateTime? current,
+    required int daysFromToday,
+    required bool hasTime,
+  }) {
+    final now = widget.clock();
+    final source = current ?? now;
+    return DateTime(
+      now.year,
+      now.month,
+      now.day + daysFromToday,
+      hasTime ? source.hour : 0,
+      hasTime ? source.minute : 0,
+      hasTime ? source.second : 0,
+      hasTime ? source.millisecond : 0,
+      hasTime ? source.microsecond : 0,
+    );
+  }
+
+  bool _isDatePresetSelected(DateTime? current, int daysFromToday) {
+    if (current == null) return false;
+    final expected = _datePresetValue(
+      current: null,
+      daysFromToday: daysFromToday,
+      hasTime: false,
+    );
+    return current.year == expected.year &&
+        current.month == expected.month &&
+        current.day == expected.day;
+  }
+
+  Widget _buildDatePresetMenu({
+    required Key key,
+    required DateTime? current,
+    required ValueChanged<int> onPreset,
+    Widget? child,
+  }) {
+    PopupMenuItem<int> item(String label, int value) {
+      final selected = _isDatePresetSelected(current, value);
+      return PopupMenuItem<int>(
+        value: value,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(label),
+            if (selected) const Icon(Icons.check_rounded, size: 18),
+          ],
+        ),
+      );
+    }
+
+    return YadNegarFloatingMenuButton<int>(
+      key: key,
+      tooltip: 'انتخاب سریع تاریخ',
+      onSelected: (value) {
+        if (value < 0) {
+          _editSubject();
+        } else {
+          onPreset(value);
+        }
+      },
+      itemBuilder: (context) => [
+        item('امروز', 0),
+        item('فردا', 1),
+        item('هفته بعد', 7),
+        const PopupMenuDivider(),
+        const PopupMenuItem<int>(
+          value: -1,
+          child: Text('انتخاب سفارشی'),
+        ),
+      ],
+      padding: child == null ? const EdgeInsets.all(8) : EdgeInsets.zero,
+      child: child,
+    );
+  }
+
+  Future<void> _setNextActionDatePreset(int daysFromToday) async {
+    try {
+      final hasTime =
+          _subject.nextActionAt != null && _subject.nextActionAtHasTime;
+      final updated = await widget.editTimelineItem.update(
+        id: _subject.id,
+        text: _subject.text,
+        replaceNextActionAt: true,
+        nextActionAt: _datePresetValue(
+          current: _subject.nextActionAt,
+          daysFromToday: daysFromToday,
+          hasTime: hasTime,
+        ),
+        nextActionAtHasTime: hasTime,
+      );
+      if (!mounted) return;
+      setState(() => _subject = updated);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تغییر تاریخ اقدام بعدی انجام نشد.')),
+      );
+    }
+  }
+
+  Future<void> _setCategoryPreset(String categoryId) async {
+    try {
+      final updated = await widget.editTimelineItem.update(
+        id: _subject.id,
+        text: _subject.text,
+        replaceCategoryId: true,
+        categoryId: categoryId,
+      );
+      if (!mounted) return;
+      setState(() => _subject = updated);
+      await _reloadCategory();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تغییر دسته‌بندی انجام نشد.')),
+      );
+    }
+  }
+
+  Future<void> _setReminderDatePreset(int daysFromToday) async {
+    try {
+      final hasTime = _subject.reminderAt != null && _subject.reminderAtHasTime;
+      final updated = await widget.editTimelineItem.update(
+        id: _subject.id,
+        text: _subject.text,
+        replaceReminderAt: true,
+        reminderAt: _datePresetValue(
+          current: _subject.reminderAt,
+          daysFromToday: daysFromToday,
+          hasTime: hasTime,
+        ),
+        reminderAtHasTime: hasTime,
+      );
+      if (!mounted) return;
+      setState(() => _subject = updated);
+      await _syncReminder(updated);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تغییر تاریخ یادآور انجام نشد.')),
+      );
+    }
+  }
+
+  Future<void> _setReminderRecurrence(
+    TimelineReminderRecurrence recurrence,
+  ) async {
+    try {
+      final updated = await widget.editTimelineItem.update(
+        id: _subject.id,
+        text: _subject.text,
+        replaceReminderRecurrence: true,
+        reminderRecurrence: recurrence,
+      );
+      if (!mounted) return;
+      setState(() => _subject = updated);
+      await _syncReminder(updated);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تغییر تکرار یادآور انجام نشد.')),
+      );
+    }
+  }
+
+  Widget _buildActionRow({
+    Key? key,
+    required IconData icon,
+    required String title,
+    required Widget value,
+    VoidCallback? onTap,
+    Widget? trailing,
+    Color? iconColor,
+  }) {
+    final theme = Theme.of(context);
+    return ListTile(
+      key: key,
+      contentPadding: const EdgeInsetsDirectional.fromSTEB(12, 4, 12, 4),
+      minLeadingWidth: 24,
+      minVerticalPadding: 8,
+      leading: Icon(
+        icon,
+        size: 20,
+        color: iconColor ?? theme.colorScheme.onSurfaceVariant,
+      ),
+      title: Text(
+        title,
+        style: theme.textTheme.labelLarge?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      subtitle: value,
+      trailing: trailing ??
+          (onTap == null
+              ? null
+              : Icon(
+                  Icons.chevron_left_rounded,
+                  color: theme.colorScheme.onSurfaceVariant,
+                )),
+      onTap: onTap,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final hasPdfActions = TrackedSubjectPdfScope.maybeOf(context) != null;
@@ -1313,21 +1555,440 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                 ? null
                 : activeMedicationReminder?.reminderAt
         : _subject.reminderAt;
+    final reminderAtHasTime = rootType == TrackedSubjectType.medicationReminder
+        ? activeMedicationReminder?.reminderAtHasTime ??
+            _subject.reminderAtHasTime
+        : _subject.reminderAtHasTime;
     final nextMedicationDueAt = latestMedication?.medicationNextDueAt ??
         activeMedicationReminder?.scheduledAt ??
         _subject.medicationNextDueAt;
+    DateTime? latestActivityAt;
+    var latestActivityHasTime = true;
+    for (final item in _followUps) {
+      final occurredAt = item.isMedicationConsumptionEvent
+          ? item.actualTakenAt
+          : item.isFollowUp
+              ? item.timelineAt
+              : null;
+      if (occurredAt != null &&
+          (latestActivityAt == null || occurredAt.isAfter(latestActivityAt))) {
+        latestActivityAt = occurredAt;
+        latestActivityHasTime =
+            item.isMedicationConsumptionEvent || item.timelineAtHasTime;
+      }
+    }
+
+    final actionRows = <Widget>[];
+    void addActionRow(Widget row) {
+      if (actionRows.isNotEmpty) {
+        actionRows.add(
+          const Divider(height: 1, indent: 52, endIndent: 12),
+        );
+      }
+      actionRows.add(row);
+    }
+
+    addActionRow(
+      _buildActionRow(
+        key: const Key('tracked-subject-start-date'),
+        icon: Icons.calendar_today_outlined,
+        title: 'تاریخ شروع',
+        value: Text(
+            widget.dateTimeFormatter.formatFullDateTime(_subject.createdAt)),
+      ),
+    );
+    if (description != null && description.trim().isNotEmpty) {
+      addActionRow(
+        _buildActionRow(
+          icon: Icons.notes_outlined,
+          title: 'یادداشت',
+          value: Text(
+            description,
+            key: const Key('tracked-subject-description'),
+            softWrap: true,
+          ),
+          onTap: _editSubject,
+        ),
+      );
+    }
+    if ((rootType == TrackedSubjectType.contact ||
+            rootType == TrackedSubjectType.eventMeeting) &&
+        _subject.occurredAt != null) {
+      addActionRow(
+        _buildActionRow(
+          key: const Key('tracked-subject-root-occurred-at'),
+          icon: Icons.event_outlined,
+          title: rootType == TrackedSubjectType.contact
+              ? 'زمان تماس'
+              : 'زمان رویداد',
+          value: Text(
+            _subject.occurredAtHasTime
+                ? widget.dateTimeFormatter
+                    .formatFullDateTime(_subject.occurredAt!)
+                : widget.dateTimeFormatter.formatDate(_subject.occurredAt!),
+          ),
+          onTap: _editSubject,
+        ),
+      );
+    }
+    if (rootType == TrackedSubjectType.medicationReminder) {
+      final medicationRows = <Widget>[];
+      void addMedicationRow(Widget row) {
+        if (medicationRows.isNotEmpty) {
+          medicationRows.add(
+            const Divider(height: 1, indent: 52, endIndent: 12),
+          );
+        }
+        medicationRows.add(row);
+      }
+
+      final medicationName = _subject.medicationName?.trim();
+      if (medicationName != null && medicationName.isNotEmpty) {
+        addMedicationRow(
+          _buildActionRow(
+            icon: Icons.medication_outlined,
+            title: 'نام دارو',
+            value: Text(
+              medicationName,
+              key: const Key('tracked-subject-medication-name-value'),
+            ),
+            onTap: _editSubject,
+          ),
+        );
+      }
+      if (_subject.medicationAmount != null ||
+          (_subject.medicationUnit?.trim().isNotEmpty ?? false)) {
+        addMedicationRow(
+          _buildActionRow(
+            icon: Icons.medication_liquid_outlined,
+            title: 'مقدار مصرف',
+            value: Text(
+              '${_subject.medicationAmount ?? ''} ${_subject.medicationUnit ?? ''}'
+                  .trim(),
+              key: const Key('tracked-subject-medication-dose-value'),
+            ),
+            onTap: _editSubject,
+          ),
+        );
+      }
+      if (_subject.medicationInterval != null ||
+          _subject.medicationDailyTimesMinutes.isNotEmpty) {
+        addMedicationRow(
+          _buildActionRow(
+            icon: Icons.repeat_rounded,
+            title: 'برنامه مصرف',
+            value: Text(
+              _medicationScheduleLabel(_subject),
+              key: const Key('tracked-subject-medication-interval-value'),
+            ),
+            onTap: _editSubject,
+          ),
+        );
+      }
+      if (nextMedicationDueAt != null) {
+        addMedicationRow(
+          _buildActionRow(
+            key: const Key('tracked-subject-medication-next-dose-card'),
+            icon: Icons.schedule_rounded,
+            iconColor: Theme.of(context).colorScheme.primary,
+            title: 'مصرف بعدی',
+            value: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  widget.dateTimeFormatter
+                      .formatFullDateTime(nextMedicationDueAt),
+                  key: const Key('tracked-subject-medication-next-due'),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  _relativeDeadlineLabel(
+                    deadline: nextMedicationDueAt,
+                    now: now,
+                    futureLabel: 'تا مصرف بعدی:',
+                    overdueLabel: 'از موعد مصرف:',
+                    nowLabel: 'موعد مصرف همین حالاست',
+                  ),
+                  key: const Key(
+                      'tracked-subject-medication-next-dose-relative'),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                ),
+              ],
+            ),
+            onTap: _editSubject,
+          ),
+        );
+      }
+      if (medicationRows.isNotEmpty) {
+        addActionRow(
+          Column(
+            key: const Key('tracked-subject-medication-summary'),
+            mainAxisSize: MainAxisSize.min,
+            children: medicationRows,
+          ),
+        );
+      }
+    }
+    if (_project != null) {
+      addActionRow(
+        _buildActionRow(
+          key: const Key('tracked-subject-detail-project'),
+          icon: Icons.folder_outlined,
+          title: 'پروژه',
+          value: Text(_project!.title),
+          onTap: _editSubject,
+        ),
+      );
+    }
+    if (widget.manageTaxonomy != null || _category != null) {
+      addActionRow(
+        YadNegarFloatingMenuButton<String>(
+          key: const Key('tracked-subject-category-presets'),
+          tooltip: 'انتخاب سریع دسته‌بندی',
+          padding: EdgeInsets.zero,
+          child: _buildActionRow(
+            key: const Key('tracked-subject-detail-category'),
+            icon: Icons.label_outline,
+            title: 'دسته‌بندی',
+            value: Text(
+              _categoryLoading
+                  ? 'در حال بارگذاری…'
+                  : _categoryLoadFailed
+                      ? 'بارگذاری ناموفق'
+                      : _category?.title ?? 'بدون دسته‌بندی',
+            ),
+            trailing: const Icon(Icons.expand_more_rounded),
+          ),
+          onSelected: (value) {
+            if (value == '__custom__') {
+              _editSubject();
+            } else if (value == '__retry__') {
+              _reloadCategory();
+            } else {
+              _setCategoryPreset(value);
+            }
+          },
+          itemBuilder: (context) => [
+            if (_categoryLoadFailed)
+              const PopupMenuItem<String>(
+                value: '__retry__',
+                child: Text('تلاش دوباره برای بارگذاری'),
+              ),
+            PopupMenuItem<String>(
+              value: '',
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('بدون دسته‌بندی'),
+                  if (_category == null)
+                    const Icon(Icons.check_rounded, size: 18),
+                ],
+              ),
+            ),
+            ..._availableCategories.map(
+              (category) => PopupMenuItem<String>(
+                value: category.id,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(category.title),
+                    if (_category?.id == category.id)
+                      const Icon(Icons.check_rounded, size: 18),
+                  ],
+                ),
+              ),
+            ),
+            const PopupMenuDivider(),
+            const PopupMenuItem<String>(
+              value: '__custom__',
+              child: Text('تنظیمات کامل'),
+            ),
+          ],
+        ),
+      );
+    }
+    if (_tags.isNotEmpty) {
+      addActionRow(
+        _buildActionRow(
+          key: const Key('tracked-subject-detail-tags'),
+          icon: Icons.sell_outlined,
+          title: 'برچسب‌ها',
+          value: Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            children: _tags
+                .map(
+                  (tag) => Chip(
+                    label: Text(tag.title),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                )
+                .toList(growable: false),
+          ),
+          onTap: _editSubject,
+        ),
+      );
+    }
+    if (rootType != TrackedSubjectType.medicationReminder) {
+      addActionRow(
+        _buildDatePresetMenu(
+          key: const Key('tracked-subject-next-action-presets'),
+          current: nextActionAt,
+          onPreset: _setNextActionDatePreset,
+          child: _buildActionRow(
+            key: const Key('tracked-subject-next-action'),
+            icon: Icons.event_available_outlined,
+            title: 'اقدام بعدی',
+            value: nextActionAt == null
+                ? const Text('تنظیم نشده')
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        _subject.nextActionAtHasTime
+                            ? widget.dateTimeFormatter
+                                .formatFullDateTime(nextActionAt)
+                            : widget.dateTimeFormatter.formatDate(nextActionAt),
+                        key: const Key('tracked-subject-next-action-value'),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        _relativeDeadlineLabel(
+                          deadline: nextActionAt,
+                          now: now,
+                          hasTime: _subject.nextActionAtHasTime,
+                          futureLabel: 'تا اقدام بعدی:',
+                          overdueLabel: 'از موعد اقدام بعدی:',
+                          nowLabel: 'موعد اقدام بعدی همین حالاست',
+                        ),
+                        key: const Key('tracked-subject-next-action-countdown'),
+                      ),
+                    ],
+                  ),
+            trailing: const Icon(Icons.expand_more_rounded),
+          ),
+        ),
+      );
+    }
+    if (reminderAt != null ||
+        rootType != TrackedSubjectType.medicationReminder) {
+      final reminderRow = _buildActionRow(
+        key: const Key('tracked-subject-reminder-row'),
+        icon: Icons.notifications_outlined,
+        title: 'یادآور',
+        value: reminderAt == null
+            ? const Text('تنظیم نشده')
+            : Text(
+                reminderAtHasTime
+                    ? widget.dateTimeFormatter.formatFullDateTime(reminderAt)
+                    : widget.dateTimeFormatter.formatDate(reminderAt),
+                key: const Key('tracked-subject-reminder-value'),
+              ),
+        onTap: rootType == TrackedSubjectType.medicationReminder
+            ? _editSubject
+            : null,
+        trailing: rootType == TrackedSubjectType.medicationReminder
+            ? null
+            : const Icon(Icons.expand_more_rounded),
+      );
+      addActionRow(
+        rootType == TrackedSubjectType.medicationReminder
+            ? reminderRow
+            : _buildDatePresetMenu(
+                key: const Key('tracked-subject-reminder-presets'),
+                current: reminderAt,
+                onPreset: _setReminderDatePreset,
+                child: reminderRow,
+              ),
+      );
+      if (rootType != TrackedSubjectType.medicationReminder) {
+        addActionRow(
+          YadNegarFloatingMenuButton<String>(
+            key: const Key('tracked-subject-reminder-recurrence-presets'),
+            tooltip: 'انتخاب سریع تکرار',
+            padding: EdgeInsets.zero,
+            child: _buildActionRow(
+              key: const Key('tracked-subject-reminder-recurrence'),
+              icon: Icons.repeat_rounded,
+              title: 'تکرار',
+              value: Text(_recurrenceLabel(_subject.reminderRecurrence)),
+              trailing: const Icon(Icons.expand_more_rounded),
+            ),
+            onSelected: (value) {
+              switch (value) {
+                case 'none':
+                  _setReminderRecurrence(TimelineReminderRecurrence.none);
+                  break;
+                case 'daily':
+                  _setReminderRecurrence(TimelineReminderRecurrence.daily);
+                  break;
+                case 'weekly':
+                  _setReminderRecurrence(TimelineReminderRecurrence.weekly);
+                  break;
+                case 'custom':
+                  _editSubject();
+                  break;
+              }
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: 'none',
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('بدون تکرار'),
+                    if (_subject.reminderRecurrence ==
+                        TimelineReminderRecurrence.none)
+                      const Icon(Icons.check_rounded, size: 18),
+                  ],
+                ),
+              ),
+              PopupMenuItem(
+                value: 'daily',
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('روزانه'),
+                    if (_subject.reminderRecurrence ==
+                        TimelineReminderRecurrence.daily)
+                      const Icon(Icons.check_rounded, size: 18),
+                  ],
+                ),
+              ),
+              PopupMenuItem(
+                value: 'weekly',
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('هفتگی'),
+                    if (_subject.reminderRecurrence ==
+                        TimelineReminderRecurrence.weekly)
+                      const Icon(Icons.check_rounded, size: 18),
+                  ],
+                ),
+              ),
+              const PopupMenuDivider(),
+              const PopupMenuItem(
+                value: 'custom',
+                child: Text('سفارشی (تنظیمات کامل)'),
+              ),
+            ],
+          ),
+        );
+      }
+    }
     return Scaffold(
       appBar: AppBar(
-        title:
-            Text(_subject.text, key: const Key('tracked-subject-detail-title')),
+        title: const Text('جزئیات موضوع',
+            key: Key('tracked-subject-detail-title')),
         actions: [
-          if (widget.deleteTimelineItem != null)
-            IconButton(
-              key: const Key('tracked-subject-delete'),
-              tooltip: 'حذف کامل موضوع',
-              onPressed: _deleteSubject,
-              icon: const Icon(Icons.delete_outline_rounded),
-            ),
           if (hasPdfActions)
             IconButton(
               key: const Key('tracked-subject-pdf-open'),
@@ -1338,11 +1999,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
               },
               icon: const Icon(Icons.picture_as_pdf_outlined),
             ),
-          TextButton(
-            key: const Key('tracked-subject-edit'),
-            onPressed: _editSubject,
-            child: const Text('ویرایش'),
-          ),
         ],
       ),
       body: SingleChildScrollView(
@@ -1353,308 +2009,144 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: YadNegarOutlinedItemCard(
+              child: YadNegarFloatingItemCard(
                 accentColor: YadNegarSubjectTypeColors.forType(rootType).border,
                 child: Padding(
                   padding: const EdgeInsets.all(16),
-                  child: Column(
+                  child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: YadNegarSubjectTypeColors.forType(rootType)
-                                .background,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: YadNegarSubjectTypeColors.forType(rootType)
-                                  .border,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _subject.text,
+                              key: const Key('tracked-subject-card-title'),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleLarge
+                                  ?.copyWith(fontWeight: FontWeight.w700),
                             ),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 5),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  trackedSubjectTypeIcon(rootType),
-                                  size: 16,
+                            const SizedBox(height: 10),
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
                                   color: YadNegarSubjectTypeColors.forType(
                                           rootType)
-                                      .foreground,
+                                      .background,
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: YadNegarSubjectTypeColors.forType(
+                                            rootType)
+                                        .border,
+                                  ),
                                 ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  _subjectTypeLabel(rootType),
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .labelMedium
-                                      ?.copyWith(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 5,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        trackedSubjectTypeIcon(rootType),
+                                        size: 16,
                                         color:
                                             YadNegarSubjectTypeColors.forType(
                                                     rootType)
                                                 .foreground,
-                                        fontWeight: FontWeight.w700,
                                       ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text('شرح کار',
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelLarge
-                              ?.copyWith(fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 4),
-                      Text(
-                        description == null || description.isEmpty
-                            ? 'شرحی برای این کار ثبت نشده است.'
-                            : description,
-                        key: const Key('tracked-subject-description'),
-                        softWrap: true,
-                      ),
-                      Text(
-                        'نوع موضوع: ${_subjectTypeLabel(rootType)}',
-                        key: const Key('tracked-subject-root-type'),
-                      ),
-                      if ((rootType == TrackedSubjectType.contact ||
-                              rootType == TrackedSubjectType.eventMeeting) &&
-                          _subject.occurredAt != null)
-                        Text(
-                          'زمان تماس / رویداد: ${_subject.occurredAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(_subject.occurredAt!) : widget.dateTimeFormatter.formatDate(_subject.occurredAt!)}',
-                          key: const Key('tracked-subject-root-occurred-at'),
-                        ),
-                      if (rootType ==
-                          TrackedSubjectType.medicationReminder) ...[
-                        const SizedBox(height: 14),
-                        Padding(
-                          key: const Key('tracked-subject-medication-summary'),
-                          padding: EdgeInsets.zero,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(children: [
-                                const Icon(Icons.medication_outlined, size: 18),
-                                const SizedBox(width: 8),
-                                Text('اطلاعات دارو',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelLarge
-                                        ?.copyWith(
-                                            fontWeight: FontWeight.w700)),
-                              ]),
-                              const SizedBox(height: 8),
-                              Text(
-                                  'نام دارو: ${_subject.medicationName ?? 'ثبت نشده'}',
-                                  key: const Key(
-                                      'tracked-subject-medication-name-value')),
-                              Text(
-                                  'میزان مصرف: ${_subject.medicationAmount ?? 'ثبت نشده'} ${_subject.medicationUnit ?? ''}',
-                                  key: const Key(
-                                      'tracked-subject-medication-dose-value')),
-                              Text(
-                                  'برنامه مصرف: ${_medicationScheduleLabel(_subject)}',
-                                  key: const Key(
-                                      'tracked-subject-medication-interval-value')),
-                              if (nextMedicationDueAt != null)
-                                Padding(
-                                  key: const Key(
-                                      'tracked-subject-medication-next-dose-card'),
-                                  padding: const EdgeInsets.only(top: 12),
-                                  child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Icon(
-                                        Icons.schedule_rounded,
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .primary,
-                                        size: 20,
-                                      ),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              'مصرف بعدی',
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .labelLarge
-                                                  ?.copyWith(
-                                                    color: Theme.of(context)
-                                                        .colorScheme
-                                                        .primary,
-                                                    fontWeight: FontWeight.w700,
-                                                  ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        _subjectTypeLabel(rootType),
+                                        key: const Key(
+                                            'tracked-subject-root-type'),
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .labelMedium
+                                            ?.copyWith(
+                                              color: YadNegarSubjectTypeColors
+                                                      .forType(rootType)
+                                                  .foreground,
+                                              fontWeight: FontWeight.w700,
                                             ),
-                                            const SizedBox(height: 3),
-                                            Text(
-                                              widget.dateTimeFormatter
-                                                  .formatFullDateTime(
-                                                      nextMedicationDueAt),
-                                              key: const Key(
-                                                  'tracked-subject-medication-next-due'),
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .bodyMedium
-                                                  ?.copyWith(
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                            ),
-                                            const SizedBox(height: 4),
-                                            Text(
-                                              _relativeDeadlineLabel(
-                                                deadline: nextMedicationDueAt,
-                                                now: now,
-                                                futureLabel: 'تا مصرف بعدی:',
-                                                overdueLabel: 'از موعد مصرف:',
-                                                nowLabel:
-                                                    'موعد مصرف همین حالاست',
-                                              ),
-                                              key: const Key(
-                                                  'tracked-subject-medication-next-dose-relative'),
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .bodySmall
-                                                  ?.copyWith(
-                                                    color: Theme.of(context)
-                                                        .colorScheme
-                                                        .onSurfaceVariant,
-                                                  ),
-                                            ),
-                                          ],
-                                        ),
                                       ),
                                     ],
                                   ),
                                 ),
-                            ],
-                          ),
-                        ),
-                      ],
-                      if (_project != null) ...[
-                        const SizedBox(height: 12),
-                        Row(
-                          key: const Key('tracked-subject-detail-project'),
-                          children: [
-                            Icon(Icons.folder_outlined,
-                                size: 16, color: Color(_project!.colorValue)),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                _project!.title,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                          ],
-                        ),
-                      ],
-                      if (_category != null) ...[
-                        const SizedBox(height: 12),
-                        Row(
-                          key: const Key('tracked-subject-detail-category'),
-                          children: [
-                            Icon(Icons.label_outline,
-                                size: 16, color: Color(_category!.colorValue)),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                _category!.title,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                      if (_tags.isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        Wrap(
-                          key: const Key('tracked-subject-detail-tags'),
-                          spacing: 6,
-                          runSpacing: 4,
-                          children: _tags
-                              .map((tag) => Chip(
-                                    avatar: Icon(Icons.sell_outlined,
-                                        size: 14, color: Color(tag.colorValue)),
-                                    label: Text(tag.title,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis),
-                                    visualDensity: VisualDensity.compact,
-                                  ))
-                              .toList(growable: false),
-                        ),
-                      ],
-                      if (rootType != TrackedSubjectType.medicationReminder &&
-                          nextActionAt != null) ...[
-                        const SizedBox(height: 14),
-                        Text('اقدام بعدی',
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelLarge
-                                ?.copyWith(fontWeight: FontWeight.w600)),
-                        const SizedBox(height: 6),
-                        Row(
-                          key: const Key('tracked-subject-next-action'),
-                          children: [
-                            const Icon(Icons.event_available_outlined,
-                                size: 18),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                _subject.nextActionAtHasTime
-                                    ? widget.dateTimeFormatter
-                                        .formatFullDateTime(nextActionAt)
-                                    : widget.dateTimeFormatter
-                                        .formatDate(nextActionAt),
+                            if (latestActivityAt != null) ...[
+                              const SizedBox(height: 10),
+                              Text(
+                                'آخرین فعالیت: ${latestActivityHasTime ? widget.dateTimeFormatter.formatFullDateTime(latestActivityAt) : widget.dateTimeFormatter.formatDate(latestActivityAt)}',
                                 key: const Key(
-                                    'tracked-subject-next-action-value'),
+                                    'tracked-subject-latest-activity'),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant,
+                                    ),
                               ),
-                            ),
+                            ],
+                            if (_subject.followUpStatus ==
+                                TimelineFollowUpStatus.waitingForResponse) ...[
+                              const SizedBox(height: 8),
+                              Text(
+                                'منتظر پاسخ',
+                                key: const Key('tracked-subject-status'),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .labelMedium
+                                    ?.copyWith(
+                                      color:
+                                          Theme.of(context).colorScheme.primary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                              ),
+                            ],
                           ],
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          _relativeDeadlineLabel(
-                            deadline: nextActionAt,
-                            now: now,
-                            hasTime: _subject.nextActionAtHasTime,
-                            futureLabel: 'تا اقدام بعدی:',
-                            overdueLabel: 'از موعد اقدام بعدی:',
-                            nowLabel: 'موعد اقدام بعدی همین حالاست',
+                      ),
+                      YadNegarFloatingMenuButton<String>(
+                        key: const Key('tracked-subject-card-actions'),
+                        tooltip: 'مدیریت موضوع',
+                        onSelected: (action) {
+                          if (action == 'edit') {
+                            _editSubject();
+                          } else if (action == 'delete') {
+                            _deleteSubject();
+                          }
+                        },
+                        itemBuilder: (context) => [
+                          const PopupMenuItem<String>(
+                            value: 'edit',
+                            child: Text('ویرایش موضوع'),
                           ),
-                          key: const Key(
-                              'tracked-subject-next-action-countdown'),
-                        ),
-                      ],
-                      if (reminderAt != null) ...[
-                        const SizedBox(height: 14),
-                        Text('یادآور',
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelLarge
-                                ?.copyWith(fontWeight: FontWeight.w600)),
-                        const SizedBox(height: 6),
-                        Text(
-                          '${_subject.reminderAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(reminderAt) : widget.dateTimeFormatter.formatDate(reminderAt)} • ${_recurrenceLabel(_subject.reminderRecurrence)}',
-                          key: const Key('tracked-subject-reminder-value'),
-                          maxLines: 1,
-                          softWrap: false,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                      const SizedBox(height: 14),
+                          if (widget.deleteTimelineItem != null)
+                            const PopupMenuItem<String>(
+                              value: 'delete',
+                              child: Text('حذف موضوع'),
+                            ),
+                        ],
+                      ),
                     ],
                   ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: YadNegarFloatingItemCard(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: actionRows,
                 ),
               ),
             ),
@@ -1671,27 +2163,81 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           ],
         ),
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
-      floatingActionButton: Theme(
-        // Keep the action surface flat without changing focus or splash feedback.
-        data: Theme.of(context).copyWith(shadowColor: Colors.transparent),
-        child: FloatingActionButton.extended(
-          key: const Key('tracked-subject-add-follow-up'),
-          tooltip: rootType == TrackedSubjectType.medicationReminder
-              ? 'مصرف کردم'
-              : 'ثبت پیگیری',
-          onPressed: _recordingMedicationIds.isNotEmpty ? null : _addFollowUp,
-          icon: Icon(
-            rootType == TrackedSubjectType.medicationReminder
-                ? Icons.medication_outlined
-                : Icons.add,
-          ),
-          label: Text(
-            _recordingMedicationIds.isNotEmpty
-                ? 'در حال ثبت...'
-                : rootType == TrackedSubjectType.medicationReminder
-                    ? 'مصرف کردم'
-                    : 'افزودن پیگیری',
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 12),
+          child: Theme(
+            data: Theme.of(context).copyWith(
+              shadowColor: Theme.of(context).colorScheme.shadow.withValues(
+                    alpha: Theme.of(context).brightness == Brightness.light
+                        ? YadNegarShadowOpacity.floatingActionLight
+                        : YadNegarShadowOpacity.floatingActionDark,
+                  ),
+            ),
+            child: Row(
+              children: [
+                IconButton(
+                  key: const Key('tracked-subject-edit-action'),
+                  tooltip: 'ویرایش موضوع',
+                  constraints: const BoxConstraints.tightFor(
+                    width: 48,
+                    height: 48,
+                  ),
+                  padding: EdgeInsets.zero,
+                  onPressed: _editSubject,
+                  icon: const Icon(Icons.edit_outlined),
+                ),
+                const SizedBox(width: 8),
+                if (rootType == TrackedSubjectType.medicationReminder) ...[
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const Key('tracked-subject-add-follow-up'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(64, 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                      ),
+                      onPressed: _recordingMedicationIds.isNotEmpty
+                          ? null
+                          : _addFollowUp,
+                      icon: const Icon(Icons.medication_outlined, size: 18),
+                      label: Text(
+                        _recordingMedicationIds.isNotEmpty
+                            ? 'در حال ثبت...'
+                            : 'مصرف کردم',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: FilledButton.icon(
+                      key: const Key('tracked-subject-add-ordinary-follow-up'),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(64, 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                      ),
+                      onPressed: _recordingMedicationIds.isNotEmpty
+                          ? null
+                          : _addOrdinaryFollowUp,
+                      icon: const Icon(Icons.note_add_outlined, size: 18),
+                      label: const Text('ثبت پیگیری'),
+                    ),
+                  ),
+                ] else
+                  Expanded(
+                    child: FilledButton.icon(
+                      key: const Key('tracked-subject-add-follow-up'),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(64, 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                      ),
+                      onPressed: _addFollowUp,
+                      icon: const Icon(Icons.add, size: 18),
+                      label: const Text('ثبت پیگیری'),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1721,7 +2267,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final actualAt = event.actualTakenAt!;
     final isFirstDoseBaseline =
         isFirstMedicationConsumptionEvent(event, _followUps);
-    return YadNegarOutlinedItemCard(
+    return YadNegarFloatingItemCard(
       key: Key('tracked-subject-medication-history-card-${event.id}'),
       accentColor: YadNegarSubjectTypeColors.forType(
               TrackedSubjectType.medicationReminder)
@@ -1777,7 +2323,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             if (widget.recordMedicationConsumption == null)
               const Icon(Icons.edit_outlined)
             else
-              PopupMenuButton<String>(
+              YadNegarFloatingMenuButton<String>(
                 key: Key('medication-consumption-actions-${event.id}'),
                 tooltip: 'عملیات سابقه مصرف',
                 onSelected: (action) {
@@ -1829,10 +2375,10 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       key: const Key('tracked-subject-follow-up-list'),
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       itemCount: entries.length,
       separatorBuilder: (context, index) =>
-          const SizedBox(height: YadNegarOutlinedItemCard.gap),
+          const SizedBox(height: YadNegarFloatingItemCard.gap),
       itemBuilder: (context, index) {
         final entry = entries[index];
         final followUp = entry.followUp;
@@ -1840,7 +2386,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           return _buildMedicationConsumptionCard(followUp);
         }
         final reminderAt = followUp.reminderAt;
-        return YadNegarOutlinedItemCard(
+        return YadNegarFloatingItemCard(
           key: Key('follow-up-${followUp.id}'),
           accentColor: YadNegarSubjectTypeColors.forType(
             _subject.rootSubjectType ?? TrackedSubjectType.followUp,
@@ -1939,7 +2485,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       ),
                     )
                   else
-                    PopupMenuButton<String>(
+                    YadNegarFloatingMenuButton<String>(
                       key: Key('follow-up-actions-${followUp.id}'),
                       tooltip: 'عملیات رکورد',
                       onSelected: (action) {

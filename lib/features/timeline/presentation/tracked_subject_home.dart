@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:yadnegar/core/presentation/yadnegar_outlined_item_card.dart';
+import 'package:yadnegar/core/presentation/yadnegar_floating_menu_button.dart';
+import 'package:yadnegar/theme/app_theme.dart';
+import 'package:yadnegar/core/presentation/yadnegar_floating_item_card.dart';
 import 'package:yadnegar/core/presentation/persian_time_picker.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
@@ -999,7 +1001,15 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                             alignment: AlignmentDirectional.centerStart,
                             child: Theme(
                               data: theme.copyWith(
-                                  shadowColor: Colors.transparent),
+                                shadowColor:
+                                    theme.colorScheme.shadow.withValues(
+                                  alpha: theme.brightness == Brightness.light
+                                      ? YadNegarShadowOpacity
+                                          .floatingActionLight
+                                      : YadNegarShadowOpacity
+                                          .floatingActionDark,
+                                ),
+                              ),
                               child: FloatingActionButton(
                                 key: const Key('tracked-subject-add'),
                                 tooltip: 'موضوع جدید',
@@ -1150,7 +1160,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
             else
               for (final subject in visibleSubjects) ...[
                 _buildSubjectCard(subject),
-                const SizedBox(height: YadNegarOutlinedItemCard.gap),
+                const SizedBox(height: YadNegarFloatingItemCard.gap),
               ],
           ],
         ),
@@ -1261,7 +1271,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   }
 
   Widget _buildSubjectCard(TimelineItem subject) {
-    return YadNegarOutlinedItemCard(
+    return YadNegarFloatingItemCard(
       child: Dismissible(
         key: Key('tracked-subject-swipe-${subject.id}'),
         direction: DismissDirection.horizontal,
@@ -1475,7 +1485,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     ),
                   ),
                 ),
-                PopupMenuButton<TrackedSubjectDetailInitialAction>(
+                YadNegarFloatingMenuButton<TrackedSubjectDetailInitialAction>(
                   key: Key('tracked-subject-actions-${subject.id}'),
                   tooltip: 'عملیات موضوع',
                   padding: EdgeInsets.zero,

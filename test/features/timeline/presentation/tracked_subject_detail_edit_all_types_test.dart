@@ -3,6 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
+import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
+import 'package:yadnegar/features/timeline/domain/taxonomy_repository.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
@@ -61,7 +64,8 @@ void main() {
   ];
 
   for (final scenario in scenarios) {
-    testWidgets('${scenario.name} subject can be edited from its detail page', (tester) async {
+    testWidgets('${scenario.name} subject can be edited from its detail page',
+        (tester) async {
       tester.view.physicalSize = const Size(320, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -98,14 +102,18 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final editAction = find.byKey(const Key('tracked-subject-edit'));
-      expect(editAction, findsOneWidget);
-      await tester.tap(editAction);
+      await tester.tap(
+        find.byKey(const Key('tracked-subject-card-actions')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ویرایش موضوع').last);
       await tester.pumpAndSettle();
 
       expect(find.text(scenario.editTitle), findsOneWidget);
-      expect(find.byKey(const Key('tracked-subject-edit-title')), findsOneWidget);
-      final occurrenceEditor = find.byKey(const Key('tracked-subject-edit-occurrence-input'));
+      expect(
+          find.byKey(const Key('tracked-subject-edit-title')), findsOneWidget);
+      final occurrenceEditor =
+          find.byKey(const Key('tracked-subject-edit-occurrence-input'));
       if (occurredAt == null) {
         expect(occurrenceEditor, findsNothing);
       } else {
@@ -119,10 +127,12 @@ void main() {
       await tester.pumpAndSettle();
 
       final save = find.byKey(const Key('tracked-subject-edit-confirm'));
-      final editScroll = find.descendant(
-        of: find.byType(TrackedSubjectEditScreen),
-        matching: find.byType(Scrollable),
-      ).first;
+      final editScroll = find
+          .descendant(
+            of: find.byType(TrackedSubjectEditScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first;
       await tester.scrollUntilVisible(
         save,
         200,
@@ -139,13 +149,319 @@ void main() {
       expect(saved.type, scenario.itemType);
       expect(saved.rootSubjectType, scenario.subjectType);
       expect(saved.occurredAt, occurredAt);
-      expect(find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
+      expect(find.byKey(const Key('tracked-subject-detail-title')),
+          findsOneWidget);
       expect(find.text('عنوان اصلاح‌شده'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets(
+      'detail quick date presets update dates and preserve selected time',
+      (tester) async {
+    final now = DateTime(2026, 12, 25, 10);
+    final original = TimelineItem(
+      id: 'quick-date-subject',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.followUp,
+      text: 'پیگیری قرارداد',
+      createdAt: DateTime(2026, 12, 20, 9),
+      nextActionAt: DateTime(2026, 12, 25, 16, 30),
+      nextActionAtHasTime: true,
+      reminderAt: DateTime(2026, 12, 26, 8, 45),
+      reminderAtHasTime: true,
+    );
+    final repository = _MemoryRepository(original);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectDetail(
+          subject: original,
+          loadFollowUps: LoadTimelineFollowUps(repository: repository),
+          addFollowUp: AddTimelineFollowUp(
+            repository: repository,
+            clock: () => now,
+            idGenerator: () => 'quick-date-follow-up',
+          ),
+          editTimelineItem: EditTimelineItem(repository: repository),
+          clock: () => now,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final nextActionPresets =
+        find.byKey(const Key('tracked-subject-next-action-presets'));
+    await tester.ensureVisible(nextActionPresets);
+    await tester.tap(find.byKey(const Key('tracked-subject-next-action')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('فردا').last);
+    await tester.pumpAndSettle();
+
+    expect(repository.item.nextActionAt, DateTime(2026, 12, 26, 16, 30));
+    expect(repository.item.nextActionAtHasTime, isTrue);
+
+    final reminderPresets =
+        find.byKey(const Key('tracked-subject-reminder-presets'));
+    await tester.ensureVisible(reminderPresets);
+    await tester.tap(find.byKey(const Key('tracked-subject-reminder-row')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('هفته بعد').last);
+    await tester.pumpAndSettle();
+
+    expect(repository.item.reminderAt, DateTime(2027, 1, 1, 8, 45));
+    expect(repository.item.reminderAtHasTime, isTrue);
+
+    final recurrenceRow =
+        find.byKey(const Key('tracked-subject-reminder-recurrence'));
+    await tester.ensureVisible(recurrenceRow);
+    await tester.tap(recurrenceRow);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('هفتگی').last);
+    await tester.pumpAndSettle();
+
+    expect(
+      repository.item.reminderRecurrence,
+      TimelineReminderRecurrence.weekly,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('empty next-action and reminder rows offer quick date presets',
+      (tester) async {
+    final now = DateTime(2026, 12, 25, 10);
+    final original = TimelineItem(
+      id: 'empty-quick-date-subject',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.followUp,
+      text: 'موضوع بدون زمان',
+      createdAt: DateTime(2026, 12, 20, 9),
+    );
+    final repository = _MemoryRepository(original);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectDetail(
+          subject: original,
+          loadFollowUps: LoadTimelineFollowUps(repository: repository),
+          addFollowUp: AddTimelineFollowUp(
+            repository: repository,
+            clock: () => now,
+            idGenerator: () => 'empty-quick-date-follow-up',
+          ),
+          editTimelineItem: EditTimelineItem(repository: repository),
+          clock: () => now,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('تنظیم نشده'), findsNWidgets(2));
+
+    final nextActionPresets =
+        find.byKey(const Key('tracked-subject-next-action-presets'));
+    await tester.ensureVisible(nextActionPresets);
+    await tester.tap(find.byKey(const Key('tracked-subject-next-action')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('امروز').last);
+    await tester.pumpAndSettle();
+
+    expect(repository.item.nextActionAt, DateTime(2026, 12, 25));
+    expect(repository.item.nextActionAtHasTime, isFalse);
+
+    final reminderPresets =
+        find.byKey(const Key('tracked-subject-reminder-presets'));
+    await tester.ensureVisible(reminderPresets);
+    await tester.tap(find.byKey(const Key('tracked-subject-reminder-row')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('فردا').last);
+    await tester.pumpAndSettle();
+
+    expect(repository.item.reminderAt, DateTime(2026, 12, 26));
+    expect(repository.item.reminderAtHasTime, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('category preset exposes retry after a load failure',
+      (tester) async {
+    final original = TimelineItem(
+      id: 'category-retry-subject',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.followUp,
+      text: 'موضوع دسته‌بندی',
+      createdAt: DateTime(2026, 12, 20, 9),
+    );
+    final repository = _MemoryRepository(original);
+    const category = YadNegarCategory(
+      id: 'work',
+      title: 'کار',
+      colorValue: 0xFF4169A1,
+    );
+    final taxonomyRepository = _MemoryTaxonomyRepository(
+      [category],
+      failCategoryList: true,
+    );
+    final manageTaxonomy = ManageTaxonomy(
+      taxonomyRepository: taxonomyRepository,
+      timelineRepository: repository,
+      idGenerator: () => 'generated-taxonomy-id',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectDetail(
+          subject: original,
+          loadFollowUps: LoadTimelineFollowUps(repository: repository),
+          addFollowUp: AddTimelineFollowUp(
+            repository: repository,
+            clock: () => DateTime(2026, 12, 25, 10),
+            idGenerator: () => 'category-retry-follow-up',
+          ),
+          editTimelineItem: EditTimelineItem(repository: repository),
+          manageTaxonomy: manageTaxonomy,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final categoryRow =
+        find.byKey(const Key('tracked-subject-detail-category'));
+    expect(find.text('بارگذاری ناموفق'), findsOneWidget);
+    await tester.ensureVisible(categoryRow);
+    await tester.tap(categoryRow);
+    await tester.pumpAndSettle();
+    expect(find.text('تلاش دوباره برای بارگذاری'), findsOneWidget);
+
+    taxonomyRepository.failCategoryList = false;
+    await tester.tap(find.text('تلاش دوباره برای بارگذاری'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(categoryRow);
+    await tester.pumpAndSettle();
+    expect(find.text('کار'), findsOneWidget);
+    await tester.tap(find.text('کار').last);
+    await tester.pumpAndSettle();
+
+    expect(repository.item.categoryId, 'work');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('category row opens quick presets and persists the selection',
+      (tester) async {
+    final original = TimelineItem(
+      id: 'category-preset-subject',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.followUp,
+      text: 'موضوع دسته‌بندی',
+      createdAt: DateTime(2026, 12, 20, 9),
+    );
+    final repository = _MemoryRepository(original);
+    const category = YadNegarCategory(
+      id: 'personal',
+      title: 'کارهای شخصی',
+      colorValue: 0xFF4169A1,
+    );
+    final taxonomyRepository = _MemoryTaxonomyRepository([category]);
+    final manageTaxonomy = ManageTaxonomy(
+      taxonomyRepository: taxonomyRepository,
+      timelineRepository: repository,
+      idGenerator: () => 'generated-taxonomy-id',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectDetail(
+          subject: original,
+          loadFollowUps: LoadTimelineFollowUps(repository: repository),
+          addFollowUp: AddTimelineFollowUp(
+            repository: repository,
+            clock: () => DateTime(2026, 12, 25, 10),
+            idGenerator: () => 'category-preset-follow-up',
+          ),
+          editTimelineItem: EditTimelineItem(repository: repository),
+          manageTaxonomy: manageTaxonomy,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final categoryRow =
+        find.byKey(const Key('tracked-subject-detail-category'));
+    expect(categoryRow, findsOneWidget);
+    expect(find.text('بدون دسته‌بندی'), findsOneWidget);
+
+    await tester.ensureVisible(categoryRow);
+    await tester.tap(categoryRow);
+    await tester.pumpAndSettle();
+    expect(find.text('کارهای شخصی'), findsOneWidget);
+
+    await tester.tap(find.text('کارهای شخصی').last);
+    await tester.pumpAndSettle();
+
+    expect(repository.item.categoryId, 'personal');
+    expect(find.text('کارهای شخصی'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
 
+class _MemoryTaxonomyRepository implements TaxonomyRepository {
+  _MemoryTaxonomyRepository(
+    this.categories, {
+    this.failCategoryList = false,
+  });
+
+  final List<YadNegarCategory> categories;
+  final List<YadNegarTag> tags = [];
+  bool failCategoryList;
+
+  @override
+  Future<List<YadNegarCategory>> listCategories() async {
+    if (failCategoryList) throw StateError('Category load failed.');
+    return categories;
+  }
+
+  @override
+  Future<List<YadNegarTag>> listTags() async => tags;
+
+  @override
+  Future<YadNegarCategory?> findCategoryById(String id) async {
+    for (final category in categories) {
+      if (category.id == id) return category;
+    }
+    return null;
+  }
+
+  @override
+  Future<YadNegarTag?> findTagById(String id) async => null;
+
+  @override
+  Future<void> upsertCategory(YadNegarCategory category) async {
+    final index = categories.indexWhere((value) => value.id == category.id);
+    if (index < 0) {
+      categories.add(category);
+    } else {
+      categories[index] = category;
+    }
+  }
+
+  @override
+  Future<void> upsertTag(YadNegarTag tag) async {
+    tags.add(tag);
+  }
+
+  @override
+  Future<bool> deleteCategoryById(String id) async {
+    final previousLength = categories.length;
+    categories.removeWhere((value) => value.id == id);
+    return categories.length != previousLength;
+  }
+
+  @override
+  Future<bool> deleteTagById(String id) async {
+    final previousLength = tags.length;
+    tags.removeWhere((value) => value.id == id);
+    return tags.length != previousLength;
+  }
+}
 
 class _MemoryRepository implements TimelineRepository {
   _MemoryRepository(this.item);
@@ -156,7 +472,8 @@ class _MemoryRepository implements TimelineRepository {
   Future<bool> deleteById(String id) async => false;
 
   @override
-  Future<TimelineItem?> findById(String id) async => item.id == id ? item : null;
+  Future<TimelineItem?> findById(String id) async =>
+      item.id == id ? item : null;
 
   @override
   Future<List<TimelineItem>> listNewestFirst() async => <TimelineItem>[item];

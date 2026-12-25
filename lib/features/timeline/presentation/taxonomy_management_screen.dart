@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/core/presentation/yadnegar_floating_menu_button.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 
@@ -7,11 +8,21 @@ class TaxonomyManagementScreen extends StatefulWidget {
   final ManageTaxonomy manageTaxonomy;
 
   @override
-  State<TaxonomyManagementScreen> createState() => _TaxonomyManagementScreenState();
+  State<TaxonomyManagementScreen> createState() =>
+      _TaxonomyManagementScreenState();
 }
 
 class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
-  static const _palette = <int>[0xFF5B4BDB, 0xFF3176D5, 0xFF25A55A, 0xFFE69A17, 0xFFD9516A, 0xFF8A56C6, 0xFF258D8B, 0xFF607D8B];
+  static const _palette = <int>[
+    0xFF5B4BDB,
+    0xFF3176D5,
+    0xFF25A55A,
+    0xFFE69A17,
+    0xFFD9516A,
+    0xFF8A56C6,
+    0xFF258D8B,
+    0xFF607D8B
+  ];
   List<YadNegarCategory> _categories = const [];
   List<YadNegarTag> _tags = const [];
   bool _loading = true;
@@ -51,7 +62,8 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
     }
   }
 
-  Future<_Draft?> _draftDialog(String title, {String initial = '', int? color}) async {
+  Future<_Draft?> _draftDialog(String title,
+      {String initial = '', int? color}) async {
     var draftTitle = initial;
     var selected = color ?? _palette.first;
     return showDialog<_Draft>(
@@ -75,7 +87,14 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
               for (final value in _palette)
                 InkWell(
                   onTap: () => setDialogState(() => selected = value),
-                  child: Container(width: 34, height: 34, decoration: BoxDecoration(color: Color(value), shape: BoxShape.circle, border: selected == value ? Border.all(width: 3) : null)),
+                  child: Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                          color: Color(value),
+                          shape: BoxShape.circle,
+                          border:
+                              selected == value ? Border.all(width: 3) : null)),
                 ),
             ]),
           ]),
@@ -100,23 +119,31 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
   }
 
   Future<void> _category([YadNegarCategory? existing]) async {
-    final draft = await _draftDialog(existing == null ? 'دسته‌بندی جدید' : 'ویرایش دسته‌بندی', initial: existing?.title ?? '', color: existing?.colorValue);
+    final draft = await _draftDialog(
+        existing == null ? 'دسته‌بندی جدید' : 'ویرایش دسته‌بندی',
+        initial: existing?.title ?? '',
+        color: existing?.colorValue);
     if (draft == null) return;
     if (existing == null) {
-      await widget.manageTaxonomy.createCategory(title: draft.title, colorValue: draft.color);
+      await widget.manageTaxonomy
+          .createCategory(title: draft.title, colorValue: draft.color);
     } else {
-      await widget.manageTaxonomy.updateCategory(existing, title: draft.title, colorValue: draft.color);
+      await widget.manageTaxonomy.updateCategory(existing,
+          title: draft.title, colorValue: draft.color);
     }
     await _reload();
   }
 
   Future<void> _tag([YadNegarTag? existing]) async {
-    final draft = await _draftDialog(existing == null ? 'تگ جدید' : 'ویرایش تگ', initial: existing?.title ?? '', color: existing?.colorValue);
+    final draft = await _draftDialog(existing == null ? 'تگ جدید' : 'ویرایش تگ',
+        initial: existing?.title ?? '', color: existing?.colorValue);
     if (draft == null) return;
     if (existing == null) {
-      await widget.manageTaxonomy.createTag(title: draft.title, colorValue: draft.color);
+      await widget.manageTaxonomy
+          .createTag(title: draft.title, colorValue: draft.color);
     } else {
-      await widget.manageTaxonomy.updateTag(existing, title: draft.title, colorValue: draft.color);
+      await widget.manageTaxonomy
+          .updateTag(existing, title: draft.title, colorValue: draft.color);
     }
     await _reload();
   }
@@ -153,7 +180,15 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
       await widget.manageTaxonomy.deleteCategory(value.id);
       await _reload();
     } on TaxonomyInUseException {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('این دسته‌بندی در یک یا چند کار استفاده شده و فعلاً قابل حذف نیست.')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'این دسته‌بندی در یک یا چند کار استفاده شده و فعلاً قابل حذف نیست.',
+            ),
+          ),
+        );
+      }
     }
   }
 
@@ -163,7 +198,15 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
       await widget.manageTaxonomy.deleteTag(value.id);
       await _reload();
     } on TaxonomyInUseException {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('این تگ در یک یا چند کار استفاده شده و فعلاً قابل حذف نیست.')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'این تگ در یک یا چند کار استفاده شده و فعلاً قابل حذف نیست.',
+            ),
+          ),
+        );
+      }
     }
   }
 
@@ -200,43 +243,63 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
               : ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                _header('دسته‌بندی‌ها', 'هر کار حداکثر یک دسته‌بندی دارد', () => _category()),
-                if (_categories.isEmpty) const _Empty('هنوز دسته‌بندی ساخته نشده است.'),
-                for (var index = 0; index < _categories.length; index++) ...[
-                  _row(
-                    key: Key('category-row-${_categories[index].id}'),
-                    title: _categories[index].title,
-                    color: _categories[index].colorValue,
-                    edit: () => _category(_categories[index]),
-                    delete: () => _deleteCategory(_categories[index]),
-                  ),
-                  if (index < _categories.length - 1)
-                    const Divider(height: 1, indent: 20, endIndent: 20),
-                ],
-                const SizedBox(height: 28),
-                _header('تگ‌ها', 'هر کار می‌تواند چند تگ داشته باشد', () => _tag()),
-                if (_tags.isEmpty) const _Empty('هنوز تگی ساخته نشده است.'),
-                for (var index = 0; index < _tags.length; index++) ...[
-                  _row(
-                    key: Key('tag-row-${_tags[index].id}'),
-                    title: _tags[index].title,
-                    color: _tags[index].colorValue,
-                    edit: () => _tag(_tags[index]),
-                    delete: () => _deleteTag(_tags[index]),
-                  ),
-                  if (index < _tags.length - 1)
-                    const Divider(height: 1, indent: 20, endIndent: 20),
-                ],
-              ],
-            ),
+                    _header('دسته‌بندی‌ها', 'هر کار حداکثر یک دسته‌بندی دارد',
+                        () => _category()),
+                    if (_categories.isEmpty)
+                      const _Empty('هنوز دسته‌بندی ساخته نشده است.'),
+                    for (var index = 0;
+                        index < _categories.length;
+                        index++) ...[
+                      _row(
+                        key: Key('category-row-${_categories[index].id}'),
+                        title: _categories[index].title,
+                        color: _categories[index].colorValue,
+                        edit: () => _category(_categories[index]),
+                        delete: () => _deleteCategory(_categories[index]),
+                      ),
+                      if (index < _categories.length - 1)
+                        const Divider(height: 1, indent: 20, endIndent: 20),
+                    ],
+                    const SizedBox(height: 28),
+                    _header('تگ‌ها', 'هر کار می‌تواند چند تگ داشته باشد',
+                        () => _tag()),
+                    if (_tags.isEmpty) const _Empty('هنوز تگی ساخته نشده است.'),
+                    for (var index = 0; index < _tags.length; index++) ...[
+                      _row(
+                        key: Key('tag-row-${_tags[index].id}'),
+                        title: _tags[index].title,
+                        color: _tags[index].colorValue,
+                        edit: () => _tag(_tags[index]),
+                        delete: () => _deleteTag(_tags[index]),
+                      ),
+                      if (index < _tags.length - 1)
+                        const Divider(height: 1, indent: 20, endIndent: 20),
+                    ],
+                  ],
+                ),
     );
   }
 
   Widget _header(String title, String subtitle, VoidCallback add) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: Row(children: [
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)), Text(subtitle, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant))])),
-          FilledButton.icon(onPressed: add, icon: const Icon(Icons.add), label: const Text('افزودن')),
+          Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                Text(title,
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w700)),
+                Text(subtitle,
+                    style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant))
+              ])),
+          FilledButton.icon(
+              onPressed: add,
+              icon: const Icon(Icons.add),
+              label: const Text('افزودن')),
         ]),
       );
 
@@ -253,7 +316,8 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
         leading: Container(
           width: 10,
           height: 10,
-          decoration: BoxDecoration(color: Color(color), shape: BoxShape.circle),
+          decoration:
+              BoxDecoration(color: Color(color), shape: BoxShape.circle),
         ),
         title: Text(
           title,
@@ -261,7 +325,7 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
                 fontWeight: FontWeight.w600,
               ),
         ),
-        trailing: PopupMenuButton<String>(
+        trailing: YadNegarFloatingMenuButton<String>(
           tooltip: 'عملیات $title',
           onSelected: (value) => value == 'edit' ? edit() : delete(),
           itemBuilder: (_) => const [
@@ -288,8 +352,8 @@ class _Empty extends StatelessWidget {
           child: Text(
             text,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
           ),
         ),
       );

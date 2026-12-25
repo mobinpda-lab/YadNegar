@@ -17,28 +17,40 @@ void main() {
       expect(theme.textTheme.bodyMedium?.fontFamily, 'Vazirmatn');
       expect(theme.textTheme.titleLarge?.fontFamily, 'Vazirmatn');
       expect(theme.appBarTheme.titleTextStyle?.fontFamily, 'Vazirmatn');
-      expect(theme.filledButtonTheme.style?.textStyle?.resolve({})?.fontFamily, 'Vazirmatn');
-      expect(theme.outlinedButtonTheme.style?.textStyle?.resolve({})?.fontFamily, 'Vazirmatn');
-      expect(theme.textButtonTheme.style?.textStyle?.resolve({})?.fontFamily, 'Vazirmatn');
-      expect(theme.filledButtonTheme.style?.minimumSize?.resolve({}), const Size(48, 48));
-      expect(theme.outlinedButtonTheme.style?.minimumSize?.resolve({}), const Size(48, 48));
-      expect(theme.textButtonTheme.style?.minimumSize?.resolve({}), const Size(48, 48));
+      expect(theme.filledButtonTheme.style?.textStyle?.resolve({})?.fontFamily,
+          'Vazirmatn');
+      expect(
+          theme.outlinedButtonTheme.style?.textStyle?.resolve({})?.fontFamily,
+          'Vazirmatn');
+      expect(theme.textButtonTheme.style?.textStyle?.resolve({})?.fontFamily,
+          'Vazirmatn');
+      expect(theme.filledButtonTheme.style?.minimumSize?.resolve({}),
+          const Size(48, 48));
+      expect(theme.outlinedButtonTheme.style?.minimumSize?.resolve({}),
+          const Size(48, 48));
+      expect(theme.textButtonTheme.style?.minimumSize?.resolve({}),
+          const Size(48, 48));
       expect(theme.snackBarTheme.contentTextStyle?.fontFamily, 'Vazirmatn');
-      expect(theme.navigationBarTheme.labelTextStyle?.resolve({})?.fontFamily, 'Vazirmatn');
+      expect(theme.navigationBarTheme.labelTextStyle?.resolve({})?.fontFamily,
+          'Vazirmatn');
       expect(theme.scaffoldBackgroundColor, const Color(0xFFF5F7FA));
       expect(theme.colorScheme.surfaceContainerLow, const Color(0xFFFFFFFF));
-      expect(theme.colorScheme.surfaceContainerHighest, const Color(0xFFEAF0F6));
+      expect(
+          theme.colorScheme.surfaceContainerHighest, const Color(0xFFEAF0F6));
       expect(theme.colorScheme.onSurface, const Color(0xFF27364B));
       expect(theme.appBarTheme.backgroundColor, const Color(0xFF4169A1));
       expect(theme.appBarTheme.foregroundColor, const Color(0xFFFFFFFF));
       expect(theme.appBarTheme.titleTextStyle?.color, const Color(0xFFFFFFFF));
       expect(theme.cardTheme.color, const Color(0xFFFFFFFF));
       expect(theme.cardTheme.margin, EdgeInsets.zero);
-      expect(theme.cardTheme.elevation, 0);
+      expect(theme.cardTheme.elevation, YadNegarElevation.card);
       final cardShape = theme.cardTheme.shape! as RoundedRectangleBorder;
       expect(cardShape.borderRadius, BorderRadius.circular(16));
       expect(cardShape.side.width, 1);
-      expect(theme.dialogTheme.backgroundColor, theme.colorScheme.surface);
+      expect(
+        theme.dialogTheme.backgroundColor,
+        theme.colorScheme.surfaceContainerLow,
+      );
       expect(theme.floatingActionButtonTheme.elevation, 2);
       expect(theme.floatingActionButtonTheme.focusElevation, 4);
       expect(theme.floatingActionButtonTheme.hoverElevation, 4);
@@ -46,10 +58,9 @@ void main() {
     });
 
     test(
-      'light theme provides distinct pastel warning, danger and success tokens',
-      () {
-      final colors =
-          YadNegarTheme.light().extension<YadNegarSemanticColors>()!;
+        'light theme provides distinct pastel warning, danger and success tokens',
+        () {
+      final colors = YadNegarTheme.light().extension<YadNegarSemanticColors>()!;
       expect(colors.warningBackground, const Color(0xFFFFF8D6));
       expect(colors.warningIcon, const Color(0xFF8A6D00));
       expect(colors.dangerBackground, const Color(0xFFFDECEC));
@@ -57,11 +68,10 @@ void main() {
       expect(colors.successBackground, const Color(0xFFEAF6EE));
       expect(colors.successForeground, const Color(0xFF237A45));
     });
-    test('early medication dose has dedicated canary tokens in both themes', () {
-      final light = YadNegarTheme.light()
-          .extension<YadNegarSemanticColors>()!;
-      final dark = YadNegarTheme.dark()
-          .extension<YadNegarSemanticColors>()!;
+    test('early medication dose has dedicated canary tokens in both themes',
+        () {
+      final light = YadNegarTheme.light().extension<YadNegarSemanticColors>()!;
+      final dark = YadNegarTheme.dark().extension<YadNegarSemanticColors>()!;
       expect(light.earlyDoseForeground, const Color(0xFF514900));
       expect(light.earlyDoseIcon, const Color(0xFF8A7600));
       expect(light.earlyDoseBackground, const Color(0xFFFFFBD1));
@@ -70,11 +80,8 @@ void main() {
       expect(dark.earlyDoseForeground, const Color(0xFFFFF2A6));
     });
 
-    test(
-      'dark theme provides readable semantic status tokens',
-      () {
-      final colors =
-          YadNegarTheme.dark().extension<YadNegarSemanticColors>()!;
+    test('dark theme provides readable semantic status tokens', () {
+      final colors = YadNegarTheme.dark().extension<YadNegarSemanticColors>()!;
       expect(colors.warningBackground, const Color(0xFF3E351B));
       expect(colors.warningForeground, const Color(0xFFFFE38A));
       expect(colors.dangerBackground, const Color(0xFF44282A));
@@ -93,10 +100,14 @@ void main() {
       expect(theme.snackBarTheme.contentTextStyle?.fontFamily, 'Vazirmatn');
       expect(theme.scaffoldBackgroundColor, const Color(0xFF1D2935));
       expect(theme.colorScheme.surfaceContainerLow, const Color(0xFF293847));
-      expect(theme.colorScheme.surfaceContainerHighest, const Color(0xFF344656));
-      expect(theme.bottomSheetTheme.backgroundColor, theme.colorScheme.surface);
+      expect(
+          theme.colorScheme.surfaceContainerHighest, const Color(0xFF344656));
+      expect(
+        theme.bottomSheetTheme.backgroundColor,
+        theme.colorScheme.surfaceContainerLow,
+      );
       expect(theme.cardTheme.margin, EdgeInsets.zero);
-      expect(theme.cardTheme.elevation, 0);
+      expect(theme.cardTheme.elevation, YadNegarElevation.darkCard);
       final cardShape = theme.cardTheme.shape! as RoundedRectangleBorder;
       expect(cardShape.borderRadius, BorderRadius.circular(16));
       expect(cardShape.side.width, 1);

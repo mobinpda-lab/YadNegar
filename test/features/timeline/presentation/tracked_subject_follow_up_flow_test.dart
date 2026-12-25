@@ -63,7 +63,8 @@ class _MemoryTimelineRepository implements TimelineRepository {
 }
 
 void main() {
-  testWidgets('tracked task supports blank-default capture and safe editing', (tester) async {
+  testWidgets('tracked task supports blank-default capture and safe editing',
+      (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final root = TimelineItem(
@@ -119,7 +120,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(rootCard, findsOneWidget);
     expect(find.text('۱ پیگیری'), findsNothing);
-    expect(find.byKey(const Key('tracked-subject-relative-car')), findsOneWidget);
+    expect(
+        find.byKey(const Key('tracked-subject-relative-car')), findsOneWidget);
     final latestDateTime = tester.widget<Text>(
       find.byKey(const Key('tracked-subject-latest-date-time-car')),
     );
@@ -145,7 +147,20 @@ void main() {
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.byType(Dialog), findsNothing);
 
-    expect(find.text('ثبت پیگیری'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('tracked-subject-add-follow-up')),
+        matching: find.text('ثبت پیگیری'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('ثبت پیگیری'),
+      ),
+      findsOneWidget,
+    );
     expect(
       find.byKey(const Key('tracked-subject-detail-title')),
       findsOneWidget,
@@ -155,9 +170,11 @@ void main() {
       findsOneWidget,
     );
     expect(
-      tester.widget<Text>(
-        find.byKey(const Key('follow-up-editor-subject')),
-      ).data,
+      tester
+          .widget<Text>(
+            find.byKey(const Key('follow-up-editor-subject')),
+          )
+          .data,
       root.text,
     );
     expect(
@@ -178,12 +195,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      tester.widget<Text>(
-        find.descendant(
-          of: find.byKey(const Key('follow-up-text-follow-0')),
-          matching: find.byType(Text),
-        ),
-      ).data,
+      tester
+          .widget<Text>(
+            find.descendant(
+              of: find.byKey(const Key('follow-up-text-follow-0')),
+              matching: find.byType(Text),
+            ),
+          )
+          .data,
       'پیگیری',
     );
     expect(find.byKey(const Key('follow-up-elapsed-car-f1')), findsOneWidget);
@@ -196,7 +215,8 @@ void main() {
     expect(combinedDateTime.maxLines, 1);
     expect(find.byKey(const Key('follow-up-date-follow-0')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-time-follow-0')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-time-capsule-follow-0')), findsNothing);
+    expect(
+        find.byKey(const Key('follow-up-time-capsule-follow-0')), findsNothing);
     expect(find.byKey(const Key('follow-up-text-follow-0')), findsOneWidget);
     final followUpCard = find.ancestor(
       of: find.byKey(const Key('follow-up-text-follow-0')),
@@ -218,7 +238,8 @@ void main() {
       findsOneWidget,
     );
 
-    final newFollowUp = repository.items.singleWhere((item) => item.id == 'follow-0');
+    final newFollowUp =
+        repository.items.singleWhere((item) => item.id == 'follow-0');
     expect(newFollowUp.parentId, root.id);
     expect(newFollowUp.text, 'پیگیری');
     expect(newFollowUp.occurredAt, now);
@@ -236,12 +257,16 @@ void main() {
     await tester.tap(editConfirmButton);
     await tester.pumpAndSettle();
 
-    final editedFollowUp = repository.items.singleWhere((item) => item.id == 'follow-0');
+    final editedFollowUp =
+        repository.items.singleWhere((item) => item.id == 'follow-0');
     expect(editedFollowUp.text, 'تماس با تعمیرگاه');
     expect(editedFollowUp.parentId, root.id);
-    expect(repository.items.where((item) => item.parentId == root.id), hasLength(2));
+    expect(repository.items.where((item) => item.parentId == root.id),
+        hasLength(2));
 
-    await tester.tap(find.byKey(const Key('tracked-subject-edit')));
+    await tester.tap(find.byKey(const Key('tracked-subject-card-actions')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش موضوع').last);
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const Key('tracked-subject-edit-title')),
@@ -255,10 +280,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('سرویس دوره‌ای خودرو'), findsWidgets);
-    expect(repository.items.where((item) => item.parentId == root.id), hasLength(2));
+    expect(repository.items.where((item) => item.parentId == root.id),
+        hasLength(2));
   });
 
-  testWidgets('subject deletion confirms and removes subject with linked follow-ups', (tester) async {
+  testWidgets(
+      'subject deletion confirms and removes subject with linked follow-ups',
+      (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final now = DateTime(2026, 12, 12, 10);
@@ -306,11 +334,14 @@ void main() {
 
     await tester.tap(find.byKey(const Key('tracked-subject-delete-root')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('tracked-subject-delete')));
+    await tester.tap(find.byKey(const Key('tracked-subject-card-actions')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حذف موضوع').last);
     await tester.pumpAndSettle();
 
     expect(find.text('حذف کامل موضوع؟'), findsOneWidget);
-    final warning = tester.widget<Text>(find.byKey(const Key('tracked-subject-delete-warning')));
+    final warning = tester
+        .widget<Text>(find.byKey(const Key('tracked-subject-delete-warning')));
     expect(warning.data, contains('پیگیری وابسته'));
 
     await tester.tap(find.byKey(const Key('tracked-subject-delete-confirm')));
@@ -320,5 +351,4 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-delete-root')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-delete')), findsNothing);
   });
-
 }
