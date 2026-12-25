@@ -2071,26 +2071,30 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             ),
             child: Row(
               children: [
-                SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: FloatingActionButton.small(
-                    key: const Key('tracked-subject-edit-action'),
-                    heroTag: 'tracked-subject-edit-${_subject.id}',
-                    tooltip: 'ویرایش موضوع',
-                    onPressed: _editSubject,
-                    child: const Icon(Icons.edit_outlined),
+                IconButton(
+                  key: const Key('tracked-subject-edit-action'),
+                  tooltip: 'ویرایش موضوع',
+                  constraints: const BoxConstraints.tightFor(
+                    width: 48,
+                    height: 48,
                   ),
+                  padding: EdgeInsets.zero,
+                  onPressed: _editSubject,
+                  icon: const Icon(Icons.edit_outlined),
                 ),
                 const SizedBox(width: 8),
                 if (rootType == TrackedSubjectType.medicationReminder) ...[
                   Expanded(
                     child: OutlinedButton.icon(
                       key: const Key('tracked-subject-add-follow-up'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(64, 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                      ),
                       onPressed: _recordingMedicationIds.isNotEmpty
                           ? null
                           : _addFollowUp,
-                      icon: const Icon(Icons.medication_outlined),
+                      icon: const Icon(Icons.medication_outlined, size: 18),
                       label: Text(
                         _recordingMedicationIds.isNotEmpty
                             ? 'در حال ثبت...'
@@ -2102,10 +2106,14 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                   Expanded(
                     child: FilledButton.icon(
                       key: const Key('tracked-subject-add-ordinary-follow-up'),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(64, 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                      ),
                       onPressed: _recordingMedicationIds.isNotEmpty
                           ? null
                           : _addOrdinaryFollowUp,
-                      icon: const Icon(Icons.note_add_outlined),
+                      icon: const Icon(Icons.note_add_outlined, size: 18),
                       label: const Text('ثبت پیگیری'),
                     ),
                   ),
@@ -2113,8 +2121,12 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                   Expanded(
                     child: FilledButton.icon(
                       key: const Key('tracked-subject-add-follow-up'),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(64, 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                      ),
                       onPressed: _addFollowUp,
-                      icon: const Icon(Icons.add),
+                      icon: const Icon(Icons.add, size: 18),
                       label: const Text('ثبت پیگیری'),
                     ),
                   ),
