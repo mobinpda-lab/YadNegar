@@ -1,10 +1,10 @@
 
 # YadNegar — Live Continuation State
 
-Last verified: 2026-12-23  
+Last verified: 2026-12-26  
 Repository: mobinpda-lab/YadNegar  
 Branch: main  
-Exact main SHA: 75d1669b7c01315a0f9787715dd1c08c61c2cb20  
+Exact main SHA: 60dccdb00963bb94a765f630576081526bd5ece6  
 Product scope: Full-only
 
 ## Execution contract
@@ -37,7 +37,8 @@ Root cause → minimal code/test correction → exact-SHA tests → inspect logs
 
 ## Product architecture invariants
 - One canonical subject root and child events in one shared Timeline.
-- Canonical persistence: TimelineItem / JsonFileTimelineRepository; current schema v19.
+- Canonical operational persistence: TimelineItem / SqliteTimelineRepository in `yadnegar.sqlite3`; SQLite is the sole durable operational source of truth.
+- `JsonFileTimelineRepository` is retained only for legacy JSON import and JSON snapshot/interchange validation/export compatibility; it must not be wired as a parallel operational store.
 - Each medication consumption is an independent Timeline event with stable identity; no parallel medication store/repository/scheduler.
 - Scheduled/planned time and actual consumption time remain independent.
 - Schedule modes: floating-from-last, fixed-from-first, daily-times.
@@ -67,4 +68,14 @@ Root cause → minimal code/test correction → exact-SHA tests → inspect logs
 3. Reduce legacy formatter drift incrementally.
 4. Preserve Full-only and reuse-first architecture.
 
-Current status: medication parser fix merged; Android backup privacy policy hardened and merged; CI/UI/Android post-main proof green on 75d1669; release candidate independently verified; owner-device and production-signing gates remain open.
+## Latest verified integration — 2026-12-26
+- PR #1972: shared floating interaction system and detail redesign merged.
+- PR #2043: Checkpoint 224 merged; current main SHA `60dccdb00963bb94a765f630576081526bd5ece6`.
+- App-source main SHA `8ff1dba0cca00df36280b854aafd7c2498d7a7cf`: CI 51853199283 passed (540 Flutter tests); UI Evidence 51853201222 passed; Android Build 51853202918 passed all jobs, including emulator install/launch and SQLite migration/recovery.
+- Checkpoint PR head `83a3951b2fd909b826f1ecc6a65d0d0bde4169f6`: CI 51856240167 passed (540 Flutter tests and Recovery Controller); Android Build 51856240172 passed all five jobs, including Full release-mode candidate, emulator smoke/recovery, readiness and release-draft.
+- Candidate archive artifact 17876309024; archive SHA-256 `9b735733299c66d05aaca5484b336b4eec5e369aea8bbd85d08f722c9acfee83`; debug-key signed, not production-signed.
+- Release approval correctly remains `blocked-production-signing`; no tag, public release or store publication was performed.
+- SQLite source audit confirmed production wiring uses one `SqliteTimelineRepository`; JSON is limited to interchange/export and legacy import/validation.
+- Open acceptance: physical-device install, actual notification lifecycle, real-use backup/restore, product-owner UX acceptance and seven-day observation under #560/#1448.
+
+Current status: product-source CI/UI/Android proof is green; Checkpoint 224 and its final evidence are integrated; SQLite remains the only operational persistence layer; physical-device and owner acceptance remain open; public production release remains blocked by production signing.
