@@ -1367,8 +1367,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         nextActionAt: _datePresetValue(
           current: _subject.nextActionAt,
           daysFromToday: daysFromToday,
-          hasTime: _subject.nextActionAt != null &&
-              _subject.nextActionAtHasTime,
+          hasTime:
+              _subject.nextActionAt != null && _subject.nextActionAtHasTime,
         ),
         nextActionAtHasTime: _subject.nextActionAtHasTime,
       );
