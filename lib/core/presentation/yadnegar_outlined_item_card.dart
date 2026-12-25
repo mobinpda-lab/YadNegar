@@ -13,4 +13,3 @@ class YadNegarOutlinedItemCard extends YadNegarFloatingItemCard {
     super.backgroundColor,
   });
 }
-Formatted 1 file (1 changed) in 0.12 seconds.
