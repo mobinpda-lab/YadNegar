@@ -249,7 +249,9 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
       _draftYearInputValid = true;
       _draftYearController.value = TextEditingValue(
         text: text,
-        selection: TextSelection.collapsed(offset: text.length),
+        selection: TextSelection.collapsed(
+          offset: text.length,
+        ),
       );
     });
     if (_draftYearWheelController.hasClients) {
@@ -564,7 +566,10 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                                         fontWeight: _draftMonth == month
                                             ? FontWeight.w800
                                             : FontWeight.w500,
-                                        color: _isMonthAllowed(_draftYear, month)
+                                        color: _isMonthAllowed(
+                                          _draftYear,
+                                          month,
+                                        )
                                             ? colorScheme.onSurface
                                             : colorScheme.onSurfaceVariant,
                                       ),
@@ -612,7 +617,9 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                                 _draftYearInputValid = true;
                                 _draftYearController.value = TextEditingValue(
                                   text: text,
-                                  selection: TextSelection.collapsed(offset: text.length),
+                                  selection: TextSelection.collapsed(
+                                    offset: text.length,
+                                  ),
                                 );
                               });
                               if (_draftMonthWheelController.hasClients) {
@@ -620,7 +627,8 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                               }
                             },
                             childDelegate: ListWheelChildBuilderDelegate(
-                              childCount: _lastJalali.year - _firstJalali.year + 1,
+                              childCount:
+                                  _lastJalali.year - _firstJalali.year + 1,
                               builder: (context, index) {
                                 final year = _firstJalali.year + index;
                                 return GestureDetector(
@@ -652,7 +660,9 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                           child: TextField(
                             key: const ValueKey('jalali-month-year-year'),
                             controller: _draftYearController,
-                            keyboardType: const TextInputType.numberWithOptions(signed: true),
+                            keyboardType: const TextInputType.numberWithOptions(
+                              signed: true,
+                            ),
                             textAlign: TextAlign.center,
                             maxLength: 5,
                             decoration: const InputDecoration(
