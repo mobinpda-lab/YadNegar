@@ -141,9 +141,11 @@ class RecordMedicationConsumption {
         );
       },
       updateActiveReminder: (current, events) {
-        if (events.isEmpty)
+        if (events.isEmpty) {
           throw StateError(
-              'A medication schedule must retain at least one consumption event.');
+            'A medication schedule must retain at least one consumption event.',
+          );
+        }
         final takenTimes = events
             .where((item) => item.isMedicationConsumptionEvent)
             .map((item) => item.actualTakenAt ?? item.occurredAt)
