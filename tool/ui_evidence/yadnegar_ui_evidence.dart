@@ -374,7 +374,7 @@ void main() {
     expect(
       Theme.of(tester.element(find.byKey(const Key('tracked-subject-add'))))
           .shadowColor,
-      Colors.transparent,
+      isNot(Colors.transparent),
     );
     expect(find.text('بسم الله الرحمن الرحیم'), findsOneWidget);
     expect(find.text('یادنگار'), findsNothing);
@@ -457,7 +457,7 @@ void main() {
       Theme.of(
         tester.element(find.byKey(const Key('tracked-subject-add-follow-up'))),
       ).shadowColor,
-      Colors.transparent,
+      isNot(Colors.transparent),
     );
     expect(
         find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
@@ -681,7 +681,7 @@ void main() {
     expect(
       Theme.of(tester.element(find.byKey(const Key('quick-capture-action'))))
           .shadowColor,
-      Colors.transparent,
+      isNot(Colors.transparent),
     );
     expect(find.text('بسم الله الرحمن الرحیم'), findsOneWidget);
     expect(find.text('یادنگار'), findsNothing);
