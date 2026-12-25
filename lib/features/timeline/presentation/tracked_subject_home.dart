@@ -1346,12 +1346,13 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     // Older builds may have persisted the setup reminder's planned time on
     // the first dose event. The active schedule's frozen anchor identifies
     // that event as the baseline, so Home must not call it early/late.
+    final firstDoseAt = firstMedicationConsumptionAt(followUps);
+    // The earliest actual dose is the anchor for the medication schedule.
+    // Never compare that baseline dose with the setup-time plan on Home,
+    // including legacy records whose event still carries the old planned time.
     final isFirstDoseBaseline = latest != null &&
-        activeMedicationReminder?.effectiveMedicationScheduleMode ==
-            MedicationScheduleMode.fixedFromFirstConsumption &&
-        activeMedicationReminder?.medicationScheduleAnchorAt != null &&
-        latest.actualTakenAt ==
-            activeMedicationReminder?.medicationScheduleAnchorAt;
+        firstDoseAt != null &&
+        (latest.actualTakenAt ?? latest.occurredAt) == firstDoseAt;
     final latestScheduledAt = isFirstDoseBaseline ? null : latest?.scheduledAt;
 
     return InkWell(
