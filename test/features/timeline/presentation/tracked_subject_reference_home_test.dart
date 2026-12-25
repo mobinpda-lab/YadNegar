@@ -801,7 +801,8 @@ void main() {
     expect(
       find.text('فاصله ثابت از اولین مصرف واقعی'),
       findsOneWidget,
-      reason: 'New medication subjects default to the first actual dose anchor.',
+      reason:
+          'New medication subjects default to the first actual dose anchor.',
     );
 
     final title = find.byKey(const Key('tracked-subject-input'));
