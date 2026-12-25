@@ -47,7 +47,7 @@ class RecordMedicationConsumption {
       medicationAmount: subject.medicationAmount,
       medicationUnit: subject.medicationUnit,
       medicationInterval: subject.medicationInterval,
-      medicationScheduleMode: subject.medicationScheduleMode,
+      medicationScheduleMode: subject.effectiveMedicationScheduleMode,
       medicationDailyTimesMinutes: subject.medicationDailyTimesMinutes,
       // The first actual dose establishes the medication's start date/time.
       // A preconfigured schedule is only a future plan and must not classify
@@ -388,10 +388,7 @@ class RecordMedicationConsumption {
         'Not a medication reminder.',
       );
     }
-    final scheduleMode = currentReminder.medicationScheduleMode ??
-        (currentReminder.medicationDailyTimesMinutes.isNotEmpty
-            ? MedicationScheduleMode.dailyTimes
-            : MedicationScheduleMode.fixedInterval);
+    final scheduleMode = currentReminder.effectiveMedicationScheduleMode;
     final scheduleAnchorAt =
         scheduleMode == MedicationScheduleMode.fixedFromFirstConsumption
             ? currentReminder.medicationScheduleAnchorAt ?? takenAt
