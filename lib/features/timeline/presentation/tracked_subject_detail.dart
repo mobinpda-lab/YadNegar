@@ -1284,6 +1284,126 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         TimelineReminderRecurrence.weekly => 'هر هفته',
       };
 
+  DateTime _datePresetValue({
+    required DateTime? current,
+    required int daysFromToday,
+    required bool hasTime,
+  }) {
+    final now = widget.clock();
+    final source = current ?? now;
+    return DateTime(
+      now.year,
+      now.month,
+      now.day + daysFromToday,
+      hasTime ? source.hour : 0,
+      hasTime ? source.minute : 0,
+      hasTime ? source.second : 0,
+      hasTime ? source.millisecond : 0,
+      hasTime ? source.microsecond : 0,
+    );
+  }
+
+  bool _isDatePresetSelected(DateTime? current, int daysFromToday) {
+    if (current == null) return false;
+    final expected = _datePresetValue(
+      current: null,
+      daysFromToday: daysFromToday,
+      hasTime: false,
+    );
+    return current.year == expected.year &&
+        current.month == expected.month &&
+        current.day == expected.day;
+  }
+
+  Widget _buildDatePresetMenu({
+    required Key key,
+    required DateTime? current,
+    required ValueChanged<int> onPreset,
+  }) {
+    PopupMenuItem<int> item(String label, int value) {
+      final selected = _isDatePresetSelected(current, value);
+      return PopupMenuItem<int>(
+        value: value,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(label),
+            if (selected) const Icon(Icons.check_rounded, size: 18),
+          ],
+        ),
+      );
+    }
+
+    return PopupMenuButton<int>(
+      key: key,
+      tooltip: 'انتخاب سریع تاریخ',
+      onSelected: (value) {
+        if (value < 0) {
+          _editSubject();
+        } else {
+          onPreset(value);
+        }
+      },
+      itemBuilder: (context) => [
+        item('امروز', 0),
+        item('فردا', 1),
+        item('هفته بعد', 7),
+        const PopupMenuDivider(),
+        const PopupMenuItem<int>(
+          value: -1,
+          child: Text('انتخاب سفارشی'),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _setNextActionDatePreset(int daysFromToday) async {
+    try {
+      final updated = await widget.editTimelineItem.update(
+        id: _subject.id,
+        text: _subject.text,
+        replaceNextActionAt: true,
+        nextActionAt: _datePresetValue(
+          current: _subject.nextActionAt,
+          daysFromToday: daysFromToday,
+          hasTime: _subject.nextActionAtHasTime,
+        ),
+        nextActionAtHasTime: _subject.nextActionAtHasTime,
+      );
+      if (!mounted) return;
+      setState(() => _subject = updated);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تغییر تاریخ اقدام بعدی انجام نشد.')),
+      );
+    }
+  }
+
+  Future<void> _setReminderDatePreset(int daysFromToday) async {
+    try {
+      final updated = await widget.editTimelineItem.update(
+        id: _subject.id,
+        text: _subject.text,
+        replaceReminderAt: true,
+        reminderAt: _datePresetValue(
+          current: _subject.reminderAt,
+          daysFromToday: daysFromToday,
+          hasTime: _subject.reminderAtHasTime,
+        ),
+        reminderAtHasTime: _subject.reminderAtHasTime,
+      );
+      if (!mounted) return;
+      setState(() => _subject = updated);
+      await _syncReminder(updated);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تغییر تاریخ یادآور انجام نشد.')),
+      );
+    }
+  }
+
   Future<void> _setReminderRecurrence(
     TimelineReminderRecurrence recurrence,
   ) async {
@@ -1597,54 +1717,71 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         ),
       );
     }
-    if (rootType != TrackedSubjectType.medicationReminder &&
-        nextActionAt != null) {
+    if (rootType != TrackedSubjectType.medicationReminder) {
       addActionRow(
         _buildActionRow(
           key: const Key('tracked-subject-next-action'),
           icon: Icons.event_available_outlined,
           title: 'اقدام بعدی',
-          value: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                _subject.nextActionAtHasTime
-                    ? widget.dateTimeFormatter.formatFullDateTime(nextActionAt)
-                    : widget.dateTimeFormatter.formatDate(nextActionAt),
-                key: const Key('tracked-subject-next-action-value'),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                _relativeDeadlineLabel(
-                  deadline: nextActionAt,
-                  now: now,
-                  hasTime: _subject.nextActionAtHasTime,
-                  futureLabel: 'تا اقدام بعدی:',
-                  overdueLabel: 'از موعد اقدام بعدی:',
-                  nowLabel: 'موعد اقدام بعدی همین حالاست',
+          value: nextActionAt == null
+              ? const Text('تنظیم نشده')
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _subject.nextActionAtHasTime
+                          ? widget.dateTimeFormatter
+                              .formatFullDateTime(nextActionAt)
+                          : widget.dateTimeFormatter.formatDate(nextActionAt),
+                      key: const Key('tracked-subject-next-action-value'),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _relativeDeadlineLabel(
+                        deadline: nextActionAt,
+                        now: now,
+                        hasTime: _subject.nextActionAtHasTime,
+                        futureLabel: 'تا اقدام بعدی:',
+                        overdueLabel: 'از موعد اقدام بعدی:',
+                        nowLabel: 'موعد اقدام بعدی همین حالاست',
+                      ),
+                      key: const Key('tracked-subject-next-action-countdown'),
+                    ),
+                  ],
                 ),
-                key: const Key('tracked-subject-next-action-countdown'),
-              ),
-            ],
-          ),
           onTap: _editSubject,
+          trailing: _buildDatePresetMenu(
+            key: const Key('tracked-subject-next-action-presets'),
+            current: nextActionAt,
+            onPreset: _setNextActionDatePreset,
+          ),
         ),
       );
     }
-    if (reminderAt != null) {
+    if (reminderAt != null ||
+        rootType != TrackedSubjectType.medicationReminder) {
       addActionRow(
         _buildActionRow(
           key: const Key('tracked-subject-reminder-row'),
           icon: Icons.notifications_outlined,
           title: 'یادآور',
-          value: Text(
-            reminderAtHasTime
-                ? widget.dateTimeFormatter.formatFullDateTime(reminderAt)
-                : widget.dateTimeFormatter.formatDate(reminderAt),
-            key: const Key('tracked-subject-reminder-value'),
-          ),
+          value: reminderAt == null
+              ? const Text('تنظیم نشده')
+              : Text(
+                  reminderAtHasTime
+                      ? widget.dateTimeFormatter.formatFullDateTime(reminderAt)
+                      : widget.dateTimeFormatter.formatDate(reminderAt),
+                  key: const Key('tracked-subject-reminder-value'),
+                ),
           onTap: _editSubject,
+          trailing: rootType == TrackedSubjectType.medicationReminder
+              ? null
+              : _buildDatePresetMenu(
+                  key: const Key('tracked-subject-reminder-presets'),
+                  current: reminderAt,
+                  onPreset: _setReminderDatePreset,
+                ),
         ),
       );
       if (rootType != TrackedSubjectType.medicationReminder) {
