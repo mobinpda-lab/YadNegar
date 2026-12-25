@@ -1099,8 +1099,10 @@ void main() {
     final medicationAction =
         find.byKey(const Key('tracked-subject-add-follow-up'));
     expect(medicationAction, findsOneWidget);
-    expect(tester.widget<OutlinedButton>(medicationAction).onPressed,
-        isNotNull);
+    expect(
+      tester.widget<OutlinedButton>(medicationAction).onPressed,
+      isNotNull,
+    );
     final eventId =
         'medication-dose-${subject.id}-dose-${takenAt.toUtc().microsecondsSinceEpoch}';
     final historyEntry =
