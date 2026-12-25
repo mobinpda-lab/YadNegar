@@ -278,6 +278,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('jalali-month-year-grid')), findsOneWidget);
+    expect(find.byKey(const Key('jalali-month-year-year-wheel')), findsOneWidget);
+    expect(find.byKey(const Key('jalali-month-year-month-wheel-box')), findsOneWidget);
     expect(find.byKey(const Key('jalali-calendar-grid')), findsNothing);
 
     await tester.enterText(
