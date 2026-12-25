@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
-import 'package:yadnegar/core/presentation/yadnegar_outlined_item_card.dart';
+import 'package:yadnegar/theme/app_theme.dart';
+import 'package:yadnegar/core/presentation/yadnegar_floating_item_card.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
@@ -1353,7 +1354,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: YadNegarOutlinedItemCard(
+              child: YadNegarFloatingItemCard(
                 accentColor: YadNegarSubjectTypeColors.forType(rootType).border,
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -1674,7 +1675,13 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
       floatingActionButton: Theme(
         // Keep the action surface flat without changing focus or splash feedback.
-        data: Theme.of(context).copyWith(shadowColor: Colors.transparent),
+        data: Theme.of(context).copyWith(
+          shadowColor: Theme.of(context).colorScheme.shadow.withValues(
+            alpha: Theme.of(context).brightness == Brightness.light
+                ? YadNegarShadowOpacity.floatingActionLight
+                : YadNegarShadowOpacity.floatingActionDark,
+          ),
+        ),
         child: FloatingActionButton.extended(
           key: const Key('tracked-subject-add-follow-up'),
           tooltip: rootType == TrackedSubjectType.medicationReminder
@@ -1721,7 +1728,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final actualAt = event.actualTakenAt!;
     final isFirstDoseBaseline =
         isFirstMedicationConsumptionEvent(event, _followUps);
-    return YadNegarOutlinedItemCard(
+    return YadNegarFloatingItemCard(
       key: Key('tracked-subject-medication-history-card-${event.id}'),
       accentColor: YadNegarSubjectTypeColors.forType(
               TrackedSubjectType.medicationReminder)
@@ -1832,7 +1839,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
       itemCount: entries.length,
       separatorBuilder: (context, index) =>
-          const SizedBox(height: YadNegarOutlinedItemCard.gap),
+          const SizedBox(height: YadNegarFloatingItemCard.gap),
       itemBuilder: (context, index) {
         final entry = entries[index];
         final followUp = entry.followUp;
@@ -1840,7 +1847,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           return _buildMedicationConsumptionCard(followUp);
         }
         final reminderAt = followUp.reminderAt;
-        return YadNegarOutlinedItemCard(
+        return YadNegarFloatingItemCard(
           key: Key('follow-up-${followUp.id}'),
           accentColor: YadNegarSubjectTypeColors.forType(
             _subject.rootSubjectType ?? TrackedSubjectType.followUp,

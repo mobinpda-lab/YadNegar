@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:yadnegar/core/presentation/yadnegar_outlined_item_card.dart';
+import 'package:yadnegar/theme/app_theme.dart';
+import 'package:yadnegar/core/presentation/yadnegar_floating_item_card.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
 import 'package:flutter/services.dart';
@@ -121,7 +122,13 @@ class _TimelineScreenState extends State<TimelineScreen> {
       body: _buildPageBody(),
       floatingActionButton: Theme(
         // Match the circular FABs without removing focus or splash feedback.
-        data: Theme.of(context).copyWith(shadowColor: Colors.transparent),
+        data: Theme.of(context).copyWith(
+          shadowColor: Theme.of(context).colorScheme.shadow.withValues(
+            alpha: Theme.of(context).brightness == Brightness.light
+                ? YadNegarShadowOpacity.floatingActionLight
+                : YadNegarShadowOpacity.floatingActionDark,
+          ),
+        ),
         child: FloatingActionButton.extended(
           key: const Key('quick-capture-action'),
           onPressed: widget.onQuickCapture,
@@ -344,7 +351,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
       key: const Key('timeline-list'),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
       itemCount: visibleItems.length,
-      separatorBuilder: (context, index) => const SizedBox(height: YadNegarOutlinedItemCard.gap),
+      separatorBuilder: (context, index) => const SizedBox(height: YadNegarFloatingItemCard.gap),
       itemBuilder: (context, index) {
         final item = visibleItems[index];
         final subjectTitle = item.parentId == null
@@ -352,7 +359,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
             : widget.subjectTitlesById[item.parentId];
         final occurredAt = item.timelineAt;
         final colors = Theme.of(context).colorScheme;
-        return YadNegarOutlinedItemCard(
+        return YadNegarFloatingItemCard(
           child: ListTile(
             key: Key('timeline-item-${item.id}'),
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
