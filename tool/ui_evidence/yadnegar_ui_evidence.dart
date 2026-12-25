@@ -459,6 +459,14 @@ void main() {
       ).shadowColor,
       isNot(Colors.transparent),
     );
+    expect(find.byKey(const Key('tracked-subject-start-date')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-description')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-next-action')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-reminder-row')), findsOneWidget);
+    expect(
+      find.byKey(const Key('tracked-subject-reminder-recurrence-presets')),
+      findsOneWidget,
+    );
     expect(
         find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
     expect(find.text('خط زمانی موضوع'), findsOneWidget);
