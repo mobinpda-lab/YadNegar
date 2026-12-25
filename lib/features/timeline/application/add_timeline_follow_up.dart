@@ -24,7 +24,8 @@ class AddTimelineFollowUp {
     bool clearOccurredAt = false,
     DateTime? reminderAt,
     bool reminderAtHasTime = true,
-    TimelineReminderRecurrence reminderRecurrence = TimelineReminderRecurrence.none,
+    TimelineReminderRecurrence reminderRecurrence =
+        TimelineReminderRecurrence.none,
     TimelineFollowUpStatus followUpStatus = TimelineFollowUpStatus.open,
     TimelineReminderKind reminderKind = TimelineReminderKind.standard,
     String? medicationName,
@@ -37,7 +38,8 @@ class AddTimelineFollowUp {
     bool persist = true,
   }) async {
     if (!subject.isTrackedSubject) {
-      throw ArgumentError.value(subject.id, 'subject', 'must be a root subject');
+      throw ArgumentError.value(
+          subject.id, 'subject', 'must be a root subject');
     }
 
     final normalized = text.trim();
@@ -55,11 +57,14 @@ class AddTimelineFollowUp {
           TimelineItemType.activity => 'پیگیری',
         },
     };
-    final selectedMedicationName = medicationName?.trim() ?? subject.medicationName;
-    final selectedMedicationUnit = medicationUnit?.trim() ?? subject.medicationUnit;
-    final selectedMedicationAmount = medicationAmount ?? subject.medicationAmount;
-    final selectedDailyTimes = medicationDailyTimesMinutes ??
-        subject.medicationDailyTimesMinutes;
+    final selectedMedicationName =
+        medicationName?.trim() ?? subject.medicationName;
+    final selectedMedicationUnit =
+        medicationUnit?.trim() ?? subject.medicationUnit;
+    final selectedMedicationAmount =
+        medicationAmount ?? subject.medicationAmount;
+    final selectedDailyTimes =
+        medicationDailyTimesMinutes ?? subject.medicationDailyTimesMinutes;
     final selectedScheduleMode = medicationScheduleMode ??
         subject.medicationScheduleMode ??
         (selectedDailyTimes.isNotEmpty
@@ -70,18 +75,24 @@ class AddTimelineFollowUp {
       // A medication may be tracked before the user has configured a
       // recurring schedule. Missing schedule data is valid for recording an
       // actual dose; only a configured but invalid schedule is rejected.
-      final invalidInterval = selectedScheduleMode != MedicationScheduleMode.dailyTimes &&
-          selectedInterval != null &&
-          selectedInterval <= Duration.zero;
-      final invalidDailyTimes = selectedScheduleMode == MedicationScheduleMode.dailyTimes &&
+      final invalidInterval =
+          selectedScheduleMode != MedicationScheduleMode.dailyTimes &&
+              selectedInterval != null &&
+              selectedInterval <= Duration.zero;
+      final invalidDailyTimes = selectedScheduleMode ==
+              MedicationScheduleMode.dailyTimes &&
           selectedDailyTimes.isNotEmpty &&
           (selectedDailyTimes.any((minute) => minute < 0 || minute >= 1440) ||
               selectedDailyTimes.toSet().length != selectedDailyTimes.length);
-      if (selectedMedicationName == null || selectedMedicationName.isEmpty ||
-          selectedMedicationAmount == null || !selectedMedicationAmount.isFinite ||
+      if (selectedMedicationName == null ||
+          selectedMedicationName.isEmpty ||
+          selectedMedicationAmount == null ||
+          !selectedMedicationAmount.isFinite ||
           selectedMedicationAmount <= 0 ||
-          selectedMedicationUnit == null || selectedMedicationUnit.isEmpty ||
-          invalidInterval || invalidDailyTimes) {
+          selectedMedicationUnit == null ||
+          selectedMedicationUnit.isEmpty ||
+          invalidInterval ||
+          invalidDailyTimes) {
         throw const FormatException('Medication subject setup is incomplete.');
       }
     }
@@ -93,23 +104,44 @@ class AddTimelineFollowUp {
       text: normalized.isEmpty ? defaultText : normalized,
       createdAt: now,
       occurredAt: clearOccurredAt ? null : occurredAt ?? now,
-      occurredAtHasTime: !clearOccurredAt && (occurredAt == null || occurredAtHasTime),
+      occurredAtHasTime:
+          !clearOccurredAt && (occurredAt == null || occurredAtHasTime),
       reminderAt: reminderAt,
       reminderAtHasTime: reminderAt != null && reminderAtHasTime,
-      reminderRecurrence: reminderKind == TimelineReminderKind.medicationConsumption
-          ? TimelineReminderRecurrence.none
-          : reminderRecurrence,
+      reminderRecurrence:
+          reminderKind == TimelineReminderKind.medicationConsumption
+              ? TimelineReminderRecurrence.none
+              : reminderRecurrence,
       reminderKind: reminderKind,
-      medicationName: reminderKind == TimelineReminderKind.medicationConsumption ? selectedMedicationName : null,
-      medicationAmount: reminderKind == TimelineReminderKind.medicationConsumption ? selectedMedicationAmount : null,
-      medicationUnit: reminderKind == TimelineReminderKind.medicationConsumption ? selectedMedicationUnit : null,
-      medicationInterval: reminderKind == TimelineReminderKind.medicationConsumption ? selectedInterval : null,
-      medicationScheduleMode: reminderKind == TimelineReminderKind.medicationConsumption ? selectedScheduleMode : null,
-      medicationDailyTimesMinutes: reminderKind == TimelineReminderKind.medicationConsumption ? selectedDailyTimes : const <int>[],
-      scheduledAt: reminderKind == TimelineReminderKind.medicationConsumption ? scheduledAt : null,
+      medicationName: reminderKind == TimelineReminderKind.medicationConsumption
+          ? selectedMedicationName
+          : null,
+      medicationAmount:
+          reminderKind == TimelineReminderKind.medicationConsumption
+              ? selectedMedicationAmount
+              : null,
+      medicationUnit: reminderKind == TimelineReminderKind.medicationConsumption
+          ? selectedMedicationUnit
+          : null,
+      medicationInterval:
+          reminderKind == TimelineReminderKind.medicationConsumption
+              ? selectedInterval
+              : null,
+      medicationScheduleMode:
+          reminderKind == TimelineReminderKind.medicationConsumption
+              ? selectedScheduleMode
+              : null,
+      medicationDailyTimesMinutes:
+          reminderKind == TimelineReminderKind.medicationConsumption
+              ? selectedDailyTimes
+              : const <int>[],
+      scheduledAt: reminderKind == TimelineReminderKind.medicationConsumption
+          ? scheduledAt
+          : null,
       followUpStatus: followUpStatus,
     );
     if (persist) await repository.upsert(followUp);
     return followUp;
   }
 }
+Formatted 1 file (1 changed) in 0.26 seconds.

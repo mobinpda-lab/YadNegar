@@ -520,19 +520,20 @@ void main() {
       scheduledAt: scheduledAt,
       actualTakenAt: actualTakenAt,
     );
+    final firstDoseAt = scheduledAt.subtract(const Duration(days: 2));
     final latestDoseEvent = TimelineItem(
       id: 'medication-dose-${subject.id}-dose-evidence',
       parentId: subject.id,
       type: TimelineItemType.activity,
       text: 'مصرف دارو',
-      createdAt: actualTakenAt,
-      occurredAt: actualTakenAt,
+      createdAt: firstDoseAt,
+      occurredAt: firstDoseAt,
       reminderKind: TimelineReminderKind.medicationConsumptionEvent,
       medicationName: 'داروی نمونه',
       medicationAmount: 2,
       medicationUnit: 'قرص',
-      scheduledAt: scheduledAt,
-      actualTakenAt: actualTakenAt,
+      scheduledAt: firstDoseAt,
+      actualTakenAt: firstDoseAt,
       medicationScheduleSourceId: dose.id,
     );
     final earlyDoseEvent = TimelineItem(
@@ -563,8 +564,23 @@ void main() {
     expect(find.byKey(Key('tracked-subject-medication-history-medication-dose-${subject.id}-dose-evidence')), findsOneWidget);
     expect(find.byKey(Key('tracked-subject-medication-history-card-medication-dose-${subject.id}-dose-evidence')), findsOneWidget);
     expect(find.byKey(Key('tracked-subject-medication-history-card-medication-dose-${subject.id}-dose-evidence-early')), findsOneWidget);
-    expect(find.byKey(Key('tracked-subject-medication-timing-medication-dose-${subject.id}-dose-evidence-early')), findsOneWidget);
-    expect(find.textContaining('برنامه:'), findsNWidgets(2));
+    expect(
+      find.byKey(
+        Key('tracked-subject-medication-timing-medication-dose-${subject.id}-dose-evidence'),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.byKey(
+        Key('tracked-subject-medication-timing-medication-dose-${subject.id}-dose-evidence-early'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('برنامه:'), findsOneWidget);
+    expect(
+      find.textContaining('برنامه اولیه (صرفاً سابقه):'),
+      findsOneWidget,
+    );
     expect(find.textContaining('مصرف واقعی:'), findsNWidgets(2));
     expect(find.byKey(const Key('tracked-subject-reminder-value')), findsOneWidget);
     expect(find.text('مصرف کردم'), findsNWidgets(2));

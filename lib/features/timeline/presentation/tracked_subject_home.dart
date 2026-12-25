@@ -1335,8 +1335,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
             : latest.timelineAt;
     // Home and the detail timeline share the same first-dose baseline rule,
     // including legacy events that still carry the original planned time.
-    final isFirstDoseBaseline = latest != null &&
-        isFirstMedicationConsumptionEvent(latest, followUps);
+    final isFirstDoseBaseline =
+        latest != null && isFirstMedicationConsumptionEvent(latest, followUps);
     final latestScheduledAt = isFirstDoseBaseline ? null : latest?.scheduledAt;
 
     return InkWell(
@@ -1554,6 +1554,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     );
   }
 }
+Formatted 1 file (1 changed) in 0.47 seconds.
 
 class _ElapsedSinceLatestLabel extends StatelessWidget {
   const _ElapsedSinceLatestLabel({

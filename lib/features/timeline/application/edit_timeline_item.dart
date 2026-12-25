@@ -5,7 +5,8 @@ class EditTimelineItem {
   const EditTimelineItem({required this.repository});
   final TimelineRepository repository;
 
-  Future<TimelineItem> updateText({required String id, required String text}) => update(id: id, text: text);
+  Future<TimelineItem> updateText({required String id, required String text}) =>
+      update(id: id, text: text);
 
   Future<TimelineItem> update({
     required String id,
@@ -47,9 +48,11 @@ class EditTimelineItem {
     List<int>? medicationDailyTimesMinutes,
   }) async {
     final normalizedId = id.trim();
-    if (normalizedId.isEmpty) throw ArgumentError.value(id, 'id', 'Timeline item id cannot be empty.');
+    if (normalizedId.isEmpty)
+      throw ArgumentError.value(id, 'id', 'Timeline item id cannot be empty.');
     final existing = await repository.findById(normalizedId);
-    if (existing == null) throw StateError('Timeline item "$normalizedId" was not found.');
+    if (existing == null)
+      throw StateError('Timeline item "$normalizedId" was not found.');
 
     final normalizedText = text.trim();
     final defaultFollowUpText = switch (existing.reminderKind) {
@@ -67,27 +70,63 @@ class EditTimelineItem {
     final targetText = existing.isFollowUp && normalizedText.isEmpty
         ? defaultFollowUpText
         : normalizedText;
-    if (targetText.isEmpty) throw ArgumentError.value(text, 'text', 'Timeline item text cannot be empty.');
+    if (targetText.isEmpty)
+      throw ArgumentError.value(
+          text, 'text', 'Timeline item text cannot be empty.');
 
     final normalizedDescription = description?.trim();
-    final replacementDescription = normalizedDescription == null || normalizedDescription.isEmpty ? null : normalizedDescription;
-    final targetDescription = existing.isFollowUp ? existing.description : replaceDescription ? replacementDescription : existing.description;
+    final replacementDescription =
+        normalizedDescription == null || normalizedDescription.isEmpty
+            ? null
+            : normalizedDescription;
+    final targetDescription = existing.isFollowUp
+        ? existing.description
+        : replaceDescription
+            ? replacementDescription
+            : existing.description;
 
     final normalizedProjectId = projectId?.trim();
-    final replacementProjectId = normalizedProjectId == null || normalizedProjectId.isEmpty ? null : normalizedProjectId;
-    final targetProjectId = existing.isFollowUp ? null : replaceProjectId ? replacementProjectId : existing.projectId;
+    final replacementProjectId =
+        normalizedProjectId == null || normalizedProjectId.isEmpty
+            ? null
+            : normalizedProjectId;
+    final targetProjectId = existing.isFollowUp
+        ? null
+        : replaceProjectId
+            ? replacementProjectId
+            : existing.projectId;
 
     final normalizedCategoryId = categoryId?.trim();
-    final replacementCategoryId = normalizedCategoryId == null || normalizedCategoryId.isEmpty ? null : normalizedCategoryId;
-    final targetCategoryId = existing.isFollowUp ? null : replaceCategoryId ? replacementCategoryId : existing.categoryId;
+    final replacementCategoryId =
+        normalizedCategoryId == null || normalizedCategoryId.isEmpty
+            ? null
+            : normalizedCategoryId;
+    final targetCategoryId = existing.isFollowUp
+        ? null
+        : replaceCategoryId
+            ? replacementCategoryId
+            : existing.categoryId;
 
-    final replacementTagIds = (tagIds ?? const <String>[]).map((value) => value.trim()).where((value) => value.isNotEmpty).toSet().toList(growable: false);
-    final targetTagIds = existing.isFollowUp ? const <String>[] : replaceTagIds ? replacementTagIds : existing.tagIds;
+    final replacementTagIds = (tagIds ?? const <String>[])
+        .map((value) => value.trim())
+        .where((value) => value.isNotEmpty)
+        .toSet()
+        .toList(growable: false);
+    final targetTagIds = existing.isFollowUp
+        ? const <String>[]
+        : replaceTagIds
+            ? replacementTagIds
+            : existing.tagIds;
 
     if (existing.isFollowUp && replaceNextActionAt && nextActionAt != null) {
-      throw ArgumentError.value(nextActionAt, 'nextActionAt', 'FollowUps cannot own a next action.');
+      throw ArgumentError.value(
+          nextActionAt, 'nextActionAt', 'FollowUps cannot own a next action.');
     }
-    final targetNextActionAt = existing.isFollowUp ? null : replaceNextActionAt ? nextActionAt : existing.nextActionAt;
+    final targetNextActionAt = existing.isFollowUp
+        ? null
+        : replaceNextActionAt
+            ? nextActionAt
+            : existing.nextActionAt;
     final targetNextActionAtHasTime = targetNextActionAt == null
         ? false
         : replaceNextActionAt
@@ -98,8 +137,11 @@ class EditTimelineItem {
     final targetSubjectType = existing.isTrackedSubject
         ? subjectType ?? existing.rootSubjectType
         : null;
-    final changedToTypeWithoutOccurredAt = type != null && !_supportsOccurredAt(targetType) && !existing.isFollowUp;
-    final targetReminderAt = replaceReminderAt ? reminderAt : existing.reminderAt;
+    final changedToTypeWithoutOccurredAt = type != null &&
+        !_supportsOccurredAt(targetType) &&
+        !existing.isFollowUp;
+    final targetReminderAt =
+        replaceReminderAt ? reminderAt : existing.reminderAt;
     final targetReminderAtHasTime = targetReminderAt == null
         ? false
         : replaceReminderAt
@@ -156,17 +198,19 @@ class EditTimelineItem {
         ? existing.medicationScheduleAnchorAt
         : targetMedicationScheduleMode ==
                 MedicationScheduleMode.fixedFromFirstConsumption
-            ? medicationScheduleAnchorAt ??
-                existing.medicationScheduleAnchorAt
+            ? medicationScheduleAnchorAt ?? existing.medicationScheduleAnchorAt
             : medicationScheduleAnchorAt;
-    final targetMedicationNotificationsEnabled = existing.isMedicationConsumptionReminder
-        ? medicationNotificationsEnabled ??
-            (replaceReminderAt ? reminderAt != null : existing.isMedicationNotificationEnabled)
-        : existing.medicationNotificationsEnabled;
-    final requiresMedicationSetup =
-        targetSubjectType == TrackedSubjectType.medicationReminder ||
-            (replaceMedication &&
-                targetReminderKind == TimelineReminderKind.medicationConsumption);
+    final targetMedicationNotificationsEnabled =
+        existing.isMedicationConsumptionReminder
+            ? medicationNotificationsEnabled ??
+                (replaceReminderAt
+                    ? reminderAt != null
+                    : existing.isMedicationNotificationEnabled)
+            : existing.medicationNotificationsEnabled;
+    final requiresMedicationSetup = targetSubjectType ==
+            TrackedSubjectType.medicationReminder ||
+        (replaceMedication &&
+            targetReminderKind == TimelineReminderKind.medicationConsumption);
     if (requiresMedicationSetup) {
       // Validate every explicit medication edit, including child medication
       // reminders. Legacy incomplete records remain editable when medication
@@ -201,9 +245,10 @@ class EditTimelineItem {
       occurredAtHasTime: targetOccurredAtHasTime,
       reminderAt: targetReminderAt,
       reminderAtHasTime: targetReminderAtHasTime,
-      reminderRecurrence: targetReminderKind == TimelineReminderKind.medicationConsumption
-          ? TimelineReminderRecurrence.none
-          : targetReminderRecurrence,
+      reminderRecurrence:
+          targetReminderKind == TimelineReminderKind.medicationConsumption
+              ? TimelineReminderRecurrence.none
+              : targetReminderRecurrence,
       reminderKind: targetSubjectType == TrackedSubjectType.medicationReminder
           ? TimelineReminderKind.medicationConsumption
           : targetReminderKind,
@@ -256,9 +301,12 @@ class EditTimelineItem {
         unit.isEmpty ||
         invalidInterval ||
         invalidDailyTimes) {
-      throw const FormatException('Medication fields are incomplete or invalid.');
+      throw const FormatException(
+          'Medication fields are incomplete or invalid.');
     }
   }
 
-  bool _supportsOccurredAt(TimelineItemType type) => type == TimelineItemType.event || type == TimelineItemType.activity;
+  bool _supportsOccurredAt(TimelineItemType type) =>
+      type == TimelineItemType.event || type == TimelineItemType.activity;
 }
+Formatted 1 file (1 changed) in 0.28 seconds.

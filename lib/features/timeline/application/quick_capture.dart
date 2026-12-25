@@ -5,7 +5,10 @@ typedef TimelineClock = DateTime Function();
 typedef TimelineIdGenerator = String Function();
 
 class QuickCapture {
-  const QuickCapture({required this.repository, required this.clock, required this.idGenerator});
+  const QuickCapture(
+      {required this.repository,
+      required this.clock,
+      required this.idGenerator});
 
   final TimelineRepository repository;
   final TimelineClock clock;
@@ -25,7 +28,8 @@ class QuickCapture {
     bool occurredAtHasTime = true,
     DateTime? reminderAt,
     bool reminderAtHasTime = true,
-    TimelineReminderRecurrence reminderRecurrence = TimelineReminderRecurrence.none,
+    TimelineReminderRecurrence reminderRecurrence =
+        TimelineReminderRecurrence.none,
     TimelineReminderKind reminderKind = TimelineReminderKind.standard,
     String? medicationName,
     double? medicationAmount,
@@ -37,15 +41,29 @@ class QuickCapture {
   }) async {
     final normalizedText = text.trim();
     if (normalizedText.isEmpty) {
-      throw ArgumentError.value(text, 'text', 'Quick Capture text cannot be empty.');
+      throw ArgumentError.value(
+          text, 'text', 'Quick Capture text cannot be empty.');
     }
     final normalizedDescription = description?.trim();
-    final targetDescription = normalizedDescription == null || normalizedDescription.isEmpty ? null : normalizedDescription;
+    final targetDescription =
+        normalizedDescription == null || normalizedDescription.isEmpty
+            ? null
+            : normalizedDescription;
     final normalizedProjectId = projectId?.trim();
-    final targetProjectId = normalizedProjectId == null || normalizedProjectId.isEmpty ? null : normalizedProjectId;
+    final targetProjectId =
+        normalizedProjectId == null || normalizedProjectId.isEmpty
+            ? null
+            : normalizedProjectId;
     final normalizedCategoryId = categoryId?.trim();
-    final targetCategoryId = normalizedCategoryId == null || normalizedCategoryId.isEmpty ? null : normalizedCategoryId;
-    final targetTagIds = tagIds.map((value) => value.trim()).where((value) => value.isNotEmpty).toSet().toList(growable: false);
+    final targetCategoryId =
+        normalizedCategoryId == null || normalizedCategoryId.isEmpty
+            ? null
+            : normalizedCategoryId;
+    final targetTagIds = tagIds
+        .map((value) => value.trim())
+        .where((value) => value.isNotEmpty)
+        .toSet()
+        .toList(growable: false);
     final selectedMedicationMode = medicationScheduleMode ??
         (medicationDailyTimesMinutes.isNotEmpty
             ? MedicationScheduleMode.dailyTimes
@@ -58,17 +76,26 @@ class QuickCapture {
       final invalidDailyTimes =
           selectedMedicationMode == MedicationScheduleMode.dailyTimes &&
               (medicationDailyTimesMinutes.isEmpty ||
-                  medicationDailyTimesMinutes.any((minute) => minute < 0 || minute >= 1440) ||
-                  medicationDailyTimesMinutes.toSet().length != medicationDailyTimesMinutes.length);
-      if (medicationName == null || medicationName.trim().isEmpty ||
-          medicationAmount == null || !medicationAmount.isFinite || medicationAmount <= 0 ||
-          medicationUnit == null || medicationUnit.trim().isEmpty ||
-          invalidInterval || invalidDailyTimes) {
-        throw const FormatException('Medication subject fields are incomplete.');
+                  medicationDailyTimesMinutes
+                      .any((minute) => minute < 0 || minute >= 1440) ||
+                  medicationDailyTimesMinutes.toSet().length !=
+                      medicationDailyTimesMinutes.length);
+      if (medicationName == null ||
+          medicationName.trim().isEmpty ||
+          medicationAmount == null ||
+          !medicationAmount.isFinite ||
+          medicationAmount <= 0 ||
+          medicationUnit == null ||
+          medicationUnit.trim().isEmpty ||
+          invalidInterval ||
+          invalidDailyTimes) {
+        throw const FormatException(
+            'Medication subject fields are incomplete.');
       }
     }
     final id = idGenerator().trim();
-    if (id.isEmpty) throw StateError('Quick Capture id generator returned an empty id.');
+    if (id.isEmpty)
+      throw StateError('Quick Capture id generator returned an empty id.');
     final item = TimelineItem(
       id: id,
       type: type,
@@ -91,12 +118,14 @@ class QuickCapture {
       medicationAmount: medicationAmount,
       medicationUnit: medicationUnit?.trim(),
       medicationInterval: medicationInterval,
-      medicationScheduleMode: reminderKind == TimelineReminderKind.medicationConsumption
-          ? selectedMedicationMode
-          : null,
-      medicationDailyTimesMinutes: reminderKind == TimelineReminderKind.medicationConsumption
-          ? List<int>.unmodifiable(medicationDailyTimesMinutes)
-          : const <int>[],
+      medicationScheduleMode:
+          reminderKind == TimelineReminderKind.medicationConsumption
+              ? selectedMedicationMode
+              : null,
+      medicationDailyTimesMinutes:
+          reminderKind == TimelineReminderKind.medicationConsumption
+              ? List<int>.unmodifiable(medicationDailyTimesMinutes)
+              : const <int>[],
       scheduledAt: reminderKind == TimelineReminderKind.medicationConsumption
           ? scheduledAt
           : null,
@@ -105,3 +134,4 @@ class QuickCapture {
     return item;
   }
 }
+Formatted 1 file (1 changed) in 0.26 seconds.
