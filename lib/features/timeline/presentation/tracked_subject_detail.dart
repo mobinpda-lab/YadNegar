@@ -1911,10 +1911,10 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             child: Theme(
               data: Theme.of(context).copyWith(
                 shadowColor: Theme.of(context).colorScheme.shadow.withValues(
-                  alpha: Theme.of(context).brightness == Brightness.light
-                      ? YadNegarShadowOpacity.floatingActionLight
-                      : YadNegarShadowOpacity.floatingActionDark,
-                ),
+                      alpha: Theme.of(context).brightness == Brightness.light
+                          ? YadNegarShadowOpacity.floatingActionLight
+                          : YadNegarShadowOpacity.floatingActionDark,
+                    ),
               ),
               child: FloatingActionButton.extended(
                 key: const Key('tracked-subject-add-follow-up'),
