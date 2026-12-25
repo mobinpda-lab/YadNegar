@@ -8,14 +8,19 @@ import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 
 class _MemoryTimelineRepository
-    implements TimelineRepository, AtomicMedicationConsumptionRepository,
+    implements
+        TimelineRepository,
+        AtomicMedicationConsumptionRepository,
         AtomicMedicationConsumptionEditRepository {
   TimelineItem? item;
   final List<TimelineItem> events = <TimelineItem>[];
 
   @override
   Future<bool> deleteById(String id) async {
-    if (item?.id == id) { item = null; return true; }
+    if (item?.id == id) {
+      item = null;
+      return true;
+    }
     final before = events.length;
     events.removeWhere((event) => event.id == id);
     return events.length != before;
@@ -56,8 +61,12 @@ class _MemoryTimelineRepository
   Future<TimelineItem> updateMedicationConsumptionRecord({
     required String eventId,
     required TimelineItem Function(TimelineItem current) updateEvent,
-    required TimelineItem Function(TimelineItem current, List<TimelineItem> updatedEvents) updateActiveReminder,
-    required TimelineItem Function(TimelineItem current, TimelineItem activeReminder) updateSubject,
+    required TimelineItem Function(
+            TimelineItem current, List<TimelineItem> updatedEvents)
+        updateActiveReminder,
+    required TimelineItem Function(
+            TimelineItem current, TimelineItem activeReminder)
+        updateSubject,
   }) async {
     final active = item;
     if (active == null) throw StateError('Missing active reminder.');
@@ -65,7 +74,8 @@ class _MemoryTimelineRepository
     if (index < 0) throw StateError('Missing consumption event.');
     final updatedEvent = updateEvent(events[index]);
     final updatedEvents = events
-        .where((candidate) => candidate.isMedicationConsumptionEvent &&
+        .where((candidate) =>
+            candidate.isMedicationConsumptionEvent &&
             candidate.medicationScheduleSourceId == active.id)
         .map((candidate) => candidate.id == eventId ? updatedEvent : candidate)
         .toList(growable: false);
@@ -79,8 +89,10 @@ class _MemoryTimelineRepository
   Future<TimelineItem> recordMedicationConsumption({
     required String reminderId,
     required DateTime actualTakenAt,
-    required TimelineItem Function(TimelineItem current, DateTime actualTakenAt) finalize,
-    required TimelineItem Function(TimelineItem current, DateTime actualTakenAt) createEvent,
+    required TimelineItem Function(TimelineItem current, DateTime actualTakenAt)
+        finalize,
+    required TimelineItem Function(TimelineItem current, DateTime actualTakenAt)
+        createEvent,
   }) async {
     final current = item;
     if (current == null || current.id != reminderId) {
@@ -110,7 +122,9 @@ class _MemoryTimelineRepository
 }
 
 void main() {
-  test('D-054 rejects amount without unit and unit without amount before persistence', () async {
+  test(
+      'D-054 rejects amount without unit and unit without amount before persistence',
+      () async {
     final repository = _MemoryTimelineRepository();
     final actualAt = DateTime(2026, 12, 14, 8);
     final event = TimelineItem(
@@ -151,7 +165,9 @@ void main() {
     expect(repository.item, isNull);
   });
 
-  test('editing one consumption updates the same event and recalculates the active schedule', () async {
+  test(
+      'editing one consumption updates the same event and recalculates the active schedule',
+      () async {
     final repository = _MemoryTimelineRepository();
     final planned = DateTime(2026, 12, 14, 8);
     final activeDue = DateTime(2026, 12, 14, 16);
@@ -165,6 +181,8 @@ void main() {
       reminderKind: TimelineReminderKind.medicationConsumption,
       medicationName: 'نمونه',
       medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode:
+          MedicationScheduleMode.floatingFromLastConsumption,
       scheduledAt: activeDue,
       actualTakenAt: DateTime(2026, 12, 14, 16, 2),
     );
@@ -200,14 +218,14 @@ void main() {
     repository.events.addAll([event, sibling]);
     final editedAt = DateTime(2026, 12, 14, 8, 30);
 
-    final updated = await RecordMedicationConsumption(repository)
-        .updateConsumptionRecord(
-          event: event,
-          scheduledAt: DateTime(2026, 12, 14, 8, 15),
-          actualTakenAt: editedAt,
-          medicationAmount: 2,
-          medicationUnit: 'قرص',
-        );
+    final updated =
+        await RecordMedicationConsumption(repository).updateConsumptionRecord(
+      event: event,
+      scheduledAt: DateTime(2026, 12, 14, 8, 15),
+      actualTakenAt: editedAt,
+      medicationAmount: 2,
+      medicationUnit: 'قرص',
+    );
 
     expect(updated.actualTakenAt, editedAt);
     expect(updated.scheduledAt, DateTime(2026, 12, 14, 8, 15));
@@ -223,7 +241,9 @@ void main() {
     expect(repository.item!.reminderAt, DateTime(2026, 12, 15, 0, 2));
   });
 
-  test('anchors next due to actual consumption and preserves the consumed dose time in history', () async {
+  test(
+      'anchors next due to actual consumption and preserves the consumed dose time in history',
+      () async {
     final repository = _MemoryTimelineRepository();
     final scheduled = DateTime(2026, 9, 7, 8);
     final taken = DateTime(2026, 9, 7, 9, 17);
@@ -261,8 +281,8 @@ void main() {
     expect(repository.events.single.medicationUnit, 'قرص');
   });
 
-
-  test('dose history keeps planned schedule independent from notification time', () async {
+  test('dose history keeps planned schedule independent from notification time',
+      () async {
     final repository = _MemoryTimelineRepository();
     final scheduled = DateTime(2026, 9, 7, 8);
     final notification = DateTime(2026, 9, 7, 7, 45);
@@ -294,7 +314,9 @@ void main() {
     expect(updated.reminderAt, DateTime(2026, 9, 7, 17, 17));
   });
 
-  test('does not invent a planned dose time from notification or actual consumption', () async {
+  test(
+      'does not invent a planned dose time from notification or actual consumption',
+      () async {
     final repository = _MemoryTimelineRepository();
     final notification = DateTime(2026, 9, 7, 8);
     final taken = DateTime(2026, 9, 7, 9);
@@ -324,7 +346,9 @@ void main() {
     expect(repository.events.single.actualTakenAt, taken);
   });
 
-  test('daily clock schedule selects the next configured time after actual consumption', () async {
+  test(
+      'daily clock schedule selects the next configured time after actual consumption',
+      () async {
     final repository = _MemoryTimelineRepository();
     final scheduled = DateTime(2026, 9, 7, 8);
     final taken = DateTime(2026, 9, 7, 14, 10);
@@ -356,7 +380,8 @@ void main() {
     expect(repository.events.single.scheduledAt, scheduled);
   });
 
-  test('scheduled dose advances even when notification reminders are disabled', () async {
+  test('scheduled dose advances even when notification reminders are disabled',
+      () async {
     final repository = _MemoryTimelineRepository();
     final scheduled = DateTime(2026, 9, 7, 8);
     final taken = DateTime(2026, 9, 7, 9);
@@ -401,6 +426,8 @@ void main() {
       medicationAmount: 1,
       medicationUnit: 'قرص',
       medicationInterval: const Duration(hours: 6),
+      medicationScheduleMode:
+          MedicationScheduleMode.floatingFromLastConsumption,
       scheduledAt: scheduled,
     );
     final taken = DateTime(2026, 9, 7, 8, 30);
@@ -414,7 +441,9 @@ void main() {
     expect(second.reminderAt, taken.add(const Duration(hours: 6)));
   });
 
-  test('appends to the latest stored history even when the caller holds a stale reminder', () async {
+  test(
+      'appends to the latest stored history even when the caller holds a stale reminder',
+      () async {
     final repository = _MemoryTimelineRepository();
     final scheduled = DateTime(2026, 9, 7, 8);
     final reminder = TimelineItem(
@@ -426,6 +455,8 @@ void main() {
       reminderAt: scheduled,
       reminderKind: TimelineReminderKind.medicationConsumption,
       medicationInterval: const Duration(hours: 6),
+      medicationScheduleMode:
+          MedicationScheduleMode.floatingFromLastConsumption,
       scheduledAt: scheduled,
     );
     repository.item = reminder;
@@ -434,7 +465,8 @@ void main() {
     final firstTaken = DateTime(2026, 9, 7, 8, 30);
     await recorder(reminder: reminder, actualTakenAt: firstTaken);
     final secondTaken = DateTime(2026, 9, 7, 9);
-    final second = await recorder(reminder: reminder, actualTakenAt: secondTaken);
+    final second =
+        await recorder(reminder: reminder, actualTakenAt: secondTaken);
 
     expect(repository.events, hasLength(2));
     expect(repository.events.map((record) => record.actualTakenAt), <DateTime>[
@@ -444,7 +476,8 @@ void main() {
     expect(second.reminderAt, secondTaken.add(const Duration(hours: 6)));
   });
 
-  test('keeps one active reminder while preserving every consumption event', () async {
+  test('keeps one active reminder while preserving every consumption event',
+      () async {
     final repository = _MemoryTimelineRepository();
     final reminder = TimelineItem(
       id: 'med-1',
@@ -468,7 +501,10 @@ void main() {
       actualTakenAt: DateTime(2026, 9, 7, 9),
     );
 
-    expect((await repository.listNewestFirst()).where((item) => item.isMedicationConsumptionReminder), hasLength(1));
+    expect(
+        (await repository.listNewestFirst())
+            .where((item) => item.isMedicationConsumptionReminder),
+        hasLength(1));
     expect(repository.events, hasLength(2));
     expect(repository.item!.actualTakenAt, DateTime(2026, 9, 7, 9));
     expect(repository.events, hasLength(2));
@@ -478,7 +514,9 @@ void main() {
     ]);
   });
 
-  test('records medication details from latest stored reminder, not stale UI state', () async {
+  test(
+      'records medication details from latest stored reminder, not stale UI state',
+      () async {
     final repository = _MemoryTimelineRepository();
     final oldScheduled = DateTime(2026, 9, 7, 8);
     final currentScheduled = DateTime(2026, 9, 7, 10);
@@ -525,7 +563,8 @@ void main() {
     expect(event.medicationUnit, 'کپسول');
   });
 
-  test('concurrent medication consumption appends both events atomically', () async {
+  test('concurrent medication consumption appends both events atomically',
+      () async {
     final directory = await Directory.systemTemp.createTemp(
       'yadnegar-medication-concurrent-',
     );
@@ -554,6 +593,8 @@ void main() {
       medicationAmount: 1,
       medicationUnit: 'قرص',
       medicationInterval: interval,
+      medicationScheduleMode:
+          MedicationScheduleMode.floatingFromLastConsumption,
       scheduledAt: scheduled,
     );
     await firstRepository.upsert(reminder);
@@ -588,8 +629,8 @@ void main() {
     );
   });
 
-
-  test('recording consumption does not recreate a reminder the user cleared', () async {
+  test('recording consumption does not recreate a reminder the user cleared',
+      () async {
     final repository = _MemoryTimelineRepository();
     final createdAt = DateTime(2026, 12, 8, 8);
     final takenAt = DateTime(2026, 12, 8, 10, 15);
@@ -621,8 +662,8 @@ void main() {
     expect(repository.events, hasLength(1));
   });
 
-
-  test('persists actual consumption when fixed-interval schedule is incomplete', () async {
+  test('persists actual consumption when fixed-interval schedule is incomplete',
+      () async {
     final repository = _MemoryTimelineRepository();
     final planned = DateTime(2026, 12, 13, 8);
     final taken = DateTime(2026, 12, 13, 9, 12);
@@ -658,7 +699,9 @@ void main() {
     expect(repository.events, hasLength(1));
   });
 
-  test('persists actual consumption when daily schedule has no configured times', () async {
+  test(
+      'persists actual consumption when daily schedule has no configured times',
+      () async {
     final repository = _MemoryTimelineRepository();
     final taken = DateTime(2026, 12, 13, 9, 12);
     final reminder = TimelineItem(
@@ -690,7 +733,8 @@ void main() {
     expect(updated.medicationNextDueAt, isNull);
   });
 
-  test('fixed-from-first anchors only on first actual dose and never drifts', () async {
+  test('fixed-from-first anchors only on first actual dose and never drifts',
+      () async {
     final repository = _MemoryTimelineRepository();
     final planned = DateTime(2026, 12, 13, 8);
     final firstTaken = DateTime(2026, 12, 13, 8, 37);
@@ -711,6 +755,12 @@ void main() {
     final recorder = RecordMedicationConsumption(repository);
 
     final first = await recorder(reminder: reminder, actualTakenAt: firstTaken);
+    expect(
+      repository.events.single.scheduledAt,
+      planned,
+      reason:
+          'Preserve the planned time as history; Home suppresses first-dose timing comparison.',
+    );
     expect(first.medicationScheduleAnchorAt, firstTaken);
     expect(first.scheduledAt, DateTime(2026, 12, 13, 16, 37));
 
@@ -734,7 +784,8 @@ void main() {
       reminderKind: TimelineReminderKind.medicationConsumption,
       medicationName: 'نمونه',
       medicationInterval: const Duration(hours: 8),
-      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+      medicationScheduleMode:
+          MedicationScheduleMode.floatingFromLastConsumption,
       scheduledAt: planned,
     );
     repository.item = reminder;
@@ -751,8 +802,11 @@ void main() {
     expect(second.scheduledAt, DateTime(2026, 12, 14, 2, 15));
   });
 
-  test('first actual dose is the anchor, not an early dose against setup schedule', () async {
-    final directory = await Directory.systemTemp.createTemp('yadnegar-first-dose-');
+  test(
+      'first actual dose is the anchor, not an early dose against setup schedule',
+      () async {
+    final directory =
+        await Directory.systemTemp.createTemp('yadnegar-first-dose-');
     addTearDown(() async => directory.delete(recursive: true));
     final repository = JsonFileTimelineRepository(
       File('${directory.path}/timeline.json'),
@@ -769,7 +823,7 @@ void main() {
       medicationAmount: 1,
       medicationUnit: 'قرص',
       medicationInterval: const Duration(hours: 8),
-      medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+      // An unset mode must resolve to the default first-actual-dose anchor.
       scheduledAt: planned,
     );
     await repository.upsert(subject);
@@ -779,19 +833,22 @@ void main() {
       idGenerator: () => 'first-dose-reminder',
     );
 
-    final active = await RecordMedicationConsumption(repository).recordFirstDose(
+    final active =
+        await RecordMedicationConsumption(repository).recordFirstDose(
       addFollowUp: addFollowUp,
       subject: subject,
       actualTakenAt: actual,
     );
     final items = await repository.listNewestFirst();
-    final event = items.singleWhere((item) => item.isMedicationConsumptionEvent);
+    final event =
+        items.singleWhere((item) => item.isMedicationConsumptionEvent);
 
+    expect(active.effectiveMedicationScheduleMode,
+        MedicationScheduleMode.fixedFromFirstConsumption);
     expect(event.scheduledAt, isNull);
     expect(event.actualTakenAt, actual);
     expect(active.medicationScheduleAnchorAt, actual);
     expect(active.scheduledAt, actual.add(const Duration(hours: 8)));
     expect(active.actualTakenAt, actual);
   });
-
 }

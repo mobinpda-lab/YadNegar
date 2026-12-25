@@ -41,13 +41,13 @@ class RecordMedicationConsumption {
       text: 'مصرف کردم',
       occurredAt: actualTakenAt,
       reminderAt: subject.reminderAt,
-       reminderAtHasTime: subject.reminderAtHasTime,
+      reminderAtHasTime: subject.reminderAtHasTime,
       reminderKind: TimelineReminderKind.medicationConsumption,
       medicationName: subject.medicationName,
       medicationAmount: subject.medicationAmount,
       medicationUnit: subject.medicationUnit,
       medicationInterval: subject.medicationInterval,
-      medicationScheduleMode: subject.medicationScheduleMode,
+      medicationScheduleMode: subject.effectiveMedicationScheduleMode,
       medicationDailyTimesMinutes: subject.medicationDailyTimesMinutes,
       // The first actual dose establishes the medication's start date/time.
       // A preconfigured schedule is only a future plan and must not classify
@@ -73,15 +73,18 @@ class RecordMedicationConsumption {
     required String? medicationUnit,
   }) async {
     if (!event.isMedicationConsumptionEvent) {
-      throw ArgumentError.value(event.id, 'event', 'Not a medication consumption event.');
+      throw ArgumentError.value(
+          event.id, 'event', 'Not a medication consumption event.');
     }
     if (medicationAmount != null &&
         (!medicationAmount.isFinite || medicationAmount <= 0)) {
-      throw ArgumentError.value(medicationAmount, 'medicationAmount', 'Must be a positive finite amount.');
+      throw ArgumentError.value(medicationAmount, 'medicationAmount',
+          'Must be a positive finite amount.');
     }
     final unit = medicationUnit?.trim();
     if (unit != null && unit.isEmpty) {
-      throw ArgumentError.value(medicationUnit, 'medicationUnit', 'Must not be empty.');
+      throw ArgumentError.value(
+          medicationUnit, 'medicationUnit', 'Must not be empty.');
     }
     // Keep amount and unit as one semantic value. The editor validates this
     // pair too, but enforce it at the application boundary so every caller
@@ -93,14 +96,16 @@ class RecordMedicationConsumption {
     }
     final repository = this.repository;
     if (repository is! AtomicMedicationConsumptionEditRepository) {
-      throw StateError('The Timeline repository does not support atomic medication event editing.');
+      throw StateError(
+          'The Timeline repository does not support atomic medication event editing.');
     }
     return repository.updateMedicationConsumptionRecord(
       eventId: event.id,
       updateEvent: (current) {
         if (!current.isMedicationConsumptionEvent ||
             current.parentId != event.parentId ||
-            current.medicationScheduleSourceId != event.medicationScheduleSourceId) {
+            current.medicationScheduleSourceId !=
+                event.medicationScheduleSourceId) {
           throw StateError('Medication consumption event identity changed.');
         }
         return TimelineItem(
@@ -128,14 +133,19 @@ class RecordMedicationConsumption {
           medicationScheduleMode: current.medicationScheduleMode,
           medicationScheduleAnchorAt: current.medicationScheduleAnchorAt,
           medicationScheduleSourceId: current.medicationScheduleSourceId,
-          medicationNotificationsEnabled: current.medicationNotificationsEnabled,
+          medicationNotificationsEnabled:
+              current.medicationNotificationsEnabled,
           medicationDailyTimesMinutes: current.medicationDailyTimesMinutes,
           scheduledAt: scheduledAt,
           actualTakenAt: actualTakenAt,
         );
       },
       updateActiveReminder: (current, events) {
-        if (events.isEmpty) throw StateError('A medication schedule must retain at least one consumption event.');
+        if (events.isEmpty) {
+          throw StateError(
+            'A medication schedule must retain at least one consumption event.',
+          );
+        }
         final takenTimes = events
             .where((item) => item.isMedicationConsumptionEvent)
             .map((item) => item.actualTakenAt ?? item.occurredAt)
@@ -143,7 +153,8 @@ class RecordMedicationConsumption {
             .toList()
           ..sort((left, right) => left.compareTo(right));
         if (takenTimes.isEmpty) {
-          throw StateError('Medication consumption events have no actual consumption timestamp.');
+          throw StateError(
+              'Medication consumption events have no actual consumption timestamp.');
         }
         final earliestTakenAt = firstMedicationConsumptionAt(events)!;
         final latestTakenAt = takenTimes.last;
@@ -170,7 +181,8 @@ class RecordMedicationConsumption {
           parentId: current.parentId,
           occurredAt: current.occurredAt,
           occurredAtHasTime: current.occurredAtHasTime,
-          reminderAt: current.isMedicationNotificationEnabled ? nextDueAt : null,
+          reminderAt:
+              current.isMedicationNotificationEnabled ? nextDueAt : null,
           reminderAtHasTime: true,
           reminderRecurrence: TimelineReminderRecurrence.none,
           reminderKind: current.reminderKind,
@@ -182,7 +194,8 @@ class RecordMedicationConsumption {
           medicationScheduleMode: current.medicationScheduleMode,
           medicationScheduleAnchorAt: anchor,
           medicationScheduleSourceId: current.medicationScheduleSourceId,
-          medicationNotificationsEnabled: current.isMedicationNotificationEnabled,
+          medicationNotificationsEnabled:
+              current.isMedicationNotificationEnabled,
           medicationDailyTimesMinutes: current.medicationDailyTimesMinutes,
           scheduledAt: nextDueAt,
           actualTakenAt: latestTakenAt,
@@ -199,12 +212,12 @@ class RecordMedicationConsumption {
         categoryId: current.categoryId,
         tagIds: current.tagIds,
         nextActionAt: current.nextActionAt,
-          nextActionAtHasTime: current.nextActionAtHasTime,
+        nextActionAtHasTime: current.nextActionAtHasTime,
         parentId: current.parentId,
         occurredAt: current.occurredAt,
-          occurredAtHasTime: current.occurredAtHasTime,
+        occurredAtHasTime: current.occurredAtHasTime,
         reminderAt: activeReminder.reminderAt,
-         reminderAtHasTime: activeReminder.reminderAtHasTime,
+        reminderAtHasTime: activeReminder.reminderAtHasTime,
         reminderRecurrence: current.reminderRecurrence,
         reminderKind: current.reminderKind,
         followUpStatus: current.followUpStatus,
@@ -215,7 +228,8 @@ class RecordMedicationConsumption {
         medicationScheduleMode: current.medicationScheduleMode,
         medicationScheduleAnchorAt: activeReminder.medicationScheduleAnchorAt,
         medicationScheduleSourceId: current.medicationScheduleSourceId,
-        medicationNotificationsEnabled: activeReminder.medicationNotificationsEnabled,
+        medicationNotificationsEnabled:
+            activeReminder.medicationNotificationsEnabled,
         medicationDailyTimesMinutes: current.medicationDailyTimesMinutes,
         scheduledAt: activeReminder.scheduledAt,
         actualTakenAt: activeReminder.actualTakenAt,
@@ -230,11 +244,13 @@ class RecordMedicationConsumption {
     required DateTime now,
   }) async {
     if (!event.isMedicationConsumptionEvent) {
-      throw ArgumentError.value(event.id, 'event', 'Not a medication consumption event.');
+      throw ArgumentError.value(
+          event.id, 'event', 'Not a medication consumption event.');
     }
     final repository = this.repository;
     if (repository is! AtomicMedicationConsumptionDeleteRepository) {
-      throw StateError('The Timeline repository does not support atomic medication event deletion.');
+      throw StateError(
+          'The Timeline repository does not support atomic medication event deletion.');
     }
     return repository.deleteMedicationConsumptionRecord(
       eventId: event.id,
@@ -252,7 +268,8 @@ class RecordMedicationConsumption {
             ? earliestTakenAt
             : null;
         final nextDueAt = latestTakenAt != null
-            ? current.medicationDueAfter(latestTakenAt, scheduleAnchorAt: anchor)
+            ? current.medicationDueAfter(latestTakenAt,
+                scheduleAnchorAt: anchor)
             : mode == MedicationScheduleMode.dailyTimes
                 ? current.medicationDueAfter(now)
                 : null;
@@ -301,12 +318,12 @@ class RecordMedicationConsumption {
         categoryId: current.categoryId,
         tagIds: current.tagIds,
         nextActionAt: current.nextActionAt,
-          nextActionAtHasTime: current.nextActionAtHasTime,
+        nextActionAtHasTime: current.nextActionAtHasTime,
         parentId: current.parentId,
         occurredAt: current.occurredAt,
-          occurredAtHasTime: current.occurredAtHasTime,
+        occurredAtHasTime: current.occurredAtHasTime,
         reminderAt: activeReminder.reminderAt,
-         reminderAtHasTime: activeReminder.reminderAtHasTime,
+        reminderAtHasTime: activeReminder.reminderAtHasTime,
         reminderRecurrence: current.reminderRecurrence,
         reminderKind: current.reminderKind,
         followUpStatus: current.followUpStatus,
@@ -317,7 +334,8 @@ class RecordMedicationConsumption {
         medicationScheduleMode: current.medicationScheduleMode,
         medicationScheduleAnchorAt: activeReminder.medicationScheduleAnchorAt,
         medicationScheduleSourceId: current.medicationScheduleSourceId,
-        medicationNotificationsEnabled: activeReminder.medicationNotificationsEnabled,
+        medicationNotificationsEnabled:
+            activeReminder.medicationNotificationsEnabled,
         medicationDailyTimesMinutes: current.medicationDailyTimesMinutes,
         scheduledAt: activeReminder.scheduledAt,
         actualTakenAt: activeReminder.actualTakenAt,
@@ -346,6 +364,9 @@ class RecordMedicationConsumption {
       medicationName: reminder.medicationName ?? reminder.text,
       medicationAmount: reminder.medicationAmount,
       medicationUnit: reminder.medicationUnit,
+      // Preserve the planned timestamp as historical evidence. Home suppresses
+      // early/late comparison for the first actual dose because it establishes
+      // the fixed-from-first anchor; clearing this field would lose audit data.
       scheduledAt: reminder.scheduledAt,
       actualTakenAt: takenAt,
       medicationScheduleSourceId: reminder.id,
@@ -363,10 +384,7 @@ class RecordMedicationConsumption {
         'Not a medication reminder.',
       );
     }
-    final scheduleMode = currentReminder.medicationScheduleMode ??
-        (currentReminder.medicationDailyTimesMinutes.isNotEmpty
-            ? MedicationScheduleMode.dailyTimes
-            : MedicationScheduleMode.fixedInterval);
+    final scheduleMode = currentReminder.effectiveMedicationScheduleMode;
     final scheduleAnchorAt =
         scheduleMode == MedicationScheduleMode.fixedFromFirstConsumption
             ? currentReminder.medicationScheduleAnchorAt ?? takenAt
@@ -392,8 +410,9 @@ class RecordMedicationConsumption {
       createdAt: currentReminder.createdAt,
       // A cleared reminder remains disabled after recording consumption.
       // Only an already-enabled reminder advances to the next scheduled dose.
-      reminderAt: currentReminder.isMedicationNotificationEnabled ? nextDueAt : null,
-       reminderAtHasTime: true,
+      reminderAt:
+          currentReminder.isMedicationNotificationEnabled ? nextDueAt : null,
+      reminderAtHasTime: true,
       reminderRecurrence: TimelineReminderRecurrence.none,
       reminderKind: TimelineReminderKind.medicationConsumption,
       medicationName: currentReminder.medicationName,
@@ -402,7 +421,8 @@ class RecordMedicationConsumption {
       medicationInterval: currentReminder.medicationInterval,
       medicationScheduleMode: scheduleMode,
       medicationScheduleAnchorAt: scheduleAnchorAt,
-      medicationNotificationsEnabled: currentReminder.isMedicationNotificationEnabled,
+      medicationNotificationsEnabled:
+          currentReminder.isMedicationNotificationEnabled,
       medicationDailyTimesMinutes: currentReminder.medicationDailyTimesMinutes,
       // The independent dose event retains the previous planned time. This
       // item stores only the active next-dose schedule.
