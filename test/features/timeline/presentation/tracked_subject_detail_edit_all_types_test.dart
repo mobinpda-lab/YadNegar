@@ -378,12 +378,18 @@ class _MemoryTaxonomyRepository implements TaxonomyRepository {
   }
 
   @override
-  Future<bool> deleteCategoryById(String id) async =>
-      categories.removeWhere((value) => value.id == id) > 0;
+  Future<bool> deleteCategoryById(String id) async {
+    final previousLength = categories.length;
+    categories.removeWhere((value) => value.id == id);
+    return categories.length != previousLength;
+  }
 
   @override
-  Future<bool> deleteTagById(String id) async =>
-      tags.removeWhere((value) => value.id == id) > 0;
+  Future<bool> deleteTagById(String id) async {
+    final previousLength = tags.length;
+    tags.removeWhere((value) => value.id == id);
+    return tags.length != previousLength;
+  }
 }
 
 class _MemoryRepository implements TimelineRepository {
