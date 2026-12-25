@@ -1612,7 +1612,7 @@ class _TrackedSubjectDraft {
     this.medicationUnit,
     this.medicationIntervalHours,
     this.medicationScheduleMode =
-        MedicationScheduleMode.floatingFromLastConsumption,
+        MedicationScheduleMode.fixedFromFirstConsumption,
     this.medicationDailyTimesMinutes = const <int>[],
   });
 
@@ -1661,7 +1661,7 @@ class _TrackedSubjectCreateDialogState
   bool _syncingNames = false;
   String? _validationMessage;
   MedicationScheduleMode _medicationScheduleMode =
-      MedicationScheduleMode.floatingFromLastConsumption;
+      MedicationScheduleMode.fixedFromFirstConsumption;
   List<int> _medicationDailyTimesMinutes = <int>[];
 
   @override
