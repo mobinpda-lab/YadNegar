@@ -319,9 +319,6 @@ abstract final class YadNegarTheme {
         focusElevation: 4,
         hoverElevation: 4,
         highlightElevation: 4,
-        shadowColor: scheme.shadow.withValues(
-          alpha: isLight ? YadNegarShadowOpacity.floatingActionLight : YadNegarShadowOpacity.floatingActionDark,
-        ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
