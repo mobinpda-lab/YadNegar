@@ -70,17 +70,34 @@ void main() {
         medicationUnit: 'قرص',
         medicationInterval: const Duration(hours: 8),
       );
+      final actualAt = now.subtract(const Duration(hours: 1));
       final consumption = TimelineItem(
         id: 'medication-consumption',
         parentId: subject.id,
         type: TimelineItemType.activity,
         text: 'مصرف کردم',
-        createdAt: now.subtract(const Duration(hours: 1)),
+        createdAt: actualAt,
         reminderKind: TimelineReminderKind.medicationConsumptionEvent,
-        actualTakenAt: now.subtract(const Duration(hours: 1)),
-        scheduledAt: now.subtract(const Duration(minutes: 30)),
+        actualTakenAt: actualAt,
+        // Simulate the incorrectly persisted first-dose plan from an older
+        // build; Home must recognize the active schedule anchor as baseline.
+        scheduledAt: actualAt.subtract(const Duration(minutes: 30)),
       );
-      final repository = _MemoryTimelineRepository([subject, consumption]);
+      final activeReminder = TimelineItem(
+        id: 'medication-active-reminder',
+        parentId: subject.id,
+        type: TimelineItemType.activity,
+        text: 'داروی روزانه',
+        createdAt: now.subtract(const Duration(days: 2)),
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        actualTakenAt: actualAt,
+        scheduledAt: actualAt.add(const Duration(hours: 8)),
+        reminderAt: actualAt.add(const Duration(hours: 8)),
+        medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+        medicationScheduleAnchorAt: actualAt,
+        medicationInterval: const Duration(hours: 8),
+      );
+      final repository = _MemoryTimelineRepository([subject, consumption, activeReminder]);
   
       await tester.pumpWidget(
         MaterialApp(
@@ -130,14 +147,15 @@ void main() {
       final homeTiming = tester.widget<Text>(
         find.byKey(const Key('tracked-subject-medication-timing-home-medication-subject')),
       );
-      expect(homeTiming.data, startsWith('زودتر از موعد'));
+      expect(homeTiming.data, 'وضعیت زمان‌بندی نامشخص',
+          reason: 'The first actual dose is the baseline, not an early dose.');
       final homeTimingPill = tester.widget<DecoratedBox>(
         find.byKey(const Key('tracked-subject-medication-timing-pill-home-medication-subject')),
       );
       expect(
         (homeTimingPill.decoration as BoxDecoration).border,
         isNotNull,
-        reason: 'Early medication timing must use the yellow status in Home too.',
+        reason: 'An unclassified first dose must not show an early/late warning.',
       );
       expect(find.text('شرح کامل و خصوصی موضوع'), findsNothing);
       expect(find.textContaining('نام دارو:'), findsNothing);
