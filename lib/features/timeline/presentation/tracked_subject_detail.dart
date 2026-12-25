@@ -1381,6 +1381,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         activeMedicationReminder?.scheduledAt ??
         _subject.medicationNextDueAt;
     DateTime? latestActivityAt;
+    var latestActivityHasTime = true;
     for (final item in _followUps) {
       final occurredAt = item.isMedicationConsumptionEvent
           ? item.actualTakenAt
@@ -1390,6 +1391,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       if (occurredAt != null &&
           (latestActivityAt == null || occurredAt.isAfter(latestActivityAt))) {
         latestActivityAt = occurredAt;
+        latestActivityHasTime =
+            item.isMedicationConsumptionEvent || item.timelineAtHasTime;
       }
     }
 
@@ -1671,12 +1674,48 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                     break;
                 }
               },
-              itemBuilder: (context) => const [
-                PopupMenuItem(value: 'none', child: Text('بدون تکرار')),
-                PopupMenuItem(value: 'daily', child: Text('روزانه')),
-                PopupMenuItem(value: 'weekly', child: Text('هفتگی')),
-                PopupMenuDivider(),
-                PopupMenuItem(value: 'custom', child: Text('تنظیمات کامل')),
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: 'none',
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('بدون تکرار'),
+                      if (_subject.reminderRecurrence ==
+                          TimelineReminderRecurrence.none)
+                        const Icon(Icons.check_rounded, size: 18),
+                    ],
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'daily',
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('روزانه'),
+                      if (_subject.reminderRecurrence ==
+                          TimelineReminderRecurrence.daily)
+                        const Icon(Icons.check_rounded, size: 18),
+                    ],
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'weekly',
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('هفتگی'),
+                      if (_subject.reminderRecurrence ==
+                          TimelineReminderRecurrence.weekly)
+                        const Icon(Icons.check_rounded, size: 18),
+                    ],
+                  ),
+                ),
+                const PopupMenuDivider(),
+                const PopupMenuItem(
+                  value: 'custom',
+                  child: Text('سفارشی (تنظیمات کامل)'),
+                ),
               ],
             ),
           ),
@@ -1781,7 +1820,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                             if (latestActivityAt != null) ...[
                               const SizedBox(height: 10),
                               Text(
-                                'آخرین فعالیت: ${widget.dateTimeFormatter.formatFullDateTime(latestActivityAt)}',
+                                'آخرین فعالیت: ${latestActivityHasTime ? widget.dateTimeFormatter.formatFullDateTime(latestActivityAt) : widget.dateTimeFormatter.formatDate(latestActivityAt)}',
                                 key: const Key(
                                     'tracked-subject-latest-activity'),
                                 style: Theme.of(context)
