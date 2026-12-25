@@ -272,7 +272,7 @@ void main() {
   testWidgets(
       'medication detail keeps ordinary follow-up separate from consumption',
       (tester) async {
-    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.physicalSize = const Size(320, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -323,6 +323,25 @@ void main() {
       find.byKey(const Key('tracked-subject-add-ordinary-follow-up')),
       findsOneWidget,
     );
+    expect(
+      tester.getSize(find.byKey(const Key('tracked-subject-edit-action'))).width,
+      greaterThanOrEqualTo(48),
+    );
+    expect(
+      tester.getSize(find.byKey(const Key('tracked-subject-edit-action'))).height,
+      greaterThanOrEqualTo(48),
+    );
+    expect(
+      tester.getSize(find.byKey(const Key('tracked-subject-add-follow-up'))).height,
+      greaterThanOrEqualTo(48),
+    );
+    expect(
+      tester.getSize(
+        find.byKey(const Key('tracked-subject-add-ordinary-follow-up')),
+      ).height,
+      greaterThanOrEqualTo(48),
+    );
+    expect(tester.takeException(), isNull);
 
     await tester.tap(
       find.byKey(const Key('tracked-subject-add-ordinary-follow-up')),
