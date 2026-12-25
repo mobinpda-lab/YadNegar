@@ -563,8 +563,12 @@ void main() {
 
     expect(find.text('اقدام بعدی'), findsOneWidget);
     expect(find.text('تا اقدام بعدی: ۲ ساعت مانده'), findsOneWidget);
-    expect(find.text('یادآور'), findsNothing);
-    expect(find.text('یادآوری تعیین نشده است'), findsNothing);
+    expect(find.text('یادآور'), findsOneWidget);
+    expect(find.text('تنظیم نشده'), findsOneWidget);
+    expect(
+      find.byKey(const Key('tracked-subject-reminder-presets')),
+      findsOneWidget,
+    );
 
     now = dueAt;
     await tester.pump(const Duration(minutes: 1));
