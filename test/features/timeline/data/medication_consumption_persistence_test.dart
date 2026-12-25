@@ -39,6 +39,7 @@ void main() {
         medicationAmount: amount,
         medicationUnit: unit,
         medicationInterval: interval,
+        medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
         scheduledAt: scheduled,
       );
 

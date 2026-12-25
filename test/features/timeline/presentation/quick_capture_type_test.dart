@@ -215,6 +215,10 @@ void main() {
 
     await tester.tap(find.byKey(const Key('quick-capture-occurred-at')));
     await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const Key('timeline-date-time-shortcut-custom')),
+    );
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('jalali-date-clear')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('jalali-date-clear')));

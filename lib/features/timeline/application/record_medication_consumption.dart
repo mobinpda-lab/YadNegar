@@ -364,14 +364,10 @@ class RecordMedicationConsumption {
       medicationName: reminder.medicationName ?? reminder.text,
       medicationAmount: reminder.medicationAmount,
       medicationUnit: reminder.medicationUnit,
-      // A fixed-from-first schedule has no meaningful planned timestamp for
-      // its first actual dose: that dose establishes the anchor. Preserve the
-      // planned timestamp only after the anchor already exists.
-      scheduledAt: reminder.effectiveMedicationScheduleMode ==
-                  MedicationScheduleMode.fixedFromFirstConsumption &&
-              reminder.medicationScheduleAnchorAt == null
-          ? null
-          : reminder.scheduledAt,
+      // Preserve the planned timestamp as historical evidence. Home suppresses
+      // early/late comparison for the first actual dose because it establishes
+      // the fixed-from-first anchor; clearing this field would lose audit data.
+      scheduledAt: reminder.scheduledAt,
       actualTakenAt: takenAt,
       medicationScheduleSourceId: reminder.id,
     );

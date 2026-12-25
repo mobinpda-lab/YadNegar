@@ -54,6 +54,7 @@ void main() {
       reminderAt: DateTime.utc(2026, 12, 14, 20, 5),
       reminderKind: TimelineReminderKind.medicationConsumption,
       medicationName: 'داروی آزمایشی', medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
       scheduledAt: DateTime.utc(2026, 12, 14, 20, 5),
       actualTakenAt: DateTime.utc(2026, 12, 14, 12, 5),
     );

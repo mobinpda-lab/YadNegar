@@ -80,6 +80,10 @@ void main() {
 
     await tester.tap(find.byKey(const Key('quick-capture-occurred-at')));
     await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const Key('timeline-date-time-shortcut-custom')),
+    );
+    await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('jalali-calendar-grid')), findsOneWidget);
     expect(find.byKey(const Key('jalali-date-confirm')), findsOneWidget);
@@ -107,6 +111,10 @@ void main() {
     await tester.tap(find.byKey(const Key('quick-capture-action')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('quick-capture-reminder-at')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const Key('timeline-date-time-shortcut-custom')),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('jalali-calendar-grid')), findsOneWidget);
