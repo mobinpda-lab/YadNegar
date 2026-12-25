@@ -98,9 +98,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final editAction = find.byKey(const Key('tracked-subject-edit'));
-      expect(editAction, findsOneWidget);
-      await tester.tap(editAction);
+      await tester.tap(
+        find.byKey(const Key('tracked-subject-card-actions')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ویرایش موضوع').last);
       await tester.pumpAndSettle();
 
       expect(find.text(scenario.editTitle), findsOneWidget);
