@@ -225,7 +225,12 @@ void main() {
       find.byKey(const Key('tracked-subject-card-title')),
       findsOneWidget,
     );
-    expect(find.text('سرویس خودرو'), findsOneWidget);
+    expect(
+      tester
+          .widget<Text>(find.byKey(const Key('tracked-subject-card-title')))
+          .data,
+      'سرویس خودرو',
+    );
     expect(
         find.byKey(const Key('tracked-subject-add-follow-up')), findsOneWidget);
   });
