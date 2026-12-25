@@ -536,7 +536,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: ListWheelScrollView.useDelegate(
-                            key: const ValueKey('jalali-month-year-month-wheel'),
+                            key: const ValueKey('jalali-month-year-grid'),
                             controller: _draftMonthWheelController,
                             itemExtent: 38,
                             diameterRatio: 1.8,
