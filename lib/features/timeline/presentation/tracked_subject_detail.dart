@@ -1374,6 +1374,14 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                           ],
                         ),
                       ),
+                      Text(
+                        _subject.text,
+                        key: const Key('tracked-subject-card-title'),
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                      const SizedBox(height: 8),
                       Align(
                         alignment: AlignmentDirectional.centerStart,
                         child: DecoratedBox(
