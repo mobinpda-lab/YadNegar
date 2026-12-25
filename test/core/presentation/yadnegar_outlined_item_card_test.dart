@@ -4,7 +4,8 @@ import 'package:yadnegar/core/presentation/yadnegar_floating_item_card.dart';
 import 'package:yadnegar/theme/app_theme.dart';
 
 void main() {
-  testWidgets('uses a shared floating surface in light and dark themes', (tester) async {
+  testWidgets('uses a shared floating surface in light and dark themes',
+      (tester) async {
     for (final theme in [YadNegarTheme.light(), YadNegarTheme.dark()]) {
       await tester.pumpWidget(
         MaterialApp(
@@ -45,3 +46,4 @@ void main() {
     }
   });
 }
+Formatted 1 file (1 changed) in 0.12 seconds.
