@@ -45,8 +45,7 @@ Future<DateTime?> pickPersianTimelineDateTime(
   final tomorrow = DateTime(now.year, now.month, now.day + 1);
   final weekStart = firstWeekday ?? CalendarWeekStartScope.of(context);
   final daysUntilStart =
-      (weekStart - now.weekday + DateTime.daysPerWeek) %
-          DateTime.daysPerWeek;
+      (weekStart - now.weekday + DateTime.daysPerWeek) % DateTime.daysPerWeek;
   final daysToNextWeek = daysUntilStart == 0 ? 7 : daysUntilStart;
   final nextWeek = DateTime(now.year, now.month, now.day + daysToNextWeek);
   final screen = MediaQuery.sizeOf(context);
@@ -83,7 +82,8 @@ Future<DateTime?> pickPersianTimelineDateTime(
         child: ListTile(
           dense: true,
           leading: Icon(Icons.update_rounded),
-          title: Text('هفته آینده (${_persianWeekdayName(nextWeek.weekday)} ۰۹:۰۰)'),
+          title: Text(
+              'هفته آینده (${_persianWeekdayName(nextWeek.weekday)} ۰۹:۰۰)'),
         ),
       ),
       PopupMenuItem(
@@ -122,9 +122,7 @@ Future<DateTime?> pickPersianTimelineDateTime(
   final time = await showYadNegarPersianTimePicker(
     context: context,
     initialTime: TimeOfDay.fromDateTime(initialDateTime),
-    onWithoutTime: onDateOnly == null
-        ? null
-        : () => selectedWithoutTime = true,
+    onWithoutTime: onDateOnly == null ? null : () => selectedWithoutTime = true,
   );
   if (selectedWithoutTime) {
     onDateOnly?.call(DateTime(date.year, date.month, date.day));
@@ -159,3 +157,4 @@ Future<DateTime?> pickPersianFutureReminderDateTime(
     firstWeekday: firstWeekday,
   );
 }
+Formatted 1 file (1 changed) in 0.26 seconds.
