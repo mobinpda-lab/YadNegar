@@ -181,7 +181,8 @@ void main() {
       reminderKind: TimelineReminderKind.medicationConsumption,
       medicationName: 'نمونه',
       medicationInterval: const Duration(hours: 8),
-      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+      medicationScheduleMode:
+          MedicationScheduleMode.floatingFromLastConsumption,
       scheduledAt: activeDue,
       actualTakenAt: DateTime(2026, 12, 14, 16, 2),
     );
@@ -425,7 +426,8 @@ void main() {
       medicationAmount: 1,
       medicationUnit: 'قرص',
       medicationInterval: const Duration(hours: 6),
-      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+      medicationScheduleMode:
+          MedicationScheduleMode.floatingFromLastConsumption,
       scheduledAt: scheduled,
     );
     final taken = DateTime(2026, 9, 7, 8, 30);
@@ -589,7 +591,8 @@ void main() {
       medicationAmount: 1,
       medicationUnit: 'قرص',
       medicationInterval: interval,
-      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+      medicationScheduleMode:
+          MedicationScheduleMode.floatingFromLastConsumption,
       scheduledAt: scheduled,
     );
     await firstRepository.upsert(reminder);

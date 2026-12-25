@@ -73,7 +73,8 @@ void main() {
     }
   });
 
-  testWidgets('Quick Capture can persist and render an Idea item', (tester) async {
+  testWidgets('Quick Capture can persist and render an Idea item',
+      (tester) async {
     final createdAt = DateTime.utc(2026, 8, 26, 18, 45);
     final repository = _MemoryTimelineRepository();
 
@@ -158,7 +159,10 @@ void main() {
         repository: repository,
         createdAt: createdAt,
         id: 'event-1',
-        occurredAtPicker: (context, initialDateTime, {VoidCallback? onClear, ValueChanged<DateTime>? onDateOnly}) async => occurredAt,
+        occurredAtPicker: (context, initialDateTime,
+                {VoidCallback? onClear,
+                ValueChanged<DateTime>? onDateOnly}) async =>
+            occurredAt,
       ),
     );
     await tester.pumpAndSettle();
@@ -249,7 +253,10 @@ void main() {
         repository: repository,
         createdAt: createdAt,
         id: 'idea-after-event',
-        occurredAtPicker: (context, initialDateTime, {VoidCallback? onClear, ValueChanged<DateTime>? onDateOnly}) async => occurredAt,
+        occurredAtPicker: (context, initialDateTime,
+                {VoidCallback? onClear,
+                ValueChanged<DateTime>? onDateOnly}) async =>
+            occurredAt,
       ),
     );
     await tester.pumpAndSettle();

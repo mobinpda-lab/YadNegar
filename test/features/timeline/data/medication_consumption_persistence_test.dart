@@ -39,11 +39,13 @@ void main() {
         medicationAmount: amount,
         medicationUnit: unit,
         medicationInterval: interval,
-        medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+        medicationScheduleMode:
+            MedicationScheduleMode.floatingFromLastConsumption,
         scheduledAt: scheduled,
       );
 
-  Future<void> seedSubject(JsonFileTimelineRepository repository, DateTime createdAt) =>
+  Future<void> seedSubject(
+          JsonFileTimelineRepository repository, DateTime createdAt) =>
       repository.upsert(TimelineItem(
         id: 'subject',
         type: TimelineItemType.activity,
@@ -80,13 +82,15 @@ void main() {
     expect(restored.medicationAmount, 1);
     expect(restored.medicationUnit, 'قرص');
     expect(restored.medicationInterval, const Duration(hours: 6));
-    final doseEvent = await reopened.findById('medication-dose-subject-dose-${taken.toUtc().microsecondsSinceEpoch}');
+    final doseEvent = await reopened.findById(
+        'medication-dose-subject-dose-${taken.toUtc().microsecondsSinceEpoch}');
     expect(doseEvent, isNotNull);
     expect(doseEvent!.actualTakenAt, taken);
     expect(doseEvent.medicationScheduleSourceId, reminder.id);
   });
 
-  test('preserves actual consumption state through validated snapshot restore', () async {
+  test('preserves actual consumption state through validated snapshot restore',
+      () async {
     final scheduled = DateTime(2026, 9, 27, 8);
     final taken = DateTime(2026, 9, 27, 8, 42);
     final source = JsonFileTimelineRepository(file);
@@ -119,12 +123,15 @@ void main() {
     expect(restored.medicationAmount, 2);
     expect(restored.medicationUnit, 'کپسول');
     expect(restored.medicationInterval, const Duration(hours: 8));
-    final doseEvent = (await target.listNewestFirst()).singleWhere((item) => item.isMedicationConsumptionEvent);
+    final doseEvent = (await target.listNewestFirst())
+        .singleWhere((item) => item.isMedicationConsumptionEvent);
     expect(doseEvent.actualTakenAt, taken);
     expect(doseEvent.medicationScheduleSourceId, reminder.id);
   });
 
-  test('repeated consumption keeps one reminder and persists both Timeline events', () async {
+  test(
+      'repeated consumption keeps one reminder and persists both Timeline events',
+      () async {
     final scheduled = DateTime(2026, 9, 27, 8);
     final repository = JsonFileTimelineRepository(file);
     final reminder = buildReminder(
@@ -147,16 +154,23 @@ void main() {
     );
 
     final items = await repository.listNewestFirst();
-    final active = items.singleWhere((item) => item.isMedicationConsumptionReminder);
-    final events = items.where((item) => item.isMedicationConsumptionEvent).toList();
+    final active =
+        items.singleWhere((item) => item.isMedicationConsumptionReminder);
+    final events =
+        items.where((item) => item.isMedicationConsumptionEvent).toList();
     expect(items, hasLength(4));
     expect(active.id, reminder.id);
     expect(active.actualTakenAt, secondTaken);
-    expect(events.map((event) => event.actualTakenAt).toSet(), <DateTime>{firstTaken, secondTaken});
-    expect(events.every((event) => event.medicationScheduleSourceId == reminder.id), isTrue);
+    expect(events.map((event) => event.actualTakenAt).toSet(),
+        <DateTime>{firstTaken, secondTaken});
+    expect(
+        events
+            .every((event) => event.medicationScheduleSourceId == reminder.id),
+        isTrue);
     expect(active.reminderAt, secondTaken.add(const Duration(hours: 6)));
   });
-  test('preserves fixed-first anchor through normal snapshot restore', () async {
+  test('preserves fixed-first anchor through normal snapshot restore',
+      () async {
     final planned = DateTime.utc(2026, 12, 6, 8);
     final firstTaken = DateTime.utc(2026, 12, 6, 8, 37);
     final latestTaken = DateTime.utc(2026, 12, 6, 17);
@@ -173,7 +187,8 @@ void main() {
         medicationAmount: 1,
         medicationUnit: 'قرص',
         medicationInterval: const Duration(hours: 8),
-        medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+        medicationScheduleMode:
+            MedicationScheduleMode.fixedFromFirstConsumption,
       ),
     );
     final active = TimelineItem(
@@ -227,12 +242,14 @@ void main() {
     final restored = await target.findById(active.id);
     expect(restored, isNotNull);
     expect(restored!.medicationScheduleAnchorAt, firstTaken);
-    expect(restored.medicationScheduleMode, MedicationScheduleMode.fixedFromFirstConsumption);
+    expect(restored.medicationScheduleMode,
+        MedicationScheduleMode.fixedFromFirstConsumption);
     expect(restored.medicationNextDueAt, DateTime.utc(2026, 12, 7, 0, 37));
   });
 
-
-  test('deleting one dose atomically recalculates latest consumption and preserves siblings', () async {
+  test(
+      'deleting one dose atomically recalculates latest consumption and preserves siblings',
+      () async {
     final planned = DateTime(2026, 12, 20, 8);
     final firstTaken = DateTime(2026, 12, 20, 8, 5);
     final latestTaken = DateTime(2026, 12, 20, 16, 10);
@@ -255,7 +272,8 @@ void main() {
       reminderKind: TimelineReminderKind.medicationConsumption,
       medicationName: 'نمونه',
       medicationInterval: const Duration(hours: 8),
-      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+      medicationScheduleMode:
+          MedicationScheduleMode.floatingFromLastConsumption,
       medicationNotificationsEnabled: true,
       scheduledAt: nextDue,
       actualTakenAt: latestTaken,
@@ -291,7 +309,8 @@ void main() {
     await repository.upsert(latestEvent);
 
     final updated = await RecordMedicationConsumption(repository)
-        .deleteConsumptionRecord(event: latestEvent, now: DateTime(2026, 12, 20, 17));
+        .deleteConsumptionRecord(
+            event: latestEvent, now: DateTime(2026, 12, 20, 17));
 
     expect(updated.id, active.id);
     expect(await repository.findById(latestEvent.id), isNull);
@@ -306,10 +325,15 @@ void main() {
     expect(root?.actualTakenAt, firstTaken);
     expect(root?.scheduledAt, firstTaken.add(const Duration(hours: 8)));
     expect(root?.reminderAt, firstTaken.add(const Duration(hours: 8)));
-    expect((await repository.listNewestFirst()).where((item) => item.isMedicationConsumptionEvent), hasLength(1));
+    expect(
+        (await repository.listNewestFirst())
+            .where((item) => item.isMedicationConsumptionEvent),
+        hasLength(1));
   });
 
-  test('deleting the last fixed-interval dose clears first/latest anchors but retains notification preference', () async {
+  test(
+      'deleting the last fixed-interval dose clears first/latest anchors but retains notification preference',
+      () async {
     final createdAt = DateTime(2026, 12, 1, 7);
     final takenAt = DateTime(2026, 12, 20, 8, 15);
     final nextDue = takenAt.add(const Duration(hours: 8));
@@ -367,14 +391,17 @@ void main() {
     expect(root?.medicationScheduleAnchorAt, isNull);
     expect(root?.scheduledAt, isNull);
     expect(root?.reminderAt, isNull);
-    expect(firstMedicationConsumptionAt(await repository.listNewestFirst()), isNull);
+    expect(firstMedicationConsumptionAt(await repository.listNewestFirst()),
+        isNull);
 
     final reopened = JsonFileTimelineRepository(file);
     final restored = await reopened.findById(active.id);
     expect(restored?.isMedicationNotificationEnabled, isTrue);
     expect(restored?.actualTakenAt, isNull);
-    expect((await reopened.findById('delete-last-subject'))
-        ?.isMedicationNotificationEnabled, isTrue);
+    expect(
+        (await reopened.findById('delete-last-subject'))
+            ?.isMedicationNotificationEnabled,
+        isTrue);
 
     final backup = await reopened.readValidatedSnapshotBytes();
     final backupRestore = JsonFileTimelineRepository(
@@ -396,7 +423,9 @@ void main() {
     expect(backupRestoredSubject?.reminderAt, isNull);
   });
 
-  test('deleting the last daily-times dose advances to the next explicit clock time', () async {
+  test(
+      'deleting the last daily-times dose advances to the next explicit clock time',
+      () async {
     final now = DateTime(2026, 12, 20, 9);
     final takenAt = DateTime(2026, 12, 20, 8);
     final repository = JsonFileTimelineRepository(file);
@@ -447,7 +476,9 @@ void main() {
     expect(updated.isMedicationNotificationEnabled, isTrue);
   });
 
-  test('failed atomic dose deletion leaves event, reminder and subject snapshot unchanged', () async {
+  test(
+      'failed atomic dose deletion leaves event, reminder and subject snapshot unchanged',
+      () async {
     final planned = DateTime(2026, 12, 20, 8);
     final takenAt = DateTime(2026, 12, 20, 8, 5);
     final repository = JsonFileTimelineRepository(file);
@@ -507,8 +538,9 @@ void main() {
     expect((await repository.findById(active.id))?.actualTakenAt, takenAt);
   });
 
-
-  test('deleting the first fixed-from-first dose moves the anchor to the earliest remaining event', () async {
+  test(
+      'deleting the first fixed-from-first dose moves the anchor to the earliest remaining event',
+      () async {
     final firstTaken = DateTime(2026, 12, 20, 8, 10);
     final remainingTaken = DateTime(2026, 12, 20, 16, 20);
     final nextDue = remainingTaken.add(const Duration(hours: 8));
@@ -563,7 +595,8 @@ void main() {
     await repository.upsert(remainingEvent);
 
     final updated = await RecordMedicationConsumption(repository)
-        .deleteConsumptionRecord(event: firstEvent, now: DateTime(2026, 12, 20, 17));
+        .deleteConsumptionRecord(
+            event: firstEvent, now: DateTime(2026, 12, 20, 17));
 
     expect(await repository.findById(firstEvent.id), isNull);
     expect(await repository.findById(remainingEvent.id), isNotNull);
@@ -575,8 +608,9 @@ void main() {
     expect(root?.actualTakenAt, remainingTaken);
   });
 
-
-  test('D-054 edits atomically recalculate first/latest anchors for every schedule mode and event position', () async {
+  test(
+      'D-054 edits atomically recalculate first/latest anchors for every schedule mode and event position',
+      () async {
     const modes = <MedicationScheduleMode>[
       MedicationScheduleMode.floatingFromLastConsumption,
       MedicationScheduleMode.fixedFromFirstConsumption,
@@ -602,8 +636,10 @@ void main() {
           final repository = JsonFileTimelineRepository(caseFile);
           final original = originalTimes;
           final editedAt = editedTimes[target]!;
-          final initialFirst = original.values.reduce((a, b) => a.isBefore(b) ? a : b);
-          final initialLatest = original.values.reduce((a, b) => a.isAfter(b) ? a : b);
+          final initialFirst =
+              original.values.reduce((a, b) => a.isBefore(b) ? a : b);
+          final initialLatest =
+              original.values.reduce((a, b) => a.isAfter(b) ? a : b);
           final interval = const Duration(hours: 4);
           final dailyTimes = mode == MedicationScheduleMode.dailyTimes
               ? const <int>[8 * 60, 12 * 60, 16 * 60, 20 * 60]
@@ -619,11 +655,13 @@ void main() {
             medicationName: 'نمونه',
             medicationAmount: 1,
             medicationUnit: 'قرص',
-            medicationInterval: mode == MedicationScheduleMode.dailyTimes ? null : interval,
+            medicationInterval:
+                mode == MedicationScheduleMode.dailyTimes ? null : interval,
             medicationScheduleMode: mode,
-            medicationScheduleAnchorAt: mode == MedicationScheduleMode.fixedFromFirstConsumption
-                ? initialFirst
-                : null,
+            medicationScheduleAnchorAt:
+                mode == MedicationScheduleMode.fixedFromFirstConsumption
+                    ? initialFirst
+                    : null,
             medicationNotificationsEnabled: notificationsEnabled,
             medicationDailyTimesMinutes: dailyTimes,
           );
@@ -637,11 +675,13 @@ void main() {
             medicationName: 'نمونه',
             medicationAmount: 1,
             medicationUnit: 'قرص',
-            medicationInterval: mode == MedicationScheduleMode.dailyTimes ? null : interval,
+            medicationInterval:
+                mode == MedicationScheduleMode.dailyTimes ? null : interval,
             medicationScheduleMode: mode,
-            medicationScheduleAnchorAt: mode == MedicationScheduleMode.fixedFromFirstConsumption
-                ? initialFirst
-                : null,
+            medicationScheduleAnchorAt:
+                mode == MedicationScheduleMode.fixedFromFirstConsumption
+                    ? initialFirst
+                    : null,
             medicationNotificationsEnabled: notificationsEnabled,
             medicationDailyTimesMinutes: dailyTimes,
             actualTakenAt: initialLatest,
@@ -695,9 +735,8 @@ void main() {
           }
 
           final selected = events[target]!;
-          final editedScheduledAt = target == 'first'
-              ? null
-              : DateTime(2026, 12, 20, 7, 45);
+          final editedScheduledAt =
+              target == 'first' ? null : DateTime(2026, 12, 20, 7, 45);
           final updated = await RecordMedicationConsumption(repository)
               .updateConsumptionRecord(
             event: selected,
@@ -715,9 +754,10 @@ void main() {
               .toList(growable: false);
           final earliest = actualTimes.reduce((a, b) => a.isBefore(b) ? a : b);
           final latest = actualTimes.reduce((a, b) => a.isAfter(b) ? a : b);
-          final expectedAnchor = mode == MedicationScheduleMode.fixedFromFirstConsumption
-              ? earliest
-              : null;
+          final expectedAnchor =
+              mode == MedicationScheduleMode.fixedFromFirstConsumption
+                  ? earliest
+                  : null;
           final expectedDue = active.medicationDueAfter(
             latest,
             scheduleAnchorAt: expectedAnchor,
@@ -734,25 +774,41 @@ void main() {
           expect(persistedEvent.medicationAmount, 2.5, reason: caseId);
           expect(persistedEvent.medicationUnit, 'میلی‌لیتر', reason: caseId);
           expect(persistedEvent.parentId, subject.id, reason: caseId);
-          expect(persistedEvent.medicationScheduleSourceId, active.id, reason: caseId);
+          expect(persistedEvent.medicationScheduleSourceId, active.id,
+              reason: caseId);
           expect(persistedActive!.actualTakenAt, latest, reason: caseId);
-          expect(persistedActive.medicationScheduleAnchorAt, expectedAnchor, reason: caseId);
+          expect(persistedActive.medicationScheduleAnchorAt, expectedAnchor,
+              reason: caseId);
           expect(persistedActive.scheduledAt, expectedDue, reason: caseId);
-          expect(persistedActive.reminderAt, notificationsEnabled ? expectedDue : null, reason: caseId);
-          expect(persistedActive.medicationNotificationsEnabled, notificationsEnabled, reason: caseId);
+          expect(persistedActive.reminderAt,
+              notificationsEnabled ? expectedDue : null,
+              reason: caseId);
+          expect(persistedActive.medicationNotificationsEnabled,
+              notificationsEnabled,
+              reason: caseId);
           expect(persistedSubject!.actualTakenAt, latest, reason: caseId);
-          expect(persistedSubject.medicationScheduleAnchorAt, expectedAnchor, reason: caseId);
+          expect(persistedSubject.medicationScheduleAnchorAt, expectedAnchor,
+              reason: caseId);
           expect(persistedSubject.scheduledAt, expectedDue, reason: caseId);
-          expect(persistedSubject.reminderAt, notificationsEnabled ? expectedDue : null, reason: caseId);
+          expect(persistedSubject.reminderAt,
+              notificationsEnabled ? expectedDue : null,
+              reason: caseId);
 
-          for (final entry in events.entries.where((entry) => entry.key != target)) {
+          for (final entry
+              in events.entries.where((entry) => entry.key != target)) {
             final sibling = await repository.findById(entry.value.id);
-            expect(sibling!.actualTakenAt, entry.value.actualTakenAt, reason: caseId);
-            expect(sibling.scheduledAt, entry.value.scheduledAt, reason: caseId);
-            expect(sibling.medicationAmount, entry.value.medicationAmount, reason: caseId);
-            expect(sibling.medicationUnit, entry.value.medicationUnit, reason: caseId);
+            expect(sibling!.actualTakenAt, entry.value.actualTakenAt,
+                reason: caseId);
+            expect(sibling.scheduledAt, entry.value.scheduledAt,
+                reason: caseId);
+            expect(sibling.medicationAmount, entry.value.medicationAmount,
+                reason: caseId);
+            expect(sibling.medicationUnit, entry.value.medicationUnit,
+                reason: caseId);
             expect(sibling.parentId, entry.value.parentId, reason: caseId);
-            expect(sibling.medicationScheduleSourceId, entry.value.medicationScheduleSourceId, reason: caseId);
+            expect(sibling.medicationScheduleSourceId,
+                entry.value.medicationScheduleSourceId,
+                reason: caseId);
           }
 
           final reopened = JsonFileTimelineRepository(caseFile);
@@ -767,15 +823,24 @@ void main() {
             File('${directory.path}/restore-$caseId/timeline.json'),
           );
           await restored.restoreValidatedSnapshotBytes(snapshot);
-          expect((await restored.findById(selected.id))?.actualTakenAt, editedAt, reason: caseId);
-          expect((await restored.findById(active.id))?.medicationScheduleAnchorAt, expectedAnchor, reason: caseId);
-          expect((await restored.findById(subject.id))?.scheduledAt, expectedDue, reason: caseId);
+          expect(
+              (await restored.findById(selected.id))?.actualTakenAt, editedAt,
+              reason: caseId);
+          expect(
+              (await restored.findById(active.id))?.medicationScheduleAnchorAt,
+              expectedAnchor,
+              reason: caseId);
+          expect(
+              (await restored.findById(subject.id))?.scheduledAt, expectedDue,
+              reason: caseId);
         }
       }
     }
   });
 
-  test('D-054 failed atomic edit leaves event, active reminder and subject byte-for-byte unchanged', () async {
+  test(
+      'D-054 failed atomic edit leaves event, active reminder and subject byte-for-byte unchanged',
+      () async {
     final planned = DateTime(2026, 12, 20, 8);
     final firstTaken = DateTime(2026, 12, 20, 8, 5);
     final latestTaken = DateTime(2026, 12, 20, 16, 10);
@@ -798,7 +863,8 @@ void main() {
       reminderKind: TimelineReminderKind.medicationConsumption,
       medicationName: 'نمونه',
       medicationInterval: const Duration(hours: 8),
-      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+      medicationScheduleMode:
+          MedicationScheduleMode.floatingFromLastConsumption,
       medicationNotificationsEnabled: true,
       scheduledAt: latestTaken.add(const Duration(hours: 8)),
       actualTakenAt: latestTaken,
@@ -845,5 +911,4 @@ void main() {
     expect((await repository.findById(active.id))?.actualTakenAt, latestTaken);
     expect((await repository.findById(subject.id))?.actualTakenAt, isNull);
   });
-
 }

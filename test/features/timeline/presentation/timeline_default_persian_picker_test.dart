@@ -56,8 +56,10 @@ void main() {
 
     expect(find.byKey(const Key('persian-date-range-dialog')), findsOneWidget);
     expect(find.text('انتخاب بازه زمانی'), findsOneWidget);
-    final currentJalali = const PersianDateTimeFormatter().toJalali(DateTime.now());
-    await tester.tap(find.byKey(Key('persian-calendar-day-${currentJalali.year}-${currentJalali.month}-1')));
+    final currentJalali =
+        const PersianDateTimeFormatter().toJalali(DateTime.now());
+    await tester.tap(find.byKey(Key(
+        'persian-calendar-day-${currentJalali.year}-${currentJalali.month}-1')));
     await tester.pumpAndSettle();
     expect(find.text('اعمال'), findsOneWidget);
 
@@ -65,7 +67,8 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('default quick-capture occurred-at flow opens Jalali date then time',
+  testWidgets(
+      'default quick-capture occurred-at flow opens Jalali date then time',
       (tester) async {
     await tester.pumpWidget(_buildTimeline(_MemoryTimelineRepository()));
     await tester.pumpAndSettle();

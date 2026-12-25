@@ -84,7 +84,8 @@ void main() {
     expect(updated.createdAt, createdAt);
   });
 
-  testWidgets('Event edit can replace occurredAt and reload Timeline', (tester) async {
+  testWidgets('Event edit can replace occurredAt and reload Timeline',
+      (tester) async {
     final createdAt = DateTime(2026, 8, 26, 18);
     final originalOccurredAt = DateTime(2026, 8, 27, 9);
     final replacementOccurredAt = DateTime(2026, 8, 28, 10, 30);
@@ -110,7 +111,9 @@ void main() {
             ),
             loadTimeline: LoadTimeline(repository: repository),
             editTimelineItem: EditTimelineItem(repository: repository),
-            occurredAtPicker: (context, initialDateTime, {VoidCallback? onClear, ValueChanged<DateTime>? onDateOnly}) async {
+            occurredAtPicker: (context, initialDateTime,
+                {VoidCallback? onClear,
+                ValueChanged<DateTime>? onDateOnly}) async {
               expect(initialDateTime, originalOccurredAt);
               return replacementOccurredAt;
             },
@@ -218,7 +221,10 @@ void main() {
             ),
             loadTimeline: LoadTimeline(repository: repository),
             editTimelineItem: EditTimelineItem(repository: repository),
-            occurredAtPicker: (context, initialDateTime, {VoidCallback? onClear, ValueChanged<DateTime>? onDateOnly}) async => occurredAt,
+            occurredAtPicker: (context, initialDateTime,
+                    {VoidCallback? onClear,
+                    ValueChanged<DateTime>? onDateOnly}) async =>
+                occurredAt,
           ),
         ),
       ),
@@ -309,7 +315,8 @@ void main() {
     expect(find.text('۱۸:۰۰'), findsNothing);
   });
 
-  testWidgets('empty edit keeps item unchanged and shows feedback', (tester) async {
+  testWidgets('empty edit keeps item unchanged and shows feedback',
+      (tester) async {
     final createdAt = DateTime.utc(2026, 8, 26, 18);
     final repository = _MemoryTimelineRepository(
       TimelineItem(
