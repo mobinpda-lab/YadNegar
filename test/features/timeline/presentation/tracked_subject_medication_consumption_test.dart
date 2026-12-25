@@ -1012,10 +1012,16 @@ void main() {
     final detailScaffold = tester.widget<Scaffold>(
       find.ancestor(of: action, matching: find.byType(Scaffold)).first,
     );
+    expect(detailScaffold.floatingActionButton, isNull);
+    expect(detailScaffold.bottomNavigationBar, isNotNull);
+    final detailBodyRect = tester.getRect(
+      find.byKey(const Key('tracked-subject-detail-scroll')),
+    );
+    final detailActionRect = tester.getRect(action);
     expect(
-      detailScaffold.floatingActionButtonLocation,
-      FloatingActionButtonLocation.startFloat,
-      reason: 'In RTL this places the medication action on the physical right.',
+      detailBodyRect.bottom,
+      lessThanOrEqualTo(detailActionRect.top),
+      reason: 'The docked medication action must not cover timeline content.',
     );
 
     recorder.pendingResult = Completer<TimelineItem>();
@@ -1806,7 +1812,11 @@ void main() {
     );
     expect(followUpElapsed.style?.color, Colors.green.shade700);
 
-    await tester.tap(find.byKey(const Key('tracked-subject-edit')));
+    await tester.tap(
+      find.byKey(const Key('tracked-subject-card-actions')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش موضوع').last);
     await tester.pumpAndSettle();
 
     final reminderPick = find.byKey(
