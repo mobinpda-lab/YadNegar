@@ -467,9 +467,12 @@ void main() {
     );
     expect(detailBodyRect.bottom, lessThanOrEqualTo(detailActionRect.top));
     expect(find.byKey(const Key('tracked-subject-start-date')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-description')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-next-action')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-reminder-row')), findsOneWidget);
+    expect(
+        find.byKey(const Key('tracked-subject-description')), findsOneWidget);
+    expect(
+        find.byKey(const Key('tracked-subject-next-action')), findsOneWidget);
+    expect(
+        find.byKey(const Key('tracked-subject-reminder-row')), findsOneWidget);
     expect(
       find.byKey(const Key('tracked-subject-reminder-recurrence-presets')),
       findsOneWidget,
