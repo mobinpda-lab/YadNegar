@@ -190,7 +190,7 @@ void main() {
     final nextActionPresets =
         find.byKey(const Key('tracked-subject-next-action-presets'));
     await tester.ensureVisible(nextActionPresets);
-    await tester.tap(nextActionPresets);
+    await tester.tap(find.byKey(const Key('tracked-subject-next-action')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('فردا').last);
     await tester.pumpAndSettle();
@@ -201,13 +201,26 @@ void main() {
     final reminderPresets =
         find.byKey(const Key('tracked-subject-reminder-presets'));
     await tester.ensureVisible(reminderPresets);
-    await tester.tap(reminderPresets);
+    await tester.tap(find.byKey(const Key('tracked-subject-reminder-row')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('هفته بعد').last);
     await tester.pumpAndSettle();
 
     expect(repository.item.reminderAt, DateTime(2027, 1, 1, 8, 45));
     expect(repository.item.reminderAtHasTime, isTrue);
+
+    final recurrenceRow =
+        find.byKey(const Key('tracked-subject-reminder-recurrence'));
+    await tester.ensureVisible(recurrenceRow);
+    await tester.tap(recurrenceRow);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('هفتگی').last);
+    await tester.pumpAndSettle();
+
+    expect(
+      repository.item.reminderRecurrence,
+      TimelineReminderRecurrence.weekly,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -245,7 +258,7 @@ void main() {
     final nextActionPresets =
         find.byKey(const Key('tracked-subject-next-action-presets'));
     await tester.ensureVisible(nextActionPresets);
-    await tester.tap(nextActionPresets);
+    await tester.tap(find.byKey(const Key('tracked-subject-next-action')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('امروز').last);
     await tester.pumpAndSettle();
@@ -256,7 +269,7 @@ void main() {
     final reminderPresets =
         find.byKey(const Key('tracked-subject-reminder-presets'));
     await tester.ensureVisible(reminderPresets);
-    await tester.tap(reminderPresets);
+    await tester.tap(find.byKey(const Key('tracked-subject-reminder-row')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('فردا').last);
     await tester.pumpAndSettle();
