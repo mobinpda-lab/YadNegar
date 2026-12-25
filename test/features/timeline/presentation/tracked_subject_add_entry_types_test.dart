@@ -324,21 +324,29 @@ void main() {
       findsOneWidget,
     );
     expect(
-      tester.getSize(find.byKey(const Key('tracked-subject-edit-action'))).width,
+      tester
+          .getSize(find.byKey(const Key('tracked-subject-edit-action')))
+          .width,
       greaterThanOrEqualTo(48),
     );
     expect(
-      tester.getSize(find.byKey(const Key('tracked-subject-edit-action'))).height,
+      tester
+          .getSize(find.byKey(const Key('tracked-subject-edit-action')))
+          .height,
       greaterThanOrEqualTo(48),
     );
     expect(
-      tester.getSize(find.byKey(const Key('tracked-subject-add-follow-up'))).height,
+      tester
+          .getSize(find.byKey(const Key('tracked-subject-add-follow-up')))
+          .height,
       greaterThanOrEqualTo(48),
     );
     expect(
-      tester.getSize(
-        find.byKey(const Key('tracked-subject-add-ordinary-follow-up')),
-      ).height,
+      tester
+          .getSize(
+            find.byKey(const Key('tracked-subject-add-ordinary-follow-up')),
+          )
+          .height,
       greaterThanOrEqualTo(48),
     );
     expect(tester.takeException(), isNull);
