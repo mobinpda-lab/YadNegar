@@ -1862,33 +1862,41 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           ],
         ),
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
-      floatingActionButton: Theme(
-        // Keep the action surface flat without changing focus or splash feedback.
-        data: Theme.of(context).copyWith(
-          shadowColor: Theme.of(context).colorScheme.shadow.withValues(
-                alpha: Theme.of(context).brightness == Brightness.light
-                    ? YadNegarShadowOpacity.floatingActionLight
-                    : YadNegarShadowOpacity.floatingActionDark,
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 12),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Theme(
+              data: Theme.of(context).copyWith(
+                shadowColor: Theme.of(context).colorScheme.shadow.withValues(
+                  alpha: Theme.of(context).brightness == Brightness.light
+                      ? YadNegarShadowOpacity.floatingActionLight
+                      : YadNegarShadowOpacity.floatingActionDark,
+                ),
               ),
-        ),
-        child: FloatingActionButton.extended(
-          key: const Key('tracked-subject-add-follow-up'),
-          tooltip: rootType == TrackedSubjectType.medicationReminder
-              ? 'مصرف کردم'
-              : 'ثبت پیگیری',
-          onPressed: _recordingMedicationIds.isNotEmpty ? null : _addFollowUp,
-          icon: Icon(
-            rootType == TrackedSubjectType.medicationReminder
-                ? Icons.medication_outlined
-                : Icons.add,
-          ),
-          label: Text(
-            _recordingMedicationIds.isNotEmpty
-                ? 'در حال ثبت...'
-                : rootType == TrackedSubjectType.medicationReminder
+              child: FloatingActionButton.extended(
+                key: const Key('tracked-subject-add-follow-up'),
+                tooltip: rootType == TrackedSubjectType.medicationReminder
                     ? 'مصرف کردم'
                     : 'ثبت پیگیری',
+                onPressed:
+                    _recordingMedicationIds.isNotEmpty ? null : _addFollowUp,
+                icon: Icon(
+                  rootType == TrackedSubjectType.medicationReminder
+                      ? Icons.medication_outlined
+                      : Icons.add,
+                ),
+                label: Text(
+                  _recordingMedicationIds.isNotEmpty
+                      ? 'در حال ثبت...'
+                      : rootType == TrackedSubjectType.medicationReminder
+                          ? 'مصرف کردم'
+                          : 'ثبت پیگیری',
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -2026,7 +2034,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       key: const Key('tracked-subject-follow-up-list'),
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 144),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       itemCount: entries.length,
       separatorBuilder: (context, index) =>
           const SizedBox(height: YadNegarFloatingItemCard.gap),
