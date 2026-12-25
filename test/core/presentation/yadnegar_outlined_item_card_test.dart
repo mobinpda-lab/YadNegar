@@ -23,7 +23,7 @@ void main() {
       final shape = card.shape! as RoundedRectangleBorder;
       expect(card.margin, EdgeInsets.zero);
       expect(card.elevation, greaterThan(0));
-      expect(card.shadowColor?.opacity, greaterThan(0));
+      expect(card.shadowColor?.a, greaterThan(0));
       expect(card.color, theme.colorScheme.surfaceContainerLow);
       expect(shape.borderRadius, BorderRadius.circular(16));
       expect(shape.side.width, greaterThan(0));
@@ -35,7 +35,7 @@ void main() {
   test('shared floating surfaces are elevated in both themes', () {
     for (final theme in [YadNegarTheme.light(), YadNegarTheme.dark()]) {
       expect(theme.cardTheme.elevation, greaterThan(0));
-      expect(theme.cardTheme.shadowColor?.opacity, greaterThan(0));
+      expect(theme.cardTheme.shadowColor?.a, greaterThan(0));
       expect(theme.bottomSheetTheme.elevation, greaterThan(0));
       expect(theme.bottomSheetTheme.modalElevation, greaterThan(0));
       expect(theme.dialogTheme.elevation, greaterThan(0));
