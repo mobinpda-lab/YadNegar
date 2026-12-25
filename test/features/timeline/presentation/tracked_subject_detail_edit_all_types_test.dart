@@ -61,7 +61,8 @@ void main() {
   ];
 
   for (final scenario in scenarios) {
-    testWidgets('${scenario.name} subject can be edited from its detail page', (tester) async {
+    testWidgets('${scenario.name} subject can be edited from its detail page',
+        (tester) async {
       tester.view.physicalSize = const Size(320, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -106,8 +107,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(scenario.editTitle), findsOneWidget);
-      expect(find.byKey(const Key('tracked-subject-edit-title')), findsOneWidget);
-      final occurrenceEditor = find.byKey(const Key('tracked-subject-edit-occurrence-input'));
+      expect(
+          find.byKey(const Key('tracked-subject-edit-title')), findsOneWidget);
+      final occurrenceEditor =
+          find.byKey(const Key('tracked-subject-edit-occurrence-input'));
       if (occurredAt == null) {
         expect(occurrenceEditor, findsNothing);
       } else {
@@ -121,10 +124,12 @@ void main() {
       await tester.pumpAndSettle();
 
       final save = find.byKey(const Key('tracked-subject-edit-confirm'));
-      final editScroll = find.descendant(
-        of: find.byType(TrackedSubjectEditScreen),
-        matching: find.byType(Scrollable),
-      ).first;
+      final editScroll = find
+          .descendant(
+            of: find.byType(TrackedSubjectEditScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first;
       await tester.scrollUntilVisible(
         save,
         200,
@@ -141,13 +146,13 @@ void main() {
       expect(saved.type, scenario.itemType);
       expect(saved.rootSubjectType, scenario.subjectType);
       expect(saved.occurredAt, occurredAt);
-      expect(find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
+      expect(find.byKey(const Key('tracked-subject-detail-title')),
+          findsOneWidget);
       expect(find.text('عنوان اصلاح‌شده'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
 }
-
 
 class _MemoryRepository implements TimelineRepository {
   _MemoryRepository(this.item);
@@ -158,7 +163,8 @@ class _MemoryRepository implements TimelineRepository {
   Future<bool> deleteById(String id) async => false;
 
   @override
-  Future<TimelineItem?> findById(String id) async => item.id == id ? item : null;
+  Future<TimelineItem?> findById(String id) async =>
+      item.id == id ? item : null;
 
   @override
   Future<List<TimelineItem>> listNewestFirst() async => <TimelineItem>[item];
