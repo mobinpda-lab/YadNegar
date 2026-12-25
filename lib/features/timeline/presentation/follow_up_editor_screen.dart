@@ -781,8 +781,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                         )
                         .toList(growable: false),
                     onChanged: (value) {
-                      if (value != null)
+                      if (value != null) {
                         setState(() => _reminderRecurrence = value);
+                      }
                     },
                   )
                 : null,
@@ -899,4 +900,3 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     );
   }
 }
-Formatted 1 file (1 changed) in 0.39 seconds.
