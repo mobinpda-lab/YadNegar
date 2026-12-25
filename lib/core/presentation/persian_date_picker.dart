@@ -239,10 +239,15 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
       if (_draftYearWheelController.hasClients) {
         _draftYearWheelController.jumpToItem(year - _firstJalali.year);
       }
-      if (_draftMonthWheelController.hasClients) {
-        _draftMonthWheelController.jumpToItem(_draftMonth - 1);
-      }
+      _syncDraftMonthWheel();
     }
+  }
+
+  void _syncDraftMonthWheel() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_draftMonthWheelController.hasClients) return;
+      _draftMonthWheelController.jumpToItem(_draftMonth - 1);
+    });
   }
 
   void _selectDraftYear(int year) {
@@ -267,9 +272,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
     if (_draftYearWheelController.hasClients) {
       _draftYearWheelController.jumpToItem(year - _firstJalali.year);
     }
-    if (_draftMonthWheelController.hasClients) {
-      _draftMonthWheelController.jumpToItem(month - 1);
-    }
+    _syncDraftMonthWheel();
   }
 
   void _openMonthYearSelector() {
@@ -651,11 +654,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                                   ),
                                 );
                               });
-                              if (_draftMonthWheelController.hasClients) {
-                                _draftMonthWheelController.jumpToItem(
-                                  month - 1,
-                                );
-                              }
+                              _syncDraftMonthWheel();
                             },
                             childDelegate: ListWheelChildBuilderDelegate(
                               childCount:
