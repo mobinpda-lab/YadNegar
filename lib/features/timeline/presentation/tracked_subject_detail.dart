@@ -1698,10 +1698,10 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         // Keep the action surface flat without changing focus or splash feedback.
         data: Theme.of(context).copyWith(
           shadowColor: Theme.of(context).colorScheme.shadow.withValues(
-            alpha: Theme.of(context).brightness == Brightness.light
-                ? YadNegarShadowOpacity.floatingActionLight
-                : YadNegarShadowOpacity.floatingActionDark,
-          ),
+                alpha: Theme.of(context).brightness == Brightness.light
+                    ? YadNegarShadowOpacity.floatingActionLight
+                    : YadNegarShadowOpacity.floatingActionDark,
+              ),
         ),
         child: FloatingActionButton.extended(
           key: const Key('tracked-subject-add-follow-up'),
@@ -2032,3 +2032,4 @@ class _ExpandableFollowUpTextState extends State<_ExpandableFollowUpText> {
         ),
       );
 }
+Formatted 1 file (1 changed) in 0.25 seconds.
