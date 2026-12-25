@@ -1319,16 +1319,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         _subject.medicationNextDueAt;
     return Scaffold(
       appBar: AppBar(
-        title:
-            Text(_subject.text, key: const Key('tracked-subject-detail-title')),
+        title: const Text('جزئیات موضوع',
+            key: Key('tracked-subject-detail-title')),
         actions: [
-          if (widget.deleteTimelineItem != null)
-            IconButton(
-              key: const Key('tracked-subject-delete'),
-              tooltip: 'حذف کامل موضوع',
-              onPressed: _deleteSubject,
-              icon: const Icon(Icons.delete_outline_rounded),
-            ),
           if (hasPdfActions)
             IconButton(
               key: const Key('tracked-subject-pdf-open'),
@@ -1339,11 +1332,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
               },
               icon: const Icon(Icons.picture_as_pdf_outlined),
             ),
-          TextButton(
-            key: const Key('tracked-subject-edit'),
-            onPressed: _editSubject,
-            child: const Text('ویرایش'),
-          ),
         ],
       ),
       body: SingleChildScrollView(
@@ -1361,6 +1349,31 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: PopupMenuButton<String>(
+                          key: const Key('tracked-subject-card-actions'),
+                          tooltip: 'مدیریت موضوع',
+                          onSelected: (action) {
+                            if (action == 'edit') {
+                              _editSubject();
+                            } else if (action == 'delete') {
+                              _deleteSubject();
+                            }
+                          },
+                          itemBuilder: (context) => [
+                            const PopupMenuItem<String>(
+                              value: 'edit',
+                              child: Text('ویرایش موضوع'),
+                            ),
+                            if (widget.deleteTimelineItem != null)
+                              const PopupMenuItem<String>(
+                                value: 'delete',
+                                child: Text('حذف موضوع'),
+                              ),
+                          ],
+                        ),
+                      ),
                       Align(
                         alignment: AlignmentDirectional.centerStart,
                         child: DecoratedBox(
