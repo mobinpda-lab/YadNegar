@@ -180,7 +180,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         widget.subject.medicationScheduleMode ??
         (widget.subject.medicationDailyTimesMinutes.isNotEmpty
             ? MedicationScheduleMode.dailyTimes
-            : MedicationScheduleMode.fixedInterval);
+            : MedicationScheduleMode.fixedFromFirstConsumption);
     _medicationDailyTimesMinutes = List<int>.of(
       widget.existing?.medicationDailyTimesMinutes.isNotEmpty == true
           ? widget.existing!.medicationDailyTimesMinutes
