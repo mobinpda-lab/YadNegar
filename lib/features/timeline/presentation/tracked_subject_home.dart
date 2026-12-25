@@ -141,7 +141,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   List<TimelineItem> get _visibleSubjects {
     final visible = _subjects.where((subject) {
       if (_selectedSubjectType != null &&
-          subject.rootSubjectType != _selectedSubjectType) return false;
+          subject.rootSubjectType != _selectedSubjectType) {
+        return false;
+      }
       if (_selectedNextActionBucket != null &&
           _classifyNextAction(subject: subject, now: widget.clock()) !=
               _selectedNextActionBucket) {
