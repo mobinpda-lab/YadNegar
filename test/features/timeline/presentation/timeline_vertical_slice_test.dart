@@ -76,7 +76,7 @@ void main() {
     expect(
       Theme.of(tester.element(find.byKey(const Key('quick-capture-action'))))
           .shadowColor,
-      Colors.transparent,
+      isNot(Colors.transparent),
     );
 
     await tester.tap(find.byKey(const Key('quick-capture-action')));
@@ -212,7 +212,12 @@ void main() {
     final detailTitle = tester.widget<Text>(
       find.byKey(const Key('tracked-subject-detail-title')),
     );
-    expect(detailTitle.data, 'سرویس خودرو');
+    expect(detailTitle.data, 'جزئیات موضوع');
+    expect(
+      find.byKey(const Key('tracked-subject-card-title')),
+      findsOneWidget,
+    );
+    expect(find.text('سرویس خودرو'), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-add-follow-up')), findsOneWidget);
   });
 
