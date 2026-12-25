@@ -37,7 +37,8 @@ void main() {
   late JsonFileTimelineRepository repository;
 
   setUp(() {
-    tempDirectory = Directory.systemTemp.createTempSync('yadnegar_vertical_slice_');
+    tempDirectory =
+        Directory.systemTemp.createTempSync('yadnegar_vertical_slice_');
     storageFile = File('${tempDirectory.path}/timeline.json');
     repository = JsonFileTimelineRepository(storageFile);
   });
@@ -48,7 +49,8 @@ void main() {
     }
   });
 
-  testWidgets('Quick Capture persists to disk and renders in Timeline', (tester) async {
+  testWidgets('Quick Capture persists to disk and renders in Timeline',
+      (tester) async {
     final createdAt = DateTime.utc(2026, 8, 26, 17);
     final quickCapture = QuickCapture(
       repository: repository,
@@ -121,7 +123,8 @@ void main() {
     expect(reloadedItems.single.text, 'خرید شیر');
   });
 
-  testWidgets('global Timeline shows follow-up owner and opens subject history', (tester) async {
+  testWidgets('global Timeline shows follow-up owner and opens subject history',
+      (tester) async {
     debugPrint('[GLOBAL-TIMELINE-DIAG] stage 1: begin and seed root');
     final subject = TimelineItem(
       id: 'subject-1',
@@ -168,7 +171,8 @@ void main() {
       ),
     );
     debugPrint('[GLOBAL-TIMELINE-DIAG] stage 3: TimelineHome mounted');
-    await _pumpUntilVisible(tester, find.byKey(Key('timeline-date-time-${followUp.id}')));
+    await _pumpUntilVisible(
+        tester, find.byKey(Key('timeline-date-time-${followUp.id}')));
     debugPrint('[GLOBAL-TIMELINE-DIAG] stage 4: global follow-up row visible');
 
     final timelineRow = find.byKey(Key('timeline-date-time-${followUp.id}'));
@@ -185,13 +189,17 @@ void main() {
         Key('timeline-elapsed-${followUp.id}'),
         Key('timeline-date-${followUp.id}'),
       ],
-      reason: 'D-038 requires entry text, parent subject, elapsed time, date, then time capsule.',
+      reason:
+          'D-038 requires entry text, parent subject, elapsed time, date, then time capsule.',
     );
-    expect(find.ancestor(of: timelineRow, matching: find.byType(Card)), findsOneWidget);
+    expect(find.ancestor(of: timelineRow, matching: find.byType(Card)),
+        findsOneWidget);
     expect(timelineRow, findsOneWidget);
     expect(find.byKey(Key('timeline-subject-${followUp.id}')), findsOneWidget);
     expect(
-      tester.widget<Text>(find.byKey(Key('timeline-subject-${followUp.id}'))).data,
+      tester
+          .widget<Text>(find.byKey(Key('timeline-subject-${followUp.id}')))
+          .data,
       'سرویس خودرو',
     );
     expect(find.byKey(Key('timeline-elapsed-${followUp.id}')), findsOneWidget);
@@ -218,10 +226,12 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('سرویس خودرو'), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-add-follow-up')), findsOneWidget);
+    expect(
+        find.byKey(const Key('tracked-subject-add-follow-up')), findsOneWidget);
   });
 
-  testWidgets('empty Quick Capture stays on the empty Timeline', (tester) async {
+  testWidgets('empty Quick Capture stays on the empty Timeline',
+      (tester) async {
     final quickCapture = QuickCapture(
       repository: repository,
       clock: () => DateTime.utc(2026, 8, 26, 17),
