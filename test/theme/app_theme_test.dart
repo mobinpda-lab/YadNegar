@@ -34,7 +34,7 @@ void main() {
       expect(theme.appBarTheme.titleTextStyle?.color, const Color(0xFFFFFFFF));
       expect(theme.cardTheme.color, const Color(0xFFFFFFFF));
       expect(theme.cardTheme.margin, EdgeInsets.zero);
-      expect(theme.cardTheme.elevation, 0);
+      expect(theme.cardTheme.elevation, YadNegarElevation.card);
       final cardShape = theme.cardTheme.shape! as RoundedRectangleBorder;
       expect(cardShape.borderRadius, BorderRadius.circular(16));
       expect(cardShape.side.width, 1);
@@ -94,9 +94,12 @@ void main() {
       expect(theme.scaffoldBackgroundColor, const Color(0xFF1D2935));
       expect(theme.colorScheme.surfaceContainerLow, const Color(0xFF293847));
       expect(theme.colorScheme.surfaceContainerHighest, const Color(0xFF344656));
-      expect(theme.bottomSheetTheme.backgroundColor, theme.colorScheme.surface);
+      expect(
+        theme.bottomSheetTheme.backgroundColor,
+        theme.colorScheme.surfaceContainerLow,
+      );
       expect(theme.cardTheme.margin, EdgeInsets.zero);
-      expect(theme.cardTheme.elevation, 0);
+      expect(theme.cardTheme.elevation, YadNegarElevation.darkCard);
       final cardShape = theme.cardTheme.shape! as RoundedRectangleBorder;
       expect(cardShape.borderRadius, BorderRadius.circular(16));
       expect(cardShape.side.width, 1);
