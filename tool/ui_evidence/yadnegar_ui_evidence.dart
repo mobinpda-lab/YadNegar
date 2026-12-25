@@ -71,7 +71,6 @@ class _MemoryTimelineRepository implements TimelineRepository {
   }
 }
 
-
 class _MemoryTaxonomyRepository implements TaxonomyRepository {
   _MemoryTaxonomyRepository(this.categories);
 
@@ -83,8 +82,7 @@ class _MemoryTaxonomyRepository implements TaxonomyRepository {
       List<YadNegarCategory>.of(categories);
 
   @override
-  Future<List<YadNegarTag>> listTags() async =>
-      List<YadNegarTag>.of(tags);
+  Future<List<YadNegarTag>> listTags() async => List<YadNegarTag>.of(tags);
 
   @override
   Future<YadNegarCategory?> findCategoryById(String id) async {
@@ -136,7 +134,6 @@ class _MemoryTaxonomyRepository implements TaxonomyRepository {
     return before != tags.length;
   }
 }
-
 
 class _MemoryProjectRepository implements ProjectRepository {
   _MemoryProjectRepository(this.projects);
@@ -192,10 +189,14 @@ void main() {
 
   setUpAll(() async {
     final fontLoader = FontLoader('Vazirmatn')
-      ..addFont(rootBundle.load('assets/fonts/vazirmatn/Vazirmatn-UI-FD-Regular.ttf'))
-      ..addFont(rootBundle.load('assets/fonts/vazirmatn/Vazirmatn-UI-FD-Medium.ttf'))
-      ..addFont(rootBundle.load('assets/fonts/vazirmatn/Vazirmatn-UI-FD-SemiBold.ttf'))
-      ..addFont(rootBundle.load('assets/fonts/vazirmatn/Vazirmatn-UI-FD-Bold.ttf'));
+      ..addFont(
+          rootBundle.load('assets/fonts/vazirmatn/Vazirmatn-UI-FD-Regular.ttf'))
+      ..addFont(
+          rootBundle.load('assets/fonts/vazirmatn/Vazirmatn-UI-FD-Medium.ttf'))
+      ..addFont(rootBundle
+          .load('assets/fonts/vazirmatn/Vazirmatn-UI-FD-SemiBold.ttf'))
+      ..addFont(
+          rootBundle.load('assets/fonts/vazirmatn/Vazirmatn-UI-FD-Bold.ttf'));
     await fontLoader.load();
 
     // Golden tests do not guarantee that the framework's bundled Material
@@ -393,8 +394,8 @@ void main() {
     );
   });
 
-
-  testWidgets('render subject detail and follow-up history evidence', (tester) async {
+  testWidgets('render subject detail and follow-up history evidence',
+      (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -458,22 +459,30 @@ void main() {
       ).shadowColor,
       Colors.transparent,
     );
-    expect(find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
+    expect(
+        find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
     expect(find.text('خط زمانی موضوع'), findsOneWidget);
     expect(find.text('نسخه اصلاح‌شده دریافت شد'), findsOneWidget);
     expect(find.text('پیش‌نویس اولیه برای بررسی ارسال شد'), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-subject-subject-detail-f2')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-elapsed-subject-detail-f2')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-subject-subject-detail-f2')),
+        findsOneWidget);
+    expect(find.byKey(const Key('follow-up-elapsed-subject-detail-f2')),
+        findsOneWidget);
     final followUpDateTime = tester.widget<Text>(
       find.byKey(const Key('follow-up-date-time-subject-detail-f2')),
     );
     expect(followUpDateTime.data, 'جمعه ۶ شهریور ۱۴۰۵ _ ۱۲:۲۰');
     expect(followUpDateTime.maxLines, 1);
-    expect(find.byKey(const Key('follow-up-date-subject-detail-f2')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-time-subject-detail-f2')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-time-capsule-subject-detail-f2')), findsNothing);
-    expect(find.byKey(const Key('follow-up-text-subject-detail-f2')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-medication-subject-detail-f2')), findsNothing);
+    expect(find.byKey(const Key('follow-up-date-subject-detail-f2')),
+        findsOneWidget);
+    expect(find.byKey(const Key('follow-up-time-subject-detail-f2')),
+        findsOneWidget);
+    expect(find.byKey(const Key('follow-up-time-capsule-subject-detail-f2')),
+        findsNothing);
+    expect(find.byKey(const Key('follow-up-text-subject-detail-f2')),
+        findsOneWidget);
+    expect(find.byKey(const Key('follow-up-medication-subject-detail-f2')),
+        findsNothing);
 
     _expectNoFocusedControl('Subject detail');
     await expectLater(
@@ -482,7 +491,9 @@ void main() {
     );
   });
 
-  testWidgets('render Full medication detail with independent medication timeline cards', (tester) async {
+  testWidgets(
+      'render Full medication detail with independent medication timeline cards',
+      (tester) async {
     tester.view.physicalSize = const Size(320, 1100);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -559,11 +570,22 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('tracked-subject-medication-last-taken')), findsNothing);
-    expect(find.byKey(const Key('tracked-subject-medication-next-due')), findsOneWidget);
-    expect(find.byKey(Key('tracked-subject-medication-history-medication-dose-${subject.id}-dose-evidence')), findsOneWidget);
-    expect(find.byKey(Key('tracked-subject-medication-history-card-medication-dose-${subject.id}-dose-evidence')), findsOneWidget);
-    expect(find.byKey(Key('tracked-subject-medication-history-card-medication-dose-${subject.id}-dose-evidence-early')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-medication-last-taken')),
+        findsNothing);
+    expect(find.byKey(const Key('tracked-subject-medication-next-due')),
+        findsOneWidget);
+    expect(
+        find.byKey(Key(
+            'tracked-subject-medication-history-medication-dose-${subject.id}-dose-evidence')),
+        findsOneWidget);
+    expect(
+        find.byKey(Key(
+            'tracked-subject-medication-history-card-medication-dose-${subject.id}-dose-evidence')),
+        findsOneWidget);
+    expect(
+        find.byKey(Key(
+            'tracked-subject-medication-history-card-medication-dose-${subject.id}-dose-evidence-early')),
+        findsOneWidget);
     expect(
       find.byKey(
         Key('tracked-subject-medication-timing-medication-dose-${subject.id}-dose-evidence'),
@@ -582,9 +604,12 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('مصرف واقعی:'), findsNWidgets(2));
-    expect(find.byKey(const Key('tracked-subject-reminder-value')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-reminder-value')),
+        findsOneWidget);
     expect(find.text('مصرف کردم'), findsNWidgets(2));
-    expect(find.byKey(const Key('follow-up-medication-medication-entry-evidence')), findsNothing);
+    expect(
+        find.byKey(const Key('follow-up-medication-medication-entry-evidence')),
+        findsNothing);
     expect(find.textContaining('داروی نمونه'), findsWidgets);
     expect(tester.takeException(), isNull);
 
@@ -600,15 +625,22 @@ void main() {
       followUps: [dose, latestDoseEvent, earlyDoseEvent],
     ));
     await tester.pumpAndSettle();
-    expect(find.byKey(Key('tracked-subject-medication-history-card-medication-dose-${subject.id}-dose-evidence')), findsOneWidget);
-    expect(find.byKey(Key('tracked-subject-medication-history-card-medication-dose-${subject.id}-dose-evidence-early')), findsOneWidget);
+    expect(
+        find.byKey(Key(
+            'tracked-subject-medication-history-card-medication-dose-${subject.id}-dose-evidence')),
+        findsOneWidget);
+    expect(
+        find.byKey(Key(
+            'tracked-subject-medication-history-card-medication-dose-${subject.id}-dose-evidence-early')),
+        findsOneWidget);
     await expectLater(
       find.byType(Scaffold),
       matchesGoldenFile('goldens/yadnegar_medication_subject_detail_dark.png'),
     );
   });
 
-  testWidgets('render Timeline tab header and content evidence', (tester) async {
+  testWidgets('render Timeline tab header and content evidence',
+      (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -703,7 +735,8 @@ void main() {
     );
   });
 
-  testWidgets('render Arvin-inspired Jalali date picker evidence', (tester) async {
+  testWidgets('render Arvin-inspired Jalali date picker evidence',
+      (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -744,7 +777,8 @@ void main() {
     );
   });
 
-  testWidgets('render Arvin-inspired 24-hour clock picker evidence', (tester) async {
+  testWidgets('render Arvin-inspired 24-hour clock picker evidence',
+      (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -775,7 +809,8 @@ void main() {
 
     await tester.tap(find.text('انتخاب ساعت'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('universal-time-picker-dialog')), findsOneWidget);
+    expect(
+        find.byKey(const Key('universal-time-picker-dialog')), findsOneWidget);
     await expectLater(
       find.byKey(const Key('universal-time-picker-dialog')),
       matchesGoldenFile('goldens/yadnegar_arvin_time_picker.png'),
@@ -818,17 +853,23 @@ void main() {
     await tester.tap(find.text('پیگیری').last);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('tracked-subject-input')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-description-input')), findsNothing);
-    expect(find.byKey(const Key('tracked-subject-category-field')), findsNothing);
-    expect(find.byKey(const Key('tracked-subject-next-action-input')), findsNothing);
-    expect(find.byKey(const Key('tracked-subject-reminder-input')), findsNothing);
-    expect(find.byKey(const Key('tracked-subject-medication-options')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-description-input')),
+        findsNothing);
+    expect(
+        find.byKey(const Key('tracked-subject-category-field')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-next-action-input')),
+        findsNothing);
+    expect(
+        find.byKey(const Key('tracked-subject-reminder-input')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-medication-options')),
+        findsNothing);
     expect(tester.takeException(), isNull);
     // The subject form now includes a selectable type and medication fields;
     // keep semantic/widget assertions until its updated golden is regenerated.
   });
 
-  testWidgets('render subject Add direct type-appropriate follow-up editor', (tester) async {
+  testWidgets('render subject Add direct type-appropriate follow-up editor',
+      (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -854,10 +895,13 @@ void main() {
     expect(find.byKey(const Key('add-entry-choice-followUp')), findsNothing);
     expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);
     expect(tester.takeException(), isNull);
-    await expectLater(find.byType(BottomSheet), matchesGoldenFile('goldens/yadnegar_direct_follow_up_add.png'));
+    await expectLater(find.byType(BottomSheet),
+        matchesGoldenFile('goldens/yadnegar_direct_follow_up_add.png'));
   });
 
-  testWidgets('render Full subject Edit with conditional medication schedule settings', (tester) async {
+  testWidgets(
+      'render Full subject Edit with conditional medication schedule settings',
+      (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -909,14 +953,21 @@ void main() {
     }
     await tester.tap(find.text('یادآور دارو').last);
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('tracked-subject-edit-medication')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-edit-medication-schedule-mode')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-edit-medication-add-time')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-edit-next-action')), findsNothing);
-    await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/yadnegar_subject_edit_medication.png'));
+    expect(find.byKey(const Key('tracked-subject-edit-medication')),
+        findsOneWidget);
+    expect(
+        find.byKey(const Key('tracked-subject-edit-medication-schedule-mode')),
+        findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-medication-add-time')),
+        findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-next-action')),
+        findsNothing);
+    await expectLater(find.byType(Scaffold),
+        matchesGoldenFile('goldens/yadnegar_subject_edit_medication.png'));
   });
 
-  testWidgets('render follow-up editor form and paired Jalali date/time controls', (tester) async {
+  testWidgets('render follow-up editor form and paired Jalali date/time controls',
+      (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -982,14 +1033,14 @@ void main() {
     expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-reminder')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-status-field')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-reminder-kind-field')), findsNothing);
+    expect(
+        find.byKey(const Key('follow-up-reminder-kind-field')), findsNothing);
 
     await expectLater(
       find.byType(BottomSheet),
       matchesGoldenFile('goldens/yadnegar_follow_up_editor.png'),
     );
   });
-
 
   testWidgets('render Home in dark theme evidence', (tester) async {
     tester.view.physicalSize = const Size(412, 915);
@@ -1018,7 +1069,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(Theme.of(tester.element(find.byKey(const Key('tracked-subject-add')))).brightness, Brightness.dark);
+    expect(
+        Theme.of(tester.element(find.byKey(const Key('tracked-subject-add'))))
+            .brightness,
+        Brightness.dark);
     expect(tester.takeException(), isNull);
     await expectLater(
       find.byKey(const Key('tracked-subject-home-scroll')),
@@ -1026,7 +1080,8 @@ void main() {
     );
   });
 
-  testWidgets('render Home at narrow phone width without overflow', (tester) async {
+  testWidgets('render Home at narrow phone width without overflow',
+      (tester) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -1067,7 +1122,8 @@ void main() {
     );
   });
 
-  testWidgets('render More sheet with existing backup and tools actions', (tester) async {
+  testWidgets('render More sheet with existing backup and tools actions',
+      (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -1084,7 +1140,8 @@ void main() {
             createdAt: DateTime(2026, 8, 28, 12, 20),
           ),
         ],
-        legacyTimeline: const Scaffold(body: Center(child: Text('ابزارهای بیشتر'))),
+        legacyTimeline:
+            const Scaffold(body: Center(child: Text('ابزارهای بیشتر'))),
         withBackupActions: true,
       ),
     );
@@ -1134,7 +1191,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(Theme.of(tester.element(find.byKey(const Key('tracked-subject-detail-title')))).brightness, Brightness.dark);
+    expect(
+        Theme.of(tester
+                .element(find.byKey(const Key('tracked-subject-detail-title'))))
+            .brightness,
+        Brightness.dark);
     expect(find.text('نسخه اصلاح‌شده دریافت شد'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await expectLater(
@@ -1201,7 +1262,8 @@ void main() {
     await tester.tap(find.byKey(const Key('open-follow-up-editor-dark')));
     await tester.pumpAndSettle();
 
-    expect(Theme.of(tester.element(find.byType(BottomSheet))).brightness, Brightness.dark);
+    expect(Theme.of(tester.element(find.byType(BottomSheet))).brightness,
+        Brightness.dark);
     expect(find.byKey(const Key('follow-up-date-time-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
@@ -1211,9 +1273,8 @@ void main() {
     );
   });
 
-
-
-  testWidgets('render Tools and Settings with persistent appearance options', (tester) async {
+  testWidgets('render Tools and Settings with persistent appearance options',
+      (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -1247,7 +1308,8 @@ void main() {
     );
     if (dateOnlyReminderTimePreference == null ||
         calendarWeekStartPreference == null) {
-      throw StateError('Could not load calendar/reminder evidence preferences.');
+      throw StateError(
+          'Could not load calendar/reminder evidence preferences.');
     }
     addTearDown(dateOnlyReminderTimePreference.dispose);
     addTearDown(calendarWeekStartPreference.dispose);
@@ -1275,7 +1337,8 @@ void main() {
           child: TimelineToolsHub(
             manageTaxonomy: manageTaxonomy,
             manageProjects: ManageProjects(
-              projectRepository: _MemoryProjectRepository(const <YadNegarProject>[]),
+              projectRepository:
+                  _MemoryProjectRepository(const <YadNegarProject>[]),
               timelineRepository: timelineRepository,
               idGenerator: () => 'unused-tools-evidence-project',
             ),
@@ -1302,7 +1365,8 @@ void main() {
     );
   });
 
-  testWidgets('render project management sheet with existing projects', (tester) async {
+  testWidgets('render project management sheet with existing projects',
+      (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -1352,7 +1416,8 @@ void main() {
     expect(find.text('پروژه‌ها'), findsOneWidget);
     expect(find.text('پروژه مشتریان'), findsOneWidget);
     expect(find.text('پروژه شخصی'), findsOneWidget);
-    expect(find.byKey(const Key('project-card-project-ui-evidence')), findsOneWidget);
+    expect(find.byKey(const Key('project-card-project-ui-evidence')),
+        findsOneWidget);
     _expectNoFocusedControl('Project management');
 
     await expectLater(
@@ -1361,7 +1426,8 @@ void main() {
     );
   });
 
-  testWidgets('render taxonomy management with categories and tags', (tester) async {
+  testWidgets('render taxonomy management with categories and tags',
+      (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
