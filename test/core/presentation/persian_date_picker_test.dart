@@ -4,27 +4,6 @@ import 'package:yadnegar/core/presentation/persian_date_picker.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 
-String _formatNamedJalaliDate(DateTime value) {
-  const formatter = PersianDateTimeFormatter();
-  const monthNames = <String>[
-    'فروردین',
-    'اردیبهشت',
-    'خرداد',
-    'تیر',
-    'مرداد',
-    'شهریور',
-    'مهر',
-    'آبان',
-    'آذر',
-    'دی',
-    'بهمن',
-    'اسفند',
-  ];
-  final jalali = formatter.toJalali(value);
-  return '${formatter.persianDigits('${jalali.day}')} '
-      '${monthNames[jalali.month - 1]} '
-      '${formatter.persianDigits('${jalali.year}')}';
-}
 
 void main() {
   testWidgets('date picker inherits the app calendar week-start scope',
