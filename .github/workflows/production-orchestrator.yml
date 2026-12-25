@@ -4,6 +4,13 @@ on:
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
+  workflow_run:
+    workflows:
+      - YadNegar CI
+      - YadNegar UI Evidence
+      - YadNegar Android Build
+    types:
+      - completed
 
 concurrency:
   group: yadnegar-production-orchestrator
@@ -78,16 +85,17 @@ jobs:
               github.rest.actions.listWorkflowRunsForRepo,
               { owner, repo, head_sha: currentMain, per_page: 100 },
             );
-            function latestMainProof(name) {
-              const matching = mainRuns
+            function latestMainRun(name) {
+              return mainRuns
                 .filter((run) =>
                   run.name === name &&
                   run.head_sha === currentMain &&
                   (run.event === 'push' || run.event === 'workflow_dispatch')
                 )
-                .sort((a, b) => b.id - a.id);
-              if (!matching.length) return null;
-              const run = matching[0];
+                .sort((a, b) => b.id - a.id)[0] ?? null;
+            }
+            function mainProof(run) {
+              if (!run) return null;
               return {
                 id: run.id,
                 status: run.status,
@@ -95,13 +103,37 @@ jobs:
                 ok: run.status === 'completed' && run.conclusion === 'success',
               };
             }
-            const mainCi = latestMainProof(gates.ci);
-            const mainAndroid = latestMainProof(gates.android);
+            const mainCiRun = latestMainRun(gates.ci);
+            const mainAndroidRun = latestMainRun(gates.android);
+            const mainCi = mainProof(mainCiRun);
+            const mainAndroid = mainProof(mainAndroidRun);
+
+            // A missing exact-main proof is bootstrap work, not a permanent
+            // queue hold. Dispatch only the missing workflow; an existing
+            // queued/in-progress run is allowed to finish without duplication.
+            const missingMainProofs = [];
+            if (!mainCiRun) missingMainProofs.push('flutter-ci.yml');
+            if (!mainAndroidRun) missingMainProofs.push('android-build.yml');
+            if (missingMainProofs.length) {
+              for (const workflow_id of missingMainProofs) {
+                await github.rest.actions.createWorkflowDispatch({
+                  owner,
+                  repo,
+                  workflow_id,
+                  ref: 'main',
+                });
+              }
+              core.notice(
+                `main ${currentMain}: dispatched missing exact-main proof(s): ${missingMainProofs.join(', ')}; merge queue remains paused until they finish.`,
+              );
+              return;
+            }
+
             if (!mainCi?.ok || !mainAndroid?.ok) {
               core.info(
                 `main ${currentMain} post-main proof not complete: ` +
                 `CI=${mainCi?.conclusion ?? mainCi?.status ?? 'missing'} ` +
-                `Android=${mainAndroid?.conclusion ?? mainAndroid?.status ?? 'missing'}; queue paused`,
+                `Android=${mainAndroid?.conclusion ?? mainAndroid?.status ?? 'missing'}; queue paused without retrying an existing run`,
               );
               return;
             }

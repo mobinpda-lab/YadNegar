@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
 import 'package:yadnegar/features/timeline/data/encrypted_timeline_backup_service.dart';
 import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/data/sqlite_timeline_repository.dart';
@@ -162,6 +163,143 @@ void main() {
   );
 
   test(
+    'rejects cross-subject medication source corruption before editing schedule',
+    () async {
+      await repository.initialize();
+      final planned = DateTime(2026, 12, 24, 8);
+      final subject = TimelineItem(
+        id: 'medication-owner',
+        type: TimelineItemType.note,
+        text: 'موضوع دارو',
+        createdAt: planned,
+        subjectType: TrackedSubjectType.medicationReminder,
+      );
+      final otherSubject = TimelineItem(
+        id: 'other-owner',
+        type: TimelineItemType.note,
+        text: 'موضوع دیگر',
+        createdAt: planned,
+        subjectType: TrackedSubjectType.note,
+      );
+      final active = TimelineItem(
+        id: 'active-medication-reminder',
+        parentId: subject.id,
+        type: TimelineItemType.activity,
+        text: 'یادآور دارو',
+        createdAt: planned,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'نمونه',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        medicationInterval: const Duration(hours: 8),
+        medicationNotificationsEnabled: true,
+        scheduledAt: planned,
+        actualTakenAt: planned,
+      );
+      final event = TimelineItem(
+        id: 'medication-event-owner',
+        parentId: subject.id,
+        type: TimelineItemType.activity,
+        text: 'مصرف دارو',
+        createdAt: planned,
+        occurredAt: planned,
+        reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+        medicationName: 'نمونه',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        scheduledAt: planned,
+        actualTakenAt: planned,
+        medicationScheduleSourceId: active.id,
+      );
+      final foreignEvent = TimelineItem(
+        id: 'medication-event-foreign',
+        parentId: subject.id,
+        type: TimelineItemType.activity,
+        text: 'مصرف دارو',
+        createdAt: planned.add(const Duration(hours: 1)),
+        occurredAt: planned.add(const Duration(hours: 1)),
+        reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+        medicationName: 'نمونه',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        scheduledAt: planned,
+        actualTakenAt: planned.add(const Duration(hours: 1)),
+        medicationScheduleSourceId: active.id,
+      );
+
+      await repository.upsert(subject);
+      await repository.upsert(otherSubject);
+      await repository.upsert(active);
+      await repository.upsert(event);
+      await repository.upsert(foreignEvent);
+      await repository.close();
+
+      // Simulate a pre-existing cross-subject reference that satisfies SQL
+      // foreign keys but violates the medication source/owner invariant.
+      final database = await databaseFactoryFfi.openDatabase(
+        '${directory.path}/yadnegar.sqlite3',
+      );
+      try {
+        await database.update(
+          'timeline_items',
+          <String, Object?>{'parent_id': otherSubject.id},
+          where: 'id = ?',
+          whereArgs: <Object?>[foreignEvent.id],
+        );
+      } finally {
+        await database.close();
+      }
+
+      repository = SqliteTimelineRepository(
+        databasePath: '${directory.path}/yadnegar.sqlite3',
+        legacyJsonFile: legacyFile,
+        databaseFactory: databaseFactoryFfi,
+      );
+      await repository.initialize();
+
+      await expectLater(
+        RecordMedicationConsumption(repository).updateConsumptionRecord(
+          event: event,
+          scheduledAt: planned,
+          actualTakenAt: planned.add(const Duration(minutes: 5)),
+          medicationAmount: 2,
+          medicationUnit: 'قرص',
+        ),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            contains('another subject'),
+          ),
+        ),
+      );
+
+      final activeAfter = await repository.findById(active.id);
+      final eventAfter = await repository.findById(event.id);
+      expect(activeAfter!.actualTakenAt, planned);
+      expect(activeAfter.scheduledAt, planned);
+      expect(eventAfter!.actualTakenAt, planned);
+      expect(eventAfter.medicationAmount, 1);
+
+      await repository.close();
+      final verificationDb = await databaseFactoryFfi.openDatabase(
+        '${directory.path}/yadnegar.sqlite3',
+      );
+      try {
+        final foreignRow = await verificationDb.query(
+          'timeline_items',
+          columns: <String>['parent_id'],
+          where: 'id = ?',
+          whereArgs: <Object?>[foreignEvent.id],
+        );
+        expect(foreignRow.single['parent_id'], otherSubject.id);
+      } finally {
+        await verificationDb.close();
+      }
+    },
+  );
+
+  test(
     'encrypted-backup interchange snapshot restores into SQLite atomically',
     () async {
       await repository.initialize();
@@ -259,6 +397,83 @@ void main() {
         databaseFactory: databaseFactoryFfi,
       );
       await expectLater(repository.initialize(), throwsA(isA<StateError>()));
+    },
+  );
+
+  test(
+    'rejects unknown persisted enum values instead of silently defaulting',
+    () async {
+      await repository.initialize();
+      final item = TimelineItem(
+        id: 'strict-enum-item',
+        type: TimelineItemType.note,
+        text: 'آزمون تمامیت داده',
+        createdAt: DateTime(2026, 12, 24, 10),
+      );
+      await repository.upsert(item);
+      await repository.close();
+
+      const invalidValues = <String, String>{
+        'type': 'unknown_item_type',
+        'reminder_recurrence': 'unknown_recurrence',
+        'reminder_kind': 'unknown_reminder_kind',
+        'follow_up_status': 'unknown_follow_up_status',
+        'subject_type': 'unknown_subject_type',
+        'medication_schedule_mode': 'unknown_medication_schedule_mode',
+      };
+      const validValues = <String, Object?>{
+        'type': 'note',
+        'reminder_recurrence': 'none',
+        'reminder_kind': 'standard',
+        'follow_up_status': 'open',
+        'subject_type': null,
+        'medication_schedule_mode': null,
+      };
+
+      for (final entry in invalidValues.entries) {
+        final database = await databaseFactoryFfi.openDatabase(
+          '${directory.path}/yadnegar.sqlite3',
+        );
+        try {
+          await database.update(
+            'timeline_items',
+            <String, Object?>{entry.key: entry.value},
+            where: 'id = ?',
+            whereArgs: <Object?>[item.id],
+          );
+        } finally {
+          await database.close();
+        }
+
+        repository = SqliteTimelineRepository(
+          databasePath: '${directory.path}/yadnegar.sqlite3',
+          legacyJsonFile: legacyFile,
+          databaseFactory: databaseFactoryFfi,
+        );
+        try {
+          await expectLater(
+            repository.findById(item.id),
+            throwsA(isA<FormatException>()),
+            reason: 'Unknown ${entry.key} must fail closed.',
+          );
+        } finally {
+          await repository.close();
+        }
+
+        final resetDatabase = await databaseFactoryFfi.openDatabase(
+          '${directory.path}/yadnegar.sqlite3',
+        );
+        try {
+          await resetDatabase.update(
+            'timeline_items',
+            <String, Object?>{entry.key: validValues[entry.key]},
+            where: 'id = ?',
+            whereArgs: <Object?>[item.id],
+          );
+        } finally {
+          await resetDatabase.close();
+        }
+      }
     },
   );
 

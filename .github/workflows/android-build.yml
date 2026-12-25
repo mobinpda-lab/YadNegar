@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: {submodules: recursive}
       - name: Verify Android backup privacy policy
         run: python3 .github/scripts/test-android-backup-policy.py
@@ -37,7 +37,7 @@ jobs:
           aapt=$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n1)
           "$aapt" dump badging "$apk" | grep -F "package: name='com.mobinpda.lab.yadnegar'"
           "$aapt" dump badging "$apk" | grep -F "application-label:'یادنگار'"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: yadnegar-full-debug-apk
           path: build/app/outputs/flutter-apk/app-full-debug.apk
@@ -76,7 +76,7 @@ jobs:
           debuggable=false
           release_class=release-mode-candidate-not-production-signed
           EOF
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: yadnegar-android-release-candidates
           path: |
@@ -90,8 +90,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: yadnegar-android-release-candidates
           path: build/smoke-apk
@@ -120,14 +120,14 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash .github/scripts/android-smoke-recovery.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: yadnegar-smoke-result-${{ github.run_id }}-${{ github.run_attempt }}
           path: build/android-smoke-evidence/RESULT.txt
           if-no-files-found: error
           retention-days: 14
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: yadnegar-android-smoke-recovery-evidence
@@ -139,10 +139,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with: {name: yadnegar-android-release-candidates, path: build/readiness/candidate}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: yadnegar-smoke-result-${{ github.run_id }}-${{ github.run_attempt }}
           path: build/readiness/smoke
@@ -179,7 +179,7 @@ jobs:
           blocker=debug-key-release-mode-not-production-signed
           release_status=candidate-ready-production-release-blocked
           EOF
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: yadnegar-release-readiness
           path: build/release-readiness/RELEASE_READINESS.txt
@@ -189,16 +189,16 @@ jobs:
     needs: [release-readiness]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with: {name: yadnegar-android-release-candidates, path: build/release-draft/candidate}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with: {name: yadnegar-release-readiness, path: build/release-draft/readiness}
       - name: Generate release draft
         env:
           SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: bash .github/scripts/release-draft.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: yadnegar-release-draft
           path: |
@@ -210,16 +210,16 @@ jobs:
     needs: [release-draft]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with: {name: yadnegar-release-draft, path: build/release-approval/version}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with: {name: yadnegar-release-readiness, path: build/release-approval/readiness}
       - name: Verify tag and emit rollback package
         env:
           SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: bash .github/scripts/release-approval.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: yadnegar-release-approval
           path: |

@@ -39,11 +39,11 @@ jobs:
             const artifacts=await github.paginate(github.rest.actions.listWorkflowRunArtifacts,{owner,repo,run_id:signing.id,per_page:100});
             if(!artifacts.some(a=>a.name==='yadnegar-production-signed'&&!a.expired)){core.setFailed('Production-signed Full artifact is missing.');return;}
             core.setOutput('ready','true');core.setOutput('sha',main.data.commit.sha);core.setOutput('run_id',String(signing.id));
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.guard.outputs.ready == 'true'
         with:
           ref: ${{ steps.guard.outputs.sha }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         if: steps.guard.outputs.ready == 'true'
         with:
           name: yadnegar-production-signed

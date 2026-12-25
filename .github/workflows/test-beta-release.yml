@@ -90,7 +90,7 @@ jobs:
             core.setOutput('run_id', String(runId));
 
       - name: Download exact-main APK candidates
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: yadnegar-android-release-candidates
           path: build/candidate
@@ -98,7 +98,7 @@ jobs:
           github-token: ${{ github.token }}
 
       - name: Download exact-main release-mode smoke evidence
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: yadnegar-android-smoke-recovery-evidence
           path: build/smoke
@@ -106,7 +106,7 @@ jobs:
           github-token: ${{ github.token }}
 
       - name: Download exact-main smoke result manifest
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: yadnegar-smoke-result
           path: build/smoke-result

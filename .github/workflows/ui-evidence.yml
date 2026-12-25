@@ -34,7 +34,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
 
@@ -55,7 +55,7 @@ jobs:
           flutter test --update-goldens tool/ui_evidence/yadnegar_ui_evidence.dart
 
       - name: Upload YadNegar screenshots
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: yadnegar-ui-evidence
           path: tool/ui_evidence/goldens/*.png

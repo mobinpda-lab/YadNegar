@@ -789,13 +789,14 @@ class SqliteTimelineRepository
       type: _enumValue(
         TimelineItemType.values,
         row['type'],
-        TimelineItemType.activity,
+        'Timeline item type',
       ),
       text: row['text']! as String,
       description: row['description'] as String?,
       subjectType: _nullableEnumValue(
         TrackedSubjectType.values,
         row['subject_type'],
+        'subject type',
       ),
       projectId: row['project_id'] as String?,
       categoryId: row['category_id'] as String?,
@@ -811,17 +812,17 @@ class SqliteTimelineRepository
       reminderRecurrence: _enumValue(
         TimelineReminderRecurrence.values,
         row['reminder_recurrence'],
-        TimelineReminderRecurrence.none,
+        'reminder recurrence',
       ),
       reminderKind: _enumValue(
         TimelineReminderKind.values,
         row['reminder_kind'],
-        TimelineReminderKind.standard,
+        'reminder kind',
       ),
       followUpStatus: _enumValue(
         TimelineFollowUpStatus.values,
         row['follow_up_status'],
-        TimelineFollowUpStatus.open,
+        'follow-up status',
       ),
       medicationName: row['medication_name'] as String?,
       medicationAmount: (row['medication_amount'] as num?)?.toDouble(),
@@ -832,6 +833,7 @@ class SqliteTimelineRepository
       medicationScheduleMode: _nullableEnumValue(
         MedicationScheduleMode.values,
         row['medication_schedule_mode'],
+        'medication schedule mode',
       ),
       medicationScheduleAnchorAt: _parseDate(
         row['medication_schedule_anchor_at'],
@@ -848,19 +850,27 @@ class SqliteTimelineRepository
     );
   }
 
-  static T _enumValue<T extends Enum>(List<T> values, Object? raw, T fallback) {
+  static T _enumValue<T extends Enum>(
+    List<T> values,
+    Object? raw,
+    String field,
+  ) {
     for (final value in values) {
       if (value.name == raw) return value;
     }
-    return fallback;
+    throw FormatException('Unknown persisted $field value: $raw');
   }
 
-  static T? _nullableEnumValue<T extends Enum>(List<T> values, Object? raw) {
+  static T? _nullableEnumValue<T extends Enum>(
+    List<T> values,
+    Object? raw,
+    String field,
+  ) {
     if (raw == null) return null;
     for (final value in values) {
       if (value.name == raw) return value;
     }
-    throw FormatException('Unknown persisted enum value: $raw');
+    throw FormatException('Unknown persisted $field value: $raw');
   }
 
   static bool _asBool(Object? value) => value == 1 || value == true;
@@ -1138,12 +1148,19 @@ class SqliteTimelineRepository
             updatedEvent.reminderAt != null) {
           throw StateError('Medication event edit changed immutable identity.');
         }
-        final updatedEvents = store.items
+        final sourceEvents = store.items
             .where(
               (item) =>
                   item.isMedicationConsumptionEvent &&
                   item.medicationScheduleSourceId == sourceId,
             )
+            .toList(growable: false);
+        if (sourceEvents.any((item) => item.parentId != parentId)) {
+          throw StateError(
+            'Medication source contains an event from another subject.',
+          );
+        }
+        final updatedEvents = sourceEvents
             .map((item) => item.id == eventId ? updatedEvent : item)
             .toList(growable: false);
         final updatedActive =
