@@ -601,7 +601,9 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                           ),
                           height: 142,
                           decoration: BoxDecoration(
-                            border: Border.all(color: colorScheme.outlineVariant),
+                            border: Border.all(
+                              color: colorScheme.outlineVariant,
+                            ),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: ListWheelScrollView.useDelegate(
@@ -653,7 +655,8 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                                   child: Center(
                                     child: Text(
                                       _calendar.persianDigits('$year'),
-                                      style: theme.textTheme.bodyMedium?.copyWith(
+                                      style:
+                                          theme.textTheme.bodyMedium?.copyWith(
                                         fontWeight: _draftYear == year
                                             ? FontWeight.w800
                                             : FontWeight.w500,
