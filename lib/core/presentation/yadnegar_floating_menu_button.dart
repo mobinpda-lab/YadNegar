@@ -16,6 +16,7 @@ class YadNegarFloatingMenuButton<T> extends StatelessWidget {
     this.enabled = true,
     this.initialValue,
     this.offset = Offset.zero,
+    this.padding = const EdgeInsets.all(8),
   });
 
   final PopupMenuItemBuilder<T> itemBuilder;
@@ -26,6 +27,7 @@ class YadNegarFloatingMenuButton<T> extends StatelessWidget {
   final bool enabled;
   final T? initialValue;
   final Offset offset;
+  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +38,7 @@ class YadNegarFloatingMenuButton<T> extends StatelessWidget {
       tooltip: tooltip,
       enabled: enabled,
       offset: offset,
+      padding: padding,
       constraints: const BoxConstraints(minWidth: 180, maxWidth: 320),
       icon: icon,
       child: child,
