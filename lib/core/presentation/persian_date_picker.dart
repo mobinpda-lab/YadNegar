@@ -245,7 +245,9 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
 
   void _syncDraftMonthWheel() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_draftMonthWheelController.hasClients) return;
+      if (!mounted || !_draftMonthWheelController.hasClients) {
+        return;
+      }
       _draftMonthWheelController.jumpToItem(_draftMonth - 1);
     });
   }
