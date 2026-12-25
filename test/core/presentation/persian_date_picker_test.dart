@@ -102,31 +102,17 @@ void main() {
     }
   });
 
-  testWidgets('week-end and next-week shortcuts use the configured week start',
-      (tester) async {
-    DateTime? selected;
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final daysUntilSunday = (DateTime.sunday - today.weekday + 7) % 7;
-    final expectedWeekEnd = today.add(Duration(days: daysUntilSunday));
-    final daysUntilMonday = (DateTime.monday - today.weekday + 7) % 7;
-    final expectedNextWeek = today.add(
-      Duration(days: daysUntilMonday == 0 ? 7 : daysUntilMonday),
-    );
-
+  testWidgets('calendar no longer shows quick date shortcut chips', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(
-              key: const Key('open-configured-week-calendar'),
-              onPressed: () async {
-                selected = await showYadNegarPersianDatePicker(
-                  context: context,
-                  initialDate: today,
-                  firstWeekday: DateTime.monday,
-                );
-              },
+              key: const Key('open-calendar-without-shortcuts'),
+              onPressed: () => showYadNegarPersianDatePicker(
+                context: context,
+                initialDate: DateTime(2026, 8, 27),
+              ),
               child: const Text('باز کردن'),
             ),
           ),
@@ -134,21 +120,16 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byKey(const Key('open-configured-week-calendar')));
+    await tester.tap(find.byKey(const Key('open-calendar-without-shortcuts')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('jalali-shortcut-4')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('jalali-date-confirm')));
-    await tester.pumpAndSettle();
-    expect(selected, expectedWeekEnd);
 
-    await tester.tap(find.byKey(const Key('open-configured-week-calendar')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('jalali-shortcut-5')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('jalali-date-confirm')));
-    await tester.pumpAndSettle();
-    expect(selected, expectedNextWeek);
+    expect(find.byKey(const Key('jalali-date-shortcuts')), findsNothing);
+    expect(find.text('دیروز'), findsNothing);
+    expect(find.text('امروز'), findsNothing);
+    expect(find.text('فردا'), findsNothing);
+    expect(find.text('پس‌فردا'), findsNothing);
+    expect(find.text('آخر هفته'), findsNothing);
+    expect(find.text('هفته آینده'), findsNothing);
   });
 
   testWidgets(
@@ -224,43 +205,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(cleared, isTrue);
     expect(selected, isNull);
-  });
-
-  testWidgets('today shortcut selects the current local calendar date',
-      (tester) async {
-    DateTime? selected;
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Builder(
-          builder: (context) => Scaffold(
-            body: TextButton(
-              key: const Key('open-shortcut-calendar'),
-              onPressed: () async {
-                selected = await showYadNegarPersianDatePicker(
-                  context: context,
-                  initialDate: DateTime(2026, 8, 27),
-                  firstDate: DateTime(2020, 1, 1),
-                  lastDate: DateTime(2030, 12, 31),
-                );
-              },
-              child: const Text('باز کردن'),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    await tester.tap(find.byKey(const Key('open-shortcut-calendar')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('jalali-shortcut-1')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('jalali-date-confirm')));
-    await tester.pumpAndSettle();
-
-    expect(selected, today);
   });
 
   testWidgets('month and year selector applies the chosen Jalali month',
