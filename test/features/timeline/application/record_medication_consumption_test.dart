@@ -455,6 +455,8 @@ void main() {
       reminderAt: scheduled,
       reminderKind: TimelineReminderKind.medicationConsumption,
       medicationInterval: const Duration(hours: 6),
+      medicationScheduleMode:
+          MedicationScheduleMode.floatingFromLastConsumption,
       scheduledAt: scheduled,
     );
     repository.item = reminder;
@@ -753,8 +755,12 @@ void main() {
     final recorder = RecordMedicationConsumption(repository);
 
     final first = await recorder(reminder: reminder, actualTakenAt: firstTaken);
-    expect(repository.events.single.scheduledAt, isNull,
-        reason: 'The first actual dose establishes the fixed interval anchor.');
+    expect(
+      repository.events.single.scheduledAt,
+      planned,
+      reason:
+          'Preserve the planned time as history; Home suppresses first-dose timing comparison.',
+    );
     expect(first.medicationScheduleAnchorAt, firstTaken);
     expect(first.scheduledAt, DateTime(2026, 12, 13, 16, 37));
 
