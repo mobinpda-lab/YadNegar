@@ -1366,7 +1366,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         nextActionAt: _datePresetValue(
           current: _subject.nextActionAt,
           daysFromToday: daysFromToday,
-          hasTime: _subject.nextActionAtHasTime,
+          hasTime: _subject.nextActionAt != null &&
+              _subject.nextActionAtHasTime,
         ),
         nextActionAtHasTime: _subject.nextActionAtHasTime,
       );
@@ -1389,7 +1390,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         reminderAt: _datePresetValue(
           current: _subject.reminderAt,
           daysFromToday: daysFromToday,
-          hasTime: _subject.reminderAtHasTime,
+          hasTime: _subject.reminderAt != null && _subject.reminderAtHasTime,
         ),
         reminderAtHasTime: _subject.reminderAtHasTime,
       );
