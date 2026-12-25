@@ -4,7 +4,6 @@ import 'package:yadnegar/core/presentation/persian_date_picker.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 
-
 void main() {
   testWidgets('date picker inherits the app calendar week-start scope',
       (tester) async {
@@ -81,7 +80,8 @@ void main() {
     }
   });
 
-  testWidgets('calendar no longer shows quick date shortcut chips', (tester) async {
+  testWidgets('calendar no longer shows quick date shortcut chips',
+      (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Builder(
@@ -476,6 +476,4 @@ void main() {
       ),
     );
   });
-
-
 }

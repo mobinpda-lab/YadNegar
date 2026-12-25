@@ -95,14 +95,18 @@ jobs:
             exit 0
           fi
           printf '%s\n' "$files"
+          format_failed=0
           while IFS= read -r file; do
             if ! dart format --output=none --set-exit-if-changed "$file"; then
+              format_failed=1
               echo "::group::Exact formatter diff: $file"
               dart format --output=show "$file" | diff -u "$file" - || true
               echo "::endgroup::"
-              exit 1
             fi
           done <<< "$files"
+          if [[ "$format_failed" -ne 0 ]]; then
+            exit 1
+          fi
 
       - name: Test
         run: flutter test
