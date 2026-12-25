@@ -83,7 +83,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   Timer? _clockRefreshTimer;
 
   List<TimelineItem> _subjects = const <TimelineItem>[];
-  Map<String, List<TimelineItem>> _followUps = const <String, List<TimelineItem>>{};
+  Map<String, List<TimelineItem>> _followUps =
+      const <String, List<TimelineItem>>{};
   List<YadNegarProject> _projects = const <YadNegarProject>[];
   List<YadNegarCategory> _categories = const <YadNegarCategory>[];
   List<YadNegarTag> _tags = const <YadNegarTag>[];
@@ -139,16 +140,19 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
   List<TimelineItem> get _visibleSubjects {
     final visible = _subjects.where((subject) {
-      if (_selectedSubjectType != null && subject.rootSubjectType != _selectedSubjectType) return false;
+      if (_selectedSubjectType != null &&
+          subject.rootSubjectType != _selectedSubjectType) return false;
       if (_selectedNextActionBucket != null &&
           _classifyNextAction(subject: subject, now: widget.clock()) !=
               _selectedNextActionBucket) {
         return false;
       }
-      if (_selectedProjectId != null && subject.projectId != _selectedProjectId) {
+      if (_selectedProjectId != null &&
+          subject.projectId != _selectedProjectId) {
         return false;
       }
-      if (_selectedCategoryId != null && subject.categoryId != _selectedCategoryId) {
+      if (_selectedCategoryId != null &&
+          subject.categoryId != _selectedCategoryId) {
         return false;
       }
       if (_selectedTagId != null && !subject.tagIds.contains(_selectedTagId)) {
@@ -168,10 +172,12 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       query: _query,
     );
   }
+
   int _nextActionBucketCount(TrackedSubjectNextActionBucket bucket) {
     final now = widget.clock();
     return _subjects
-        .where((subject) => _classifyNextAction(subject: subject, now: now) == bucket)
+        .where((subject) =>
+            _classifyNextAction(subject: subject, now: now) == bucket)
         .length;
   }
 
@@ -271,13 +277,14 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         medicationAmount: isMedication ? draft.medicationAmount : null,
         medicationUnit: isMedication ? draft.medicationUnit : null,
         medicationInterval: isMedication &&
-                draft.medicationScheduleMode != MedicationScheduleMode.dailyTimes
+                draft.medicationScheduleMode !=
+                    MedicationScheduleMode.dailyTimes
             ? Duration(hours: draft.medicationIntervalHours!)
             : null,
-        medicationScheduleMode: isMedication ? draft.medicationScheduleMode : null,
-        medicationDailyTimesMinutes: isMedication
-            ? draft.medicationDailyTimesMinutes
-            : const <int>[],
+        medicationScheduleMode:
+            isMedication ? draft.medicationScheduleMode : null,
+        medicationDailyTimesMinutes:
+            isMedication ? draft.medicationDailyTimesMinutes : const <int>[],
       );
       await _reload();
     } catch (_) {
@@ -324,13 +331,16 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     final rootType = subject.rootSubjectType ?? TrackedSubjectType.followUp;
     final isMedication = rootType == TrackedSubjectType.medicationReminder;
     if (isMedication) {
-      final medicationEntries = (_followUps[subject.id] ?? const <TimelineItem>[])
-          .where((item) => item.isMedicationConsumptionReminder)
-          .toList(growable: false);
+      final medicationEntries =
+          (_followUps[subject.id] ?? const <TimelineItem>[])
+              .where((item) => item.isMedicationConsumptionReminder)
+              .toList(growable: false);
       if (medicationEntries.length == 1) {
         if (widget.recordMedicationConsumption == null) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('ثبت مصرف دارو در دسترس نیست؛ اطلاعات تغییری نکرد.')),
+            const SnackBar(
+                content:
+                    Text('ثبت مصرف دارو در دسترس نیست؛ اطلاعات تغییری نکرد.')),
           );
           return;
         }
@@ -354,13 +364,17 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       }
       if (medicationEntries.length > 1) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('چند یادآور دارو برای این موضوع وجود دارد؛ برای جلوگیری از ثبت تکراری، ابتدا جزئیات موضوع را بررسی کنید.')),
+          const SnackBar(
+              content: Text(
+                  'چند یادآور دارو برای این موضوع وجود دارد؛ برای جلوگیری از ثبت تکراری، ابتدا جزئیات موضوع را بررسی کنید.')),
         );
         return;
       }
       if (widget.recordMedicationConsumption == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('ثبت مصرف دارو در دسترس نیست؛ اطلاعات تغییری نکرد.')),
+          const SnackBar(
+              content:
+                  Text('ثبت مصرف دارو در دسترس نیست؛ اطلاعات تغییری نکرد.')),
         );
         return;
       }
@@ -377,8 +391,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       if (confirmation == null || !mounted) return;
       final actualTakenAt = confirmation.occurredAt ?? widget.clock();
       try {
-        final firstDose = await widget.recordMedicationConsumption!
-            .recordFirstDose(
+        final firstDose =
+            await widget.recordMedicationConsumption!.recordFirstDose(
           addFollowUp: widget.addFollowUp,
           subject: subject,
           actualTakenAt: actualTakenAt,
@@ -391,7 +405,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       } catch (_) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('ثبت اولین مصرف دارو انجام نشد. اطلاعات قبلی حفظ شد.')),
+          const SnackBar(
+              content:
+                  Text('ثبت اولین مصرف دارو انجام نشد. اطلاعات قبلی حفظ شد.')),
         );
       }
       return;
@@ -408,7 +424,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           : null,
       initialScheduledAt: isMedication
           ? subject.medicationNextDueAt ??
-              (subject.effectiveMedicationScheduleMode == MedicationScheduleMode.dailyTimes
+              (subject.effectiveMedicationScheduleMode ==
+                      MedicationScheduleMode.dailyTimes
                   ? subject.medicationDueAfter(widget.clock())
                   : null)
           : null,
@@ -416,9 +433,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       dateTimeFormatter: widget.dateTimeFormatter,
     );
     if (saved != null && mounted) {
-      final rootMirrorSynced = isMedication
-          ? await _mirrorMedicationReminderToRoot(saved)
-          : true;
+      final rootMirrorSynced =
+          isMedication ? await _mirrorMedicationReminderToRoot(saved) : true;
       if (isMedication) {
         try {
           await widget.reminderScheduler?.cancel(subject.id);
@@ -426,7 +442,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('یادآور قبلی لغو نشد؛ ممکن است اعلان تکراری باقی بماند.'),
+                content: Text(
+                    'یادآور قبلی لغو نشد؛ ممکن است اعلان تکراری باقی بماند.'),
               ),
             );
           }
@@ -441,14 +458,16 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       } catch (_) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('پیگیری ذخیره شد؛ همگام‌سازی یادآور انجام نشد.')),
+            const SnackBar(
+                content: Text('پیگیری ذخیره شد؛ همگام‌سازی یادآور انجام نشد.')),
           );
         }
       }
       if (!rootMirrorSynced && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('پیگیری ذخیره شد؛ همگام‌سازی زمان یادآور موضوع انجام نشد.'),
+            content: Text(
+                'پیگیری ذخیره شد؛ همگام‌سازی زمان یادآور موضوع انجام نشد.'),
           ),
         );
       }
@@ -484,8 +503,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       return;
     }
 
-    final rootMirrorSynced =
-        await _mirrorMedicationReminderToRoot(updated);
+    final rootMirrorSynced = await _mirrorMedicationReminderToRoot(updated);
     var reminderSynced = true;
     try {
       final scheduler = widget.reminderScheduler;
@@ -597,7 +615,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('بازیابی پشتیبان رمزگذاری‌شده انجام نشد.')),
+        const SnackBar(
+            content: Text('بازیابی پشتیبان رمزگذاری‌شده انجام نشد.')),
       );
     }
   }
@@ -605,7 +624,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   void _openTimeline() {
     final timeline = widget.timeline;
     if (timeline == null) return;
-    Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => timeline));
+    Navigator.of(context)
+        .push<void>(MaterialPageRoute<void>(builder: (_) => timeline));
   }
 
   void _openLegacyTools() {
@@ -621,10 +641,18 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   Future<void> _showMore() async {
     final scheme = Theme.of(context).colorScheme;
     final nextActionFilters = <_TodayBucketData>[
-      _TodayBucketData(TrackedSubjectNextActionBucket.today, 'امروز', Icons.today_outlined, scheme.primary, scheme.primaryContainer),
-      _TodayBucketData(TrackedSubjectNextActionBucket.overdue, 'عقب‌افتاده', Icons.warning_amber_rounded, scheme.error, scheme.errorContainer),
-      _TodayBucketData(TrackedSubjectNextActionBucket.upcoming, 'آینده', Icons.upcoming_outlined, scheme.tertiary, scheme.tertiaryContainer),
-      _TodayBucketData(TrackedSubjectNextActionBucket.noNextAction, 'بدون اقدام', Icons.event_busy_outlined, scheme.onSurfaceVariant, scheme.surfaceContainerHighest),
+      _TodayBucketData(TrackedSubjectNextActionBucket.today, 'امروز',
+          Icons.today_outlined, scheme.primary, scheme.primaryContainer),
+      _TodayBucketData(TrackedSubjectNextActionBucket.overdue, 'عقب‌افتاده',
+          Icons.warning_amber_rounded, scheme.error, scheme.errorContainer),
+      _TodayBucketData(TrackedSubjectNextActionBucket.upcoming, 'آینده',
+          Icons.upcoming_outlined, scheme.tertiary, scheme.tertiaryContainer),
+      _TodayBucketData(
+          TrackedSubjectNextActionBucket.noNextAction,
+          'بدون اقدام',
+          Icons.event_busy_outlined,
+          scheme.onSurfaceVariant,
+          scheme.surfaceContainerHighest),
     ];
 
     await showModalBottomSheet<void>(
@@ -648,7 +676,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     padding: EdgeInsets.fromLTRB(12, 8, 12, 4),
                     child: Text(
                       'فیلتر موضوعات',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                      style:
+                          TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
                     ),
                   ),
                   ListTile(
@@ -656,7 +685,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     leading: const Icon(Icons.filter_alt_off_outlined),
                     title: const Text('نمایش همه موضوعات'),
                     subtitle: const Text('پاک کردن تمام فیلترها'),
-                    trailing: _hasActiveFilters ? Icon(Icons.check_circle, color: _primary) : null,
+                    trailing: _hasActiveFilters
+                        ? Icon(Icons.check_circle, color: _primary)
+                        : null,
                     onTap: () {
                       Navigator.of(sheetContext).pop();
                       if (mounted) {
@@ -673,14 +704,18 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   const Divider(height: 12),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-                    child: Text('نوع موضوع', style: TextStyle(color: _muted, fontWeight: FontWeight.w700)),
+                    child: Text('نوع موضوع',
+                        style: TextStyle(
+                            color: _muted, fontWeight: FontWeight.w700)),
                   ),
                   ListTile(
                     key: const Key('tracked-subject-type-filter'),
                     dense: true,
                     leading: const Icon(Icons.category_outlined),
                     title: const Text('همه انواع'),
-                    trailing: _selectedSubjectType == null ? Icon(Icons.check, color: _primary) : null,
+                    trailing: _selectedSubjectType == null
+                        ? Icon(Icons.check, color: _primary)
+                        : null,
                     onTap: () {
                       Navigator.of(sheetContext).pop();
                       if (mounted) setState(() => _selectedSubjectType = null);
@@ -695,12 +730,15 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                         color: _selectedSubjectType == type ? _primary : _muted,
                       ),
                       title: Text(_subjectTypeLabel(type)),
-                      trailing: _selectedSubjectType == type ? Icon(Icons.check, color: _primary) : null,
+                      trailing: _selectedSubjectType == type
+                          ? Icon(Icons.check, color: _primary)
+                          : null,
                       onTap: () {
                         Navigator.of(sheetContext).pop();
                         if (mounted) {
                           setState(() {
-                            _selectedSubjectType = _selectedSubjectType == type ? null : type;
+                            _selectedSubjectType =
+                                _selectedSubjectType == type ? null : type;
                           });
                         }
                       },
@@ -708,11 +746,14 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   const Divider(height: 12),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-                    child: Text('اقدام بعدی', style: TextStyle(color: _muted, fontWeight: FontWeight.w700)),
+                    child: Text('اقدام بعدی',
+                        style: TextStyle(
+                            color: _muted, fontWeight: FontWeight.w700)),
                   ),
                   for (final filter in nextActionFilters)
                     ListTile(
-                      key: Key('tracked-subject-filter-next-action-${filter.bucket.name}'),
+                      key: Key(
+                          'tracked-subject-filter-next-action-${filter.bucket.name}'),
                       dense: true,
                       tileColor: _selectedNextActionBucket == filter.bucket
                           ? filter.tint
@@ -723,16 +764,20 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                           ? Icon(Icons.check, color: _primary)
                           : Text(
                               widget.dateTimeFormatter.persianDigits(
-                                _nextActionBucketCount(filter.bucket).toString(),
+                                _nextActionBucketCount(filter.bucket)
+                                    .toString(),
                               ),
-                              style: TextStyle(color: _muted, fontWeight: FontWeight.w700),
+                              style: TextStyle(
+                                  color: _muted, fontWeight: FontWeight.w700),
                             ),
                       onTap: () {
                         Navigator.of(sheetContext).pop();
                         if (mounted) {
                           setState(() {
                             _selectedNextActionBucket =
-                                _selectedNextActionBucket == filter.bucket ? null : filter.bucket;
+                                _selectedNextActionBucket == filter.bucket
+                                    ? null
+                                    : filter.bucket;
                           });
                         }
                       },
@@ -741,14 +786,18 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     const Divider(height: 12),
                     Padding(
                       padding: EdgeInsets.fromLTRB(12, 4, 12, 4),
-                      child: Text('پروژه', style: TextStyle(color: _muted, fontWeight: FontWeight.w700)),
+                      child: Text('پروژه',
+                          style: TextStyle(
+                              color: _muted, fontWeight: FontWeight.w700)),
                     ),
                     ListTile(
                       key: const Key('tracked-subject-filter-project-all'),
                       dense: true,
                       leading: const Icon(Icons.folder_open_outlined),
                       title: const Text('همه پروژه‌ها'),
-                      trailing: _selectedProjectId == null ? Icon(Icons.check, color: _primary) : null,
+                      trailing: _selectedProjectId == null
+                          ? Icon(Icons.check, color: _primary)
+                          : null,
                       onTap: () {
                         Navigator.of(sheetContext).pop();
                         if (mounted) setState(() => _selectedProjectId = null);
@@ -756,9 +805,11 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     ),
                     for (final project in _projects)
                       ListTile(
-                        key: Key('tracked-subject-filter-project-${project.id}'),
+                        key:
+                            Key('tracked-subject-filter-project-${project.id}'),
                         dense: true,
-                        leading: Icon(Icons.folder_outlined, color: Color(project.colorValue)),
+                        leading: Icon(Icons.folder_outlined,
+                            color: Color(project.colorValue)),
                         title: Text(project.title),
                         trailing: _selectedProjectId == project.id
                             ? Icon(Icons.check, color: _primary)
@@ -768,7 +819,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                           if (mounted) {
                             setState(() {
                               _selectedProjectId =
-                                  _selectedProjectId == project.id ? null : project.id;
+                                  _selectedProjectId == project.id
+                                      ? null
+                                      : project.id;
                             });
                           }
                         },
@@ -778,14 +831,18 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     const Divider(height: 12),
                     Padding(
                       padding: EdgeInsets.fromLTRB(12, 4, 12, 4),
-                      child: Text('دسته‌بندی', style: TextStyle(color: _muted, fontWeight: FontWeight.w700)),
+                      child: Text('دسته‌بندی',
+                          style: TextStyle(
+                              color: _muted, fontWeight: FontWeight.w700)),
                     ),
                     ListTile(
                       key: const Key('tracked-subject-filter-category-all'),
                       dense: true,
                       leading: const Icon(Icons.category_outlined),
                       title: const Text('همه دسته‌بندی‌ها'),
-                      trailing: _selectedCategoryId == null ? Icon(Icons.check, color: _primary) : null,
+                      trailing: _selectedCategoryId == null
+                          ? Icon(Icons.check, color: _primary)
+                          : null,
                       onTap: () {
                         Navigator.of(sheetContext).pop();
                         if (mounted) setState(() => _selectedCategoryId = null);
@@ -793,9 +850,11 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     ),
                     for (final category in _categories)
                       ListTile(
-                        key: Key('tracked-subject-filter-category-${category.id}'),
+                        key: Key(
+                            'tracked-subject-filter-category-${category.id}'),
                         dense: true,
-                        leading: Icon(Icons.label_outline, color: Color(category.colorValue)),
+                        leading: Icon(Icons.label_outline,
+                            color: Color(category.colorValue)),
                         title: Text(category.title),
                         trailing: _selectedCategoryId == category.id
                             ? Icon(Icons.check, color: _primary)
@@ -805,7 +864,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                           if (mounted) {
                             setState(() {
                               _selectedCategoryId =
-                                  _selectedCategoryId == category.id ? null : category.id;
+                                  _selectedCategoryId == category.id
+                                      ? null
+                                      : category.id;
                             });
                           }
                         },
@@ -815,14 +876,18 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     const Divider(height: 12),
                     Padding(
                       padding: EdgeInsets.fromLTRB(12, 4, 12, 4),
-                      child: Text('برچسب', style: TextStyle(color: _muted, fontWeight: FontWeight.w700)),
+                      child: Text('برچسب',
+                          style: TextStyle(
+                              color: _muted, fontWeight: FontWeight.w700)),
                     ),
                     ListTile(
                       key: const Key('tracked-subject-filter-tag-all'),
                       dense: true,
                       leading: const Icon(Icons.sell_outlined),
                       title: const Text('همه برچسب‌ها'),
-                      trailing: _selectedTagId == null ? Icon(Icons.check, color: _primary) : null,
+                      trailing: _selectedTagId == null
+                          ? Icon(Icons.check, color: _primary)
+                          : null,
                       onTap: () {
                         Navigator.of(sheetContext).pop();
                         if (mounted) setState(() => _selectedTagId = null);
@@ -841,7 +906,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                           Navigator.of(sheetContext).pop();
                           if (mounted) {
                             setState(() {
-                              _selectedTagId = _selectedTagId == tag.id ? null : tag.id;
+                              _selectedTagId =
+                                  _selectedTagId == tag.id ? null : tag.id;
                             });
                           }
                         },
@@ -858,7 +924,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                         _runBackup();
                       },
                     ),
-                  if (TimelineBackupScope.maybeOf(context)?.encryptedBackupAction != null)
+                  if (TimelineBackupScope.maybeOf(context)
+                          ?.encryptedBackupAction !=
+                      null)
                     ListTile(
                       key: const Key('tracked-subject-encrypted-backup'),
                       leading: Icon(Icons.lock_outline, color: _primary),
@@ -869,7 +937,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                         _runEncryptedBackup();
                       },
                     ),
-                  if (TimelineBackupScope.maybeOf(context)?.encryptedRestoreAction != null)
+                  if (TimelineBackupScope.maybeOf(context)
+                          ?.encryptedRestoreAction !=
+                      null)
                     ListTile(
                       key: const Key('tracked-subject-encrypted-restore'),
                       leading: Icon(Icons.lock_open_outlined, color: _primary),
@@ -926,7 +996,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                           child: Align(
                             alignment: AlignmentDirectional.centerStart,
                             child: Theme(
-                              data: theme.copyWith(shadowColor: Colors.transparent),
+                              data: theme.copyWith(
+                                  shadowColor: Colors.transparent),
                               child: FloatingActionButton(
                                 key: const Key('tracked-subject-add'),
                                 tooltip: 'موضوع جدید',
@@ -1036,48 +1107,50 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           await _reloadProjects();
         },
         child: ListView(
-        key: const Key('tracked-subject-home-scroll'),
-        controller: _scrollController,
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
-        children: [
-          _buildHeader(),
-          const SizedBox(height: 12),
-          _buildSearch(),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  widget.dateTimeFormatter.formatHomeHeader(widget.clock()),
-                  key: const Key('tracked-subject-section-title'),
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 19,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF007A55),
+          key: const Key('tracked-subject-home-scroll'),
+          controller: _scrollController,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
+          children: [
+            _buildHeader(),
+            const SizedBox(height: 12),
+            _buildSearch(),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    widget.dateTimeFormatter.formatHomeHeader(widget.clock()),
+                    key: const Key('tracked-subject-section-title'),
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF007A55),
+                    ),
                   ),
                 ),
-              ),
-              Text(
-                widget.dateTimeFormatter.persianDigits('${visibleSubjects.length} موضوع'),
-                style: TextStyle(color: _primary, fontWeight: FontWeight.w600),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          if (_subjects.isEmpty)
-            _buildEmptyState()
-          else if (visibleSubjects.isEmpty)
-            _buildSearchEmptyState()
-          else
-            for (final subject in visibleSubjects) ...[
-              _buildSubjectCard(subject),
-              const SizedBox(height: YadNegarOutlinedItemCard.gap),
-            ],
-        ],
+                Text(
+                  widget.dateTimeFormatter
+                      .persianDigits('${visibleSubjects.length} موضوع'),
+                  style:
+                      TextStyle(color: _primary, fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            if (_subjects.isEmpty)
+              _buildEmptyState()
+            else if (visibleSubjects.isEmpty)
+              _buildSearchEmptyState()
+            else
+              for (final subject in visibleSubjects) ...[
+                _buildSubjectCard(subject),
+                const SizedBox(height: YadNegarOutlinedItemCard.gap),
+              ],
+          ],
         ),
       ),
     );
@@ -1107,7 +1180,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     top: -2,
                     left: -2,
                     child: DecoratedBox(
-                      decoration: BoxDecoration(color: _error, shape: BoxShape.circle),
+                      decoration:
+                          BoxDecoration(color: _error, shape: BoxShape.circle),
                       child: const SizedBox(width: 8, height: 8),
                     ),
                   ),
@@ -1155,17 +1229,20 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
               hintText: 'جستجو در موضوعات و ثبت‌ها...',
               hintStyle: TextStyle(color: _muted),
               prefixIcon: Icon(Icons.search_rounded, color: _muted),
-              suffixIcon: _query.isEmpty ? null : IconButton(
-                key: const Key('tracked-subject-search-clear'),
-                onPressed: () {
-                  _searchController.clear();
-                  setState(() => _query = '');
-                },
-                icon: const Icon(Icons.close_rounded),
-              ),
+              suffixIcon: _query.isEmpty
+                  ? null
+                  : IconButton(
+                      key: const Key('tracked-subject-search-clear'),
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() => _query = '');
+                      },
+                      icon: const Icon(Icons.close_rounded),
+                    ),
               filled: true,
               fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(18),
                 borderSide: BorderSide.none,
@@ -1268,14 +1345,12 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     // the first dose event. The active schedule's frozen anchor identifies
     // that event as the baseline, so Home must not call it early/late.
     final isFirstDoseBaseline = latest != null &&
-        activeMedicationReminder
-                ?.effectiveMedicationScheduleMode ==
+        activeMedicationReminder?.effectiveMedicationScheduleMode ==
             MedicationScheduleMode.fixedFromFirstConsumption &&
         activeMedicationReminder?.medicationScheduleAnchorAt != null &&
         latest.actualTakenAt ==
             activeMedicationReminder?.medicationScheduleAnchorAt;
-    final latestScheduledAt =
-        isFirstDoseBaseline ? null : latest?.scheduledAt;
+    final latestScheduledAt = isFirstDoseBaseline ? null : latest?.scheduledAt;
 
     return InkWell(
       key: Key('tracked-subject-${subject.id}'),
@@ -1314,7 +1389,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: TextButton(
-                        key: Key('tracked-subject-add-first-follow-up-${subject.id}'),
+                        key: Key(
+                            'tracked-subject-add-first-follow-up-${subject.id}'),
                         onPressed: () => _addFollowUpFromHome(subject),
                         style: TextButton.styleFrom(
                           padding: EdgeInsets.zero,
@@ -1355,14 +1431,17 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                         latestScheduledAt == null
                             ? 'زمان برنامه‌ریزی‌شده: ثبت نشده'
                             : 'زمان برنامه‌ریزی‌شده: ${widget.dateTimeFormatter.formatFullDateTime(latestScheduledAt)}',
-                        key: Key('tracked-subject-medication-planned-${subject.id}'),
+                        key: Key(
+                            'tracked-subject-medication-planned-${subject.id}'),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     Text(
                       isMedicationSubject
                           ? 'مصرف واقعی: ${widget.dateTimeFormatter.formatFullDateTime(latestAt!)}'
-                          : widget.dateTimeFormatter.formatFullDateTime(latestAt!),
-                      key: Key('tracked-subject-latest-date-time-${subject.id}'),
+                          : widget.dateTimeFormatter
+                              .formatFullDateTime(latestAt!),
+                      key:
+                          Key('tracked-subject-latest-date-time-${subject.id}'),
                       maxLines: 1,
                       softWrap: false,
                       overflow: TextOverflow.ellipsis,
@@ -1372,7 +1451,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       MedicationConsumptionTimingBadge(
                         recordId: 'home-${subject.id}',
                         scheduledAt: latestScheduledAt,
-                        actualTakenAt: latest.actualTakenAt ?? latest.occurredAt!,
+                        actualTakenAt:
+                            latest.actualTakenAt ?? latest.occurredAt!,
                         durationFormatter: widget.durationFormatter,
                       ),
                     _ElapsedSinceLatestLabel(
@@ -1449,7 +1529,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   Widget _buildEmptyState() {
     return Container(
       padding: const EdgeInsets.all(28),
-      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: BorderRadius.circular(20)),
       child: Column(
         children: [
           Icon(Icons.add_task_rounded, color: _primary, size: 42),
@@ -1473,7 +1555,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   Widget _buildSearchEmptyState() {
     return Container(
       padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: BorderRadius.circular(20)),
       child: Text(
         'موضوعی مطابق جستجو/فیلتر پیدا نشد.',
         key: Key('tracked-subject-search-empty'),
@@ -1507,7 +1591,8 @@ class _ElapsedSinceLatestLabel extends StatelessWidget {
 }
 
 class _TodayBucketData {
-  const _TodayBucketData(this.bucket, this.label, this.icon, this.color, this.tint);
+  const _TodayBucketData(
+      this.bucket, this.label, this.icon, this.color, this.tint);
 
   final TrackedSubjectNextActionBucket bucket;
   final String label;
@@ -1524,7 +1609,8 @@ class _TrackedSubjectDraft {
     this.medicationAmount,
     this.medicationUnit,
     this.medicationIntervalHours,
-    this.medicationScheduleMode = MedicationScheduleMode.floatingFromLastConsumption,
+    this.medicationScheduleMode =
+        MedicationScheduleMode.floatingFromLastConsumption,
     this.medicationDailyTimesMinutes = const <int>[],
   });
 
@@ -1555,7 +1641,11 @@ class _TrackedSubjectCreateDialog extends StatefulWidget {
 class _TrackedSubjectCreateDialogState
     extends State<_TrackedSubjectCreateDialog> {
   static const _units = <String>[
-    'عدد', 'قرص', 'میلی‌لیتر', 'قاشق غذاخوری', 'قاشق چای‌خوری',
+    'عدد',
+    'قرص',
+    'میلی‌لیتر',
+    'قاشق غذاخوری',
+    'قاشق چای‌خوری',
   ];
 
   late final TextEditingController _titleController;
@@ -1606,7 +1696,8 @@ class _TrackedSubjectCreateDialogState
     _syncingNames = true;
     _titleController.value = _titleController.value.copyWith(
       text: _medicationNameController.text,
-      selection: TextSelection.collapsed(offset: _medicationNameController.text.length),
+      selection: TextSelection.collapsed(
+          offset: _medicationNameController.text.length),
       composing: TextRange.empty,
     );
     _syncingNames = false;
@@ -1635,9 +1726,8 @@ class _TrackedSubjectCreateDialogState
           RegExp('[۰-۹٠-٩]'),
           (match) {
             final codeUnit = match.group(0)!.codeUnitAt(0);
-            final zero = codeUnit >= 0x06F0 && codeUnit <= 0x06F9
-                ? 0x06F0
-                : 0x0660;
+            final zero =
+                codeUnit >= 0x06F0 && codeUnit <= 0x06F9 ? 0x06F0 : 0x0660;
             return String.fromCharCode(0x30 + codeUnit - zero);
           },
         )
@@ -1660,13 +1750,20 @@ class _TrackedSubjectCreateDialogState
         _normalizeNumericInput(_intervalController.text.trim()),
       );
       final unit = _customUnit ? _customUnitController.text.trim() : _unit;
-      final usesInterval = _medicationScheduleMode != MedicationScheduleMode.dailyTimes;
-      final invalidInterval = usesInterval && (interval == null || interval <= 0);
-      final invalidDailyTimes = _medicationScheduleMode == MedicationScheduleMode.dailyTimes &&
-          _medicationDailyTimesMinutes.isEmpty;
+      final usesInterval =
+          _medicationScheduleMode != MedicationScheduleMode.dailyTimes;
+      final invalidInterval =
+          usesInterval && (interval == null || interval <= 0);
+      final invalidDailyTimes =
+          _medicationScheduleMode == MedicationScheduleMode.dailyTimes &&
+              _medicationDailyTimesMinutes.isEmpty;
       if (_medicationNameController.text.trim().isEmpty ||
-          amount == null || !amount.isFinite || amount <= 0 ||
-          unit.isEmpty || invalidInterval || invalidDailyTimes) {
+          amount == null ||
+          !amount.isFinite ||
+          amount <= 0 ||
+          unit.isEmpty ||
+          invalidInterval ||
+          invalidDailyTimes) {
         setState(() => _validationMessage =
             'نام دارو، مقدار، واحد و تنظیمات روش برنامه‌ریزی را کامل کنید.');
         return;
@@ -1698,8 +1795,10 @@ class _TrackedSubjectCreateDialogState
     if (selected == null || !mounted) return;
     final minute = selected.hour * 60 + selected.minute;
     if (_medicationDailyTimesMinutes.contains(minute)) return;
-    setState(() => _medicationDailyTimesMinutes =
-        [..._medicationDailyTimesMinutes, minute]..sort());
+    setState(() => _medicationDailyTimesMinutes = [
+          ..._medicationDailyTimesMinutes,
+          minute
+        ]..sort());
   }
 
   String _formatDailyMinute(int minute) =>
@@ -1719,8 +1818,7 @@ class _TrackedSubjectCreateDialogState
 
   @override
   Widget build(BuildContext context) {
-    final isMedication =
-        _subjectType == TrackedSubjectType.medicationReminder;
+    final isMedication = _subjectType == TrackedSubjectType.medicationReminder;
     return AlertDialog(
       title: const Text('موضوع جدید'),
       content: SingleChildScrollView(
@@ -1773,7 +1871,8 @@ class _TrackedSubjectCreateDialogState
               TextField(
                 key: const Key('tracked-subject-create-medication-amount'),
                 controller: _amountController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
                 decoration: const InputDecoration(
                   labelText: 'مقدار مصرف',
                   border: OutlineInputBorder(),
@@ -1790,7 +1889,7 @@ class _TrackedSubjectCreateDialogState
                 ),
                 items: [
                   ..._units.map((unit) =>
-                    DropdownMenuItem(value: unit, child: Text(unit))),
+                      DropdownMenuItem(value: unit, child: Text(unit))),
                   const DropdownMenuItem(
                     value: 'custom',
                     child: Text('واحد دیگر / ورود دستی'),
@@ -1807,7 +1906,8 @@ class _TrackedSubjectCreateDialogState
               if (_customUnit) ...[
                 const SizedBox(height: 10),
                 TextField(
-                  key: const Key('tracked-subject-create-medication-custom-unit'),
+                  key: const Key(
+                      'tracked-subject-create-medication-custom-unit'),
                   controller: _customUnitController,
                   decoration: const InputDecoration(
                     labelText: 'واحد دلخواه',
@@ -1817,7 +1917,8 @@ class _TrackedSubjectCreateDialogState
               ],
               const SizedBox(height: 10),
               DropdownButtonFormField<MedicationScheduleMode>(
-                key: const Key('tracked-subject-create-medication-schedule-mode'),
+                key: const Key(
+                    'tracked-subject-create-medication-schedule-mode'),
                 initialValue: _medicationScheduleMode,
                 isExpanded: true,
                 decoration: const InputDecoration(
@@ -1844,7 +1945,8 @@ class _TrackedSubjectCreateDialogState
                   }
                 },
               ),
-              if (_medicationScheduleMode != MedicationScheduleMode.dailyTimes) ...[
+              if (_medicationScheduleMode !=
+                  MedicationScheduleMode.dailyTimes) ...[
                 const SizedBox(height: 10),
                 TextField(
                   key: const Key('tracked-subject-create-medication-interval'),
@@ -1857,7 +1959,8 @@ class _TrackedSubjectCreateDialogState
                   ),
                 ),
               ],
-              if (_medicationScheduleMode == MedicationScheduleMode.dailyTimes) ...[
+              if (_medicationScheduleMode ==
+                  MedicationScheduleMode.dailyTimes) ...[
                 const SizedBox(height: 10),
                 const Text('ساعت‌های مصرف روزانه'),
                 Wrap(
@@ -1865,13 +1968,15 @@ class _TrackedSubjectCreateDialogState
                   runSpacing: 4,
                   children: [
                     ..._medicationDailyTimesMinutes.map((minute) => InputChip(
-                      key: Key('tracked-subject-create-medication-daily-time-$minute'),
-                      label: Text(_formatDailyMinute(minute)),
-                      onDeleted: () => setState(() =>
-                          _medicationDailyTimesMinutes.remove(minute)),
-                    )),
+                          key: Key(
+                              'tracked-subject-create-medication-daily-time-$minute'),
+                          label: Text(_formatDailyMinute(minute)),
+                          onDeleted: () => setState(() =>
+                              _medicationDailyTimesMinutes.remove(minute)),
+                        )),
                     ActionChip(
-                      key: const Key('tracked-subject-create-medication-add-time'),
+                      key: const Key(
+                          'tracked-subject-create-medication-add-time'),
                       avatar: const Icon(Icons.add, size: 18),
                       label: const Text('افزودن ساعت'),
                       onPressed: _addMedicationDailyTime,
