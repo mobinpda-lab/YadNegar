@@ -1473,7 +1473,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             icon: Icons.medication_liquid_outlined,
             title: 'مقدار مصرف',
             value: Text(
-              '\${_subject.medicationAmount ?? ''} \${_subject.medicationUnit ?? ''}'.trim(),
+              '${_subject.medicationAmount ?? ''} ${_subject.medicationUnit ?? ''}'.trim(),
               key: const Key('tracked-subject-medication-dose-value'),
             ),
             onTap: _editSubject,
@@ -1767,7 +1767,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                             if (latestActivityAt != null) ...[
                               const SizedBox(height: 10),
                               Text(
-                                'آخرین فعالیت: \${widget.dateTimeFormatter.formatFullDateTime(latestActivityAt)}',
+                                'آخرین فعالیت: ${widget.dateTimeFormatter.formatFullDateTime(latestActivityAt)}',
                                 key: const Key('tracked-subject-latest-activity'),
                                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                       color: Theme.of(context)
