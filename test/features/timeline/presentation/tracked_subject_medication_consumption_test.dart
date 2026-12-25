@@ -1042,7 +1042,7 @@ void main() {
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
     await tester.pump();
     expect(find.text('در حال ثبت...'), findsOneWidget);
-    expect(tester.widget<FloatingActionButton>(action).onPressed, isNull);
+    expect(tester.widget<OutlinedButton>(action).onPressed, isNull);
     // D-038 changed the follow-up row from ListTile to a Card/InkWell layout.
     // Keep verifying that an in-flight medication record cannot be edited.
     final medicationCard = find.byKey(const Key('follow-up-med-1'));
@@ -1099,7 +1099,7 @@ void main() {
     final medicationAction =
         find.byKey(const Key('tracked-subject-add-follow-up'));
     expect(medicationAction, findsOneWidget);
-    expect(tester.widget<FloatingActionButton>(medicationAction).onPressed,
+    expect(tester.widget<OutlinedButton>(medicationAction).onPressed,
         isNotNull);
     final eventId =
         'medication-dose-${subject.id}-dose-${takenAt.toUtc().microsecondsSinceEpoch}';
