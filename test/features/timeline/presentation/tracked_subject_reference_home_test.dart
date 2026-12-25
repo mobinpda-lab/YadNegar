@@ -154,7 +154,7 @@ void main() {
       );
       expect(
         (homeTimingPill.decoration as BoxDecoration).border,
-        isNotNull,
+        isNull,
         reason: 'An unclassified first dose must not show an early/late warning.',
       );
       expect(find.text('شرح کامل و خصوصی موضوع'), findsNothing);
