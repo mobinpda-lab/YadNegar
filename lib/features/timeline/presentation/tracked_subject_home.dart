@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:yadnegar/core/presentation/yadnegar_floating_menu_button.dart';
 import 'package:yadnegar/theme/app_theme.dart';
 import 'package:yadnegar/core/presentation/yadnegar_floating_item_card.dart';
 import 'package:yadnegar/core/presentation/persian_time_picker.dart';
@@ -1484,7 +1485,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     ),
                   ),
                 ),
-                PopupMenuButton<TrackedSubjectDetailInitialAction>(
+                YadNegarFloatingMenuButton<TrackedSubjectDetailInitialAction>(
                   key: Key('tracked-subject-actions-${subject.id}'),
                   tooltip: 'عملیات موضوع',
                   padding: EdgeInsets.zero,
