@@ -180,10 +180,15 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
       await widget.manageTaxonomy.deleteCategory(value.id);
       await _reload();
     } on TaxonomyInUseException {
-      if (mounted)
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
             content: Text(
-                'این دسته‌بندی در یک یا چند کار استفاده شده و فعلاً قابل حذف نیست.')));
+              'این دسته‌بندی در یک یا چند کار استفاده شده و فعلاً قابل حذف نیست.',
+            ),
+          ),
+        );
+      }
     }
   }
 
@@ -193,10 +198,15 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
       await widget.manageTaxonomy.deleteTag(value.id);
       await _reload();
     } on TaxonomyInUseException {
-      if (mounted)
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
             content: Text(
-                'این تگ در یک یا چند کار استفاده شده و فعلاً قابل حذف نیست.')));
+              'این تگ در یک یا چند کار استفاده شده و فعلاً قابل حذف نیست.',
+            ),
+          ),
+        );
+      }
     }
   }
 
