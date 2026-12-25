@@ -1052,16 +1052,25 @@ void main() {
     final persistedMedication =
         repository.items.singleWhere((item) => item.id == medication.id);
     expect(persistedMedication.actualTakenAt, takenAt);
-    final persistedEvent = repository.items
-        .singleWhere((item) => item.isMedicationConsumptionEvent);
+    final persistedEvent = repository.items.singleWhere(
+      (item) =>
+          item.isMedicationConsumptionEvent && item.actualTakenAt == takenAt,
+    );
     expect(persistedEvent.medicationScheduleSourceId, medication.id);
     expect(persistedEvent.actualTakenAt, takenAt);
     final loadedFollowUps =
         await LoadTimelineFollowUps(repository: repository).load(subject.id);
-    expect(loadedFollowUps.where((item) => item.isMedicationConsumptionEvent),
-        hasLength(1),
-        reason:
-            'The canonical follow-up loader must return the independent dose event.');
+    final loadedMedicationEvents = loadedFollowUps
+        .where((item) => item.isMedicationConsumptionEvent)
+        .toList(growable: false);
+    expect(
+      loadedMedicationEvents,
+      hasLength(2),
+      reason:
+          'The canonical loader must retain the earlier baseline and new independent dose event.',
+    );
+    expect(loadedMedicationEvents.map((item) => item.id),
+        containsAll(<String>[previousDose.id, persistedEvent.id]));
     expect(
         repository.items
             .singleWhere((item) => item.id == medication.id)
