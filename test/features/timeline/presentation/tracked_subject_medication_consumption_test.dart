@@ -740,6 +740,15 @@ void main() {
       medicationInterval: const Duration(hours: 8),
       medicationScheduleMode: MedicationScheduleMode.fixedInterval,
     );
+    final baselineAt = scheduledAt.subtract(const Duration(hours: 8));
+    final baselineHistory = MedicationConsumptionRecord(
+      id: 'dose-baseline',
+      scheduledAt: baselineAt,
+      actualTakenAt: baselineAt,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+    );
     final history = MedicationConsumptionRecord(
       id: 'dose-early',
       scheduledAt: scheduledAt,
@@ -780,6 +789,7 @@ void main() {
       scheduledAt: scheduledAt,
       actualTakenAt: takenAt,
       medicationConsumptionHistory: <MedicationConsumptionRecord>[
+        baselineHistory,
         history,
         secondHistory,
         onTimeHistory,
@@ -814,6 +824,12 @@ void main() {
     );
     final colors = YadNegarTheme.light().extension<YadNegarSemanticColors>()!;
     expect(status.data, startsWith('زودتر از موعد'));
+    expect(
+      find.byKey(const Key(
+          'tracked-subject-medication-timing-medication-dose-subject-early-dose-baseline')),
+      findsNothing,
+      reason: 'The first actual dose is the neutral schedule baseline.',
+    );
     expect(status.style?.color, const Color(0xFF514900));
     final statusPill = tester.widget<DecoratedBox>(
       find.byKey(const Key(
@@ -951,7 +967,21 @@ void main() {
       scheduledAt: nextDueAt,
       actualTakenAt: takenAt,
     );
-    final repository = _MemoryTimelineRepository([subject, medication]);
+    final previousDoseAt = scheduledAt.subtract(const Duration(hours: 8));
+    final previousDose = TimelineItem(
+      id: 'medication-dose-subject-1-baseline',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: previousDoseAt,
+      occurredAt: previousDoseAt,
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      scheduledAt: previousDoseAt,
+      actualTakenAt: previousDoseAt,
+      medicationScheduleSourceId: medication.id,
+    );
+    final repository =
+        _MemoryTimelineRepository([subject, medication, previousDose]);
     final recorder = _FakeMedicationRecorder(updated, repository);
     final scheduler = _FakeReminderScheduler();
 
@@ -1066,10 +1096,16 @@ void main() {
     expect(find.byKey(Key('medication-consumption-actions-$eventId')),
         findsOneWidget);
     expect(
+      find.byKey(const Key(
+          'tracked-subject-medication-timing-medication-dose-subject-1-baseline')),
+      findsNothing,
+      reason: 'The earlier actual dose establishes the schedule baseline.',
+    );
+    expect(
       find.text('دیرتر از موعد • ۱ ساعت و ۱۷ دقیقه'),
       findsOneWidget,
       reason:
-          'The history must show the exact delay against its planned dose time.',
+          'A later dose must show the exact delay against its planned dose time.',
     );
     expect(
       find.descendant(
