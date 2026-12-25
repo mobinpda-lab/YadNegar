@@ -95,8 +95,7 @@ class _MemoryTimelineRepository
       List<YadNegarCategory>.of(categories);
 
   @override
-  Future<List<YadNegarTag>> listTags() async =>
-      List<YadNegarTag>.of(tags);
+  Future<List<YadNegarTag>> listTags() async => List<YadNegarTag>.of(tags);
 
   @override
   Future<YadNegarCategory?> findCategoryById(String id) async {
@@ -150,7 +149,8 @@ class _MemoryTimelineRepository
 }
 
 void main() {
-  testWidgets('plain Home create does not expose or assign a category', (tester) async {
+  testWidgets('plain Home create does not expose or assign a category',
+      (tester) async {
     final repository = _MemoryTimelineRepository();
     final taxonomy = ManageTaxonomy(
       taxonomyRepository: repository,
@@ -161,10 +161,16 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: TrackedSubjectHome(
-          quickCapture: QuickCapture(repository: repository, clock: () => now, idGenerator: () => 'subject-1'),
+          quickCapture: QuickCapture(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'subject-1'),
           loadSubjects: LoadTrackedSubjects(repository: repository),
           loadFollowUps: LoadTimelineFollowUps(repository: repository),
-          addFollowUp: AddTimelineFollowUp(repository: repository, clock: () => now, idGenerator: () => 'follow-up-1'),
+          addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'follow-up-1'),
           editTimelineItem: EditTimelineItem(repository: repository),
           manageTaxonomy: taxonomy,
           clock: () => now,
@@ -174,8 +180,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tracked-subject-add')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('tracked-subject-category-field')), findsNothing);
-    await tester.enterText(find.byKey(const Key('tracked-subject-input')), 'موضوع ساده');
+    expect(
+        find.byKey(const Key('tracked-subject-category-field')), findsNothing);
+    await tester.enterText(
+        find.byKey(const Key('tracked-subject-input')), 'موضوع ساده');
     await tester.tap(find.byKey(const Key('tracked-subject-save')));
     await tester.pumpAndSettle();
     final saved = await repository.findById('subject-1');
@@ -228,7 +236,9 @@ void main() {
     expect(find.text('پیگیری مالی'), findsOneWidget);
   });
 
-  testWidgets('subject detail keeps project, category, tags, reminder and medication inside one card', (tester) async {
+  testWidgets(
+      'subject detail keeps project, category, tags, reminder and medication inside one card',
+      (tester) async {
     final repository = _MemoryTimelineRepository();
     final taxonomy = ManageTaxonomy(
       taxonomyRepository: repository,
@@ -304,7 +314,8 @@ void main() {
       expect(
         find.ancestor(of: find.byKey(key), matching: find.byType(Card)),
         findsOneWidget,
-        reason: 'All subject metadata must stay inside the single Simple-style card.',
+        reason:
+            'All subject metadata must stay inside the single Simple-style card.',
       );
     }
     expect(find.text('برنامه سلامت'), findsOneWidget);
@@ -314,7 +325,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('editing a subject can change its existing category', (tester) async {
+  testWidgets('editing a subject can change its existing category',
+      (tester) async {
     final repository = _MemoryTimelineRepository();
     var categorySequence = 0;
     final taxonomy = ManageTaxonomy(
@@ -427,7 +439,8 @@ void main() {
     await tester.pumpAndSettle();
 
     final saveButton = find.byKey(const Key('tracked-subject-edit-confirm'));
-    await tester.drag(find.byKey(const Key('tracked-subject-edit-scroll')), const Offset(0, -500));
+    await tester.drag(find.byKey(const Key('tracked-subject-edit-scroll')),
+        const Offset(0, -500));
     await tester.pumpAndSettle();
     await tester.ensureVisible(saveButton);
     await tester.tap(saveButton);
@@ -438,7 +451,9 @@ void main() {
     expect(updated!.tagIds, [tag.id]);
   });
 
-  testWidgets('medication detail presents next-dose information inline without a nested card', (tester) async {
+  testWidgets(
+      'medication detail presents next-dose information inline without a nested card',
+      (tester) async {
     final repository = _MemoryTimelineRepository();
     final now = DateTime(2026, 12, 8, 12);
     final taxonomy = ManageTaxonomy(
@@ -499,7 +514,8 @@ void main() {
       findsNothing,
     );
     expect(
-      find.descendant(of: summary, matching: find.textContaining('از آخرین مصرف')),
+      find.descendant(
+          of: summary, matching: find.textContaining('از آخرین مصرف')),
       findsNothing,
     );
 
@@ -523,9 +539,11 @@ void main() {
       findsNothing,
     );
     expect(find.text('مصرف بعدی'), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-medication-next-due')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-medication-next-dose-relative')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-medication-next-due')),
+        findsOneWidget);
+    expect(
+        find.byKey(const Key('tracked-subject-medication-next-dose-relative')),
+        findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-
 }
