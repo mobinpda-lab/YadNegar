@@ -1337,6 +1337,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     required Key key,
     required DateTime? current,
     required ValueChanged<int> onPreset,
+    Widget? child,
   }) {
     PopupMenuItem<int> item(String label, int value) {
       final selected = _isDatePresetSelected(current, value);
@@ -1372,6 +1373,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           child: Text('انتخاب سفارشی'),
         ),
       ],
+      padding: child == null ? const EdgeInsets.all(8) : EdgeInsets.zero,
+      child: child,
     );
   }
 
@@ -1740,142 +1743,149 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     }
     if (rootType != TrackedSubjectType.medicationReminder) {
       addActionRow(
-        _buildActionRow(
-          key: const Key('tracked-subject-next-action'),
-          icon: Icons.event_available_outlined,
-          title: 'اقدام بعدی',
-          value: nextActionAt == null
-              ? const Text('تنظیم نشده')
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      _subject.nextActionAtHasTime
-                          ? widget.dateTimeFormatter
-                              .formatFullDateTime(nextActionAt)
-                          : widget.dateTimeFormatter.formatDate(nextActionAt),
-                      key: const Key('tracked-subject-next-action-value'),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      _relativeDeadlineLabel(
-                        deadline: nextActionAt,
-                        now: now,
-                        hasTime: _subject.nextActionAtHasTime,
-                        futureLabel: 'تا اقدام بعدی:',
-                        overdueLabel: 'از موعد اقدام بعدی:',
-                        nowLabel: 'موعد اقدام بعدی همین حالاست',
+        _buildDatePresetMenu(
+          key: const Key('tracked-subject-next-action-presets'),
+          current: nextActionAt,
+          onPreset: _setNextActionDatePreset,
+          child: _buildActionRow(
+            key: const Key('tracked-subject-next-action'),
+            icon: Icons.event_available_outlined,
+            title: 'اقدام بعدی',
+            value: nextActionAt == null
+                ? const Text('تنظیم نشده')
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        _subject.nextActionAtHasTime
+                            ? widget.dateTimeFormatter
+                                .formatFullDateTime(nextActionAt)
+                            : widget.dateTimeFormatter.formatDate(nextActionAt),
+                        key: const Key('tracked-subject-next-action-value'),
                       ),
-                      key: const Key('tracked-subject-next-action-countdown'),
-                    ),
-                  ],
-                ),
-          onTap: _editSubject,
-          trailing: _buildDatePresetMenu(
-            key: const Key('tracked-subject-next-action-presets'),
-            current: nextActionAt,
-            onPreset: _setNextActionDatePreset,
+                      const SizedBox(height: 4),
+                      Text(
+                        _relativeDeadlineLabel(
+                          deadline: nextActionAt,
+                          now: now,
+                          hasTime: _subject.nextActionAtHasTime,
+                          futureLabel: 'تا اقدام بعدی:',
+                          overdueLabel: 'از موعد اقدام بعدی:',
+                          nowLabel: 'موعد اقدام بعدی همین حالاست',
+                        ),
+                        key: const Key('tracked-subject-next-action-countdown'),
+                      ),
+                    ],
+                  ),
+            trailing: const Icon(Icons.expand_more_rounded),
           ),
         ),
       );
     }
     if (reminderAt != null ||
         rootType != TrackedSubjectType.medicationReminder) {
+      final reminderRow = _buildActionRow(
+        key: const Key('tracked-subject-reminder-row'),
+        icon: Icons.notifications_outlined,
+        title: 'یادآور',
+        value: reminderAt == null
+            ? const Text('تنظیم نشده')
+            : Text(
+                reminderAtHasTime
+                    ? widget.dateTimeFormatter.formatFullDateTime(reminderAt)
+                    : widget.dateTimeFormatter.formatDate(reminderAt),
+                key: const Key('tracked-subject-reminder-value'),
+              ),
+        onTap: rootType == TrackedSubjectType.medicationReminder
+            ? _editSubject
+            : null,
+        trailing: rootType == TrackedSubjectType.medicationReminder
+            ? null
+            : const Icon(Icons.expand_more_rounded),
+      );
       addActionRow(
-        _buildActionRow(
-          key: const Key('tracked-subject-reminder-row'),
-          icon: Icons.notifications_outlined,
-          title: 'یادآور',
-          value: reminderAt == null
-              ? const Text('تنظیم نشده')
-              : Text(
-                  reminderAtHasTime
-                      ? widget.dateTimeFormatter.formatFullDateTime(reminderAt)
-                      : widget.dateTimeFormatter.formatDate(reminderAt),
-                  key: const Key('tracked-subject-reminder-value'),
-                ),
-          onTap: _editSubject,
-          trailing: rootType == TrackedSubjectType.medicationReminder
-              ? null
-              : _buildDatePresetMenu(
-                  key: const Key('tracked-subject-reminder-presets'),
-                  current: reminderAt,
-                  onPreset: _setReminderDatePreset,
-                ),
-        ),
+        rootType == TrackedSubjectType.medicationReminder
+            ? reminderRow
+            : _buildDatePresetMenu(
+                key: const Key('tracked-subject-reminder-presets'),
+                current: reminderAt,
+                onPreset: _setReminderDatePreset,
+                child: reminderRow,
+              ),
       );
       if (rootType != TrackedSubjectType.medicationReminder) {
         addActionRow(
-          _buildActionRow(
-            key: const Key('tracked-subject-reminder-recurrence'),
-            icon: Icons.repeat_rounded,
-            title: 'تکرار',
-            value: Text(_recurrenceLabel(_subject.reminderRecurrence)),
-            onTap: _editSubject,
-            trailing: YadNegarFloatingMenuButton<String>(
-              key: const Key('tracked-subject-reminder-recurrence-presets'),
-              tooltip: 'انتخاب سریع تکرار',
-              onSelected: (value) {
-                switch (value) {
-                  case 'none':
-                    _setReminderRecurrence(TimelineReminderRecurrence.none);
-                    break;
-                  case 'daily':
-                    _setReminderRecurrence(TimelineReminderRecurrence.daily);
-                    break;
-                  case 'weekly':
-                    _setReminderRecurrence(TimelineReminderRecurrence.weekly);
-                    break;
-                  case 'custom':
-                    _editSubject();
-                    break;
-                }
-              },
-              itemBuilder: (context) => [
-                PopupMenuItem(
-                  value: 'none',
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text('بدون تکرار'),
-                      if (_subject.reminderRecurrence ==
-                          TimelineReminderRecurrence.none)
-                        const Icon(Icons.check_rounded, size: 18),
-                    ],
-                  ),
-                ),
-                PopupMenuItem(
-                  value: 'daily',
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text('روزانه'),
-                      if (_subject.reminderRecurrence ==
-                          TimelineReminderRecurrence.daily)
-                        const Icon(Icons.check_rounded, size: 18),
-                    ],
-                  ),
-                ),
-                PopupMenuItem(
-                  value: 'weekly',
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text('هفتگی'),
-                      if (_subject.reminderRecurrence ==
-                          TimelineReminderRecurrence.weekly)
-                        const Icon(Icons.check_rounded, size: 18),
-                    ],
-                  ),
-                ),
-                const PopupMenuDivider(),
-                const PopupMenuItem(
-                  value: 'custom',
-                  child: Text('سفارشی (تنظیمات کامل)'),
-                ),
-              ],
+          YadNegarFloatingMenuButton<String>(
+            key: const Key('tracked-subject-reminder-recurrence-presets'),
+            tooltip: 'انتخاب سریع تکرار',
+            padding: EdgeInsets.zero,
+            child: _buildActionRow(
+              key: const Key('tracked-subject-reminder-recurrence'),
+              icon: Icons.repeat_rounded,
+              title: 'تکرار',
+              value: Text(_recurrenceLabel(_subject.reminderRecurrence)),
+              trailing: const Icon(Icons.expand_more_rounded),
             ),
+            onSelected: (value) {
+              switch (value) {
+                case 'none':
+                  _setReminderRecurrence(TimelineReminderRecurrence.none);
+                  break;
+                case 'daily':
+                  _setReminderRecurrence(TimelineReminderRecurrence.daily);
+                  break;
+                case 'weekly':
+                  _setReminderRecurrence(TimelineReminderRecurrence.weekly);
+                  break;
+                case 'custom':
+                  _editSubject();
+                  break;
+              }
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: 'none',
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('بدون تکرار'),
+                    if (_subject.reminderRecurrence ==
+                        TimelineReminderRecurrence.none)
+                      const Icon(Icons.check_rounded, size: 18),
+                  ],
+                ),
+              ),
+              PopupMenuItem(
+                value: 'daily',
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('روزانه'),
+                    if (_subject.reminderRecurrence ==
+                        TimelineReminderRecurrence.daily)
+                      const Icon(Icons.check_rounded, size: 18),
+                  ],
+                ),
+              ),
+              PopupMenuItem(
+                value: 'weekly',
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('هفتگی'),
+                    if (_subject.reminderRecurrence ==
+                        TimelineReminderRecurrence.weekly)
+                      const Icon(Icons.check_rounded, size: 18),
+                  ],
+                ),
+              ),
+              const PopupMenuDivider(),
+              const PopupMenuItem(
+                value: 'custom',
+                child: Text('سفارشی (تنظیمات کامل)'),
+              ),
+            ],
           ),
         );
       }
