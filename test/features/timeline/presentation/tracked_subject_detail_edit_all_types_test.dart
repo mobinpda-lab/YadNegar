@@ -153,7 +153,8 @@ void main() {
     });
   }
 
-  testWidgets('detail quick date presets update dates and preserve selected time',
+  testWidgets(
+      'detail quick date presets update dates and preserve selected time',
       (tester) async {
     final now = DateTime(2026, 12, 25, 10);
     final original = TimelineItem(
