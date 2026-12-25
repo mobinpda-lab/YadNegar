@@ -1407,7 +1407,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         key: const Key('tracked-subject-start-date'),
         icon: Icons.calendar_today_outlined,
         title: 'تاریخ شروع',
-        value: Text(widget.dateTimeFormatter.formatFullDateTime(_subject.createdAt)),
+        value: Text(
+            widget.dateTimeFormatter.formatFullDateTime(_subject.createdAt)),
       ),
     );
     if (description != null && description.trim().isNotEmpty) {
@@ -1431,10 +1432,13 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         _buildActionRow(
           key: const Key('tracked-subject-root-occurred-at'),
           icon: Icons.event_outlined,
-          title: rootType == TrackedSubjectType.contact ? 'زمان تماس' : 'زمان رویداد',
+          title: rootType == TrackedSubjectType.contact
+              ? 'زمان تماس'
+              : 'زمان رویداد',
           value: Text(
             _subject.occurredAtHasTime
-                ? widget.dateTimeFormatter.formatFullDateTime(_subject.occurredAt!)
+                ? widget.dateTimeFormatter
+                    .formatFullDateTime(_subject.occurredAt!)
                 : widget.dateTimeFormatter.formatDate(_subject.occurredAt!),
           ),
           onTap: _editSubject,
@@ -1473,7 +1477,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             icon: Icons.medication_liquid_outlined,
             title: 'مقدار مصرف',
             value: Text(
-              '${_subject.medicationAmount ?? ''} ${_subject.medicationUnit ?? ''}'.trim(),
+              '${_subject.medicationAmount ?? ''} ${_subject.medicationUnit ?? ''}'
+                  .trim(),
               key: const Key('tracked-subject-medication-dose-value'),
             ),
             onTap: _editSubject,
@@ -1505,7 +1510,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  widget.dateTimeFormatter.formatFullDateTime(nextMedicationDueAt),
+                  widget.dateTimeFormatter
+                      .formatFullDateTime(nextMedicationDueAt),
                   key: const Key('tracked-subject-medication-next-due'),
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
@@ -1520,7 +1526,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                     overdueLabel: 'از موعد مصرف:',
                     nowLabel: 'موعد مصرف همین حالاست',
                   ),
-                  key: const Key('tracked-subject-medication-next-dose-relative'),
+                  key: const Key(
+                      'tracked-subject-medication-next-dose-relative'),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -1723,11 +1730,13 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                               alignment: AlignmentDirectional.centerStart,
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
-                                  color: YadNegarSubjectTypeColors.forType(rootType)
+                                  color: YadNegarSubjectTypeColors.forType(
+                                          rootType)
                                       .background,
                                   borderRadius: BorderRadius.circular(20),
                                   border: Border.all(
-                                    color: YadNegarSubjectTypeColors.forType(rootType)
+                                    color: YadNegarSubjectTypeColors.forType(
+                                            rootType)
                                         .border,
                                   ),
                                 ),
@@ -1742,19 +1751,22 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                       Icon(
                                         trackedSubjectTypeIcon(rootType),
                                         size: 16,
-                                        color: YadNegarSubjectTypeColors.forType(rootType)
-                                            .foreground,
+                                        color:
+                                            YadNegarSubjectTypeColors.forType(
+                                                    rootType)
+                                                .foreground,
                                       ),
                                       const SizedBox(width: 6),
                                       Text(
                                         _subjectTypeLabel(rootType),
-                                        key: const Key('tracked-subject-root-type'),
+                                        key: const Key(
+                                            'tracked-subject-root-type'),
                                         style: Theme.of(context)
                                             .textTheme
                                             .labelMedium
                                             ?.copyWith(
                                               color: YadNegarSubjectTypeColors
-                                                  .forType(rootType)
+                                                      .forType(rootType)
                                                   .foreground,
                                               fontWeight: FontWeight.w700,
                                             ),
@@ -1768,8 +1780,12 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                               const SizedBox(height: 10),
                               Text(
                                 'آخرین فعالیت: ${widget.dateTimeFormatter.formatFullDateTime(latestActivityAt)}',
-                                key: const Key('tracked-subject-latest-activity'),
-                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                key: const Key(
+                                    'tracked-subject-latest-activity'),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
                                       color: Theme.of(context)
                                           .colorScheme
                                           .onSurfaceVariant,
@@ -1782,8 +1798,12 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                               Text(
                                 'منتظر پاسخ',
                                 key: const Key('tracked-subject-status'),
-                                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                                      color: Theme.of(context).colorScheme.primary,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .labelMedium
+                                    ?.copyWith(
+                                      color:
+                                          Theme.of(context).colorScheme.primary,
                                       fontWeight: FontWeight.w700,
                                     ),
                               ),
