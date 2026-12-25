@@ -508,8 +508,8 @@ void main() {
     );
     expect(nextDoseSummary, findsOneWidget);
     expect(
-      tester.widget<Padding>(nextDoseSummary).padding,
-      const EdgeInsets.only(top: 12),
+      tester.widget<ListTile>(nextDoseSummary).minVerticalPadding,
+      8,
     );
     final nextDoseIcon = tester.widget<Icon>(
       find.descendant(
