@@ -3,6 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
+import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
+import 'package:yadnegar/features/timeline/domain/taxonomy_repository.dart';
+import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
@@ -278,6 +281,109 @@ void main() {
     expect(repository.item.reminderAtHasTime, isFalse);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('category row opens quick presets and persists the selection',
+      (tester) async {
+    final original = TimelineItem(
+      id: 'category-preset-subject',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.followUp,
+      text: 'موضوع دسته‌بندی',
+      createdAt: DateTime(2026, 12, 20, 9),
+    );
+    final repository = _MemoryRepository(original);
+    const category = YadNegarCategory(
+      id: 'personal',
+      title: 'کارهای شخصی',
+      colorValue: 0xFF4169A1,
+    );
+    final taxonomyRepository = _MemoryTaxonomyRepository([category]);
+    final manageTaxonomy = ManageTaxonomy(
+      taxonomyRepository: taxonomyRepository,
+      timelineRepository: repository,
+      idGenerator: () => 'generated-taxonomy-id',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectDetail(
+          subject: original,
+          loadFollowUps: LoadTimelineFollowUps(repository: repository),
+          addFollowUp: AddTimelineFollowUp(
+            repository: repository,
+            clock: () => DateTime(2026, 12, 25, 10),
+            idGenerator: () => 'category-preset-follow-up',
+          ),
+          editTimelineItem: EditTimelineItem(repository: repository),
+          manageTaxonomy: manageTaxonomy,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final categoryRow =
+        find.byKey(const Key('tracked-subject-detail-category'));
+    expect(categoryRow, findsOneWidget);
+    expect(find.text('بدون دسته‌بندی'), findsOneWidget);
+
+    await tester.ensureVisible(categoryRow);
+    await tester.tap(categoryRow);
+    await tester.pumpAndSettle();
+    expect(find.text('کارهای شخصی'), findsOneWidget);
+
+    await tester.tap(find.text('کارهای شخصی').last);
+    await tester.pumpAndSettle();
+
+    expect(repository.item.categoryId, 'personal');
+    expect(find.text('کارهای شخصی'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}
+
+class _MemoryTaxonomyRepository implements TaxonomyRepository {
+  _MemoryTaxonomyRepository(this.categories);
+
+  final List<YadNegarCategory> categories;
+  final List<YadNegarTag> tags = [];
+
+  @override
+  Future<List<YadNegarCategory>> listCategories() async => categories;
+
+  @override
+  Future<List<YadNegarTag>> listTags() async => tags;
+
+  @override
+  Future<YadNegarCategory?> findCategoryById(String id) async {
+    for (final category in categories) {
+      if (category.id == id) return category;
+    }
+    return null;
+  }
+
+  @override
+  Future<YadNegarTag?> findTagById(String id) async => null;
+
+  @override
+  Future<void> upsertCategory(YadNegarCategory category) async {
+    final index = categories.indexWhere((value) => value.id == category.id);
+    if (index < 0) {
+      categories.add(category);
+    } else {
+      categories[index] = category;
+    }
+  }
+
+  @override
+  Future<void> upsertTag(YadNegarTag tag) async {
+    tags.add(tag);
+  }
+
+  @override
+  Future<bool> deleteCategoryById(String id) async =>
+      categories.removeWhere((value) => value.id == id) > 0;
+
+  @override
+  Future<bool> deleteTagById(String id) async =>
+      tags.removeWhere((value) => value.id == id) > 0;
 }
 
 class _MemoryRepository implements TimelineRepository {
