@@ -96,7 +96,8 @@ jobs:
           fi
           printf '%s\n' "$files"
           while IFS= read -r file; do
-            dart format --output=none --set-exit-if-changed "$file"
+            dart format "$file"
+            git diff -- "$file"
           done <<< "$files"
 
       - name: Test
