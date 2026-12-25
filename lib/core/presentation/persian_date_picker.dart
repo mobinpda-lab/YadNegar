@@ -323,54 +323,6 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
     });
   }
 
-  DateTime _shortcutDate(int index) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    switch (index) {
-      case 0:
-        return today.subtract(const Duration(days: 1));
-      case 1:
-        return today;
-      case 2:
-        return today.add(const Duration(days: 1));
-      case 3:
-        return today.add(const Duration(days: 2));
-      case 4:
-        final lastWeekday = widget.firstWeekday == DateTime.monday
-            ? DateTime.sunday
-            : widget.firstWeekday - 1;
-        final daysUntilWeekEnd =
-            (lastWeekday - today.weekday + DateTime.daysPerWeek) %
-                DateTime.daysPerWeek;
-        return today.add(Duration(days: daysUntilWeekEnd));
-      case 5:
-        final daysUntilWeekStart =
-            (widget.firstWeekday - today.weekday + DateTime.daysPerWeek) %
-                DateTime.daysPerWeek;
-        return today.add(
-          Duration(days: daysUntilWeekStart == 0 ? 7 : daysUntilWeekStart),
-        );
-      default:
-        throw RangeError.index(index, const [0, 1, 2, 3, 4, 5]);
-    }
-  }
-
-  void _openCustomDateSelection() => _openMonthYearSelector();
-
-  void _selectShortcut(int index) {
-    if (index == 6) {
-      _openCustomDateSelection();
-      return;
-    }
-    final date = _calendar.toJalali(_shortcutDate(index));
-    if (!_isAllowed(date)) return;
-    setState(() {
-      _selected = date;
-      _visibleYear = date.year;
-      _visibleMonth = date.month;
-    });
-  }
-
   Widget _buildDayCell({
     required int index,
     required int firstOffset,
@@ -527,25 +479,6 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
               ],
             ),
             const SizedBox(height: 8),
-            Wrap(
-              key: const ValueKey('jalali-date-shortcuts'),
-              spacing: 4,
-              runSpacing: 2,
-              children: [
-                for (var index = 0; index < shortcutLabels.length; index++)
-                  ActionChip(
-                    key: ValueKey('jalali-shortcut-$index'),
-                    label: Text(shortcutLabels[index]),
-                    onPressed: index == 6
-                        ? _openCustomDateSelection
-                        : _isAllowed(
-                            _calendar.toJalali(_shortcutDate(index)),
-                          )
-                            ? () => _selectShortcut(index)
-                            : null,
-                  ),
-              ],
-            ),
             if (_showMonthYearSelector) ...[
               const SizedBox(height: 8),
               const Text('انتخاب ماه و سال'),
