@@ -1312,6 +1312,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     required Widget value,
     VoidCallback? onTap,
     Widget? trailing,
+    Color? iconColor,
   }) {
     final theme = Theme.of(context);
     return ListTile(
@@ -1322,7 +1323,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       leading: Icon(
         icon,
         size: 20,
-        color: theme.colorScheme.onSurfaceVariant,
+        color: iconColor ?? theme.colorScheme.onSurfaceVariant,
       ),
       title: Text(
         title,
@@ -1504,6 +1505,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           _buildActionRow(
             key: const Key('tracked-subject-medication-next-dose-card'),
             icon: Icons.schedule_rounded,
+            iconColor: Theme.of(context).colorScheme.primary,
             title: 'مصرف بعدی',
             value: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
