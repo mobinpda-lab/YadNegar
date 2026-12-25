@@ -548,6 +548,7 @@ void main() {
         medicationUnit: 'قرص',
         scheduledAt: plannedAt,
         actualTakenAt: plannedAt.add(const Duration(minutes: 5)),
+        occurredAt: plannedAt.add(const Duration(minutes: 5)),
         medicationScheduleSourceId: activeReminder.id,
       );
       final unrelated = TimelineItem(
