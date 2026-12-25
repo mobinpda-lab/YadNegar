@@ -711,6 +711,8 @@ void main() {
     final recorder = RecordMedicationConsumption(repository);
 
     final first = await recorder(reminder: reminder, actualTakenAt: firstTaken);
+    expect(repository.events.single.scheduledAt, isNull,
+        reason: 'The first actual dose establishes the fixed interval anchor.');
     expect(first.medicationScheduleAnchorAt, firstTaken);
     expect(first.scheduledAt, DateTime(2026, 12, 13, 16, 37));
 
