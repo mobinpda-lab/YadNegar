@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/core/presentation/yadnegar_floating_menu_button.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 
@@ -261,7 +262,7 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
                 fontWeight: FontWeight.w600,
               ),
         ),
-        trailing: PopupMenuButton<String>(
+        trailing: YadNegarFloatingMenuButton<String>(
           tooltip: 'عملیات $title',
           onSelected: (value) => value == 'edit' ? edit() : delete(),
           itemBuilder: (_) => const [
