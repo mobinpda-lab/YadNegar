@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:yadnegar/theme/app_fonts.dart';
+import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 
 /// Brand and surface tokens shared by Light and Dark themes.
 abstract final class YadNegarBrandColors {
@@ -285,7 +286,7 @@ abstract final class YadNegarTheme {
         titleTextStyle: TextStyle(
           fontFamily: AppFonts.vazirmatnFamily,
           color: isLight ? white : scheme.onSurface,
-          fontSize: 18,
+          fontSize: YadNegarTypography.titleSmall,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -301,7 +302,7 @@ abstract final class YadNegarTheme {
         ),
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(YadNegarRadii.card),
           side: BorderSide(
             color: outline.withValues(alpha: isLight ? 0.55 : 0.35),
             width: 1,
@@ -311,17 +312,17 @@ abstract final class YadNegarTheme {
       listTileTheme: ListTileThemeData(
         iconColor: scheme.onSurfaceVariant,
         textColor: scheme.onSurface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: YadNegarSpacing.lg, vertical: YadNegarSpacing.xxs),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(YadNegarRadii.control)),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: scheme.surfaceContainerHighest
             .withValues(alpha: isLight ? 0.48 : 0.65),
         contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            const EdgeInsets.symmetric(horizontal: YadNegarSpacing.md + 2, vertical: YadNegarSpacing.md + 2),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(YadNegarRadii.input),
           borderSide: BorderSide(color: outline),
         ),
         enabledBorder: OutlineInputBorder(
@@ -335,7 +336,7 @@ abstract final class YadNegarTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(48, 48),
+          minimumSize: const Size(YadNegarControlMetrics.minimumTouchTarget, YadNegarControlMetrics.minimumTouchTarget),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           textStyle: TextStyle(
@@ -377,7 +378,7 @@ abstract final class YadNegarTheme {
           TextStyle(
               fontFamily: AppFonts.vazirmatnFamily,
               color: scheme.onSurfaceVariant,
-              fontSize: 12),
+              fontSize: YadNegarTypography.caption),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
@@ -392,7 +393,7 @@ abstract final class YadNegarTheme {
         ),
         showDragHandle: true,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(YadNegarRadii.sheet)),
         ),
       ),
       dialogTheme: DialogThemeData(
@@ -404,8 +405,8 @@ abstract final class YadNegarTheme {
               ? YadNegarShadowOpacity.modalLight
               : YadNegarShadowOpacity.modalDark,
         ),
-        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        insetPadding: const EdgeInsets.symmetric(horizontal: YadNegarSpacing.xl, vertical: YadNegarSpacing.xxl),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(YadNegarRadii.dialog)),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
