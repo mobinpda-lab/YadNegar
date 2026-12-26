@@ -287,7 +287,7 @@ abstract final class YadNegarTheme {
           fontFamily: AppFonts.vazirmatnFamily,
           color: isLight ? white : scheme.onSurface,
           fontSize: YadNegarTypography.titleSmall,
-          fontWeight: FontWeight.w700,
+          fontWeight: AppFontWeights.bold,
         ),
       ),
       cardTheme: CardThemeData(
@@ -341,7 +341,7 @@ abstract final class YadNegarTheme {
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           textStyle: TextStyle(
               fontFamily: AppFonts.vazirmatnFamily,
-              fontWeight: FontWeight.w600),
+              fontWeight: AppFontWeights.semiBold),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
