@@ -12,6 +12,11 @@ pluginManagement {
 
     repositories {
         google()
+        // Use Google's read-only Maven Central mirror before the canonical
+        // endpoint to reduce transient 429 failures on hosted CI runners.
+        maven {
+            url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+        }
         mavenCentral()
         gradlePluginPortal()
     }

@@ -105,6 +105,7 @@ void main() {
               idGenerator: () => 'follow-${generatedId++}',
             ),
             editTimelineItem: edit,
+            deleteTimelineItem: DeleteTimelineItem(repository: repository),
             clock: () => now,
           ),
         ),
@@ -139,6 +140,14 @@ void main() {
     // Assert the current card contract instead of requiring the removed marker.
     expect(find.byKey(const Key('follow-up-car-f1')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-elapsed-car-f1')), findsOneWidget);
+
+    await tester.longPress(find.byKey(const Key('follow-up-car-f1')));
+    await tester.pumpAndSettle();
+    expect(find.byType(PopupMenuItem<String>), findsNWidgets(2));
+    expect(find.text('ویرایش'), findsOneWidget);
+    expect(find.text('حذف'), findsOneWidget);
+    await tester.tapAt(const Offset(8, 8));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
     await tester.pumpAndSettle();

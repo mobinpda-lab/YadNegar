@@ -157,7 +157,7 @@ void main() {
   }
 
   testWidgets(
-      'detail quick date presets update dates and preserve selected time',
+      'detail date presets preserve selected time and seven-day meaning',
       (tester) async {
     final now = DateTime(2026, 12, 25, 10);
     final original = TimelineItem(
@@ -195,7 +195,9 @@ void main() {
     await tester.ensureVisible(nextActionPresets);
     await tester.tap(find.byKey(const Key('tracked-subject-next-action')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('فردا').last);
+    await tester.tap(find.byKey(
+      const Key('tracked-subject-date-time-shortcut-tomorrow'),
+    ));
     await tester.pumpAndSettle();
 
     expect(repository.item.nextActionAt, DateTime(2026, 12, 26, 16, 30));
@@ -206,7 +208,9 @@ void main() {
     await tester.ensureVisible(reminderPresets);
     await tester.tap(find.byKey(const Key('tracked-subject-reminder-row')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('هفته بعد').last);
+    await tester.tap(find.byKey(
+      const Key('tracked-subject-date-time-shortcut-next-week'),
+    ));
     await tester.pumpAndSettle();
 
     expect(repository.item.reminderAt, DateTime(2027, 1, 1, 8, 45));
@@ -227,7 +231,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('empty next-action and reminder rows offer quick date presets',
+  testWidgets('empty next-action and reminder rows remain date-only',
       (tester) async {
     final now = DateTime(2026, 12, 25, 10);
     final original = TimelineItem(
@@ -263,7 +267,9 @@ void main() {
     await tester.ensureVisible(nextActionPresets);
     await tester.tap(find.byKey(const Key('tracked-subject-next-action')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('امروز').last);
+    await tester.tap(find.byKey(
+      const Key('tracked-subject-date-time-shortcut-today'),
+    ));
     await tester.pumpAndSettle();
 
     expect(repository.item.nextActionAt, DateTime(2026, 12, 25));
@@ -274,13 +280,101 @@ void main() {
     await tester.ensureVisible(reminderPresets);
     await tester.tap(find.byKey(const Key('tracked-subject-reminder-row')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('فردا').last);
+    await tester.tap(find.byKey(
+      const Key('tracked-subject-date-time-shortcut-tomorrow'),
+    ));
     await tester.pumpAndSettle();
 
     expect(repository.item.reminderAt, DateTime(2026, 12, 26));
     expect(repository.item.reminderAtHasTime, isFalse);
     expect(tester.takeException(), isNull);
   });
+  testWidgets(
+      'custom date selection opens the shared Jalali calendar from detail',
+      (tester) async {
+    final now = DateTime(2026, 12, 25, 10);
+    final original = TimelineItem(
+      id: 'custom-date-subject',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.followUp,
+      text: 'موضوع انتخاب سفارشی',
+      createdAt: DateTime(2026, 12, 20, 9),
+    );
+    final repository = _MemoryRepository(original);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectDetail(
+          subject: original,
+          loadFollowUps: LoadTimelineFollowUps(repository: repository),
+          addFollowUp: AddTimelineFollowUp(
+            repository: repository,
+            clock: () => now,
+            idGenerator: () => 'custom-date-follow-up',
+          ),
+          editTimelineItem: EditTimelineItem(repository: repository),
+          clock: () => now,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final row = find.byKey(const Key('tracked-subject-next-action'));
+    await tester.ensureVisible(row);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تاریخ و ساعت را انتخاب کنید').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('انتخاب تاریخ'), findsOneWidget);
+    expect(find.byType(TrackedSubjectEditScreen), findsNothing);
+    expect(repository.item.nextActionAt, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('date preset menu fits a narrow screen without overflow',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final now = DateTime(2026, 12, 25, 10);
+    final original = TimelineItem(
+      id: 'narrow-date-preset-subject',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.followUp,
+      text: 'موضوع صفحه باریک',
+      createdAt: DateTime(2026, 12, 20, 9),
+    );
+    final repository = _MemoryRepository(original);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectDetail(
+          subject: original,
+          loadFollowUps: LoadTimelineFollowUps(repository: repository),
+          addFollowUp: AddTimelineFollowUp(
+            repository: repository,
+            clock: () => now,
+            idGenerator: () => 'narrow-date-preset-follow-up',
+          ),
+          editTimelineItem: EditTimelineItem(repository: repository),
+          clock: () => now,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final row = find.byKey(const Key('tracked-subject-next-action'));
+    await tester.ensureVisible(row);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+
+    expect(find.text('هفته بعد'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('category preset exposes retry after a load failure',
       (tester) async {
     final original = TimelineItem(
