@@ -41,23 +41,33 @@ List<YadNegarDateTimePreset> buildYadNegarDateTimePresets({
       DateTime.daysPerWeek;
   final daysToNextWeek = daysUntilStart == 0 ? 7 : daysUntilStart;
   final nextWeek = today.add(Duration(days: daysToNextWeek));
-  return [
-    YadNegarDateTimePreset(
-      id: 'today-later',
-      label: 'امروز بعداً (${_persianWeekdayName(today.weekday)}، ۱۷:۰۰)',
-      value: DateTime(today.year, today.month, today.day, 17),
-    ),
-    YadNegarDateTimePreset(
-      id: 'tomorrow',
-      label: 'فردا (${_persianWeekdayName(tomorrow.weekday)}، ۰۹:۰۰)',
-      value: DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 9),
-    ),
-    YadNegarDateTimePreset(
-      id: 'next-week',
-      label: 'هفته آینده (${_persianWeekdayName(nextWeek.weekday)}، ۰۹:۰۰)',
-      value: DateTime(nextWeek.year, nextWeek.month, nextWeek.day, 9),
-    ),
-  ];
+  final presets = <YadNegarDateTimePreset>[];
+  final todayLater = DateTime(today.year, today.month, today.day, 17);
+  if (todayLater.isAfter(now)) {
+    presets.add(
+      YadNegarDateTimePreset(
+        id: 'today-later',
+        label: 'امروز بعداً (${_persianWeekdayName(today.weekday)}، ۱۷:۰۰)',
+        value: todayLater,
+      ),
+    );
+  }
+  presets
+    ..add(
+      YadNegarDateTimePreset(
+        id: 'tomorrow',
+        label: 'فردا (${_persianWeekdayName(tomorrow.weekday)}، ۰۹:۰۰)',
+        value: DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 9),
+      ),
+    )
+    ..add(
+      YadNegarDateTimePreset(
+        id: 'next-week',
+        label: 'هفته آینده (${_persianWeekdayName(nextWeek.weekday)}، ۰۹:۰۰)',
+        value: DateTime(nextWeek.year, nextWeek.month, nextWeek.day, 9),
+      ),
+    );
+  return presets;
 }
 
 /// Date-only quick presets used by subject-detail rows.
