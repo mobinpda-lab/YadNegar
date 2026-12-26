@@ -713,12 +713,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   const Divider(height: 12),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-                    child: Text('فیلتر موضوعات',
-                        style: TextStyle(
-                            color: _muted, fontWeight: FontWeight.w700)),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
                     child: Text('نوع موضوع',
                         style: TextStyle(
                             color: _muted, fontWeight: FontWeight.w700)),
@@ -985,8 +979,28 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
       backgroundColor: _background,
+      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
+      floatingActionButton: Theme(
+        data: theme.copyWith(
+          shadowColor: theme.colorScheme.shadow.withValues(
+            alpha: theme.brightness == Brightness.light
+                ? YadNegarShadowOpacity.floatingActionLight
+                : YadNegarShadowOpacity.floatingActionDark,
+          ),
+        ),
+        child: FloatingActionButton(
+          key: const Key('tracked-subject-add'),
+          tooltip: 'موضوع جدید',
+          onPressed: _createSubject,
+          backgroundColor: _primary,
+          foregroundColor: Colors.white,
+          elevation: 2,
+          child: const Icon(Icons.add),
+        ),
+      ),
       body: SafeArea(child: _buildBody()),
     );
   }
