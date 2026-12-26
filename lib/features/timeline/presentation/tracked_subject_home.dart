@@ -1356,7 +1356,10 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  subject.text,
+                  subject.timelineAtHasTime
+                      ? widget.dateTimeFormatter
+                          .formatFullDateTime(subject.timelineAt)
+                      : widget.dateTimeFormatter.formatDate(subject.timelineAt),
                   key: Key('tracked-subject-title-${subject.id}'),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
