@@ -804,12 +804,17 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                         key: const Key(
                             'medication-consumption-edit-scheduled-pick'),
                         onPressed: () async {
-                          final picked = await pickPersianTimelineDateTime(
+                          final result =
+                              await pickPersianTimelineDateTimeSelection(
                             dialogContext,
                             selectedScheduledAt ?? selectedActualAt,
+                            allowClear: false,
+                            allowDateOnly: false,
                           );
-                          if (picked != null) {
-                            setDialogState(() => selectedScheduledAt = picked);
+                          if (result is PersianDateTimeWithTimeSelection) {
+                            setDialogState(
+                              () => selectedScheduledAt = result.value,
+                            );
                           }
                         },
                         child: const Text('تغییر'),
@@ -838,10 +843,17 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                         key: const Key(
                             'medication-consumption-edit-actual-pick'),
                         onPressed: () async {
-                          final picked = await pickPersianTimelineDateTime(
-                              dialogContext, selectedActualAt);
-                          if (picked != null) {
-                            setDialogState(() => selectedActualAt = picked);
+                          final result =
+                              await pickPersianTimelineDateTimeSelection(
+                            dialogContext,
+                            selectedActualAt,
+                            allowClear: false,
+                            allowDateOnly: false,
+                          );
+                          if (result is PersianDateTimeWithTimeSelection) {
+                            setDialogState(
+                              () => selectedActualAt = result.value,
+                            );
                           }
                         },
                         child: const Text('تغییر'),
