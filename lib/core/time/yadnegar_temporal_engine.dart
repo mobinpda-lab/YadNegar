@@ -44,10 +44,11 @@ abstract final class YadNegarTemporalEngine {
         timeSource.minute,
       );
 
-  /// Returns the next occurrence of the configured week-start day.
-  /// If today is already that day, the next occurrence is seven days away.
   static DateTime calendarDateOffset(DateTime now, int days) =>
       DateTime(now.year, now.month, now.day + days);
+
+  /// Returns the next occurrence of the configured week-start day.
+  /// If today is already that day, the next occurrence is seven days away.
 
   /// Last day of the current configured calendar week (not a fixed weekday).
   static DateTime weekEndDate(DateTime now, int firstWeekday) {
