@@ -24,11 +24,13 @@ class YadNegarDateTimePreset {
     required this.id,
     required this.label,
     required this.value,
+    this.hasTime = true,
   });
 
   final String id;
   final String label;
   final DateTime value;
+  final bool hasTime;
 }
 
 /// Shared date/time quick presets. Arithmetic is delegated to the domain
@@ -89,6 +91,8 @@ List<YadNegarDateTimePreset> buildYadNegarDatePresets({
   required DateTime? current,
   required bool hasTime,
   int firstWeekday = DateTime.saturday,
+  DateTime? relativeTo,
+  bool relativeToHasTime = false,
 }) {
   final source = current ?? now;
   DateTime atTime(DateTime date) => hasTime
@@ -97,19 +101,60 @@ List<YadNegarDateTimePreset> buildYadNegarDatePresets({
   final today = DateTime(now.year, now.month, now.day);
   final tomorrow = DateTime(now.year, now.month, now.day + 1);
   final nextWeek = YadNegarTemporalEngine.nextWeekStartDate(now, firstWeekday);
-  return <YadNegarDateTimePreset>[
-    YadNegarDateTimePreset(id: 'today', label: 'امروز', value: atTime(today)),
+  final presets = <YadNegarDateTimePreset>[];
+  if (relativeTo != null && relativeToHasTime) {
+    final relativeOptions = <YadNegarDateTimePreset>[
+      YadNegarDateTimePreset(
+        id: 'before-15-minutes',
+        label: '۱۵ دقیقه قبل',
+        value: YadNegarTemporalEngine.reminderBeforeTopic(
+          relativeTo,
+          offset: const Duration(minutes: 15),
+        ),
+      ),
+      YadNegarDateTimePreset(
+        id: 'before-1-hour',
+        label: '۱ ساعت قبل',
+        value: YadNegarTemporalEngine.reminderBeforeTopic(
+          relativeTo,
+          offset: const Duration(hours: 1),
+        ),
+      ),
+      YadNegarDateTimePreset(
+        id: 'before-1-day',
+        label: '۱ روز قبل',
+        value: YadNegarTemporalEngine.reminderBeforeTopic(
+          relativeTo,
+          offset: const Duration(days: 1),
+          calendarDay: true,
+        ),
+      ),
+    ];
+    presets.addAll(
+      relativeOptions.where((preset) => preset.value.isAfter(now)),
+    );
+  }
+  presets.addAll(<YadNegarDateTimePreset>[
+    YadNegarDateTimePreset(
+      id: 'today',
+      label: 'امروز',
+      value: atTime(today),
+      hasTime: hasTime,
+    ),
     YadNegarDateTimePreset(
       id: 'tomorrow',
       label: 'فردا',
       value: atTime(tomorrow),
+      hasTime: hasTime,
     ),
     YadNegarDateTimePreset(
       id: 'next-week',
       label: 'هفته بعد',
       value: atTime(nextWeek),
+      hasTime: hasTime,
     ),
-  ];
+  ]);
+  return presets;
 }
 
 /// Anchored floating menu shared by subject-detail date/time rows.
@@ -123,15 +168,19 @@ class YadNegarDateTimePresetMenu extends StatelessWidget {
     required this.child,
     this.clock = DateTime.now,
     this.itemKeyPrefix = 'yadnegar-date-time-shortcut',
+    this.relativeTo,
+    this.relativeToHasTime = false,
   });
 
   final DateTime? current;
   final bool currentHasTime;
-  final ValueChanged<DateTime> onSelected;
+  final ValueChanged<YadNegarDateTimePreset> onSelected;
   final VoidCallback onCustom;
   final Widget child;
   final DateTime Function() clock;
   final String itemKeyPrefix;
+  final DateTime? relativeTo;
+  final bool relativeToHasTime;
 
   bool _isSelected(DateTime? current, DateTime value) =>
       current != null &&
@@ -146,6 +195,8 @@ class YadNegarDateTimePresetMenu extends StatelessWidget {
       current: current,
       hasTime: currentHasTime,
       firstWeekday: CalendarWeekStartScope.of(context),
+      relativeTo: relativeTo,
+      relativeToHasTime: relativeToHasTime,
     );
     return YadNegarFloatingMenuButton<String>(
       tooltip: 'انتخاب سریع تاریخ',
@@ -183,7 +234,7 @@ class YadNegarDateTimePresetMenu extends StatelessWidget {
         }
         for (final preset in presets) {
           if (preset.id == id) {
-            onSelected(preset.value);
+            onSelected(preset);
             return;
           }
         }
