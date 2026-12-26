@@ -96,3 +96,21 @@ Current status: product-source CI/UI/Android proof is green; Checkpoint 224 and 
 - PR #2045 exact prior head `a47dd31b1b9d3471a30d0c05fbfee221cb758574` CI run `51869865488` failed 4 widget tests (538 passed) from long quick-date labels overflowing a Row at `tracked_subject_detail.dart:1356`. UI Evidence `51869865412` and Android Build `51869865425` succeeded.
 - Root-cause UI fix plus a 320 dp regression test are now implemented on PR #2045 head `5e4933fe1c452ab8524c7f1814084029e02ba81e`; fresh exact-head CI/UI Evidence/Android runs `51872781156`, `51872781169`, `51872781127` are QUEUED. No verification claim for the new head.
 - PR #2045's preset semantics remain open for product review: fixed 17:00/09:00 times, forcing `hasTime=true`, and changing “هفته بعد” from +7 days to next configured week-start may conflict with prior date-only/time-preservation expectations. Do not silently approve these changes.
+
+## Live continuation after Checkpoint 226 — 2026-12-26
+
+- Current main: `8367aa1b79626956c3c02229759ad406064f949e`.
+- Checkpoint 226: `docs/checkpoints/CHECKPOINT_226_2026-12-26.md`; it supersedes older live-head references in prior historical sections.
+- PR #2059 is MERGED, but documentation-only; do not count it as product-code progress.
+- PR #2045 is OPEN / DRAFT / UNMERGED at `8833a4a940917d3fcafb1e689d6b4632e36cde8e`. Latest CI `51875945971`, Android Build `51875945978`, UI Evidence `51875945986` are queued.
+- PR #2060 is OPEN / DRAFT / UNMERGED at `e37185cec196a7c61c1884ae279b72154f4cb129`. Latest CI `51875295877` and UI Evidence `51875295879` are queued; Android Build `51875295857` is in progress.
+- PR #2061 is OPEN / DRAFT / UNMERGED at `75dcd99ac92f4f1de2a729c3ee1ed25c01fcbfa0`. Latest UI Evidence `51875867500`, CI `51875867530` and Android Build `51875867488` are queued.
+- Older failures are recorded in Checkpoint 226 with their exact SHAs and root causes. Their results must not be attributed to the latest heads.
+- No active or queued test has been manually cancelled. Do not cancel them.
+- Typed selection outcomes distinguish Cancelled, Cleared, DateOnly and DateTimeWithTime. Keep the compatibility adapter until all consumers are migrated.
+- Date-only remains explicit through `hasTime=false`; do not infer a time from midnight. Preserve prior selected time and +7-day meaning for detail date presets.
+- Daily medication clock values remain integer minutes 0..1439 and now use the canonical Persian formatter at display boundaries.
+- PDF date filters reuse the shared Jalali range picker and preserve inclusive full-day boundaries.
+- SQLite remains the sole operational source of truth; no storage/schema/migration change was made by these PRs.
+- No code PR is verified on its latest exact head; no code PR is merged; no release is authorized by incomplete evidence.
+- Next: let all exact-head workflows settle, inspect logs/artifacts, fix real failures, then integrate the overlapping picker/detail changes without duplication. Post-main proof and physical-device acceptance remain required before release.
