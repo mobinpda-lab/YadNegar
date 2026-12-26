@@ -1819,7 +1819,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final elapsedFinder = find.byKey(const Key('follow-up-elapsed-med-dose-edit'));
+    final elapsedFinder =
+        find.byKey(const Key('follow-up-elapsed-med-dose-edit'));
     final followUpElapsed = tester.widget<Text>(elapsedFinder);
     expect(
       followUpElapsed.style?.color,
