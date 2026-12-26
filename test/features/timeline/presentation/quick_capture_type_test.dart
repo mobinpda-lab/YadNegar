@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_selection.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline.dart';
 import 'package:yadnegar/features/timeline/application/quick_capture.dart';
@@ -159,10 +160,8 @@ void main() {
         repository: repository,
         createdAt: createdAt,
         id: 'event-1',
-        occurredAtPicker: (context, initialDateTime,
-                {VoidCallback? onClear,
-                ValueChanged<DateTime>? onDateOnly}) async =>
-            occurredAt,
+        occurredAtPicker: (context, initialDateTime) async =>
+            PersianDateTimeWithTimeSelection(occurredAt),
       ),
     );
     await tester.pumpAndSettle();
@@ -253,10 +252,8 @@ void main() {
         repository: repository,
         createdAt: createdAt,
         id: 'idea-after-event',
-        occurredAtPicker: (context, initialDateTime,
-                {VoidCallback? onClear,
-                ValueChanged<DateTime>? onDateOnly}) async =>
-            occurredAt,
+        occurredAtPicker: (context, initialDateTime) async =>
+            PersianDateTimeWithTimeSelection(occurredAt),
       ),
     );
     await tester.pumpAndSettle();
