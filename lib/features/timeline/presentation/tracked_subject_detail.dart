@@ -504,23 +504,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     await _reload();
   }
 
-  Future<void> _addOrdinaryFollowUp() async {
-    final saved = await showFollowUpEditorSheet(
-      context,
-      subject: _subject,
-      addFollowUp: widget.addFollowUp,
-      editTimelineItem: widget.editTimelineItem,
-      initialType: TimelineItemType.activity,
-      initialReminderKind: TimelineReminderKind.standard,
-      clock: widget.clock,
-      dateTimeFormatter: widget.dateTimeFormatter,
-    );
-
-    if (saved == null || !mounted) return;
-    await _syncReminder(saved);
-    await _reload();
-  }
-
   Future<void> _editSubject() async {
     final currentType = _subject.rootSubjectType ?? TrackedSubjectType.followUp;
     final medicationEntries = _followUps
