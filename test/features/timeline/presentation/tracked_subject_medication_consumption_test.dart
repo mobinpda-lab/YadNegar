@@ -1821,7 +1821,10 @@ void main() {
 
     final elapsedFinder = find.byKey(const Key('follow-up-elapsed-med-dose-edit'));
     final followUpElapsed = tester.widget<Text>(elapsedFinder);
-    expect(followUpElapsed.style?.color, Theme.of(tester.element(elapsedFinder)).colorScheme.onSurfaceVariant);
+    expect(
+      followUpElapsed.style?.color,
+      Theme.of(tester.element(elapsedFinder)).colorScheme.onSurfaceVariant,
+    );
 
     await tester.tap(
       find.byKey(const Key('tracked-subject-card-actions')),
