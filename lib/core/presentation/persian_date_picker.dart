@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:yadnegar/theme/app_fonts.dart';
+import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 import 'package:yadnegar/core/time/yadnegar_temporal_engine.dart';
@@ -353,7 +354,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
         padding: const EdgeInsets.all(2),
         child: InkWell(
           key: ValueKey('jalali-day-$day'),
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(YadNegarRadii.pill),
           onTap: enabled
               ? () => setState(() {
                     _selected = value;
@@ -571,7 +572,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                             border: Border.all(
                               color: colorScheme.outlineVariant,
                             ),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(YadNegarRadii.control),
                           ),
                           child: ListWheelScrollView.useDelegate(
                             key: const ValueKey('jalali-month-year-grid'),
@@ -636,7 +637,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                             border: Border.all(
                               color: colorScheme.outlineVariant,
                             ),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(YadNegarRadii.control),
                           ),
                           child: ListWheelScrollView.useDelegate(
                             key: const ValueKey('jalali-month-year-year-wheel'),
