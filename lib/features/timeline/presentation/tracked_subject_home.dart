@@ -701,9 +701,28 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     },
                   ),
                   const Divider(height: 12),
+                  ListTile(
+                    key: const Key('tracked-subject-timeline-menu'),
+                    leading: Icon(Icons.timeline_outlined, color: _primary),
+                    title: const Text('خط زمانی'),
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      _openTimeline();
+                    },
+                  ),
+                  const Divider(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+                    child: Text('فیلتر موضوعات',
+                        style: TextStyle(
+                            color: _muted, fontWeight: FontWeight.w700)),
+                  ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
                     child: Text('نوع موضوع',
+                        style: TextStyle(
+                            color: _muted, fontWeight: FontWeight.w700)),
+                  ),,
                         style: TextStyle(
                             color: _muted, fontWeight: FontWeight.w700)),
                   ),
@@ -999,8 +1018,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           _buildHeader(),
           const SizedBox(height: 12),
           _buildSearch(),
-          const SizedBox(height: 10),
-          _buildHomeNavigationRow(),
           const SizedBox(height: 16),
           Row(
             children: [
@@ -1037,30 +1054,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
             ],
         ],
       ),
-    );
-  }
-
-  Widget _buildHomeNavigationRow() {
-    return Row(
-      children: [
-        Expanded(
-          child: OutlinedButton.icon(
-            key: const Key('tracked-subject-timeline-menu'),
-            onPressed: _openTimeline,
-            icon: const Icon(Icons.timeline_outlined),
-            label: const Text('خط زمانی'),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: FilledButton.icon(
-            key: const Key('tracked-subject-add'),
-            onPressed: _createSubject,
-            icon: const Icon(Icons.add),
-            label: const Text('موضوع جدید'),
-          ),
-        ),
-      ],
     );
   }
 
