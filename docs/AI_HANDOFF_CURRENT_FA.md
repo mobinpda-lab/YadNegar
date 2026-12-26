@@ -7,7 +7,7 @@
 
 ## Continue from
 1. Read `docs/AI_CONTINUATION_STATE.md`.
-2. Read the latest numbered Checkpoint; current documentation continuation is Checkpoint 225.
+2. Read the latest numbered Checkpoint; current documentation continuation is Checkpoint 227.
 3. Preserve the approved topic-detail redesign `YN-UI-DETAIL-REDESIGN-1405-10-04` and its conceptual mockup.
 4. Read `docs/product/YADNEGAR_FOUR_PATTERN_DETAIL_VIEW_STANDARD_FA.md` for the owner-approved four-pattern supplement.
 5. Fresh-audit live main, open PRs, exact heads and checks before acting. Historical statuses are not current proof.
@@ -29,9 +29,11 @@
 - Full-only; never reintroduce Simple.
 
 ## Current known related work
-- PR #1972's shared floating system and four-pattern foundations are already merged; see Checkpoint 224. Do not duplicate them.
-- PR #2045 is OPEN / DRAFT / UNMERGED according to the latest audit. Freshly inspect its exact head, diff and checks. Its open questions include start-date mutability (`createdAt` is a creation timestamp), inline subject editing, mockup-level Timeline composition and long-press action affordance.
-- Do not claim any PR #2045 checks passed until verified on its exact current SHA.
+- PR #2108 is MERGED at main SHA `fd6e415673fffac68bbfa8dbfb74b16adbb22b6a`; it integrates the current four-pattern detail actions, shared floating menu/long-press entry points, date presets and date-time selection contract.
+- PR #2115 is MERGED at main SHA `c97578536f65b7d80af31c01e8205919cf11bd42`; it fixes the Android smoke test's transient adb-root reconnect and adds regression coverage.
+- PR #2045 is CLOSED / NOT MERGED; do not treat its old head or status as active. Its relevant selected changes were integrated through the later canonical detail integration; compare live main before reusing anything.
+- PRs #2060 and #2061 are CLOSED / MERGED; their typed date/time selection and Persian minute formatter/calendar improvements are part of the current main history.
+- Read `docs/checkpoints/CHECKPOINT_227_2026-12-26.md` for exact SHA test results, artifacts and current blockers.
 
 ## Execution rules
 - Root cause → minimal source/test change → exact-SHA tests → inspect logs/artifacts → merge only after required gates → post-main proof → Checkpoint.
@@ -41,15 +43,16 @@
 - Physical-device installation, real notification lifecycle, real-use backup/restore and owner acceptance remain separate gates.
 - Production signing must remain fail-closed; no debug-key public release.
 
-## Latest continuation — Checkpoint 226
+## Latest continuation — Checkpoint 227
 
-- Current main SHA: `8367aa1b79626956c3c02229759ad406064f949e`.
-- Read `docs/checkpoints/CHECKPOINT_226_2026-12-26.md` before making further changes.
-- PR #2045: OPEN / DRAFT / UNMERGED; exact head `8833a4a940917d3fcafb1e689d6b4632e36cde8e`; CI/UI/Android runs queued.
-- PR #2060: OPEN / DRAFT / UNMERGED; exact head `e37185cec196a7c61c1884ae279b72154f4cb129`; CI/UI queued and Android Build in progress.
-- PR #2061: OPEN / DRAFT / UNMERGED; exact head `75dcd99ac92f4f1de2a729c3ee1ed25c01fcbfa0`; CI/UI/Android runs queued.
-- PR #2059 is merged documentation only; do not count it as app implementation.
-- Do not cancel active or queued tests. Never transfer results from an older SHA to a newer head.
-- Preserve the approved detail mockup, four-pattern supplement, independent medication consumption/follow-up actions, date-only semantics and the +7-day detail preset contract.
-- SQLite remains the only operational data source. No database or migration changes were made in these date/time PRs.
-- Latest heads have not passed all required gates; do not merge or release until exact-SHA CI, UI Evidence and Android Build are green and source review is complete.
+- Verified product-code main SHA: `c97578536f65b7d80af31c01e8205919cf11bd42`.
+- Checkpoint: `docs/checkpoints/CHECKPOINT_227_2026-12-26.md`.
+- PR #2115 root-caused the post-merge Android smoke failure: adb root briefly disconnected adbd and the helper exited under set -e before seeding or launching the app. The fix waits for device reconnection and verifies the actual root UID; the regression test simulates the transient `closed` response.
+- PR #2115 exact head `6b161ac78a1077a3b98e13ae1c67b739ff77ec41`: CI 551 Flutter tests, Android build, smoke/recovery, SQLite integrity and release readiness all passed.
+- Post-merge main SHA `c97578536f65b7d80af31c01e8205919cf11bd42`: CI 551 tests, UI Evidence, Autonomous Factory, Android Build, Smoke/Recovery, Release Readiness, Release Draft and Release Approval workflows passed.
+- Independent emulator SQLite check on exact main SHA: integrity_check=ok; foreign_key_check empty; migration marker complete; seeded record preserved.
+- Candidate APK SHA-256 `05043ad32bcd7b6f42b554a7e1bf685c2d973a416b2744f9ec732a640d09b066`, 58,489,831 bytes, release-mode, debuggable=false, but signed with debug key.
+- Production Signing workflow is BLOCKED/FAILED because required owner-controlled signing secrets are absent. No key was fabricated, no guard bypassed, and no release/tag/publication mutation occurred.
+- SQLite remains the sole operational durable data source. Legacy JSON is not reactivated as a parallel store.
+- Pending: physical-device acceptance, real notification lifecycle, complete review of all date/time callsites and four-pattern detail coverage. Never claim these as VERIFIED until tested.
+- Never cancel active tests, weaken assertions, or transfer evidence across SHAs. Keep production signing fail-closed.
