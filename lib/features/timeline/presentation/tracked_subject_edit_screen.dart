@@ -215,12 +215,15 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
         case PersianDateTimeCleared():
           _nextActionAt = null;
           _nextActionAtHasTime = false;
+          break;
         case PersianDateOnlySelection(:final value):
           _nextActionAt = value;
           _nextActionAtHasTime = false;
+          break;
         case PersianDateTimeWithTimeSelection(:final value):
           _nextActionAt = value;
           _nextActionAtHasTime = true;
+          break;
       }
     });
   }
@@ -381,12 +384,15 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
         case PersianDateTimeCleared():
           _occurredAt = null;
           _occurredAtHasTime = false;
+          break;
         case PersianDateOnlySelection(:final value):
           _occurredAt = value;
           _occurredAtHasTime = false;
+          break;
         case PersianDateTimeWithTimeSelection(:final value):
           _occurredAt = value;
           _occurredAtHasTime = true;
+          break;
       }
     });
   }
