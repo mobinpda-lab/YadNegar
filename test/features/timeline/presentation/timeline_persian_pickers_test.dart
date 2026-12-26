@@ -747,6 +747,58 @@ void main() {
     },
   );
 
+  test('detail date shortcuts preserve time and follow configured week start',
+      () {
+    final now = DateTime(2026, 12, 26, 16, 20);
+    final timed = buildYadNegarDatePresets(
+      now: now,
+      current: DateTime(2026, 12, 25, 17, 26),
+      hasTime: true,
+      firstWeekday: DateTime.monday,
+    );
+    DateTime timedValue(String id) =>
+        timed.singleWhere((preset) => preset.id == id).value;
+
+    expect(timedValue('yesterday'), DateTime(2026, 12, 25, 17, 26));
+    expect(timedValue('today'), DateTime(2026, 12, 26, 17, 26));
+    expect(timedValue('tomorrow'), DateTime(2026, 12, 27, 17, 26));
+    expect(
+      timedValue('day-after-tomorrow'),
+      DateTime(2026, 12, 28, 17, 26),
+    );
+    expect(timedValue('weekend'), DateTime(2026, 12, 27, 17, 26));
+    expect(
+      timedValue('next-week-start'),
+      DateTime(2026, 12, 28, 17, 26),
+    );
+    // The established «هفته بعد» remains +7 calendar days, not week-start.
+    expect(timedValue('next-week'), DateTime(2027, 1, 2, 17, 26));
+
+    final dateOnly = buildYadNegarDatePresets(
+      now: now,
+      current: null,
+      hasTime: false,
+      firstWeekday: DateTime.monday,
+    );
+    DateTime dateOnlyValue(String id) =>
+        dateOnly.singleWhere((preset) => preset.id == id).value;
+
+    expect(dateOnlyValue('yesterday'), DateTime(2026, 12, 25));
+    expect(dateOnlyValue('today'), DateTime(2026, 12, 26));
+    expect(dateOnlyValue('tomorrow'), DateTime(2026, 12, 27));
+    expect(dateOnlyValue('day-after-tomorrow'), DateTime(2026, 12, 28));
+    expect(dateOnlyValue('weekend'), DateTime(2026, 12, 27));
+    expect(dateOnlyValue('next-week-start'), DateTime(2026, 12, 28));
+    expect(dateOnlyValue('next-week'), DateTime(2027, 1, 2));
+    for (final preset in dateOnly) {
+      if (!preset.id.startsWith('before-')) {
+        expect(preset.hasTime, isFalse);
+        expect(preset.value.hour, 0);
+        expect(preset.value.minute, 0);
+      }
+    }
+  });
+
   test('reminder presets are calculated from the topic date and time', () {
     final now = DateTime(2026, 12, 26, 10);
     final topicDateTime = DateTime(2026, 12, 30, 14, 30);
