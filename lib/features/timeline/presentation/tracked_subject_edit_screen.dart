@@ -13,6 +13,8 @@ import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers
 import 'package:yadnegar/features/timeline/presentation/timeline_editor_fields.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
 
+typedef TrackedSubjectEditClock = DateTime Function();
+
 class TrackedSubjectEditScreen extends StatefulWidget {
   const TrackedSubjectEditScreen({
     super.key,
@@ -21,6 +23,7 @@ class TrackedSubjectEditScreen extends StatefulWidget {
     this.manageTaxonomy,
     this.initialReminderAt,
     this.useInitialReminderAt = false,
+    this.clock = DateTime.now,
   });
 
   final TimelineItem subject;
@@ -28,6 +31,7 @@ class TrackedSubjectEditScreen extends StatefulWidget {
   final ManageTaxonomy? manageTaxonomy;
   final DateTime? initialReminderAt;
   final bool useInitialReminderAt;
+  final TrackedSubjectEditClock clock;
 
   @override
   State<TrackedSubjectEditScreen> createState() =>
@@ -203,7 +207,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     final current = _nextActionAt;
     final result = await pickPersianTimelineDateSelection(
       context,
-      current ?? DateTime.now(),
+      current ?? widget.clock(),
       preserveTime: current != null && _nextActionAtHasTime,
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
@@ -231,7 +235,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     final result = await pickPersianTimelineTimeSelection(
       context,
       _nextActionAt,
-      fallbackDateTime: DateTime.now(),
+      fallbackDateTime: widget.clock(),
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
@@ -254,7 +258,8 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
   Future<void> _pickReminder() async {
     final selection = await pickPersianFutureReminderDateTimeSelection(
       context,
-      _reminderAt ?? DateTime.now().add(const Duration(hours: 1)),
+      _reminderAt ?? widget.clock().add(const Duration(hours: 1)),
+      clock: widget.clock,
     );
     if (!mounted || selection is PersianDateTimeCancelled) return;
     setState(() {
@@ -408,7 +413,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
   Future<void> _addMedicationDailyTime() async {
     final selected = await showYadNegarPersianTimePicker(
       context: context,
-      initialTime: TimeOfDay.now(),
+      initialTime: TimeOfDay.fromDateTime(widget.clock()),
     );
     if (selected == null || !mounted) return;
     final minute = selected.hour * 60 + selected.minute;
