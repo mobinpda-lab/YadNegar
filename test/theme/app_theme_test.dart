@@ -18,6 +18,13 @@ void main() {
           const Duration(milliseconds: 250));
     });
 
+    test('approved Vazirmatn weights are centralized', () {
+      expect(AppFontWeights.regular, FontWeight.w400);
+      expect(AppFontWeights.medium, FontWeight.w500);
+      expect(AppFontWeights.semiBold, FontWeight.w600);
+      expect(AppFontWeights.bold, FontWeight.w700);
+    });
+
     test('Vazirmatn is the only application font constant', () {
       expect(AppFonts.vazirmatnFamily, 'Vazirmatn');
     });
@@ -38,9 +45,15 @@ void main() {
       expect(theme.textButtonTheme.style?.textStyle?.resolve({})?.fontFamily,
           'Vazirmatn');
       expect(theme.filledButtonTheme.style?.minimumSize?.resolve({}),
-          const Size(YadNegarControlMetrics.minimumTouchTarget, YadNegarControlMetrics.minimumTouchTarget));
+          const Size(
+            YadNegarControlMetrics.minimumTouchTarget,
+            YadNegarControlMetrics.minimumTouchTarget,
+          ));
       expect(theme.outlinedButtonTheme.style?.minimumSize?.resolve({}),
-          const Size(48, 48));
+          const Size(
+            YadNegarControlMetrics.minimumTouchTarget,
+            YadNegarControlMetrics.minimumTouchTarget,
+          ));
       expect(theme.textButtonTheme.style?.minimumSize?.resolve({}),
           const Size(48, 48));
       expect(theme.snackBarTheme.contentTextStyle?.fontFamily, 'Vazirmatn');
@@ -122,7 +135,7 @@ void main() {
       expect(theme.cardTheme.margin, EdgeInsets.zero);
       expect(theme.cardTheme.elevation, YadNegarElevation.darkCard);
       final cardShape = theme.cardTheme.shape! as RoundedRectangleBorder;
-      expect(cardShape.borderRadius, BorderRadius.circular(16));
+      expect(cardShape.borderRadius, BorderRadius.circular(YadNegarRadii.card));
       expect(cardShape.side.width, 1);
     });
   });
