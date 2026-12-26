@@ -49,8 +49,7 @@ void main() {
 
   testWidgets('shared floating menu can be opened by its owning card',
       (tester) async {
-    final menuKey =
-        GlobalKey<YadNegarFloatingMenuButtonState<String>>();
+    final menuKey = GlobalKey<YadNegarFloatingMenuButtonState<String>>();
 
     await tester.pumpWidget(
       MaterialApp(
