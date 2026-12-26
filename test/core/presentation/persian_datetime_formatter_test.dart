@@ -10,11 +10,13 @@ void main() {
 
   test('handles Nowruz and leap Esfand boundaries', () {
     expect(formatter.formatDate(DateTime(2026, 3, 21)), 'شنبه ۱ فروردین ۱۴۰۵');
-    expect(formatter.formatDate(DateTime(2025, 3, 20)), 'پنجشنبه ۳۰ اسفند ۱۴۰۳');
+    expect(
+        formatter.formatDate(DateTime(2025, 3, 20)), 'پنجشنبه ۳۰ اسفند ۱۴۰۳');
     expect(formatter.formatDate(DateTime(2025, 3, 21)), 'جمعه ۱ فروردین ۱۴۰۴');
   });
 
-  test('formats date-only values with Persian weekday and no synthetic time', () {
+  test('formats date-only values with Persian weekday and no synthetic time',
+      () {
     expect(formatter.formatDate(DateTime(2026, 12, 21)), 'دوشنبه ۳۰ آذر ۱۴۰۵');
   });
 
@@ -32,7 +34,8 @@ void main() {
     );
   });
 
-  test('formats named Jalali date and time using the canonical product format', () {
+  test('formats named Jalali date and time using the canonical product format',
+      () {
     expect(
       formatter.formatFullDateTime(DateTime(2026, 12, 21, 15, 23)),
       'دوشنبه ۳۰ آذر ۱۴۰۵ _ ۱۵:۲۳',
