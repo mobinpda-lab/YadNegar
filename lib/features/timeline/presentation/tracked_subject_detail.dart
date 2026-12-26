@@ -1343,7 +1343,11 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   Future<PersianDateTimeSelection> _pickCustomDateTime({
     required DateTime initial,
   }) =>
-      pickPersianTimelineDateTimeSelection(context, initial);
+      pickPersianTimelineDateTimeSelection(
+        context,
+        initial,
+        includeQuickPresets: false,
+      );
 
   Future<void> _pickNextActionDateTime() async {
     final result = await _pickCustomDateTime(
