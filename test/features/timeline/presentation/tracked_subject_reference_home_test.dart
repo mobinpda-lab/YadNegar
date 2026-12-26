@@ -9,6 +9,7 @@ import 'package:yadnegar/features/timeline/application/quick_capture.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
+import 'package:yadnegar/theme/app_theme.dart';
 
 class _MemoryTimelineRepository implements TimelineRepository {
   _MemoryTimelineRepository(this.items);
@@ -285,7 +286,7 @@ void main() {
     final homeDateTitle = tester.widget<Text>(
       find.byKey(const Key('tracked-subject-section-title')),
     );
-    expect(homeDateTitle.style?.color, const Color(0xFF007A55));
+    expect(homeDateTitle.style?.color, YadNegarBrandColors.homeHeader);
     expect(find.text('موضوعات'), findsNothing,
         reason: 'Home is a single-column content view, not a bottom tab.');
     expect(find.byType(NavigationBar), findsNothing);

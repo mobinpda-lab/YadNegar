@@ -27,10 +27,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final elapsedLabel = tester.widget<Text>(
-      find.byKey(const Key('timeline-elapsed-timeline-item')),
-    );
-    expect(elapsedLabel.style?.color, Colors.green.shade700);
+    final elapsedFinder = find.byKey(const Key('timeline-elapsed-timeline-item'));
+    final elapsedLabel = tester.widget<Text>(elapsedFinder);
+    expect(elapsedLabel.style?.color, Theme.of(tester.element(elapsedFinder)).colorScheme.onSurfaceVariant);
     expect(find.byKey(const Key('timeline-search-input')), findsOneWidget);
     expect(find.byKey(const Key('timeline-date-filter')), findsOneWidget);
     expect(find.byKey(const Key('timeline-type-filter')), findsNothing);
