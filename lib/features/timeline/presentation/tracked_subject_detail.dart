@@ -506,6 +506,23 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     await _reload();
   }
 
+  Future<void> _addOrdinaryFollowUp() async {
+    final saved = await showFollowUpEditorSheet(
+      context,
+      subject: _subject,
+      addFollowUp: widget.addFollowUp,
+      editTimelineItem: widget.editTimelineItem,
+      initialType: TimelineItemType.activity,
+      initialReminderKind: TimelineReminderKind.standard,
+      clock: widget.clock,
+      dateTimeFormatter: widget.dateTimeFormatter,
+    );
+
+    if (saved == null || !mounted) return;
+    await _syncReminder(saved);
+    await _reload();
+  }
+
   Future<void> _editSubject() async {
     final currentType = _subject.rootSubjectType ?? TrackedSubjectType.followUp;
     final medicationEntries = _followUps
@@ -2169,20 +2186,18 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             ),
             child: Row(
               children: [
-                if (rootType != TrackedSubjectType.medicationReminder) ...[
-                  IconButton(
-                    key: const Key('tracked-subject-edit-action'),
-                    tooltip: 'ویرایش موضوع',
-                    constraints: const BoxConstraints.tightFor(
-                      width: 48,
-                      height: 48,
-                    ),
-                    padding: EdgeInsets.zero,
-                    onPressed: _editSubject,
-                    icon: const Icon(Icons.edit_outlined),
+                IconButton(
+                  key: const Key('tracked-subject-edit-action'),
+                  tooltip: 'ویرایش موضوع',
+                  constraints: const BoxConstraints.tightFor(
+                    width: 48,
+                    height: 48,
                   ),
-                  const SizedBox(width: 8),
-                ],
+                  padding: EdgeInsets.zero,
+                  onPressed: _editSubject,
+                  icon: const Icon(Icons.edit_outlined),
+                ),
+                const SizedBox(width: 8),
                 if (rootType == TrackedSubjectType.medicationReminder) ...[
                   Expanded(
                     child: OutlinedButton.icon(
@@ -2200,6 +2215,21 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                             ? 'در حال ثبت...'
                             : 'مصرف کردم',
                       ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: FilledButton.icon(
+                      key: const Key('tracked-subject-add-ordinary-follow-up'),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(64, 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                      ),
+                      onPressed: _recordingMedicationIds.isNotEmpty
+                          ? null
+                          : _addOrdinaryFollowUp,
+                      icon: const Icon(Icons.note_add_outlined, size: 18),
+                      label: const Text('ثبت پیگیری'),
                     ),
                   ),
                 ] else
