@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/core/presentation/yadnegar_floating_menu_button.dart';
 import 'package:yadnegar/features/timeline/application/manage_projects.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
@@ -119,7 +120,7 @@ class ProjectManagementSheet {
                                 'پروژه‌ها',
                                 style: TextStyle(
                                   fontSize: 20,
-                                  fontWeight: FontWeight.w900,
+                                  fontWeight: AppFontWeights.bold,
                                 ),
                               ),
                               SizedBox(height: 3),
@@ -185,7 +186,7 @@ class ProjectManagementSheet {
                                   style: Theme.of(context)
                                       .textTheme
                                       .titleMedium
-                                      ?.copyWith(fontWeight: FontWeight.w600),
+                                      ?.copyWith(fontWeight: AppFontWeights.semiBold),
                                 ),
                                 trailing: YadNegarFloatingMenuButton<String>(
                                   key: Key('project-menu-${project.id}'),
@@ -249,7 +250,7 @@ class ProjectManagementSheet {
               const SizedBox(height: 16),
               const Text(
                 'رنگ باکس پروژه',
-                style: TextStyle(fontWeight: FontWeight.w700),
+                style: TextStyle(fontWeight: AppFontWeights.bold),
               ),
               const SizedBox(height: 10),
               Wrap(
