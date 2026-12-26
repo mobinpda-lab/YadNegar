@@ -281,6 +281,85 @@ void main() {
     expect(repository.item.reminderAtHasTime, isFalse);
     expect(tester.takeException(), isNull);
   });
+  testWidgets(
+      'custom date selection opens the shared Jalali calendar from detail',
+      (tester) async {
+    final now = DateTime(2026, 12, 25, 10);
+    final original = TimelineItem(
+      id: 'custom-date-subject',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.followUp,
+      text: 'موضوع انتخاب سفارشی',
+      createdAt: DateTime(2026, 12, 20, 9),
+    );
+    final repository = _MemoryRepository(original);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectDetail(
+          subject: original,
+          loadFollowUps: LoadTimelineFollowUps(repository: repository),
+          addFollowUp: AddTimelineFollowUp(
+            repository: repository,
+            clock: () => now,
+            idGenerator: () => 'custom-date-follow-up',
+          ),
+          editTimelineItem: EditTimelineItem(repository: repository),
+          clock: () => now,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final row = find.byKey(const Key('tracked-subject-next-action'));
+    await tester.ensureVisible(row);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('انتخاب سفارشی').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('انتخاب تاریخ'), findsOneWidget);
+    expect(find.byType(TrackedSubjectEditScreen), findsNothing);
+    expect(repository.item.nextActionAt, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('medication detail exposes consumption only, not ordinary follow-up',
+      (tester) async {
+    final original = TimelineItem(
+      id: 'medication-action-subject',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.medicationReminder,
+      text: 'داروی روزانه',
+      createdAt: DateTime(2026, 12, 20, 9),
+    );
+    final repository = _MemoryRepository(original);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectDetail(
+          subject: original,
+          loadFollowUps: LoadTimelineFollowUps(repository: repository),
+          addFollowUp: AddTimelineFollowUp(
+            repository: repository,
+            clock: () => DateTime(2026, 12, 25, 10),
+            idGenerator: () => 'medication-action-follow-up',
+          ),
+          editTimelineItem: EditTimelineItem(repository: repository),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('مصرف کردم'), findsOneWidget);
+    expect(find.text('ثبت پیگیری'), findsNothing);
+    expect(
+      find.byKey(const Key('tracked-subject-add-ordinary-follow-up')),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('category preset exposes retry after a load failure',
       (tester) async {
     final original = TimelineItem(
