@@ -2,9 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/theme/app_theme.dart';
+import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 
 void main() {
   group('YadNegarTheme — binding D-021 font policy', () {
+
+    test('canonical visual tokens define shared layout and motion scales', () {
+      expect(YadNegarSpacing.sm, 8);
+      expect(YadNegarSpacing.lg, 16);
+      expect(YadNegarRadii.card, 16);
+      expect(YadNegarRadii.control, 12);
+      expect(YadNegarControlMetrics.minimumTouchTarget, 48);
+      expect(YadNegarTypography.body, 16);
+      expect(YadNegarMotion.standardDuration,
+          const Duration(milliseconds: 250));
+    });
+
     test('Vazirmatn is the only application font constant', () {
       expect(AppFonts.vazirmatnFamily, 'Vazirmatn');
     });
@@ -25,7 +38,7 @@ void main() {
       expect(theme.textButtonTheme.style?.textStyle?.resolve({})?.fontFamily,
           'Vazirmatn');
       expect(theme.filledButtonTheme.style?.minimumSize?.resolve({}),
-          const Size(48, 48));
+          const Size(YadNegarControlMetrics.minimumTouchTarget, YadNegarControlMetrics.minimumTouchTarget));
       expect(theme.outlinedButtonTheme.style?.minimumSize?.resolve({}),
           const Size(48, 48));
       expect(theme.textButtonTheme.style?.minimumSize?.resolve({}),
@@ -45,7 +58,7 @@ void main() {
       expect(theme.cardTheme.margin, EdgeInsets.zero);
       expect(theme.cardTheme.elevation, YadNegarElevation.card);
       final cardShape = theme.cardTheme.shape! as RoundedRectangleBorder;
-      expect(cardShape.borderRadius, BorderRadius.circular(16));
+      expect(cardShape.borderRadius, BorderRadius.circular(YadNegarRadii.card));
       expect(cardShape.side.width, 1);
       expect(
         theme.dialogTheme.backgroundColor,
