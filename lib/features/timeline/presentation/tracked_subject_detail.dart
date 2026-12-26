@@ -811,6 +811,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                             selectedScheduledAt ?? selectedActualAt,
                             allowClear: false,
                             allowDateOnly: false,
+                            clock: widget.clock,
                           );
                           if (result is PersianDateTimeWithTimeSelection) {
                             setDialogState(
