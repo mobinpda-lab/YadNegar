@@ -269,10 +269,11 @@ void main() {
 
       expect(
         tester
-            .widget<Text>(
+            .widget<Semantics>(
               find.byKey(const Key('follow-up-scheduled-at-value')),
             )
-            .data,
+            .properties
+            .label,
         'زمان نوبت تعیین نشده است',
       );
       expect(tester.takeException(), isNull);
@@ -334,10 +335,11 @@ void main() {
           findsOneWidget);
       expect(find.byKey(const Key('jalali-date-confirm')), findsNothing);
       final before = tester
-          .widget<Text>(
+          .widget<Semantics>(
             find.byKey(const Key('follow-up-scheduled-at-value')),
           )
-          .data;
+          .properties
+          .label;
 
       await tester
           .ensureVisible(find.byKey(const Key('universal-time-cancel')));
