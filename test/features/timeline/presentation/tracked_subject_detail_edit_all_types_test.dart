@@ -324,7 +324,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('medication detail exposes consumption only, not ordinary follow-up',
+  testWidgets(
+      'medication detail exposes consumption only, not ordinary follow-up',
       (tester) async {
     final original = TimelineItem(
       id: 'medication-action-subject',
