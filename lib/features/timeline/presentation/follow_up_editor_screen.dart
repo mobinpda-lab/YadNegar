@@ -292,42 +292,44 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   }
 
   Future<void> _pickTime() async {
-    if (_selectedDateTime == null) {
+    // Treat date + time selection atomically when the date was previously
+    // cleared. A cancelled clock dialog must leave the field untouched.
+    DateTime? draft = _selectedDateTime;
+    if (draft == null) {
       final date = await showYadNegarPersianDatePicker(
         context: context,
         initialDate: widget.clock(),
         formatter: widget.dateTimeFormatter,
       );
       if (date == null || !mounted) return;
-      setState(() {
-        _selectedDateTime = DateTime(date.year, date.month, date.day);
-        _selectedDateTimeHasTime = false;
-      });
+      draft = DateTime(date.year, date.month, date.day);
     }
-    final current = _selectedDateTime!;
+
+    var selectedWithoutTime = false;
     final selected = await showYadNegarPersianTimePicker(
       context: context,
-      initialTime: TimeOfDay.fromDateTime(current),
+      initialTime: TimeOfDay.fromDateTime(draft),
       formatter: widget.dateTimeFormatter,
       onWithoutTime: widget.medicationConsumptionConfirmation
           ? null
-          : () {
-              if (!mounted) return;
-              setState(() {
-                _consumptionDateTimeManuallyEdited = true;
-                _selectedDateTime =
-                    DateTime(current.year, current.month, current.day);
-                _selectedDateTimeHasTime = false;
-              });
-            },
+          : () => selectedWithoutTime = true,
     );
-    if (selected == null || !mounted) return;
+    if (!mounted) return;
+    if (selectedWithoutTime) {
+      setState(() {
+        _consumptionDateTimeManuallyEdited = true;
+        _selectedDateTime = DateTime(draft!.year, draft.month, draft.day);
+        _selectedDateTimeHasTime = false;
+      });
+      return;
+    }
+    if (selected == null) return;
     setState(() {
       _consumptionDateTimeManuallyEdited = true;
       _selectedDateTime = DateTime(
-        current.year,
-        current.month,
-        current.day,
+        draft!.year,
+        draft.month,
+        draft.day,
         selected.hour,
         selected.minute,
       );

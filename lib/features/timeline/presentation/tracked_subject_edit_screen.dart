@@ -229,35 +229,39 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
   }
 
   Future<void> _pickNextActionTime() async {
-    if (_nextActionAt == null) {
+    // Keep the date as a local draft until the time picker is confirmed.
+    // Cancelling the second dialog must not persist the date selected in the
+    // first dialog as a partial edit.
+    DateTime? draft = _nextActionAt;
+    if (draft == null) {
       final date = await showYadNegarPersianDatePicker(
         context: context,
         initialDate: DateTime.now(),
       );
       if (date == null || !mounted) return;
-      setState(() {
-        _nextActionAt = DateTime(date.year, date.month, date.day);
-        _nextActionAtHasTime = false;
-      });
+      draft = DateTime(date.year, date.month, date.day);
     }
-    final current = _nextActionAt!;
+
+    var selectedWithoutTime = false;
     final selected = await showYadNegarPersianTimePicker(
       context: context,
-      initialTime: TimeOfDay.fromDateTime(current),
-      onWithoutTime: () {
-        if (!mounted) return;
-        setState(() {
-          _nextActionAt = DateTime(current.year, current.month, current.day);
-          _nextActionAtHasTime = false;
-        });
-      },
+      initialTime: TimeOfDay.fromDateTime(draft),
+      onWithoutTime: () => selectedWithoutTime = true,
     );
-    if (selected == null || !mounted) return;
+    if (!mounted) return;
+    if (selectedWithoutTime) {
+      setState(() {
+        _nextActionAt = DateTime(draft!.year, draft.month, draft.day);
+        _nextActionAtHasTime = false;
+      });
+      return;
+    }
+    if (selected == null) return;
     setState(() {
       _nextActionAt = DateTime(
-        current.year,
-        current.month,
-        current.day,
+        draft!.year,
+        draft.month,
+        draft.day,
         selected.hour,
         selected.minute,
       );
@@ -394,35 +398,38 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
   }
 
   Future<void> _pickOccurredAtTime() async {
-    if (_occurredAt == null) {
+    // Date and time form one user operation when no date exists. Do not
+    // commit the first dialog's date unless the time picker is confirmed.
+    DateTime? draft = _occurredAt;
+    if (draft == null) {
       final date = await showYadNegarPersianDatePicker(
         context: context,
         initialDate: DateTime.now(),
       );
       if (date == null || !mounted) return;
-      setState(() {
-        _occurredAt = DateTime(date.year, date.month, date.day);
-        _occurredAtHasTime = false;
-      });
+      draft = DateTime(date.year, date.month, date.day);
     }
-    final current = _occurredAt!;
+
+    var selectedWithoutTime = false;
     final selected = await showYadNegarPersianTimePicker(
       context: context,
-      initialTime: TimeOfDay.fromDateTime(current),
-      onWithoutTime: () {
-        if (!mounted) return;
-        setState(() {
-          _occurredAt = DateTime(current.year, current.month, current.day);
-          _occurredAtHasTime = false;
-        });
-      },
+      initialTime: TimeOfDay.fromDateTime(draft),
+      onWithoutTime: () => selectedWithoutTime = true,
     );
-    if (selected == null || !mounted) return;
+    if (!mounted) return;
+    if (selectedWithoutTime) {
+      setState(() {
+        _occurredAt = DateTime(draft!.year, draft.month, draft.day);
+        _occurredAtHasTime = false;
+      });
+      return;
+    }
+    if (selected == null) return;
     setState(() {
       _occurredAt = DateTime(
-        current.year,
-        current.month,
-        current.day,
+        draft!.year,
+        draft.month,
+        draft.day,
         selected.hour,
         selected.minute,
       );
