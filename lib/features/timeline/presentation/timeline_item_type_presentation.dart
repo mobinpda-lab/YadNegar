@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/theme/app_theme.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 
 /// Shared pastel palette for subject categories across Home, Detail and editors.
@@ -77,7 +78,7 @@ class YadNegarTopicVisualConfig {
     return switch (type) {
       TrackedSubjectType.followUp => YadNegarTopicVisualConfig(
           icon: Icons.assignment_outlined,
-          foreground: isDark ? const Color(0xFFB7D0F2) : const Color(0xFF4169A1),
+          foreground: isDark ? YadNegarBrandColors.darkPrimaryForeground : YadNegarBrandColors.primary,
           background: isDark ? const Color(0xFF30445B) : const Color(0xFFEAF0F8),
         ),
       TrackedSubjectType.medicationReminder => YadNegarTopicVisualConfig(
@@ -102,7 +103,7 @@ class YadNegarTopicVisualConfig {
         ),
       TrackedSubjectType.eventMeeting => YadNegarTopicVisualConfig(
           icon: Icons.event_outlined,
-          foreground: isDark ? const Color(0xFFB7D0F2) : const Color(0xFF4169A1),
+          foreground: isDark ? YadNegarBrandColors.darkPrimaryForeground : YadNegarBrandColors.primary,
           background: isDark ? const Color(0xFF30445B) : const Color(0xFFEAF0F8),
         ),
       TrackedSubjectType.idea => YadNegarTopicVisualConfig(
