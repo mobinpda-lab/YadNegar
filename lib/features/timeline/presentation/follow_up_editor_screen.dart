@@ -374,6 +374,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     final selection = await pickPersianFutureReminderDateTimeSelection(
       context,
       _reminderAt ?? widget.clock(),
+      clock: widget.clock,
     );
     if (!mounted || selection is PersianDateTimeCancelled) return;
     setState(() {
