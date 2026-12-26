@@ -31,7 +31,8 @@ class YadNegarDateTimePreset {
   final DateTime value;
 }
 
-/// Shared date/time quick presets. Arithmetic is delegated to the domain engine.
+/// Shared date/time quick presets. Arithmetic is delegated to the domain
+/// engine.
 List<YadNegarDateTimePreset> buildYadNegarDateTimePresets({
   required DateTime now,
   required int firstWeekday,
@@ -49,7 +50,8 @@ List<YadNegarDateTimePreset> buildYadNegarDateTimePresets({
   );
   const formatter = PersianDateTimeFormatter();
   String label(String title, DateTime value) =>
-      '$title (${_persianWeekdayName(value.weekday)}، ${formatter.formatTime(value)})';
+      '$title (${_persianWeekdayName(value.weekday)}، '
+      '${formatter.formatTime(value)})';
 
   return <YadNegarDateTimePreset>[
     YadNegarDateTimePreset(
