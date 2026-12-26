@@ -47,6 +47,39 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('shared floating menu can be opened by its owning card',
+      (tester) async {
+    final menuKey = GlobalKey<YadNegarFloatingMenuButtonState<String>>();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: YadNegarFloatingMenuButton<String>(
+            key: menuKey,
+            itemBuilder: (context) => const [
+              PopupMenuItem<String>(
+                value: 'edit',
+                child: Text('ویرایش'),
+              ),
+              PopupMenuItem<String>(
+                value: 'delete',
+                child: Text('حذف'),
+              ),
+            ],
+            child: const Icon(Icons.more_vert),
+          ),
+        ),
+      ),
+    );
+
+    menuKey.currentState!.showMenu();
+    await tester.pumpAndSettle();
+
+    expect(find.text('ویرایش'), findsOneWidget);
+    expect(find.text('حذف'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('shared floating menu dismisses on system back', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
