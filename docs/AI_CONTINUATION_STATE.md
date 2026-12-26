@@ -164,3 +164,11 @@ Current status: product-source CI/UI/Android proof is green; Checkpoint 224 and 
 - Root cause: the range picker bypassed the existing injectable clock contract, so its default visible Jalali month was tied to wall-clock time and its regression test was nondeterministic.
 - Corrective code: PR #2221, branch `fix/date-range-picker-injectable-clock-2026-12-26`, head `1466bb5cf626ec4e13160b4f9395d178a0c23fd6`. Added optional backward-compatible `clock` parameter, passed it to dialog state and replaced direct wall-clock read. Updated required-end test to use fixed `2026-08-29 14:35` clock. No assertions removed, no date conversion or week-start behavior changed, no persistence/schema change.
 - Exact-head CI run `52000324229`, UI Evidence `52000324249` and Android Build `52000324244` were queued/in progress at capture. Do not merge before all exact-head gates pass. No workflows were cancelled.
+
+## Current validation snapshot — PR #2221
+- Current exact head: `6c977ad915b61cf67ce1a2de0ac17a351e009aaf`.
+- Current-head Recovery Controller: SUCCESS; current-head UI Evidence: SUCCESS.
+- Current-head CI quality: queued; current-head Android Build: queued.
+- Earlier code-only head `1466bb5cf626ec4e13160b4f9395d178a0c23fd6` CI: SUCCESS, 574 tests passed, Analyze/format/recovery passed; UI Evidence: SUCCESS. Its Android Build run remains active and must not be cancelled.
+- The checkpoint branch now records exact SHA/run identifiers. Do not merge PR #2221 until all current-head required checks and Android proof complete successfully.
+
