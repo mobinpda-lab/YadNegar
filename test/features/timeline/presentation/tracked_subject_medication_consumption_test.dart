@@ -394,8 +394,12 @@ void main() {
       tester.widget<Text>(missedDose).data,
       contains('مصرف ثبت‌نشده • برنامه:'),
     );
-    expect(tester.widget<Text>(missedDose).style?.color,
-        YadNegarTheme.semanticColorsOf(tester.element(missedDose)).dangerForeground);
+    expect(
+      tester.widget<Text>(missedDose).style?.color,
+      YadNegarTheme.semanticColorsOf(
+        tester.element(missedDose),
+      ).dangerForeground,
+    );
     expect(find.textContaining('دیرتر از موعد'), findsNothing);
 
     final unchanged = await repository.findById(reminder.id);
