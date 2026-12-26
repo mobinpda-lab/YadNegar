@@ -211,7 +211,7 @@ void main() {
       throwsA(isA<FormatException>()),
     );
   });
-  test('current schema v19 round-trips standalone general reminder semantics', () async {
+  test('current schema v20 round-trips standalone general reminder semantics', () async {
     final now = DateTime.utc(2026, 12, 8, 17, 0);
     final reminderAt = now.add(const Duration(hours: 2));
     final subject = TimelineItem(
@@ -238,14 +238,14 @@ void main() {
         await JsonFileTimelineRepository(storageFile).listNewestFirst();
     final reloaded =
         reloadedItems.singleWhere((item) => item.id == 'general-reminder-v12');
-    expect(JsonFileTimelineRepository.schemaVersion, 19);
+    expect(JsonFileTimelineRepository.schemaVersion, 20);
     expect(reloaded.isGeneralReminder, isTrue);
     expect(reloaded.reminderKind, TimelineReminderKind.general);
     expect(reloaded.reminderAt, reminderAt);
 
     final decoded = jsonDecode(await storageFile.readAsString())
         as Map<String, dynamic>;
-    expect(decoded['schemaVersion'], 19);
+    expect(decoded['schemaVersion'], 20);
     final storedItem = (decoded['items'] as List<dynamic>).cast<Map<String, dynamic>>()
         .singleWhere((item) => item['id'] == 'general-reminder-v12');
     expect(storedItem['reminderKind'], 'general');
@@ -288,6 +288,74 @@ void main() {
     final items = await repository.listNewestFirst();
     expect(items.single.reminderKind, TimelineReminderKind.standard);
     expect(await storageFile.readAsBytes(), before);
+  });
+
+  test('schema v19 planned timestamps remain time-bearing after v20 migration', () async {
+    final root = TimelineItem(
+      id: 'legacy-root',
+      type: TimelineItemType.activity,
+      text: 'موضوع',
+      createdAt: DateTime(2026, 12, 27, 19),
+    );
+    final child = TimelineItem(
+      id: 'legacy-planned',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'اقدام قدیمی',
+      createdAt: DateTime(2026, 12, 27, 20),
+      occurredAt: DateTime(2026, 12, 27, 21),
+      scheduledAt: DateTime(2026, 12, 28, 9, 30),
+    );
+    await repository.upsert(root);
+    await repository.upsert(child);
+
+    final payload = jsonDecode(await storageFile.readAsString())
+        as Map<String, dynamic>;
+    payload['schemaVersion'] = 19;
+    for (final item in (payload['items'] as List<dynamic>)) {
+      (item as Map<String, dynamic>).remove('scheduledAtHasTime');
+    }
+    await storageFile.writeAsString(jsonEncode(payload), flush: true);
+
+    final legacyChild = (await repository.listNewestFirst())
+        .singleWhere((item) => item.id == child.id);
+    expect(legacyChild.scheduledAtHasTime, isTrue);
+    expect(legacyChild.scheduledAt, DateTime(2026, 12, 28, 9, 30));
+
+    await repository.upsert(legacyChild);
+    final upgraded = jsonDecode(await storageFile.readAsString())
+        as Map<String, dynamic>;
+    final upgradedChild = (upgraded['items'] as List<dynamic>)
+        .cast<Map<String, dynamic>>()
+        .singleWhere((item) => item['id'] == child.id);
+    expect(upgraded['schemaVersion'], 20);
+    expect(upgradedChild['scheduledAtHasTime'], isTrue);
+  });
+
+  test('current schema round-trips date-only planned event time', () async {
+    final root = TimelineItem(
+      id: 'date-root',
+      type: TimelineItemType.note,
+      text: 'موضوع',
+      createdAt: DateTime(2026, 12, 27, 20),
+    );
+    final child = TimelineItem(
+      id: 'date-child',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'اقدام',
+      createdAt: DateTime(2026, 12, 27, 21),
+      occurredAt: DateTime(2026, 12, 27, 21),
+      scheduledAt: DateTime(2026, 12, 28),
+      scheduledAtHasTime: false,
+    );
+    await repository.upsert(root);
+    await repository.upsert(child);
+
+    final restored = (await JsonFileTimelineRepository(storageFile).listNewestFirst())
+        .singleWhere((item) => item.id == child.id);
+    expect(restored.scheduledAt, DateTime(2026, 12, 28));
+    expect(restored.scheduledAtHasTime, isFalse);
   });
 
 }

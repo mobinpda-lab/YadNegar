@@ -77,8 +77,9 @@ class JsonFileTimelineRepository
   /// its projection reads cannot deadlock behind the current storage lock.
   void Function()? onStorageChanged;
 
-  static const int schemaVersion = 19;
+  static const int schemaVersion = 20;
   static const int dateOnlySchemaVersion = 19;
+  static const int scheduledAtPrecisionSchemaVersion = 20;
   // Schema v16 stored retired Eisenhower metadata; keep the snapshot readable.
   static const int legacyPrioritySchemaVersion = 16;
   static const int medicationEventSchemaVersion = 17;
@@ -1215,6 +1216,15 @@ class JsonFileTimelineRepository
     final medicationUnit = sourceSchemaVersion >= medicationSchemaVersion ? _optionalString(value, 'medicationUnit') : null;
     final medicationInterval = sourceSchemaVersion >= medicationSchemaVersion ? _optionalDuration(value, 'medicationIntervalMs') : null;
     final scheduledAt = sourceSchemaVersion >= medicationSchemaVersion ? _optionalDateTime(value, 'scheduledAt') : null;
+    final scheduledAtHasTimeValue = value['scheduledAtHasTime'];
+    if (sourceSchemaVersion >= scheduledAtPrecisionSchemaVersion &&
+        scheduledAtHasTimeValue != null &&
+        scheduledAtHasTimeValue is! bool) {
+      throw const FormatException('scheduledAtHasTime must be a boolean.');
+    }
+    final scheduledAtHasTime = sourceSchemaVersion >= scheduledAtPrecisionSchemaVersion
+        ? scheduledAtHasTimeValue as bool? ?? true
+        : true;
     final actualTakenAt = sourceSchemaVersion >= medicationSchemaVersion ? _optionalDateTime(value, 'actualTakenAt') : null;
     final notificationPreferenceValue = value['medicationNotificationsEnabled'];
     if (sourceSchemaVersion >= medicationNotificationPreferenceSchemaVersion &&
@@ -1331,6 +1341,7 @@ class JsonFileTimelineRepository
       medicationNotificationsEnabled: medicationNotificationsEnabled,
       medicationDailyTimesMinutes: medicationDailyTimesMinutes,
       scheduledAt: scheduledAt,
+      scheduledAtHasTime: scheduledAtHasTime,
       actualTakenAt: actualTakenAt,
       medicationConsumptionHistory: medicationConsumptionHistory,
       followUpStatus: followUpStatus,
@@ -1362,7 +1373,8 @@ class JsonFileTimelineRepository
         'medicationScheduleMode': item.medicationScheduleMode?.name,
         'medicationScheduleAnchorAt': item.medicationScheduleAnchorAt?.toIso8601String(),
         'medicationDailyTimesMinutes': item.medicationDailyTimesMinutes,
-        'scheduledAt': item.scheduledAt?.toIso8601String(),
+        'scheduledAt': _dateTimeToJson(item.scheduledAt, item.scheduledAtHasTime),
+        'scheduledAtHasTime': item.scheduledAtHasTime,
         'actualTakenAt': item.actualTakenAt?.toIso8601String(),
         'medicationScheduleSourceId': item.medicationScheduleSourceId,
         'medicationNotificationsEnabled': item.medicationNotificationsEnabled ?? (item.reminderAt != null),

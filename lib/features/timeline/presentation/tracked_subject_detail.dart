@@ -18,6 +18,7 @@ import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
 import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+import 'package:yadnegar/features/timeline/domain/event_timing_policy.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
 import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
@@ -302,6 +303,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         medicationNotificationsEnabled: active.medicationNotificationsEnabled,
         medicationDailyTimesMinutes: _subject.medicationDailyTimesMinutes,
         scheduledAt: active.scheduledAt,
+        scheduledAtHasTime: active.scheduledAtHasTime,
         actualTakenAt: active.actualTakenAt,
       );
     });
@@ -647,6 +649,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             medicationUnit: updated.medicationUnit,
             medicationInterval: updated.medicationInterval,
             scheduledAt: nextScheduledAt,
+            scheduledAtHasTime: active.scheduledAtHasTime,
             actualTakenAt: active.actualTakenAt,
             medicationScheduleMode: updatedMode,
             medicationScheduleAnchorAt: nextScheduleAnchorAt,
@@ -928,6 +931,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       await recorder.updateConsumptionRecord(
         event: event,
         scheduledAt: selectedScheduledAt,
+        scheduledAtHasTime: event.scheduledAtHasTime,
         actualTakenAt: selectedActualAt,
         medicationAmount: amount,
         medicationUnit: unit.isEmpty ? null : unit,
@@ -2341,6 +2345,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       MedicationConsumptionTimingBadge(
                         recordId: event.id,
                         scheduledAt: event.scheduledAt,
+        scheduledAtHasTime: event.scheduledAtHasTime,
                         actualTakenAt: actualAt,
                         durationFormatter: widget.durationFormatter,
                       ),
@@ -2415,7 +2420,40 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         if (followUp.isMedicationConsumptionEvent) {
           return _buildMedicationConsumptionCard(followUp);
         }
+        final isActiveMedicationSchedule =
+            followUp.isMedicationConsumptionReminder;
         final reminderAt = followUp.reminderAt;
+        final plannedAt =
+            isActiveMedicationSchedule ? null : followUp.plannedAt;
+        final actualAt = followUp.actualAt ??
+            (isActiveMedicationSchedule ? followUp.actualTakenAt : null);
+        final displayAt = actualAt ?? followUp.timelineAt;
+        final displayTimeLabel = isActiveMedicationSchedule
+            ? followUp.actualTakenAt != null
+                ? 'آخرین مصرف: '
+                : 'برنامه: '
+            : actualAt == null
+                ? 'ثبت: '
+                : 'واقعی: ';
+        final timingStatus = plannedAt == null
+            ? null
+            : EventTimingPolicy.classify(
+                plannedAt: plannedAt,
+                plannedAtHasTime: followUp.plannedAtHasTime,
+                actualAt: actualAt,
+                actualAtHasTime: followUp.actualAtHasTime,
+                now: widget.clock(),
+              );
+        final timingStatusLabel = switch (timingStatus) {
+          EventTimingStatus.early => 'زودتر از موعد',
+          EventTimingStatus.onTime => 'به‌موقع',
+          EventTimingStatus.late => 'دیرتر از موعد',
+          EventTimingStatus.pending => 'در انتظار انجام',
+          EventTimingStatus.overdue => 'عقب‌افتاده',
+          EventTimingStatus.unscheduled => 'بدون برنامه',
+          EventTimingStatus.unknown => 'وضعیت زمانی نامشخص',
+          null => null,
+        };
         final actionMenuKey = _timelineActionMenuKey(followUp.id);
         return GestureDetector(
           onLongPress: widget.deleteTimelineItem == null
@@ -2473,11 +2511,10 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                             child: KeyedSubtree(
                               key: Key('follow-up-time-${followUp.id}'),
                               child: Text(
-                                followUp.timelineAtHasTime
-                                    ? widget.dateTimeFormatter
-                                        .formatFullDateTime(followUp.timelineAt)
-                                    : widget.dateTimeFormatter
-                                        .formatDate(followUp.timelineAt),
+                                displayTimeLabel +
+                                    (followUp.timelineAtHasTime
+                                        ? widget.dateTimeFormatter.formatFullDateTime(displayAt)
+                                        : widget.dateTimeFormatter.formatDate(displayAt)),
                                 key: Key('follow-up-date-time-${followUp.id}'),
                                 maxLines: 1,
                                 softWrap: false,
@@ -2486,6 +2523,21 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                               ),
                             ),
                           ),
+                          if (plannedAt != null) ...[
+                            Text(
+                              'برنامه: ' + (followUp.plannedAtHasTime
+                                  ? widget.dateTimeFormatter.formatFullDateTime(plannedAt)
+                                  : widget.dateTimeFormatter.formatDate(plannedAt)),
+                              key: Key('follow-up-planned-at-${followUp.id}'),
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                            if (timingStatusLabel != null)
+                              Text(
+                                timingStatusLabel,
+                                key: Key('follow-up-timing-status-${followUp.id}'),
+                                style: Theme.of(context).textTheme.labelSmall,
+                              ),
+                          ],
                           if (followUp.isWaitingForResponse)
                             Text(
                               _followUpStatusLabel(followUp.followUpStatus),

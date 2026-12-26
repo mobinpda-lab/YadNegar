@@ -48,6 +48,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   late DateTime? _selectedDateTime;
   late bool _selectedDateTimeHasTime;
   late DateTime? _scheduledAt;
+  late bool _scheduledAtHasTime;
   late DateTime? _reminderAt;
   late bool _reminderAtHasTime;
   late TimelineReminderRecurrence _reminderRecurrence;
@@ -166,6 +167,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                     MedicationScheduleMode.dailyTimes
                 ? widget.subject.medicationDueAfter(widget.clock())
                 : widget.subject.medicationNextDueAt);
+    _scheduledAtHasTime = widget.existing?.scheduledAtHasTime ?? true;
     _reminderRecurrence =
         widget.existing?.reminderRecurrence ?? TimelineReminderRecurrence.none;
     _followUpStatus =
@@ -255,6 +257,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           break;
         case PersianDateTimeWithTimeSelection(:final value):
           _scheduledAt = value;
+          _scheduledAtHasTime = true;
           break;
         case PersianDateTimeCancelled():
           break;
@@ -327,7 +330,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       context,
       initial,
       formatter: widget.dateTimeFormatter,
-      preserveTime: true,
+      preserveTime: _scheduledAt != null && _scheduledAtHasTime,
       clock: widget.clock,
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
@@ -337,12 +340,15 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           break;
         case PersianDateTimeCleared():
           _scheduledAt = null;
+          _scheduledAtHasTime = false;
           break;
         case PersianDateOnlySelection(:final value):
           _scheduledAt = value;
+          _scheduledAtHasTime = false;
           break;
         case PersianDateTimeWithTimeSelection(:final value):
           _scheduledAt = value;
+          _scheduledAtHasTime = true;
           break;
       }
     });
@@ -366,6 +372,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           break;
         case PersianDateTimeWithTimeSelection(:final value):
           _scheduledAt = value;
+          _scheduledAtHasTime = true;
       }
     });
   }
@@ -530,8 +537,10 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           medicationInterval: _medicationInterval,
           medicationScheduleMode: _medicationScheduleMode,
           medicationDailyTimesMinutes: _medicationDailyTimesMinutes,
-          // Keep the planned dose timestamp separate from the optional notification time.
+          // Planned event time is independent from actual occurrence and reminders.
+          replaceScheduledAt: true,
           scheduledAt: _scheduledAt,
+          scheduledAtHasTime: _scheduledAtHasTime,
           actualTakenAt: widget.existing?.actualTakenAt,
         );
       } else {
@@ -563,10 +572,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           medicationInterval: _medicationInterval,
           medicationScheduleMode: _medicationScheduleMode,
           medicationDailyTimesMinutes: _medicationDailyTimesMinutes,
-          scheduledAt:
-              _reminderKind == TimelineReminderKind.medicationConsumption
-                  ? _scheduledAt
-                  : null,
+          scheduledAt: _scheduledAt,
+          scheduledAtHasTime: _scheduledAtHasTime,
         );
       }
       if (mounted) Navigator.of(context).pop(saved);
@@ -693,26 +700,30 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
             onPickDateTime: _pickDateTime,
           ),
         ],
-        if (_reminderKind == TimelineReminderKind.medicationConsumption &&
-            !widget.medicationConsumptionConfirmation) ...[
+        if (!widget.medicationConsumptionConfirmation &&
+            !(widget.existing?.isMedicationConsumptionEvent ?? false)) ...[
           const SizedBox(height: 12),
           TimelineDateTimeFieldGroup(
             key: const Key('follow-up-scheduled-at-fields'),
-            title: 'زمان برنامه‌ریزی‌شده مصرف',
+            title: _reminderKind == TimelineReminderKind.medicationConsumption
+                ? 'زمان برنامه‌ریزی‌شده مصرف'
+                : 'زمان برنامه‌ریزی‌شده اقدام',
             icon: Icons.schedule_outlined,
             dateTimeValue: _scheduledAt == null
-                ? 'زمان نوبت تعیین نشده است'
-                : widget.dateTimeFormatter.formatFullDateTime(_scheduledAt!),
+                ? 'زمان برنامه‌ریزی‌شده تعیین نشده است'
+                : _scheduledAtHasTime
+                    ? widget.dateTimeFormatter.formatFullDateTime(_scheduledAt!)
+                    : widget.dateTimeFormatter.formatDate(_scheduledAt!),
             summaryKey: const Key('follow-up-scheduled-at-value'),
             dateKey: const Key('follow-up-scheduled-date-field'),
             timeKey: const Key('follow-up-scheduled-time-field'),
             dateTimeKey: const Key('follow-up-scheduled-date-time-field'),
-            dateLabel: 'تاریخ نوبت',
+            dateLabel: 'تاریخ برنامه',
             dateValue: _scheduledAt == null
                 ? 'تعیین نشده'
                 : widget.dateTimeFormatter.formatDate(_scheduledAt!),
-            timeLabel: 'ساعت نوبت',
-            timeValue: _scheduledAt == null
+            timeLabel: 'ساعت برنامه',
+            timeValue: _scheduledAt == null || !_scheduledAtHasTime
                 ? 'تعیین نشده'
                 : widget.dateTimeFormatter.formatTime(_scheduledAt!),
             onPickDate: _pickScheduledDate,

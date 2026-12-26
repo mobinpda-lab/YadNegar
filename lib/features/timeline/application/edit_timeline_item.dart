@@ -35,6 +35,8 @@ class EditTimelineItem {
     bool replaceFollowUpStatus = false,
     TimelineFollowUpStatus? followUpStatus,
     bool replaceMedication = false,
+    bool replaceScheduledAt = false,
+    bool? scheduledAtHasTime,
     TimelineReminderKind? reminderKind,
     String? medicationName,
     double? medicationAmount,
@@ -181,8 +183,16 @@ class EditTimelineItem {
         replaceMedication ? medicationUnit?.trim() : existing.medicationUnit;
     final targetMedicationInterval =
         replaceMedication ? medicationInterval : existing.medicationInterval;
+    final replacePlannedAt = replaceScheduledAt || replaceMedication;
     final targetScheduledAt =
-        replaceMedication ? scheduledAt : existing.scheduledAt;
+        replacePlannedAt ? scheduledAt : existing.scheduledAt;
+    final targetScheduledAtHasTime = targetScheduledAt == null
+        ? false
+        : replaceScheduledAt
+            ? scheduledAtHasTime ?? true
+            : replaceMedication
+                ? scheduledAtHasTime ?? existing.scheduledAtHasTime
+                : existing.scheduledAtHasTime;
     final targetActualTakenAt =
         replaceMedication ? actualTakenAt : existing.actualTakenAt;
     final targetMedicationDailyTimes = replaceMedication
@@ -215,6 +225,13 @@ class EditTimelineItem {
         (replaceMedication &&
             targetReminderKind == TimelineReminderKind.medicationConsumption);
     if (requiresMedicationSetup) {
+      if (targetReminderKind == TimelineReminderKind.medicationConsumption &&
+          targetScheduledAt != null &&
+          !targetScheduledAtHasTime) {
+        throw const FormatException(
+          'A medication dose schedule requires an explicit clock time.',
+        );
+      }
       // Validate every explicit medication edit, including child medication
       // reminders. Legacy incomplete records remain editable when medication
       // fields are not being replaced. Only a medication root requires a
@@ -265,6 +282,7 @@ class EditTimelineItem {
       medicationNotificationsEnabled: targetMedicationNotificationsEnabled,
       medicationDailyTimesMinutes: targetMedicationDailyTimes,
       scheduledAt: targetScheduledAt,
+      scheduledAtHasTime: targetScheduledAtHasTime,
       actualTakenAt: targetActualTakenAt,
       medicationConsumptionHistory: const <MedicationConsumptionRecord>[],
       followUpStatus: targetFollowUpStatus,

@@ -134,4 +134,92 @@ void main() {
     expect(cleared.reminderRecurrence, TimelineReminderRecurrence.none);
     expect(repository.items[sibling.id]?.reminderAt, isNull);
   });
+  test('generic event planned and actual times can be edited independently', () async {
+    final repository = _Repository();
+    final createdAt = DateTime(2026, 12, 27, 21, 15);
+    final plannedAt = DateTime(2026, 12, 27, 10);
+    final actualAt = DateTime(2026, 12, 27, 21);
+    final root = TimelineItem(
+      id: 'timed-root',
+      type: TimelineItemType.activity,
+      text: 'تماس با مشتری',
+      createdAt: createdAt,
+    );
+    repository.items[root.id] = root;
+
+    final saved = await AddTimelineFollowUp(
+      repository: repository,
+      clock: () => createdAt,
+      idGenerator: () => 'timed-event',
+    ).add(
+      subject: root,
+      text: 'تماس انجام شد',
+      occurredAt: actualAt,
+      scheduledAt: plannedAt,
+    );
+
+    expect(saved.createdAt, createdAt);
+    expect(saved.plannedAt, plannedAt);
+    expect(saved.actualAt, actualAt);
+
+    final changedPlan = await EditTimelineItem(repository: repository).update(
+      id: saved.id,
+      text: saved.text,
+      replaceScheduledAt: true,
+      scheduledAt: plannedAt.add(const Duration(hours: 1)),
+      scheduledAtHasTime: true,
+    );
+    expect(changedPlan.plannedAt, plannedAt.add(const Duration(hours: 1)));
+    expect(changedPlan.actualAt, actualAt);
+    expect(changedPlan.createdAt, createdAt);
+
+    final changedActual = await EditTimelineItem(repository: repository).update(
+      id: saved.id,
+      text: saved.text,
+      replaceOccurredAt: true,
+      occurredAt: actualAt.subtract(const Duration(hours: 2)),
+    );
+    expect(changedActual.plannedAt, plannedAt.add(const Duration(hours: 1)));
+    expect(changedActual.actualAt, actualAt.subtract(const Duration(hours: 2)));
+    expect(changedActual.createdAt, createdAt);
+
+    final clearedPlan = await EditTimelineItem(repository: repository).update(
+      id: saved.id,
+      text: saved.text,
+      replaceScheduledAt: true,
+      scheduledAt: null,
+    );
+    expect(clearedPlan.plannedAt, isNull);
+    expect(clearedPlan.actualAt, actualAt.subtract(const Duration(hours: 2)));
+  });
+
+  test('generic planned event preserves date-only precision', () async {
+    final repository = _Repository();
+    final now = DateTime(2026, 12, 27, 21);
+    final root = TimelineItem(
+      id: 'date-only-root',
+      type: TimelineItemType.note,
+      text: 'پیگیری سند',
+      createdAt: now,
+    );
+    repository.items[root.id] = root;
+    final dateOnly = DateTime(2026, 12, 28);
+
+    final saved = await AddTimelineFollowUp(
+      repository: repository,
+      clock: () => now,
+      idGenerator: () => 'date-only-event',
+    ).add(
+      subject: root,
+      text: 'بررسی سند',
+      occurredAt: now,
+      scheduledAt: dateOnly,
+      scheduledAtHasTime: false,
+    );
+
+    expect(saved.plannedAt, dateOnly);
+    expect(saved.plannedAtHasTime, isFalse);
+    expect(saved.actualAt, now);
+  });
+
 }

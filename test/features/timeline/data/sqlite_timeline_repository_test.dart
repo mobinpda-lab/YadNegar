@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -36,7 +37,7 @@ void main() {
   });
 
   test(
-    'imports schema 19 once and preserves identities, relations and date-only values',
+    'imports schema 20 once and preserves identities, relations and date-only values',
     () async {
       final legacy = JsonFileTimelineRepository(legacyFile);
       await legacy.upsertProject(
@@ -600,4 +601,97 @@ void main() {
       }
     },
   );
+  test('round-trips generic planned date-only precision in SQLite and backup', () async {
+    await repository.initialize();
+    final now = DateTime(2026, 12, 27, 21);
+    final root = TimelineItem(
+      id: 'planned-date-root',
+      type: TimelineItemType.note,
+      text: 'موضوع',
+      createdAt: now,
+    );
+    final child = TimelineItem(
+      id: 'planned-date-event',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'اقدام انجام شد',
+      createdAt: now,
+      occurredAt: now,
+      scheduledAt: DateTime(2026, 12, 28),
+      scheduledAtHasTime: false,
+    );
+    await repository.upsert(root);
+    await repository.upsert(child);
+
+    final stored = await repository.findById(child.id);
+    expect(stored!.plannedAt, DateTime(2026, 12, 28));
+    expect(stored.plannedAtHasTime, isFalse);
+    expect(stored.actualAt, now);
+
+    final snapshot = await repository.readValidatedSnapshotBytes();
+    final decoded = jsonDecode(utf8.decode(snapshot)) as Map<String, dynamic>;
+    final storedJson = (decoded['items'] as List<dynamic>)
+        .cast<Map<String, dynamic>>()
+        .singleWhere((item) => item['id'] == child.id);
+    expect(storedJson['scheduledAtHasTime'], isFalse);
+
+    await repository.close();
+    repository = SqliteTimelineRepository(
+      databasePath: '${directory.path}/yadnegar.sqlite3',
+      legacyJsonFile: legacyFile,
+      databaseFactory: databaseFactoryFfi,
+    );
+    await repository.initialize();
+    final reopened = await repository.findById(child.id);
+    expect(reopened!.plannedAt, DateTime(2026, 12, 28));
+    expect(reopened.plannedAtHasTime, isFalse);
+  });
+
+  test('upgrades existing SQLite v1 rows without changing planned timestamps', () async {
+    await repository.initialize();
+    final plannedAt = DateTime(2026, 12, 28, 9, 30);
+    final root = TimelineItem(
+      id: 'upgrade-root',
+      type: TimelineItemType.activity,
+      text: 'موضوع',
+      createdAt: DateTime(2026, 12, 27, 8),
+    );
+    final child = TimelineItem(
+      id: 'upgrade-event',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'اقدام',
+      createdAt: DateTime(2026, 12, 27, 9),
+      occurredAt: DateTime(2026, 12, 27, 9),
+      scheduledAt: plannedAt,
+    );
+    await repository.upsert(root);
+    await repository.upsert(child);
+    await repository.close();
+
+    final oldDatabase = await databaseFactoryFfi.openDatabase(
+      '${directory.path}/yadnegar.sqlite3',
+      options: OpenDatabaseOptions(version: 2),
+    );
+    try {
+      await oldDatabase.execute(
+        'ALTER TABLE timeline_items DROP COLUMN scheduled_at_has_time',
+      );
+      await oldDatabase.execute('PRAGMA user_version = 1');
+    } finally {
+      await oldDatabase.close();
+    }
+
+    repository = SqliteTimelineRepository(
+      databasePath: '${directory.path}/yadnegar.sqlite3',
+      legacyJsonFile: legacyFile,
+      databaseFactory: databaseFactoryFfi,
+    );
+    await repository.initialize();
+    final upgraded = await repository.findById(child.id);
+    expect(upgraded!.scheduledAt, plannedAt);
+    expect(upgraded.scheduledAtHasTime, isTrue);
+    expect(upgraded.occurredAt, child.occurredAt);
+  });
+
 }

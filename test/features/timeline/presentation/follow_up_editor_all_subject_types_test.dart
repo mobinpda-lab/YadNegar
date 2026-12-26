@@ -64,6 +64,10 @@ void main() {
       expect(find.byKey(const Key('follow-up-status-field')), findsOneWidget);
       expect(
           find.byKey(const Key('follow-up-occurrence-fields')), findsOneWidget);
+      expect(
+        find.byKey(const Key('follow-up-scheduled-at-fields')),
+        findsOneWidget,
+      );
 
       final editorScroll = find
           .descendant(

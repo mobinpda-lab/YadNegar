@@ -146,6 +146,7 @@ class TimelineItem {
     this.medicationNotificationsEnabled,
     this.medicationDailyTimesMinutes = const <int>[],
     this.scheduledAt,
+    this.scheduledAtHasTime = true,
     this.actualTakenAt,
     this.medicationConsumptionHistory = const <MedicationConsumptionRecord>[],
   }) : reminderRecurrence = reminderAt == null
@@ -202,7 +203,9 @@ class TimelineItem {
 
   /// Daily wall-clock times represented as minutes after midnight (0..1439).
   final List<int> medicationDailyTimesMinutes;
+  /// Planned time for a child event. Date-only values remain date-only.
   final DateTime? scheduledAt;
+  final bool scheduledAtHasTime;
   final DateTime? actualTakenAt;
 
   /// Legacy v11-v16 payload retained only for decoding and migration. Schema v17
@@ -211,6 +214,20 @@ class TimelineItem {
 
   bool get isTrackedSubject => parentId == null;
   bool get isFollowUp => parentId != null;
+
+  /// Product-level names shared by ordinary events and medication events.
+  DateTime? get plannedAt => isFollowUp ? scheduledAt : null;
+  bool get plannedAtHasTime => scheduledAtHasTime;
+
+  /// Ordinary events use occurredAt; medication consumption uses its actual
+  /// consumption timestamp while retaining the legacy occurredAt mirror.
+  DateTime? get actualAt => !isFollowUp
+      ? null
+      : isMedicationConsumptionEvent
+          ? actualTakenAt ?? occurredAt
+          : occurredAt;
+  bool get actualAtHasTime =>
+      isMedicationConsumptionEvent ? true : occurredAtHasTime;
 
   TrackedSubjectType? get rootSubjectType => isTrackedSubject
       ? subjectType ??
@@ -329,7 +346,17 @@ class TimelineItem {
 
   /// Whether [timelineAt] represents a real timestamp or only a calendar date.
   bool get timelineAtHasTime {
-    if (actualTakenAt != null || scheduledAt != null) return true;
+    if (isMedicationConsumptionEvent) {
+      if (actualTakenAt != null) return true;
+      if (occurredAt != null) return occurredAtHasTime;
+      return true;
+    }
+    if (isMedicationConsumptionReminder) {
+      if (actualTakenAt != null) return true;
+      if (scheduledAt != null) return scheduledAtHasTime;
+      if (occurredAt != null) return occurredAtHasTime;
+      return true;
+    }
     if (occurredAt != null) return occurredAtHasTime;
     return true; // createdAt is always a real timestamp.
   }

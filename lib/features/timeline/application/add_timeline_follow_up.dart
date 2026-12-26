@@ -35,6 +35,7 @@ class AddTimelineFollowUp {
     MedicationScheduleMode? medicationScheduleMode,
     List<int>? medicationDailyTimesMinutes,
     DateTime? scheduledAt,
+    bool scheduledAtHasTime = true,
     bool persist = true,
   }) async {
     if (!subject.isTrackedSubject) {
@@ -72,6 +73,11 @@ class AddTimelineFollowUp {
             : MedicationScheduleMode.fixedFromFirstConsumption);
     final selectedInterval = medicationInterval ?? subject.medicationInterval;
     if (reminderKind == TimelineReminderKind.medicationConsumption) {
+      if (scheduledAt != null && !scheduledAtHasTime) {
+        throw const FormatException(
+          'A medication dose schedule requires an explicit clock time.',
+        );
+      }
       // A medication may be tracked before the user has configured a
       // recurring schedule. Missing schedule data is valid for recording an
       // actual dose; only a configured but invalid schedule is rejected.
@@ -135,9 +141,8 @@ class AddTimelineFollowUp {
           reminderKind == TimelineReminderKind.medicationConsumption
               ? selectedDailyTimes
               : const <int>[],
-      scheduledAt: reminderKind == TimelineReminderKind.medicationConsumption
-          ? scheduledAt
-          : null,
+      scheduledAt: scheduledAt,
+      scheduledAtHasTime: scheduledAtHasTime,
       followUpStatus: followUpStatus,
     );
     if (persist) await repository.upsert(followUp);
