@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_selection.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -372,20 +373,16 @@ Future<void> main() async {
       initialRange,
       firstWeekday: calendarWeekStartPreference.firstWeekday,
     ),
-    occurredAtPicker: (context, initialDateTime, {onClear, onDateOnly}) =>
-        pickPersianTimelineDateTime(
+    occurredAtPicker: (context, initialDateTime) =>
+        pickPersianTimelineDateTimeSelection(
       context,
       initialDateTime,
-      onClear: onClear,
-      onDateOnly: onDateOnly,
       firstWeekday: calendarWeekStartPreference.firstWeekday,
     ),
-    reminderAtPicker: (context, initialDateTime, {onClear, onDateOnly}) =>
-        pickPersianFutureReminderDateTime(
+    reminderAtPicker: (context, initialDateTime) =>
+        pickPersianFutureReminderDateTimeSelection(
       context,
       initialDateTime,
-      onClear: onClear,
-      onDateOnly: onDateOnly,
       firstWeekday: calendarWeekStartPreference.firstWeekday,
     ),
   );
