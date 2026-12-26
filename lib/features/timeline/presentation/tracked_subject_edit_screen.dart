@@ -201,30 +201,30 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
   }
 
   Future<void> _pickNextActionDate() async {
-    final initial = _nextActionAt ?? DateTime.now();
-    final selected = await showYadNegarPersianDatePicker(
-      context: context,
-      initialDate: initial,
-      onClear: () {
-        if (mounted) {
-          setState(() {
-            _nextActionAt = null;
-            _nextActionAtHasTime = false;
-          });
-        }
-      },
-    );
-    if (selected == null || !mounted) return;
     final current = _nextActionAt;
+    final result = await pickPersianTimelineDateSelection(
+      context,
+      current ?? DateTime.now(),
+      preserveTime: current != null && _nextActionAtHasTime,
+    );
+    if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
-      _nextActionAt = DateTime(
-        selected.year,
-        selected.month,
-        selected.day,
-        current?.hour ?? 0,
-        current?.minute ?? 0,
-      );
-      _nextActionAtHasTime = current != null && _nextActionAtHasTime;
+      switch (result) {
+        case PersianDateTimeCancelled():
+          break;
+        case PersianDateTimeCleared():
+          _nextActionAt = null;
+          _nextActionAtHasTime = false;
+          break;
+        case PersianDateOnlySelection(:final value):
+          _nextActionAt = value;
+          _nextActionAtHasTime = false;
+          break;
+        case PersianDateTimeWithTimeSelection(:final value):
+          _nextActionAt = value;
+          _nextActionAtHasTime = true;
+          break;
+      }
     });
   }
 
@@ -370,30 +370,30 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
   }
 
   Future<void> _pickOccurredAtDate() async {
-    final initial = _occurredAt ?? DateTime.now();
-    final selected = await showYadNegarPersianDatePicker(
-      context: context,
-      initialDate: initial,
-      onClear: () {
-        if (mounted) {
-          setState(() {
-            _occurredAt = null;
-            _occurredAtHasTime = false;
-          });
-        }
-      },
-    );
-    if (selected == null || !mounted) return;
     final current = _occurredAt;
+    final result = await pickPersianTimelineDateSelection(
+      context,
+      current ?? DateTime.now(),
+      preserveTime: current != null && _occurredAtHasTime,
+    );
+    if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
-      _occurredAt = DateTime(
-        selected.year,
-        selected.month,
-        selected.day,
-        current?.hour ?? 0,
-        current?.minute ?? 0,
-      );
-      _occurredAtHasTime = current != null && _occurredAtHasTime;
+      switch (result) {
+        case PersianDateTimeCancelled():
+          break;
+        case PersianDateTimeCleared():
+          _occurredAt = null;
+          _occurredAtHasTime = false;
+          break;
+        case PersianDateOnlySelection(:final value):
+          _occurredAt = value;
+          _occurredAtHasTime = false;
+          break;
+        case PersianDateTimeWithTimeSelection(:final value):
+          _occurredAt = value;
+          _occurredAtHasTime = true;
+          break;
+      }
     });
   }
 

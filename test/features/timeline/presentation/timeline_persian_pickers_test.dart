@@ -396,4 +396,132 @@ void main() {
 
     expect(result, isA<PersianDateTimeCancelled>());
   });
+  testWidgets('typed date-only selection preserves an existing clock value',
+      (tester) async {
+    PersianDateTimeSelection? result;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-typed-date-selection-preserve-time'),
+              onPressed: () async {
+                result = await pickPersianTimelineDateSelection(
+                  context,
+                  DateTime(2026, 8, 27, 14, 30, 45),
+                  preserveTime: true,
+                );
+              },
+              child: const Text('انتخاب تاریخ'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(
+      find.byKey(const Key('open-typed-date-selection-preserve-time')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('jalali-date-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(result, isA<PersianDateTimeWithTimeSelection>());
+    final value = (result! as PersianDateTimeWithTimeSelection).value;
+    expect(value, DateTime(2026, 8, 27, 14, 30));
+  });
+
+  testWidgets('typed date-only selection keeps date-only intent',
+      (tester) async {
+    PersianDateTimeSelection? result;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-typed-date-only-selection'),
+              onPressed: () async {
+                result = await pickPersianTimelineDateSelection(
+                  context,
+                  DateTime(2026, 8, 27, 14, 30),
+                );
+              },
+              child: const Text('انتخاب تاریخ'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-typed-date-only-selection')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('jalali-date-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(result, isA<PersianDateOnlySelection>());
+    expect(
+      (result! as PersianDateOnlySelection).value,
+      DateTime(2026, 8, 27),
+    );
+  });
+
+  testWidgets('typed date-only selection distinguishes clear from cancel',
+      (tester) async {
+    PersianDateTimeSelection? result;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-typed-date-clear-selection'),
+              onPressed: () async {
+                result = await pickPersianTimelineDateSelection(
+                  context,
+                  DateTime(2026, 8, 27, 14, 30),
+                );
+              },
+              child: const Text('انتخاب تاریخ'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-typed-date-clear-selection')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('jalali-date-clear')));
+    await tester.pumpAndSettle();
+
+    expect(result, isA<PersianDateTimeCleared>());
+  });
+
+  testWidgets('typed date-only selection reports cancel without clearing',
+      (tester) async {
+    PersianDateTimeSelection? result;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-typed-date-cancel-selection'),
+              onPressed: () async {
+                result = await pickPersianTimelineDateSelection(
+                  context,
+                  DateTime(2026, 8, 27, 14, 30),
+                );
+              },
+              child: const Text('انتخاب تاریخ'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-typed-date-cancel-selection')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('لغو').last);
+    await tester.pumpAndSettle();
+
+    expect(result, isA<PersianDateTimeCancelled>());
+  });
 }
