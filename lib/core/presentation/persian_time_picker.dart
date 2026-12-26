@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'package:yadnegar/theme/app_fonts.dart';
+import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 
 /// Arvin-inspired Persian 24-hour clock picker for YadNegar.
@@ -146,7 +147,8 @@ class _UniversalArvinTimePickerDialogState
       backgroundColor: Theme.of(context).colorScheme.surface,
       surfaceTintColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(YadNegarRadii.sheet)),
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: 360,

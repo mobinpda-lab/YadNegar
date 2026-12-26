@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/core/presentation/persian_date_picker.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
+import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 
 void main() {
   testWidgets('date picker inherits the app calendar week-start scope',
@@ -497,5 +498,41 @@ void main() {
         const JalaliDate(1406, 7, 5),
       ),
     );
+  });
+
+  testWidgets('Jalali day and month-year controls use central radius tokens',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-token-date'),
+              onPressed: () => showYadNegarPersianDatePicker(
+                context: context,
+                initialDate: DateTime(2026, 8, 27),
+              ),
+              child: const Text('باز کردن'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('open-token-date')));
+    await tester.pumpAndSettle();
+
+    final day = tester.widget<InkWell>(
+      find.byKey(const ValueKey('jalali-day-5')),
+    );
+    expect(day.borderRadius, BorderRadius.circular(YadNegarRadii.pill));
+
+    await tester.tap(find.byKey(const ValueKey('jalali-month-year-open')));
+    await tester.pumpAndSettle();
+    final monthWheel = tester.widget<Container>(
+      find.byKey(const ValueKey('jalali-month-year-month-wheel-box')),
+    );
+    final decoration = monthWheel.decoration! as BoxDecoration;
+    expect(
+        decoration.borderRadius, BorderRadius.circular(YadNegarRadii.control));
   });
 }

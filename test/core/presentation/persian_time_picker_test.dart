@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/core/presentation/persian_time_picker.dart';
+import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 
 void main() {
-  testWidgets('inner-ring midnight returns canonical hour zero', (tester) async {
+  testWidgets('inner-ring midnight returns canonical hour zero',
+      (tester) async {
     TimeOfDay? selected;
 
     await tester.pumpWidget(
@@ -51,7 +53,8 @@ void main() {
     expect(selected!.hour, 0);
   });
 
-  testWidgets('inner ring selects 17 and clock hand remains visible', (tester) async {
+  testWidgets('inner ring selects 17 and clock hand remains visible',
+      (tester) async {
     TimeOfDay? selected;
     await tester.pumpWidget(
       MaterialApp(
@@ -197,5 +200,33 @@ void main() {
     await tester.pumpAndSettle();
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
+  });
+
+  testWidgets('24-hour clock dialog uses the central sheet radius token',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-token-clock'),
+              onPressed: () => showYadNegarPersianTimePicker(
+                context: context,
+                initialTime: const TimeOfDay(hour: 8, minute: 5),
+              ),
+              child: const Text('باز کردن'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('open-token-clock')));
+    await tester.pumpAndSettle();
+
+    final dialog = tester.widget<Dialog>(
+      find.byKey(const ValueKey('universal-time-picker-dialog')),
+    );
+    final shape = dialog.shape! as RoundedRectangleBorder;
+    expect(shape.borderRadius, BorderRadius.circular(YadNegarRadii.sheet));
   });
 }

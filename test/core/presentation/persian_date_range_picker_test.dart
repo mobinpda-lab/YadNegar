@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_date_range_picker.dart';
+import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 
 void main() {
   testWidgets('date-range picker inherits the app calendar week-start scope',
@@ -257,5 +258,41 @@ void main() {
     expect(selected, isNotNull);
     expect(selected!.start, DateTime(today.year, today.month, today.day));
     expect(selected!.end, DateTime(today.year, today.month, today.day));
+  });
+
+  testWidgets('range picker shape and day cells use central radius tokens',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-token-range'),
+              onPressed: () => showYadNegarPersianDateRangePicker(
+                context: context,
+                initialRange: DateTimeRange(
+                  start: DateTime(2026, 8, 27),
+                  end: DateTime(2026, 8, 28),
+                ),
+              ),
+              child: const Text('باز کردن'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('open-token-range')));
+    await tester.pumpAndSettle();
+
+    final dialog = tester.widget<AlertDialog>(
+      find.byKey(const Key('persian-date-range-dialog')),
+    );
+    final shape = dialog.shape! as RoundedRectangleBorder;
+    expect(shape.borderRadius, BorderRadius.circular(YadNegarRadii.sheet));
+
+    final day = tester.widget<InkWell>(
+      find.byKey(const Key('persian-calendar-day-1405-6-5')),
+    );
+    expect(day.borderRadius, BorderRadius.circular(YadNegarRadii.control));
   });
 }
