@@ -5,15 +5,19 @@ import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 /// Records a user's actual medication consumption on the existing Timeline
 /// aggregate. This is scheduling state only; it never changes dose or interval.
 class RecordMedicationConsumption {
-  const RecordMedicationConsumption(this.repository);
+  const RecordMedicationConsumption(
+    this.repository, {
+    this.clock = DateTime.now,
+  });
 
   final AtomicMedicationConsumptionRepository repository;
+  final DateTime Function() clock;
 
   Future<TimelineItem> call({
     required TimelineItem reminder,
     DateTime? actualTakenAt,
   }) async {
-    final takenAt = actualTakenAt ?? DateTime.now();
+    final takenAt = actualTakenAt ?? clock();
     return repository.recordMedicationConsumption(
       reminderId: reminder.id,
       actualTakenAt: takenAt,
