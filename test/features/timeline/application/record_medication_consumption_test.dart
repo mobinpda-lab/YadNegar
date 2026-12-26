@@ -122,8 +122,7 @@ class _MemoryTimelineRepository
 }
 
 void main() {
-  test(
-      'uses the injected clock when actual consumption time is omitted',
+  test('uses the injected clock when actual consumption time is omitted',
       () async {
     final repository = _MemoryTimelineRepository();
     final planned = DateTime(2026, 12, 27, 8);
@@ -154,8 +153,7 @@ void main() {
     expect(repository.events.single.createdAt, actual);
   });
 
-  test(
-      'explicit actual consumption time takes precedence over injected clock',
+  test('explicit actual consumption time takes precedence over injected clock',
       () async {
     final repository = _MemoryTimelineRepository();
     final planned = DateTime(2026, 12, 27, 8);
