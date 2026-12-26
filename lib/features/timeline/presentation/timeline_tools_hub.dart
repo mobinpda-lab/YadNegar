@@ -158,7 +158,6 @@ class TimelineToolsHub extends StatelessWidget {
             ),
           ),
           const Divider(height: 1),
-
           ListTile(
             key: const Key('taxonomy-management-entry'),
             contentPadding:
