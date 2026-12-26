@@ -209,6 +209,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
       context,
       current ?? widget.clock(),
       preserveTime: current != null && _nextActionAtHasTime,
+      clock: widget.clock,
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
@@ -236,6 +237,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
       context,
       _nextActionAt,
       fallbackDateTime: widget.clock(),
+      clock: widget.clock,
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
@@ -364,6 +366,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
       context,
       current ?? widget.clock(),
       preserveTime: current != null && _occurredAtHasTime,
+      clock: widget.clock,
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
@@ -391,6 +394,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
       context,
       _occurredAt,
       fallbackDateTime: widget.clock(),
+      clock: widget.clock,
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
