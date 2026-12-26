@@ -679,8 +679,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     padding: EdgeInsets.fromLTRB(12, 8, 12, 4),
                     child: Text(
                       'فیلتر موضوعات',
-                      style:
-                          TextStyle(fontSize: 15, fontWeight: AppFontWeights.bold),
+                      style: TextStyle(
+                          fontSize: 15, fontWeight: AppFontWeights.bold),
                     ),
                   ),
                   ListTile(
@@ -781,7 +781,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                                     .toString(),
                               ),
                               style: TextStyle(
-                                  color: _muted, fontWeight: AppFontWeights.bold),
+                                  color: _muted,
+                                  fontWeight: AppFontWeights.bold),
                             ),
                       onTap: () {
                         Navigator.of(sheetContext).pop();
@@ -1053,7 +1054,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
               Text(
                 widget.dateTimeFormatter
                     .persianDigits('${visibleSubjects.length} موضوع'),
-                style: TextStyle(color: _primary, fontWeight: AppFontWeights.semiBold),
+                style: TextStyle(
+                    color: _primary, fontWeight: AppFontWeights.semiBold),
               ),
             ],
           ),

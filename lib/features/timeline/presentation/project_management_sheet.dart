@@ -186,7 +186,8 @@ class ProjectManagementSheet {
                                   style: Theme.of(context)
                                       .textTheme
                                       .titleMedium
-                                      ?.copyWith(fontWeight: AppFontWeights.semiBold),
+                                      ?.copyWith(
+                                          fontWeight: AppFontWeights.semiBold),
                                 ),
                                 trailing: YadNegarFloatingMenuButton<String>(
                                   key: Key('project-menu-${project.id}'),

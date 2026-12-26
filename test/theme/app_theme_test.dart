@@ -6,7 +6,6 @@ import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 
 void main() {
   group('YadNegarTheme — binding D-021 font policy', () {
-
     test('canonical visual tokens define shared layout and motion scales', () {
       expect(YadNegarSpacing.sm, 8);
       expect(YadNegarSpacing.lg, 16);
@@ -47,12 +46,14 @@ void main() {
           'Vazirmatn');
       expect(theme.textButtonTheme.style?.textStyle?.resolve({})?.fontFamily,
           'Vazirmatn');
-      expect(theme.filledButtonTheme.style?.minimumSize?.resolve({}),
+      expect(
+          theme.filledButtonTheme.style?.minimumSize?.resolve({}),
           const Size(
             YadNegarControlMetrics.minimumTouchTarget,
             YadNegarControlMetrics.minimumTouchTarget,
           ));
-      expect(theme.outlinedButtonTheme.style?.minimumSize?.resolve({}),
+      expect(
+          theme.outlinedButtonTheme.style?.minimumSize?.resolve({}),
           const Size(
             YadNegarControlMetrics.minimumTouchTarget,
             YadNegarControlMetrics.minimumTouchTarget,
@@ -96,10 +97,8 @@ void main() {
 
     test(
         'light theme provides distinct pastel warning, danger and success '
-        'tokens',
-        () {
-      final colors =
-          YadNegarTheme.light().extension<YadNegarSemanticColors>()!;
+        'tokens', () {
+      final colors = YadNegarTheme.light().extension<YadNegarSemanticColors>()!;
       expect(colors.warningBackground, const Color(0xFFFFF8D6));
       expect(colors.warningIcon, const Color(0xFF8A6D00));
       expect(colors.dangerBackground, const Color(0xFFFDECEC));
@@ -109,10 +108,8 @@ void main() {
     });
     test('early medication dose has dedicated canary tokens in both themes',
         () {
-      final light =
-          YadNegarTheme.light().extension<YadNegarSemanticColors>()!;
-      final dark =
-          YadNegarTheme.dark().extension<YadNegarSemanticColors>()!;
+      final light = YadNegarTheme.light().extension<YadNegarSemanticColors>()!;
+      final dark = YadNegarTheme.dark().extension<YadNegarSemanticColors>()!;
       expect(light.earlyDoseForeground, const Color(0xFF514900));
       expect(light.earlyDoseIcon, const Color(0xFF8A7600));
       expect(light.earlyDoseBackground, const Color(0xFFFFFBD1));

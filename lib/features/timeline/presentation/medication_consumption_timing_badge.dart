@@ -23,8 +23,7 @@ class MedicationConsumptionTimingBadge extends StatelessWidget {
     final theme = Theme.of(context);
     // Keep the shared semantic extension when supplied by YadNegarTheme,
     // but remain safe in host/test MaterialApp themes that omit extensions.
-    final semanticColors =
-        theme.extension<YadNegarSemanticColors>() ??
+    final semanticColors = theme.extension<YadNegarSemanticColors>() ??
         (theme.brightness == Brightness.dark
             ? YadNegarSemanticColors.dark
             : YadNegarSemanticColors.light);

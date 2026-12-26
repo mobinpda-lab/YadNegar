@@ -362,10 +362,9 @@ abstract final class YadNegarTheme {
             YadNegarControlMetrics.minimumTouchTarget,
             YadNegarControlMetrics.minimumTouchTarget,
           ),
-          shape:
-              RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(YadNegarRadii.control),
-              ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(YadNegarRadii.control),
+          ),
           side: BorderSide(color: outline),
           textStyle: TextStyle(
               fontFamily: AppFonts.vazirmatnFamily,

@@ -42,11 +42,15 @@ class TimelineEditorSection extends StatelessWidget {
                 : CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisSize: hasBoundedWidth ? MainAxisSize.max : MainAxisSize.min,
+                mainAxisSize:
+                    hasBoundedWidth ? MainAxisSize.max : MainAxisSize.min,
                 children: [
                   Icon(icon, color: colors.primary, size: 20),
                   const SizedBox(width: 8),
-                  if (hasBoundedWidth) Expanded(child: titleWidget) else titleWidget,
+                  if (hasBoundedWidth)
+                    Expanded(child: titleWidget)
+                  else
+                    titleWidget,
                 ],
               ),
               const SizedBox(height: 12),
@@ -112,27 +116,27 @@ class TimelineDateTimeFieldGroup extends StatelessWidget {
   }) {
     final theme = Theme.of(context);
     return OutlinedButton.icon(
-        key: key,
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          alignment: AlignmentDirectional.centerStart,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          minimumSize: const Size(0, 56),
-        ),
-        icon: Icon(icon),
-        label: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-              Text(label, style: theme.textTheme.labelSmall),
-              const SizedBox(height: 2),
-              Text(
-                value,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyMedium,
-              ),
-          ],
-        ),
+      key: key,
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        alignment: AlignmentDirectional.centerStart,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        minimumSize: const Size(0, 56),
+      ),
+      icon: Icon(icon),
+      label: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: theme.textTheme.labelSmall),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodyMedium,
+          ),
+        ],
+      ),
     );
   }
 
@@ -272,7 +276,6 @@ class TimelineDateTimeFieldGroup extends StatelessWidget {
       ),
     );
   }
-
 }
 
 /// Shared reminder controls used by both Full subject and follow-up editors.

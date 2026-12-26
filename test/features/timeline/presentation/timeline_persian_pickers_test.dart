@@ -650,8 +650,8 @@ void main() {
   });
 
   test(
-    'date-time presets use current phone time and preserve selected clock time',
-    () {
+      'date-time presets use current phone time and preserve selected clock time',
+      () {
     final now = DateTime(2026, 12, 26, 10, 15);
     final selectedTime = DateTime(2026, 8, 27, 14, 30);
     final presets = buildYadNegarDateTimePresets(

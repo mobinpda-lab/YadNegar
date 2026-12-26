@@ -158,8 +158,7 @@ void main() {
 
   testWidgets(
       'detail date presets preserve selected time and honor configured week '
-      'start',
-      (tester) async {
+      'start', (tester) async {
     final now = DateTime(2026, 12, 25, 10);
     final original = TimelineItem(
       id: 'quick-date-subject',
@@ -232,8 +231,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-      'topic-relative reminder presets persist a timed reminder',
+  testWidgets('topic-relative reminder presets persist a timed reminder',
       (tester) async {
     final now = DateTime(2026, 12, 26, 10);
     final original = TimelineItem(

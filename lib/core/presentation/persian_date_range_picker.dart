@@ -266,7 +266,8 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
           widget.formatter.persianDigits(date.day.toString()),
           style: TextStyle(
             color: isBoundary ? colors.onPrimary : colors.onSurface,
-            fontWeight: isBoundary ? AppFontWeights.bold : AppFontWeights.medium,
+            fontWeight:
+                isBoundary ? AppFontWeights.bold : AppFontWeights.medium,
           ),
         ),
       ),

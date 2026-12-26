@@ -78,7 +78,8 @@ class _TagSelectionFieldState extends State<TagSelectionField> {
           width: double.infinity,
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+            border:
+                Border.all(color: Theme.of(context).colorScheme.outlineVariant),
             borderRadius: BorderRadius.circular(14),
           ),
           child: Column(
@@ -87,7 +88,8 @@ class _TagSelectionFieldState extends State<TagSelectionField> {
               Row(
                 children: [
                   const Expanded(
-                    child: Text('برچسب‌ها', style: TextStyle(fontWeight: AppFontWeights.bold)),
+                    child: Text('برچسب‌ها',
+                        style: TextStyle(fontWeight: AppFontWeights.bold)),
                   ),
                   IconButton.filledTonal(
                     key: const Key('tag-selection-create'),

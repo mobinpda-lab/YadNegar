@@ -376,7 +376,8 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                       : selected
                           ? colorScheme.onPrimary
                           : colorScheme.onSurface,
-                  fontWeight: selected ? AppFontWeights.bold : AppFontWeights.medium,
+                  fontWeight:
+                      selected ? AppFontWeights.bold : AppFontWeights.medium,
                 ),
               ),
             ),

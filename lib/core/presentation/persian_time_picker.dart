@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-
 import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 
@@ -185,14 +184,38 @@ class _UniversalArvinTimePickerDialogState
                   key: const ValueKey('universal-time-selected-value'),
                   label: _persianClockText,
                   child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  textDirection: TextDirection.ltr,
-                  children: [
-                    _digitalSegment(context, widget.formatter.persianDigits(_hour.toString().padLeft(2, '0')), segmentKey: 'universal-time-hour-value', selected: !_choosingMinute && !_manualEntry, onTap: () => setState(() { _choosingMinute = false; _manualEntry = false; })),
-                    const Padding(padding: EdgeInsets.symmetric(horizontal: 3), child: Text(':', style: TextStyle(color: Colors.white, fontSize: 34, fontWeight: AppFontWeights.bold))),
-                    _digitalSegment(context, widget.formatter.persianDigits(_minute.toString().padLeft(2, '0')), segmentKey: 'universal-time-minute-value', selected: _choosingMinute && !_manualEntry, onTap: () => setState(() { _choosingMinute = true; _manualEntry = false; })),
-                  ],
-                ),
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    textDirection: TextDirection.ltr,
+                    children: [
+                      _digitalSegment(
+                          context,
+                          widget.formatter
+                              .persianDigits(_hour.toString().padLeft(2, '0')),
+                          segmentKey: 'universal-time-hour-value',
+                          selected: !_choosingMinute && !_manualEntry,
+                          onTap: () => setState(() {
+                                _choosingMinute = false;
+                                _manualEntry = false;
+                              })),
+                      const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 3),
+                          child: Text(':',
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 34,
+                                  fontWeight: AppFontWeights.bold))),
+                      _digitalSegment(
+                          context,
+                          widget.formatter.persianDigits(
+                              _minute.toString().padLeft(2, '0')),
+                          segmentKey: 'universal-time-minute-value',
+                          selected: _choosingMinute && !_manualEntry,
+                          onTap: () => setState(() {
+                                _choosingMinute = true;
+                                _manualEntry = false;
+                              })),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
@@ -229,7 +252,9 @@ class _UniversalArvinTimePickerDialogState
                       labelText: 'ساعت دقیق (۲۴ ساعته)',
                       hintText: '۱۴:۳۷',
                       helperText: 'ساعت و دقیقه را با : جدا کنید',
-                      errorText: _manualValid ? null : 'ساعت معتبر وارد کنید؛ نمونه: ۱۴:۳۷',
+                      errorText: _manualValid
+                          ? null
+                          : 'ساعت معتبر وارد کنید؛ نمونه: ۱۴:۳۷',
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -301,7 +326,8 @@ class _UniversalArvinTimePickerDialogState
                       key: const ValueKey('universal-time-cancel'),
                       onPressed: () => Navigator.of(context).pop(),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Theme.of(context).colorScheme.onSurface,
+                        foregroundColor:
+                            Theme.of(context).colorScheme.onSurface,
                         minimumSize: const Size.fromHeight(48),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -319,7 +345,10 @@ class _UniversalArvinTimePickerDialogState
     );
   }
 
-  Widget _digitalSegment(BuildContext context, String value, {required String segmentKey, required bool selected, required VoidCallback onTap}) {
+  Widget _digitalSegment(BuildContext context, String value,
+      {required String segmentKey,
+      required bool selected,
+      required VoidCallback onTap}) {
     return Semantics(
       button: true,
       selected: selected,
@@ -329,26 +358,40 @@ class _UniversalArvinTimePickerDialogState
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 3),
           child: Container(
-            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: selected ? Colors.white : Colors.transparent, width: 3))),
-            child: Text(value, style: const TextStyle(color: Colors.white, fontSize: 34, fontWeight: AppFontWeights.bold, fontFeatures: [FontFeature.tabularFigures()])),
+            decoration: BoxDecoration(
+                border: Border(
+                    bottom: BorderSide(
+                        color: selected ? Colors.white : Colors.transparent,
+                        width: 3))),
+            child: Text(value,
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 34,
+                    fontWeight: AppFontWeights.bold,
+                    fontFeatures: [FontFeature.tabularFigures()])),
           ),
         ),
       ),
     );
   }
 
-  Widget _stageButton(BuildContext context, String label, bool selected, VoidCallback onPressed) {
+  Widget _stageButton(BuildContext context, String label, bool selected,
+      VoidCallback onPressed) {
     return ChoiceChip(
       label: Text(label),
       selected: selected,
       onSelected: (_) => onPressed(),
       selectedColor: Theme.of(context).colorScheme.secondaryContainer,
       labelStyle: TextStyle(
-        color: selected ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.onSurfaceVariant,
+        color: selected
+            ? Theme.of(context).colorScheme.primary
+            : Theme.of(context).colorScheme.onSurfaceVariant,
         fontWeight: AppFontWeights.semiBold,
       ),
       side: BorderSide(
-        color: selected ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.outlineVariant,
+        color: selected
+            ? Theme.of(context).colorScheme.primary
+            : Theme.of(context).colorScheme.outlineVariant,
       ),
     );
   }
@@ -416,15 +459,11 @@ class _ClockFace extends StatelessWidget {
     for (var index = 0; index < values.length; index++) {
       final value = values[index];
       final angle = (index * 2 * math.pi / 12) - math.pi / 2;
-      final isSelected = choosingMinute
-          ? minute == value
-          : hour == value;
+      final isSelected = choosingMinute ? minute == value : hour == value;
       final x = center + outerRadius * math.cos(angle);
       final y = center + outerRadius * math.sin(angle);
       final labelValue = formatter.persianDigits(
-        choosingMinute
-            ? value.toString().padLeft(2, '0')
-            : value.toString(),
+        choosingMinute ? value.toString().padLeft(2, '0') : value.toString(),
       );
       children.add(
         Positioned(
@@ -453,14 +492,20 @@ class _ClockFace extends StatelessWidget {
                 height: 38,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: isSelected ? Theme.of(context).colorScheme.primary : Colors.transparent,
+                  color: isSelected
+                      ? Theme.of(context).colorScheme.primary
+                      : Colors.transparent,
                   shape: BoxShape.circle,
                 ),
                 child: Text(
                   labelValue,
                   style: TextStyle(
-                    color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurface,
-                    fontWeight: isSelected ? AppFontWeights.bold : AppFontWeights.medium,
+                    color: isSelected
+                        ? Colors.white
+                        : Theme.of(context).colorScheme.onSurface,
+                    fontWeight: isSelected
+                        ? AppFontWeights.bold
+                        : AppFontWeights.medium,
                     fontSize: 13,
                   ),
                 ),
@@ -472,7 +517,8 @@ class _ClockFace extends StatelessWidget {
     }
 
     if (!choosingMinute) {
-      final innerValues = List<int>.generate(12, (index) => index == 0 ? 0 : index + 12);
+      final innerValues =
+          List<int>.generate(12, (index) => index == 0 ? 0 : index + 12);
       for (var index = 0; index < innerValues.length; index++) {
         final value = innerValues[index];
         final angle = (index * 2 * math.pi / 12) - math.pi / 2;
@@ -499,13 +545,17 @@ class _ClockFace extends StatelessWidget {
                   height: 32,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: isSelected ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondaryContainer,
+                    color: isSelected
+                        ? Theme.of(context).colorScheme.primary
+                        : Theme.of(context).colorScheme.secondaryContainer,
                     shape: BoxShape.circle,
                   ),
                   child: Text(
                     display,
                     style: TextStyle(
-                      color: isSelected ? Colors.white : Theme.of(context).colorScheme.primary,
+                      color: isSelected
+                          ? Colors.white
+                          : Theme.of(context).colorScheme.primary,
                       fontWeight: AppFontWeights.semiBold,
                       fontSize: 11,
                     ),

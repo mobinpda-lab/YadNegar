@@ -56,9 +56,8 @@ abstract final class YadNegarTemporalEngine {
       throw ArgumentError.value(firstWeekday, 'firstWeekday');
     }
     final lastWeekday = (firstWeekday + 5) % DateTime.daysPerWeek + 1;
-    final daysUntilEnd =
-        (lastWeekday - now.weekday + DateTime.daysPerWeek) %
-            DateTime.daysPerWeek;
+    final daysUntilEnd = (lastWeekday - now.weekday + DateTime.daysPerWeek) %
+        DateTime.daysPerWeek;
     return calendarDateOffset(now, daysUntilEnd);
   }
 
@@ -66,9 +65,8 @@ abstract final class YadNegarTemporalEngine {
     if (firstWeekday < DateTime.monday || firstWeekday > DateTime.sunday) {
       throw ArgumentError.value(firstWeekday, 'firstWeekday');
     }
-    final difference =
-        (firstWeekday - now.weekday + DateTime.daysPerWeek) %
-            DateTime.daysPerWeek;
+    final difference = (firstWeekday - now.weekday + DateTime.daysPerWeek) %
+        DateTime.daysPerWeek;
     final days = difference == 0 ? DateTime.daysPerWeek : difference;
     return DateTime(now.year, now.month, now.day + days);
   }
