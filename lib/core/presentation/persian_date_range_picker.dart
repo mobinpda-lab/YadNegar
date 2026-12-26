@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:yadnegar/theme/app_fonts.dart';
+import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 
@@ -106,7 +107,7 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
     return AlertDialog(
       key: const Key('persian-date-range-dialog'),
       backgroundColor: colors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(YadNegarRadii.sheet)),
       titlePadding: const EdgeInsets.fromLTRB(20, 18, 20, 4),
       contentPadding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
       actionsPadding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
@@ -254,7 +255,7 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
 
     return InkWell(
       key: Key('persian-calendar-day-${date.year}-${date.month}-${date.day}'),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(YadNegarRadii.control),
       onTap: () => _select(date),
       child: Container(
         alignment: Alignment.center,
@@ -264,7 +265,7 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
               : inRange
                   ? colors.primaryContainer
                   : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(YadNegarRadii.control),
         ),
         child: Text(
           widget.formatter.persianDigits(date.day.toString()),
