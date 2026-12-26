@@ -431,7 +431,8 @@ void main() {
     expect(value, DateTime(2026, 8, 27, 14, 30));
   });
 
-  testWidgets('typed date-only selection keeps date-only intent', (tester) async {
+  testWidgets('typed date-only selection keeps date-only intent',
+      (tester) async {
     PersianDateTimeSelection? result;
     await tester.pumpWidget(
       MaterialApp(
@@ -523,5 +524,4 @@ void main() {
 
     expect(result, isA<PersianDateTimeCancelled>());
   });
-
 }
