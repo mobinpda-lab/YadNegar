@@ -99,10 +99,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   String? _selectedProjectId;
   String? _selectedCategoryId;
   String? _selectedTagId;
-  bool _isBottomNavigationVisible = true;
-  double _bottomNavigationScrollDistance = 0;
-  int _bottomNavigationScrollDirection = 0;
-  static const double _bottomNavigationScrollThreshold = 28;
 
   bool get _hasActiveFilters =>
       _selectedSubjectType != null ||
@@ -706,6 +702,16 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     },
                   ),
                   const Divider(height: 12),
+                  ListTile(
+                    key: const Key('tracked-subject-timeline-menu'),
+                    leading: Icon(Icons.timeline_outlined, color: _primary),
+                    title: const Text('خط زمانی'),
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      _openTimeline();
+                    },
+                  ),
+                  const Divider(height: 12),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
                     child: Text('نوع موضوع',
@@ -977,94 +983,26 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     final theme = Theme.of(context);
     return Scaffold(
       backgroundColor: _background,
-      body: SafeArea(child: _buildBody()),
-      bottomNavigationBar: ClipRect(
-        child: AnimatedContainer(
-          key: const Key('tracked-subject-bottom-navigation-container'),
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOutCubic,
-          height: _isBottomNavigationVisible
-              ? 144 + MediaQuery.viewPaddingOf(context).bottom
-              : 0,
-          color: theme.colorScheme.surface,
-          child: _isBottomNavigationVisible
-              ? SafeArea(
-                  top: false,
-                  maintainBottomViewPadding: true,
-                  child: Column(
-                    children: [
-                      SizedBox(
-                        height: 64,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: Theme(
-                              data: theme.copyWith(
-                                shadowColor:
-                                    theme.colorScheme.shadow.withValues(
-                                  alpha: theme.brightness == Brightness.light
-                                      ? YadNegarShadowOpacity
-                                          .floatingActionLight
-                                      : YadNegarShadowOpacity
-                                          .floatingActionDark,
-                                ),
-                              ),
-                              child: FloatingActionButton(
-                                key: const Key('tracked-subject-add'),
-                                tooltip: 'موضوع جدید',
-                                onPressed: _createSubject,
-                                backgroundColor: _primary,
-                                foregroundColor: Colors.white,
-                                elevation: 2,
-                                child: const Icon(Icons.add),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: NavigationBar(
-                          key: const Key('tracked-subject-bottom-navigation'),
-                          selectedIndex: 0,
-                          backgroundColor: theme.colorScheme.surface,
-                          elevation: 1,
-                          destinations: const [
-                            NavigationDestination(
-                              icon: Icon(Icons.event_note_outlined),
-                              selectedIcon: Icon(Icons.event_note),
-                              label: 'موضوعات',
-                            ),
-                            NavigationDestination(
-                              icon: Icon(Icons.timeline_outlined),
-                              selectedIcon: Icon(Icons.timeline),
-                              label: 'خط زمانی',
-                            ),
-                            NavigationDestination(
-                              icon: Icon(Icons.more_horiz),
-                              label: 'بیشتر',
-                            ),
-                          ],
-                          onDestinationSelected: (index) {
-                            switch (index) {
-                              case 0:
-                                return;
-                              case 1:
-                                _openTimeline();
-                                return;
-                              case 2:
-                                _showMore();
-                                return;
-                            }
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              : const SizedBox.shrink(),
+      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
+      floatingActionButton: Theme(
+        data: theme.copyWith(
+          shadowColor: theme.colorScheme.shadow.withValues(
+            alpha: theme.brightness == Brightness.light
+                ? YadNegarShadowOpacity.floatingActionLight
+                : YadNegarShadowOpacity.floatingActionDark,
+          ),
+        ),
+        child: FloatingActionButton(
+          key: const Key('tracked-subject-add'),
+          tooltip: 'موضوع جدید',
+          onPressed: _createSubject,
+          backgroundColor: _primary,
+          foregroundColor: Colors.white,
+          elevation: 2,
+          child: const Icon(Icons.add),
         ),
       ),
+      body: SafeArea(child: _buildBody()),
     );
   }
 
@@ -1077,42 +1015,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     }
 
     final visibleSubjects = _visibleSubjects;
-    return NotificationListener<ScrollNotification>(
-      onNotification: (notification) {
-        if (notification.depth != 0 ||
-            notification.metrics.axis != Axis.vertical) {
-          return false;
-        }
-        if (notification.metrics.pixels <=
-            notification.metrics.minScrollExtent + 1) {
-          _bottomNavigationScrollDistance = 0;
-          _bottomNavigationScrollDirection = 0;
-          if (!_isBottomNavigationVisible && mounted) {
-            setState(() => _isBottomNavigationVisible = true);
-          }
-          return false;
-        }
-        if (notification is! ScrollUpdateNotification) return false;
-        final delta = notification.scrollDelta ?? 0;
-        if (delta.abs() < 0.5) return false;
-        final direction = delta > 0 ? 1 : -1;
-        if (direction != _bottomNavigationScrollDirection) {
-          _bottomNavigationScrollDirection = direction;
-          _bottomNavigationScrollDistance = delta.abs();
-        } else {
-          _bottomNavigationScrollDistance += delta.abs();
-        }
-        if (_bottomNavigationScrollDistance >=
-            _bottomNavigationScrollThreshold) {
-          final shouldShow = direction < 0;
-          if (_isBottomNavigationVisible != shouldShow && mounted) {
-            setState(() => _isBottomNavigationVisible = shouldShow);
-          }
-          _bottomNavigationScrollDistance = 0;
-        }
-        return false;
-      },
-      child: RefreshIndicator(
+    return RefreshIndicator(
         color: _primary,
         onRefresh: () async {
           await _reload();
@@ -1122,7 +1025,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           key: const Key('tracked-subject-home-scroll'),
           controller: _scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 104),
           children: [
             _buildHeader(),
             const SizedBox(height: 12),
@@ -1164,7 +1067,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
               ],
           ],
         ),
-      ),
     );
   }
 
@@ -1391,8 +1293,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                         onPressed: () => _addFollowUpFromHome(subject),
                         style: TextButton.styleFrom(
                           padding: EdgeInsets.zero,
-                          minimumSize: const Size(0, 32),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          minimumSize: const Size(48, 48),
                         ),
                         child: Text(
                           isMedicationSubject ? 'مصرف کردم' : 'ثبت پیگیری',
