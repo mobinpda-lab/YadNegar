@@ -1384,7 +1384,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         text: _subject.text,
         replaceNextActionAt: true,
         nextActionAt: value,
-        nextActionAtHasTime: true,
+        nextActionAtHasTime:
+            _subject.nextActionAt != null && _subject.nextActionAtHasTime,
       );
       if (!mounted) return;
       setState(() => _subject = updated);
@@ -1451,7 +1452,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         text: _subject.text,
         replaceReminderAt: true,
         reminderAt: value,
-        reminderAtHasTime: true,
+        reminderAtHasTime:
+            _subject.reminderAt != null && _subject.reminderAtHasTime,
       );
       if (!mounted) return;
       setState(() => _subject = updated);
