@@ -52,6 +52,38 @@ class _MemoryTimelineRepository implements TimelineRepository {
 }
 
 void main() {
+  test('Home card headings are specific to each topic type', () {
+    expect(
+      trackedSubjectHomeTitleLabel(TrackedSubjectType.followUp),
+      'عنوان موضوع',
+    );
+    expect(
+      trackedSubjectHomeTitleLabel(TrackedSubjectType.medicationReminder),
+      'عنوان دارو',
+    );
+    expect(
+      trackedSubjectHomeTitleLabel(TrackedSubjectType.contact),
+      'عنوان تماس',
+    );
+    expect(
+      trackedSubjectHomeTitleLabel(TrackedSubjectType.eventMeeting),
+      'عنوان جلسه',
+    );
+    expect(
+      trackedSubjectHomeTitleLabel(TrackedSubjectType.note),
+      'عنوان یادداشت',
+    );
+    expect(
+      trackedSubjectHomeTitleLabel(TrackedSubjectType.reminder),
+      'عنوان یادآور',
+    );
+    expect(
+      trackedSubjectHomeTitleLabel(TrackedSubjectType.idea),
+      'عنوان ایده',
+    );
+  });
+
+
   testWidgets('D-038 keeps subject metadata on detail, not the Full Home card',
       (tester) async {
     final now = DateTime(2026, 12, 12, 10);
@@ -130,21 +162,30 @@ void main() {
         find.byKey(const Key('tracked-subject-type-icon-medication-subject')),
         findsOneWidget);
     expect(
-        find.byKey(
-            const Key('tracked-subject-category-label-medication-subject')),
-        findsOneWidget);
+      find.byKey(
+        const Key('tracked-subject-title-label-medication-subject'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('عنوان دارو'), findsOneWidget);
+    expect(
+      find.byKey(
+        const Key('tracked-subject-category-label-medication-subject'),
+      ),
+      findsNothing,
+    );
     expect(find.byKey(const Key('tracked-subject-actions-medication-subject')),
         findsOneWidget);
     final medicationTypeTile = find.byKey(
       const Key('tracked-subject-type-icon-medication-subject'),
     );
-    expect(tester.getSize(medicationTypeTile), const Size(56, 56));
+    expect(tester.getSize(medicationTypeTile), const Size(28, 28));
     final medicationTypeDecoration = tester
         .widget<Container>(medicationTypeTile)
         .decoration! as BoxDecoration;
     expect(
       medicationTypeDecoration.borderRadius,
-      BorderRadius.circular(18),
+      BorderRadius.circular(8),
     );
     expect(
         find.byKey(const Key('tracked-subject-priority-dot-p3')), findsNothing);
@@ -156,10 +197,13 @@ void main() {
     );
     expect(find.text('مصرف کردم'), findsOneWidget);
     expect(
-        find.byKey(
-            const Key('tracked-subject-medication-planned-medication-subject')),
-        findsOneWidget);
-    expect(find.textContaining('زمان برنامه‌ریزی‌شده:'), findsOneWidget);
+      find.byKey(
+        const Key('tracked-subject-medication-planned-medication-subject'),
+      ),
+      findsNothing,
+      reason: 'Missing planned time must not reserve or render an empty row.',
+    );
+    expect(find.textContaining('زمان برنامه‌ریزی‌شده:'), findsNothing);
     expect(find.textContaining('مصرف واقعی:'), findsOneWidget);
     final homeTiming = tester.widget<Text>(
       find.byKey(const Key(
@@ -183,8 +227,9 @@ void main() {
     expect(find.textContaining('اقدام بعدی'), findsNothing);
     expect(
       find.byKey(
-          const Key('tracked-subject-category-label-medication-subject')),
-      findsOneWidget,
+        const Key('tracked-subject-category-label-medication-subject'),
+      ),
+      findsNothing,
     );
     expect(find.textContaining('یادآور:'), findsNothing);
 
