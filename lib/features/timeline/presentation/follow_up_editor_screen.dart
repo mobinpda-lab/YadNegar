@@ -263,31 +263,29 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   }
 
   Future<void> _pickDate() async {
-    final selected = await showYadNegarPersianDatePicker(
-      context: context,
-      initialDate: _selectedDateTime ?? widget.clock(),
-      formatter: widget.dateTimeFormatter,
-      onClear: () {
-        if (!mounted) return;
-        setState(() {
-          _consumptionDateTimeManuallyEdited = true;
-          _selectedDateTime = null;
-          _selectedDateTimeHasTime = false;
-        });
-      },
-    );
-    if (selected == null || !mounted) return;
     final current = _selectedDateTime;
+    final result = await pickPersianTimelineDateSelection(
+      context,
+      current ?? widget.clock(),
+      formatter: widget.dateTimeFormatter,
+      preserveTime: current != null && _selectedDateTimeHasTime,
+    );
+    if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
       _consumptionDateTimeManuallyEdited = true;
-      _selectedDateTime = DateTime(
-        selected.year,
-        selected.month,
-        selected.day,
-        current?.hour ?? 0,
-        current?.minute ?? 0,
-      );
-      _selectedDateTimeHasTime = current != null && _selectedDateTimeHasTime;
+      switch (result) {
+        case PersianDateTimeCancelled():
+          break;
+        case PersianDateTimeCleared():
+          _selectedDateTime = null;
+          _selectedDateTimeHasTime = false;
+        case PersianDateOnlySelection(:final value):
+          _selectedDateTime = value;
+          _selectedDateTimeHasTime = false;
+        case PersianDateTimeWithTimeSelection(:final value):
+          _selectedDateTime = value;
+          _selectedDateTimeHasTime = true;
+      }
     });
   }
 
@@ -339,24 +337,24 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
 
   Future<void> _pickScheduledDate() async {
     final initial = _scheduledAt ?? widget.clock();
-    final selected = await showYadNegarPersianDatePicker(
-      context: context,
-      initialDate: initial,
+    final result = await pickPersianTimelineDateSelection(
+      context,
+      initial,
       formatter: widget.dateTimeFormatter,
-      onClear: () {
-        if (mounted) setState(() => _scheduledAt = null);
-      },
+      preserveTime: true,
     );
-    if (selected == null || !mounted) return;
-    final current = _scheduledAt ?? initial;
+    if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
-      _scheduledAt = DateTime(
-        selected.year,
-        selected.month,
-        selected.day,
-        current.hour,
-        current.minute,
-      );
+      switch (result) {
+        case PersianDateTimeCancelled():
+          break;
+        case PersianDateTimeCleared():
+          _scheduledAt = null;
+        case PersianDateOnlySelection(:final value):
+          _scheduledAt = value;
+        case PersianDateTimeWithTimeSelection(:final value):
+          _scheduledAt = value;
+      }
     });
   }
 
