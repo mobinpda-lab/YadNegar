@@ -87,6 +87,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   bool _projectLoadStarted = false;
   bool _isLoading = true;
   final Set<String> _recordingMedicationIds = <String>{};
+  final Map<String, GlobalKey<YadNegarFloatingMenuButtonState<String>>>
+      _timelineActionMenuKeys = {};
   String? _errorMessage;
   Timer? _relativeTimeRefreshTimer;
 
@@ -128,7 +130,16 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   @override
   void dispose() {
     _relativeTimeRefreshTimer?.cancel();
+    _timelineActionMenuKeys.clear();
     super.dispose();
+  }
+
+  GlobalKey<YadNegarFloatingMenuButtonState<String>>
+      _timelineActionMenuKey(String eventId) {
+    return _timelineActionMenuKeys.putIfAbsent(
+      eventId,
+      () => GlobalKey<YadNegarFloatingMenuButtonState<String>>(),
+    );
   }
 
   String _relativeDeadlineLabel({
@@ -246,6 +257,10 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     try {
       final followUps = await widget.loadFollowUps.load(_subject.id);
       if (!mounted) return;
+      final activeEventIds = followUps.map((item) => item.id).toSet();
+      _timelineActionMenuKeys.removeWhere(
+        (eventId, _) => !activeEventIds.contains(eventId),
+      );
       setState(() {
         _followUps = followUps;
         _isLoading = false;
@@ -2276,8 +2291,13 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final actualAt = event.actualTakenAt!;
     final isFirstDoseBaseline =
         isFirstMedicationConsumptionEvent(event, _followUps);
-    return YadNegarFloatingItemCard(
-      key: Key('tracked-subject-medication-history-card-${event.id}'),
+    final actionMenuKey = _timelineActionMenuKey(event.id);
+    return GestureDetector(
+      onLongPress: widget.recordMedicationConsumption == null
+          ? null
+          : () => actionMenuKey.currentState?.showMenu(),
+      child: YadNegarFloatingItemCard(
+        key: Key('tracked-subject-medication-history-card-${event.id}'),
       accentColor: YadNegarSubjectTypeColors.forType(
               TrackedSubjectType.medicationReminder)
           .border,
@@ -2333,7 +2353,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
               const Icon(Icons.edit_outlined)
             else
               YadNegarFloatingMenuButton<String>(
-                key: Key('medication-consumption-actions-${event.id}'),
+                key: actionMenuKey,
                 tooltip: 'عملیات سابقه مصرف',
                 onSelected: (action) {
                   if (action == 'edit') {
@@ -2360,6 +2380,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           ],
         ),
       ),
+    ),
     );
   }
 
@@ -2395,12 +2416,16 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           return _buildMedicationConsumptionCard(followUp);
         }
         final reminderAt = followUp.reminderAt;
+        final actionMenuKey = _timelineActionMenuKey(followUp.id);
         return YadNegarFloatingItemCard(
           key: Key('follow-up-${followUp.id}'),
           accentColor: YadNegarSubjectTypeColors.forType(
             _subject.rootSubjectType ?? TrackedSubjectType.followUp,
           ).border,
           child: InkWell(
+            onLongPress: widget.deleteTimelineItem == null
+                ? null
+                : () => actionMenuKey.currentState?.showMenu(),
             onTap: _recordingMedicationIds.contains(followUp.id)
                 ? null
                 : () => _editFollowUp(followUp),
@@ -2495,7 +2520,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                     )
                   else
                     YadNegarFloatingMenuButton<String>(
-                      key: Key('follow-up-actions-${followUp.id}'),
+                      key: actionMenuKey,
                       tooltip: 'عملیات رکورد',
                       onSelected: (action) {
                         if (action == 'edit') {
