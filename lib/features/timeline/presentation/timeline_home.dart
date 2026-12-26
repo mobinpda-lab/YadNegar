@@ -552,7 +552,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                     final selection = await _pickReminderAtWithCalendar(
                       dialogContext,
                       reminderAt ??
-                          DateTime.now().add(const Duration(hours: 1)),
+                            DateTime.now().add(const Duration(hours: 1)),
                     );
                     if (!dialogContext.mounted) return;
                     switch (selection) {
@@ -580,7 +580,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                     reminderAt == null
                         ? 'یادآور (اختیاری)'
                         : _formatDateTime(reminderAt!,
-                            hasTime: reminderAtHasTime),
+                              hasTime: reminderAtHasTime),
                   ),
                 ),
                 if (reminderAt != null) ...[
@@ -814,7 +814,8 @@ class _TimelineHomeState extends State<TimelineHome> {
                       label: Text(
                         occurredAt == null
                             ? 'تاریخ و زمان (اختیاری)'
-                            : _formatDateTime(occurredAt!, hasTime: occurredAtHasTime),
+                            : _formatDateTime(occurredAt!,
+                                hasTime: occurredAtHasTime),
                       ),
                     ),
                   ],
@@ -868,7 +869,8 @@ class _TimelineHomeState extends State<TimelineHome> {
                       isExpanded: true,
                       items: TimelineReminderRecurrence.values
                           .map(
-                            (recurrence) => DropdownMenuItem<TimelineReminderRecurrence>(
+                            (recurrence) =>
+                                DropdownMenuItem<TimelineReminderRecurrence>(
                               value: recurrence,
                               child: Text(_recurrenceLabel(recurrence)),
                             ),
@@ -930,7 +932,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                       _EditTimelineDraft(
                         text: draft,
                         replacementType:
-                            selectedType == item.type ? null : selectedType,
+                        selectedType == item.type ? null : selectedType,
                         replaceOccurredAt: supportsOccurredAt,
                         occurredAt: occurredAt,
                         occurredAtHasTime: occurredAtHasTime,
