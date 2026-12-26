@@ -11,7 +11,9 @@ import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
 
 void main() {
-  testWidgets('Home shows Bismillah and both swipe directions open FollowUp for same root', (tester) async {
+  testWidgets(
+      'Home shows Bismillah and both swipe directions open FollowUp for same root',
+      (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -79,8 +81,10 @@ void main() {
     );
     expect(
       tester.getTopRight(firstFollowUpAction).dx,
-      greaterThan(tester.view.physicalSize.width / tester.view.devicePixelRatio / 2),
-      reason: 'The primary follow-up action must sit on the physical right side in RTL.',
+      greaterThan(
+          tester.view.physicalSize.width / tester.view.devicePixelRatio / 2),
+      reason:
+          'The primary follow-up action must sit on the physical right side in RTL.',
     );
 
     final swipe = find.byKey(const Key('tracked-subject-swipe-root-1'));
@@ -106,16 +110,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('tracked-subject-root-1')), findsOneWidget);
-    expect(repository.items.where((item) => item.isTrackedSubject), hasLength(1));
+    expect(
+        repository.items.where((item) => item.isTrackedSubject), hasLength(1));
 
-    await tester.drag(find.byKey(const Key('tracked-subject-swipe-root-1')), const Offset(320, 0));
+    await tester.drag(find.byKey(const Key('tracked-subject-swipe-root-1')),
+        const Offset(320, 0));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('follow-up-editor-subject')), findsOneWidget);
     expect(find.text('کار پروژه'), findsWidgets);
   });
 
-
-  testWidgets('Home displays the active medication reminder from its dose entry', (tester) async {
+  testWidgets(
+      'Home displays the active medication reminder from its dose entry',
+      (tester) async {
     final now = DateTime(2026, 12, 11, 14);
     final root = TimelineItem(
       id: 'med-display-root',
@@ -145,7 +152,8 @@ void main() {
       scheduledAt: DateTime(2026, 12, 11, 16),
       actualTakenAt: DateTime(2026, 12, 11, 8),
     );
-    final repository = _MemoryTimelineRepository(<TimelineItem>[root, activeReminder]);
+    final repository =
+        _MemoryTimelineRepository(<TimelineItem>[root, activeReminder]);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -181,18 +189,25 @@ void main() {
     expect(elapsedLabel.style?.color, Colors.green.shade700);
 
     // D-038 keeps the Home card concise; medication metadata belongs to Detail.
-    expect(find.byKey(const Key('tracked-subject-reminder-med-display-root')), findsNothing);
-    expect(find.byKey(const Key('tracked-subject-last-med-display-root')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-reminder-med-display-root')),
+        findsNothing);
+    expect(find.byKey(const Key('tracked-subject-last-med-display-root')),
+        findsNothing);
     // The title opens Detail; the nested time capsule is intentionally a quick follow-up action.
     await tester.tap(find.text('داروی روزانه'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('tracked-subject-reminder-value')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-medication-last-taken')), findsNothing);
-    expect(find.byKey(const Key('tracked-subject-medication-next-due')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-reminder-value')),
+        findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-medication-last-taken')),
+        findsNothing);
+    expect(find.byKey(const Key('tracked-subject-medication-next-due')),
+        findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('medication Home swipe records on the existing reminder without creating another', (tester) async {
+  testWidgets(
+      'medication Home swipe records on the existing reminder without creating another',
+      (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -226,7 +241,8 @@ void main() {
       scheduledAt: DateTime(2026, 12, 11, 8),
       actualTakenAt: DateTime(2026, 12, 11, 8, 15),
     );
-    final repository = _MemoryTimelineRepository(<TimelineItem>[root, reminder]);
+    final repository =
+        _MemoryTimelineRepository(<TimelineItem>[root, reminder]);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -246,7 +262,8 @@ void main() {
               idGenerator: () => 'duplicate-med-entry',
             ),
             editTimelineItem: EditTimelineItem(repository: repository),
-            recordMedicationConsumption: RecordMedicationConsumption(repository),
+            recordMedicationConsumption:
+                RecordMedicationConsumption(repository),
             clock: () => now,
           ),
         ),
@@ -291,13 +308,15 @@ void main() {
     expect(updated.reminderAt, isNull);
     expect((await repository.findById(root.id))?.reminderAt, isNull);
     expect(updated.medicationConsumptionHistory, isEmpty);
-    final recordedEvent = repository.items.singleWhere((item) => item.isMedicationConsumptionEvent);
+    final recordedEvent = repository.items
+        .singleWhere((item) => item.isMedicationConsumptionEvent);
     expect(recordedEvent.actualTakenAt, now);
     expect(recordedEvent.medicationScheduleSourceId, 'med-entry');
     expect(await repository.findById('duplicate-med-entry'), isNull);
     expect(
       repository.items.where(
-        (item) => item.parentId == root.id && item.isMedicationConsumptionReminder,
+        (item) =>
+            item.parentId == root.id && item.isMedicationConsumptionReminder,
       ),
       hasLength(1),
     );
@@ -306,7 +325,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Home opens medication confirmation and automatically records the first dose', (tester) async {
+  testWidgets(
+      'Home opens medication confirmation and automatically records the first dose',
+      (tester) async {
     final now = DateTime(2026, 12, 11, 9);
     final root = TimelineItem(
       id: 'med-root-no-entry',
@@ -341,7 +362,8 @@ void main() {
               idGenerator: () => 'home-first-dose-entry',
             ),
             editTimelineItem: EditTimelineItem(repository: repository),
-            recordMedicationConsumption: RecordMedicationConsumption(repository),
+            recordMedicationConsumption:
+                RecordMedicationConsumption(repository),
             clock: () => now,
           ),
         ),
@@ -352,7 +374,8 @@ void main() {
     expect(find.text('مصرف کردم'), findsOneWidget);
     expect(find.text('تنظیم نوبت اول'), findsNothing);
     await tester.tap(
-      find.byKey(const Key('tracked-subject-add-first-follow-up-med-root-no-entry')),
+      find.byKey(
+          const Key('tracked-subject-add-first-follow-up-med-root-no-entry')),
     );
     await tester.pumpAndSettle();
 
@@ -365,13 +388,15 @@ void main() {
     await tester.pumpAndSettle();
 
     final firstDose = repository.items.singleWhere(
-      (item) => item.parentId == root.id && item.isMedicationConsumptionReminder,
+      (item) =>
+          item.parentId == root.id && item.isMedicationConsumptionReminder,
     );
     expect(firstDose.id, 'home-first-dose-entry');
     expect(firstDose.text, 'مصرف کردم');
     expect(firstDose.actualTakenAt, now);
     expect(firstDose.scheduledAt, now.add(const Duration(hours: 8)));
-    final firstEvent = repository.items.singleWhere((item) => item.isMedicationConsumptionEvent);
+    final firstEvent = repository.items
+        .singleWhere((item) => item.isMedicationConsumptionEvent);
     expect(firstEvent.scheduledAt, isNull);
     expect(firstEvent.actualTakenAt, now);
     expect(firstEvent.medicationScheduleSourceId, firstDose.id);
@@ -380,9 +405,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-
-
-  testWidgets('Home records the first actual dose when no medication schedule exists', (tester) async {
+  testWidgets(
+      'Home records the first actual dose when no medication schedule exists',
+      (tester) async {
     final now = DateTime(2026, 12, 13, 9);
     final root = TimelineItem(
       id: 'med-root-no-schedule-home',
@@ -404,12 +429,19 @@ void main() {
         home: Directionality(
           textDirection: TextDirection.rtl,
           child: TrackedSubjectHome(
-            quickCapture: QuickCapture(repository: repository, clock: () => now, idGenerator: () => 'unused'),
+            quickCapture: QuickCapture(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'unused'),
             loadSubjects: LoadTrackedSubjects(repository: repository),
             loadFollowUps: LoadTimelineFollowUps(repository: repository),
-            addFollowUp: AddTimelineFollowUp(repository: repository, clock: () => now, idGenerator: () => 'home-no-schedule-dose'),
+            addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'home-no-schedule-dose'),
             editTimelineItem: EditTimelineItem(repository: repository),
-            recordMedicationConsumption: RecordMedicationConsumption(repository),
+            recordMedicationConsumption:
+                RecordMedicationConsumption(repository),
             clock: () => now,
           ),
         ),
@@ -417,28 +449,31 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('tracked-subject-add-first-follow-up-med-root-no-schedule-home')));
+    await tester.tap(find.byKey(const Key(
+        'tracked-subject-add-first-follow-up-med-root-no-schedule-home')));
     await tester.pumpAndSettle();
     expect(find.text('ثبت مصرف دارو'), findsOneWidget);
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
     await tester.pumpAndSettle();
 
-    final dose = repository.items.singleWhere((item) => item.parentId == root.id && item.isMedicationConsumptionReminder);
+    final dose = repository.items.singleWhere((item) =>
+        item.parentId == root.id && item.isMedicationConsumptionReminder);
     expect(dose.actualTakenAt, now);
-    final doseEvent = repository.items.singleWhere((item) => item.isMedicationConsumptionEvent);
+    final doseEvent = repository.items
+        .singleWhere((item) => item.isMedicationConsumptionEvent);
     expect(doseEvent.actualTakenAt, now);
     expect(doseEvent.scheduledAt, isNull);
     expect(doseEvent.medicationScheduleSourceId, dose.id);
     expect(dose.scheduledAt, isNull);
     expect(dose.reminderAt, isNull);
-    expect(find.text('ثبت اولین مصرف دارو انجام نشد. اطلاعات قبلی حفظ شد.'), findsNothing);
+    expect(find.text('ثبت اولین مصرف دارو انجام نشد. اطلاعات قبلی حفظ شد.'),
+        findsNothing);
     expect(tester.takeException(), isNull);
   });
-
-
 }
 
-class _MemoryTimelineRepository implements TimelineRepository, AtomicFirstMedicationConsumptionRepository {
+class _MemoryTimelineRepository
+    implements TimelineRepository, AtomicFirstMedicationConsumptionRepository {
   _MemoryTimelineRepository(this.items);
 
   final List<TimelineItem> items;
@@ -447,8 +482,10 @@ class _MemoryTimelineRepository implements TimelineRepository, AtomicFirstMedica
   Future<TimelineItem> recordMedicationConsumption({
     required String reminderId,
     required DateTime actualTakenAt,
-    required TimelineItem Function(TimelineItem current, DateTime actualTakenAt) finalize,
-    required TimelineItem Function(TimelineItem current, DateTime actualTakenAt) createEvent,
+    required TimelineItem Function(TimelineItem current, DateTime actualTakenAt)
+        finalize,
+    required TimelineItem Function(TimelineItem current, DateTime actualTakenAt)
+        createEvent,
   }) async {
     final index = items.indexWhere((candidate) => candidate.id == reminderId);
     if (index < 0) throw StateError('Missing reminder: $reminderId');
@@ -465,13 +502,18 @@ class _MemoryTimelineRepository implements TimelineRepository, AtomicFirstMedica
   Future<TimelineItem> createAndRecordFirstMedicationConsumption({
     required TimelineItem item,
     required DateTime actualTakenAt,
-    required TimelineItem Function(TimelineItem item, DateTime actualTakenAt) finalize,
-    required TimelineItem Function(TimelineItem item, DateTime actualTakenAt) createEvent,
+    required TimelineItem Function(TimelineItem item, DateTime actualTakenAt)
+        finalize,
+    required TimelineItem Function(TimelineItem item, DateTime actualTakenAt)
+        createEvent,
   }) async {
     final event = createEvent(item, actualTakenAt);
     if (items.any((candidate) => candidate.id == event.id)) {
-      final active = items.where((candidate) =>
-          candidate.parentId == item.parentId && candidate.isMedicationConsumptionReminder).toList();
+      final active = items
+          .where((candidate) =>
+              candidate.parentId == item.parentId &&
+              candidate.isMedicationConsumptionReminder)
+          .toList();
       if (active.length == 1) return active.single;
     }
     if (items.any((candidate) => candidate.id == item.id)) {
@@ -526,3 +568,4 @@ class _MemoryTimelineRepository implements TimelineRepository, AtomicFirstMedica
     }
   }
 }
+Formatted 1 file (1 changed) in 0.17 seconds.
