@@ -172,3 +172,9 @@ Current status: product-source CI/UI/Android proof is green; Checkpoint 224 and 
 - Earlier code-only head `1466bb5cf626ec4e13160b4f9395d178a0c23fd6` CI: SUCCESS, 574 tests passed, Analyze/format/recovery passed; UI Evidence: SUCCESS. Its Android Build run remains active and must not be cancelled.
 - The checkpoint branch now records exact SHA/run identifiers. Do not merge PR #2221 until all current-head required checks and Android proof complete successfully.
 
+## PR #2221 exact-head outcome
+- SHA `6c977ad915b61cf67ce1a2de0ac17a351e009aaf`: CI SUCCESS (`52000874162`): 574 Flutter tests, Analyze, formatting and Recovery Controller all passed; UI Evidence SUCCESS (`52000874297`); Android Build SUCCESS (`52000874203`, job `160780590764`, all 17 steps).
+- Android Full Debug artifact `17933280435`; release-mode candidate bundle `17933029087`. These are build artifacts, not proof of production signing.
+- Android Smoke/Recovery job `160786512317` is QUEUED on this exact SHA and must not be cancelled. Do not merge PR #2221 until smoke/recovery completes and SQLite recovery evidence is inspected.
+- Additional source-audited gap to address after #2221 merges: `RecordMedicationConsumption.call` uses direct `DateTime.now()` when `actualTakenAt` is omitted. Add backward-compatible injectable clock + deterministic fallback-time regression test in a separate PR; do not mutate the validated #2221 head.
+
