@@ -1301,10 +1301,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final times = subject.medicationDailyTimesMinutes.toList()..sort();
     if (times.isEmpty) return 'تنظیم نشده';
     return times
-        .map(
-          (minute) =>
-              '${(minute ~/ 60).toString().padLeft(2, '0')}:${(minute % 60).toString().padLeft(2, '0')}',
-        )
+        .map(widget.dateTimeFormatter.formatMinuteOfDay)
         .join('، ');
   }
 
