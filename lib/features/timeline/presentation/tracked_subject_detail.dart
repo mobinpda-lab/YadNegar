@@ -2416,135 +2416,137 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
               : () => actionMenuKey.currentState?.showMenu(),
           child: YadNegarFloatingItemCard(
             key: Key('follow-up-${followUp.id}'),
-          accentColor: YadNegarSubjectTypeColors.forType(
-            _subject.rootSubjectType ?? TrackedSubjectType.followUp,
-          ).border,
-          child: InkWell(
-            onTap: _recordingMedicationIds.contains(followUp.id)
-                ? null
-                : () => _editFollowUp(followUp),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _ExpandableFollowUpText(
-                          key: Key('follow-up-text-${followUp.id}'),
-                          text: followUp.text,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          _subject.text,
-                          key: Key('follow-up-subject-${followUp.id}'),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        Text(
-                          widget.durationFormatter.elapsedSince(
-                            now: widget.clock(),
-                            latest: followUp.timelineAt,
+            accentColor: YadNegarSubjectTypeColors.forType(
+              _subject.rootSubjectType ?? TrackedSubjectType.followUp,
+            ).border,
+            child: InkWell(
+              onTap: _recordingMedicationIds.contains(followUp.id)
+                  ? null
+                  : () => _editFollowUp(followUp),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _ExpandableFollowUpText(
+                            key: Key('follow-up-text-${followUp.id}'),
+                            text: followUp.text,
                           ),
-                          key: Key('follow-up-elapsed-${followUp.id}'),
-                          style:
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
-                                    color: Colors.green.shade700,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                        ),
-                        KeyedSubtree(
-                          key: Key('follow-up-date-${followUp.id}'),
-                          child: KeyedSubtree(
-                            key: Key('follow-up-time-${followUp.id}'),
-                            child: Text(
-                              followUp.timelineAtHasTime
-                                  ? widget.dateTimeFormatter
-                                      .formatFullDateTime(followUp.timelineAt)
-                                  : widget.dateTimeFormatter
-                                      .formatDate(followUp.timelineAt),
-                              key: Key('follow-up-date-time-${followUp.id}'),
-                              maxLines: 1,
-                              softWrap: false,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.bodySmall,
+                          const SizedBox(height: 4),
+                          Text(
+                            _subject.text,
+                            key: Key('follow-up-subject-${followUp.id}'),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                          Text(
+                            widget.durationFormatter.elapsedSince(
+                              now: widget.clock(),
+                              latest: followUp.timelineAt,
                             ),
-                          ),
-                        ),
-                        if (followUp.isWaitingForResponse)
-                          Text(
-                            _followUpStatusLabel(followUp.followUpStatus),
-                            key: Key('follow-up-status-${followUp.id}'),
-                          ),
-                        if (reminderAt != null)
-                          Text(
-                            'یادآور: ${followUp.reminderAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(reminderAt) : widget.dateTimeFormatter.formatDate(reminderAt)} • ${_recurrenceLabel(followUp.reminderRecurrence)}',
-                            key: Key('follow-up-reminder-${followUp.id}'),
-                          ),
-                        if (_isMissedMedicationDose(followUp)) ...[
-                          const SizedBox(height: 6),
-                          Text(
-                            'مصرف ثبت‌نشده • برنامه: ${widget.dateTimeFormatter.formatFullDateTime(followUp.scheduledAt!)}',
-                            key: Key(
-                                'tracked-subject-medication-missed-dose-${followUp.id}'),
+                            key: Key('follow-up-elapsed-${followUp.id}'),
                             style: Theme.of(context)
                                 .textTheme
-                                .labelMedium
+                                .labelSmall
                                 ?.copyWith(
-                                  color: Colors.red.shade700,
-                                  fontWeight: FontWeight.w700,
+                                  color: Colors.green.shade700,
+                                  fontWeight: FontWeight.w600,
                                 ),
                           ),
+                          KeyedSubtree(
+                            key: Key('follow-up-date-${followUp.id}'),
+                            child: KeyedSubtree(
+                              key: Key('follow-up-time-${followUp.id}'),
+                              child: Text(
+                                followUp.timelineAtHasTime
+                                    ? widget.dateTimeFormatter
+                                        .formatFullDateTime(followUp.timelineAt)
+                                    : widget.dateTimeFormatter
+                                        .formatDate(followUp.timelineAt),
+                                key: Key('follow-up-date-time-${followUp.id}'),
+                                maxLines: 1,
+                                softWrap: false,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ),
+                          ),
+                          if (followUp.isWaitingForResponse)
+                            Text(
+                              _followUpStatusLabel(followUp.followUpStatus),
+                              key: Key('follow-up-status-${followUp.id}'),
+                            ),
+                          if (reminderAt != null)
+                            Text(
+                              'یادآور: ${followUp.reminderAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(reminderAt) : widget.dateTimeFormatter.formatDate(reminderAt)} • ${_recurrenceLabel(followUp.reminderRecurrence)}',
+                              key: Key('follow-up-reminder-${followUp.id}'),
+                            ),
+                          if (_isMissedMedicationDose(followUp)) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              'مصرف ثبت‌نشده • برنامه: ${widget.dateTimeFormatter.formatFullDateTime(followUp.scheduledAt!)}',
+                              key: Key(
+                                  'tracked-subject-medication-missed-dose-${followUp.id}'),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .labelMedium
+                                  ?.copyWith(
+                                    color: Colors.red.shade700,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                            ),
+                          ],
                         ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  if (widget.deleteTimelineItem == null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Icon(
-                        Icons.edit_outlined,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    )
-                  else
-                    YadNegarFloatingMenuButton<String>(
-                      key: actionMenuKey,
-                      buttonKey: Key('follow-up-actions-${followUp.id}'),
-                      tooltip: 'عملیات رکورد',
-                      onSelected: (action) {
-                        if (action == 'edit') {
-                          _editFollowUp(followUp);
-                        } else if (action == 'delete') {
-                          _deleteFollowUp(followUp);
-                        }
-                      },
-                      itemBuilder: (context) => const [
-                        PopupMenuItem<String>(
-                          value: 'edit',
-                          child: Text('ویرایش'),
-                        ),
-                        PopupMenuItem<String>(
-                          value: 'delete',
-                          child: Text('حذف'),
-                        ),
-                      ],
-                      child: Icon(
-                        Icons.more_vert,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
-                ],
+                    const SizedBox(width: 8),
+                    if (widget.deleteTimelineItem == null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Icon(
+                          Icons.edit_outlined,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      )
+                    else
+                      YadNegarFloatingMenuButton<String>(
+                        key: actionMenuKey,
+                        buttonKey: Key('follow-up-actions-${followUp.id}'),
+                        tooltip: 'عملیات رکورد',
+                        onSelected: (action) {
+                          if (action == 'edit') {
+                            _editFollowUp(followUp);
+                          } else if (action == 'delete') {
+                            _deleteFollowUp(followUp);
+                          }
+                        },
+                        itemBuilder: (context) => const [
+                          PopupMenuItem<String>(
+                            value: 'edit',
+                            child: Text('ویرایش'),
+                          ),
+                          PopupMenuItem<String>(
+                            value: 'delete',
+                            child: Text('حذف'),
+                          ),
+                        ],
+                        child: Icon(
+                          Icons.more_vert,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      );
+        );
       },
     );
   }
