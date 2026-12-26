@@ -1,15 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
+import 'package:yadnegar/core/presentation/yadnegar_floating_menu_button.dart';
 import 'package:yadnegar/core/presentation/persian_date_picker.dart';
 import 'package:yadnegar/core/presentation/persian_date_range_picker.dart';
 import 'package:yadnegar/core/presentation/persian_time_picker.dart';
-
-enum _TimelineDateTimeShortcut {
-  todayLater,
-  tomorrow,
-  nextWeek,
-  custom,
-}
 
 String _persianWeekdayName(int weekday) => switch (weekday) {
       DateTime.saturday => 'شنبه',
@@ -21,6 +15,129 @@ String _persianWeekdayName(int weekday) => switch (weekday) {
       DateTime.friday => 'جمعه',
       _ => '',
     };
+
+class YadNegarDateTimePreset {
+  const YadNegarDateTimePreset({
+    required this.id,
+    required this.label,
+    required this.value,
+  });
+
+  final String id;
+  final String label;
+  final DateTime value;
+}
+
+/// Single source for the three date/time quick presets across the application.
+List<YadNegarDateTimePreset> buildYadNegarDateTimePresets({
+  required DateTime now,
+  required int firstWeekday,
+}) {
+  final today = DateTime(now.year, now.month, now.day);
+  final tomorrow = today.add(const Duration(days: 1));
+  final daysUntilStart =
+      (firstWeekday - now.weekday + DateTime.daysPerWeek) %
+          DateTime.daysPerWeek;
+  final daysToNextWeek = daysUntilStart == 0 ? 7 : daysUntilStart;
+  final nextWeek = today.add(Duration(days: daysToNextWeek));
+  return [
+    YadNegarDateTimePreset(
+      id: 'today-later',
+      label: 'امروز بعداً (${_persianWeekdayName(today.weekday)}، ۱۷:۰۰)',
+      value: DateTime(today.year, today.month, today.day, 17),
+    ),
+    YadNegarDateTimePreset(
+      id: 'tomorrow',
+      label: 'فردا (${_persianWeekdayName(tomorrow.weekday)}، ۰۹:۰۰)',
+      value: DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 9),
+    ),
+    YadNegarDateTimePreset(
+      id: 'next-week',
+      label: 'هفته آینده (${_persianWeekdayName(nextWeek.weekday)}، ۰۹:۰۰)',
+      value: DateTime(nextWeek.year, nextWeek.month, nextWeek.day, 9),
+    ),
+  ];
+}
+
+/// Anchored floating menu shared by subject-detail date/time rows.
+class YadNegarDateTimePresetMenu extends StatelessWidget {
+  const YadNegarDateTimePresetMenu({
+    super.key,
+    required this.current,
+    required this.onSelected,
+    required this.onCustom,
+    required this.child,
+    this.clock = DateTime.now,
+    this.firstWeekday,
+    this.itemKeyPrefix = 'yadnegar-date-time-shortcut',
+  });
+
+  final DateTime? current;
+  final ValueChanged<DateTime> onSelected;
+  final VoidCallback onCustom;
+  final Widget child;
+  final DateTime Function() clock;
+  final int? firstWeekday;
+  final String itemKeyPrefix;
+
+  bool _isSelected(DateTime? current, DateTime value) =>
+      current != null &&
+      current.year == value.year &&
+      current.month == value.month &&
+      current.day == value.day &&
+      current.hour == value.hour &&
+      current.minute == value.minute;
+
+  @override
+  Widget build(BuildContext context) {
+    final presets = buildYadNegarDateTimePresets(
+      now: clock(),
+      firstWeekday: firstWeekday ?? CalendarWeekStartScope.of(context),
+    );
+    return YadNegarFloatingMenuButton<String>(
+      tooltip: 'انتخاب تاریخ و ساعت',
+      padding: EdgeInsets.zero,
+      child: child,
+      itemBuilder: (context) => [
+        for (final preset in presets)
+          PopupMenuItem<String>(
+            key: ValueKey('$itemKeyPrefix-${preset.id}'),
+            value: preset.id,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    preset.label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (_isSelected(current, preset.value))
+                  const Icon(Icons.check_rounded, size: 18),
+              ],
+            ),
+          ),
+        PopupMenuItem<String>(
+          key: ValueKey('$itemKeyPrefix-custom'),
+          value: 'custom',
+          child: const Text('تاریخ و ساعت را انتخاب کنید'),
+        ),
+      ],
+      onSelected: (id) {
+        if (id == 'custom') {
+          onCustom();
+          return;
+        }
+        for (final preset in presets) {
+          if (preset.id == id) {
+            onSelected(preset.value);
+            return;
+          }
+        }
+      },
+    );
+  }
+}
 
 Future<DateTimeRange?> pickPersianTimelineDateRange(
   BuildContext context,
@@ -42,14 +159,13 @@ Future<DateTime?> pickPersianTimelineDateTime(
   int? firstWeekday,
 }) async {
   final now = DateTime.now();
-  final tomorrow = DateTime(now.year, now.month, now.day + 1);
   final weekStart = firstWeekday ?? CalendarWeekStartScope.of(context);
-  final daysUntilStart =
-      (weekStart - now.weekday + DateTime.daysPerWeek) % DateTime.daysPerWeek;
-  final daysToNextWeek = daysUntilStart == 0 ? 7 : daysUntilStart;
-  final nextWeek = DateTime(now.year, now.month, now.day + daysToNextWeek);
+  final presets = buildYadNegarDateTimePresets(
+    now: now,
+    firstWeekday: weekStart,
+  );
   final screen = MediaQuery.sizeOf(context);
-  final shortcut = await showMenu<_TimelineDateTimeShortcut>(
+  final shortcut = await showMenu<String>(
     context: context,
     position: RelativeRect.fromLTRB(
       screen.width * 0.18,
@@ -58,58 +174,28 @@ Future<DateTime?> pickPersianTimelineDateTime(
       screen.height * 0.28,
     ),
     items: [
-      PopupMenuItem(
-        key: ValueKey('timeline-date-time-shortcut-today-later'),
-        value: _TimelineDateTimeShortcut.todayLater,
-        child: ListTile(
-          dense: true,
-          leading: Icon(Icons.history_rounded),
-          title: Text(
-            'امروز بعداً (${_persianWeekdayName(now.weekday)}، ۱۷:۰۰)',
-          ),
+      for (final preset in presets)
+        PopupMenuItem<String>(
+          key: ValueKey('timeline-date-time-shortcut-${preset.id}'),
+          value: preset.id,
+          child: ListTile(dense: true, title: Text(preset.label)),
         ),
-      ),
-      PopupMenuItem(
-        key: ValueKey('timeline-date-time-shortcut-tomorrow'),
-        value: _TimelineDateTimeShortcut.tomorrow,
-        child: ListTile(
-          dense: true,
-          leading: Icon(Icons.access_time_rounded),
-          title: Text('فردا (${_persianWeekdayName(tomorrow.weekday)} ۰۹:۰۰)'),
-        ),
-      ),
-      PopupMenuItem(
-        key: ValueKey('timeline-date-time-shortcut-next-week'),
-        value: _TimelineDateTimeShortcut.nextWeek,
-        child: ListTile(
-          dense: true,
-          leading: Icon(Icons.update_rounded),
-          title: Text(
-              'هفته آینده (${_persianWeekdayName(nextWeek.weekday)} ۰۹:۰۰)'),
-        ),
-      ),
-      PopupMenuItem(
+      const PopupMenuItem<String>(
         key: ValueKey('timeline-date-time-shortcut-custom'),
-        value: _TimelineDateTimeShortcut.custom,
+        value: 'custom',
         child: ListTile(
           dense: true,
-          leading: Icon(Icons.edit_calendar_outlined),
           title: Text('تاریخ و ساعت را انتخاب کنید'),
         ),
       ),
     ],
   );
   if (shortcut == null || !context.mounted) return null;
-
-  switch (shortcut) {
-    case _TimelineDateTimeShortcut.todayLater:
-      return DateTime(now.year, now.month, now.day, 17);
-    case _TimelineDateTimeShortcut.tomorrow:
-      return DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 9);
-    case _TimelineDateTimeShortcut.nextWeek:
-      return DateTime(nextWeek.year, nextWeek.month, nextWeek.day, 9);
-    case _TimelineDateTimeShortcut.custom:
-      break;
+  if (shortcut != 'custom') {
+    for (final preset in presets) {
+      if (preset.id == shortcut) return preset.value;
+    }
+    return null;
   }
 
   final date = await showYadNegarPersianDatePicker(
