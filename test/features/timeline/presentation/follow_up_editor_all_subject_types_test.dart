@@ -355,7 +355,6 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
-
 }
 
 class _MemoryRepository implements TimelineRepository {
