@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:yadnegar/core/presentation/persian_date_picker.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_time_picker.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_selection.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
@@ -309,58 +310,54 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
   }
 
   Future<void> _pickOccurredAtDateTime() async {
-    final selected = await pickPersianTimelineDateTime(
+    final result = await pickPersianTimelineDateTimeSelection(
       context,
       _occurredAt ?? DateTime.now(),
-      onClear: () {
-        if (mounted) {
-          setState(() {
-            _occurredAt = null;
-            _occurredAtHasTime = false;
-          });
-        }
-      },
-      onDateOnly: (date) {
-        if (mounted) {
-          setState(() {
-            _occurredAt = date;
-            _occurredAtHasTime = false;
-          });
-        }
-      },
     );
-    if (selected == null || !mounted) return;
+    if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
-      _occurredAt = selected;
-      _occurredAtHasTime = true;
+      switch (result) {
+        case PersianDateTimeCleared():
+          _occurredAt = null;
+          _occurredAtHasTime = false;
+          break;
+        case PersianDateOnlySelection(:final value):
+          _occurredAt = value;
+          _occurredAtHasTime = false;
+          break;
+        case PersianDateTimeWithTimeSelection(:final value):
+          _occurredAt = value;
+          _occurredAtHasTime = true;
+          break;
+        case PersianDateTimeCancelled():
+          break;
+      }
     });
   }
 
   Future<void> _pickNextActionDateTime() async {
-    final selected = await pickPersianTimelineDateTime(
+    final result = await pickPersianTimelineDateTimeSelection(
       context,
       _nextActionAt ?? DateTime.now(),
-      onClear: () {
-        if (mounted) {
-          setState(() {
-            _nextActionAt = null;
-            _nextActionAtHasTime = false;
-          });
-        }
-      },
-      onDateOnly: (date) {
-        if (mounted) {
-          setState(() {
-            _nextActionAt = date;
-            _nextActionAtHasTime = false;
-          });
-        }
-      },
     );
-    if (selected == null || !mounted) return;
+    if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
-      _nextActionAt = selected;
-      _nextActionAtHasTime = true;
+      switch (result) {
+        case PersianDateTimeCleared():
+          _nextActionAt = null;
+          _nextActionAtHasTime = false;
+          break;
+        case PersianDateOnlySelection(:final value):
+          _nextActionAt = value;
+          _nextActionAtHasTime = false;
+          break;
+        case PersianDateTimeWithTimeSelection(:final value):
+          _nextActionAt = value;
+          _nextActionAtHasTime = true;
+          break;
+        case PersianDateTimeCancelled():
+          break;
+      }
     });
   }
 

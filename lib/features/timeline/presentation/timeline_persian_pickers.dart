@@ -183,62 +183,64 @@ Future<DateTimeRange?> pickPersianTimelineDateRange(
 /// The result always distinguishes cancel, clear, date-only and date+time.
 /// Date-only values are never inferred from midnight, and full date-time
 /// selections are normalized to the minute precision offered by the clock.
-/// Shared typed selection entry point for every Timeline date/time field.
-///
-/// The result always distinguishes cancel, clear, date-only and date+time.
-/// Date-only values are never inferred from midnight, and full date-time
-/// selections are normalized to the minute precision offered by the clock.
+/// Callers that already present contextual presets can set
+/// [includeQuickPresets] to false so the custom action opens the calendar
+/// directly instead of presenting a duplicate preset menu.
 Future<PersianDateTimeSelection> pickPersianTimelineDateTimeSelection(
   BuildContext context,
   DateTime initialDateTime, {
   bool allowClear = true,
   bool allowDateOnly = true,
+  bool includeQuickPresets = true,
   int? firstWeekday,
 }) async {
-  final now = DateTime.now();
-  final weekStart = firstWeekday ?? CalendarWeekStartScope.of(context);
-  final presets = buildYadNegarDateTimePresets(
-    now: now,
-    firstWeekday: weekStart,
-  );
-  final screen = MediaQuery.sizeOf(context);
-  final shortcut = await showMenu<String>(
-    context: context,
-    position: RelativeRect.fromLTRB(
-      screen.width * 0.18,
-      screen.height * 0.28,
-      screen.width * 0.18,
-      screen.height * 0.28,
-    ),
-    items: [
-      for (final preset in presets)
-        PopupMenuItem<String>(
-          key: ValueKey('timeline-date-time-shortcut-${preset.id}'),
-          value: preset.id,
-          child: ListTile(dense: true, title: Text(preset.label)),
-        ),
-      const PopupMenuItem<String>(
-        key: ValueKey('timeline-date-time-shortcut-custom'),
-        value: 'custom',
-        child: ListTile(
-          dense: true,
-          leading: Icon(Icons.edit_calendar_outlined),
-          title: Text('تاریخ و ساعت را انتخاب کنید'),
-        ),
+  if (includeQuickPresets) {
+    final now = DateTime.now();
+    final weekStart = firstWeekday ?? CalendarWeekStartScope.of(context);
+    final presets = buildYadNegarDateTimePresets(
+      now: now,
+      firstWeekday: weekStart,
+    );
+    final screen = MediaQuery.sizeOf(context);
+    final shortcut = await showMenu<String>(
+      context: context,
+      position: RelativeRect.fromLTRB(
+        screen.width * 0.18,
+        screen.height * 0.28,
+        screen.width * 0.18,
+        screen.height * 0.28,
       ),
-    ],
-  );
-  if (shortcut == null || !context.mounted) {
-    return const PersianDateTimeCancelled();
-  }
-  if (shortcut != 'custom') {
-    for (final preset in presets) {
-      if (preset.id == shortcut) {
-        return PersianDateTimeWithTimeSelection(preset.value);
-      }
+      items: [
+        for (final preset in presets)
+          PopupMenuItem<String>(
+            key: ValueKey('timeline-date-time-shortcut-${preset.id}'),
+            value: preset.id,
+            child: ListTile(dense: true, title: Text(preset.label)),
+          ),
+        const PopupMenuItem<String>(
+          key: ValueKey('timeline-date-time-shortcut-custom'),
+          value: 'custom',
+          child: ListTile(
+            dense: true,
+            leading: Icon(Icons.edit_calendar_outlined),
+            title: Text('تاریخ و ساعت را انتخاب کنید'),
+          ),
+        ),
+      ],
+    );
+    if (shortcut == null || !context.mounted) {
+      return const PersianDateTimeCancelled();
     }
-    return const PersianDateTimeCancelled();
+    if (shortcut != 'custom') {
+      for (final preset in presets) {
+        if (preset.id == shortcut) {
+          return PersianDateTimeWithTimeSelection(preset.value);
+        }
+      }
+      return const PersianDateTimeCancelled();
+    }
   }
+  if (!context.mounted) return const PersianDateTimeCancelled();
   var cleared = false;
   final date = await showYadNegarPersianDatePicker(
     context: context,
