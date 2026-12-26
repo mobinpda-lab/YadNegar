@@ -931,7 +931,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       await recorder.updateConsumptionRecord(
         event: event,
         scheduledAt: selectedScheduledAt,
-        scheduledAtHasTime: event.scheduledAtHasTime,
         actualTakenAt: selectedActualAt,
         medicationAmount: amount,
         medicationUnit: unit.isEmpty ? null : unit,
@@ -2345,7 +2344,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       MedicationConsumptionTimingBadge(
                         recordId: event.id,
                         scheduledAt: event.scheduledAt,
-        scheduledAtHasTime: event.scheduledAtHasTime,
                         actualTakenAt: actualAt,
                         durationFormatter: widget.durationFormatter,
                       ),
@@ -2428,13 +2426,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         final actualAt = followUp.actualAt ??
             (isActiveMedicationSchedule ? followUp.actualTakenAt : null);
         final displayAt = actualAt ?? followUp.timelineAt;
-        final displayTimeLabel = isActiveMedicationSchedule
-            ? followUp.actualTakenAt != null
-                ? 'آخرین مصرف: '
-                : 'برنامه: '
-            : actualAt == null
-                ? 'ثبت: '
-                : 'واقعی: ';
+        final displayTimeLabel =
+            actualAt == null && !isActiveMedicationSchedule ? 'ثبت: ' : '';
         final timingStatus = plannedAt == null
             ? null
             : EventTimingPolicy.classify(

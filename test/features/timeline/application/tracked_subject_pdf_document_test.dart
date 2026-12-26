@@ -31,6 +31,7 @@ void main() {
       text: 'تماس با مشتری',
       createdAt: DateTime(2026, 8, 28, 12, 20),
       occurredAt: DateTime(2026, 8, 28, 12, 20),
+      scheduledAt: DateTime(2026, 8, 28, 11, 45),
     );
 
     final bytes = await const TrackedSubjectPdfDocument().build(

@@ -367,6 +367,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
             ? null
             : widget.subjectTitlesById[item.parentId];
         final occurredAt = item.timelineAt;
+        final plannedAt = item.plannedAt;
         final colors = Theme.of(context).colorScheme;
         return YadNegarFloatingItemCard(
           child: ListTile(
@@ -417,6 +418,20 @@ class _TimelineScreenState extends State<TimelineScreen> {
                       ),
                     ),
                   ),
+                  if (plannedAt != null &&
+                      !(item.isMedicationConsumptionReminder &&
+                          item.actualTakenAt == null))
+                    Text(
+                      'برنامه: ' +
+                          (item.plannedAtHasTime
+                              ? widget.dateTimeFormatter
+                                  .formatFullDateTime(plannedAt)
+                              : widget.dateTimeFormatter.formatDate(plannedAt)),
+                      key: Key('timeline-planned-at-${item.id}'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                 ],
               ),
             ),

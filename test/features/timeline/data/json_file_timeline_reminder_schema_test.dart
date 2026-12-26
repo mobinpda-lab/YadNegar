@@ -316,6 +316,7 @@ void main() {
       (item as Map<String, dynamic>).remove('scheduledAtHasTime');
     }
     await storageFile.writeAsString(jsonEncode(payload), flush: true);
+    repository = JsonFileTimelineRepository(storageFile);
 
     final legacyChild = (await repository.listNewestFirst())
         .singleWhere((item) => item.id == child.id);

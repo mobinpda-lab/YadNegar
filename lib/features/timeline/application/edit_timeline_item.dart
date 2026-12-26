@@ -186,13 +186,11 @@ class EditTimelineItem {
     final replacePlannedAt = replaceScheduledAt || replaceMedication;
     final targetScheduledAt =
         replacePlannedAt ? scheduledAt : existing.scheduledAt;
-    final targetScheduledAtHasTime = targetScheduledAt == null
-        ? false
-        : replaceScheduledAt
-            ? scheduledAtHasTime ?? true
-            : replaceMedication
-                ? scheduledAtHasTime ?? existing.scheduledAtHasTime
-                : existing.scheduledAtHasTime;
+    final targetScheduledAtHasTime = !replacePlannedAt
+        ? existing.scheduledAtHasTime
+        : targetScheduledAt == null
+            ? false
+            : scheduledAtHasTime ?? existing.scheduledAtHasTime;
     final targetActualTakenAt =
         replaceMedication ? actualTakenAt : existing.actualTakenAt;
     final targetMedicationDailyTimes = replaceMedication

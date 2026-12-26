@@ -227,7 +227,9 @@ class TimelineItem {
           ? actualTakenAt ?? occurredAt
           : occurredAt;
   bool get actualAtHasTime =>
-      isMedicationConsumptionEvent ? true : occurredAtHasTime;
+      isMedicationConsumptionEvent && actualTakenAt != null
+          ? true
+          : occurredAtHasTime;
 
   TrackedSubjectType? get rootSubjectType => isTrackedSubject
       ? subjectType ??

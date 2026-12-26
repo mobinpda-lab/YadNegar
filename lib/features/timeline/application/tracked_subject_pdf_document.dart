@@ -140,6 +140,20 @@ class TrackedSubjectPdfDocument {
                       textAlign: pw.TextAlign.right,
                       style: const pw.TextStyle(fontSize: 8),
                     ),
+                    if (followUp.plannedAt != null &&
+                        !followUp.isMedicationConsumptionReminder)
+                      pw.Text(
+                        'زمان برنامه‌ریزی‌شده: ' +
+                            (followUp.plannedAtHasTime
+                                ? dateTimeFormatter.formatFullDateTime(
+                                    followUp.plannedAt!,
+                                  )
+                                : dateTimeFormatter.formatDate(
+                                    followUp.plannedAt!,
+                                  )),
+                        textAlign: pw.TextAlign.right,
+                        style: const pw.TextStyle(fontSize: 8),
+                      ),
                   ],
                 ),
               ),
