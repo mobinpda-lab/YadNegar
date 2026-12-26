@@ -1,0 +1,73 @@
+/// Pure calendar and wall-clock calculations shared by YadNegar date/time flows.
+///
+/// This layer intentionally contains no widgets, persistence, or formatting.
+abstract final class YadNegarTemporalEngine {
+  static DateTime todayLater(DateTime now) {
+    final candidate = now.add(const Duration(hours: 12));
+    if (!_sameDate(candidate, now)) {
+      return DateTime(now.year, now.month, now.day + 1, 7);
+    }
+    return DateTime(
+      candidate.year,
+      candidate.month,
+      candidate.day,
+      candidate.hour,
+      candidate.minute,
+    );
+  }
+
+  static DateTime oneHourLater(DateTime now) {
+    final value = now.add(const Duration(hours: 1));
+    return DateTime(value.year, value.month, value.day, value.hour, value.minute);
+  }
+
+  /// Adds one local calendar day while retaining the phone's wall-clock time.
+  static DateTime oneDayLater(DateTime now) => DateTime(
+        now.year,
+        now.month,
+        now.day + 1,
+        now.hour,
+        now.minute,
+      );
+
+  static DateTime tomorrowAt(DateTime now, DateTime timeSource) => DateTime(
+        now.year,
+        now.month,
+        now.day + 1,
+        timeSource.hour,
+        timeSource.minute,
+      );
+
+  /// Returns the next occurrence of the configured week-start day.
+  /// If today is already that day, the next occurrence is seven days away.
+  static DateTime nextWeekStartDate(DateTime now, int firstWeekday) {
+    if (firstWeekday < DateTime.monday || firstWeekday > DateTime.sunday) {
+      throw ArgumentError.value(firstWeekday, 'firstWeekday');
+    }
+    final difference =
+        (firstWeekday - now.weekday + DateTime.daysPerWeek) %
+            DateTime.daysPerWeek;
+    final days = difference == 0 ? DateTime.daysPerWeek : difference;
+    return DateTime(now.year, now.month, now.day + days);
+  }
+
+  static DateTime nextWeekAt(
+    DateTime now,
+    int firstWeekday,
+    DateTime timeSource,
+  ) {
+    final date = nextWeekStartDate(now, firstWeekday);
+    return DateTime(
+      date.year,
+      date.month,
+      date.day,
+      timeSource.hour,
+      timeSource.minute,
+    );
+  }
+
+  static bool _sameDate(DateTime left, DateTime right) =>
+      left.year == right.year &&
+      left.month == right.month &&
+      left.day == right.day;
+}
