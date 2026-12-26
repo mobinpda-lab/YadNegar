@@ -147,7 +147,8 @@ class _UniversalArvinTimePickerDialogState
       backgroundColor: Theme.of(context).colorScheme.surface,
       surfaceTintColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(YadNegarRadii.sheet)),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(YadNegarRadii.sheet)),
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: 360,
