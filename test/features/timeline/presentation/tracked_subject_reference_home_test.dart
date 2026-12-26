@@ -289,10 +289,13 @@ void main() {
     expect(find.text('موضوعات'), findsNothing,
         reason: 'Home is a single-column content view, not a bottom tab.');
     expect(find.byType(NavigationBar), findsNothing);
-    expect(find.byKey(const Key('tracked-subject-bottom-navigation')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-bottom-navigation')),
+        findsNothing);
     expect(find.byKey(const Key('tracked-subject-add')), findsOneWidget,
-        reason: 'Removing tab navigation must not remove the primary add action.');
-    expect(find.byKey(const Key('tracked-subject-timeline-menu')), findsNothing);
+        reason:
+            'Removing tab navigation must not remove the primary add action.');
+    expect(
+        find.byKey(const Key('tracked-subject-timeline-menu')), findsNothing);
     expect(find.text('تماس با علی'), findsOneWidget);
     expect(
         find.byKey(const Key('tracked-subject-priority-dot-p2')), findsNothing);
@@ -342,7 +345,8 @@ void main() {
 
     await tester.tap(find.byKey(const Key('tracked-subject-menu')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('tracked-subject-timeline-menu')), findsOneWidget);
+    expect(
+        find.byKey(const Key('tracked-subject-timeline-menu')), findsOneWidget);
     await tester.tap(find.byKey(const Key('tracked-subject-timeline-menu')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('home-timeline-destination')), findsOneWidget);
@@ -352,13 +356,16 @@ void main() {
     await tester.pumpAndSettle();
 
     final homeScaffold = tester.widget<Scaffold>(
-      find.ancestor(
-        of: find.byKey(const Key('tracked-subject-home-scroll')),
-        matching: find.byType(Scaffold),
-      ).first,
+      find
+          .ancestor(
+            of: find.byKey(const Key('tracked-subject-home-scroll')),
+            matching: find.byType(Scaffold),
+          )
+          .first,
     );
     expect(homeScaffold.bottomNavigationBar, isNull);
-    expect(find.byKey(const Key('tracked-subject-bottom-navigation-container')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-bottom-navigation-container')),
+        findsNothing);
     await tester.tap(find.byKey(const Key('tracked-subject-menu')));
     await tester.pumpAndSettle();
     expect(find.text('مدیریت پروژه‌ها'), findsNothing);
@@ -484,14 +491,17 @@ void main() {
     await tester.pumpAndSettle();
 
     final homeScaffold = tester.widget<Scaffold>(
-      find.ancestor(
-        of: find.byKey(const Key('tracked-subject-home-scroll')),
-        matching: find.byType(Scaffold),
-      ).first,
+      find
+          .ancestor(
+            of: find.byKey(const Key('tracked-subject-home-scroll')),
+            matching: find.byType(Scaffold),
+          )
+          .first,
     );
     expect(homeScaffold.bottomNavigationBar, isNull);
     expect(find.byType(NavigationBar), findsNothing);
-    expect(find.byKey(const Key('tracked-subject-bottom-navigation-container')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-bottom-navigation-container')),
+        findsNothing);
 
     final homeScrollView = find.byKey(
       const Key('tracked-subject-home-scroll'),
@@ -514,7 +524,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(homeScaffold.bottomNavigationBar, isNull);
-    expect(find.byKey(const Key('tracked-subject-timeline-menu')), findsNothing);
+    expect(
+        find.byKey(const Key('tracked-subject-timeline-menu')), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -555,10 +566,12 @@ void main() {
     await tester.pumpAndSettle();
 
     final scaffold = tester.widget<Scaffold>(
-      find.ancestor(
-        of: find.byKey(const Key('tracked-subject-home-scroll')),
-        matching: find.byType(Scaffold),
-      ).first,
+      find
+          .ancestor(
+            of: find.byKey(const Key('tracked-subject-home-scroll')),
+            matching: find.byType(Scaffold),
+          )
+          .first,
     );
     expect(scaffold.bottomNavigationBar, isNull);
     expect(find.byType(NavigationBar), findsNothing);
@@ -842,3 +855,4 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 }
+Formatted 1 file (1 changed) in 0.18 seconds.
