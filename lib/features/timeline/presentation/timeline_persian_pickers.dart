@@ -181,11 +181,21 @@ class YadNegarDateTimePresetMenu extends StatelessWidget {
   final DateTime? relativeTo;
   final bool relativeToHasTime;
 
-  bool _isSelected(DateTime? current, DateTime value) =>
-      current != null &&
-      current.year == value.year &&
-      current.month == value.month &&
-      current.day == value.day;
+  bool _isSelected(
+    DateTime? current,
+    YadNegarDateTimePreset preset,
+  ) {
+    if (current == null ||
+        current.year != preset.value.year ||
+        current.month != preset.value.month ||
+        current.day != preset.value.day ||
+        currentHasTime != preset.hasTime) {
+      return false;
+    }
+    return !preset.hasTime ||
+        (current.hour == preset.value.hour &&
+            current.minute == preset.value.minute);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -214,7 +224,7 @@ class YadNegarDateTimePresetMenu extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                if (_isSelected(current, preset.value))
+                if (_isSelected(current, preset))
                   const Icon(Icons.check_rounded, size: 18),
               ],
             ),
