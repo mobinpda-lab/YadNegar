@@ -851,6 +851,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                             selectedActualAt,
                             allowClear: false,
                             allowDateOnly: false,
+                            clock: widget.clock,
                           );
                           if (result is PersianDateTimeWithTimeSelection) {
                             setDialogState(
@@ -1349,6 +1350,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         context,
         initial,
         includeQuickPresets: false,
+        clock: widget.clock,
       );
 
   Future<void> _pickNextActionDateTime() async {
