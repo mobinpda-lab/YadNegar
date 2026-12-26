@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_selection.dart';
+import 'package:yadnegar/core/time/yadnegar_temporal_engine.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers.dart';
 
 void main() {
@@ -9,8 +10,8 @@ void main() {
       'date-time shortcut menu offers today, tomorrow, next week and custom',
       (tester) async {
     DateTime? selected;
-    final now = DateTime.now();
-    final tomorrow = DateTime(now.year, now.month, now.day + 1, 9);
+    final now = DateTime(2026, 12, 26, 10, 15);
+    final tomorrow = DateTime(2026, 12, 27, 14, 30);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -22,6 +23,7 @@ void main() {
                 selected = await pickPersianTimelineDateTime(
                   context,
                   DateTime(2026, 8, 27, 14, 30),
+                  clock: () => now,
                 );
               },
               child: const Text('انتخاب تاریخ و ساعت'),
@@ -33,20 +35,9 @@ void main() {
 
     await tester.tap(find.byKey(const Key('open-date-time-shortcut-menu')));
     await tester.pumpAndSettle();
-    const weekdays = <int, String>{
-      DateTime.saturday: 'شنبه',
-      DateTime.sunday: 'یکشنبه',
-      DateTime.monday: 'دوشنبه',
-      DateTime.tuesday: 'سه‌شنبه',
-      DateTime.wednesday: 'چهارشنبه',
-      DateTime.thursday: 'پنجشنبه',
-      DateTime.friday: 'جمعه',
-    };
-    final todayLater = DateTime(now.year, now.month, now.day, 17);
-    expect(
-      find.text('امروز بعداً (${weekdays[now.weekday]}، ۱۷:۰۰)'),
-      todayLater.isAfter(now) ? findsOneWidget : findsNothing,
-    );
+    expect(find.textContaining('امروز بعداً ('), findsOneWidget);
+    expect(find.textContaining('یک ساعت بعد ('), findsOneWidget);
+    expect(find.textContaining('یک روز بعد ('), findsOneWidget);
     expect(find.textContaining('فردا ('), findsOneWidget);
     expect(find.textContaining('هفته آینده ('), findsOneWidget);
     expect(find.text('تاریخ و ساعت را انتخاب کنید'), findsOneWidget);
@@ -282,6 +273,8 @@ void main() {
       find.byKey(const Key('timeline-date-time-shortcut-custom')),
     );
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('jalali-date-clear')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('jalali-date-clear')));
     await tester.pumpAndSettle();
 
@@ -339,6 +332,7 @@ void main() {
                 result = await pickPersianTimelineDateTimeSelection(
                   context,
                   DateTime(2026, 8, 27, 14, 30, 45, 123, 456),
+                  clock: () => DateTime(2026, 12, 26, 10, 15),
                 );
               },
               child: const Text('انتخاب'),
@@ -357,8 +351,7 @@ void main() {
 
     expect(result, isA<PersianDateTimeWithTimeSelection>());
     final value = (result! as PersianDateTimeWithTimeSelection).value;
-    expect(value.hour, 9);
-    expect(value.minute, 0);
+    expect(value, DateTime(2026, 12, 27, 14, 30));
     expect(value.second, 0);
     expect(value.millisecond, 0);
     expect(value.microsecond, 0);
@@ -489,6 +482,8 @@ void main() {
     );
 
     await tester.tap(find.byKey(const Key('open-typed-date-clear-selection')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('jalali-date-clear')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('jalali-date-clear')));
     await tester.pumpAndSettle();
@@ -643,39 +638,164 @@ void main() {
     );
   });
 
-  test('date-time presets omit the fixed today-later time after 17:00', () {
-    final beforeFive = buildYadNegarDateTimePresets(
-      now: DateTime(2026, 12, 26, 16, 59, 59),
-      firstWeekday: DateTime.saturday,
-    );
-    final atFive = buildYadNegarDateTimePresets(
-      now: DateTime(2026, 12, 26, 17),
-      firstWeekday: DateTime.saturday,
-    );
-    final afterFive = buildYadNegarDateTimePresets(
-      now: DateTime(2026, 12, 26, 18),
-      firstWeekday: DateTime.saturday,
-    );
-
-    expect(beforeFive.map((preset) => preset.id), contains('today-later'));
-    expect(atFive.map((preset) => preset.id), isNot(contains('today-later')));
+  test('today-later is twelve hours ahead unless it crosses midnight', () {
     expect(
-        afterFive.map((preset) => preset.id), isNot(contains('today-later')));
+      YadNegarTemporalEngine.todayLater(DateTime(2026, 12, 26, 4)),
+      DateTime(2026, 12, 26, 16),
+    );
     expect(
-      afterFive.map((preset) => preset.id),
-      containsAll(<String>['tomorrow', 'next-week']),
+      YadNegarTemporalEngine.todayLater(DateTime(2026, 12, 26, 18)),
+      DateTime(2026, 12, 27, 7),
+    );
+    expect(
+      YadNegarTemporalEngine.todayLater(DateTime(2026, 12, 26, 23, 30)),
+      DateTime(2026, 12, 27, 7),
     );
   });
 
-  test('date-time presets retain today-later when 17:00 is still ahead', () {
+  test(
+      'date-time presets use current phone time and preserve selected clock time',
+      () {
+    final now = DateTime(2026, 12, 26, 10, 15);
+    final selectedTime = DateTime(2026, 8, 27, 14, 30);
     final presets = buildYadNegarDateTimePresets(
-      now: DateTime(2026, 12, 26, 16, 59),
+      now: now,
       firstWeekday: DateTime.saturday,
+      preserveTimeFrom: selectedTime,
     );
+    DateTime value(String id) =>
+        presets.singleWhere((item) => item.id == id).value;
 
-    final todayLater = presets.singleWhere(
-      (preset) => preset.id == 'today-later',
+    expect(value('today-later'), DateTime(2026, 12, 26, 22, 15));
+    expect(value('one-hour-later'), DateTime(2026, 12, 26, 11, 15));
+    expect(value('one-day-later'), DateTime(2026, 12, 27, 10, 15));
+    expect(value('tomorrow'), DateTime(2026, 12, 27, 14, 30));
+    expect(value('next-week'), DateTime(2027, 1, 2, 14, 30));
+  });
+
+  test('weekend follows the configured calendar week end', () {
+    expect(
+      YadNegarTemporalEngine.weekEndDate(
+        DateTime(2026, 12, 26, 10),
+        DateTime.saturday,
+      ),
+      DateTime(2027, 1, 1),
     );
-    expect(todayLater.value, DateTime(2026, 12, 26, 17));
+    expect(
+      YadNegarTemporalEngine.weekEndDate(
+        DateTime(2026, 12, 26, 10),
+        DateTime.monday,
+      ),
+      DateTime(2026, 12, 27),
+    );
+    expect(
+      YadNegarTemporalEngine.weekEndDate(
+        DateTime(2026, 12, 25, 10),
+        DateTime.saturday,
+      ),
+      DateTime(2026, 12, 25),
+    );
+  });
+
+  test('next week means the next configured week-start day', () {
+    expect(
+      YadNegarTemporalEngine.nextWeekStartDate(
+        DateTime(2026, 12, 25, 16),
+        DateTime.saturday,
+      ),
+      DateTime(2026, 12, 26),
+    );
+    expect(
+      YadNegarTemporalEngine.nextWeekStartDate(
+        DateTime(2026, 12, 26, 16),
+        DateTime.saturday,
+      ),
+      DateTime(2027, 1, 2),
+    );
+    expect(
+      YadNegarTemporalEngine.nextWeekStartDate(
+        DateTime(2026, 12, 26, 16),
+        DateTime.monday,
+      ),
+      DateTime(2026, 12, 28),
+    );
+  });
+
+  test(
+    'detail presets preserve seven-day meaning and date-only intent',
+    () {
+      final now = DateTime(2026, 12, 26, 16, 20);
+      final timed = buildYadNegarDatePresets(
+        now: now,
+        current: DateTime(2026, 12, 25, 17, 26),
+        hasTime: true,
+      );
+      expect(
+        timed.singleWhere((item) => item.id == 'next-week').value,
+        DateTime(2027, 1, 2, 17, 26),
+      );
+
+      final dateOnly = buildYadNegarDatePresets(
+        now: now,
+        current: null,
+        hasTime: false,
+      );
+      final nextWeek =
+          dateOnly.singleWhere((item) => item.id == 'next-week').value;
+      expect(nextWeek, DateTime(2027, 1, 2));
+      expect(nextWeek.hour, 0);
+    },
+  );
+
+  test('reminder presets are calculated from the topic date and time', () {
+    final now = DateTime(2026, 12, 26, 10);
+    final topicDateTime = DateTime(2026, 12, 30, 14, 30);
+    final presets = buildYadNegarDatePresets(
+      now: now,
+      current: null,
+      hasTime: false,
+      relativeTo: topicDateTime,
+      relativeToHasTime: true,
+    );
+    DateTime reminder(String id) =>
+        presets.singleWhere((preset) => preset.id == id).value;
+
+    expect(reminder('before-15-minutes'), DateTime(2026, 12, 30, 14, 15));
+    expect(reminder('before-1-hour'), DateTime(2026, 12, 30, 13, 30));
+    expect(reminder('before-1-day'), DateTime(2026, 12, 29, 14, 30));
+    expect(
+      presets.singleWhere((preset) => preset.id == 'before-1-hour').hasTime,
+      isTrue,
+    );
+    expect(
+      presets.singleWhere((preset) => preset.id == 'tomorrow').hasTime,
+      isFalse,
+    );
+  });
+
+  test('reminder offsets require a future topic time', () {
+    final now = DateTime(2026, 12, 26, 10);
+    final dateOnly = buildYadNegarDatePresets(
+      now: now,
+      current: null,
+      hasTime: false,
+      relativeTo: DateTime(2026, 12, 30),
+      relativeToHasTime: false,
+    );
+    final pastOffsets = buildYadNegarDatePresets(
+      now: now,
+      current: null,
+      hasTime: false,
+      relativeTo: DateTime(2026, 12, 26, 9),
+      relativeToHasTime: true,
+    );
+    expect(
+      dateOnly.where((preset) => preset.id.startsWith('before-')),
+      isEmpty,
+    );
+    expect(
+      pastOffsets.where((preset) => preset.id.startsWith('before-')),
+      isEmpty,
+    );
   });
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
 import 'package:yadnegar/features/timeline/domain/medication_consumption_timing.dart';
 import 'package:yadnegar/theme/app_theme.dart';
@@ -22,8 +23,7 @@ class MedicationConsumptionTimingBadge extends StatelessWidget {
     final theme = Theme.of(context);
     // Keep the shared semantic extension when supplied by YadNegarTheme,
     // but remain safe in host/test MaterialApp themes that omit extensions.
-    final semanticColors =
-        theme.extension<YadNegarSemanticColors>() ??
+    final semanticColors = theme.extension<YadNegarSemanticColors>() ??
         (theme.brightness == Brightness.dark
             ? YadNegarSemanticColors.dark
             : YadNegarSemanticColors.light);
@@ -106,7 +106,7 @@ class MedicationConsumptionTimingBadge extends StatelessWidget {
                     key: Key('tracked-subject-medication-timing-$recordId'),
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: labelColor,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: AppFontWeights.bold,
                     ),
                   ),
                 ),

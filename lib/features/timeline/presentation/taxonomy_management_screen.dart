@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/core/presentation/yadnegar_floating_menu_button.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
@@ -291,7 +292,7 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
                     style: Theme.of(context)
                         .textTheme
                         .titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w700)),
+                        ?.copyWith(fontWeight: AppFontWeights.bold)),
                 Text(subtitle,
                     style: TextStyle(
                         color: Theme.of(context).colorScheme.onSurfaceVariant))
@@ -322,7 +323,7 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
         title: Text(
           title,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
+                fontWeight: AppFontWeights.semiBold,
               ),
         ),
         trailing: YadNegarFloatingMenuButton<String>(

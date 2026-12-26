@@ -6,6 +6,7 @@ import 'package:yadnegar/core/presentation/persian_date_range_picker.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_selection.dart';
 import 'package:yadnegar/core/presentation/persian_time_picker.dart';
+import 'package:yadnegar/core/time/yadnegar_temporal_engine.dart';
 
 String _persianWeekdayName(int weekday) => switch (weekday) {
       DateTime.saturday => 'شنبه',
@@ -23,79 +24,136 @@ class YadNegarDateTimePreset {
     required this.id,
     required this.label,
     required this.value,
+    this.hasTime = true,
   });
 
   final String id;
   final String label;
   final DateTime value;
+  final bool hasTime;
 }
 
-/// Single source for the three date/time quick presets across the application.
+/// Shared date/time quick presets. Arithmetic is delegated to the domain
+/// engine.
 List<YadNegarDateTimePreset> buildYadNegarDateTimePresets({
   required DateTime now,
   required int firstWeekday,
+  DateTime? preserveTimeFrom,
 }) {
-  final today = DateTime(now.year, now.month, now.day);
-  final tomorrow = today.add(const Duration(days: 1));
-  final daysUntilStart = (firstWeekday - now.weekday + DateTime.daysPerWeek) %
-      DateTime.daysPerWeek;
-  final daysToNextWeek = daysUntilStart == 0 ? 7 : daysUntilStart;
-  final nextWeek = today.add(Duration(days: daysToNextWeek));
-  final presets = <YadNegarDateTimePreset>[];
-  final todayLater = DateTime(today.year, today.month, today.day, 17);
-  if (todayLater.isAfter(now)) {
-    presets.add(
-      YadNegarDateTimePreset(
-        id: 'today-later',
-        label: 'امروز بعداً (${_persianWeekdayName(today.weekday)}، ۱۷:۰۰)',
-        value: todayLater,
-      ),
-    );
-  }
-  presets
-    ..add(
-      YadNegarDateTimePreset(
-        id: 'tomorrow',
-        label: 'فردا (${_persianWeekdayName(tomorrow.weekday)}، ۰۹:۰۰)',
-        value: DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 9),
-      ),
-    )
-    ..add(
-      YadNegarDateTimePreset(
-        id: 'next-week',
-        label: 'هفته آینده (${_persianWeekdayName(nextWeek.weekday)}، ۰۹:۰۰)',
-        value: DateTime(nextWeek.year, nextWeek.month, nextWeek.day, 9),
-      ),
-    );
-  return presets;
+  final timeSource = preserveTimeFrom ?? now;
+  final todayLater = YadNegarTemporalEngine.todayLater(now);
+  final oneHourLater = YadNegarTemporalEngine.oneHourLater(now);
+  final oneDayLater = YadNegarTemporalEngine.oneDayLater(now);
+  final tomorrow = YadNegarTemporalEngine.tomorrowAt(now, timeSource);
+  final nextWeek = YadNegarTemporalEngine.nextWeekAt(
+    now,
+    firstWeekday,
+    timeSource,
+  );
+  const formatter = PersianDateTimeFormatter();
+  String label(String title, DateTime value) =>
+      '$title (${_persianWeekdayName(value.weekday)}، '
+      '${formatter.formatTime(value)})';
+
+  return <YadNegarDateTimePreset>[
+    YadNegarDateTimePreset(
+      id: 'today-later',
+      label: label('امروز بعداً', todayLater),
+      value: todayLater,
+    ),
+    YadNegarDateTimePreset(
+      id: 'one-hour-later',
+      label: label('یک ساعت بعد', oneHourLater),
+      value: oneHourLater,
+    ),
+    YadNegarDateTimePreset(
+      id: 'one-day-later',
+      label: label('یک روز بعد', oneDayLater),
+      value: oneDayLater,
+    ),
+    YadNegarDateTimePreset(
+      id: 'tomorrow',
+      label: label('فردا', tomorrow),
+      value: tomorrow,
+    ),
+    YadNegarDateTimePreset(
+      id: 'next-week',
+      label: label('هفته آینده', nextWeek),
+      value: nextWeek,
+    ),
+  ];
 }
 
 /// Date-only quick presets used by subject-detail rows.
-///
-/// They preserve an existing clock time and preserve date-only intent. The
-/// "هفته بعد" preset remains exactly seven calendar days after today; the
-/// configured week-start setting only affects calendar layout, not this action.
+/// Existing clock time and date-only intent are both preserved.
 List<YadNegarDateTimePreset> buildYadNegarDatePresets({
   required DateTime now,
   required DateTime? current,
   required bool hasTime,
+  DateTime? relativeTo,
+  bool relativeToHasTime = false,
 }) {
   final source = current ?? now;
-  DateTime value(int daysFromToday) => DateTime(
-        now.year,
-        now.month,
-        now.day + daysFromToday,
-        hasTime ? source.hour : 0,
-        hasTime ? source.minute : 0,
-        hasTime ? source.second : 0,
-        hasTime ? source.millisecond : 0,
-        hasTime ? source.microsecond : 0,
-      );
-  return [
-    YadNegarDateTimePreset(id: 'today', label: 'امروز', value: value(0)),
-    YadNegarDateTimePreset(id: 'tomorrow', label: 'فردا', value: value(1)),
-    YadNegarDateTimePreset(id: 'next-week', label: 'هفته بعد', value: value(7)),
-  ];
+  DateTime atTime(DateTime date) => hasTime
+      ? DateTime(date.year, date.month, date.day, source.hour, source.minute)
+      : DateTime(date.year, date.month, date.day);
+  final today = DateTime(now.year, now.month, now.day);
+  final tomorrow = DateTime(now.year, now.month, now.day + 1);
+  final nextWeek = DateTime(now.year, now.month, now.day + 7);
+  final presets = <YadNegarDateTimePreset>[];
+  if (relativeTo != null && relativeToHasTime) {
+    final relativeOptions = <YadNegarDateTimePreset>[
+      YadNegarDateTimePreset(
+        id: 'before-15-minutes',
+        label: '۱۵ دقیقه قبل',
+        value: YadNegarTemporalEngine.reminderBeforeTopic(
+          relativeTo,
+          offset: const Duration(minutes: 15),
+        ),
+      ),
+      YadNegarDateTimePreset(
+        id: 'before-1-hour',
+        label: '۱ ساعت قبل',
+        value: YadNegarTemporalEngine.reminderBeforeTopic(
+          relativeTo,
+          offset: const Duration(hours: 1),
+        ),
+      ),
+      YadNegarDateTimePreset(
+        id: 'before-1-day',
+        label: '۱ روز قبل',
+        value: YadNegarTemporalEngine.reminderBeforeTopic(
+          relativeTo,
+          offset: const Duration(days: 1),
+          calendarDay: true,
+        ),
+      ),
+    ];
+    presets.addAll(
+      relativeOptions.where((preset) => preset.value.isAfter(now)),
+    );
+  }
+  presets.addAll(<YadNegarDateTimePreset>[
+    YadNegarDateTimePreset(
+      id: 'today',
+      label: 'امروز',
+      value: atTime(today),
+      hasTime: hasTime,
+    ),
+    YadNegarDateTimePreset(
+      id: 'tomorrow',
+      label: 'فردا',
+      value: atTime(tomorrow),
+      hasTime: hasTime,
+    ),
+    YadNegarDateTimePreset(
+      id: 'next-week',
+      label: 'هفته بعد',
+      value: atTime(nextWeek),
+      hasTime: hasTime,
+    ),
+  ]);
+  return presets;
 }
 
 /// Anchored floating menu shared by subject-detail date/time rows.
@@ -109,21 +167,35 @@ class YadNegarDateTimePresetMenu extends StatelessWidget {
     required this.child,
     this.clock = DateTime.now,
     this.itemKeyPrefix = 'yadnegar-date-time-shortcut',
+    this.relativeTo,
+    this.relativeToHasTime = false,
   });
 
   final DateTime? current;
   final bool currentHasTime;
-  final ValueChanged<DateTime> onSelected;
+  final ValueChanged<YadNegarDateTimePreset> onSelected;
   final VoidCallback onCustom;
   final Widget child;
   final DateTime Function() clock;
   final String itemKeyPrefix;
+  final DateTime? relativeTo;
+  final bool relativeToHasTime;
 
-  bool _isSelected(DateTime? current, DateTime value) =>
-      current != null &&
-      current.year == value.year &&
-      current.month == value.month &&
-      current.day == value.day;
+  bool _isSelected(
+    DateTime? current,
+    YadNegarDateTimePreset preset,
+  ) {
+    if (current == null ||
+        current.year != preset.value.year ||
+        current.month != preset.value.month ||
+        current.day != preset.value.day ||
+        currentHasTime != preset.hasTime) {
+      return false;
+    }
+    return !preset.hasTime ||
+        (current.hour == preset.value.hour &&
+            current.minute == preset.value.minute);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -131,6 +203,8 @@ class YadNegarDateTimePresetMenu extends StatelessWidget {
       now: clock(),
       current: current,
       hasTime: currentHasTime,
+      relativeTo: relativeTo,
+      relativeToHasTime: relativeToHasTime,
     );
     return YadNegarFloatingMenuButton<String>(
       tooltip: 'انتخاب سریع تاریخ',
@@ -150,7 +224,7 @@ class YadNegarDateTimePresetMenu extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                if (_isSelected(current, preset.value))
+                if (_isSelected(current, preset))
                   const Icon(Icons.check_rounded, size: 18),
               ],
             ),
@@ -168,7 +242,7 @@ class YadNegarDateTimePresetMenu extends StatelessWidget {
         }
         for (final preset in presets) {
           if (preset.id == id) {
-            onSelected(preset.value);
+            onSelected(preset);
             return;
           }
         }
@@ -204,13 +278,15 @@ Future<PersianDateTimeSelection> pickPersianTimelineDateTimeSelection(
   bool allowDateOnly = true,
   bool includeQuickPresets = true,
   int? firstWeekday,
+  DateTime Function() clock = DateTime.now,
 }) async {
   if (includeQuickPresets) {
-    final now = DateTime.now();
+    final now = clock();
     final weekStart = firstWeekday ?? CalendarWeekStartScope.of(context);
     final presets = buildYadNegarDateTimePresets(
       now: now,
       firstWeekday: weekStart,
+      preserveTimeFrom: initialDateTime,
     );
     final screen = MediaQuery.sizeOf(context);
     final shortcut = await showMenu<String>(
@@ -258,6 +334,7 @@ Future<PersianDateTimeSelection> pickPersianTimelineDateTimeSelection(
     initialDate: initialDateTime,
     onClear: allowClear ? () => cleared = true : null,
     firstWeekday: firstWeekday,
+    clock: clock,
   );
   if (cleared) return const PersianDateTimeCleared();
   if (date == null || !context.mounted) {
@@ -286,6 +363,7 @@ Future<PersianDateTimeSelection> pickPersianTimelineDateSelection(
   bool preserveTime = false,
   PersianDateTimeFormatter formatter = const PersianDateTimeFormatter(),
   int? firstWeekday,
+  DateTime Function() clock = DateTime.now,
 }) async {
   if (!context.mounted) return const PersianDateTimeCancelled();
   var cleared = false;
@@ -295,6 +373,7 @@ Future<PersianDateTimeSelection> pickPersianTimelineDateSelection(
     formatter: formatter,
     onClear: allowClear ? () => cleared = true : null,
     firstWeekday: firstWeekday,
+    clock: clock,
   );
   if (cleared) return const PersianDateTimeCleared();
   if (selectedDate == null || !context.mounted) {
@@ -328,6 +407,7 @@ Future<PersianDateTimeSelection> pickPersianTimelineTimeSelection(
   required DateTime fallbackDateTime,
   bool allowDateOnly = true,
   PersianDateTimeFormatter formatter = const PersianDateTimeFormatter(),
+  DateTime Function() clock = DateTime.now,
 }) async {
   if (!context.mounted) return const PersianDateTimeCancelled();
 
@@ -337,6 +417,7 @@ Future<PersianDateTimeSelection> pickPersianTimelineTimeSelection(
       context: context,
       initialDate: fallbackDateTime,
       formatter: formatter,
+      clock: clock,
     );
     if (selectedDate == null || !context.mounted) {
       return const PersianDateTimeCancelled();
@@ -374,13 +455,15 @@ Future<PersianDateTimeSelection> pickPersianFutureReminderDateTimeSelection(
   BuildContext context,
   DateTime initialDateTime, {
   int? firstWeekday,
+  DateTime Function() clock = DateTime.now,
 }) {
-  final now = DateTime.now();
+  final now = clock();
   final safeInitial = initialDateTime.isBefore(now) ? now : initialDateTime;
   return pickPersianTimelineDateTimeSelection(
     context,
     safeInitial,
     firstWeekday: firstWeekday,
+    clock: clock,
   );
 }
 
@@ -392,6 +475,7 @@ Future<DateTime?> pickPersianTimelineDateTime(
   VoidCallback? onClear,
   ValueChanged<DateTime>? onDateOnly,
   int? firstWeekday,
+  DateTime Function() clock = DateTime.now,
 }) async {
   final result = await pickPersianTimelineDateTimeSelection(
     context,
@@ -399,6 +483,7 @@ Future<DateTime?> pickPersianTimelineDateTime(
     allowClear: onClear != null,
     allowDateOnly: onDateOnly != null,
     firstWeekday: firstWeekday,
+    clock: clock,
   );
   return switch (result) {
     PersianDateTimeCancelled() => null,
@@ -428,8 +513,9 @@ Future<DateTime?> pickPersianFutureReminderDateTime(
   VoidCallback? onClear,
   ValueChanged<DateTime>? onDateOnly,
   int? firstWeekday,
+  DateTime Function() clock = DateTime.now,
 }) async {
-  final now = DateTime.now();
+  final now = clock();
   final safeInitial = initialDateTime.isBefore(now) ? now : initialDateTime;
   return pickPersianTimelineDateTime(
     context,
@@ -437,5 +523,6 @@ Future<DateTime?> pickPersianFutureReminderDateTime(
     onClear: onClear,
     onDateOnly: onDateOnly,
     firstWeekday: firstWeekday,
+    clock: clock,
   );
 }

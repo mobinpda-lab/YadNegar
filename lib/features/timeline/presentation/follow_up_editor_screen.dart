@@ -214,6 +214,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       context,
       _selectedDateTime ?? widget.clock(),
       allowDateOnly: !widget.medicationConsumptionConfirmation,
+      clock: widget.clock,
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
@@ -242,6 +243,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       context,
       _scheduledAt ?? widget.clock(),
       allowDateOnly: false,
+      clock: widget.clock,
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
@@ -267,6 +269,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       current ?? widget.clock(),
       formatter: widget.dateTimeFormatter,
       preserveTime: current != null && _selectedDateTimeHasTime,
+      clock: widget.clock,
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
@@ -297,6 +300,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       fallbackDateTime: widget.clock(),
       allowDateOnly: !widget.medicationConsumptionConfirmation,
       formatter: widget.dateTimeFormatter,
+      clock: widget.clock,
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
@@ -324,6 +328,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       initial,
       formatter: widget.dateTimeFormatter,
       preserveTime: true,
+      clock: widget.clock,
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
@@ -350,6 +355,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       fallbackDateTime: widget.clock(),
       allowDateOnly: false,
       formatter: widget.dateTimeFormatter,
+      clock: widget.clock,
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
@@ -368,6 +374,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     final selection = await pickPersianFutureReminderDateTimeSelection(
       context,
       _reminderAt ?? widget.clock(),
+      clock: widget.clock,
     );
     if (!mounted || selection is PersianDateTimeCancelled) return;
     setState(() {

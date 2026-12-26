@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
+import 'package:yadnegar/core/time/yadnegar_temporal_engine.dart';
 
 Future<DateTime?> showYadNegarPersianDatePicker({
   required BuildContext context,
@@ -14,6 +16,7 @@ Future<DateTime?> showYadNegarPersianDatePicker({
   String confirmText = 'تأیید',
   VoidCallback? onClear,
   int? firstWeekday,
+  DateTime Function() clock = DateTime.now,
 }) {
   final effectiveFirstWeekday =
       firstWeekday ?? CalendarWeekStartScope.of(context);
@@ -45,6 +48,7 @@ Future<DateTime?> showYadNegarPersianDatePicker({
         confirmText: confirmText,
         onClear: onClear,
         firstWeekday: effectiveFirstWeekday,
+        clock: clock,
       ),
     ),
   );
@@ -61,6 +65,7 @@ class _PersianDatePickerDialog extends StatefulWidget {
     required this.confirmText,
     this.onClear,
     required this.firstWeekday,
+    required this.clock,
   });
 
   final PersianDateTimeFormatter formatter;
@@ -72,6 +77,7 @@ class _PersianDatePickerDialog extends StatefulWidget {
   final String confirmText;
   final VoidCallback? onClear;
   final int firstWeekday;
+  final DateTime Function() clock;
 
   @override
   State<_PersianDatePickerDialog> createState() =>
@@ -370,12 +376,87 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                       : selected
                           ? colorScheme.onPrimary
                           : colorScheme.onSurface,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  fontWeight:
+                      selected ? AppFontWeights.bold : AppFontWeights.medium,
                 ),
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  void _selectDateShortcut(DateTime date) {
+    final normalized = DateUtils.dateOnly(date);
+    final jalali = _calendar.toJalali(normalized);
+    if (!_isAllowed(jalali)) return;
+    setState(() {
+      _selected = jalali;
+      _visibleYear = jalali.year;
+      _visibleMonth = jalali.month;
+      _showMonthYearSelector = false;
+    });
+  }
+
+  Widget _buildDateShortcuts() {
+    final now = widget.clock();
+    final shortcuts = <({String id, String label, DateTime value})>[
+      (
+        id: 'yesterday',
+        label: 'دیروز',
+        value: YadNegarTemporalEngine.calendarDateOffset(now, -1),
+      ),
+      (
+        id: 'today',
+        label: 'امروز',
+        value: DateUtils.dateOnly(now),
+      ),
+      (
+        id: 'tomorrow',
+        label: 'فردا',
+        value: YadNegarTemporalEngine.calendarDateOffset(now, 1),
+      ),
+      (
+        id: 'day-after-tomorrow',
+        label: 'پس‌فردا',
+        value: YadNegarTemporalEngine.calendarDateOffset(now, 2),
+      ),
+      (
+        id: 'weekend',
+        label: 'آخر هفته',
+        value: YadNegarTemporalEngine.weekEndDate(now, widget.firstWeekday),
+      ),
+      (
+        id: 'next-week',
+        label: 'هفته آینده',
+        value: YadNegarTemporalEngine.nextWeekStartDate(
+          now,
+          widget.firstWeekday,
+        ),
+      ),
+    ];
+
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Wrap(
+        key: const ValueKey('jalali-date-shortcuts'),
+        spacing: 6,
+        runSpacing: 4,
+        children: [
+          for (final shortcut in shortcuts)
+            OutlinedButton(
+              key: ValueKey('jalali-date-shortcut-${shortcut.id}'),
+              onPressed: _isAllowed(_calendar.toJalali(shortcut.value))
+                  ? () => _selectDateShortcut(shortcut.value)
+                  : null,
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
+              child: Text(shortcut.label),
+            ),
+        ],
       ),
     );
   }
@@ -391,7 +472,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
             DateTime.daysPerWeek;
     final daysInMonth =
         _calendar.daysInJalaliMonth(_visibleYear, _visibleMonth);
-    final today = _calendar.toJalali(DateTime.now());
+    final today = _calendar.toJalali(widget.clock());
 
     final dayCells = <Widget>[
       for (var index = 0; index < 42; index++)
@@ -418,7 +499,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
           Text(
             widget.helpText,
             style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w700,
+              fontWeight: AppFontWeights.bold,
             ),
           ),
           const SizedBox(height: 8),
@@ -429,7 +510,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
             key: const ValueKey('persian-date-selected-label'),
             style: theme.textTheme.titleMedium?.copyWith(
               color: colorScheme.primary,
-              fontWeight: FontWeight.w700,
+              fontWeight: AppFontWeights.bold,
             ),
           ),
         ],
@@ -455,7 +536,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                         '${_monthNames[_visibleMonth - 1]} ${_calendar.persianDigits('$_visibleYear')}',
                         key: const ValueKey('persian-date-month-name'),
                         style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: AppFontWeights.bold,
                         ),
                       ),
                     ),
@@ -521,8 +602,8 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                                       style:
                                           theme.textTheme.bodyMedium?.copyWith(
                                         fontWeight: _draftMonth == month
-                                            ? FontWeight.w800
-                                            : FontWeight.w500,
+                                            ? AppFontWeights.bold
+                                            : AppFontWeights.medium,
                                         color: _isMonthAllowed(
                                           _draftYear,
                                           month,
@@ -605,8 +686,8 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                                       style:
                                           theme.textTheme.bodyMedium?.copyWith(
                                         fontWeight: _draftYear == year
-                                            ? FontWeight.w800
-                                            : FontWeight.w500,
+                                            ? AppFontWeights.bold
+                                            : AppFontWeights.medium,
                                       ),
                                     ),
                                   ),
@@ -697,7 +778,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                           key: ValueKey('jalali-weekday-header-$index'),
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: AppFontWeights.bold,
                           ),
                         ),
                       ),
@@ -719,6 +800,8 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                 ],
               ),
             ],
+            const SizedBox(height: 8),
+            _buildDateShortcuts(),
             if (widget.onClear != null) ...[
               const SizedBox(height: 8),
               Align(

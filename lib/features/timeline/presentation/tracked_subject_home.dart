@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
+import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/core/presentation/yadnegar_floating_menu_button.dart';
 import 'package:yadnegar/theme/app_theme.dart';
 import 'package:yadnegar/core/presentation/yadnegar_floating_item_card.dart';
@@ -260,6 +262,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       builder: (dialogContext) => _TrackedSubjectCreateDialog(
         onCancel: () => Navigator.of(dialogContext).pop(),
         onSave: (value) => Navigator.of(dialogContext).pop(value),
+        clock: widget.clock,
       ),
     );
     if (!mounted || draft == null) return;
@@ -676,8 +679,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     padding: EdgeInsets.fromLTRB(12, 8, 12, 4),
                     child: Text(
                       'فیلتر موضوعات',
-                      style:
-                          TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                      style: TextStyle(
+                          fontSize: 15, fontWeight: AppFontWeights.bold),
                     ),
                   ),
                   ListTile(
@@ -716,7 +719,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
                     child: Text('نوع موضوع',
                         style: TextStyle(
-                            color: _muted, fontWeight: FontWeight.w700)),
+                            color: _muted, fontWeight: AppFontWeights.bold)),
                   ),
                   ListTile(
                     key: const Key('tracked-subject-type-filter'),
@@ -758,7 +761,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
                     child: Text('اقدام بعدی',
                         style: TextStyle(
-                            color: _muted, fontWeight: FontWeight.w700)),
+                            color: _muted, fontWeight: AppFontWeights.bold)),
                   ),
                   for (final filter in nextActionFilters)
                     ListTile(
@@ -778,7 +781,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                                     .toString(),
                               ),
                               style: TextStyle(
-                                  color: _muted, fontWeight: FontWeight.w700),
+                                  color: _muted,
+                                  fontWeight: AppFontWeights.bold),
                             ),
                       onTap: () {
                         Navigator.of(sheetContext).pop();
@@ -798,7 +802,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       padding: EdgeInsets.fromLTRB(12, 4, 12, 4),
                       child: Text('پروژه',
                           style: TextStyle(
-                              color: _muted, fontWeight: FontWeight.w700)),
+                              color: _muted, fontWeight: AppFontWeights.bold)),
                     ),
                     ListTile(
                       key: const Key('tracked-subject-filter-project-all'),
@@ -843,7 +847,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       padding: EdgeInsets.fromLTRB(12, 4, 12, 4),
                       child: Text('دسته‌بندی',
                           style: TextStyle(
-                              color: _muted, fontWeight: FontWeight.w700)),
+                              color: _muted, fontWeight: AppFontWeights.bold)),
                     ),
                     ListTile(
                       key: const Key('tracked-subject-filter-category-all'),
@@ -888,7 +892,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       padding: EdgeInsets.fromLTRB(12, 4, 12, 4),
                       child: Text('برچسب',
                           style: TextStyle(
-                              color: _muted, fontWeight: FontWeight.w700)),
+                              color: _muted, fontWeight: AppFontWeights.bold)),
                     ),
                     ListTile(
                       key: const Key('tracked-subject-filter-tag-all'),
@@ -1042,7 +1046,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 19,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: AppFontWeights.bold,
                     color: Color(0xFF007A55),
                   ),
                 ),
@@ -1050,7 +1054,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
               Text(
                 widget.dateTimeFormatter
                     .persianDigits('${visibleSubjects.length} موضوع'),
-                style: TextStyle(color: _primary, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                    color: _primary, fontWeight: AppFontWeights.semiBold),
               ),
             ],
           ),
@@ -1109,7 +1114,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 16,
-                fontWeight: FontWeight.w700,
+                fontWeight: AppFontWeights.bold,
               ),
             ),
           ),
@@ -1211,7 +1216,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       padding: const EdgeInsets.symmetric(horizontal: 22),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(YadNegarRadii.card),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1220,7 +1225,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           SizedBox(width: 8),
           Text(
             label,
-            style: TextStyle(color: _primary, fontWeight: FontWeight.w800),
+            style: TextStyle(color: _primary, fontWeight: AppFontWeights.bold),
           ),
         ],
       ),
@@ -1252,7 +1257,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
     return InkWell(
       key: Key('tracked-subject-${subject.id}'),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(YadNegarRadii.card),
       onTap: () => _openSubject(subject),
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 14, 12),
@@ -1270,7 +1275,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: AppFontWeights.bold,
                         ),
                   ),
                   const SizedBox(height: 3),
@@ -1279,7 +1284,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     key: Key('tracked-subject-category-label-${subject.id}'),
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: AppFontWeights.semiBold,
                         ),
                   ),
                   const SizedBox(height: 8),
@@ -1307,7 +1312,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       isMedicationSubject ? 'مصرف کردم' : 'پیگیری',
                       key: Key('tracked-subject-latest-label-${subject.id}'),
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
+                            fontWeight: AppFontWeights.bold,
                           ),
                     ),
                     if (latest.text.trim().isNotEmpty &&
@@ -1436,7 +1441,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           Text(
             'هنوز موضوعی ثبت نشده است',
             key: Key('tracked-subject-empty'),
-            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+            style: TextStyle(fontWeight: AppFontWeights.bold, fontSize: 16),
           ),
           SizedBox(height: 6),
           Text(
@@ -1482,7 +1487,7 @@ class _ElapsedSinceLatestLabel extends StatelessWidget {
         formatter.relativeAgo(now: now(), value: occurredAt),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color: Colors.green.shade700,
-              fontWeight: FontWeight.w600,
+              fontWeight: AppFontWeights.semiBold,
             ),
       );
 }
@@ -1525,10 +1530,12 @@ class _TrackedSubjectCreateDialog extends StatefulWidget {
   const _TrackedSubjectCreateDialog({
     required this.onCancel,
     required this.onSave,
+    this.clock = DateTime.now,
   });
 
   final VoidCallback onCancel;
   final ValueChanged<_TrackedSubjectDraft> onSave;
+  final DateTime Function() clock;
 
   @override
   State<_TrackedSubjectCreateDialog> createState() =>
@@ -1687,7 +1694,7 @@ class _TrackedSubjectCreateDialogState
   Future<void> _addMedicationDailyTime() async {
     final selected = await showYadNegarPersianTimePicker(
       context: context,
-      initialTime: TimeOfDay.now(),
+      initialTime: TimeOfDay.fromDateTime(widget.clock()),
     );
     if (selected == null || !mounted) return;
     final minute = selected.hour * 60 + selected.minute;

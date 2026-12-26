@@ -80,36 +80,58 @@ void main() {
     }
   });
 
-  testWidgets('calendar no longer shows quick date shortcut chips',
-      (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Builder(
-          builder: (context) => Scaffold(
-            body: TextButton(
-              key: const Key('open-calendar-without-shortcuts'),
-              onPressed: () => showYadNegarPersianDatePicker(
-                context: context,
-                initialDate: DateTime(2026, 8, 27),
+  testWidgets(
+    'date picker shows six shortcuts and applies next-week date',
+    (tester) async {
+      DateTime? selected;
+      final now = DateTime(2026, 12, 26, 10);
+      await tester.pumpWidget(
+        CalendarWeekStartScope(
+          firstWeekday: DateTime.saturday,
+          child: MaterialApp(
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: TextButton(
+                  key: const Key('open-calendar-with-shortcuts'),
+                  onPressed: () async {
+                    selected = await showYadNegarPersianDatePicker(
+                      context: context,
+                      initialDate: now,
+                      clock: () => now,
+                    );
+                  },
+                  child: const Text('باز کردن'),
+                ),
               ),
-              child: const Text('باز کردن'),
             ),
           ),
         ),
-      ),
-    );
+      );
 
-    await tester.tap(find.byKey(const Key('open-calendar-without-shortcuts')));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('open-calendar-with-shortcuts')));
+      await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('jalali-date-shortcuts')), findsNothing);
-    expect(find.text('دیروز'), findsNothing);
-    expect(find.text('امروز'), findsNothing);
-    expect(find.text('فردا'), findsNothing);
-    expect(find.text('پس‌فردا'), findsNothing);
-    expect(find.text('آخر هفته'), findsNothing);
-    expect(find.text('هفته آینده'), findsNothing);
-  });
+      expect(find.byKey(const Key('jalali-date-shortcuts')), findsOneWidget);
+      for (final label in <String>[
+        'دیروز',
+        'امروز',
+        'فردا',
+        'پس‌فردا',
+        'آخر هفته',
+        'هفته آینده',
+      ]) {
+        expect(find.text(label), findsOneWidget);
+      }
+
+      final nextWeek = find.byKey(const Key('jalali-date-shortcut-next-week'));
+      await tester.ensureVisible(nextWeek);
+      await tester.tap(nextWeek);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('jalali-date-confirm')));
+      await tester.pumpAndSettle();
+      expect(selected, DateTime(2027, 1, 2));
+    },
+  );
 
   testWidgets(
       'Arvin-style Jalali picker shows year and selected date and returns Gregorian date',
