@@ -105,6 +105,7 @@ void main() {
               idGenerator: () => 'follow-${generatedId++}',
             ),
             editTimelineItem: edit,
+            deleteTimelineItem: DeleteTimelineItem(repository: repository),
             clock: () => now,
           ),
         ),
