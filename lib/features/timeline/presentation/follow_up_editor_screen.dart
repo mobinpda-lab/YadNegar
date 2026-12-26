@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:yadnegar/core/presentation/persian_date_picker.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_time_picker.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_selection.dart';
@@ -293,48 +292,29 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   }
 
   Future<void> _pickTime() async {
-    // Treat date + time selection atomically when the date was previously
-    // cleared. A cancelled clock dialog must leave the field untouched.
-    DateTime? draft = _selectedDateTime;
-    if (draft == null) {
-      final date = await showYadNegarPersianDatePicker(
-        context: context,
-        initialDate: widget.clock(),
-        formatter: widget.dateTimeFormatter,
-      );
-      if (date == null || !mounted) return;
-      draft = DateTime(date.year, date.month, date.day);
-    }
-
-    var selectedWithoutTime = false;
-    final selected = await showYadNegarPersianTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(draft),
+    final result = await pickPersianTimelineTimeSelection(
+      context,
+      _selectedDateTime,
+      fallbackDateTime: widget.clock(),
+      allowDateOnly: !widget.medicationConsumptionConfirmation,
       formatter: widget.dateTimeFormatter,
-      onWithoutTime: widget.medicationConsumptionConfirmation
-          ? null
-          : () => selectedWithoutTime = true,
     );
-    if (!mounted) return;
-    if (selectedWithoutTime) {
-      setState(() {
-        _consumptionDateTimeManuallyEdited = true;
-        _selectedDateTime = DateTime(draft!.year, draft.month, draft.day);
-        _selectedDateTimeHasTime = false;
-      });
-      return;
-    }
-    if (selected == null) return;
+    if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
       _consumptionDateTimeManuallyEdited = true;
-      _selectedDateTime = DateTime(
-        draft!.year,
-        draft.month,
-        draft.day,
-        selected.hour,
-        selected.minute,
-      );
-      _selectedDateTimeHasTime = true;
+      switch (result) {
+        case PersianDateTimeCancelled():
+        case PersianDateTimeCleared():
+          break;
+        case PersianDateOnlySelection(:final value):
+          _selectedDateTime = value;
+          _selectedDateTimeHasTime = false;
+          break;
+        case PersianDateTimeWithTimeSelection(:final value):
+          _selectedDateTime = value;
+          _selectedDateTimeHasTime = true;
+          break;
+      }
     });
   }
 

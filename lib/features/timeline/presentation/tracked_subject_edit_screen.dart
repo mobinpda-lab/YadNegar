@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:yadnegar/core/presentation/persian_date_picker.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_time_picker.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_selection.dart';
@@ -229,43 +228,26 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
   }
 
   Future<void> _pickNextActionTime() async {
-    // Keep the date as a local draft until the time picker is confirmed.
-    // Cancelling the second dialog must not persist the date selected in the
-    // first dialog as a partial edit.
-    DateTime? draft = _nextActionAt;
-    if (draft == null) {
-      final date = await showYadNegarPersianDatePicker(
-        context: context,
-        initialDate: DateTime.now(),
-      );
-      if (date == null || !mounted) return;
-      draft = DateTime(date.year, date.month, date.day);
-    }
-
-    var selectedWithoutTime = false;
-    final selected = await showYadNegarPersianTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(draft),
-      onWithoutTime: () => selectedWithoutTime = true,
+    final result = await pickPersianTimelineTimeSelection(
+      context,
+      _nextActionAt,
+      fallbackDateTime: DateTime.now(),
     );
-    if (!mounted) return;
-    if (selectedWithoutTime) {
-      setState(() {
-        _nextActionAt = DateTime(draft!.year, draft.month, draft.day);
-        _nextActionAtHasTime = false;
-      });
-      return;
-    }
-    if (selected == null) return;
+    if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
-      _nextActionAt = DateTime(
-        draft!.year,
-        draft.month,
-        draft.day,
-        selected.hour,
-        selected.minute,
-      );
-      _nextActionAtHasTime = true;
+      switch (result) {
+        case PersianDateTimeCancelled():
+        case PersianDateTimeCleared():
+          break;
+        case PersianDateOnlySelection(:final value):
+          _nextActionAt = value;
+          _nextActionAtHasTime = false;
+          break;
+        case PersianDateTimeWithTimeSelection(:final value):
+          _nextActionAt = value;
+          _nextActionAtHasTime = true;
+          break;
+      }
     });
   }
 
@@ -398,42 +380,26 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
   }
 
   Future<void> _pickOccurredAtTime() async {
-    // Date and time form one user operation when no date exists. Do not
-    // commit the first dialog's date unless the time picker is confirmed.
-    DateTime? draft = _occurredAt;
-    if (draft == null) {
-      final date = await showYadNegarPersianDatePicker(
-        context: context,
-        initialDate: DateTime.now(),
-      );
-      if (date == null || !mounted) return;
-      draft = DateTime(date.year, date.month, date.day);
-    }
-
-    var selectedWithoutTime = false;
-    final selected = await showYadNegarPersianTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(draft),
-      onWithoutTime: () => selectedWithoutTime = true,
+    final result = await pickPersianTimelineTimeSelection(
+      context,
+      _occurredAt,
+      fallbackDateTime: DateTime.now(),
     );
-    if (!mounted) return;
-    if (selectedWithoutTime) {
-      setState(() {
-        _occurredAt = DateTime(draft!.year, draft.month, draft.day);
-        _occurredAtHasTime = false;
-      });
-      return;
-    }
-    if (selected == null) return;
+    if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
-      _occurredAt = DateTime(
-        draft!.year,
-        draft.month,
-        draft.day,
-        selected.hour,
-        selected.minute,
-      );
-      _occurredAtHasTime = true;
+      switch (result) {
+        case PersianDateTimeCancelled():
+        case PersianDateTimeCleared():
+          break;
+        case PersianDateOnlySelection(:final value):
+          _occurredAt = value;
+          _occurredAtHasTime = false;
+          break;
+        case PersianDateTimeWithTimeSelection(:final value):
+          _occurredAt = value;
+          _occurredAtHasTime = true;
+          break;
+      }
     });
   }
 
