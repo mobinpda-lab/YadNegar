@@ -54,6 +54,15 @@ void main() {
 
     expect(find.byKey(const Key('tracked-subject-bismillah')), findsOneWidget);
     expect(find.text('بسم الله الرحمن الرحیم'), findsOneWidget);
+    final hamburger = find.byKey(const Key('tracked-subject-menu'));
+    expect(hamburger, findsOneWidget);
+    expect(
+      tester.getCenter(hamburger).dx,
+      greaterThan(
+        tester.view.physicalSize.width / tester.view.devicePixelRatio / 2,
+      ),
+      reason: 'The hamburger menu must remain at the top-right in RTL.',
+    );
     final firstFollowUpAction = find.byKey(
       const Key('tracked-subject-add-first-follow-up-root-1'),
     );
