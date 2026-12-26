@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 
@@ -86,7 +87,7 @@ class _TagSelectionFieldState extends State<TagSelectionField> {
               Row(
                 children: [
                   const Expanded(
-                    child: Text('برچسب‌ها', style: TextStyle(fontWeight: FontWeight.w700)),
+                    child: Text('برچسب‌ها', style: TextStyle(fontWeight: AppFontWeights.bold)),
                   ),
                   IconButton.filledTonal(
                     key: const Key('tag-selection-create'),
