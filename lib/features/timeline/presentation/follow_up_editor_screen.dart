@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
-import 'package:yadnegar/core/presentation/persian_time_picker.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_selection.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
@@ -345,22 +344,23 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   }
 
   Future<void> _pickScheduledTime() async {
-    final initial = _scheduledAt ?? widget.clock();
-    final selected = await showYadNegarPersianTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(initial),
+    final result = await pickPersianTimelineTimeSelection(
+      context,
+      _scheduledAt,
+      fallbackDateTime: widget.clock(),
+      allowDateOnly: false,
       formatter: widget.dateTimeFormatter,
     );
-    if (selected == null || !mounted) return;
-    final current = _scheduledAt ?? initial;
+    if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
-      _scheduledAt = DateTime(
-        current.year,
-        current.month,
-        current.day,
-        selected.hour,
-        selected.minute,
-      );
+      switch (result) {
+        case PersianDateTimeCancelled():
+        case PersianDateTimeCleared():
+        case PersianDateOnlySelection():
+          break;
+        case PersianDateTimeWithTimeSelection(:final value):
+          _scheduledAt = value;
+      }
     });
   }
 
