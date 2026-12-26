@@ -262,6 +262,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       builder: (dialogContext) => _TrackedSubjectCreateDialog(
         onCancel: () => Navigator.of(dialogContext).pop(),
         onSave: (value) => Navigator.of(dialogContext).pop(value),
+        clock: widget.clock,
       ),
     );
     if (!mounted || draft == null) return;
@@ -1527,10 +1528,12 @@ class _TrackedSubjectCreateDialog extends StatefulWidget {
   const _TrackedSubjectCreateDialog({
     required this.onCancel,
     required this.onSave,
+    this.clock = DateTime.now,
   });
 
   final VoidCallback onCancel;
   final ValueChanged<_TrackedSubjectDraft> onSave;
+  final DateTime Function() clock;
 
   @override
   State<_TrackedSubjectCreateDialog> createState() =>
