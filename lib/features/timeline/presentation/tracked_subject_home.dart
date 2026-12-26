@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/core/presentation/yadnegar_floating_menu_button.dart';
 import 'package:yadnegar/theme/app_theme.dart';
@@ -1212,7 +1213,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       padding: const EdgeInsets.symmetric(horizontal: 22),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(YadNegarRadii.card),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1253,7 +1254,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
     return InkWell(
       key: Key('tracked-subject-${subject.id}'),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(YadNegarRadii.card),
       onTap: () => _openSubject(subject),
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 14, 12),
