@@ -9,6 +9,7 @@ import 'package:yadnegar/features/timeline/application/quick_capture.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/theme/app_theme.dart';
 
 class _MemoryTimelineRepository implements TimelineRepository {
@@ -189,7 +190,13 @@ void main() {
     );
     expect(
         find.byKey(const Key('tracked-subject-priority-dot-p3')), findsNothing);
-    expect(find.text('داروی روزانه'), findsOneWidget);
+    expect(
+      find.text(
+        const PersianDateTimeFormatter().formatFullDateTime(subject.timelineAt),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('داروی روزانه'), findsNothing);
     expect(
       find.descendant(of: homeCard, matching: find.byType(CircleAvatar)),
       findsNothing,
@@ -247,7 +254,9 @@ void main() {
     expect(find.textContaining('یادآور:'), findsNothing);
 
     // Tap the subject title, not the nested time capsule whose action records a follow-up.
-    await tester.tap(find.text('داروی روزانه'));
+    await tester.tap(find.byKey(
+      const Key('tracked-subject-title-medication-subject'),
+    ));
     await tester.pumpAndSettle();
 
     expect(
@@ -355,7 +364,7 @@ void main() {
             'Removing tab navigation must not remove the primary add action.');
     expect(
         find.byKey(const Key('tracked-subject-timeline-menu')), findsNothing);
-    expect(find.text('تماس با علی'), findsOneWidget);
+    expect(find.text('تماس با علی'), findsNothing);
     expect(
         find.byKey(const Key('tracked-subject-priority-dot-p2')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-priority-p2')), findsNothing);
