@@ -199,7 +199,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.item.nextActionAt, DateTime(2026, 12, 26, 16, 30));
-    expect(repository.item.nextActionAtHasTime, isFalse);
+    expect(repository.item.nextActionAtHasTime, isTrue);
 
     final reminderPresets =
         find.byKey(const Key('tracked-subject-reminder-presets'));
@@ -210,7 +210,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.item.reminderAt, DateTime(2027, 1, 1, 8, 45));
-    expect(repository.item.reminderAtHasTime, isFalse);
+    expect(repository.item.reminderAtHasTime, isTrue);
 
     final recurrenceRow =
         find.byKey(const Key('tracked-subject-reminder-recurrence'));
@@ -267,7 +267,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.item.nextActionAt, DateTime(2026, 12, 25));
-    expect(repository.item.nextActionAtHasTime, isTrue);
+    expect(repository.item.nextActionAtHasTime, isFalse);
 
     final reminderPresets =
         find.byKey(const Key('tracked-subject-reminder-presets'));
@@ -278,7 +278,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.item.reminderAt, DateTime(2026, 12, 26));
-    expect(repository.item.reminderAtHasTime, isTrue);
+    expect(repository.item.reminderAtHasTime, isFalse);
     expect(tester.takeException(), isNull);
   });
   testWidgets(
