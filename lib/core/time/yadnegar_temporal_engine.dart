@@ -72,7 +72,13 @@ abstract final class YadNegarTemporalEngine {
             topicDateTime.minute,
           )
         : topicDateTime.subtract(offset);
-    return DateTime(value.year, value.month, value.day, value.hour, value.minute);
+    return DateTime(
+      value.year,
+      value.month,
+      value.day,
+      value.hour,
+      value.minute,
+    );
   }
 
   static DateTime nextWeekAt(
