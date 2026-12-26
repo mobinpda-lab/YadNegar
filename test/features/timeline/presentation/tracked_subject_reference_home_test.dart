@@ -205,6 +205,19 @@ void main() {
     );
     expect(find.textContaining('زمان برنامه‌ریزی‌شده:'), findsNothing);
     expect(find.textContaining('مصرف واقعی:'), findsOneWidget);
+    final latestLabelBottom = tester
+        .getBottomLeft(find.byKey(const Key(
+            'tracked-subject-latest-label-medication-subject')))
+        .dy;
+    final actualDateTop = tester
+        .getTopLeft(find.byKey(const Key(
+            'tracked-subject-latest-date-time-medication-subject')))
+        .dy;
+    expect(
+      actualDateTop - latestLabelBottom,
+      lessThan(4),
+      reason: 'No vertical gap is reserved for an absent planned-time row.',
+    );
     final homeTiming = tester.widget<Text>(
       find.byKey(const Key(
           'tracked-subject-medication-timing-home-medication-subject')),
