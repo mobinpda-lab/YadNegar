@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/theme/app_theme.dart';
 import 'package:yadnegar/core/presentation/yadnegar_floating_item_card.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
@@ -87,7 +88,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     fontSize: 13,
-                    fontWeight: FontWeight.w400,
+                    fontWeight: AppFontWeights.regular,
                     color: Colors.white,
                   ),
             ),
@@ -312,7 +313,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                 style: Theme.of(context)
                     .textTheme
                     .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                    ?.copyWith(fontWeight: AppFontWeights.semiBold),
               ),
               SizedBox(height: 8),
               Text(
@@ -341,7 +342,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                 style: Theme.of(context)
                     .textTheme
                     .titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                    ?.copyWith(fontWeight: AppFontWeights.semiBold),
               ),
               SizedBox(height: 8),
               Text(
@@ -394,7 +395,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     key: Key('timeline-elapsed-${item.id}'),
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: Colors.green.shade700,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: AppFontWeights.semiBold,
                         ),
                   ),
                   KeyedSubtree(
