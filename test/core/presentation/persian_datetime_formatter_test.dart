@@ -61,6 +61,14 @@ void main() {
     expect(formatter.formatDateTime(value), 'دوشنبه ۹ شهریور ۱۴۰۵ _ ۱۰:۲۵');
   });
 
+  test('formats time-only minute values in Persian digits', () {
+    expect(formatter.formatMinuteOfDay(0), '۰۰:۰۰');
+    expect(formatter.formatMinuteOfDay(9 * 60 + 7), '۰۹:۰۷');
+    expect(formatter.formatMinuteOfDay(1439), '۲۳:۵۹');
+    expect(() => formatter.formatMinuteOfDay(-1), throwsRangeError);
+    expect(() => formatter.formatMinuteOfDay(1440), throwsRangeError);
+  });
+
   test('reports Esfand day count across leap boundary', () {
     expect(formatter.daysInJalaliMonth(1403, 12), 30);
     expect(formatter.daysInJalaliMonth(1404, 12), 29);
