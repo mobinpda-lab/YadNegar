@@ -96,6 +96,7 @@ Future<PersianDateTimeSelection> pickPersianTimelineDateTimeSelection(
         ),
       ),
       const PopupMenuItem(
+        key: ValueKey('timeline-date-time-shortcut-custom'),
         value: _TimelineDateTimeShortcut.custom,
         child: ListTile(
           dense: true,
