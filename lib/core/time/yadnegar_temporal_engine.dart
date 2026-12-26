@@ -58,6 +58,23 @@ abstract final class YadNegarTemporalEngine {
     return DateTime(now.year, now.month, now.day + days);
   }
 
+  static DateTime reminderBeforeTopic(
+    DateTime topicDateTime, {
+    required Duration offset,
+    bool calendarDay = false,
+  }) {
+    final value = calendarDay
+        ? DateTime(
+            topicDateTime.year,
+            topicDateTime.month,
+            topicDateTime.day - 1,
+            topicDateTime.hour,
+            topicDateTime.minute,
+          )
+        : topicDateTime.subtract(offset);
+    return DateTime(value.year, value.month, value.day, value.hour, value.minute);
+  }
+
   static DateTime nextWeekAt(
     DateTime now,
     int firstWeekday,
