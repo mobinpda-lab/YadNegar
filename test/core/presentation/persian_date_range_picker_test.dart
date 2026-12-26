@@ -33,9 +33,11 @@ void main() {
     const expected = <String>['د', 'س', 'چ', 'پ', 'ج', 'ش', 'ی'];
     for (var index = 0; index < expected.length; index++) {
       expect(
-        tester.widget<Text>(
-          find.byKey(Key('persian-range-weekday-header-$index')),
-        ).data,
+        tester
+            .widget<Text>(
+              find.byKey(Key('persian-range-weekday-header-$index')),
+            )
+            .data,
         expected[index],
       );
     }
@@ -43,7 +45,8 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('date-range calendar header and grid honor configured week start', (tester) async {
+  testWidgets('date-range calendar header and grid honor configured week start',
+      (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Builder(
@@ -66,16 +69,20 @@ void main() {
     const expected = <String>['د', 'س', 'چ', 'پ', 'ج', 'ش', 'ی'];
     for (var index = 0; index < expected.length; index++) {
       expect(
-        tester.widget<Text>(
-          find.byKey(Key('persian-range-weekday-header-$index')),
-        ).data,
+        tester
+            .widget<Text>(
+              find.byKey(Key('persian-range-weekday-header-$index')),
+            )
+            .data,
         expected[index],
       );
     }
     expect(find.byKey(const Key('persian-calendar-grid')), findsOneWidget);
   });
 
-  testWidgets('range calendar is fully Persian Jalali and returns selected range', (tester) async {
+  testWidgets(
+      'range calendar is fully Persian Jalali and returns selected range',
+      (tester) async {
     DateTimeRange? selected;
 
     await tester.pumpWidget(
