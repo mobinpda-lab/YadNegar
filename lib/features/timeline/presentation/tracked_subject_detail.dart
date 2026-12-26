@@ -1356,6 +1356,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     required Key key,
     required DateTime? current,
     required ValueChanged<int> onPreset,
+    required VoidCallback onCustom,
     Widget? child,
   }) {
     PopupMenuItem<int> item(String label, int value) {
@@ -1377,7 +1378,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       tooltip: 'انتخاب سریع تاریخ',
       onSelected: (value) {
         if (value < 0) {
-          _editSubject();
+          onCustom();
         } else {
           onPreset(value);
         }
@@ -1395,6 +1396,35 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       padding: child == null ? const EdgeInsets.all(8) : EdgeInsets.zero,
       child: child,
     );
+  }
+
+  Future<void> _pickNextActionDateTime() async {
+    var cleared = false;
+    DateTime? dateOnly;
+    final picked = await pickPersianTimelineDateTime(
+      context,
+      _subject.nextActionAt ?? widget.clock(),
+      onClear: () => cleared = true,
+      onDateOnly: (value) => dateOnly = value,
+    );
+    if (!mounted || (!cleared && dateOnly == null && picked == null)) return;
+    try {
+      final hasTime = !cleared && dateOnly == null && picked != null;
+      final updated = await widget.editTimelineItem.update(
+        id: _subject.id,
+        text: _subject.text,
+        replaceNextActionAt: true,
+        nextActionAt: cleared ? null : dateOnly ?? picked,
+        nextActionAtHasTime: hasTime,
+      );
+      if (!mounted) return;
+      setState(() => _subject = updated);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تغییر تاریخ اقدام بعدی انجام نشد.')),
+      );
+    }
   }
 
   Future<void> _setNextActionDatePreset(int daysFromToday) async {
@@ -1437,6 +1467,36 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('تغییر دسته‌بندی انجام نشد.')),
+      );
+    }
+  }
+
+  Future<void> _pickReminderDateTime() async {
+    var cleared = false;
+    DateTime? dateOnly;
+    final picked = await pickPersianTimelineDateTime(
+      context,
+      _subject.reminderAt ?? widget.clock(),
+      onClear: () => cleared = true,
+      onDateOnly: (value) => dateOnly = value,
+    );
+    if (!mounted || (!cleared && dateOnly == null && picked == null)) return;
+    try {
+      final hasTime = !cleared && dateOnly == null && picked != null;
+      final updated = await widget.editTimelineItem.update(
+        id: _subject.id,
+        text: _subject.text,
+        replaceReminderAt: true,
+        reminderAt: cleared ? null : dateOnly ?? picked,
+        reminderAtHasTime: hasTime,
+      );
+      if (!mounted) return;
+      setState(() => _subject = updated);
+      await _syncReminder(updated);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تغییر تاریخ یادآور انجام نشد.')),
       );
     }
   }
@@ -1841,6 +1901,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           key: const Key('tracked-subject-next-action-presets'),
           current: nextActionAt,
           onPreset: _setNextActionDatePreset,
+          onCustom: _pickNextActionDateTime,
           child: _buildActionRow(
             key: const Key('tracked-subject-next-action'),
             icon: Icons.event_available_outlined,
@@ -1905,6 +1966,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                 key: const Key('tracked-subject-reminder-presets'),
                 current: reminderAt,
                 onPreset: _setReminderDatePreset,
+                onCustom: _pickReminderDateTime,
                 child: reminderRow,
               ),
       );
@@ -2208,21 +2270,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: FilledButton.icon(
-                      key: const Key('tracked-subject-add-ordinary-follow-up'),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(64, 48),
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                      ),
-                      onPressed: _recordingMedicationIds.isNotEmpty
-                          ? null
-                          : _addOrdinaryFollowUp,
-                      icon: const Icon(Icons.note_add_outlined, size: 18),
-                      label: const Text('ثبت پیگیری'),
-                    ),
-                  ),
+                  
                 ] else
                   Expanded(
                     child: FilledButton.icon(
