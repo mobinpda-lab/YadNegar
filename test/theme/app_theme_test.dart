@@ -94,7 +94,8 @@ void main() {
     });
 
     test(
-        'light theme provides distinct pastel warning, danger and success tokens',
+        'light theme provides distinct pastel warning, danger and success '
+        'tokens',
         () {
       final colors =
           YadNegarTheme.light().extension<YadNegarSemanticColors>()!;
