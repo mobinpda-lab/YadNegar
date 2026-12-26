@@ -134,8 +134,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     super.dispose();
   }
 
-  GlobalKey<YadNegarFloatingMenuButtonState<String>>
-      _timelineActionMenuKey(String eventId) {
+  GlobalKey<YadNegarFloatingMenuButtonState<String>> _timelineActionMenuKey(
+      String eventId) {
     return _timelineActionMenuKeys.putIfAbsent(
       eventId,
       () => GlobalKey<YadNegarFloatingMenuButtonState<String>>(),
@@ -2298,89 +2298,89 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           : () => actionMenuKey.currentState?.showMenu(),
       child: YadNegarFloatingItemCard(
         key: Key('tracked-subject-medication-history-card-${event.id}'),
-      accentColor: YadNegarSubjectTypeColors.forType(
-              TrackedSubjectType.medicationReminder)
-          .border,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(Icons.medication_outlined, color: theme.colorScheme.primary),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('مصرف دارو',
-                      style: theme.textTheme.titleSmall
-                          ?.copyWith(fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 4),
-                  Text(
-                    widget.dateTimeFormatter.formatDateTime(actualAt),
-                    key: Key('tracked-subject-medication-history-${event.id}'),
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    event.scheduledAt == null
-                        ? 'برنامه: ثبت نشده'
-                        : isFirstDoseBaseline
-                            ? 'برنامه اولیه (صرفاً سابقه): ${widget.dateTimeFormatter.formatFullDateTime(event.scheduledAt!)}'
-                            : 'برنامه: ${widget.dateTimeFormatter.formatFullDateTime(event.scheduledAt!)}',
-                    style: theme.textTheme.bodySmall,
-                  ),
-                  Text(
-                    'مصرف واقعی: ${widget.dateTimeFormatter.formatFullDateTime(actualAt)}'
-                    '${event.medicationAmount == null ? '' : ' • مقدار: ${event.medicationAmount} ${event.medicationUnit ?? ''}'}',
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                  ),
-                  if (!isFirstDoseBaseline) ...[
-                    const SizedBox(height: 6),
-                    MedicationConsumptionTimingBadge(
-                      recordId: event.id,
-                      scheduledAt: event.scheduledAt,
-                      actualTakenAt: actualAt,
-                      durationFormatter: widget.durationFormatter,
+        accentColor: YadNegarSubjectTypeColors.forType(
+                TrackedSubjectType.medicationReminder)
+            .border,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.medication_outlined, color: theme.colorScheme.primary),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('مصرف دارو',
+                        style: theme.textTheme.titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 4),
+                    Text(
+                      widget.dateTimeFormatter.formatDateTime(actualAt),
+                      key: Key('tracked-subject-medication-history-${event.id}'),
+                      style: theme.textTheme.bodyMedium
+                          ?.copyWith(fontWeight: FontWeight.w600),
                     ),
+                    const SizedBox(height: 6),
+                    Text(
+                      event.scheduledAt == null
+                          ? 'برنامه: ثبت نشده'
+                          : isFirstDoseBaseline
+                              ? 'برنامه اولیه (صرفاً سابقه): ${widget.dateTimeFormatter.formatFullDateTime(event.scheduledAt!)}'
+                              : 'برنامه: ${widget.dateTimeFormatter.formatFullDateTime(event.scheduledAt!)}',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    Text(
+                      'مصرف واقعی: ${widget.dateTimeFormatter.formatFullDateTime(actualAt)}'
+                      '${event.medicationAmount == null ? '' : ' • مقدار: ${event.medicationAmount} ${event.medicationUnit ?? ''}'}',
+                      style: theme.textTheme.bodySmall
+                          ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    ),
+                    if (!isFirstDoseBaseline) ...[
+                      const SizedBox(height: 6),
+                      MedicationConsumptionTimingBadge(
+                        recordId: event.id,
+                        scheduledAt: event.scheduledAt,
+                        actualTakenAt: actualAt,
+                        durationFormatter: widget.durationFormatter,
+                      ),
+                    ],
                   ],
-                ],
-              ),
-            ),
-            if (widget.recordMedicationConsumption == null)
-              const Icon(Icons.edit_outlined)
-            else
-              YadNegarFloatingMenuButton<String>(
-                key: actionMenuKey,
-                tooltip: 'عملیات سابقه مصرف',
-                onSelected: (action) {
-                  if (action == 'edit') {
-                    _editMedicationConsumptionRecord(event);
-                  } else if (action == 'delete') {
-                    _deleteMedicationConsumptionRecord(event);
-                  }
-                },
-                itemBuilder: (context) => const [
-                  PopupMenuItem<String>(
-                    value: 'edit',
-                    child: Text('ویرایش'),
-                  ),
-                  PopupMenuItem<String>(
-                    value: 'delete',
-                    child: Text('حذف'),
-                  ),
-                ],
-                child: Icon(
-                  Icons.more_vert,
-                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
-          ],
+              if (widget.recordMedicationConsumption == null)
+                const Icon(Icons.edit_outlined)
+              else
+                YadNegarFloatingMenuButton<String>(
+                  key: actionMenuKey,
+                  tooltip: 'عملیات سابقه مصرف',
+                  onSelected: (action) {
+                    if (action == 'edit') {
+                      _editMedicationConsumptionRecord(event);
+                    } else if (action == 'delete') {
+                      _deleteMedicationConsumptionRecord(event);
+                    }
+                  },
+                  itemBuilder: (context) => const [
+                    PopupMenuItem<String>(
+                      value: 'edit',
+                      child: Text('ویرایش'),
+                    ),
+                    PopupMenuItem<String>(
+                      value: 'delete',
+                      child: Text('حذف'),
+                    ),
+                  ],
+                  child: Icon(
+                    Icons.more_vert,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
-    ),
     );
   }
 
