@@ -516,7 +516,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                     onPressed: () async {
                       final selection = await _pickOccurredAtWithCalendar(
                         dialogContext,
-                        occurredAt ?? DateTime.now(),
+                        occurredAt ?? widget.clock(),
                       );
                       if (!dialogContext.mounted) return;
                       switch (selection) {
@@ -558,7 +558,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                     final selection = await _pickReminderAtWithCalendar(
                       dialogContext,
                       reminderAt ??
-                          DateTime.now().add(const Duration(hours: 1)),
+                          widget.clock().add(const Duration(hours: 1)),
                     );
                     if (!dialogContext.mounted) return;
                     switch (selection) {
@@ -832,7 +832,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                       final selection = await _pickReminderAtWithCalendar(
                         dialogContext,
                         reminderAt ??
-                            DateTime.now().add(const Duration(hours: 1)),
+                            widget.clock().add(const Duration(hours: 1)),
                       );
                       if (!dialogContext.mounted) return;
                       switch (selection) {
