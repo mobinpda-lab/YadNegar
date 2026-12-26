@@ -122,7 +122,7 @@ class YadNegarDateTimePresetMenu extends StatelessWidget {
       hasTime: currentHasTime,
     );
     return YadNegarFloatingMenuButton<String>(
-      tooltip: 'انتخاب تاریخ و ساعت',
+      tooltip: 'انتخاب سریع تاریخ',
       padding: EdgeInsets.zero,
       child: child,
       itemBuilder: (context) => [
