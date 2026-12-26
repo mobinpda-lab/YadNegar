@@ -1293,8 +1293,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                         onPressed: () => _addFollowUpFromHome(subject),
                         style: TextButton.styleFrom(
                           padding: EdgeInsets.zero,
-                          minimumSize: const Size(0, 32),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          minimumSize: const Size(48, 48),
                         ),
                         child: Text(
                           isMedicationSubject ? 'مصرف کردم' : 'ثبت پیگیری',
