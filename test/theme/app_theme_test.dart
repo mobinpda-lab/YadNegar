@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/theme/app_theme.dart';
@@ -8,6 +9,7 @@ void main() {
   group('YadNegarTheme — binding D-021 font policy', () {
     test('canonical visual tokens define shared layout and motion scales', () {
       expect(YadNegarSpacing.sm, 8);
+      expect(YadNegarBrandColors.homeHeader, const Color(0xFF007A55));
       expect(YadNegarSpacing.lg, 16);
       expect(YadNegarRadii.card, 16);
       expect(YadNegarRadii.control, 12);
@@ -29,6 +31,55 @@ void main() {
 
     test('Vazirmatn is the only application font constant', () {
       expect(AppFonts.vazirmatnFamily, 'Vazirmatn');
+    });
+
+    test('Vazirmatn Light face is bundled for the canonical 300 weight',
+        () async {
+      expect(AppFontWeights.light, FontWeight.w300);
+      final font = await rootBundle.load(
+        'assets/fonts/vazirmatn/Vazirmatn-UI-FD-Light.ttf',
+      );
+      expect(font.lengthInBytes, greaterThan(0));
+    });
+
+    testWidgets('semantic color accessor follows host theme brightness',
+        (tester) async {
+      late YadNegarSemanticColors colors;
+      late Brightness brightness;
+
+      await tester.pumpWidget(MaterialApp(
+        theme: ThemeData.light(),
+        darkTheme: ThemeData.dark(),
+        themeMode: ThemeMode.light,
+        home: Builder(builder: (context) {
+          brightness = Theme.of(context).brightness;
+          colors = YadNegarTheme.semanticColorsOf(context);
+          return const SizedBox.shrink();
+        }),
+      ));
+      expect(brightness, Brightness.light);
+      expect(
+        colors.dangerForeground,
+        YadNegarSemanticColors.light.dangerForeground,
+      );
+
+      await tester.pumpWidget(MaterialApp(
+        theme: ThemeData.light(),
+        darkTheme: ThemeData.dark(),
+        themeMode: ThemeMode.dark,
+        home: Builder(builder: (context) {
+          brightness = Theme.of(context).brightness;
+          colors = YadNegarTheme.semanticColorsOf(context);
+          return const SizedBox.shrink();
+        }),
+      ));
+      // MaterialApp animates the Theme transition; inspect the settled theme.
+      await tester.pumpAndSettle();
+      expect(brightness, Brightness.dark);
+      expect(
+        colors.dangerForeground,
+        YadNegarSemanticColors.dark.dangerForeground,
+      );
     });
 
     test('light theme fixes Vazirmatn across global text and controls', () {
