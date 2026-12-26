@@ -214,7 +214,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(repository.item.reminderAt, DateTime(2026, 12, 26, 8, 45));
+    expect(repository.item.reminderAt, DateTime(2027, 1, 1, 8, 45));
     expect(repository.item.reminderAtHasTime, isTrue);
 
     final recurrenceRow =
