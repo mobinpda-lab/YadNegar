@@ -286,9 +286,16 @@ void main() {
       find.byKey(const Key('tracked-subject-section-title')),
     );
     expect(homeDateTitle.style?.color, const Color(0xFF007A55));
-    expect(find.text('موضوعات'), findsOneWidget,
+    expect(find.text('موضوعات'), findsNothing,
+        reason: 'Home is a single-column content view, not a bottom tab.');
+    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-bottom-navigation')),
+        findsNothing);
+    expect(find.byKey(const Key('tracked-subject-add')), findsOneWidget,
         reason:
-            'موضوعات remains only as the bottom navigation destination label.');
+            'Removing tab navigation must not remove the primary add action.');
+    expect(
+        find.byKey(const Key('tracked-subject-timeline-menu')), findsNothing);
     expect(find.text('تماس با علی'), findsOneWidget);
     expect(
         find.byKey(const Key('tracked-subject-priority-dot-p2')), findsNothing);
@@ -312,8 +319,8 @@ void main() {
     );
     expect(find.byKey(const Key('today-center')), findsNothing);
     expect(find.byKey(const Key('today-center-noNextAction')), findsNothing);
-    expect(find.text('خط زمانی'), findsOneWidget);
-    expect(find.text('بیشتر'), findsOneWidget);
+    expect(find.text('خط زمانی'), findsNothing);
+    expect(find.text('بیشتر'), findsNothing);
     expect(find.text('تقویم'), findsNothing);
 
     expect(find.text('هماهنگی انجام شد'), findsOneWidget);
@@ -336,7 +343,11 @@ void main() {
     expect(find.textContaining('۱۴۰۵/۰۶/۰۶ - ۱۲:۲۰'), findsNothing);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('خط زمانی'));
+    await tester.tap(find.byKey(const Key('tracked-subject-menu')));
+    await tester.pumpAndSettle();
+    expect(
+        find.byKey(const Key('tracked-subject-timeline-menu')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('tracked-subject-timeline-menu')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('home-timeline-destination')), findsOneWidget);
     Navigator.of(
@@ -344,10 +355,18 @@ void main() {
         .pop();
     await tester.pumpAndSettle();
 
-    final navigation =
-        find.byKey(const Key('tracked-subject-bottom-navigation-container'));
-    expect(tester.getSize(navigation).height, 144);
-    await tester.tap(find.text('بیشتر'));
+    final homeScaffold = tester.widget<Scaffold>(
+      find
+          .ancestor(
+            of: find.byKey(const Key('tracked-subject-home-scroll')),
+            matching: find.byType(Scaffold),
+          )
+          .first,
+    );
+    expect(homeScaffold.bottomNavigationBar, isNull);
+    expect(find.byKey(const Key('tracked-subject-bottom-navigation-container')),
+        findsNothing);
+    await tester.tap(find.byKey(const Key('tracked-subject-menu')));
     await tester.pumpAndSettle();
     expect(find.text('مدیریت پروژه‌ها'), findsNothing);
     expect(find.text('ابزارهای بیشتر'), findsOneWidget);
@@ -434,7 +453,7 @@ void main() {
   });
 
   testWidgets(
-      'bottom navigation hides while scrolling down and returns while scrolling up',
+      'Home remains single-column with no bottom navigation while scrolling',
       (tester) async {
     final subjects = List<TimelineItem>.generate(
       24,
@@ -471,20 +490,22 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final navigation =
-        find.byKey(const Key('tracked-subject-bottom-navigation-container'));
-    expect(tester.getSize(navigation).height, 144);
+    final homeScaffold = tester.widget<Scaffold>(
+      find
+          .ancestor(
+            of: find.byKey(const Key('tracked-subject-home-scroll')),
+            matching: find.byType(Scaffold),
+          )
+          .first,
+    );
+    expect(homeScaffold.bottomNavigationBar, isNull);
+    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-bottom-navigation-container')),
+        findsNothing);
 
-    // Drive the ListView's real ScrollPosition rather than deriving a
-    // pointer location from the ListView RenderBox. In this compact test
-    // layout, the ListView's geometric center can be covered by an overlay,
-    // making tester.drag(finder, ...) miss the scrollable despite it being
-    // mounted and scrollable. animateTo emits the same ScrollUpdate
-    // notifications consumed by the production NotificationListener.
     final homeScrollView = find.byKey(
       const Key('tracked-subject-home-scroll'),
     );
-    expect(homeScrollView, findsOneWidget);
     final scrollableFinder = find.descendant(
       of: homeScrollView,
       matching: find.byWidgetPredicate(
@@ -496,37 +517,20 @@ void main() {
     final scrollable = tester.state<ScrollableState>(scrollableFinder);
     expect(scrollable.position.maxScrollExtent, greaterThan(100));
 
-    final smallScroll = scrollable.position.animateTo(
-      10,
-      duration: const Duration(milliseconds: 120),
-      curve: Curves.linear,
-    );
-    await tester.pumpAndSettle();
-    await smallScroll;
-    expect(tester.getSize(navigation).height, 144,
-        reason: 'Small scroll noise must not hide the bottom navigation.');
-
-    final downwardScroll = scrollable.position.animateTo(
+    final scrollCompletion = scrollable.position.animateTo(
       100,
       duration: const Duration(milliseconds: 240),
       curve: Curves.linear,
     );
     await tester.pumpAndSettle();
-    await downwardScroll;
-    expect(tester.getSize(navigation).height, 0);
-
-    final upwardScroll = scrollable.position.animateTo(
-      0,
-      duration: const Duration(milliseconds: 240),
-      curve: Curves.linear,
-    );
-    await tester.pumpAndSettle();
-    await upwardScroll;
-    expect(tester.getSize(navigation).height, 144);
+    await scrollCompletion;
+    expect(homeScaffold.bottomNavigationBar, isNull);
+    expect(
+        find.byKey(const Key('tracked-subject-timeline-menu')), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('bottom navigation stays above Android system navigation inset',
+  testWidgets('Home has no bottom navigation with Android system inset',
       (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
@@ -562,18 +566,19 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final navigation = find.byKey(
-      const Key('tracked-subject-bottom-navigation'),
+    final scaffold = tester.widget<Scaffold>(
+      find
+          .ancestor(
+            of: find.byKey(const Key('tracked-subject-home-scroll')),
+            matching: find.byType(Scaffold),
+          )
+          .first,
     );
-    final container = find.byKey(
-      const Key('tracked-subject-bottom-navigation-container'),
-    );
-
-    expect(tester.getSize(container).height, 168);
-    expect(tester.getBottomLeft(navigation).dy, 891);
-    expect(find.text('موضوعات'), findsWidgets);
-    expect(find.text('خط زمانی'), findsOneWidget);
-    expect(find.text('بیشتر'), findsOneWidget);
+    expect(scaffold.bottomNavigationBar, isNull);
+    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.text('موضوعات'), findsNothing);
+    expect(find.text('خط زمانی'), findsNothing);
+    expect(find.text('بیشتر'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

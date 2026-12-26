@@ -122,7 +122,8 @@ void main() {
       final homeList = find.byKey(const Key('tracked-subject-home-scroll'));
       expect(find.text('۴ موضوع'), findsOneWidget);
       // Subject-type filtering is intentionally available only in the hamburger menu.
-      expect(find.byKey(const Key('tracked-subject-type-filter')), findsNothing);
+      expect(
+          find.byKey(const Key('tracked-subject-type-filter')), findsNothing);
 
       Future<void> expectVisibleResult(String query, Key key) async {
         await tester.enterText(search, query);
@@ -142,16 +143,23 @@ void main() {
       }
 
       await expectVisibleResult('علی', const Key('tracked-subject-title-root'));
-      expect(find.byKey(const Key('tracked-subject-description-root')), findsNothing);
-      expect(find.byKey(const Key('tracked-subject-follow-up-root')), findsNothing);
+      expect(find.byKey(const Key('tracked-subject-description-root')),
+          findsNothing);
+      expect(find.byKey(const Key('tracked-subject-follow-up-root')),
+          findsNothing);
 
-      await expectVisibleResult('نسخه نهایی', const Key('tracked-subject-description-root'));
+      await expectVisibleResult(
+          'نسخه نهایی', const Key('tracked-subject-description-root'));
       expect(find.byKey(const Key('tracked-subject-title-root')), findsNothing);
-      expect(find.byKey(const Key('tracked-subject-unrelated-root')), findsNothing);
+      expect(find.byKey(const Key('tracked-subject-unrelated-root')),
+          findsNothing);
 
-      await expectVisibleResult('حسابدار', const Key('tracked-subject-follow-up-root'));
-      expect(find.byKey(const Key('tracked-subject-description-root')), findsNothing);
-      expect(find.byKey(const Key('tracked-subject-unrelated-root')), findsNothing);
+      await expectVisibleResult(
+          'حسابدار', const Key('tracked-subject-follow-up-root'));
+      expect(find.byKey(const Key('tracked-subject-description-root')),
+          findsNothing);
+      expect(find.byKey(const Key('tracked-subject-unrelated-root')),
+          findsNothing);
 
       await tester.tap(find.byKey(const Key('tracked-subject-search-clear')));
       await tester.pump();
@@ -159,7 +167,9 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
-  testWidgets('subject type filter applies to root subjects and show-all clears every filter', (tester) async {
+  testWidgets(
+      'subject type filter applies to root subjects and show-all clears every filter',
+      (tester) async {
     final followUp = TimelineItem(
       id: 'filter-follow-up',
       type: TimelineItemType.activity,
@@ -211,9 +221,11 @@ void main() {
       find.byKey(const Key('tracked-subject-type-filter-contact')),
       findsOneWidget,
     );
-    await tester.tap(
-      find.byKey(const Key('tracked-subject-type-filter-contact')),
-    );
+    final contactFilter =
+        find.byKey(const Key('tracked-subject-type-filter-contact'));
+    await tester.ensureVisible(contactFilter);
+    await tester.pumpAndSettle();
+    await tester.tap(contactFilter);
     await tester.pumpAndSettle();
 
     expect(find.text('۱ موضوع'), findsOneWidget);
@@ -230,5 +242,4 @@ void main() {
     expect(find.text('پیگیری قرارداد'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-
 }

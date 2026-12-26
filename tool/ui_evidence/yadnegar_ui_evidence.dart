@@ -1188,7 +1188,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('بیشتر'));
+    await tester.tap(find.byKey(const Key('tracked-subject-menu')));
     await tester.pumpAndSettle();
 
     expect(find.text('فیلتر موضوعات'), findsOneWidget);
