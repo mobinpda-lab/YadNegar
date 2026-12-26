@@ -2313,7 +2313,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                     const SizedBox(height: 4),
                     Text(
                       widget.dateTimeFormatter.formatDateTime(actualAt),
-                      key: Key('tracked-subject-medication-history-${event.id}'),
+                      key:
+                          Key('tracked-subject-medication-history-${event.id}'),
                       style: theme.textTheme.bodyMedium
                           ?.copyWith(fontWeight: FontWeight.w600),
                     ),
