@@ -26,7 +26,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('tracked-subject-edit-next-action')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-next-action')),
+        findsOneWidget);
     expect(find.textContaining('۱۴۰۵'), findsWidgets);
 
     final nextActionDateTime =
@@ -55,7 +56,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('۰۹:۳۰'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('tracked-subject-edit-next-action-date')));
+    await tester
+        .tap(find.byKey(const Key('tracked-subject-edit-next-action-date')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('jalali-date-clear')));
     await tester.pumpAndSettle();
@@ -69,7 +71,8 @@ void main() {
     expect(find.text('بدون ساعت'), findsOneWidget);
 
     final save = find.byKey(const Key('tracked-subject-edit-confirm'));
-    await tester.drag(find.byKey(const Key('tracked-subject-edit-scroll')), const Offset(0, -500));
+    await tester.drag(find.byKey(const Key('tracked-subject-edit-scroll')),
+        const Offset(0, -500));
     await tester.pumpAndSettle();
     await tester.ensureVisible(save);
     await tester.tap(save);
@@ -120,7 +123,8 @@ void main() {
         find.byKey(const Key('universal-time-picker-dialog')),
         findsOneWidget,
       );
-      await tester.ensureVisible(find.byKey(const Key('universal-time-cancel')));
+      await tester
+          .ensureVisible(find.byKey(const Key('universal-time-cancel')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('universal-time-cancel')));
       await tester.pumpAndSettle();
@@ -135,7 +139,6 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
-
 }
 
 class _MemoryRepository implements TimelineRepository {
@@ -147,7 +150,8 @@ class _MemoryRepository implements TimelineRepository {
   Future<bool> deleteById(String id) async => false;
 
   @override
-  Future<TimelineItem?> findById(String id) async => id == item.id ? item : null;
+  Future<TimelineItem?> findById(String id) async =>
+      id == item.id ? item : null;
 
   @override
   Future<List<TimelineItem>> listNewestFirst() async => <TimelineItem>[item];
