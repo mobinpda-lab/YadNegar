@@ -211,9 +211,11 @@ void main() {
       find.byKey(const Key('tracked-subject-type-filter-contact')),
       findsOneWidget,
     );
-    await tester.tap(
-      find.byKey(const Key('tracked-subject-type-filter-contact')),
-    );
+    final contactFilter =
+        find.byKey(const Key('tracked-subject-type-filter-contact'));
+    await tester.ensureVisible(contactFilter);
+    await tester.pumpAndSettle();
+    await tester.tap(contactFilter);
     await tester.pumpAndSettle();
 
     expect(find.text('۱ موضوع'), findsOneWidget);
