@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 import 'package:yadnegar/core/time/yadnegar_temporal_engine.dart';
@@ -375,7 +376,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                       : selected
                           ? colorScheme.onPrimary
                           : colorScheme.onSurface,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  fontWeight: selected ? AppFontWeights.bold : AppFontWeights.medium,
                 ),
               ),
             ),
@@ -497,7 +498,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
           Text(
             widget.helpText,
             style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w700,
+              fontWeight: AppFontWeights.bold,
             ),
           ),
           const SizedBox(height: 8),
@@ -508,7 +509,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
             key: const ValueKey('persian-date-selected-label'),
             style: theme.textTheme.titleMedium?.copyWith(
               color: colorScheme.primary,
-              fontWeight: FontWeight.w700,
+              fontWeight: AppFontWeights.bold,
             ),
           ),
         ],
@@ -534,7 +535,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                         '${_monthNames[_visibleMonth - 1]} ${_calendar.persianDigits('$_visibleYear')}',
                         key: const ValueKey('persian-date-month-name'),
                         style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: AppFontWeights.bold,
                         ),
                       ),
                     ),
@@ -600,8 +601,8 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                                       style:
                                           theme.textTheme.bodyMedium?.copyWith(
                                         fontWeight: _draftMonth == month
-                                            ? FontWeight.w800
-                                            : FontWeight.w500,
+                                            ? AppFontWeights.bold
+                                            : AppFontWeights.medium,
                                         color: _isMonthAllowed(
                                           _draftYear,
                                           month,
@@ -684,8 +685,8 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                                       style:
                                           theme.textTheme.bodyMedium?.copyWith(
                                         fontWeight: _draftYear == year
-                                            ? FontWeight.w800
-                                            : FontWeight.w500,
+                                            ? AppFontWeights.bold
+                                            : AppFontWeights.medium,
                                       ),
                                     ),
                                   ),
@@ -776,7 +777,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                           key: ValueKey('jalali-weekday-header-$index'),
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: AppFontWeights.bold,
                           ),
                         ),
                       ),
