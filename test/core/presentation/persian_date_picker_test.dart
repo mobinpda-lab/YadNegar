@@ -81,7 +81,7 @@ void main() {
   });
 
   testWidgets(
-    'date picker shows six shortcuts and applies the configured next week',
+    'date picker shows six shortcuts and applies next-week date',
     (tester) async {
       DateTime? selected;
       final now = DateTime(2026, 12, 26, 10);
