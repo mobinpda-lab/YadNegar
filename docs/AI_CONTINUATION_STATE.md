@@ -143,3 +143,17 @@ Current status: product-source CI/UI/Android proof is green; Checkpoint 224 and 
 - Readiness `17922884127`: candidate verified, production signing blocked. Release draft `17922879237`: proposed tag only; no tag, GitHub Release, store publication or production signing mutation.
 - Next verified product gap: six quick date shortcuts are incomplete (yesterday, today, tomorrow, day after tomorrow, weekend, next week). Implement once through shared date logic; preserve date-only/time semantics and keep detail “week after” (+7 days) distinct from configured next-week-start. Do not rebuild existing shared picker, 24-hour clock, typed result contract or four-pattern detail foundations.
 - See `docs/checkpoints/CHECKPOINT_233_2026-12-26.md` for full evidence and exact IDs.
+
+## Latest continuation — Checkpoint 235 / PR #2213 — 2026-12-26
+
+- PR #2213 merged as `5ffc180c483b4daa1d2fef15fb6eb7d4da571810`; exact PR head `1245b776526adca523c657abd4e86eedbfb16490`.
+- Root causes fixed: elapsed metadata used success green; missed-dose used literal red; Vazirmatn 300 lacked the bundled Light font face. Central semantic tokens and official Vazirmatn UI-FD Light v33.003 are now in main.
+- Exact PR-head CI `51996887141`: SUCCESS, 574 Flutter tests; Analyze, formatter and Recovery Controller passed. UI Evidence `51996887128`: SUCCESS. Android Build `51996887175`: SUCCESS across all jobs including Full APK, Android widget tests, emulator install/launch/SQLite recovery, release readiness, release draft and approval evidence.
+- PR candidate APK artifact `17931173080`: SHA-256 `c8c0c341825dc2c8877b589a5dcbd68f4c0059453b8e35d2674e69cb01f59934`, 58,541,055 bytes, release-mode, `debuggable=false`, debug-key signed and not production-signed. Downloaded APK checksum independently matched its manifest.
+- Post-merge main SHA `5ffc180c483b4daa1d2fef15fb6eb7d4da571810`: CI `51998386542` SUCCESS (574 tests); UI Evidence `51998386579` SUCCESS; Autonomous Factory Status `51998386614` SUCCESS.
+- Post-merge Android Build `51998386678` was still running at Checkpoint 235 capture; Full Debug APK had built and uploaded, Android widget date-parser tests were active. Do not cancel and do not claim post-merge Android/recovery success until its exact-SHA run finishes.
+- No duplicate foundations: four-pattern detail foundations (#1972/#2108) and typed date/time foundations (#2117 plus consumer migrations) remain merged. Current app call sites use typed selection outcomes; legacy nullable adapters are found only at declarations and tests.
+- SQLite remains the sole operational persistence source. No PR #2213 schema, migration, backup or medication scheduling changes.
+- Production release remains blocked pending authorized production signing. Physical-device owner acceptance, real notifications, real-use backup/restore and observation remain open.
+- Checkpoint 235: `docs/checkpoints/CHECKPOINT_235_2026-12-26.md`. Its branch is `checkpoint/235-semantic-colors-vazirmatn-2026-12-26`; post-merge Android status must be appended only after inspection.
+
