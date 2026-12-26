@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
+import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/theme/app_theme.dart';
 import 'package:yadnegar/core/presentation/yadnegar_floating_item_card.dart';
 import 'package:yadnegar/core/presentation/yadnegar_floating_menu_button.dart';
@@ -1520,7 +1521,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       title: Text(
         title,
         style: theme.textTheme.labelLarge?.copyWith(
-          fontWeight: FontWeight.w600,
+          fontWeight: AppFontWeights.semiBold,
         ),
       ),
       subtitle: value,
@@ -1711,7 +1712,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       .formatFullDateTime(nextMedicationDueAt),
                   key: const Key('tracked-subject-medication-next-due'),
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+                        fontWeight: AppFontWeights.semiBold,
                       ),
                 ),
                 const SizedBox(height: 4),
@@ -2047,7 +2048,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                               style: Theme.of(context)
                                   .textTheme
                                   .titleLarge
-                                  ?.copyWith(fontWeight: FontWeight.w700),
+                                  ?.copyWith(fontWeight: AppFontWeights.bold),
                             ),
                             const SizedBox(height: 10),
                             Align(
@@ -2092,7 +2093,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                               color: YadNegarSubjectTypeColors
                                                       .forType(rootType)
                                                   .foreground,
-                                              fontWeight: FontWeight.w700,
+                                              fontWeight: AppFontWeights.bold,
                                             ),
                                       ),
                                     ],
@@ -2128,7 +2129,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                     ?.copyWith(
                                       color:
                                           Theme.of(context).colorScheme.primary,
-                                      fontWeight: FontWeight.w700,
+                                      fontWeight: AppFontWeights.bold,
                                     ),
                               ),
                             ],
@@ -2176,7 +2177,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
               child: Text(
                 'خط زمانی موضوع',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
+                      fontWeight: AppFontWeights.semiBold,
                     ),
               ),
             ),
@@ -2311,14 +2312,14 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                   children: [
                     Text('مصرف دارو',
                         style: theme.textTheme.titleSmall
-                            ?.copyWith(fontWeight: FontWeight.w700)),
+                            ?.copyWith(fontWeight: AppFontWeights.bold)),
                     const SizedBox(height: 4),
                     Text(
                       widget.dateTimeFormatter.formatDateTime(actualAt),
                       key:
                           Key('tracked-subject-medication-history-${event.id}'),
                       style: theme.textTheme.bodyMedium
-                          ?.copyWith(fontWeight: FontWeight.w600),
+                          ?.copyWith(fontWeight: AppFontWeights.semiBold),
                     ),
                     const SizedBox(height: 6),
                     Text(
@@ -2462,7 +2463,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                 .labelSmall
                                 ?.copyWith(
                                   color: Colors.green.shade700,
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: AppFontWeights.semiBold,
                                 ),
                           ),
                           KeyedSubtree(
@@ -2504,7 +2505,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                   .labelMedium
                                   ?.copyWith(
                                     color: Colors.red.shade700,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: AppFontWeights.bold,
                                   ),
                             ),
                           ],
@@ -2583,7 +2584,7 @@ class _ExpandableFollowUpTextState extends State<_ExpandableFollowUpText> {
           maxLines: _expanded ? null : 2,
           overflow: _expanded ? TextOverflow.visible : TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: AppFontWeights.bold,
               ),
         ),
       );
