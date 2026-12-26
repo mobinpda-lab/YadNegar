@@ -107,7 +107,8 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
     return AlertDialog(
       key: const Key('persian-date-range-dialog'),
       backgroundColor: colors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(YadNegarRadii.sheet)),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(YadNegarRadii.sheet)),
       titlePadding: const EdgeInsets.fromLTRB(20, 18, 20, 4),
       contentPadding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
       actionsPadding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
