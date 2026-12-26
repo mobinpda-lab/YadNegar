@@ -721,24 +721,27 @@ void main() {
     'detail presets preserve seven-day meaning and date-only intent',
     () {
       final now = DateTime(2026, 12, 26, 16, 20);
-    final timed = buildYadNegarDatePresets(
-      now: now,
-      current: DateTime(2026, 12, 25, 17, 26),
-      hasTime: true,
-    );
-    expect(timed.singleWhere((item) => item.id == 'next-week').value,
-        DateTime(2027, 1, 2, 17, 26));
+      final timed = buildYadNegarDatePresets(
+        now: now,
+        current: DateTime(2026, 12, 25, 17, 26),
+        hasTime: true,
+      );
+      expect(
+        timed.singleWhere((item) => item.id == 'next-week').value,
+        DateTime(2027, 1, 2, 17, 26),
+      );
 
-    final dateOnly = buildYadNegarDatePresets(
-      now: now,
-      current: null,
-      hasTime: false,
-    );
-    final nextWeek =
-        dateOnly.singleWhere((item) => item.id == 'next-week').value;
-    expect(nextWeek, DateTime(2027, 1, 2));
-    expect(nextWeek.hour, 0);
-  });
+      final dateOnly = buildYadNegarDatePresets(
+        now: now,
+        current: null,
+        hasTime: false,
+      );
+      final nextWeek =
+          dateOnly.singleWhere((item) => item.id == 'next-week').value;
+      expect(nextWeek, DateTime(2027, 1, 2));
+      expect(nextWeek.hour, 0);
+    },
+  );
 
   test('reminder presets are calculated from the topic date and time', () {
     final now = DateTime(2026, 12, 26, 10);
