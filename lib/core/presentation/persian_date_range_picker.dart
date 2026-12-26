@@ -9,6 +9,7 @@ Future<DateTimeRange?> showYadNegarPersianDateRangePicker({
   PersianDateTimeFormatter formatter = const PersianDateTimeFormatter(),
   int? firstWeekday,
   bool requireEnd = false,
+  DateTime Function() clock = DateTime.now,
 }) {
   final effectiveFirstWeekday =
       firstWeekday ?? CalendarWeekStartScope.of(context);
@@ -21,6 +22,7 @@ Future<DateTimeRange?> showYadNegarPersianDateRangePicker({
       formatter: formatter,
       firstWeekday: effectiveFirstWeekday,
       requireEnd: requireEnd,
+      clock: clock,
     ),
   );
 }
@@ -31,12 +33,14 @@ class _PersianDateRangeDialog extends StatefulWidget {
     required this.formatter,
     required this.firstWeekday,
     required this.requireEnd,
+    required this.clock,
   });
 
   final DateTimeRange? initialRange;
   final PersianDateTimeFormatter formatter;
   final int firstWeekday;
   final bool requireEnd;
+  final DateTime Function() clock;
 
   @override
   State<_PersianDateRangeDialog> createState() =>
@@ -84,7 +88,7 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
+    final now = widget.clock();
     final initialStart = widget.initialRange?.start ?? now;
     _start = widget.initialRange == null
         ? null
