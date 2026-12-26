@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:yadnegar/theme/app_fonts.dart';
+import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 
 /// Shared visual section used by Full timeline editors.
 class TimelineEditorSection extends StatelessWidget {
@@ -33,7 +34,7 @@ class TimelineEditorSection extends StatelessWidget {
           decoration: BoxDecoration(
             color: colors.surfaceContainerLow,
             border: Border.all(color: colors.outlineVariant),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(YadNegarRadii.card),
           ),
           child: Column(
             crossAxisAlignment: hasBoundedWidth
