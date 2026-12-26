@@ -106,11 +106,13 @@ class TimelineToolsHub extends StatelessWidget {
                       onPressed: () async {
                         final selected = await showYadNegarPersianTimePicker(
                           context: context,
-                          initialTime: time ?? const TimeOfDay(hour: 9, minute: 0),
+                          initialTime:
+                              time ?? const TimeOfDay(hour: 9, minute: 0),
                           helpText: 'ساعت اجرای یادآورهای بدون ساعت',
                         );
                         if (selected != null) {
-                          await dateOnlyReminderTimePreference.setTime(selected);
+                          await dateOnlyReminderTimePreference
+                              .setTime(selected);
                         }
                       },
                       child: Text(time == null ? 'تعیین ساعت' : 'تغییر ساعت'),
@@ -131,7 +133,8 @@ class TimelineToolsHub extends StatelessWidget {
             contentPadding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
             leading: Icon(Icons.calendar_view_week_outlined),
             title: Text('روز آغاز هفته'),
-            subtitle: Text('چیدمان تقویم و میانبرهای «آخر هفته» و «هفته آینده»'),
+            subtitle:
+                Text('چیدمان تقویم و میانبرهای «آخر هفته» و «هفته آینده»'),
           ),
           AnimatedBuilder(
             animation: calendarWeekStartPreference,
@@ -147,7 +150,8 @@ class TimelineToolsHub extends StatelessWidget {
                 selected: {calendarWeekStartPreference.firstWeekday},
                 onSelectionChanged: (selection) {
                   if (selection.isNotEmpty) {
-                    calendarWeekStartPreference.setFirstWeekday(selection.first);
+                    calendarWeekStartPreference
+                        .setFirstWeekday(selection.first);
                   }
                 },
               ),
@@ -157,21 +161,24 @@ class TimelineToolsHub extends StatelessWidget {
 
           ListTile(
             key: const Key('taxonomy-management-entry'),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
             leading: const Icon(Icons.sell_outlined),
             title: const Text('دسته‌بندی‌ها و تگ‌ها'),
             subtitle: const Text('افزودن، ویرایش و حذف دسته‌بندی‌ها و تگ‌ها'),
             trailing: const Icon(Icons.chevron_left),
             onTap: () => Navigator.of(context).push<void>(
               MaterialPageRoute<void>(
-                builder: (_) => TaxonomyManagementScreen(manageTaxonomy: manageTaxonomy),
+                builder: (_) =>
+                    TaxonomyManagementScreen(manageTaxonomy: manageTaxonomy),
               ),
             ),
           ),
           const Divider(height: 1, indent: 56),
           ListTile(
             key: const Key('tools-hub-project-management'),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
             leading: const Icon(Icons.folder_copy_outlined),
             title: const Text('مدیریت پروژه‌ها'),
             subtitle: const Text('ساخت، ویرایش و مدیریت پروژه‌ها'),
@@ -183,7 +190,8 @@ class TimelineToolsHub extends StatelessWidget {
           ),
           const Divider(height: 1, indent: 56),
           ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
             leading: const Icon(Icons.tune),
             title: const Text('ابزارهای خط زمانی'),
             subtitle: const Text('فیلترها و ابزارهای قدیمی یادنگار'),
