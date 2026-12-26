@@ -324,6 +324,7 @@ Future<PersianDateTimeSelection> pickPersianTimelineDateTimeSelection(
     initialDate: initialDateTime,
     onClear: allowClear ? () => cleared = true : null,
     firstWeekday: firstWeekday,
+    clock: clock,
   );
   if (cleared) return const PersianDateTimeCleared();
   if (date == null || !context.mounted) {
@@ -352,6 +353,7 @@ Future<PersianDateTimeSelection> pickPersianTimelineDateSelection(
   bool preserveTime = false,
   PersianDateTimeFormatter formatter = const PersianDateTimeFormatter(),
   int? firstWeekday,
+  DateTime Function() clock = DateTime.now,
 }) async {
   if (!context.mounted) return const PersianDateTimeCancelled();
   var cleared = false;
@@ -361,6 +363,7 @@ Future<PersianDateTimeSelection> pickPersianTimelineDateSelection(
     formatter: formatter,
     onClear: allowClear ? () => cleared = true : null,
     firstWeekday: firstWeekday,
+    clock: clock,
   );
   if (cleared) return const PersianDateTimeCleared();
   if (selectedDate == null || !context.mounted) {
