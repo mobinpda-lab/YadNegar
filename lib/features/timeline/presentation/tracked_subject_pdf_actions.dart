@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:yadnegar/core/presentation/persian_date_picker.dart';
+import 'package:yadnegar/core/presentation/persian_date_range_picker.dart';
 import 'package:yadnegar/features/timeline/application/build_tracked_subject_export.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_pdf_scope.dart';
@@ -138,58 +138,33 @@ class TrackedSubjectPdfActions {
       return null;
     }
 
-    final first = await showYadNegarPersianDatePicker(
+    final selectedRange = await showYadNegarPersianDateRangePicker(
       context: context,
-      initialDate: DateTime.now(),
+      requireEnd: mode == _DateReportMode.range,
     );
-    if (first == null || !context.mounted) {
+    if (selectedRange == null || !context.mounted) {
       return null;
     }
 
-    var start = DateTime(first.year, first.month, first.day);
-    var end = DateTime(
-      first.year,
-      first.month,
-      first.day,
+    final start = DateTime(
+      selectedRange.start.year,
+      selectedRange.start.month,
+      selectedRange.start.day,
+    );
+    final endDay = DateTime(
+      selectedRange.end.year,
+      selectedRange.end.month,
+      selectedRange.end.day,
+    );
+    final end = DateTime(
+      endDay.year,
+      endDay.month,
+      endDay.day,
       23,
       59,
       59,
       999,
     );
-
-    if (mode == _DateReportMode.range) {
-      final second = await showYadNegarPersianDatePicker(
-        context: context,
-        initialDate: first,
-      );
-      if (second == null || !context.mounted) {
-        return null;
-      }
-      final secondDay = DateTime(second.year, second.month, second.day);
-      if (secondDay.isBefore(start)) {
-        final originalStart = start;
-        start = secondDay;
-        end = DateTime(
-          originalStart.year,
-          originalStart.month,
-          originalStart.day,
-          23,
-          59,
-          59,
-          999,
-        );
-      } else {
-        end = DateTime(
-          secondDay.year,
-          secondDay.month,
-          secondDay.day,
-          23,
-          59,
-          59,
-          999,
-        );
-      }
-    }
 
     return TrackedSubjectDateRangeSelection(
       startInclusive: start,
