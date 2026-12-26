@@ -178,3 +178,10 @@ Current status: product-source CI/UI/Android proof is green; Checkpoint 224 and 
 - Android Smoke/Recovery job `160786512317` is QUEUED on this exact SHA and must not be cancelled. Do not merge PR #2221 until smoke/recovery completes and SQLite recovery evidence is inspected.
 - Additional source-audited gap to address after #2221 merges: `RecordMedicationConsumption.call` uses direct `DateTime.now()` when `actualTakenAt` is omitted. Add backward-compatible injectable clock + deterministic fallback-time regression test in a separate PR; do not mutate the validated #2221 head.
 
+## 2026-12-27 continuation — exact verified state
+- PR #2221 merged to main at `9cd0c85718b26aea8b2cd8035df0e2d4843da1a7`.
+- Its exact PR head passed 574 Flutter tests, Analyze, formatting, Recovery Controller, UI Evidence, Android Build (17/17 steps), and Android Smoke/Recovery. Smoke evidence artifact `17933941303` was downloaded and inspected; `RESULT.txt` confirms install/launch/recovery, SQLite integrity, foreign-key check, migration marker and legacy JSON non-reactivation. Extracted SQLite file independently reports `PRAGMA integrity_check = ok`.
+- Post-merge main CI `52004749538` and UI Evidence `52004751445` are SUCCESS. Post-merge Android Build `52004753334` was still in progress at capture; do not cancel it or claim success until complete.
+- New source-audited gap fixed in PR #2224: `RecordMedicationConsumption.call` had direct wall-clock fallback when actualTakenAt omitted. Added optional injectable clock, preserving default compatibility and explicit timestamp precedence; added two regression tests. Current exact head `fee6193d5bb6c2a7686a7dcbae7f33e2b497b2e9`.
+- PR #2224 checks at capture: CI `52005287148`, UI Evidence `52005287127`, Android Build `52005287149` all queued. No active workflow was cancelled. Merge only after exact-head quality, UI, Android and required smoke/recovery gates pass.
+
