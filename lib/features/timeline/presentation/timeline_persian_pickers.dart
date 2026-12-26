@@ -397,6 +397,7 @@ Future<PersianDateTimeSelection> pickPersianTimelineTimeSelection(
   required DateTime fallbackDateTime,
   bool allowDateOnly = true,
   PersianDateTimeFormatter formatter = const PersianDateTimeFormatter(),
+  DateTime Function() clock = DateTime.now,
 }) async {
   if (!context.mounted) return const PersianDateTimeCancelled();
 
@@ -406,6 +407,7 @@ Future<PersianDateTimeSelection> pickPersianTimelineTimeSelection(
       context: context,
       initialDate: fallbackDateTime,
       formatter: formatter,
+      clock: clock,
     );
     if (selectedDate == null || !context.mounted) {
       return const PersianDateTimeCancelled();
