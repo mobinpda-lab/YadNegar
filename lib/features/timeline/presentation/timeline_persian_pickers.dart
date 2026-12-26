@@ -90,6 +90,7 @@ List<YadNegarDateTimePreset> buildYadNegarDatePresets({
   required DateTime now,
   required DateTime? current,
   required bool hasTime,
+  int firstWeekday = DateTime.saturday,
   DateTime? relativeTo,
   bool relativeToHasTime = false,
 }) {
@@ -97,9 +98,15 @@ List<YadNegarDateTimePreset> buildYadNegarDatePresets({
   DateTime atTime(DateTime date) => hasTime
       ? DateTime(date.year, date.month, date.day, source.hour, source.minute)
       : DateTime(date.year, date.month, date.day);
+  final yesterday = YadNegarTemporalEngine.calendarDateOffset(now, -1);
   final today = DateTime(now.year, now.month, now.day);
-  final tomorrow = DateTime(now.year, now.month, now.day + 1);
-  final nextWeek = DateTime(now.year, now.month, now.day + 7);
+  final tomorrow = YadNegarTemporalEngine.calendarDateOffset(now, 1);
+  final dayAfterTomorrow = YadNegarTemporalEngine.calendarDateOffset(now, 2);
+  final weekend = YadNegarTemporalEngine.weekEndDate(now, firstWeekday);
+  final nextWeekStart =
+      YadNegarTemporalEngine.nextWeekStartDate(now, firstWeekday);
+  // Keep the established «هفته بعد» contract as exactly seven calendar days.
+  final sevenDaysLater = YadNegarTemporalEngine.calendarDateOffset(now, 7);
   final presets = <YadNegarDateTimePreset>[];
   if (relativeTo != null && relativeToHasTime) {
     final relativeOptions = <YadNegarDateTimePreset>[
@@ -135,6 +142,12 @@ List<YadNegarDateTimePreset> buildYadNegarDatePresets({
   }
   presets.addAll(<YadNegarDateTimePreset>[
     YadNegarDateTimePreset(
+      id: 'yesterday',
+      label: 'دیروز',
+      value: atTime(yesterday),
+      hasTime: hasTime,
+    ),
+    YadNegarDateTimePreset(
       id: 'today',
       label: 'امروز',
       value: atTime(today),
@@ -147,9 +160,27 @@ List<YadNegarDateTimePreset> buildYadNegarDatePresets({
       hasTime: hasTime,
     ),
     YadNegarDateTimePreset(
+      id: 'day-after-tomorrow',
+      label: 'پس‌فردا',
+      value: atTime(dayAfterTomorrow),
+      hasTime: hasTime,
+    ),
+    YadNegarDateTimePreset(
+      id: 'weekend',
+      label: 'آخر هفته',
+      value: atTime(weekend),
+      hasTime: hasTime,
+    ),
+    YadNegarDateTimePreset(
+      id: 'next-week-start',
+      label: 'هفته آینده',
+      value: atTime(nextWeekStart),
+      hasTime: hasTime,
+    ),
+    YadNegarDateTimePreset(
       id: 'next-week',
       label: 'هفته بعد',
-      value: atTime(nextWeek),
+      value: atTime(sevenDaysLater),
       hasTime: hasTime,
     ),
   ]);
@@ -203,6 +234,7 @@ class YadNegarDateTimePresetMenu extends StatelessWidget {
       now: clock(),
       current: current,
       hasTime: currentHasTime,
+      firstWeekday: CalendarWeekStartScope.of(context),
       relativeTo: relativeTo,
       relativeToHasTime: relativeToHasTime,
     );
