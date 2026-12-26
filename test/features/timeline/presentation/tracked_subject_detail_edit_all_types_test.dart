@@ -157,7 +157,7 @@ void main() {
   }
 
   testWidgets(
-      'detail date presets preserve selected time and seven-day meaning',
+      'detail date presets preserve selected time and honor configured week start',
       (tester) async {
     final now = DateTime(2026, 12, 25, 10);
     final original = TimelineItem(
@@ -213,7 +213,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(repository.item.reminderAt, DateTime(2027, 1, 1, 8, 45));
+    expect(repository.item.reminderAt, DateTime(2026, 12, 26, 8, 45));
     expect(repository.item.reminderAtHasTime, isTrue);
 
     final recurrenceRow =
