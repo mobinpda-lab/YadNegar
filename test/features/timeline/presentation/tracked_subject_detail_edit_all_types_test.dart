@@ -156,8 +156,7 @@ void main() {
     });
   }
 
-  testWidgets(
-      'detail date-time presets use the approved shared defaults',
+  testWidgets('detail date-time presets use the approved shared defaults',
       (tester) async {
     final now = DateTime(2026, 12, 25, 10);
     final original = TimelineItem(
