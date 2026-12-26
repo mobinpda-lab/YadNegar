@@ -195,22 +195,22 @@ void main() {
     await tester.ensureVisible(nextActionPresets);
     await tester.tap(find.byKey(const Key('tracked-subject-next-action')));
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('فردا (').last);
+    await tester.tap(find.text('فردا').last);
     await tester.pumpAndSettle();
 
-    expect(repository.item.nextActionAt, DateTime(2026, 12, 26, 9));
-    expect(repository.item.nextActionAtHasTime, isTrue);
+    expect(repository.item.nextActionAt, DateTime(2026, 12, 26, 16, 30));
+    expect(repository.item.nextActionAtHasTime, isFalse);
 
     final reminderPresets =
         find.byKey(const Key('tracked-subject-reminder-presets'));
     await tester.ensureVisible(reminderPresets);
     await tester.tap(find.byKey(const Key('tracked-subject-reminder-row')));
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('هفته آینده (').last);
+    await tester.tap(find.text('هفته بعد').last);
     await tester.pumpAndSettle();
 
-    expect(repository.item.reminderAt, DateTime(2026, 12, 26, 9));
-    expect(repository.item.reminderAtHasTime, isTrue);
+    expect(repository.item.reminderAt, DateTime(2027, 1, 1, 8, 45));
+    expect(repository.item.reminderAtHasTime, isFalse);
 
     final recurrenceRow =
         find.byKey(const Key('tracked-subject-reminder-recurrence'));
@@ -263,10 +263,10 @@ void main() {
     await tester.ensureVisible(nextActionPresets);
     await tester.tap(find.byKey(const Key('tracked-subject-next-action')));
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('امروز بعداً (').last);
+    await tester.tap(find.text('امروز').last);
     await tester.pumpAndSettle();
 
-    expect(repository.item.nextActionAt, DateTime(2026, 12, 25, 17));
+    expect(repository.item.nextActionAt, DateTime(2026, 12, 25));
     expect(repository.item.nextActionAtHasTime, isTrue);
 
     final reminderPresets =
@@ -277,7 +277,7 @@ void main() {
     await tester.tap(find.text('فردا').last);
     await tester.pumpAndSettle();
 
-    expect(repository.item.reminderAt, DateTime(2026, 12, 26, 9));
+    expect(repository.item.reminderAt, DateTime(2026, 12, 26));
     expect(repository.item.reminderAtHasTime, isTrue);
     expect(tester.takeException(), isNull);
   });
@@ -404,7 +404,7 @@ void main() {
     await tester.tap(row);
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('هفته آینده'), findsOneWidget);
+    expect(find.text('هفته بعد'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
