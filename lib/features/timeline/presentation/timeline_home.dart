@@ -580,7 +580,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                     reminderAt == null
                         ? 'یادآور (اختیاری)'
                         : _formatDateTime(reminderAt!,
-                              hasTime: reminderAtHasTime),
+                            hasTime: reminderAtHasTime),
                   ),
                 ),
                 if (reminderAt != null) ...[
@@ -854,7 +854,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                       reminderAt == null
                           ? 'یادآور (اختیاری)'
                           : _formatDateTime(reminderAt!,
-                            hasTime: reminderAtHasTime),
+                              hasTime: reminderAtHasTime),
                       maxLines: 1,
                       softWrap: false,
                       overflow: TextOverflow.ellipsis,
