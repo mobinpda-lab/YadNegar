@@ -1,0 +1,192 @@
+# YadNegar — Unified Four-Pattern Topic Detail View Standard
+
+**Document ID:** YN-UI-FOUR-PATTERN-DETAIL-01  
+**Version:** 1.0  
+**Date:** 1405/10/05 (2026-12-26)  
+**Product:** YadNegar Full  
+**Status:** OWNER-APPROVED SUPPLEMENTARY DESIGN STANDARD  
+**Authority:** Product-owner confirmation in the 2026-12-26 continuation  
+**Canonical baseline:** `YN-UI-DETAIL-REDESIGN-1405-10-04` and its approved conceptual detail mockup
+
+---
+
+## 1. Purpose and authority
+
+This document formalizes how four complementary interaction patterns are composed within the already-approved YadNegar topic-detail design:
+
+1. **Single-Column Focus Detail View**
+2. **Actionable Linear List**
+3. **Contextual Quick Presets**
+4. **Floating Action Pattern**
+
+This is a **supplement** to the existing approved redesign, not a replacement or a fresh redesign brief. The approved mockup, existing information hierarchy, topic-type behavior, timeline semantics, visual identity and product decisions remain authoritative.
+
+If this document appears to conflict with the approved detail redesign or a more recent owner-confirmed product decision, preserve the approved product behavior and reconcile the wording before implementation. Do not silently reinterpret domain behavior as a visual choice.
+
+## 2. Non-negotiable preservation rules
+
+- Full YadNegar only. Do not restore the Simple edition or its active code, UI, tests, workflows or release path.
+- Preserve the approved conceptual topic-detail mockup and the existing design contract.
+- SQLite remains the sole durable operational source of truth. JSON is limited to legacy import and supported export/interchange envelopes; do not introduce a parallel operational store.
+- Preserve existing records, identifiers, migrations, reminder scheduling, Jalali date/time behavior and all supported features.
+- Keep one canonical topic root and its child events in the shared Timeline.
+- Every follow-up and every medication consumption remains an independent event with stable identity.
+- Do not create synthetic history, duplicate events, rewrite timestamps or merge separate event cards.
+- Medication planned time and actual consumption time remain distinct.
+- The first actual medication consumption anchors the schedule; setup-only planned timestamps must not classify the first actual event as early or late.
+- Keep edit/delete operations scoped to the selected event and preserve sibling events.
+- Preserve the approved visual identity, central theme tokens, Vazirmatn typography, Persian RTL and Light/Dark support.
+
+## 3. Pattern 1 — Single-Column Focus Detail View
+
+The existing topic-detail page remains a vertically focused, single-column mobile experience.
+
+The approved page composition remains the source of truth. Its existing sections and cards must not be deleted or reordered merely to make room for the four-pattern terminology.
+
+Within that composition:
+
+- Keep the approved topic identity/header surface.
+- Keep the approved topic settings and actionable metadata surface.
+- Keep the existing last-activity/status information where specified by the approved mockup.
+- Keep the unified Timeline and its independent event cards.
+- Keep the approved primary-action area and its safe-area behavior.
+- Use vertical scrolling; avoid introducing a competing multi-column detail layout on phones.
+- Omit unavailable optional rows rather than showing empty placeholders.
+
+This pattern defines the page-level structure; it does not prescribe a new information architecture.
+
+## 4. Pattern 2 — Actionable Linear List
+
+Use independent, right-to-left actionable rows for metadata and settings that already belong to the approved detail design.
+
+Examples include supported date/time fields, reminder, recurrence, note, category, tags, next action, medication dose/amount and other existing type-specific settings.
+
+Requirements:
+
+- RTL alignment; the row's leading icon is on the right.
+- Clear label and current value where a value exists.
+- At least 48×48 dp interactive target.
+- Each row opens the editor or action appropriate to that field.
+- Do not route a field-specific edit to the entire subject editor when a dedicated editor exists.
+- Preserve explicit unset/clear, date-only and date+time semantics for independent date/time fields.
+- Use the shared Jalali calendar and 24-hour time picker for custom date/time selection.
+- Preserve the complete editor as a fallback for advanced settings.
+- Loading, empty, selected, failure and retry states must be explicit where relevant.
+- Tags retain multi-select behavior; do not turn them into a single-select preset.
+
+## 5. Pattern 3 — Contextual Quick Presets
+
+Quick presets reduce repetitive input without becoming a second settings system.
+
+Rules:
+
+- Presets are contextual to the selected row, topic type and current persisted state.
+- Only offer choices supported by the product's persisted domain model.
+- Recurrence quick choices are limited to the currently supported persisted modes: none, daily and weekly. Do not expose UI-only monthly/yearly options as if they were persisted capabilities.
+- Advanced recurrence and other advanced settings remain available in the full editor.
+- Custom next-action and reminder choices route to the shared Jalali date picker and 24-hour time picker, not to an unrelated full-subject-edit screen.
+- Preserve clear/unset, date-only and date+time behavior for each independent field.
+- Quick choices never remove the manual/custom route.
+- A preset must not mutate unrelated fields or stale time flags.
+- Show a loading/error/retry path when the underlying taxonomy or data is unavailable.
+
+For follow-up and medication actions, contextual controls must respect their distinct domain semantics. A normal follow-up is not a medication-consumption event. A medication consumption is not a generic follow-up.
+
+## 6. Pattern 4 — Floating Action Pattern
+
+Use the shared floating-menu/card system already established for YadNegar. Do not create a second floating-menu implementation for the detail page.
+
+The shared behavior must remain consistent for placement/clamping, viewport constraints, stacking/route behavior, barrier dismissal, system Back handling, motion, theme, elevation and shape.
+
+Requirements:
+
+- Floating surfaces must not obscure essential content or block row touch targets.
+- They must respect system insets, bottom navigation and the approved primary-action safe area.
+- Dismissal by outside tap and system Back must work consistently.
+- Narrow screens and short viewports must remain usable.
+- Use one shared implementation and shared theme tokens.
+- Do not show duplicate copies of the same primary action in both a permanent footer and a floating menu.
+- A floating menu is a contextual access mechanism, not permission to move or replace the approved page sections.
+
+The existing shared floating system is reused; this standard does not require an always-visible FAB if the approved layout and current implementation use another safe, consistent presentation.
+
+## 7. Topic-type behavior
+
+The page structure is shared, but actions and fields remain topic-type aware.
+
+### 7.1 Ordinary topics
+
+- The primary topic action follows the approved ordinary-topic behavior, including recording a follow-up where applicable.
+- Follow-up events are independent Timeline records.
+- Quick actions must not create duplicate topics or duplicate events.
+- The event's description/result/next-action fields follow the existing product contract.
+
+### 7.2 Medication topics
+
+- The medication primary action is **«مصرف کردم»**.
+- Do not offer ordinary follow-up as a medication-consumption action.
+- Do not persist a normal follow-up as a medication-consumption event.
+- Each consumption is an independent Timeline event/card.
+- Preserve planned time, actual time, amount, unit and timing classification.
+- Early consumption uses the dedicated canary-yellow semantic tokens; on-time uses the approved success/neutral treatment; late uses red.
+- The first actual consumption is the schedule anchor and must not be labeled early/late based solely on a setup-only planned timestamp.
+- Edit/delete of one consumption must not mutate sibling consumption events.
+- Medication editing, consumption recording and ordinary follow-up are distinct domain operations; only expose operations allowed by the latest owner-approved detail-action contract.
+
+## 8. Unified Timeline
+
+The approved unified Timeline remains unchanged in concept and behavior:
+
+- Follow-ups, medication consumptions and supported activity events appear in one chronological stream.
+- Newest event appears first.
+- Each event has its own independent card and stable identity.
+- Each event's date/time and elapsed-time presentation follow the approved UI rules.
+- Long-press on an event card exposes that event's supported edit/delete actions.
+- Editing or deleting one event must not change another event.
+- Do not nest later medication consumptions inside an earlier consumption card.
+- Do not create parallel follow-up and medication-history timelines.
+
+## 9. Visual and accessibility requirements
+
+- Preserve YadNegar's approved blue identity and central Light/Dark theme tokens.
+- Primary brand blue: `#4169A1`; secondary blue: `#7595B5`; accent gold: `#D5A45C`.
+- Preserve the dedicated canary-yellow medication-early semantic tokens; do not replace them with generic mustard warning colors.
+- Use Vazirmatn and the approved weight range.
+- Persian RTL is mandatory.
+- Minimum interactive target: 48×48 dp.
+- Do not communicate status by color alone.
+- Maintain appropriate text and graphic contrast in both themes.
+- Keep icon family, row heights, spacing, card radii and floating surfaces visually consistent.
+- Respect narrow-width and short-viewport constraints.
+
+## 10. Implementation and verification contract
+
+Before any further implementation:
+
+1. Read the approved detail redesign and inspect the actual approved mockup.
+2. Audit current `main`, the current open detail/date-time PRs and their exact heads.
+3. Inspect the existing shared floating primitives, detail widgets, Timeline and medication flows.
+4. Map each requirement to existing code and tests.
+5. Implement only a demonstrated gap; do not duplicate already-merged work.
+6. Fix root causes with focused regression tests.
+7. Run tests and UI/Android evidence on the same exact candidate SHA.
+8. Inspect logs and artifacts; do not transfer evidence between SHAs.
+9. Update the numbered Checkpoint and AI continuation state.
+10. Keep physical-device and owner acceptance gates open until their evidence exists.
+
+Never cancel active tests, weaken valid assertions, merge around required gates, or claim a feature is verified from documentation alone.
+
+## 11. Status vocabulary
+
+- **APPROVED:** owner has accepted the design/product rule.
+- **IMPLEMENTED:** the corresponding code exists on the stated branch/SHA.
+- **VERIFIED:** the exact stated SHA passed the relevant tests and evidence checks.
+- **PENDING:** a stated implementation, test, physical-device or owner-acceptance requirement is incomplete.
+
+The existing four-pattern implementation was recorded as implemented and exact-SHA verified in Checkpoint 224. This document formalizes and supplements that implementation; it is not evidence of a new code change.
+
+## 12. Final design principle
+
+**Preserve the approved YadNegar detail experience and compose the four patterns inside it. Evolve the existing design; do not restart it.**
+
+The page remains one focused column, its information is exposed through actionable rows, contextual presets accelerate supported choices, and shared floating surfaces provide consistent quick access—while all topic-specific behavior, event identity, data and existing capabilities remain intact.
