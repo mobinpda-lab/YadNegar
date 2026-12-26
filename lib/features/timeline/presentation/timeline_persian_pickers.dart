@@ -4,6 +4,7 @@ import 'package:yadnegar/core/presentation/yadnegar_floating_menu_button.dart';
 import 'package:yadnegar/core/presentation/persian_date_picker.dart';
 import 'package:yadnegar/core/presentation/persian_date_range_picker.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_selection.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_time_picker.dart';
 
 String _persianWeekdayName(int weekday) => switch (weekday) {
@@ -262,6 +263,48 @@ Future<PersianDateTimeSelection> pickPersianTimelineDateTimeSelection(
   if (time == null) return const PersianDateTimeCancelled();
   return PersianDateTimeWithTimeSelection(
     DateTime(date.year, date.month, date.day, time.hour, time.minute),
+  );
+}
+
+/// Typed calendar-only selection for fields whose date and time are edited
+/// independently. Clear and cancel are explicit outcomes; an existing clock
+/// value is preserved only when the caller says that the field has a time.
+Future<PersianDateTimeSelection> pickPersianTimelineDateSelection(
+  BuildContext context,
+  DateTime initialDateTime, {
+  bool allowClear = true,
+  bool preserveTime = false,
+  PersianDateTimeFormatter formatter = const PersianDateTimeFormatter(),
+  int? firstWeekday,
+}) async {
+  if (!context.mounted) return const PersianDateTimeCancelled();
+  var cleared = false;
+  final selectedDate = await showYadNegarPersianDatePicker(
+    context: context,
+    initialDate: initialDateTime,
+    formatter: formatter,
+    onClear: allowClear ? () => cleared = true : null,
+    firstWeekday: firstWeekday,
+  );
+  if (cleared) return const PersianDateTimeCleared();
+  if (selectedDate == null || !context.mounted) {
+    return const PersianDateTimeCancelled();
+  }
+
+  final date = DateTime(
+    selectedDate.year,
+    selectedDate.month,
+    selectedDate.day,
+  );
+  if (!preserveTime) return PersianDateOnlySelection(date);
+  return PersianDateTimeWithTimeSelection(
+    DateTime(
+      date.year,
+      date.month,
+      date.day,
+      initialDateTime.hour,
+      initialDateTime.minute,
+    ),
   );
 }
 
