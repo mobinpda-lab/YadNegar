@@ -2290,6 +2290,18 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    final latestCard = find.byKey(
+      Key('tracked-subject-medication-history-card-${latestEvent.id}'),
+    );
+    await tester.ensureVisible(latestCard);
+    await tester.longPress(latestCard);
+    await tester.pumpAndSettle();
+    expect(find.byType(PopupMenuItem<String>), findsNWidgets(2));
+    expect(find.text('ویرایش'), findsOneWidget);
+    expect(find.text('حذف'), findsOneWidget);
+    await tester.tapAt(const Offset(8, 8));
+    await tester.pumpAndSettle();
+
     final actions =
         find.byKey(Key('medication-consumption-actions-${latestEvent.id}'));
     await tester.ensureVisible(actions);
