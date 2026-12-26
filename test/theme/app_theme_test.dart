@@ -63,7 +63,10 @@ void main() {
           return const SizedBox.shrink();
         }),
       ));
-      expect(colors.dangerForeground, YadNegarSemanticColors.dark.dangerForeground);
+      expect(
+        colors.dangerForeground,
+        YadNegarSemanticColors.dark.dangerForeground,
+      );
     });
 
     test('light theme fixes Vazirmatn across global text and controls', () {
