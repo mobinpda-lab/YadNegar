@@ -40,3 +40,16 @@
 - Preserve owner decisions; distinguish APPROVED, IMPLEMENTED and VERIFIED.
 - Physical-device installation, real notification lifecycle, real-use backup/restore and owner acceptance remain separate gates.
 - Production signing must remain fail-closed; no debug-key public release.
+
+## Latest continuation — Checkpoint 226
+
+- Current main SHA: `8367aa1b79626956c3c02229759ad406064f949e`.
+- Read `docs/checkpoints/CHECKPOINT_226_2026-12-26.md` before making further changes.
+- PR #2045: OPEN / DRAFT / UNMERGED; exact head `8833a4a940917d3fcafb1e689d6b4632e36cde8e`; CI/UI/Android runs queued.
+- PR #2060: OPEN / DRAFT / UNMERGED; exact head `e37185cec196a7c61c1884ae279b72154f4cb129`; CI/UI queued and Android Build in progress.
+- PR #2061: OPEN / DRAFT / UNMERGED; exact head `75dcd99ac92f4f1de2a729c3ee1ed25c01fcbfa0`; CI/UI/Android runs queued.
+- PR #2059 is merged documentation only; do not count it as app implementation.
+- Do not cancel active or queued tests. Never transfer results from an older SHA to a newer head.
+- Preserve the approved detail mockup, four-pattern supplement, independent medication consumption/follow-up actions, date-only semantics and the +7-day detail preset contract.
+- SQLite remains the only operational data source. No database or migration changes were made in these date/time PRs.
+- Latest heads have not passed all required gates; do not merge or release until exact-SHA CI, UI Evidence and Android Build are green and source review is complete.
