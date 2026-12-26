@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:yadnegar/theme/app_theme.dart';
+import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 
 /// Shared floating surface for subject, event and follow-up cards.
 /// Keep this as the single card primitive for dense timeline content.
@@ -12,7 +13,7 @@ class YadNegarFloatingItemCard extends StatelessWidget {
   });
 
   /// Consistent spacing between independent floating cards.
-  static const double gap = 8;
+  static const double gap = YadNegarSpacing.sm;
 
   final Widget child;
   final Color? accentColor;
@@ -38,7 +39,7 @@ class YadNegarFloatingItemCard extends StatelessWidget {
             : YadNegarShadowOpacity.cardDark,
       ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(YadNegarRadii.card),
         side: BorderSide(color: borderColor, width: 0.8),
       ),
       child: child,
