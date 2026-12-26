@@ -8,6 +8,8 @@ import 'package:yadnegar/core/presentation/yadnegar_floating_menu_button.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
+import 'package:yadnegar/core/presentation/persian_date_picker.dart';
+import 'package:yadnegar/core/presentation/persian_time_picker.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
@@ -1397,12 +1399,37 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     );
   }
 
+  Future<DateTime?> _pickCustomDateTime({
+    required DateTime initial,
+    required VoidCallback onClear,
+    required ValueChanged<DateTime> onDateOnly,
+  }) async {
+    final date = await showYadNegarPersianDatePicker(
+      context: context,
+      initialDate: initial,
+      onClear: onClear,
+    );
+    if (date == null || !mounted) return null;
+
+    var selectedWithoutTime = false;
+    final time = await showYadNegarPersianTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(initial),
+      onWithoutTime: () => selectedWithoutTime = true,
+    );
+    if (selectedWithoutTime) {
+      onDateOnly(DateTime(date.year, date.month, date.day));
+      return null;
+    }
+    if (time == null) return null;
+    return DateTime(date.year, date.month, date.day, time.hour, time.minute);
+  }
+
   Future<void> _pickNextActionDateTime() async {
     var cleared = false;
     DateTime? dateOnly;
-    final picked = await pickPersianTimelineDateTime(
-      context,
-      _subject.nextActionAt ?? widget.clock(),
+    final picked = await _pickCustomDateTime(
+      initial: _subject.nextActionAt ?? widget.clock(),
       onClear: () => cleared = true,
       onDateOnly: (value) => dateOnly = value,
     );
@@ -1467,9 +1494,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   Future<void> _pickReminderDateTime() async {
     var cleared = false;
     DateTime? dateOnly;
-    final picked = await pickPersianTimelineDateTime(
-      context,
-      _subject.reminderAt ?? widget.clock(),
+    final picked = await _pickCustomDateTime(
+      initial: _subject.reminderAt ?? widget.clock(),
       onClear: () => cleared = true,
       onDateOnly: (value) => dateOnly = value,
     );
