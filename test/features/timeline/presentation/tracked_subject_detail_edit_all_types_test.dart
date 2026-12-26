@@ -282,6 +282,28 @@ void main() {
 
     expect(repository.item.reminderAt, DateTime(2026, 12, 30, 13, 30));
     expect(repository.item.reminderAtHasTime, isTrue);
+
+    await tester.tap(find.byKey(const Key('tracked-subject-reminder-row')));
+    await tester.pumpAndSettle();
+    final selectedPreset = find.byKey(
+      const Key('tracked-subject-date-time-shortcut-before-1-hour'),
+    );
+    expect(
+      find.descendant(
+        of: selectedPreset,
+        matching: find.byIcon(Icons.check_rounded),
+      ),
+      findsOneWidget,
+    );
+    for (final id in <String>['before-15-minutes', 'before-1-day']) {
+      expect(
+        find.descendant(
+          of: find.byKey(Key('tracked-subject-date-time-shortcut-$id')),
+          matching: find.byIcon(Icons.check_rounded),
+        ),
+        findsNothing,
+      );
+    }
     expect(tester.takeException(), isNull);
   });
 
