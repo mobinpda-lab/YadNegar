@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 
 Future<DateTimeRange?> showYadNegarPersianDateRangePicker({
   required BuildContext context,
   DateTimeRange? initialRange,
   PersianDateTimeFormatter formatter = const PersianDateTimeFormatter(),
   int? firstWeekday,
+  bool requireEnd = false,
 }) {
   final effectiveFirstWeekday =
       firstWeekday ?? CalendarWeekStartScope.of(context);
@@ -18,6 +19,7 @@ Future<DateTimeRange?> showYadNegarPersianDateRangePicker({
       initialRange: initialRange,
       formatter: formatter,
       firstWeekday: effectiveFirstWeekday,
+      requireEnd: requireEnd,
     ),
   );
 }
@@ -27,18 +29,20 @@ class _PersianDateRangeDialog extends StatefulWidget {
     required this.initialRange,
     required this.formatter,
     required this.firstWeekday,
+    required this.requireEnd,
   });
 
   final DateTimeRange? initialRange;
   final PersianDateTimeFormatter formatter;
   final int firstWeekday;
+  final bool requireEnd;
 
   @override
-  State<_PersianDateRangeDialog> createState() => _PersianDateRangeDialogState();
+  State<_PersianDateRangeDialog> createState() =>
+      _PersianDateRangeDialogState();
 }
 
 class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
-  static const _primary = Color(0xFF5546D8);
   static const _monthNames = <String>[
     'فروردین',
     'اردیبهشت',
@@ -93,17 +97,21 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return AlertDialog(
       key: const Key('persian-date-range-dialog'),
-      backgroundColor: Colors.white,
+      backgroundColor: colors.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       titlePadding: const EdgeInsets.fromLTRB(20, 18, 20, 4),
       contentPadding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
       actionsPadding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
-      title: const Text(
+      title: Text(
         'انتخاب بازه زمانی',
         textAlign: TextAlign.center,
-        style: TextStyle(fontWeight: FontWeight.w800),
+        style: TextStyle(
+          color: colors.onSurface,
+          fontWeight: FontWeight.w800,
+        ),
       ),
       content: SizedBox(
         width: 360,
@@ -130,8 +138,13 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
         ),
         FilledButton(
           key: const Key('persian-date-range-confirm'),
-          style: FilledButton.styleFrom(backgroundColor: _primary),
-          onPressed: _start == null ? null : _confirm,
+          style: FilledButton.styleFrom(
+            backgroundColor: colors.primary,
+            foregroundColor: colors.onPrimary,
+          ),
+          onPressed: _start == null || (widget.requireEnd && _end == null)
+              ? null
+              : _confirm,
           child: const Text('اعمال'),
         ),
       ],
@@ -144,7 +157,8 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
         IconButton(
           key: const Key('persian-calendar-next-month'),
           tooltip: 'ماه بعد',
-          onPressed: () => setState(() => _visibleMonth = _nextMonth(_visibleMonth)),
+          onPressed: () =>
+              setState(() => _visibleMonth = _nextMonth(_visibleMonth)),
           icon: const Icon(Icons.chevron_right_rounded),
         ),
         Expanded(
@@ -152,8 +166,8 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
             '${_monthNames[_visibleMonth.month - 1]} ${widget.formatter.persianDigits(_visibleMonth.year.toString())}',
             key: const Key('persian-calendar-month-title'),
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Color(0xFF29264A),
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurface,
               fontSize: 17,
               fontWeight: FontWeight.w800,
             ),
@@ -162,7 +176,8 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
         IconButton(
           key: const Key('persian-calendar-previous-month'),
           tooltip: 'ماه قبل',
-          onPressed: () => setState(() => _visibleMonth = _previousMonth(_visibleMonth)),
+          onPressed: () =>
+              setState(() => _visibleMonth = _previousMonth(_visibleMonth)),
           icon: const Icon(Icons.chevron_left_rounded),
         ),
       ],
@@ -179,8 +194,8 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
               child: Text(
                 _weekDays[index],
                 key: ValueKey('persian-range-weekday-header-$index'),
-                style: const TextStyle(
-                  color: Color(0xFF797A8D),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
@@ -226,6 +241,7 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
   }
 
   Widget _buildDay(JalaliDate date) {
+    final colors = Theme.of(context).colorScheme;
     final isStart = _sameDate(date, _start);
     final isEnd = _sameDate(date, _end);
     final isBoundary = isStart || isEnd;
@@ -239,16 +255,16 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: isBoundary
-              ? _primary
+              ? colors.primary
               : inRange
-                  ? const Color(0xFFECE9FF)
+                  ? colors.primaryContainer
                   : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Text(
           widget.formatter.persianDigits(date.day.toString()),
           style: TextStyle(
-            color: isBoundary ? Colors.white : const Color(0xFF343446),
+            color: isBoundary ? colors.onPrimary : colors.onSurface,
             fontWeight: isBoundary ? FontWeight.w800 : FontWeight.w500,
           ),
         ),
@@ -257,11 +273,12 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
   }
 
   Widget _buildSelectionSummary() {
+    final colors = Theme.of(context).colorScheme;
     if (_start == null) {
-      return const Text(
+      return Text(
         'تاریخ شروع را انتخاب کنید',
-        key: Key('persian-date-range-summary'),
-        style: TextStyle(color: Color(0xFF77788A)),
+        key: const Key('persian-date-range-summary'),
+        style: TextStyle(color: colors.onSurfaceVariant),
       );
     }
     final effectiveEnd = _end ?? _start!;
@@ -270,13 +287,16 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFFF4F2FF),
+        color: colors.primaryContainer,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Text(
         'از ${_formatJalali(_start!)} تا ${_formatJalali(effectiveEnd)}',
         textAlign: TextAlign.center,
-        style: const TextStyle(color: _primary, fontWeight: FontWeight.w700),
+        style: TextStyle(
+          color: colors.onPrimaryContainer,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

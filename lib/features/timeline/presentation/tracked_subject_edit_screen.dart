@@ -429,8 +429,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     });
   }
 
-  String _formatDailyMinute(int minute) =>
-      '${(minute ~/ 60).toString().padLeft(2, '0')}:${(minute % 60).toString().padLeft(2, '0')}';
+  String _formatDailyMinute(int minute) => _formatter.formatMinuteOfDay(minute);
 
   Future<void> _addMedicationDailyTime() async {
     final selected = await showYadNegarPersianTimePicker(
