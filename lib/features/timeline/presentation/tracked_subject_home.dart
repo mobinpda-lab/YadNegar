@@ -1267,6 +1267,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     final isFirstDoseBaseline =
         latest != null && isFirstMedicationConsumptionEvent(latest, followUps);
     final latestScheduledAt = isFirstDoseBaseline ? null : latest?.scheduledAt;
+    final hasLatestDescription = latest != null &&
+        latest.text.trim().isNotEmpty &&
+        latest.text.trim() != (isMedicationSubject ? 'مصرف کردم' : 'پیگیری');
 
     return InkWell(
       key: Key('tracked-subject-${subject.id}'),
@@ -1390,9 +1393,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                           fontWeight: AppFontWeights.bold,
                         ),
                   ),
-                  if (latest.text.trim().isNotEmpty &&
-                      latest.text.trim() !=
-                          (isMedicationSubject ? 'مصرف کردم' : 'پیگیری')) ...[
+                  if (hasLatestDescription) ...[
                     const SizedBox(height: 2),
                     Text(
                       latest.text.trim(),
@@ -1413,8 +1414,10 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                                 Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                     ),
+                    const SizedBox(height: 4),
+                  ] else if (hasLatestDescription) ...[
+                    const SizedBox(height: 4),
                   ],
-                  const SizedBox(height: 4),
                   Text(
                     isMedicationSubject
                         ? 'مصرف واقعی: ${widget.dateTimeFormatter.formatFullDateTime(latestAt!)}'
