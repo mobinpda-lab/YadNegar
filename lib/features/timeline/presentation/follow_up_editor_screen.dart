@@ -214,6 +214,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       context,
       _selectedDateTime ?? widget.clock(),
       allowDateOnly: !widget.medicationConsumptionConfirmation,
+      clock: widget.clock,
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
@@ -267,6 +268,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       current ?? widget.clock(),
       formatter: widget.dateTimeFormatter,
       preserveTime: current != null && _selectedDateTimeHasTime,
+      clock: widget.clock,
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
@@ -297,6 +299,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       fallbackDateTime: widget.clock(),
       allowDateOnly: !widget.medicationConsumptionConfirmation,
       formatter: widget.dateTimeFormatter,
+      clock: widget.clock,
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
