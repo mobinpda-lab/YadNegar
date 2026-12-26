@@ -22,6 +22,8 @@ import 'package:yadnegar/features/timeline/presentation/timeline_screen.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_snapshot_restore_action.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 
+typedef TimelineHomeClock = DateTime Function();
+
 typedef TimelineDateRangePicker = Future<DateTimeRange?> Function(
   BuildContext context,
   DateTimeRange? initialRange,
@@ -104,6 +106,7 @@ class TimelineHome extends StatefulWidget {
     this.loadFollowUps,
     this.addFollowUp,
     this.recordMedicationConsumption,
+    this.clock = DateTime.now,
   });
 
   final QuickCapture quickCapture;
@@ -122,6 +125,7 @@ class TimelineHome extends StatefulWidget {
   final LoadTimelineFollowUps? loadFollowUps;
   final AddTimelineFollowUp? addFollowUp;
   final RecordMedicationConsumption? recordMedicationConsumption;
+  final TimelineHomeClock clock;
 
   @override
   State<TimelineHome> createState() => _TimelineHomeState();
@@ -298,6 +302,7 @@ class _TimelineHomeState extends State<TimelineHome> {
     return pickPersianTimelineDateTimeSelection(
       context,
       initialDateTime,
+      clock: widget.clock,
     );
   }
 
@@ -312,6 +317,7 @@ class _TimelineHomeState extends State<TimelineHome> {
     return pickPersianFutureReminderDateTimeSelection(
       context,
       initialDateTime,
+      clock: widget.clock,
     );
   }
 
@@ -322,7 +328,7 @@ class _TimelineHomeState extends State<TimelineHome> {
   }
 
   bool _isFutureReminder(DateTime? value) {
-    return value == null || value.isAfter(DateTime.now());
+    return value == null || value.isAfter(widget.clock());
   }
 
   Future<String?> _scheduleReminder(TimelineItem item) async {
