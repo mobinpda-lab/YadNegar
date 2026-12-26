@@ -290,7 +290,7 @@ void main() {
         reason: 'Home is a single-column content view, not a bottom tab.');
     expect(find.byType(NavigationBar), findsNothing);
     expect(find.byKey(const Key('tracked-subject-bottom-navigation')), findsNothing);
-    expect(find.byKey(const Key('tracked-subject-timeline-menu')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-timeline-menu')), findsNothing);
     expect(find.text('تماس با علی'), findsOneWidget);
     expect(
         find.byKey(const Key('tracked-subject-priority-dot-p2')), findsNothing);
@@ -338,7 +338,10 @@ void main() {
     expect(find.textContaining('۱۴۰۵/۰۶/۰۶ - ۱۲:۲۰'), findsNothing);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('خط زمانی'));
+    await tester.tap(find.byKey(const Key('tracked-subject-menu')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-timeline-menu')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('tracked-subject-timeline-menu')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('home-timeline-destination')), findsOneWidget);
     Navigator.of(
@@ -513,7 +516,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('bottom navigation stays above Android system navigation inset',
+  testWidgets('Home has no bottom navigation with Android system inset',
       (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
@@ -549,18 +552,17 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final navigation = find.byKey(
-      const Key('tracked-subject-bottom-navigation'),
+    final scaffold = tester.widget<Scaffold>(
+      find.ancestor(
+        of: find.byKey(const Key('tracked-subject-home-scroll')),
+        matching: find.byType(Scaffold),
+      ).first,
     );
-    final container = find.byKey(
-      const Key('tracked-subject-bottom-navigation-container'),
-    );
-
-    expect(tester.getSize(container).height, 168);
-    expect(tester.getBottomLeft(navigation).dy, 891);
-    expect(find.text('موضوعات'), findsWidgets);
-    expect(find.text('خط زمانی'), findsOneWidget);
-    expect(find.text('بیشتر'), findsOneWidget);
+    expect(scaffold.bottomNavigationBar, isNull);
+    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.text('موضوعات'), findsNothing);
+    expect(find.text('خط زمانی'), findsNothing);
+    expect(find.text('بیشتر'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
