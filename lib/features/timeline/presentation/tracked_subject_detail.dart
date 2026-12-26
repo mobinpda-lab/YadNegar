@@ -1366,10 +1366,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         id: _subject.id,
         text: _subject.text,
         replaceNextActionAt: true,
-        nextActionAt: DateTime(
-          value.year, value.month, value.day, value.hour, value.minute,
-        ),
-        nextActionAtHasTime: true,
+        nextActionAt: value,
+        nextActionAtHasTime:
+            _subject.nextActionAt != null && _subject.nextActionAtHasTime,
       );
       if (!mounted) return;
       setState(() => _subject = updated);
@@ -1435,10 +1434,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         id: _subject.id,
         text: _subject.text,
         replaceReminderAt: true,
-        reminderAt: DateTime(
-          value.year, value.month, value.day, value.hour, value.minute,
-        ),
-        reminderAtHasTime: true,
+        reminderAt: value,
+        reminderAtHasTime:
+            _subject.reminderAt != null && _subject.reminderAtHasTime,
       );
       if (!mounted) return;
       setState(() => _subject = updated);
@@ -1826,6 +1824,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           key: const Key('tracked-subject-next-action-presets'),
           itemKeyPrefix: 'tracked-subject-date-time-shortcut',
           current: nextActionAt,
+          currentHasTime:
+              _subject.nextActionAt != null && _subject.nextActionAtHasTime,
           clock: widget.clock,
           onSelected: _setNextActionDatePreset,
           onCustom: _pickNextActionDateTime,
@@ -1893,6 +1893,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                 key: const Key('tracked-subject-reminder-presets'),
                 itemKeyPrefix: 'tracked-subject-date-time-shortcut',
                 current: reminderAt,
+                currentHasTime: reminderAt != null && reminderAtHasTime,
                 clock: widget.clock,
                 onSelected: _setReminderDatePreset,
                 onCustom: _pickReminderDateTime,
