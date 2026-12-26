@@ -191,8 +191,8 @@ class _TimelineHomeState extends State<TimelineHome> {
     try {
       final searchTimeline = widget.searchTimeline;
       final dateFilter = widget.filterTimelineByDateRange;
-      final trackedSubjects = await widget.loadTrackedSubjects?.load() ??
-          const <TimelineItem>[];
+      final trackedSubjects =
+          await widget.loadTrackedSubjects?.load() ?? const <TimelineItem>[];
       late final List<TimelineItem> items;
 
       if (_hasDateRange && dateFilter != null) {
@@ -364,7 +364,8 @@ class _TimelineHomeState extends State<TimelineHome> {
     if (!mounted) {
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _clearSearch() {
@@ -427,7 +428,8 @@ class _TimelineHomeState extends State<TimelineHome> {
           if (!mounted) {
             return;
           }
-          _showMessage('اطلاعات بازیابی شد؛ اما همگام‌سازی یادآورها انجام نشد.');
+          _showMessage(
+              'اطلاعات بازیابی شد؛ اما همگام‌سازی یادآورها انجام نشد.');
           return;
         case TimelineSnapshotRestoreResult.invalidBackup:
           _showMessage('فایل پشتیبان معتبر نیست.');
@@ -535,7 +537,8 @@ class _TimelineHomeState extends State<TimelineHome> {
                     label: Text(
                       occurredAt == null
                           ? 'تاریخ و زمان (اختیاری)'
-                          : _formatDateTime(occurredAt!, hasTime: occurredAtHasTime),
+                          : _formatDateTime(occurredAt!,
+                              hasTime: occurredAtHasTime),
                       maxLines: 1,
                       softWrap: false,
                       overflow: TextOverflow.ellipsis,
@@ -548,7 +551,8 @@ class _TimelineHomeState extends State<TimelineHome> {
                   onPressed: () async {
                     final selection = await _pickReminderAtWithCalendar(
                       dialogContext,
-                      reminderAt ?? DateTime.now().add(const Duration(hours: 1)),
+                      reminderAt ??
+                          DateTime.now().add(const Duration(hours: 1)),
                     );
                     if (!dialogContext.mounted) return;
                     switch (selection) {
@@ -575,7 +579,8 @@ class _TimelineHomeState extends State<TimelineHome> {
                   label: Text(
                     reminderAt == null
                         ? 'یادآور (اختیاری)'
-                        : _formatDateTime(reminderAt!, hasTime: reminderAtHasTime),
+                        : _formatDateTime(reminderAt!,
+                            hasTime: reminderAtHasTime),
                   ),
                 ),
                 if (reminderAt != null) ...[
@@ -587,7 +592,8 @@ class _TimelineHomeState extends State<TimelineHome> {
                     isExpanded: true,
                     items: TimelineReminderRecurrence.values
                         .map(
-                          (recurrence) => DropdownMenuItem<TimelineReminderRecurrence>(
+                          (recurrence) =>
+                              DropdownMenuItem<TimelineReminderRecurrence>(
                             value: recurrence,
                             child: Text(_recurrenceLabel(recurrence)),
                           ),
@@ -688,7 +694,8 @@ class _TimelineHomeState extends State<TimelineHome> {
         loadFollowUps == null ||
         addFollowUp == null ||
         editTimelineItem == null) {
-      _showMessage('موضوع اصلی این پیگیری در دسترس نیست. اطلاعات را دوباره بارگذاری کنید.');
+      _showMessage(
+          'موضوع اصلی این پیگیری در دسترس نیست. اطلاعات را دوباره بارگذاری کنید.');
       await _reload();
       return;
     }
@@ -817,7 +824,8 @@ class _TimelineHomeState extends State<TimelineHome> {
                     onPressed: () async {
                       final selection = await _pickReminderAtWithCalendar(
                         dialogContext,
-                        reminderAt ?? DateTime.now().add(const Duration(hours: 1)),
+                        reminderAt ??
+                          DateTime.now().add(const Duration(hours: 1)),
                       );
                       if (!dialogContext.mounted) return;
                       switch (selection) {
@@ -844,7 +852,8 @@ class _TimelineHomeState extends State<TimelineHome> {
                     label: Text(
                       reminderAt == null
                           ? 'یادآور (اختیاری)'
-                          : _formatDateTime(reminderAt!, hasTime: reminderAtHasTime),
+                          : _formatDateTime(reminderAt!,
+                            hasTime: reminderAtHasTime),
                       maxLines: 1,
                       softWrap: false,
                       overflow: TextOverflow.ellipsis,
@@ -901,12 +910,14 @@ class _TimelineHomeState extends State<TimelineHome> {
                         ),
                         actions: [
                           TextButton(
-                            onPressed: () => Navigator.of(confirmContext).pop(false),
+                            onPressed: () =>
+                                Navigator.of(confirmContext).pop(false),
                             child: const Text('انصراف'),
                           ),
                           FilledButton(
                             key: const Key('timeline-delete-confirm'),
-                            onPressed: () => Navigator.of(confirmContext).pop(true),
+                            onPressed: () =>
+                                Navigator.of(confirmContext).pop(true),
                             child: const Text('حذف'),
                           ),
                         ],
@@ -918,7 +929,8 @@ class _TimelineHomeState extends State<TimelineHome> {
                     Navigator.of(dialogContext).pop(
                       _EditTimelineDraft(
                         text: draft,
-                        replacementType: selectedType == item.type ? null : selectedType,
+                        replacementType:
+                            selectedType == item.type ? null : selectedType,
                         replaceOccurredAt: supportsOccurredAt,
                         occurredAt: occurredAt,
                         occurredAtHasTime: occurredAtHasTime,
@@ -942,11 +954,13 @@ class _TimelineHomeState extends State<TimelineHome> {
                 onPressed: () => Navigator.of(dialogContext).pop(
                   _EditTimelineDraft(
                     text: draft,
-                    replacementType: selectedType == item.type ? null : selectedType,
+                    replacementType:
+                            selectedType == item.type ? null : selectedType,
                     replaceOccurredAt: supportsOccurredAt,
                     occurredAt: occurredAt,
                     occurredAtHasTime: occurredAtHasTime,
-                    replaceReminderAt: reminderAt != item.reminderAt || reminderAtHasTime != item.reminderAtHasTime,
+                    replaceReminderAt: reminderAt != item.reminderAt ||
+                        reminderAtHasTime != item.reminderAtHasTime,
                     reminderAt: reminderAt,
                     reminderAtHasTime: reminderAtHasTime,
                     replaceReminderRecurrence:
@@ -995,7 +1009,8 @@ class _TimelineHomeState extends State<TimelineHome> {
                     label: 'بازگردانی',
                     onPressed: () async {
                       try {
-                        final restored = await restoreTimelineItem.restore(item);
+                        final restored =
+                            await restoreTimelineItem.restore(item);
                         if (!mounted) {
                           return;
                         }
@@ -1024,7 +1039,8 @@ class _TimelineHomeState extends State<TimelineHome> {
       return;
     }
 
-    if (editDraft.replaceReminderAt && !_isFutureReminder(editDraft.reminderAt)) {
+    if (editDraft.replaceReminderAt &&
+        !_isFutureReminder(editDraft.reminderAt)) {
       _showMessage('زمان یادآور باید در آینده باشد.');
       return;
     }
@@ -1083,13 +1099,15 @@ class _TimelineHomeState extends State<TimelineHome> {
       subjectTitlesById: <String, String>{
         for (final entry in _subjectsById.entries) entry.key: entry.value.text,
       },
-      searchController: widget.searchTimeline == null ? null : _searchController,
+      searchController:
+          widget.searchTimeline == null ? null : _searchController,
       hasActiveSearch: _hasActiveSearch,
       onSearchChanged: widget.searchTimeline == null ? null : _onSearchChanged,
       onClearSearch: _hasActiveSearch ? _clearSearch : null,
       dateRangeLabel: _dateRangeLabel,
-      onDateRangeTap:
-          widget.filterTimelineByDateRange == null ? null : _openDateRangeFilter,
+      onDateRangeTap: widget.filterTimelineByDateRange == null
+          ? null
+          : _openDateRangeFilter,
       onDateRangeClear: _hasDateRange ? _clearDateRange : null,
       onRestoreSnapshot:
           widget.restoreTimelineSnapshot == null ? null : _openSnapshotRestore,
