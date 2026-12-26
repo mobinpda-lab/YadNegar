@@ -397,7 +397,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
     });
   }
 
-  Widget _buildDateShortcuts(ThemeData theme) {
+  Widget _buildDateShortcuts() {
     final now = widget.clock();
     final shortcuts = <({String id, String label, DateTime value})>[
       (
@@ -799,7 +799,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
               ),
             ],
             const SizedBox(height: 8),
-            _buildDateShortcuts(theme),
+            _buildDateShortcuts(),
             if (widget.onClear != null) ...[
               const SizedBox(height: 8),
               Align(
