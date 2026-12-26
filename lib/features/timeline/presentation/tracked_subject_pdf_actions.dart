@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/core/presentation/persian_date_range_picker.dart';
 import 'package:yadnegar/features/timeline/application/build_tracked_subject_export.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
@@ -28,7 +29,7 @@ class TrackedSubjectPdfActions {
               const ListTile(
                 title: Text(
                   'گزارش PDF',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                  style: TextStyle(fontWeight: AppFontWeights.bold),
                 ),
                 subtitle: Text('محدوده گزارش را انتخاب کنید'),
               ),
@@ -111,7 +112,7 @@ class TrackedSubjectPdfActions {
               const ListTile(
                 title: Text(
                   'گزارش تاریخ‌محور',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                  style: TextStyle(fontWeight: AppFontWeights.bold),
                 ),
                 subtitle: Text('نوع بازه را انتخاب کنید'),
               ),
@@ -261,7 +262,7 @@ class TrackedSubjectPdfActions {
               const ListTile(
                 title: Text(
                   'خروجی گزارش',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                  style: TextStyle(fontWeight: AppFontWeights.bold),
                 ),
               ),
               ListTile(
