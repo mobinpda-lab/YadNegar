@@ -4,7 +4,9 @@ import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_screen.dart';
 
 void main() {
-  testWidgets('Timeline keeps the date filter beside search and removes type and reminder filters', (tester) async {
+  testWidgets(
+      'Timeline keeps the date filter beside search and removes type and reminder filters',
+      (tester) async {
     final controller = TextEditingController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
@@ -27,7 +29,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final elapsedFinder = find.byKey(const Key('timeline-elapsed-timeline-item'));
+    final elapsedFinder =
+        find.byKey(const Key('timeline-elapsed-timeline-item'));
     final elapsedLabel = tester.widget<Text>(elapsedFinder);
     expect(
       elapsedLabel.style?.color,
@@ -37,7 +40,8 @@ void main() {
     expect(find.byKey(const Key('timeline-date-filter')), findsOneWidget);
     expect(find.byKey(const Key('timeline-type-filter')), findsNothing);
     expect(find.byKey(const Key('timeline-reminder-filter')), findsNothing);
-    expect(find.byKey(const Key('timeline-date-filter-active')), findsOneWidget);
+    expect(
+        find.byKey(const Key('timeline-date-filter-active')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
