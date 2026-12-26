@@ -1,4 +1,5 @@
-/// Pure calendar and wall-clock calculations shared by YadNegar date/time flows.
+/// Pure calendar and wall-clock calculations shared by YadNegar date/time.
+/// flows.
 ///
 /// This layer intentionally contains no widgets, persistence, or formatting.
 abstract final class YadNegarTemporalEngine {
@@ -18,7 +19,13 @@ abstract final class YadNegarTemporalEngine {
 
   static DateTime oneHourLater(DateTime now) {
     final value = now.add(const Duration(hours: 1));
-    return DateTime(value.year, value.month, value.day, value.hour, value.minute);
+    return DateTime(
+      value.year,
+      value.month,
+      value.day,
+      value.hour,
+      value.minute,
+    );
   }
 
   /// Adds one local calendar day while retaining the phone's wall-clock time.
