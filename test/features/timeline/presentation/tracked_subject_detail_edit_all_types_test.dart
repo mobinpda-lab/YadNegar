@@ -157,7 +157,8 @@ void main() {
   }
 
   testWidgets(
-      'detail date presets preserve selected time and honor configured week start',
+      'detail date presets preserve selected time and honor configured week '
+      'start',
       (tester) async {
     final now = DateTime(2026, 12, 25, 10);
     final original = TimelineItem(
