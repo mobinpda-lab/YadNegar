@@ -314,8 +314,8 @@ void main() {
     );
     expect(find.byKey(const Key('today-center')), findsNothing);
     expect(find.byKey(const Key('today-center-noNextAction')), findsNothing);
-    expect(find.text('خط زمانی'), findsOneWidget);
-    expect(find.text('بیشتر'), findsOneWidget);
+    expect(find.text('خط زمانی'), findsNothing);
+    expect(find.text('بیشتر'), findsNothing);
     expect(find.text('تقویم'), findsNothing);
 
     expect(find.text('هماهنگی انجام شد'), findsOneWidget);
@@ -512,7 +512,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(homeScaffold.bottomNavigationBar, isNull);
-    expect(find.byKey(const Key('tracked-subject-timeline-menu')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-timeline-menu')), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
