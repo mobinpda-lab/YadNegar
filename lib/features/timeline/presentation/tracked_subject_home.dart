@@ -1799,7 +1799,7 @@ class _TrackedSubjectCreateDialogState
   }
 
   String _formatDailyMinute(int minute) =>
-      '${(minute ~/ 60).toString().padLeft(2, '0')}:${(minute % 60).toString().padLeft(2, '0')}';
+      widget.dateTimeFormatter.formatMinuteOfDay(minute);
 
   @override
   void dispose() {
