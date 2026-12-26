@@ -90,7 +90,6 @@ List<YadNegarDateTimePreset> buildYadNegarDatePresets({
   required DateTime now,
   required DateTime? current,
   required bool hasTime,
-  int firstWeekday = DateTime.saturday,
   DateTime? relativeTo,
   bool relativeToHasTime = false,
 }) {
@@ -100,7 +99,7 @@ List<YadNegarDateTimePreset> buildYadNegarDatePresets({
       : DateTime(date.year, date.month, date.day);
   final today = DateTime(now.year, now.month, now.day);
   final tomorrow = DateTime(now.year, now.month, now.day + 1);
-  final nextWeek = YadNegarTemporalEngine.nextWeekStartDate(now, firstWeekday);
+  final nextWeek = DateTime(now.year, now.month, now.day + 7);
   final presets = <YadNegarDateTimePreset>[];
   if (relativeTo != null && relativeToHasTime) {
     final relativeOptions = <YadNegarDateTimePreset>[
@@ -194,7 +193,6 @@ class YadNegarDateTimePresetMenu extends StatelessWidget {
       now: clock(),
       current: current,
       hasTime: currentHasTime,
-      firstWeekday: CalendarWeekStartScope.of(context),
       relativeTo: relativeTo,
       relativeToHasTime: relativeToHasTime,
     );
