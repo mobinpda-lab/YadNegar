@@ -198,6 +198,147 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets(
+    'scheduled time keeps a newly chosen date uncommitted when clock is cancelled',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final now = DateTime(2026, 12, 23, 12);
+      final subject = TimelineItem(
+        id: 'scheduled-time-empty-root',
+        type: TimelineItemType.activity,
+        text: 'دارو',
+        subjectType: TrackedSubjectType.medicationReminder,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'دارو',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        medicationInterval: const Duration(hours: 8),
+        createdAt: now,
+      );
+      final repository = _MemoryRepository(subject);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: FollowUpEditorScreen(
+              subject: subject,
+              addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'unused-scheduled-time',
+              ),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              initialType: TimelineItemType.activity,
+              initialReminderKind: TimelineReminderKind.medicationConsumption,
+              initialScheduledAt: null,
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final timeField = find.byKey(const Key('follow-up-scheduled-time-field'));
+      await tester.ensureVisible(timeField);
+      await tester.tap(timeField);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('jalali-date-confirm')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('jalali-date-confirm')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('universal-time-picker-dialog')), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const Key('universal-time-cancel')));
+      await tester.tap(find.byKey(const Key('universal-time-cancel')));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<Text>(
+          find.byKey(const Key('follow-up-scheduled-at-value')),
+        ).data,
+        'زمان نوبت تعیین نشده است',
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'scheduled time edits only the clock when a date already exists',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final now = DateTime(2026, 12, 23, 12);
+      final scheduledAt = DateTime(2026, 12, 24, 9, 15);
+      final subject = TimelineItem(
+        id: 'scheduled-time-existing-root',
+        type: TimelineItemType.activity,
+        text: 'دارو',
+        subjectType: TrackedSubjectType.medicationReminder,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'دارو',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        medicationInterval: const Duration(hours: 8),
+        createdAt: now,
+      );
+      final repository = _MemoryRepository(subject);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: FollowUpEditorScreen(
+              subject: subject,
+              addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'unused-scheduled-time-existing',
+              ),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              initialType: TimelineItemType.activity,
+              initialReminderKind: TimelineReminderKind.medicationConsumption,
+              initialScheduledAt: scheduledAt,
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final timeField = find.byKey(const Key('follow-up-scheduled-time-field'));
+      await tester.ensureVisible(timeField);
+      await tester.tap(timeField);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('universal-time-picker-dialog')), findsOneWidget);
+      expect(find.byKey(const Key('jalali-date-confirm')), findsNothing);
+      final before = tester.widget<Text>(
+        find.byKey(const Key('follow-up-scheduled-at-value')),
+      ).data;
+
+      await tester.ensureVisible(find.byKey(const Key('universal-time-cancel')));
+      await tester.tap(find.byKey(const Key('universal-time-cancel')));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<Text>(
+          find.byKey(const Key('follow-up-scheduled-at-value')),
+        ).data,
+        before,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
 }
 
 class _MemoryRepository implements TimelineRepository {
