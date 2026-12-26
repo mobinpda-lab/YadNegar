@@ -79,3 +79,16 @@ Root cause → minimal code/test correction → exact-SHA tests → inspect logs
 - Open acceptance: physical-device install, actual notification lifecycle, real-use backup/restore, product-owner UX acceptance and seven-day observation under #560/#1448.
 
 Current status: product-source CI/UI/Android proof is green; Checkpoint 224 and its final evidence are integrated; SQLite remains the only operational persistence layer; physical-device and owner acceptance remain open; public production release remains blocked by production signing.
+
+## Owner-approved four-pattern detail standard — 2026-12-26
+- Owner-approved supplement: `docs/product/YADNEGAR_FOUR_PATTERN_DETAIL_VIEW_STANDARD_FA.md`.
+- Canonical detail baseline remains `YN-UI-DETAIL-REDESIGN-1405-10-04` and its previously approved conceptual mockup. The four patterns must be integrated into that existing design; do not restart or replace it.
+- Patterns: Single-Column Focus Detail View; Actionable Linear List; Contextual Quick Presets; Floating Action Pattern.
+- This is a documentation/decision update, not a new product-code implementation. Checkpoint 224 already records the four-pattern foundations as implemented and exact-SHA verified through merged PR #1972.
+- Checkpoint 225 records this decision, current baseline and open work.
+- PR #2045 remains OPEN / DRAFT / UNMERGED. Its current exact head and checks must be freshly inspected before any integration decision. Do not infer branch SHA or test status from its description.
+- Preserve the medication primary-action rule `مصرف کردم`; ordinary follow-up is not a medication-consumption event. Preserve explicit clear/date-only/date+time semantics and route custom next-action/reminder choices through the shared Jalali calendar and 24-hour time picker.
+- Do not silently reinterpret `createdAt` as an editable start date; creation timestamp and user-editable date are different domain concepts.
+- Do not duplicate merged PR #1972 work. Identify actual remaining source gaps first.
+- Documentation branch: `docs/four-pattern-detail-standard-2026-12-26`, based on main `60dccdb00963bb94a765f630576081526bd5ece6`.
+- No application source, tests, workflows, dependencies, schema or persisted data changed in this documentation continuation.
