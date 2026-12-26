@@ -722,9 +722,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     child: Text('نوع موضوع',
                         style: TextStyle(
                             color: _muted, fontWeight: FontWeight.w700)),
-                  ),,
-                        style: TextStyle(
-                            color: _muted, fontWeight: FontWeight.w700)),
                   ),
                   ListTile(
                     key: const Key('tracked-subject-type-filter'),
