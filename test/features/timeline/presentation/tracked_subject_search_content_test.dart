@@ -156,8 +156,10 @@ void main() {
 
       await expectVisibleResult(
           'حسابدار', const Key('tracked-subject-follow-up-root'));
-      expect(find.byKey(const Key('tracked-subject-description-root')), findsNothing);
-      expect(find.byKey(const Key('tracked-subject-unrelated-root')), findsNothing);
+      expect(find.byKey(const Key('tracked-subject-description-root')),
+          findsNothing);
+      expect(find.byKey(const Key('tracked-subject-unrelated-root')),
+          findsNothing);
 
       await tester.tap(find.byKey(const Key('tracked-subject-search-clear')));
       await tester.pump();
