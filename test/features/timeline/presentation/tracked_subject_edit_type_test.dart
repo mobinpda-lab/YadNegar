@@ -417,4 +417,60 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets(
+      'combined occurrence picker persists an explicit date-only result',
+      (tester) async {
+    final subject = TimelineItem(
+      id: 'edit-date-only-occurrence',
+      type: TimelineItemType.call,
+      text: 'تماس نمونه',
+      createdAt: DateTime(2026, 12, 11, 9),
+      subjectType: TrackedSubjectType.contact,
+    );
+    final repository = _MemoryTimelineRepository(subject);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectEditScreen(
+          subject: subject,
+          editTimelineItem: EditTimelineItem(repository: repository),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final combinedPicker = find.byKey(
+      const Key('tracked-subject-edit-occurrence-date-time'),
+    );
+    await tester.ensureVisible(combinedPicker);
+    await tester.tap(combinedPicker);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const Key('timeline-date-time-shortcut-custom')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('jalali-calendar-grid')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('jalali-date-confirm')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('universal-time-picker-dialog')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const Key('universal-time-without-time')));
+    await tester.pumpAndSettle();
+
+    final save = find.byKey(const Key('tracked-subject-edit-confirm'));
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    expect(repository.item.occurredAt, isNotNull);
+    expect(repository.item.occurredAtHasTime, isFalse);
+    expect(repository.item.occurredAt!.hour, 0);
+    expect(repository.item.occurredAt!.minute, 0);
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
