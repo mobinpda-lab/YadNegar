@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:yadnegar/theme/app_fonts.dart';
+
 /// Shared visual section used by Full timeline editors.
 class TimelineEditorSection extends StatelessWidget {
   const TimelineEditorSection({
@@ -23,7 +25,7 @@ class TimelineEditorSection extends StatelessWidget {
         final titleWidget = Text(
           title,
           style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w700,
+            fontWeight: AppFontWeights.bold,
           ),
         );
         return Container(
