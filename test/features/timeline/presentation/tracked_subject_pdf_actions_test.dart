@@ -131,7 +131,6 @@ void main() {
       DateTime(today.year, today.month, today.day, 23, 59, 59, 999),
     );
   });
-
 }
 
 class _Harness extends StatelessWidget {
