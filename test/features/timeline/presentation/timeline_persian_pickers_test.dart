@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_selection.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers.dart';
 
 void main() {
@@ -251,4 +252,149 @@ void main() {
       await tester.pumpAndSettle();
     },
   );
+
+  testWidgets('typed picker distinguishes explicit clear from cancellation',
+      (tester) async {
+    PersianDateTimeSelection? result;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-typed-clear-picker'),
+              onPressed: () async {
+                result = await pickPersianTimelineDateTimeSelection(
+                  context,
+                  DateTime(2026, 8, 27, 14, 30),
+                );
+              },
+              child: const Text('انتخاب'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-typed-clear-picker')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const Key('timeline-date-time-shortcut-custom')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('jalali-date-clear')));
+    await tester.pumpAndSettle();
+
+    expect(result, isA<PersianDateTimeCleared>());
+  });
+
+  testWidgets('typed picker returns DateOnly as a distinct value',
+      (tester) async {
+    PersianDateTimeSelection? result;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-typed-date-only-picker'),
+              onPressed: () async {
+                result = await pickPersianTimelineDateTimeSelection(
+                  context,
+                  DateTime(2026, 8, 27, 14, 30),
+                );
+              },
+              child: const Text('انتخاب'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-typed-date-only-picker')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const Key('timeline-date-time-shortcut-custom')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('jalali-date-confirm')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('universal-time-without-time')));
+    await tester.pumpAndSettle();
+
+    expect(result, isA<PersianDateOnlySelection>());
+    final dateOnly = (result! as PersianDateOnlySelection).value;
+    expect(dateOnly, DateTime(2026, 8, 27));
+  });
+
+  testWidgets('typed picker returns minute-precision date-time values',
+      (tester) async {
+    PersianDateTimeSelection? result;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-typed-date-time-picker'),
+              onPressed: () async {
+                result = await pickPersianTimelineDateTimeSelection(
+                  context,
+                  DateTime(2026, 8, 27, 14, 30, 45, 123, 456),
+                );
+              },
+              child: const Text('انتخاب'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-typed-date-time-picker')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const Key('timeline-date-time-shortcut-tomorrow')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(result, isA<PersianDateTimeWithTimeSelection>());
+    final value = (result! as PersianDateTimeWithTimeSelection).value;
+    expect(value.hour, 9);
+    expect(value.minute, 0);
+    expect(value.second, 0);
+    expect(value.millisecond, 0);
+    expect(value.microsecond, 0);
+  });
+
+  testWidgets('typed picker reports cancellation without clearing the value',
+      (tester) async {
+    PersianDateTimeSelection? result;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-typed-cancel-picker'),
+              onPressed: () async {
+                result = await pickPersianTimelineDateTimeSelection(
+                  context,
+                  DateTime(2026, 8, 27, 14, 30),
+                );
+              },
+              child: const Text('انتخاب'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-typed-cancel-picker')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const Key('timeline-date-time-shortcut-custom')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('لغو').last);
+    await tester.pumpAndSettle();
+
+    expect(result, isA<PersianDateTimeCancelled>());
+  });
+
 }
