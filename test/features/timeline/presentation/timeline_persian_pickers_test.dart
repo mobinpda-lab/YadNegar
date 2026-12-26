@@ -694,14 +694,13 @@ void main() {
   });
 
   test(
-    'detail presets preserve date-only intent and configured week start',
+    'detail presets preserve seven-day meaning and date-only intent',
     () {
     final now = DateTime(2026, 12, 26, 16, 20);
     final timed = buildYadNegarDatePresets(
       now: now,
       current: DateTime(2026, 12, 25, 17, 26),
       hasTime: true,
-      firstWeekday: DateTime.saturday,
     );
     expect(timed.singleWhere((item) => item.id == 'next-week').value,
         DateTime(2027, 1, 2, 17, 26));
@@ -710,11 +709,10 @@ void main() {
       now: now,
       current: null,
       hasTime: false,
-      firstWeekday: DateTime.monday,
     );
     final nextWeek =
         dateOnly.singleWhere((item) => item.id == 'next-week').value;
-    expect(nextWeek, DateTime(2026, 12, 28));
+    expect(nextWeek, DateTime(2027, 1, 2));
     expect(nextWeek.hour, 0);
   });
 
