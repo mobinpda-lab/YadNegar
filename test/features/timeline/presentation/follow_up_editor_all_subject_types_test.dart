@@ -348,10 +348,11 @@ void main() {
 
       expect(
         tester
-            .widget<Text>(
+            .widget<Semantics>(
               find.byKey(const Key('follow-up-scheduled-at-value')),
             )
-            .data,
+            .properties
+            .label,
         before,
       );
       expect(tester.takeException(), isNull);
