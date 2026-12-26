@@ -7,6 +7,7 @@ abstract final class YadNegarBrandColors {
   static const primary = Color(0xFF4169A1);
   static const secondary = Color(0xFF7595B5);
   static const accent = Color(0xFFD5A45C);
+  static const darkPrimaryForeground = Color(0xFFB7D0F2);
 }
 
 abstract final class YadNegarSurfaceColors {
