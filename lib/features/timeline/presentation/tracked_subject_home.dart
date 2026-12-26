@@ -99,11 +99,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   String? _selectedProjectId;
   String? _selectedCategoryId;
   String? _selectedTagId;
-  bool _isBottomNavigationVisible = true;
-  double _bottomNavigationScrollDistance = 0;
-  int _bottomNavigationScrollDirection = 0;
-  static const double _bottomNavigationScrollThreshold = 28;
-
   bool get _hasActiveFilters =>
       _selectedSubjectType != null ||
       _selectedNextActionBucket != null ||
@@ -974,97 +969,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Scaffold(
       backgroundColor: _background,
       body: SafeArea(child: _buildBody()),
-      bottomNavigationBar: ClipRect(
-        child: AnimatedContainer(
-          key: const Key('tracked-subject-bottom-navigation-container'),
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOutCubic,
-          height: _isBottomNavigationVisible
-              ? 144 + MediaQuery.viewPaddingOf(context).bottom
-              : 0,
-          color: theme.colorScheme.surface,
-          child: _isBottomNavigationVisible
-              ? SafeArea(
-                  top: false,
-                  maintainBottomViewPadding: true,
-                  child: Column(
-                    children: [
-                      SizedBox(
-                        height: 64,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: Theme(
-                              data: theme.copyWith(
-                                shadowColor:
-                                    theme.colorScheme.shadow.withValues(
-                                  alpha: theme.brightness == Brightness.light
-                                      ? YadNegarShadowOpacity
-                                          .floatingActionLight
-                                      : YadNegarShadowOpacity
-                                          .floatingActionDark,
-                                ),
-                              ),
-                              child: FloatingActionButton(
-                                key: const Key('tracked-subject-add'),
-                                tooltip: 'موضوع جدید',
-                                onPressed: _createSubject,
-                                backgroundColor: _primary,
-                                foregroundColor: Colors.white,
-                                elevation: 2,
-                                child: const Icon(Icons.add),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: NavigationBar(
-                          key: const Key('tracked-subject-bottom-navigation'),
-                          selectedIndex: 0,
-                          backgroundColor: theme.colorScheme.surface,
-                          elevation: 1,
-                          destinations: const [
-                            NavigationDestination(
-                              icon: Icon(Icons.event_note_outlined),
-                              selectedIcon: Icon(Icons.event_note),
-                              label: 'موضوعات',
-                            ),
-                            NavigationDestination(
-                              icon: Icon(Icons.timeline_outlined),
-                              selectedIcon: Icon(Icons.timeline),
-                              label: 'خط زمانی',
-                            ),
-                            NavigationDestination(
-                              icon: Icon(Icons.more_horiz),
-                              label: 'بیشتر',
-                            ),
-                          ],
-                          onDestinationSelected: (index) {
-                            switch (index) {
-                              case 0:
-                                return;
-                              case 1:
-                                _openTimeline();
-                                return;
-                              case 2:
-                                _showMore();
-                                return;
-                            }
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              : const SizedBox.shrink(),
-        ),
-      ),
     );
   }
 
@@ -1077,94 +984,83 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     }
 
     final visibleSubjects = _visibleSubjects;
-    return NotificationListener<ScrollNotification>(
-      onNotification: (notification) {
-        if (notification.depth != 0 ||
-            notification.metrics.axis != Axis.vertical) {
-          return false;
-        }
-        if (notification.metrics.pixels <=
-            notification.metrics.minScrollExtent + 1) {
-          _bottomNavigationScrollDistance = 0;
-          _bottomNavigationScrollDirection = 0;
-          if (!_isBottomNavigationVisible && mounted) {
-            setState(() => _isBottomNavigationVisible = true);
-          }
-          return false;
-        }
-        if (notification is! ScrollUpdateNotification) return false;
-        final delta = notification.scrollDelta ?? 0;
-        if (delta.abs() < 0.5) return false;
-        final direction = delta > 0 ? 1 : -1;
-        if (direction != _bottomNavigationScrollDirection) {
-          _bottomNavigationScrollDirection = direction;
-          _bottomNavigationScrollDistance = delta.abs();
-        } else {
-          _bottomNavigationScrollDistance += delta.abs();
-        }
-        if (_bottomNavigationScrollDistance >=
-            _bottomNavigationScrollThreshold) {
-          final shouldShow = direction < 0;
-          if (_isBottomNavigationVisible != shouldShow && mounted) {
-            setState(() => _isBottomNavigationVisible = shouldShow);
-          }
-          _bottomNavigationScrollDistance = 0;
-        }
-        return false;
+    return RefreshIndicator(
+      color: _primary,
+      onRefresh: () async {
+        await _reload();
+        await _reloadProjects();
       },
-      child: RefreshIndicator(
-        color: _primary,
-        onRefresh: () async {
-          await _reload();
-          await _reloadProjects();
-        },
-        child: ListView(
-          key: const Key('tracked-subject-home-scroll'),
-          controller: _scrollController,
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
-          children: [
-            _buildHeader(),
-            const SizedBox(height: 12),
-            _buildSearch(),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    widget.dateTimeFormatter.formatHomeHeader(widget.clock()),
-                    key: const Key('tracked-subject-section-title'),
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 19,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF007A55),
-                    ),
+      child: ListView(
+        key: const Key('tracked-subject-home-scroll'),
+        controller: _scrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: [
+          _buildHeader(),
+          const SizedBox(height: 12),
+          _buildSearch(),
+          const SizedBox(height: 10),
+          _buildHomeNavigationRow(),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  widget.dateTimeFormatter.formatHomeHeader(widget.clock()),
+                  key: const Key('tracked-subject-section-title'),
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF007A55),
                   ),
                 ),
-                Text(
-                  widget.dateTimeFormatter
-                      .persianDigits('${visibleSubjects.length} موضوع'),
-                  style:
-                      TextStyle(color: _primary, fontWeight: FontWeight.w600),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            if (_subjects.isEmpty)
-              _buildEmptyState()
-            else if (visibleSubjects.isEmpty)
-              _buildSearchEmptyState()
-            else
-              for (final subject in visibleSubjects) ...[
-                _buildSubjectCard(subject),
-                const SizedBox(height: YadNegarFloatingItemCard.gap),
-              ],
-          ],
-        ),
+              ),
+              Text(
+                widget.dateTimeFormatter
+                    .persianDigits('${visibleSubjects.length} موضوع'),
+                style: TextStyle(color: _primary, fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (_subjects.isEmpty)
+            _buildEmptyState()
+          else if (visibleSubjects.isEmpty)
+            _buildSearchEmptyState()
+          else
+            for (final subject in visibleSubjects) ...[
+              _buildSubjectCard(subject),
+              const SizedBox(height: YadNegarFloatingItemCard.gap),
+            ],
+        ],
       ),
+    );
+  }
+
+  Widget _buildHomeNavigationRow() {
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton.icon(
+            key: const Key('tracked-subject-timeline-menu'),
+            onPressed: _openTimeline,
+            icon: const Icon(Icons.timeline_outlined),
+            label: const Text('خط زمانی'),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: FilledButton.icon(
+            key: const Key('tracked-subject-add'),
+            onPressed: _createSubject,
+            icon: const Icon(Icons.add),
+            label: const Text('موضوع جدید'),
+          ),
+        ),
+      ],
     );
   }
 
