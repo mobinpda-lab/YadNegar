@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:yadnegar/core/presentation/persian_time_picker.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/features/timeline/application/manage_projects.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/presentation/project_management_sheet.dart';
@@ -85,7 +86,9 @@ class TimelineToolsHub extends StatelessWidget {
               final time = dateOnlyReminderTimePreference.time;
               final label = time == null
                   ? 'تنظیم نشده'
-                  : '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+                  : const PersianDateTimeFormatter().formatMinuteOfDay(
+                      time.hour * 60 + time.minute,
+                    );
               return Padding(
                 padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
                 child: Row(
