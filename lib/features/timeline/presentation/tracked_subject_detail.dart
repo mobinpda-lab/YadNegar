@@ -6,9 +6,8 @@ import 'package:yadnegar/theme/app_theme.dart';
 import 'package:yadnegar/core/presentation/yadnegar_floating_item_card.dart';
 import 'package:yadnegar/core/presentation/yadnegar_floating_menu_button.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_selection.dart';
 import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
-import 'package:yadnegar/core/presentation/persian_date_picker.dart';
-import 'package:yadnegar/core/presentation/persian_time_picker.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
@@ -1329,49 +1328,30 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         TimelineReminderRecurrence.weekly => 'هر هفته',
       };
 
-  Future<DateTime?> _pickCustomDateTime({
+  Future<PersianDateTimeSelection> _pickCustomDateTime({
     required DateTime initial,
-    required VoidCallback onClear,
-    required ValueChanged<DateTime> onDateOnly,
-  }) async {
-    final date = await showYadNegarPersianDatePicker(
-      context: context,
-      initialDate: initial,
-      onClear: onClear,
-    );
-    if (date == null || !mounted) return null;
-
-    var selectedWithoutTime = false;
-    final time = await showYadNegarPersianTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(initial),
-      onWithoutTime: () => selectedWithoutTime = true,
-    );
-    if (selectedWithoutTime) {
-      onDateOnly(DateTime(date.year, date.month, date.day));
-      return null;
-    }
-    if (time == null) return null;
-    return DateTime(date.year, date.month, date.day, time.hour, time.minute);
-  }
+  }) =>
+      pickPersianTimelineDateTimeSelection(context, initial);
 
   Future<void> _pickNextActionDateTime() async {
-    var cleared = false;
-    DateTime? dateOnly;
-    final picked = await _pickCustomDateTime(
+    final result = await _pickCustomDateTime(
       initial: _subject.nextActionAt ?? widget.clock(),
-      onClear: () => cleared = true,
-      onDateOnly: (value) => dateOnly = value,
     );
-    if (!mounted || (!cleared && dateOnly == null && picked == null)) return;
+    if (!mounted || result is PersianDateTimeCancelled) return;
     try {
-      final hasTime = !cleared && dateOnly == null && picked != null;
+      final cleared = result is PersianDateTimeCleared;
+      final dateOnly = result is PersianDateOnlySelection;
+      final value = switch (result) {
+        PersianDateTimeCleared() || PersianDateTimeCancelled() => null,
+        PersianDateOnlySelection(:final value) => value,
+        PersianDateTimeWithTimeSelection(:final value) => value,
+      };
       final updated = await widget.editTimelineItem.update(
         id: _subject.id,
         text: _subject.text,
         replaceNextActionAt: true,
-        nextActionAt: cleared ? null : dateOnly ?? picked,
-        nextActionAtHasTime: hasTime,
+        nextActionAt: value,
+        nextActionAtHasTime: !cleared && !dateOnly && value != null,
       );
       if (!mounted) return;
       setState(() => _subject = updated);
@@ -1423,22 +1403,24 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   }
 
   Future<void> _pickReminderDateTime() async {
-    var cleared = false;
-    DateTime? dateOnly;
-    final picked = await _pickCustomDateTime(
+    final result = await _pickCustomDateTime(
       initial: _subject.reminderAt ?? widget.clock(),
-      onClear: () => cleared = true,
-      onDateOnly: (value) => dateOnly = value,
     );
-    if (!mounted || (!cleared && dateOnly == null && picked == null)) return;
+    if (!mounted || result is PersianDateTimeCancelled) return;
     try {
-      final hasTime = !cleared && dateOnly == null && picked != null;
+      final cleared = result is PersianDateTimeCleared;
+      final dateOnly = result is PersianDateOnlySelection;
+      final value = switch (result) {
+        PersianDateTimeCleared() || PersianDateTimeCancelled() => null,
+        PersianDateOnlySelection(:final value) => value,
+        PersianDateTimeWithTimeSelection(:final value) => value,
+      };
       final updated = await widget.editTimelineItem.update(
         id: _subject.id,
         text: _subject.text,
         replaceReminderAt: true,
-        reminderAt: cleared ? null : dateOnly ?? picked,
-        reminderAtHasTime: hasTime,
+        reminderAt: value,
+        reminderAtHasTime: !cleared && !dateOnly && value != null,
       );
       if (!mounted) return;
       setState(() => _subject = updated);
