@@ -308,7 +308,8 @@ void main() {
 
     expect(await repository.findById(seed.id), isNotNull);
     expect(scheduler.scheduledIds, <String>[seed.id]);
-    expect(scheduler.lastScheduledRecurrence, TimelineReminderRecurrence.weekly);
+    expect(
+        scheduler.lastScheduledRecurrence, TimelineReminderRecurrence.weekly);
   });
 }
 
