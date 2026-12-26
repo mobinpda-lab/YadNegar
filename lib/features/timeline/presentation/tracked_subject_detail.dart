@@ -1345,11 +1345,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final tomorrow = DateTime(now.year, now.month, now.day + 1);
     final weekStart = CalendarWeekStartScope.of(context);
     final daysUntilStart =
-        (weekStart - now.weekday + DateTime.daysPerWeek) %
-            DateTime.daysPerWeek;
+        (weekStart - now.weekday + DateTime.daysPerWeek) % DateTime.daysPerWeek;
     final daysToNextWeek = daysUntilStart == 0 ? 7 : daysUntilStart;
-    final nextWeek =
-        DateTime(now.year, now.month, now.day + daysToNextWeek);
+    final nextWeek = DateTime(now.year, now.month, now.day + daysToNextWeek);
 
     PopupMenuItem<int> item(String label, int value) {
       final selected = _isDatePresetSelected(current, value);
