@@ -235,8 +235,8 @@ class TrackedSubjectPdfActions {
               key: const Key('tracked-subject-pdf-selection-confirm'),
               onPressed: selected.isEmpty
                   ? null
-                  : () => Navigator.of(dialogContext)
-                      .pop(Set<String>.of(selected)),
+                  : () =>
+                      Navigator.of(dialogContext).pop(Set<String>.of(selected)),
               child: const Text('ادامه'),
             ),
           ],
