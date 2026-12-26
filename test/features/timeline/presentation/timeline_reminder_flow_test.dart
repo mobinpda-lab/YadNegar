@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_selection.dart';
 import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline.dart';
@@ -24,7 +25,8 @@ void main() {
         scheduler: scheduler,
         createdAt: createdAt,
         id: 'reminder-quick-1',
-        reminderAtPicker: (context, initialDateTime, {VoidCallback? onClear, ValueChanged<DateTime>? onDateOnly}) async => reminderAt,
+        reminderAtPicker: (context, initialDateTime) async =>
+            PersianDateTimeWithTimeSelection(reminderAt),
       ),
     );
     await tester.pumpAndSettle();
@@ -65,7 +67,8 @@ void main() {
         scheduler: scheduler,
         createdAt: DateTime(2026, 8, 27, 10),
         id: 'reminder-daily-1',
-        reminderAtPicker: (context, initialDateTime, {VoidCallback? onClear, ValueChanged<DateTime>? onDateOnly}) async => reminderAt,
+        reminderAtPicker: (context, initialDateTime) async =>
+            PersianDateTimeWithTimeSelection(reminderAt),
       ),
     );
     await tester.pumpAndSettle();
@@ -123,7 +126,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('timeline-date-time-reminder-edit-1')));
+    await tester
+        .tap(find.byKey(const Key('timeline-date-time-reminder-edit-1')));
     await tester.pumpAndSettle();
     expect(find.text('پنجشنبه ۱۴ دی ۱۴۰۸ _ ۰۸:۰۰'), findsOneWidget);
 
@@ -166,9 +170,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('timeline-date-time-reminder-edit-weekly')));
+    await tester
+        .tap(find.byKey(const Key('timeline-date-time-reminder-edit-weekly')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('timeline-edit-reminder-recurrence')));
+    await tester
+        .tap(find.byKey(const Key('timeline-edit-reminder-recurrence')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('هفتگی').last);
     await tester.pumpAndSettle();
@@ -178,7 +184,8 @@ void main() {
     final stored = await repository.findById(seed.id);
     expect(stored, isNotNull);
     expect(stored!.reminderRecurrence, TimelineReminderRecurrence.weekly);
-    expect(scheduler.lastScheduledRecurrence, TimelineReminderRecurrence.weekly);
+    expect(
+        scheduler.lastScheduledRecurrence, TimelineReminderRecurrence.weekly);
     expect(scheduler.persistenceRecurrenceWasVisibleAtSchedule, isTrue);
   });
 
@@ -205,7 +212,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('timeline-date-time-reminder-edit-text')));
+    await tester
+        .tap(find.byKey(const Key('timeline-date-time-reminder-edit-text')));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const Key('timeline-edit-input')),
@@ -219,7 +227,8 @@ void main() {
     expect(scheduler.persistenceWasVisibleAtSchedule, isTrue);
   });
 
-  testWidgets('permission denial keeps saved reminder and shows Persian feedback',
+  testWidgets(
+      'permission denial keeps saved reminder and shows Persian feedback',
       (tester) async {
     final repository = _MemoryTimelineRepository();
     final scheduler = _RecordingReminderScheduler(repository)
@@ -232,7 +241,8 @@ void main() {
         scheduler: scheduler,
         createdAt: DateTime(2026, 8, 27, 10),
         id: 'permission-denied-1',
-        reminderAtPicker: (context, initialDateTime, {VoidCallback? onClear, ValueChanged<DateTime>? onDateOnly}) async => reminderAt,
+        reminderAtPicker: (context, initialDateTime) async =>
+            PersianDateTimeWithTimeSelection(reminderAt),
       ),
     );
     await tester.pumpAndSettle();
@@ -282,7 +292,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('timeline-date-time-reminder-delete-1')));
+    await tester
+        .tap(find.byKey(const Key('timeline-date-time-reminder-delete-1')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('timeline-edit-delete')));
     await tester.pumpAndSettle();
@@ -297,7 +308,8 @@ void main() {
 
     expect(await repository.findById(seed.id), isNotNull);
     expect(scheduler.scheduledIds, <String>[seed.id]);
-    expect(scheduler.lastScheduledRecurrence, TimelineReminderRecurrence.weekly);
+    expect(
+        scheduler.lastScheduledRecurrence, TimelineReminderRecurrence.weekly);
   });
 }
 
@@ -320,7 +332,8 @@ Widget _buildApp({
           idGenerator: () => id,
         ),
         loadTimeline: LoadTimeline(repository: repository),
-        editTimelineItem: withEdit ? EditTimelineItem(repository: repository) : null,
+        editTimelineItem:
+            withEdit ? EditTimelineItem(repository: repository) : null,
         deleteTimelineItem:
             withDeleteUndo ? DeleteTimelineItem(repository: repository) : null,
         restoreTimelineItem:
@@ -333,7 +346,8 @@ Widget _buildApp({
 }
 
 class _MemoryTimelineRepository implements TimelineRepository {
-  _MemoryTimelineRepository([Iterable<TimelineItem> seed = const <TimelineItem>[]]) {
+  _MemoryTimelineRepository(
+      [Iterable<TimelineItem> seed = const <TimelineItem>[]]) {
     for (final item in seed) {
       _items[item.id] = item;
     }

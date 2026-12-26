@@ -372,20 +372,16 @@ Future<void> main() async {
       initialRange,
       firstWeekday: calendarWeekStartPreference.firstWeekday,
     ),
-    occurredAtPicker: (context, initialDateTime, {onClear, onDateOnly}) =>
-        pickPersianTimelineDateTime(
+    occurredAtPicker: (context, initialDateTime) =>
+        pickPersianTimelineDateTimeSelection(
       context,
       initialDateTime,
-      onClear: onClear,
-      onDateOnly: onDateOnly,
       firstWeekday: calendarWeekStartPreference.firstWeekday,
     ),
-    reminderAtPicker: (context, initialDateTime, {onClear, onDateOnly}) =>
-        pickPersianFutureReminderDateTime(
+    reminderAtPicker: (context, initialDateTime) =>
+        pickPersianFutureReminderDateTimeSelection(
       context,
       initialDateTime,
-      onClear: onClear,
-      onDateOnly: onDateOnly,
       firstWeekday: calendarWeekStartPreference.firstWeekday,
     ),
   );
