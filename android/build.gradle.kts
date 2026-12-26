@@ -1,6 +1,11 @@
 allprojects {
     repositories {
         google()
+        // Match pluginManagement so Android dependencies also have a
+        // resilient Maven Central mirror before the canonical endpoint.
+        maven {
+            url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+        }
         mavenCentral()
     }
 }
