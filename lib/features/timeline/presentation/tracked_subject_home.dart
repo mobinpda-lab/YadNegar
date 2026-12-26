@@ -1016,57 +1016,56 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
     final visibleSubjects = _visibleSubjects;
     return RefreshIndicator(
-        color: _primary,
-        onRefresh: () async {
-          await _reload();
-          await _reloadProjects();
-        },
-        child: ListView(
-          key: const Key('tracked-subject-home-scroll'),
-          controller: _scrollController,
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 104),
-          children: [
-            _buildHeader(),
-            const SizedBox(height: 12),
-            _buildSearch(),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    widget.dateTimeFormatter.formatHomeHeader(widget.clock()),
-                    key: const Key('tracked-subject-section-title'),
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 19,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF007A55),
-                    ),
+      color: _primary,
+      onRefresh: () async {
+        await _reload();
+        await _reloadProjects();
+      },
+      child: ListView(
+        key: const Key('tracked-subject-home-scroll'),
+        controller: _scrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 104),
+        children: [
+          _buildHeader(),
+          const SizedBox(height: 12),
+          _buildSearch(),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  widget.dateTimeFormatter.formatHomeHeader(widget.clock()),
+                  key: const Key('tracked-subject-section-title'),
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF007A55),
                   ),
                 ),
-                Text(
-                  widget.dateTimeFormatter
-                      .persianDigits('${visibleSubjects.length} موضوع'),
-                  style:
-                      TextStyle(color: _primary, fontWeight: FontWeight.w600),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            if (_subjects.isEmpty)
-              _buildEmptyState()
-            else if (visibleSubjects.isEmpty)
-              _buildSearchEmptyState()
-            else
-              for (final subject in visibleSubjects) ...[
-                _buildSubjectCard(subject),
-                const SizedBox(height: YadNegarFloatingItemCard.gap),
-              ],
-          ],
-        ),
+              ),
+              Text(
+                widget.dateTimeFormatter
+                    .persianDigits('${visibleSubjects.length} موضوع'),
+                style: TextStyle(color: _primary, fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (_subjects.isEmpty)
+            _buildEmptyState()
+          else if (visibleSubjects.isEmpty)
+            _buildSearchEmptyState()
+          else
+            for (final subject in visibleSubjects) ...[
+              _buildSubjectCard(subject),
+              const SizedBox(height: YadNegarFloatingItemCard.gap),
+            ],
+        ],
+      ),
     );
   }
 
@@ -1465,6 +1464,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     );
   }
 }
+Formatted 1 file (1 changed) in 0.23 seconds.
 
 class _ElapsedSinceLatestLabel extends StatelessWidget {
   const _ElapsedSinceLatestLabel({
