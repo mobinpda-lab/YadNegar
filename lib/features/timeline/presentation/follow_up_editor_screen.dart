@@ -418,8 +418,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
             : 'هر ${_medicationInterval!.inHours} ساعت؛ ثابت از اولین مصرف';
       case MedicationScheduleMode.dailyTimes:
         final times = _medicationDailyTimesMinutes
-            .map((minute) =>
-                '${(minute ~/ 60).toString().padLeft(2, '0')}:${(minute % 60).toString().padLeft(2, '0')}')
+            .map(widget.dateTimeFormatter.formatMinuteOfDay)
             .join('، ');
         return times.isEmpty ? 'ساعت روزانه تنظیم نشده' : times;
     }
