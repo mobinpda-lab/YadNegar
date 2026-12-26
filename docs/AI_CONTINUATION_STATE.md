@@ -4,7 +4,7 @@
 Last verified: 2026-12-26  
 Repository: mobinpda-lab/YadNegar  
 Branch: main  
-Exact main SHA: c352bf696697e4ba0c61d47fc52f4700266f9b3f  
+Exact main SHA: 77b2892c03d78a7f0da87715421d4d7f3d1f1f32  
 Product scope: Full-only
 
 ## Execution contract
@@ -130,3 +130,16 @@ Current status: product-source CI/UI/Android proof is green; Checkpoint 224 and 
 - Continue auditing date/time display/create/edit/delete and four-pattern detail coverage across relevant screens. Keep SQLite as sole operational truth.
 - Physical-device owner acceptance, real notification lifecycle, real-use backup/restore and production signing remain PENDING. No public release/store publication is claimed.
 - All older workflows were left running; the previously pending run `51910029652` later completed all jobs successfully. No workflow was manually cancelled.
+
+
+## Latest live continuation — Checkpoint 233 / PR #2169 — 2026-12-26
+
+- Current main: `77b2892c03d78a7f0da87715421d4d7f3d1f1f32`; PR #2169 MERGED.
+- Root-cause fix: fixed 17:00 “today later” date-time preset is now omitted once 17:00 is no longer in the future. Deterministic before/at/after-17:00 tests and a UI regression were added; no valid test was removed or weakened.
+- Exact PR head `f1264687e43b70dbf4e0ca75f3aba41cb8c23372`: CI `51972893228` SUCCESS, 564 Flutter tests; UI Evidence `51972893220` SUCCESS; Android Build `51972893230` SUCCESS including widget parser and smoke/recovery.
+- Post-merge main `77b2892c03d78a7f0da87715421d4d7f3d1f1f32`: CI `51974526454` SUCCESS, 564 Flutter tests; UI Evidence `51974526477` SUCCESS; Android Build `51974526354` SUCCESS; smoke/recovery `160701023775` SUCCESS; release readiness `160703285451` SUCCESS; release draft `160703563890` SUCCESS. Release approval `160704011284` was still QUEUED when checkpoint was authored; do not cancel it.
+- Main candidate artifact `17922562367`: APK SHA-256 `120165646a5b348ffef546a7e0fed83ba73a60cb9c8cdf1f6048ab6c2d1bd92f`, 58,457,023 bytes, `debuggable=false`, debug-key signed and not production-signed.
+- Post-main smoke result `17922703256` and evidence `17923166594`: install, launch, recovery, storage marker, SQLite integrity, foreign keys, migration marker, legacy JSON non-reactivation and cleanup all PASS. SQLite independently checked read-only: integrity `ok`, foreign-key check empty, migration marker complete.
+- Readiness `17922884127`: candidate verified, production signing blocked. Release draft `17922879237`: proposed tag only; no tag, GitHub Release, store publication or production signing mutation.
+- Next verified product gap: six quick date shortcuts are incomplete (yesterday, today, tomorrow, day after tomorrow, weekend, next week). Implement once through shared date logic; preserve date-only/time semantics and keep detail “week after” (+7 days) distinct from configured next-week-start. Do not rebuild existing shared picker, 24-hour clock, typed result contract or four-pattern detail foundations.
+- See `docs/checkpoints/CHECKPOINT_233_2026-12-26.md` for full evidence and exact IDs.
