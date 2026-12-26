@@ -133,4 +133,74 @@ void main() {
     expect(selected!.start, DateTime(2026, 8, 29));
     expect(selected!.end, DateTime(2026, 8, 31));
   });
+
+  testWidgets('range picker uses app theme colors in dark mode',
+      (tester) async {
+    const primary = Color(0xFF4169A1);
+    const onPrimary = Colors.white;
+    const primaryContainer = Color(0xFF213B5C);
+    const onPrimaryContainer = Colors.white;
+    const surface = Color(0xFF121212);
+    const scheme = ColorScheme.dark(
+      primary: primary,
+      onPrimary: onPrimary,
+      primaryContainer: primaryContainer,
+      onPrimaryContainer: onPrimaryContainer,
+      surface: surface,
+      onSurface: Colors.white,
+      onSurfaceVariant: Colors.white70,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(colorScheme: scheme, useMaterial3: true),
+        darkTheme: ThemeData(colorScheme: scheme, useMaterial3: true),
+        themeMode: ThemeMode.dark,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-dark-range'),
+              onPressed: () => showYadNegarPersianDateRangePicker(
+                context: context,
+                initialRange: DateTimeRange(
+                  start: DateTime(2026, 8, 28),
+                  end: DateTime(2026, 8, 29),
+                ),
+              ),
+              child: const Text('باز کردن'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-dark-range')));
+    await tester.pumpAndSettle();
+
+    final dialog = tester.widget<AlertDialog>(
+      find.byKey(const Key('persian-date-range-dialog')),
+    );
+    expect(dialog.backgroundColor, surface);
+
+    final selectedDay = find.byKey(const Key('persian-calendar-day-1405-6-6'));
+    final selectedContainer = tester.widget<Container>(
+      find.descendant(of: selectedDay, matching: find.byType(Container)),
+    );
+    expect(
+      (selectedContainer.decoration! as BoxDecoration).color,
+      primary,
+    );
+    final selectedText = tester.widget<Text>(
+      find.descendant(of: selectedDay, matching: find.byType(Text)),
+    );
+    expect(selectedText.style?.color, onPrimary);
+
+    final summary = tester.widget<Container>(
+      find.byKey(const Key('persian-date-range-summary')),
+    );
+    expect((summary.decoration! as BoxDecoration).color, primaryContainer);
+
+    await tester.tap(find.text('انصراف'));
+    await tester.pumpAndSettle();
+  });
+
 }
