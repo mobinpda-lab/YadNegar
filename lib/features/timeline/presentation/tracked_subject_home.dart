@@ -33,6 +33,19 @@ import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.d
 
 typedef TrackedSubjectHomeClock = DateTime Function();
 
+/// Contextual heading shown above the user-entered title on Home cards.
+String trackedSubjectHomeTitleLabel(TrackedSubjectType type) {
+  return switch (type) {
+    TrackedSubjectType.followUp => 'عنوان موضوع',
+    TrackedSubjectType.medicationReminder => 'عنوان دارو',
+    TrackedSubjectType.note => 'عنوان یادداشت',
+    TrackedSubjectType.reminder => 'عنوان یادآور',
+    TrackedSubjectType.contact => 'عنوان تماس',
+    TrackedSubjectType.eventMeeting => 'عنوان جلسه',
+    TrackedSubjectType.idea => 'عنوان ایده',
+  };
+}
+
 class TrackedSubjectHome extends StatefulWidget {
   const TrackedSubjectHome({
     super.key,
@@ -1259,116 +1272,15 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       key: Key('tracked-subject-${subject.id}'),
       borderRadius: BorderRadius.circular(YadNegarRadii.card),
       onTap: () => _openSubject(subject),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 14, 12),
-        child: Row(
-          textDirection: TextDirection.rtl,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    subject.text,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: AppFontWeights.bold,
-                        ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    trackedSubjectTypeLabel(subjectType),
-                    key: Key('tracked-subject-category-label-${subject.id}'),
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          fontWeight: AppFontWeights.semiBold,
-                        ),
-                  ),
-                  const SizedBox(height: 8),
-                  if (latest == null)
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TextButton(
-                        key: Key(
-                            'tracked-subject-add-first-follow-up-${subject.id}'),
-                        onPressed: () => _addFollowUpFromHome(subject),
-                        style: TextButton.styleFrom(
-                          padding: EdgeInsets.zero,
-                          minimumSize: const Size(48, 48),
-                        ),
-                        child: Text(
-                          isMedicationSubject ? 'مصرف کردم' : 'ثبت پیگیری',
-                          maxLines: 1,
-                          softWrap: false,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    )
-                  else ...[
-                    Text(
-                      isMedicationSubject ? 'مصرف کردم' : 'پیگیری',
-                      key: Key('tracked-subject-latest-label-${subject.id}'),
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            fontWeight: AppFontWeights.bold,
-                          ),
-                    ),
-                    if (latest.text.trim().isNotEmpty &&
-                        latest.text.trim() !=
-                            (isMedicationSubject ? 'مصرف کردم' : 'پیگیری')) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        latest.text.trim(),
-                        key: const Key('full-home-latest-follow-up-text'),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
-                    const SizedBox(height: 4),
-                    if (isMedicationSubject)
-                      Text(
-                        latestScheduledAt == null
-                            ? 'زمان برنامه‌ریزی‌شده: ثبت نشده'
-                            : 'زمان برنامه‌ریزی‌شده: ${widget.dateTimeFormatter.formatFullDateTime(latestScheduledAt)}',
-                        key: Key(
-                            'tracked-subject-medication-planned-${subject.id}'),
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    Text(
-                      isMedicationSubject
-                          ? 'مصرف واقعی: ${widget.dateTimeFormatter.formatFullDateTime(latestAt!)}'
-                          : widget.dateTimeFormatter
-                              .formatFullDateTime(latestAt!),
-                      key:
-                          Key('tracked-subject-latest-date-time-${subject.id}'),
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    if (isMedicationSubject)
-                      MedicationConsumptionTimingBadge(
-                        recordId: 'home-${subject.id}',
-                        scheduledAt: latestScheduledAt,
-                        actualTakenAt:
-                            latest.actualTakenAt ?? latest.occurredAt!,
-                        durationFormatter: widget.durationFormatter,
-                      ),
-                    _ElapsedSinceLatestLabel(
-                      key: Key('tracked-subject-relative-${subject.id}'),
-                      occurredAt: latestAt,
-                      formatter: widget.durationFormatter,
-                      now: widget.clock,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Column(
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          // The compact type icon and actions occupy only their own small
+          // trailing rail. Text and timing/status content are painted later.
+          PositionedDirectional(
+            end: 8,
+            top: 8,
+            child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Semantics(
@@ -1376,16 +1288,16 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   image: true,
                   child: Container(
                     key: Key('tracked-subject-type-icon-${subject.id}'),
-                    width: 56,
-                    height: 56,
+                    width: 28,
+                    height: 28,
                     decoration: BoxDecoration(
                       color: visual.background,
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                     alignment: Alignment.center,
                     child: Icon(
                       visual.icon,
-                      size: 30,
+                      size: 16,
                       color: visual.foreground,
                     ),
                   ),
@@ -1395,12 +1307,12 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   tooltip: 'عملیات موضوع',
                   padding: EdgeInsets.zero,
                   child: SizedBox(
-                    width: 56,
-                    height: 40,
+                    width: 36,
+                    height: 32,
                     child: Center(
                       child: Icon(
                         Icons.more_vert,
-                        size: 20,
+                        size: 18,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
@@ -1422,8 +1334,115 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+          // Stack paints this content above the decorative icon rail. The
+          // small end inset prevents collisions without reserving empty rows.
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 48, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  trackedSubjectHomeTitleLabel(subjectType),
+                  key: Key('tracked-subject-title-label-${subject.id}'),
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontWeight: AppFontWeights.semiBold,
+                      ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subject.text,
+                  key: Key('tracked-subject-title-${subject.id}'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: AppFontWeights.bold,
+                      ),
+                ),
+                if (latest == null) ...[
+                  const SizedBox(height: 6),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      key: Key(
+                          'tracked-subject-add-first-follow-up-${subject.id}'),
+                      onPressed: () => _addFollowUpFromHome(subject),
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(48, 48),
+                      ),
+                      child: Text(
+                        isMedicationSubject ? 'مصرف کردم' : 'ثبت پیگیری',
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ] else ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    isMedicationSubject ? 'مصرف کردم' : 'پیگیری',
+                    key: Key('tracked-subject-latest-label-${subject.id}'),
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          fontWeight: AppFontWeights.bold,
+                        ),
+                  ),
+                  if (latest.text.trim().isNotEmpty &&
+                      latest.text.trim() !=
+                          (isMedicationSubject ? 'مصرف کردم' : 'پیگیری')) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      latest.text.trim(),
+                      key: const Key('full-home-latest-follow-up-text'),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                  if (isMedicationSubject && latestScheduledAt != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      'زمان برنامه‌ریزی‌شده: ${widget.dateTimeFormatter.formatFullDateTime(latestScheduledAt)}',
+                      key: Key(
+                          'tracked-subject-medication-planned-${subject.id}'),
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                    ),
+                  ],
+                  const SizedBox(height: 4),
+                  Text(
+                    isMedicationSubject
+                        ? 'مصرف واقعی: ${widget.dateTimeFormatter.formatFullDateTime(latestAt!)}'
+                        : widget.dateTimeFormatter.formatFullDateTime(latestAt!),
+                    key: Key('tracked-subject-latest-date-time-${subject.id}'),
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  if (isMedicationSubject)
+                    MedicationConsumptionTimingBadge(
+                      recordId: 'home-${subject.id}',
+                      scheduledAt: latestScheduledAt,
+                      actualTakenAt: latest.actualTakenAt ?? latest.occurredAt!,
+                      durationFormatter: widget.durationFormatter,
+                    ),
+                  _ElapsedSinceLatestLabel(
+                    key: Key('tracked-subject-relative-${subject.id}'),
+                    occurredAt: latestAt,
+                    formatter: widget.durationFormatter,
+                    now: widget.clock,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
