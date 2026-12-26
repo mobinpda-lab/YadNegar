@@ -123,6 +123,67 @@ class _MemoryTimelineRepository
 
 void main() {
   test(
+      'uses the injected clock when actual consumption time is omitted',
+      () async {
+    final repository = _MemoryTimelineRepository();
+    final planned = DateTime(2026, 12, 27, 8);
+    final actual = DateTime(2026, 12, 27, 8, 7, 30);
+    final reminder = TimelineItem(
+      id: 'med-injected-clock',
+      parentId: 'subject',
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      createdAt: planned,
+      reminderAt: planned,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationInterval: const Duration(hours: 8),
+      scheduledAt: planned,
+    );
+    repository.item = reminder;
+
+    final updated = await RecordMedicationConsumption(
+      repository,
+      clock: () => actual,
+    )(reminder: reminder);
+
+    expect(updated.actualTakenAt, actual);
+    expect(updated.scheduledAt, actual.add(const Duration(hours: 8)));
+    expect(repository.events, hasLength(1));
+    expect(repository.events.single.actualTakenAt, actual);
+    expect(repository.events.single.createdAt, actual);
+  });
+
+  test(
+      'explicit actual consumption time takes precedence over injected clock',
+      () async {
+    final repository = _MemoryTimelineRepository();
+    final planned = DateTime(2026, 12, 27, 8);
+    final explicitActual = DateTime(2026, 12, 27, 8, 12);
+    final clockValue = DateTime(2026, 12, 27, 9);
+    final reminder = TimelineItem(
+      id: 'med-explicit-clock-precedence',
+      parentId: 'subject',
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      createdAt: planned,
+      reminderAt: planned,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationInterval: const Duration(hours: 8),
+      scheduledAt: planned,
+    );
+    repository.item = reminder;
+
+    final updated = await RecordMedicationConsumption(
+      repository,
+      clock: () => clockValue,
+    )(reminder: reminder, actualTakenAt: explicitActual);
+
+    expect(updated.actualTakenAt, explicitActual);
+    expect(repository.events.single.actualTakenAt, explicitActual);
+    expect(repository.events.single.createdAt, explicitActual);
+  });
+  test(
       'D-054 rejects amount without unit and unit without amount before persistence',
       () async {
     final repository = _MemoryTimelineRepository();
