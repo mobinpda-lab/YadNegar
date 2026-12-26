@@ -59,6 +59,16 @@ void main() {
     );
     expect(firstFollowUpAction, findsOneWidget);
     expect(
+      tester.getSize(firstFollowUpAction).width,
+      greaterThanOrEqualTo(48),
+      reason: 'The primary Home action must meet the 48dp touch-target width.',
+    );
+    expect(
+      tester.getSize(firstFollowUpAction).height,
+      greaterThanOrEqualTo(48),
+      reason: 'The primary Home action must meet the 48dp touch-target height.',
+    );
+    expect(
       tester.getTopRight(firstFollowUpAction).dx,
       greaterThan(tester.view.physicalSize.width / tester.view.devicePixelRatio / 2),
       reason: 'The primary follow-up action must sit on the physical right side in RTL.',
