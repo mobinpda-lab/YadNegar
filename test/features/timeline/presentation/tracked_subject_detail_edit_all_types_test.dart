@@ -157,7 +157,7 @@ void main() {
   }
 
   testWidgets(
-      'detail quick date presets update dates and preserve selected time',
+      'detail quick date-time presets apply the shared explicit defaults',
       (tester) async {
     final now = DateTime(2026, 12, 25, 10);
     final original = TimelineItem(
@@ -195,10 +195,12 @@ void main() {
     await tester.ensureVisible(nextActionPresets);
     await tester.tap(find.byKey(const Key('tracked-subject-next-action')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('فردا').last);
+    await tester.tap(find.byKey(
+      const Key('tracked-subject-date-time-shortcut-tomorrow'),
+    ));
     await tester.pumpAndSettle();
 
-    expect(repository.item.nextActionAt, DateTime(2026, 12, 26, 16, 30));
+    expect(repository.item.nextActionAt, DateTime(2026, 12, 26, 9));
     expect(repository.item.nextActionAtHasTime, isTrue);
 
     final reminderPresets =
@@ -206,10 +208,12 @@ void main() {
     await tester.ensureVisible(reminderPresets);
     await tester.tap(find.byKey(const Key('tracked-subject-reminder-row')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('هفته بعد').last);
+    await tester.tap(find.byKey(
+      const Key('tracked-subject-date-time-shortcut-next-week'),
+    ));
     await tester.pumpAndSettle();
 
-    expect(repository.item.reminderAt, DateTime(2027, 1, 1, 8, 45));
+    expect(repository.item.reminderAt, DateTime(2026, 12, 26, 9));
     expect(repository.item.reminderAtHasTime, isTrue);
 
     final recurrenceRow =
@@ -227,7 +231,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('empty next-action and reminder rows offer quick date presets',
+  testWidgets('empty next-action and reminder rows offer all date-time presets',
       (tester) async {
     final now = DateTime(2026, 12, 25, 10);
     final original = TimelineItem(
@@ -263,22 +267,26 @@ void main() {
     await tester.ensureVisible(nextActionPresets);
     await tester.tap(find.byKey(const Key('tracked-subject-next-action')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('امروز').last);
+    await tester.tap(find.byKey(
+      const Key('tracked-subject-date-time-shortcut-today-later'),
+    ));
     await tester.pumpAndSettle();
 
-    expect(repository.item.nextActionAt, DateTime(2026, 12, 25));
-    expect(repository.item.nextActionAtHasTime, isFalse);
+    expect(repository.item.nextActionAt, DateTime(2026, 12, 25, 17));
+    expect(repository.item.nextActionAtHasTime, isTrue);
 
     final reminderPresets =
         find.byKey(const Key('tracked-subject-reminder-presets'));
     await tester.ensureVisible(reminderPresets);
     await tester.tap(find.byKey(const Key('tracked-subject-reminder-row')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('فردا').last);
+    await tester.tap(find.byKey(
+      const Key('tracked-subject-date-time-shortcut-tomorrow'),
+    ));
     await tester.pumpAndSettle();
 
-    expect(repository.item.reminderAt, DateTime(2026, 12, 26));
-    expect(repository.item.reminderAtHasTime, isFalse);
+    expect(repository.item.reminderAt, DateTime(2026, 12, 26, 9));
+    expect(repository.item.reminderAtHasTime, isTrue);
     expect(tester.takeException(), isNull);
   });
   testWidgets(
@@ -404,7 +412,7 @@ void main() {
     await tester.tap(row);
     await tester.pumpAndSettle();
 
-    expect(find.text('هفته بعد'), findsOneWidget);
+    expect(find.text('هفته آینده (شنبه، ۰۹:۰۰)'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
