@@ -14,7 +14,8 @@ class _MemoryTimelineRepository implements TimelineRepository {
   Future<bool> deleteById(String id) async => false;
 
   @override
-  Future<TimelineItem?> findById(String id) async => item.id == id ? item : null;
+  Future<TimelineItem?> findById(String id) async =>
+      item.id == id ? item : null;
 
   @override
   Future<List<TimelineItem>> listNewestFirst() async => [item];
@@ -24,7 +25,8 @@ class _MemoryTimelineRepository implements TimelineRepository {
 }
 
 void main() {
-  testWidgets('Edit selects medication type and saves a custom unit', (tester) async {
+  testWidgets('Edit selects medication type and saves a custom unit',
+      (tester) async {
     tester.view.physicalSize = const Size(320, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -51,15 +53,20 @@ void main() {
       const Key('tracked-subject-edit-type'),
     );
     expect(subjectTypeDropdown, findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-edit-medication')), findsNothing);
+    expect(
+        find.byKey(const Key('tracked-subject-edit-medication')), findsNothing);
     await tester.tap(subjectTypeDropdown);
     await tester.pumpAndSettle();
     await tester.tap(find.text('یادآور دارو').last);
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('tracked-subject-edit-medication')), findsOneWidget);
-    await tester.enterText(find.byKey(const Key('tracked-subject-edit-medication-name')), 'داروی نمونه');
-    await tester.enterText(find.byKey(const Key('tracked-subject-edit-medication-amount')), '۲');
+    expect(find.byKey(const Key('tracked-subject-edit-medication')),
+        findsOneWidget);
+    await tester.enterText(
+        find.byKey(const Key('tracked-subject-edit-medication-name')),
+        'داروی نمونه');
+    await tester.enterText(
+        find.byKey(const Key('tracked-subject-edit-medication-amount')), '۲');
     final medicationUnit = find.byKey(
       const Key('tracked-subject-edit-medication-unit'),
     );
@@ -69,7 +76,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('واحد دیگر / ورود دستی').last);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('tracked-subject-edit-medication-custom-unit')), 'قطره');
+    await tester.enterText(
+        find.byKey(const Key('tracked-subject-edit-medication-custom-unit')),
+        'قطره');
 
     final typeDropdown = find.byKey(
       const Key('tracked-subject-edit-type'),
@@ -87,42 +96,53 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('یادداشت').last);
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('tracked-subject-edit-medication')), findsNothing);
+    expect(
+        find.byKey(const Key('tracked-subject-edit-medication')), findsNothing);
 
     await tester.tap(typeDropdown);
     await tester.pumpAndSettle();
     await tester.tap(find.text('یادآور دارو').last);
     await tester.pumpAndSettle();
     expect(
-      tester.widget<TextField>(
-        find.byKey(const Key('tracked-subject-edit-medication-name')),
-      ).controller!.text,
+      tester
+          .widget<TextField>(
+            find.byKey(const Key('tracked-subject-edit-medication-name')),
+          )
+          .controller!
+          .text,
       'داروی نمونه',
     );
     expect(
-      tester.widget<TextField>(
-        find.byKey(const Key('tracked-subject-edit-medication-custom-unit')),
-      ).controller!.text,
+      tester
+          .widget<TextField>(
+            find.byKey(
+                const Key('tracked-subject-edit-medication-custom-unit')),
+          )
+          .controller!
+          .text,
       'قطره',
     );
 
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
     final save = find.byKey(const Key('tracked-subject-edit-confirm'));
-    await tester.drag(find.byKey(const Key('tracked-subject-edit-scroll')), const Offset(0, -600));
+    await tester.drag(find.byKey(const Key('tracked-subject-edit-scroll')),
+        const Offset(0, -600));
     await tester.pumpAndSettle();
     await tester.ensureVisible(save);
     await tester.tap(save);
     await tester.pumpAndSettle();
 
-    expect(repository.item.rootSubjectType, TrackedSubjectType.medicationReminder);
+    expect(
+        repository.item.rootSubjectType, TrackedSubjectType.medicationReminder);
     expect(repository.item.medicationName, 'داروی نمونه');
     expect(repository.item.medicationAmount, 2);
     expect(repository.item.medicationUnit, 'قطره');
     expect(repository.item.medicationInterval, const Duration(hours: 8));
     expect(tester.takeException(), isNull);
   });
-  testWidgets('Edit shows only fields relevant to the selected subject type', (tester) async {
+  testWidgets('Edit shows only fields relevant to the selected subject type',
+      (tester) async {
     final subject = TimelineItem(
       id: 'edit-contact-root',
       type: TimelineItemType.note,
@@ -141,10 +161,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('tracked-subject-edit-next-action')), findsNothing);
-    expect(find.byKey(const Key('tracked-subject-edit-reminder')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-edit-next-action')),
+        findsNothing);
+    expect(
+        find.byKey(const Key('tracked-subject-edit-reminder')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-edit-medication')), findsNothing);
-    expect(find.byKey(const Key('tracked-subject-edit-occurrence-input')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-edit-occurrence-input')),
+        findsNothing);
 
     final subjectTypeDropdown = find.byKey(
       const Key('tracked-subject-edit-type'),
@@ -155,8 +178,10 @@ void main() {
     await tester.tap(find.text('تماس').last);
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('tracked-subject-edit-occurrence-input')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-edit-occurrence-date-time')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-occurrence-input')),
+        findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-occurrence-date-time')),
+        findsOneWidget);
     final occurrenceDate = find.byKey(
       const Key('tracked-subject-edit-occurrence-date'),
     );
@@ -199,7 +224,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('medication Edit switches from fixed interval to daily clock times', (tester) async {
+  testWidgets(
+      'medication Edit switches from fixed interval to daily clock times',
+      (tester) async {
     final subject = TimelineItem(
       id: 'edit-daily-root',
       type: TimelineItemType.activity,
@@ -223,7 +250,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('tracked-subject-edit-medication-interval')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-medication-interval')),
+        findsOneWidget);
     final scheduleMode = find.byKey(
       const Key('tracked-subject-edit-medication-schedule-mode'),
     );
@@ -238,13 +266,15 @@ void main() {
     await tester.tap(find.text('ساعت‌های مشخص روزانه').last);
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('tracked-subject-edit-medication-interval')), findsNothing);
-    expect(find.byKey(const Key('tracked-subject-edit-medication-add-time')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-edit-medication-interval')),
+        findsNothing);
+    expect(find.byKey(const Key('tracked-subject-edit-medication-add-time')),
+        findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-
-  testWidgets('medication unit picker exposes every approved preset and manual entry',
+  testWidgets(
+      'medication unit picker exposes every approved preset and manual entry',
       (tester) async {
     final subject = TimelineItem(
       id: 'edit-unit-options',
@@ -294,7 +324,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('medication accepts and saves a Latin custom unit', (tester) async {
+  testWidgets('medication accepts and saves a Latin custom unit',
+      (tester) async {
     tester.view.physicalSize = const Size(320, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -341,7 +372,8 @@ void main() {
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
     final save = find.byKey(const Key('tracked-subject-edit-confirm'));
-    await tester.drag(find.byKey(const Key('tracked-subject-edit-scroll')), const Offset(0, -600));
+    await tester.drag(find.byKey(const Key('tracked-subject-edit-scroll')),
+        const Offset(0, -600));
     await tester.pumpAndSettle();
     await tester.ensureVisible(save);
     await tester.tap(save);
@@ -351,7 +383,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Edit synchronizes medication title and name both ways and on reopen', (tester) async {
+  testWidgets(
+      'Edit synchronizes medication title and name both ways and on reopen',
+      (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -383,7 +417,8 @@ void main() {
     final medicationNameField = find.byKey(
       const Key('tracked-subject-edit-medication-name'),
     );
-    expect(tester.widget<TextField>(titleField).controller!.text, 'نام داروی اصلی');
+    expect(tester.widget<TextField>(titleField).controller!.text,
+        'نام داروی اصلی');
     expect(
       tester.widget<TextField>(medicationNameField).controller!.text,
       'نام داروی اصلی',
@@ -398,7 +433,8 @@ void main() {
 
     await tester.enterText(medicationNameField, 'نام نهایی دارو');
     await tester.pump();
-    expect(tester.widget<TextField>(titleField).controller!.text, 'نام نهایی دارو');
+    expect(tester.widget<TextField>(titleField).controller!.text,
+        'نام نهایی دارو');
 
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
@@ -416,7 +452,6 @@ void main() {
     expect(repository.item.medicationName, 'نام نهایی دارو');
     expect(tester.takeException(), isNull);
   });
-
 
   testWidgets(
       'combined occurrence picker persists an explicit date-only result',
@@ -471,6 +506,5 @@ void main() {
     expect(repository.item.occurredAt!.minute, 0);
     expect(tester.takeException(), isNull);
   });
-
 
 }
