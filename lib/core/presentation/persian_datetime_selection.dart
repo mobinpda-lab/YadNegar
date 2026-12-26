@@ -29,8 +29,7 @@ final class PersianDateOnlySelection extends PersianDateTimeSelection {
 }
 
 /// A selected local date and 24-hour time at minute precision.
-final class PersianDateTimeWithTimeSelection
-    extends PersianDateTimeSelection {
+final class PersianDateTimeWithTimeSelection extends PersianDateTimeSelection {
   PersianDateTimeWithTimeSelection(DateTime value)
       : value = DateTime(
           value.year,
