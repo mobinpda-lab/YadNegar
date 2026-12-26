@@ -290,6 +290,8 @@ void main() {
         reason: 'Home is a single-column content view, not a bottom tab.');
     expect(find.byType(NavigationBar), findsNothing);
     expect(find.byKey(const Key('tracked-subject-bottom-navigation')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-add')), findsOneWidget,
+        reason: 'Removing tab navigation must not remove the primary add action.');
     expect(find.byKey(const Key('tracked-subject-timeline-menu')), findsNothing);
     expect(find.text('تماس با علی'), findsOneWidget);
     expect(
