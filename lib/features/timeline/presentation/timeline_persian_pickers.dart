@@ -59,40 +59,67 @@ List<YadNegarDateTimePreset> buildYadNegarDateTimePresets({
   ];
 }
 
+/// Date-only quick presets used by subject-detail rows.
+///
+/// They preserve an existing clock time and preserve date-only intent. The
+/// "هفته بعد" preset remains exactly seven calendar days after today; the
+/// configured week-start setting only affects calendar layout, not this action.
+List<YadNegarDateTimePreset> buildYadNegarDatePresets({
+  required DateTime now,
+  required DateTime? current,
+  required bool hasTime,
+}) {
+  final source = current ?? now;
+  DateTime value(int daysFromToday) => DateTime(
+        now.year,
+        now.month,
+        now.day + daysFromToday,
+        hasTime ? source.hour : 0,
+        hasTime ? source.minute : 0,
+        hasTime ? source.second : 0,
+        hasTime ? source.millisecond : 0,
+        hasTime ? source.microsecond : 0,
+      );
+  return [
+    YadNegarDateTimePreset(id: 'today', label: 'امروز', value: value(0)),
+    YadNegarDateTimePreset(id: 'tomorrow', label: 'فردا', value: value(1)),
+    YadNegarDateTimePreset(id: 'next-week', label: 'هفته بعد', value: value(7)),
+  ];
+}
+
 /// Anchored floating menu shared by subject-detail date/time rows.
 class YadNegarDateTimePresetMenu extends StatelessWidget {
   const YadNegarDateTimePresetMenu({
     super.key,
     required this.current,
+    required this.currentHasTime,
     required this.onSelected,
     required this.onCustom,
     required this.child,
     this.clock = DateTime.now,
-    this.firstWeekday,
     this.itemKeyPrefix = 'yadnegar-date-time-shortcut',
   });
 
   final DateTime? current;
+  final bool currentHasTime;
   final ValueChanged<DateTime> onSelected;
   final VoidCallback onCustom;
   final Widget child;
   final DateTime Function() clock;
-  final int? firstWeekday;
   final String itemKeyPrefix;
 
   bool _isSelected(DateTime? current, DateTime value) =>
       current != null &&
       current.year == value.year &&
       current.month == value.month &&
-      current.day == value.day &&
-      current.hour == value.hour &&
-      current.minute == value.minute;
+      current.day == value.day;
 
   @override
   Widget build(BuildContext context) {
-    final presets = buildYadNegarDateTimePresets(
+    final presets = buildYadNegarDatePresets(
       now: clock(),
-      firstWeekday: firstWeekday ?? CalendarWeekStartScope.of(context),
+      current: current,
+      hasTime: currentHasTime,
     );
     return YadNegarFloatingMenuButton<String>(
       tooltip: 'انتخاب تاریخ و ساعت',
