@@ -563,6 +563,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
               ? activeMedicationEntry.reminderAt
               : null,
           useInitialReminderAt: useActiveMedicationReminder,
+          clock: widget.clock,
         ),
       ),
     );
