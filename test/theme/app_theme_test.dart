@@ -73,6 +73,8 @@ void main() {
           return const SizedBox.shrink();
         }),
       ));
+      // MaterialApp animates the Theme transition; inspect the settled theme.
+      await tester.pumpAndSettle();
       expect(brightness, Brightness.dark);
       expect(
         colors.dangerForeground,
