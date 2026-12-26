@@ -203,4 +203,52 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+
+  testWidgets('range mode requires an explicit end date when requested',
+      (tester) async {
+    DateTimeRange? selected;
+    final today = DateTime.now();
+    final jalali = const PersianDateTimeFormatter().toJalali(today);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-required-range'),
+              onPressed: () async {
+                selected = await showYadNegarPersianDateRangePicker(
+                  context: context,
+                  requireEnd: true,
+                );
+              },
+              child: const Text('باز کردن'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-required-range')));
+    await tester.pumpAndSettle();
+    final confirm = find.byKey(const Key('persian-date-range-confirm'));
+    expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+
+    final day = find.byKey(Key(
+      'persian-calendar-day-${jalali.year}-${jalali.month}-${jalali.day}',
+    ));
+    await tester.tap(day);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+
+    await tester.tap(day);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(confirm).onPressed, isNotNull);
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+
+    expect(selected, isNotNull);
+    expect(selected!.start, DateTime(today.year, today.month, today.day));
+    expect(selected!.end, DateTime(today.year, today.month, today.day));
+  });
+
 }
