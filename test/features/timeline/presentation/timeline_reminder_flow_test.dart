@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_selection.dart';
 import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline.dart';
@@ -24,7 +25,8 @@ void main() {
         scheduler: scheduler,
         createdAt: createdAt,
         id: 'reminder-quick-1',
-        reminderAtPicker: (context, initialDateTime, {VoidCallback? onClear, ValueChanged<DateTime>? onDateOnly}) async => reminderAt,
+        reminderAtPicker: (context, initialDateTime) async =>
+            PersianDateTimeWithTimeSelection(reminderAt),
       ),
     );
     await tester.pumpAndSettle();
@@ -65,7 +67,8 @@ void main() {
         scheduler: scheduler,
         createdAt: DateTime(2026, 8, 27, 10),
         id: 'reminder-daily-1',
-        reminderAtPicker: (context, initialDateTime, {VoidCallback? onClear, ValueChanged<DateTime>? onDateOnly}) async => reminderAt,
+        reminderAtPicker: (context, initialDateTime) async =>
+            PersianDateTimeWithTimeSelection(reminderAt),
       ),
     );
     await tester.pumpAndSettle();
@@ -232,7 +235,8 @@ void main() {
         scheduler: scheduler,
         createdAt: DateTime(2026, 8, 27, 10),
         id: 'permission-denied-1',
-        reminderAtPicker: (context, initialDateTime, {VoidCallback? onClear, ValueChanged<DateTime>? onDateOnly}) async => reminderAt,
+        reminderAtPicker: (context, initialDateTime) async =>
+            PersianDateTimeWithTimeSelection(reminderAt),
       ),
     );
     await tester.pumpAndSettle();
