@@ -325,13 +325,16 @@ abstract final class YadNegarTheme {
         fillColor: scheme.surfaceContainerHighest
             .withValues(alpha: isLight ? 0.48 : 0.65),
         contentPadding:
-            const EdgeInsets.symmetric(horizontal: YadNegarSpacing.md + 2, vertical: YadNegarSpacing.md + 2),
+            const EdgeInsets.symmetric(
+            horizontal: YadNegarSpacing.md + 2,
+            vertical: YadNegarSpacing.md + 2,
+          ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(YadNegarRadii.input),
           borderSide: BorderSide(color: outline),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(YadNegarRadii.input),
           borderSide: BorderSide(color: outline),
         ),
         focusedBorder: OutlineInputBorder(
@@ -346,7 +349,9 @@ abstract final class YadNegarTheme {
             YadNegarControlMetrics.minimumTouchTarget,
           ),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(YadNegarRadii.control),
+          ),
           textStyle: TextStyle(
               fontFamily: AppFonts.vazirmatnFamily,
               fontWeight: AppFontWeights.semiBold),
@@ -354,13 +359,16 @@ abstract final class YadNegarTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(YadNegarControlMetrics.minimumTouchTarget, YadNegarControlMetrics.minimumTouchTarget),
+          minimumSize: const Size(
+            YadNegarControlMetrics.minimumTouchTarget,
+            YadNegarControlMetrics.minimumTouchTarget,
+          ),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           side: BorderSide(color: outline),
           textStyle: TextStyle(
               fontFamily: AppFonts.vazirmatnFamily,
-              fontWeight: FontWeight.w600),
+              fontWeight: AppFontWeights.semiBold),
         ),
       ),
       // Floating actions retain a soft, predictable shadow in both themes.
@@ -419,7 +427,9 @@ abstract final class YadNegarTheme {
           horizontal: YadNegarSpacing.xl,
           vertical: YadNegarSpacing.xxl,
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(YadNegarRadii.dialog)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(YadNegarRadii.dialog),
+        ),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
@@ -427,7 +437,9 @@ abstract final class YadNegarTheme {
         contentTextStyle: TextStyle(
             fontFamily: AppFonts.vazirmatnFamily,
             color: scheme.onInverseSurface),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(YadNegarRadii.snackBar),
+        ),
       ),
       dividerTheme: DividerThemeData(color: outline, thickness: 1, space: 1),
       popupMenuTheme: PopupMenuThemeData(
@@ -438,7 +450,9 @@ abstract final class YadNegarTheme {
               ? YadNegarShadowOpacity.modalLight
               : YadNegarShadowOpacity.modalDark,
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(YadNegarRadii.popupMenu),
+        ),
       ),
     );
   }
