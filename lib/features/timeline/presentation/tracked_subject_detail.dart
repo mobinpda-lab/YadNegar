@@ -7,6 +7,7 @@ import 'package:yadnegar/core/presentation/yadnegar_floating_item_card.dart';
 import 'package:yadnegar/core/presentation/yadnegar_floating_menu_button.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
+import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
@@ -1304,31 +1305,27 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         TimelineReminderRecurrence.weekly => 'هر هفته',
       };
 
-  DateTime _datePresetValue({
-    required DateTime? current,
-    required int daysFromToday,
-    required bool hasTime,
-  }) {
+  String _persianWeekdayName(int weekday) => switch (weekday) {
+        DateTime.saturday => 'شنبه',
+        DateTime.sunday => 'یکشنبه',
+        DateTime.monday => 'دوشنبه',
+        DateTime.tuesday => 'سه‌شنبه',
+        DateTime.wednesday => 'چهارشنبه',
+        DateTime.thursday => 'پنجشنبه',
+        DateTime.friday => 'جمعه',
+        _ => '',
+      };
+
+  DateTime _datePresetValue(int daysFromToday) {
     final now = widget.clock();
-    final source = current ?? now;
-    return DateTime(
-      now.year,
-      now.month,
-      now.day + daysFromToday,
-      hasTime ? source.hour : 0,
-      hasTime ? source.minute : 0,
-      hasTime ? source.second : 0,
-      hasTime ? source.millisecond : 0,
-      hasTime ? source.microsecond : 0,
-    );
+    final hour = daysFromToday == 0 ? 17 : 9;
+    return DateTime(now.year, now.month, now.day + daysFromToday, hour);
   }
 
   bool _isDatePresetSelected(DateTime? current, int daysFromToday) {
     if (current == null) return false;
     final expected = _datePresetValue(
-      current: null,
-      daysFromToday: daysFromToday,
-      hasTime: false,
+      daysFromToday,
     );
     return current.year == expected.year &&
         current.month == expected.month &&
@@ -1342,6 +1339,16 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     required VoidCallback onCustom,
     Widget? child,
   }) {
+    final now = widget.clock();
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    final weekStart = CalendarWeekStartScope.of(context);
+    final daysUntilStart =
+        (weekStart - now.weekday + DateTime.daysPerWeek) %
+            DateTime.daysPerWeek;
+    final daysToNextWeek = daysUntilStart == 0 ? 7 : daysUntilStart;
+    final nextWeek =
+        DateTime(now.year, now.month, now.day + daysToNextWeek);
+
     PopupMenuItem<int> item(String label, int value) {
       final selected = _isDatePresetSelected(current, value);
       return PopupMenuItem<int>(
@@ -1367,13 +1374,22 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         }
       },
       itemBuilder: (context) => [
-        item('امروز', 0),
-        item('فردا', 1),
-        item('هفته بعد', 7),
+        item(
+          'امروز بعداً (${_persianWeekdayName(now.weekday)}، ۱۷:۰۰)',
+          0,
+        ),
+        item(
+          'فردا (${_persianWeekdayName(tomorrow.weekday)}، ۰۹:۰۰)',
+          1,
+        ),
+        item(
+          'هفته آینده (${_persianWeekdayName(nextWeek.weekday)}، ۰۹:۰۰)',
+          daysToNextWeek,
+        ),
         const PopupMenuDivider(),
         const PopupMenuItem<int>(
           value: -1,
-          child: Text('انتخاب سفارشی'),
+          child: Text('تاریخ و ساعت را انتخاب کنید'),
         ),
       ],
       padding: child == null ? const EdgeInsets.all(8) : EdgeInsets.zero,
@@ -1418,12 +1434,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         id: _subject.id,
         text: _subject.text,
         replaceNextActionAt: true,
-        nextActionAt: _datePresetValue(
-          current: _subject.nextActionAt,
-          daysFromToday: daysFromToday,
-          hasTime: hasTime,
-        ),
-        nextActionAtHasTime: hasTime,
+        nextActionAt: _datePresetValue(daysFromToday),
+        nextActionAtHasTime: true,
       );
       if (!mounted) return;
       setState(() => _subject = updated);
@@ -1491,12 +1503,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         id: _subject.id,
         text: _subject.text,
         replaceReminderAt: true,
-        reminderAt: _datePresetValue(
-          current: _subject.reminderAt,
-          daysFromToday: daysFromToday,
-          hasTime: hasTime,
-        ),
-        reminderAtHasTime: hasTime,
+        reminderAt: _datePresetValue(daysFromToday),
+        reminderAtHasTime: true,
       );
       if (!mounted) return;
       setState(() => _subject = updated);
