@@ -185,7 +185,10 @@ void main() {
       matching: find.byType(Text),
     );
     final elapsedLabel = tester.widget<Text>(elapsedFinder);
-    expect(elapsedLabel.style?.color, Theme.of(tester.element(elapsedFinder)).colorScheme.onSurfaceVariant);
+    expect(
+      elapsedLabel.style?.color,
+      Theme.of(tester.element(elapsedFinder)).colorScheme.onSurfaceVariant,
+    );
 
     // D-038 keeps the Home card concise; medication metadata belongs to Detail.
     expect(find.byKey(const Key('tracked-subject-reminder-med-display-root')),
