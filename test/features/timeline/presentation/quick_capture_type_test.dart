@@ -152,7 +152,7 @@ void main() {
   testWidgets('Event can persist an optional occurredAt from Quick Capture',
       (tester) async {
     final createdAt = DateTime.utc(2026, 8, 26, 18, 45);
-    final occurredAt = DateTime.utc(2026, 8, 28, 9, 30);
+    final occurredAt = DateTime(2026, 8, 28, 9, 30);
     final repository = _MemoryTimelineRepository();
 
     await tester.pumpWidget(
@@ -244,7 +244,7 @@ void main() {
   testWidgets('switching from Event to Idea drops hidden occurredAt state',
       (tester) async {
     final createdAt = DateTime.utc(2026, 8, 26, 18, 45);
-    final occurredAt = DateTime.utc(2026, 8, 28, 9, 30);
+    final occurredAt = DateTime(2026, 8, 28, 9, 30);
     final repository = _MemoryTimelineRepository();
 
     await tester.pumpWidget(
