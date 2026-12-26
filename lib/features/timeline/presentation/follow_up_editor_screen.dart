@@ -379,22 +379,26 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   }
 
   Future<void> _pickReminder() async {
-    final selected = await pickPersianFutureReminderDateTime(
+    final selection = await pickPersianFutureReminderDateTimeSelection(
       context,
       _reminderAt ?? widget.clock(),
-      onClear: _clearReminder,
-      onDateOnly: (date) {
-        if (!mounted) return;
-        setState(() {
-          _reminderAt = date;
-          _reminderAtHasTime = false;
-        });
-      },
     );
-    if (selected == null || !mounted) return;
+    if (!mounted || selection is PersianDateTimeCancelled) return;
     setState(() {
-      _reminderAt = selected;
-      _reminderAtHasTime = true;
+      switch (selection) {
+        case PersianDateTimeCancelled():
+          return;
+        case PersianDateTimeCleared():
+          _reminderAt = null;
+          _reminderAtHasTime = false;
+          _reminderRecurrence = TimelineReminderRecurrence.none;
+        case PersianDateOnlySelection(:final value):
+          _reminderAt = value;
+          _reminderAtHasTime = false;
+        case PersianDateTimeWithTimeSelection(:final value):
+          _reminderAt = value;
+          _reminderAtHasTime = true;
+      }
     });
   }
 
