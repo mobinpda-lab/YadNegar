@@ -17,7 +17,9 @@ capture_evidence() {
   adb logcat -d -b crash > "$evidence/crash-buffer.txt" 2>&1
   adb shell dumpsys activity activities > "$evidence/activities.txt" 2>&1
   adb shell "find /data/user/0/$full_package -maxdepth 3 -type f \( -name 'timeline.json*' -o -name 'yadnegar.sqlite3*' \) -exec ls -l {} \;" > "$evidence/full-storage-files.txt" 2>&1
-  adb exec-out screencap -p > "$evidence/screenshot.png" 2>/dev/null
+  if [[ ! -s "$evidence/screenshot.png" ]]; then
+    adb exec-out screencap -p > "$evidence/screenshot.png" 2>/dev/null
+  fi
   adb shell am force-stop "$full_package" >/dev/null 2>&1
   for suffix in "" "-wal" "-shm"; do
     remote="/data/user/0/$full_package/files/yadnegar.sqlite3$suffix"
@@ -77,6 +79,11 @@ adb shell am start -n "$full_package/$full_activity" | tee "$evidence/recovery-l
 sleep 15
 adb shell pidof "$full_package" | tee "$evidence/recovery-pid.txt"
 adb shell dumpsys activity activities | grep -F "$full_package" > "$evidence/recovery-activity.txt"
+# Capture the app while its Activity is foregrounded. The EXIT trap runs after
+# the database is stopped for a consistent SQLite copy, so it must not replace
+# this app screenshot with the Android launcher.
+adb exec-out screencap -p > "$evidence/screenshot.png"
+test -s "$evidence/screenshot.png"
 if android_private_file_exists "$full_package" "files/timeline.json"; then
   echo "SQLite restart incorrectly recreated the legacy JSON store." >&2
   exit 1
