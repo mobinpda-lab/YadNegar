@@ -214,7 +214,7 @@ void main() {
   testWidgets('range mode requires an explicit end date when requested',
       (tester) async {
     DateTimeRange? selected;
-    final today = DateTime.now();
+    final today = DateTime(2026, 8, 29, 14, 35);
     final jalali = const PersianDateTimeFormatter().toJalali(today);
     await tester.pumpWidget(
       MaterialApp(
@@ -226,6 +226,7 @@ void main() {
                 selected = await showYadNegarPersianDateRangePicker(
                   context: context,
                   requireEnd: true,
+                  clock: () => today,
                 );
               },
               child: const Text('باز کردن'),
