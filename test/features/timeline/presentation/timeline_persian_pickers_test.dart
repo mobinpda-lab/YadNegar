@@ -745,7 +745,7 @@ void main() {
     );
   });
 
-  test('reminder offsets are omitted without a topic time or when already past', () {
+  test('reminder offsets require a future topic time', () {
     final now = DateTime(2026, 12, 26, 10);
     final dateOnly = buildYadNegarDatePresets(
       now: now,
@@ -761,7 +761,13 @@ void main() {
       relativeTo: DateTime(2026, 12, 26, 9),
       relativeToHasTime: true,
     );
-    expect(dateOnly.where((preset) => preset.id.startsWith('before-')), isEmpty);
-    expect(pastOffsets.where((preset) => preset.id.startsWith('before-')), isEmpty);
+    expect(
+      dateOnly.where((preset) => preset.id.startsWith('before-')),
+      isEmpty,
+    );
+    expect(
+      pastOffsets.where((preset) => preset.id.startsWith('before-')),
+      isEmpty,
+    );
   });
 }
