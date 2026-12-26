@@ -269,8 +269,12 @@ void main() {
     await tester.ensureVisible(reminderPresets);
     await tester.tap(find.byKey(const Key('tracked-subject-reminder-row')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('tracked-subject-date-time-shortcut-before-1-hour')),
-        findsOneWidget);
+    expect(
+      find.byKey(
+        const Key('tracked-subject-date-time-shortcut-before-1-hour'),
+      ),
+      findsOneWidget,
+    );
     await tester.tap(
       find.byKey(const Key('tracked-subject-date-time-shortcut-before-1-hour')),
     );
