@@ -1687,7 +1687,7 @@ class _TrackedSubjectCreateDialogState
   Future<void> _addMedicationDailyTime() async {
     final selected = await showYadNegarPersianTimePicker(
       context: context,
-      initialTime: TimeOfDay.now(),
+      initialTime: TimeOfDay.fromDateTime(widget.clock()),
     );
     if (selected == null || !mounted) return;
     final minute = selected.hour * 60 + selected.minute;
