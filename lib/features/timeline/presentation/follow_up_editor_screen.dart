@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:yadnegar/core/presentation/persian_date_picker.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_time_picker.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_selection.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
@@ -211,46 +212,49 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   }
 
   Future<void> _pickDateTime() async {
-    final selected = await pickPersianTimelineDateTime(
+    final result = await pickPersianTimelineDateTimeSelection(
       context,
       _selectedDateTime ?? widget.clock(),
-      onClear: () {
-        if (!mounted) return;
-        setState(() {
-          _consumptionDateTimeManuallyEdited = true;
-          _selectedDateTime = null;
-          _selectedDateTimeHasTime = false;
-        });
-      },
-      onDateOnly: widget.medicationConsumptionConfirmation
-          ? null
-          : (date) {
-              if (!mounted) return;
-              setState(() {
-                _consumptionDateTimeManuallyEdited = true;
-                _selectedDateTime = date;
-                _selectedDateTimeHasTime = false;
-              });
-            },
+      allowDateOnly: !widget.medicationConsumptionConfirmation,
     );
-    if (selected == null || !mounted) return;
+    if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
       _consumptionDateTimeManuallyEdited = true;
-      _selectedDateTime = selected;
-      _selectedDateTimeHasTime = true;
+      switch (result) {
+        case PersianDateTimeCleared():
+          _selectedDateTime = null;
+          _selectedDateTimeHasTime = false;
+        case PersianDateOnlySelection(:final value):
+          _selectedDateTime = value;
+          _selectedDateTimeHasTime = false;
+        case PersianDateTimeWithTimeSelection(:final value):
+          _selectedDateTime = value;
+          _selectedDateTimeHasTime = true;
+        case PersianDateTimeCancelled():
+          break;
+      }
     });
   }
 
   Future<void> _pickScheduledDateTime() async {
-    final selected = await pickPersianTimelineDateTime(
+    final result = await pickPersianTimelineDateTimeSelection(
       context,
       _scheduledAt ?? widget.clock(),
-      onClear: () {
-        if (mounted) setState(() => _scheduledAt = null);
-      },
+      allowDateOnly: false,
     );
-    if (selected == null || !mounted) return;
-    setState(() => _scheduledAt = selected);
+    if (!mounted || result is PersianDateTimeCancelled) return;
+    setState(() {
+      switch (result) {
+        case PersianDateTimeCleared():
+          _scheduledAt = null;
+        case PersianDateOnlySelection():
+          break;
+        case PersianDateTimeWithTimeSelection(:final value):
+          _scheduledAt = value;
+        case PersianDateTimeCancelled():
+          break;
+      }
+    });
   }
 
   Future<void> _pickDate() async {
