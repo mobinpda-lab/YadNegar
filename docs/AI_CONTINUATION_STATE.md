@@ -157,3 +157,10 @@ Current status: product-source CI/UI/Android proof is green; Checkpoint 224 and 
 - Production release remains blocked pending authorized production signing. Physical-device owner acceptance, real notifications, real-use backup/restore and observation remain open.
 - Checkpoint 235: `docs/checkpoints/CHECKPOINT_235_2026-12-26.md`. Its branch is `checkpoint/235-semantic-colors-vazirmatn-2026-12-26`; post-merge Android status must be appended only after inspection.
 
+
+
+## Follow-up exact-source audit — PR #2221
+- A source audit confirmed the central date picker already accepts an injectable `DateTime Function() clock`, and other timeline screens/editors follow the same injectable-clock contract. The shared Persian date-range picker was the concrete exception: its state called `DateTime.now()` directly.
+- Root cause: the range picker bypassed the existing injectable clock contract, so its default visible Jalali month was tied to wall-clock time and its regression test was nondeterministic.
+- Corrective code: PR #2221, branch `fix/date-range-picker-injectable-clock-2026-12-26`, head `1466bb5cf626ec4e13160b4f9395d178a0c23fd6`. Added optional backward-compatible `clock` parameter, passed it to dialog state and replaced direct wall-clock read. Updated required-end test to use fixed `2026-08-29 14:35` clock. No assertions removed, no date conversion or week-start behavior changed, no persistence/schema change.
+- Exact-head CI run `52000324229`, UI Evidence `52000324249` and Android Build `52000324244` were queued/in progress at capture. Do not merge before all exact-head gates pass. No workflows were cancelled.
