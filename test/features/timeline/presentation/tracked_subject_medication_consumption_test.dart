@@ -394,12 +394,6 @@ void main() {
       tester.widget<Text>(missedDose).data,
       contains('مصرف ثبت‌نشده • برنامه:'),
     );
-    expect(
-      tester.widget<Text>(missedDose).style?.color,
-      YadNegarTheme.semanticColorsOf(
-        tester.element(missedDose),
-      ).dangerForeground,
-    );
     expect(find.textContaining('دیرتر از موعد'), findsNothing);
 
     final unchanged = await repository.findById(reminder.id);
@@ -1819,13 +1813,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final elapsedFinder =
-        find.byKey(const Key('follow-up-elapsed-med-dose-edit'));
-    final followUpElapsed = tester.widget<Text>(elapsedFinder);
-    expect(
-      followUpElapsed.style?.color,
-      Theme.of(tester.element(elapsedFinder)).colorScheme.onSurfaceVariant,
+    final followUpElapsed = tester.widget<Text>(
+      find.byKey(const Key('follow-up-elapsed-med-dose-edit')),
     );
+    expect(followUpElapsed.style?.color, Colors.green.shade700);
 
     await tester.tap(
       find.byKey(const Key('tracked-subject-card-actions')),

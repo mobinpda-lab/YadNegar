@@ -1047,7 +1047,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   style: const TextStyle(
                     fontSize: 19,
                     fontWeight: AppFontWeights.bold,
-                    color: YadNegarBrandColors.homeHeader,
+                    color: Color(0xFF007A55),
                   ),
                 ),
               ),
@@ -1486,7 +1486,7 @@ class _ElapsedSinceLatestLabel extends StatelessWidget {
   Widget build(BuildContext context) => Text(
         formatter.relativeAgo(now: now(), value: occurredAt),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              color: Colors.green.shade700,
               fontWeight: AppFontWeights.semiBold,
             ),
       );

@@ -8,7 +8,6 @@ abstract final class YadNegarBrandColors {
   static const secondary = Color(0xFF7595B5);
   static const accent = Color(0xFFD5A45C);
   static const darkPrimaryForeground = Color(0xFFB7D0F2);
-  static const homeHeader = Color(0xFF007A55);
 }
 
 abstract final class YadNegarSurfaceColors {
@@ -203,14 +202,6 @@ class YadNegarSemanticColors extends ThemeExtension<YadNegarSemanticColors> {
 }
 
 abstract final class YadNegarTheme {
-  static YadNegarSemanticColors semanticColorsOf(BuildContext context) {
-    final theme = Theme.of(context);
-    return theme.extension<YadNegarSemanticColors>() ??
-        (theme.brightness == Brightness.dark
-            ? YadNegarSemanticColors.dark
-            : YadNegarSemanticColors.light);
-  }
-
   static const Color _seed = YadNegarBrandColors.primary;
 
   static ThemeData light() => _build(brightness: Brightness.light);

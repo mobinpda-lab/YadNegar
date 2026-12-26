@@ -45,24 +45,35 @@ void main() {
     testWidgets('semantic color accessor follows host theme brightness',
         (tester) async {
       late YadNegarSemanticColors colors;
+      late Brightness brightness;
+
       await tester.pumpWidget(MaterialApp(
         theme: ThemeData.light(),
+        darkTheme: ThemeData.dark(),
+        themeMode: ThemeMode.light,
         home: Builder(builder: (context) {
+          brightness = Theme.of(context).brightness;
           colors = YadNegarTheme.semanticColorsOf(context);
           return const SizedBox.shrink();
         }),
       ));
+      expect(brightness, Brightness.light);
       expect(
         colors.dangerForeground,
         YadNegarSemanticColors.light.dangerForeground,
       );
+
       await tester.pumpWidget(MaterialApp(
-        theme: ThemeData.dark(),
+        theme: ThemeData.light(),
+        darkTheme: ThemeData.dark(),
+        themeMode: ThemeMode.dark,
         home: Builder(builder: (context) {
+          brightness = Theme.of(context).brightness;
           colors = YadNegarTheme.semanticColorsOf(context);
           return const SizedBox.shrink();
         }),
       ));
+      expect(brightness, Brightness.dark);
       expect(
         colors.dangerForeground,
         YadNegarSemanticColors.dark.dangerForeground,

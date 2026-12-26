@@ -44,8 +44,6 @@ flutter:
     # Binding product rule D-021: Vazirmatn is the only global UI font.
     - family: Vazirmatn
       fonts:
-        - asset: assets/fonts/vazirmatn/Vazirmatn-UI-FD-Light.ttf
-          weight: 300
         - asset: assets/fonts/vazirmatn/Vazirmatn-UI-FD-Regular.ttf
           weight: 400
         - asset: assets/fonts/vazirmatn/Vazirmatn-UI-FD-Medium.ttf

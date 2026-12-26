@@ -2462,9 +2462,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                 .textTheme
                                 .labelSmall
                                 ?.copyWith(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant,
+                                  color: Colors.green.shade700,
                                   fontWeight: AppFontWeights.semiBold,
                                 ),
                           ),
@@ -2506,9 +2504,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                   .textTheme
                                   .labelMedium
                                   ?.copyWith(
-                                    color:
-                                        YadNegarTheme.semanticColorsOf(context)
-                                            .dangerForeground,
+                                    color: Colors.red.shade700,
                                     fontWeight: AppFontWeights.bold,
                                   ),
                             ),
