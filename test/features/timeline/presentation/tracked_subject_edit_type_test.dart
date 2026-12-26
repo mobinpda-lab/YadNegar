@@ -165,7 +165,8 @@ void main() {
         findsNothing);
     expect(
         find.byKey(const Key('tracked-subject-edit-reminder')), findsNothing);
-    expect(find.byKey(const Key('tracked-subject-edit-medication')), findsNothing);
+    expect(
+        find.byKey(const Key('tracked-subject-edit-medication')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-edit-occurrence-input')),
         findsNothing);
 
@@ -210,7 +211,8 @@ void main() {
     await tester.tap(find.byKey(const Key('universal-time-cancel')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('tracked-subject-edit-next-action')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-edit-next-action')),
+        findsNothing);
     final reminderSection = find.byKey(
       const Key('tracked-subject-edit-reminder'),
     );
@@ -506,5 +508,4 @@ void main() {
     expect(repository.item.occurredAt!.minute, 0);
     expect(tester.takeException(), isNull);
   });
-
 }
