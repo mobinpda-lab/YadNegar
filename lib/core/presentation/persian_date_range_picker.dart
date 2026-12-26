@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 
@@ -110,7 +111,7 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
         textAlign: TextAlign.center,
         style: TextStyle(
           color: colors.onSurface,
-          fontWeight: FontWeight.w800,
+          fontWeight: AppFontWeights.bold,
         ),
       ),
       content: SizedBox(
@@ -169,7 +170,7 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
             style: TextStyle(
               color: Theme.of(context).colorScheme.onSurface,
               fontSize: 17,
-              fontWeight: FontWeight.w800,
+              fontWeight: AppFontWeights.bold,
             ),
           ),
         ),
@@ -197,7 +198,7 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontSize: 12,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: AppFontWeights.bold,
                 ),
               ),
             ),
@@ -265,7 +266,7 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
           widget.formatter.persianDigits(date.day.toString()),
           style: TextStyle(
             color: isBoundary ? colors.onPrimary : colors.onSurface,
-            fontWeight: isBoundary ? FontWeight.w800 : FontWeight.w500,
+            fontWeight: isBoundary ? AppFontWeights.bold : AppFontWeights.medium,
           ),
         ),
       ),
@@ -295,7 +296,7 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
         textAlign: TextAlign.center,
         style: TextStyle(
           color: colors.onPrimaryContainer,
-          fontWeight: FontWeight.w700,
+          fontWeight: AppFontWeights.bold,
         ),
       ),
     );
