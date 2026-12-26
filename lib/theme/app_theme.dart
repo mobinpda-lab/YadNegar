@@ -312,8 +312,13 @@ abstract final class YadNegarTheme {
       listTileTheme: ListTileThemeData(
         iconColor: scheme.onSurfaceVariant,
         textColor: scheme.onSurface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: YadNegarSpacing.lg, vertical: YadNegarSpacing.xxs),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(YadNegarRadii.control)),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: YadNegarSpacing.lg,
+          vertical: YadNegarSpacing.xxs,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(YadNegarRadii.control),
+        ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -336,7 +341,10 @@ abstract final class YadNegarTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(YadNegarControlMetrics.minimumTouchTarget, YadNegarControlMetrics.minimumTouchTarget),
+          minimumSize: const Size(
+            YadNegarControlMetrics.minimumTouchTarget,
+            YadNegarControlMetrics.minimumTouchTarget,
+          ),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           textStyle: TextStyle(
@@ -346,7 +354,7 @@ abstract final class YadNegarTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(48, 48),
+          minimumSize: const Size(YadNegarControlMetrics.minimumTouchTarget, YadNegarControlMetrics.minimumTouchTarget),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           side: BorderSide(color: outline),
@@ -364,7 +372,7 @@ abstract final class YadNegarTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          minimumSize: const Size(48, 48),
+          minimumSize: const Size(YadNegarControlMetrics.minimumTouchTarget, YadNegarControlMetrics.minimumTouchTarget),
           textStyle: TextStyle(
               fontFamily: AppFonts.vazirmatnFamily,
               fontWeight: FontWeight.w600),
@@ -393,7 +401,9 @@ abstract final class YadNegarTheme {
         ),
         showDragHandle: true,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(YadNegarRadii.sheet)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(YadNegarRadii.sheet),
+          ),
         ),
       ),
       dialogTheme: DialogThemeData(
@@ -405,7 +415,10 @@ abstract final class YadNegarTheme {
               ? YadNegarShadowOpacity.modalLight
               : YadNegarShadowOpacity.modalDark,
         ),
-        insetPadding: const EdgeInsets.symmetric(horizontal: YadNegarSpacing.xl, vertical: YadNegarSpacing.xxl),
+        insetPadding: const EdgeInsets.symmetric(
+          horizontal: YadNegarSpacing.xl,
+          vertical: YadNegarSpacing.xxl,
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(YadNegarRadii.dialog)),
       ),
       snackBarTheme: SnackBarThemeData(
