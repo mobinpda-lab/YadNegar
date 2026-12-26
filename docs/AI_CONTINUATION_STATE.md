@@ -4,7 +4,7 @@
 Last verified: 2026-12-26  
 Repository: mobinpda-lab/YadNegar  
 Branch: main  
-Exact main SHA: 60dccdb00963bb94a765f630576081526bd5ece6  
+Exact main SHA: 323ea84bd85895930f19d7d95b349e2e946935b7  
 Product scope: Full-only
 
 ## Execution contract
@@ -79,3 +79,20 @@ Root cause → minimal code/test correction → exact-SHA tests → inspect logs
 - Open acceptance: physical-device install, actual notification lifecycle, real-use backup/restore, product-owner UX acceptance and seven-day observation under #560/#1448.
 
 Current status: product-source CI/UI/Android proof is green; Checkpoint 224 and its final evidence are integrated; SQLite remains the only operational persistence layer; physical-device and owner acceptance remain open; public production release remains blocked by production signing.
+
+## Owner-approved four-pattern detail standard — 2026-12-26
+- Owner-approved supplement: `docs/product/YADNEGAR_FOUR_PATTERN_DETAIL_VIEW_STANDARD_FA.md`.
+- Canonical detail baseline remains `YN-UI-DETAIL-REDESIGN-1405-10-04` and its previously approved conceptual mockup. The four patterns must be integrated into that existing design; do not restart or replace it.
+- Patterns: Single-Column Focus Detail View; Actionable Linear List; Contextual Quick Presets; Floating Action Pattern.
+- This is a documentation/decision update, not a new product-code implementation. Checkpoint 224 already records the four-pattern foundations as implemented and exact-SHA verified through merged PR #1972.
+- Checkpoint 225 records this decision, current baseline and open work.
+- PR #2045 remains OPEN / DRAFT / UNMERGED. Its current exact head and checks must be freshly inspected before any integration decision. Do not infer branch SHA or test status from its description.
+- Preserve the medication primary-action rule `مصرف کردم`; ordinary follow-up is not a medication-consumption event. Preserve explicit clear/date-only/date+time semantics and route custom next-action/reminder choices through the shared Jalali calendar and 24-hour time picker.
+- Do not silently reinterpret `createdAt` as an editable start date; creation timestamp and user-editable date are different domain concepts.
+- Do not duplicate merged PR #1972 work. Identify actual remaining source gaps first.
+- Documentation branch: `docs/four-pattern-detail-standard-2026-12-26`, based on main `323ea84bd85895930f19d7d95b349e2e946935b7`.
+- No application source, tests, workflows, dependencies, schema or persisted data changed in this documentation continuation.
+- Live GitHub commit audit on 2026-12-26 confirms current main is `323ea84bd85895930f19d7d95b349e2e946935b7` (Checkpoint 224 finalization, PR #2044); this supersedes the older `60dcc...` pointer recorded in the previous state section.
+- PR #2045 exact prior head `a47dd31b1b9d3471a30d0c05fbfee221cb758574` CI run `51869865488` failed 4 widget tests (538 passed) from long quick-date labels overflowing a Row at `tracked_subject_detail.dart:1356`. UI Evidence `51869865412` and Android Build `51869865425` succeeded.
+- Root-cause UI fix plus a 320 dp regression test are now implemented on PR #2045 head `5e4933fe1c452ab8524c7f1814084029e02ba81e`; fresh exact-head CI/UI Evidence/Android runs `51872781156`, `51872781169`, `51872781127` are QUEUED. No verification claim for the new head.
+- PR #2045's preset semantics remain open for product review: fixed 17:00/09:00 times, forcing `hasTime=true`, and changing “هفته بعد” from +7 days to next configured week-start may conflict with prior date-only/time-preservation expectations. Do not silently approve these changes.
