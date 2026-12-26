@@ -659,7 +659,8 @@ void main() {
 
     expect(beforeFive.map((preset) => preset.id), contains('today-later'));
     expect(atFive.map((preset) => preset.id), isNot(contains('today-later')));
-    expect(afterFive.map((preset) => preset.id), isNot(contains('today-later')));
+    expect(
+        afterFive.map((preset) => preset.id), isNot(contains('today-later')));
     expect(
       afterFive.map((preset) => preset.id),
       containsAll(<String>['tomorrow', 'next-week']),
@@ -677,5 +678,4 @@ void main() {
     );
     expect(todayLater.value, DateTime(2026, 12, 26, 17));
   });
-
 }
