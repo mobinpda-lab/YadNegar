@@ -649,7 +649,9 @@ void main() {
     );
   });
 
-  test('date-time presets use current phone time and preserve selected clock time', () {
+  test(
+    'date-time presets use current phone time and preserve selected clock time',
+    () {
     final now = DateTime(2026, 12, 26, 10, 15);
     final selectedTime = DateTime(2026, 8, 27, 14, 30);
     final presets = buildYadNegarDateTimePresets(
@@ -657,7 +659,8 @@ void main() {
       firstWeekday: DateTime.saturday,
       preserveTimeFrom: selectedTime,
     );
-    DateTime value(String id) => presets.singleWhere((item) => item.id == id).value;
+    DateTime value(String id) =>
+        presets.singleWhere((item) => item.id == id).value;
 
     expect(value('today-later'), DateTime(2026, 12, 26, 22, 15));
     expect(value('one-hour-later'), DateTime(2026, 12, 26, 11, 15));
@@ -690,7 +693,9 @@ void main() {
     );
   });
 
-  test('detail date presets preserve date-only intent and use configured week start', () {
+  test(
+    'detail date presets preserve date-only intent and use configured week start',
+    () {
     final now = DateTime(2026, 12, 26, 16, 20);
     final timed = buildYadNegarDatePresets(
       now: now,
@@ -707,7 +712,8 @@ void main() {
       hasTime: false,
       firstWeekday: DateTime.monday,
     );
-    final nextWeek = dateOnly.singleWhere((item) => item.id == 'next-week').value;
+    final nextWeek =
+        dateOnly.singleWhere((item) => item.id == 'next-week').value;
     expect(nextWeek, DateTime(2026, 12, 28));
     expect(nextWeek.hour, 0);
   });
