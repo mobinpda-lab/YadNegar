@@ -532,7 +532,7 @@ void main() {
       find.byKey(const ValueKey('jalali-month-year-month-wheel-box')),
     );
     final decoration = monthWheel.decoration! as BoxDecoration;
-    expect(decoration.borderRadius,
-        BorderRadius.circular(YadNegarRadii.control));
+    expect(
+        decoration.borderRadius, BorderRadius.circular(YadNegarRadii.control));
   });
 }
