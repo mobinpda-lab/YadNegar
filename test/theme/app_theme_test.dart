@@ -21,6 +21,7 @@ void main() {
     });
 
     test('approved Vazirmatn weights are centralized', () {
+      expect(AppFontWeights.light, FontWeight.w300);
       expect(AppFontWeights.regular, FontWeight.w400);
       expect(AppFontWeights.medium, FontWeight.w500);
       expect(AppFontWeights.semiBold, FontWeight.w600);
