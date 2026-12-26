@@ -35,9 +35,8 @@ List<YadNegarDateTimePreset> buildYadNegarDateTimePresets({
 }) {
   final today = DateTime(now.year, now.month, now.day);
   final tomorrow = today.add(const Duration(days: 1));
-  final daysUntilStart =
-      (firstWeekday - now.weekday + DateTime.daysPerWeek) %
-          DateTime.daysPerWeek;
+  final daysUntilStart = (firstWeekday - now.weekday + DateTime.daysPerWeek) %
+      DateTime.daysPerWeek;
   final daysToNextWeek = daysUntilStart == 0 ? 7 : daysUntilStart;
   final nextWeek = today.add(Duration(days: daysToNextWeek));
   return [
