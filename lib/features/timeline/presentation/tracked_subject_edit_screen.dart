@@ -307,7 +307,8 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
   Future<void> _pickOccurredAtDateTime() async {
     final result = await pickPersianTimelineDateTimeSelection(
       context,
-      _occurredAt ?? DateTime.now(),
+      _occurredAt ?? widget.clock(),
+      clock: widget.clock,
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
@@ -333,7 +334,8 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
   Future<void> _pickNextActionDateTime() async {
     final result = await pickPersianTimelineDateTimeSelection(
       context,
-      _nextActionAt ?? DateTime.now(),
+      _nextActionAt ?? widget.clock(),
+      clock: widget.clock,
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
@@ -360,7 +362,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     final current = _occurredAt;
     final result = await pickPersianTimelineDateSelection(
       context,
-      current ?? DateTime.now(),
+      current ?? widget.clock(),
       preserveTime: current != null && _occurredAtHasTime,
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
@@ -388,7 +390,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     final result = await pickPersianTimelineTimeSelection(
       context,
       _occurredAt,
-      fallbackDateTime: DateTime.now(),
+      fallbackDateTime: widget.clock(),
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
     setState(() {
