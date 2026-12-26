@@ -35,15 +35,6 @@ void main() {
 
     await tester.tap(find.byKey(const Key('open-date-time-shortcut-menu')));
     await tester.pumpAndSettle();
-    const weekdays = <int, String>{
-      DateTime.saturday: 'شنبه',
-      DateTime.sunday: 'یکشنبه',
-      DateTime.monday: 'دوشنبه',
-      DateTime.tuesday: 'سه‌شنبه',
-      DateTime.wednesday: 'چهارشنبه',
-      DateTime.thursday: 'پنجشنبه',
-      DateTime.friday: 'جمعه',
-    };
     expect(find.textContaining('امروز بعداً ('), findsOneWidget);
     expect(find.textContaining('یک ساعت بعد ('), findsOneWidget);
     expect(find.textContaining('یک روز بعد ('), findsOneWidget);
