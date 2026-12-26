@@ -1024,7 +1024,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         key: const Key('tracked-subject-home-scroll'),
         controller: _scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        // Reserve room for the floating add action so the final card can
+        // scroll fully clear of the FAB after bottom navigation is removed.
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 104),
         children: [
           _buildHeader(),
           const SizedBox(height: 12),
