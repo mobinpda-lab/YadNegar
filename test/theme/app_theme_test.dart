@@ -52,7 +52,10 @@ void main() {
           return const SizedBox.shrink();
         }),
       ));
-      expect(colors.dangerForeground, YadNegarSemanticColors.light.dangerForeground);
+      expect(
+        colors.dangerForeground,
+        YadNegarSemanticColors.light.dangerForeground,
+      );
       await tester.pumpWidget(MaterialApp(
         theme: ThemeData.dark(),
         home: Builder(builder: (context) {
