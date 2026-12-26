@@ -4,7 +4,7 @@
 Last verified: 2026-12-26  
 Repository: mobinpda-lab/YadNegar  
 Branch: main  
-Exact main SHA: 323ea84bd85895930f19d7d95b349e2e946935b7  
+Exact main SHA: c352bf696697e4ba0c61d47fc52f4700266f9b3f  
 Product scope: Full-only
 
 ## Execution contract
@@ -114,3 +114,19 @@ Current status: product-source CI/UI/Android proof is green; Checkpoint 224 and 
 - SQLite remains the sole operational source of truth; no storage/schema/migration change was made by these PRs.
 - No code PR is verified on its latest exact head; no code PR is merged; no release is authorized by incomplete evidence.
 - Next: let all exact-head workflows settle, inspect logs/artifacts, fix real failures, then integrate the overlapping picker/detail changes without duplication. Post-main proof and physical-device acceptance remain required before release.
+
+
+## Latest verified integration — Checkpoint 228 — 2026-12-26
+- Current main: `c352bf696697e4ba0c61d47fc52f4700266f9b3f` (PR #2127, Home single-column navigation).
+- PR #2127 is MERGED. Exact tested head: `7c1c1c57f79fddd1c3f4e4360e805b53513ebe7a`; main merge tree is identical: `d21f0730dcee5596f57ff2551c440a1a8db96803`.
+- Exact-tree CI `51910202215`: SUCCESS, 552 Flutter tests passed, Analyze, OSV/dependency scan, formatter and Recovery Controller passed.
+- Exact-tree UI Evidence `51910202231`: SUCCESS.
+- Exact-tree Android Build `51910202205`: SUCCESS; Full debug identity, Android widget date parser tests, Full release candidate/provenance, emulator install/launch/storage recovery, Release Readiness, release draft and release approval gates all passed.
+- Root-cause corrections: the type-filter regression now scrolls its drawer option into view before tapping; the scroll regression now pumps animation frames before awaiting animateTo completion. No valid assertions were removed/weakened.
+- The PR removed Home bottom navigation and scroll-hide behavior, moved Timeline and More tools into the hamburger menu, retained the standalone add FAB and 48×48dp primary action. SQLite/schema/backup wiring unchanged.
+- Checkpoint 228 records the exact SHA, root causes, exact-tree evidence and open scope. It is a handoff, not additional product progress.
+- Prior PRs #2117 (typed date/time contract) and #2108 (four-pattern detail integration) remain merged; do not duplicate them.
+- Next code audit: inspect remaining compatibility-picker consumers in `lib/main.dart` and `lib/features/timeline/presentation/timeline_home.dart`; establish which paths are active, then migrate only demonstrated gaps to the typed Cancelled/Cleared/DateOnly/DateTimeWithTime contract with focused regression tests.
+- Continue auditing date/time display/create/edit/delete and four-pattern detail coverage across relevant screens. Keep SQLite as sole operational truth.
+- Physical-device owner acceptance, real notification lifecycle, real-use backup/restore and production signing remain PENDING. No public release/store publication is claimed.
+- All older workflows were left running; the previously pending run `51910029652` later completed all jobs successfully. No workflow was manually cancelled.
