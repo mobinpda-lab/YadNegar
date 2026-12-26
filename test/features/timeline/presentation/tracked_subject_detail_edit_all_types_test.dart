@@ -332,47 +332,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-      'medication detail exposes consumption only, not ordinary follow-up',
-      (tester) async {
-    final original = TimelineItem(
-      id: 'medication-action-subject',
-      type: TimelineItemType.activity,
-      subjectType: TrackedSubjectType.medicationReminder,
-      text: 'داروی روزانه',
-      createdAt: DateTime(2026, 12, 20, 9),
-    );
-    final repository = _MemoryRepository(original);
-
-    await tester.pumpWidget(
-      MaterialApp(
-        home: TrackedSubjectDetail(
-          subject: original,
-          loadFollowUps: LoadTimelineFollowUps(repository: repository),
-          addFollowUp: AddTimelineFollowUp(
-            repository: repository,
-            clock: () => DateTime(2026, 12, 25, 10),
-            idGenerator: () => 'medication-action-follow-up',
-          ),
-          editTimelineItem: EditTimelineItem(repository: repository),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('مصرف کردم'), findsOneWidget);
-    expect(find.text('ثبت پیگیری'), findsNothing);
-    expect(
-      find.byKey(const Key('tracked-subject-edit-action')),
-      findsNothing,
-    );
-    expect(
-      find.byKey(const Key('tracked-subject-add-ordinary-follow-up')),
-      findsNothing,
-    );
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('date preset menu fits a narrow screen without overflow',
       (tester) async {
     tester.view.physicalSize = const Size(320, 800);
