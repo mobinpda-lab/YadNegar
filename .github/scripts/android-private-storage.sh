@@ -3,14 +3,22 @@ set -euo pipefail
 
 android_enable_root() {
   local identity
+
   identity=$(adb shell id | tr -d '\r')
-  if [[ "$identity" != uid=0* ]]; then
-    adb root
-    adb wait-for-device
-    identity=$(adb shell id | tr -d '\r')
+  if [[ "$identity" == uid=0* ]]; then
+    return 0
   fi
+
+  # adb root restarts adbd. On a freshly booted emulator, the transport can
+  # close before the daemon restart completes. Do not treat that transient
+  # disconnect as a root failure: reconnect, then verify the effective UID.
+  adb root >/dev/null 2>&1 || true
+  adb wait-for-device
+  identity=$(adb shell id | tr -d '\r')
+
   if [[ "$identity" != uid=0* ]]; then
     echo "Release-mode emulator smoke requires root access to seed and verify app-private recovery files." >&2
+    echo "adb root completed but the emulator shell is still non-root: $identity" >&2
     echo "The installed APK remains a non-debuggable release build; no debuggable flag is enabled." >&2
     return 1
   fi
