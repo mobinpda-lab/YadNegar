@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_selection.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline.dart';
@@ -111,11 +112,9 @@ void main() {
             ),
             loadTimeline: LoadTimeline(repository: repository),
             editTimelineItem: EditTimelineItem(repository: repository),
-            occurredAtPicker: (context, initialDateTime,
-                {VoidCallback? onClear,
-                ValueChanged<DateTime>? onDateOnly}) async {
+            occurredAtPicker: (context, initialDateTime) async {
               expect(initialDateTime, originalOccurredAt);
-              return replacementOccurredAt;
+              return PersianDateTimeWithTimeSelection(replacementOccurredAt);
             },
           ),
         ),
@@ -221,10 +220,8 @@ void main() {
             ),
             loadTimeline: LoadTimeline(repository: repository),
             editTimelineItem: EditTimelineItem(repository: repository),
-            occurredAtPicker: (context, initialDateTime,
-                    {VoidCallback? onClear,
-                    ValueChanged<DateTime>? onDateOnly}) async =>
-                occurredAt,
+            occurredAtPicker: (context, initialDateTime) async =>
+                PersianDateTimeWithTimeSelection(occurredAt),
           ),
         ),
       ),
