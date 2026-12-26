@@ -365,6 +365,49 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('date preset menu handles long labels on a narrow screen',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final now = DateTime(2026, 12, 25, 10);
+    final original = TimelineItem(
+      id: 'narrow-date-preset-subject',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.followUp,
+      text: 'موضوع صفحه باریک',
+      createdAt: DateTime(2026, 12, 20, 9),
+    );
+    final repository = _MemoryRepository(original);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectDetail(
+          subject: original,
+          loadFollowUps: LoadTimelineFollowUps(repository: repository),
+          addFollowUp: AddTimelineFollowUp(
+            repository: repository,
+            clock: () => now,
+            idGenerator: () => 'narrow-date-preset-follow-up',
+          ),
+          editTimelineItem: EditTimelineItem(repository: repository),
+          clock: () => now,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final row = find.byKey(const Key('tracked-subject-next-action'));
+    await tester.ensureVisible(row);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('هفته آینده'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('category preset exposes retry after a load failure',
       (tester) async {
     final original = TimelineItem(
