@@ -694,7 +694,7 @@ void main() {
   });
 
   test(
-    'detail date presets preserve date-only intent and use configured week start',
+    'detail presets preserve date-only intent and configured week start',
     () {
     final now = DateTime(2026, 12, 26, 16, 20);
     final timed = buildYadNegarDatePresets(
@@ -716,5 +716,52 @@ void main() {
         dateOnly.singleWhere((item) => item.id == 'next-week').value;
     expect(nextWeek, DateTime(2026, 12, 28));
     expect(nextWeek.hour, 0);
+  });
+
+  test('reminder presets are calculated from the topic date and time', () {
+    final now = DateTime(2026, 12, 26, 10);
+    final topicDateTime = DateTime(2026, 12, 30, 14, 30);
+    final presets = buildYadNegarDatePresets(
+      now: now,
+      current: null,
+      hasTime: false,
+      firstWeekday: DateTime.saturday,
+      relativeTo: topicDateTime,
+      relativeToHasTime: true,
+    );
+    DateTime reminder(String id) =>
+        presets.singleWhere((preset) => preset.id == id).value;
+
+    expect(reminder('before-15-minutes'), DateTime(2026, 12, 30, 14, 15));
+    expect(reminder('before-1-hour'), DateTime(2026, 12, 30, 13, 30));
+    expect(reminder('before-1-day'), DateTime(2026, 12, 29, 14, 30));
+    expect(
+      presets.singleWhere((preset) => preset.id == 'before-1-hour').hasTime,
+      isTrue,
+    );
+    expect(
+      presets.singleWhere((preset) => preset.id == 'tomorrow').hasTime,
+      isFalse,
+    );
+  });
+
+  test('reminder offsets are omitted without a topic time or when already past', () {
+    final now = DateTime(2026, 12, 26, 10);
+    final dateOnly = buildYadNegarDatePresets(
+      now: now,
+      current: null,
+      hasTime: false,
+      relativeTo: DateTime(2026, 12, 30),
+      relativeToHasTime: false,
+    );
+    final pastOffsets = buildYadNegarDatePresets(
+      now: now,
+      current: null,
+      hasTime: false,
+      relativeTo: DateTime(2026, 12, 26, 9),
+      relativeToHasTime: true,
+    );
+    expect(dateOnly.where((preset) => preset.id.startsWith('before-')), isEmpty);
+    expect(pastOffsets.where((preset) => preset.id.startsWith('before-')), isEmpty);
   });
 }
