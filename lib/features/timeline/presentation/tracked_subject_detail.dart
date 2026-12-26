@@ -1428,8 +1428,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
 
   Future<void> _setNextActionDatePreset(int daysFromToday) async {
     try {
-      final hasTime =
-          _subject.nextActionAt != null && _subject.nextActionAtHasTime;
       final updated = await widget.editTimelineItem.update(
         id: _subject.id,
         text: _subject.text,
@@ -1498,7 +1496,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
 
   Future<void> _setReminderDatePreset(int daysFromToday) async {
     try {
-      final hasTime = _subject.reminderAt != null && _subject.reminderAtHasTime;
       final updated = await widget.editTimelineItem.update(
         id: _subject.id,
         text: _subject.text,
