@@ -47,6 +47,21 @@ abstract final class YadNegarTemporalEngine {
 
   /// Returns the next occurrence of the configured week-start day.
   /// If today is already that day, the next occurrence is seven days away.
+  static DateTime calendarDateOffset(DateTime now, int days) =>
+      DateTime(now.year, now.month, now.day + days);
+
+  /// Last day of the current configured calendar week (not a fixed weekday).
+  static DateTime weekEndDate(DateTime now, int firstWeekday) {
+    if (firstWeekday < DateTime.monday || firstWeekday > DateTime.sunday) {
+      throw ArgumentError.value(firstWeekday, 'firstWeekday');
+    }
+    final lastWeekday = (firstWeekday + 5) % DateTime.daysPerWeek + 1;
+    final daysUntilEnd =
+        (lastWeekday - now.weekday + DateTime.daysPerWeek) %
+            DateTime.daysPerWeek;
+    return calendarDateOffset(now, daysUntilEnd);
+  }
+
   static DateTime nextWeekStartDate(DateTime now, int firstWeekday) {
     if (firstWeekday < DateTime.monday || firstWeekday > DateTime.sunday) {
       throw ArgumentError.value(firstWeekday, 'firstWeekday');
