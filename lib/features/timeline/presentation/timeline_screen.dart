@@ -394,7 +394,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     ),
                     key: Key('timeline-elapsed-${item.id}'),
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: Colors.green.shade700,
+                          color: colors.onSurfaceVariant,
                           fontWeight: AppFontWeights.semiBold,
                         ),
                   ),

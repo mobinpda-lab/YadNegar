@@ -180,13 +180,15 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final elapsedLabel = tester.widget<Text>(
-      find.descendant(
-        of: find.byKey(const Key('tracked-subject-relative-med-display-root')),
-        matching: find.byType(Text),
-      ),
+    final elapsedFinder = find.descendant(
+      of: find.byKey(const Key('tracked-subject-relative-med-display-root')),
+      matching: find.byType(Text),
     );
-    expect(elapsedLabel.style?.color, Colors.green.shade700);
+    final elapsedLabel = tester.widget<Text>(elapsedFinder);
+    expect(
+      elapsedLabel.style?.color,
+      Theme.of(tester.element(elapsedFinder)).colorScheme.onSurfaceVariant,
+    );
 
     // D-038 keeps the Home card concise; medication metadata belongs to Detail.
     expect(find.byKey(const Key('tracked-subject-reminder-med-display-root')),
