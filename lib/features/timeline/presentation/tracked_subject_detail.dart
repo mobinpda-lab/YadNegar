@@ -1300,9 +1300,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     }
     final times = subject.medicationDailyTimesMinutes.toList()..sort();
     if (times.isEmpty) return 'تنظیم نشده';
-    return times
-        .map(widget.dateTimeFormatter.formatMinuteOfDay)
-        .join('، ');
+    return times.map(widget.dateTimeFormatter.formatMinuteOfDay).join('، ');
   }
 
   String _followUpStatusLabel(TimelineFollowUpStatus status) =>
