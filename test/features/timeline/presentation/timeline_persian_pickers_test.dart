@@ -669,6 +669,30 @@ void main() {
     expect(value('next-week'), DateTime(2027, 1, 2, 14, 30));
   });
 
+  test('weekend follows the configured calendar week end', () {
+    expect(
+      YadNegarTemporalEngine.weekEndDate(
+        DateTime(2026, 12, 26, 10),
+        DateTime.saturday,
+      ),
+      DateTime(2027, 1, 1),
+    );
+    expect(
+      YadNegarTemporalEngine.weekEndDate(
+        DateTime(2026, 12, 26, 10),
+        DateTime.monday,
+      ),
+      DateTime(2026, 12, 27),
+    );
+    expect(
+      YadNegarTemporalEngine.weekEndDate(
+        DateTime(2026, 12, 25, 10),
+        DateTime.saturday,
+      ),
+      DateTime(2026, 12, 25),
+    );
+  });
+
   test('next week means the next configured week-start day', () {
     expect(
       YadNegarTemporalEngine.nextWeekStartDate(
