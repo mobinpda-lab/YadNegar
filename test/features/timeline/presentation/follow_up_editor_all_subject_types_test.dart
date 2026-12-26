@@ -19,7 +19,9 @@ void main() {
   ];
 
   for (final subjectType in subjectTypes) {
-    testWidgets('${subjectType.name} follow-ups expose and persist shared fields', (tester) async {
+    testWidgets(
+        '${subjectType.name} follow-ups expose and persist shared fields',
+        (tester) async {
       tester.view.physicalSize = const Size(320, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -60,12 +62,15 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('follow-up-status-field')), findsOneWidget);
-      expect(find.byKey(const Key('follow-up-occurrence-fields')), findsOneWidget);
+      expect(
+          find.byKey(const Key('follow-up-occurrence-fields')), findsOneWidget);
 
-      final editorScroll = find.descendant(
-        of: find.byType(FollowUpEditorScreen),
-        matching: find.byType(Scrollable),
-      ).first;
+      final editorScroll = find
+          .descendant(
+            of: find.byType(FollowUpEditorScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first;
       final statusField = find.byKey(const Key('follow-up-status-field'));
       await tester.scrollUntilVisible(
         statusField,
@@ -103,7 +108,8 @@ void main() {
     });
   }
 
-  testWidgets('medication dose events never expose generic follow-up controls', (tester) async {
+  testWidgets('medication dose events never expose generic follow-up controls',
+      (tester) async {
     final now = DateTime(2026, 12, 23, 12);
     final subject = TimelineItem(
       id: 'medication-event-root',
@@ -158,7 +164,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('medication consumption confirmation keeps its dedicated flow', (tester) async {
+  testWidgets('medication consumption confirmation keeps its dedicated flow',
+      (tester) async {
     final now = DateTime(2026, 12, 23, 12);
     final subject = TimelineItem(
       id: 'medication-root',
@@ -194,10 +201,10 @@ void main() {
 
     expect(find.text('ثبت مصرف دارو'), findsOneWidget);
     expect(find.byKey(const Key('follow-up-status-field')), findsNothing);
-    expect(find.byKey(const Key('follow-up-scheduled-at-summary')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-scheduled-at-summary')),
+        findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-
 
   testWidgets(
     'scheduled time keeps a newly chosen date uncommitted when clock is cancelled',
@@ -253,15 +260,19 @@ void main() {
       await tester.tap(find.byKey(const Key('jalali-date-confirm')));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('universal-time-picker-dialog')), findsOneWidget);
-      await tester.ensureVisible(find.byKey(const Key('universal-time-cancel')));
+      expect(find.byKey(const Key('universal-time-picker-dialog')),
+          findsOneWidget);
+      await tester
+          .ensureVisible(find.byKey(const Key('universal-time-cancel')));
       await tester.tap(find.byKey(const Key('universal-time-cancel')));
       await tester.pumpAndSettle();
 
       expect(
-        tester.widget<Text>(
-          find.byKey(const Key('follow-up-scheduled-at-value')),
-        ).data,
+        tester
+            .widget<Text>(
+              find.byKey(const Key('follow-up-scheduled-at-value')),
+            )
+            .data,
         'زمان نوبت تعیین نشده است',
       );
       expect(tester.takeException(), isNull);
@@ -319,13 +330,17 @@ void main() {
       await tester.tap(timeField);
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('universal-time-picker-dialog')), findsOneWidget);
+      expect(find.byKey(const Key('universal-time-picker-dialog')),
+          findsOneWidget);
       expect(find.byKey(const Key('jalali-date-confirm')), findsNothing);
-      final before = tester.widget<Text>(
-        find.byKey(const Key('follow-up-scheduled-at-value')),
-      ).data;
+      final before = tester
+          .widget<Text>(
+            find.byKey(const Key('follow-up-scheduled-at-value')),
+          )
+          .data;
 
-      await tester.ensureVisible(find.byKey(const Key('universal-time-cancel')));
+      await tester
+          .ensureVisible(find.byKey(const Key('universal-time-cancel')));
       await tester.tap(find.byKey(const Key('universal-time-cancel')));
       await tester.pumpAndSettle();
 
