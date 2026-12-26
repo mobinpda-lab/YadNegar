@@ -14,8 +14,10 @@ void main() {
       expect(YadNegarRadii.control, 12);
       expect(YadNegarControlMetrics.minimumTouchTarget, 48);
       expect(YadNegarTypography.body, 16);
-      expect(YadNegarMotion.standardDuration,
-          const Duration(milliseconds: 250));
+      expect(
+        YadNegarMotion.standardDuration,
+        const Duration(milliseconds: 250),
+      );
     });
 
     test('approved Vazirmatn weights are centralized', () {
@@ -54,8 +56,13 @@ void main() {
             YadNegarControlMetrics.minimumTouchTarget,
             YadNegarControlMetrics.minimumTouchTarget,
           ));
-      expect(theme.textButtonTheme.style?.minimumSize?.resolve({}),
-          const Size(48, 48));
+      expect(
+        theme.textButtonTheme.style?.minimumSize?.resolve({}),
+        const Size(
+          YadNegarControlMetrics.minimumTouchTarget,
+          YadNegarControlMetrics.minimumTouchTarget,
+        ),
+      );
       expect(theme.snackBarTheme.contentTextStyle?.fontFamily, 'Vazirmatn');
       expect(theme.navigationBarTheme.labelTextStyle?.resolve({})?.fontFamily,
           'Vazirmatn');
@@ -71,7 +78,10 @@ void main() {
       expect(theme.cardTheme.margin, EdgeInsets.zero);
       expect(theme.cardTheme.elevation, YadNegarElevation.card);
       final cardShape = theme.cardTheme.shape! as RoundedRectangleBorder;
-      expect(cardShape.borderRadius, BorderRadius.circular(YadNegarRadii.card));
+      expect(
+        cardShape.borderRadius,
+        BorderRadius.circular(YadNegarRadii.card),
+      );
       expect(cardShape.side.width, 1);
       expect(
         theme.dialogTheme.backgroundColor,
@@ -86,7 +96,8 @@ void main() {
     test(
         'light theme provides distinct pastel warning, danger and success tokens',
         () {
-      final colors = YadNegarTheme.light().extension<YadNegarSemanticColors>()!;
+      final colors =
+          YadNegarTheme.light().extension<YadNegarSemanticColors>()!;
       expect(colors.warningBackground, const Color(0xFFFFF8D6));
       expect(colors.warningIcon, const Color(0xFF8A6D00));
       expect(colors.dangerBackground, const Color(0xFFFDECEC));
@@ -96,8 +107,10 @@ void main() {
     });
     test('early medication dose has dedicated canary tokens in both themes',
         () {
-      final light = YadNegarTheme.light().extension<YadNegarSemanticColors>()!;
-      final dark = YadNegarTheme.dark().extension<YadNegarSemanticColors>()!;
+      final light =
+          YadNegarTheme.light().extension<YadNegarSemanticColors>()!;
+      final dark =
+          YadNegarTheme.dark().extension<YadNegarSemanticColors>()!;
       expect(light.earlyDoseForeground, const Color(0xFF514900));
       expect(light.earlyDoseIcon, const Color(0xFF8A7600));
       expect(light.earlyDoseBackground, const Color(0xFFFFFBD1));
