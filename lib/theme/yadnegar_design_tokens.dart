@@ -21,6 +21,8 @@ abstract final class YadNegarRadii {
   static const double dialog = 20;
   static const double sheet = 24;
   static const double pill = 999;
+  static const double snackBar = 14;
+  static const double popupMenu = 14;
 }
 
 abstract final class YadNegarControlMetrics {
