@@ -747,9 +747,8 @@ void main() {
     },
   );
 
-  test(
-    'detail date shortcuts preserve time and follow configured week start',
-    () {
+  test('detail date shortcuts preserve time and follow configured week start',
+      () {
     final now = DateTime(2026, 12, 26, 16, 20);
     final timed = buildYadNegarDatePresets(
       now: now,
