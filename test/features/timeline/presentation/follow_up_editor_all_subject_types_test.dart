@@ -345,9 +345,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        tester.widget<Text>(
-          find.byKey(const Key('follow-up-scheduled-at-value')),
-        ).data,
+        tester
+            .widget<Text>(
+              find.byKey(const Key('follow-up-scheduled-at-value')),
+            )
+            .data,
         before,
       );
       expect(tester.takeException(), isNull);
