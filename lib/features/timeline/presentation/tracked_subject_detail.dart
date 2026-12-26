@@ -2253,7 +2253,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       ),
                     ),
                   ),
-                  
                 ] else
                   Expanded(
                     child: FilledButton.icon(
