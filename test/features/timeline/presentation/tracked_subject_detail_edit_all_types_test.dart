@@ -156,8 +156,9 @@ void main() {
     });
   }
 
-  testWidgets('detail date presets preserve selected time and seven-day meaning',
-      (tester) async {
+  testWidgets(
+    'detail date presets preserve selected time and seven-day meaning',
+    (tester) async {
     final now = DateTime(2026, 12, 25, 10);
     final original = TimelineItem(
       id: 'quick-date-subject',
