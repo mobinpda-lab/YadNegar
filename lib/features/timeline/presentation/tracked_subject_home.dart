@@ -1464,7 +1464,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     );
   }
 }
-Formatted 1 file (1 changed) in 0.23 seconds.
 
 class _ElapsedSinceLatestLabel extends StatelessWidget {
   const _ElapsedSinceLatestLabel({
