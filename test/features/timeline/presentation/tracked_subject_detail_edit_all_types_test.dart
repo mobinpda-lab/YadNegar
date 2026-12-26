@@ -315,7 +315,7 @@ void main() {
     await tester.ensureVisible(row);
     await tester.tap(row);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('انتخاب سفارشی').last);
+    await tester.tap(find.text('تاریخ و ساعت را انتخاب کنید').last);
     await tester.pumpAndSettle();
 
     expect(find.text('انتخاب تاریخ'), findsOneWidget);
