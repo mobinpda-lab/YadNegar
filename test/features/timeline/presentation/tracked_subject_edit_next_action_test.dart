@@ -79,6 +79,63 @@ void main() {
     expect(repository.item.id, original.id);
     expect(repository.item.text, original.text);
   });
+
+  testWidgets(
+    'cancelling time selection after choosing a missing next-action date keeps it unset',
+    (tester) async {
+      final original = TimelineItem(
+        id: 'root-empty-next-action',
+        type: TimelineItemType.activity,
+        subjectType: TrackedSubjectType.followUp,
+        text: 'کار بدون اقدام بعدی',
+        createdAt: DateTime(2026, 8, 28),
+      );
+      final repository = _MemoryRepository(original);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: TrackedSubjectEditScreen(
+            subject: original,
+            editTimelineItem: EditTimelineItem(repository: repository),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final timeAction = find.byKey(
+        const Key('tracked-subject-edit-next-action-time'),
+      );
+      await tester.scrollUntilVisible(
+        timeAction,
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(timeAction);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('jalali-date-confirm')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('jalali-date-confirm')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('universal-time-picker-dialog')),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(find.byKey(const Key('universal-time-cancel')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('universal-time-cancel')));
+      await tester.pumpAndSettle();
+
+      final summary = tester.widget<Semantics>(
+        find.byKey(const Key('tracked-subject-edit-next-action-value')),
+      );
+      expect(summary.properties.label, 'بدون تاریخ و ساعت');
+      expect(find.text('بدون تاریخ'), findsOneWidget);
+      expect(find.text('بدون ساعت'), findsOneWidget);
+      expect(repository.item.nextActionAt, isNull);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
 }
 
 class _MemoryRepository implements TimelineRepository {
