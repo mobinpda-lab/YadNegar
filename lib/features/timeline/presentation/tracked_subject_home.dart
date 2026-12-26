@@ -1799,7 +1799,7 @@ class _TrackedSubjectCreateDialogState
   }
 
   String _formatDailyMinute(int minute) =>
-      widget.dateTimeFormatter.formatMinuteOfDay(minute);
+      const PersianDateTimeFormatter().formatMinuteOfDay(minute);
 
   @override
   void dispose() {
