@@ -257,10 +257,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     try {
       final followUps = await widget.loadFollowUps.load(_subject.id);
       if (!mounted) return;
-      final activeEventIds = followUps.map((item) => item.id).toSet();
-      _timelineActionMenuKeys.removeWhere(
-        (eventId, _) => !activeEventIds.contains(eventId),
-      );
       setState(() {
         _followUps = followUps;
         _isLoading = false;
@@ -2350,6 +2346,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
               else
                 YadNegarFloatingMenuButton<String>(
                   key: actionMenuKey,
+                  buttonKey: Key('medication-consumption-actions-${event.id}'),
                   tooltip: 'عملیات سابقه مصرف',
                   onSelected: (action) {
                     if (action == 'edit') {
@@ -2413,15 +2410,16 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         }
         final reminderAt = followUp.reminderAt;
         final actionMenuKey = _timelineActionMenuKey(followUp.id);
-        return YadNegarFloatingItemCard(
-          key: Key('follow-up-${followUp.id}'),
+        return GestureDetector(
+          onLongPress: widget.deleteTimelineItem == null
+              ? null
+              : () => actionMenuKey.currentState?.showMenu(),
+          child: YadNegarFloatingItemCard(
+            key: Key('follow-up-${followUp.id}'),
           accentColor: YadNegarSubjectTypeColors.forType(
             _subject.rootSubjectType ?? TrackedSubjectType.followUp,
           ).border,
           child: InkWell(
-            onLongPress: widget.deleteTimelineItem == null
-                ? null
-                : () => actionMenuKey.currentState?.showMenu(),
             onTap: _recordingMedicationIds.contains(followUp.id)
                 ? null
                 : () => _editFollowUp(followUp),
@@ -2517,6 +2515,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                   else
                     YadNegarFloatingMenuButton<String>(
                       key: actionMenuKey,
+                      buttonKey: Key('follow-up-actions-${followUp.id}'),
                       tooltip: 'عملیات رکورد',
                       onSelected: (action) {
                         if (action == 'edit') {
@@ -2544,7 +2543,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
               ),
             ),
           ),
-        );
+        ),
+      );
       },
     );
   }
