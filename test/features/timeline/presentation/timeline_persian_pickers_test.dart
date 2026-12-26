@@ -524,4 +524,121 @@ void main() {
 
     expect(result, isA<PersianDateTimeCancelled>());
   });
+
+  testWidgets('typed time selection skips calendar when a date already exists',
+      (tester) async {
+    PersianDateTimeSelection? result;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-typed-existing-date-time'),
+              onPressed: () async {
+                result = await pickPersianTimelineTimeSelection(
+                  context,
+                  DateTime(2026, 8, 27, 14, 30),
+                  fallbackDateTime: DateTime(2026, 8, 28),
+                );
+              },
+              child: const Text('انتخاب ساعت'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-typed-existing-date-time')));
+    await tester.pumpAndSettle();
+    expect(
+        find.byKey(const Key('universal-time-picker-dialog')), findsOneWidget);
+    expect(find.byKey(const Key('jalali-date-confirm')), findsNothing);
+    await tester.tap(find.byKey(const Key('universal-time-hour-outer-9')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('universal-time-save')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('universal-time-save')));
+    await tester.pumpAndSettle();
+
+    expect(result, isA<PersianDateTimeWithTimeSelection>());
+    expect(
+      (result! as PersianDateTimeWithTimeSelection).value,
+      DateTime(2026, 8, 27, 9, 30),
+    );
+  });
+
+  testWidgets(
+      'typed time selection keeps missing-date draft uncommitted on cancel',
+      (tester) async {
+    PersianDateTimeSelection? result;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-typed-missing-date-time'),
+              onPressed: () async {
+                result = await pickPersianTimelineTimeSelection(
+                  context,
+                  null,
+                  fallbackDateTime: DateTime(2026, 8, 27, 14, 30),
+                );
+              },
+              child: const Text('انتخاب ساعت'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-typed-missing-date-time')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('jalali-date-confirm')));
+    await tester.pumpAndSettle();
+    expect(
+        find.byKey(const Key('universal-time-picker-dialog')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('universal-time-cancel')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('universal-time-cancel')));
+    await tester.pumpAndSettle();
+
+    expect(result, isA<PersianDateTimeCancelled>());
+  });
+
+  testWidgets('typed time selection returns DateOnly separately from cancel',
+      (tester) async {
+    PersianDateTimeSelection? result;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-typed-time-date-only'),
+              onPressed: () async {
+                result = await pickPersianTimelineTimeSelection(
+                  context,
+                  null,
+                  fallbackDateTime: DateTime(2026, 8, 27, 14, 30),
+                );
+              },
+              child: const Text('انتخاب ساعت'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-typed-time-date-only')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('jalali-date-confirm')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('universal-time-without-time')));
+    await tester.pumpAndSettle();
+
+    expect(result, isA<PersianDateOnlySelection>());
+    expect(
+      (result! as PersianDateOnlySelection).value,
+      DateTime(2026, 8, 27),
+    );
+  });
 }

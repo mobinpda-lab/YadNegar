@@ -308,6 +308,56 @@ Future<PersianDateTimeSelection> pickPersianTimelineDateSelection(
   );
 }
 
+/// Shared typed time-field selection. When a date already exists, only the
+/// clock is opened; otherwise the Jalali calendar is kept as an uncommitted
+/// draft until the clock is confirmed. A clock cancellation never commits the
+/// draft date, and choosing "without time" returns DateOnly explicitly.
+Future<PersianDateTimeSelection> pickPersianTimelineTimeSelection(
+  BuildContext context,
+  DateTime? currentDateTime, {
+  required DateTime fallbackDateTime,
+  bool allowDateOnly = true,
+  PersianDateTimeFormatter formatter = const PersianDateTimeFormatter(),
+}) async {
+  if (!context.mounted) return const PersianDateTimeCancelled();
+
+  late final DateTime date;
+  if (currentDateTime == null) {
+    final selectedDate = await showYadNegarPersianDatePicker(
+      context: context,
+      initialDate: fallbackDateTime,
+      formatter: formatter,
+    );
+    if (selectedDate == null || !context.mounted) {
+      return const PersianDateTimeCancelled();
+    }
+    date = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+  } else {
+    date = currentDateTime;
+  }
+
+  var selectedWithoutTime = false;
+  final selectedTime = await showYadNegarPersianTimePicker(
+    context: context,
+    initialTime: TimeOfDay.fromDateTime(date),
+    formatter: formatter,
+    onWithoutTime: allowDateOnly ? () => selectedWithoutTime = true : null,
+  );
+  if (!context.mounted) return const PersianDateTimeCancelled();
+  if (selectedWithoutTime) return PersianDateOnlySelection(date);
+  if (selectedTime == null) return const PersianDateTimeCancelled();
+
+  return PersianDateTimeWithTimeSelection(
+    DateTime(
+      date.year,
+      date.month,
+      date.day,
+      selectedTime.hour,
+      selectedTime.minute,
+    ),
+  );
+}
+
 /// Typed reminder picker. Past initial values are clamped to now while
 /// preserving the explicit cancellation, clear, date-only and date-time states.
 Future<PersianDateTimeSelection> pickPersianFutureReminderDateTimeSelection(
