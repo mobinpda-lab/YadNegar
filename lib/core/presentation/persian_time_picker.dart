@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 
+import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 
 /// Arvin-inspired Persian 24-hour clock picker for YadNegar.
@@ -168,7 +169,7 @@ class _UniversalArvinTimePickerDialogState
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 17,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: AppFontWeights.bold,
                   ),
                 ),
               ),
@@ -188,7 +189,7 @@ class _UniversalArvinTimePickerDialogState
                   textDirection: TextDirection.ltr,
                   children: [
                     _digitalSegment(context, widget.formatter.persianDigits(_hour.toString().padLeft(2, '0')), segmentKey: 'universal-time-hour-value', selected: !_choosingMinute && !_manualEntry, onTap: () => setState(() { _choosingMinute = false; _manualEntry = false; })),
-                    const Padding(padding: EdgeInsets.symmetric(horizontal: 3), child: Text(':', style: TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w700))),
+                    const Padding(padding: EdgeInsets.symmetric(horizontal: 3), child: Text(':', style: TextStyle(color: Colors.white, fontSize: 34, fontWeight: AppFontWeights.bold))),
                     _digitalSegment(context, widget.formatter.persianDigits(_minute.toString().padLeft(2, '0')), segmentKey: 'universal-time-minute-value', selected: _choosingMinute && !_manualEntry, onTap: () => setState(() { _choosingMinute = true; _manualEntry = false; })),
                   ],
                 ),
@@ -329,7 +330,7 @@ class _UniversalArvinTimePickerDialogState
           padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 3),
           child: Container(
             decoration: BoxDecoration(border: Border(bottom: BorderSide(color: selected ? Colors.white : Colors.transparent, width: 3))),
-            child: Text(value, style: const TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()])),
+            child: Text(value, style: const TextStyle(color: Colors.white, fontSize: 34, fontWeight: AppFontWeights.bold, fontFeatures: [FontFeature.tabularFigures()])),
           ),
         ),
       ),
@@ -344,7 +345,7 @@ class _UniversalArvinTimePickerDialogState
       selectedColor: Theme.of(context).colorScheme.secondaryContainer,
       labelStyle: TextStyle(
         color: selected ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.onSurfaceVariant,
-        fontWeight: FontWeight.w600,
+        fontWeight: AppFontWeights.semiBold,
       ),
       side: BorderSide(
         color: selected ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.outlineVariant,
@@ -459,7 +460,7 @@ class _ClockFace extends StatelessWidget {
                   labelValue,
                   style: TextStyle(
                     color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurface,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    fontWeight: isSelected ? AppFontWeights.bold : AppFontWeights.medium,
                     fontSize: 13,
                   ),
                 ),
@@ -505,7 +506,7 @@ class _ClockFace extends StatelessWidget {
                     display,
                     style: TextStyle(
                       color: isSelected ? Colors.white : Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: AppFontWeights.semiBold,
                       fontSize: 11,
                     ),
                   ),
