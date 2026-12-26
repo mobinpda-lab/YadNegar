@@ -180,6 +180,4 @@ TimelineItem _subject(String id, String text) {
     text: text,
     createdAt: DateTime(2026, 8, 28, 10),
   );
-
-
 }
