@@ -7,7 +7,8 @@ import 'package:yadnegar/features/timeline/presentation/tracked_subject_pdf_acti
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_pdf_scope.dart';
 
 void main() {
-  testWidgets('current task scope shares only the current tracked task', (tester) async {
+  testWidgets('current task scope shares only the current tracked task',
+      (tester) async {
     Set<String>? sharedIds;
     var shareCalled = false;
 
@@ -32,7 +33,8 @@ void main() {
     expect(sharedIds, <String>{'a'});
   });
 
-  testWidgets('all task scope prints with null selection meaning all roots', (tester) async {
+  testWidgets('all task scope prints with null selection meaning all roots',
+      (tester) async {
     Set<String>? printedIds = <String>{'unexpected'};
     var printCalled = false;
 
@@ -57,7 +59,8 @@ void main() {
     expect(printedIds, isNull);
   });
 
-  testWidgets('selected scope can include multiple tracked tasks', (tester) async {
+  testWidgets('selected scope can include multiple tracked tasks',
+      (tester) async {
     Set<String>? sharedIds;
 
     await tester.pumpWidget(
@@ -76,7 +79,8 @@ void main() {
 
     await tester.tap(find.byKey(const Key('tracked-subject-pdf-select-b')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('tracked-subject-pdf-selection-confirm')));
+    await tester
+        .tap(find.byKey(const Key('tracked-subject-pdf-selection-confirm')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tracked-subject-pdf-share')));
     await tester.pumpAndSettle();
