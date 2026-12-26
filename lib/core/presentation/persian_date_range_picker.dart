@@ -272,9 +272,9 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
   Widget _buildSelectionSummary() {
     final colors = Theme.of(context).colorScheme;
     if (_start == null) {
-      return const Text(
+      return Text(
         'تاریخ شروع را انتخاب کنید',
-        key: Key('persian-date-range-summary'),
+        key: const Key('persian-date-range-summary'),
         style: TextStyle(color: colors.onSurfaceVariant),
       );
     }
