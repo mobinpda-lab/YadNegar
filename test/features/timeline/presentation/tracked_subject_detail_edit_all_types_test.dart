@@ -157,7 +157,7 @@ void main() {
   }
 
   testWidgets(
-      'detail quick date presets preserve selected time',
+      'detail date-time presets use the approved shared defaults',
       (tester) async {
     final now = DateTime(2026, 12, 25, 10);
     final original = TimelineItem(
@@ -200,7 +200,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(repository.item.nextActionAt, DateTime(2026, 12, 26, 16, 30));
+    expect(repository.item.nextActionAt, DateTime(2026, 12, 26, 9));
     expect(repository.item.nextActionAtHasTime, isTrue);
 
     final reminderPresets =
@@ -213,7 +213,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(repository.item.reminderAt, DateTime(2027, 1, 1, 8, 45));
+    expect(repository.item.reminderAt, DateTime(2026, 12, 26, 9));
     expect(repository.item.reminderAtHasTime, isTrue);
 
     final recurrenceRow =
@@ -231,7 +231,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('empty next-action and reminder rows preserve date-only intent',
+  testWidgets('empty next-action and reminder rows use explicit preset times',
       (tester) async {
     final now = DateTime(2026, 12, 25, 10);
     final original = TimelineItem(
@@ -268,12 +268,12 @@ void main() {
     await tester.tap(find.byKey(const Key('tracked-subject-next-action')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(
-      const Key('tracked-subject-date-time-shortcut-today'),
+      const Key('tracked-subject-date-time-shortcut-today-later'),
     ));
     await tester.pumpAndSettle();
 
-    expect(repository.item.nextActionAt, DateTime(2026, 12, 25));
-    expect(repository.item.nextActionAtHasTime, isFalse);
+    expect(repository.item.nextActionAt, DateTime(2026, 12, 25, 17));
+    expect(repository.item.nextActionAtHasTime, isTrue);
 
     final reminderPresets =
         find.byKey(const Key('tracked-subject-reminder-presets'));
@@ -285,8 +285,8 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(repository.item.reminderAt, DateTime(2026, 12, 26));
-    expect(repository.item.reminderAtHasTime, isFalse);
+    expect(repository.item.reminderAt, DateTime(2026, 12, 26, 9));
+    expect(repository.item.reminderAtHasTime, isTrue);
     expect(tester.takeException(), isNull);
   });
   testWidgets(
