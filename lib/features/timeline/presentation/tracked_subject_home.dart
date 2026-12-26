@@ -33,7 +33,7 @@ import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.d
 
 typedef TrackedSubjectHomeClock = DateTime Function();
 
-/// Contextual heading shown above the user-entered title on Home cards.
+/// Contextual heading shown above the topic's primary date and time on Home cards.
 String trackedSubjectHomeTitleLabel(TrackedSubjectType type) {
   return switch (type) {
     TrackedSubjectType.followUp => 'عنوان موضوع',
