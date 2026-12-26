@@ -1354,9 +1354,14 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       return PopupMenuItem<int>(
         value: value,
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(label),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
             if (selected) const Icon(Icons.check_rounded, size: 18),
           ],
         ),
