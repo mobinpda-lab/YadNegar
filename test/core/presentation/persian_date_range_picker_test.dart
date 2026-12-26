@@ -211,7 +211,6 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-
   testWidgets('range mode requires an explicit end date when requested',
       (tester) async {
     DateTimeRange? selected;
@@ -258,5 +257,4 @@ void main() {
     expect(selected!.start, DateTime(today.year, today.month, today.day));
     expect(selected!.end, DateTime(today.year, today.month, today.day));
   });
-
 }
