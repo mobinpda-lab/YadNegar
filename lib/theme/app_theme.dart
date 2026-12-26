@@ -324,11 +324,10 @@ abstract final class YadNegarTheme {
         filled: true,
         fillColor: scheme.surfaceContainerHighest
             .withValues(alpha: isLight ? 0.48 : 0.65),
-        contentPadding:
-            const EdgeInsets.symmetric(
-            horizontal: YadNegarSpacing.md + 2,
-            vertical: YadNegarSpacing.md + 2,
-          ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: YadNegarSpacing.md + 2,
+          vertical: YadNegarSpacing.md + 2,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(YadNegarRadii.input),
           borderSide: BorderSide(color: outline),
@@ -338,7 +337,7 @@ abstract final class YadNegarTheme {
           borderSide: BorderSide(color: outline),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(YadNegarRadii.input),
           borderSide: BorderSide(color: scheme.primary, width: 1.6),
         ),
       ),
@@ -348,8 +347,7 @@ abstract final class YadNegarTheme {
             YadNegarControlMetrics.minimumTouchTarget,
             YadNegarControlMetrics.minimumTouchTarget,
           ),
-          shape:
-              RoundedRectangleBorder(
+          shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(YadNegarRadii.control),
           ),
           textStyle: TextStyle(
@@ -364,7 +362,7 @@ abstract final class YadNegarTheme {
             YadNegarControlMetrics.minimumTouchTarget,
           ),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(YadNegarRadii.control)),
           side: BorderSide(color: outline),
           textStyle: TextStyle(
               fontFamily: AppFonts.vazirmatnFamily,
@@ -380,10 +378,13 @@ abstract final class YadNegarTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          minimumSize: const Size(YadNegarControlMetrics.minimumTouchTarget, YadNegarControlMetrics.minimumTouchTarget),
+          minimumSize: const Size(
+            YadNegarControlMetrics.minimumTouchTarget,
+            YadNegarControlMetrics.minimumTouchTarget,
+          ),
           textStyle: TextStyle(
               fontFamily: AppFonts.vazirmatnFamily,
-              fontWeight: FontWeight.w600),
+              fontWeight: AppFontWeights.semiBold),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
