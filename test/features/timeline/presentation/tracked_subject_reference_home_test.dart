@@ -517,12 +517,13 @@ void main() {
     final scrollable = tester.state<ScrollableState>(scrollableFinder);
     expect(scrollable.position.maxScrollExtent, greaterThan(100));
 
-    await scrollable.position.animateTo(
+    final scrollCompletion = scrollable.position.animateTo(
       100,
       duration: const Duration(milliseconds: 240),
       curve: Curves.linear,
     );
     await tester.pumpAndSettle();
+    await scrollCompletion;
     expect(homeScaffold.bottomNavigationBar, isNull);
     expect(
         find.byKey(const Key('tracked-subject-timeline-menu')), findsNothing);
