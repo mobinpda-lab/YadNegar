@@ -265,6 +265,22 @@ Future<PersianDateTimeSelection> pickPersianTimelineDateTimeSelection(
   );
 }
 
+/// Typed reminder picker. Past initial values are clamped to now while
+/// preserving the explicit cancellation, clear, date-only and date-time states.
+Future<PersianDateTimeSelection> pickPersianFutureReminderDateTimeSelection(
+  BuildContext context,
+  DateTime initialDateTime, {
+  int? firstWeekday,
+}) {
+  final now = DateTime.now();
+  final safeInitial = initialDateTime.isBefore(now) ? now : initialDateTime;
+  return pickPersianTimelineDateTimeSelection(
+    context,
+    safeInitial,
+    firstWeekday: firstWeekday,
+  );
+}
+
 /// Backwards-compatible adapter. New application code should consume the
 /// explicit [PersianDateTimeSelection] result above instead of side effects.
 Future<DateTime?> pickPersianTimelineDateTime(
