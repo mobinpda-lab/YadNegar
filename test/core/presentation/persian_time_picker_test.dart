@@ -4,7 +4,8 @@ import 'package:yadnegar/core/presentation/persian_time_picker.dart';
 import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 
 void main() {
-  testWidgets('inner-ring midnight returns canonical hour zero', (tester) async {
+  testWidgets('inner-ring midnight returns canonical hour zero',
+      (tester) async {
     TimeOfDay? selected;
 
     await tester.pumpWidget(
@@ -52,7 +53,8 @@ void main() {
     expect(selected!.hour, 0);
   });
 
-  testWidgets('inner ring selects 17 and clock hand remains visible', (tester) async {
+  testWidgets('inner ring selects 17 and clock hand remains visible',
+      (tester) async {
     TimeOfDay? selected;
     await tester.pumpWidget(
       MaterialApp(
