@@ -2251,18 +2251,20 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             ),
             child: Row(
               children: [
-                IconButton(
-                  key: const Key('tracked-subject-edit-action'),
-                  tooltip: 'ویرایش موضوع',
-                  constraints: const BoxConstraints.tightFor(
-                    width: 48,
-                    height: 48,
+                if (rootType != TrackedSubjectType.medicationReminder) ...[
+                  IconButton(
+                    key: const Key('tracked-subject-edit-action'),
+                    tooltip: 'ویرایش موضوع',
+                    constraints: const BoxConstraints.tightFor(
+                      width: 48,
+                      height: 48,
+                    ),
+                    padding: EdgeInsets.zero,
+                    onPressed: _editSubject,
+                    icon: const Icon(Icons.edit_outlined),
                   ),
-                  padding: EdgeInsets.zero,
-                  onPressed: _editSubject,
-                  icon: const Icon(Icons.edit_outlined),
-                ),
-                const SizedBox(width: 8),
+                  const SizedBox(width: 8),
+                ],
                 if (rootType == TrackedSubjectType.medicationReminder) ...[
                   Expanded(
                     child: OutlinedButton.icon(
