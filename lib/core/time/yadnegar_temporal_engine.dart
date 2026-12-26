@@ -1,5 +1,4 @@
-/// Pure calendar and wall-clock calculations shared by YadNegar date/time.
-/// flows.
+/// Pure calendar and wall-clock calculations for YadNegar's date/time flows.
 ///
 /// This layer intentionally contains no widgets, persistence, or formatting.
 abstract final class YadNegarTemporalEngine {
