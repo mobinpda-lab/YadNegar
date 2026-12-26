@@ -38,7 +38,8 @@ class _PersianDateRangeDialog extends StatefulWidget {
   final bool requireEnd;
 
   @override
-  State<_PersianDateRangeDialog> createState() => _PersianDateRangeDialogState();
+  State<_PersianDateRangeDialog> createState() =>
+      _PersianDateRangeDialogState();
 }
 
 class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
@@ -156,7 +157,8 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
         IconButton(
           key: const Key('persian-calendar-next-month'),
           tooltip: 'ماه بعد',
-          onPressed: () => setState(() => _visibleMonth = _nextMonth(_visibleMonth)),
+          onPressed: () =>
+              setState(() => _visibleMonth = _nextMonth(_visibleMonth)),
           icon: const Icon(Icons.chevron_right_rounded),
         ),
         Expanded(
@@ -174,7 +176,8 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
         IconButton(
           key: const Key('persian-calendar-previous-month'),
           tooltip: 'ماه قبل',
-          onPressed: () => setState(() => _visibleMonth = _previousMonth(_visibleMonth)),
+          onPressed: () =>
+              setState(() => _visibleMonth = _previousMonth(_visibleMonth)),
           icon: const Icon(Icons.chevron_left_rounded),
         ),
       ],
