@@ -932,7 +932,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                       _EditTimelineDraft(
                         text: draft,
                         replacementType:
-                        selectedType == item.type ? null : selectedType,
+                            selectedType == item.type ? null : selectedType,
                         replaceOccurredAt: supportsOccurredAt,
                         occurredAt: occurredAt,
                         occurredAtHasTime: occurredAtHasTime,
