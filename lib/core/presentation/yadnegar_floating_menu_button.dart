@@ -15,6 +15,7 @@ class YadNegarFloatingMenuButton<T> extends StatefulWidget {
     this.tooltip,
     this.enabled = true,
     this.initialValue,
+    this.buttonKey,
     this.offset = Offset.zero,
     this.padding = const EdgeInsets.all(8),
   });
@@ -26,6 +27,7 @@ class YadNegarFloatingMenuButton<T> extends StatefulWidget {
   final String? tooltip;
   final bool enabled;
   final T? initialValue;
+  final Key? buttonKey;
   final Offset offset;
   final EdgeInsetsGeometry padding;
 
@@ -48,8 +50,10 @@ class YadNegarFloatingMenuButtonState<T>
 
   @override
   Widget build(BuildContext context) {
-    return PopupMenuButton<T>(
-      key: _buttonKey,
+    return KeyedSubtree(
+      key: widget.buttonKey,
+      child: PopupMenuButton<T>(
+        key: _buttonKey,
       initialValue: widget.initialValue,
       onSelected: widget.onSelected,
       itemBuilder: widget.itemBuilder,
@@ -59,7 +63,8 @@ class YadNegarFloatingMenuButtonState<T>
       padding: widget.padding,
       constraints: const BoxConstraints(minWidth: 180, maxWidth: 320),
       icon: widget.icon,
-      child: widget.child,
+        child: widget.child,
+      ),
     );
   }
 }
