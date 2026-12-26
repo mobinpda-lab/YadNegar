@@ -142,8 +142,7 @@ Future<PersianDateTimeSelection> pickPersianTimelineDateTimeSelection(
   final time = await showYadNegarPersianTimePicker(
     context: context,
     initialTime: TimeOfDay.fromDateTime(initialDateTime),
-    onWithoutTime:
-        allowDateOnly ? () => selectedWithoutTime = true : null,
+    onWithoutTime: allowDateOnly ? () => selectedWithoutTime = true : null,
   );
   if (selectedWithoutTime) {
     return PersianDateOnlySelection(date);
