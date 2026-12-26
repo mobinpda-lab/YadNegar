@@ -61,6 +61,19 @@ class PersianDateTimeFormatter {
     return persianDigits('$hour:$minute');
   }
 
+  /// Formats a stored wall-clock minute (0..1439) using Persian digits.
+  /// The value is deliberately time-only and carries no calendar date.
+  String formatMinuteOfDay(int minuteOfDay) {
+    if (minuteOfDay < 0 || minuteOfDay >= 24 * 60) {
+      throw RangeError.range(minuteOfDay, 0, 1439, 'minuteOfDay');
+    }
+    final hour = minuteOfDay ~/ 60;
+    final minute = minuteOfDay % 60;
+    return persianDigits(
+      '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}',
+    );
+  }
+
   String formatDateTime(DateTime value) {
     return '${formatDate(value)} _ ${formatTime(value)}';
   }
