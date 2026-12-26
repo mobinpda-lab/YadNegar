@@ -696,7 +696,7 @@ void main() {
   test(
     'detail presets preserve seven-day meaning and date-only intent',
     () {
-    final now = DateTime(2026, 12, 26, 16, 20);
+      final now = DateTime(2026, 12, 26, 16, 20);
     final timed = buildYadNegarDatePresets(
       now: now,
       current: DateTime(2026, 12, 25, 17, 26),
@@ -723,7 +723,6 @@ void main() {
       now: now,
       current: null,
       hasTime: false,
-      firstWeekday: DateTime.saturday,
       relativeTo: topicDateTime,
       relativeToHasTime: true,
     );
