@@ -1380,15 +1380,16 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     }
   }
 
-  Future<void> _setNextActionDatePreset(DateTime value) async {
+  Future<void> _setNextActionDatePreset(
+    YadNegarDateTimePreset preset,
+  ) async {
     try {
       final updated = await widget.editTimelineItem.update(
         id: _subject.id,
         text: _subject.text,
         replaceNextActionAt: true,
-        nextActionAt: value,
-        nextActionAtHasTime:
-            _subject.nextActionAt != null && _subject.nextActionAtHasTime,
+        nextActionAt: preset.value,
+        nextActionAtHasTime: preset.hasTime,
       );
       if (!mounted) return;
       setState(() => _subject = updated);
@@ -1450,15 +1451,16 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     }
   }
 
-  Future<void> _setReminderDatePreset(DateTime value) async {
+  Future<void> _setReminderDatePreset(
+    YadNegarDateTimePreset preset,
+  ) async {
     try {
       final updated = await widget.editTimelineItem.update(
         id: _subject.id,
         text: _subject.text,
         replaceReminderAt: true,
-        reminderAt: value,
-        reminderAtHasTime:
-            _subject.reminderAt != null && _subject.reminderAtHasTime,
+        reminderAt: preset.value,
+        reminderAtHasTime: preset.hasTime,
       );
       if (!mounted) return;
       setState(() => _subject = updated);
@@ -1916,6 +1918,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                 itemKeyPrefix: 'tracked-subject-date-time-shortcut',
                 current: reminderAt,
                 currentHasTime: reminderAt != null && reminderAtHasTime,
+                relativeTo: _subject.occurredAt,
+                relativeToHasTime: _subject.occurredAtHasTime,
                 clock: widget.clock,
                 onSelected: _setReminderDatePreset,
                 onCustom: _pickReminderDateTime,
