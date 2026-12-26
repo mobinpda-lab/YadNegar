@@ -355,6 +355,10 @@ void main() {
     expect(find.text('مصرف کردم'), findsOneWidget);
     expect(find.text('ثبت پیگیری'), findsNothing);
     expect(
+      find.byKey(const Key('tracked-subject-edit-action')),
+      findsNothing,
+    );
+    expect(
       find.byKey(const Key('tracked-subject-add-ordinary-follow-up')),
       findsNothing,
     );
