@@ -552,7 +552,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                     final selection = await _pickReminderAtWithCalendar(
                       dialogContext,
                       reminderAt ??
-                            DateTime.now().add(const Duration(hours: 1)),
+                          DateTime.now().add(const Duration(hours: 1)),
                     );
                     if (!dialogContext.mounted) return;
                     switch (selection) {
@@ -826,7 +826,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                       final selection = await _pickReminderAtWithCalendar(
                         dialogContext,
                         reminderAt ??
-                          DateTime.now().add(const Duration(hours: 1)),
+                            DateTime.now().add(const Duration(hours: 1)),
                       );
                       if (!dialogContext.mounted) return;
                       switch (selection) {
@@ -957,7 +957,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                   _EditTimelineDraft(
                     text: draft,
                     replacementType:
-                            selectedType == item.type ? null : selectedType,
+                        selectedType == item.type ? null : selectedType,
                     replaceOccurredAt: supportsOccurredAt,
                     occurredAt: occurredAt,
                     occurredAtHasTime: occurredAtHasTime,
