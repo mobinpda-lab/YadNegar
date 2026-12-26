@@ -224,12 +224,15 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         case PersianDateTimeCleared():
           _selectedDateTime = null;
           _selectedDateTimeHasTime = false;
+          break;
         case PersianDateOnlySelection(:final value):
           _selectedDateTime = value;
           _selectedDateTimeHasTime = false;
+          break;
         case PersianDateTimeWithTimeSelection(:final value):
           _selectedDateTime = value;
           _selectedDateTimeHasTime = true;
+          break;
         case PersianDateTimeCancelled():
           break;
       }
@@ -247,10 +250,12 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       switch (result) {
         case PersianDateTimeCleared():
           _scheduledAt = null;
+          break;
         case PersianDateOnlySelection():
           break;
         case PersianDateTimeWithTimeSelection(:final value):
           _scheduledAt = value;
+          break;
         case PersianDateTimeCancelled():
           break;
       }
