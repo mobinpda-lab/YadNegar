@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_selection.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
@@ -26,19 +27,15 @@ typedef TimelineDateRangePicker = Future<DateTimeRange?> Function(
   DateTimeRange? initialRange,
 );
 
-typedef TimelineOccurredAtPicker = Future<DateTime?> Function(
+typedef TimelineOccurredAtPicker = Future<PersianDateTimeSelection> Function(
   BuildContext context,
-  DateTime initialDateTime, {
-  VoidCallback? onClear,
-  ValueChanged<DateTime>? onDateOnly,
-});
+  DateTime initialDateTime,
+);
 
-typedef TimelineReminderAtPicker = Future<DateTime?> Function(
+typedef TimelineReminderAtPicker = Future<PersianDateTimeSelection> Function(
   BuildContext context,
-  DateTime initialDateTime, {
-  VoidCallback? onClear,
-  ValueChanged<DateTime>? onDateOnly,
-});
+  DateTime initialDateTime,
+);
 
 class _QuickCaptureDraft {
   const _QuickCaptureDraft({
@@ -290,49 +287,31 @@ class _TimelineHomeState extends State<TimelineHome> {
         : formatter.formatDate(value);
   }
 
-  Future<DateTime?> _pickOccurredAtWithCalendar(
+  Future<PersianDateTimeSelection> _pickOccurredAtWithCalendar(
     BuildContext context,
     DateTime initialDateTime,
-    VoidCallback onClear,
-    ValueChanged<DateTime> onDateOnly,
   ) {
     final picker = widget.occurredAtPicker;
     if (picker != null) {
-      return picker(
-        context,
-        initialDateTime,
-        onClear: onClear,
-        onDateOnly: onDateOnly,
-      );
+      return picker(context, initialDateTime);
     }
-    return pickPersianTimelineDateTime(
+    return pickPersianTimelineDateTimeSelection(
       context,
       initialDateTime,
-      onClear: onClear,
-      onDateOnly: onDateOnly,
     );
   }
 
-  Future<DateTime?> _pickReminderAtWithCalendar(
+  Future<PersianDateTimeSelection> _pickReminderAtWithCalendar(
     BuildContext context,
     DateTime initialDateTime,
-    VoidCallback onClear,
-    ValueChanged<DateTime> onDateOnly,
   ) {
     final picker = widget.reminderAtPicker;
     if (picker != null) {
-      return picker(
-        context,
-        initialDateTime,
-        onClear: onClear,
-        onDateOnly: onDateOnly,
-      );
+      return picker(context, initialDateTime);
     }
-    return pickPersianFutureReminderDateTime(
+    return pickPersianFutureReminderDateTimeSelection(
       context,
       initialDateTime,
-      onClear: onClear,
-      onDateOnly: onDateOnly,
     );
   }
 
@@ -527,25 +506,30 @@ class _TimelineHomeState extends State<TimelineHome> {
                   OutlinedButton.icon(
                     key: const Key('quick-capture-occurred-at'),
                     onPressed: () async {
-                      final value = await _pickOccurredAtWithCalendar(
+                      final selection = await _pickOccurredAtWithCalendar(
                         dialogContext,
                         occurredAt ?? DateTime.now(),
-                        () => setDialogState(() {
-                          occurredAt = null;
-                          occurredAtHasTime = false;
-                        }),
-                        (date) => setDialogState(() {
-                          occurredAt = date;
-                          occurredAtHasTime = false;
-                        }),
                       );
-                      if (value == null || !dialogContext.mounted) {
-                        return;
+                      if (!dialogContext.mounted) return;
+                      switch (selection) {
+                        case PersianDateTimeCancelled():
+                          return;
+                        case PersianDateTimeCleared():
+                          setDialogState(() {
+                            occurredAt = null;
+                            occurredAtHasTime = false;
+                          });
+                        case PersianDateOnlySelection(:final value):
+                          setDialogState(() {
+                            occurredAt = value;
+                            occurredAtHasTime = false;
+                          });
+                        case PersianDateTimeWithTimeSelection(:final value):
+                          setDialogState(() {
+                            occurredAt = value;
+                            occurredAtHasTime = true;
+                          });
                       }
-                      setDialogState(() {
-                        occurredAt = value;
-                        occurredAtHasTime = true;
-                      });
                     },
                     icon: const Icon(Icons.event),
                     label: Text(
@@ -562,25 +546,30 @@ class _TimelineHomeState extends State<TimelineHome> {
                 OutlinedButton.icon(
                   key: const Key('quick-capture-reminder-at'),
                   onPressed: () async {
-                    final value = await _pickReminderAtWithCalendar(
+                    final selection = await _pickReminderAtWithCalendar(
                       dialogContext,
                       reminderAt ?? DateTime.now().add(const Duration(hours: 1)),
-                      () => setDialogState(() {
-                        reminderAt = null;
-                        reminderAtHasTime = false;
-                      }),
-                      (date) => setDialogState(() {
-                        reminderAt = date;
-                        reminderAtHasTime = false;
-                      }),
                     );
-                    if (value == null || !dialogContext.mounted) {
-                      return;
+                    if (!dialogContext.mounted) return;
+                    switch (selection) {
+                      case PersianDateTimeCancelled():
+                        return;
+                      case PersianDateTimeCleared():
+                        setDialogState(() {
+                          reminderAt = null;
+                          reminderAtHasTime = false;
+                        });
+                      case PersianDateOnlySelection(:final value):
+                        setDialogState(() {
+                          reminderAt = value;
+                          reminderAtHasTime = false;
+                        });
+                      case PersianDateTimeWithTimeSelection(:final value):
+                        setDialogState(() {
+                          reminderAt = value;
+                          reminderAtHasTime = true;
+                        });
                     }
-                    setDialogState(() {
-                      reminderAt = value;
-                      reminderAtHasTime = true;
-                    });
                   },
                   icon: const Icon(Icons.notifications_none),
                   label: Text(
@@ -789,25 +778,30 @@ class _TimelineHomeState extends State<TimelineHome> {
                     OutlinedButton.icon(
                       key: const Key('timeline-edit-occurred-at'),
                       onPressed: () async {
-                        final value = await _pickOccurredAtWithCalendar(
+                        final selection = await _pickOccurredAtWithCalendar(
                           dialogContext,
                           occurredAt ?? item.createdAt,
-                          () => setDialogState(() {
-                            occurredAt = null;
-                            occurredAtHasTime = false;
-                          }),
-                          (date) => setDialogState(() {
-                            occurredAt = date;
-                            occurredAtHasTime = false;
-                          }),
                         );
-                        if (value == null || !dialogContext.mounted) {
-                          return;
+                        if (!dialogContext.mounted) return;
+                        switch (selection) {
+                          case PersianDateTimeCancelled():
+                            return;
+                          case PersianDateTimeCleared():
+                            setDialogState(() {
+                              occurredAt = null;
+                              occurredAtHasTime = false;
+                            });
+                          case PersianDateOnlySelection(:final value):
+                            setDialogState(() {
+                              occurredAt = value;
+                              occurredAtHasTime = false;
+                            });
+                          case PersianDateTimeWithTimeSelection(:final value):
+                            setDialogState(() {
+                              occurredAt = value;
+                              occurredAtHasTime = true;
+                            });
                         }
-                        setDialogState(() {
-                          occurredAt = value;
-                          occurredAtHasTime = true;
-                        });
                       },
                       icon: const Icon(Icons.event),
                       label: Text(
@@ -821,25 +815,30 @@ class _TimelineHomeState extends State<TimelineHome> {
                   OutlinedButton.icon(
                     key: const Key('timeline-edit-reminder-at'),
                     onPressed: () async {
-                      final value = await _pickReminderAtWithCalendar(
+                      final selection = await _pickReminderAtWithCalendar(
                         dialogContext,
                         reminderAt ?? DateTime.now().add(const Duration(hours: 1)),
-                        () => setDialogState(() {
-                          reminderAt = null;
-                          reminderAtHasTime = false;
-                        }),
-                        (date) => setDialogState(() {
-                          reminderAt = date;
-                          reminderAtHasTime = false;
-                        }),
                       );
-                      if (value == null || !dialogContext.mounted) {
-                        return;
+                      if (!dialogContext.mounted) return;
+                      switch (selection) {
+                        case PersianDateTimeCancelled():
+                          return;
+                        case PersianDateTimeCleared():
+                          setDialogState(() {
+                            reminderAt = null;
+                            reminderAtHasTime = false;
+                          });
+                        case PersianDateOnlySelection(:final value):
+                          setDialogState(() {
+                            reminderAt = value;
+                            reminderAtHasTime = false;
+                          });
+                        case PersianDateTimeWithTimeSelection(:final value):
+                          setDialogState(() {
+                            reminderAt = value;
+                            reminderAtHasTime = true;
+                          });
                       }
-                      setDialogState(() {
-                        reminderAt = value;
-                        reminderAtHasTime = true;
-                      });
                     },
                     icon: const Icon(Icons.notifications_none),
                     label: Text(
