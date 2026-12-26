@@ -115,9 +115,10 @@ class YadNegarDateTimePresetMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final presets = buildYadNegarDateTimePresets(
+    final presets = buildYadNegarDatePresets(
       now: clock(),
-      firstWeekday: CalendarWeekStartScope.of(context),
+      current: current,
+      hasTime: currentHasTime,
     );
     return YadNegarFloatingMenuButton<String>(
       tooltip: 'انتخاب سریع تاریخ',
