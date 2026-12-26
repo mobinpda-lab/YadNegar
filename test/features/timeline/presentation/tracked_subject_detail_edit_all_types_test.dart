@@ -157,7 +157,7 @@ void main() {
   }
 
   testWidgets(
-      'detail quick date-time presets apply the shared explicit defaults',
+      'detail quick date presets preserve selected time',
       (tester) async {
     final now = DateTime(2026, 12, 25, 10);
     final original = TimelineItem(
@@ -200,8 +200,8 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(repository.item.nextActionAt, DateTime(2026, 12, 26, 9));
-    expect(repository.item.nextActionAtHasTime, isTrue);
+    expect(repository.item.nextActionAt, DateTime(2026, 12, 26, 16, 30));
+    expect(repository.item.nextActionAtHasTime, isFalse);
 
     final reminderPresets =
         find.byKey(const Key('tracked-subject-reminder-presets'));
@@ -213,8 +213,8 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(repository.item.reminderAt, DateTime(2026, 12, 26, 9));
-    expect(repository.item.reminderAtHasTime, isTrue);
+    expect(repository.item.reminderAt, DateTime(2027, 1, 1, 8, 45));
+    expect(repository.item.reminderAtHasTime, isFalse);
 
     final recurrenceRow =
         find.byKey(const Key('tracked-subject-reminder-recurrence'));
@@ -231,7 +231,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('empty next-action and reminder rows offer all date-time presets',
+  testWidgets('empty next-action and reminder rows preserve date-only intent',
       (tester) async {
     final now = DateTime(2026, 12, 25, 10);
     final original = TimelineItem(
@@ -268,11 +268,11 @@ void main() {
     await tester.tap(find.byKey(const Key('tracked-subject-next-action')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(
-      const Key('tracked-subject-date-time-shortcut-today-later'),
+      const Key('tracked-subject-date-time-shortcut-today'),
     ));
     await tester.pumpAndSettle();
 
-    expect(repository.item.nextActionAt, DateTime(2026, 12, 25, 17));
+    expect(repository.item.nextActionAt, DateTime(2026, 12, 25));
     expect(repository.item.nextActionAtHasTime, isTrue);
 
     final reminderPresets =
@@ -285,7 +285,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(repository.item.reminderAt, DateTime(2026, 12, 26, 9));
+    expect(repository.item.reminderAt, DateTime(2026, 12, 26));
     expect(repository.item.reminderAtHasTime, isTrue);
     expect(tester.takeException(), isNull);
   });
@@ -373,7 +373,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('date preset menu handles long labels on a narrow screen',
+  testWidgets('date preset menu fits a narrow screen without overflow',
       (tester) async {
     tester.view.physicalSize = const Size(320, 800);
     tester.view.devicePixelRatio = 1;
@@ -412,7 +412,7 @@ void main() {
     await tester.tap(row);
     await tester.pumpAndSettle();
 
-    expect(find.text('هفته آینده (شنبه، ۰۹:۰۰)'), findsOneWidget);
+    expect(find.text('هفته بعد'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
