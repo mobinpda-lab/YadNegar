@@ -42,9 +42,10 @@ void main() {
       DateTime.thursday: 'پنجشنبه',
       DateTime.friday: 'جمعه',
     };
+    final todayLater = DateTime(now.year, now.month, now.day, 17);
     expect(
       find.text('امروز بعداً (${weekdays[now.weekday]}، ۱۷:۰۰)'),
-      findsOneWidget,
+      todayLater.isAfter(now) ? findsOneWidget : findsNothing,
     );
     expect(find.textContaining('فردا ('), findsOneWidget);
     expect(find.textContaining('هفته آینده ('), findsOneWidget);
@@ -640,5 +641,41 @@ void main() {
       (result! as PersianDateOnlySelection).value,
       DateTime(2026, 8, 27),
     );
+  });
+
+  test('date-time presets omit the fixed today-later time after 17:00', () {
+    final beforeFive = buildYadNegarDateTimePresets(
+      now: DateTime(2026, 12, 26, 16, 59, 59),
+      firstWeekday: DateTime.saturday,
+    );
+    final atFive = buildYadNegarDateTimePresets(
+      now: DateTime(2026, 12, 26, 17),
+      firstWeekday: DateTime.saturday,
+    );
+    final afterFive = buildYadNegarDateTimePresets(
+      now: DateTime(2026, 12, 26, 18),
+      firstWeekday: DateTime.saturday,
+    );
+
+    expect(beforeFive.map((preset) => preset.id), contains('today-later'));
+    expect(atFive.map((preset) => preset.id), isNot(contains('today-later')));
+    expect(
+        afterFive.map((preset) => preset.id), isNot(contains('today-later')));
+    expect(
+      afterFive.map((preset) => preset.id),
+      containsAll(<String>['tomorrow', 'next-week']),
+    );
+  });
+
+  test('date-time presets retain today-later when 17:00 is still ahead', () {
+    final presets = buildYadNegarDateTimePresets(
+      now: DateTime(2026, 12, 26, 16, 59),
+      firstWeekday: DateTime.saturday,
+    );
+
+    final todayLater = presets.singleWhere(
+      (preset) => preset.id == 'today-later',
+    );
+    expect(todayLater.value, DateTime(2026, 12, 26, 17));
   });
 }
