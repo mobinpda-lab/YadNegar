@@ -7,7 +7,6 @@ import 'package:yadnegar/core/presentation/yadnegar_floating_item_card.dart';
 import 'package:yadnegar/core/presentation/yadnegar_floating_menu_button.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
-import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 import 'package:yadnegar/core/presentation/persian_date_picker.dart';
 import 'package:yadnegar/core/presentation/persian_time_picker.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
