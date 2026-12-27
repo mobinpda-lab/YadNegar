@@ -106,11 +106,11 @@ class AndroidWidgetProjection {
         'lastActionAtHasTime': latest?.timelineAtHasTime ?? false,
         'lastActionElapsedText': latest == null
             ? ''
-            : durationFormatter.relativeCalendarAge(
+            : '${latest.actualAt == null ? 'از ثبت: ' : ''}${durationFormatter.relativeCalendarAge(
                 now: now,
                 value: latest.timelineAt,
                 hasTime: latest.timelineAtHasTime,
-              ),
+              )}',
         'projectId': item.projectId,
         'categoryId': item.categoryId,
         'tagIds': item.tagIds,

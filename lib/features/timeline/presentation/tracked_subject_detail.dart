@@ -38,7 +38,7 @@ enum TrackedSubjectDetailInitialAction { edit, delete }
 class _FollowUpTimelineEntry {
   const _FollowUpTimelineEntry({required this.followUp});
   final TimelineItem followUp;
-  DateTime get occurredAt => followUp.timelineAt;
+  DateTime get sortAt => followUp.timelineAt;
 }
 
 class TrackedSubjectDetail extends StatefulWidget {
@@ -2404,7 +2404,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final entries = _followUps
         .map((followUp) => _FollowUpTimelineEntry(followUp: followUp))
         .toList(growable: false)
-      ..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
+      ..sort((a, b) => b.sortAt.compareTo(a.sortAt));
     return ListView.separated(
       key: const Key('tracked-subject-follow-up-list'),
       shrinkWrap: true,
@@ -2427,10 +2427,12 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         final actualAt = followUp.actualAt ??
             (isActiveMedicationSchedule ? followUp.actualTakenAt : null);
         final displayAt = actualAt ?? followUp.timelineAt;
-        final displayTimeLabel =
-            actualAt == null && plannedAt != null && !isActiveMedicationSchedule
-                ? 'ثبت: '
-                : '';
+        final displayTimeLabel = actualAt == null
+            ? (isActiveMedicationSchedule ? 'ثبت یادآور: ' : 'ثبت: ')
+            : '';
+        final elapsedTimeLabelPrefix = actualAt == null
+            ? (isActiveMedicationSchedule ? 'از ثبت یادآور: ' : 'از ثبت: ')
+            : '';
         final timingStatus = plannedAt == null
             ? null
             : EventTimingPolicy.classify(
@@ -2490,10 +2492,11 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                           Text(
-                            widget.durationFormatter.elapsedSince(
-                              now: widget.clock(),
-                              latest: followUp.timelineAt,
-                            ),
+                            elapsedTimeLabelPrefix +
+                                widget.durationFormatter.elapsedSince(
+                                  now: widget.clock(),
+                                  latest: followUp.timelineAt,
+                                ),
                             key: Key('follow-up-elapsed-${followUp.id}'),
                             style: Theme.of(context)
                                 .textTheme

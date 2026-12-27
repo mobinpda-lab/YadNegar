@@ -159,7 +159,7 @@ void main() {
   });
 
   test(
-      'Home sort uses latest recorded follow-up or consumption before all lower priorities',
+      'Home sort uses latest actual follow-up or consumption before all lower priorities',
       () {
     final subject = ordinary(
       id: 'subject',
@@ -177,6 +177,71 @@ void main() {
     expect(
       trackedSubjectHomeDate(subject, followUps: [followUp]),
       followUp.timelineAt,
+    );
+  });
+
+  test(
+      'an undated follow-up uses Recorded time only and falls through to Next Action',
+      () {
+    final nextAction = now.add(const Duration(days: 2));
+    final subject = ordinary(
+      id: 'undated-follow-up-owner',
+      nextActionAt: nextAction,
+    );
+    final undatedFollowUp = TimelineItem(
+      id: 'undated-follow-up',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری بدون زمان وقوع',
+      createdAt: now.add(const Duration(days: 8)),
+      occurredAt: null,
+    );
+
+    expect(
+      undatedFollowUp.actualAt,
+      isNull,
+      reason: 'createdAt is Recorded time, not the event Actual time.',
+    );
+    expect(
+      trackedSubjectHomeDate(subject, followUps: [undatedFollowUp]),
+      nextAction,
+    );
+    expect(
+      trackedSubjectHomeDateHasTime(subject, followUps: [undatedFollowUp]),
+      isTrue,
+    );
+  });
+
+  test('a newer undated Recorded event cannot shadow an older actual follow-up',
+      () {
+    final actualAt = now.subtract(const Duration(days: 1));
+    final subject = ordinary(
+      id: 'recorded-vs-actual-owner',
+      nextActionAt: now.add(const Duration(days: 3)),
+    );
+    final actualFollowUp = TimelineItem(
+      id: 'actual-follow-up',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری دارای زمان واقعی',
+      createdAt: now.add(const Duration(days: 1)),
+      occurredAt: actualAt,
+    );
+    final newerRecordedOnly = TimelineItem(
+      id: 'recorded-only-follow-up',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری بدون زمان وقوع',
+      createdAt: now.add(const Duration(days: 9)),
+      occurredAt: null,
+    );
+
+    expect(
+      trackedSubjectHomeDate(
+        subject,
+        followUps: [actualFollowUp, newerRecordedOnly],
+      ),
+      actualAt,
     );
   });
 

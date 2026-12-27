@@ -393,7 +393,7 @@ void main() {
 
     expect(find.text('هماهنگی انجام شد'), findsOneWidget);
     expect(
-      find.text('جمعه ۶ شهریور ۱۴۰۵ _ ۱۲:۲۰'),
+      find.text('ثبت: جمعه ۶ شهریور ۱۴۰۵ _ ۱۲:۲۰'),
       findsOneWidget,
     );
     expect(find.textContaining('آخرین ثبت:'), findsNothing);
@@ -922,5 +922,93 @@ void main() {
     expect(repository.items.single.medicationScheduleMode,
         MedicationScheduleMode.fixedFromFirstConsumption);
     expect(tester.takeException(), isNull);
+  });
+  testWidgets(
+      'Home labels Recorded time and respects date-only Actual precision',
+      (tester) async {
+    final now = DateTime(2026, 12, 12, 10);
+    final recordedAt = now.subtract(const Duration(hours: 3));
+    final actualDateOnly = DateTime(2026, 12, 10);
+    final recordedOnlySubject = TimelineItem(
+      id: 'recorded-only-subject',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.followUp,
+      text: 'موضوع ثبت‌شده',
+      createdAt: now.subtract(const Duration(days: 4)),
+      occurredAt: now.subtract(const Duration(days: 4)),
+    );
+    final recordedOnlyEvent = TimelineItem(
+      id: 'recorded-only-event',
+      parentId: recordedOnlySubject.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری بدون زمان وقوع',
+      createdAt: recordedAt,
+      occurredAt: null,
+    );
+    final dateOnlySubject = TimelineItem(
+      id: 'date-only-subject',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.followUp,
+      text: 'موضوع تاریخ‌تنها',
+      createdAt: now.subtract(const Duration(days: 5)),
+      occurredAt: now.subtract(const Duration(days: 5)),
+    );
+    final dateOnlyEvent = TimelineItem(
+      id: 'date-only-event',
+      parentId: dateOnlySubject.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری تاریخ‌تنها',
+      createdAt: now.add(const Duration(days: 1)),
+      occurredAt: actualDateOnly,
+      occurredAtHasTime: false,
+    );
+    final repository = _MemoryTimelineRepository([
+      recordedOnlySubject,
+      recordedOnlyEvent,
+      dateOnlySubject,
+      dateOnlyEvent,
+    ]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectHome(
+            quickCapture: QuickCapture(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'new-root',
+            ),
+            loadSubjects: LoadTrackedSubjects(repository: repository),
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'new-entry',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final recordedText = tester.widget<Text>(
+      find.byKey(const Key(
+        'tracked-subject-latest-date-time-recorded-only-subject',
+      )),
+    );
+    expect(recordedText.data, startsWith('ثبت: '));
+
+    final dateOnlyText = tester.widget<Text>(
+      find.byKey(const Key(
+        'tracked-subject-latest-date-time-date-only-subject',
+      )),
+    );
+    expect(
+      dateOnlyText.data,
+      const PersianDateTimeFormatter().formatDate(actualDateOnly),
+    );
   });
 }

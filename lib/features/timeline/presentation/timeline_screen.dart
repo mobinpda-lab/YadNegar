@@ -366,8 +366,44 @@ class _TimelineScreenState extends State<TimelineScreen> {
         final subjectTitle = item.parentId == null
             ? null
             : widget.subjectTitlesById[item.parentId];
-        final occurredAt = item.timelineAt;
-        final plannedAt = item.plannedAt;
+        final actualAt = item.actualAt;
+        final isLastMedicationConsumption =
+            item.isMedicationConsumptionReminder && item.actualTakenAt != null;
+        final isScheduledMedication = item.isMedicationConsumptionReminder &&
+            item.actualTakenAt == null &&
+            item.scheduledAt != null;
+        final displayAt = actualAt ?? item.timelineAt;
+        final displayAtHasTime =
+            actualAt != null ? item.actualAtHasTime : item.timelineAtHasTime;
+        final timestampLabel =
+            item.isMedicationConsumptionEvent && actualAt != null
+                ? 'مصرف واقعی: '
+                : isLastMedicationConsumption
+                    ? 'آخرین مصرف: '
+                    : isScheduledMedication
+                        ? 'برنامه: '
+                        : item.isFollowUp
+                            ? actualAt == null
+                                ? 'ثبت: '
+                                : 'زمان واقعی: '
+                            : item.occurredAt == null
+                                ? 'ایجاد: '
+                                : 'زمان رخداد: ';
+        final elapsedLabelPrefix = isScheduledMedication
+            ? 'تا برنامه: '
+            : isLastMedicationConsumption
+                ? 'از آخرین مصرف: '
+                : actualAt == null
+                    ? item.isFollowUp
+                        ? 'از ثبت: '
+                        : 'از ایجاد: '
+                    : '';
+        final plannedAt = item.isMedicationConsumptionReminder
+            ? item.scheduledAt
+            : item.plannedAt;
+        final plannedAtHasTime = item.isMedicationConsumptionReminder
+            ? item.scheduledAtHasTime
+            : item.plannedAtHasTime;
         final colors = Theme.of(context).colorScheme;
         return YadNegarFloatingItemCard(
           child: ListTile(
@@ -389,10 +425,11 @@ class _TimelineScreenState extends State<TimelineScreen> {
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   Text(
-                    widget.durationFormatter.relativeAgo(
-                      now: widget.clock(),
-                      value: occurredAt,
-                    ),
+                    elapsedLabelPrefix +
+                        widget.durationFormatter.relativeAgo(
+                          now: widget.clock(),
+                          value: displayAt,
+                        ),
                     key: Key('timeline-elapsed-${item.id}'),
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: colors.onSurfaceVariant,
@@ -406,10 +443,12 @@ class _TimelineScreenState extends State<TimelineScreen> {
                       child: KeyedSubtree(
                         key: Key('timeline-date-time-${item.id}'),
                         child: Text(
-                          item.timelineAtHasTime
-                              ? widget.dateTimeFormatter
-                                  .formatFullDateTime(occurredAt)
-                              : widget.dateTimeFormatter.formatDate(occurredAt),
+                          timestampLabel +
+                              (displayAtHasTime
+                                  ? widget.dateTimeFormatter
+                                      .formatFullDateTime(displayAt)
+                                  : widget.dateTimeFormatter
+                                      .formatDate(displayAt)),
                           maxLines: 1,
                           softWrap: false,
                           overflow: TextOverflow.ellipsis,
@@ -422,7 +461,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                       !(item.isMedicationConsumptionReminder &&
                           item.actualTakenAt == null))
                     Text(
-                      'برنامه: ${item.plannedAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(plannedAt) : widget.dateTimeFormatter.formatDate(plannedAt)}',
+                      'برنامه: ${plannedAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(plannedAt) : widget.dateTimeFormatter.formatDate(plannedAt)}',
                       key: Key('timeline-planned-at-${item.id}'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

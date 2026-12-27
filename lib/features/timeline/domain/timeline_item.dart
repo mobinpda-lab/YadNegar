@@ -499,11 +499,14 @@ bool trackedSubjectHomeDateHasTime(
   DateTime? now,
   Iterable<TimelineItem> followUps = const <TimelineItem>[],
 }) {
+  // Only an event's actual occurrence time qualifies for priority one.
+  // Child createdAt is its Recorded time and must never masquerade as Actual.
+  final actualFollowUps = followUps.where((event) => event.actualAt != null);
   final latestEvent = latestTrackedSubjectHomeActivity(
-    followUps,
+    actualFollowUps,
     parentId: item.id,
   );
-  if (latestEvent != null) return latestEvent.timelineAtHasTime;
+  if (latestEvent != null) return latestEvent.actualAtHasTime;
   if (item.nextActionAt != null) return item.nextActionAtHasTime;
   if (item.rootSubjectType == TrackedSubjectType.medicationReminder) {
     if (item.medicationNextDueAt != null) return true;
@@ -523,13 +526,15 @@ DateTime? trackedSubjectHomeDate(
   DateTime? now,
   Iterable<TimelineItem> followUps = const <TimelineItem>[],
 }) {
-  // Priority 1: latest recorded follow-up or actual medication-consumption event.
-  // This short-circuits every lower-priority date for the owning subject.
+  // Priority 1: latest follow-up or medication-consumption event with an
+  // actual occurrence timestamp. A child's createdAt is Recorded time, not
+  // Actual time, so an undated event must not shadow Next Action or topic date.
+  final actualFollowUps = followUps.where((event) => event.actualAt != null);
   final latestEvent = latestTrackedSubjectHomeActivity(
-    followUps,
+    actualFollowUps,
     parentId: item.id,
   );
-  if (latestEvent != null) return latestEvent.timelineAt;
+  if (latestEvent != null) return latestEvent.actualAt;
 
   // Priority 2: the explicitly scheduled next follow-up/action date.
   if (item.nextActionAt != null) return item.nextActionAt;

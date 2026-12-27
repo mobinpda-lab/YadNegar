@@ -94,7 +94,8 @@ TimelineDateRangePicker _pickRange(int startDay, int endDay) {
 }
 
 void main() {
-  testWidgets('search filters Timeline and clear restores all items', (tester) async {
+  testWidgets('search filters Timeline and clear restores all items',
+      (tester) async {
     final repository = _MemoryTimelineRepository([
       _item(
         id: 'event-1',
@@ -149,10 +150,20 @@ void main() {
     );
   });
 
-  testWidgets('Timeline search has no type filter and preserves mixed item types', (tester) async {
+  testWidgets(
+      'Timeline search has no type filter and preserves mixed item types',
+      (tester) async {
     final repository = _MemoryTimelineRepository([
-      _item(id: 'event-1', type: TimelineItemType.event, text: 'جلسه فردا', hour: 19),
-      _item(id: 'idea-1', type: TimelineItemType.idea, text: 'ایده سفر شمال', hour: 18),
+      _item(
+          id: 'event-1',
+          type: TimelineItemType.event,
+          text: 'جلسه فردا',
+          hour: 19),
+      _item(
+          id: 'idea-1',
+          type: TimelineItemType.idea,
+          text: 'ایده سفر شمال',
+          hour: 18),
     ]);
     await tester.pumpWidget(_buildApp(repository));
     await tester.pumpAndSettle();
@@ -181,7 +192,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('timeline-search-empty-state')), findsOneWidget);
+    expect(
+        find.byKey(const Key('timeline-search-empty-state')), findsOneWidget);
     expect(find.byKey(const Key('timeline-empty-state')), findsNothing);
   });
 
@@ -230,12 +242,13 @@ void main() {
     expect(find.byKey(const Key('timeline-item-day-25')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-day-26')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-day-27')), findsNothing);
-    expect(find.text('سه‌شنبه ۳ شهریور ۱۴۰۵ تا چهارشنبه ۴ شهریور ۱۴۰۵'), findsOneWidget);
+    expect(find.text('سه‌شنبه ۳ شهریور ۱۴۰۵ تا چهارشنبه ۴ شهریور ۱۴۰۵'),
+        findsOneWidget);
     expect(
       find.byKey(const Key('timeline-date-day-26')),
       findsOneWidget,
     );
-    expect(find.text('چهارشنبه ۴ شهریور ۱۴۰۵ _ ۲۳:۰۰'), findsOneWidget);
+    expect(find.text('ایجاد: چهارشنبه ۴ شهریور ۱۴۰۵ _ ۲۳:۰۰'), findsOneWidget);
   });
 
   testWidgets('date range composes with text search', (tester) async {
@@ -281,13 +294,30 @@ void main() {
     expect(find.byKey(const Key('timeline-item-outside-match')), findsNothing);
   });
 
-  testWidgets('date range filters by occurrence date without a type filter', (tester) async {
+  testWidgets('date range filters by occurrence date without a type filter',
+      (tester) async {
     final repository = _MemoryTimelineRepository([
-      _item(id: 'inside-event', type: TimelineItemType.event, text: 'جلسه داخل بازه', day: 25, hour: 9),
-      _item(id: 'inside-note', type: TimelineItemType.note, text: 'یادداشت داخل بازه', day: 26, hour: 9),
-      _item(id: 'outside-event', type: TimelineItemType.event, text: 'جلسه بیرون بازه', day: 27, hour: 9),
+      _item(
+          id: 'inside-event',
+          type: TimelineItemType.event,
+          text: 'جلسه داخل بازه',
+          day: 25,
+          hour: 9),
+      _item(
+          id: 'inside-note',
+          type: TimelineItemType.note,
+          text: 'یادداشت داخل بازه',
+          day: 26,
+          hour: 9),
+      _item(
+          id: 'outside-event',
+          type: TimelineItemType.event,
+          text: 'جلسه بیرون بازه',
+          day: 27,
+          hour: 9),
     ]);
-    await tester.pumpWidget(_buildApp(repository, dateRangePicker: _pickRange(25, 26)));
+    await tester
+        .pumpWidget(_buildApp(repository, dateRangePicker: _pickRange(25, 26)));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('timeline-date-filter')));
@@ -299,7 +329,8 @@ void main() {
     expect(find.byKey(const Key('timeline-item-outside-event')), findsNothing);
   });
 
-  testWidgets('clear resets date range together with other filters', (tester) async {
+  testWidgets('clear resets date range together with other filters',
+      (tester) async {
     final repository = _MemoryTimelineRepository([
       _item(
         id: 'inside',
@@ -327,7 +358,8 @@ void main() {
 
     expect(find.byKey(const Key('timeline-item-inside')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-outside')), findsNothing);
-    expect(find.byKey(const Key('timeline-date-filter-active')), findsOneWidget);
+    expect(
+        find.byKey(const Key('timeline-date-filter-active')), findsOneWidget);
     expect(find.byKey(const Key('timeline-date-filter-clear')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('timeline-date-filter-clear')));
@@ -339,7 +371,8 @@ void main() {
     expect(find.byKey(const Key('timeline-date-filter-active')), findsNothing);
   });
 
-  testWidgets('clearing date range preserves active text search', (tester) async {
+  testWidgets('clearing date range preserves active text search',
+      (tester) async {
     final repository = _MemoryTimelineRepository([
       _item(
         id: 'inside-match',
@@ -385,16 +418,21 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('timeline-item-inside-match')), findsOneWidget);
-    expect(find.byKey(const Key('timeline-item-outside-match')), findsOneWidget);
+    expect(
+        find.byKey(const Key('timeline-item-outside-match')), findsOneWidget);
     expect(find.byKey(const Key('timeline-item-inside-other')), findsNothing);
     expect(
-      tester.widget<TextField>(find.byKey(const Key('timeline-search-input'))).controller!.text,
+      tester
+          .widget<TextField>(find.byKey(const Key('timeline-search-input')))
+          .controller!
+          .text,
       'جلسه',
     );
     expect(find.byKey(const Key('timeline-date-filter-active')), findsNothing);
   });
 
-  testWidgets('date-only empty result uses filtered empty state', (tester) async {
+  testWidgets('date-only empty result uses filtered empty state',
+      (tester) async {
     final repository = _MemoryTimelineRepository([
       _item(
         id: 'only-item',
@@ -413,7 +451,8 @@ void main() {
     await tester.tap(find.byKey(const Key('timeline-date-filter')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('timeline-search-empty-state')), findsOneWidget);
+    expect(
+        find.byKey(const Key('timeline-search-empty-state')), findsOneWidget);
     expect(find.byKey(const Key('timeline-empty-state')), findsNothing);
   });
 }
