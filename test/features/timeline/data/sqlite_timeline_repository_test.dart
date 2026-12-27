@@ -320,15 +320,32 @@ void main() {
       createdAt: createdAt.add(const Duration(hours: 1)),
       occurredAt: createdAt.add(const Duration(hours: 1)),
     );
+    final olderSubject = TimelineItem(
+      id: 'archive-subject-older',
+      type: TimelineItemType.note,
+      text: 'موضوع قدیمی‌تر در بایگانی',
+      createdAt: createdAt.subtract(const Duration(days: 1)),
+      subjectType: TrackedSubjectType.note,
+    );
     await repository.upsert(subject);
     await repository.upsert(followUp);
+    await repository.upsert(olderSubject);
 
     expect(await repository.archiveSubject(subject.id, archivedAt), isTrue);
     expect(await repository.archiveSubject(subject.id, archivedAt), isFalse);
+    expect(
+      await repository.archiveSubject(
+        olderSubject.id,
+        archivedAt.subtract(const Duration(hours: 1)),
+      ),
+      isTrue,
+    );
     expect((await repository.findById(subject.id))?.archivedAt, archivedAt);
     expect((await repository.findById(followUp.id))?.text, followUp.text);
-    expect((await repository.listArchivedSubjects()).map((item) => item.id),
-        <String>[subject.id]);
+    expect(
+      (await repository.listArchivedSubjects()).map((item) => item.id),
+      <String>[subject.id, olderSubject.id],
+    );
 
     final snapshot = await repository.readValidatedSnapshotBytes();
     final restored = SqliteTimelineRepository(
@@ -345,6 +362,7 @@ void main() {
     expect((await restored.findById(followUp.id))?.text, followUp.text);
     expect(await restored.restoreSubject(subject.id), isTrue);
     expect((await restored.findById(subject.id))?.archivedAt, isNull);
+    expect(await restored.restoreSubject(olderSubject.id), isTrue);
     expect(await restored.listArchivedSubjects(), isEmpty);
   });
 
