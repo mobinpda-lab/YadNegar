@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
+import 'package:yadnegar/core/presentation/yadnegar_floating_item_card.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
 import 'package:yadnegar/features/timeline/application/load_tracked_subjects.dart';
 import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
@@ -158,7 +159,7 @@ class _TrackedSubjectArchiveScreenState
                         final subject = _subjects[index];
                         final archivedAt = subject.archivedAt;
                         final restoring = _restoringIds.contains(subject.id);
-                        return Card(
+                        return YadNegarFloatingItemCard(
                           child: ListTile(
                             title: Text(subject.text),
                             subtitle: archivedAt == null
