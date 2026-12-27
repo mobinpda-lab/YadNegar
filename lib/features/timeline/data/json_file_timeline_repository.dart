@@ -551,7 +551,9 @@ class JsonFileTimelineRepository
       final storage = await _readStorage();
       final items = List<TimelineItem>.of(storage.items);
       final index = items.indexWhere((item) => item.id == id);
-      if (index < 0 || !items[index].isTrackedSubject || items[index].isArchived) {
+      if (index < 0 ||
+          !items[index].isTrackedSubject ||
+          items[index].isArchived) {
         return false;
       }
       items[index] = items[index].withArchiveState(archivedAt);
