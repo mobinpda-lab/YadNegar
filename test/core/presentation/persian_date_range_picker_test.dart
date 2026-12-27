@@ -294,5 +294,14 @@ void main() {
       find.byKey(const Key('persian-calendar-day-1405-6-5')),
     );
     expect(day.borderRadius, BorderRadius.circular(YadNegarRadii.control));
+
+    final summary = tester.widget<Container>(
+      find.byKey(const Key('persian-date-range-summary')),
+    );
+    final summaryDecoration = summary.decoration! as BoxDecoration;
+    expect(
+      summaryDecoration.borderRadius,
+      BorderRadius.circular(YadNegarRadii.input),
+    );
   });
 }
