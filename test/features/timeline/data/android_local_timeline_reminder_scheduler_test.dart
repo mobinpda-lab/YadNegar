@@ -693,5 +693,4 @@ void main() {
     expect(pending.single['body'], 'previous valid reminder');
     expect(calls.where((entry) => entry.method == 'cancel'), isEmpty);
   });
-
 }
