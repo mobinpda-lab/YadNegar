@@ -461,7 +461,7 @@ void main() {
     expect(values.map((item) => item.id), <String>['ordinary', 'medication']);
   });
 
-  test('undated subjects use creation date only as the final sorting fallback',
+  test('globally sorts each subject by its selected date or creation fallback',
       () {
     final createdEarlier = ordinary(
       id: 'created-earlier',
@@ -493,8 +493,8 @@ void main() {
       values.map((item) => item.id),
       <String>[
         'created-earlier',
-        'dated-earlier',
         'created-later',
+        'dated-earlier',
         'dated-later',
       ],
     );
