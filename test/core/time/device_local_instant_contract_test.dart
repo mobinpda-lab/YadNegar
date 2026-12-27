@@ -66,6 +66,33 @@ void main() {
     expect(dateTime.value.isUtc, isFalse);
   });
 
+  test('elapsed presets retain the correct instant through DST fall-back',
+      () {
+    final beforeFallback = DateTime.utc(2026, 10, 25, 0, 30);
+    final expectedOneHourLater =
+        beforeFallback.add(const Duration(hours: 1)).toLocal();
+    final actualOneHourLater =
+        YadNegarTemporalEngine.oneHourLater(beforeFallback);
+
+    expect(actualOneHourLater, expectedOneHourLater);
+    expect(
+      actualOneHourLater.timeZoneOffset,
+      expectedOneHourLater.timeZoneOffset,
+    );
+
+    final planned = DateTime.utc(2026, 10, 25, 2, 30);
+    final expectedReminder = planned
+        .subtract(const Duration(hours: 1))
+        .toLocal();
+    final actualReminder = YadNegarTemporalEngine.reminderBeforeTopic(
+      planned,
+      offset: const Duration(hours: 1),
+    );
+
+    expect(actualReminder, expectedReminder);
+    expect(actualReminder.timeZoneOffset, expectedReminder.timeZoneOffset);
+  });
+
   test('daily medication times remain local when the actual anchor is UTC',
       () {
     final actualAt = DateTime.utc(2026, 12, 27, 21);
