@@ -80,7 +80,8 @@ void main() {
     expect(resolvedDirection, TextDirection.rtl);
   });
 
-  testWidgets('reconciles persisted reminders when app resumes', (tester) async {
+  testWidgets('reconciles persisted reminders when app resumes',
+      (tester) async {
     var calls = 0;
     await tester.pumpWidget(
       YadNegarApp(
