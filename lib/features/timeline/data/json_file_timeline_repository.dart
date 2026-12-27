@@ -1508,8 +1508,9 @@ class JsonFileTimelineRepository
   }
 
   YadNegarProject _projectFromJson(dynamic value) {
-    if (value is! Map<String, dynamic>)
+    if (value is! Map<String, dynamic>) {
       throw const FormatException('Project must be a JSON object.');
+    }
     return YadNegarProject(
       id: _requiredString(value, 'id'),
       title: _requiredString(value, 'title'),
@@ -1540,8 +1541,9 @@ class JsonFileTimelineRepository
       };
 
   YadNegarTag _tagFromJson(dynamic value) {
-    if (value is! Map<String, dynamic>)
+    if (value is! Map<String, dynamic>) {
       throw const FormatException('Tag must be a JSON object.');
+    }
     return YadNegarTag(
       id: _requiredString(value, 'id'),
       title: _requiredString(value, 'title'),
@@ -1595,8 +1597,9 @@ class JsonFileTimelineRepository
   List<String> _optionalStringList(Map<String, dynamic> json, String key) {
     final value = json[key];
     if (value == null) return const <String>[];
-    if (value is! List<dynamic>)
+    if (value is! List<dynamic>) {
       throw FormatException('$key must be a JSON list.');
+    }
     final result = <String>[];
     final seen = <String>{};
     for (final entry in value) {
