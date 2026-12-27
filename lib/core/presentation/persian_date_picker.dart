@@ -28,8 +28,7 @@ Future<DateTime?> showYadNegarPersianDatePicker({
   // Consumers may still provide explicit bounds for workflows that require them.
   final first = DateUtils.dateOnly(
     firstDate ??
-        (YadNegarCalendarRuntime.active ==
-                YadNegarEffectiveCalendar.gregorian
+        (YadNegarCalendarRuntime.active == YadNegarEffectiveCalendar.gregorian
             ? DateTime(1, 1, 1)
             : formatter.toGregorian(const JalaliDate(1, 1, 1))),
   );
