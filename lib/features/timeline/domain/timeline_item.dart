@@ -342,14 +342,14 @@ class TimelineItem {
       case MedicationScheduleMode.dailyTimes:
         break;
     }
-    final localReferenceAt = referenceAt.toLocal();
+    final localAnchor = anchor.toLocal();
     final times = medicationDailyTimesMinutes.toList()..sort();
     if (times.isEmpty) return null;
     for (final minute in times) {
       final candidate = DateTime(
-        localReferenceAt.year,
-        localReferenceAt.month,
-        localReferenceAt.day,
+        localAnchor.year,
+        localAnchor.month,
+        localAnchor.day,
         minute ~/ 60,
         minute % 60,
       );
@@ -357,9 +357,9 @@ class TimelineItem {
     }
     final first = times.first;
     return DateTime(
-      localReferenceAt.year,
-      localReferenceAt.month,
-      localReferenceAt.day + 1,
+      localAnchor.year,
+      localAnchor.month,
+      localAnchor.day + 1,
       first ~/ 60,
       first % 60,
     );
