@@ -71,7 +71,9 @@ class _ArchiveRepository
   @override
   Future<bool> archiveSubject(String id, DateTime archivedAt) async {
     final index = items.indexWhere((item) => item.id == id);
-    if (index < 0 || !items[index].isTrackedSubject || items[index].isArchived) {
+    if (index < 0 ||
+        !items[index].isTrackedSubject ||
+        items[index].isArchived) {
       return false;
     }
     items[index] = items[index].withArchiveState(archivedAt);
@@ -131,3 +133,4 @@ class _RecordingReminderScheduler implements TimelineReminderScheduler {
   @override
   Future<void> reconcile(Iterable<TimelineItem> items) async {}
 }
+Formatted 1 file (1 changed) in 0.17 seconds.
