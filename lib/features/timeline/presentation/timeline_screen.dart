@@ -366,7 +366,31 @@ class _TimelineScreenState extends State<TimelineScreen> {
         final subjectTitle = item.parentId == null
             ? null
             : widget.subjectTitlesById[item.parentId];
-        final occurredAt = item.timelineAt;
+        final actualAt = item.actualAt;
+        final isScheduledMedication = item.isMedicationConsumptionReminder &&
+            item.actualTakenAt == null &&
+            item.scheduledAt != null;
+        final displayAt = actualAt ?? item.timelineAt;
+        final displayAtHasTime = actualAt != null
+            ? item.actualAtHasTime
+            : item.timelineAtHasTime;
+        final timestampLabel = isScheduledMedication
+            ? 'برنامه: '
+            : item.isFollowUp
+                ? actualAt == null
+                    ? 'ثبت: '
+                    : item.isMedicationConsumptionEvent
+                        ? 'مصرف واقعی: '
+                        : 'زمان واقعی: '
+                : item.occurredAt == null
+                    ? 'ثبت: '
+                    : 'زمان رخداد: ';
+        final elapsedLabelPrefix = isScheduledMedication
+            ? 'تا برنامه: '
+            : actualAt == null &&
+                    (item.isFollowUp || item.occurredAt == null)
+                ? 'از ثبت: '
+                : '';
         final plannedAt = item.plannedAt;
         final colors = Theme.of(context).colorScheme;
         return YadNegarFloatingItemCard(
@@ -389,10 +413,11 @@ class _TimelineScreenState extends State<TimelineScreen> {
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   Text(
-                    widget.durationFormatter.relativeAgo(
-                      now: widget.clock(),
-                      value: occurredAt,
-                    ),
+                    elapsedLabelPrefix +
+                        widget.durationFormatter.relativeAgo(
+                          now: widget.clock(),
+                          value: displayAt,
+                        ),
                     key: Key('timeline-elapsed-${item.id}'),
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: colors.onSurfaceVariant,
@@ -406,10 +431,11 @@ class _TimelineScreenState extends State<TimelineScreen> {
                       child: KeyedSubtree(
                         key: Key('timeline-date-time-${item.id}'),
                         child: Text(
-                          item.timelineAtHasTime
-                              ? widget.dateTimeFormatter
-                                  .formatFullDateTime(occurredAt)
-                              : widget.dateTimeFormatter.formatDate(occurredAt),
+                          timestampLabel +
+                              (displayAtHasTime
+                                  ? widget.dateTimeFormatter
+                                      .formatFullDateTime(displayAt)
+                                  : widget.dateTimeFormatter.formatDate(displayAt)),
                           maxLines: 1,
                           softWrap: false,
                           overflow: TextOverflow.ellipsis,
