@@ -67,20 +67,6 @@ class _PersianDateRangeDialog extends StatefulWidget {
 }
 
 class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
-  static const _monthNames = <String>[
-    'فروردین',
-    'اردیبهشت',
-    'خرداد',
-    'تیر',
-    'مرداد',
-    'شهریور',
-    'مهر',
-    'آبان',
-    'آذر',
-    'دی',
-    'بهمن',
-    'اسفند',
-  ];
   static const _weekdayNumbers = <int>[
     DateTime.saturday,
     DateTime.sunday,
@@ -188,7 +174,7 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
         ),
         Expanded(
           child: Text(
-            '${_monthNames[_visibleMonth.month - 1]} ${widget.formatter.persianDigits(_visibleMonth.year.toString())}',
+            '${widget.formatter.jalaliMonthName(_visibleMonth.month)} ${widget.formatter.persianDigits(_visibleMonth.year.toString())}',
             key: const Key('persian-calendar-month-title'),
             textAlign: TextAlign.center,
             style: TextStyle(
