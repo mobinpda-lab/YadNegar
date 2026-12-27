@@ -166,7 +166,7 @@ class EditTimelineItem {
             replaceOccurredAt &&
             targetOccurredAtHasTime &&
             targetOccurredAt != existing.occurredAt
-        ? targetOccurredAt?.toUtc()
+        ? targetOccurredAt.toUtc()
         : targetOccurredAt;
     final targetFollowUpStatus = existing.isFollowUp && replaceFollowUpStatus
         ? (followUpStatus ?? TimelineFollowUpStatus.open)
