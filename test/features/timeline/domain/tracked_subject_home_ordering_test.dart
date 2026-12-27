@@ -500,7 +500,9 @@ void main() {
     );
   });
 
-  test('sorts by effective dates with creation fallback and deterministic ID ties', () {
+  test(
+      'sorts by effective dates with creation fallback and deterministic ID ties',
+      () {
     final values = <TimelineItem>[
       ordinary(id: 'z-later', occurredAt: now.add(const Duration(days: 2))),
       ordinary(
