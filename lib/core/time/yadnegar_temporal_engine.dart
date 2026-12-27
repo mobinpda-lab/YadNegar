@@ -136,4 +136,3 @@ abstract final class YadNegarTemporalEngine {
       left.month == right.month &&
       left.day == right.day;
 }
-Formatted 1 file (1 changed) in 0.20 seconds.

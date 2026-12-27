@@ -327,4 +327,3 @@ void main() {
     expect(archived.archivedAt!.toLocal(), archivedAt);
   });
 }
-Formatted 1 file (1 changed) in 0.21 seconds.

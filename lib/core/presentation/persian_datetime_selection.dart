@@ -48,4 +48,3 @@ final class PersianDateTimeWithTimeSelection extends PersianDateTimeSelection {
 
   final DateTime value;
 }
-Formatted 1 file (1 changed) in 0.17 seconds.
