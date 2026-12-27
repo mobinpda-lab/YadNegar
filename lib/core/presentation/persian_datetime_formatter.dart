@@ -81,7 +81,8 @@ class PersianDateTimeFormatter {
     final weekday = _weekdays[value.weekday - 1];
     if (calendarSystem() == YadNegarEffectiveCalendar.gregorian) {
       return persianDigits(
-        '$weekday ${value.day} ${_gregorianMonths[value.month - 1]} ${value.year}',
+        '$weekday ${value.day} '
+        '${_gregorianMonths[value.month - 1]} ${value.year}',
       );
     }
     final jalali = toJalali(value);
