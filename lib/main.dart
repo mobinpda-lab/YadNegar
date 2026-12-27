@@ -58,6 +58,9 @@ const MethodChannel _widgetChannel = MethodChannel(
 const MethodChannel _platformPreferencesChannel = MethodChannel(
   'com.mobinpda.lab.yadnegar/platform_preferences',
 );
+const EventChannel _systemTimeChangesChannel = EventChannel(
+  'com.mobinpda.lab.yadnegar/system_time_changes',
+);
 final GlobalKey<ScaffoldMessengerState> _appScaffoldMessengerKey =
     GlobalKey<ScaffoldMessengerState>();
 
@@ -438,6 +441,8 @@ Future<void> main() async {
           ),
           child: YadNegarApp(
             refreshLocalTimezone: ensureLocalTimezone,
+            systemTimeChanges:
+                _systemTimeChangesChannel.receiveBroadcastStream(),
             refreshCalendarSystem:
                 calendarSystemPreference.refreshSystemCalendar,
             calendarSystemPreference: calendarSystemPreference,
@@ -605,6 +610,7 @@ class YadNegarApp extends StatefulWidget {
     super.key,
     this.home = const TimelineScreen(),
     this.refreshLocalTimezone,
+    this.systemTimeChanges,
     this.refreshCalendarSystem,
     this.calendarSystemPreference,
     this.reconcileReminders,
@@ -614,6 +620,7 @@ class YadNegarApp extends StatefulWidget {
 
   final Widget home;
   final Future<bool> Function()? refreshLocalTimezone;
+  final Stream<dynamic>? systemTimeChanges;
   final Future<void> Function()? refreshCalendarSystem;
   final CalendarSystemPreference? calendarSystemPreference;
   final Future<bool> Function()? reconcileReminders;
@@ -626,17 +633,30 @@ class YadNegarApp extends StatefulWidget {
 
 class _YadNegarAppState extends State<YadNegarApp> with WidgetsBindingObserver {
   bool _isReconcilingReminders = false;
+  StreamSubscription<dynamic>? _systemTimeChangesSubscription;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _listenToSystemTimeChanges(widget.systemTimeChanges);
     widget.themePreference?.addListener(_handleThemePreferenceChanged);
     widget.calendarSystemPreference?.addListener(_handleThemePreferenceChanged);
   }
 
   void _handleThemePreferenceChanged() {
     if (mounted) setState(() {});
+  }
+
+  void _listenToSystemTimeChanges(Stream<dynamic>? changes) {
+    unawaited(_systemTimeChangesSubscription?.cancel());
+    _systemTimeChangesSubscription = changes?.listen(
+      (_) => _reconcileRemindersOnResume(),
+      onError: (Object error, StackTrace stackTrace) {
+        debugPrint('YadNegar: system time change listener failed: $error');
+        debugPrintStack(stackTrace: stackTrace);
+      },
+    );
   }
 
   @override
@@ -652,6 +672,9 @@ class _YadNegarAppState extends State<YadNegarApp> with WidgetsBindingObserver {
       widget.calendarSystemPreference
           ?.addListener(_handleThemePreferenceChanged);
     }
+    if (oldWidget.systemTimeChanges != widget.systemTimeChanges) {
+      _listenToSystemTimeChanges(widget.systemTimeChanges);
+    }
   }
 
   @override
@@ -659,6 +682,7 @@ class _YadNegarAppState extends State<YadNegarApp> with WidgetsBindingObserver {
     widget.themePreference?.removeListener(_handleThemePreferenceChanged);
     widget.calendarSystemPreference
         ?.removeListener(_handleThemePreferenceChanged);
+    unawaited(_systemTimeChangesSubscription?.cancel());
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

@@ -1,11 +1,14 @@
 package com.mobinpda.lab.yadnegar
 
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.res.Resources
 import android.os.Build
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONArray
 import org.json.JSONObject
@@ -13,7 +16,10 @@ import org.json.JSONObject
 class MainActivity : FlutterActivity() {
     private val channelName = "com.mobinpda.lab.yadnegar/widget"
     private val platformPreferencesChannelName = "com.mobinpda.lab.yadnegar/platform_preferences"
+    private val systemTimeChangesChannelName = "com.mobinpda.lab.yadnegar/system_time_changes"
     private var channel: MethodChannel? = null
+    private var systemTimeChangeEventSink: EventChannel.EventSink? = null
+    private var systemTimeChangeReceiver: BroadcastReceiver? = null
     private var pendingTaskId: String? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -46,8 +52,90 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, systemTimeChangesChannelName)
+            .setStreamHandler(object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
+                    systemTimeChangeEventSink = events
+                    registerSystemTimeChangeReceiver()
+                }
+
+                override fun onCancel(arguments: Any?) {
+                    unregisterSystemTimeChangeReceiver()
+                    systemTimeChangeEventSink = null
+                }
+            })
         channel?.invokeMethod("refreshProjection", null)
         deliverWidgetIntent(intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        registerSystemTimeChangeReceiver()
+    }
+
+    override fun onPause() {
+        unregisterSystemTimeChangeReceiver()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        unregisterSystemTimeChangeReceiver()
+        super.onDestroy()
+    }
+
+    private fun registerSystemTimeChangeReceiver() {
+        if (systemTimeChangeEventSink == null || systemTimeChangeReceiver != null) return
+
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
+                val action = intent?.action ?: return
+                if (action == Intent.ACTION_TIME_CHANGED ||
+                    action == Intent.ACTION_DATE_CHANGED ||
+                    action == Intent.ACTION_TIMEZONE_CHANGED) {
+                    systemTimeChangeEventSink?.success(action)
+                }
+            }
+        }
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_TIME_CHANGED)
+            addAction(Intent.ACTION_DATE_CHANGED)
+            addAction(Intent.ACTION_TIMEZONE_CHANGED)
+        }
+
+        try {
+            // These are system broadcasts. Export only this receiver and require
+            // the platform-only SET_TIME permission from the sender.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(
+                    receiver,
+                    filter,
+                    "android.permission.SET_TIME",
+                    null,
+                    Context.RECEIVER_EXPORTED,
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                registerReceiver(receiver, filter, "android.permission.SET_TIME", null)
+            }
+            systemTimeChangeReceiver = receiver
+        } catch (error: RuntimeException) {
+            systemTimeChangeEventSink?.error(
+                "system_time_receiver_registration_failed",
+                error.message,
+                null,
+            )
+        }
+    }
+
+    private fun unregisterSystemTimeChangeReceiver() {
+        val receiver = systemTimeChangeReceiver ?: return
+        try {
+            unregisterReceiver(receiver)
+        } catch (_: IllegalArgumentException) {
+            // The receiver may already have been detached with the Activity.
+        } finally {
+            systemTimeChangeReceiver = null
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

@@ -30,6 +30,48 @@ void main() {
   });
 
   testWidgets(
+      'refreshes timezone and reminders after a native system time change',
+      (tester) async {
+    final changes = StreamController<dynamic>.broadcast();
+    addTearDown(changes.close);
+    final calls = <String>[];
+
+    await tester.pumpWidget(
+      YadNegarApp(
+        home: const Scaffold(body: SizedBox()),
+        systemTimeChanges: changes.stream,
+        refreshLocalTimezone: () async {
+          calls.add('timezone');
+          return true;
+        },
+        reconcileReminders: () async {
+          calls.add('reminders');
+          return true;
+        },
+      ),
+    );
+
+    for (final action in <String>[
+      'android.intent.action.TIMEZONE_CHANGED',
+      'android.intent.action.TIME_SET',
+      'android.intent.action.DATE_CHANGED',
+    ]) {
+      changes.add(action);
+      await tester.pump();
+      await tester.pump();
+    }
+
+    expect(calls, <String>[
+      'timezone',
+      'reminders',
+      'timezone',
+      'reminders',
+      'timezone',
+      'reminders',
+    ]);
+  });
+
+  testWidgets(
       'does not reschedule reminders when device timezone refresh fails',
       (tester) async {
     var reconcileCalls = 0;
