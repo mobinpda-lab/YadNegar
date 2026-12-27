@@ -76,6 +76,47 @@ void main() {
     );
     expect(field.controller!.text, 'شرح قبلی');
   });
+  testWidgets(
+      'detail labels a missing Actual timestamp as Recorded time',
+      (tester) async {
+    final subject = _subject();
+    final recordedAt = DateTime(2026, 8, 28, 12);
+    final followUp = TimelineItem(
+      id: 'recorded-only-follow-up',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری بدون زمان وقوع',
+      createdAt: recordedAt,
+      occurredAt: null,
+    );
+    final repository = _MemoryRepository(<TimelineItem>[subject, followUp]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectDetail(
+          subject: subject,
+          loadFollowUps: LoadTimelineFollowUps(repository: repository),
+          addFollowUp: AddTimelineFollowUp(
+            repository: repository,
+            clock: () => recordedAt,
+            idGenerator: () => 'new-follow-up',
+          ),
+          editTimelineItem: EditTimelineItem(repository: repository),
+          clock: () => recordedAt.add(const Duration(hours: 1)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final date = tester.widget<Text>(
+      find.byKey(const Key('follow-up-date-time-recorded-only-follow-up')),
+    );
+    expect(date.data, startsWith('ثبت: '));
+    final elapsed = tester.widget<Text>(
+      find.byKey(const Key('follow-up-elapsed-recorded-only-follow-up')),
+    );
+    expect(elapsed.data, startsWith('از ثبت: '));
+  });
 }
 
 TimelineItem _subject({String? description}) {
