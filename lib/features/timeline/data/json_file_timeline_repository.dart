@@ -84,9 +84,10 @@ class JsonFileTimelineRepository
   /// its projection reads cannot deadlock behind the current storage lock.
   void Function()? onStorageChanged;
 
-  static const int schemaVersion = 20;
+  static const int schemaVersion = 21;
   static const int dateOnlySchemaVersion = 19;
   static const int scheduledAtPrecisionSchemaVersion = 20;
+  static const int archiveSchemaVersion = 21;
   // Schema v16 stored retired Eisenhower metadata; keep the snapshot readable.
   static const int legacyPrioritySchemaVersion = 16;
   static const int medicationEventSchemaVersion = 17;
@@ -878,6 +879,7 @@ class JsonFileTimelineRepository
     final version = decoded['schemaVersion'];
     if (version is! int ||
         (version != schemaVersion &&
+            version != scheduledAtPrecisionSchemaVersion &&
             version != dateOnlySchemaVersion &&
             version != medicationEventSchemaVersion &&
             version != medicationNotificationPreferenceSchemaVersion &&
@@ -1529,7 +1531,9 @@ class JsonFileTimelineRepository
       actualTakenAt: actualTakenAt,
       medicationConsumptionHistory: medicationConsumptionHistory,
       followUpStatus: followUpStatus,
-      archivedAt: _optionalDateTime(value, 'archivedAt'),
+      archivedAt: sourceSchemaVersion >= archiveSchemaVersion
+          ? _optionalDateTime(value, 'archivedAt')
+          : null,
     );
   }
 
