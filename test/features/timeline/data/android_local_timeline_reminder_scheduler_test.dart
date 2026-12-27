@@ -631,4 +631,67 @@ void main() {
       expect(cancelledIds, containsAll(<int>{81, 82}));
     },
   );
+
+  test('uses the event IANA zone instead of the current device zone', () async {
+    final planned = TimelineItem(
+      id: 'event-zone-berlin',
+      type: TimelineItemType.event,
+      text: 'جلسه ساعت ۹ برلین',
+      createdAt: DateTime.utc(2026, 12, 1),
+      reminderAt: DateTime(2027, 1, 2, 9),
+      timeZoneId: 'Europe/Berlin',
+    );
+
+    await scheduler().schedule(planned);
+    final call = calls.singleWhere((entry) => entry.method == 'zonedSchedule');
+    final args = Map<dynamic, dynamic>.from(call.arguments as Map);
+    expect(args['timeZoneName'], 'Europe/Berlin');
+    expect(args['scheduledDateTime'], '2027-01-02T09:00:00');
+  });
+
+  test('recurring reminders retain their event IANA zone', () async {
+    var refreshCalls = 0;
+    final planned = TimelineItem(
+      id: 'event-zone-tehran-daily',
+      type: TimelineItemType.event,
+      text: 'یادآور روزانه تهران',
+      createdAt: DateTime.utc(2026, 12, 1),
+      reminderAt: DateTime(2027, 1, 2, 8, 15),
+      reminderRecurrence: TimelineReminderRecurrence.daily,
+      timeZoneId: 'Asia/Tehran',
+    );
+
+    await scheduler(
+      ensureLocalTimezone: () async {
+        refreshCalls++;
+        return true;
+      },
+    ).schedule(planned);
+    final call = calls.singleWhere((entry) => entry.method == 'zonedSchedule');
+    final args = Map<dynamic, dynamic>.from(call.arguments as Map);
+    expect(args['timeZoneName'], 'Asia/Tehran');
+    expect(args['scheduledDateTime'], '2027-01-02T08:15:00');
+    expect(refreshCalls, 0);
+  });
+
+  test('invalid event timezone fails closed without deleting old reminders',
+      () async {
+    pending.add(stored(88, 'invalid-zone', 'previous valid reminder'));
+    final invalid = TimelineItem(
+      id: 'invalid-zone',
+      type: TimelineItemType.event,
+      text: 'زمان با منطقه نامعتبر',
+      createdAt: DateTime.utc(2026, 12, 1),
+      reminderAt: DateTime(2027, 1, 2, 9),
+      timeZoneId: 'Not/A_Real_Zone',
+    );
+
+    await expectLater(
+      scheduler().reconcile(<TimelineItem>[invalid]),
+      throwsA(isA<StateError>()),
+    );
+    expect(pending.single['body'], 'previous valid reminder');
+    expect(calls.where((entry) => entry.method == 'cancel'), isEmpty);
+  });
+
 }
