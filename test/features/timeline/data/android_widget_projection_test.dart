@@ -93,6 +93,7 @@ void main() {
       timelineRepository: repositories,
       projectRepository: repositories,
       taxonomyRepository: repositories,
+      clock: () => base.add(const Duration(hours: 4)),
     );
 
     await projection.refresh();
@@ -106,11 +107,13 @@ void main() {
         base.add(const Duration(hours: 1)).toIso8601String());
     expect(projected.first['medicationNextDueAt'],
         base.add(const Duration(hours: 1)).toIso8601String());
+    expect(projected.first['homeDateText'], 'شنبه ۲۸ آذر ۱۴۰۵ _ ۰۹:۰۰');
     expect(projected.last['reminderAt'],
         base.add(const Duration(hours: 2)).toIso8601String());
     expect(projected.last['lastActionText'], 'تماس گرفتم');
     expect(projected.last['lastActionAt'],
         base.add(const Duration(hours: 3)).toIso8601String());
+    expect(projected.last['lastActionElapsedText'], 'امروز');
   });
 
   test(
@@ -144,6 +147,7 @@ void main() {
       timelineRepository: repositories,
       projectRepository: repositories,
       taxonomyRepository: repositories,
+      clock: () => DateTime(2026, 12, 22),
     );
 
     await projection.refresh();
@@ -160,6 +164,8 @@ void main() {
     expect(projected['homeDateHasTime'], isFalse);
     expect(projected['lastActionAt'], '2026-12-21');
     expect(projected['lastActionAtHasTime'], isFalse);
+    expect(projected['homeDateText'], 'دوشنبه ۳۰ آذر ۱۴۰۵');
+    expect(projected['lastActionElapsedText'], 'دیروز');
   });
 
   test(
@@ -179,6 +185,7 @@ void main() {
       timelineRepository: repositories,
       projectRepository: repositories,
       taxonomyRepository: repositories,
+      clock: () => DateTime(2026, 12, 19, 16),
     );
 
     await projection.refresh();
@@ -189,6 +196,7 @@ void main() {
     expect(serialized, localDate.toIso8601String());
     expect(serialized.endsWith('Z'), isFalse);
     expect(serialized.contains('+'), isFalse);
+    expect(projected['homeDateText'], 'شنبه ۲۸ آذر ۱۴۰۵ _ ۱۴:۳۵');
   });
 }
 
