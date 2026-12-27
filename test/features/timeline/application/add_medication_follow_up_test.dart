@@ -388,5 +388,4 @@ void main() {
     expect(draft.reminderAt, isNull);
     expect(draft.timeZoneId, 'Europe/Berlin');
   });
-
 }
