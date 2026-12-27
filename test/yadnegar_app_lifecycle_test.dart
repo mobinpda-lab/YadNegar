@@ -62,9 +62,12 @@ void main() {
     }
 
     expect(calls, <String>[
-      'timezone', 'reminders',
-      'timezone', 'reminders',
-      'timezone', 'reminders',
+      'timezone',
+      'reminders',
+      'timezone',
+      'reminders',
+      'timezone',
+      'reminders',
     ]);
   });
 
