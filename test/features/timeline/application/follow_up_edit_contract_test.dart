@@ -110,46 +110,92 @@ void main() {
 
   test('editing one follow-up preserves parent and sibling history', () async {
     final repository = _Repository();
-    final root = TimelineItem(id: 'root', type: TimelineItemType.activity, text: 'تماس با علی', createdAt: DateTime(2026, 8, 28, 8));
-    final first = TimelineItem(id: 'first', parentId: root.id, type: root.type, text: 'اولین تماس', createdAt: DateTime(2026, 8, 28, 9), occurredAt: DateTime(2026, 8, 28, 9));
-    final second = TimelineItem(id: 'second', parentId: root.id, type: root.type, text: 'منتظر پاسخ', createdAt: DateTime(2026, 8, 28, 10), occurredAt: DateTime(2026, 8, 28, 10));
-    repository.items.addAll({root.id: root, first.id: first, second.id: second});
+    final root = TimelineItem(
+        id: 'root',
+        type: TimelineItemType.activity,
+        text: 'تماس با علی',
+        createdAt: DateTime(2026, 8, 28, 8));
+    final first = TimelineItem(
+        id: 'first',
+        parentId: root.id,
+        type: root.type,
+        text: 'اولین تماس',
+        createdAt: DateTime(2026, 8, 28, 9),
+        occurredAt: DateTime(2026, 8, 28, 9));
+    final second = TimelineItem(
+        id: 'second',
+        parentId: root.id,
+        type: root.type,
+        text: 'منتظر پاسخ',
+        createdAt: DateTime(2026, 8, 28, 10),
+        occurredAt: DateTime(2026, 8, 28, 10));
+    repository.items
+        .addAll({root.id: root, first.id: first, second.id: second});
 
     final edited = await EditTimelineItem(repository: repository).update(
-      id: second.id, text: 'هماهنگی انجام شد', replaceOccurredAt: true, occurredAt: DateTime(2026, 8, 28, 10, 45),
+      id: second.id,
+      text: 'هماهنگی انجام شد',
+      replaceOccurredAt: true,
+      occurredAt: DateTime(2026, 8, 28, 10, 45),
     );
 
     expect(edited.parentId, root.id);
     expect(edited.text, 'هماهنگی انجام شد');
     expect(repository.items[first.id]?.text, 'اولین تماس');
-    expect(repository.items.values.where((item) => item.parentId == root.id), hasLength(2));
+    expect(repository.items.values.where((item) => item.parentId == root.id),
+        hasLength(2));
   });
 
-  test('editing follow-up can set then clear reminder without touching sibling', () async {
+  test('editing follow-up can set then clear reminder without touching sibling',
+      () async {
     final repository = _Repository();
-    final root = TimelineItem(id: 'root', type: TimelineItemType.activity, text: 'کار', createdAt: DateTime(2026, 8, 28, 8));
-    final sibling = TimelineItem(id: 'first', parentId: root.id, type: root.type, text: 'قبلی', createdAt: DateTime(2026, 8, 28, 9));
-    final target = TimelineItem(id: 'second', parentId: root.id, type: root.type, text: 'هدف', createdAt: DateTime(2026, 8, 28, 10));
-    repository.items.addAll({root.id: root, sibling.id: sibling, target.id: target});
+    final root = TimelineItem(
+        id: 'root',
+        type: TimelineItemType.activity,
+        text: 'کار',
+        createdAt: DateTime(2026, 8, 28, 8));
+    final sibling = TimelineItem(
+        id: 'first',
+        parentId: root.id,
+        type: root.type,
+        text: 'قبلی',
+        createdAt: DateTime(2026, 8, 28, 9));
+    final target = TimelineItem(
+        id: 'second',
+        parentId: root.id,
+        type: root.type,
+        text: 'هدف',
+        createdAt: DateTime(2026, 8, 28, 10));
+    repository.items
+        .addAll({root.id: root, sibling.id: sibling, target.id: target});
     final editor = EditTimelineItem(repository: repository);
     final reminder = DateTime(2026, 8, 30, 12);
 
     final withReminder = await editor.update(
-      id: target.id, text: target.text, replaceReminderAt: true, reminderAt: reminder,
-      replaceReminderRecurrence: true, reminderRecurrence: TimelineReminderRecurrence.weekly,
+      id: target.id,
+      text: target.text,
+      replaceReminderAt: true,
+      reminderAt: reminder,
+      replaceReminderRecurrence: true,
+      reminderRecurrence: TimelineReminderRecurrence.weekly,
     );
     expect(withReminder.reminderAt, reminder);
     expect(withReminder.reminderRecurrence, TimelineReminderRecurrence.weekly);
 
     final cleared = await editor.update(
-      id: target.id, text: target.text, replaceReminderAt: true, reminderAt: null,
-      replaceReminderRecurrence: true, reminderRecurrence: TimelineReminderRecurrence.daily,
+      id: target.id,
+      text: target.text,
+      replaceReminderAt: true,
+      reminderAt: null,
+      replaceReminderRecurrence: true,
+      reminderRecurrence: TimelineReminderRecurrence.daily,
     );
     expect(cleared.reminderAt, isNull);
     expect(cleared.reminderRecurrence, TimelineReminderRecurrence.none);
     expect(repository.items[sibling.id]?.reminderAt, isNull);
   });
-  test('generic event planned and actual times can be edited independently', () async {
+  test('generic event planned and actual times can be edited independently',
+      () async {
     final repository = _Repository();
     final createdAt = DateTime(2026, 12, 27, 21, 15);
     final plannedAt = DateTime(2026, 12, 27, 10);
@@ -237,3 +283,4 @@ void main() {
     expect(saved.actualAt, now);
   });
 }
+Formatted 1 file (1 changed) in 0.22 seconds.
