@@ -1359,23 +1359,25 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
   Widget _buildSubjectCard(TimelineItem subject) {
     return YadNegarFloatingItemCard(
-      child: Dismissible(
-        key: Key('tracked-subject-swipe-${subject.id}'),
-        direction: DismissDirection.horizontal,
-        confirmDismiss: (_) async {
-          await _addFollowUpFromHome(subject);
-          return false;
-        },
-        background: _buildFollowUpSwipeBackground(
-          Alignment.centerRight,
-          subject.rootSubjectType ?? TrackedSubjectType.followUp,
-        ),
-        secondaryBackground: _buildFollowUpSwipeBackground(
-          Alignment.centerLeft,
-          subject.rootSubjectType ?? TrackedSubjectType.followUp,
-        ),
-        child: _buildSubjectCardBody(subject),
-      ),
+      child: subject.isArchived
+          ? _buildSubjectCardBody(subject)
+          : Dismissible(
+              key: Key('tracked-subject-swipe-${subject.id}'),
+              direction: DismissDirection.horizontal,
+              confirmDismiss: (_) async {
+                await _addFollowUpFromHome(subject);
+                return false;
+              },
+              background: _buildFollowUpSwipeBackground(
+                Alignment.centerRight,
+                subject.rootSubjectType ?? TrackedSubjectType.followUp,
+              ),
+              secondaryBackground: _buildFollowUpSwipeBackground(
+                Alignment.centerLeft,
+                subject.rootSubjectType ?? TrackedSubjectType.followUp,
+              ),
+              child: _buildSubjectCardBody(subject),
+            ),
     );
   }
 
