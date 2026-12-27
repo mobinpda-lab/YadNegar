@@ -223,7 +223,13 @@ void main() {
       find.byKey(const Key('tracked-subject-detail-title')),
     );
     debugPrint('[GLOBAL-TIMELINE-DIAG] stage 6: subject detail title visible');
-    await _pumpUntilVisible(tester, find.text('بررسی روغن انجام شد'));
+    // Wait for the child card itself; matching its text can accidentally hit
+    // the still-mounted global Timeline route behind the detail page.
+    await _pumpUntilVisible(
+      tester,
+      find.byKey(Key('follow-up-${followUp.id}')),
+    );
+    expect(find.text('بررسی روغن انجام شد'), findsWidgets);
     expect(
       find.byKey(Key('follow-up-planned-at-${followUp.id}')),
       findsOneWidget,
