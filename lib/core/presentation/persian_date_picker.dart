@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
+import 'package:yadnegar/core/presentation/calendar_system_preference.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 import 'package:yadnegar/core/time/yadnegar_temporal_engine.dart';
 
@@ -34,6 +35,57 @@ Future<DateTime?> showYadNegarPersianDatePicker({
   var initial = DateUtils.dateOnly(initialDate);
   if (initial.isBefore(first)) initial = first;
   if (initial.isAfter(last)) initial = last;
+
+  if (YadNegarCalendarRuntime.active ==
+      YadNegarEffectiveCalendar.gregorian) {
+    return showDialog<DateTime>(
+      context: context,
+      builder: (dialogContext) {
+        var selectedDate = initial;
+        return StatefulBuilder(
+          builder: (context, setDialogState) => Directionality(
+            textDirection: TextDirection.rtl,
+            child: AlertDialog(
+              title: Text(helpText),
+              content: SizedBox(
+                width: 340,
+                height: 360,
+                child: CalendarDatePicker(
+                  initialDate: initial,
+                  firstDate: first,
+                  lastDate: last,
+                  currentDate: DateUtils.dateOnly(clock()),
+                  onDateChanged: (value) {
+                    setDialogState(() {
+                      selectedDate = DateUtils.dateOnly(value);
+                    });
+                  },
+                ),
+              ),
+              actions: [
+                if (onClear != null)
+                  TextButton(
+                    onPressed: () {
+                      onClear.call();
+                      Navigator.of(context).pop();
+                    },
+                    child: const Text('پاک‌کردن'),
+                  ),
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(cancelText),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.of(context).pop(selectedDate),
+                  child: Text(confirmText),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   return showDialog<DateTime>(
     context: context,
