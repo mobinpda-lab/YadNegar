@@ -85,6 +85,29 @@ class PersianDateTimeFormatter {
     return _weekdays[weekday - 1];
   }
 
+  /// Canonical short weekday labels ordered from the configured week start.
+  List<String> weekdayInitials(int firstWeekday) {
+    if (firstWeekday < DateTime.monday ||
+        firstWeekday > DateTime.sunday) {
+      throw RangeError.range(
+        firstWeekday,
+        DateTime.monday,
+        DateTime.sunday,
+        'firstWeekday',
+      );
+    }
+    const initials = <String>['د', 'س', 'چ', 'پ', 'ج', 'ش', 'ی'];
+    return List<String>.generate(
+      DateTime.daysPerWeek,
+      (index) {
+        final weekday =
+            (firstWeekday - 1 + index) % DateTime.daysPerWeek + 1;
+        return initials[weekday - 1];
+      },
+      growable: false,
+    );
+  }
+
   /// Canonical Jalali month name used by the shared date pickers.
   String jalaliMonthName(int month) {
     if (month < 1 || month > _months.length) {
