@@ -199,11 +199,10 @@ class EditTimelineItem {
             : scheduledAtHasTime ?? existing.scheduledAtHasTime;
     final targetActualTakenAt =
         replaceMedication ? actualTakenAt : existing.actualTakenAt;
-    // Actual consumption is an instant, not a wall-clock value. Normalize
-    // every medication edit, even when the editor leaves the same instant
-    // unchanged (legacy rows may still contain a local DateTime).
     final storedActualTakenAt =
-        replaceMedication ? targetActualTakenAt?.toUtc() : targetActualTakenAt;
+        replaceMedication && targetActualTakenAt != existing.actualTakenAt
+            ? targetActualTakenAt?.toUtc()
+            : targetActualTakenAt;
     final targetMedicationDailyTimes = replaceMedication
         ? List<int>.unmodifiable(
             medicationDailyTimesMinutes ?? existing.medicationDailyTimesMinutes,
@@ -222,10 +221,11 @@ class EditTimelineItem {
                 MedicationScheduleMode.fixedFromFirstConsumption
             ? medicationScheduleAnchorAt ?? existing.medicationScheduleAnchorAt
             : medicationScheduleAnchorAt;
-    // The first-consumption anchor is also an instant. Always normalize it
-    // during medication edits, including unchanged legacy local values.
-    final storedMedicationScheduleAnchorAt = replaceMedication
-        ? targetMedicationScheduleAnchorAt?.toUtc()
+    final storedMedicationScheduleAnchorAt = replaceMedication &&
+            targetMedicationScheduleAnchorAt !=
+                existing.medicationScheduleAnchorAt &&
+            targetMedicationScheduleAnchorAt != null
+        ? targetMedicationScheduleAnchorAt.toUtc()
         : targetMedicationScheduleAnchorAt;
     final targetMedicationNotificationsEnabled =
         existing.isMedicationConsumptionReminder
