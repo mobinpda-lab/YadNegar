@@ -632,8 +632,7 @@ class _YadNegarAppState extends State<YadNegarApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     widget.themePreference?.addListener(_handleThemePreferenceChanged);
-    widget.calendarSystemPreference
-        ?.addListener(_handleThemePreferenceChanged);
+    widget.calendarSystemPreference?.addListener(_handleThemePreferenceChanged);
   }
 
   void _handleThemePreferenceChanged() {
