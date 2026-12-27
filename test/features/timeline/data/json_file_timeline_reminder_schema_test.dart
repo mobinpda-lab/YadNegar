@@ -280,6 +280,35 @@ void main() {
     expect(restored.reminderKind, TimelineReminderKind.general);
   });
 
+  test('schema v21 round-trips archive metadata in backup interchange', () async {
+    final subject = TimelineItem(
+      id: 'archived-json-subject',
+      type: TimelineItemType.note,
+      text: 'موضوع بایگانی‌شده',
+      createdAt: DateTime.utc(2026, 12, 27, 8),
+    );
+    await repository.upsert(subject);
+    final archivedAt = DateTime.utc(2026, 12, 27, 10, 30);
+
+    expect(await repository.archiveSubject(subject.id, archivedAt), isTrue);
+    final reloaded =
+        (await JsonFileTimelineRepository(storageFile).listArchivedSubjects())
+            .single;
+    expect(reloaded.isArchived, isTrue);
+    expect(reloaded.archivedAt, archivedAt);
+
+    final payload =
+        jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
+    expect(payload['schemaVersion'], 21);
+    final stored = (payload['items'] as List<dynamic>)
+        .cast<Map<String, dynamic>>()
+        .single;
+    expect(stored['archivedAt'], archivedAt.toIso8601String());
+
+    expect(await repository.restoreSubject(subject.id), isTrue);
+    expect((await repository.listArchivedSubjects()), isEmpty);
+  });
+
   test('schema v20 remains readable and upgrades safely to v21', () async {
     await repository.upsert(
       TimelineItem(
