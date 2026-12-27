@@ -196,7 +196,8 @@ class TimelineToolsHub extends StatelessWidget {
                       selected: {calendarSystemPreference!.selection},
                       onSelectionChanged: (selection) {
                         if (selection.isNotEmpty) {
-                          calendarSystemPreference!.setSelection(selection.first);
+                          calendarSystemPreference!
+                              .setSelection(selection.first);
                         }
                       },
                     ),
