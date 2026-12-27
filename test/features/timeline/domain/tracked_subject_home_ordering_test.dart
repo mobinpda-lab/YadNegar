@@ -212,8 +212,7 @@ void main() {
     );
   });
 
-  test(
-      'a newer undated Recorded event cannot shadow an older actual follow-up',
+  test('a newer undated Recorded event cannot shadow an older actual follow-up',
       () {
     final actualAt = now.subtract(const Duration(days: 1));
     final subject = ordinary(
