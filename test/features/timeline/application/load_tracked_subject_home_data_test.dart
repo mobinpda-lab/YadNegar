@@ -4,7 +4,8 @@ import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 
 void main() {
-  test('active Home excludes archived subjects and their retained children', () async {
+  test('active Home excludes archived subjects and their retained children',
+      () async {
     final archived = _item('archived', minute: 10).withArchiveState(
       DateTime(2026, 8, 28, 13),
     );
@@ -35,11 +36,13 @@ void main() {
       _item('a', minute: 20, projectId: 'project-a'),
     ]);
 
-    final result = await LoadTrackedSubjects(repository: repository).loadHomeData();
+    final result =
+        await LoadTrackedSubjects(repository: repository).loadHomeData();
 
     expect(repository.listCalls, 1);
     expect(result.subjects.map((item) => item.id), <String>['b', 'a']);
-    expect(result.subjects.map((item) => item.projectId), <String?>['project-b', 'project-a']);
+    expect(result.subjects.map((item) => item.projectId),
+        <String?>['project-b', 'project-a']);
     expect(result.followUpsBySubject.keys, <String>['b', 'a']);
     expect(
       result.followUpsBySubject['a']!.map((item) => item.id),
