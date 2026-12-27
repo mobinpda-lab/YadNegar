@@ -449,6 +449,8 @@ void main() {
     try {
       await oldDatabase
           .execute('ALTER TABLE timeline_items DROP COLUMN archived_at');
+      await oldDatabase
+          .execute('ALTER TABLE timeline_items DROP COLUMN time_zone_id');
       await oldDatabase.execute('PRAGMA user_version = 2');
     } finally {
       await oldDatabase.close();
@@ -846,6 +848,9 @@ void main() {
       );
       await oldDatabase.execute(
         'ALTER TABLE timeline_items DROP COLUMN scheduled_at_has_time',
+      );
+      await oldDatabase.execute(
+        'ALTER TABLE timeline_items DROP COLUMN time_zone_id',
       );
       await oldDatabase.execute('PRAGMA user_version = 1');
     } finally {
