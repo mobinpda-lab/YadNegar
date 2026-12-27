@@ -132,21 +132,6 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
     );
   }
 
-  static const _monthNames = <String>[
-    'فروردین',
-    'اردیبهشت',
-    'خرداد',
-    'تیر',
-    'مرداد',
-    'شهریور',
-    'مهر',
-    'آبان',
-    'آذر',
-    'دی',
-    'بهمن',
-    'اسفند'
-  ];
-
   late JalaliDate _selected;
   late int _visibleYear;
   late int _visibleMonth;
@@ -532,7 +517,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
           const SizedBox(height: 8),
           Text(
             '${_calendar.persianDigits('${_selected.day}')} '
-            '${_monthNames[_selected.month - 1]} '
+            '${_calendar.jalaliMonthName(_selected.month)} '
             '${_calendar.persianDigits('${_selected.year}')}',
             key: const ValueKey('persian-date-selected-label'),
             style: theme.textTheme.titleMedium?.copyWith(
@@ -560,7 +545,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                       key: const ValueKey('jalali-month-year-open'),
                       onPressed: _openMonthYearSelector,
                       child: Text(
-                        '${_monthNames[_visibleMonth - 1]} ${_calendar.persianDigits('$_visibleYear')}',
+                        '${_calendar.jalaliMonthName(_visibleMonth)} ${_calendar.persianDigits('$_visibleYear')}',
                         key: const ValueKey('persian-date-month-name'),
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: AppFontWeights.bold,
@@ -626,7 +611,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                                   ),
                                   child: Center(
                                     child: Text(
-                                      _monthNames[index],
+                                      _calendar.jalaliMonthName(index + 1),
                                       style:
                                           theme.textTheme.bodyMedium?.copyWith(
                                         fontWeight: _draftMonth == month
