@@ -84,12 +84,27 @@ void main() {
         text: 'خرید لوازم دفتر',
         createdAt: DateTime(2026, 8, 23, 9),
       );
+      final archivedRoot = TimelineItem(
+        id: 'archived-root',
+        type: TimelineItemType.note,
+        text: 'موضوع بایگانی‌شده',
+        createdAt: DateTime(2026, 8, 22, 9),
+      ).withArchiveState(DateTime(2026, 8, 28, 12));
+      final archivedFollowUp = TimelineItem(
+        id: 'archived-follow-up',
+        parentId: archivedRoot.id,
+        type: TimelineItemType.activity,
+        text: 'یادداشت قدیمی بایگانی',
+        createdAt: DateTime(2026, 8, 27, 9),
+      );
       final repository = _MemoryTimelineRepository([
         titleRoot,
         descriptionRoot,
         followUpRoot,
         followUp,
         unrelatedRoot,
+        archivedRoot,
+        archivedFollowUp,
       ]);
       DateTime clock() => DateTime(2026, 8, 28, 14);
 
@@ -160,6 +175,15 @@ void main() {
           findsNothing);
       expect(find.byKey(const Key('tracked-subject-unrelated-root')),
           findsNothing);
+
+      await expectVisibleResult(
+          'بایگانی‌شده', const Key('tracked-subject-title-archived-root'));
+      expect(
+        find.byKey(const Key('tracked-subject-archived-label-archived-root')),
+        findsOneWidget,
+      );
+      await expectVisibleResult(
+          'یادداشت قدیمی', const Key('tracked-subject-title-archived-root'));
 
       await tester.tap(find.byKey(const Key('tracked-subject-search-clear')));
       await tester.pump();
