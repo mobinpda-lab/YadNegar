@@ -77,17 +77,41 @@ class PersianDateTimeFormatter {
     'یکشنبه',
   ];
 
+  /// Canonical Persian weekday name used by all calendar surfaces.
+  String weekdayName(int weekday) {
+    if (weekday < 1 || weekday > _weekdays.length) {
+      throw RangeError.range(weekday, 1, _weekdays.length, 'weekday');
+    }
+    return _weekdays[weekday - 1];
+  }
+
+  /// Canonical Jalali month name used by the shared date pickers.
+  String jalaliMonthName(int month) {
+    if (month < 1 || month > _months.length) {
+      throw RangeError.range(month, 1, _months.length, 'month');
+    }
+    return _months[month - 1];
+  }
+
+  /// Canonical Gregorian month name used by the shared date pickers.
+  String gregorianMonthName(int month) {
+    if (month < 1 || month > _gregorianMonths.length) {
+      throw RangeError.range(month, 1, _gregorianMonths.length, 'month');
+    }
+    return _gregorianMonths[month - 1];
+  }
+
   String formatDate(DateTime value) {
-    final weekday = _weekdays[value.weekday - 1];
+    final weekday = weekdayName(value.weekday);
     if (calendarSystem() == YadNegarEffectiveCalendar.gregorian) {
       return persianDigits(
         '$weekday ${value.day} '
-        '${_gregorianMonths[value.month - 1]} ${value.year}',
+        '${gregorianMonthName(value.month)} ${value.year}',
       );
     }
     final jalali = toJalali(value);
     return persianDigits(
-      '$weekday ${jalali.day} ${_months[jalali.month - 1]} ${jalali.year}',
+      '$weekday ${jalali.day} ${jalaliMonthName(jalali.month)} ${jalali.year}',
     );
   }
 
