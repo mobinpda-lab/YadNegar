@@ -1392,8 +1392,7 @@ class SqliteTimelineRepository
             .where((item) => item.isArchived)
             .toList(growable: false)
           ..sort((left, right) {
-            final byArchivedAt =
-                right.archivedAt!.compareTo(left.archivedAt!);
+            final byArchivedAt = right.archivedAt!.compareTo(left.archivedAt!);
             return byArchivedAt != 0
                 ? byArchivedAt
                 : left.id.compareTo(right.id);

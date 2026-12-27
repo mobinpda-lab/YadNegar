@@ -581,11 +581,8 @@ class JsonFileTimelineRepository
       final storage = await _readStorage();
       final items = storage.items.where((item) => item.isArchived).toList()
         ..sort((left, right) {
-          final byArchivedAt =
-              right.archivedAt!.compareTo(left.archivedAt!);
-          return byArchivedAt != 0
-              ? byArchivedAt
-              : left.id.compareTo(right.id);
+          final byArchivedAt = right.archivedAt!.compareTo(left.archivedAt!);
+          return byArchivedAt != 0 ? byArchivedAt : left.id.compareTo(right.id);
         });
       return List<TimelineItem>.unmodifiable(items);
     });

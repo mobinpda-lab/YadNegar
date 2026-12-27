@@ -300,7 +300,6 @@ void main() {
     },
   );
 
-
   test(
       'archives tracked subjects without deleting history and restores from SQLite snapshot',
       () async {
