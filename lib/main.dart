@@ -83,8 +83,7 @@ Future<void> main() async {
     return localTimezoneReady;
   }
 
-  String? currentTimeZoneId() =>
-      localTimezoneReady ? tz.local.name : null;
+  String? currentTimeZoneId() => localTimezoneReady ? tz.local.name : null;
 
   await ensureLocalTimezone();
 
