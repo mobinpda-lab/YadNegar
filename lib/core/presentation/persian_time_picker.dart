@@ -180,7 +180,8 @@ class _UniversalArvinTimePickerDialogState
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.primary,
-                  borderRadius: BorderRadius.circular(YadNegarRadii.featuredControl),
+                  borderRadius:
+                      BorderRadius.circular(YadNegarRadii.featuredControl),
                 ),
                 child: Semantics(
                   key: const ValueKey('universal-time-selected-value'),
@@ -258,7 +259,8 @@ class _UniversalArvinTimePickerDialogState
                           ? null
                           : 'ساعت معتبر وارد کنید؛ نمونه: ۱۴:۳۷',
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(YadNegarRadii.input),
+                        borderRadius:
+                            BorderRadius.circular(YadNegarRadii.input),
                       ),
                     ),
                     onChanged: (_) => _applyManualEntry(),
