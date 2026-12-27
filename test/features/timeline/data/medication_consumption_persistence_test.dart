@@ -778,7 +778,7 @@ void main() {
           expect(persistedEvent.parentId, subject.id, reason: caseId);
           expect(persistedEvent.medicationScheduleSourceId, active.id,
               reason: caseId);
-          expect(persistedActive!.actualTakenAt, latest.toUtc(),
+          expect(persistedActive!.actualTakenAt, latest,
               reason: caseId);
           expect(persistedActive.medicationScheduleAnchorAt, expectedAnchor,
               reason: caseId);
@@ -789,7 +789,7 @@ void main() {
           expect(persistedActive.medicationNotificationsEnabled,
               notificationsEnabled,
               reason: caseId);
-          expect(persistedSubject!.actualTakenAt, latest.toUtc(),
+          expect(persistedSubject!.actualTakenAt, latest,
               reason: caseId);
           expect(persistedSubject.medicationScheduleAnchorAt, expectedAnchor,
               reason: caseId);
@@ -820,7 +820,7 @@ void main() {
           final reopenedActive = await reopened.findById(active.id);
           expect(reopenedEvent?.actualTakenAt, editedAt.toUtc(),
               reason: caseId);
-          expect(reopenedActive?.actualTakenAt, latest.toUtc(), reason: caseId);
+          expect(reopenedActive?.actualTakenAt, latest, reason: caseId);
           expect(reopenedActive?.scheduledAt, expectedDue, reason: caseId);
 
           final snapshot = await reopened.readValidatedSnapshotBytes();
