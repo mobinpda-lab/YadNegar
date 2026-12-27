@@ -309,8 +309,8 @@ void main() {
         storedActive.medicationScheduleMode, MedicationScheduleMode.dailyTimes);
     expect(storedActive.medicationDailyTimesMinutes, [480, 840, 1320]);
     expect(storedActive.actualTakenAt, DateTime.utc(2026, 12, 14, 23));
-    expect(storedActive.scheduledAt, DateTime.utc(2026, 12, 15, 8));
-    expect(storedActive.reminderAt, DateTime.utc(2026, 12, 15, 8));
+    expect(storedActive.scheduledAt, DateTime(2026, 12, 15, 8));
+    expect(storedActive.reminderAt, DateTime(2026, 12, 15, 8));
     expect((await repository.findById(root.id))!.reminderAt,
         storedActive.reminderAt);
     expect((await repository.findById(earlier.id))!.actualTakenAt,

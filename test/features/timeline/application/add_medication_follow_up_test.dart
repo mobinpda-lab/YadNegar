@@ -220,7 +220,7 @@ void main() {
     );
 
     expect(created.occurredAt, isNull);
-    expect(created.createdAt, now);
+    expect(created.createdAt, now.toUtc());
     expect(created.createdAt.isUtc, isTrue);
     expect(repository.items['entry-without-time']?.occurredAt, isNull);
   });
@@ -280,7 +280,7 @@ void main() {
     expect(created.isGeneralReminder, isTrue);
     expect(created.isMedicationConsumptionReminder, isFalse);
     expect(created.text, 'یادآور');
-    expect(created.occurredAt, now);
+    expect(created.occurredAt, now.toUtc());
     expect(created.occurredAt!.isUtc, isTrue);
     expect(created.createdAt.isUtc, isTrue);
     expect(created.reminderAt, now);

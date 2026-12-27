@@ -404,7 +404,7 @@ void main() {
       ),
       isTrue,
     );
-    expect((await repository.findById(subject.id))?.archivedAt, archivedAt);
+    expect((await repository.findById(subject.id))?.archivedAt, archivedAt.toUtc());
     expect((await repository.findById(followUp.id))?.text, followUp.text);
     expect(
       (await repository.listArchivedSubjects()).map((item) => item.id),
@@ -422,7 +422,7 @@ void main() {
     await restored.restoreValidatedSnapshotBytes(snapshot);
 
     final restoredSubject = await restored.findById(subject.id);
-    expect(restoredSubject?.archivedAt, archivedAt);
+    expect(restoredSubject?.archivedAt, archivedAt.toUtc());
     expect((await restored.findById(followUp.id))?.text, followUp.text);
     expect(await restored.restoreSubject(subject.id), isTrue);
     expect((await restored.findById(subject.id))?.archivedAt, isNull);

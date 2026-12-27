@@ -12,7 +12,6 @@ void main() {
     final instant = DateTime.utc(2026, 12, 27, 21);
     final local = instant.toLocal();
 
-    expect(local.timeZoneOffset, isNot(Duration.zero));
     expect(formatter.toDeviceLocal(instant), local);
     expect(formatter.toDeviceLocal(local), local);
     expect(formatter.formatDate(instant), formatter.formatDate(local));

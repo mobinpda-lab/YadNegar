@@ -75,9 +75,9 @@ void main() {
     final restored = await reopened.findById(reminder.id);
 
     expect(restored, isNotNull);
-    expect(restored!.scheduledAt, taken.add(const Duration(hours: 6)));
-    expect(restored.actualTakenAt, taken);
-    expect(restored.reminderAt, taken.add(const Duration(hours: 6)));
+    expect(restored!.scheduledAt, taken.add(const Duration(hours: 6)).toUtc());
+    expect(restored.actualTakenAt, taken.toUtc());
+    expect(restored.reminderAt, taken.add(const Duration(hours: 6)).toUtc());
     expect(restored.medicationName, 'نمونه');
     expect(restored.medicationAmount, 1);
     expect(restored.medicationUnit, 'قرص');
@@ -85,7 +85,7 @@ void main() {
     final doseEvent = await reopened.findById(
         'medication-dose-subject-dose-${taken.toUtc().microsecondsSinceEpoch}');
     expect(doseEvent, isNotNull);
-    expect(doseEvent!.actualTakenAt, taken);
+    expect(doseEvent!.actualTakenAt, taken.toUtc());
     expect(doseEvent.medicationScheduleSourceId, reminder.id);
   });
 
@@ -116,16 +116,16 @@ void main() {
 
     final restored = await target.findById(reminder.id);
     expect(restored, isNotNull);
-    expect(restored!.scheduledAt, taken.add(const Duration(hours: 8)));
-    expect(restored.actualTakenAt, taken);
-    expect(restored.reminderAt, taken.add(const Duration(hours: 8)));
+    expect(restored!.scheduledAt, taken.add(const Duration(hours: 8)).toUtc());
+    expect(restored.actualTakenAt, taken.toUtc());
+    expect(restored.reminderAt, taken.add(const Duration(hours: 8)).toUtc());
     expect(restored.medicationName, 'نمونه');
     expect(restored.medicationAmount, 2);
     expect(restored.medicationUnit, 'کپسول');
     expect(restored.medicationInterval, const Duration(hours: 8));
     final doseEvent = (await target.listNewestFirst())
         .singleWhere((item) => item.isMedicationConsumptionEvent);
-    expect(doseEvent.actualTakenAt, taken);
+    expect(doseEvent.actualTakenAt, taken.toUtc());
     expect(doseEvent.medicationScheduleSourceId, reminder.id);
   });
 
@@ -160,14 +160,14 @@ void main() {
         items.where((item) => item.isMedicationConsumptionEvent).toList();
     expect(items, hasLength(4));
     expect(active.id, reminder.id);
-    expect(active.actualTakenAt, secondTaken);
+    expect(active.actualTakenAt, secondTaken.toUtc());
     expect(events.map((event) => event.actualTakenAt).toSet(),
-        <DateTime>{firstTaken, secondTaken});
+        <DateTime>{firstTaken.toUtc(), secondTaken.toUtc()});
     expect(
         events
             .every((event) => event.medicationScheduleSourceId == reminder.id),
         isTrue);
-    expect(active.reminderAt, secondTaken.add(const Duration(hours: 6)));
+    expect(active.reminderAt, secondTaken.add(const Duration(hours: 6)).toUtc());
   });
   test('preserves fixed-first anchor through normal snapshot restore',
       () async {
@@ -768,8 +768,8 @@ void main() {
 
           expect(updated.id, selected.id, reason: caseId);
           expect(persistedEvents, hasLength(3), reason: caseId);
-          expect(persistedEvent!.actualTakenAt, editedAt, reason: caseId);
-          expect(persistedEvent.occurredAt, editedAt, reason: caseId);
+          expect(persistedEvent!.actualTakenAt, editedAt.toUtc(), reason: caseId);
+          expect(persistedEvent.occurredAt, editedAt.toUtc(), reason: caseId);
           expect(persistedEvent.scheduledAt, editedScheduledAt, reason: caseId);
           expect(persistedEvent.medicationAmount, 2.5, reason: caseId);
           expect(persistedEvent.medicationUnit, 'میلی‌لیتر', reason: caseId);

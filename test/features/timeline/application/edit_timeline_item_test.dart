@@ -74,7 +74,7 @@ void main() {
 
     expect(updated.createdAt, child.createdAt);
     expect(updated.createdAt.isUtc, isFalse);
-    expect(updated.occurredAt, changedActual);
+    expect(updated.occurredAt, changedActual.toUtc());
     expect(updated.occurredAt!.isUtc, isTrue);
     expect(updated.occurredAt!.toLocal(), changedActual);
   });

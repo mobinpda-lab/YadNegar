@@ -274,7 +274,7 @@ void main() {
         repository.items.singleWhere((item) => item.id == 'follow-0');
     expect(newFollowUp.parentId, root.id);
     expect(newFollowUp.text, 'پیگیری');
-    expect(newFollowUp.createdAt, now);
+    expect(newFollowUp.createdAt, now.toUtc());
     expect(
       newFollowUp.occurredAt,
       DateTime(now.year, now.month, now.day),

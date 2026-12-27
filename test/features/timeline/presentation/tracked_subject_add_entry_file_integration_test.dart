@@ -114,7 +114,7 @@ void main() {
         expect(persisted.type, entryCase.type);
         expect(persisted.reminderKind, entryCase.reminderKind);
         expect(persisted.text, entryCase.title);
-        expect(persisted.occurredAt, now);
+        expect(persisted.occurredAt, now.toUtc());
         expect(persisted.reminderAt, isReminder ? now : isNull);
 
         final updated = await edit.update(
@@ -136,7 +136,7 @@ void main() {
         expect(afterEdit.type, entryCase.type);
         expect(afterEdit.reminderKind, entryCase.reminderKind);
         expect(afterEdit.text, '${entryCase.title} ویرایش‌شده');
-        expect(afterEdit.occurredAt, now);
+        expect(afterEdit.occurredAt, now.toUtc());
         expect(afterEdit.reminderAt, isReminder ? now : isNull);
         if (entryCase.reminderKind == TimelineReminderKind.medicationConsumption) {
           expect(afterEdit.medicationName, 'نمونه');

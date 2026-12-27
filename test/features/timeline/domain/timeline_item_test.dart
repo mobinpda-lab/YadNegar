@@ -322,7 +322,7 @@ void main() {
 
     final archived = item.withArchiveState(archivedAt);
 
-    expect(archived.archivedAt, archivedAt);
+    expect(archived.archivedAt, archivedAt.toUtc());
     expect(archived.archivedAt!.isUtc, isTrue);
     expect(archived.archivedAt!.toLocal(), archivedAt);
   });
