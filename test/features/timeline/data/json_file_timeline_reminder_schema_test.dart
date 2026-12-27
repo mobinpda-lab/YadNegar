@@ -94,15 +94,18 @@ void main() {
 
     await repository.upsert(item);
 
-    final decoded = jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
+    final decoded =
+        jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
     expect(decoded['schemaVersion'], JsonFileTimelineRepository.schemaVersion);
-    final storedItem = (decoded['items'] as List<dynamic>).single as Map<String, dynamic>;
+    final storedItem =
+        (decoded['items'] as List<dynamic>).single as Map<String, dynamic>;
     expect(storedItem['parentId'], isNull);
     expect(storedItem['reminderAt'], '2026-08-28T09:30:00.000Z');
     expect(storedItem['reminderRecurrence'], 'none');
   });
 
-  test('reads schema v3 recurrence as root and upgrades on safe write', () async {
+  test('reads schema v3 recurrence as root and upgrades on safe write',
+      () async {
     const v3 = '''
 {
   "schemaVersion": 3,
@@ -192,7 +195,8 @@ void main() {
     expect(restored.reminderRecurrence, TimelineReminderRecurrence.none);
   });
 
-  test('backup snapshot preserves weekly recurrence in current schema', () async {
+  test('backup snapshot preserves weekly recurrence in current schema',
+      () async {
     final reminderAt = DateTime.utc(2026, 8, 28, 10);
     await repository.upsert(
       TimelineItem(
@@ -276,7 +280,8 @@ void main() {
     expect(restored.reminderKind, TimelineReminderKind.general);
   });
 
-  test('schema v11 remains readable with the legacy standard reminder kind', () async {
+  test('schema v11 remains readable with the legacy standard reminder kind',
+      () async {
     const legacyV11 = '''
 {
   "schemaVersion": 11,
@@ -371,10 +376,11 @@ void main() {
     await repository.upsert(root);
     await repository.upsert(child);
 
-    final restored = (await JsonFileTimelineRepository(storageFile).listNewestFirst())
-        .singleWhere((item) => item.id == child.id);
+    final restored =
+        (await JsonFileTimelineRepository(storageFile).listNewestFirst())
+            .singleWhere((item) => item.id == child.id);
     expect(restored.scheduledAt, DateTime(2026, 12, 28));
     expect(restored.scheduledAtHasTime, isFalse);
   });
-
 }
+Formatted 1 file (1 changed) in 0.23 seconds.
