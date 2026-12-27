@@ -89,6 +89,9 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
                         categoryId = validFilters.categoryId
                         tagId = validFilters.tagId
                     }
+                    val cachedLabels = parseCachedRenderLabels(
+                        prefs.getString("render_tasks_$widgetId", null),
+                    )
                     val items = projection.optJSONArray("items") ?: return@runCatching
                     for (index in 0 until items.length()) {
                         val item = items.optJSONObject(index) ?: continue
@@ -96,9 +99,22 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
                         if (!matchesTaxonomy(item, projectId, categoryId, tagId)) continue
                         val id = item.optString("id").trim()
                         val text = item.optString("text").trim()
-                        val whenText = item.optString("homeDateText").trim()
-                        val lastActionText = item.optString("lastActionText").trim()
-                        val elapsedText = item.optString("lastActionElapsedText").trim()
+                        val cached = cachedLabels[id]
+                        val whenText = resolveProjectedLabel(
+                            item,
+                            "homeDateText",
+                            cached?.whenText.orEmpty(),
+                        )
+                        val lastActionText = resolveProjectedLabel(
+                            item,
+                            "lastActionText",
+                            cached?.lastActionText.orEmpty(),
+                        )
+                        val elapsedText = resolveProjectedLabel(
+                            item,
+                            "lastActionElapsedText",
+                            cached?.elapsedText.orEmpty(),
+                        )
                         if (id.isNotEmpty() && text.isNotEmpty()) {
                             tasks.add(WidgetTask(id, text, whenText, lastActionText, elapsedText))
                         }
@@ -160,6 +176,45 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_header, openIntent)
             manager.updateAppWidget(widgetId, views)
             manager.notifyAppWidgetViewDataChanged(widgetId, R.id.widget_tasks)
+        }
+
+        internal data class CachedRenderLabels(
+            val whenText: String,
+            val lastActionText: String,
+            val elapsedText: String,
+        )
+
+        /**
+         * Older persisted widget projections predate canonical presentation labels.
+         * Reuse their last rendered strings until Flutter writes a new projection.
+         * A present-but-empty canonical field is intentional and must not revive stale text.
+         */
+        internal fun resolveProjectedLabel(
+            item: JSONObject,
+            key: String,
+            cachedValue: String,
+        ): String = if (item.has(key)) item.optString(key).trim() else cachedValue.trim()
+
+        internal fun parseCachedRenderLabels(raw: String?): Map<String, CachedRenderLabels> {
+            if (raw.isNullOrBlank()) return emptyMap()
+            return runCatching {
+                val rows = JSONArray(raw)
+                buildMap {
+                    for (index in 0 until rows.length()) {
+                        val row = rows.optJSONObject(index) ?: continue
+                        val id = row.optString("id").trim()
+                        if (id.isEmpty()) continue
+                        put(
+                            id,
+                            CachedRenderLabels(
+                                whenText = row.optString("whenText").trim(),
+                                lastActionText = row.optString("lastActionText").trim(),
+                                elapsedText = row.optString("elapsedText").trim(),
+                            ),
+                        )
+                    }
+                }
+            }.getOrDefault(emptyMap())
         }
 
         private fun canonicalHomeDate(item: JSONObject): String {
