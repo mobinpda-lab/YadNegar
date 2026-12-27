@@ -114,9 +114,7 @@ class AddTimelineFollowUp {
       type: selectedType,
       text: normalized.isEmpty ? defaultText : normalized,
       createdAt: now.toUtc(),
-      timeZoneId: (scheduledAt != null || reminderAt != null)
-          ? currentTimeZoneId?.call()
-          : null,
+      timeZoneId: currentTimeZoneId?.call(),
       occurredAt: selectedOccurredAtHasTime
           ? selectedOccurredAt?.toUtc()
           : selectedOccurredAt,
