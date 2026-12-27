@@ -2,10 +2,43 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
+import 'package:yadnegar/core/presentation/calendar_system_preference.dart';
 import 'package:yadnegar/core/presentation/persian_date_range_picker.dart';
 import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 
 void main() {
+  testWidgets('uses Gregorian Material range picker when Gregorian is active',
+      (tester) async {
+    YadNegarCalendarRuntime.configure(
+      () => YadNegarEffectiveCalendar.gregorian,
+    );
+    addTearDown(YadNegarCalendarRuntime.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('fa', 'IR'),
+        supportedLocales: const [Locale('fa', 'IR')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-gregorian-range'),
+              onPressed: () => showYadNegarPersianDateRangePicker(
+                context: context,
+              ),
+              child: const Text('باز کردن'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-gregorian-range')));
+    await tester.pumpAndSettle();
+    expect(find.byType(DateRangePickerDialog), findsOneWidget);
+    expect(find.byKey(const Key('persian-date-range-dialog')), findsNothing);
+  });
+
   testWidgets('date-range picker inherits the app calendar week-start scope',
       (tester) async {
     await tester.pumpWidget(
