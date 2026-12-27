@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:yadnegar/core/presentation/calendar_system_preference.dart';
+import 'package:yadnegar/core/presentation/gregorian_calendar_grid.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/theme/app_fonts.dart';
@@ -18,20 +19,21 @@ Future<DateTimeRange?> showYadNegarPersianDateRangePicker({
   assert(effectiveFirstWeekday >= DateTime.monday &&
       effectiveFirstWeekday <= DateTime.sunday);
   if (YadNegarCalendarRuntime.active == YadNegarEffectiveCalendar.gregorian) {
-    return showDateRangePicker(
+    return showDialog<DateTimeRange>(
       context: context,
-      firstDate: DateTime(1, 1, 1),
-      lastDate: DateTime(9999, 12, 31),
-      initialDateRange: initialRange,
-      helpText: 'انتخاب بازه زمانی',
-      cancelText: 'انصراف',
-      confirmText: 'اعمال',
-      builder: (context, child) => Directionality(
+      builder: (context) => Directionality(
         textDirection: TextDirection.rtl,
-        child: child ?? const SizedBox.shrink(),
+        child: _GregorianDateRangeDialog(
+          initialRange: initialRange,
+          formatter: formatter,
+          firstWeekday: effectiveFirstWeekday,
+          requireEnd: requireEnd,
+          clock: clock,
+        ),
       ),
     );
   }
+
   return showDialog<DateTimeRange>(
     context: context,
     builder: (context) => _PersianDateRangeDialog(
@@ -396,5 +398,174 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
     final month = value.month.toString().padLeft(2, '0');
     final day = value.day.toString().padLeft(2, '0');
     return widget.formatter.persianDigits('${value.year}/$month/$day');
+  }
+}
+
+
+enum _GregorianRangeEndpoint { start, end }
+
+class _GregorianDateRangeDialog extends StatefulWidget {
+  const _GregorianDateRangeDialog({
+    required this.initialRange,
+    required this.formatter,
+    required this.firstWeekday,
+    required this.requireEnd,
+    required this.clock,
+  });
+
+  final DateTimeRange? initialRange;
+  final PersianDateTimeFormatter formatter;
+  final int firstWeekday;
+  final bool requireEnd;
+  final DateTime Function() clock;
+
+  @override
+  State<_GregorianDateRangeDialog> createState() =>
+      _GregorianDateRangeDialogState();
+}
+
+class _GregorianDateRangeDialogState
+    extends State<_GregorianDateRangeDialog> {
+  DateTime? _start;
+  DateTime? _end;
+  late DateTime _visibleMonth;
+  _GregorianRangeEndpoint _activeEndpoint = _GregorianRangeEndpoint.start;
+
+  @override
+  void initState() {
+    super.initState();
+    _start = widget.initialRange == null
+        ? null
+        : DateUtils.dateOnly(widget.initialRange!.start);
+    _end = widget.initialRange == null
+        ? null
+        : DateUtils.dateOnly(widget.initialRange!.end);
+    final visibleDate = _start ?? DateUtils.dateOnly(widget.clock());
+    _visibleMonth = DateTime(visibleDate.year, visibleDate.month);
+    if (_end != null) _activeEndpoint = _GregorianRangeEndpoint.end;
+  }
+
+  void _selectDate(DateTime value) {
+    final date = DateUtils.dateOnly(value);
+    setState(() {
+      if (_activeEndpoint == _GregorianRangeEndpoint.start) {
+        _start = date;
+        if (_end != null && _end!.isBefore(date)) _end = null;
+        if (widget.requireEnd && _end == null) {
+          _activeEndpoint = _GregorianRangeEndpoint.end;
+        }
+      } else {
+        if (_start == null) {
+          _start = date;
+        } else if (date.isBefore(_start!)) {
+          _end = _start;
+          _start = date;
+        } else {
+          _end = date;
+        }
+      }
+    });
+  }
+
+  void _confirm() {
+    final start = _start!;
+    final end = _end ?? start;
+    Navigator.of(context).pop(DateTimeRange(start: start, end: end));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final canConfirm = _start != null && (!widget.requireEnd || _end != null);
+    final summary = _start == null
+        ? 'تاریخ شروع را انتخاب کنید'
+        : _end == null
+            ? 'شروع: ${widget.formatter.formatDate(_start!)}'
+            : 'از ${widget.formatter.formatDate(_start!)} تا '
+                '${widget.formatter.formatDate(_end!)}';
+
+    return AlertDialog(
+      key: const Key('gregorian-date-range-dialog'),
+      title: const Text(
+        'انتخاب بازه زمانی',
+        textAlign: TextAlign.center,
+      ),
+      content: SizedBox(
+        width: 360,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SegmentedButton<_GregorianRangeEndpoint>(
+                key: const Key('gregorian-range-endpoint-selection'),
+                segments: const [
+                  ButtonSegment(
+                    value: _GregorianRangeEndpoint.start,
+                    label: Text('شروع'),
+                  ),
+                  ButtonSegment(
+                    value: _GregorianRangeEndpoint.end,
+                    label: Text('پایان'),
+                  ),
+                ],
+                selected: {_activeEndpoint},
+                onSelectionChanged: (selection) {
+                  if (selection.isNotEmpty) {
+                    setState(() => _activeEndpoint = selection.first);
+                  }
+                },
+              ),
+              const SizedBox(height: 8),
+              GregorianCalendarGrid(
+                visibleMonth: _visibleMonth,
+                firstDate: DateTime(1, 1, 1),
+                lastDate: DateTime(9999, 12, 31),
+                firstWeekday: widget.firstWeekday,
+                formatter: widget.formatter,
+                selectedDate: _activeEndpoint == _GregorianRangeEndpoint.start
+                    ? _start
+                    : _end,
+                rangeStart: _start,
+                rangeEnd: _end,
+                onDateSelected: _selectDate,
+                onVisibleMonthChanged: (month) {
+                  setState(() => _visibleMonth = month);
+                },
+              ),
+              const SizedBox(height: 12),
+              Container(
+                key: const Key('gregorian-date-range-summary'),
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(YadNegarRadii.input),
+                ),
+                child: Text(
+                  summary,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: colors.onPrimaryContainer,
+                    fontWeight: AppFontWeights.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('انصراف'),
+        ),
+        FilledButton(
+          key: const Key('gregorian-date-range-confirm'),
+          onPressed: canConfirm ? _confirm : null,
+          child: const Text('اعمال'),
+        ),
+      ],
+    );
   }
 }
