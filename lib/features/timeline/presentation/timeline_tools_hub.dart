@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
+import 'package:yadnegar/core/presentation/calendar_system_preference.dart';
 import 'package:yadnegar/core/presentation/persian_time_picker.dart';
 import 'package:yadnegar/features/timeline/application/manage_projects.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
@@ -16,6 +17,7 @@ class TimelineToolsHub extends StatelessWidget {
     required this.themePreference,
     required this.dateOnlyReminderTimePreference,
     required this.calendarWeekStartPreference,
+    this.calendarSystemPreference,
   });
 
   final ManageTaxonomy manageTaxonomy;
@@ -24,6 +26,7 @@ class TimelineToolsHub extends StatelessWidget {
   final ThemeModePreference themePreference;
   final DateOnlyReminderTimePreference dateOnlyReminderTimePreference;
   final CalendarWeekStartPreference calendarWeekStartPreference;
+  final CalendarSystemPreference? calendarSystemPreference;
 
   @override
   Widget build(BuildContext context) {
@@ -157,6 +160,59 @@ class TimelineToolsHub extends StatelessWidget {
               ),
             ),
           ),
+          if (calendarSystemPreference != null) ...[
+            const Divider(height: 1),
+            const ListTile(
+              contentPadding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              leading: Icon(Icons.calendar_month_outlined),
+              title: Text('نوع تقویم'),
+              subtitle: Text(
+                'پیش‌فرض دستگاه در صورت پشتیبانی؛ در غیر این صورت جلالی.',
+              ),
+            ),
+            AnimatedBuilder(
+              animation: calendarSystemPreference!,
+              builder: (context, _) => Padding(
+                padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SegmentedButton<YadNegarCalendarSystem>(
+                      key: const Key('calendar-system-preference'),
+                      segments: const [
+                        ButtonSegment(
+                          value: YadNegarCalendarSystem.system,
+                          label: Text('دستگاه'),
+                        ),
+                        ButtonSegment(
+                          value: YadNegarCalendarSystem.jalali,
+                          label: Text('شمسی'),
+                        ),
+                        ButtonSegment(
+                          value: YadNegarCalendarSystem.gregorian,
+                          label: Text('میلادی'),
+                        ),
+                      ],
+                      selected: {calendarSystemPreference!.selection},
+                      onSelectionChanged: (selection) {
+                        if (selection.isNotEmpty) {
+                          calendarSystemPreference!.setSelection(selection.first);
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      calendarSystemPreference!.effectiveCalendar ==
+                              YadNegarEffectiveCalendar.gregorian
+                          ? 'تقویم فعال: میلادی'
+                          : 'تقویم فعال: هجری شمسی',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
           const Divider(height: 1),
           ListTile(
             key: const Key('taxonomy-management-entry'),
