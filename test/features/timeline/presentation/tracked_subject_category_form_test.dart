@@ -150,7 +150,6 @@ class _MemoryTimelineRepository
   }
 }
 
-
 class _FailingTaxonomyRepository extends _MemoryTimelineRepository {
   bool failCategories = true;
   bool failTags = true;
@@ -204,7 +203,8 @@ void main() {
     expect(find.byType(DropdownButtonFormField<String?>), findsOneWidget);
   });
 
-  testWidgets('tag selector distinguishes load failure from an empty list and retries',
+  testWidgets(
+      'tag selector distinguishes load failure from an empty list and retries',
       (tester) async {
     final repository = _FailingTaxonomyRepository();
     final taxonomy = ManageTaxonomy(
