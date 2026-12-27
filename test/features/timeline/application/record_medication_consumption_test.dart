@@ -148,7 +148,7 @@ void main() {
 
     expect(updated.actualTakenAt, actual.toUtc());
     expect(updated.actualTakenAt!.isUtc, isTrue);
-    expect(updated.scheduledAt, actual.add(const Duration(hours: 8)));
+    expect(updated.scheduledAt, actual.add(const Duration(hours: 8)).toUtc());
     expect(updated.scheduledAt!.isUtc, isTrue);
     expect(repository.events, hasLength(1));
     expect(repository.events.single.actualTakenAt, actual.toUtc());
@@ -383,7 +383,7 @@ void main() {
     expect(repository.events.single.scheduledAt, scheduled);
     expect(repository.events.single.actualTakenAt, taken.toUtc());
     expect(updated.scheduledAt, DateTime(2026, 9, 7, 17, 17).toUtc());
-    expect(updated.reminderAt, DateTime(2026, 9, 7, 17, 17));
+    expect(updated.reminderAt, DateTime(2026, 9, 7, 17, 17).toUtc());
   });
 
   test(
@@ -547,7 +547,7 @@ void main() {
       firstTaken.toUtc(),
       secondTaken.toUtc(),
     ]);
-    expect(second.reminderAt, secondTaken.add(const Duration(hours: 6)));
+    expect(second.reminderAt, secondTaken.add(const Duration(hours: 6)).toUtc());
   });
 
   test('keeps one active reminder while preserving every consumption event',
@@ -729,7 +729,7 @@ void main() {
       actualTakenAt: takenAt,
     );
 
-    expect(updated.actualTakenAt, takenAt);
+    expect(updated.actualTakenAt, takenAt.toUtc());
     expect(updated.reminderAt, isNull);
     expect(updated.scheduledAt, takenAt.add(const Duration(hours: 8)).toUtc());
     expect(updated.medicationNextDueAt,
