@@ -1250,10 +1250,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     final subjectType = subject.rootSubjectType ?? TrackedSubjectType.followUp;
     final isMedicationSubject =
         subjectType == TrackedSubjectType.medicationReminder;
-    final visual = YadNegarTopicVisualConfig.forType(
-      subjectType,
-      brightness: Theme.of(context).brightness,
-    );
     final latest = isMedicationSubject
         ? latestMedicationConsumptionEntry(followUps)
         : latestTrackedSubjectHomeActivity(followUps, parentId: subject.id);
