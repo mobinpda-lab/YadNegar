@@ -222,34 +222,41 @@ class AndroidLocalTimelineReminderScheduler
   }
 
   bool _requiresLocalTimezone(TimelineItem item) =>
-      !item.reminderAtHasTime ||
-      item.reminderRecurrence != TimelineReminderRecurrence.none;
+      item.timeZoneId == null &&
+      (!item.reminderAtHasTime ||
+          item.reminderRecurrence != TimelineReminderRecurrence.none);
+
+  tz.Location _locationFor(TimelineItem item) {
+    final identifier = item.timeZoneId;
+    if (identifier == null) return tz.local;
+    try {
+      return tz.getLocation(identifier);
+    } catch (_) {
+      throw StateError('Unknown event IANA timezone: $identifier');
+    }
+  }
 
   tz.TZDateTime? _nextScheduledAt(TimelineItem item) {
     final reminderAt = item.reminderAt;
-    if (reminderAt == null) {
-      return null;
-    }
+    if (reminderAt == null) return null;
 
+    final location = _locationFor(item);
+    final hasEventZone = item.timeZoneId != null;
     final isDateOnly = !item.reminderAtHasTime;
     final dateOnlyTime = isDateOnly ? _dateOnlyReminderTime() : null;
     // An unset preference means "do not schedule date-only reminders". This
     // deliberately avoids inventing midnight and lets reconciliation remove
     // any stale notification without blocking unrelated reminders.
-    if (isDateOnly && dateOnlyTime == null) {
-      return null;
-    }
-    if (isDateOnly && !_localTimezoneReady) {
-      throw StateError(
-        'Local timezone is required for date-only reminders.',
-      );
+    if (isDateOnly && dateOnlyTime == null) return null;
+    if (isDateOnly && !hasEventZone && !_localTimezoneReady) {
+      throw StateError('Local timezone is required for date-only reminders.');
     }
 
     if (item.reminderRecurrence == TimelineReminderRecurrence.none) {
       if (isDateOnly) {
-        final now = tz.TZDateTime.from(_clock().toUtc(), tz.local);
+        final now = tz.TZDateTime.from(_clock().toUtc(), location);
         final candidate = tz.TZDateTime(
-          tz.local,
+          location,
           reminderAt.year,
           reminderAt.month,
           reminderAt.day,
@@ -258,30 +265,41 @@ class AndroidLocalTimelineReminderScheduler
         );
         return candidate.isAfter(now) ? candidate : null;
       }
-      if (!reminderAt.isAfter(_clock())) {
-        return null;
+      if (!hasEventZone) {
+        // Legacy records retain their historical interpretation: a naive
+        // timestamp is resolved in the device zone active when it is loaded.
+        if (!reminderAt.isAfter(_clock())) return null;
+        return tz.TZDateTime.from(reminderAt.toUtc(), tz.UTC);
       }
-      return tz.TZDateTime.from(reminderAt.toUtc(), tz.UTC);
+      final now = tz.TZDateTime.from(_clock().toUtc(), location);
+      final candidate = tz.TZDateTime(
+        location,
+        reminderAt.year,
+        reminderAt.month,
+        reminderAt.day,
+        reminderAt.hour,
+        reminderAt.minute,
+        reminderAt.second,
+        reminderAt.millisecond,
+        reminderAt.microsecond,
+      );
+      return candidate.isAfter(now) ? candidate : null;
     }
 
-    if (!_localTimezoneReady) {
-      return null;
-    }
-
-    final now = tz.TZDateTime.from(_clock().toUtc(), tz.local);
+    if (!hasEventZone && !_localTimezoneReady) return null;
+    final now = tz.TZDateTime.from(_clock().toUtc(), location);
     final anchor = isDateOnly
         ? tz.TZDateTime(
-            tz.local,
+            location,
             reminderAt.year,
             reminderAt.month,
             reminderAt.day,
             dateOnlyTime!.hour,
             dateOnlyTime.minute,
           )
-        : reminderAt.isUtc
-            ? tz.TZDateTime.from(reminderAt, tz.local)
-            : tz.TZDateTime(
-                tz.local,
+        : hasEventZone || !reminderAt.isUtc
+            ? tz.TZDateTime(
+                location,
                 reminderAt.year,
                 reminderAt.month,
                 reminderAt.day,
@@ -290,7 +308,8 @@ class AndroidLocalTimelineReminderScheduler
                 reminderAt.second,
                 reminderAt.millisecond,
                 reminderAt.microsecond,
-              );
+              )
+            : tz.TZDateTime.from(reminderAt, location);
 
     switch (item.reminderRecurrence) {
       case TimelineReminderRecurrence.none:
@@ -299,7 +318,7 @@ class AndroidLocalTimelineReminderScheduler
         // Preserve the selected start date for the first daily occurrence.
         if (anchor.isAfter(now)) return anchor;
         var candidate = tz.TZDateTime(
-          tz.local,
+          location,
           now.year,
           now.month,
           now.day,
@@ -311,7 +330,7 @@ class AndroidLocalTimelineReminderScheduler
         );
         if (!candidate.isAfter(now)) {
           candidate = tz.TZDateTime(
-            tz.local,
+            location,
             now.year,
             now.month,
             now.day + 1,
@@ -328,7 +347,7 @@ class AndroidLocalTimelineReminderScheduler
         if (anchor.isAfter(now)) return anchor;
         var daysUntil = (anchor.weekday - now.weekday) % DateTime.daysPerWeek;
         var candidate = tz.TZDateTime(
-          tz.local,
+          location,
           now.year,
           now.month,
           now.day + daysUntil,
@@ -341,7 +360,7 @@ class AndroidLocalTimelineReminderScheduler
         if (!candidate.isAfter(now)) {
           daysUntil += DateTime.daysPerWeek;
           candidate = tz.TZDateTime(
-            tz.local,
+            location,
             now.year,
             now.month,
             now.day + daysUntil,
