@@ -34,7 +34,8 @@ class DuplicateTagIdException extends FormatException {
 
 class MissingFollowUpParentReferenceException extends FormatException {
   MissingFollowUpParentReferenceException(String id)
-      : super('FollowUp parent must reference an existing tracked subject: $id.');
+      : super(
+            'FollowUp parent must reference an existing tracked subject: $id.');
 }
 
 class MissingProjectReferenceException extends FormatException {
@@ -199,15 +200,20 @@ class JsonFileTimelineRepository
       final storage = await _readStorage();
       final items = List<TimelineItem>.of(storage.items);
       final index = items.indexWhere((candidate) => candidate.id == reminderId);
-      if (index < 0) throw StateError('Medication reminder "$reminderId" was not found.');
+      if (index < 0)
+        throw StateError('Medication reminder "$reminderId" was not found.');
       final current = items[index];
       if (!current.isMedicationConsumptionReminder) {
-        throw ArgumentError.value(reminderId, 'reminderId', 'Not a medication reminder.');
+        throw ArgumentError.value(
+            reminderId, 'reminderId', 'Not a medication reminder.');
       }
       final event = createEvent(current, actualTakenAt);
       TimelineItem? duplicate;
       for (final candidate in items) {
-        if (candidate.id == event.id) { duplicate = candidate; break; }
+        if (candidate.id == event.id) {
+          duplicate = candidate;
+          break;
+        }
       }
       if (duplicate != null) {
         if (duplicate.isMedicationConsumptionEvent &&
@@ -295,7 +301,8 @@ class JsonFileTimelineRepository
       if (updatedActive.id != currentActive.id ||
           updatedActive.parentId != parentId ||
           !updatedActive.isMedicationConsumptionReminder) {
-        throw StateError('Medication schedule edit changed active reminder identity.');
+        throw StateError(
+            'Medication schedule edit changed active reminder identity.');
       }
       final updatedSubject = updateSubject(currentSubject, updatedActive);
       if (updatedSubject.id != currentSubject.id ||
@@ -392,13 +399,16 @@ class JsonFileTimelineRepository
       final activeIndex = items.indexWhere((item) => item.id == sourceId);
       final subjectIndex = items.indexWhere((item) => item.id == parentId);
       if (activeIndex < 0 || subjectIndex < 0) {
-        throw StateError('Medication deletion lost its active reminder or subject.');
+        throw StateError(
+            'Medication deletion lost its active reminder or subject.');
       }
       items[activeIndex] = updatedActive;
       items[subjectIndex] = updatedSubject;
       final candidateStorage = storage.copyWith(items: items);
-      _validateItemReferences(updatedActive, candidateStorage, existing: currentActive);
-      _validateItemReferences(updatedSubject, candidateStorage, existing: currentSubject);
+      _validateItemReferences(updatedActive, candidateStorage,
+          existing: currentActive);
+      _validateItemReferences(updatedSubject, candidateStorage,
+          existing: currentSubject);
       _validateUniqueIds(candidateStorage);
       _validateRelationships(candidateStorage);
       _sortNewestFirst(items);
@@ -574,7 +584,8 @@ class JsonFileTimelineRepository
       final storage = await _readStorage();
       // A project is optional root metadata, but deleting it must not leave
       // existing tracked subjects with a dangling projectId.
-      if (storage.items.any((item) => item.isTrackedSubject && item.projectId == id)) {
+      if (storage.items
+          .any((item) => item.isTrackedSubject && item.projectId == id)) {
         return false;
       }
       final projects = List<YadNegarProject>.of(storage.projects);
@@ -723,7 +734,8 @@ class JsonFileTimelineRepository
         file,
         allowEmpty: !await _backupFile.exists(),
       );
-      final decoded = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+      final decoded =
+          jsonDecode(await file.readAsString()) as Map<String, dynamic>;
       if ((decoded['schemaVersion'] as int) < medicationEventSchemaVersion &&
           storage.items.any((item) => item.isMedicationConsumptionEvent)) {
         // Persist only when legacy medication history was promoted to
@@ -843,10 +855,12 @@ class JsonFileTimelineRepository
       final rawCategories = decoded['categories'];
       final rawTags = decoded['tags'];
       if (rawCategories is! List<dynamic>) {
-        throw const FormatException('Timeline storage categories must be a JSON list.');
+        throw const FormatException(
+            'Timeline storage categories must be a JSON list.');
       }
       if (rawTags is! List<dynamic>) {
-        throw const FormatException('Timeline storage tags must be a JSON list.');
+        throw const FormatException(
+            'Timeline storage tags must be a JSON list.');
       }
       categories.addAll(rawCategories.map<YadNegarCategory>(_categoryFromJson));
       tags.addAll(rawTags.map<YadNegarTag>(_tagFromJson));
@@ -1032,15 +1046,18 @@ class JsonFileTimelineRepository
   void _validateUniqueIds(_TimelineStorage storage) {
     final seenItemIds = <String>{};
     for (final item in storage.items) {
-      if (!seenItemIds.add(item.id)) throw DuplicateTimelineItemIdException(item.id);
+      if (!seenItemIds.add(item.id))
+        throw DuplicateTimelineItemIdException(item.id);
     }
     final seenProjectIds = <String>{};
     for (final project in storage.projects) {
-      if (!seenProjectIds.add(project.id)) throw DuplicateProjectIdException(project.id);
+      if (!seenProjectIds.add(project.id))
+        throw DuplicateProjectIdException(project.id);
     }
     final seenCategoryIds = <String>{};
     for (final category in storage.categories) {
-      if (!seenCategoryIds.add(category.id)) throw DuplicateCategoryIdException(category.id);
+      if (!seenCategoryIds.add(category.id))
+        throw DuplicateCategoryIdException(category.id);
     }
     final seenTagIds = <String>{};
     for (final tag in storage.tags) {
@@ -1136,10 +1153,15 @@ class JsonFileTimelineRepository
         if (!existingIds.add(eventId)) {
           TimelineItem? existing;
           for (final candidate in source) {
-            if (candidate.id == eventId) { existing = candidate; break; }
+            if (candidate.id == eventId) {
+              existing = candidate;
+              break;
+            }
           }
-          if (existing != null && existing.isMedicationConsumptionEvent &&
-              existing.parentId == item.parentId && existing.medicationScheduleSourceId == item.id) {
+          if (existing != null &&
+              existing.isMedicationConsumptionEvent &&
+              existing.parentId == item.parentId &&
+              existing.medicationScheduleSourceId == item.id) {
             continue;
           }
           throw DuplicateTimelineItemIdException(eventId);
@@ -1313,14 +1335,16 @@ class JsonFileTimelineRepository
           }
         }
         if (subjectType == null) {
-          throw FormatException('Unknown tracked subject type: $subjectTypeName.');
+          throw FormatException(
+              'Unknown tracked subject type: $subjectTypeName.');
         }
       }
     }
     MedicationScheduleMode? medicationScheduleMode;
-    final medicationScheduleAnchorAt = sourceSchemaVersion >= medicationScheduleAnchorSchemaVersion
-        ? _optionalDateTime(value, 'medicationScheduleAnchorAt')
-        : null;
+    final medicationScheduleAnchorAt =
+        sourceSchemaVersion >= medicationScheduleAnchorSchemaVersion
+            ? _optionalDateTime(value, 'medicationScheduleAnchorAt')
+            : null;
     var medicationDailyTimesMinutes = const <int>[];
     if (sourceSchemaVersion >= medicationScheduleSchemaVersion) {
       final modeName = _optionalString(value, 'medicationScheduleMode');
@@ -1427,14 +1451,19 @@ class JsonFileTimelineRepository
         'medicationUnit': item.medicationUnit,
         'medicationIntervalMs': item.medicationInterval?.inMilliseconds,
         'medicationScheduleMode': item.medicationScheduleMode?.name,
-        'medicationScheduleAnchorAt': item.medicationScheduleAnchorAt?.toIso8601String(),
+        'medicationScheduleAnchorAt':
+            item.medicationScheduleAnchorAt?.toIso8601String(),
         'medicationDailyTimesMinutes': item.medicationDailyTimesMinutes,
-        'scheduledAt': _dateTimeToJson(item.scheduledAt, item.scheduledAtHasTime),
+        'scheduledAt':
+            _dateTimeToJson(item.scheduledAt, item.scheduledAtHasTime),
         'scheduledAtHasTime': item.scheduledAtHasTime,
         'actualTakenAt': item.actualTakenAt?.toIso8601String(),
         'medicationScheduleSourceId': item.medicationScheduleSourceId,
-        'medicationNotificationsEnabled': item.medicationNotificationsEnabled ?? (item.reminderAt != null),
-        'followUpStatus': item.isFollowUp ? item.followUpStatus.name : TimelineFollowUpStatus.open.name,
+        'medicationNotificationsEnabled':
+            item.medicationNotificationsEnabled ?? (item.reminderAt != null),
+        'followUpStatus': item.isFollowUp
+            ? item.followUpStatus.name
+            : TimelineFollowUpStatus.open.name,
       };
 
   List<MedicationConsumptionRecord> _migrateLegacyMedicationConsumptionHistory({
@@ -1518,14 +1547,16 @@ class JsonFileTimelineRepository
     );
   }
 
-  Map<String, Object?> _projectToJson(YadNegarProject value) => <String, Object?>{
+  Map<String, Object?> _projectToJson(YadNegarProject value) =>
+      <String, Object?>{
         'id': value.id,
         'title': value.title,
         'colorValue': value.colorValue,
       };
 
   YadNegarCategory _categoryFromJson(dynamic value) {
-    if (value is! Map<String, dynamic>) throw const FormatException('Category must be a JSON object.');
+    if (value is! Map<String, dynamic>)
+      throw const FormatException('Category must be a JSON object.');
     return YadNegarCategory(
       id: _requiredString(value, 'id'),
       title: _requiredString(value, 'title'),
@@ -1614,14 +1645,17 @@ class JsonFileTimelineRepository
   DateTime _requiredDateTime(Map<String, dynamic> json, String key) {
     final raw = _requiredString(json, key);
     final value = DateTime.tryParse(raw);
-    if (value == null) throw FormatException('$key must be a valid ISO-8601 value.');
+    if (value == null)
+      throw FormatException('$key must be a valid ISO-8601 value.');
     return value;
   }
 
   DateTime? _optionalDateTime(Map<String, dynamic> json, String key) {
     final raw = json[key];
     if (raw == null) return null;
-    if (raw is! String) throw FormatException('$key must be an ISO-8601 string or date-only value.');
+    if (raw is! String)
+      throw FormatException(
+          '$key must be an ISO-8601 string or date-only value.');
     final value = DateTime.tryParse(raw);
     if (value == null) throw FormatException('Invalid $key value: $raw.');
     return value;

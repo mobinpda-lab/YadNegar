@@ -133,7 +133,8 @@ class TrackedSubjectPdfDocument {
                     ),
                     pw.Text(
                       followUp.timelineAtHasTime
-                          ? dateTimeFormatter.formatFullDateTime(followUp.timelineAt)
+                          ? dateTimeFormatter
+                              .formatFullDateTime(followUp.timelineAt)
                           : dateTimeFormatter.formatDate(followUp.timelineAt),
                       textAlign: pw.TextAlign.right,
                       style: const pw.TextStyle(fontSize: 8),

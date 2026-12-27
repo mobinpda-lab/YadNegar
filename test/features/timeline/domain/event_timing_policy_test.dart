@@ -76,7 +76,8 @@ void main() {
     );
   });
 
-  test('classifies pending, overdue, unscheduled and unknown independently', () {
+  test('classifies pending, overdue, unscheduled and unknown independently',
+      () {
     final now = DateTime(2026, 12, 27, 12);
     EventTimingStatus classify(DateTime? plan, DateTime? actual) =>
         EventTimingPolicy.classify(

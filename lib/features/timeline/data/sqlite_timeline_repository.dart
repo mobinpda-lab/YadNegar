@@ -1575,7 +1575,8 @@ class SqliteTimelineRepository
         'medicationScheduleAnchorAt':
             item.medicationScheduleAnchorAt?.toIso8601String(),
         'medicationDailyTimesMinutes': item.medicationDailyTimesMinutes,
-        'scheduledAt': _dateToStorage(item.scheduledAt, item.scheduledAtHasTime),
+        'scheduledAt':
+            _dateToStorage(item.scheduledAt, item.scheduledAtHasTime),
         'scheduledAtHasTime': item.scheduledAtHasTime,
         'actualTakenAt': item.actualTakenAt?.toIso8601String(),
         'medicationScheduleSourceId': item.medicationScheduleSourceId,

@@ -49,16 +49,24 @@ void main() {
     expect(repository.items['root']?.reminderAt, reminder);
   });
 
-  test('blank follow-up becomes پیگیری and uses one injected clock instant', () async {
+  test('blank follow-up becomes پیگیری and uses one injected clock instant',
+      () async {
     final repository = _Repository();
-    final root = TimelineItem(id: 'root', type: TimelineItemType.activity, text: 'تماس با علی', createdAt: DateTime(2026, 8, 28, 8));
+    final root = TimelineItem(
+        id: 'root',
+        type: TimelineItemType.activity,
+        text: 'تماس با علی',
+        createdAt: DateTime(2026, 8, 28, 8));
     repository.items[root.id] = root;
     var clockCalls = 0;
     final now = DateTime(2026, 8, 28, 10, 25);
 
     final saved = await AddTimelineFollowUp(
       repository: repository,
-      clock: () { clockCalls += 1; return now; },
+      clock: () {
+        clockCalls += 1;
+        return now;
+      },
       idGenerator: () => 'follow-up',
     ).add(subject: root, text: '   ');
 

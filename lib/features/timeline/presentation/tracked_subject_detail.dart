@@ -2525,16 +2525,15 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                           ),
                           if (plannedAt != null) ...[
                             Text(
-                              'برنامه: ${followUp.plannedAtHasTime
-                                  ? widget.dateTimeFormatter.formatFullDateTime(plannedAt)
-                                  : widget.dateTimeFormatter.formatDate(plannedAt)}',
+                              'برنامه: ${followUp.plannedAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(plannedAt) : widget.dateTimeFormatter.formatDate(plannedAt)}',
                               key: Key('follow-up-planned-at-${followUp.id}'),
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
                             if (timingStatusLabel != null)
                               Text(
                                 timingStatusLabel,
-                                key: Key('follow-up-timing-status-${followUp.id}'),
+                                key: Key(
+                                    'follow-up-timing-status-${followUp.id}'),
                                 style: Theme.of(context).textTheme.labelSmall,
                               ),
                           ],

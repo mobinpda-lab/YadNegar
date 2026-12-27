@@ -23,7 +23,8 @@ void main() {
     }
   });
 
-  test('reads schema v1 unchanged and upgrades it on the next safe write', () async {
+  test('reads schema v1 unchanged and upgrades it on the next safe write',
+      () async {
     await storageFile.writeAsString(
       '''
 {
@@ -145,18 +146,24 @@ void main() {
       ),
     );
 
-    final reloaded = (await JsonFileTimelineRepository(storageFile).listNewestFirst()).single;
+    final reloaded =
+        (await JsonFileTimelineRepository(storageFile).listNewestFirst())
+            .single;
     expect(reloaded.parentId, isNull);
     expect(reloaded.reminderAt, reminderAt);
     expect(reloaded.reminderRecurrence, TimelineReminderRecurrence.daily);
 
-    final decoded = jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
+    final decoded =
+        jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
     expect(decoded['schemaVersion'], JsonFileTimelineRepository.schemaVersion);
-    final storedItem = (decoded['items'] as List<dynamic>).single as Map<String, dynamic>;
+    final storedItem =
+        (decoded['items'] as List<dynamic>).single as Map<String, dynamic>;
     expect(storedItem['reminderRecurrence'], 'daily');
   });
 
-  test('restoring a valid v2 snapshot upgrades it through the current safe write path', () async {
+  test(
+      'restoring a valid v2 snapshot upgrades it through the current safe write path',
+      () async {
     final v2Snapshot = utf8.encode('''
 {
   "schemaVersion": 2,
@@ -219,7 +226,8 @@ void main() {
       throwsA(isA<FormatException>()),
     );
   });
-  test('current schema v20 round-trips standalone general reminder semantics', () async {
+  test('current schema v20 round-trips standalone general reminder semantics',
+      () async {
     final now = DateTime.utc(2026, 12, 8, 17, 0);
     final reminderAt = now.add(const Duration(hours: 2));
     final subject = TimelineItem(
@@ -319,8 +327,8 @@ void main() {
     await repository.upsert(root);
     await repository.upsert(child);
 
-    final payload = jsonDecode(await storageFile.readAsString())
-        as Map<String, dynamic>;
+    final payload =
+        jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
     payload['schemaVersion'] = 19;
     for (final item in (payload['items'] as List<dynamic>)) {
       (item as Map<String, dynamic>).remove('scheduledAtHasTime');

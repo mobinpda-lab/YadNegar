@@ -648,7 +648,8 @@ void main() {
     expect(reopened.plannedAtHasTime, isFalse);
   });
 
-  test('upgrades existing SQLite v1 rows without changing planned timestamps', () async {
+  test('upgrades existing SQLite v1 rows without changing planned timestamps',
+      () async {
     await repository.initialize();
     final plannedAt = DateTime(2026, 12, 28, 9, 30);
     final root = TimelineItem(
