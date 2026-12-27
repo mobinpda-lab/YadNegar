@@ -401,7 +401,6 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
   }
 }
 
-
 enum _GregorianRangeEndpoint { start, end }
 
 class _GregorianDateRangeDialog extends StatefulWidget {
@@ -424,8 +423,7 @@ class _GregorianDateRangeDialog extends StatefulWidget {
       _GregorianDateRangeDialogState();
 }
 
-class _GregorianDateRangeDialogState
-    extends State<_GregorianDateRangeDialog> {
+class _GregorianDateRangeDialogState extends State<_GregorianDateRangeDialog> {
   DateTime? _start;
   DateTime? _end;
   late DateTime _visibleMonth;
