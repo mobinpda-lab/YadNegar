@@ -371,9 +371,8 @@ class _TimelineScreenState extends State<TimelineScreen> {
             item.actualTakenAt == null &&
             item.scheduledAt != null;
         final displayAt = actualAt ?? item.timelineAt;
-        final displayAtHasTime = actualAt != null
-            ? item.actualAtHasTime
-            : item.timelineAtHasTime;
+        final displayAtHasTime =
+            actualAt != null ? item.actualAtHasTime : item.timelineAtHasTime;
         final timestampLabel = isScheduledMedication
             ? 'برنامه: '
             : item.isFollowUp
@@ -387,8 +386,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     : 'زمان رخداد: ';
         final elapsedLabelPrefix = isScheduledMedication
             ? 'تا برنامه: '
-            : actualAt == null &&
-                    (item.isFollowUp || item.occurredAt == null)
+            : actualAt == null && (item.isFollowUp || item.occurredAt == null)
                 ? 'از ثبت: '
                 : '';
         final plannedAt = item.plannedAt;
@@ -435,7 +433,8 @@ class _TimelineScreenState extends State<TimelineScreen> {
                               (displayAtHasTime
                                   ? widget.dateTimeFormatter
                                       .formatFullDateTime(displayAt)
-                                  : widget.dateTimeFormatter.formatDate(displayAt)),
+                                  : widget.dateTimeFormatter
+                                      .formatDate(displayAt)),
                           maxLines: 1,
                           softWrap: false,
                           overflow: TextOverflow.ellipsis,

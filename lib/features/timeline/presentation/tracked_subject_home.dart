@@ -1613,7 +1613,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   Text(
                     latestAtLabel +
                         (latestAtHasTime
-                            ? widget.dateTimeFormatter.formatFullDateTime(latestAt!)
+                            ? widget.dateTimeFormatter
+                                .formatFullDateTime(latestAt!)
                             : widget.dateTimeFormatter.formatDate(latestAt!)),
                     key: Key('tracked-subject-latest-date-time-${subject.id}'),
                     maxLines: 1,

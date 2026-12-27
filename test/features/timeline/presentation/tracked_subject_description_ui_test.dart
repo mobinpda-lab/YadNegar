@@ -9,7 +9,9 @@ import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.d
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_edit_screen.dart';
 
 void main() {
-  testWidgets('detail keeps the subject title in the app bar without duplicating it in the summary', (tester) async {
+  testWidgets(
+      'detail keeps the subject title in the app bar without duplicating it in the summary',
+      (tester) async {
     final subject = _subject(description: 'شرح کوتاه');
     final repository = _MemoryRepository(<TimelineItem>[subject]);
 
@@ -29,9 +31,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
+    expect(
+        find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
     expect(find.text('پیگیری قرارداد'), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-description')), findsOneWidget);
+    expect(
+        find.byKey(const Key('tracked-subject-description')), findsOneWidget);
   });
 
   testWidgets('detail renders tracked-task description', (tester) async {
@@ -54,11 +58,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('tracked-subject-description')), findsOneWidget);
+    expect(
+        find.byKey(const Key('tracked-subject-description')), findsOneWidget);
     expect(find.text('خلاصه قرارداد و نکات تماس بعدی'), findsOneWidget);
   });
 
-  testWidgets('edit screen exposes existing optional description', (tester) async {
+  testWidgets('edit screen exposes existing optional description',
+      (tester) async {
     final subject = _subject(description: 'شرح قبلی');
     final repository = _MemoryRepository(<TimelineItem>[subject]);
 
@@ -76,8 +82,7 @@ void main() {
     );
     expect(field.controller!.text, 'شرح قبلی');
   });
-  testWidgets(
-      'detail labels a missing Actual timestamp as Recorded time',
+  testWidgets('detail labels a missing Actual timestamp as Recorded time',
       (tester) async {
     final subject = _subject();
     final recordedAt = DateTime(2026, 8, 28, 12);
@@ -130,7 +135,8 @@ TimelineItem _subject({String? description}) {
 }
 
 class _MemoryRepository implements TimelineRepository {
-  _MemoryRepository(List<TimelineItem> items) : items = <TimelineItem>[...items];
+  _MemoryRepository(List<TimelineItem> items)
+      : items = <TimelineItem>[...items];
 
   final List<TimelineItem> items;
 
@@ -152,7 +158,8 @@ class _MemoryRepository implements TimelineRepository {
   }
 
   @override
-  Future<List<TimelineItem>> listNewestFirst() async => <TimelineItem>[...items];
+  Future<List<TimelineItem>> listNewestFirst() async =>
+      <TimelineItem>[...items];
 
   @override
   Future<void> upsert(TimelineItem item) async {

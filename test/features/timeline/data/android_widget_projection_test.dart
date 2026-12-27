@@ -137,7 +137,8 @@ void main() {
       createdAt: now.subtract(const Duration(hours: 1)),
       occurredAt: null,
     );
-    final repositories = _FakeRepositories(<TimelineItem>[subject, recordedOnly]);
+    final repositories =
+        _FakeRepositories(<TimelineItem>[subject, recordedOnly]);
     final projection = AndroidWidgetProjection(
       timelineRepository: repositories,
       projectRepository: repositories,
