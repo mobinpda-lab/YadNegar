@@ -280,7 +280,8 @@ void main() {
     expect(restored.reminderKind, TimelineReminderKind.general);
   });
 
-  test('schema v21 round-trips archive metadata in backup interchange', () async {
+  test('schema v21 round-trips archive metadata in backup interchange',
+      () async {
     final subject = TimelineItem(
       id: 'archived-json-subject',
       type: TimelineItemType.note,
@@ -300,9 +301,8 @@ void main() {
     final payload =
         jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
     expect(payload['schemaVersion'], 21);
-    final stored = (payload['items'] as List<dynamic>)
-        .cast<Map<String, dynamic>>()
-        .single;
+    final stored =
+        (payload['items'] as List<dynamic>).cast<Map<String, dynamic>>().single;
     expect(stored['archivedAt'], archivedAt.toIso8601String());
 
     expect(await repository.restoreSubject(subject.id), isTrue);
