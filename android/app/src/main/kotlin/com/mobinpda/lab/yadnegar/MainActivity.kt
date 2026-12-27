@@ -89,22 +89,33 @@ class MainActivity : FlutterActivity() {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) {
                 val action = intent?.action ?: return
-                if (action == Intent.ACTION_TIME_CHANGED || action == Intent.ACTION_TIMEZONE_CHANGED) {
+                if (action == Intent.ACTION_TIME_CHANGED ||
+                    action == Intent.ACTION_DATE_CHANGED ||
+                    action == Intent.ACTION_TIMEZONE_CHANGED) {
                     systemTimeChangeEventSink?.success(action)
                 }
             }
         }
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_TIME_CHANGED)
+            addAction(Intent.ACTION_DATE_CHANGED)
             addAction(Intent.ACTION_TIMEZONE_CHANGED)
         }
 
         try {
+            // These are system broadcasts. Export only this receiver and require
+            // the platform-only SET_TIME permission from the sender.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+                registerReceiver(
+                    receiver,
+                    filter,
+                    "android.permission.SET_TIME",
+                    null,
+                    Context.RECEIVER_EXPORTED,
+                )
             } else {
                 @Suppress("DEPRECATION")
-                registerReceiver(receiver, filter)
+                registerReceiver(receiver, filter, "android.permission.SET_TIME", null)
             }
             systemTimeChangeReceiver = receiver
         } catch (error: RuntimeException) {
