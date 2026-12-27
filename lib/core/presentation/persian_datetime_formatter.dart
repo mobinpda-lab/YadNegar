@@ -100,8 +100,7 @@ class PersianDateTimeFormatter {
     return List<String>.generate(
       DateTime.daysPerWeek,
       (index) {
-        final weekday =
-            (firstWeekday - 1 + index) % DateTime.daysPerWeek + 1;
+        final weekday = (firstWeekday - 1 + index) % DateTime.daysPerWeek + 1;
         return initials[weekday - 1];
       },
       growable: false,
