@@ -349,4 +349,44 @@ void main() {
     expect(created.reminderAt, dateOnly);
     expect(created.reminderAtHasTime, isFalse);
   });
+
+  test('first-dose draft keeps the event zone before a next dose is calculated',
+      () async {
+    final repository = _MemoryTimelineRepository();
+    final now = DateTime.utc(2026, 12, 28, 8);
+    final subject = TimelineItem(
+      id: 'first-dose-subject',
+      type: TimelineItemType.activity,
+      text: 'دارو',
+      createdAt: now,
+      subjectType: TrackedSubjectType.medicationReminder,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+    );
+
+    final draft = await AddTimelineFollowUp(
+      repository: repository,
+      clock: () => now,
+      idGenerator: () => 'first-dose-draft',
+      currentTimeZoneId: () => 'Europe/Berlin',
+    ).add(
+      subject: subject,
+      text: 'مصرف کردم',
+      occurredAt: now,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      persist: false,
+    );
+
+    expect(draft.scheduledAt, isNull);
+    expect(draft.reminderAt, isNull);
+    expect(draft.timeZoneId, 'Europe/Berlin');
+  });
+
 }
