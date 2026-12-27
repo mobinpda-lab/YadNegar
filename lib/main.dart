@@ -438,7 +438,8 @@ Future<void> main() async {
           ),
           child: YadNegarApp(
             refreshLocalTimezone: ensureLocalTimezone,
-            refreshCalendarSystem: calendarSystemPreference.refreshSystemCalendar,
+            refreshCalendarSystem:
+                calendarSystemPreference.refreshSystemCalendar,
             calendarSystemPreference: calendarSystemPreference,
             themePreference: themePreference,
             reconcileReminders: () => reconcileTimelineReminders(
@@ -631,7 +632,8 @@ class _YadNegarAppState extends State<YadNegarApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     widget.themePreference?.addListener(_handleThemePreferenceChanged);
-    widget.calendarSystemPreference?.addListener(_handleThemePreferenceChanged);
+    widget.calendarSystemPreference
+        ?.addListener(_handleThemePreferenceChanged);
   }
 
   void _handleThemePreferenceChanged() {
@@ -646,15 +648,18 @@ class _YadNegarAppState extends State<YadNegarApp> with WidgetsBindingObserver {
       widget.themePreference?.addListener(_handleThemePreferenceChanged);
     }
     if (oldWidget.calendarSystemPreference != widget.calendarSystemPreference) {
-      oldWidget.calendarSystemPreference?.removeListener(_handleThemePreferenceChanged);
-      widget.calendarSystemPreference?.addListener(_handleThemePreferenceChanged);
+      oldWidget.calendarSystemPreference
+          ?.removeListener(_handleThemePreferenceChanged);
+      widget.calendarSystemPreference
+          ?.addListener(_handleThemePreferenceChanged);
     }
   }
 
   @override
   void dispose() {
     widget.themePreference?.removeListener(_handleThemePreferenceChanged);
-    widget.calendarSystemPreference?.removeListener(_handleThemePreferenceChanged);
+    widget.calendarSystemPreference
+        ?.removeListener(_handleThemePreferenceChanged);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
