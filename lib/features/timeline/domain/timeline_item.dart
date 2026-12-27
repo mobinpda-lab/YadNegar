@@ -529,6 +529,10 @@ int compareTrackedSubjectsForHome(
     final comparison = leftDate.compareTo(rightDate);
     if (comparison != 0) return comparison;
   }
+  if (leftDate == null && rightDate == null) {
+    final creationComparison = left.createdAt.compareTo(right.createdAt);
+    if (creationComparison != 0) return creationComparison;
+  }
   return left.id.compareTo(right.id);
 }
 
