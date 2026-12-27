@@ -265,9 +265,10 @@ class JsonFileTimelineRepository
       final storage = await _readStorage();
       final items = List<TimelineItem>.of(storage.items);
       final eventIndex = items.indexWhere((item) => item.id == eventId);
-      if (eventIndex < 0)
+      if (eventIndex < 0) {
         throw StateError(
             'Medication consumption event "$eventId" was not found.');
+      }
       final currentEvent = items[eventIndex];
       if (!currentEvent.isMedicationConsumptionEvent) {
         throw ArgumentError.value(
@@ -1272,8 +1273,9 @@ class JsonFileTimelineRepository
         break;
       }
     }
-    if (type == null)
+    if (type == null) {
       throw FormatException('Unknown Timeline item type: $typeName.');
+    }
 
     final description = sourceSchemaVersion >= descriptionSchemaVersion
         ? _optionalString(value, 'description')
@@ -1650,8 +1652,9 @@ class JsonFileTimelineRepository
 
   int _requiredColor(Map<String, dynamic> json, String entity) {
     final colorValue = json['colorValue'];
-    if (colorValue is! int)
+    if (colorValue is! int) {
       throw FormatException('$entity colorValue must be an integer.');
+    }
     return colorValue;
   }
 
