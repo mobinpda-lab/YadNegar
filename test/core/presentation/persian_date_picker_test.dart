@@ -25,6 +25,7 @@ void main() {
                 selected = await showYadNegarPersianDatePicker(
                   context: context,
                   initialDate: DateTime(2026, 8, 27),
+                  firstWeekday: DateTime.monday,
                 );
               },
               child: const Text('باز کردن'),
@@ -38,6 +39,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('gregorian-calendar-grid')), findsOneWidget);
     expect(find.byKey(const Key('jalali-calendar-grid')), findsNothing);
+    const expectedWeekdays = <String>['د', 'س', 'چ', 'پ', 'ج', 'ش', 'ی'];
+    for (var index = 0; index < expectedWeekdays.length; index++) {
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(Key('gregorian-weekday-header-$index')),
+            )
+            .data,
+        expectedWeekdays[index],
+      );
+    }
     await tester.tap(
       find.byKey(const Key('gregorian-calendar-day-2026-8-28')),
     );
