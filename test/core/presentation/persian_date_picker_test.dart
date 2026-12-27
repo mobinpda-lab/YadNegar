@@ -36,12 +36,11 @@ void main() {
 
     await tester.tap(find.byKey(const Key('open-gregorian-calendar')));
     await tester.pumpAndSettle();
-    expect(find.byType(CalendarDatePicker), findsOneWidget);
+    expect(find.byKey(const Key('gregorian-calendar-grid')), findsOneWidget);
     expect(find.byKey(const Key('jalali-calendar-grid')), findsNothing);
-
-    tester
-        .widget<CalendarDatePicker>(find.byType(CalendarDatePicker))
-        .onDateChanged(DateTime(2026, 8, 28));
+    await tester.tap(
+      find.byKey(const Key('gregorian-calendar-day-2026-8-28')),
+    );
     await tester.pump();
     await tester.tap(find.text('تأیید'));
     await tester.pumpAndSettle();
