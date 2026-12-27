@@ -1,8 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 
+bool _alwaysUse24Hour() => true;
+bool _alwaysUse12Hour() => false;
+
 void main() {
-  const formatter = PersianDateTimeFormatter();
+  const formatter = PersianDateTimeFormatter(
+    alwaysUse24HourFormat: _alwaysUse24Hour,
+  );
 
   test('converts project date to Jalali with Persian digits', () {
     expect(formatter.formatDate(DateTime(2026, 8, 28)), 'جمعه ۶ شهریور ۱۴۰۵');
@@ -70,6 +75,54 @@ void main() {
     expect(formatter.formatMinuteOfDay(1439), '۲۳:۵۹');
     expect(() => formatter.formatMinuteOfDay(-1), throwsRangeError);
     expect(() => formatter.formatMinuteOfDay(1440), throwsRangeError);
+  });
+
+  test('formats time-only values using the device 12-hour preference', () {
+    const formatter12 = PersianDateTimeFormatter(
+      alwaysUse24HourFormat: _alwaysUse12Hour,
+    );
+
+    expect(
+      formatter12.formatTime(DateTime(2026, 8, 28, 0, 5)),
+      '۱۲:۰۵ ق.ظ',
+    );
+    expect(
+      formatter12.formatTime(DateTime(2026, 8, 28, 12, 5)),
+      '۱۲:۰۵ ب.ظ',
+    );
+    expect(
+      formatter12.formatTime(DateTime(2026, 8, 28, 13, 5)),
+      '۱:۰۵ ب.ظ',
+    );
+    expect(formatter12.formatTime(DateTime(2026, 8, 28, 23, 59)), '۱۱:۵۹ ب.ظ');
+    expect(formatter12.formatMinuteOfDay(13 * 60 + 5), '۱:۰۵ ب.ظ');
+    expect(
+      formatter12.formatFullDateTime(DateTime(2026, 8, 28, 13, 5)),
+      'جمعه ۶ شهریور ۱۴۰۵ _ ۱:۰۵ ب.ظ',
+    );
+  });
+
+  test('formats time-only values using the device 24-hour preference', () {
+    const formatter24 = PersianDateTimeFormatter(
+      alwaysUse24HourFormat: _alwaysUse24Hour,
+    );
+
+    expect(formatter24.formatTime(DateTime(2026, 8, 28, 0, 5)), '۰۰:۰۵');
+    expect(formatter24.formatTime(DateTime(2026, 8, 28, 12, 5)), '۱۲:۰۵');
+    expect(formatter24.formatTime(DateTime(2026, 8, 28, 13, 5)), '۱۳:۰۵');
+    expect(formatter24.formatMinuteOfDay(13 * 60 + 5), '۱۳:۰۵');
+  });
+
+  test('reads the clock-format provider on each formatting call', () {
+    var use24HourFormat = true;
+    final dynamicFormatter = PersianDateTimeFormatter(
+      alwaysUse24HourFormat: () => use24HourFormat,
+    );
+    final value = DateTime(2026, 8, 28, 13, 5);
+
+    expect(dynamicFormatter.formatTime(value), '۱۳:۰۵');
+    use24HourFormat = false;
+    expect(dynamicFormatter.formatTime(value), '۱:۰۵ ب.ظ');
   });
 
   test('reports Esfand day count across leap boundary', () {
