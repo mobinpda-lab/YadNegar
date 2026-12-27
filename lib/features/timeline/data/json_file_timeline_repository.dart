@@ -834,6 +834,7 @@ class JsonFileTimelineRepository
     final version = decoded['schemaVersion'];
     if (version is! int ||
         (version != schemaVersion &&
+            version != dateOnlySchemaVersion &&
             version != medicationEventSchemaVersion &&
             version != medicationNotificationPreferenceSchemaVersion &&
             version != legacyPrioritySchemaVersion &&
