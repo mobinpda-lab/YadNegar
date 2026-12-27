@@ -78,3 +78,13 @@ The canonical event-time contract is implemented through the existing Timeline m
 
 The implementation contract and acceptance coverage are documented in `YADNEGAR_UNIVERSAL_EVENT_TIMING_SYSTEM.md`.
 
+## Subject lifecycle and discoverability
+
+- Archive is a root-subject state stored as `archivedAt`; child timeline records remain attached and are never copied or independently archived.
+- Active Home and Android widget projections exclude archived roots. Global search still searches active and archived roots, their descriptions, taxonomy metadata and child follow-up text, regardless of Home filters.
+- Archived search results are visibly identified and can be restored. Archived records remain available for detail/history inspection.
+- Archiving cancels reminders for the root and its linked records. Restoring attempts to rebuild those schedules and reports partial notification synchronization failures.
+- Completion and archive are separate lifecycle concepts. The future completion interaction must use a distinct persisted `completedAt` state: a checkmark, strikethrough title and placement after incomplete subjects, while remaining in Home and global search. Archive remains the separate action that removes a subject from active Home. Never overload `archivedAt` to represent completion.
+- Both states must preserve the same Timeline identity, child history and SQLite source of truth; no parallel completion/archive table or secondary data store is permitted.
+
+
