@@ -21,6 +21,31 @@ class PersianDurationFormatter {
     return '${format(_nonNegative(now.difference(value)))} پیش';
   }
 
+  /// Short Home/widget age label. Timed events use elapsed 24-hour periods;
+  /// date-only events use local calendar-day ordinals, not synthetic midnight
+  /// instants or 23/25-hour DST-sensitive durations.
+  String relativeCalendarAge({
+    required DateTime now,
+    required DateTime value,
+    required bool hasTime,
+  }) {
+    if (value.isAfter(now)) return 'آینده';
+    final days = hasTime
+        ? now.difference(value).inDays
+        : _calendarDayOrdinal(now) - _calendarDayOrdinal(value);
+    if (days < 0) return 'آینده';
+    return switch (days) {
+      0 => 'امروز',
+      1 => 'دیروز',
+      _ => '${dateTimeFormatter.persianDigits(days.toString())} روز قبل',
+    };
+  }
+
+  int _calendarDayOrdinal(DateTime value) =>
+      DateTime.utc(value.year, value.month, value.day)
+          .difference(DateTime.utc(1970))
+          .inDays;
+
   String format(Duration duration) {
     final safe = _nonNegative(duration);
     final totalMinutes = safe.inMinutes;
