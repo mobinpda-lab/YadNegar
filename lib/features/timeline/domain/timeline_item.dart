@@ -149,6 +149,7 @@ class TimelineItem {
     this.scheduledAtHasTime = true,
     this.actualTakenAt,
     this.archivedAt,
+    this.completedAt,
     this.medicationConsumptionHistory = const <MedicationConsumptionRecord>[],
   }) : reminderRecurrence = reminderAt == null
             ? TimelineReminderRecurrence.none
@@ -214,6 +215,10 @@ class TimelineItem {
   /// Child Timeline events remain attached and are never archived separately.
   final DateTime? archivedAt;
 
+  /// Timestamp at which a root subject was completed. Completion is distinct
+  /// from archival: completed subjects remain visible and searchable.
+  final DateTime? completedAt;
+
   /// Legacy v11-v16 payload retained only for decoding and migration. Schema v17
   /// persists each consumption as its own TimelineItem instead.
   final List<MedicationConsumptionRecord> medicationConsumptionHistory;
@@ -221,6 +226,7 @@ class TimelineItem {
   bool get isTrackedSubject => parentId == null;
   bool get isFollowUp => parentId != null;
   bool get isArchived => isTrackedSubject && archivedAt != null;
+  bool get isCompleted => isTrackedSubject && completedAt != null;
 
   /// Returns the same persisted subject with only its archive state changed.
   /// All domain fields and child-event identities remain untouched.
@@ -257,6 +263,46 @@ class TimelineItem {
         scheduledAtHasTime: scheduledAtHasTime,
         actualTakenAt: actualTakenAt,
         archivedAt: value,
+        completedAt: completedAt,
+        medicationConsumptionHistory: medicationConsumptionHistory,
+      );
+
+  /// Returns the same persisted subject with only its completion state changed.
+  /// Archive state, reminder configuration and child-event identities remain intact.
+  TimelineItem withCompletionState(DateTime? value) => TimelineItem(
+        id: id,
+        type: type,
+        text: text,
+        createdAt: createdAt,
+        description: description,
+        subjectType: subjectType,
+        projectId: projectId,
+        categoryId: categoryId,
+        tagIds: tagIds,
+        nextActionAt: nextActionAt,
+        nextActionAtHasTime: nextActionAtHasTime,
+        parentId: parentId,
+        occurredAt: occurredAt,
+        occurredAtHasTime: occurredAtHasTime,
+        reminderAt: reminderAt,
+        reminderAtHasTime: reminderAtHasTime,
+        reminderRecurrence: reminderRecurrence,
+        reminderKind: reminderKind,
+        followUpStatus: followUpStatus,
+        medicationName: medicationName,
+        medicationAmount: medicationAmount,
+        medicationUnit: medicationUnit,
+        medicationInterval: medicationInterval,
+        medicationScheduleMode: medicationScheduleMode,
+        medicationScheduleAnchorAt: medicationScheduleAnchorAt,
+        medicationScheduleSourceId: medicationScheduleSourceId,
+        medicationNotificationsEnabled: medicationNotificationsEnabled,
+        medicationDailyTimesMinutes: medicationDailyTimesMinutes,
+        scheduledAt: scheduledAt,
+        scheduledAtHasTime: scheduledAtHasTime,
+        actualTakenAt: actualTakenAt,
+        archivedAt: archivedAt,
+        completedAt: value,
         medicationConsumptionHistory: medicationConsumptionHistory,
       );
 
@@ -558,6 +604,9 @@ int compareTrackedSubjectsForHome(
   DateTime? now,
   Map<String, List<TimelineItem>>? followUpsBySubject,
 }) {
+  if (left.isCompleted != right.isCompleted) {
+    return left.isCompleted ? 1 : -1;
+  }
   final leftDate = trackedSubjectHomeDate(
     left,
     now: now,
