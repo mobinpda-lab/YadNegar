@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
+import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
 import 'package:yadnegar/features/timeline/domain/project_repository.dart';
 import 'package:yadnegar/features/timeline/domain/taxonomy_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
@@ -11,7 +13,11 @@ class AndroidWidgetProjection {
     required this.timelineRepository,
     required this.projectRepository,
     required this.taxonomyRepository,
-  });
+    this.clock = DateTime.now,
+    this.dateTimeFormatter = const PersianDateTimeFormatter(),
+    PersianDurationFormatter? durationFormatter,
+  }) : durationFormatter = durationFormatter ??
+            PersianDurationFormatter(dateTimeFormatter: dateTimeFormatter);
 
   static const MethodChannel _channel = MethodChannel(
     'com.mobinpda.lab.yadnegar/widget',
@@ -20,6 +26,9 @@ class AndroidWidgetProjection {
   final TimelineRepository timelineRepository;
   final ProjectRepository projectRepository;
   final TaxonomyRepository taxonomyRepository;
+  final DateTime Function() clock;
+  final PersianDateTimeFormatter dateTimeFormatter;
+  final PersianDurationFormatter durationFormatter;
 
   Timer? _refreshTimer;
 
@@ -32,6 +41,7 @@ class AndroidWidgetProjection {
   }
 
   Future<void> refresh() async {
+    final now = clock();
     final items = await timelineRepository.listNewestFirst();
     final projects = await projectRepository.listProjects();
     final categories = await taxonomyRepository.listCategories();
@@ -51,6 +61,7 @@ class AndroidWidgetProjection {
       ..sort((left, right) => compareTrackedSubjectsForHome(
             left,
             right,
+            now: now,
             followUpsBySubject: followUpsByParent,
           ));
     final rootTasks = rootItems.map<Map<String, Object?>>((item) {
@@ -61,10 +72,12 @@ class AndroidWidgetProjection {
       );
       final homeDate = trackedSubjectHomeDate(
         item,
+        now: now,
         followUps: followUps,
       );
       final homeDateHasTime = trackedSubjectHomeDateHasTime(
         item,
+        now: now,
         followUps: followUps,
       );
       return <String, Object?>{
@@ -81,11 +94,23 @@ class AndroidWidgetProjection {
         'medicationNextDueAt': item.medicationNextDueAt?.toIso8601String(),
         'homeDate': _projectDate(homeDate, homeDateHasTime),
         'homeDateHasTime': homeDateHasTime,
+        'homeDateText': homeDate == null
+            ? ''
+            : homeDateHasTime
+                ? dateTimeFormatter.formatFullDateTime(homeDate)
+                : dateTimeFormatter.formatDate(homeDate),
         'lastActionText': latest?.text ?? '',
         'lastActionAt': latest == null
             ? ''
             : _projectDate(latest.timelineAt, latest.timelineAtHasTime),
         'lastActionAtHasTime': latest?.timelineAtHasTime ?? false,
+        'lastActionElapsedText': latest == null
+            ? ''
+            : durationFormatter.relativeCalendarAge(
+                now: now,
+                value: latest.timelineAt,
+                hasTime: latest.timelineAtHasTime,
+              ),
         'projectId': item.projectId,
         'categoryId': item.categoryId,
         'tagIds': item.tagIds,
