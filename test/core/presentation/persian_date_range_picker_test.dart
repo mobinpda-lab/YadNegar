@@ -67,6 +67,7 @@ void main() {
                   context: context,
                   firstWeekday: DateTime.saturday,
                   requireEnd: false,
+                  clock: () => DateTime(2026, 12, 27),
                 );
               },
               child: const Text('باز کردن'),
@@ -112,6 +113,7 @@ void main() {
                 selected = await showYadNegarPersianDateRangePicker(
                   context: context,
                   requireEnd: true,
+                  clock: () => DateTime(2026, 12, 27),
                 );
               },
               child: const Text('باز کردن'),
