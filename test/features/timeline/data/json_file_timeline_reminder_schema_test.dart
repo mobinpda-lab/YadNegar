@@ -230,7 +230,7 @@ void main() {
       throwsA(isA<FormatException>()),
     );
   });
-  test('current schema v21 round-trips standalone general reminder semantics',
+  test('current schema v22 round-trips standalone general reminder semantics',
       () async {
     final now = DateTime.utc(2026, 12, 8, 17, 0);
     final reminderAt = now.add(const Duration(hours: 2));
@@ -258,7 +258,7 @@ void main() {
         await JsonFileTimelineRepository(storageFile).listNewestFirst();
     final reloaded =
         reloadedItems.singleWhere((item) => item.id == 'general-reminder-v12');
-    expect(JsonFileTimelineRepository.schemaVersion, 21);
+    expect(JsonFileTimelineRepository.schemaVersion, 22);
     expect(reloaded.isGeneralReminder, isTrue);
     expect(reloaded.reminderKind, TimelineReminderKind.general);
     expect(reloaded.reminderAt, reminderAt);
