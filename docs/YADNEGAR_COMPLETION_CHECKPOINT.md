@@ -1075,3 +1075,18 @@ This section supersedes any earlier pending status for the post-merge runs liste
 - Production signing/public release: BLOCKED pending owner-provided production keystore and credentials. Do not bypass the signing guard or represent the debug-key candidate as a production release.
 - SQLite remains the sole operational durable data store and backup source. Simple version remains out of scope and must not be reintroduced.
 - This update records verification evidence; it does not claim that all open product/device acceptance work or the full product roadmap is complete.
+
+
+## 20. Calendar preference implementation and exact-SHA verification — 2026-12-27
+
+See the complete evidence ledger in `docs/checkpoints/CHECKPOINT_242_2026-12-27.md`.
+
+- PR #2377, `feat(calendar): add system/Jalali/Gregorian calendar preference`, merged to main as `a31480bcfb63a75a82f500b613832565298b3e3d`.
+- Calendar selection now supports System / Jalali / Gregorian; Android ICU detection falls back to Jalali when unsupported. Shared formatter and shared single-date/date-range pickers use the active calendar; Gregorian grid respects the independent week-start preference. Existing Jalali picker, 24-hour time picker, temporal engine, Timeline model, SQLite schema, reminder scheduler and Home ordering were not rebuilt or changed.
+- Root causes fixed during exact-head validation: missing AppFontWeights import on an intermediate SHA, formatter diffs, and two range-picker widget tests tapping below the scroll viewport. The tests now ensure visibility before taps; no valid test/assertion was removed.
+- Pre-merge exact head `b4ff1cd9681aeb84d4ff2f15fcec9a7c3aa01586`: CI SUCCESS (**630 Flutter tests passed**), UI Evidence SUCCESS, Android Build SUCCESS, smoke/recovery SUCCESS, readiness SUCCESS. PR #2377's post-merge exact main SHA was then independently revalidated.
+- Post-merge main SHA `a31480bcfb63a75a82f500b613832565298b3e3d`: CI run `52140183502` SUCCESS (**630 Flutter tests passed**); UI Evidence run `52140185644` SUCCESS; Android run `52140187751` SUCCESS across Android Build, smoke/recovery, Release Readiness, Release Draft and Release Approval workflows.
+- Post-merge release candidate APK SHA-256 `14f9deaaff4b2dea4d12ff9a5711c6d02e3e863f47ef60420f545bcec8b398ec`; manifest source SHA matches main. Candidate is release-mode and non-debuggable, but signed with the debug key, not production-signed.
+- Exact-run SQLite recovery evidence independently inspected: `PRAGMA integrity_check=ok`, `PRAGMA foreign_key_check` returned no rows, SQLite schema version 3, legacy JSON not reactivated. SQLite remains the sole operational data store/source for recovery.
+- Production signing/public release remains BLOCKED by the debug-key candidate; approval artifact states `blocked-production-signing` and `mutation_performed=none`. No tag, GitHub Release, store publication or production signing occurred.
+- The full product roadmap is NOT claimed complete. Physical-device calendar detection, device-local IANA timezone/DST and reminder acceptance, and the complete consumer-by-consumer calendar audit remain open. Existing Universal Event Timing, four-pattern detail system, Home ordering and central design foundations are reused, not recreated.
