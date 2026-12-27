@@ -55,7 +55,10 @@ void main() {
     expect(noteElapsed.data, startsWith('از ایجاد: '));
 
     final followUpDate = tester.widget<Text>(
-      find.byKey(const Key('timeline-date-time-follow-up-1')),
+      find.descendant(
+        of: find.byKey(const Key('timeline-date-time-follow-up-1')),
+        matching: find.byType(Text),
+      ),
     );
     expect(followUpDate.data, 'ثبت: پنجشنبه ۵ شهریور ۱۴۰۵ _ ۰۹:۰۰');
     final followUpElapsed = tester.widget<Text>(
