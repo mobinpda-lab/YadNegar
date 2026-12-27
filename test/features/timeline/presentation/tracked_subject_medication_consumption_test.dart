@@ -719,11 +719,11 @@ void main() {
       expect(recorder.receivedReminder?.reminderAt, plannedAt);
 
       final persisted = await repository.findById(reminder.id);
-      expect(persisted?.actualTakenAt, selectedActualAt);
+      expect(persisted?.actualTakenAt, selectedActualAt.toUtc());
       final persistedEvent = repository.items
           .singleWhere((item) => item.isMedicationConsumptionEvent);
       expect(persistedEvent.scheduledAt, plannedAt);
-      expect(persistedEvent.actualTakenAt, selectedActualAt);
+      expect(persistedEvent.actualTakenAt, selectedActualAt.toUtc());
       expect(persistedEvent.medicationScheduleSourceId, reminder.id);
       expect(persisted?.scheduledAt, nextDueAt);
       expect(persisted?.reminderAt, nextDueAt);
@@ -1071,10 +1071,10 @@ void main() {
     expect(persistedMedication.actualTakenAt, takenAt);
     final persistedEvent = repository.items.singleWhere(
       (item) =>
-          item.isMedicationConsumptionEvent && item.actualTakenAt == takenAt,
+          item.isMedicationConsumptionEvent && item.actualTakenAt == takenAt.toUtc(),
     );
     expect(persistedEvent.medicationScheduleSourceId, medication.id);
-    expect(persistedEvent.actualTakenAt, takenAt);
+    expect(persistedEvent.actualTakenAt, takenAt.toUtc());
     final loadedFollowUps =
         await LoadTimelineFollowUps(repository: repository).load(subject.id);
     final loadedMedicationEvents = loadedFollowUps
@@ -1610,11 +1610,11 @@ void main() {
     // A setup plan must not classify the first actual dose as early or late.
     expect(firstEvent.scheduledAt, isNull);
     expect(firstEvent.actualTakenAt, now.toUtc());
-    expect(firstDose.scheduledAt, nextDueAt);
-    expect(firstDose.reminderAt, nextDueAt);
+    expect(firstDose.scheduledAt, nextDueAt.toUtc());
+    expect(firstDose.reminderAt, nextDueAt.toUtc());
     expect(
         await repository.findById(subject.id).then((item) => item?.reminderAt),
-        nextDueAt);
+        nextDueAt.toUtc());
     expect(scheduler.scheduleCalls, 1);
     expect(tester.takeException(), isNull);
   });
@@ -1917,7 +1917,8 @@ void main() {
     expect(updatedDose?.medicationName, 'داروی جدید');
     expect(updatedDose?.medicationAmount, 2);
     expect(updatedDose?.medicationUnit, 'قطره');
-    expect(updatedDose?.scheduledAt, DateTime(2026, 12, 11, 17).toUtc());
+    expect(updatedDose?.scheduledAt, DateTime(2026, 12, 11, 17));
+    expect(updatedDose?.scheduledAt?.isUtc, isFalse);
     // Editing medication metadata must not reinterpret a legacy local
     // actual/anchor instant when the user did not edit either timestamp.
     expect(updatedDose?.actualTakenAt, takenAt);
