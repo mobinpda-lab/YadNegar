@@ -32,7 +32,7 @@ import 'package:yadnegar/features/timeline/presentation/timeline_item_type_prese
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_archive_screen.dart';
 
-enum _TrackedSubjectHomeAction { edit, delete, archive }
+enum _TrackedSubjectHomeAction { edit, delete, archive, restore }
 
 typedef TrackedSubjectHomeClock = DateTime Function();
 
@@ -104,6 +104,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
   List<TimelineItem> _subjects = const <TimelineItem>[];
   Map<String, List<TimelineItem>> _followUps =
+      const <String, List<TimelineItem>>{};
+  List<TimelineItem> _archivedSubjects = const <TimelineItem>[];
+  Map<String, List<TimelineItem>> _archivedFollowUps =
       const <String, List<TimelineItem>>{};
   List<YadNegarProject> _projects = const <YadNegarProject>[];
   List<YadNegarCategory> _categories = const <YadNegarCategory>[];
@@ -181,9 +184,19 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     if (_query.trim().isEmpty) {
       return visible;
     }
+    // Search is global: archived subjects remain discoverable even though
+    // they are excluded from the active Home projection and its filters.
+    final searchableSubjects = <TimelineItem>[
+      ...visible,
+      ..._archivedSubjects,
+    ];
+    final searchableFollowUps = <String, List<TimelineItem>>{
+      ..._followUps,
+      ..._archivedFollowUps,
+    };
     return _searchTrackedSubjects.search(
-      subjects: visible,
-      followUpsBySubject: _followUps,
+      subjects: searchableSubjects,
+      followUpsBySubject: searchableFollowUps,
       projects: _projects,
       categories: _categories,
       tags: _tags,
@@ -259,6 +272,11 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       setState(() {
         _subjects = List<TimelineItem>.unmodifiable(sorted);
         _followUps = Map<String, List<TimelineItem>>.unmodifiable(followUps);
+        _archivedSubjects =
+            List<TimelineItem>.unmodifiable(homeData.archivedSubjects);
+        _archivedFollowUps = Map<String, List<TimelineItem>>.unmodifiable(
+          homeData.archivedFollowUpsBySubject,
+        );
         _isLoading = false;
       });
     } catch (_) {
@@ -345,6 +363,52 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
             content: Text('بایگانی انجام نشد؛ اطلاعات موضوع حفظ شد.')),
+      );
+    }
+  }
+
+  List<TimelineItem> _followUpsFor(String subjectId) =>
+      _followUps[subjectId] ??
+      _archivedFollowUps[subjectId] ??
+      const <TimelineItem>[];
+
+  Future<void> _restoreArchivedSubject(TimelineItem subject) async {
+    try {
+      final restored = await widget.loadSubjects.restore(subject.id);
+      if (!restored) throw StateError('Archived subject was not found.');
+      var remindersSynced = true;
+      final linkedItems = <TimelineItem>[
+        subject,
+        ..._archivedFollowUps[subject.id] ?? const <TimelineItem>[],
+      ];
+      final scheduler = widget.reminderScheduler;
+      for (final item in linkedItems) {
+        if (item.reminderAt == null) continue;
+        if (scheduler == null) {
+          remindersSynced = false;
+          continue;
+        }
+        try {
+          await scheduler.schedule(item);
+        } catch (_) {
+          remindersSynced = false;
+        }
+      }
+      await _reload();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            remindersSynced
+                ? 'موضوع به فهرست فعال بازگردانده شد.'
+                : 'موضوع بازگردانده شد؛ همگام‌سازی بعضی اعلان‌ها انجام نشد.',
+          ),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('بازگردانی موضوع انجام نشد.')),
       );
     }
   }
@@ -1177,7 +1241,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
             ],
           ),
           const SizedBox(height: 12),
-          if (_subjects.isEmpty)
+          if (_subjects.isEmpty && _query.trim().isEmpty)
             _buildEmptyState()
           else if (visibleSubjects.isEmpty)
             _buildSearchEmptyState()
@@ -1350,7 +1414,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   }
 
   Widget _buildSubjectCardBody(TimelineItem subject) {
-    final followUps = _followUps[subject.id] ?? const <TimelineItem>[];
+    final followUps = _followUpsFor(subject.id);
     final subjectType = subject.rootSubjectType ?? TrackedSubjectType.followUp;
     final isMedicationSubject =
         subjectType == TrackedSubjectType.medicationReminder;
@@ -1401,6 +1465,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
               onSelected: (action) {
                 if (action == _TrackedSubjectHomeAction.archive) {
                   _archiveSubject(subject);
+                } else if (action == _TrackedSubjectHomeAction.restore) {
+                  _restoreArchivedSubject(subject);
                 } else {
                   _openSubject(
                     subject,
@@ -1421,11 +1487,18 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   value: _TrackedSubjectHomeAction.delete,
                   child: Text('حذف'),
                 ),
-                const PopupMenuItem<_TrackedSubjectHomeAction>(
-                  key: Key('tracked-subject-action-archive'),
-                  value: _TrackedSubjectHomeAction.archive,
-                  child: Text('بایگانی'),
-                ),
+                if (subject.isArchived)
+                  const PopupMenuItem<_TrackedSubjectHomeAction>(
+                    key: Key('tracked-subject-action-restore'),
+                    value: _TrackedSubjectHomeAction.restore,
+                    child: Text('بازگردانی به موضوعات جاری'),
+                  )
+                else
+                  const PopupMenuItem<_TrackedSubjectHomeAction>(
+                    key: Key('tracked-subject-action-archive'),
+                    value: _TrackedSubjectHomeAction.archive,
+                    child: Text('بایگانی'),
+                  ),
               ],
             ),
           ),
@@ -1437,6 +1510,17 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
+                if (subject.isArchived) ...[
+                  Text(
+                    'بایگانی‌شده',
+                    key: Key('tracked-subject-archived-label-${subject.id}'),
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          fontWeight: AppFontWeights.semiBold,
+                        ),
+                  ),
+                  const SizedBox(height: 4),
+                ],
                 Text(
                   trackedSubjectHomeTitleLabel(subjectType),
                   key: Key('tracked-subject-title-label-${subject.id}'),
