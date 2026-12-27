@@ -1168,8 +1168,9 @@ class SqliteTimelineRepository
             'Not a medication reminder.',
           );
         }
-        final event = createEvent(current, actualTakenAt).withTimeZoneId(
-          createEvent(current, actualTakenAt).timeZoneId ?? current.timeZoneId,
+        final createdEvent = createEvent(current, actualTakenAt);
+        final event = createdEvent.withTimeZoneId(
+          createdEvent.timeZoneId ?? current.timeZoneId,
         );
         final duplicate = store.items.where((item) => item.id == event.id);
         if (duplicate.isNotEmpty) {
