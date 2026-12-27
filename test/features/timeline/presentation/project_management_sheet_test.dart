@@ -175,12 +175,20 @@ void main() {
         File('${Directory.systemTemp.path}/yadnegar-tools-hub-week-start.txt'),
       ),
     );
+    final calendarSystemPreference = await tester.runAsync(
+      () => CalendarSystemPreference.load(
+        File('${Directory.systemTemp.path}/yadnegar-tools-hub-calendar-system.txt'),
+        loadSystemCalendar: () async => 'persian',
+      ),
+    );
     if (dateOnlyReminderTimePreference == null ||
-        calendarWeekStartPreference == null) {
+        calendarWeekStartPreference == null ||
+        calendarSystemPreference == null) {
       throw StateError('Could not load tools hub calendar preferences.');
     }
     addTearDown(dateOnlyReminderTimePreference.dispose);
     addTearDown(calendarWeekStartPreference.dispose);
+    addTearDown(calendarSystemPreference.dispose);
     final manageTaxonomy = ManageTaxonomy(
       taxonomyRepository: _MemoryTaxonomyRepository(),
       timelineRepository: timelineRepository,
@@ -196,6 +204,7 @@ void main() {
           themePreference: preference,
           dateOnlyReminderTimePreference: dateOnlyReminderTimePreference,
           calendarWeekStartPreference: calendarWeekStartPreference,
+          calendarSystemPreference: calendarSystemPreference,
         ),
       ),
     );
@@ -207,6 +216,7 @@ void main() {
 
     final entry = find.byKey(const Key('tools-hub-project-management'));
     expect(entry, findsOneWidget);
+    expect(find.byKey(const Key('calendar-system-preference')), findsOneWidget);
     await tester.ensureVisible(entry);
     await tester.pump();
     await tester.tap(entry);
