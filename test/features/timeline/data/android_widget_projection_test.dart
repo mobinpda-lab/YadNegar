@@ -215,4 +215,3 @@ class _FakeRepositories
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
-Formatted 1 file (1 changed) in 0.17 seconds.
