@@ -27,9 +27,11 @@ class LoadTrackedSubjects {
   ArchivableTimelineRepository get _archiveRepository {
     final value = repository;
     if (value is! ArchivableTimelineRepository) {
-      throw StateError('The configured Timeline repository does not support archiving.');
+      throw StateError(
+        'The configured Timeline repository does not support archiving.',
+      );
     }
-    return value;
+    return value as ArchivableTimelineRepository;
   }
 
   Future<bool> archive(String id, DateTime archivedAt) =>
