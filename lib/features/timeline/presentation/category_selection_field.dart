@@ -83,9 +83,10 @@ class _CategorySelectionFieldState extends State<CategorySelectionField> {
                 decoration: InputDecoration(
                   labelText: widget.label,
                   border: const OutlineInputBorder(),
-                  helperText: snapshot.connectionState == ConnectionState.waiting
-                      ? 'در حال بارگذاری دسته‌بندی‌ها...'
-                      : null,
+                  helperText:
+                      snapshot.connectionState == ConnectionState.waiting
+                          ? 'در حال بارگذاری دسته‌بندی‌ها...'
+                          : null,
                   errorText: snapshot.hasError
                       ? 'بارگذاری دسته‌بندی‌ها ناموفق بود.'
                       : null,
@@ -142,7 +143,6 @@ class _CategorySelectionFieldState extends State<CategorySelectionField> {
     );
   }
 }
-
 
 class _CreateCategoryDialog extends StatefulWidget {
   const _CreateCategoryDialog();
