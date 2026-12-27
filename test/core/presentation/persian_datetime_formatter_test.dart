@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/calendar_system_preference.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 
 bool _alwaysUse24Hour() => true;
 bool _alwaysUse12Hour() => false;
