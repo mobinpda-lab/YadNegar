@@ -1071,7 +1071,8 @@ void main() {
     expect(persistedMedication.actualTakenAt, takenAt);
     final persistedEvent = repository.items.singleWhere(
       (item) =>
-          item.isMedicationConsumptionEvent && item.actualTakenAt == takenAt.toUtc(),
+          item.isMedicationConsumptionEvent &&
+              item.actualTakenAt == takenAt.toUtc(),
     );
     expect(persistedEvent.medicationScheduleSourceId, medication.id);
     expect(persistedEvent.actualTakenAt, takenAt.toUtc());
