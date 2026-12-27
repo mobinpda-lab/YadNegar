@@ -83,6 +83,13 @@ class _CategorySelectionFieldState extends State<CategorySelectionField> {
                 decoration: InputDecoration(
                   labelText: widget.label,
                   border: const OutlineInputBorder(),
+                  helperText:
+                      snapshot.connectionState == ConnectionState.waiting
+                          ? 'در حال بارگذاری دسته‌بندی‌ها...'
+                          : null,
+                  errorText: snapshot.hasError
+                      ? 'بارگذاری دسته‌بندی‌ها ناموفق بود.'
+                      : null,
                 ),
                 items: <DropdownMenuItem<String?>>[
                   const DropdownMenuItem<String?>(
@@ -109,9 +116,20 @@ class _CategorySelectionFieldState extends State<CategorySelectionField> {
                     ),
                   ),
                 ],
-                onChanged: snapshot.hasData ? widget.onChanged : null,
+                onChanged: snapshot.hasData && !snapshot.hasError
+                    ? widget.onChanged
+                    : null,
               ),
             ),
+            if (snapshot.hasError)
+              IconButton(
+                key: const Key('category-selection-retry'),
+                tooltip: 'تلاش مجدد برای بارگذاری دسته‌بندی‌ها',
+                onPressed: () => setState(() {
+                  _categoriesFuture = widget.manageTaxonomy.listCategories();
+                }),
+                icon: const Icon(Icons.refresh),
+              ),
             const SizedBox(width: 8),
             IconButton.filledTonal(
               key: const Key('category-selection-create'),
@@ -125,7 +143,6 @@ class _CategorySelectionFieldState extends State<CategorySelectionField> {
     );
   }
 }
-
 
 class _CreateCategoryDialog extends StatefulWidget {
   const _CreateCategoryDialog();
