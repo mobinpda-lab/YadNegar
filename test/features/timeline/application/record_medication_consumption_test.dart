@@ -147,10 +147,14 @@ void main() {
     )(reminder: reminder);
 
     expect(updated.actualTakenAt, actual);
+    expect(updated.actualTakenAt!.isUtc, isTrue);
     expect(updated.scheduledAt, actual.add(const Duration(hours: 8)));
+    expect(updated.scheduledAt!.isUtc, isTrue);
     expect(repository.events, hasLength(1));
     expect(repository.events.single.actualTakenAt, actual);
+    expect(repository.events.single.actualTakenAt!.isUtc, isTrue);
     expect(repository.events.single.createdAt, actual);
+    expect(repository.events.single.createdAt.isUtc, isTrue);
   });
 
   test('explicit actual consumption time takes precedence over injected clock',
@@ -178,8 +182,11 @@ void main() {
     )(reminder: reminder, actualTakenAt: explicitActual);
 
     expect(updated.actualTakenAt, explicitActual);
+    expect(updated.actualTakenAt!.isUtc, isTrue);
     expect(repository.events.single.actualTakenAt, explicitActual);
+    expect(repository.events.single.actualTakenAt!.isUtc, isTrue);
     expect(repository.events.single.createdAt, explicitActual);
+    expect(repository.events.single.createdAt.isUtc, isTrue);
   });
   test(
       'D-054 rejects amount without unit and unit without amount before persistence',
@@ -433,7 +440,9 @@ void main() {
     );
     expect(updated.reminderAt, DateTime(2026, 9, 7, 22));
     expect(updated.scheduledAt, DateTime(2026, 9, 7, 22));
+    expect(updated.scheduledAt!.isUtc, isFalse);
     expect(updated.actualTakenAt, taken);
+    expect(updated.actualTakenAt!.isUtc, isTrue);
     expect(updated.medicationScheduleMode, MedicationScheduleMode.dailyTimes);
     expect(updated.medicationDailyTimesMinutes, [480, 840, 1320]);
     expect(repository.events.single.scheduledAt, scheduled);

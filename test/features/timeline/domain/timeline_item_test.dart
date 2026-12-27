@@ -144,8 +144,8 @@ void main() {
         medicationScheduleMode: MedicationScheduleMode.dailyTimes,
         medicationDailyTimesMinutes: const [8 * 60, 14 * 60, 22 * 60],
       );
-      expect(dailyUtc.medicationNextDueAt, DateTime.utc(2026, 12, 12, 8));
-      expect(dailyUtc.medicationNextDueAt!.isUtc, isTrue);
+      expect(dailyUtc.medicationNextDueAt, DateTime(2026, 12, 12, 8));
+      expect(dailyUtc.medicationNextDueAt!.isUtc, isFalse);
     });
 
     test('parses Persian and Arabic medication amounts', () {
@@ -258,5 +258,21 @@ void main() {
       );
       expect(floating.medicationNextDueAt, DateTime(2026, 12, 12, 1));
     });
+  });
+
+  test('normalizes newly created archive timestamps to UTC instants', () {
+    final archivedAt = DateTime(2026, 12, 27, 10, 30);
+    final item = TimelineItem(
+      id: 'archive-instant',
+      type: TimelineItemType.note,
+      text: 'موضوع',
+      createdAt: DateTime(2026, 12, 27, 8),
+    );
+
+    final archived = item.withArchiveState(archivedAt);
+
+    expect(archived.archivedAt, archivedAt);
+    expect(archived.archivedAt!.isUtc, isTrue);
+    expect(archived.archivedAt!.toLocal(), archivedAt);
   });
 }

@@ -221,6 +221,7 @@ void main() {
 
     expect(created.occurredAt, isNull);
     expect(created.createdAt, now);
+    expect(created.createdAt.isUtc, isTrue);
     expect(repository.items['entry-without-time']?.occurredAt, isNull);
   });
 
@@ -245,6 +246,8 @@ void main() {
     );
 
     expect(created.parentId, subject.id);
+    expect(created.createdAt.isUtc, isTrue);
+    expect(created.occurredAt!.isUtc, isTrue);
     expect(created.type, TimelineItemType.note);
     expect(created.text, 'یادداشت');
     expect(repository.items['note-entry-1']?.type, TimelineItemType.note);
@@ -338,6 +341,8 @@ void main() {
     );
 
     expect(created.occurredAt, dateOnly);
+    expect(created.occurredAt!.isUtc, isFalse);
+    expect(created.createdAt.isUtc, isTrue);
     expect(created.occurredAtHasTime, isFalse);
     expect(created.reminderAt, dateOnly);
     expect(created.reminderAtHasTime, isFalse);

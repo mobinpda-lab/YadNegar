@@ -52,6 +52,56 @@ void main() {
     expect(updated.occurredAt, occurredAt);
   });
 
+  test('normalizes a changed child Actual timestamp to UTC', () async {
+    final legacyActual = DateTime(2026, 8, 26, 11, 30);
+    final changedActual = DateTime(2026, 8, 27, 9, 15);
+    final child = TimelineItem(
+      id: 'follow-up-local-actual',
+      parentId: 'subject-1',
+      type: TimelineItemType.activity,
+      text: 'پیگیری',
+      createdAt: DateTime(2026, 8, 26, 12),
+      occurredAt: legacyActual,
+    );
+    repository.items[child.id] = child;
+
+    final updated = await editTimelineItem.update(
+      id: child.id,
+      text: child.text,
+      replaceOccurredAt: true,
+      occurredAt: changedActual,
+    );
+
+    expect(updated.createdAt, child.createdAt);
+    expect(updated.createdAt.isUtc, isFalse);
+    expect(updated.occurredAt, changedActual);
+    expect(updated.occurredAt!.isUtc, isTrue);
+    expect(updated.occurredAt!.toLocal(), changedActual);
+  });
+
+  test('no-op edit preserves legacy local Actual timestamp without reinterpretation',
+      () async {
+    final legacyActual = DateTime(2020, 3, 21, 8, 30);
+    final child = TimelineItem(
+      id: 'follow-up-legacy-local',
+      parentId: 'subject-1',
+      type: TimelineItemType.activity,
+      text: 'پیگیری قدیمی',
+      createdAt: DateTime(2020, 3, 20, 12),
+      occurredAt: legacyActual,
+    );
+    repository.items[child.id] = child;
+
+    final updated = await editTimelineItem.update(
+      id: child.id,
+      text: 'پیگیری قدیمی ویرایش‌شده',
+    );
+
+    expect(updated.occurredAt, legacyActual);
+    expect(updated.occurredAt!.isUtc, isFalse);
+    expect(updated.createdAt.isUtc, isFalse);
+  });
+
   test('can explicitly clear occurredAt', () async {
     final updated = await editTimelineItem.update(
       id: original.id,

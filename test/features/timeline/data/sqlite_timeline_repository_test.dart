@@ -90,13 +90,16 @@ void main() {
       final importedRoot = await repository.findById(root.id);
       final importedFollowUp = await repository.findById(followUp.id);
       expect(importedRoot, isNotNull);
-      expect(importedRoot!.projectId, 'project-1');
+      expect(importedRoot!.createdAt.isUtc, isFalse);
+      expect(importedRoot.projectId, 'project-1');
       expect(importedRoot.categoryId, 'category-1');
       expect(importedRoot.tagIds, <String>['tag-1']);
       expect(importedRoot.occurredAt, DateTime(2026, 12, 10));
       expect(importedRoot.occurredAtHasTime, isFalse);
       expect(importedRoot.nextActionAtHasTime, isFalse);
       expect(importedFollowUp!.parentId, root.id);
+      expect(importedFollowUp.createdAt.isUtc, isFalse);
+      expect(importedFollowUp.occurredAt!.isUtc, isFalse);
       expect(await repository.listProjects(), hasLength(1));
       expect(await repository.listCategories(), hasLength(1));
       expect(await repository.listTags(), hasLength(1));
@@ -112,6 +115,66 @@ void main() {
       );
       await repository.initialize();
       expect((await repository.findById(root.id))?.text, 'موضوع');
+    },
+  );
+
+  test(
+    'round-trips UTC instants and preserves local Planned and legacy values',
+    () async {
+      await repository.initialize();
+      final createdAt = DateTime.utc(2026, 12, 27, 12);
+      final actualAt = DateTime.utc(2026, 12, 27, 13, 5);
+      final plannedAt = DateTime(2026, 12, 28, 8, 30);
+      final subject = TimelineItem(
+        id: 'instant-subject',
+        type: TimelineItemType.activity,
+        text: 'موضوع',
+        createdAt: createdAt,
+        occurredAt: plannedAt,
+        occurredAtHasTime: true,
+        subjectType: TrackedSubjectType.followUp,
+      );
+      final event = TimelineItem(
+        id: 'instant-follow-up',
+        parentId: subject.id,
+        type: TimelineItemType.activity,
+        text: 'پیگیری ثبت‌شده',
+        createdAt: actualAt,
+        occurredAt: actualAt,
+        occurredAtHasTime: true,
+        scheduledAt: plannedAt,
+      );
+      await repository.upsert(subject);
+      await repository.upsert(event);
+
+      final storedSubject = await repository.findById(subject.id);
+      final storedEvent = await repository.findById(event.id);
+      expect(storedSubject!.createdAt.isUtc, isTrue);
+      expect(storedSubject.occurredAt, plannedAt);
+      expect(storedSubject.occurredAt!.isUtc, isFalse);
+      expect(storedEvent!.createdAt.isUtc, isTrue);
+      expect(storedEvent.occurredAt, actualAt);
+      expect(storedEvent.occurredAt!.isUtc, isTrue);
+      expect(storedEvent.scheduledAt, plannedAt);
+      expect(storedEvent.scheduledAt!.isUtc, isFalse);
+
+      final snapshot = await repository.readValidatedSnapshotBytes();
+      final restored = SqliteTimelineRepository(
+        databasePath: '${directory.path}/instant-restored.sqlite3',
+        legacyJsonFile: File('${directory.path}/instant-restored-legacy.json'),
+        databaseFactory: databaseFactoryFfi,
+      );
+      addTearDown(restored.close);
+      await restored.initialize();
+      await restored.restoreValidatedSnapshotBytes(snapshot);
+
+      final restoredSubject = await restored.findById(subject.id);
+      final restoredEvent = await restored.findById(event.id);
+      expect(restoredSubject!.createdAt.isUtc, isTrue);
+      expect(restoredSubject.occurredAt!.isUtc, isFalse);
+      expect(restoredEvent!.createdAt.isUtc, isTrue);
+      expect(restoredEvent.occurredAt!.isUtc, isTrue);
+      expect(restoredEvent.scheduledAt!.isUtc, isFalse);
     },
   );
 
