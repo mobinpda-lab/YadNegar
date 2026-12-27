@@ -2396,4 +2396,55 @@ void main() {
     expect(restored.reminderAt, DateTime.utc(2026, 12, 21));
     expect(restored.reminderAtHasTime, isTrue);
   });
+
+  test('snapshot schema v22 persists event IANA timezone identity', () async {
+    await repository.upsert(
+      TimelineItem(
+        id: 'zoned-backup-item',
+        type: TimelineItemType.event,
+        text: 'قرار در برلین',
+        createdAt: DateTime.utc(2026, 12, 28, 8),
+        occurredAt: DateTime(2027, 1, 2, 9),
+        reminderAt: DateTime(2027, 1, 2, 8),
+        timeZoneId: 'Europe/Berlin',
+      ),
+    );
+
+    final encoded = jsonDecode(await storageFile.readAsString())
+        as Map<String, dynamic>;
+    expect(encoded['schemaVersion'], 22);
+    final encodedItem = (encoded['items'] as List<dynamic>).single
+        as Map<String, dynamic>;
+    expect(encodedItem['timeZoneId'], 'Europe/Berlin');
+
+    final reopened = JsonFileTimelineRepository(storageFile);
+    expect(
+      (await reopened.listNewestFirst()).single.timeZoneId,
+      'Europe/Berlin',
+    );
+  });
+
+  test('legacy schema v21 remains zone-null and is not backfilled', () async {
+    await repository.upsert(
+      TimelineItem(
+        id: 'legacy-zone-item',
+        type: TimelineItemType.event,
+        text: 'قرار قدیمی',
+        createdAt: DateTime.utc(2026, 12, 27, 8),
+        occurredAt: DateTime(2027, 1, 2, 9),
+      ),
+    );
+    final legacy = jsonDecode(await storageFile.readAsString())
+        as Map<String, dynamic>;
+    legacy['schemaVersion'] = 21;
+    ((legacy['items'] as List<dynamic>).single as Map<String, dynamic>)
+        .remove('timeZoneId');
+    await storageFile.writeAsString(jsonEncode(legacy));
+
+    final reopened = JsonFileTimelineRepository(storageFile);
+    final restored = (await reopened.listNewestFirst()).single;
+    expect(restored.id, 'legacy-zone-item');
+    expect(restored.timeZoneId, isNull);
+  });
+
 }
