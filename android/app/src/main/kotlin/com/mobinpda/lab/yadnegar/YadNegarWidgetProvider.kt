@@ -96,14 +96,9 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
                         if (!matchesTaxonomy(item, projectId, categoryId, tagId)) continue
                         val id = item.optString("id").trim()
                         val text = item.optString("text").trim()
-                        val rawDate = canonicalHomeDate(item)
-                        val whenText = parseIsoDate(rawDate)?.let {
-                            formatPersianDateTime(it, canonicalHomeDateHasTime(item))
-                        }.orEmpty()
+                        val whenText = item.optString("homeDateText").trim()
                         val lastActionText = item.optString("lastActionText").trim()
-                        val elapsedText = parseIsoDate(item.optString("lastActionAt"))
-                            ?.let { formatRelativeAgo(it, item.optBoolean("lastActionAtHasTime", true)) }
-                            .orEmpty()
+                        val elapsedText = item.optString("lastActionElapsedText").trim()
                         if (id.isNotEmpty() && text.isNotEmpty()) {
                             tasks.add(WidgetTask(id, text, whenText, lastActionText, elapsedText))
                         }
@@ -175,16 +170,6 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
                     item.optString("timelineAt")
                 }
             }
-        }
-
-        private fun canonicalHomeDateHasTime(item: JSONObject): Boolean {
-            if (item.optString("homeDate").isNotBlank()) {
-                return item.optBoolean("homeDateHasTime", true)
-            }
-            if (item.optString("nextActionAt").isNotBlank()) {
-                return item.optBoolean("nextActionAtHasTime", true)
-            }
-            return item.optBoolean("timelineAtHasTime", true)
         }
 
         /**
@@ -346,110 +331,6 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
                 if (parsed != null) return parsed
             }
             return null
-        }
-
-        internal fun formatRelativeAgo(
-            date: Date,
-            hasTime: Boolean,
-            now: Calendar = Calendar.getInstance(),
-        ): String {
-            val then = Calendar.getInstance(now.timeZone, Locale.US).apply { time = date }
-            val days = if (hasTime) {
-                val difference = now.timeInMillis - date.time
-                if (difference < 0) return "آینده"
-                (difference / 86_400_000L).toInt()
-            } else {
-                // A local calendar day is not always 24 hours: DST transitions
-                // create 23-hour and 25-hour days. Compare date ordinals in UTC
-                // after extracting each device-local year/month/day instead.
-                val todayOrdinal = localCalendarDayOrdinal(now)
-                val thenOrdinal = localCalendarDayOrdinal(then)
-                val difference = todayOrdinal - thenOrdinal
-                if (difference < 0) return "آینده"
-                difference.toInt()
-            }
-            val label = when {
-                days == 0 -> "امروز"
-                days == 1 -> "دیروز"
-                else -> "${days} روز قبل"
-            }
-            return toPersianDigits(label)
-        }
-
-        private fun localCalendarDayOrdinal(calendar: Calendar): Long {
-            val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC"), Locale.US).apply {
-                clear()
-                set(
-                    calendar.get(Calendar.YEAR),
-                    calendar.get(Calendar.MONTH),
-                    calendar.get(Calendar.DAY_OF_MONTH),
-                )
-            }
-            return utc.timeInMillis / 86_400_000L
-        }
-
-        internal fun formatPersianDateTime(date: Date, hasTime: Boolean): String {
-            val calendar = Calendar.getInstance().apply { time = date }
-            val (jy, jm, jd) = gregorianToJalali(
-                calendar.get(Calendar.YEAR),
-                calendar.get(Calendar.MONTH) + 1,
-                calendar.get(Calendar.DAY_OF_MONTH),
-            )
-            val months = arrayOf(
-                "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
-                "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند",
-            )
-            val weekday = when (calendar.get(Calendar.DAY_OF_WEEK)) {
-                Calendar.SATURDAY -> "شنبه"
-                Calendar.SUNDAY -> "یکشنبه"
-                Calendar.MONDAY -> "دوشنبه"
-                Calendar.TUESDAY -> "سه‌شنبه"
-                Calendar.WEDNESDAY -> "چهارشنبه"
-                Calendar.THURSDAY -> "پنجشنبه"
-                else -> "جمعه"
-            }
-            val dateText = "$weekday $jd ${months[jm - 1]} $jy"
-            if (!hasTime) return toPersianDigits(dateText)
-            val hour = calendar.get(Calendar.HOUR_OF_DAY).toString().padStart(2, '0')
-            val minute = calendar.get(Calendar.MINUTE).toString().padStart(2, '0')
-            return toPersianDigits("$dateText _ $hour:$minute")
-        }
-
-        private fun gregorianToJalali(gyInput: Int, gm: Int, gd: Int): Triple<Int, Int, Int> {
-            val gy = gyInput - 1600
-            val gdm = intArrayOf(0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334)
-            var days = 365 * gy + (gy + 3) / 4 - (gy + 99) / 100 + (gy + 399) / 400
-            days += gdm[gm - 1] + gd - 1
-            if (gm > 2 && ((gyInput % 4 == 0 && gyInput % 100 != 0) || gyInput % 400 == 0)) days += 1
-
-            var jDays = days - 79
-            val jNp = jDays / 12053
-            jDays %= 12053
-            var jy = 979 + 33 * jNp + 4 * (jDays / 1461)
-            jDays %= 1461
-            if (jDays >= 366) {
-                jy += (jDays - 1) / 365
-                jDays = (jDays - 1) % 365
-            }
-            val jm: Int
-            val jd: Int
-            if (jDays < 186) {
-                jm = 1 + jDays / 31
-                jd = 1 + jDays % 31
-            } else {
-                jm = 7 + (jDays - 186) / 30
-                jd = 1 + (jDays - 186) % 30
-            }
-            return Triple(jy, jm, jd)
-        }
-
-        private fun toPersianDigits(value: String): String {
-            val latin = "0123456789"
-            val persian = "۰۱۲۳۴۵۶۷۸۹"
-            return value.map { digit ->
-                val index = latin.indexOf(digit)
-                if (index >= 0) persian[index] else digit
-            }.joinToString("")
         }
 
         private data class WidgetTask(
