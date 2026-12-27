@@ -43,8 +43,8 @@ class PersianDurationFormatter {
 
   int _calendarDayOrdinal(DateTime value) =>
       DateTime.utc(value.year, value.month, value.day)
-          .millisecondsSinceEpoch ~/
-      Duration.millisecondsPerDay;
+          .difference(DateTime.utc(1970))
+          .inDays;
 
   String format(Duration duration) {
     final safe = _nonNegative(duration);
