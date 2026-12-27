@@ -2,10 +2,14 @@
 ///
 /// This layer intentionally contains no widgets, persistence, or formatting.
 abstract final class YadNegarTemporalEngine {
+  static DateTime _deviceLocal(DateTime value) =>
+      value.isUtc ? value.toLocal() : value;
+
   static DateTime todayLater(DateTime now) {
-    final candidate = now.add(const Duration(hours: 12));
-    if (!_sameDate(candidate, now)) {
-      return DateTime(now.year, now.month, now.day + 1, 7);
+    final localNow = _deviceLocal(now);
+    final candidate = localNow.add(const Duration(hours: 12));
+    if (!_sameDate(candidate, localNow)) {
+      return DateTime(localNow.year, localNow.month, localNow.day + 1, 7);
     }
     return DateTime(
       candidate.year,
@@ -17,7 +21,8 @@ abstract final class YadNegarTemporalEngine {
   }
 
   static DateTime oneHourLater(DateTime now) {
-    final value = now.add(const Duration(hours: 1));
+    final localNow = _deviceLocal(now);
+    final value = localNow.add(const Duration(hours: 1));
     return DateTime(
       value.year,
       value.month,
@@ -28,34 +33,46 @@ abstract final class YadNegarTemporalEngine {
   }
 
   /// Adds one local calendar day while retaining the phone's wall-clock time.
-  static DateTime oneDayLater(DateTime now) => DateTime(
-        now.year,
-        now.month,
-        now.day + 1,
-        now.hour,
-        now.minute,
-      );
+  static DateTime oneDayLater(DateTime now) {
+    final localNow = _deviceLocal(now);
+    return DateTime(
+      localNow.year,
+      localNow.month,
+      localNow.day + 1,
+      localNow.hour,
+      localNow.minute,
+    );
+  }
 
-  static DateTime tomorrowAt(DateTime now, DateTime timeSource) => DateTime(
-        now.year,
-        now.month,
-        now.day + 1,
-        timeSource.hour,
-        timeSource.minute,
-      );
+  static DateTime tomorrowAt(DateTime now, DateTime timeSource) {
+    final localNow = _deviceLocal(now);
+    final localTimeSource = _deviceLocal(timeSource);
+    return DateTime(
+      localNow.year,
+      localNow.month,
+      localNow.day + 1,
+      localTimeSource.hour,
+      localTimeSource.minute,
+    );
+  }
 
-  static DateTime calendarDateOffset(DateTime now, int days) =>
-      DateTime(now.year, now.month, now.day + days);
+  static DateTime calendarDateOffset(DateTime now, int days) {
+    final localNow = _deviceLocal(now);
+    return DateTime(localNow.year, localNow.month, localNow.day + days);
+  }
 
   /// Signed difference between two local calendar dates, independent of DST.
   ///
   /// Comparing local midnights with [Duration.inDays] is incorrect on a
   /// 23-hour or 25-hour daylight-saving transition. Extracting the calendar
   /// components and comparing UTC ordinals preserves calendar-day semantics.
-  static int calendarDayDifference(DateTime from, DateTime to) =>
-      DateTime.utc(to.year, to.month, to.day)
-          .difference(DateTime.utc(from.year, from.month, from.day))
-          .inDays;
+  static int calendarDayDifference(DateTime from, DateTime to) {
+    final localFrom = _deviceLocal(from);
+    final localTo = _deviceLocal(to);
+    return DateTime.utc(localTo.year, localTo.month, localTo.day)
+        .difference(DateTime.utc(localFrom.year, localFrom.month, localFrom.day))
+        .inDays;
+  }
 
   /// Returns the next occurrence of the configured week-start day.
   /// If today is already that day, the next occurrence is seven days away.
@@ -65,20 +82,24 @@ abstract final class YadNegarTemporalEngine {
     if (firstWeekday < DateTime.monday || firstWeekday > DateTime.sunday) {
       throw ArgumentError.value(firstWeekday, 'firstWeekday');
     }
+    final localNow = _deviceLocal(now);
     final lastWeekday = (firstWeekday + 5) % DateTime.daysPerWeek + 1;
-    final daysUntilEnd = (lastWeekday - now.weekday + DateTime.daysPerWeek) %
-        DateTime.daysPerWeek;
-    return calendarDateOffset(now, daysUntilEnd);
+    final daysUntilEnd =
+        (lastWeekday - localNow.weekday + DateTime.daysPerWeek) %
+            DateTime.daysPerWeek;
+    return calendarDateOffset(localNow, daysUntilEnd);
   }
 
   static DateTime nextWeekStartDate(DateTime now, int firstWeekday) {
     if (firstWeekday < DateTime.monday || firstWeekday > DateTime.sunday) {
       throw ArgumentError.value(firstWeekday, 'firstWeekday');
     }
-    final difference = (firstWeekday - now.weekday + DateTime.daysPerWeek) %
-        DateTime.daysPerWeek;
+    final localNow = _deviceLocal(now);
+    final difference =
+        (firstWeekday - localNow.weekday + DateTime.daysPerWeek) %
+            DateTime.daysPerWeek;
     final days = difference == 0 ? DateTime.daysPerWeek : difference;
-    return DateTime(now.year, now.month, now.day + days);
+    return DateTime(localNow.year, localNow.month, localNow.day + days);
   }
 
   static DateTime reminderBeforeTopic(
@@ -86,15 +107,16 @@ abstract final class YadNegarTemporalEngine {
     required Duration offset,
     bool calendarDay = false,
   }) {
+    final localTopicDateTime = _deviceLocal(topicDateTime);
     final value = calendarDay
         ? DateTime(
-            topicDateTime.year,
-            topicDateTime.month,
-            topicDateTime.day - 1,
-            topicDateTime.hour,
-            topicDateTime.minute,
+            localTopicDateTime.year,
+            localTopicDateTime.month,
+            localTopicDateTime.day - 1,
+            localTopicDateTime.hour,
+            localTopicDateTime.minute,
           )
-        : topicDateTime.subtract(offset);
+        : localTopicDateTime.subtract(offset);
     return DateTime(
       value.year,
       value.month,
@@ -110,12 +132,13 @@ abstract final class YadNegarTemporalEngine {
     DateTime timeSource,
   ) {
     final date = nextWeekStartDate(now, firstWeekday);
+    final localTimeSource = _deviceLocal(timeSource);
     return DateTime(
       date.year,
       date.month,
       date.day,
-      timeSource.hour,
-      timeSource.minute,
+      localTimeSource.hour,
+      localTimeSource.minute,
     );
   }
 

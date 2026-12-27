@@ -7,6 +7,9 @@ sealed class PersianDateTimeSelection {
   const PersianDateTimeSelection();
 }
 
+DateTime _deviceLocal(DateTime value) =>
+    value.isUtc ? value.toLocal() : value;
+
 /// The user dismissed a picker without changing the existing value.
 final class PersianDateTimeCancelled extends PersianDateTimeSelection {
   const PersianDateTimeCancelled();
@@ -23,21 +26,26 @@ final class PersianDateTimeCleared extends PersianDateTimeSelection {
 /// callers must persist/display it with their existing hasTime=false flag.
 final class PersianDateOnlySelection extends PersianDateTimeSelection {
   PersianDateOnlySelection(DateTime date)
-      : value = DateTime(date.year, date.month, date.day);
+      : value = _dateOnly(_deviceLocal(date));
 
   final DateTime value;
 }
 
 /// A selected local date and 24-hour time at minute precision.
+DateTime _dateOnly(DateTime value) =>
+    DateTime(value.year, value.month, value.day);
+
+DateTime _dateTimeToMinute(DateTime value) => DateTime(
+      value.year,
+      value.month,
+      value.day,
+      value.hour,
+      value.minute,
+    );
+
 final class PersianDateTimeWithTimeSelection extends PersianDateTimeSelection {
   PersianDateTimeWithTimeSelection(DateTime value)
-      : value = DateTime(
-          value.year,
-          value.month,
-          value.day,
-          value.hour,
-          value.minute,
-        );
+      : value = _dateTimeToMinute(_deviceLocal(value));
 
   final DateTime value;
 }

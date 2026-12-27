@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_selection.dart';
+import 'package:yadnegar/core/time/yadnegar_temporal_engine.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers.dart';
 
@@ -21,6 +23,47 @@ void main() {
     expect(instantJalali.year, localJalali.year);
     expect(instantJalali.month, localJalali.month);
     expect(instantJalali.day, localJalali.day);
+  });
+
+  test('temporal engine localizes UTC instants before calendar arithmetic', () {
+    final now = DateTime.utc(2026, 12, 27, 21);
+    final localNow = now.toLocal();
+    final planned = DateTime.utc(2026, 12, 29, 14, 30);
+    final localPlanned = planned.toLocal();
+
+    expect(
+      YadNegarTemporalEngine.calendarDateOffset(now, 1),
+      DateTime(localNow.year, localNow.month, localNow.day + 1),
+    );
+    expect(
+      YadNegarTemporalEngine.oneHourLater(now),
+      localNow.add(const Duration(hours: 1)),
+    );
+    expect(
+      YadNegarTemporalEngine.reminderBeforeTopic(
+        planned,
+        offset: const Duration(hours: 1),
+      ),
+      localPlanned.subtract(const Duration(hours: 1)),
+    );
+  });
+
+  test('typed date/time selection constructors return device-local values', () {
+    final instant = DateTime.utc(2026, 12, 27, 21, 17);
+    final local = instant.toLocal();
+    final dateOnly = PersianDateOnlySelection(instant);
+    final dateTime = PersianDateTimeWithTimeSelection(instant);
+
+    expect(
+      dateOnly.value,
+      DateTime(local.year, local.month, local.day),
+    );
+    expect(
+      dateTime.value,
+      DateTime(local.year, local.month, local.day, local.hour, local.minute),
+    );
+    expect(dateOnly.value.isUtc, isFalse);
+    expect(dateTime.value.isUtc, isFalse);
   });
 
   test('daily medication times remain local when the actual anchor is UTC',
