@@ -116,7 +116,6 @@ Future<void> main() async {
   final repository = SqliteTimelineRepository(
     databasePath: '${supportDirectory.path}/yadnegar.sqlite3',
     legacyJsonFile: File('${supportDirectory.path}/timeline.json'),
-    currentTimeZoneId: currentTimeZoneId,
   );
   await repository.initialize();
   final widgetProjection = AndroidWidgetProjection(
