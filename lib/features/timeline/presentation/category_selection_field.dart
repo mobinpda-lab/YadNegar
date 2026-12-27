@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
+import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 
 class CategorySelectionField extends StatefulWidget {
   const CategorySelectionField({
@@ -83,6 +84,12 @@ class _CategorySelectionFieldState extends State<CategorySelectionField> {
                 decoration: InputDecoration(
                   labelText: widget.label,
                   border: const OutlineInputBorder(),
+                  helperText: snapshot.connectionState == ConnectionState.waiting
+                      ? 'در حال بارگذاری دسته‌بندی‌ها...'
+                      : null,
+                  errorText: snapshot.hasError
+                      ? 'بارگذاری دسته‌بندی‌ها ناموفق بود.'
+                      : null,
                 ),
                 items: <DropdownMenuItem<String?>>[
                   const DropdownMenuItem<String?>(
@@ -99,7 +106,7 @@ class _CategorySelectionFieldState extends State<CategorySelectionField> {
                             height: 10,
                             decoration: BoxDecoration(
                               color: Color(category.colorValue),
-                              borderRadius: BorderRadius.circular(3),
+                              borderRadius: BorderRadius.circular(YadNegarRadii.small),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -109,9 +116,20 @@ class _CategorySelectionFieldState extends State<CategorySelectionField> {
                     ),
                   ),
                 ],
-                onChanged: snapshot.hasData ? widget.onChanged : null,
+                onChanged: snapshot.hasData && !snapshot.hasError
+                    ? widget.onChanged
+                    : null,
               ),
             ),
+            if (snapshot.hasError)
+              IconButton(
+                key: const Key('category-selection-retry'),
+                tooltip: 'تلاش مجدد برای بارگذاری دسته‌بندی‌ها',
+                onPressed: () => setState(() {
+                  _categoriesFuture = widget.manageTaxonomy.listCategories();
+                }),
+                icon: const Icon(Icons.refresh),
+              ),
             const SizedBox(width: 8),
             IconButton.filledTonal(
               key: const Key('category-selection-create'),
