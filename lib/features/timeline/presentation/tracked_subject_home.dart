@@ -379,7 +379,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       var remindersSynced = true;
       final linkedItems = <TimelineItem>[
         subject,
-        ..._archivedFollowUps[subject.id] ?? const <TimelineItem>[],
+        ...(_archivedFollowUps[subject.id] ?? const <TimelineItem>[]),
       ];
       final scheduler = widget.reminderScheduler;
       for (final item in linkedItems) {
