@@ -229,8 +229,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('۱ موضوع'), findsOneWidget);
-    expect(find.text('تماس با دفتر'), findsOneWidget);
-    expect(find.text('پیگیری قرارداد'), findsNothing);
+    expect(
+      find.byKey(const Key('tracked-subject-filter-contact')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('tracked-subject-filter-follow-up')),
+      findsNothing,
+    );
+    expect(find.text('عنوان تماس'), findsOneWidget);
+    expect(find.text('عنوان موضوع'), findsNothing);
 
     await tester.tap(find.byKey(const Key('tracked-subject-menu')));
     await tester.pumpAndSettle();
@@ -238,8 +246,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('۲ موضوع'), findsOneWidget);
-    expect(find.text('تماس با دفتر'), findsOneWidget);
-    expect(find.text('پیگیری قرارداد'), findsOneWidget);
+    expect(
+      find.byKey(const Key('tracked-subject-filter-contact')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('tracked-subject-filter-follow-up')),
+      findsOneWidget,
+    );
+    expect(find.text('عنوان تماس'), findsOneWidget);
+    expect(find.text('عنوان موضوع'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

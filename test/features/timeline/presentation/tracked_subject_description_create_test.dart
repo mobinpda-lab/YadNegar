@@ -62,9 +62,12 @@ void main() {
     final created = await repository.findById('new-root');
     expect(created, isNotNull);
     expect(created!.description, isNull);
-    final createdTitle = find.text('پیگیری قرارداد');
-    await tester.ensureVisible(createdTitle);
-    await tester.tap(createdTitle);
+    expect(find.text('پیگیری قرارداد'), findsNothing);
+    expect(find.text('عنوان موضوع'), findsOneWidget);
+    final createdCardDate =
+        find.byKey(const Key('tracked-subject-title-new-root'));
+    await tester.ensureVisible(createdCardDate);
+    await tester.tap(createdCardDate);
     await tester.pumpAndSettle();
     expect(
         find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);

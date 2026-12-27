@@ -195,8 +195,9 @@ void main() {
         findsNothing);
     expect(find.byKey(const Key('tracked-subject-last-med-display-root')),
         findsNothing);
-    // The title opens Detail; the nested time capsule is intentionally a quick follow-up action.
-    await tester.tap(find.text('داروی روزانه'));
+    // D-038 keeps subject text on Detail; the visible date row opens Detail.
+    await tester
+        .tap(find.byKey(const Key('tracked-subject-title-med-display-root')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('tracked-subject-reminder-value')),
         findsOneWidget);

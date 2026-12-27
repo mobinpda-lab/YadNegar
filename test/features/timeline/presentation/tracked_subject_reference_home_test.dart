@@ -9,6 +9,7 @@ import 'package:yadnegar/features/timeline/application/quick_capture.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/theme/app_theme.dart';
 
 class _MemoryTimelineRepository implements TimelineRepository {
@@ -52,6 +53,37 @@ class _MemoryTimelineRepository implements TimelineRepository {
 }
 
 void main() {
+  test('Home card headings are specific to each topic type', () {
+    expect(
+      trackedSubjectHomeTitleLabel(TrackedSubjectType.followUp),
+      'عنوان موضوع',
+    );
+    expect(
+      trackedSubjectHomeTitleLabel(TrackedSubjectType.medicationReminder),
+      'عنوان دارو',
+    );
+    expect(
+      trackedSubjectHomeTitleLabel(TrackedSubjectType.contact),
+      'عنوان تماس',
+    );
+    expect(
+      trackedSubjectHomeTitleLabel(TrackedSubjectType.eventMeeting),
+      'عنوان جلسه',
+    );
+    expect(
+      trackedSubjectHomeTitleLabel(TrackedSubjectType.note),
+      'عنوان یادداشت',
+    );
+    expect(
+      trackedSubjectHomeTitleLabel(TrackedSubjectType.reminder),
+      'عنوان یادآور',
+    );
+    expect(
+      trackedSubjectHomeTitleLabel(TrackedSubjectType.idea),
+      'عنوان ایده',
+    );
+  });
+
   testWidgets('D-038 keeps subject metadata on detail, not the Full Home card',
       (tester) async {
     final now = DateTime(2026, 12, 12, 10);
@@ -127,28 +159,38 @@ void main() {
     expect(find.text('۱ موضوع'), findsOneWidget);
     expect(find.text('۱ مورد'), findsNothing);
     expect(
-        find.byKey(const Key('tracked-subject-type-icon-medication-subject')),
-        findsOneWidget);
-    expect(
-        find.byKey(
-            const Key('tracked-subject-category-label-medication-subject')),
-        findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-actions-medication-subject')),
-        findsOneWidget);
-    final medicationTypeTile = find.byKey(
-      const Key('tracked-subject-type-icon-medication-subject'),
+      find.byKey(
+        const Key('tracked-subject-type-icon-medication-subject'),
+      ),
+      findsNothing,
+      reason: 'Subject type is communicated by the contextual heading only.',
     );
-    expect(tester.getSize(medicationTypeTile), const Size(56, 56));
-    final medicationTypeDecoration = tester
-        .widget<Container>(medicationTypeTile)
-        .decoration! as BoxDecoration;
     expect(
-      medicationTypeDecoration.borderRadius,
-      BorderRadius.circular(18),
+      find.byKey(
+        const Key('tracked-subject-title-label-medication-subject'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('عنوان دارو'), findsOneWidget);
+    expect(
+      find.byKey(
+        const Key('tracked-subject-category-label-medication-subject'),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const Key('tracked-subject-actions-medication-subject')),
+      findsOneWidget,
     );
     expect(
         find.byKey(const Key('tracked-subject-priority-dot-p3')), findsNothing);
-    expect(find.text('داروی روزانه'), findsOneWidget);
+    expect(
+      find.text(
+        const PersianDateTimeFormatter().formatFullDateTime(subject.timelineAt),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('داروی روزانه'), findsNothing);
     expect(
       find.descendant(of: homeCard, matching: find.byType(CircleAvatar)),
       findsNothing,
@@ -156,11 +198,27 @@ void main() {
     );
     expect(find.text('مصرف کردم'), findsOneWidget);
     expect(
-        find.byKey(
-            const Key('tracked-subject-medication-planned-medication-subject')),
-        findsOneWidget);
-    expect(find.textContaining('زمان برنامه‌ریزی‌شده:'), findsOneWidget);
+      find.byKey(
+        const Key('tracked-subject-medication-planned-medication-subject'),
+      ),
+      findsNothing,
+      reason: 'Missing planned time must not reserve or render an empty row.',
+    );
+    expect(find.textContaining('زمان برنامه‌ریزی‌شده:'), findsNothing);
     expect(find.textContaining('مصرف واقعی:'), findsOneWidget);
+    final latestLabelBottom = tester
+        .getBottomLeft(find.byKey(
+            const Key('tracked-subject-latest-label-medication-subject')))
+        .dy;
+    final actualDateTop = tester
+        .getTopLeft(find.byKey(
+            const Key('tracked-subject-latest-date-time-medication-subject')))
+        .dy;
+    expect(
+      actualDateTop - latestLabelBottom,
+      lessThan(4),
+      reason: 'No vertical gap is reserved for an absent planned-time row.',
+    );
     final homeTiming = tester.widget<Text>(
       find.byKey(const Key(
           'tracked-subject-medication-timing-home-medication-subject')),
@@ -183,13 +241,16 @@ void main() {
     expect(find.textContaining('اقدام بعدی'), findsNothing);
     expect(
       find.byKey(
-          const Key('tracked-subject-category-label-medication-subject')),
-      findsOneWidget,
+        const Key('tracked-subject-category-label-medication-subject'),
+      ),
+      findsNothing,
     );
     expect(find.textContaining('یادآور:'), findsNothing);
 
     // Tap the subject title, not the nested time capsule whose action records a follow-up.
-    await tester.tap(find.text('داروی روزانه'));
+    await tester.tap(find.byKey(
+      const Key('tracked-subject-title-medication-subject'),
+    ));
     await tester.pumpAndSettle();
 
     expect(
@@ -297,7 +358,13 @@ void main() {
             'Removing tab navigation must not remove the primary add action.');
     expect(
         find.byKey(const Key('tracked-subject-timeline-menu')), findsNothing);
-    expect(find.text('تماس با علی'), findsOneWidget);
+    expect(
+      find.text(
+        const PersianDateTimeFormatter().formatFullDateTime(root.timelineAt),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('تماس با علی'), findsNothing);
     expect(
         find.byKey(const Key('tracked-subject-priority-dot-p2')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-priority-p2')), findsNothing);
@@ -423,7 +490,7 @@ void main() {
         findsNothing);
     expect(find.byKey(const Key('tracked-subject-last-undated-subject')),
         findsNothing);
-    expect(find.text('پیگیری پرونده بدون موعد'), findsOneWidget);
+    expect(find.text('پیگیری پرونده بدون موعد'), findsNothing);
 
     await tester.tap(find.byKey(const Key('tracked-subject-menu')));
     await tester.pumpAndSettle();
