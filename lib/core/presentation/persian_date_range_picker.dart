@@ -27,7 +27,6 @@ Future<DateTimeRange?> showYadNegarPersianDateRangePicker({
       helpText: 'انتخاب بازه زمانی',
       cancelText: 'انصراف',
       confirmText: 'اعمال',
-      locale: const Locale('fa', 'IR'),
       builder: (context, child) => Directionality(
         textDirection: TextDirection.rtl,
         child: child ?? const SizedBox.shrink(),
