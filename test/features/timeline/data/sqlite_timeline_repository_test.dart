@@ -301,7 +301,9 @@ void main() {
   );
 
 
-  test('archives tracked subjects without deleting history and restores from SQLite snapshot', () async {
+  test(
+      'archives tracked subjects without deleting history and restores from SQLite snapshot',
+      () async {
     await repository.initialize();
     final createdAt = DateTime(2026, 12, 27, 8);
     final archivedAt = DateTime(2026, 12, 27, 10, 30);
@@ -366,7 +368,8 @@ void main() {
     expect(await restored.listArchivedSubjects(), isEmpty);
   });
 
-  test('upgrades SQLite v2 with nullable archive metadata and preserves rows', () async {
+  test('upgrades SQLite v2 with nullable archive metadata and preserves rows',
+      () async {
     await repository.initialize();
     final subject = TimelineItem(
       id: 'v2-archive-upgrade',
@@ -381,7 +384,8 @@ void main() {
       '${directory.path}/yadnegar.sqlite3',
     );
     try {
-      await oldDatabase.execute('ALTER TABLE timeline_items DROP COLUMN archived_at');
+      await oldDatabase
+          .execute('ALTER TABLE timeline_items DROP COLUMN archived_at');
       await oldDatabase.execute('PRAGMA user_version = 2');
     } finally {
       await oldDatabase.close();
