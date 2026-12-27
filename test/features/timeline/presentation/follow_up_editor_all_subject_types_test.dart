@@ -107,7 +107,13 @@ void main() {
       expect(saved, isNotNull);
       expect(saved!.parentId, subject.id);
       expect(saved.followUpStatus, TimelineFollowUpStatus.waitingForResponse);
-      expect(saved.occurredAt, now);
+      expect(saved.createdAt, now);
+      if (subjectType == TrackedSubjectType.reminder) {
+        expect(saved.occurredAt, isNull);
+      } else {
+        expect(saved.occurredAt, DateTime(now.year, now.month, now.day));
+      }
+      expect(saved.occurredAtHasTime, isFalse);
       expect(tester.takeException(), isNull);
     });
   }

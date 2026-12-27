@@ -147,12 +147,23 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   void initState() {
     super.initState();
     _titleController = TextEditingController(text: widget.existing?.text ?? '');
-    _selectedDateTime = widget.medicationConsumptionConfirmation
-        ? widget.clock()
-        : widget.existing == null
-            ? widget.clock()
-            : widget.existing!.occurredAt;
-    _selectedDateTimeHasTime = widget.existing?.occurredAtHasTime ?? true;
+    _reminderKind = widget.existing?.reminderKind ?? widget.initialReminderKind;
+    final now = widget.clock();
+    if (widget.medicationConsumptionConfirmation ||
+        (widget.existing == null &&
+            _reminderKind == TimelineReminderKind.medicationConsumptionEvent)) {
+      _selectedDateTime = now;
+      _selectedDateTimeHasTime = true;
+    } else if (widget.existing != null) {
+      _selectedDateTime = widget.existing!.occurredAt;
+      _selectedDateTimeHasTime = widget.existing!.occurredAtHasTime;
+    } else if (_reminderKind == TimelineReminderKind.standard) {
+      _selectedDateTime = DateTime(now.year, now.month, now.day);
+      _selectedDateTimeHasTime = false;
+    } else {
+      _selectedDateTime = null;
+      _selectedDateTimeHasTime = false;
+    }
     _reminderAt = widget.existing?.reminderAt ?? widget.initialReminderAt;
     _reminderAtHasTime = widget.existing?.reminderAtHasTime ?? true;
     // Preserve an explicitly stored null when editing an existing entry.
@@ -172,7 +183,6 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         widget.existing?.reminderRecurrence ?? TimelineReminderRecurrence.none;
     _followUpStatus =
         widget.existing?.followUpStatus ?? TimelineFollowUpStatus.open;
-    _reminderKind = widget.existing?.reminderKind ?? widget.initialReminderKind;
     _medicationNameController = TextEditingController(
       text: widget.existing?.medicationName ??
           widget.subject.medicationName ??

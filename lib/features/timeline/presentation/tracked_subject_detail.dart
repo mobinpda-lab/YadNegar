@@ -2427,7 +2427,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             (isActiveMedicationSchedule ? followUp.actualTakenAt : null);
         final displayAt = actualAt ?? followUp.timelineAt;
         final displayTimeLabel =
-            actualAt == null && !isActiveMedicationSchedule ? 'ثبت: ' : '';
+            actualAt == null && plannedAt != null && !isActiveMedicationSchedule
+                ? 'ثبت: '
+                : '';
         final timingStatus = plannedAt == null
             ? null
             : EventTimingPolicy.classify(
@@ -2444,7 +2446,10 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           EventTimingStatus.pending => 'در انتظار انجام',
           EventTimingStatus.overdue => 'عقب‌افتاده',
           EventTimingStatus.unscheduled => 'بدون برنامه',
-          EventTimingStatus.unknown => 'وضعیت زمانی نامشخص',
+          EventTimingStatus.unknown =>
+            actualAt != null && !followUp.actualAtHasTime
+                ? 'ساعت دقیق نامشخص'
+                : 'وضعیت زمانی نامشخص',
           null => null,
         };
         final actionMenuKey = _timelineActionMenuKey(followUp.id);
@@ -2518,9 +2523,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                           ),
                           if (plannedAt != null) ...[
                             Text(
-                              'برنامه: ' + (followUp.plannedAtHasTime
+                              'برنامه: ${followUp.plannedAtHasTime
                                   ? widget.dateTimeFormatter.formatFullDateTime(plannedAt)
-                                  : widget.dateTimeFormatter.formatDate(plannedAt)),
+                                  : widget.dateTimeFormatter.formatDate(plannedAt)}',
                               key: Key('follow-up-planned-at-${followUp.id}'),
                               style: Theme.of(context).textTheme.bodySmall,
                             ),

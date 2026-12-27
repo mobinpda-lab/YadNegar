@@ -61,6 +61,19 @@ void main() {
     );
   });
 
+  test('does not claim on-time when actual date-only hides a planned clock time', () {
+    expect(
+      EventTimingPolicy.classify(
+        plannedAt: DateTime(2026, 12, 27, 10),
+        plannedAtHasTime: true,
+        actualAt: DateTime(2026, 12, 27),
+        actualAtHasTime: false,
+        now: DateTime(2026, 12, 27, 22),
+      ),
+      EventTimingStatus.unknown,
+    );
+  });
+
   test('classifies pending, overdue, unscheduled and unknown independently', () {
     final now = DateTime(2026, 12, 27, 12);
     EventTimingStatus classify(DateTime? plan, DateTime? actual) =>

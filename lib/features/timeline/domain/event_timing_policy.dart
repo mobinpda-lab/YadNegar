@@ -31,6 +31,13 @@ class EventTimingPolicy {
           ? EventTimingStatus.pending
           : EventTimingStatus.overdue;
     }
+    if (!actualAtHasTime && plannedAtHasTime) {
+      final dayComparison = _compareDays(actualAt, plannedAt);
+      if (dayComparison == 0) return EventTimingStatus.unknown;
+      return dayComparison < 0
+          ? EventTimingStatus.early
+          : EventTimingStatus.late;
+    }
     final comparison = _compare(
       actualAt,
       actualAtHasTime,
@@ -42,6 +49,12 @@ class EventTimingPolicy {
     return EventTimingStatus.onTime;
   }
 
+  static int _compareDays(DateTime left, DateTime right) {
+    final leftDay = DateTime(left.year, left.month, left.day);
+    final rightDay = DateTime(right.year, right.month, right.day);
+    return leftDay.compareTo(rightDay);
+  }
+
   /// If either side is date-only, compare at shared calendar-day precision.
   /// Never manufacture midnight as an event time.
   static int _compare(
@@ -51,9 +64,7 @@ class EventTimingPolicy {
     bool rightHasTime,
   ) {
     if (!leftHasTime || !rightHasTime) {
-      final leftDay = DateTime(left.year, left.month, left.day);
-      final rightDay = DateTime(right.year, right.month, right.day);
-      return leftDay.compareTo(rightDay);
+      return _compareDays(left, right);
     }
     return left.compareTo(right);
   }

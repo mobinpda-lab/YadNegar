@@ -422,11 +422,9 @@ class _TimelineScreenState extends State<TimelineScreen> {
                       !(item.isMedicationConsumptionReminder &&
                           item.actualTakenAt == null))
                     Text(
-                      'برنامه: ' +
-                          (item.plannedAtHasTime
-                              ? widget.dateTimeFormatter
-                                  .formatFullDateTime(plannedAt)
-                              : widget.dateTimeFormatter.formatDate(plannedAt)),
+                      'برنامه: ${item.plannedAtHasTime
+                          ? widget.dateTimeFormatter.formatFullDateTime(plannedAt)
+                          : widget.dateTimeFormatter.formatDate(plannedAt)}',
                       key: Key('timeline-planned-at-${item.id}'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
