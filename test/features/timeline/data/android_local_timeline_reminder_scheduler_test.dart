@@ -581,4 +581,46 @@ void main() {
     expect(args['scheduledDateTime'], '2027-01-02T09:00:00');
   });
 
+
+  test(
+    'reconciliation removes pending reminders for archived subjects and descendants',
+    () async {
+      pending
+        ..add(stored(81, 'archived-root', 'old archived root'))
+        ..add(stored(82, 'archived-child', 'old archived child'))
+        ..add(stored(83, 'active', 'old active reminder'));
+      final archivedRoot = item('archived-root', 'موضوع بایگانی‌شده')
+          .withArchiveState(DateTime.utc(2026, 12, 7, 11));
+      final archivedChild = TimelineItem(
+        id: 'archived-child',
+        parentId: archivedRoot.id,
+        type: TimelineItemType.activity,
+        text: 'پیگیری بایگانی‌شده',
+        createdAt: DateTime.utc(2026, 12, 1, 2),
+        reminderAt: DateTime.utc(2027, 1, 2, 9),
+      );
+
+      await scheduler().reconcile(<TimelineItem>[
+        archivedRoot,
+        archivedChild,
+        item('active', 'یادآور فعال'),
+      ]);
+
+      expect(
+        pending.map((entry) => entry['payload']).toSet(),
+        <String>{'yadnegar:timeline:active'},
+      );
+      final cancelledIds = calls
+          .where((call) => call.method == 'cancel')
+          .map((call) {
+            final arguments = call.arguments;
+            return arguments is int
+                ? arguments
+                : (arguments as Map<dynamic, dynamic>)['id'] as int;
+          })
+          .toSet();
+      expect(cancelledIds, containsAll(<int>{81, 82}));
+    },
+  );
+
 }
