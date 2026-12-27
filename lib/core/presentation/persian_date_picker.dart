@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import 'package:yadnegar/theme/app_fonts.dart';
-import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
-import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/calendar_system_preference.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/time/yadnegar_temporal_engine.dart';
+import 'package:yadnegar/theme/app_fonts.dart';
+import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 
 Future<DateTime?> showYadNegarPersianDatePicker({
   required BuildContext context,
@@ -27,7 +27,11 @@ Future<DateTime?> showYadNegarPersianDatePicker({
   // The shared product contract has no arbitrary +/-100-year default window.
   // Consumers may still provide explicit bounds for workflows that require them.
   final first = DateUtils.dateOnly(
-    firstDate ?? formatter.toGregorian(const JalaliDate(1, 1, 1)),
+    firstDate ??
+        (YadNegarCalendarRuntime.active ==
+                YadNegarEffectiveCalendar.gregorian
+            ? DateTime(1, 1, 1)
+            : formatter.toGregorian(const JalaliDate(1, 1, 1))),
   );
   final last = DateUtils.dateOnly(lastDate ?? DateTime(9999, 12, 31));
   assert(!last.isBefore(first));
