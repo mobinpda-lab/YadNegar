@@ -478,6 +478,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           projectId: source.projectId,
           categoryId: source.categoryId,
           tagIds: source.tagIds,
+          timeZoneId: source.timeZoneId,
           nextActionAt: source.nextActionAt,
           nextActionAtHasTime: source.nextActionAtHasTime,
           parentId: widget.existing?.parentId ?? widget.subject.id,
