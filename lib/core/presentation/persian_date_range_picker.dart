@@ -17,8 +17,7 @@ Future<DateTimeRange?> showYadNegarPersianDateRangePicker({
       firstWeekday ?? CalendarWeekStartScope.of(context);
   assert(effectiveFirstWeekday >= DateTime.monday &&
       effectiveFirstWeekday <= DateTime.sunday);
-  if (YadNegarCalendarRuntime.active ==
-      YadNegarEffectiveCalendar.gregorian) {
+  if (YadNegarCalendarRuntime.active == YadNegarEffectiveCalendar.gregorian) {
     return showDateRangePicker(
       context: context,
       firstDate: DateTime(1, 1, 1),
