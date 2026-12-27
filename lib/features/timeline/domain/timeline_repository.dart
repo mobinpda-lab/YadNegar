@@ -12,7 +12,8 @@ class TimelineItemHasFollowUpsException implements Exception {
 
 /// Optional atomic update capability for repositories that can guarantee
 /// read-modify-write updates within one storage transaction.
-abstract interface class AtomicTimelineItemRepository implements TimelineRepository {
+abstract interface class AtomicTimelineItemRepository
+    implements TimelineRepository {
   Future<TimelineItem?> updateById(
     String id,
     TimelineItem Function(TimelineItem current) update,
