@@ -43,7 +43,7 @@ class SqliteTimelineRepository
   Future<Database>? _opening;
   void Function()? onStorageChanged;
 
-  static const int databaseVersion = 1;
+  static const int databaseVersion = 2;
   static const String _migrationKey = 'legacy_json_import_completed';
 
   Future<void> initialize() async {
@@ -99,6 +99,15 @@ class SqliteTimelineRepository
         },
         onCreate: (db, version) async {
           await _createSchema(db);
+        },
+        onUpgrade: (db, oldVersion, newVersion) async {
+          if (oldVersion < 2) {
+            await db.execute('''
+              ALTER TABLE timeline_items
+              ADD COLUMN scheduled_at_has_time INTEGER NOT NULL DEFAULT 1
+              CHECK(scheduled_at_has_time IN (0, 1))
+            ''');
+          }
         },
       ),
     );
@@ -175,6 +184,7 @@ class SqliteTimelineRepository
         medication_schedule_source_id TEXT REFERENCES timeline_items(id) ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED,
         medication_notifications_enabled INTEGER CHECK(medication_notifications_enabled IS NULL OR medication_notifications_enabled IN (0,1)),
         scheduled_at TEXT,
+        scheduled_at_has_time INTEGER NOT NULL DEFAULT 1 CHECK(scheduled_at_has_time IN (0,1)),
         actual_taken_at TEXT
       )
     ''');
@@ -383,6 +393,7 @@ class SqliteTimelineRepository
           b.medicationDailyTimesMinutes,
         ) &&
         a.scheduledAt == b.scheduledAt &&
+        a.scheduledAtHasTime == b.scheduledAtHasTime &&
         a.actualTakenAt == b.actualTakenAt;
   }
 
@@ -775,7 +786,9 @@ class SqliteTimelineRepository
             item.medicationNotificationsEnabled == null
                 ? null
                 : (item.medicationNotificationsEnabled! ? 1 : 0),
-        'scheduled_at': item.scheduledAt?.toIso8601String(),
+        'scheduled_at':
+            _dateToStorage(item.scheduledAt, item.scheduledAtHasTime),
+        'scheduled_at_has_time': item.scheduledAtHasTime ? 1 : 0,
         'actual_taken_at': item.actualTakenAt?.toIso8601String(),
       };
 
@@ -846,6 +859,7 @@ class SqliteTimelineRepository
               : _asBool(row['medication_notifications_enabled']),
       medicationDailyTimesMinutes: List<int>.unmodifiable(dailyTimes),
       scheduledAt: _parseDate(row['scheduled_at']),
+      scheduledAtHasTime: _asBool(row['scheduled_at_has_time']),
       actualTakenAt: _parseDate(row['actual_taken_at']),
     );
   }
@@ -1561,7 +1575,9 @@ class SqliteTimelineRepository
         'medicationScheduleAnchorAt':
             item.medicationScheduleAnchorAt?.toIso8601String(),
         'medicationDailyTimesMinutes': item.medicationDailyTimesMinutes,
-        'scheduledAt': item.scheduledAt?.toIso8601String(),
+        'scheduledAt':
+            _dateToStorage(item.scheduledAt, item.scheduledAtHasTime),
+        'scheduledAtHasTime': item.scheduledAtHasTime,
         'actualTakenAt': item.actualTakenAt?.toIso8601String(),
         'medicationScheduleSourceId': item.medicationScheduleSourceId,
         'medicationNotificationsEnabled':

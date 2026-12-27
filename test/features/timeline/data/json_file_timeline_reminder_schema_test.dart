@@ -11,7 +11,8 @@ void main() {
   late JsonFileTimelineRepository repository;
 
   setUp(() async {
-    tempDirectory = await Directory.systemTemp.createTemp('yadnegar_reminder_schema_');
+    tempDirectory =
+        await Directory.systemTemp.createTemp('yadnegar_reminder_schema_');
     storageFile = File('${tempDirectory.path}/timeline.json');
     repository = JsonFileTimelineRepository(storageFile);
   });
@@ -22,7 +23,8 @@ void main() {
     }
   });
 
-  test('reads schema v1 unchanged and upgrades it on the next safe write', () async {
+  test('reads schema v1 unchanged and upgrades it on the next safe write',
+      () async {
     await storageFile.writeAsString(
       '''
 {
@@ -52,15 +54,19 @@ void main() {
 
     await repository.upsert(items.single);
 
-    final decoded = jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
+    final decoded =
+        jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
     expect(decoded['schemaVersion'], JsonFileTimelineRepository.schemaVersion);
-    final storedItem = (decoded['items'] as List<dynamic>).single as Map<String, dynamic>;
+    final storedItem =
+        (decoded['items'] as List<dynamic>).single as Map<String, dynamic>;
     expect(storedItem['parentId'], isNull);
     expect(storedItem['reminderAt'], isNull);
     expect(storedItem['reminderRecurrence'], 'none');
   });
 
-  test('reads schema v2 unchanged and preserves reminderAt on current safe write', () async {
+  test(
+      'reads schema v2 unchanged and preserves reminderAt on current safe write',
+      () async {
     const v2 = '''
 {
   "schemaVersion": 2,
@@ -88,15 +94,18 @@ void main() {
 
     await repository.upsert(item);
 
-    final decoded = jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
+    final decoded =
+        jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
     expect(decoded['schemaVersion'], JsonFileTimelineRepository.schemaVersion);
-    final storedItem = (decoded['items'] as List<dynamic>).single as Map<String, dynamic>;
+    final storedItem =
+        (decoded['items'] as List<dynamic>).single as Map<String, dynamic>;
     expect(storedItem['parentId'], isNull);
     expect(storedItem['reminderAt'], '2026-08-28T09:30:00.000Z');
     expect(storedItem['reminderRecurrence'], 'none');
   });
 
-  test('reads schema v3 recurrence as root and upgrades on safe write', () async {
+  test('reads schema v3 recurrence as root and upgrades on safe write',
+      () async {
     const v3 = '''
 {
   "schemaVersion": 3,
@@ -120,7 +129,8 @@ void main() {
     expect(item.reminderRecurrence, TimelineReminderRecurrence.daily);
 
     await repository.upsert(item);
-    final decoded = jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
+    final decoded =
+        jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
     expect(decoded['schemaVersion'], JsonFileTimelineRepository.schemaVersion);
   });
 
@@ -139,18 +149,24 @@ void main() {
       ),
     );
 
-    final reloaded = (await JsonFileTimelineRepository(storageFile).listNewestFirst()).single;
+    final reloaded =
+        (await JsonFileTimelineRepository(storageFile).listNewestFirst())
+            .single;
     expect(reloaded.parentId, isNull);
     expect(reloaded.reminderAt, reminderAt);
     expect(reloaded.reminderRecurrence, TimelineReminderRecurrence.daily);
 
-    final decoded = jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
+    final decoded =
+        jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
     expect(decoded['schemaVersion'], JsonFileTimelineRepository.schemaVersion);
-    final storedItem = (decoded['items'] as List<dynamic>).single as Map<String, dynamic>;
+    final storedItem =
+        (decoded['items'] as List<dynamic>).single as Map<String, dynamic>;
     expect(storedItem['reminderRecurrence'], 'daily');
   });
 
-  test('restoring a valid v2 snapshot upgrades it through the current safe write path', () async {
+  test(
+      'restoring a valid v2 snapshot upgrades it through the current safe write path',
+      () async {
     final v2Snapshot = utf8.encode('''
 {
   "schemaVersion": 2,
@@ -169,7 +185,8 @@ void main() {
 
     await repository.restoreValidatedSnapshotBytes(v2Snapshot);
 
-    final decoded = jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
+    final decoded =
+        jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
     expect(decoded['schemaVersion'], JsonFileTimelineRepository.schemaVersion);
     final restored = (await repository.listNewestFirst()).single;
     expect(restored.id, 'legacy-restore');
@@ -178,7 +195,8 @@ void main() {
     expect(restored.reminderRecurrence, TimelineReminderRecurrence.none);
   });
 
-  test('backup snapshot preserves weekly recurrence in current schema', () async {
+  test('backup snapshot preserves weekly recurrence in current schema',
+      () async {
     final reminderAt = DateTime.utc(2026, 8, 28, 10);
     await repository.upsert(
       TimelineItem(
@@ -194,7 +212,8 @@ void main() {
     final snapshot = utf8.decode(await repository.readValidatedSnapshotBytes());
     final decoded = jsonDecode(snapshot) as Map<String, dynamic>;
     expect(decoded['schemaVersion'], JsonFileTimelineRepository.schemaVersion);
-    final storedItem = (decoded['items'] as List<dynamic>).single as Map<String, dynamic>;
+    final storedItem =
+        (decoded['items'] as List<dynamic>).single as Map<String, dynamic>;
     expect(storedItem['parentId'], isNull);
     expect(storedItem['reminderAt'], reminderAt.toIso8601String());
     expect(storedItem['reminderRecurrence'], 'weekly');
@@ -211,7 +230,8 @@ void main() {
       throwsA(isA<FormatException>()),
     );
   });
-  test('current schema v19 round-trips standalone general reminder semantics', () async {
+  test('current schema v20 round-trips standalone general reminder semantics',
+      () async {
     final now = DateTime.utc(2026, 12, 8, 17, 0);
     final reminderAt = now.add(const Duration(hours: 2));
     final subject = TimelineItem(
@@ -238,15 +258,16 @@ void main() {
         await JsonFileTimelineRepository(storageFile).listNewestFirst();
     final reloaded =
         reloadedItems.singleWhere((item) => item.id == 'general-reminder-v12');
-    expect(JsonFileTimelineRepository.schemaVersion, 19);
+    expect(JsonFileTimelineRepository.schemaVersion, 20);
     expect(reloaded.isGeneralReminder, isTrue);
     expect(reloaded.reminderKind, TimelineReminderKind.general);
     expect(reloaded.reminderAt, reminderAt);
 
-    final decoded = jsonDecode(await storageFile.readAsString())
-        as Map<String, dynamic>;
-    expect(decoded['schemaVersion'], 19);
-    final storedItem = (decoded['items'] as List<dynamic>).cast<Map<String, dynamic>>()
+    final decoded =
+        jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
+    expect(decoded['schemaVersion'], 20);
+    final storedItem = (decoded['items'] as List<dynamic>)
+        .cast<Map<String, dynamic>>()
         .singleWhere((item) => item['id'] == 'general-reminder-v12');
     expect(storedItem['reminderKind'], 'general');
 
@@ -259,7 +280,8 @@ void main() {
     expect(restored.reminderKind, TimelineReminderKind.general);
   });
 
-  test('schema v11 remains readable with the legacy standard reminder kind', () async {
+  test('schema v11 remains readable with the legacy standard reminder kind',
+      () async {
     const legacyV11 = '''
 {
   "schemaVersion": 11,
@@ -290,4 +312,74 @@ void main() {
     expect(await storageFile.readAsBytes(), before);
   });
 
+  test('schema v19 planned timestamps remain time-bearing after v20 migration',
+      () async {
+    final root = TimelineItem(
+      id: 'legacy-root',
+      type: TimelineItemType.activity,
+      text: 'موضوع',
+      createdAt: DateTime(2026, 12, 27, 19),
+    );
+    final child = TimelineItem(
+      id: 'legacy-planned',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'اقدام قدیمی',
+      createdAt: DateTime(2026, 12, 27, 20),
+      occurredAt: DateTime(2026, 12, 27, 21),
+      scheduledAt: DateTime(2026, 12, 28, 9, 30),
+    );
+    await repository.upsert(root);
+    await repository.upsert(child);
+
+    final payload =
+        jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
+    payload['schemaVersion'] = 19;
+    for (final item in (payload['items'] as List<dynamic>)) {
+      (item as Map<String, dynamic>).remove('scheduledAtHasTime');
+    }
+    await storageFile.writeAsString(jsonEncode(payload), flush: true);
+    repository = JsonFileTimelineRepository(storageFile);
+
+    final legacyChild = (await repository.listNewestFirst())
+        .singleWhere((item) => item.id == child.id);
+    expect(legacyChild.scheduledAtHasTime, isTrue);
+    expect(legacyChild.scheduledAt, DateTime(2026, 12, 28, 9, 30));
+
+    await repository.upsert(legacyChild);
+    final upgraded =
+        jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
+    final upgradedChild = (upgraded['items'] as List<dynamic>)
+        .cast<Map<String, dynamic>>()
+        .singleWhere((item) => item['id'] == child.id);
+    expect(upgraded['schemaVersion'], 20);
+    expect(upgradedChild['scheduledAtHasTime'], isTrue);
+  });
+
+  test('current schema round-trips date-only planned event time', () async {
+    final root = TimelineItem(
+      id: 'date-root',
+      type: TimelineItemType.note,
+      text: 'موضوع',
+      createdAt: DateTime(2026, 12, 27, 20),
+    );
+    final child = TimelineItem(
+      id: 'date-child',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'اقدام',
+      createdAt: DateTime(2026, 12, 27, 21),
+      occurredAt: DateTime(2026, 12, 27, 21),
+      scheduledAt: DateTime(2026, 12, 28),
+      scheduledAtHasTime: false,
+    );
+    await repository.upsert(root);
+    await repository.upsert(child);
+
+    final restored =
+        (await JsonFileTimelineRepository(storageFile).listNewestFirst())
+            .singleWhere((item) => item.id == child.id);
+    expect(restored.scheduledAt, DateTime(2026, 12, 28));
+    expect(restored.scheduledAtHasTime, isFalse);
+  });
 }

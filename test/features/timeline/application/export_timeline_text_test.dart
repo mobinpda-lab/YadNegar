@@ -9,14 +9,17 @@ void main() {
     expect(export.export(const <TimelineItem>[]), isEmpty);
   });
 
-  test('preserves visible order with Persian type and effective time labels', () {
+  test('preserves visible order with Persian type and effective time labels',
+      () {
     final items = <TimelineItem>[
       TimelineItem(
         id: 'event-1',
+        parentId: 'subject-1',
         type: TimelineItemType.event,
         text: 'جلسه مهم',
         createdAt: DateTime.utc(2026, 8, 27, 7),
         occurredAt: DateTime.utc(2026, 8, 27, 10, 30),
+        scheduledAt: DateTime.utc(2026, 8, 27, 9, 30),
       ),
       TimelineItem(
         id: 'note-1',
@@ -30,7 +33,11 @@ void main() {
 
     expect(text, startsWith('یادنگار — خروجی Timeline'));
     expect(text, contains('نوع: رویداد'));
-    expect(text, contains('زمان رخداد: پنجشنبه ۵ شهریور ۱۴۰۵ _ ۱۰:۳۰'));
+    expect(text, contains('زمان واقعی: پنجشنبه ۵ شهریور ۱۴۰۵ _ ۱۰:۳۰'));
+    expect(
+      text,
+      contains('زمان برنامه‌ریزی‌شده: پنجشنبه ۵ شهریور ۱۴۰۵ _ ۰۹:۳۰'),
+    );
     expect(text, contains('متن: جلسه مهم'));
     expect(text, contains('نوع: یادداشت'));
     expect(text, contains('زمان ثبت: پنجشنبه ۵ شهریور ۱۴۰۵ _ ۰۸:۱۵'));

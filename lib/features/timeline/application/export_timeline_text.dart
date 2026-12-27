@@ -15,17 +15,31 @@ class ExportTimelineText {
   }
 
   String _formatItem(TimelineItem item) {
-    final timeLabel = item.occurredAt == null ? 'زمان ثبت' : 'زمان رخداد';
+    final timeLabel = item.isMedicationConsumptionReminder
+        ? item.actualTakenAt == null
+            ? 'زمان برنامه‌ریزی‌شده'
+            : 'آخرین مصرف'
+        : item.isFollowUp
+            ? item.actualAt == null
+                ? 'زمان ثبت'
+                : 'زمان واقعی'
+            : item.occurredAt == null
+                ? 'زمان ثبت'
+                : 'زمان رخداد';
     return <String>[
       'نوع: ${_typeLabel(item.type)}',
       '$timeLabel: ${_formatDateTime(item.timelineAt, hasTime: item.timelineAtHasTime)}',
+      if (item.plannedAt != null && !item.isMedicationConsumptionReminder)
+        'زمان برنامه‌ریزی‌شده: ${_formatDateTime(item.plannedAt!, hasTime: item.plannedAtHasTime)}',
       'متن: ${item.text}',
     ].join('\n');
   }
 
   String _formatDateTime(DateTime value, {required bool hasTime}) {
     final formatter = const PersianDateTimeFormatter();
-    return hasTime ? formatter.formatFullDateTime(value) : formatter.formatDate(value);
+    return hasTime
+        ? formatter.formatFullDateTime(value)
+        : formatter.formatDate(value);
   }
 
   String _typeLabel(TimelineItemType type) {

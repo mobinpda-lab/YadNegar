@@ -9,7 +9,8 @@ import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('build creates a valid PDF with description and bundled Vazirmatn fonts', () async {
+  test('build creates a valid PDF with description and bundled Vazirmatn fonts',
+      () async {
     final regular = await rootBundle.load(
       'assets/fonts/vazirmatn/Vazirmatn-UI-FD-Regular.ttf',
     );
@@ -31,6 +32,7 @@ void main() {
       text: 'تماس با مشتری',
       createdAt: DateTime(2026, 8, 28, 12, 20),
       occurredAt: DateTime(2026, 8, 28, 12, 20),
+      scheduledAt: DateTime(2026, 8, 28, 11, 45),
     );
 
     final bytes = await const TrackedSubjectPdfDocument().build(

@@ -64,6 +64,10 @@ void main() {
       expect(find.byKey(const Key('follow-up-status-field')), findsOneWidget);
       expect(
           find.byKey(const Key('follow-up-occurrence-fields')), findsOneWidget);
+      expect(
+        find.byKey(const Key('follow-up-scheduled-at-fields')),
+        findsOneWidget,
+      );
 
       final editorScroll = find
           .descendant(
@@ -103,7 +107,13 @@ void main() {
       expect(saved, isNotNull);
       expect(saved!.parentId, subject.id);
       expect(saved.followUpStatus, TimelineFollowUpStatus.waitingForResponse);
-      expect(saved.occurredAt, now);
+      expect(saved.createdAt, now);
+      if (subjectType == TrackedSubjectType.reminder) {
+        expect(saved.occurredAt, isNull);
+      } else {
+        expect(saved.occurredAt, DateTime(now.year, now.month, now.day));
+      }
+      expect(saved.occurredAtHasTime, isFalse);
       expect(tester.takeException(), isNull);
     });
   }

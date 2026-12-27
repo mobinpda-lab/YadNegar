@@ -147,7 +147,11 @@ void main() {
         subject: subject,
         text: 'بررسی روغن انجام شد',
         occurredAt: DateTime(2026, 8, 28, 9),
+        scheduledAt: DateTime(2026, 8, 28, 8),
       );
+      expect(followUp.plannedAt, DateTime(2026, 8, 28, 8));
+      final persistedFollowUp = await repository.findById(followUp.id);
+      expect(persistedFollowUp?.plannedAt, DateTime(2026, 8, 28, 8));
     });
 
     debugPrint('[GLOBAL-TIMELINE-DIAG] stage 2: root and follow-up persisted');
@@ -188,6 +192,7 @@ void main() {
         Key('timeline-subject-${followUp.id}'),
         Key('timeline-elapsed-${followUp.id}'),
         Key('timeline-date-${followUp.id}'),
+        Key('timeline-planned-at-${followUp.id}'),
       ],
       reason:
           'D-038 requires entry text, parent subject, elapsed time, date, then time capsule.',
@@ -205,6 +210,10 @@ void main() {
     expect(find.byKey(Key('timeline-elapsed-${followUp.id}')), findsOneWidget);
     expect(find.byKey(Key('timeline-date-${followUp.id}')), findsOneWidget);
     expect(find.byKey(Key('timeline-time-${followUp.id}')), findsOneWidget);
+    expect(
+      find.byKey(Key('timeline-planned-at-${followUp.id}')),
+      findsOneWidget,
+    );
     expect(find.byKey(Key('timeline-type-icon-${followUp.id}')), findsNothing);
     expect(find.textContaining('یادآور:'), findsNothing);
     await tester.tap(find.byKey(Key('timeline-date-time-${followUp.id}')));
@@ -214,7 +223,18 @@ void main() {
       find.byKey(const Key('tracked-subject-detail-title')),
     );
     debugPrint('[GLOBAL-TIMELINE-DIAG] stage 6: subject detail title visible');
-    await _pumpUntilVisible(tester, find.text('بررسی روغن انجام شد'));
+    // Wait for the child card itself; matching its text can accidentally hit
+    // the still-mounted global Timeline route behind the detail page.
+    await _pumpUntilVisible(
+      tester,
+      find.byKey(Key('follow-up-${followUp.id}')),
+    );
+    expect(find.text('بررسی روغن انجام شد'), findsWidgets);
+    expect(
+      find.byKey(Key('follow-up-planned-at-${followUp.id}')),
+      findsOneWidget,
+    );
+    expect(find.text('دیرتر از موعد'), findsOneWidget);
     debugPrint('[GLOBAL-TIMELINE-DIAG] stage 7: follow-up history row visible');
 
     final detailTitle = tester.widget<Text>(

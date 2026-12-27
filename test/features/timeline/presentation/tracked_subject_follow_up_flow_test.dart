@@ -193,8 +193,31 @@ void main() {
       ),
       findsNothing,
     );
-    expect(find.text('جمعه ۶ شهریور ۱۴۰۵'), findsWidgets);
-    expect(find.text('۱۱:۳۰'), findsWidgets);
+    final editorSheet = find.byType(BottomSheet);
+    expect(
+      find.descendant(
+        of: editorSheet,
+        matching: find.text('جمعه ۶ شهریور ۱۴۰۵'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: editorSheet, matching: find.text('۱۱:۳۰')),
+      findsNothing,
+      reason: 'The subject next action is not copied into the child event.',
+    );
+    final plannedTimeSummary = tester.widget<Semantics>(
+      find.descendant(
+        of: editorSheet,
+        matching: find.byKey(
+          const Key('follow-up-scheduled-at-value'),
+        ),
+      ),
+    );
+    expect(
+      plannedTimeSummary.properties.label,
+      'زمان برنامه‌ریزی‌شده تعیین نشده است',
+    );
 
     final confirmButton = find.byKey(const Key('follow-up-editor-confirm'));
     FocusManager.instance.primaryFocus?.unfocus();
@@ -220,7 +243,7 @@ void main() {
     final combinedDateTime = tester.widget<Text>(
       find.byKey(const Key('follow-up-date-time-follow-0')),
     );
-    expect(combinedDateTime.data, 'جمعه ۶ شهریور ۱۴۰۵ _ ۱۱:۳۰');
+    expect(combinedDateTime.data, 'جمعه ۶ شهریور ۱۴۰۵');
     expect(combinedDateTime.maxLines, 1);
     expect(find.byKey(const Key('follow-up-date-follow-0')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-time-follow-0')), findsOneWidget);
@@ -251,7 +274,18 @@ void main() {
         repository.items.singleWhere((item) => item.id == 'follow-0');
     expect(newFollowUp.parentId, root.id);
     expect(newFollowUp.text, 'پیگیری');
-    expect(newFollowUp.occurredAt, now);
+    expect(newFollowUp.createdAt, now);
+    expect(
+      newFollowUp.occurredAt,
+      DateTime(now.year, now.month, now.day),
+    );
+    expect(newFollowUp.occurredAtHasTime, isFalse);
+    expect(newFollowUp.scheduledAt, isNull);
+    final persistedRoot = repository.items.singleWhere(
+      (item) => item.id == root.id,
+    );
+    expect(persistedRoot.nextActionAt, root.nextActionAt);
+    expect(persistedRoot.nextActionAtHasTime, isTrue);
 
     await tester.tap(find.byKey(const Key('follow-up-follow-0')));
     await tester.pumpAndSettle();

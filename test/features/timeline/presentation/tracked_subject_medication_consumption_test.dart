@@ -82,6 +82,7 @@ class _MemoryTimelineRepository
         medicationScheduleSourceId: item.medicationScheduleSourceId,
         medicationDailyTimesMinutes: item.medicationDailyTimesMinutes,
         scheduledAt: item.scheduledAt,
+        scheduledAtHasTime: item.scheduledAtHasTime,
         actualTakenAt: item.actualTakenAt,
       );
 

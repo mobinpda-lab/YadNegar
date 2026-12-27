@@ -63,3 +63,18 @@ Every cross-feature product standard has one canonical owner. Feature code must 
 - No arbitrary runtime theme editor is introduced.
 - No feature behavior, medication rules, database schema, persisted user data, or backup policy is changed by the token foundation.
 - No blanket replacement of meaningful one-off values; exceptional values must be named and justified.
+
+## Universal Event Timing System
+
+The canonical event-time contract is implemented through the existing Timeline model and repository; it is not a parallel scheduler or a second temporal engine.
+
+- Domain names: `TimelineItem.plannedAt` and `TimelineItem.actualAt` are the product-level names. Existing persisted fields remain compatible: ordinary child events use `scheduledAt` and `occurredAt`; medication consumption retains `scheduledAt` and `actualTakenAt` with its existing compatibility mirror.
+- Precision: `scheduledAtHasTime` explicitly distinguishes date-only from date-and-time. Legacy SQLite rows migrate with precision=true so an old midnight value is never silently reinterpreted as date-only.
+- Persistence: SQLite remains the sole operational source of truth. SQLite schema v2 adds the precision flag with an additive v1 migration. JSON schema v20 is an interchange/backup envelope only; it is not a second operational database.
+- Separation: `nextActionAt`, `reminderAt`, and `createdAt` remain distinct. A root subject's next action is not a child event's planned time. The current `TimelineItem` model has no persisted `updatedAt`; this capability does not invent one.
+- Policy: `EventTimingPolicy` classifies ordinary event timing (early, on-time, late, pending, overdue, unscheduled, unknown). It compares date-only values at calendar-day precision and does not change event lifecycle state. Medication retains its dedicated minute-level policy and first-consumption anchor rules.
+- Presentation consumers: the shared follow-up editor, shared subject detail timeline, global Timeline, text export and PDF export reuse the same event-time contract. Home cards remain compact and continue to distinguish latest actual activity from the root subject's next action.
+- Reuse: date/time selection continues to use the existing Jalali calendar, 24-hour time picker and shared date-time field group. No new picker, Timeline, Repository, reminder scheduler or notification engine is permitted for this capability.
+
+The implementation contract and acceptance coverage are documented in `YADNEGAR_UNIVERSAL_EVENT_TIMING_SYSTEM.md`.
+
