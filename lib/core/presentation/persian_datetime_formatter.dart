@@ -1,4 +1,4 @@
-import 'dart:ui' show PlatformDispatcher;
+import 'package:flutter/widgets.dart' show WidgetsBinding;
 
 class JalaliDate {
   const JalaliDate(this.year, this.month, this.day);
@@ -9,7 +9,7 @@ class JalaliDate {
 }
 
 bool _systemUses24HourFormat() =>
-    PlatformDispatcher.instance.alwaysUse24HourFormat;
+    WidgetsBinding.instance.platformDispatcher.alwaysUse24HourFormat;
 
 class PersianDateTimeFormatter {
   const PersianDateTimeFormatter({
