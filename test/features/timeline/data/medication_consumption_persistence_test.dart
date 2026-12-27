@@ -778,8 +778,7 @@ void main() {
           expect(persistedEvent.parentId, subject.id, reason: caseId);
           expect(persistedEvent.medicationScheduleSourceId, active.id,
               reason: caseId);
-          expect(persistedActive!.actualTakenAt, latest,
-              reason: caseId);
+          expect(persistedActive!.actualTakenAt, latest, reason: caseId);
           expect(persistedActive.medicationScheduleAnchorAt, expectedAnchor,
               reason: caseId);
           expect(persistedActive.scheduledAt, expectedDue, reason: caseId);
@@ -789,8 +788,7 @@ void main() {
           expect(persistedActive.medicationNotificationsEnabled,
               notificationsEnabled,
               reason: caseId);
-          expect(persistedSubject!.actualTakenAt, latest,
-              reason: caseId);
+          expect(persistedSubject!.actualTakenAt, latest, reason: caseId);
           expect(persistedSubject.medicationScheduleAnchorAt, expectedAnchor,
               reason: caseId);
           expect(persistedSubject.scheduledAt, expectedDue, reason: caseId);
