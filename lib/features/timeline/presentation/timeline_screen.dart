@@ -382,12 +382,14 @@ class _TimelineScreenState extends State<TimelineScreen> {
                         ? 'مصرف واقعی: '
                         : 'زمان واقعی: '
                 : item.occurredAt == null
-                    ? 'ثبت: '
+                    ? 'ایجاد: '
                     : 'زمان رخداد: ';
         final elapsedLabelPrefix = isScheduledMedication
             ? 'تا برنامه: '
-            : actualAt == null && (item.isFollowUp || item.occurredAt == null)
-                ? 'از ثبت: '
+            : actualAt == null
+                ? item.isFollowUp
+                    ? 'از ثبت: '
+                    : 'از ایجاد: '
                 : '';
         final plannedAt = item.plannedAt;
         final colors = Theme.of(context).colorScheme;

@@ -22,6 +22,14 @@ void main() {
         scheduledAt: DateTime.utc(2026, 8, 27, 9, 30),
       ),
       TimelineItem(
+        id: 'recorded-follow-up-1',
+        parentId: 'subject-1',
+        type: TimelineItemType.activity,
+        text: 'پیگیری ثبت‌شده',
+        createdAt: DateTime.utc(2026, 8, 27, 11),
+        occurredAt: null,
+      ),
+      TimelineItem(
         id: 'note-1',
         type: TimelineItemType.note,
         text: 'یادداشت قدیمی',
@@ -40,7 +48,8 @@ void main() {
     );
     expect(text, contains('متن: جلسه مهم'));
     expect(text, contains('نوع: یادداشت'));
-    expect(text, contains('زمان ثبت: پنجشنبه ۵ شهریور ۱۴۰۵ _ ۰۸:۱۵'));
+    expect(text, contains('زمان ایجاد: پنجشنبه ۵ شهریور ۱۴۰۵ _ ۰۸:۱۵'));
+    expect(text, contains('زمان ثبت: پنجشنبه ۵ شهریور ۱۴۰۵ _ ۱۱:۰۰'));
     expect(text.indexOf('جلسه مهم'), lessThan(text.indexOf('یادداشت قدیمی')));
   });
 }

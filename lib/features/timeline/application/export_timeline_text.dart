@@ -24,7 +24,7 @@ class ExportTimelineText {
                 ? 'زمان ثبت'
                 : 'زمان واقعی'
             : item.occurredAt == null
-                ? 'زمان ثبت'
+                ? 'زمان ایجاد'
                 : 'زمان رخداد';
     return <String>[
       'نوع: ${_typeLabel(item.type)}',

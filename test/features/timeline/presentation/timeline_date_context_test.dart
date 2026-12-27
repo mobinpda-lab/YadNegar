@@ -4,7 +4,7 @@ import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_screen.dart';
 
 void main() {
-  testWidgets('Timeline cards distinguish occurredAt from createdAt',
+  testWidgets('Timeline cards distinguish Actual, Recorded and Created times',
       (tester) async {
     final event = TimelineItem(
       id: 'event-1',
@@ -48,7 +48,11 @@ void main() {
 
     expect(find.byKey(const Key('timeline-date-note-1')), findsOneWidget);
     expect(find.byKey(const Key('timeline-time-note-1')), findsOneWidget);
-    expect(find.text('ثبت: چهارشنبه ۴ شهریور ۱۴۰۵ _ ۰۷:۰۵'), findsOneWidget);
+    expect(find.text('ایجاد: چهارشنبه ۴ شهریور ۱۴۰۵ _ ۰۷:۰۵'), findsOneWidget);
+    final noteElapsed = tester.widget<Text>(
+      find.byKey(const Key('timeline-elapsed-note-1')),
+    );
+    expect(noteElapsed.data, startsWith('از ایجاد: '));
 
     final followUpDate = tester.widget<Text>(
       find.byKey(const Key('timeline-date-time-follow-up-1')),
