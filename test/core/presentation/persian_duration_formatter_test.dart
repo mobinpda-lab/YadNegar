@@ -37,6 +37,60 @@ void main() {
     expect(formatter.relativeAgo(now: now, value: value), '۳ روز پیش');
   });
 
+
+  test('uses compact relative labels for timed events by elapsed 24-hour days', () {
+    final now = DateTime(2026, 8, 28, 10);
+    expect(
+      formatter.relativeCalendarAge(
+        now: now,
+        value: DateTime(2026, 8, 27, 10),
+        hasTime: true,
+      ),
+      'دیروز',
+    );
+    expect(
+      formatter.relativeCalendarAge(
+        now: now,
+        value: DateTime(2026, 8, 29, 10),
+        hasTime: true,
+      ),
+      'آینده',
+    );
+  });
+
+  test('uses calendar-day labels for date-only values across spring DST', () {
+    expect(
+      formatter.relativeCalendarAge(
+        now: DateTime(2026, 3, 29, 12),
+        value: DateTime(2026, 3, 28, 12),
+        hasTime: false,
+      ),
+      'دیروز',
+    );
+  });
+
+  test('uses calendar-day labels for date-only values across autumn DST', () {
+    expect(
+      formatter.relativeCalendarAge(
+        now: DateTime(2026, 10, 25, 12),
+        value: DateTime(2026, 10, 24, 12),
+        hasTime: false,
+      ),
+      'دیروز',
+    );
+  });
+
+  test('date-only values on the same local day are today, not elapsed 24h', () {
+    expect(
+      formatter.relativeCalendarAge(
+        now: DateTime(2026, 12, 21, 23, 50),
+        value: DateTime(2026, 12, 21, 0, 0),
+        hasTime: false,
+      ),
+      'امروز',
+    );
+  });
+
   test('future timestamps fail closed to zero elapsed time', () {
     final now = DateTime(2026, 8, 28, 10);
     final future = DateTime(2026, 8, 28, 11);
