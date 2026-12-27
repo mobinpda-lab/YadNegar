@@ -217,6 +217,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
 
     final entry = find.byKey(const Key('tools-hub-project-management'));
+    await tester.scrollUntilVisible(entry, 200);
     expect(entry, findsOneWidget);
     expect(find.byKey(const Key('calendar-system-preference')), findsOneWidget);
     await tester.ensureVisible(entry);
