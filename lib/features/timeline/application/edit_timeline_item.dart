@@ -2,8 +2,12 @@ import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 
 class EditTimelineItem {
-  const EditTimelineItem({required this.repository});
+  const EditTimelineItem({
+    required this.repository,
+    this.currentTimeZoneId,
+  });
   final TimelineRepository repository;
+  final String? Function()? currentTimeZoneId;
 
   Future<TimelineItem> updateText({required String id, required String text}) =>
       update(id: id, text: text);
@@ -262,6 +266,16 @@ class EditTimelineItem {
       );
     }
 
+    final plannedValuesChanged =
+        (existing.isTrackedSubject && existing.occurredAt != storedOccurredAt) ||
+        existing.nextActionAt != targetNextActionAt ||
+        existing.nextActionAtHasTime != targetNextActionAtHasTime ||
+        existing.reminderAt != targetReminderAt ||
+        existing.reminderAtHasTime != targetReminderAtHasTime ||
+        existing.scheduledAt != targetScheduledAt ||
+        existing.scheduledAtHasTime != targetScheduledAtHasTime ||
+        existing.reminderRecurrence != targetReminderRecurrence;
+    final currentZone = plannedValuesChanged ? currentTimeZoneId?.call() : null;
     final updated = TimelineItem(
       id: existing.id,
       parentId: existing.parentId,
@@ -272,6 +286,7 @@ class EditTimelineItem {
       projectId: targetProjectId,
       categoryId: targetCategoryId,
       tagIds: targetTagIds,
+      timeZoneId: currentZone ?? existing.timeZoneId,
       nextActionAt: targetNextActionAt,
       nextActionAtHasTime: targetNextActionAtHasTime,
       createdAt: existing.createdAt,
