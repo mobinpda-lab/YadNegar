@@ -646,7 +646,7 @@ void main() {
         medicationInterval: reminder.medicationInterval,
         medicationScheduleMode: MedicationScheduleMode.fixedInterval,
         scheduledAt: nextDueAt,
-        actualTakenAt: selectedActualAt,
+        actualTakenAt: selectedActualAt.toUtc(),
       );
       final repository = _MemoryTimelineRepository([subject, reminder]);
       final recorder = _FakeMedicationRecorder(recorded, repository);
@@ -1920,12 +1920,12 @@ void main() {
     expect(updatedDose?.medicationUnit, 'قطره');
     expect(updatedDose?.scheduledAt, DateTime(2026, 12, 11, 17));
     expect(updatedDose?.scheduledAt?.isUtc, isFalse);
-    // Editing medication metadata must not reinterpret a legacy local
-    // actual/anchor instant when the user did not edit either timestamp.
-    expect(updatedDose?.actualTakenAt, takenAt);
-    expect(updatedDose?.actualTakenAt?.isUtc, isFalse);
-    expect(updatedDose?.medicationScheduleAnchorAt, takenAt);
-    expect(updatedDose?.medicationScheduleAnchorAt?.isUtc, isFalse);
+    // Migrating legacy embedded dose history creates independent events,
+    // so the resulting Actual and first-consumption anchor are UTC instants.
+    expect(updatedDose?.actualTakenAt, takenAt.toUtc());
+    expect(updatedDose?.actualTakenAt?.isUtc, isTrue);
+    expect(updatedDose?.medicationScheduleAnchorAt, takenAt.toUtc());
+    expect(updatedDose?.medicationScheduleAnchorAt?.isUtc, isTrue);
     expect(updatedDose?.reminderAt, isNull);
     final preservedDoseEvent = repository.items
         .singleWhere((item) => item.isMedicationConsumptionEvent);
