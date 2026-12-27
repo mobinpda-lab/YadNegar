@@ -40,8 +40,7 @@ Future<DateTime?> showYadNegarPersianDatePicker({
   if (initial.isBefore(first)) initial = first;
   if (initial.isAfter(last)) initial = last;
 
-  if (YadNegarCalendarRuntime.active ==
-      YadNegarEffectiveCalendar.gregorian) {
+  if (YadNegarCalendarRuntime.active == YadNegarEffectiveCalendar.gregorian) {
     return showDialog<DateTime>(
       context: context,
       builder: (dialogContext) {
