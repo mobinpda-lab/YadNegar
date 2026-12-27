@@ -125,6 +125,7 @@ class TimelineItem {
     this.projectId,
     this.categoryId,
     this.tagIds = const <String>[],
+    this.timeZoneId,
     this.nextActionAt,
     this.nextActionAtHasTime = true,
     this.parentId,
@@ -166,6 +167,10 @@ class TimelineItem {
   final String? projectId;
   final String? categoryId;
   final List<String> tagIds;
+
+  /// IANA zone that owns this item's planned wall-clock values. Null is
+  /// reserved for legacy records whose original zone was never persisted.
+  final String? timeZoneId;
   final DateTime? nextActionAt;
 
   /// False means [nextActionAt] is a calendar date, not a timestamp at midnight.
@@ -234,6 +239,7 @@ class TimelineItem {
         projectId: projectId,
         categoryId: categoryId,
         tagIds: tagIds,
+        timeZoneId: timeZoneId,
         nextActionAt: nextActionAt,
         nextActionAtHasTime: nextActionAtHasTime,
         parentId: parentId,
@@ -257,6 +263,44 @@ class TimelineItem {
         scheduledAtHasTime: scheduledAtHasTime,
         actualTakenAt: actualTakenAt,
         archivedAt: value?.toUtc(),
+        medicationConsumptionHistory: medicationConsumptionHistory,
+      );
+
+  /// Returns a copy with the event's planned wall-clock timezone identity.
+  TimelineItem withTimeZoneId(String? value) => TimelineItem(
+        id: id,
+        type: type,
+        text: text,
+        createdAt: createdAt,
+        description: description,
+        subjectType: subjectType,
+        projectId: projectId,
+        categoryId: categoryId,
+        tagIds: tagIds,
+        timeZoneId: value,
+        nextActionAt: nextActionAt,
+        nextActionAtHasTime: nextActionAtHasTime,
+        parentId: parentId,
+        occurredAt: occurredAt,
+        occurredAtHasTime: occurredAtHasTime,
+        reminderAt: reminderAt,
+        reminderAtHasTime: reminderAtHasTime,
+        reminderRecurrence: reminderRecurrence,
+        reminderKind: reminderKind,
+        followUpStatus: followUpStatus,
+        medicationName: medicationName,
+        medicationAmount: medicationAmount,
+        medicationUnit: medicationUnit,
+        medicationInterval: medicationInterval,
+        medicationScheduleMode: medicationScheduleMode,
+        medicationScheduleAnchorAt: medicationScheduleAnchorAt,
+        medicationScheduleSourceId: medicationScheduleSourceId,
+        medicationNotificationsEnabled: medicationNotificationsEnabled,
+        medicationDailyTimesMinutes: medicationDailyTimesMinutes,
+        scheduledAt: scheduledAt,
+        scheduledAtHasTime: scheduledAtHasTime,
+        actualTakenAt: actualTakenAt,
+        archivedAt: archivedAt,
         medicationConsumptionHistory: medicationConsumptionHistory,
       );
 
