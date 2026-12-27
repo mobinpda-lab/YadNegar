@@ -84,7 +84,7 @@
 
 ## 8. پذیرش و آزمون
 
-آزمون‌ها باید ثبت و ویرایش مستقل planned/actual، پاک‌کردن planned، تاریخ‌تنها، تاریخ‌وساعت، وضعیت‌های زمانی، حفظ زمان ایجاد، مهاجرت SQLite v1 به v2، JSON v19 به v20، backup/restore، نمایش در Timeline و جزئیات، و خروجی PDF/متنی را پوشش دهند.
+آزمون‌ها باید ثبت و ویرایش مستقل planned/actual، پاک‌کردن planned، تاریخ‌تنها، تاریخ‌وساعت، وضعیت‌های زمانی، حفظ زمان ایجاد، مسیرهای مهاجرت SQLite تا schema v3 (از جمله v1→v2→v3)، سازگاری JSON تا schema v21 (از جمله v19→v20→v21)، backup/restore، نمایش در Timeline و جزئیات، و خروجی PDF/متنی را پوشش دهند.
 
 آزمون‌های دارو باید همچنان رفتار دقیقه‌ای، اولین مصرف واقعی، شناسه رویداد و استقلال سوابق مصرف را حفظ کنند.
 
@@ -95,3 +95,8 @@
 ## 10. مرز فیلد ویرایش
 
 در مدل فعلی `TimelineItem` فیلد پایدار `updatedAt` وجود ندارد. این قابلیت فقط `createdAt` را حفظ می‌کند و فیلد جدید `updatedAt` را بدون تصمیم محصولی و مهاجرت جداگانه اضافه نمی‌کند.
+
+
+## Current integration status — 2026-12-27
+
+PR #2236 remains the merged implementation baseline. The canonical event timing engine, independent planned/actual timestamps, first-medication-consumption anchoring and single Timeline history are already implemented; do not create a parallel timing engine or event history. Current main is `1b048f33d7308dfc389414bc82a86f0ed7f5b3d8`; CI (601 tests) and UI Evidence are successful, while the post-merge Android Build is still running. Calendar week-start propagation and timezone/clock-change/device notification verification remain acceptance work.
