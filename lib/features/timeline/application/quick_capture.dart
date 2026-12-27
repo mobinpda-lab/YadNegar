@@ -108,12 +108,7 @@ class QuickCapture {
       projectId: targetProjectId,
       categoryId: targetCategoryId,
       tagIds: targetTagIds,
-      timeZoneId: (occurredAt != null ||
-              nextActionAt != null ||
-              reminderAt != null ||
-              scheduledAt != null)
-          ? currentTimeZoneId?.call()
-          : null,
+      timeZoneId: currentTimeZoneId?.call(),
       nextActionAt: nextActionAt,
       nextActionAtHasTime: nextActionAt != null && nextActionAtHasTime,
       createdAt: clock().toUtc(),
