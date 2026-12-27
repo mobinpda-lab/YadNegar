@@ -84,7 +84,6 @@ void main() {
     );
   });
 
-
   testWidgets('D-038 keeps subject metadata on detail, not the Full Home card',
       (tester) async {
     final now = DateTime(2026, 12, 12, 10);
@@ -213,12 +212,12 @@ void main() {
     expect(find.textContaining('زمان برنامه‌ریزی‌شده:'), findsNothing);
     expect(find.textContaining('مصرف واقعی:'), findsOneWidget);
     final latestLabelBottom = tester
-        .getBottomLeft(find.byKey(const Key(
-            'tracked-subject-latest-label-medication-subject')))
+        .getBottomLeft(find.byKey(
+            const Key('tracked-subject-latest-label-medication-subject')))
         .dy;
     final actualDateTop = tester
-        .getTopLeft(find.byKey(const Key(
-            'tracked-subject-latest-date-time-medication-subject')))
+        .getTopLeft(find.byKey(
+            const Key('tracked-subject-latest-date-time-medication-subject')))
         .dy;
     expect(
       actualDateTop - latestLabelBottom,
@@ -930,3 +929,4 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 }
+Formatted 1 file (1 changed) in 0.32 seconds.
