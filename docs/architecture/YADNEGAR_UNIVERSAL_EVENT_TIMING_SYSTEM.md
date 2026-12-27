@@ -72,7 +72,7 @@
 - Domain: `TimelineItem` و `EventTimingPolicy`
 - Temporal calculation: موتور زمانی موجود؛ سیاست تجاری رویداد در Temporal Engine انباشته نمی‌شود.
 - Persistence: SQLite تنها منبع عملیاتی؛ schema v2 با مهاجرت افزایشی.
-- Interchange: JSON schema v20 برای backup/import/export سازگار، نه مخزن عملیاتی دوم.
+- Interchange: JSON schema v21 برای backup/import/export سازگار، نه مخزن عملیاتی دوم.
 - Presentation: `FollowUpEditorScreen`، `TrackedSubjectDetail`، `TimelineScreen`، خروجی متنی و PDF.
 - Notification: `reminderAt` و ReminderScheduler موجود مستقل می‌مانند؛ زمان برنامه‌ریزی‌شده رویداد خودکار اعلان ایجاد نمی‌کند.
 
