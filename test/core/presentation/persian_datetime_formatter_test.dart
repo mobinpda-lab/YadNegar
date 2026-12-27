@@ -113,6 +113,23 @@ void main() {
     expect(formatter24.formatMinuteOfDay(13 * 60 + 5), '۱۳:۰۵');
   });
 
+  test('reads the system clock preference at formatting time', () {
+    final dispatcher =
+        TestWidgetsFlutterBinding.ensureInitialized().platformDispatcher;
+    dispatcher.alwaysUse24HourFormatTestValue = true;
+    addTearDown(() {
+      // The suite-wide test default is 24-hour; do not leak the override.
+      dispatcher.alwaysUse24HourFormatTestValue = true;
+    });
+
+    const systemFormatter = PersianDateTimeFormatter();
+    final value = DateTime(2026, 8, 28, 13, 5);
+    expect(systemFormatter.formatTime(value), '۱۳:۰۵');
+
+    dispatcher.alwaysUse24HourFormatTestValue = false;
+    expect(systemFormatter.formatTime(value), '۱:۰۵ ب.ظ');
+  });
+
   test('reads the clock-format provider on each formatting call', () {
     var use24HourFormat = true;
     final dynamicFormatter = PersianDateTimeFormatter(
