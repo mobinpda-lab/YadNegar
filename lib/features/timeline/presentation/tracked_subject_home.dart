@@ -1278,62 +1278,39 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          // The compact type icon and actions occupy only their own small
-          // trailing rail. Text and timing/status content are painted later.
+          // Home cards keep the subject type in the contextual heading only.
+          // The trailing rail contains actions, never a redundant type icon.
           PositionedDirectional(
             end: 8,
             top: 8,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Semantics(
-                  label: 'نوع موضوع: ${trackedSubjectTypeLabel(subjectType)}',
-                  image: true,
-                  child: Container(
-                    key: Key('tracked-subject-type-icon-${subject.id}'),
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(
-                      color: visual.background,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    alignment: Alignment.center,
-                    child: Icon(
-                      visual.icon,
-                      size: 16,
-                      color: visual.foreground,
-                    ),
+            child: YadNegarFloatingMenuButton<
+                TrackedSubjectDetailInitialAction>(
+              key: Key('tracked-subject-actions-${subject.id}'),
+              tooltip: 'عملیات موضوع',
+              padding: EdgeInsets.zero,
+              child: SizedBox(
+                width: 36,
+                height: 32,
+                child: Center(
+                  child: Icon(
+                    Icons.more_vert,
+                    size: 18,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
-                YadNegarFloatingMenuButton<TrackedSubjectDetailInitialAction>(
-                  key: Key('tracked-subject-actions-${subject.id}'),
-                  tooltip: 'عملیات موضوع',
-                  padding: EdgeInsets.zero,
-                  child: SizedBox(
-                    width: 36,
-                    height: 32,
-                    child: Center(
-                      child: Icon(
-                        Icons.more_vert,
-                        size: 18,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  onSelected: (action) =>
-                      _openSubject(subject, initialAction: action),
-                  itemBuilder: (context) => [
-                    const PopupMenuItem<TrackedSubjectDetailInitialAction>(
-                      key: Key('tracked-subject-action-edit'),
-                      value: TrackedSubjectDetailInitialAction.edit,
-                      child: Text('ویرایش'),
-                    ),
-                    const PopupMenuItem<TrackedSubjectDetailInitialAction>(
-                      key: Key('tracked-subject-action-delete'),
-                      value: TrackedSubjectDetailInitialAction.delete,
-                      child: Text('حذف'),
-                    ),
-                  ],
+              ),
+              onSelected: (action) =>
+                  _openSubject(subject, initialAction: action),
+              itemBuilder: (context) => [
+                const PopupMenuItem<TrackedSubjectDetailInitialAction>(
+                  key: Key('tracked-subject-action-edit'),
+                  value: TrackedSubjectDetailInitialAction.edit,
+                  child: Text('ویرایش'),
+                ),
+                const PopupMenuItem<TrackedSubjectDetailInitialAction>(
+                  key: Key('tracked-subject-action-delete'),
+                  value: TrackedSubjectDetailInitialAction.delete,
+                  child: Text('حذف'),
                 ),
               ],
             ),
