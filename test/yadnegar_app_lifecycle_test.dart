@@ -5,6 +5,81 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/main.dart';
 
 void main() {
+  testWidgets(
+      'refreshes the device timezone before reconciling reminders on resume',
+      (tester) async {
+    final calls = <String>[];
+    await tester.pumpWidget(
+      YadNegarApp(
+        home: const Scaffold(body: SizedBox()),
+        refreshLocalTimezone: () async {
+          calls.add('timezone');
+          return true;
+        },
+        reconcileReminders: () async {
+          calls.add('reminders');
+          return true;
+        },
+      ),
+    );
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+
+    expect(calls, ['timezone', 'reminders']);
+  });
+
+  testWidgets(
+      'does not reschedule reminders when device timezone refresh fails',
+      (tester) async {
+    var reconcileCalls = 0;
+    await tester.pumpWidget(
+      YadNegarApp(
+        home: const Scaffold(body: SizedBox()),
+        refreshLocalTimezone: () async => false,
+        reconcileReminders: () async {
+          reconcileCalls++;
+          return true;
+        },
+      ),
+    );
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+
+    expect(reconcileCalls, 0);
+    expect(
+      find.text('همگام‌سازی یادآورها با اطلاعات ذخیره‌شده انجام نشد.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets(
+      'keeps the app Persian and RTL when the device locale is not Persian',
+      (tester) async {
+    tester.binding.platformDispatcher.localeTestValue =
+        const Locale('de', 'DE');
+    addTearDown(tester.binding.platformDispatcher.clearLocaleTestValue);
+
+    Locale? resolvedLocale;
+    TextDirection? resolvedDirection;
+    await tester.pumpWidget(
+      YadNegarApp(
+        home: Builder(
+          builder: (context) {
+            resolvedLocale = Localizations.localeOf(context);
+            resolvedDirection = Directionality.of(context);
+            return const Scaffold(body: SizedBox());
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(resolvedLocale, const Locale('fa', 'IR'));
+    expect(resolvedDirection, TextDirection.rtl);
+  });
+
   testWidgets('reconciles persisted reminders when app resumes', (tester) async {
     var calls = 0;
     await tester.pumpWidget(
