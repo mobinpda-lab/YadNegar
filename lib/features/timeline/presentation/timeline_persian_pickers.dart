@@ -551,8 +551,11 @@ Future<DateTime?> pickPersianFutureReminderDateTime(
   int? firstWeekday,
   DateTime Function() clock = DateTime.now,
 }) async {
-  final now = clock();
-  final safeInitial = initialDateTime.isBefore(now) ? now : initialDateTime;
+  const formatter = PersianDateTimeFormatter();
+  final now = formatter.toDeviceLocal(clock());
+  final localInitialDateTime = formatter.toDeviceLocal(initialDateTime);
+  final safeInitial =
+      localInitialDateTime.isBefore(now) ? now : localInitialDateTime;
   return pickPersianTimelineDateTime(
     context,
     safeInitial,
