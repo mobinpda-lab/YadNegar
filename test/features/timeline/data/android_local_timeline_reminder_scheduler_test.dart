@@ -37,7 +37,9 @@ void main() {
         case 'areNotificationsEnabled':
           return true;
         case 'pendingNotificationRequests':
-          return pending.map((entry) => Map<String, Object?>.from(entry)).toList();
+          return pending
+              .map((entry) => Map<String, Object?>.from(entry))
+              .toList();
         case 'cancel':
           final arguments = call.arguments;
           final id = arguments is int
@@ -60,7 +62,8 @@ void main() {
             'body': body,
             'payload': args['payload'] as String?,
           };
-          final index = pending.indexWhere((value) => value['id'] == entry['id']);
+          final index =
+              pending.indexWhere((value) => value['id'] == entry['id']);
           if (index == -1) {
             pending.add(entry);
           } else {
@@ -122,7 +125,9 @@ void main() {
     };
   }
 
-  test('does not schedule a date-only reminder without an explicit execution time', () async {
+  test(
+      'does not schedule a date-only reminder without an explicit execution time',
+      () async {
     pending.add(stored(70, 'date-only', 'existing reminder'));
     final result = await scheduler(localTimezoneReady: true).schedule(
       TimelineItem(
@@ -140,7 +145,8 @@ void main() {
     expect(calls.where((call) => call.method == 'cancel'), hasLength(1));
   });
 
-  test('schedules a date-only reminder at the configured local wall-clock time', () async {
+  test('schedules a date-only reminder at the configured local wall-clock time',
+      () async {
     final dateOnly = TimelineItem(
       id: 'date-only-configured',
       type: TimelineItemType.activity,
@@ -153,7 +159,8 @@ void main() {
       localTimezoneReady: true,
       dateOnlyReminderTime: const TimeOfDay(hour: 9, minute: 30),
     ).schedule(dateOnly);
-    final scheduleCall = calls.singleWhere((call) => call.method == 'zonedSchedule');
+    final scheduleCall =
+        calls.singleWhere((call) => call.method == 'zonedSchedule');
     final args = Map<dynamic, dynamic>.from(scheduleCall.arguments as Map);
     // flutter_local_notifications serializes TZDateTime as an ISO-8601 local
     // wall-clock string on its method channel, not epoch milliseconds.
@@ -161,7 +168,9 @@ void main() {
     expect(pending.single['payload'], 'yadnegar:timeline:date-only-configured');
   });
 
-  test('unconfigured date-only reminders do not block other reminders during reconciliation', () async {
+  test(
+      'unconfigured date-only reminders do not block other reminders during reconciliation',
+      () async {
     pending.add(stored(71, 'date-only-old', 'old date-only alert'));
     final dateOnly = TimelineItem(
       id: 'date-only-unconfigured',
@@ -239,20 +248,18 @@ void main() {
       'updated wanted',
     );
     expect(
-      calls
-          .where((call) => call.method == 'cancel')
-          .map((call) {
-            final arguments = call.arguments;
-            return arguments is int
-                ? arguments
-                : (arguments as Map<dynamic, dynamic>)['id'] as int;
-          })
-          .toSet(),
+      calls.where((call) => call.method == 'cancel').map((call) {
+        final arguments = call.arguments;
+        return arguments is int
+            ? arguments
+            : (arguments as Map<dynamic, dynamic>)['id'] as int;
+      }).toSet(),
       <int>{52, 53},
     );
   });
 
-  test('does not cancel an existing reminder when direct rescheduling lacks timezone',
+  test(
+      'does not cancel an existing reminder when direct rescheduling lacks timezone',
       () async {
     pending.add(stored(62, 'daily-direct', 'existing daily reminder'));
 
@@ -272,7 +279,8 @@ void main() {
     expect(calls.where((call) => call.method == 'zonedSchedule'), isEmpty);
   });
 
-  test('retries timezone initialization when scheduling a recurring reminder', () async {
+  test('retries timezone initialization when scheduling a recurring reminder',
+      () async {
     var attempts = 0;
     final result = await scheduler(
       ensureLocalTimezone: () async {
@@ -297,7 +305,8 @@ void main() {
     expect(calls.where((call) => call.method == 'zonedSchedule'), hasLength(1));
   });
 
-  test('refreshes device timezone even when startup initialization succeeded', () async {
+  test('refreshes device timezone even when startup initialization succeeded',
+      () async {
     var refreshes = 0;
     await scheduler(
       localTimezoneReady: true,
@@ -318,7 +327,8 @@ void main() {
     expect(calls.where((call) => call.method == 'zonedSchedule'), hasLength(1));
   });
 
-  test('does not mutate existing reminders when timezone retries are exhausted', () async {
+  test('does not mutate existing reminders when timezone retries are exhausted',
+      () async {
     pending.add(stored(63, 'daily-unavailable', 'existing daily reminder'));
     var attempts = 0;
 
@@ -364,7 +374,8 @@ void main() {
     expect(calls.where((call) => call.method == 'zonedSchedule'), isEmpty);
   });
 
-  test('a medication dose entry owns the notification instead of its root template',
+  test(
+      'a medication dose entry owns the notification instead of its root template',
       () async {
     final root = TimelineItem(
       id: 'med-root',
@@ -399,7 +410,8 @@ void main() {
     expect(pending.single['payload'], 'yadnegar:timeline:med-dose');
   });
 
-  test('a child with notifications disabled prevents root reminder reactivation',
+  test(
+      'a child with notifications disabled prevents root reminder reactivation',
       () async {
     final root = TimelineItem(
       id: 'med-root-disabled',
@@ -433,8 +445,8 @@ void main() {
     expect(pending, isEmpty);
   });
 
-
-  test('duplicate medication entries for one subject are not scheduled', () async {
+  test('duplicate medication entries for one subject are not scheduled',
+      () async {
     final root = TimelineItem(
       id: 'med-root-duplicate',
       type: TimelineItemType.activity,
@@ -480,8 +492,8 @@ void main() {
     expect(pending, isEmpty);
   });
 
-
-  test('medication child under a non-medication subject is not scheduled', () async {
+  test('medication child under a non-medication subject is not scheduled',
+      () async {
     final root = TimelineItem(
       id: 'note-root-with-old-medication',
       type: TimelineItemType.activity,
@@ -509,8 +521,8 @@ void main() {
     expect(pending, isEmpty);
   });
 
-
-  test('legacy reminder values on note and idea subjects are ignored', () async {
+  test('legacy reminder values on note and idea subjects are ignored',
+      () async {
     final note = TimelineItem(
       id: 'note-with-legacy-reminder',
       type: TimelineItemType.note,
@@ -533,7 +545,6 @@ void main() {
     expect(pending, isEmpty);
   });
 
-
   test('orphaned medication entry is not scheduled', () async {
     final orphan = TimelineItem(
       id: 'orphaned-medication-entry',
@@ -554,8 +565,8 @@ void main() {
     expect(pending, isEmpty);
   });
 
-
-  test('daily recurrence does not fire before its configured start date', () async {
+  test('daily recurrence does not fire before its configured start date',
+      () async {
     await scheduler(localTimezoneReady: true).schedule(
       item(
         'daily-future-start',
@@ -568,7 +579,8 @@ void main() {
     expect(args['scheduledDateTime'], '2027-01-02T09:00:00');
   });
 
-  test('weekly recurrence does not fire before its configured start date', () async {
+  test('weekly recurrence does not fire before its configured start date',
+      () async {
     await scheduler(localTimezoneReady: true).schedule(
       item(
         'weekly-future-start',
@@ -580,7 +592,6 @@ void main() {
     final args = Map<dynamic, dynamic>.from(call.arguments as Map);
     expect(args['scheduledDateTime'], '2027-01-02T09:00:00');
   });
-
 
   test(
     'reconciliation removes pending reminders for archived subjects and descendants',
@@ -610,17 +621,15 @@ void main() {
         pending.map((entry) => entry['payload']).toSet(),
         <String>{'yadnegar:timeline:active'},
       );
-      final cancelledIds = calls
-          .where((call) => call.method == 'cancel')
-          .map((call) {
-            final arguments = call.arguments;
-            return arguments is int
-                ? arguments
-                : (arguments as Map<dynamic, dynamic>)['id'] as int;
-          })
-          .toSet();
+      final cancelledIds =
+          calls.where((call) => call.method == 'cancel').map((call) {
+        final arguments = call.arguments;
+        return arguments is int
+            ? arguments
+            : (arguments as Map<dynamic, dynamic>)['id'] as int;
+      }).toSet();
       expect(cancelledIds, containsAll(<int>{81, 82}));
     },
   );
-
 }
+Formatted 1 file (1 changed) in 0.22 seconds.
