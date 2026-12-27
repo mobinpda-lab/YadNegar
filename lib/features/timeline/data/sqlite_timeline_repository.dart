@@ -1263,20 +1263,21 @@ class SqliteTimelineRepository
         final updatedEvents = sourceEvents
             .map((item) => item.id == eventId ? persistedEvent : item)
             .toList(growable: false);
-        final updatedActive = updateActiveReminder(currentActive, updatedEvents)
-            .withTimeZoneId(
-          updateActiveReminder(currentActive, updatedEvents).timeZoneId ??
-              currentActive.timeZoneId,
+        final updatedActiveRaw = updateActiveReminder(
+          currentActive,
+          updatedEvents,
+        );
+        final updatedActive = updatedActiveRaw.withTimeZoneId(
+          updatedActiveRaw.timeZoneId ?? currentActive.timeZoneId,
         );
         if (updatedActive.id != sourceId ||
             updatedActive.parentId != parentId ||
             !updatedActive.isMedicationConsumptionReminder) {
           throw StateError('Medication edit changed active reminder identity.');
         }
-        final updatedSubject = updateSubject(currentSubject, updatedActive)
-            .withTimeZoneId(
-          updateSubject(currentSubject, updatedActive).timeZoneId ??
-              currentSubject.timeZoneId,
+        final updatedSubjectRaw = updateSubject(currentSubject, updatedActive);
+        final updatedSubject = updatedSubjectRaw.withTimeZoneId(
+          updatedSubjectRaw.timeZoneId ?? currentSubject.timeZoneId,
         );
         if (updatedSubject.id != parentId || !updatedSubject.isTrackedSubject) {
           throw StateError('Medication edit changed subject identity.');
@@ -1348,9 +1349,9 @@ class SqliteTimelineRepository
           throw StateError(
               'Medication deletion changed active reminder identity.');
         }
-        final updatedSubject = updateSubject(subject, updatedActive)
-            .withTimeZoneId(
-          updateSubject(subject, updatedActive).timeZoneId ?? subject.timeZoneId,
+        final updatedSubjectRaw = updateSubject(subject, updatedActive);
+        final updatedSubject = updatedSubjectRaw.withTimeZoneId(
+          updatedSubjectRaw.timeZoneId ?? subject.timeZoneId,
         );
         if (updatedSubject.id != parentId || !updatedSubject.isTrackedSubject) {
           throw StateError('Medication deletion changed subject identity.');
@@ -1414,8 +1415,9 @@ class SqliteTimelineRepository
         if (store.items.any((candidate) => candidate.id == item.id)) {
           throw FormatException('Duplicate Timeline item id: ${item.id}');
         }
-        final completed = finalize(item, actualTakenAt).withTimeZoneId(
-          finalize(item, actualTakenAt).timeZoneId ?? item.timeZoneId,
+        final completedRaw = finalize(item, actualTakenAt);
+        final completed = completedRaw.withTimeZoneId(
+          completedRaw.timeZoneId ?? item.timeZoneId,
         );
         if (completed.id != item.id ||
             completed.parentId != item.parentId ||
