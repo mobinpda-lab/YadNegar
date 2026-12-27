@@ -79,7 +79,8 @@ void main() {
     expect(updated.occurredAt!.toLocal(), changedActual);
   });
 
-  test('no-op edit preserves legacy local Actual timestamp without reinterpretation',
+  test(
+      'no-op edit preserves legacy local Actual timestamp without reinterpretation',
       () async {
     final legacyActual = DateTime(2020, 3, 21, 8, 30);
     final child = TimelineItem(
@@ -152,7 +153,8 @@ void main() {
     expect(updated.occurredAt, event.occurredAt);
   });
 
-  test('changing to a type without occurredAt clears hidden occurredAt', () async {
+  test('changing to a type without occurredAt clears hidden occurredAt',
+      () async {
     final updated = await editTimelineItem.update(
       id: original.id,
       text: original.text,
@@ -164,7 +166,8 @@ void main() {
     expect(updated.createdAt, original.createdAt);
   });
 
-  test('clears legacy embedded consumption history when editing a reminder', () async {
+  test('clears legacy embedded consumption history when editing a reminder',
+      () async {
     final takenAt = DateTime(2026, 8, 29, 9, 15);
     final reminder = TimelineItem(
       id: 'medication-1',
@@ -203,10 +206,13 @@ void main() {
     expect(updated.text, 'یادآور داروی ویرایش‌شده');
     expect(updated.medicationConsumptionHistory, isEmpty);
     expect(updated.medicationScheduleAnchorAt, takenAt);
-    expect(updated.medicationScheduleMode, MedicationScheduleMode.fixedFromFirstConsumption);
+    expect(updated.medicationScheduleMode,
+        MedicationScheduleMode.fixedFromFirstConsumption);
   });
 
-  test('allows editing a migrated medication reminder when legacy dose details are unknown', () async {
+  test(
+      'allows editing a migrated medication reminder when legacy dose details are unknown',
+      () async {
     final reminder = TimelineItem(
       id: 'legacy-medication-1',
       parentId: 'subject-1',
@@ -242,7 +248,9 @@ void main() {
     expect(updated.medicationConsumptionHistory, isEmpty);
   });
 
-  test('preserves a fixed-first anchor when medication fields are edited without resupplying it', () async {
+  test(
+      'preserves a fixed-first anchor when medication fields are edited without resupplying it',
+      () async {
     final anchor = DateTime.utc(2026, 8, 29, 9, 15);
     final reminder = TimelineItem(
       id: 'medication-fixed-first-edit',
@@ -281,7 +289,8 @@ void main() {
         MedicationScheduleMode.fixedFromFirstConsumption);
   });
 
-  test('clears the fixed-first anchor when switching to a floating schedule', () async {
+  test('clears the fixed-first anchor when switching to a floating schedule',
+      () async {
     final anchor = DateTime.utc(2026, 8, 29, 9, 15);
     final reminder = TimelineItem(
       id: 'medication-switch-to-floating',
@@ -310,7 +319,8 @@ void main() {
       medicationAmount: 1,
       medicationUnit: 'قرص',
       medicationInterval: const Duration(hours: 6),
-      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+      medicationScheduleMode:
+          MedicationScheduleMode.floatingFromLastConsumption,
       scheduledAt: reminder.scheduledAt,
       actualTakenAt: reminder.actualTakenAt,
     );
@@ -320,7 +330,8 @@ void main() {
         MedicationScheduleMode.floatingFromLastConsumption);
   });
 
-  test('rejects invalid medication amounts without replacing stored data', () async {
+  test('rejects invalid medication amounts without replacing stored data',
+      () async {
     final reminder = TimelineItem(
       id: 'medication-validation-1',
       parentId: 'subject-1',
@@ -363,7 +374,8 @@ void main() {
     }
   });
 
-  test('rejects an empty medication unit without replacing stored data', () async {
+  test('rejects an empty medication unit without replacing stored data',
+      () async {
     final reminder = TimelineItem(
       id: 'medication-validation-unit',
       parentId: 'subject-1',
@@ -426,7 +438,9 @@ void main() {
     expect(repository.findRequests, <String>['missing']);
     expect(repository.upsertedItems, isEmpty);
   });
-  test('stores explicit date-only precision for occurrence, next action and reminder', () async {
+  test(
+      'stores explicit date-only precision for occurrence, next action and reminder',
+      () async {
     final dateOnly = DateTime(2026, 12, 21);
     final updated = await editTimelineItem.update(
       id: original.id,
@@ -502,5 +516,5 @@ class _RecordingTimelineRepository implements TimelineRepository {
 
   @override
   Future<List<TimelineItem>> listNewestFirst() async => items.values.toList();
-
 }
+Formatted 1 file (1 changed) in 0.25 seconds.

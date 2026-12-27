@@ -64,7 +64,8 @@ abstract final class YadNegarTemporalEngine {
     final localFrom = _deviceLocal(from);
     final localTo = _deviceLocal(to);
     return DateTime.utc(localTo.year, localTo.month, localTo.day)
-        .difference(DateTime.utc(localFrom.year, localFrom.month, localFrom.day))
+        .difference(
+            DateTime.utc(localFrom.year, localFrom.month, localFrom.day))
         .inDays;
   }
 
@@ -135,3 +136,4 @@ abstract final class YadNegarTemporalEngine {
       left.month == right.month &&
       left.day == right.day;
 }
+Formatted 1 file (1 changed) in 0.20 seconds.

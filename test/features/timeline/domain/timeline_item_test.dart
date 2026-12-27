@@ -29,7 +29,9 @@ void main() {
       expect(item.timelineAt, occurredAt);
     });
 
-    test('uses actual consumption time for a medication entry in the global timeline', () {
+    test(
+        'uses actual consumption time for a medication entry in the global timeline',
+        () {
       final createdAt = DateTime(2026, 12, 11, 8);
       final takenAt = DateTime(2026, 12, 11, 9, 15);
       final item = TimelineItem(
@@ -45,7 +47,8 @@ void main() {
       expect(item.timelineAt, takenAt);
     });
 
-    test('uses planned dose time for a medication reminder not yet consumed', () {
+    test('uses planned dose time for a medication reminder not yet consumed',
+        () {
       final createdAt = DateTime(2026, 12, 11, 8);
       final scheduledAt = DateTime(2026, 12, 11, 17);
       final item = TimelineItem(
@@ -61,72 +64,105 @@ void main() {
       expect(item.timelineAt, scheduledAt);
     });
 
-    test('maps legacy root subject types deterministically without conflating child entries', () {
+    test(
+        'maps legacy root subject types deterministically without conflating child entries',
+        () {
       expect(
-        legacyTrackedSubjectType(type: TimelineItemType.note, reminderKind: TimelineReminderKind.standard),
+        legacyTrackedSubjectType(
+            type: TimelineItemType.note,
+            reminderKind: TimelineReminderKind.standard),
         TrackedSubjectType.note,
       );
       expect(
-        legacyTrackedSubjectType(type: TimelineItemType.event, reminderKind: TimelineReminderKind.standard),
+        legacyTrackedSubjectType(
+            type: TimelineItemType.event,
+            reminderKind: TimelineReminderKind.standard),
         TrackedSubjectType.eventMeeting,
       );
       expect(
-        legacyTrackedSubjectType(type: TimelineItemType.call, reminderKind: TimelineReminderKind.standard),
+        legacyTrackedSubjectType(
+            type: TimelineItemType.call,
+            reminderKind: TimelineReminderKind.standard),
         TrackedSubjectType.contact,
       );
       expect(
-        legacyTrackedSubjectType(type: TimelineItemType.idea, reminderKind: TimelineReminderKind.standard),
+        legacyTrackedSubjectType(
+            type: TimelineItemType.idea,
+            reminderKind: TimelineReminderKind.standard),
         TrackedSubjectType.idea,
       );
       expect(
-        legacyTrackedSubjectType(type: TimelineItemType.activity, reminderKind: TimelineReminderKind.standard),
+        legacyTrackedSubjectType(
+            type: TimelineItemType.activity,
+            reminderKind: TimelineReminderKind.standard),
         TrackedSubjectType.followUp,
       );
       expect(
-        legacyTrackedSubjectType(type: TimelineItemType.activity, reminderKind: TimelineReminderKind.general),
+        legacyTrackedSubjectType(
+            type: TimelineItemType.activity,
+            reminderKind: TimelineReminderKind.general),
         TrackedSubjectType.reminder,
       );
       expect(
-        legacyTrackedSubjectType(type: TimelineItemType.activity, reminderKind: TimelineReminderKind.medicationConsumption),
+        legacyTrackedSubjectType(
+            type: TimelineItemType.activity,
+            reminderKind: TimelineReminderKind.medicationConsumption),
         TrackedSubjectType.medicationReminder,
       );
       final child = TimelineItem(
-        id: 'child', parentId: 'root', type: TimelineItemType.activity,
-        text: 'پیگیری', createdAt: DateTime.utc(2026, 8, 26),
+        id: 'child',
+        parentId: 'root',
+        type: TimelineItemType.activity,
+        text: 'پیگیری',
+        createdAt: DateTime.utc(2026, 8, 26),
         reminderKind: TimelineReminderKind.medicationConsumption,
       );
       expect(child.rootSubjectType, isNull);
     });
 
-    test('explicit root subject type takes precedence over legacy entry metadata', () {
+    test(
+        'explicit root subject type takes precedence over legacy entry metadata',
+        () {
       final item = TimelineItem(
-        id: 'root', type: TimelineItemType.activity, text: 'موضوع',
+        id: 'root',
+        type: TimelineItemType.activity,
+        text: 'موضوع',
         createdAt: DateTime.utc(2026, 8, 26),
         subjectType: TrackedSubjectType.contact,
       );
       expect(item.rootSubjectType, TrackedSubjectType.contact);
     });
 
-    test('computes fixed-interval and daily-clock medication due times independently', () {
+    test(
+        'computes fixed-interval and daily-clock medication due times independently',
+        () {
       final takenAt = DateTime(2026, 12, 11, 9, 30);
       final fixed = TimelineItem(
-        id: 'fixed', type: TimelineItemType.activity, text: 'دارو',
-        createdAt: takenAt, actualTakenAt: takenAt,
+        id: 'fixed',
+        type: TimelineItemType.activity,
+        text: 'دارو',
+        createdAt: takenAt,
+        actualTakenAt: takenAt,
         medicationInterval: const Duration(hours: 8),
         medicationScheduleMode: MedicationScheduleMode.fixedInterval,
       );
       expect(fixed.medicationNextDueAt, DateTime(2026, 12, 11, 17, 30));
 
       final daily = TimelineItem(
-        id: 'daily', type: TimelineItemType.activity, text: 'دارو',
-        createdAt: takenAt, actualTakenAt: takenAt,
+        id: 'daily',
+        type: TimelineItemType.activity,
+        text: 'دارو',
+        createdAt: takenAt,
+        actualTakenAt: takenAt,
         medicationScheduleMode: MedicationScheduleMode.dailyTimes,
         medicationDailyTimesMinutes: const [8 * 60, 14 * 60, 22 * 60],
       );
       expect(daily.medicationNextDueAt, DateTime(2026, 12, 11, 14));
 
       final afterLast = TimelineItem(
-        id: 'daily-late', type: TimelineItemType.activity, text: 'دارو',
+        id: 'daily-late',
+        type: TimelineItemType.activity,
+        text: 'دارو',
         createdAt: DateTime(2026, 12, 11, 23),
         actualTakenAt: DateTime(2026, 12, 11, 23),
         medicationScheduleMode: MedicationScheduleMode.dailyTimes,
@@ -155,21 +191,33 @@ void main() {
       expect(parseMedicationAmount(''), isNull);
     });
 
-    test('maps every root subject type to its own default child entry behavior', () {
-      expect(TrackedSubjectType.followUp.defaultEntryType, TimelineItemType.activity);
-      expect(TrackedSubjectType.followUp.defaultReminderKind, TimelineReminderKind.standard);
-      expect(TrackedSubjectType.medicationReminder.defaultEntryType, TimelineItemType.activity);
-      expect(TrackedSubjectType.medicationReminder.defaultReminderKind, TimelineReminderKind.medicationConsumption);
+    test('maps every root subject type to its own default child entry behavior',
+        () {
+      expect(TrackedSubjectType.followUp.defaultEntryType,
+          TimelineItemType.activity);
+      expect(TrackedSubjectType.followUp.defaultReminderKind,
+          TimelineReminderKind.standard);
+      expect(TrackedSubjectType.medicationReminder.defaultEntryType,
+          TimelineItemType.activity);
+      expect(TrackedSubjectType.medicationReminder.defaultReminderKind,
+          TimelineReminderKind.medicationConsumption);
       expect(TrackedSubjectType.note.defaultEntryType, TimelineItemType.note);
-      expect(TrackedSubjectType.note.defaultReminderKind, TimelineReminderKind.standard);
-      expect(TrackedSubjectType.reminder.defaultEntryType, TimelineItemType.activity);
-      expect(TrackedSubjectType.reminder.defaultReminderKind, TimelineReminderKind.general);
-      expect(TrackedSubjectType.contact.defaultEntryType, TimelineItemType.call);
-      expect(TrackedSubjectType.eventMeeting.defaultEntryType, TimelineItemType.event);
+      expect(TrackedSubjectType.note.defaultReminderKind,
+          TimelineReminderKind.standard);
+      expect(TrackedSubjectType.reminder.defaultEntryType,
+          TimelineItemType.activity);
+      expect(TrackedSubjectType.reminder.defaultReminderKind,
+          TimelineReminderKind.general);
+      expect(
+          TrackedSubjectType.contact.defaultEntryType, TimelineItemType.call);
+      expect(TrackedSubjectType.eventMeeting.defaultEntryType,
+          TimelineItemType.event);
       expect(TrackedSubjectType.idea.defaultEntryType, TimelineItemType.idea);
     });
 
-    test('does not treat a notification reminder as the scheduled medication dose', () {
+    test(
+        'does not treat a notification reminder as the scheduled medication dose',
+        () {
       final item = TimelineItem(
         id: 'scheduled-vs-reminder',
         type: TimelineItemType.activity,
@@ -205,7 +253,8 @@ void main() {
         createdAt: firstTaken,
         actualTakenAt: lateTaken,
         medicationInterval: const Duration(hours: 8),
-        medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+        medicationScheduleMode:
+            MedicationScheduleMode.fixedFromFirstConsumption,
         medicationScheduleAnchorAt: firstTaken,
       );
 
@@ -226,7 +275,8 @@ void main() {
         createdAt: anchor,
         actualTakenAt: actual,
         medicationInterval: const Duration(hours: 8),
-        medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+        medicationScheduleMode:
+            MedicationScheduleMode.fixedFromFirstConsumption,
         medicationScheduleAnchorAt: anchor,
         scheduledAt: DateTime(2026, 12, 12, 8, 37),
       );
@@ -254,7 +304,8 @@ void main() {
         createdAt: taken,
         actualTakenAt: taken,
         medicationInterval: const Duration(hours: 8),
-        medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+        medicationScheduleMode:
+            MedicationScheduleMode.floatingFromLastConsumption,
       );
       expect(floating.medicationNextDueAt, DateTime(2026, 12, 12, 1));
     });
@@ -276,3 +327,4 @@ void main() {
     expect(archived.archivedAt!.toLocal(), archivedAt);
   });
 }
+Formatted 1 file (1 changed) in 0.21 seconds.

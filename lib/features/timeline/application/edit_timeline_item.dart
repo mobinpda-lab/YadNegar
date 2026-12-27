@@ -199,10 +199,10 @@ class EditTimelineItem {
             : scheduledAtHasTime ?? existing.scheduledAtHasTime;
     final targetActualTakenAt =
         replaceMedication ? actualTakenAt : existing.actualTakenAt;
-    final storedActualTakenAt = replaceMedication &&
-            targetActualTakenAt != existing.actualTakenAt
-        ? targetActualTakenAt?.toUtc()
-        : targetActualTakenAt;
+    final storedActualTakenAt =
+        replaceMedication && targetActualTakenAt != existing.actualTakenAt
+            ? targetActualTakenAt?.toUtc()
+            : targetActualTakenAt;
     final targetMedicationDailyTimes = replaceMedication
         ? List<int>.unmodifiable(
             medicationDailyTimesMinutes ?? existing.medicationDailyTimesMinutes,
@@ -344,3 +344,4 @@ class EditTimelineItem {
   bool _supportsOccurredAt(TimelineItemType type) =>
       type == TimelineItemType.event || type == TimelineItemType.activity;
 }
+Formatted 1 file (1 changed) in 0.23 seconds.

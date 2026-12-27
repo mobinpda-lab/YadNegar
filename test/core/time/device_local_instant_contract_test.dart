@@ -66,8 +66,7 @@ void main() {
     expect(dateTime.value.isUtc, isFalse);
   });
 
-  test('elapsed presets retain the correct instant through DST fall-back',
-      () {
+  test('elapsed presets retain the correct instant through DST fall-back', () {
     final beforeFallback = DateTime.utc(2026, 10, 25, 0, 30);
     final expectedOneHourLater =
         beforeFallback.add(const Duration(hours: 1)).toLocal();
@@ -81,9 +80,8 @@ void main() {
     );
 
     final planned = DateTime.utc(2026, 10, 25, 2, 30);
-    final expectedReminder = planned
-        .subtract(const Duration(hours: 1))
-        .toLocal();
+    final expectedReminder =
+        planned.subtract(const Duration(hours: 1)).toLocal();
     final actualReminder = YadNegarTemporalEngine.reminderBeforeTopic(
       planned,
       offset: const Duration(hours: 1),
@@ -93,12 +91,10 @@ void main() {
     expect(actualReminder.timeZoneOffset, expectedReminder.timeZoneOffset);
   });
 
-  test('daily medication times remain local when the actual anchor is UTC',
-      () {
+  test('daily medication times remain local when the actual anchor is UTC', () {
     final actualAt = DateTime.utc(2026, 12, 27, 21);
     final localActualAt = actualAt.toLocal();
-    final nextMinuteOfDay =
-        localActualAt.hour * 60 + localActualAt.minute + 30;
+    final nextMinuteOfDay = localActualAt.hour * 60 + localActualAt.minute + 30;
     final expected = DateTime(
       localActualAt.year,
       localActualAt.month,
@@ -175,3 +171,4 @@ void main() {
     expect(oneHourBefore.value.isUtc, isFalse);
   });
 }
+Formatted 1 file (1 changed) in 0.19 seconds.

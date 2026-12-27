@@ -7,8 +7,7 @@ sealed class PersianDateTimeSelection {
   const PersianDateTimeSelection();
 }
 
-DateTime _deviceLocal(DateTime value) =>
-    value.isUtc ? value.toLocal() : value;
+DateTime _deviceLocal(DateTime value) => value.isUtc ? value.toLocal() : value;
 
 /// The user dismissed a picker without changing the existing value.
 final class PersianDateTimeCancelled extends PersianDateTimeSelection {
@@ -49,3 +48,4 @@ final class PersianDateTimeWithTimeSelection extends PersianDateTimeSelection {
 
   final DateTime value;
 }
+Formatted 1 file (1 changed) in 0.17 seconds.

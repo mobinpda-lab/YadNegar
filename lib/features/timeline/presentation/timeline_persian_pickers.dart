@@ -95,7 +95,8 @@ List<YadNegarDateTimePreset> buildYadNegarDatePresets({
   final yesterday = YadNegarTemporalEngine.calendarDateOffset(localNow, -1);
   final today = DateTime(localNow.year, localNow.month, localNow.day);
   final tomorrow = YadNegarTemporalEngine.calendarDateOffset(localNow, 1);
-  final dayAfterTomorrow = YadNegarTemporalEngine.calendarDateOffset(localNow, 2);
+  final dayAfterTomorrow =
+      YadNegarTemporalEngine.calendarDateOffset(localNow, 2);
   final weekend = YadNegarTemporalEngine.weekEndDate(localNow, firstWeekday);
   final nextWeekStart =
       YadNegarTemporalEngine.nextWeekStartDate(localNow, firstWeekday);
@@ -440,9 +441,8 @@ Future<PersianDateTimeSelection> pickPersianTimelineTimeSelection(
 }) async {
   if (!context.mounted) return const PersianDateTimeCancelled();
   final localFallbackDateTime = formatter.toDeviceLocal(fallbackDateTime);
-  final localCurrentDateTime = currentDateTime == null
-      ? null
-      : formatter.toDeviceLocal(currentDateTime);
+  final localCurrentDateTime =
+      currentDateTime == null ? null : formatter.toDeviceLocal(currentDateTime);
 
   late final DateTime date;
   if (localCurrentDateTime == null) {
@@ -565,3 +565,4 @@ Future<DateTime?> pickPersianFutureReminderDateTime(
     clock: clock,
   );
 }
+Formatted 1 file (1 changed) in 0.27 seconds.
