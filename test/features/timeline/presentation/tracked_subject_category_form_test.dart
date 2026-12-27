@@ -15,6 +15,8 @@ import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
+import 'package:yadnegar/features/timeline/presentation/category_selection_field.dart';
+import 'package:yadnegar/features/timeline/presentation/tag_selection_field.dart';
 import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_edit_screen.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
@@ -148,7 +150,96 @@ class _MemoryTimelineRepository
   }
 }
 
+
+class _FailingTaxonomyRepository extends _MemoryTimelineRepository {
+  bool failCategories = true;
+  bool failTags = true;
+
+  @override
+  Future<List<YadNegarCategory>> listCategories() async {
+    if (failCategories) throw StateError('category storage unavailable');
+    return super.listCategories();
+  }
+
+  @override
+  Future<List<YadNegarTag>> listTags() async {
+    if (failTags) throw StateError('tag storage unavailable');
+    return super.listTags();
+  }
+}
+
 void main() {
+
+  testWidgets('category selector exposes load failure and retries successfully',
+      (tester) async {
+    final repository = _FailingTaxonomyRepository();
+    final taxonomy = ManageTaxonomy(
+      taxonomyRepository: repository,
+      timelineRepository: repository,
+      idGenerator: () => 'category-retry',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CategorySelectionField(
+            manageTaxonomy: taxonomy,
+            value: null,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('بارگذاری دسته‌بندی‌ها ناموفق بود.'), findsOneWidget);
+    final retry = find.byKey(const Key('category-selection-retry'));
+    expect(retry, findsOneWidget);
+
+    repository.failCategories = false;
+    await tester.tap(retry);
+    await tester.pumpAndSettle();
+
+    expect(find.text('بارگذاری دسته‌بندی‌ها ناموفق بود.'), findsNothing);
+    expect(find.byType(DropdownButtonFormField<String?>), findsOneWidget);
+  });
+
+  testWidgets('tag selector distinguishes load failure from an empty list and retries',
+      (tester) async {
+    final repository = _FailingTaxonomyRepository();
+    final taxonomy = ManageTaxonomy(
+      taxonomyRepository: repository,
+      timelineRepository: repository,
+      idGenerator: () => 'tag-retry',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TagSelectionField(
+            manageTaxonomy: taxonomy,
+            selectedIds: const <String>[],
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('بارگذاری برچسب‌ها ناموفق بود.'), findsOneWidget);
+    expect(find.text('هنوز برچسبی ثبت نشده است.'), findsNothing);
+    final retry = find.byKey(const Key('tag-selection-retry'));
+    expect(retry, findsOneWidget);
+
+    repository.failTags = false;
+    await tester.tap(retry);
+    await tester.pumpAndSettle();
+
+    expect(find.text('بارگذاری برچسب‌ها ناموفق بود.'), findsNothing);
+    expect(find.text('هنوز برچسبی ثبت نشده است.'), findsOneWidget);
+  });
+
+
   testWidgets('plain Home create does not expose or assign a category',
       (tester) async {
     final repository = _MemoryTimelineRepository();
