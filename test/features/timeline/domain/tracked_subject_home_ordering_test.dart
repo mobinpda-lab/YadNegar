@@ -461,7 +461,7 @@ void main() {
     expect(values.map((item) => item.id), <String>['ordinary', 'medication']);
   });
 
-  test('undated subjects use creation date only as the final sorting fallback',
+  test('globally sorts each subject by its selected date or creation fallback',
       () {
     final createdEarlier = ordinary(
       id: 'created-earlier',
@@ -492,25 +492,33 @@ void main() {
     expect(
       values.map((item) => item.id),
       <String>[
-        'dated-earlier',
-        'dated-later',
         'created-earlier',
         'created-later',
+        'dated-earlier',
+        'dated-later',
       ],
     );
   });
 
-  test('sorts nearest first, undated last, with deterministic ID ties', () {
+  test(
+      'sorts by effective dates with creation fallback and deterministic ID ties',
+      () {
     final values = <TimelineItem>[
       ordinary(id: 'z-later', occurredAt: now.add(const Duration(days: 2))),
       ordinary(
           id: 'b-earlier',
           occurredAt: now.add(const Duration(days: 1)),
           reminderAt: now.subtract(const Duration(days: 2))),
-      ordinary(id: 'undated'),
+      ordinary(id: 'undated-z'),
+      ordinary(id: 'undated-a'),
       ordinary(id: 'a-earlier', occurredAt: now.add(const Duration(days: 1))),
     ]..sort(compareTrackedSubjectsForHome);
-    expect(values.map((item) => item.id),
-        <String>['a-earlier', 'b-earlier', 'z-later', 'undated']);
+    expect(values.map((item) => item.id), <String>[
+      'undated-a',
+      'undated-z',
+      'a-earlier',
+      'b-earlier',
+      'z-later',
+    ]);
   });
 }

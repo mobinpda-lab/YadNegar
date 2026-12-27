@@ -549,8 +549,9 @@ DateTime? trackedSubjectHomeDate(
   return item.occurredAt;
 }
 
-/// Stable ascending order: nearest selected-priority date first, undated last,
-/// then stable ID. Lower priorities are never consulted when a higher one exists.
+/// Stable ascending order by each subject's effective date. The selected
+/// priority date wins; creation date is used only when no higher-priority date
+/// exists. Lower priorities are never consulted when a higher one is present.
 int compareTrackedSubjectsForHome(
   TimelineItem left,
   TimelineItem right, {
@@ -567,16 +568,10 @@ int compareTrackedSubjectsForHome(
     now: now,
     followUps: followUpsBySubject?[right.id] ?? const <TimelineItem>[],
   );
-  if (leftDate == null && rightDate != null) return 1;
-  if (leftDate != null && rightDate == null) return -1;
-  if (leftDate != null && rightDate != null) {
-    final comparison = leftDate.compareTo(rightDate);
-    if (comparison != 0) return comparison;
-  }
-  if (leftDate == null && rightDate == null) {
-    final creationComparison = left.createdAt.compareTo(right.createdAt);
-    if (creationComparison != 0) return creationComparison;
-  }
+  final leftEffectiveDate = leftDate ?? left.createdAt;
+  final rightEffectiveDate = rightDate ?? right.createdAt;
+  final comparison = leftEffectiveDate.compareTo(rightEffectiveDate);
+  if (comparison != 0) return comparison;
   return left.id.compareTo(right.id);
 }
 
