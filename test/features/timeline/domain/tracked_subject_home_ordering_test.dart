@@ -159,7 +159,7 @@ void main() {
   });
 
   test(
-      'Home sort uses latest recorded follow-up or consumption before all lower priorities',
+      'Home sort uses latest actual follow-up or consumption before all lower priorities',
       () {
     final subject = ordinary(
       id: 'subject',
