@@ -30,6 +30,7 @@ class TimelineToolsHub extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final formatter = const PersianDateTimeFormatter();
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(title: const Text('ابزارها و تنظیمات')),
@@ -145,10 +146,19 @@ class TimelineToolsHub extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
               child: SegmentedButton<int>(
                 key: const Key('calendar-week-start-preference'),
-                segments: const [
-                  ButtonSegment(value: DateTime.saturday, label: Text('شنبه')),
-                  ButtonSegment(value: DateTime.sunday, label: Text('یکشنبه')),
-                  ButtonSegment(value: DateTime.monday, label: Text('دوشنبه')),
+                segments: [
+                  ButtonSegment(
+                    value: DateTime.saturday,
+                    label: Text(formatter.weekdayName(DateTime.saturday)),
+                  ),
+                  ButtonSegment(
+                    value: DateTime.sunday,
+                    label: Text(formatter.weekdayName(DateTime.sunday)),
+                  ),
+                  ButtonSegment(
+                    value: DateTime.monday,
+                    label: Text(formatter.weekdayName(DateTime.monday)),
+                  ),
                 ],
                 selected: {calendarWeekStartPreference.firstWeekday},
                 onSelectionChanged: (selection) {

@@ -67,38 +67,8 @@ class _PersianDateRangeDialog extends StatefulWidget {
 }
 
 class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
-  static const _monthNames = <String>[
-    'فروردین',
-    'اردیبهشت',
-    'خرداد',
-    'تیر',
-    'مرداد',
-    'شهریور',
-    'مهر',
-    'آبان',
-    'آذر',
-    'دی',
-    'بهمن',
-    'اسفند',
-  ];
-  static const _weekdayNumbers = <int>[
-    DateTime.saturday,
-    DateTime.sunday,
-    DateTime.monday,
-    DateTime.tuesday,
-    DateTime.wednesday,
-    DateTime.thursday,
-    DateTime.friday,
-  ];
-  static const _weekdayLabels = <String>['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
-  List<String> get _weekDays {
-    final start = _weekdayNumbers.indexOf(widget.firstWeekday);
-    return List<String>.generate(
-      7,
-      (index) => _weekdayLabels[(start + index) % 7],
-      growable: false,
-    );
-  }
+  List<String> get _weekDays =>
+      widget.formatter.weekdayInitials(widget.firstWeekday);
 
   late JalaliDate _visibleMonth;
   JalaliDate? _start;
@@ -188,7 +158,7 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
         ),
         Expanded(
           child: Text(
-            '${_monthNames[_visibleMonth.month - 1]} ${widget.formatter.persianDigits(_visibleMonth.year.toString())}',
+            '${widget.formatter.jalaliMonthName(_visibleMonth.month)} ${widget.formatter.persianDigits(_visibleMonth.year.toString())}',
             key: const Key('persian-calendar-month-title'),
             textAlign: TextAlign.center,
             style: TextStyle(

@@ -31,33 +31,6 @@ class GregorianCalendarGrid extends StatelessWidget {
   final ValueChanged<DateTime> onDateSelected;
   final ValueChanged<DateTime> onVisibleMonthChanged;
 
-  static const _months = <String>[
-    'ژانویه',
-    'فوریه',
-    'مارس',
-    'آوریل',
-    'مه',
-    'ژوئن',
-    'ژوئیه',
-    'اوت',
-    'سپتامبر',
-    'اکتبر',
-    'نوامبر',
-    'دسامبر',
-  ];
-
-  static const _weekdayNumbers = <int>[
-    DateTime.saturday,
-    DateTime.sunday,
-    DateTime.monday,
-    DateTime.tuesday,
-    DateTime.wednesday,
-    DateTime.thursday,
-    DateTime.friday,
-  ];
-
-  static const _weekdayLabels = <String>['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
-
   DateTime get _firstOfVisibleMonth =>
       DateTime(visibleMonth.year, visibleMonth.month);
 
@@ -93,12 +66,7 @@ class GregorianCalendarGrid extends StatelessWidget {
                 DateTime.daysPerWeek) %
             DateTime.daysPerWeek;
     final rows = ((leadingBlanks + dayCount) / DateTime.daysPerWeek).ceil();
-    final weekdayStart = _weekdayNumbers.indexOf(firstWeekday);
-    final weekdayLabels = List<String>.generate(
-      DateTime.daysPerWeek,
-      (index) => _weekdayLabels[(weekdayStart + index) % DateTime.daysPerWeek],
-      growable: false,
-    );
+    final weekdayLabels = formatter.weekdayInitials(firstWeekday);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -115,7 +83,7 @@ class GregorianCalendarGrid extends StatelessWidget {
             ),
             Expanded(
               child: Text(
-                '${_months[visibleMonth.month - 1]} '
+                '${formatter.gregorianMonthName(visibleMonth.month)} '
                 '${formatter.persianDigits(visibleMonth.year.toString())}',
                 key: const Key('gregorian-calendar-month-title'),
                 textAlign: TextAlign.center,

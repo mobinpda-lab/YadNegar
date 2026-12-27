@@ -12,6 +12,27 @@ void main() {
     alwaysUse24HourFormat: _alwaysUse24Hour,
   );
 
+  test('exposes canonical Persian calendar labels to shared consumers', () {
+    expect(formatter.weekdayName(DateTime.saturday), 'شنبه');
+    expect(formatter.weekdayName(DateTime.monday), 'دوشنبه');
+    expect(
+      formatter.weekdayInitials(DateTime.saturday),
+      ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'],
+    );
+    expect(
+      formatter.weekdayInitials(DateTime.monday),
+      ['د', 'س', 'چ', 'پ', 'ج', 'ش', 'ی'],
+    );
+    expect(formatter.jalaliMonthName(1), 'فروردین');
+    expect(formatter.jalaliMonthName(12), 'اسفند');
+    expect(formatter.gregorianMonthName(1), 'ژانویه');
+    expect(formatter.gregorianMonthName(12), 'دسامبر');
+    expect(() => formatter.weekdayName(0), throwsRangeError);
+    expect(() => formatter.weekdayInitials(0), throwsRangeError);
+    expect(() => formatter.jalaliMonthName(13), throwsRangeError);
+    expect(() => formatter.gregorianMonthName(0), throwsRangeError);
+  });
+
   test('converts project date to Jalali with Persian digits', () {
     expect(formatter.formatDate(DateTime(2026, 8, 28)), 'جمعه ۶ شهریور ۱۴۰۵');
   });

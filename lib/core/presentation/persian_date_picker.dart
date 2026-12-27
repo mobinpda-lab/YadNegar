@@ -113,39 +113,7 @@ class _PersianDatePickerDialog extends StatefulWidget {
 
 class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
   late final PersianDateTimeFormatter _calendar = widget.formatter;
-  static const _weekdayNumbers = <int>[
-    DateTime.saturday,
-    DateTime.sunday,
-    DateTime.monday,
-    DateTime.tuesday,
-    DateTime.wednesday,
-    DateTime.thursday,
-    DateTime.friday,
-  ];
-  static const _weekdayLabels = <String>['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
-  List<String> get _weekdays {
-    final start = _weekdayNumbers.indexOf(widget.firstWeekday);
-    return List<String>.generate(
-      7,
-      (index) => _weekdayLabels[(start + index) % 7],
-      growable: false,
-    );
-  }
-
-  static const _monthNames = <String>[
-    'فروردین',
-    'اردیبهشت',
-    'خرداد',
-    'تیر',
-    'مرداد',
-    'شهریور',
-    'مهر',
-    'آبان',
-    'آذر',
-    'دی',
-    'بهمن',
-    'اسفند'
-  ];
+  List<String> get _weekdays => _calendar.weekdayInitials(widget.firstWeekday);
 
   late JalaliDate _selected;
   late int _visibleYear;
@@ -532,7 +500,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
           const SizedBox(height: 8),
           Text(
             '${_calendar.persianDigits('${_selected.day}')} '
-            '${_monthNames[_selected.month - 1]} '
+            '${_calendar.jalaliMonthName(_selected.month)} '
             '${_calendar.persianDigits('${_selected.year}')}',
             key: const ValueKey('persian-date-selected-label'),
             style: theme.textTheme.titleMedium?.copyWith(
@@ -560,7 +528,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                       key: const ValueKey('jalali-month-year-open'),
                       onPressed: _openMonthYearSelector,
                       child: Text(
-                        '${_monthNames[_visibleMonth - 1]} ${_calendar.persianDigits('$_visibleYear')}',
+                        '${_calendar.jalaliMonthName(_visibleMonth)} ${_calendar.persianDigits('$_visibleYear')}',
                         key: const ValueKey('persian-date-month-name'),
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: AppFontWeights.bold,
@@ -626,7 +594,7 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
                                   ),
                                   child: Center(
                                     child: Text(
-                                      _monthNames[index],
+                                      _calendar.jalaliMonthName(index + 1),
                                       style:
                                           theme.textTheme.bodyMedium?.copyWith(
                                         fontWeight: _draftMonth == month

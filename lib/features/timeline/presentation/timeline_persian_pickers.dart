@@ -8,17 +8,6 @@ import 'package:yadnegar/core/presentation/persian_datetime_selection.dart';
 import 'package:yadnegar/core/presentation/persian_time_picker.dart';
 import 'package:yadnegar/core/time/yadnegar_temporal_engine.dart';
 
-String _persianWeekdayName(int weekday) => switch (weekday) {
-      DateTime.saturday => 'شنبه',
-      DateTime.sunday => 'یکشنبه',
-      DateTime.monday => 'دوشنبه',
-      DateTime.tuesday => 'سه‌شنبه',
-      DateTime.wednesday => 'چهارشنبه',
-      DateTime.thursday => 'پنجشنبه',
-      DateTime.friday => 'جمعه',
-      _ => '',
-    };
-
 class YadNegarDateTimePreset {
   const YadNegarDateTimePreset({
     required this.id,
@@ -52,7 +41,7 @@ List<YadNegarDateTimePreset> buildYadNegarDateTimePresets({
   );
   const formatter = PersianDateTimeFormatter();
   String label(String title, DateTime value) =>
-      '$title (${_persianWeekdayName(value.weekday)}، '
+      '$title (${formatter.weekdayName(value.weekday)}، '
       '${formatter.formatTime(value)})';
 
   return <YadNegarDateTimePreset>[
