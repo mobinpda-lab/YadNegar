@@ -9,7 +9,7 @@
 
 ## Continue from
 1. Read `docs/AI_CONTINUATION_STATE.md`.
-2. Read the latest numbered Checkpoint; current documentation continuation is Checkpoint 227.
+2. Read the latest numbered Checkpoint; current documentation continuation is Checkpoint 237.
 3. Preserve the approved topic-detail redesign `YN-UI-DETAIL-REDESIGN-1405-10-04` and its conceptual mockup.
 4. Read `docs/product/YADNEGAR_FOUR_PATTERN_DETAIL_VIEW_STANDARD_FA.md` for the owner-approved four-pattern supplement.
 5. Fresh-audit live main, open PRs, exact heads and checks before acting. Historical statuses are not current proof.
