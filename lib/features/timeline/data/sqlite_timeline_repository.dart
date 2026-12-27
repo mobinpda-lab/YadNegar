@@ -1061,14 +1061,15 @@ class SqliteTimelineRepository
   }
 
   bool _hasPlannedValues(TimelineItem item) =>
-      item.occurredAt != null ||
+      (item.isTrackedSubject && item.occurredAt != null) ||
       item.nextActionAt != null ||
       item.reminderAt != null ||
       item.scheduledAt != null;
 
   bool _plannedValuesChanged(TimelineItem before, TimelineItem after) =>
-      before.occurredAt != after.occurredAt ||
-      before.occurredAtHasTime != after.occurredAtHasTime ||
+      ((before.isTrackedSubject || after.isTrackedSubject) &&
+          (before.occurredAt != after.occurredAt ||
+              before.occurredAtHasTime != after.occurredAtHasTime)) ||
       before.nextActionAt != after.nextActionAt ||
       before.nextActionAtHasTime != after.nextActionAtHasTime ||
       before.reminderAt != after.reminderAt ||
