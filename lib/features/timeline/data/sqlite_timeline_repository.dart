@@ -1390,8 +1390,14 @@ class SqliteTimelineRepository
         final store = await _readStore(txn);
         final archived = store.items
             .where((item) => item.isArchived)
-            .toList(growable: false);
-        _sortNewestFirst(archived);
+            .toList(growable: false)
+          ..sort((left, right) {
+            final byArchivedAt =
+                right.archivedAt!.compareTo(left.archivedAt!);
+            return byArchivedAt != 0
+                ? byArchivedAt
+                : left.id.compareTo(right.id);
+          });
         return List<TimelineItem>.unmodifiable(archived);
       });
 
