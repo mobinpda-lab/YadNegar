@@ -871,8 +871,7 @@ void main() {
     expect(upgraded.occurredAt, child.occurredAt);
   });
 
-  test('creation and planned-time edits stamp the current IANA zone',
-      () async {
+  test('creation and planned-time edits stamp the current IANA zone', () async {
     var zone = 'Asia/Tehran';
     await repository.initialize();
     final capture = QuickCapture(
@@ -983,5 +982,4 @@ void main() {
       'Europe/Berlin',
     );
   });
-
 }
