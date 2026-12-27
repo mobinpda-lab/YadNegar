@@ -148,6 +148,7 @@ class TimelineItem {
     this.scheduledAt,
     this.scheduledAtHasTime = true,
     this.actualTakenAt,
+    this.archivedAt,
     this.medicationConsumptionHistory = const <MedicationConsumptionRecord>[],
   }) : reminderRecurrence = reminderAt == null
             ? TimelineReminderRecurrence.none
@@ -209,12 +210,55 @@ class TimelineItem {
   final bool scheduledAtHasTime;
   final DateTime? actualTakenAt;
 
+  /// Timestamp at which a root subject was archived. Null means active.
+  /// Child Timeline events remain attached and are never archived separately.
+  final DateTime? archivedAt;
+
   /// Legacy v11-v16 payload retained only for decoding and migration. Schema v17
   /// persists each consumption as its own TimelineItem instead.
   final List<MedicationConsumptionRecord> medicationConsumptionHistory;
 
   bool get isTrackedSubject => parentId == null;
   bool get isFollowUp => parentId != null;
+  bool get isArchived => isTrackedSubject && archivedAt != null;
+
+  /// Returns the same persisted subject with only its archive state changed.
+  /// All domain fields and child-event identities remain untouched.
+  TimelineItem withArchiveState(DateTime? value) => TimelineItem(
+        id: id,
+        type: type,
+        text: text,
+        createdAt: createdAt,
+        description: description,
+        subjectType: subjectType,
+        projectId: projectId,
+        categoryId: categoryId,
+        tagIds: tagIds,
+        nextActionAt: nextActionAt,
+        nextActionAtHasTime: nextActionAtHasTime,
+        parentId: parentId,
+        occurredAt: occurredAt,
+        occurredAtHasTime: occurredAtHasTime,
+        reminderAt: reminderAt,
+        reminderAtHasTime: reminderAtHasTime,
+        reminderRecurrence: reminderRecurrence,
+        reminderKind: reminderKind,
+        followUpStatus: followUpStatus,
+        medicationName: medicationName,
+        medicationAmount: medicationAmount,
+        medicationUnit: medicationUnit,
+        medicationInterval: medicationInterval,
+        medicationScheduleMode: medicationScheduleMode,
+        medicationScheduleAnchorAt: medicationScheduleAnchorAt,
+        medicationScheduleSourceId: medicationScheduleSourceId,
+        medicationNotificationsEnabled: medicationNotificationsEnabled,
+        medicationDailyTimesMinutes: medicationDailyTimesMinutes,
+        scheduledAt: scheduledAt,
+        scheduledAtHasTime: scheduledAtHasTime,
+        actualTakenAt: actualTakenAt,
+        archivedAt: value,
+        medicationConsumptionHistory: medicationConsumptionHistory,
+      );
 
   /// Product-level names shared by ordinary events and medication events.
   DateTime? get plannedAt => isFollowUp ? scheduledAt : null;

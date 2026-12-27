@@ -300,6 +300,86 @@ void main() {
     },
   );
 
+
+  test('archives tracked subjects without deleting history and restores from SQLite snapshot', () async {
+    await repository.initialize();
+    final createdAt = DateTime(2026, 12, 27, 8);
+    final archivedAt = DateTime(2026, 12, 27, 10, 30);
+    final subject = TimelineItem(
+      id: 'archive-subject',
+      type: TimelineItemType.note,
+      text: 'موضوع بایگانی‌شده',
+      createdAt: createdAt,
+      subjectType: TrackedSubjectType.note,
+    );
+    final followUp = TimelineItem(
+      id: 'archive-follow-up',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری حفظ‌شده',
+      createdAt: createdAt.add(const Duration(hours: 1)),
+      occurredAt: createdAt.add(const Duration(hours: 1)),
+    );
+    await repository.upsert(subject);
+    await repository.upsert(followUp);
+
+    expect(await repository.archiveSubject(subject.id, archivedAt), isTrue);
+    expect(await repository.archiveSubject(subject.id, archivedAt), isFalse);
+    expect((await repository.findById(subject.id))?.archivedAt, archivedAt);
+    expect((await repository.findById(followUp.id))?.text, followUp.text);
+    expect((await repository.listArchivedSubjects()).map((item) => item.id),
+        <String>[subject.id]);
+
+    final snapshot = await repository.readValidatedSnapshotBytes();
+    final restored = SqliteTimelineRepository(
+      databasePath: '${directory.path}/archive-restored.sqlite3',
+      legacyJsonFile: File('${directory.path}/archive-restored-legacy.json'),
+      databaseFactory: databaseFactoryFfi,
+    );
+    addTearDown(restored.close);
+    await restored.initialize();
+    await restored.restoreValidatedSnapshotBytes(snapshot);
+
+    final restoredSubject = await restored.findById(subject.id);
+    expect(restoredSubject?.archivedAt, archivedAt);
+    expect((await restored.findById(followUp.id))?.text, followUp.text);
+    expect(await restored.restoreSubject(subject.id), isTrue);
+    expect((await restored.findById(subject.id))?.archivedAt, isNull);
+    expect(await restored.listArchivedSubjects(), isEmpty);
+  });
+
+  test('upgrades SQLite v2 with nullable archive metadata and preserves rows', () async {
+    await repository.initialize();
+    final subject = TimelineItem(
+      id: 'v2-archive-upgrade',
+      type: TimelineItemType.note,
+      text: 'موضوع قدیمی',
+      createdAt: DateTime(2026, 12, 27, 9),
+    );
+    await repository.upsert(subject);
+    await repository.close();
+
+    final oldDatabase = await databaseFactoryFfi.openDatabase(
+      '${directory.path}/yadnegar.sqlite3',
+    );
+    try {
+      await oldDatabase.execute('ALTER TABLE timeline_items DROP COLUMN archived_at');
+      await oldDatabase.execute('PRAGMA user_version = 2');
+    } finally {
+      await oldDatabase.close();
+    }
+
+    repository = SqliteTimelineRepository(
+      databasePath: '${directory.path}/yadnegar.sqlite3',
+      legacyJsonFile: legacyFile,
+      databaseFactory: databaseFactoryFfi,
+    );
+    await repository.initialize();
+    final upgraded = await repository.findById(subject.id);
+    expect(upgraded?.text, subject.text);
+    expect(upgraded?.archivedAt, isNull);
+  });
+
   test(
     'encrypted-backup interchange snapshot restores into SQLite atomically',
     () async {

@@ -84,6 +84,14 @@ abstract interface class AtomicFirstMedicationConsumptionRepository
   });
 }
 
+abstract interface class ArchivableTimelineRepository {
+  Future<bool> archiveSubject(String id, DateTime archivedAt);
+
+  Future<bool> restoreSubject(String id);
+
+  Future<List<TimelineItem>> listArchivedSubjects();
+}
+
 abstract interface class TimelineRepository {
   Future<void> upsert(TimelineItem item);
 

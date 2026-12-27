@@ -72,6 +72,7 @@ class JsonFileTimelineRepository
         AtomicMedicationConsumptionEditRepository,
         AtomicMedicationConsumptionDeleteRepository,
         AtomicFirstMedicationConsumptionRepository,
+        ArchivableTimelineRepository,
         ProjectRepository,
         TaxonomyRepository {
   JsonFileTimelineRepository(this.file, {this.temporarySnapshotWriter});
@@ -541,6 +542,44 @@ class JsonFileTimelineRepository
       _sortNewestFirst(items);
       await _writeStorage(storage.copyWith(items: items));
       return true;
+    });
+  }
+
+  @override
+  Future<bool> archiveSubject(String id, DateTime archivedAt) async {
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      final items = List<TimelineItem>.of(storage.items);
+      final index = items.indexWhere((item) => item.id == id);
+      if (index < 0 || !items[index].isTrackedSubject || items[index].isArchived) {
+        return false;
+      }
+      items[index] = items[index].withArchiveState(archivedAt);
+      await _writeStorage(storage.copyWith(items: items));
+      return true;
+    });
+  }
+
+  @override
+  Future<bool> restoreSubject(String id) async {
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      final items = List<TimelineItem>.of(storage.items);
+      final index = items.indexWhere((item) => item.id == id);
+      if (index < 0 || !items[index].isArchived) return false;
+      items[index] = items[index].withArchiveState(null);
+      await _writeStorage(storage.copyWith(items: items));
+      return true;
+    });
+  }
+
+  @override
+  Future<List<TimelineItem>> listArchivedSubjects() async {
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      final items = storage.items.where((item) => item.isArchived).toList();
+      _sortNewestFirst(items);
+      return List<TimelineItem>.unmodifiable(items);
     });
   }
 
@@ -1480,6 +1519,7 @@ class JsonFileTimelineRepository
       actualTakenAt: actualTakenAt,
       medicationConsumptionHistory: medicationConsumptionHistory,
       followUpStatus: followUpStatus,
+      archivedAt: _optionalDateTime(value, 'archivedAt'),
     );
   }
 
@@ -1519,6 +1559,7 @@ class JsonFileTimelineRepository
         'followUpStatus': item.isFollowUp
             ? item.followUpStatus.name
             : TimelineFollowUpStatus.open.name,
+        'archivedAt': item.archivedAt?.toIso8601String(),
       };
 
   List<MedicationConsumptionRecord> _migrateLegacyMedicationConsumptionHistory({

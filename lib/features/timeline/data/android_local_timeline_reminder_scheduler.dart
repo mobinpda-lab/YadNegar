@@ -113,6 +113,10 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
       for (final item in allItems)
         if (item.isTrackedSubject) item.id: item,
     };
+    final archivedSubjectIds = allItems
+        .where((item) => item.isArchived)
+        .map((item) => item.id)
+        .toSet();
     final medicationParentsWithWrongType = medicationParentsWithEntries
         .where((parentId) {
           final parent = trackedSubjectsById[parentId];
@@ -127,6 +131,10 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
     final desiredPayloads = <String>{};
     var timezoneRefreshedForReconciliation = false;
     for (final item in allItems) {
+      if (item.isArchived ||
+          (item.parentId != null && archivedSubjectIds.contains(item.parentId))) {
+        continue;
+      }
       if (item.isTrackedSubject &&
           (item.rootSubjectType == TrackedSubjectType.note ||
               item.rootSubjectType == TrackedSubjectType.idea)) {

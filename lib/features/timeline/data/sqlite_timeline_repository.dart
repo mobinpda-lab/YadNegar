@@ -27,6 +27,7 @@ class SqliteTimelineRepository
         AtomicMedicationConsumptionEditRepository,
         AtomicMedicationConsumptionDeleteRepository,
         AtomicFirstMedicationConsumptionRepository,
+        ArchivableTimelineRepository,
         ProjectRepository,
         TaxonomyRepository,
         TimelineSnapshotRepository {
@@ -43,7 +44,7 @@ class SqliteTimelineRepository
   Future<Database>? _opening;
   void Function()? onStorageChanged;
 
-  static const int databaseVersion = 2;
+  static const int databaseVersion = 3;
   static const String _migrationKey = 'legacy_json_import_completed';
 
   Future<void> initialize() async {
@@ -107,6 +108,11 @@ class SqliteTimelineRepository
               ADD COLUMN scheduled_at_has_time INTEGER NOT NULL DEFAULT 1
               CHECK(scheduled_at_has_time IN (0, 1))
             ''');
+          }
+          if (oldVersion < 3) {
+            await db.execute(
+              'ALTER TABLE timeline_items ADD COLUMN archived_at TEXT',
+            );
           }
         },
       ),
@@ -185,7 +191,8 @@ class SqliteTimelineRepository
         medication_notifications_enabled INTEGER CHECK(medication_notifications_enabled IS NULL OR medication_notifications_enabled IN (0,1)),
         scheduled_at TEXT,
         scheduled_at_has_time INTEGER NOT NULL DEFAULT 1 CHECK(scheduled_at_has_time IN (0,1)),
-        actual_taken_at TEXT
+        actual_taken_at TEXT,
+        archived_at TEXT
       )
     ''');
     await db.execute('''
@@ -394,7 +401,8 @@ class SqliteTimelineRepository
         ) &&
         a.scheduledAt == b.scheduledAt &&
         a.scheduledAtHasTime == b.scheduledAtHasTime &&
-        a.actualTakenAt == b.actualTakenAt;
+        a.actualTakenAt == b.actualTakenAt &&
+        a.archivedAt == b.archivedAt;
   }
 
   bool _sameStrings(List<String> a, List<String> b) =>
@@ -790,6 +798,7 @@ class SqliteTimelineRepository
             _dateToStorage(item.scheduledAt, item.scheduledAtHasTime),
         'scheduled_at_has_time': item.scheduledAtHasTime ? 1 : 0,
         'actual_taken_at': item.actualTakenAt?.toIso8601String(),
+        'archived_at': item.archivedAt?.toIso8601String(),
       };
 
   TimelineItem _itemFromRow(
@@ -861,6 +870,7 @@ class SqliteTimelineRepository
       scheduledAt: _parseDate(row['scheduled_at']),
       scheduledAtHasTime: _asBool(row['scheduled_at_has_time']),
       actualTakenAt: _parseDate(row['actual_taken_at']),
+      archivedAt: _parseDate(row['archived_at']),
     );
   }
 
@@ -917,6 +927,11 @@ class SqliteTimelineRepository
       if (item.id.isEmpty || item.text.isEmpty || !itemIds.add(item.id)) {
         throw FormatException(
           'Invalid or duplicate Timeline item identity: ${item.id}',
+        );
+      }
+      if (item.archivedAt != null && !item.isTrackedSubject) {
+        throw const FormatException(
+          'Only tracked subjects can own archive state.',
         );
       }
       if (item.medicationConsumptionHistory.isNotEmpty) {
@@ -1352,6 +1367,35 @@ class SqliteTimelineRepository
       });
 
   @override
+  Future<bool> archiveSubject(String id, DateTime archivedAt) =>
+      _mutate((txn, store) async {
+        final index = store.items.indexWhere((item) => item.id == id);
+        if (index < 0 || !store.items[index].isTrackedSubject) return false;
+        final current = store.items[index];
+        if (current.isArchived) return false;
+        store.items[index] = current.withArchiveState(archivedAt);
+        return true;
+      });
+
+  @override
+  Future<bool> restoreSubject(String id) => _mutate((txn, store) async {
+        final index = store.items.indexWhere((item) => item.id == id);
+        if (index < 0 || !store.items[index].isArchived) return false;
+        store.items[index] = store.items[index].withArchiveState(null);
+        return true;
+      });
+
+  @override
+  Future<List<TimelineItem>> listArchivedSubjects() => _read((txn) async {
+        final store = await _readStore(txn);
+        final archived = store.items
+            .where((item) => item.isArchived)
+            .toList(growable: false);
+        _sortNewestFirst(archived);
+        return List<TimelineItem>.unmodifiable(archived);
+      });
+
+  @override
   Future<TimelineItem?> findById(String id) => _read((txn) async {
         final store = await _readStore(txn);
         for (final item in store.items) {
@@ -1585,6 +1629,7 @@ class SqliteTimelineRepository
         'followUpStatus': item.isFollowUp
             ? item.followUpStatus.name
             : TimelineFollowUpStatus.open.name,
+        'archivedAt': item.archivedAt?.toIso8601String(),
       };
 
   @override
