@@ -172,7 +172,6 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
             }
         }
 
-
         /**
          * Resolve persisted widget filters against the current taxonomy snapshot.
          * Empty IDs mean "all"; deleted IDs are cleared so stale filters cannot
