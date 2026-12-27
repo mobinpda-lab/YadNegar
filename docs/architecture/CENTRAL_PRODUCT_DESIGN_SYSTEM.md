@@ -70,11 +70,21 @@ The canonical event-time contract is implemented through the existing Timeline m
 
 - Domain names: `TimelineItem.plannedAt` and `TimelineItem.actualAt` are the product-level names. Existing persisted fields remain compatible: ordinary child events use `scheduledAt` and `occurredAt`; medication consumption retains `scheduledAt` and `actualTakenAt` with its existing compatibility mirror.
 - Precision: `scheduledAtHasTime` explicitly distinguishes date-only from date-and-time. Legacy SQLite rows migrate with precision=true so an old midnight value is never silently reinterpreted as date-only.
-- Persistence: SQLite remains the sole operational source of truth. SQLite schema v2 adds the precision flag with an additive v1 migration. JSON schema v20 is an interchange/backup envelope only; it is not a second operational database.
+- Persistence: SQLite remains the sole operational source of truth. SQLite schema v3 is current: v1→v2 adds date/time precision and v2→v3 adds nullable archive metadata. JSON schema v21 is an interchange/backup envelope only; it is not a second operational database.
 - Separation: `nextActionAt`, `reminderAt`, and `createdAt` remain distinct. A root subject's next action is not a child event's planned time. The current `TimelineItem` model has no persisted `updatedAt`; this capability does not invent one.
 - Policy: `EventTimingPolicy` classifies ordinary event timing (early, on-time, late, pending, overdue, unscheduled, unknown). It compares date-only values at calendar-day precision and does not change event lifecycle state. Medication retains its dedicated minute-level policy and first-consumption anchor rules.
 - Presentation consumers: the shared follow-up editor, shared subject detail timeline, global Timeline, text export and PDF export reuse the same event-time contract. Home cards remain compact and continue to distinguish latest actual activity from the root subject's next action.
 - Reuse: date/time selection continues to use the existing Jalali calendar, 24-hour time picker and shared date-time field group. No new picker, Timeline, Repository, reminder scheduler or notification engine is permitted for this capability.
 
 The implementation contract and acceptance coverage are documented in `YADNEGAR_UNIVERSAL_EVENT_TIMING_SYSTEM.md`.
+
+## Subject lifecycle and discoverability
+
+- Archive is a root-subject state stored as `archivedAt`; child timeline records remain attached and are never copied or independently archived.
+- Active Home and Android widget projections exclude archived roots. Global search still searches active and archived roots, their descriptions, taxonomy metadata and child follow-up text, regardless of Home filters.
+- Archived search results are visibly identified and can be restored. Archived records remain available for detail/history inspection.
+- Archiving cancels reminders for the root and its linked records. Restoring attempts to rebuild those schedules and reports partial notification synchronization failures.
+- Completion and archive are separate lifecycle concepts. The future completion interaction must use a distinct persisted `completedAt` state: a checkmark, strikethrough title and placement after incomplete subjects, while remaining in Home and global search. Archive remains the separate action that removes a subject from active Home. Never overload `archivedAt` to represent completion.
+- Both states must preserve the same Timeline identity, child history and SQLite source of truth; no parallel completion/archive table or secondary data store is permitted.
+
 

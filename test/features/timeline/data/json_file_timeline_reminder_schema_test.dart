@@ -230,7 +230,7 @@ void main() {
       throwsA(isA<FormatException>()),
     );
   });
-  test('current schema v20 round-trips standalone general reminder semantics',
+  test('current schema v21 round-trips standalone general reminder semantics',
       () async {
     final now = DateTime.utc(2026, 12, 8, 17, 0);
     final reminderAt = now.add(const Duration(hours: 2));
@@ -258,14 +258,14 @@ void main() {
         await JsonFileTimelineRepository(storageFile).listNewestFirst();
     final reloaded =
         reloadedItems.singleWhere((item) => item.id == 'general-reminder-v12');
-    expect(JsonFileTimelineRepository.schemaVersion, 20);
+    expect(JsonFileTimelineRepository.schemaVersion, 21);
     expect(reloaded.isGeneralReminder, isTrue);
     expect(reloaded.reminderKind, TimelineReminderKind.general);
     expect(reloaded.reminderAt, reminderAt);
 
     final decoded =
         jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
-    expect(decoded['schemaVersion'], 20);
+    expect(decoded['schemaVersion'], 21);
     final storedItem = (decoded['items'] as List<dynamic>)
         .cast<Map<String, dynamic>>()
         .singleWhere((item) => item['id'] == 'general-reminder-v12');
@@ -278,6 +278,67 @@ void main() {
         restoredItems.singleWhere((item) => item.id == 'general-reminder-v12');
     expect(restored.isGeneralReminder, isTrue);
     expect(restored.reminderKind, TimelineReminderKind.general);
+  });
+
+  test('schema v21 round-trips archive metadata in backup interchange',
+      () async {
+    final subject = TimelineItem(
+      id: 'archived-json-subject',
+      type: TimelineItemType.note,
+      text: 'موضوع بایگانی‌شده',
+      createdAt: DateTime.utc(2026, 12, 27, 8),
+    );
+    await repository.upsert(subject);
+    final archivedAt = DateTime.utc(2026, 12, 27, 10, 30);
+
+    expect(await repository.archiveSubject(subject.id, archivedAt), isTrue);
+    final reloaded =
+        (await JsonFileTimelineRepository(storageFile).listArchivedSubjects())
+            .single;
+    expect(reloaded.isArchived, isTrue);
+    expect(reloaded.archivedAt, archivedAt);
+
+    final payload =
+        jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
+    expect(payload['schemaVersion'], 21);
+    final stored =
+        (payload['items'] as List<dynamic>).cast<Map<String, dynamic>>().single;
+    expect(stored['archivedAt'], archivedAt.toIso8601String());
+
+    expect(await repository.restoreSubject(subject.id), isTrue);
+    expect((await repository.listArchivedSubjects()), isEmpty);
+  });
+
+  test('schema v20 remains readable and upgrades safely to v21', () async {
+    await repository.upsert(
+      TimelineItem(
+        id: 'legacy-v20-subject',
+        type: TimelineItemType.note,
+        text: 'موضوع نسخه بیست',
+        createdAt: DateTime.utc(2026, 12, 27, 8),
+      ),
+    );
+    final payload =
+        jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
+    payload['schemaVersion'] = 20;
+    for (final item in payload['items'] as List<dynamic>) {
+      (item as Map<String, dynamic>).remove('archivedAt');
+    }
+    await storageFile.writeAsString(jsonEncode(payload), flush: true);
+    repository = JsonFileTimelineRepository(storageFile);
+
+    final legacy = (await repository.listNewestFirst()).single;
+    expect(legacy.isArchived, isFalse);
+    expect(legacy.archivedAt, isNull);
+
+    await repository.upsert(legacy);
+    final upgraded =
+        jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
+    expect(upgraded['schemaVersion'], 21);
+    final stored = (upgraded['items'] as List<dynamic>)
+        .cast<Map<String, dynamic>>()
+        .single;
+    expect(stored['archivedAt'], isNull);
   });
 
   test('schema v11 remains readable with the legacy standard reminder kind',
@@ -312,7 +373,7 @@ void main() {
     expect(await storageFile.readAsBytes(), before);
   });
 
-  test('schema v19 planned timestamps remain time-bearing after v20 migration',
+  test('schema v19 planned timestamps remain time-bearing after v21 migration',
       () async {
     final root = TimelineItem(
       id: 'legacy-root',
@@ -352,7 +413,7 @@ void main() {
     final upgradedChild = (upgraded['items'] as List<dynamic>)
         .cast<Map<String, dynamic>>()
         .singleWhere((item) => item['id'] == child.id);
-    expect(upgraded['schemaVersion'], 20);
+    expect(upgraded['schemaVersion'], 21);
     expect(upgradedChild['scheduledAtHasTime'], isTrue);
   });
 

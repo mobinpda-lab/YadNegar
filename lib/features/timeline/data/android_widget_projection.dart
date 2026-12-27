@@ -45,67 +45,70 @@ class AndroidWidgetProjection {
       if (parentId == null) continue;
       followUpsByParent.putIfAbsent(parentId, () => <TimelineItem>[]).add(item);
     }
-    final rootItems = items.where((item) => item.isTrackedSubject).toList()
+    final rootItems = items
+        .where((item) => item.isTrackedSubject && !item.isArchived)
+        .toList()
       ..sort((left, right) => compareTrackedSubjectsForHome(
-        left,
-        right,
-        followUpsBySubject: followUpsByParent,
-      ));
-    final rootTasks = rootItems
-        .map<Map<String, Object?>>((item) {
-          final followUps = followUpsByParent[item.id] ?? const <TimelineItem>[];
-          final latest = latestTrackedSubjectHomeActivity(
-            followUps,
-            parentId: item.id,
-          );
-          final homeDate = trackedSubjectHomeDate(
-            item,
-            followUps: followUps,
-          );
-          final homeDateHasTime = trackedSubjectHomeDateHasTime(
-            item,
-            followUps: followUps,
-          );
-          return <String, Object?>{
-            'id': item.id,
-            'text': item.text,
-            'createdAt': item.createdAt.toIso8601String(),
-            'timelineAt': _projectDate(item.timelineAt, item.timelineAtHasTime),
-            'timelineAtHasTime': item.timelineAtHasTime,
-            'nextActionAt': _projectDate(item.nextActionAt, item.nextActionAtHasTime),
-            'nextActionAtHasTime': item.nextActionAtHasTime,
-            'reminderAt': _projectDate(item.reminderAt, item.reminderAtHasTime),
-            'reminderAtHasTime': item.reminderAtHasTime,
-            'medicationNextDueAt': item.medicationNextDueAt?.toIso8601String(),
-            'homeDate': _projectDate(homeDate, homeDateHasTime),
-            'homeDateHasTime': homeDateHasTime,
-            'lastActionText': latest?.text ?? '',
-            'lastActionAt': latest == null
-                ? ''
-                : _projectDate(latest.timelineAt, latest.timelineAtHasTime),
-            'lastActionAtHasTime': latest?.timelineAtHasTime ?? false,
-            'projectId': item.projectId,
-            'categoryId': item.categoryId,
-            'tagIds': item.tagIds,
-          };
-        })
-        .toList(growable: false);
+            left,
+            right,
+            followUpsBySubject: followUpsByParent,
+          ));
+    final rootTasks = rootItems.map<Map<String, Object?>>((item) {
+      final followUps = followUpsByParent[item.id] ?? const <TimelineItem>[];
+      final latest = latestTrackedSubjectHomeActivity(
+        followUps,
+        parentId: item.id,
+      );
+      final homeDate = trackedSubjectHomeDate(
+        item,
+        followUps: followUps,
+      );
+      final homeDateHasTime = trackedSubjectHomeDateHasTime(
+        item,
+        followUps: followUps,
+      );
+      return <String, Object?>{
+        'id': item.id,
+        'text': item.text,
+        'createdAt': item.createdAt.toIso8601String(),
+        'timelineAt': _projectDate(item.timelineAt, item.timelineAtHasTime),
+        'timelineAtHasTime': item.timelineAtHasTime,
+        'nextActionAt':
+            _projectDate(item.nextActionAt, item.nextActionAtHasTime),
+        'nextActionAtHasTime': item.nextActionAtHasTime,
+        'reminderAt': _projectDate(item.reminderAt, item.reminderAtHasTime),
+        'reminderAtHasTime': item.reminderAtHasTime,
+        'medicationNextDueAt': item.medicationNextDueAt?.toIso8601String(),
+        'homeDate': _projectDate(homeDate, homeDateHasTime),
+        'homeDateHasTime': homeDateHasTime,
+        'lastActionText': latest?.text ?? '',
+        'lastActionAt': latest == null
+            ? ''
+            : _projectDate(latest.timelineAt, latest.timelineAtHasTime),
+        'lastActionAtHasTime': latest?.timelineAtHasTime ?? false,
+        'projectId': item.projectId,
+        'categoryId': item.categoryId,
+        'tagIds': item.tagIds,
+      };
+    }).toList(growable: false);
 
     await _channel.invokeMethod<void>('writeProjection', <String, Object?>{
       'items': rootTasks,
       'projects': projects
-          .map((value) => <String, Object?>{'id': value.id, 'title': value.title})
+          .map((value) =>
+              <String, Object?>{'id': value.id, 'title': value.title})
           .toList(growable: false),
       'categories': categories
-          .map((value) => <String, Object?>{'id': value.id, 'title': value.title})
+          .map((value) =>
+              <String, Object?>{'id': value.id, 'title': value.title})
           .toList(growable: false),
       'tags': tags
-          .map((value) => <String, Object?>{'id': value.id, 'title': value.title})
+          .map((value) =>
+              <String, Object?>{'id': value.id, 'title': value.title})
           .toList(growable: false),
     });
   }
 }
-
 
 String? _projectDate(DateTime? value, bool hasTime) {
   if (value == null) return null;

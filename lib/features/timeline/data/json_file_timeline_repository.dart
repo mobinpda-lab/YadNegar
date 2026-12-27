@@ -72,6 +72,7 @@ class JsonFileTimelineRepository
         AtomicMedicationConsumptionEditRepository,
         AtomicMedicationConsumptionDeleteRepository,
         AtomicFirstMedicationConsumptionRepository,
+        ArchivableTimelineRepository,
         ProjectRepository,
         TaxonomyRepository {
   JsonFileTimelineRepository(this.file, {this.temporarySnapshotWriter});
@@ -83,9 +84,10 @@ class JsonFileTimelineRepository
   /// its projection reads cannot deadlock behind the current storage lock.
   void Function()? onStorageChanged;
 
-  static const int schemaVersion = 20;
+  static const int schemaVersion = 21;
   static const int dateOnlySchemaVersion = 19;
   static const int scheduledAtPrecisionSchemaVersion = 20;
+  static const int archiveSchemaVersion = 21;
   // Schema v16 stored retired Eisenhower metadata; keep the snapshot readable.
   static const int legacyPrioritySchemaVersion = 16;
   static const int medicationEventSchemaVersion = 17;
@@ -545,6 +547,49 @@ class JsonFileTimelineRepository
   }
 
   @override
+  Future<bool> archiveSubject(String id, DateTime archivedAt) async {
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      final items = List<TimelineItem>.of(storage.items);
+      final index = items.indexWhere((item) => item.id == id);
+      if (index < 0 ||
+          !items[index].isTrackedSubject ||
+          items[index].isArchived) {
+        return false;
+      }
+      items[index] = items[index].withArchiveState(archivedAt);
+      await _writeStorage(storage.copyWith(items: items));
+      return true;
+    });
+  }
+
+  @override
+  Future<bool> restoreSubject(String id) async {
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      final items = List<TimelineItem>.of(storage.items);
+      final index = items.indexWhere((item) => item.id == id);
+      if (index < 0 || !items[index].isArchived) return false;
+      items[index] = items[index].withArchiveState(null);
+      await _writeStorage(storage.copyWith(items: items));
+      return true;
+    });
+  }
+
+  @override
+  Future<List<TimelineItem>> listArchivedSubjects() async {
+    return _withStorageLock(() async {
+      final storage = await _readStorage();
+      final items = storage.items.where((item) => item.isArchived).toList()
+        ..sort((left, right) {
+          final byArchivedAt = right.archivedAt!.compareTo(left.archivedAt!);
+          return byArchivedAt != 0 ? byArchivedAt : left.id.compareTo(right.id);
+        });
+      return List<TimelineItem>.unmodifiable(items);
+    });
+  }
+
+  @override
   Future<TimelineItem?> findById(String id) async {
     return _withStorageLock(() async {
       final storage = await _readStorage();
@@ -834,6 +879,7 @@ class JsonFileTimelineRepository
     final version = decoded['schemaVersion'];
     if (version is! int ||
         (version != schemaVersion &&
+            version != scheduledAtPrecisionSchemaVersion &&
             version != dateOnlySchemaVersion &&
             version != medicationEventSchemaVersion &&
             version != medicationNotificationPreferenceSchemaVersion &&
@@ -973,6 +1019,11 @@ class JsonFileTimelineRepository
     if (item.id.isEmpty || item.text.isEmpty) {
       throw const FormatException(
           'Timeline item id and text must be non-empty.');
+    }
+    if (item.archivedAt != null && !item.isTrackedSubject) {
+      throw const FormatException(
+        'Only tracked subjects can own archive state.',
+      );
     }
     if (item.medicationConsumptionHistory.isNotEmpty) {
       throw const FormatException(
@@ -1480,6 +1531,9 @@ class JsonFileTimelineRepository
       actualTakenAt: actualTakenAt,
       medicationConsumptionHistory: medicationConsumptionHistory,
       followUpStatus: followUpStatus,
+      archivedAt: sourceSchemaVersion >= archiveSchemaVersion
+          ? _optionalDateTime(value, 'archivedAt')
+          : null,
     );
   }
 
@@ -1519,6 +1573,7 @@ class JsonFileTimelineRepository
         'followUpStatus': item.isFollowUp
             ? item.followUpStatus.name
             : TimelineFollowUpStatus.open.name,
+        'archivedAt': item.archivedAt?.toIso8601String(),
       };
 
   List<MedicationConsumptionRecord> _migrateLegacyMedicationConsumptionHistory({

@@ -19,7 +19,8 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
       if (call.method == 'writeProjection') {
-        writtenProjections.add(Map<Object?, Object?>.from(call.arguments as Map));
+        writtenProjections
+            .add(Map<Object?, Object?>.from(call.arguments as Map));
       }
       return null;
     });
@@ -30,7 +31,9 @@ void main() {
         .setMockMethodCallHandler(channel, null);
   });
 
-  test('projection uses canonical Home ordering and carries canonical date fields', () async {
+  test(
+      'projection uses canonical Home ordering and carries canonical date fields',
+      () async {
     final base = DateTime(2026, 12, 19, 8);
     final ordinary = TimelineItem(
       id: 'ordinary',
@@ -50,7 +53,8 @@ void main() {
       createdAt: base,
       actualTakenAt: base,
       scheduledAt: base.add(const Duration(hours: 1)),
-      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+      medicationScheduleMode:
+          MedicationScheduleMode.floatingFromLastConsumption,
       medicationInterval: const Duration(hours: 1),
     );
     final latestFollowUp = TimelineItem(
@@ -70,8 +74,20 @@ void main() {
       scheduledAt: base.add(const Duration(hours: 5)),
       reminderKind: TimelineReminderKind.medicationConsumption,
     );
+    final archived = TimelineItem(
+      id: 'archived-widget-subject',
+      type: TimelineItemType.note,
+      text: 'نباید در ویجت باشد',
+      createdAt: base.add(const Duration(hours: 6)),
+    ).withArchiveState(base.add(const Duration(hours: 7)));
     final repositories = _FakeRepositories(
-      <TimelineItem>[ordinary, medication, latestFollowUp, medicationSetupReminder],
+      <TimelineItem>[
+        ordinary,
+        medication,
+        latestFollowUp,
+        medicationSetupReminder,
+        archived,
+      ],
     );
     final projection = AndroidWidgetProjection(
       timelineRepository: repositories,
@@ -84,16 +100,22 @@ void main() {
     expect(writtenProjections, hasLength(1));
     final items = writtenProjections.single['items'] as List<Object?>;
     final projected = items.cast<Map<Object?, Object?>>();
-    expect(projected.map((item) => item['id']), <String>['medication', 'ordinary']);
-    expect(projected.first['homeDate'], base.add(const Duration(hours: 1)).toIso8601String());
-    expect(projected.first['medicationNextDueAt'], base.add(const Duration(hours: 1)).toIso8601String());
-    expect(projected.last['reminderAt'], base.add(const Duration(hours: 2)).toIso8601String());
+    expect(projected.map((item) => item['id']),
+        <String>['medication', 'ordinary']);
+    expect(projected.first['homeDate'],
+        base.add(const Duration(hours: 1)).toIso8601String());
+    expect(projected.first['medicationNextDueAt'],
+        base.add(const Duration(hours: 1)).toIso8601String());
+    expect(projected.last['reminderAt'],
+        base.add(const Duration(hours: 2)).toIso8601String());
     expect(projected.last['lastActionText'], 'تماس گرفتم');
-    expect(projected.last['lastActionAt'], base.add(const Duration(hours: 3)).toIso8601String());
+    expect(projected.last['lastActionAt'],
+        base.add(const Duration(hours: 3)).toIso8601String());
   });
 
-
-  test('projection preserves date-only Home, timeline, next-action and reminder values', () async {
+  test(
+      'projection preserves date-only Home, timeline, next-action and reminder values',
+      () async {
     final dateOnly = DateTime(2026, 12, 21);
     final subject = TimelineItem(
       id: 'date-only-widget',
@@ -126,8 +148,8 @@ void main() {
 
     await projection.refresh();
 
-    final projected = (writtenProjections.single['items'] as List<Object?>).single
-        as Map<Object?, Object?>;
+    final projected = (writtenProjections.single['items'] as List<Object?>)
+        .single as Map<Object?, Object?>;
     expect(projected['timelineAt'], '2026-12-21');
     expect(projected['timelineAtHasTime'], isFalse);
     expect(projected['nextActionAt'], '2026-12-21');
@@ -140,7 +162,9 @@ void main() {
     expect(projected['lastActionAtHasTime'], isFalse);
   });
 
-  test('local DateTime projection retains no-zone wall-clock ISO representation', () async {
+  test(
+      'local DateTime projection retains no-zone wall-clock ISO representation',
+      () async {
     final localDate = DateTime(2026, 12, 19, 14, 35, 12, 123, 456);
     final item = TimelineItem(
       id: 'local-date',
@@ -159,8 +183,8 @@ void main() {
 
     await projection.refresh();
 
-    final projected = (writtenProjections.single['items'] as List<Object?>).single
-        as Map<Object?, Object?>;
+    final projected = (writtenProjections.single['items'] as List<Object?>)
+        .single as Map<Object?, Object?>;
     final serialized = projected['homeDate'] as String;
     expect(serialized, localDate.toIso8601String());
     expect(serialized.endsWith('Z'), isFalse);
@@ -178,10 +202,12 @@ class _FakeRepositories
   Future<List<TimelineItem>> listNewestFirst() async => items;
 
   @override
-  Future<List<YadNegarProject>> listProjects() async => const <YadNegarProject>[];
+  Future<List<YadNegarProject>> listProjects() async =>
+      const <YadNegarProject>[];
 
   @override
-  Future<List<YadNegarCategory>> listCategories() async => const <YadNegarCategory>[];
+  Future<List<YadNegarCategory>> listCategories() async =>
+      const <YadNegarCategory>[];
 
   @override
   Future<List<YadNegarTag>> listTags() async => const <YadNegarTag>[];

@@ -4,7 +4,8 @@ import 'package:timezone/timezone.dart' as tz;
 import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 
-class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler {
+class AndroidLocalTimelineReminderScheduler
+    implements TimelineReminderScheduler {
   AndroidLocalTimelineReminderScheduler({
     required FlutterLocalNotificationsPlugin notifications,
     required DateTime Function() clock,
@@ -113,20 +114,28 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
       for (final item in allItems)
         if (item.isTrackedSubject) item.id: item,
     };
-    final medicationParentsWithWrongType = medicationParentsWithEntries
-        .where((parentId) {
-          final parent = trackedSubjectsById[parentId];
-          // A missing parent is an orphaned historical record. Preserve it,
-          // but never deliver a medication notification without a valid
-          // medication subject owning the entry.
-          return parent == null ||
-              parent.rootSubjectType != TrackedSubjectType.medicationReminder;
-        })
+    final archivedSubjectIds = allItems
+        .where((item) => item.isArchived)
+        .map((item) => item.id)
         .toSet();
+    final medicationParentsWithWrongType =
+        medicationParentsWithEntries.where((parentId) {
+      final parent = trackedSubjectsById[parentId];
+      // A missing parent is an orphaned historical record. Preserve it,
+      // but never deliver a medication notification without a valid
+      // medication subject owning the entry.
+      return parent == null ||
+          parent.rootSubjectType != TrackedSubjectType.medicationReminder;
+    }).toSet();
     final desired = <({TimelineItem item, tz.TZDateTime scheduledAt})>[];
     final desiredPayloads = <String>{};
     var timezoneRefreshedForReconciliation = false;
     for (final item in allItems) {
+      if (item.isArchived ||
+          (item.parentId != null &&
+              archivedSubjectIds.contains(item.parentId))) {
+        continue;
+      }
       if (item.isTrackedSubject &&
           (item.rootSubjectType == TrackedSubjectType.note ||
               item.rootSubjectType == TrackedSubjectType.idea)) {
@@ -181,7 +190,8 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
     // Only after every desired schedule succeeded, remove stale notifications
     // and duplicate payloads. If scheduling throws above, this cleanup is not
     // reached and the old pending reminders remain available.
-    final reconciledPending = await _notifications.pendingNotificationRequests();
+    final reconciledPending =
+        await _notifications.pendingNotificationRequests();
     final retainedPayloads = <String>{};
     for (final request in reconciledPending) {
       final payload = request.payload;
@@ -366,7 +376,8 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
     // Reusing the existing ID is an update in flutter_local_notifications
     // 19.5.0 on Android (PendingIntent.FLAG_UPDATE_CURRENT). Cancelling first
     // would lose the old reminder if zonedSchedule fails.
-    final notificationId = existingId ?? _allocateNotificationId(item.id, usedIds);
+    final notificationId =
+        existingId ?? _allocateNotificationId(item.id, usedIds);
 
     await _notifications.zonedSchedule(
       notificationId,
@@ -383,7 +394,8 @@ class AndroidLocalTimelineReminderScheduler implements TimelineReminderScheduler
         ),
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      matchDateTimeComponents: _matchDateTimeComponents(item.reminderRecurrence),
+      matchDateTimeComponents:
+          _matchDateTimeComponents(item.reminderRecurrence),
       payload: payload,
     );
   }

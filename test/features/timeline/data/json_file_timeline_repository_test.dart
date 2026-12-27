@@ -2336,7 +2336,7 @@ void main() {
   });
 
   test(
-      'schema v20 stores date-only fields as calendar strings and restores their precision',
+      'schema v21 stores date-only fields as calendar strings and restores their precision',
       () async {
     final dateOnly = DateTime(2026, 12, 21);
     final item = TimelineItem(
@@ -2357,7 +2357,7 @@ void main() {
 
     final raw =
         jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
-    expect(raw['schemaVersion'], 20);
+    expect(raw['schemaVersion'], 21);
     final stored =
         (raw['items'] as List<dynamic>).single as Map<String, dynamic>;
     expect(stored['occurredAt'], '2026-12-21');
@@ -2375,7 +2375,7 @@ void main() {
   });
 
   test(
-      'schema v18 midnight timestamps remain time-bearing during v20 migration',
+      'schema v18 midnight timestamps remain time-bearing through v21 migration',
       () async {
     final legacy = jsonDecode(
       await File('test/fixtures/timeline_schema_v18_recovery.json')
