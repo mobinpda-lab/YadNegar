@@ -70,8 +70,20 @@ void main() {
       scheduledAt: base.add(const Duration(hours: 5)),
       reminderKind: TimelineReminderKind.medicationConsumption,
     );
+    final archived = TimelineItem(
+      id: 'archived-widget-subject',
+      type: TimelineItemType.note,
+      text: 'نباید در ویجت باشد',
+      createdAt: base.add(const Duration(hours: 6)),
+    ).withArchiveState(base.add(const Duration(hours: 7)));
     final repositories = _FakeRepositories(
-      <TimelineItem>[ordinary, medication, latestFollowUp, medicationSetupReminder],
+      <TimelineItem>[
+        ordinary,
+        medication,
+        latestFollowUp,
+        medicationSetupReminder,
+        archived,
+      ],
     );
     final projection = AndroidWidgetProjection(
       timelineRepository: repositories,
