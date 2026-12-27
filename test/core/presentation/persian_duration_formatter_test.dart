@@ -37,8 +37,9 @@ void main() {
     expect(formatter.relativeAgo(now: now, value: value), '۳ روز پیش');
   });
 
-
-  test('uses compact relative labels for timed events by elapsed 24-hour days', () {
+  test(
+      'uses compact relative labels for timed events by elapsed 24-hour days',
+      () {
     final now = DateTime(2026, 8, 28, 10);
     expect(
       formatter.relativeCalendarAge(
@@ -58,7 +59,9 @@ void main() {
     );
   });
 
-  test('uses calendar-day labels for date-only values across spring DST', () {
+  test(
+      'uses calendar-day labels for date-only values across spring DST',
+      () {
     expect(
       formatter.relativeCalendarAge(
         now: DateTime(2026, 3, 29, 12),
@@ -69,7 +72,9 @@ void main() {
     );
   });
 
-  test('uses calendar-day labels for date-only values across autumn DST', () {
+  test(
+      'uses calendar-day labels for date-only values across autumn DST',
+      () {
     expect(
       formatter.relativeCalendarAge(
         now: DateTime(2026, 10, 25, 12),
@@ -80,7 +85,9 @@ void main() {
     );
   });
 
-  test('date-only values on the same local day are today, not elapsed 24h', () {
+  test(
+      'date-only values on the same local day are today, not elapsed 24h',
+      () {
     expect(
       formatter.relativeCalendarAge(
         now: DateTime(2026, 12, 21, 23, 50),
