@@ -154,7 +154,9 @@ class _TrackedSubjectArchiveScreenState
                   : ListView.separated(
                       padding: const EdgeInsets.all(12),
                       itemCount: _subjects.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 8),
+                      separatorBuilder: (_, __) => const SizedBox(
+                        height: YadNegarFloatingItemCard.gap,
+                      ),
                       itemBuilder: (context, index) {
                         final subject = _subjects[index];
                         final archivedAt = subject.archivedAt;
