@@ -118,4 +118,3 @@ String? _projectDate(DateTime? value, bool hasTime) {
   final day = value.day.toString().padLeft(2, '0');
   return '$year-$month-$day';
 }
-Formatted 1 file (1 changed) in 0.17 seconds.
