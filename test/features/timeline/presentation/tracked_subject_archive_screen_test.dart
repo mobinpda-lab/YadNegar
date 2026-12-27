@@ -53,7 +53,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.items.first.isArchived, isFalse);
-    expect(repository.listArchivedSubjects(), isEmpty);
+    expect(await repository.listArchivedSubjects(), isEmpty);
     expect(
       scheduler.scheduledIds,
       containsAll(<String>[subject.id, followUp.id]),
