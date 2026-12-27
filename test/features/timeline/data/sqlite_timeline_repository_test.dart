@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
+import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
+import 'package:yadnegar/features/timeline/application/quick_capture.dart';
 import 'package:yadnegar/features/timeline/data/encrypted_timeline_backup_service.dart';
 import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/data/sqlite_timeline_repository.dart';
@@ -869,36 +871,40 @@ void main() {
     expect(upgraded.occurredAt, child.occurredAt);
   });
 
-  test('stores current IANA zone for new planned values and refreshes it on edits',
+  test('creation and planned-time edits stamp the current IANA zone',
       () async {
     var zone = 'Asia/Tehran';
-    repository = SqliteTimelineRepository(
-      databasePath: '${directory.path}/yadnegar.sqlite3',
-      legacyJsonFile: legacyFile,
-      databaseFactory: databaseFactoryFfi,
+    await repository.initialize();
+    final capture = QuickCapture(
+      repository: repository,
+      clock: () => DateTime.utc(2026, 12, 28, 8),
+      idGenerator: () => 'zoned-subject',
       currentTimeZoneId: () => zone,
     );
-    await repository.initialize();
-    final subject = TimelineItem(
-      id: 'zoned-subject',
-      type: TimelineItemType.event,
+    final subject = await capture.capture(
       text: 'قرار منطقه‌دار',
-      createdAt: DateTime.utc(2026, 12, 28, 8),
+      type: TimelineItemType.event,
       occurredAt: DateTime(2027, 1, 2, 9),
       reminderAt: DateTime(2027, 1, 2, 8),
     );
-    await repository.upsert(subject);
-    expect((await repository.findById(subject.id))?.timeZoneId, 'Asia/Tehran');
+    expect(subject.timeZoneId, 'Asia/Tehran');
+    expect(
+      (await repository.findById(subject.id))?.timeZoneId,
+      'Asia/Tehran',
+    );
 
     zone = 'Europe/Berlin';
-    await repository.updateById(subject.id, (current) => TimelineItem(
-          id: current.id,
-          type: current.type,
-          text: current.text,
-          createdAt: current.createdAt,
-          occurredAt: current.occurredAt,
-          reminderAt: DateTime(2027, 1, 3, 8),
-        ));
+    final edit = EditTimelineItem(
+      repository: repository,
+      currentTimeZoneId: () => zone,
+    );
+    await edit.update(
+      id: subject.id,
+      text: subject.text,
+      replaceReminderAt: true,
+      reminderAt: DateTime(2027, 1, 3, 8),
+      reminderAtHasTime: true,
+    );
     expect(
       (await repository.findById(subject.id))?.timeZoneId,
       'Europe/Berlin',
@@ -935,7 +941,6 @@ void main() {
       databasePath: '${directory.path}/yadnegar.sqlite3',
       legacyJsonFile: legacyFile,
       databaseFactory: databaseFactoryFfi,
-      currentTimeZoneId: () => 'Asia/Tehran',
     );
     await repository.initialize();
     final migrated = await repository.findById(legacy.id);
@@ -951,7 +956,6 @@ void main() {
       databasePath: '${directory.path}/yadnegar.sqlite3',
       legacyJsonFile: legacyFile,
       databaseFactory: databaseFactoryFfi,
-      currentTimeZoneId: () => 'Europe/Berlin',
     );
     await repository.initialize();
     final item = TimelineItem(
@@ -961,6 +965,7 @@ void main() {
       createdAt: DateTime.utc(2026, 12, 28, 8),
       occurredAt: DateTime(2027, 1, 2, 9),
       reminderAt: DateTime(2027, 1, 2, 8),
+      timeZoneId: 'Europe/Berlin',
     );
     await repository.upsert(item);
     final bytes = await repository.readValidatedSnapshotBytes();
