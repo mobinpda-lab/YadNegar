@@ -248,7 +248,7 @@ void main() {
       find.byKey(const Key('timeline-date-day-26')),
       findsOneWidget,
     );
-    expect(find.text('زمان رخداد: چهارشنبه ۴ شهریور ۱۴۰۵ _ ۲۳:۰۰'),
+    expect(find.text('ایجاد: چهارشنبه ۴ شهریور ۱۴۰۵ _ ۲۳:۰۰'),
         findsOneWidget);
   });
 
