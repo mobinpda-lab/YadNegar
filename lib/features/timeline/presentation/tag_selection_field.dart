@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
+import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 
 class TagSelectionField extends StatefulWidget {
   const TagSelectionField({
@@ -80,7 +81,7 @@ class _TagSelectionFieldState extends State<TagSelectionField> {
           decoration: BoxDecoration(
             border:
                 Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(YadNegarRadii.input),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,6 +102,22 @@ class _TagSelectionFieldState extends State<TagSelectionField> {
               ),
               if (snapshot.connectionState == ConnectionState.waiting)
                 const LinearProgressIndicator()
+              else if (snapshot.hasError)
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text('بارگذاری برچسب‌ها ناموفق بود.'),
+                    ),
+                    TextButton.icon(
+                      key: const Key('tag-selection-retry'),
+                      onPressed: () => setState(() {
+                        _tagsFuture = widget.manageTaxonomy.listTags();
+                      }),
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('تلاش مجدد'),
+                    ),
+                  ],
+                )
               else if (tags.isEmpty)
                 const Text('هنوز برچسبی ثبت نشده است.')
               else
