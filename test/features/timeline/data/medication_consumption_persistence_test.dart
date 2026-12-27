@@ -778,7 +778,7 @@ void main() {
           expect(persistedEvent.parentId, subject.id, reason: caseId);
           expect(persistedEvent.medicationScheduleSourceId, active.id,
               reason: caseId);
-          expect(persistedActive!.actualTakenAt, latest, reason: caseId);
+          expect(persistedActive!.actualTakenAt, latest.toUtc(), reason: caseId);
           expect(persistedActive.medicationScheduleAnchorAt, expectedAnchor,
               reason: caseId);
           expect(persistedActive.scheduledAt, expectedDue, reason: caseId);
@@ -788,7 +788,7 @@ void main() {
           expect(persistedActive.medicationNotificationsEnabled,
               notificationsEnabled,
               reason: caseId);
-          expect(persistedSubject!.actualTakenAt, latest, reason: caseId);
+          expect(persistedSubject!.actualTakenAt, latest.toUtc(), reason: caseId);
           expect(persistedSubject.medicationScheduleAnchorAt, expectedAnchor,
               reason: caseId);
           expect(persistedSubject.scheduledAt, expectedDue, reason: caseId);
@@ -816,8 +816,8 @@ void main() {
           final reopened = JsonFileTimelineRepository(caseFile);
           final reopenedEvent = await reopened.findById(selected.id);
           final reopenedActive = await reopened.findById(active.id);
-          expect(reopenedEvent?.actualTakenAt, editedAt, reason: caseId);
-          expect(reopenedActive?.actualTakenAt, latest, reason: caseId);
+          expect(reopenedEvent?.actualTakenAt, editedAt.toUtc(), reason: caseId);
+          expect(reopenedActive?.actualTakenAt, latest.toUtc(), reason: caseId);
           expect(reopenedActive?.scheduledAt, expectedDue, reason: caseId);
 
           final snapshot = await reopened.readValidatedSnapshotBytes();
@@ -826,7 +826,7 @@ void main() {
           );
           await restored.restoreValidatedSnapshotBytes(snapshot);
           expect(
-              (await restored.findById(selected.id))?.actualTakenAt, editedAt,
+              (await restored.findById(selected.id))?.actualTakenAt, editedAt.toUtc(),
               reason: caseId);
           expect(
               (await restored.findById(active.id))?.medicationScheduleAnchorAt,
