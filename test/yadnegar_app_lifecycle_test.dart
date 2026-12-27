@@ -51,11 +51,21 @@ void main() {
       ),
     );
 
-    changes.add('android.intent.action.TIMEZONE_CHANGED');
-    await tester.pump();
-    await tester.pump();
+    for (final action in <String>[
+      'android.intent.action.TIMEZONE_CHANGED',
+      'android.intent.action.TIME_SET',
+      'android.intent.action.DATE_CHANGED',
+    ]) {
+      changes.add(action);
+      await tester.pump();
+      await tester.pump();
+    }
 
-    expect(calls, ['timezone', 'reminders']);
+    expect(calls, <String>[
+      'timezone', 'reminders',
+      'timezone', 'reminders',
+      'timezone', 'reminders',
+    ]);
   });
 
   testWidgets(
