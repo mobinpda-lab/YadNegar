@@ -159,8 +159,12 @@ void main() {
     expect(find.text('۱ موضوع'), findsOneWidget);
     expect(find.text('۱ مورد'), findsNothing);
     expect(
-        find.byKey(const Key('tracked-subject-type-icon-medication-subject')),
-        findsOneWidget);
+      find.byKey(
+        const Key('tracked-subject-type-icon-medication-subject'),
+      ),
+      findsNothing,
+      reason: 'Subject type is communicated by the contextual heading only.',
+    );
     expect(
       find.byKey(
         const Key('tracked-subject-title-label-medication-subject'),
@@ -174,18 +178,9 @@ void main() {
       ),
       findsNothing,
     );
-    expect(find.byKey(const Key('tracked-subject-actions-medication-subject')),
-        findsOneWidget);
-    final medicationTypeTile = find.byKey(
-      const Key('tracked-subject-type-icon-medication-subject'),
-    );
-    expect(tester.getSize(medicationTypeTile), const Size(28, 28));
-    final medicationTypeDecoration = tester
-        .widget<Container>(medicationTypeTile)
-        .decoration! as BoxDecoration;
     expect(
-      medicationTypeDecoration.borderRadius,
-      BorderRadius.circular(8),
+      find.byKey(const Key('tracked-subject-actions-medication-subject')),
+      findsOneWidget,
     );
     expect(
         find.byKey(const Key('tracked-subject-priority-dot-p3')), findsNothing);
