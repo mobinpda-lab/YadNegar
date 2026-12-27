@@ -1,3 +1,5 @@
+import 'dart:ui' show PlatformDispatcher;
+
 class JalaliDate {
   const JalaliDate(this.year, this.month, this.day);
 
@@ -6,8 +8,18 @@ class JalaliDate {
   final int day;
 }
 
+bool _systemUses24HourFormat() =>
+    PlatformDispatcher.instance.alwaysUse24HourFormat;
+
 class PersianDateTimeFormatter {
-  const PersianDateTimeFormatter();
+  const PersianDateTimeFormatter({
+    this.alwaysUse24HourFormat = _systemUses24HourFormat,
+  });
+
+  /// Reads the OS clock-format preference at formatting time, not at startup.
+  /// This keeps Home, Timeline, PDF, exports and Android widgets consistent
+  /// when the user changes the device's 12/24-hour setting.
+  final bool Function() alwaysUse24HourFormat;
 
   static const _westernDigits = '0123456789';
   static const _persianDigits = '۰۱۲۳۴۵۶۷۸۹';
@@ -55,33 +67,67 @@ class PersianDateTimeFormatter {
     );
   }
 
-  String formatTime(DateTime value) {
-    final hour = value.hour.toString().padLeft(2, '0');
+  String formatTime(
+    DateTime value, {
+    bool? alwaysUse24HourFormat,
+  }) {
+    final use24HourFormat =
+        alwaysUse24HourFormat ?? this.alwaysUse24HourFormat();
     final minute = value.minute.toString().padLeft(2, '0');
-    return persianDigits('$hour:$minute');
+    if (use24HourFormat) {
+      final hour = value.hour.toString().padLeft(2, '0');
+      return persianDigits('$hour:$minute');
+    }
+    final hour = value.hour % 12 == 0 ? 12 : value.hour % 12;
+    final period = value.hour < 12 ? 'ق.ظ' : 'ب.ظ';
+    return persianDigits('$hour:$minute $period');
   }
 
   /// Formats a stored wall-clock minute (0..1439) using Persian digits.
   /// The value is deliberately time-only and carries no calendar date.
-  String formatMinuteOfDay(int minuteOfDay) {
+  String formatMinuteOfDay(
+    int minuteOfDay, {
+    bool? alwaysUse24HourFormat,
+  }) {
     if (minuteOfDay < 0 || minuteOfDay >= 24 * 60) {
       throw RangeError.range(minuteOfDay, 0, 1439, 'minuteOfDay');
     }
     final hour = minuteOfDay ~/ 60;
     final minute = minuteOfDay % 60;
-    return persianDigits(
-      '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}',
+    return formatTime(
+      DateTime(2000, 1, 1, hour, minute),
+      alwaysUse24HourFormat: alwaysUse24HourFormat,
     );
   }
 
-  String formatDateTime(DateTime value) {
-    return '${formatDate(value)} _ ${formatTime(value)}';
+  String formatDateTime(
+    DateTime value, {
+    bool? alwaysUse24HourFormat,
+  }) {
+    return '${formatDate(value)} _ ${formatTime(
+      value,
+      alwaysUse24HourFormat: alwaysUse24HourFormat,
+    )}';
   }
 
   // All full date-time surfaces share the product's canonical display format.
-  String formatFullDateTime(DateTime value) => formatDateTime(value);
+  String formatFullDateTime(
+    DateTime value, {
+    bool? alwaysUse24HourFormat,
+  }) =>
+      formatDateTime(
+        value,
+        alwaysUse24HourFormat: alwaysUse24HourFormat,
+      );
 
-  String formatHomeHeader(DateTime value) => formatFullDateTime(value);
+  String formatHomeHeader(
+    DateTime value, {
+    bool? alwaysUse24HourFormat,
+  }) =>
+      formatFullDateTime(
+        value,
+        alwaysUse24HourFormat: alwaysUse24HourFormat,
+      );
 
   String formatDateRange(DateTime start, DateTime end) {
     return '${formatDate(start)} تا ${formatDate(end)}';
