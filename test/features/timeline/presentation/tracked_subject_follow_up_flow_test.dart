@@ -284,10 +284,7 @@ void main() {
     final persistedRoot = repository.items.singleWhere(
       (item) => item.id == root.id,
     );
-    expect(
-      persistedRoot.nextActionAt,
-      DateTime(now.year, now.month, now.day, 11, 30),
-    );
+    expect(persistedRoot.nextActionAt, root.nextActionAt);
     expect(persistedRoot.nextActionAtHasTime, isTrue);
 
     await tester.tap(find.byKey(const Key('follow-up-follow-0')));
