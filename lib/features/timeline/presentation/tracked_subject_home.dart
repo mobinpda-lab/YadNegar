@@ -184,10 +184,10 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     if (_query.trim().isEmpty) {
       return visible;
     }
-    // Search is global: archived subjects remain discoverable even though
-    // they are excluded from the active Home projection and its filters.
+    // Search is global: every subject remains discoverable regardless of
+    // Home filters or archive state. Filters only shape the unsearched list.
     final searchableSubjects = <TimelineItem>[
-      ...visible,
+      ..._subjects,
       ..._archivedSubjects,
     ];
     final searchableFollowUps = <String, List<TimelineItem>>{
