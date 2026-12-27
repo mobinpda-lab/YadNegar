@@ -296,7 +296,7 @@ class _PersianDateRangeDialogState extends State<_PersianDateRangeDialog> {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: colors.primaryContainer,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(YadNegarRadii.input),
       ),
       child: Text(
         'از ${_formatJalali(_start!)} تا ${_formatJalali(effectiveEnd)}',
