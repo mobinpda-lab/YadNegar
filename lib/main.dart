@@ -441,7 +441,8 @@ Future<void> main() async {
           ),
           child: YadNegarApp(
             refreshLocalTimezone: ensureLocalTimezone,
-            systemTimeChanges: _systemTimeChangesChannel.receiveBroadcastStream(),
+            systemTimeChanges:
+                _systemTimeChangesChannel.receiveBroadcastStream(),
             refreshCalendarSystem:
                 calendarSystemPreference.refreshSystemCalendar,
             calendarSystemPreference: calendarSystemPreference,
