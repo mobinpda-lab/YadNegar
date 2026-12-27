@@ -2410,11 +2410,11 @@ void main() {
       ),
     );
 
-    final encoded = jsonDecode(await storageFile.readAsString())
-        as Map<String, dynamic>;
+    final encoded =
+        jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
     expect(encoded['schemaVersion'], 22);
-    final encodedItem = (encoded['items'] as List<dynamic>).single
-        as Map<String, dynamic>;
+    final encodedItem =
+        (encoded['items'] as List<dynamic>).single as Map<String, dynamic>;
     expect(encodedItem['timeZoneId'], 'Europe/Berlin');
 
     final reopened = JsonFileTimelineRepository(storageFile);
@@ -2434,8 +2434,8 @@ void main() {
         occurredAt: DateTime(2027, 1, 2, 9),
       ),
     );
-    final legacy = jsonDecode(await storageFile.readAsString())
-        as Map<String, dynamic>;
+    final legacy =
+        jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
     legacy['schemaVersion'] = 21;
     ((legacy['items'] as List<dynamic>).single as Map<String, dynamic>)
         .remove('timeZoneId');
@@ -2446,5 +2446,4 @@ void main() {
     expect(restored.id, 'legacy-zone-item');
     expect(restored.timeZoneId, isNull);
   });
-
 }
