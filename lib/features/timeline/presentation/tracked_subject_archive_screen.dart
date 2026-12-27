@@ -153,8 +153,7 @@ class _TrackedSubjectArchiveScreenState
                   : ListView.separated(
                       padding: const EdgeInsets.all(12),
                       itemCount: _subjects.length,
-                      separatorBuilder: (_, __) =>
-                          const SizedBox(height: 8),
+                      separatorBuilder: (_, __) => const SizedBox(height: 8),
                       itemBuilder: (context, index) {
                         final subject = _subjects[index];
                         final archivedAt = subject.archivedAt;
@@ -172,9 +171,8 @@ class _TrackedSubjectArchiveScreenState
                                 'tracked-subject-restore-${subject.id}',
                               ),
                               tooltip: 'بازگردانی',
-                              onPressed: restoring
-                                  ? null
-                                  : () => _restore(subject),
+                              onPressed:
+                                  restoring ? null : () => _restore(subject),
                               icon: restoring
                                   ? SizedBox(
                                       width: 20,
