@@ -158,10 +158,10 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       _selectedDateTime = widget.existing!.occurredAt;
       _selectedDateTimeHasTime = widget.existing!.occurredAtHasTime;
     } else if (_reminderKind == TimelineReminderKind.standard) {
-      // A new ordinary follow-up records the actual event time by default.
-      // Users can still explicitly choose date-only or clear the timestamp.
-      _selectedDateTime = now;
-      _selectedDateTimeHasTime = true;
+      // Ordinary follow-ups default to a calendar date. The user can opt in
+      // to a precise time independently of the subject's next-action value.
+      _selectedDateTime = DateTime(now.year, now.month, now.day);
+      _selectedDateTimeHasTime = false;
     } else {
       _selectedDateTime = null;
       _selectedDateTimeHasTime = false;
