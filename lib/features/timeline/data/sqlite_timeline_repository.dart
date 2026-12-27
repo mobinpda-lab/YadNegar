@@ -35,14 +35,11 @@ class SqliteTimelineRepository
     required this.databasePath,
     required this.legacyJsonFile,
     DatabaseFactory? databaseFactory,
-    String? Function()? currentTimeZoneId,
-  })  : _databaseFactory = databaseFactory ?? sqflite.databaseFactory,
-        _currentTimeZoneId = currentTimeZoneId;
+  }) : _databaseFactory = databaseFactory ?? sqflite.databaseFactory;
 
   final String databasePath;
   final File legacyJsonFile;
   final DatabaseFactory _databaseFactory;
-  final String? Function()? _currentTimeZoneId;
 
   Future<Database>? _opening;
   void Function()? onStorageChanged;
@@ -1060,41 +1057,13 @@ class SqliteTimelineRepository
     });
   }
 
-  bool _hasPlannedValues(TimelineItem item) =>
-      (item.isTrackedSubject && item.occurredAt != null) ||
-      item.nextActionAt != null ||
-      item.reminderAt != null ||
-      item.scheduledAt != null;
-
-  bool _plannedValuesChanged(TimelineItem before, TimelineItem after) =>
-      ((before.isTrackedSubject || after.isTrackedSubject) &&
-          (before.occurredAt != after.occurredAt ||
-              before.occurredAtHasTime != after.occurredAtHasTime)) ||
-      before.nextActionAt != after.nextActionAt ||
-      before.nextActionAtHasTime != after.nextActionAtHasTime ||
-      before.reminderAt != after.reminderAt ||
-      before.reminderAtHasTime != after.reminderAtHasTime ||
-      before.scheduledAt != after.scheduledAt ||
-      before.scheduledAtHasTime != after.scheduledAtHasTime ||
-      before.reminderRecurrence != after.reminderRecurrence;
-
-  TimelineItem _retainOrStampTimeZone(
-    TimelineItem item, {
+  TimelineItem _preserveExistingTimeZone(
+    TimelineItem item,
     TimelineItem? previous,
-    bool plannedValuesChanged = false,
-  }) {
-    if (!_hasPlannedValues(item)) {
-      return item.withTimeZoneId(item.timeZoneId ?? previous?.timeZoneId);
-    }
-    final shouldStamp = previous == null || plannedValuesChanged;
-    if (shouldStamp) {
-      final current = _currentTimeZoneId?.call()?.trim();
-      if (current != null && current.isNotEmpty) {
-        return item.withTimeZoneId(current);
-      }
-    }
-    return item.withTimeZoneId(item.timeZoneId ?? previous?.timeZoneId);
-  }
+  ) =>
+      item.timeZoneId == null && previous?.timeZoneId != null
+          ? item.withTimeZoneId(previous!.timeZoneId)
+          : item;
 
   @override
   Future<void> upsert(TimelineItem item) => _mutate((txn, store) async {
@@ -1106,12 +1075,7 @@ class SqliteTimelineRepository
           throw TrackedSubjectCannotBecomeFollowUpException(item.id);
         }
         final previous = index < 0 ? null : store.items[index];
-        final persisted = _retainOrStampTimeZone(
-          item,
-          previous: previous,
-          plannedValuesChanged:
-              previous != null && _plannedValuesChanged(previous, item),
-        );
+        final persisted = _preserveExistingTimeZone(item, previous);
         if (index < 0) {
           store.items.add(persisted);
         } else {
@@ -1139,11 +1103,7 @@ class SqliteTimelineRepository
             store.items.any((candidate) => candidate.parentId == updated.id)) {
           throw TrackedSubjectCannotBecomeFollowUpException(updated.id);
         }
-        final persisted = _retainOrStampTimeZone(
-          updated,
-          previous: current,
-          plannedValuesChanged: _plannedValuesChanged(current, updated),
-        );
+        final persisted = _preserveExistingTimeZone(updated, current);
         store.items[index] = persisted;
         _sortNewestFirst(store.items);
         return persisted;
