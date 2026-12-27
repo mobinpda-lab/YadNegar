@@ -200,8 +200,9 @@ class JsonFileTimelineRepository
       final storage = await _readStorage();
       final items = List<TimelineItem>.of(storage.items);
       final index = items.indexWhere((candidate) => candidate.id == reminderId);
-      if (index < 0)
+      if (index < 0) {
         throw StateError('Medication reminder "$reminderId" was not found.');
+      }
       final current = items[index];
       if (!current.isMedicationConsumptionReminder) {
         throw ArgumentError.value(
@@ -1046,18 +1047,21 @@ class JsonFileTimelineRepository
   void _validateUniqueIds(_TimelineStorage storage) {
     final seenItemIds = <String>{};
     for (final item in storage.items) {
-      if (!seenItemIds.add(item.id))
+      if (!seenItemIds.add(item.id)) {
         throw DuplicateTimelineItemIdException(item.id);
+      }
     }
     final seenProjectIds = <String>{};
     for (final project in storage.projects) {
-      if (!seenProjectIds.add(project.id))
+      if (!seenProjectIds.add(project.id)) {
         throw DuplicateProjectIdException(project.id);
+      }
     }
     final seenCategoryIds = <String>{};
     for (final category in storage.categories) {
-      if (!seenCategoryIds.add(category.id))
+      if (!seenCategoryIds.add(category.id)) {
         throw DuplicateCategoryIdException(category.id);
+      }
     }
     final seenTagIds = <String>{};
     for (final tag in storage.tags) {
@@ -1555,8 +1559,9 @@ class JsonFileTimelineRepository
       };
 
   YadNegarCategory _categoryFromJson(dynamic value) {
-    if (value is! Map<String, dynamic>)
+    if (value is! Map<String, dynamic>) {
       throw const FormatException('Category must be a JSON object.');
+    }
     return YadNegarCategory(
       id: _requiredString(value, 'id'),
       title: _requiredString(value, 'title'),
@@ -1645,17 +1650,19 @@ class JsonFileTimelineRepository
   DateTime _requiredDateTime(Map<String, dynamic> json, String key) {
     final raw = _requiredString(json, key);
     final value = DateTime.tryParse(raw);
-    if (value == null)
+    if (value == null) {
       throw FormatException('$key must be a valid ISO-8601 value.');
+    }
     return value;
   }
 
   DateTime? _optionalDateTime(Map<String, dynamic> json, String key) {
     final raw = json[key];
     if (raw == null) return null;
-    if (raw is! String)
+    if (raw is! String) {
       throw FormatException(
           '$key must be an ISO-8601 string or date-only value.');
+    }
     final value = DateTime.tryParse(raw);
     if (value == null) throw FormatException('Invalid $key value: $raw.');
     return value;
