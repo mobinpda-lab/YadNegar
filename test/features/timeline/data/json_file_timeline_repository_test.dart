@@ -2336,7 +2336,7 @@ void main() {
   });
 
   test(
-      'schema v21 stores date-only fields as calendar strings and restores their precision',
+      'schema v22 stores date-only fields as calendar strings and restores their precision',
       () async {
     final dateOnly = DateTime(2026, 12, 21);
     final item = TimelineItem(
@@ -2357,7 +2357,7 @@ void main() {
 
     final raw =
         jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
-    expect(raw['schemaVersion'], 21);
+    expect(raw['schemaVersion'], 22);
     final stored =
         (raw['items'] as List<dynamic>).single as Map<String, dynamic>;
     expect(stored['occurredAt'], '2026-12-21');
