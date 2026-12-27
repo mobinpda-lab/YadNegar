@@ -4,11 +4,14 @@ import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
 void main() {
   const formatter = PersianDurationFormatter();
 
-  test('formats minute, hour, day, week and month examples in Persian digits', () {
+  test('formats minute, hour, day, week and month examples in Persian digits',
+      () {
     expect(formatter.format(const Duration(minutes: 15)), '۱۵ دقیقه');
-    expect(formatter.format(const Duration(hours: 2, minutes: 15)), '۲ ساعت و ۱۵ دقیقه');
+    expect(formatter.format(const Duration(hours: 2, minutes: 15)),
+        '۲ ساعت و ۱۵ دقیقه');
     expect(formatter.format(const Duration(days: 3)), '۳ روز');
-    expect(formatter.format(const Duration(days: 3, hours: 4)), '۳ روز و ۴ ساعت');
+    expect(
+        formatter.format(const Duration(days: 3, hours: 4)), '۳ روز و ۴ ساعت');
     expect(formatter.format(const Duration(days: 14)), '۲ هفته');
     expect(formatter.format(const Duration(days: 35)), '۱ ماه و ۵ روز');
   });
@@ -37,8 +40,7 @@ void main() {
     expect(formatter.relativeAgo(now: now, value: value), '۳ روز پیش');
   });
 
-  test(
-      'uses compact relative labels for timed events by elapsed 24-hour days',
+  test('uses compact relative labels for timed events by elapsed 24-hour days',
       () {
     final now = DateTime(2026, 8, 28, 10);
     expect(
@@ -59,9 +61,7 @@ void main() {
     );
   });
 
-  test(
-      'uses calendar-day labels for date-only values across spring DST',
-      () {
+  test('uses calendar-day labels for date-only values across spring DST', () {
     expect(
       formatter.relativeCalendarAge(
         now: DateTime(2026, 3, 29, 12),
@@ -72,9 +72,7 @@ void main() {
     );
   });
 
-  test(
-      'uses calendar-day labels for date-only values across autumn DST',
-      () {
+  test('uses calendar-day labels for date-only values across autumn DST', () {
     expect(
       formatter.relativeCalendarAge(
         now: DateTime(2026, 10, 25, 12),
@@ -85,9 +83,7 @@ void main() {
     );
   });
 
-  test(
-      'date-only values on the same local day are today, not elapsed 24h',
-      () {
+  test('date-only values on the same local day are today, not elapsed 24h', () {
     expect(
       formatter.relativeCalendarAge(
         now: DateTime(2026, 12, 21, 23, 50),
@@ -101,6 +97,7 @@ void main() {
   test('future timestamps fail closed to zero elapsed time', () {
     final now = DateTime(2026, 8, 28, 10);
     final future = DateTime(2026, 8, 28, 11);
-    expect(formatter.elapsedSince(now: now, latest: future), '۰ دقیقه از آخرین ثبت گذشته');
+    expect(formatter.elapsedSince(now: now, latest: future),
+        '۰ دقیقه از آخرین ثبت گذشته');
   });
 }
