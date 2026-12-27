@@ -172,15 +172,6 @@ class YadNegarWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        private fun canonicalHomeDateHasTime(item: JSONObject): Boolean {
-            if (item.optString("homeDate").isNotBlank()) {
-                return item.optBoolean("homeDateHasTime", true)
-            }
-            if (item.optString("nextActionAt").isNotBlank()) {
-                return item.optBoolean("nextActionAtHasTime", true)
-            }
-            return item.optBoolean("timelineAtHasTime", true)
-        }
 
         /**
          * Resolve persisted widget filters against the current taxonomy snapshot.
