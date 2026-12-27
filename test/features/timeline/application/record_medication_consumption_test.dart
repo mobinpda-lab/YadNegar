@@ -547,7 +547,8 @@ void main() {
       firstTaken.toUtc(),
       secondTaken.toUtc(),
     ]);
-    expect(second.reminderAt, secondTaken.add(const Duration(hours: 6)).toUtc());
+    expect(
+        second.reminderAt, secondTaken.add(const Duration(hours: 6)).toUtc());
   });
 
   test('keeps one active reminder while preserving every consumption event',
