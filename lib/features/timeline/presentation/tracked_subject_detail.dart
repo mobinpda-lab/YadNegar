@@ -17,6 +17,7 @@ import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
 import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
+import 'package:yadnegar/core/time/yadnegar_temporal_engine.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/event_timing_policy.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
@@ -154,7 +155,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     if (!hasTime) {
       final today = DateTime(now.year, now.month, now.day);
       final date = DateTime(deadline.year, deadline.month, deadline.day);
-      final days = date.difference(today).inDays;
+      final days = YadNegarTemporalEngine.calendarDayDifference(today, date);
       if (days == 0) return nowLabel;
       if (days < 0) return '$overdueLabel ${-days} روز گذشته';
       return '$futureLabel $days روز مانده';
