@@ -188,6 +188,10 @@ void main() {
   final now = DateTime(2026, 8, 28, 14, 30);
 
   setUpAll(() async {
+    // Keep golden output deterministic; dedicated formatter tests cover 12-hour mode.
+    final binding = TestWidgetsFlutterBinding.ensureInitialized();
+    binding.platformDispatcher.alwaysUse24HourFormatTestValue = true;
+
     final fontLoader = FontLoader('Vazirmatn')
       ..addFont(
           rootBundle.load('assets/fonts/vazirmatn/Vazirmatn-UI-FD-Regular.ttf'))
