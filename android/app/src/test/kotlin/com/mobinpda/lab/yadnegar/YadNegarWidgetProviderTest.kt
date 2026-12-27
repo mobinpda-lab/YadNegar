@@ -9,6 +9,67 @@ import org.junit.Test
 
 class YadNegarWidgetProviderTest {
     @Test
+    fun legacyProjectionReusesCachedWidgetLabelsUntilCanonicalProjectionArrives() {
+        val cached = YadNegarWidgetProvider.parseCachedRenderLabels(
+            """[{"id":"subject-1","whenText":"۲۷ آذر","lastActionText":"تماس گرفتم","elapsedText":"دیروز"}]""",
+        )
+        val oldProjection = org.json.JSONObject("""{"id":"subject-1"}""")
+        val labels = cached.getValue("subject-1")
+
+        assertEquals(
+            "۲۷ آذر",
+            YadNegarWidgetProvider.resolveProjectedLabel(
+                oldProjection,
+                "homeDateText",
+                labels.whenText,
+            ),
+        )
+        assertEquals(
+            "دیروز",
+            YadNegarWidgetProvider.resolveProjectedLabel(
+                oldProjection,
+                "lastActionElapsedText",
+                labels.elapsedText,
+            ),
+        )
+        assertEquals(
+            "تماس گرفتم",
+            YadNegarWidgetProvider.resolveProjectedLabel(
+                oldProjection,
+                "lastActionText",
+                labels.lastActionText,
+            ),
+        )
+    }
+
+    @Test
+    fun canonicalProjectionLabelsOverrideCachedLabelsIncludingIntentionalEmptyValues() {
+        val cached = YadNegarWidgetProvider.parseCachedRenderLabels(
+            """[{"id":"subject-1","whenText":"تاریخ قدیمی","elapsedText":"دیروز"}]""",
+        ).getValue("subject-1")
+        val projection = org.json.JSONObject(
+            """{"homeDateText":"۲۸ آذر","lastActionElapsedText":""}""",
+        )
+
+        assertEquals(
+            "۲۸ آذر",
+            YadNegarWidgetProvider.resolveProjectedLabel(
+                projection,
+                "homeDateText",
+                cached.whenText,
+            ),
+        )
+        assertEquals(
+            "",
+            YadNegarWidgetProvider.resolveProjectedLabel(
+                projection,
+                "lastActionElapsedText",
+                cached.elapsedText,
+            ),
+        )
+    }
+
+    @Test
     fun localIsoWithoutZoneIsInterpretedAsDeviceWallTime() {
         val previous = TimeZone.getDefault()
         try {
