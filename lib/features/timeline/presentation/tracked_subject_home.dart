@@ -1428,6 +1428,18 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         : isMedicationSubject
             ? latest.actualTakenAt ?? latest.occurredAt!
             : latest.timelineAt;
+    final latestAtHasTime = latest == null
+        ? false
+        : latest.actualAt != null
+            ? latest.actualAtHasTime
+            : latest.timelineAtHasTime;
+    final latestAtLabel = latest == null
+        ? ''
+        : latest.actualAt == null
+            ? 'ثبت: '
+            : isMedicationSubject
+                ? 'مصرف واقعی: '
+                : '';
     // Home and the detail timeline share the same first-dose baseline rule,
     // including legacy events that still carry the original planned time.
     final isFirstDoseBaseline =
@@ -1599,10 +1611,10 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     const SizedBox(height: 4),
                   ],
                   Text(
-                    isMedicationSubject
-                        ? 'مصرف واقعی: ${widget.dateTimeFormatter.formatFullDateTime(latestAt!)}'
-                        : widget.dateTimeFormatter
-                            .formatFullDateTime(latestAt!),
+                    latestAtLabel +
+                        (latestAtHasTime
+                            ? widget.dateTimeFormatter.formatFullDateTime(latestAt!)
+                            : widget.dateTimeFormatter.formatDate(latestAt!)),
                     key: Key('tracked-subject-latest-date-time-${subject.id}'),
                     maxLines: 1,
                     softWrap: false,
