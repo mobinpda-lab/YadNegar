@@ -5,31 +5,25 @@ abstract final class YadNegarTemporalEngine {
   static DateTime _deviceLocal(DateTime value) =>
       value.isUtc ? value.toLocal() : value;
 
+  static DateTime _minutePrecision(DateTime value) {
+    final truncatedMilliseconds = value.millisecondsSinceEpoch -
+        value.second * Duration.millisecondsPerSecond -
+        value.millisecond;
+    return DateTime.fromMillisecondsSinceEpoch(truncatedMilliseconds);
+  }
+
   static DateTime todayLater(DateTime now) {
     final localNow = _deviceLocal(now);
     final candidate = localNow.add(const Duration(hours: 12));
     if (!_sameDate(candidate, localNow)) {
       return DateTime(localNow.year, localNow.month, localNow.day + 1, 7);
     }
-    return DateTime(
-      candidate.year,
-      candidate.month,
-      candidate.day,
-      candidate.hour,
-      candidate.minute,
-    );
+    return _minutePrecision(candidate);
   }
 
   static DateTime oneHourLater(DateTime now) {
     final localNow = _deviceLocal(now);
-    final value = localNow.add(const Duration(hours: 1));
-    return DateTime(
-      value.year,
-      value.month,
-      value.day,
-      value.hour,
-      value.minute,
-    );
+    return _minutePrecision(localNow.add(const Duration(hours: 1)));
   }
 
   /// Adds one local calendar day while retaining the phone's wall-clock time.
@@ -108,22 +102,16 @@ abstract final class YadNegarTemporalEngine {
     bool calendarDay = false,
   }) {
     final localTopicDateTime = _deviceLocal(topicDateTime);
-    final value = calendarDay
-        ? DateTime(
-            localTopicDateTime.year,
-            localTopicDateTime.month,
-            localTopicDateTime.day - 1,
-            localTopicDateTime.hour,
-            localTopicDateTime.minute,
-          )
-        : localTopicDateTime.subtract(offset);
-    return DateTime(
-      value.year,
-      value.month,
-      value.day,
-      value.hour,
-      value.minute,
-    );
+    if (calendarDay) {
+      return DateTime(
+        localTopicDateTime.year,
+        localTopicDateTime.month,
+        localTopicDateTime.day - 1,
+        localTopicDateTime.hour,
+        localTopicDateTime.minute,
+      );
+    }
+    return _minutePrecision(localTopicDateTime.subtract(offset));
   }
 
   static DateTime nextWeekAt(
