@@ -3,7 +3,9 @@
 **Source of truth:** GitHub live `main` plus exact-SHA workflow evidence.  
 **Repository:** `mobinpda-lab/YadNegar`  
 **Product:** YadNegar Full only.  
-**Last handoff refresh:** 2026-12-26.
+**Last handoff refresh:** 2026-12-27.
+**Latest checkpoint:** 237.
+**Exact current main SHA:** `1b048f33d7308dfc389414bc82a86f0ed7f5b3d8`.
 
 ## Continue from
 1. Read `docs/AI_CONTINUATION_STATE.md`.
@@ -56,3 +58,25 @@
 - SQLite remains the sole operational durable data source. Legacy JSON is not reactivated as a parallel store.
 - Pending: physical-device acceptance, real notification lifecycle, complete review of all date/time callsites and four-pattern detail coverage. Never claim these as VERIFIED until tested.
 - Never cancel active tests, weaken assertions, or transfer evidence across SHAs. Keep production signing fail-closed.
+
+
+---
+
+## Latest verified continuation — 2026-12-27 / Checkpoint 237 update
+
+PR #2320, #2317 and #2323 are now merged. Current main is `1b048f33d7308dfc389414bc82a86f0ed7f5b3d8`.
+
+- #2320: global effective-time Home ordering with `createdAt` final fallback; exact PR-head 599 tests and all PR gates passed.
+- #2317: category/tag selector loading/error/retry; exact PR-head 601 tests and all PR gates passed.
+- #2323: central radius token `featuredControl=18` and shared date/time radius migration; exact PR-head 599 tests, UI and Android passed.
+- Current-main CI `52090292183`: SUCCESS, 601 tests. UI Evidence `52090292178`: SUCCESS. Android Build `52090292212`: still running at release-mode candidate build.
+
+Remaining code work:
+- Home taxonomy/project load errors and project metadata failures in detail/project management are still silently swallowed.
+- Add a real widget-to-SQLite integration test. Existing Add Entry file integration is use-case-level JSON coverage, not runtime UI-to-SQLite proof.
+- Finish only the remaining radius consumers; do not redo PR #2323.
+- Verify week-start propagation, timezone/clock-change behavior and accessibility.
+
+Timezone decision remains unresolved between fixed `Asia/Tehran` and device-local behavior; do not change scheduling or persisted timestamps until the owner clarifies.
+
+Device acceptance (#560/#1448), seven-day personal-beta observation and owner UX review remain outstanding. Public production signing is a separate owner-controlled gate and must not be bypassed.
