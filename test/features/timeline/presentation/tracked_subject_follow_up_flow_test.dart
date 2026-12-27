@@ -206,12 +206,17 @@ void main() {
       findsNothing,
       reason: 'The subject next action is not copied into the child event.',
     );
-    expect(
+    final plannedTimeSummary = tester.widget<Semantics>(
       find.descendant(
         of: editorSheet,
-        matching: find.text('زمان برنامه‌ریزی‌شده تعیین نشده است'),
+        matching: find.byKey(
+          const Key('follow-up-scheduled-at-value'),
+        ),
       ),
-      findsOneWidget,
+    );
+    expect(
+      plannedTimeSummary.properties.label,
+      'زمان برنامه‌ریزی‌شده تعیین نشده است',
     );
 
     final confirmButton = find.byKey(const Key('follow-up-editor-confirm'));
