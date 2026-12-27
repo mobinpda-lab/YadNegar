@@ -17,8 +17,8 @@ class GregorianCalendarGrid extends StatelessWidget {
     this.selectedDate,
     this.rangeStart,
     this.rangeEnd,
-  }) : assert(firstWeekday >= DateTime.monday &&
-            firstWeekday <= DateTime.sunday);
+  }) : assert(
+            firstWeekday >= DateTime.monday && firstWeekday <= DateTime.sunday);
 
   final DateTime visibleMonth;
   final DateTime firstDate;
@@ -84,11 +84,9 @@ class GregorianCalendarGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final previousMonth =
-        DateTime(visibleMonth.year, visibleMonth.month - 1);
+    final previousMonth = DateTime(visibleMonth.year, visibleMonth.month - 1);
     final nextMonth = DateTime(visibleMonth.year, visibleMonth.month + 1);
-    final dayCount =
-        DateTime(visibleMonth.year, visibleMonth.month + 1, 0).day;
+    final dayCount = DateTime(visibleMonth.year, visibleMonth.month + 1, 0).day;
     final leadingBlanks =
         (DateTime(visibleMonth.year, visibleMonth.month, 1).weekday -
                 firstWeekday +
@@ -98,8 +96,7 @@ class GregorianCalendarGrid extends StatelessWidget {
     final weekdayStart = _weekdayNumbers.indexOf(firstWeekday);
     final weekdayLabels = List<String>.generate(
       DateTime.daysPerWeek,
-      (index) => _weekdayLabels[
-          (weekdayStart + index) % DateTime.daysPerWeek],
+      (index) => _weekdayLabels[(weekdayStart + index) % DateTime.daysPerWeek],
       growable: false,
     );
 
