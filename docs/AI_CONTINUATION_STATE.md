@@ -1,10 +1,10 @@
 
 # YadNegar — Live Continuation State
 
-Last verified: 2026-12-26  
+Last verified: 2026-12-27  
 Repository: mobinpda-lab/YadNegar  
 Branch: main  
-Exact main SHA: 77b2892c03d78a7f0da87715421d4d7f3d1f1f32  
+Exact main SHA: 1b048f33d7308dfc389414bc82a86f0ed7f5b3d8  
 Product scope: Full-only
 
 ## Execution contract
@@ -143,3 +143,36 @@ Current status: product-source CI/UI/Android proof is green; Checkpoint 224 and 
 - Readiness `17922884127`: candidate verified, production signing blocked. Release draft `17922879237`: proposed tag only; no tag, GitHub Release, store publication or production signing mutation.
 - Next verified product gap: six quick date shortcuts are incomplete (yesterday, today, tomorrow, day after tomorrow, weekend, next week). Implement once through shared date logic; preserve date-only/time semantics and keep detail “week after” (+7 days) distinct from configured next-week-start. Do not rebuild existing shared picker, 24-hour clock, typed result contract or four-pattern detail foundations.
 - See `docs/checkpoints/CHECKPOINT_233_2026-12-26.md` for full evidence and exact IDs.
+
+
+---
+
+# Latest live continuation — Checkpoint 237 update (2026-12-27)
+
+Current main: `1b048f33d7308dfc389414bc82a86f0ed7f5b3d8`.
+
+Merged:
+- PR #2320: Home sort now resolves each subject's effective timestamp independently: actual follow-up/consumption, next action, subject date, then `createdAt` only if all higher priorities are absent. Sort globally ascending; no forced undated tail.
+- PR #2317: category/tag selectors now distinguish loading, empty and error states and provide retry.
+- PR #2323: central radius token `featuredControl=18`; shared date-range/time-picker radius consumers migrated.
+
+Exact PR-head evidence:
+- #2320 head `bc55fd7569bc41041a515fc00ec7cf73d036249b`: 599 Flutter tests and all CI/UI/Android/smoke/recovery/release-readiness gates succeeded.
+- #2317 head `ad143eb0bbc723ce68ad410708ed36df553b33e5`: 601 Flutter tests and all CI/UI/Android/smoke/recovery/release-readiness gates succeeded.
+- #2323 head `d28ccf06266aa19809be8742baa1656dcb3ab887`: 599 Flutter tests; UI Evidence and Android Build succeeded.
+
+Current-main evidence:
+- CI `52090292183`: SUCCESS, 601 Flutter tests.
+- UI Evidence `52090292178`: SUCCESS.
+- Android Build `52090292212`: IN PROGRESS at release-mode candidate build.
+- Do not cancel active post-merge Android workflows on intermediate SHAs `0891d321...` and `87c01afc...`.
+
+Next confirmed work:
+1. Finish current-main Android build, smoke/recovery and provenance on exact SHA `1b048f...`.
+2. Add explicit Home/detail/project-management metadata load error/retry states.
+3. Add a true widget-to-`SqliteTimelineRepository` integration test; preserve JSON interchange tests.
+4. Continue remaining radius migration without duplicating PR #2323.
+5. Resolve timezone policy before any scheduling/persistence change; complete week-start, accessibility and physical-device verification.
+6. Complete real-device beta acceptance and seven-day owner observation.
+
+Do not rebuild the four-pattern detail foundation, Universal Event Timing System, shared Jalali/24-hour picker, medication Timeline event model, or SQLite repository. Full-only remains; Simple stays retired.
