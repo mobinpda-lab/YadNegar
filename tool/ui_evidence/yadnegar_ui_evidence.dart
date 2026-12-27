@@ -189,8 +189,8 @@ void main() {
 
   setUpAll(() async {
     // Keep golden output deterministic; dedicated formatter tests cover 12-hour mode.
-    TestWidgetsFlutterBinding.ensureInitialized()
-        .platformDispatcher.alwaysUse24HourFormatTestValue = true;
+    final binding = TestWidgetsFlutterBinding.ensureInitialized();
+    binding.platformDispatcher.alwaysUse24HourFormatTestValue = true;
 
     final fontLoader = FontLoader('Vazirmatn')
       ..addFont(
