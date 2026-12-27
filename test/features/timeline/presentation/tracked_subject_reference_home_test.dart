@@ -1010,6 +1010,4 @@ void main() {
       dateOnlyText.data,
       const PersianDateTimeFormatter().formatDate(actualDateOnly),
     );
-  });
-
-}
+  });}
