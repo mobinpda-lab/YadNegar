@@ -228,5 +228,17 @@ void main() {
     );
     final shape = dialog.shape! as RoundedRectangleBorder;
     expect(shape.borderRadius, BorderRadius.circular(YadNegarRadii.sheet));
+
+    final selectedValue = find.byKey(
+      const ValueKey('universal-time-selected-value'),
+    );
+    final selectedBanner = tester.widget<Container>(
+      find.ancestor(of: selectedValue, matching: find.byType(Container)).first,
+    );
+    final bannerDecoration = selectedBanner.decoration! as BoxDecoration;
+    expect(
+      bannerDecoration.borderRadius,
+      BorderRadius.circular(YadNegarRadii.featuredControl),
+    );
   });
 }
