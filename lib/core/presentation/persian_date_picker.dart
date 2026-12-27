@@ -113,8 +113,7 @@ class _PersianDatePickerDialog extends StatefulWidget {
 
 class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
   late final PersianDateTimeFormatter _calendar = widget.formatter;
-  List<String> get _weekdays =>
-      _calendar.weekdayInitials(widget.firstWeekday);
+  List<String> get _weekdays => _calendar.weekdayInitials(widget.firstWeekday);
 
   late JalaliDate _selected;
   late int _visibleYear;
