@@ -31,21 +31,6 @@ class GregorianCalendarGrid extends StatelessWidget {
   final ValueChanged<DateTime> onDateSelected;
   final ValueChanged<DateTime> onVisibleMonthChanged;
 
-  static const _months = <String>[
-    'ژانویه',
-    'فوریه',
-    'مارس',
-    'آوریل',
-    'مه',
-    'ژوئن',
-    'ژوئیه',
-    'اوت',
-    'سپتامبر',
-    'اکتبر',
-    'نوامبر',
-    'دسامبر',
-  ];
-
   static const _weekdayNumbers = <int>[
     DateTime.saturday,
     DateTime.sunday,
@@ -115,7 +100,7 @@ class GregorianCalendarGrid extends StatelessWidget {
             ),
             Expanded(
               child: Text(
-                '${_months[visibleMonth.month - 1]} '
+                '${formatter.gregorianMonthName(visibleMonth.month)} '
                 '${formatter.persianDigits(visibleMonth.year.toString())}',
                 key: const Key('gregorian-calendar-month-title'),
                 textAlign: TextAlign.center,
