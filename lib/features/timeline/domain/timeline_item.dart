@@ -501,8 +501,7 @@ bool trackedSubjectHomeDateHasTime(
 }) {
   // Only an event's actual occurrence time qualifies for priority one.
   // Child createdAt is its Recorded time and must never masquerade as Actual.
-  final actualFollowUps =
-      followUps.where((event) => event.actualAt != null);
+  final actualFollowUps = followUps.where((event) => event.actualAt != null);
   final latestEvent = latestTrackedSubjectHomeActivity(
     actualFollowUps,
     parentId: item.id,
@@ -530,8 +529,7 @@ DateTime? trackedSubjectHomeDate(
   // Priority 1: latest follow-up or medication-consumption event with an
   // actual occurrence timestamp. A child's createdAt is Recorded time, not
   // Actual time, so an undated event must not shadow Next Action or topic date.
-  final actualFollowUps =
-      followUps.where((event) => event.actualAt != null);
+  final actualFollowUps = followUps.where((event) => event.actualAt != null);
   final latestEvent = latestTrackedSubjectHomeActivity(
     actualFollowUps,
     parentId: item.id,
