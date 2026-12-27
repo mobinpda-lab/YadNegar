@@ -266,8 +266,8 @@ class EditTimelineItem {
       );
     }
 
-    final plannedValuesChanged =
-        (existing.isTrackedSubject && existing.occurredAt != storedOccurredAt) ||
+    final plannedValuesChanged = (existing.isTrackedSubject &&
+            existing.occurredAt != storedOccurredAt) ||
         existing.nextActionAt != targetNextActionAt ||
         existing.nextActionAtHasTime != targetNextActionAtHasTime ||
         existing.reminderAt != targetReminderAt ||
