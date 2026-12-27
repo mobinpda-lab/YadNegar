@@ -304,7 +304,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     if (hasReminders && scheduler == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('سرویس اعلان در دسترس نیست؛ برای جلوگیری از باقی‌ماندن اعلان، بایگانی انجام نشد.'),
+          content: Text(
+              'سرویس اعلان در دسترس نیست؛ برای جلوگیری از باقی‌ماندن اعلان، بایگانی انجام نشد.'),
         ),
       );
       return;
@@ -328,7 +329,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       await _reload();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('موضوع با حفظ سوابق به بایگانی منتقل شد.')),
+        const SnackBar(
+            content: Text('موضوع با حفظ سوابق به بایگانی منتقل شد.')),
       );
     } catch (_) {
       if (scheduler != null) {
@@ -341,7 +343,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('بایگانی انجام نشد؛ اطلاعات موضوع حفظ شد.')),
+        const SnackBar(
+            content: Text('بایگانی انجام نشد؛ اطلاعات موضوع حفظ شد.')),
       );
     }
   }
@@ -1380,8 +1383,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           PositionedDirectional(
             end: 8,
             top: 8,
-            child:
-                YadNegarFloatingMenuButton<_TrackedSubjectHomeAction>(
+            child: YadNegarFloatingMenuButton<_TrackedSubjectHomeAction>(
               key: Key('tracked-subject-actions-${subject.id}'),
               tooltip: 'عملیات موضوع',
               padding: EdgeInsets.zero,
