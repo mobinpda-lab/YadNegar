@@ -1424,7 +1424,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   Text(
                     isMedicationSubject
                         ? 'مصرف واقعی: ${widget.dateTimeFormatter.formatFullDateTime(latestAt!)}'
-                        : widget.dateTimeFormatter.formatFullDateTime(latestAt!),
+                        : widget.dateTimeFormatter
+                            .formatFullDateTime(latestAt!),
                     key: Key('tracked-subject-latest-date-time-${subject.id}'),
                     maxLines: 1,
                     softWrap: false,
@@ -1939,3 +1940,4 @@ class _TrackedSubjectCreateDialogState
     );
   }
 }
+Formatted 1 file (1 changed) in 0.39 seconds.
