@@ -47,6 +47,16 @@ abstract final class YadNegarTemporalEngine {
   static DateTime calendarDateOffset(DateTime now, int days) =>
       DateTime(now.year, now.month, now.day + days);
 
+  /// Signed difference between two local calendar dates, independent of DST.
+  ///
+  /// Comparing local midnights with [Duration.inDays] is incorrect on a
+  /// 23-hour or 25-hour daylight-saving transition. Extracting the calendar
+  /// components and comparing UTC ordinals preserves calendar-day semantics.
+  static int calendarDayDifference(DateTime from, DateTime to) =>
+      DateTime.utc(to.year, to.month, to.day)
+          .difference(DateTime.utc(from.year, from.month, from.day))
+          .inDays;
+
   /// Returns the next occurrence of the configured week-start day.
   /// If today is already that day, the next occurrence is seven days away.
 
