@@ -88,3 +88,24 @@ The implementation contract and acceptance coverage are documented in `YADNEGAR_
 - Both states must preserve the same Timeline identity, child history and SQLite source of truth; no parallel completion/archive table or secondary data store is permitted.
 
 
+
+
+## Live audit — 2026-12-27 (Checkpoint 237 update)
+
+PR #2323 is now merged. `YadNegarRadii.featuredControl = 18` was added for the selected-time banner; the date-range summary and manual time field now use the central input radius (14). Do not repeat this migration.
+
+Remaining literal-radius consumers found in the scoped source audit:
+- Home header/search: 18 (featured control token exists; migrate only after checking exact semantics).
+- Home empty states and detail type badges: 20 (semantic large-surface usage).
+- Medication timing badge: 8 (small).
+- Project management color swatch: 999 (pill).
+- Edit project color swatch: 4 (consider a named swatch token if shape semantics justify it).
+- Category color swatch: 3 and print/PDF-only radii remain intentional one-offs unless shared use is proven.
+
+Auxiliary metadata error-state gaps remain separate from PR #2317:
+- Home taxonomy loading swallows failures and has no explicit retry from pull-to-refresh.
+- Home project loading hides errors.
+- Detail project loading can silently hide project metadata.
+- Project management waits for the initial project list before opening and has no retry state.
+
+Do not create a second token system or broad restyle. The current theme, color, typography, spacing and motion foundations remain authoritative.
