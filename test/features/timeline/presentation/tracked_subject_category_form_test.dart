@@ -168,7 +168,6 @@ class _FailingTaxonomyRepository extends _MemoryTimelineRepository {
 }
 
 void main() {
-
   testWidgets('category selector exposes load failure and retries successfully',
       (tester) async {
     final repository = _FailingTaxonomyRepository();
@@ -238,7 +237,6 @@ void main() {
     expect(find.text('بارگذاری برچسب‌ها ناموفق بود.'), findsNothing);
     expect(find.text('هنوز برچسبی ثبت نشده است.'), findsOneWidget);
   });
-
 
   testWidgets('plain Home create does not expose or assign a category',
       (tester) async {
