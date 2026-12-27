@@ -45,7 +45,9 @@ class AndroidWidgetProjection {
       if (parentId == null) continue;
       followUpsByParent.putIfAbsent(parentId, () => <TimelineItem>[]).add(item);
     }
-    final rootItems = items.where((item) => item.isTrackedSubject).toList()
+    final rootItems = items
+        .where((item) => item.isTrackedSubject && !item.isArchived)
+        .toList()
       ..sort((left, right) => compareTrackedSubjectsForHome(
         left,
         right,
