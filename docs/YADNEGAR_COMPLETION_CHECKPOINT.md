@@ -1090,3 +1090,17 @@ See the complete evidence ledger in `docs/checkpoints/CHECKPOINT_242_2026-12-27.
 - Exact-run SQLite recovery evidence independently inspected: `PRAGMA integrity_check=ok`, `PRAGMA foreign_key_check` returned no rows, SQLite schema version 3, legacy JSON not reactivated. SQLite remains the sole operational data store/source for recovery.
 - Production signing/public release remains BLOCKED by the debug-key candidate; approval artifact states `blocked-production-signing` and `mutation_performed=none`. No tag, GitHub Release, store publication or production signing occurred.
 - The full product roadmap is NOT claimed complete. Physical-device calendar detection, device-local IANA timezone/DST and reminder acceptance, and the complete consumer-by-consumer calendar audit remain open. Existing Universal Event Timing, four-pattern detail system, Home ordering and central design foundations are reused, not recreated.
+
+
+---
+
+## Checkpoint 243 — 2026-12-27
+
+- Calendar-label centralization merged through PR #2405.
+- Main SHA: `0f671f4f80ade42257393487fdd97ae1d20fbf67`.
+- Exact PR-head SHA `f2eaf012eed3c2e0585e8891c44cf866e60669f7`: 631 Flutter tests passed; UI Evidence, Android Debug/Widget tests, Release-mode candidate, provenance and SQLite smoke/recovery all passed.
+- SQLite proof: integrity `ok`, foreign-key check empty, migration marker preserved, legacy JSON not reactivated.
+- Release candidate is verified but production release remains blocked because it is not signed with the owner-controlled production key. No tag or production release was created.
+- Post-merge main CI and UI Evidence passed; main Android Debug APK/package identity passed. The post-merge Android widget test was still active when this checkpoint was written and was not stopped.
+- Remaining work is explicitly tracked in `docs/checkpoints/CHECKPOINT_243_2026-12-27.md`: UTC Instant persistence/display, per-event IANA zone identity for Planned/Next Action/Reminder, foreground timezone-change handling, full consumer audit, physical-device acceptance, remaining Central Design System migration and production signing.
+- Full product completion is not claimed.
