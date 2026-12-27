@@ -1279,8 +1279,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           PositionedDirectional(
             end: 8,
             top: 8,
-            child: YadNegarFloatingMenuButton<
-                TrackedSubjectDetailInitialAction>(
+            child:
+                YadNegarFloatingMenuButton<TrackedSubjectDetailInitialAction>(
               key: Key('tracked-subject-actions-${subject.id}'),
               tooltip: 'عملیات موضوع',
               padding: EdgeInsets.zero,
