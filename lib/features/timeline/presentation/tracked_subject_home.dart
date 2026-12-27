@@ -30,6 +30,9 @@ import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_backup_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
+import 'package:yadnegar/features/timeline/presentation/tracked_subject_archive_screen.dart';
+
+enum _TrackedSubjectHomeAction { edit, delete, archive }
 
 typedef TrackedSubjectHomeClock = DateTime Function();
 
@@ -267,6 +270,94 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         _errorMessage = 'بارگذاری موضوعات و ثبت‌ها انجام نشد.';
       });
     }
+  }
+
+  Future<void> _archiveSubject(TimelineItem subject) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('بایگانی موضوع؟'),
+        content: Text(
+          'موضوع «${subject.text}» و تمام پیگیری‌ها و سوابق وابسته در بایگانی نگهداری می‌شوند. اعلان‌های آن غیرفعال خواهند شد.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('انصراف'),
+          ),
+          FilledButton(
+            key: const Key('tracked-subject-archive-confirm'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('بایگانی'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    final linkedItems = <TimelineItem>[
+      subject,
+      ...(_followUps[subject.id] ?? const <TimelineItem>[]),
+    ];
+    final hasReminders = linkedItems.any((item) => item.reminderAt != null);
+    final scheduler = widget.reminderScheduler;
+    if (hasReminders && scheduler == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('سرویس اعلان در دسترس نیست؛ برای جلوگیری از باقی‌ماندن اعلان، بایگانی انجام نشد.'),
+        ),
+      );
+      return;
+    }
+
+    final cancelled = <TimelineItem>[];
+    try {
+      if (scheduler != null) {
+        for (final item in linkedItems) {
+          await scheduler.cancel(item.id);
+          cancelled.add(item);
+        }
+      }
+      final archived = await widget.loadSubjects.archive(
+        subject.id,
+        widget.clock(),
+      );
+      if (!archived) {
+        throw StateError('The tracked subject could not be archived.');
+      }
+      await _reload();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('موضوع با حفظ سوابق به بایگانی منتقل شد.')),
+      );
+    } catch (_) {
+      if (scheduler != null) {
+        for (final item in cancelled) {
+          if (item.reminderAt == null) continue;
+          try {
+            await scheduler.schedule(item);
+          } catch (_) {}
+        }
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('بایگانی انجام نشد؛ اطلاعات موضوع حفظ شد.')),
+      );
+    }
+  }
+
+  Future<void> _openArchive() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (context) => TrackedSubjectArchiveScreen(
+          loadSubjects: widget.loadSubjects,
+          loadFollowUps: widget.loadFollowUps,
+          reminderScheduler: widget.reminderScheduler,
+          dateTimeFormatter: widget.dateTimeFormatter,
+        ),
+      ),
+    );
+    if (mounted) await _reload();
   }
 
   Future<void> _createSubject() async {
@@ -715,6 +806,16 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                           _selectedTagId = null;
                         });
                       }
+                    },
+                  ),
+                  const Divider(height: 12),
+                  ListTile(
+                    key: const Key('tracked-subject-archive-menu'),
+                    leading: Icon(Icons.archive_outlined, color: _primary),
+                    title: const Text('بایگانی موضوعات'),
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      _openArchive();
                     },
                   ),
                   const Divider(height: 12),
@@ -1280,7 +1381,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
             end: 8,
             top: 8,
             child:
-                YadNegarFloatingMenuButton<TrackedSubjectDetailInitialAction>(
+                YadNegarFloatingMenuButton<_TrackedSubjectHomeAction>(
               key: Key('tracked-subject-actions-${subject.id}'),
               tooltip: 'عملیات موضوع',
               padding: EdgeInsets.zero,
@@ -1295,18 +1396,33 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   ),
                 ),
               ),
-              onSelected: (action) =>
-                  _openSubject(subject, initialAction: action),
+              onSelected: (action) {
+                if (action == _TrackedSubjectHomeAction.archive) {
+                  _archiveSubject(subject);
+                } else {
+                  _openSubject(
+                    subject,
+                    initialAction: action == _TrackedSubjectHomeAction.edit
+                        ? TrackedSubjectDetailInitialAction.edit
+                        : TrackedSubjectDetailInitialAction.delete,
+                  );
+                }
+              },
               itemBuilder: (context) => [
-                const PopupMenuItem<TrackedSubjectDetailInitialAction>(
+                const PopupMenuItem<_TrackedSubjectHomeAction>(
                   key: Key('tracked-subject-action-edit'),
-                  value: TrackedSubjectDetailInitialAction.edit,
+                  value: _TrackedSubjectHomeAction.edit,
                   child: Text('ویرایش'),
                 ),
-                const PopupMenuItem<TrackedSubjectDetailInitialAction>(
+                const PopupMenuItem<_TrackedSubjectHomeAction>(
                   key: Key('tracked-subject-action-delete'),
-                  value: TrackedSubjectDetailInitialAction.delete,
+                  value: _TrackedSubjectHomeAction.delete,
                   child: Text('حذف'),
+                ),
+                const PopupMenuItem<_TrackedSubjectHomeAction>(
+                  key: Key('tracked-subject-action-archive'),
+                  value: _TrackedSubjectHomeAction.archive,
+                  child: Text('بایگانی'),
                 ),
               ],
             ),
