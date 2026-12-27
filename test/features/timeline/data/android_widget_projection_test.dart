@@ -117,6 +117,44 @@ void main() {
   });
 
   test(
+      'projection identifies elapsed age as Recorded when a follow-up has no Actual time',
+      () async {
+    final now = DateTime(2026, 12, 19, 10);
+    final subject = TimelineItem(
+      id: 'recorded-widget-subject',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.followUp,
+      text: 'موضوع',
+      createdAt: now.subtract(const Duration(days: 2)),
+      occurredAt: now.subtract(const Duration(days: 2)),
+      nextActionAt: now.add(const Duration(days: 2)),
+    );
+    final recordedOnly = TimelineItem(
+      id: 'recorded-widget-follow-up',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری ثبت‌شده',
+      createdAt: now.subtract(const Duration(hours: 1)),
+      occurredAt: null,
+    );
+    final repositories = _FakeRepositories(<TimelineItem>[subject, recordedOnly]);
+    final projection = AndroidWidgetProjection(
+      timelineRepository: repositories,
+      projectRepository: repositories,
+      taxonomyRepository: repositories,
+      clock: () => now,
+    );
+
+    await projection.refresh();
+
+    final projected = (writtenProjections.single['items'] as List<Object?>)
+        .single as Map<Object?, Object?>;
+    expect(projected['homeDate'], subject.nextActionAt!.toIso8601String());
+    expect(projected['lastActionText'], 'پیگیری ثبت‌شده');
+    expect(projected['lastActionElapsedText'], startsWith('از ثبت: '));
+  });
+
+  test(
       'projection preserves date-only Home, timeline, next-action and reminder values',
       () async {
     final dateOnly = DateTime(2026, 12, 21);
