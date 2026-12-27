@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import 'package:yadnegar/core/presentation/calendar_system_preference.dart';
+import 'package:yadnegar/core/presentation/gregorian_calendar_grid.dart';
+import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
+import 'package:yadnegar/core/time/yadnegar_temporal_engine.dart';
 import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
-import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
-import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
-import 'package:yadnegar/core/time/yadnegar_temporal_engine.dart';
 
 Future<DateTime?> showYadNegarPersianDatePicker({
   required BuildContext context,
@@ -26,7 +28,10 @@ Future<DateTime?> showYadNegarPersianDatePicker({
   // The shared product contract has no arbitrary +/-100-year default window.
   // Consumers may still provide explicit bounds for workflows that require them.
   final first = DateUtils.dateOnly(
-    firstDate ?? formatter.toGregorian(const JalaliDate(1, 1, 1)),
+    firstDate ??
+        (YadNegarCalendarRuntime.active == YadNegarEffectiveCalendar.gregorian
+            ? DateTime(1, 1, 1)
+            : formatter.toGregorian(const JalaliDate(1, 1, 1))),
   );
   final last = DateUtils.dateOnly(lastDate ?? DateTime(9999, 12, 31));
   assert(!last.isBefore(first));
@@ -34,6 +39,27 @@ Future<DateTime?> showYadNegarPersianDatePicker({
   var initial = DateUtils.dateOnly(initialDate);
   if (initial.isBefore(first)) initial = first;
   if (initial.isAfter(last)) initial = last;
+
+  if (YadNegarCalendarRuntime.active == YadNegarEffectiveCalendar.gregorian) {
+    return showDialog<DateTime>(
+      context: context,
+      builder: (context) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: _GregorianDatePickerDialog(
+          formatter: formatter,
+          initialDate: initial,
+          firstDate: first,
+          lastDate: last,
+          helpText: helpText,
+          cancelText: cancelText,
+          confirmText: confirmText,
+          onClear: onClear,
+          firstWeekday: effectiveFirstWeekday,
+          clock: clock,
+        ),
+      ),
+    );
+  }
 
   return showDialog<DateTime>(
     context: context,
@@ -833,6 +859,116 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
           onPressed: () => Navigator.of(context).pop(
             _calendar.toGregorian(_selected),
           ),
+          child: Text(widget.confirmText),
+        ),
+      ],
+    );
+  }
+}
+
+class _GregorianDatePickerDialog extends StatefulWidget {
+  const _GregorianDatePickerDialog({
+    required this.formatter,
+    required this.initialDate,
+    required this.firstDate,
+    required this.lastDate,
+    required this.helpText,
+    required this.cancelText,
+    required this.confirmText,
+    required this.firstWeekday,
+    required this.clock,
+    this.onClear,
+  });
+
+  final PersianDateTimeFormatter formatter;
+  final DateTime initialDate;
+  final DateTime firstDate;
+  final DateTime lastDate;
+  final String helpText;
+  final String cancelText;
+  final String confirmText;
+  final int firstWeekday;
+  final DateTime Function() clock;
+  final VoidCallback? onClear;
+
+  @override
+  State<_GregorianDatePickerDialog> createState() =>
+      _GregorianDatePickerDialogState();
+}
+
+class _GregorianDatePickerDialogState
+    extends State<_GregorianDatePickerDialog> {
+  late DateTime _selectedDate = widget.initialDate;
+  late DateTime _visibleMonth =
+      DateTime(widget.initialDate.year, widget.initialDate.month);
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return AlertDialog(
+      title: Text(widget.helpText, textAlign: TextAlign.center),
+      content: SizedBox(
+        width: 360,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              GregorianCalendarGrid(
+                visibleMonth: _visibleMonth,
+                firstDate: widget.firstDate,
+                lastDate: widget.lastDate,
+                firstWeekday: widget.firstWeekday,
+                formatter: widget.formatter,
+                selectedDate: _selectedDate,
+                onDateSelected: (date) {
+                  setState(() => _selectedDate = date);
+                },
+                onVisibleMonthChanged: (month) {
+                  setState(() => _visibleMonth = month);
+                },
+              ),
+              const SizedBox(height: 12),
+              Text(
+                widget.formatter.formatDate(_selectedDate),
+                key: const Key('gregorian-date-selection-summary'),
+                style: TextStyle(
+                  color: colors.onSurface,
+                  fontWeight: AppFontWeights.bold,
+                ),
+              ),
+              TextButton(
+                key: const Key('gregorian-date-today'),
+                onPressed: () {
+                  final today = DateUtils.dateOnly(widget.clock());
+                  if (!today.isBefore(widget.firstDate) &&
+                      !today.isAfter(widget.lastDate)) {
+                    setState(() {
+                      _selectedDate = today;
+                      _visibleMonth = DateTime(today.year, today.month);
+                    });
+                  }
+                },
+                child: const Text('امروز'),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        if (widget.onClear != null)
+          TextButton(
+            onPressed: () {
+              widget.onClear!.call();
+              Navigator.of(context).pop();
+            },
+            child: const Text('پاک‌کردن'),
+          ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(widget.cancelText),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_selectedDate),
           child: Text(widget.confirmText),
         ),
       ],

@@ -13,6 +13,7 @@ import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:yadnegar/core/presentation/calendar_system_preference.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 import 'package:yadnegar/core/time/local_timezone_initializer.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
@@ -54,6 +55,9 @@ final Random _secureRandom = Random.secure();
 const MethodChannel _widgetChannel = MethodChannel(
   'com.mobinpda.lab.yadnegar/widget',
 );
+const MethodChannel _platformPreferencesChannel = MethodChannel(
+  'com.mobinpda.lab.yadnegar/platform_preferences',
+);
 final GlobalKey<ScaffoldMessengerState> _appScaffoldMessengerKey =
     GlobalKey<ScaffoldMessengerState>();
 
@@ -89,6 +93,14 @@ Future<void> main() async {
   );
   final calendarWeekStartPreference = await CalendarWeekStartPreference.load(
     File('${supportDirectory.path}/settings/calendar_week_start'),
+  );
+  final calendarSystemPreference = await CalendarSystemPreference.load(
+    File('${supportDirectory.path}/settings/calendar_system'),
+    loadSystemCalendar: () => _platformPreferencesChannel
+        .invokeMethod<String>('getSystemCalendarType'),
+  );
+  YadNegarCalendarRuntime.configure(
+    () => calendarSystemPreference.effectiveCalendar,
   );
   final repository = SqliteTimelineRepository(
     databasePath: '${supportDirectory.path}/yadnegar.sqlite3',
@@ -393,6 +405,7 @@ Future<void> main() async {
     themePreference: themePreference,
     dateOnlyReminderTimePreference: dateOnlyReminderTimePreference,
     calendarWeekStartPreference: calendarWeekStartPreference,
+    calendarSystemPreference: calendarSystemPreference,
   );
 
   final trackedSubjectHome = TrackedSubjectHome(
@@ -425,6 +438,9 @@ Future<void> main() async {
           ),
           child: YadNegarApp(
             refreshLocalTimezone: ensureLocalTimezone,
+            refreshCalendarSystem:
+                calendarSystemPreference.refreshSystemCalendar,
+            calendarSystemPreference: calendarSystemPreference,
             themePreference: themePreference,
             reconcileReminders: () => reconcileTimelineReminders(
               scheduler: reminderScheduler,
@@ -589,6 +605,8 @@ class YadNegarApp extends StatefulWidget {
     super.key,
     this.home = const TimelineScreen(),
     this.refreshLocalTimezone,
+    this.refreshCalendarSystem,
+    this.calendarSystemPreference,
     this.reconcileReminders,
     this.refreshWidgetProjection,
     this.themePreference,
@@ -596,6 +614,8 @@ class YadNegarApp extends StatefulWidget {
 
   final Widget home;
   final Future<bool> Function()? refreshLocalTimezone;
+  final Future<void> Function()? refreshCalendarSystem;
+  final CalendarSystemPreference? calendarSystemPreference;
   final Future<bool> Function()? reconcileReminders;
   final Future<void> Function()? refreshWidgetProjection;
   final ThemeModePreference? themePreference;
@@ -612,6 +632,7 @@ class _YadNegarAppState extends State<YadNegarApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     widget.themePreference?.addListener(_handleThemePreferenceChanged);
+    widget.calendarSystemPreference?.addListener(_handleThemePreferenceChanged);
   }
 
   void _handleThemePreferenceChanged() {
@@ -625,11 +646,19 @@ class _YadNegarAppState extends State<YadNegarApp> with WidgetsBindingObserver {
       oldWidget.themePreference?.removeListener(_handleThemePreferenceChanged);
       widget.themePreference?.addListener(_handleThemePreferenceChanged);
     }
+    if (oldWidget.calendarSystemPreference != widget.calendarSystemPreference) {
+      oldWidget.calendarSystemPreference
+          ?.removeListener(_handleThemePreferenceChanged);
+      widget.calendarSystemPreference
+          ?.addListener(_handleThemePreferenceChanged);
+    }
   }
 
   @override
   void dispose() {
     widget.themePreference?.removeListener(_handleThemePreferenceChanged);
+    widget.calendarSystemPreference
+        ?.removeListener(_handleThemePreferenceChanged);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -664,6 +693,7 @@ class _YadNegarAppState extends State<YadNegarApp> with WidgetsBindingObserver {
 
     _isReconcilingReminders = true;
     try {
+      await widget.refreshCalendarSystem?.call();
       // Refresh the device IANA zone before reconciling local wall-clock
       // reminders. If the platform cannot provide a valid zone, keep the
       // previously scheduled notifications rather than rescheduling them

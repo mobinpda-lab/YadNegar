@@ -1,11 +1,170 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/core/presentation/calendar_system_preference.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
-import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_date_range_picker.dart';
+import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 
 void main() {
+  testWidgets('Gregorian range grid honors configured week start',
+      (tester) async {
+    YadNegarCalendarRuntime.configure(
+      () => YadNegarEffectiveCalendar.gregorian,
+    );
+    addTearDown(YadNegarCalendarRuntime.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-gregorian-range'),
+              onPressed: () => showYadNegarPersianDateRangePicker(
+                context: context,
+                firstWeekday: DateTime.monday,
+              ),
+              child: const Text('باز کردن'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-gregorian-range')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('gregorian-date-range-dialog')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('gregorian-calendar-grid')), findsOneWidget);
+    const expected = <String>['د', 'س', 'چ', 'پ', 'ج', 'ش', 'ی'];
+    for (var index = 0; index < expected.length; index++) {
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(Key('gregorian-weekday-header-$index')),
+            )
+            .data,
+        expected[index],
+      );
+    }
+  });
+
+  testWidgets('Gregorian optional range preserves start-only behavior',
+      (tester) async {
+    YadNegarCalendarRuntime.configure(
+      () => YadNegarEffectiveCalendar.gregorian,
+    );
+    addTearDown(YadNegarCalendarRuntime.reset);
+    DateTimeRange? selected;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-gregorian-optional-range'),
+              onPressed: () async {
+                selected = await showYadNegarPersianDateRangePicker(
+                  context: context,
+                  firstWeekday: DateTime.saturday,
+                  requireEnd: false,
+                  clock: () => DateTime(2026, 12, 27),
+                );
+              },
+              child: const Text('باز کردن'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-gregorian-optional-range')));
+    await tester.pumpAndSettle();
+    final selectedDay =
+        find.byKey(const Key('gregorian-calendar-day-2026-12-27'));
+    await tester.ensureVisible(selectedDay);
+    await tester.pumpAndSettle();
+    await tester.tap(selectedDay);
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('gregorian-date-range-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(
+      selected,
+      DateTimeRange(
+        start: DateTime(2026, 12, 27),
+        end: DateTime(2026, 12, 27),
+      ),
+    );
+  });
+
+  testWidgets('Gregorian required range enforces an explicit end date',
+      (tester) async {
+    YadNegarCalendarRuntime.configure(
+      () => YadNegarEffectiveCalendar.gregorian,
+    );
+    addTearDown(YadNegarCalendarRuntime.reset);
+    DateTimeRange? selected;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-gregorian-required-range'),
+              onPressed: () async {
+                selected = await showYadNegarPersianDateRangePicker(
+                  context: context,
+                  requireEnd: true,
+                  clock: () => DateTime(2026, 12, 27),
+                );
+              },
+              child: const Text('باز کردن'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-gregorian-required-range')));
+    await tester.pumpAndSettle();
+    final confirm = tester.widget<FilledButton>(
+      find.byKey(const Key('gregorian-date-range-confirm')),
+    );
+    expect(confirm.onPressed, isNull);
+
+    final firstDay = find.byKey(const Key('gregorian-calendar-day-2026-12-27'));
+    await tester.ensureVisible(firstDay);
+    await tester.pumpAndSettle();
+    await tester.tap(firstDay);
+    await tester.pump();
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.byKey(const Key('gregorian-date-range-confirm')),
+          )
+          .onPressed,
+      isNull,
+    );
+    final endDay = find.byKey(const Key('gregorian-calendar-day-2026-12-29'));
+    await tester.ensureVisible(endDay);
+    await tester.pumpAndSettle();
+    await tester.tap(endDay);
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('gregorian-date-range-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(
+      selected,
+      DateTimeRange(
+        start: DateTime(2026, 12, 27),
+        end: DateTime(2026, 12, 29),
+      ),
+    );
+  });
+
   testWidgets('date-range picker inherits the app calendar week-start scope',
       (tester) async {
     await tester.pumpWidget(

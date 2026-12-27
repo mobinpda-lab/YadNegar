@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/core/presentation/calendar_system_preference.dart';
 import 'package:yadnegar/core/presentation/persian_date_range_picker.dart';
 import 'package:yadnegar/core/presentation/persian_date_picker.dart';
 import 'package:yadnegar/core/presentation/persian_time_picker.dart';
@@ -1352,13 +1353,21 @@ void main() {
         File('${directory.path}/calendar_week_start'),
       ),
     );
+    final calendarSystemPreference = await tester.runAsync(
+      () => CalendarSystemPreference.load(
+        File('${directory.path}/calendar_system'),
+        loadSystemCalendar: () async => 'persian',
+      ),
+    );
     if (dateOnlyReminderTimePreference == null ||
-        calendarWeekStartPreference == null) {
+        calendarWeekStartPreference == null ||
+        calendarSystemPreference == null) {
       throw StateError(
           'Could not load calendar/reminder evidence preferences.');
     }
     addTearDown(dateOnlyReminderTimePreference.dispose);
     addTearDown(calendarWeekStartPreference.dispose);
+    addTearDown(calendarSystemPreference.dispose);
 
     final timelineRepository = _MemoryTimelineRepository(<TimelineItem>[]);
     final taxonomyRepository = _MemoryTaxonomyRepository([

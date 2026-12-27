@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart' show WidgetsBinding;
+import 'package:yadnegar/core/presentation/calendar_system_preference.dart';
 
 class JalaliDate {
   const JalaliDate(this.year, this.month, this.day);
@@ -14,12 +15,14 @@ bool _systemUses24HourFormat() =>
 class PersianDateTimeFormatter {
   const PersianDateTimeFormatter({
     this.alwaysUse24HourFormat = _systemUses24HourFormat,
+    this.calendarSystem = YadNegarCalendarRuntime.resolve,
   });
 
   /// Reads the OS clock-format preference at formatting time, not at startup.
   /// This keeps Home, Timeline, PDF, exports and Android widgets consistent
   /// when the user changes the device's 12/24-hour setting.
   final bool Function() alwaysUse24HourFormat;
+  final YadNegarEffectiveCalendar Function() calendarSystem;
 
   static const _westernDigits = '0123456789';
   static const _persianDigits = '۰۱۲۳۴۵۶۷۸۹';
@@ -49,6 +52,21 @@ class PersianDateTimeFormatter {
     'اسفند',
   ];
 
+  static const _gregorianMonths = <String>[
+    'ژانویه',
+    'فوریه',
+    'مارس',
+    'آوریل',
+    'مه',
+    'ژوئن',
+    'ژوئیه',
+    'اوت',
+    'سپتامبر',
+    'اکتبر',
+    'نوامبر',
+    'دسامبر',
+  ];
+
   static const _weekdays = <String>[
     'دوشنبه',
     'سه‌شنبه',
@@ -60,8 +78,14 @@ class PersianDateTimeFormatter {
   ];
 
   String formatDate(DateTime value) {
-    final jalali = toJalali(value);
     final weekday = _weekdays[value.weekday - 1];
+    if (calendarSystem() == YadNegarEffectiveCalendar.gregorian) {
+      return persianDigits(
+        '$weekday ${value.day} '
+        '${_gregorianMonths[value.month - 1]} ${value.year}',
+      );
+    }
+    final jalali = toJalali(value);
     return persianDigits(
       '$weekday ${jalali.day} ${_months[jalali.month - 1]} ${jalali.year}',
     );

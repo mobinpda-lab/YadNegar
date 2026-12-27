@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/core/presentation/calendar_system_preference.dart';
 import 'package:yadnegar/features/timeline/application/manage_projects.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/domain/project_repository.dart';
@@ -154,7 +155,8 @@ void main() {
     );
   });
 
-  testWidgets('project management is available from the More Tools hub', (tester) async {
+  testWidgets('project management is available from the More Tools hub',
+      (tester) async {
     // ThemeModePreference.load uses dart:io; run it outside the widget
     // test's fake-async zone so the file operation can complete.
     final loadedPreference = await tester.runAsync(
@@ -167,7 +169,7 @@ void main() {
     addTearDown(preference.dispose);
     final dateOnlyReminderTimePreference = await tester.runAsync(
       () => DateOnlyReminderTimePreference.load(
-        File('${Directory.systemTemp.path}/yadnegar-tools-hub-date-only-time.txt'),
+        File('${Directory.systemTemp.path}/date_only_time.txt'),
       ),
     );
     final calendarWeekStartPreference = await tester.runAsync(
@@ -175,12 +177,20 @@ void main() {
         File('${Directory.systemTemp.path}/yadnegar-tools-hub-week-start.txt'),
       ),
     );
+    final calendarSystemPreference = await tester.runAsync(
+      () => CalendarSystemPreference.load(
+        File('${Directory.systemTemp.path}/calendar_system.txt'),
+        loadSystemCalendar: () async => 'persian',
+      ),
+    );
     if (dateOnlyReminderTimePreference == null ||
-        calendarWeekStartPreference == null) {
+        calendarWeekStartPreference == null ||
+        calendarSystemPreference == null) {
       throw StateError('Could not load tools hub calendar preferences.');
     }
     addTearDown(dateOnlyReminderTimePreference.dispose);
     addTearDown(calendarWeekStartPreference.dispose);
+    addTearDown(calendarSystemPreference.dispose);
     final manageTaxonomy = ManageTaxonomy(
       taxonomyRepository: _MemoryTaxonomyRepository(),
       timelineRepository: timelineRepository,
@@ -196,6 +206,7 @@ void main() {
           themePreference: preference,
           dateOnlyReminderTimePreference: dateOnlyReminderTimePreference,
           calendarWeekStartPreference: calendarWeekStartPreference,
+          calendarSystemPreference: calendarSystemPreference,
         ),
       ),
     );
@@ -206,7 +217,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
 
     final entry = find.byKey(const Key('tools-hub-project-management'));
+    await tester.scrollUntilVisible(entry, 200);
     expect(entry, findsOneWidget);
+    expect(find.byKey(const Key('calendar-system-preference')), findsOneWidget);
     await tester.ensureVisible(entry);
     await tester.pump();
     await tester.tap(entry);
@@ -240,9 +253,11 @@ void main() {
     await tester.tap(find.text('ویرایش پروژه'));
     await tester.pumpAndSettle();
     expect(
-      tester.widget<TextFormField>(
-        find.byKey(const Key('project-title-input')),
-      ).initialValue,
+      tester
+          .widget<TextFormField>(
+            find.byKey(const Key('project-title-input')),
+          )
+          .initialValue,
       'پروژه شخصی',
     );
     await tester.enterText(

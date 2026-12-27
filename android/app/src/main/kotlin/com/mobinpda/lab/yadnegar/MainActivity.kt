@@ -2,6 +2,8 @@ package com.mobinpda.lab.yadnegar
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.Resources
+import android.os.Build
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -10,6 +12,7 @@ import org.json.JSONObject
 
 class MainActivity : FlutterActivity() {
     private val channelName = "com.mobinpda.lab.yadnegar/widget"
+    private val platformPreferencesChannelName = "com.mobinpda.lab.yadnegar/platform_preferences"
     private var channel: MethodChannel? = null
     private var pendingTaskId: String? = null
 
@@ -36,6 +39,13 @@ class MainActivity : FlutterActivity() {
                 }
             }
         }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, platformPreferencesChannelName)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "getSystemCalendarType" -> result.success(readSystemCalendarType())
+                    else -> result.notImplemented()
+                }
+            }
         channel?.invokeMethod("refreshProjection", null)
         deliverWidgetIntent(intent)
     }
@@ -44,6 +54,21 @@ class MainActivity : FlutterActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         deliverWidgetIntent(intent)
+    }
+
+    private fun readSystemCalendarType(): String? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return null
+        return try {
+            val locales = Resources.getSystem().configuration.locales
+            if (locales.isEmpty) return null
+            when (android.icu.util.Calendar.getInstance(locales[0]).type) {
+                "persian" -> "persian"
+                "gregorian", "gregory" -> "gregorian"
+                else -> null
+            }
+        } catch (_: RuntimeException) {
+            null
+        }
     }
 
     private fun writeProjection(projection: Map<*, *>) {

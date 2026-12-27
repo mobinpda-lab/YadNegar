@@ -1,8 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/core/presentation/calendar_system_preference.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 
 bool _alwaysUse24Hour() => true;
 bool _alwaysUse12Hour() => false;
+YadNegarEffectiveCalendar _useGregorian() =>
+    YadNegarEffectiveCalendar.gregorian;
 
 void main() {
   const formatter = PersianDateTimeFormatter(
@@ -11,6 +14,21 @@ void main() {
 
   test('converts project date to Jalali with Persian digits', () {
     expect(formatter.formatDate(DateTime(2026, 8, 28)), 'جمعه ۶ شهریور ۱۴۰۵');
+  });
+
+  test('formats Gregorian dates with Persian month names and digits', () {
+    const gregorianFormatter = PersianDateTimeFormatter(
+      alwaysUse24HourFormat: _alwaysUse24Hour,
+      calendarSystem: _useGregorian,
+    );
+    expect(
+      gregorianFormatter.formatDate(DateTime(2026, 8, 28)),
+      'جمعه ۲۸ اوت ۲۰۲۶',
+    );
+    expect(
+      gregorianFormatter.formatFullDateTime(DateTime(2026, 8, 28, 13, 5)),
+      'جمعه ۲۸ اوت ۲۰۲۶ _ ۱۳:۰۵',
+    );
   });
 
   test('handles Nowruz and leap Esfand boundaries', () {
