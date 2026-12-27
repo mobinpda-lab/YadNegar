@@ -24,6 +24,11 @@ class PersianDateTimeFormatter {
   final bool Function() alwaysUse24HourFormat;
   final YadNegarEffectiveCalendar Function() calendarSystem;
 
+  /// Converts persisted UTC instants to device-local time for display.
+  /// Local planned/date-only values are returned unchanged.
+  DateTime toDeviceLocal(DateTime value) =>
+      value.isUtc ? value.toLocal() : value;
+
   static const _westernDigits = '0123456789';
   static const _persianDigits = '۰۱۲۳۴۵۶۷۸۹';
 
@@ -123,14 +128,15 @@ class PersianDateTimeFormatter {
   }
 
   String formatDate(DateTime value) {
-    final weekday = weekdayName(value.weekday);
+    final local = toDeviceLocal(value);
+    final weekday = weekdayName(local.weekday);
     if (calendarSystem() == YadNegarEffectiveCalendar.gregorian) {
       return persianDigits(
-        '$weekday ${value.day} '
-        '${gregorianMonthName(value.month)} ${value.year}',
+        '$weekday ${local.day} '
+        '${gregorianMonthName(local.month)} ${local.year}',
       );
     }
-    final jalali = toJalali(value);
+    final jalali = toJalali(local);
     return persianDigits(
       '$weekday ${jalali.day} ${jalaliMonthName(jalali.month)} ${jalali.year}',
     );
@@ -142,13 +148,14 @@ class PersianDateTimeFormatter {
   }) {
     final use24HourFormat =
         alwaysUse24HourFormat ?? this.alwaysUse24HourFormat();
-    final minute = value.minute.toString().padLeft(2, '0');
+    final local = toDeviceLocal(value);
+    final minute = local.minute.toString().padLeft(2, '0');
     if (use24HourFormat) {
-      final hour = value.hour.toString().padLeft(2, '0');
+      final hour = local.hour.toString().padLeft(2, '0');
       return persianDigits('$hour:$minute');
     }
-    final hour = value.hour % 12 == 0 ? 12 : value.hour % 12;
-    final period = value.hour < 12 ? 'ق.ظ' : 'ب.ظ';
+    final hour = local.hour % 12 == 0 ? 12 : local.hour % 12;
+    final period = local.hour < 12 ? 'ق.ظ' : 'ب.ظ';
     return persianDigits('$hour:$minute $period');
   }
 
@@ -203,9 +210,10 @@ class PersianDateTimeFormatter {
   }
 
   JalaliDate toJalali(DateTime value) {
-    var gy = value.year;
-    final gm = value.month;
-    final gd = value.day;
+    final local = toDeviceLocal(value);
+    var gy = local.year;
+    final gm = local.month;
+    final gd = local.day;
     const gregorianMonthDays = <int>[
       0,
       31,

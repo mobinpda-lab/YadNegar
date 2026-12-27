@@ -36,7 +36,7 @@ Future<DateTime?> showYadNegarPersianDatePicker({
   final last = DateUtils.dateOnly(lastDate ?? DateTime(9999, 12, 31));
   assert(!last.isBefore(first));
 
-  var initial = DateUtils.dateOnly(initialDate);
+  var initial = DateUtils.dateOnly(formatter.toDeviceLocal(initialDate));
   if (initial.isBefore(first)) initial = first;
   if (initial.isAfter(last)) initial = last;
 

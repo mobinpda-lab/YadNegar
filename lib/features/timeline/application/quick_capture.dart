@@ -108,7 +108,7 @@ class QuickCapture {
       tagIds: targetTagIds,
       nextActionAt: nextActionAt,
       nextActionAtHasTime: nextActionAt != null && nextActionAtHasTime,
-      createdAt: clock(),
+      createdAt: clock().toUtc(),
       occurredAt: occurredAt,
       occurredAtHasTime: occurredAt != null && occurredAtHasTime,
       reminderAt: reminderAt,

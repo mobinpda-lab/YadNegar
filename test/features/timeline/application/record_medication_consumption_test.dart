@@ -146,11 +146,15 @@ void main() {
       clock: () => actual,
     )(reminder: reminder);
 
-    expect(updated.actualTakenAt, actual);
-    expect(updated.scheduledAt, actual.add(const Duration(hours: 8)));
+    expect(updated.actualTakenAt, actual.toUtc());
+    expect(updated.actualTakenAt!.isUtc, isTrue);
+    expect(updated.scheduledAt, actual.add(const Duration(hours: 8)).toUtc());
+    expect(updated.scheduledAt!.isUtc, isTrue);
     expect(repository.events, hasLength(1));
-    expect(repository.events.single.actualTakenAt, actual);
-    expect(repository.events.single.createdAt, actual);
+    expect(repository.events.single.actualTakenAt, actual.toUtc());
+    expect(repository.events.single.actualTakenAt!.isUtc, isTrue);
+    expect(repository.events.single.createdAt, actual.toUtc());
+    expect(repository.events.single.createdAt.isUtc, isTrue);
   });
 
   test('explicit actual consumption time takes precedence over injected clock',
@@ -177,9 +181,12 @@ void main() {
       clock: () => clockValue,
     )(reminder: reminder, actualTakenAt: explicitActual);
 
-    expect(updated.actualTakenAt, explicitActual);
-    expect(repository.events.single.actualTakenAt, explicitActual);
-    expect(repository.events.single.createdAt, explicitActual);
+    expect(updated.actualTakenAt, explicitActual.toUtc());
+    expect(updated.actualTakenAt!.isUtc, isTrue);
+    expect(repository.events.single.actualTakenAt, explicitActual.toUtc());
+    expect(repository.events.single.actualTakenAt!.isUtc, isTrue);
+    expect(repository.events.single.createdAt, explicitActual.toUtc());
+    expect(repository.events.single.createdAt.isUtc, isTrue);
   });
   test(
       'D-054 rejects amount without unit and unit without amount before persistence',
@@ -286,11 +293,16 @@ void main() {
       medicationUnit: 'قرص',
     );
 
-    expect(updated.actualTakenAt, editedAt);
+    expect(updated.actualTakenAt, editedAt.toUtc());
+    expect(updated.actualTakenAt!.isUtc, isTrue);
     expect(updated.scheduledAt, DateTime(2026, 12, 14, 8, 15));
     expect(updated.medicationAmount, 2);
     expect(updated.medicationUnit, 'قرص');
-    expect(repository.events[0].actualTakenAt, editedAt);
+    expect(repository.events[0].actualTakenAt, editedAt.toUtc());
+    expect(repository.events[0].actualTakenAt!.isUtc, isTrue);
+    expect(repository.events[0].occurredAt!.isUtc, isTrue);
+    expect(repository.events[0].createdAt, event.createdAt);
+    expect(repository.events[0].createdAt.isUtc, isFalse);
     expect(repository.events[0].scheduledAt, DateTime(2026, 12, 14, 8, 15));
     expect(repository.events[0].medicationAmount, 2);
     expect(repository.events[0].medicationUnit, 'قرص');
@@ -328,14 +340,15 @@ void main() {
       actualTakenAt: taken,
     );
 
-    expect(updated.scheduledAt, DateTime(2026, 9, 7, 17, 17));
-    expect(updated.actualTakenAt, taken);
-    expect(updated.reminderAt, taken.add(const Duration(hours: 8)));
-    expect(updated.medicationNextDueAt, taken.add(const Duration(hours: 8)));
+    expect(updated.scheduledAt, DateTime(2026, 9, 7, 17, 17).toUtc());
+    expect(updated.actualTakenAt, taken.toUtc());
+    expect(updated.reminderAt, taken.add(const Duration(hours: 8)).toUtc());
+    expect(updated.medicationNextDueAt,
+        taken.add(const Duration(hours: 8)).toUtc());
     expect(repository.item?.id, 'med-1');
     expect(repository.events, hasLength(1));
     expect(repository.events.single.scheduledAt, scheduled);
-    expect(repository.events.single.actualTakenAt, taken);
+    expect(repository.events.single.actualTakenAt, taken.toUtc());
     expect(repository.events.single.medicationAmount, 1);
     expect(repository.events.single.medicationUnit, 'قرص');
   });
@@ -368,9 +381,9 @@ void main() {
     );
 
     expect(repository.events.single.scheduledAt, scheduled);
-    expect(repository.events.single.actualTakenAt, taken);
-    expect(updated.scheduledAt, DateTime(2026, 9, 7, 17, 17));
-    expect(updated.reminderAt, DateTime(2026, 9, 7, 17, 17));
+    expect(repository.events.single.actualTakenAt, taken.toUtc());
+    expect(updated.scheduledAt, DateTime(2026, 9, 7, 17, 17).toUtc());
+    expect(updated.reminderAt, DateTime(2026, 9, 7, 17, 17).toUtc());
   });
 
   test(
@@ -400,9 +413,9 @@ void main() {
       actualTakenAt: taken,
     );
 
-    expect(updated.actualTakenAt, taken);
+    expect(updated.actualTakenAt, taken.toUtc());
     expect(repository.events.single.scheduledAt, isNull);
-    expect(repository.events.single.actualTakenAt, taken);
+    expect(repository.events.single.actualTakenAt, taken.toUtc());
   });
 
   test(
@@ -433,7 +446,9 @@ void main() {
     );
     expect(updated.reminderAt, DateTime(2026, 9, 7, 22));
     expect(updated.scheduledAt, DateTime(2026, 9, 7, 22));
-    expect(updated.actualTakenAt, taken);
+    expect(updated.scheduledAt!.isUtc, isFalse);
+    expect(updated.actualTakenAt, taken.toUtc());
+    expect(updated.actualTakenAt!.isUtc, isTrue);
     expect(updated.medicationScheduleMode, MedicationScheduleMode.dailyTimes);
     expect(updated.medicationDailyTimesMinutes, [480, 840, 1320]);
     expect(repository.events.single.scheduledAt, scheduled);
@@ -464,9 +479,9 @@ void main() {
       reminder: reminder,
       actualTakenAt: taken,
     );
-    expect(updated.scheduledAt, DateTime(2026, 9, 7, 17));
+    expect(updated.scheduledAt, DateTime(2026, 9, 7, 17).toUtc());
     expect(updated.reminderAt, isNull);
-    expect(updated.actualTakenAt, taken);
+    expect(updated.actualTakenAt, taken.toUtc());
     expect(repository.events.single.scheduledAt, scheduled);
   });
 
@@ -497,7 +512,7 @@ void main() {
     final second = await recorder(reminder: first, actualTakenAt: taken);
 
     expect(repository.events, hasLength(1));
-    expect(second.reminderAt, taken.add(const Duration(hours: 6)));
+    expect(second.reminderAt, taken.add(const Duration(hours: 6)).toUtc());
   });
 
   test(
@@ -529,10 +544,11 @@ void main() {
 
     expect(repository.events, hasLength(2));
     expect(repository.events.map((record) => record.actualTakenAt), <DateTime>[
-      firstTaken,
-      secondTaken,
+      firstTaken.toUtc(),
+      secondTaken.toUtc(),
     ]);
-    expect(second.reminderAt, secondTaken.add(const Duration(hours: 6)));
+    expect(
+        second.reminderAt, secondTaken.add(const Duration(hours: 6)).toUtc());
   });
 
   test('keeps one active reminder while preserving every consumption event',
@@ -565,11 +581,11 @@ void main() {
             .where((item) => item.isMedicationConsumptionReminder),
         hasLength(1));
     expect(repository.events, hasLength(2));
-    expect(repository.item!.actualTakenAt, DateTime(2026, 9, 7, 9));
+    expect(repository.item!.actualTakenAt, DateTime(2026, 9, 7, 9).toUtc());
     expect(repository.events, hasLength(2));
     expect(repository.events.map((record) => record.actualTakenAt), <DateTime>[
-      DateTime(2026, 9, 7, 8, 30),
-      DateTime(2026, 9, 7, 9),
+      DateTime(2026, 9, 7, 8, 30).toUtc(),
+      DateTime(2026, 9, 7, 9).toUtc(),
     ]);
   });
 
@@ -614,7 +630,7 @@ void main() {
       actualTakenAt: taken,
     );
 
-    expect(updated.actualTakenAt, taken);
+    expect(updated.actualTakenAt, taken.toUtc());
     final event = repository.events.single;
     expect(event.scheduledAt, currentScheduled);
     expect(event.medicationName, 'داروی جدید');
@@ -714,10 +730,11 @@ void main() {
       actualTakenAt: takenAt,
     );
 
-    expect(updated.actualTakenAt, takenAt);
+    expect(updated.actualTakenAt, takenAt.toUtc());
     expect(updated.reminderAt, isNull);
-    expect(updated.scheduledAt, takenAt.add(const Duration(hours: 8)));
-    expect(updated.medicationNextDueAt, takenAt.add(const Duration(hours: 8)));
+    expect(updated.scheduledAt, takenAt.add(const Duration(hours: 8)).toUtc());
+    expect(updated.medicationNextDueAt,
+        takenAt.add(const Duration(hours: 8)).toUtc());
     expect(repository.events, hasLength(1));
   });
 
@@ -748,9 +765,9 @@ void main() {
       actualTakenAt: taken,
     );
 
-    expect(updated.actualTakenAt, taken);
+    expect(updated.actualTakenAt, taken.toUtc());
     expect(repository.events, hasLength(1));
-    expect(repository.events.single.actualTakenAt, taken);
+    expect(repository.events.single.actualTakenAt, taken.toUtc());
     expect(repository.events.single.scheduledAt, planned);
     expect(updated.scheduledAt, isNull);
     expect(updated.reminderAt, isNull);
@@ -783,9 +800,9 @@ void main() {
       actualTakenAt: taken,
     );
 
-    expect(updated.actualTakenAt, taken);
+    expect(updated.actualTakenAt, taken.toUtc());
     expect(repository.events, hasLength(1));
-    expect(repository.events.single.actualTakenAt, taken);
+    expect(repository.events.single.actualTakenAt, taken.toUtc());
     expect(repository.events.single.scheduledAt, isNull);
     expect(updated.scheduledAt, isNull);
     expect(updated.reminderAt, isNull);
@@ -820,13 +837,13 @@ void main() {
       reason:
           'Preserve the planned time as history; Home suppresses first-dose timing comparison.',
     );
-    expect(first.medicationScheduleAnchorAt, firstTaken);
-    expect(first.scheduledAt, DateTime(2026, 12, 13, 16, 37));
+    expect(first.medicationScheduleAnchorAt, firstTaken.toUtc());
+    expect(first.scheduledAt, DateTime(2026, 12, 13, 16, 37).toUtc());
 
     final lateTaken = DateTime(2026, 12, 13, 17);
     final second = await recorder(reminder: first, actualTakenAt: lateTaken);
-    expect(second.medicationScheduleAnchorAt, firstTaken);
-    expect(second.scheduledAt, DateTime(2026, 12, 14, 0, 37));
+    expect(second.medicationScheduleAnchorAt, firstTaken.toUtc());
+    expect(second.scheduledAt, DateTime(2026, 12, 14, 0, 37).toUtc());
     expect(repository.events, hasLength(2));
   });
 
@@ -853,12 +870,12 @@ void main() {
     final firstTaken = DateTime(2026, 12, 13, 9);
     final first = await recorder(reminder: reminder, actualTakenAt: firstTaken);
     expect(first.medicationScheduleAnchorAt, isNull);
-    expect(first.scheduledAt, DateTime(2026, 12, 13, 17));
+    expect(first.scheduledAt, DateTime(2026, 12, 13, 17).toUtc());
 
     final secondTaken = DateTime(2026, 12, 13, 18, 15);
     final second = await recorder(reminder: first, actualTakenAt: secondTaken);
     expect(second.medicationScheduleAnchorAt, isNull);
-    expect(second.scheduledAt, DateTime(2026, 12, 14, 2, 15));
+    expect(second.scheduledAt, DateTime(2026, 12, 14, 2, 15).toUtc());
   });
 
   test(
@@ -905,9 +922,15 @@ void main() {
     expect(active.effectiveMedicationScheduleMode,
         MedicationScheduleMode.fixedFromFirstConsumption);
     expect(event.scheduledAt, isNull);
-    expect(event.actualTakenAt, actual);
-    expect(active.medicationScheduleAnchorAt, actual);
-    expect(active.scheduledAt, actual.add(const Duration(hours: 8)));
-    expect(active.actualTakenAt, actual);
+    expect(event.createdAt.isUtc, isTrue);
+    expect(event.occurredAt!.isUtc, isTrue);
+    expect(event.actualTakenAt, actual.toUtc());
+    expect(event.actualTakenAt!.isUtc, isTrue);
+    expect(active.medicationScheduleAnchorAt, actual.toUtc());
+    expect(active.medicationScheduleAnchorAt!.isUtc, isTrue);
+    expect(active.scheduledAt, actual.add(const Duration(hours: 8)).toUtc());
+    expect(active.scheduledAt!.isUtc, isTrue);
+    expect(active.actualTakenAt, actual.toUtc());
+    expect(active.actualTakenAt!.isUtc, isTrue);
   });
 }

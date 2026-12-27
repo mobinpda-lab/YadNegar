@@ -17,7 +17,7 @@ class RecordMedicationConsumption {
     required TimelineItem reminder,
     DateTime? actualTakenAt,
   }) async {
-    final takenAt = actualTakenAt ?? clock();
+    final takenAt = (actualTakenAt ?? clock()).toUtc();
     return repository.recordMedicationConsumption(
       reminderId: reminder.id,
       actualTakenAt: takenAt,
@@ -39,11 +39,12 @@ class RecordMedicationConsumption {
         'The Timeline repository does not support atomic first-dose creation.',
       );
     }
+    final takenAt = actualTakenAt.toUtc();
     final draft = await addFollowUp.add(
       subject: subject,
       type: TimelineItemType.activity,
       text: 'مصرف کردم',
-      occurredAt: actualTakenAt,
+      occurredAt: takenAt,
       reminderAt: subject.reminderAt,
       reminderAtHasTime: subject.reminderAtHasTime,
       reminderKind: TimelineReminderKind.medicationConsumption,
@@ -61,7 +62,7 @@ class RecordMedicationConsumption {
     );
     return repository.createAndRecordFirstMedicationConsumption(
       item: draft,
-      actualTakenAt: actualTakenAt,
+      actualTakenAt: takenAt,
       finalize: updatedAfterConsumption,
       createEvent: _createConsumptionEvent,
     );
@@ -98,6 +99,7 @@ class RecordMedicationConsumption {
         'Medication amount and unit must either both be provided or both be null.',
       );
     }
+    final takenAt = actualTakenAt.toUtc();
     final repository = this.repository;
     if (repository is! AtomicMedicationConsumptionEditRepository) {
       throw StateError(
@@ -125,7 +127,7 @@ class RecordMedicationConsumption {
           nextActionAt: current.nextActionAt,
           nextActionAtHasTime: current.nextActionAtHasTime,
           parentId: current.parentId,
-          occurredAt: actualTakenAt,
+          occurredAt: takenAt,
           reminderAt: null,
           reminderRecurrence: current.reminderRecurrence,
           reminderKind: current.reminderKind,
@@ -141,7 +143,7 @@ class RecordMedicationConsumption {
               current.medicationNotificationsEnabled,
           medicationDailyTimesMinutes: current.medicationDailyTimesMinutes,
           scheduledAt: scheduledAt,
-          actualTakenAt: actualTakenAt,
+          actualTakenAt: takenAt,
         );
       },
       updateActiveReminder: (current, events) {
@@ -355,15 +357,16 @@ class RecordMedicationConsumption {
     if (parentId == null) {
       throw StateError('A medication schedule must belong to a subject.');
     }
+    final instant = takenAt.toUtc();
     final eventId =
-        'medication-dose-$parentId-dose-${takenAt.toUtc().microsecondsSinceEpoch}';
+        'medication-dose-$parentId-dose-${instant.microsecondsSinceEpoch}';
     return TimelineItem(
       id: eventId,
       type: TimelineItemType.activity,
       text: 'مصرف دارو',
-      createdAt: takenAt,
+      createdAt: instant,
       parentId: parentId,
-      occurredAt: takenAt,
+      occurredAt: instant,
       reminderKind: TimelineReminderKind.medicationConsumptionEvent,
       medicationName: reminder.medicationName ?? reminder.text,
       medicationAmount: reminder.medicationAmount,
@@ -372,7 +375,7 @@ class RecordMedicationConsumption {
       // early/late comparison for the first actual dose because it establishes
       // the fixed-from-first anchor; clearing this field would lose audit data.
       scheduledAt: reminder.scheduledAt,
-      actualTakenAt: takenAt,
+      actualTakenAt: instant,
       medicationScheduleSourceId: reminder.id,
     );
   }
@@ -388,13 +391,14 @@ class RecordMedicationConsumption {
         'Not a medication reminder.',
       );
     }
+    final instant = takenAt.toUtc();
     final scheduleMode = currentReminder.effectiveMedicationScheduleMode;
     final scheduleAnchorAt =
         scheduleMode == MedicationScheduleMode.fixedFromFirstConsumption
-            ? currentReminder.medicationScheduleAnchorAt ?? takenAt
+            ? currentReminder.medicationScheduleAnchorAt ?? instant
             : null;
     final nextDueAt = currentReminder.medicationDueAfter(
-      takenAt,
+      instant,
       scheduleAnchorAt: scheduleAnchorAt,
     );
 
@@ -431,7 +435,7 @@ class RecordMedicationConsumption {
       // The independent dose event retains the previous planned time. This
       // item stores only the active next-dose schedule.
       scheduledAt: nextDueAt,
-      actualTakenAt: takenAt,
+      actualTakenAt: instant,
     );
   }
 }

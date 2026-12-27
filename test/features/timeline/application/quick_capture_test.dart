@@ -61,6 +61,28 @@ void main() {
     expect(repository.upsertedItems.single, same(item));
   });
 
+  test('stores Created as UTC while preserving a local planned subject date',
+      () async {
+    final localCreatedAt = DateTime(2026, 8, 26, 16, 30);
+    final plannedAt = DateTime(2026, 8, 27, 9);
+    final localCapture = QuickCapture(
+      repository: repository,
+      clock: () => localCreatedAt,
+      idGenerator: () => 'local-created-utc',
+    );
+
+    final item = await localCapture.capture(
+      type: TimelineItemType.activity,
+      text: 'موضوع زمان‌دار',
+      occurredAt: plannedAt,
+    );
+
+    expect(item.createdAt.isUtc, isTrue);
+    expect(item.createdAt.toLocal(), localCreatedAt);
+    expect(item.occurredAt, plannedAt);
+    expect(item.occurredAt!.isUtc, isFalse);
+  });
+
   test('rejects empty text without writing to the repository', () async {
     await expectLater(
       quickCapture.capture(type: TimelineItemType.note, text: '   '),

@@ -107,7 +107,7 @@ void main() {
       expect(saved, isNotNull);
       expect(saved!.parentId, subject.id);
       expect(saved.followUpStatus, TimelineFollowUpStatus.waitingForResponse);
-      expect(saved.createdAt, now);
+      expect(saved.createdAt, now.toUtc());
       if (subjectType == TrackedSubjectType.reminder) {
         expect(saved.occurredAt, isNull);
       } else {

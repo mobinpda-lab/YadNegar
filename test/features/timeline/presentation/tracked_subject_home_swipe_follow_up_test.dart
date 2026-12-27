@@ -306,14 +306,14 @@ void main() {
 
     final updated = await repository.findById('med-entry');
     expect(updated, isNotNull);
-    expect(updated!.actualTakenAt, now);
-    expect(updated.scheduledAt, DateTime(2026, 12, 11, 22));
+    expect(updated!.actualTakenAt, now.toUtc());
+    expect(updated.scheduledAt, DateTime(2026, 12, 11, 22).toUtc());
     expect(updated.reminderAt, isNull);
     expect((await repository.findById(root.id))?.reminderAt, isNull);
     expect(updated.medicationConsumptionHistory, isEmpty);
     final recordedEvent = repository.items
         .singleWhere((item) => item.isMedicationConsumptionEvent);
-    expect(recordedEvent.actualTakenAt, now);
+    expect(recordedEvent.actualTakenAt, now.toUtc());
     expect(recordedEvent.medicationScheduleSourceId, 'med-entry');
     expect(await repository.findById('duplicate-med-entry'), isNull);
     expect(
@@ -396,12 +396,12 @@ void main() {
     );
     expect(firstDose.id, 'home-first-dose-entry');
     expect(firstDose.text, 'مصرف کردم');
-    expect(firstDose.actualTakenAt, now);
-    expect(firstDose.scheduledAt, now.add(const Duration(hours: 8)));
+    expect(firstDose.actualTakenAt, now.toUtc());
+    expect(firstDose.scheduledAt, now.add(const Duration(hours: 8)).toUtc());
     final firstEvent = repository.items
         .singleWhere((item) => item.isMedicationConsumptionEvent);
     expect(firstEvent.scheduledAt, isNull);
-    expect(firstEvent.actualTakenAt, now);
+    expect(firstEvent.actualTakenAt, now.toUtc());
     expect(firstEvent.medicationScheduleSourceId, firstDose.id);
     expect(repository.items, hasLength(3));
     expect(find.text('تنظیم نوبت اول'), findsNothing);
@@ -461,10 +461,10 @@ void main() {
 
     final dose = repository.items.singleWhere((item) =>
         item.parentId == root.id && item.isMedicationConsumptionReminder);
-    expect(dose.actualTakenAt, now);
+    expect(dose.actualTakenAt, now.toUtc());
     final doseEvent = repository.items
         .singleWhere((item) => item.isMedicationConsumptionEvent);
-    expect(doseEvent.actualTakenAt, now);
+    expect(doseEvent.actualTakenAt, now.toUtc());
     expect(doseEvent.scheduledAt, isNull);
     expect(doseEvent.medicationScheduleSourceId, dose.id);
     expect(dose.scheduledAt, isNull);

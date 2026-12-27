@@ -72,8 +72,8 @@ void main() {
 
     expect(saved.text, 'پیگیری');
     expect(saved.parentId, root.id);
-    expect(saved.createdAt, now);
-    expect(saved.occurredAt, now);
+    expect(saved.createdAt, now.toUtc());
+    expect(saved.occurredAt, now.toUtc());
     expect(clockCalls, 1);
   });
 
@@ -219,9 +219,9 @@ void main() {
       scheduledAt: plannedAt,
     );
 
-    expect(saved.createdAt, createdAt);
+    expect(saved.createdAt, createdAt.toUtc());
     expect(saved.plannedAt, plannedAt);
-    expect(saved.actualAt, actualAt);
+    expect(saved.actualAt, actualAt.toUtc());
 
     final changedPlan = await EditTimelineItem(repository: repository).update(
       id: saved.id,
@@ -231,8 +231,8 @@ void main() {
       scheduledAtHasTime: true,
     );
     expect(changedPlan.plannedAt, plannedAt.add(const Duration(hours: 1)));
-    expect(changedPlan.actualAt, actualAt);
-    expect(changedPlan.createdAt, createdAt);
+    expect(changedPlan.actualAt, actualAt.toUtc());
+    expect(changedPlan.createdAt, createdAt.toUtc());
 
     final changedActual = await EditTimelineItem(repository: repository).update(
       id: saved.id,
@@ -241,8 +241,9 @@ void main() {
       occurredAt: actualAt.subtract(const Duration(hours: 2)),
     );
     expect(changedActual.plannedAt, plannedAt.add(const Duration(hours: 1)));
-    expect(changedActual.actualAt, actualAt.subtract(const Duration(hours: 2)));
-    expect(changedActual.createdAt, createdAt);
+    expect(changedActual.actualAt,
+        actualAt.subtract(const Duration(hours: 2)).toUtc());
+    expect(changedActual.createdAt, createdAt.toUtc());
 
     final clearedPlan = await EditTimelineItem(repository: repository).update(
       id: saved.id,
@@ -251,7 +252,8 @@ void main() {
       scheduledAt: null,
     );
     expect(clearedPlan.plannedAt, isNull);
-    expect(clearedPlan.actualAt, actualAt.subtract(const Duration(hours: 2)));
+    expect(clearedPlan.actualAt,
+        actualAt.subtract(const Duration(hours: 2)).toUtc());
   });
 
   test('generic planned event preserves date-only precision', () async {
@@ -280,6 +282,6 @@ void main() {
 
     expect(saved.plannedAt, dateOnly);
     expect(saved.plannedAtHasTime, isFalse);
-    expect(saved.actualAt, now);
+    expect(saved.actualAt, now.toUtc());
   });
 }

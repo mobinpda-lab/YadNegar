@@ -111,6 +111,12 @@ jobs:
       - name: Test
         run: flutter test
 
+      - name: Verify device-local instant contract in Asia/Tehran
+        run: TZ=Asia/Tehran flutter test test/core/time/device_local_instant_contract_test.dart
+
+      - name: Verify device-local instant contract in Europe/Berlin
+        run: TZ=Europe/Berlin flutter test test/core/time/device_local_instant_contract_test.dart
+
       - name: Upload quality evidence
         if: always()
         uses: actions/upload-artifact@v7

@@ -310,7 +310,7 @@ class _FakeMedicationRecorder extends RecordMedicationConsumption {
     receivedActualTakenAt = actualTakenAt;
     final pending = pendingResult;
     final value = pending == null ? result : await pending.future;
-    final takenAt = actualTakenAt ?? DateTime.now();
+    final takenAt = (actualTakenAt ?? DateTime.now()).toUtc();
     await repository.upsert(value);
     if (reminder.parentId != null) {
       await repository.upsert(TimelineItem(
@@ -646,7 +646,7 @@ void main() {
         medicationInterval: reminder.medicationInterval,
         medicationScheduleMode: MedicationScheduleMode.fixedInterval,
         scheduledAt: nextDueAt,
-        actualTakenAt: selectedActualAt,
+        actualTakenAt: selectedActualAt.toUtc(),
       );
       final repository = _MemoryTimelineRepository([subject, reminder]);
       final recorder = _FakeMedicationRecorder(recorded, repository);
@@ -719,11 +719,11 @@ void main() {
       expect(recorder.receivedReminder?.reminderAt, plannedAt);
 
       final persisted = await repository.findById(reminder.id);
-      expect(persisted?.actualTakenAt, selectedActualAt);
+      expect(persisted?.actualTakenAt, selectedActualAt.toUtc());
       final persistedEvent = repository.items
           .singleWhere((item) => item.isMedicationConsumptionEvent);
       expect(persistedEvent.scheduledAt, plannedAt);
-      expect(persistedEvent.actualTakenAt, selectedActualAt);
+      expect(persistedEvent.actualTakenAt, selectedActualAt.toUtc());
       expect(persistedEvent.medicationScheduleSourceId, reminder.id);
       expect(persisted?.scheduledAt, nextDueAt);
       expect(persisted?.reminderAt, nextDueAt);
@@ -1071,10 +1071,11 @@ void main() {
     expect(persistedMedication.actualTakenAt, takenAt);
     final persistedEvent = repository.items.singleWhere(
       (item) =>
-          item.isMedicationConsumptionEvent && item.actualTakenAt == takenAt,
+          item.isMedicationConsumptionEvent &&
+          item.actualTakenAt == takenAt.toUtc(),
     );
     expect(persistedEvent.medicationScheduleSourceId, medication.id);
-    expect(persistedEvent.actualTakenAt, takenAt);
+    expect(persistedEvent.actualTakenAt, takenAt.toUtc());
     final loadedFollowUps =
         await LoadTimelineFollowUps(repository: repository).load(subject.id);
     final loadedMedicationEvents = loadedFollowUps
@@ -1391,13 +1392,13 @@ void main() {
 
     final updated = await repository.findById('daily-med-dose-1');
     expect(updated, isNotNull);
-    expect(updated!.actualTakenAt, now);
+    expect(updated!.actualTakenAt, now.toUtc());
     expect(updated.scheduledAt, DateTime(2026, 12, 11, 22));
     expect(updated.reminderAt, DateTime(2026, 12, 11, 22));
     final doseEvent = repository.items
         .singleWhere((item) => item.isMedicationConsumptionEvent);
     expect(doseEvent.scheduledAt, DateTime(2026, 12, 11, 14));
-    expect(doseEvent.actualTakenAt, now);
+    expect(doseEvent.actualTakenAt, now.toUtc());
     expect(await repository.findById('daily-med-dose-2'), isNull);
     expect(
       (await repository.listNewestFirst())
@@ -1513,13 +1514,13 @@ void main() {
     );
     expect(firstDose.id, 'first-dose-entry');
     expect(firstDose.text, 'مصرف کردم');
-    expect(firstDose.actualTakenAt, now);
-    expect(firstDose.occurredAt, now);
-    expect(firstDose.scheduledAt, now.add(const Duration(hours: 8)));
+    expect(firstDose.actualTakenAt, now.toUtc());
+    expect(firstDose.occurredAt, now.toUtc());
+    expect(firstDose.scheduledAt, now.add(const Duration(hours: 8)).toUtc());
     final firstEvent = repository.items
         .singleWhere((item) => item.isMedicationConsumptionEvent);
     expect(firstEvent.scheduledAt, isNull);
-    expect(firstEvent.actualTakenAt, now);
+    expect(firstEvent.actualTakenAt, now.toUtc());
     expect(repository.items, hasLength(3));
     expect(tester.takeException(), isNull);
   });
@@ -1604,17 +1605,17 @@ void main() {
       (item) =>
           item.parentId == subject.id && item.isMedicationConsumptionReminder,
     );
-    expect(firstDose.actualTakenAt, now);
+    expect(firstDose.actualTakenAt, now.toUtc());
     final firstEvent = repository.items
         .singleWhere((item) => item.isMedicationConsumptionEvent);
     // A setup plan must not classify the first actual dose as early or late.
     expect(firstEvent.scheduledAt, isNull);
-    expect(firstEvent.actualTakenAt, now);
-    expect(firstDose.scheduledAt, nextDueAt);
-    expect(firstDose.reminderAt, nextDueAt);
+    expect(firstEvent.actualTakenAt, now.toUtc());
+    expect(firstDose.scheduledAt, nextDueAt.toUtc());
+    expect(firstDose.reminderAt, nextDueAt.toUtc());
     expect(
         await repository.findById(subject.id).then((item) => item?.reminderAt),
-        nextDueAt);
+        nextDueAt.toUtc());
     expect(scheduler.scheduleCalls, 1);
     expect(tester.takeException(), isNull);
   });
@@ -1721,8 +1722,8 @@ void main() {
       expect(savedEvent, isNotNull);
       expect(savedEvent!.id, event.id);
       expect(savedEvent.medicationAmount, 2);
-      expect(savedActive!.actualTakenAt, now);
-      expect(savedActive.scheduledAt, nextDue);
+      expect(savedActive!.actualTakenAt, now.toUtc());
+      expect(savedActive.scheduledAt, nextDue.toUtc());
       expect(scheduler.cancelledId, subject.id);
       expect(scheduler.scheduleCalls, 1);
       expect(scheduler.scheduledItem?.id, active.id);
@@ -1918,8 +1919,13 @@ void main() {
     expect(updatedDose?.medicationAmount, 2);
     expect(updatedDose?.medicationUnit, 'قطره');
     expect(updatedDose?.scheduledAt, DateTime(2026, 12, 11, 17));
+    expect(updatedDose?.scheduledAt?.isUtc, isFalse);
+    // The existing latest Actual remains a legacy local value because it
+    // was not edited; the newly recalculated first-consumption anchor is UTC.
     expect(updatedDose?.actualTakenAt, takenAt);
-    expect(updatedDose?.medicationScheduleAnchorAt, takenAt);
+    expect(updatedDose?.actualTakenAt?.isUtc, isFalse);
+    expect(updatedDose?.medicationScheduleAnchorAt, takenAt.toUtc());
+    expect(updatedDose?.medicationScheduleAnchorAt?.isUtc, isTrue);
     expect(updatedDose?.reminderAt, isNull);
     final preservedDoseEvent = repository.items
         .singleWhere((item) => item.isMedicationConsumptionEvent);
@@ -1977,10 +1983,10 @@ void main() {
 
     final dose = repository.items.singleWhere((item) =>
         item.parentId == subject.id && item.isMedicationConsumptionReminder);
-    expect(dose.actualTakenAt, now);
+    expect(dose.actualTakenAt, now.toUtc());
     final doseEvent = repository.items
         .singleWhere((item) => item.isMedicationConsumptionEvent);
-    expect(doseEvent.actualTakenAt, now);
+    expect(doseEvent.actualTakenAt, now.toUtc());
     expect(doseEvent.scheduledAt, isNull);
     expect(dose.scheduledAt, isNull);
     expect(dose.reminderAt, isNull);
