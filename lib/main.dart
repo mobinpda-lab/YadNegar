@@ -655,7 +655,9 @@ class _YadNegarAppState extends State<YadNegarApp> with WidgetsBindingObserver {
   Future<void> _reconcileRemindersOnResume() async {
     final reconcile = widget.reconcileReminders;
     final refreshProjection = widget.refreshWidgetProjection;
-    if ((reconcile == null && refreshProjection == null) ||
+    if ((widget.refreshLocalTimezone == null &&
+            reconcile == null &&
+            refreshProjection == null) ||
         _isReconcilingReminders) {
       return;
     }
