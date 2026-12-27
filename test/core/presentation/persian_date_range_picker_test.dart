@@ -82,9 +82,11 @@ void main() {
 
     await tester.tap(find.byKey(const Key('open-gregorian-optional-range')));
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const Key('gregorian-calendar-day-2026-12-27')),
-    );
+    final selectedDay =
+        find.byKey(const Key('gregorian-calendar-day-2026-12-27'));
+    await tester.ensureVisible(selectedDay);
+    await tester.pumpAndSettle();
+    await tester.tap(selectedDay);
     await tester.pump();
     await tester.tap(find.byKey(const Key('gregorian-date-range-confirm')));
     await tester.pumpAndSettle();
@@ -133,9 +135,11 @@ void main() {
     );
     expect(confirm.onPressed, isNull);
 
-    await tester.tap(
-      find.byKey(const Key('gregorian-calendar-day-2026-12-27')),
-    );
+    final firstDay =
+        find.byKey(const Key('gregorian-calendar-day-2026-12-27'));
+    await tester.ensureVisible(firstDay);
+    await tester.pumpAndSettle();
+    await tester.tap(firstDay);
     await tester.pump();
     expect(
       tester
@@ -145,9 +149,11 @@ void main() {
           .onPressed,
       isNull,
     );
-    await tester.tap(
-      find.byKey(const Key('gregorian-calendar-day-2026-12-29')),
-    );
+    final endDay =
+        find.byKey(const Key('gregorian-calendar-day-2026-12-29'));
+    await tester.ensureVisible(endDay);
+    await tester.pumpAndSettle();
+    await tester.tap(endDay);
     await tester.pump();
     await tester.tap(find.byKey(const Key('gregorian-date-range-confirm')));
     await tester.pumpAndSettle();
