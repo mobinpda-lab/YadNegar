@@ -1920,10 +1920,10 @@ void main() {
     expect(updatedDose?.medicationUnit, 'قطره');
     expect(updatedDose?.scheduledAt, DateTime(2026, 12, 11, 17));
     expect(updatedDose?.scheduledAt?.isUtc, isFalse);
-    // Migrating legacy embedded dose history creates independent events,
-    // so the resulting Actual and first-consumption anchor are UTC instants.
-    expect(updatedDose?.actualTakenAt, takenAt.toUtc());
-    expect(updatedDose?.actualTakenAt?.isUtc, isTrue);
+    // The existing latest Actual remains a legacy local value because it
+    // was not edited; the newly recalculated first-consumption anchor is UTC.
+    expect(updatedDose?.actualTakenAt, takenAt);
+    expect(updatedDose?.actualTakenAt?.isUtc, isFalse);
     expect(updatedDose?.medicationScheduleAnchorAt, takenAt.toUtc());
     expect(updatedDose?.medicationScheduleAnchorAt?.isUtc, isTrue);
     expect(updatedDose?.reminderAt, isNull);
