@@ -342,6 +342,7 @@ class TimelineItem {
       case MedicationScheduleMode.dailyTimes:
         break;
     }
+    final anchor = scheduleAnchorAt ?? referenceAt;
     final localAnchor = anchor.toLocal();
     final times = medicationDailyTimesMinutes.toList()..sort();
     if (times.isEmpty) return null;
