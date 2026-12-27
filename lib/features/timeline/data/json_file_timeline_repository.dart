@@ -1013,6 +1013,11 @@ class JsonFileTimelineRepository
       throw const FormatException(
           'Timeline item id and text must be non-empty.');
     }
+    if (item.archivedAt != null && !item.isTrackedSubject) {
+      throw const FormatException(
+        'Only tracked subjects can own archive state.',
+      );
+    }
     if (item.medicationConsumptionHistory.isNotEmpty) {
       throw const FormatException(
           'Embedded medication consumption history must be migrated to Timeline events.');
