@@ -753,7 +753,7 @@ void main() {
 
     final oldDatabase = await databaseFactoryFfi.openDatabase(
       '${directory.path}/yadnegar.sqlite3',
-      options: OpenDatabaseOptions(version: 2),
+      options: OpenDatabaseOptions(version: 3),
     );
     try {
       await oldDatabase.execute(
