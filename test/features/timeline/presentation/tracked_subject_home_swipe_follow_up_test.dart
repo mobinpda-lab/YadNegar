@@ -313,7 +313,7 @@ void main() {
     expect(updated.medicationConsumptionHistory, isEmpty);
     final recordedEvent = repository.items
         .singleWhere((item) => item.isMedicationConsumptionEvent);
-    expect(recordedEvent.actualTakenAt, now);
+    expect(recordedEvent.actualTakenAt, now.toUtc());
     expect(recordedEvent.medicationScheduleSourceId, 'med-entry');
     expect(await repository.findById('duplicate-med-entry'), isNull);
     expect(
@@ -401,7 +401,7 @@ void main() {
     final firstEvent = repository.items
         .singleWhere((item) => item.isMedicationConsumptionEvent);
     expect(firstEvent.scheduledAt, isNull);
-    expect(firstEvent.actualTakenAt, now);
+    expect(firstEvent.actualTakenAt, now.toUtc());
     expect(firstEvent.medicationScheduleSourceId, firstDose.id);
     expect(repository.items, hasLength(3));
     expect(find.text('تنظیم نوبت اول'), findsNothing);
