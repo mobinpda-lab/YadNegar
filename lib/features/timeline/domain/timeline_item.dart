@@ -203,6 +203,7 @@ class TimelineItem {
 
   /// Daily wall-clock times represented as minutes after midnight (0..1439).
   final List<int> medicationDailyTimesMinutes;
+
   /// Planned time for a child event. Date-only values remain date-only.
   final DateTime? scheduledAt;
   final bool scheduledAtHasTime;

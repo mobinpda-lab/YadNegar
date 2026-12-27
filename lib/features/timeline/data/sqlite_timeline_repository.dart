@@ -786,7 +786,8 @@ class SqliteTimelineRepository
             item.medicationNotificationsEnabled == null
                 ? null
                 : (item.medicationNotificationsEnabled! ? 1 : 0),
-        'scheduled_at': _dateToStorage(item.scheduledAt, item.scheduledAtHasTime),
+        'scheduled_at':
+            _dateToStorage(item.scheduledAt, item.scheduledAtHasTime),
         'scheduled_at_has_time': item.scheduledAtHasTime ? 1 : 0,
         'actual_taken_at': item.actualTakenAt?.toIso8601String(),
       };

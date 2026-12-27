@@ -34,9 +34,12 @@ class ExportTimelineText {
       'متن: ${item.text}',
     ].join('\n');
   }
+
   String _formatDateTime(DateTime value, {required bool hasTime}) {
     final formatter = const PersianDateTimeFormatter();
-    return hasTime ? formatter.formatFullDateTime(value) : formatter.formatDate(value);
+    return hasTime
+        ? formatter.formatFullDateTime(value)
+        : formatter.formatDate(value);
   }
 
   String _typeLabel(TimelineItemType type) {

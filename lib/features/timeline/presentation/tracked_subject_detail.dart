@@ -2511,8 +2511,10 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                               child: Text(
                                 displayTimeLabel +
                                     (followUp.timelineAtHasTime
-                                        ? widget.dateTimeFormatter.formatFullDateTime(displayAt)
-                                        : widget.dateTimeFormatter.formatDate(displayAt)),
+                                        ? widget.dateTimeFormatter
+                                            .formatFullDateTime(displayAt)
+                                        : widget.dateTimeFormatter
+                                            .formatDate(displayAt)),
                                 key: Key('follow-up-date-time-${followUp.id}'),
                                 maxLines: 1,
                                 softWrap: false,

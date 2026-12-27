@@ -24,7 +24,8 @@ class _Repository implements TimelineRepository {
 }
 
 void main() {
-  test('root create persists reminder independently from next action', () async {
+  test('root create persists reminder independently from next action',
+      () async {
     final repository = _Repository();
     final reminder = DateTime(2026, 8, 31, 9, 30);
     final nextAction = DateTime(2026, 8, 30, 14);
@@ -68,18 +69,24 @@ void main() {
     expect(clockCalls, 1);
   });
 
-  test('new follow-up persists its own reminder without changing root', () async {
+  test('new follow-up persists its own reminder without changing root',
+      () async {
     final repository = _Repository();
     final rootReminder = DateTime(2026, 8, 30, 9);
     final root = TimelineItem(
-      id: 'root', type: TimelineItemType.activity, text: 'تماس با علی',
-      createdAt: DateTime(2026, 8, 28, 8), reminderAt: rootReminder,
+      id: 'root',
+      type: TimelineItemType.activity,
+      text: 'تماس با علی',
+      createdAt: DateTime(2026, 8, 28, 8),
+      reminderAt: rootReminder,
     );
     repository.items[root.id] = root;
     final followUpReminder = DateTime(2026, 8, 29, 18, 30);
 
     final saved = await AddTimelineFollowUp(
-      repository: repository, clock: () => DateTime(2026, 8, 29, 10), idGenerator: () => 'follow-up',
+      repository: repository,
+      clock: () => DateTime(2026, 8, 29, 10),
+      idGenerator: () => 'follow-up',
     ).add(
       subject: root,
       text: 'پیگیری عصر',
@@ -221,5 +228,4 @@ void main() {
     expect(saved.plannedAtHasTime, isFalse);
     expect(saved.actualAt, now);
   });
-
 }

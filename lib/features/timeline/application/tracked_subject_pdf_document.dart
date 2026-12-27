@@ -102,9 +102,7 @@ class TrackedSubjectPdfDocument {
           ],
           pw.SizedBox(height: 4),
           pw.Text(
-            'زمان ثبت کار: ${entry.subject.timelineAtHasTime
-                ? dateTimeFormatter.formatFullDateTime(entry.subject.timelineAt)
-                : dateTimeFormatter.formatDate(entry.subject.timelineAt)}',
+            'زمان ثبت کار: ${entry.subject.timelineAtHasTime ? dateTimeFormatter.formatFullDateTime(entry.subject.timelineAt) : dateTimeFormatter.formatDate(entry.subject.timelineAt)}',
             textAlign: pw.TextAlign.right,
             style: const pw.TextStyle(fontSize: 9),
           ),
@@ -143,13 +141,11 @@ class TrackedSubjectPdfDocument {
                     if (followUp.plannedAt != null &&
                         !followUp.isMedicationConsumptionReminder)
                       pw.Text(
-                        'زمان برنامه‌ریزی‌شده: ${followUp.plannedAtHasTime
-                            ? dateTimeFormatter.formatFullDateTime(
-                                followUp.plannedAt!,
-                              )
-                            : dateTimeFormatter.formatDate(
-                                followUp.plannedAt!,
-                              )}',
+                        'زمان برنامه‌ریزی‌شده: ${followUp.plannedAtHasTime ? dateTimeFormatter.formatFullDateTime(
+                            followUp.plannedAt!,
+                          ) : dateTimeFormatter.formatDate(
+                            followUp.plannedAt!,
+                          )}',
                         textAlign: pw.TextAlign.right,
                         style: const pw.TextStyle(fontSize: 8),
                       ),

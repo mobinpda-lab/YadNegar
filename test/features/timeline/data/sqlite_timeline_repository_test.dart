@@ -601,7 +601,8 @@ void main() {
       }
     },
   );
-  test('round-trips generic planned date-only precision in SQLite and backup', () async {
+  test('round-trips generic planned date-only precision in SQLite and backup',
+      () async {
     await repository.initialize();
     final now = DateTime(2026, 12, 27, 21);
     final root = TimelineItem(
@@ -693,5 +694,4 @@ void main() {
     expect(upgraded.scheduledAtHasTime, isTrue);
     expect(upgraded.occurredAt, child.occurredAt);
   });
-
 }

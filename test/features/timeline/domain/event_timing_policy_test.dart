@@ -61,7 +61,9 @@ void main() {
     );
   });
 
-  test('does not claim on-time when actual date-only hides a planned clock time', () {
+  test(
+      'does not claim on-time when actual date-only hides a planned clock time',
+      () {
     expect(
       EventTimingPolicy.classify(
         plannedAt: DateTime(2026, 12, 27, 10),

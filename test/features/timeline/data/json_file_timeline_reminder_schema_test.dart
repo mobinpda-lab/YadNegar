@@ -11,7 +11,8 @@ void main() {
   late JsonFileTimelineRepository repository;
 
   setUp(() async {
-    tempDirectory = await Directory.systemTemp.createTemp('yadnegar_reminder_schema_');
+    tempDirectory =
+        await Directory.systemTemp.createTemp('yadnegar_reminder_schema_');
     storageFile = File('${tempDirectory.path}/timeline.json');
     repository = JsonFileTimelineRepository(storageFile);
   });
@@ -52,15 +53,19 @@ void main() {
 
     await repository.upsert(items.single);
 
-    final decoded = jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
+    final decoded =
+        jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
     expect(decoded['schemaVersion'], JsonFileTimelineRepository.schemaVersion);
-    final storedItem = (decoded['items'] as List<dynamic>).single as Map<String, dynamic>;
+    final storedItem =
+        (decoded['items'] as List<dynamic>).single as Map<String, dynamic>;
     expect(storedItem['parentId'], isNull);
     expect(storedItem['reminderAt'], isNull);
     expect(storedItem['reminderRecurrence'], 'none');
   });
 
-  test('reads schema v2 unchanged and preserves reminderAt on current safe write', () async {
+  test(
+      'reads schema v2 unchanged and preserves reminderAt on current safe write',
+      () async {
     const v2 = '''
 {
   "schemaVersion": 2,
@@ -120,7 +125,8 @@ void main() {
     expect(item.reminderRecurrence, TimelineReminderRecurrence.daily);
 
     await repository.upsert(item);
-    final decoded = jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
+    final decoded =
+        jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
     expect(decoded['schemaVersion'], JsonFileTimelineRepository.schemaVersion);
   });
 
@@ -169,7 +175,8 @@ void main() {
 
     await repository.restoreValidatedSnapshotBytes(v2Snapshot);
 
-    final decoded = jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
+    final decoded =
+        jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
     expect(decoded['schemaVersion'], JsonFileTimelineRepository.schemaVersion);
     final restored = (await repository.listNewestFirst()).single;
     expect(restored.id, 'legacy-restore');
@@ -194,7 +201,8 @@ void main() {
     final snapshot = utf8.decode(await repository.readValidatedSnapshotBytes());
     final decoded = jsonDecode(snapshot) as Map<String, dynamic>;
     expect(decoded['schemaVersion'], JsonFileTimelineRepository.schemaVersion);
-    final storedItem = (decoded['items'] as List<dynamic>).single as Map<String, dynamic>;
+    final storedItem =
+        (decoded['items'] as List<dynamic>).single as Map<String, dynamic>;
     expect(storedItem['parentId'], isNull);
     expect(storedItem['reminderAt'], reminderAt.toIso8601String());
     expect(storedItem['reminderRecurrence'], 'weekly');
@@ -243,10 +251,11 @@ void main() {
     expect(reloaded.reminderKind, TimelineReminderKind.general);
     expect(reloaded.reminderAt, reminderAt);
 
-    final decoded = jsonDecode(await storageFile.readAsString())
-        as Map<String, dynamic>;
+    final decoded =
+        jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
     expect(decoded['schemaVersion'], 20);
-    final storedItem = (decoded['items'] as List<dynamic>).cast<Map<String, dynamic>>()
+    final storedItem = (decoded['items'] as List<dynamic>)
+        .cast<Map<String, dynamic>>()
         .singleWhere((item) => item['id'] == 'general-reminder-v12');
     expect(storedItem['reminderKind'], 'general');
 
@@ -290,7 +299,8 @@ void main() {
     expect(await storageFile.readAsBytes(), before);
   });
 
-  test('schema v19 planned timestamps remain time-bearing after v20 migration', () async {
+  test('schema v19 planned timestamps remain time-bearing after v20 migration',
+      () async {
     final root = TimelineItem(
       id: 'legacy-root',
       type: TimelineItemType.activity,
@@ -324,8 +334,8 @@ void main() {
     expect(legacyChild.scheduledAt, DateTime(2026, 12, 28, 9, 30));
 
     await repository.upsert(legacyChild);
-    final upgraded = jsonDecode(await storageFile.readAsString())
-        as Map<String, dynamic>;
+    final upgraded =
+        jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
     final upgradedChild = (upgraded['items'] as List<dynamic>)
         .cast<Map<String, dynamic>>()
         .singleWhere((item) => item['id'] == child.id);

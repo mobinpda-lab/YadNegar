@@ -9,7 +9,8 @@ import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('build creates a valid PDF with description and bundled Vazirmatn fonts', () async {
+  test('build creates a valid PDF with description and bundled Vazirmatn fonts',
+      () async {
     final regular = await rootBundle.load(
       'assets/fonts/vazirmatn/Vazirmatn-UI-FD-Regular.ttf',
     );

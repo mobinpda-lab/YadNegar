@@ -9,7 +9,8 @@ void main() {
     expect(export.export(const <TimelineItem>[]), isEmpty);
   });
 
-  test('preserves visible order with Persian type and effective time labels', () {
+  test('preserves visible order with Persian type and effective time labels',
+      () {
     final items = <TimelineItem>[
       TimelineItem(
         id: 'event-1',
