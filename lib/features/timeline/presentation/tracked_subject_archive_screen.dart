@@ -68,10 +68,11 @@ class _TrackedSubjectArchiveScreenState
       if (!restored) {
         throw StateError('Archived subject was not found.');
       }
+      final followUps = await widget.loadFollowUps.load(subject.id);
+      final linkedItems = <TimelineItem>[subject, ...followUps];
       final scheduler = widget.reminderScheduler;
       if (scheduler != null) {
-        final followUps = await widget.loadFollowUps.load(subject.id);
-        for (final item in <TimelineItem>[subject, ...followUps]) {
+        for (final item in linkedItems) {
           if (item.reminderAt == null) continue;
           try {
             await scheduler.schedule(item);
@@ -79,7 +80,7 @@ class _TrackedSubjectArchiveScreenState
             reminderSyncSucceeded = false;
           }
         }
-      } else if (subject.reminderAt != null) {
+      } else if (linkedItems.any((item) => item.reminderAt != null)) {
         reminderSyncSucceeded = false;
       }
       if (!mounted) return;
