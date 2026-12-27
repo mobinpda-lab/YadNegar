@@ -133,4 +133,3 @@ class _RecordingReminderScheduler implements TimelineReminderScheduler {
   @override
   Future<void> reconcile(Iterable<TimelineItem> items) async {}
 }
-Formatted 1 file (1 changed) in 0.17 seconds.
