@@ -294,10 +294,15 @@ void main() {
     );
 
     expect(updated.actualTakenAt, editedAt);
+    expect(updated.actualTakenAt!.isUtc, isTrue);
     expect(updated.scheduledAt, DateTime(2026, 12, 14, 8, 15));
     expect(updated.medicationAmount, 2);
     expect(updated.medicationUnit, 'قرص');
     expect(repository.events[0].actualTakenAt, editedAt);
+    expect(repository.events[0].actualTakenAt!.isUtc, isTrue);
+    expect(repository.events[0].occurredAt!.isUtc, isTrue);
+    expect(repository.events[0].createdAt, event.createdAt);
+    expect(repository.events[0].createdAt.isUtc, isFalse);
     expect(repository.events[0].scheduledAt, DateTime(2026, 12, 14, 8, 15));
     expect(repository.events[0].medicationAmount, 2);
     expect(repository.events[0].medicationUnit, 'قرص');
@@ -914,9 +919,15 @@ void main() {
     expect(active.effectiveMedicationScheduleMode,
         MedicationScheduleMode.fixedFromFirstConsumption);
     expect(event.scheduledAt, isNull);
+    expect(event.createdAt.isUtc, isTrue);
+    expect(event.occurredAt!.isUtc, isTrue);
     expect(event.actualTakenAt, actual);
+    expect(event.actualTakenAt!.isUtc, isTrue);
     expect(active.medicationScheduleAnchorAt, actual);
+    expect(active.medicationScheduleAnchorAt!.isUtc, isTrue);
     expect(active.scheduledAt, actual.add(const Duration(hours: 8)));
+    expect(active.scheduledAt!.isUtc, isTrue);
     expect(active.actualTakenAt, actual);
+    expect(active.actualTakenAt!.isUtc, isTrue);
   });
 }

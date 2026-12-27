@@ -281,6 +281,8 @@ void main() {
     expect(created.isMedicationConsumptionReminder, isFalse);
     expect(created.text, 'یادآور');
     expect(created.occurredAt, now);
+    expect(created.occurredAt!.isUtc, isTrue);
+    expect(created.createdAt.isUtc, isTrue);
     expect(created.reminderAt, now);
     expect(repository.items['general-reminder-1']?.reminderKind,
         TimelineReminderKind.general);
