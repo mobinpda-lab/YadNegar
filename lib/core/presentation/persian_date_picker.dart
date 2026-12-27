@@ -866,7 +866,6 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
   }
 }
 
-
 class _GregorianDatePickerDialog extends StatefulWidget {
   const _GregorianDatePickerDialog({
     required this.formatter,
