@@ -17,6 +17,7 @@ abstract final class YadNegarRadii {
   static const double small = 8;
   static const double control = 12;
   static const double input = 14;
+  static const double featuredControl = 18;
   static const double card = 16;
   static const double dialog = 20;
   static const double sheet = 24;
