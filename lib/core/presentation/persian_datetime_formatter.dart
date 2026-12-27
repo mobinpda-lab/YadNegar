@@ -87,8 +87,7 @@ class PersianDateTimeFormatter {
 
   /// Canonical short weekday labels ordered from the configured week start.
   List<String> weekdayInitials(int firstWeekday) {
-    if (firstWeekday < DateTime.monday ||
-        firstWeekday > DateTime.sunday) {
+    if (firstWeekday < DateTime.monday || firstWeekday > DateTime.sunday) {
       throw RangeError.range(
         firstWeekday,
         DateTime.monday,
