@@ -39,8 +39,9 @@ void main() {
     expect(find.byType(CalendarDatePicker), findsOneWidget);
     expect(find.byKey(const Key('jalali-calendar-grid')), findsNothing);
 
-    tester.widget<CalendarDatePicker>(find.byType(CalendarDatePicker))
-      .onDateChanged(DateTime(2026, 8, 28));
+    tester
+        .widget<CalendarDatePicker>(find.byType(CalendarDatePicker))
+        .onDateChanged(DateTime(2026, 8, 28));
     await tester.pump();
     await tester.tap(find.text('تأیید'));
     await tester.pumpAndSettle();
