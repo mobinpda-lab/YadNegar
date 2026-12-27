@@ -1,4 +1,5 @@
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
+import 'package:yadnegar/core/time/yadnegar_temporal_engine.dart';
 
 class PersianDurationFormatter {
   const PersianDurationFormatter({
@@ -22,8 +23,7 @@ class PersianDurationFormatter {
   }
 
   /// Short Home/widget age label. Timed events use elapsed 24-hour periods;
-  /// date-only events use local calendar-day ordinals, not synthetic midnight
-  /// instants or 23/25-hour DST-sensitive durations.
+  /// date-only events use the canonical local calendar-day arithmetic engine.
   String relativeCalendarAge({
     required DateTime now,
     required DateTime value,
@@ -32,7 +32,7 @@ class PersianDurationFormatter {
     if (value.isAfter(now)) return 'آینده';
     final days = hasTime
         ? now.difference(value).inDays
-        : _calendarDayOrdinal(now) - _calendarDayOrdinal(value);
+        : YadNegarTemporalEngine.calendarDayDifference(value, now);
     if (days < 0) return 'آینده';
     return switch (days) {
       0 => 'امروز',
@@ -40,11 +40,6 @@ class PersianDurationFormatter {
       _ => '${dateTimeFormatter.persianDigits(days.toString())} روز قبل',
     };
   }
-
-  int _calendarDayOrdinal(DateTime value) =>
-      DateTime.utc(value.year, value.month, value.day)
-          .difference(DateTime.utc(1970))
-          .inDays;
 
   String format(Duration duration) {
     final safe = _nonNegative(duration);
