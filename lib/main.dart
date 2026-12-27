@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -423,6 +424,7 @@ Future<void> main() async {
             child: child!,
           ),
           child: YadNegarApp(
+            refreshLocalTimezone: ensureLocalTimezone,
             themePreference: themePreference,
             reconcileReminders: () => reconcileTimelineReminders(
               scheduler: reminderScheduler,
@@ -586,12 +588,14 @@ class YadNegarApp extends StatefulWidget {
   const YadNegarApp({
     super.key,
     this.home = const TimelineScreen(),
+    this.refreshLocalTimezone,
     this.reconcileReminders,
     this.refreshWidgetProjection,
     this.themePreference,
   });
 
   final Widget home;
+  final Future<bool> Function()? refreshLocalTimezone;
   final Future<bool> Function()? reconcileReminders;
   final Future<void> Function()? refreshWidgetProjection;
   final ThemeModePreference? themePreference;
@@ -637,38 +641,42 @@ class _YadNegarAppState extends State<YadNegarApp> with WidgetsBindingObserver {
     }
   }
 
+  void _showReminderSyncFailure() {
+    if (!mounted) return;
+    _appScaffoldMessengerKey.currentState?.showSnackBar(
+      const SnackBar(
+        content: Text(
+          'همگام‌سازی یادآورها با اطلاعات ذخیره‌شده انجام نشد.',
+        ),
+      ),
+    );
+  }
+
   Future<void> _reconcileRemindersOnResume() async {
     final reconcile = widget.reconcileReminders;
     final refreshProjection = widget.refreshWidgetProjection;
-    if ((reconcile == null && refreshProjection == null) ||
+    if ((widget.refreshLocalTimezone == null &&
+            reconcile == null &&
+            refreshProjection == null) ||
         _isReconcilingReminders) {
       return;
     }
 
     _isReconcilingReminders = true;
     try {
-      if (reconcile != null) {
+      // Refresh the device IANA zone before reconciling local wall-clock
+      // reminders. If the platform cannot provide a valid zone, keep the
+      // previously scheduled notifications rather than rescheduling them
+      // against stale timezone data.
+      final timezoneReady = await widget.refreshLocalTimezone?.call() ?? true;
+      if (!timezoneReady) {
+        _showReminderSyncFailure();
+      } else if (reconcile != null) {
         final succeeded = await reconcile();
-        if (!succeeded && mounted) {
-          _appScaffoldMessengerKey.currentState?.showSnackBar(
-            const SnackBar(
-              content: Text(
-                'همگام‌سازی یادآورها با اطلاعات ذخیره‌شده انجام نشد.',
-              ),
-            ),
-          );
-        }
+        if (!succeeded) _showReminderSyncFailure();
       }
     } catch (_) {
-      if (mounted) {
-        _appScaffoldMessengerKey.currentState?.showSnackBar(
-          const SnackBar(
-            content: Text(
-              'همگام‌سازی یادآورها با اطلاعات ذخیره‌شده انجام نشد.',
-            ),
-          ),
-        );
-      }
+      _showReminderSyncFailure();
     }
     try {
       await refreshProjection?.call();
@@ -686,7 +694,9 @@ class _YadNegarAppState extends State<YadNegarApp> with WidgetsBindingObserver {
       scaffoldMessengerKey: _appScaffoldMessengerKey,
       debugShowCheckedModeBanner: false,
       title: 'یادنگار',
-      locale: const Locale('fa'),
+      locale: const Locale('fa', 'IR'),
+      supportedLocales: const [Locale('fa', 'IR')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: YadNegarTheme.light(),
       darkTheme: YadNegarTheme.dark(),
       themeMode: widget.themePreference?.themeMode ?? ThemeMode.system,
