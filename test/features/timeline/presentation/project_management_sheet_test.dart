@@ -155,7 +155,8 @@ void main() {
     );
   });
 
-  testWidgets('project management is available from the More Tools hub', (tester) async {
+  testWidgets('project management is available from the More Tools hub',
+      (tester) async {
     // ThemeModePreference.load uses dart:io; run it outside the widget
     // test's fake-async zone so the file operation can complete.
     final loadedPreference = await tester.runAsync(
@@ -168,7 +169,7 @@ void main() {
     addTearDown(preference.dispose);
     final dateOnlyReminderTimePreference = await tester.runAsync(
       () => DateOnlyReminderTimePreference.load(
-        File('${Directory.systemTemp.path}/yadnegar-tools-hub-date-only-time.txt'),
+        File('${Directory.systemTemp.path}/date_only_time.txt'),
       ),
     );
     final calendarWeekStartPreference = await tester.runAsync(
@@ -178,7 +179,7 @@ void main() {
     );
     final calendarSystemPreference = await tester.runAsync(
       () => CalendarSystemPreference.load(
-        File('${Directory.systemTemp.path}/yadnegar-tools-hub-calendar-system.txt'),
+        File('${Directory.systemTemp.path}/calendar_system.txt'),
         loadSystemCalendar: () async => 'persian',
       ),
     );
@@ -251,9 +252,11 @@ void main() {
     await tester.tap(find.text('ویرایش پروژه'));
     await tester.pumpAndSettle();
     expect(
-      tester.widget<TextFormField>(
-        find.byKey(const Key('project-title-input')),
-      ).initialValue,
+      tester
+          .widget<TextFormField>(
+            find.byKey(const Key('project-title-input')),
+          )
+          .initialValue,
       'پروژه شخصی',
     );
     await tester.enterText(
