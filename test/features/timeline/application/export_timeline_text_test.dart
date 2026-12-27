@@ -30,6 +30,28 @@ void main() {
         occurredAt: null,
       ),
       TimelineItem(
+        id: 'medication-1',
+        type: TimelineItemType.activity,
+        text: 'داروی نمونه',
+        createdAt: DateTime.utc(2026, 8, 26, 6),
+        subjectType: TrackedSubjectType.medicationReminder,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'داروی نمونه',
+        scheduledAt: DateTime.utc(2026, 8, 27, 8, 30),
+        actualTakenAt: DateTime.utc(2026, 8, 27, 7, 55),
+      ),
+      TimelineItem(
+        id: 'dose-1',
+        parentId: 'medication-1',
+        type: TimelineItemType.activity,
+        text: 'مصرف کردم',
+        createdAt: DateTime.utc(2026, 8, 27, 8, 6),
+        reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+        medicationName: 'داروی نمونه',
+        scheduledAt: DateTime.utc(2026, 8, 27, 8),
+        actualTakenAt: DateTime.utc(2026, 8, 27, 8, 5),
+      ),
+      TimelineItem(
         id: 'note-1',
         type: TimelineItemType.note,
         text: 'یادداشت قدیمی',
@@ -50,6 +72,12 @@ void main() {
     expect(text, contains('نوع: یادداشت'));
     expect(text, contains('زمان ایجاد: پنجشنبه ۵ شهریور ۱۴۰۵ _ ۰۸:۱۵'));
     expect(text, contains('زمان ثبت: پنجشنبه ۵ شهریور ۱۴۰۵ _ ۱۱:۰۰'));
+    expect(text, contains('آخرین مصرف: پنجشنبه ۵ شهریور ۱۴۰۵ _ ۰۷:۵۵'));
+    expect(
+      text,
+      contains('زمان برنامه‌ریزی‌شده: پنجشنبه ۵ شهریور ۱۴۰۵ _ ۰۸:۳۰'),
+    );
+    expect(text, contains('زمان مصرف واقعی: پنجشنبه ۵ شهریور ۱۴۰۵ _ ۰۸:۰۵'));
     expect(text.indexOf('جلسه مهم'), lessThan(text.indexOf('یادداشت قدیمی')));
   });
 }

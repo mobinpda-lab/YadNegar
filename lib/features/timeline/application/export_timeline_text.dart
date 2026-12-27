@@ -15,20 +15,27 @@ class ExportTimelineText {
   }
 
   String _formatItem(TimelineItem item) {
-    final timeLabel = item.isMedicationConsumptionReminder
-        ? item.actualTakenAt == null
-            ? 'زمان برنامه‌ریزی‌شده'
-            : 'آخرین مصرف'
-        : item.isFollowUp
-            ? item.actualAt == null
-                ? 'زمان ثبت'
-                : 'زمان واقعی'
-            : item.occurredAt == null
-                ? 'زمان ایجاد'
-                : 'زمان رخداد';
+    final String timeLabel;
+    if (item.isMedicationConsumptionEvent) {
+      timeLabel = item.actualAt == null ? 'زمان ثبت' : 'زمان مصرف واقعی';
+    } else if (item.isMedicationConsumptionReminder &&
+        item.actualTakenAt != null) {
+      timeLabel = 'آخرین مصرف';
+    } else if (item.isMedicationConsumptionReminder &&
+        item.scheduledAt != null) {
+      timeLabel = 'زمان برنامه‌ریزی‌شده';
+    } else if (item.isFollowUp) {
+      timeLabel = item.actualAt == null ? 'زمان ثبت' : 'زمان واقعی';
+    } else {
+      timeLabel = item.occurredAt == null ? 'زمان ایجاد' : 'زمان رخداد';
+    }
     return <String>[
       'نوع: ${_typeLabel(item.type)}',
       '$timeLabel: ${_formatDateTime(item.timelineAt, hasTime: item.timelineAtHasTime)}',
+      if (item.isMedicationConsumptionReminder &&
+          item.actualTakenAt != null &&
+          item.scheduledAt != null)
+        'زمان برنامه‌ریزی‌شده: ${_formatDateTime(item.scheduledAt!, hasTime: item.scheduledAtHasTime)}',
       if (item.plannedAt != null && !item.isMedicationConsumptionReminder)
         'زمان برنامه‌ریزی‌شده: ${_formatDateTime(item.plannedAt!, hasTime: item.plannedAtHasTime)}',
       'متن: ${item.text}',
