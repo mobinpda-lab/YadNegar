@@ -149,6 +149,9 @@ void main() {
         occurredAt: DateTime(2026, 8, 28, 9),
         scheduledAt: DateTime(2026, 8, 28, 8),
       );
+      expect(followUp.plannedAt, DateTime(2026, 8, 28, 8));
+      final persistedFollowUp = await repository.findById(followUp.id);
+      expect(persistedFollowUp?.plannedAt, DateTime(2026, 8, 28, 8));
     });
 
     debugPrint('[GLOBAL-TIMELINE-DIAG] stage 2: root and follow-up persisted');
