@@ -4,7 +4,9 @@ import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_screen.dart';
 
 void main() {
-  testWidgets('Timeline entries use the Simple History content order, not type cards', (tester) async {
+  testWidgets(
+      'Timeline entries use the Simple History content order, not type cards',
+      (tester) async {
     final item = TimelineItem(
       id: 'follow-up',
       parentId: 'subject',
@@ -29,10 +31,13 @@ void main() {
 
     expect(find.text('تماس انجام شد'), findsOneWidget);
     expect(find.text('پیگیری پرونده'), findsOneWidget);
-    final bismillah = tester.widget<Text>(find.byKey(const Key('home-bismillah')));
+    final bismillah =
+        tester.widget<Text>(find.byKey(const Key('home-bismillah')));
     expect(bismillah.style?.color, Colors.white);
-    expect(find.text('زمان واقعی: پنجشنبه ۵ شهریور ۱۴۰۵ _ ۰۹:۱۵'), findsOneWidget);
-    expect(find.text('زمان واقعی: پنجشنبه ۵ شهریور ۱۴۰۵ _ ۰۹:۱۵'), findsOneWidget);
+    expect(
+        find.text('زمان واقعی: پنجشنبه ۵ شهریور ۱۴۰۵ _ ۰۹:۱۵'), findsOneWidget);
+    expect(
+        find.text('زمان واقعی: پنجشنبه ۵ شهریور ۱۴۰۵ _ ۰۹:۱۵'), findsOneWidget);
     expect(find.byKey(const Key('timeline-elapsed-follow-up')), findsOneWidget);
     expect(find.byKey(const Key('timeline-type-icon-follow-up')), findsNothing);
     expect(find.byKey(const Key('timeline-item-follow-up')), findsOneWidget);

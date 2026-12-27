@@ -375,20 +375,20 @@ class _TimelineScreenState extends State<TimelineScreen> {
         final displayAt = actualAt ?? item.timelineAt;
         final displayAtHasTime =
             actualAt != null ? item.actualAtHasTime : item.timelineAtHasTime;
-        final timestampLabel = item.isMedicationConsumptionEvent &&
-                actualAt != null
-            ? 'مصرف واقعی: '
-            : isLastMedicationConsumption
-                ? 'آخرین مصرف: '
-                : isScheduledMedication
-                    ? 'برنامه: '
-                    : item.isFollowUp
-                        ? actualAt == null
-                            ? 'ثبت: '
-                            : 'زمان واقعی: '
-                        : item.occurredAt == null
-                            ? 'ایجاد: '
-                            : 'زمان رخداد: ';
+        final timestampLabel =
+            item.isMedicationConsumptionEvent && actualAt != null
+                ? 'مصرف واقعی: '
+                : isLastMedicationConsumption
+                    ? 'آخرین مصرف: '
+                    : isScheduledMedication
+                        ? 'برنامه: '
+                        : item.isFollowUp
+                            ? actualAt == null
+                                ? 'ثبت: '
+                                : 'زمان واقعی: '
+                            : item.occurredAt == null
+                                ? 'ایجاد: '
+                                : 'زمان رخداد: ';
         final elapsedLabelPrefix = isScheduledMedication
             ? 'تا برنامه: '
             : isLastMedicationConsumption

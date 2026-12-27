@@ -6,7 +6,8 @@ import 'package:yadnegar/features/timeline/presentation/timeline_screen.dart';
 TimelineItem _item({
   required String id,
   DateTime? reminderAt,
-  TimelineReminderRecurrence reminderRecurrence = TimelineReminderRecurrence.none,
+  TimelineReminderRecurrence reminderRecurrence =
+      TimelineReminderRecurrence.none,
 }) {
   return TimelineItem(
     id: id,
@@ -31,7 +32,9 @@ Future<void> _pumpTimeline(WidgetTester tester, TimelineItem item) async {
 }
 
 void main() {
-  testWidgets('timeline row follows Simple History and keeps reminder details off the row', (tester) async {
+  testWidgets(
+      'timeline row follows Simple History and keeps reminder details off the row',
+      (tester) async {
     await _pumpTimeline(tester, _item(id: 'none'));
 
     expect(find.byKey(const Key('timeline-reminder-none')), findsNothing);
@@ -41,7 +44,9 @@ void main() {
     expect(find.byKey(const Key('timeline-type-icon-none')), findsNothing);
   });
 
-  testWidgets('one-shot reminder metadata stays on the dedicated subject page, not Timeline row', (tester) async {
+  testWidgets(
+      'one-shot reminder metadata stays on the dedicated subject page, not Timeline row',
+      (tester) async {
     await _pumpTimeline(
       tester,
       _item(
@@ -54,7 +59,8 @@ void main() {
     expect(find.text('نمونه یادنگار'), findsOneWidget);
   });
 
-  testWidgets('daily reminder recurrence is not duplicated into Timeline row', (tester) async {
+  testWidgets('daily reminder recurrence is not duplicated into Timeline row',
+      (tester) async {
     await _pumpTimeline(
       tester,
       _item(
@@ -68,7 +74,8 @@ void main() {
     expect(find.text('نمونه یادنگار'), findsOneWidget);
   });
 
-  testWidgets('weekly reminder recurrence is not duplicated into Timeline row', (tester) async {
+  testWidgets('weekly reminder recurrence is not duplicated into Timeline row',
+      (tester) async {
     await _pumpTimeline(
       tester,
       _item(
