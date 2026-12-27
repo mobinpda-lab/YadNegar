@@ -135,8 +135,7 @@ void main() {
     );
     expect(confirm.onPressed, isNull);
 
-    final firstDay =
-        find.byKey(const Key('gregorian-calendar-day-2026-12-27'));
+    final firstDay = find.byKey(const Key('gregorian-calendar-day-2026-12-27'));
     await tester.ensureVisible(firstDay);
     await tester.pumpAndSettle();
     await tester.tap(firstDay);
@@ -149,8 +148,7 @@ void main() {
           .onPressed,
       isNull,
     );
-    final endDay =
-        find.byKey(const Key('gregorian-calendar-day-2026-12-29'));
+    final endDay = find.byKey(const Key('gregorian-calendar-day-2026-12-29'));
     await tester.ensureVisible(endDay);
     await tester.pumpAndSettle();
     await tester.tap(endDay);
