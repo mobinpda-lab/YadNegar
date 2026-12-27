@@ -343,7 +343,8 @@ void main() {
     expect(updated.scheduledAt, DateTime(2026, 9, 7, 17, 17).toUtc());
     expect(updated.actualTakenAt, taken.toUtc());
     expect(updated.reminderAt, taken.add(const Duration(hours: 8)).toUtc());
-    expect(updated.medicationNextDueAt, taken.add(const Duration(hours: 8)).toUtc());
+    expect(updated.medicationNextDueAt,
+        taken.add(const Duration(hours: 8)).toUtc());
     expect(repository.item?.id, 'med-1');
     expect(repository.events, hasLength(1));
     expect(repository.events.single.scheduledAt, scheduled);
@@ -731,7 +732,8 @@ void main() {
     expect(updated.actualTakenAt, takenAt);
     expect(updated.reminderAt, isNull);
     expect(updated.scheduledAt, takenAt.add(const Duration(hours: 8)).toUtc());
-    expect(updated.medicationNextDueAt, takenAt.add(const Duration(hours: 8)).toUtc());
+    expect(updated.medicationNextDueAt,
+        takenAt.add(const Duration(hours: 8)).toUtc());
     expect(repository.events, hasLength(1));
   });
 

@@ -404,7 +404,8 @@ void main() {
       ),
       isTrue,
     );
-    expect((await repository.findById(subject.id))?.archivedAt, archivedAt.toUtc());
+    expect((await repository.findById(subject.id))?.archivedAt,
+        archivedAt.toUtc());
     expect((await repository.findById(followUp.id))?.text, followUp.text);
     expect(
       (await repository.listArchivedSubjects()).map((item) => item.id),

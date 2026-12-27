@@ -167,7 +167,8 @@ void main() {
         events
             .every((event) => event.medicationScheduleSourceId == reminder.id),
         isTrue);
-    expect(active.reminderAt, secondTaken.add(const Duration(hours: 6)).toUtc());
+    expect(
+        active.reminderAt, secondTaken.add(const Duration(hours: 6)).toUtc());
   });
   test('preserves fixed-first anchor through normal snapshot restore',
       () async {
@@ -768,7 +769,8 @@ void main() {
 
           expect(updated.id, selected.id, reason: caseId);
           expect(persistedEvents, hasLength(3), reason: caseId);
-          expect(persistedEvent!.actualTakenAt, editedAt.toUtc(), reason: caseId);
+          expect(persistedEvent!.actualTakenAt, editedAt.toUtc(),
+              reason: caseId);
           expect(persistedEvent.occurredAt, editedAt.toUtc(), reason: caseId);
           expect(persistedEvent.scheduledAt, editedScheduledAt, reason: caseId);
           expect(persistedEvent.medicationAmount, 2.5, reason: caseId);

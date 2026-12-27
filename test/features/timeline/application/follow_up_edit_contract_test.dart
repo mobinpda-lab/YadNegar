@@ -241,7 +241,8 @@ void main() {
       occurredAt: actualAt.subtract(const Duration(hours: 2)),
     );
     expect(changedActual.plannedAt, plannedAt.add(const Duration(hours: 1)));
-    expect(changedActual.actualAt, actualAt.subtract(const Duration(hours: 2)).toUtc());
+    expect(changedActual.actualAt,
+        actualAt.subtract(const Duration(hours: 2)).toUtc());
     expect(changedActual.createdAt, createdAt.toUtc());
 
     final clearedPlan = await EditTimelineItem(repository: repository).update(
@@ -251,7 +252,8 @@ void main() {
       scheduledAt: null,
     );
     expect(clearedPlan.plannedAt, isNull);
-    expect(clearedPlan.actualAt, actualAt.subtract(const Duration(hours: 2)).toUtc());
+    expect(clearedPlan.actualAt,
+        actualAt.subtract(const Duration(hours: 2)).toUtc());
   });
 
   test('generic planned event preserves date-only precision', () async {

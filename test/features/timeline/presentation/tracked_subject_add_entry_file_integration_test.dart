@@ -82,26 +82,33 @@ void main() {
 
       final savedIds = <String>[];
       for (final entryCase in cases) {
-        final isReminder = entryCase.reminderKind == TimelineReminderKind.general ||
-            entryCase.reminderKind == TimelineReminderKind.medicationConsumption;
+        final isReminder =
+            entryCase.reminderKind == TimelineReminderKind.general ||
+                entryCase.reminderKind ==
+                    TimelineReminderKind.medicationConsumption;
         final saved = await add.add(
           subject: subject,
           type: entryCase.type,
           reminderKind: entryCase.reminderKind,
           reminderAt: isReminder ? now : null,
-          medicationName: entryCase.reminderKind == TimelineReminderKind.medicationConsumption
+          medicationName: entryCase.reminderKind ==
+                  TimelineReminderKind.medicationConsumption
               ? 'نمونه'
               : null,
-          medicationAmount: entryCase.reminderKind == TimelineReminderKind.medicationConsumption
+          medicationAmount: entryCase.reminderKind ==
+                  TimelineReminderKind.medicationConsumption
               ? 1
               : null,
-          medicationUnit: entryCase.reminderKind == TimelineReminderKind.medicationConsumption
+          medicationUnit: entryCase.reminderKind ==
+                  TimelineReminderKind.medicationConsumption
               ? 'قرص'
               : null,
-          medicationInterval: entryCase.reminderKind == TimelineReminderKind.medicationConsumption
+          medicationInterval: entryCase.reminderKind ==
+                  TimelineReminderKind.medicationConsumption
               ? const Duration(hours: 8)
               : null,
-          scheduledAt: entryCase.reminderKind == TimelineReminderKind.medicationConsumption
+          scheduledAt: entryCase.reminderKind ==
+                  TimelineReminderKind.medicationConsumption
               ? now
               : null,
         );
@@ -138,7 +145,8 @@ void main() {
         expect(afterEdit.text, '${entryCase.title} ویرایش‌شده');
         expect(afterEdit.occurredAt, now.toUtc());
         expect(afterEdit.reminderAt, isReminder ? now : isNull);
-        if (entryCase.reminderKind == TimelineReminderKind.medicationConsumption) {
+        if (entryCase.reminderKind ==
+            TimelineReminderKind.medicationConsumption) {
           expect(afterEdit.medicationName, 'نمونه');
           expect(afterEdit.medicationAmount, 1);
           expect(afterEdit.medicationUnit, 'قرص');
@@ -148,7 +156,8 @@ void main() {
       }
 
       // Reopen the JSON repository after all seven writes and edits.
-      final afterRestart = await JsonFileTimelineRepository(file).listNewestFirst();
+      final afterRestart =
+          await JsonFileTimelineRepository(file).listNewestFirst();
       expect(
         afterRestart.where((item) => item.parentId == subject.id),
         hasLength(cases.length),
