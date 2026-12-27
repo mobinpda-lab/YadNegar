@@ -1918,8 +1918,12 @@ void main() {
     expect(updatedDose?.medicationAmount, 2);
     expect(updatedDose?.medicationUnit, 'قطره');
     expect(updatedDose?.scheduledAt, DateTime(2026, 12, 11, 17).toUtc());
-    expect(updatedDose?.actualTakenAt, takenAt.toUtc());
-    expect(updatedDose?.medicationScheduleAnchorAt, takenAt.toUtc());
+    // Editing medication metadata must not reinterpret a legacy local
+    // actual/anchor instant when the user did not edit either timestamp.
+    expect(updatedDose?.actualTakenAt, takenAt);
+    expect(updatedDose?.actualTakenAt?.isUtc, isFalse);
+    expect(updatedDose?.medicationScheduleAnchorAt, takenAt);
+    expect(updatedDose?.medicationScheduleAnchorAt?.isUtc, isFalse);
     expect(updatedDose?.reminderAt, isNull);
     final preservedDoseEvent = repository.items
         .singleWhere((item) => item.isMedicationConsumptionEvent);
