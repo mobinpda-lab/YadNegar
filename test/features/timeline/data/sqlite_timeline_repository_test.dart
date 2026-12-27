@@ -868,4 +868,115 @@ void main() {
     expect(upgraded.scheduledAtHasTime, isTrue);
     expect(upgraded.occurredAt, child.occurredAt);
   });
+
+  test('stores current IANA zone for new planned values and refreshes it on edits',
+      () async {
+    var zone = 'Asia/Tehran';
+    repository = SqliteTimelineRepository(
+      databasePath: '${directory.path}/yadnegar.sqlite3',
+      legacyJsonFile: legacyFile,
+      databaseFactory: databaseFactoryFfi,
+      currentTimeZoneId: () => zone,
+    );
+    await repository.initialize();
+    final subject = TimelineItem(
+      id: 'zoned-subject',
+      type: TimelineItemType.event,
+      text: 'قرار منطقه‌دار',
+      createdAt: DateTime.utc(2026, 12, 28, 8),
+      occurredAt: DateTime(2027, 1, 2, 9),
+      reminderAt: DateTime(2027, 1, 2, 8),
+    );
+    await repository.upsert(subject);
+    expect((await repository.findById(subject.id))?.timeZoneId, 'Asia/Tehran');
+
+    zone = 'Europe/Berlin';
+    await repository.updateById(subject.id, (current) => TimelineItem(
+          id: current.id,
+          type: current.type,
+          text: current.text,
+          createdAt: current.createdAt,
+          occurredAt: current.occurredAt,
+          reminderAt: DateTime(2027, 1, 3, 8),
+        ));
+    expect(
+      (await repository.findById(subject.id))?.timeZoneId,
+      'Europe/Berlin',
+    );
+  });
+
+  test('SQLite v3 to v4 migration adds nullable event zone without backfill',
+      () async {
+    await repository.initialize();
+    final legacy = TimelineItem(
+      id: 'legacy-zone-null',
+      type: TimelineItemType.event,
+      text: 'قرار قدیمی',
+      createdAt: DateTime.utc(2026, 12, 27, 8),
+      occurredAt: DateTime(2027, 1, 2, 9),
+      reminderAt: DateTime(2027, 1, 2, 8),
+    );
+    await repository.upsert(legacy);
+    await repository.close();
+
+    final oldDatabase = await databaseFactoryFfi.openDatabase(
+      '${directory.path}/yadnegar.sqlite3',
+    );
+    try {
+      await oldDatabase.execute(
+        'ALTER TABLE timeline_items DROP COLUMN time_zone_id',
+      );
+      await oldDatabase.execute('PRAGMA user_version = 3');
+    } finally {
+      await oldDatabase.close();
+    }
+
+    repository = SqliteTimelineRepository(
+      databasePath: '${directory.path}/yadnegar.sqlite3',
+      legacyJsonFile: legacyFile,
+      databaseFactory: databaseFactoryFfi,
+      currentTimeZoneId: () => 'Asia/Tehran',
+    );
+    await repository.initialize();
+    final migrated = await repository.findById(legacy.id);
+    expect(migrated?.text, legacy.text);
+    expect(migrated?.occurredAt, legacy.occurredAt);
+    expect(migrated?.reminderAt, legacy.reminderAt);
+    expect(migrated?.timeZoneId, isNull);
+  });
+
+  test('SQLite snapshot round-trip preserves event IANA zone identity',
+      () async {
+    repository = SqliteTimelineRepository(
+      databasePath: '${directory.path}/yadnegar.sqlite3',
+      legacyJsonFile: legacyFile,
+      databaseFactory: databaseFactoryFfi,
+      currentTimeZoneId: () => 'Europe/Berlin',
+    );
+    await repository.initialize();
+    final item = TimelineItem(
+      id: 'snapshot-zoned',
+      type: TimelineItemType.event,
+      text: 'جلسه در برلین',
+      createdAt: DateTime.utc(2026, 12, 28, 8),
+      occurredAt: DateTime(2027, 1, 2, 9),
+      reminderAt: DateTime(2027, 1, 2, 8),
+    );
+    await repository.upsert(item);
+    final bytes = await repository.readValidatedSnapshotBytes();
+
+    final restored = SqliteTimelineRepository(
+      databasePath: '${directory.path}/restored-zoned.sqlite3',
+      legacyJsonFile: File('${directory.path}/no-legacy-zoned.json'),
+      databaseFactory: databaseFactoryFfi,
+    );
+    addTearDown(restored.close);
+    await restored.initialize();
+    await restored.restoreValidatedSnapshotBytes(bytes);
+    expect(
+      (await restored.findById(item.id))?.timeZoneId,
+      'Europe/Berlin',
+    );
+  });
+
 }
