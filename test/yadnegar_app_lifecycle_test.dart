@@ -100,7 +100,8 @@ void main() {
     expect(calls, 1);
   });
 
-  testWidgets('does not overlap repeated resume reconciliations', (tester) async {
+  testWidgets('does not overlap repeated resume reconciliations',
+      (tester) async {
     final completer = Completer<bool>();
     var calls = 0;
     await tester.pumpWidget(
@@ -122,7 +123,8 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets('shows a warning when resume reconciliation fails', (tester) async {
+  testWidgets('shows a warning when resume reconciliation fails',
+      (tester) async {
     await tester.pumpWidget(
       YadNegarApp(
         home: const Scaffold(body: SizedBox()),
