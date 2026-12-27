@@ -2,10 +2,52 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/core/presentation/persian_date_picker.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
+import 'package:yadnegar/core/presentation/calendar_system_preference.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 
 void main() {
+  testWidgets('uses the shared Gregorian picker when Gregorian is active',
+      (tester) async {
+    YadNegarCalendarRuntime.configure(
+      () => YadNegarEffectiveCalendar.gregorian,
+    );
+    addTearDown(YadNegarCalendarRuntime.reset);
+    DateTime? selected;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-gregorian-calendar'),
+              onPressed: () async {
+                selected = await showYadNegarPersianDatePicker(
+                  context: context,
+                  initialDate: DateTime(2026, 8, 27),
+                );
+              },
+              child: const Text('باز کردن'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('open-gregorian-calendar')));
+    await tester.pumpAndSettle();
+    expect(find.byType(CalendarDatePicker), findsOneWidget);
+    expect(find.byKey(const Key('jalali-calendar-grid')), findsNothing);
+
+    tester.widget<CalendarDatePicker>(find.byType(CalendarDatePicker))
+      .onDateChanged(DateTime(2026, 8, 28));
+    await tester.pump();
+    await tester.tap(find.text('تأیید'));
+    await tester.pumpAndSettle();
+
+    expect(selected, DateTime(2026, 8, 28));
+  });
+
   testWidgets('date picker inherits the app calendar week-start scope',
       (tester) async {
     await tester.pumpWidget(
