@@ -33,7 +33,10 @@ void main() {
 
     await tester.tap(find.byKey(const Key('open-gregorian-range')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('gregorian-date-range-dialog')), findsOneWidget);
+    expect(
+      find.byKey(const Key('gregorian-date-range-dialog')),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('gregorian-calendar-grid')), findsOneWidget);
     const expected = <String>['د', 'س', 'چ', 'پ', 'ج', 'ش', 'ی'];
     for (var index = 0; index < expected.length; index++) {
@@ -135,9 +138,11 @@ void main() {
     );
     await tester.pump();
     expect(
-      tester.widget<FilledButton>(
-        find.byKey(const Key('gregorian-date-range-confirm')),
-      ).onPressed,
+      tester
+          .widget<FilledButton>(
+            find.byKey(const Key('gregorian-date-range-confirm')),
+          )
+          .onPressed,
       isNull,
     );
     await tester.tap(
