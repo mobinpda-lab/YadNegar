@@ -76,6 +76,9 @@ android {
 
 dependencies {
     testImplementation("junit:junit:4.13.2")
+    // Android's local-test android.jar exposes stub org.json methods. Supply the
+    // real JSON implementation to JVM tests without changing the production APK.
+    testImplementation("org.json:json:20250517")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 
