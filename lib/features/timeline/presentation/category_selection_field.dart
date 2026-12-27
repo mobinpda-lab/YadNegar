@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
-import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 
 class CategorySelectionField extends StatefulWidget {
   const CategorySelectionField({
@@ -106,7 +105,7 @@ class _CategorySelectionFieldState extends State<CategorySelectionField> {
                             height: 10,
                             decoration: BoxDecoration(
                               color: Color(category.colorValue),
-                              borderRadius: BorderRadius.circular(YadNegarRadii.small),
+                              borderRadius: BorderRadius.circular(3),
                             ),
                           ),
                           const SizedBox(width: 8),
