@@ -6,6 +6,7 @@ void main() {
 
   TimelineItem ordinary({
     required String id,
+    DateTime? createdAt,
     DateTime? occurredAt,
     DateTime? reminderAt,
     DateTime? nextActionAt,
@@ -15,7 +16,7 @@ void main() {
         type: TimelineItemType.activity,
         subjectType: TrackedSubjectType.followUp,
         text: id,
-        createdAt: now,
+        createdAt: createdAt ?? now,
         occurredAt: occurredAt,
         reminderAt: reminderAt,
         nextActionAt: nextActionAt,
@@ -458,6 +459,45 @@ void main() {
     final values = <TimelineItem>[medication, ordinaryItem]
       ..sort(compareTrackedSubjectsForHome);
     expect(values.map((item) => item.id), <String>['ordinary', 'medication']);
+  });
+
+  test('undated subjects use creation date only as the final sorting fallback',
+      () {
+    final createdEarlier = ordinary(
+      id: 'created-earlier',
+      createdAt: now.subtract(const Duration(days: 2)),
+    );
+    final createdLater = ordinary(
+      id: 'created-later',
+      createdAt: now.add(const Duration(days: 1)),
+    );
+    final datedLater = ordinary(
+      id: 'dated-later',
+      occurredAt: now.add(const Duration(days: 5)),
+      createdAt: now.subtract(const Duration(days: 10)),
+    );
+    final datedEarlier = ordinary(
+      id: 'dated-earlier',
+      occurredAt: now.add(const Duration(days: 2)),
+      createdAt: now.add(const Duration(days: 10)),
+    );
+
+    final values = <TimelineItem>[
+      createdLater,
+      datedLater,
+      createdEarlier,
+      datedEarlier,
+    ]..sort(compareTrackedSubjectsForHome);
+
+    expect(
+      values.map((item) => item.id),
+      <String>[
+        'dated-earlier',
+        'dated-later',
+        'created-earlier',
+        'created-later',
+      ],
+    );
   });
 
   test('sorts nearest first, undated last, with deterministic ID ties', () {
