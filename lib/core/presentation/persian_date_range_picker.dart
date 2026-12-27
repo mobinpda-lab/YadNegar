@@ -18,13 +18,19 @@ Future<DateTimeRange?> showYadNegarPersianDateRangePicker({
       firstWeekday ?? CalendarWeekStartScope.of(context);
   assert(effectiveFirstWeekday >= DateTime.monday &&
       effectiveFirstWeekday <= DateTime.sunday);
+  final localInitialRange = initialRange == null
+      ? null
+      : DateTimeRange(
+          start: formatter.toDeviceLocal(initialRange.start),
+          end: formatter.toDeviceLocal(initialRange.end),
+        );
   if (YadNegarCalendarRuntime.active == YadNegarEffectiveCalendar.gregorian) {
     return showDialog<DateTimeRange>(
       context: context,
       builder: (context) => Directionality(
         textDirection: TextDirection.rtl,
         child: _GregorianDateRangeDialog(
-          initialRange: initialRange,
+          initialRange: localInitialRange,
           formatter: formatter,
           firstWeekday: effectiveFirstWeekday,
           requireEnd: requireEnd,
@@ -37,7 +43,7 @@ Future<DateTimeRange?> showYadNegarPersianDateRangePicker({
   return showDialog<DateTimeRange>(
     context: context,
     builder: (context) => _PersianDateRangeDialog(
-      initialRange: initialRange,
+      initialRange: localInitialRange,
       formatter: formatter,
       firstWeekday: effectiveFirstWeekday,
       requireEnd: requireEnd,

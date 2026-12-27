@@ -256,7 +256,7 @@ class TimelineItem {
         scheduledAt: scheduledAt,
         scheduledAtHasTime: scheduledAtHasTime,
         actualTakenAt: actualTakenAt,
-        archivedAt: value,
+        archivedAt: value?.toUtc(),
         medicationConsumptionHistory: medicationConsumptionHistory,
       );
 
@@ -342,43 +342,27 @@ class TimelineItem {
       case MedicationScheduleMode.dailyTimes:
         break;
     }
-    final anchor = referenceAt;
+    final localReferenceAt = referenceAt.toLocal();
     final times = medicationDailyTimesMinutes.toList()..sort();
     if (times.isEmpty) return null;
     for (final minute in times) {
-      final candidate = anchor.isUtc
-          ? DateTime.utc(
-              anchor.year,
-              anchor.month,
-              anchor.day,
-              minute ~/ 60,
-              minute % 60,
-            )
-          : DateTime(
-              anchor.year,
-              anchor.month,
-              anchor.day,
-              minute ~/ 60,
-              minute % 60,
-            );
-      if (candidate.isAfter(anchor)) return candidate;
+      final candidate = DateTime(
+        localReferenceAt.year,
+        localReferenceAt.month,
+        localReferenceAt.day,
+        minute ~/ 60,
+        minute % 60,
+      );
+      if (candidate.isAfter(referenceAt)) return candidate;
     }
     final first = times.first;
-    return anchor.isUtc
-        ? DateTime.utc(
-            anchor.year,
-            anchor.month,
-            anchor.day + 1,
-            first ~/ 60,
-            first % 60,
-          )
-        : DateTime(
-            anchor.year,
-            anchor.month,
-            anchor.day + 1,
-            first ~/ 60,
-            first % 60,
-          );
+    return DateTime(
+      localReferenceAt.year,
+      localReferenceAt.month,
+      localReferenceAt.day + 1,
+      first ~/ 60,
+      first % 60,
+    );
   }
 
   DateTime get timelineAt {

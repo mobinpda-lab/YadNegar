@@ -29,17 +29,18 @@ List<YadNegarDateTimePreset> buildYadNegarDateTimePresets({
   required int firstWeekday,
   DateTime? preserveTimeFrom,
 }) {
-  final timeSource = preserveTimeFrom ?? now;
-  final todayLater = YadNegarTemporalEngine.todayLater(now);
-  final oneHourLater = YadNegarTemporalEngine.oneHourLater(now);
-  final oneDayLater = YadNegarTemporalEngine.oneDayLater(now);
-  final tomorrow = YadNegarTemporalEngine.tomorrowAt(now, timeSource);
+  const formatter = PersianDateTimeFormatter();
+  final localNow = formatter.toDeviceLocal(now);
+  final timeSource = formatter.toDeviceLocal(preserveTimeFrom ?? localNow);
+  final todayLater = YadNegarTemporalEngine.todayLater(localNow);
+  final oneHourLater = YadNegarTemporalEngine.oneHourLater(localNow);
+  final oneDayLater = YadNegarTemporalEngine.oneDayLater(localNow);
+  final tomorrow = YadNegarTemporalEngine.tomorrowAt(localNow, timeSource);
   final nextWeek = YadNegarTemporalEngine.nextWeekAt(
-    now,
+    localNow,
     firstWeekday,
     timeSource,
   );
-  const formatter = PersianDateTimeFormatter();
   String label(String title, DateTime value) =>
       '$title (${formatter.weekdayName(value.weekday)}، '
       '${formatter.formatTime(value)})';
@@ -83,27 +84,31 @@ List<YadNegarDateTimePreset> buildYadNegarDatePresets({
   DateTime? relativeTo,
   bool relativeToHasTime = false,
 }) {
-  final source = current ?? now;
+  const formatter = PersianDateTimeFormatter();
+  final localNow = formatter.toDeviceLocal(now);
+  final source = formatter.toDeviceLocal(current ?? localNow);
+  final localRelativeTo =
+      relativeTo == null ? null : formatter.toDeviceLocal(relativeTo);
   DateTime atTime(DateTime date) => hasTime
       ? DateTime(date.year, date.month, date.day, source.hour, source.minute)
       : DateTime(date.year, date.month, date.day);
-  final yesterday = YadNegarTemporalEngine.calendarDateOffset(now, -1);
-  final today = DateTime(now.year, now.month, now.day);
-  final tomorrow = YadNegarTemporalEngine.calendarDateOffset(now, 1);
-  final dayAfterTomorrow = YadNegarTemporalEngine.calendarDateOffset(now, 2);
-  final weekend = YadNegarTemporalEngine.weekEndDate(now, firstWeekday);
+  final yesterday = YadNegarTemporalEngine.calendarDateOffset(localNow, -1);
+  final today = DateTime(localNow.year, localNow.month, localNow.day);
+  final tomorrow = YadNegarTemporalEngine.calendarDateOffset(localNow, 1);
+  final dayAfterTomorrow = YadNegarTemporalEngine.calendarDateOffset(localNow, 2);
+  final weekend = YadNegarTemporalEngine.weekEndDate(localNow, firstWeekday);
   final nextWeekStart =
-      YadNegarTemporalEngine.nextWeekStartDate(now, firstWeekday);
+      YadNegarTemporalEngine.nextWeekStartDate(localNow, firstWeekday);
   // Keep the established «هفته بعد» contract as exactly seven calendar days.
-  final sevenDaysLater = YadNegarTemporalEngine.calendarDateOffset(now, 7);
+  final sevenDaysLater = YadNegarTemporalEngine.calendarDateOffset(localNow, 7);
   final presets = <YadNegarDateTimePreset>[];
-  if (relativeTo != null && relativeToHasTime) {
+  if (localRelativeTo != null && relativeToHasTime) {
     final relativeOptions = <YadNegarDateTimePreset>[
       YadNegarDateTimePreset(
         id: 'before-15-minutes',
         label: '۱۵ دقیقه قبل',
         value: YadNegarTemporalEngine.reminderBeforeTopic(
-          relativeTo,
+          localRelativeTo,
           offset: const Duration(minutes: 15),
         ),
       ),
@@ -111,7 +116,7 @@ List<YadNegarDateTimePreset> buildYadNegarDatePresets({
         id: 'before-1-hour',
         label: '۱ ساعت قبل',
         value: YadNegarTemporalEngine.reminderBeforeTopic(
-          relativeTo,
+          localRelativeTo,
           offset: const Duration(hours: 1),
         ),
       ),
@@ -119,14 +124,14 @@ List<YadNegarDateTimePreset> buildYadNegarDatePresets({
         id: 'before-1-day',
         label: '۱ روز قبل',
         value: YadNegarTemporalEngine.reminderBeforeTopic(
-          relativeTo,
+          localRelativeTo,
           offset: const Duration(days: 1),
           calendarDay: true,
         ),
       ),
     ];
     presets.addAll(
-      relativeOptions.where((preset) => preset.value.isAfter(now)),
+      relativeOptions.where((preset) => preset.value.isAfter(localNow)),
     );
   }
   presets.addAll(<YadNegarDateTimePreset>[
@@ -301,13 +306,15 @@ Future<PersianDateTimeSelection> pickPersianTimelineDateTimeSelection(
   int? firstWeekday,
   DateTime Function() clock = DateTime.now,
 }) async {
+  const formatter = PersianDateTimeFormatter();
+  final localInitialDateTime = formatter.toDeviceLocal(initialDateTime);
   if (includeQuickPresets) {
-    final now = clock();
+    final now = formatter.toDeviceLocal(clock());
     final weekStart = firstWeekday ?? CalendarWeekStartScope.of(context);
     final presets = buildYadNegarDateTimePresets(
       now: now,
       firstWeekday: weekStart,
-      preserveTimeFrom: initialDateTime,
+      preserveTimeFrom: localInitialDateTime,
     );
     final screen = MediaQuery.sizeOf(context);
     final shortcut = await showMenu<String>(
@@ -352,7 +359,7 @@ Future<PersianDateTimeSelection> pickPersianTimelineDateTimeSelection(
   var cleared = false;
   final date = await showYadNegarPersianDatePicker(
     context: context,
-    initialDate: initialDateTime,
+    initialDate: localInitialDateTime,
     onClear: allowClear ? () => cleared = true : null,
     firstWeekday: firstWeekday,
     clock: clock,
@@ -364,7 +371,7 @@ Future<PersianDateTimeSelection> pickPersianTimelineDateTimeSelection(
   var selectedWithoutTime = false;
   final time = await showYadNegarPersianTimePicker(
     context: context,
-    initialTime: TimeOfDay.fromDateTime(initialDateTime),
+    initialTime: TimeOfDay.fromDateTime(localInitialDateTime),
     onWithoutTime: allowDateOnly ? () => selectedWithoutTime = true : null,
   );
   if (selectedWithoutTime) return PersianDateOnlySelection(date);
@@ -387,10 +394,11 @@ Future<PersianDateTimeSelection> pickPersianTimelineDateSelection(
   DateTime Function() clock = DateTime.now,
 }) async {
   if (!context.mounted) return const PersianDateTimeCancelled();
+  final localInitialDateTime = formatter.toDeviceLocal(initialDateTime);
   var cleared = false;
   final selectedDate = await showYadNegarPersianDatePicker(
     context: context,
-    initialDate: initialDateTime,
+    initialDate: localInitialDateTime,
     formatter: formatter,
     onClear: allowClear ? () => cleared = true : null,
     firstWeekday: firstWeekday,
@@ -412,8 +420,8 @@ Future<PersianDateTimeSelection> pickPersianTimelineDateSelection(
       date.year,
       date.month,
       date.day,
-      initialDateTime.hour,
-      initialDateTime.minute,
+      localInitialDateTime.hour,
+      localInitialDateTime.minute,
     ),
   );
 }
@@ -431,12 +439,16 @@ Future<PersianDateTimeSelection> pickPersianTimelineTimeSelection(
   DateTime Function() clock = DateTime.now,
 }) async {
   if (!context.mounted) return const PersianDateTimeCancelled();
+  final localFallbackDateTime = formatter.toDeviceLocal(fallbackDateTime);
+  final localCurrentDateTime = currentDateTime == null
+      ? null
+      : formatter.toDeviceLocal(currentDateTime);
 
   late final DateTime date;
-  if (currentDateTime == null) {
+  if (localCurrentDateTime == null) {
     final selectedDate = await showYadNegarPersianDatePicker(
       context: context,
-      initialDate: fallbackDateTime,
+      initialDate: localFallbackDateTime,
       formatter: formatter,
       clock: clock,
     );
@@ -445,7 +457,7 @@ Future<PersianDateTimeSelection> pickPersianTimelineTimeSelection(
     }
     date = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
   } else {
-    date = currentDateTime;
+    date = localCurrentDateTime;
   }
 
   var selectedWithoutTime = false;
@@ -478,8 +490,11 @@ Future<PersianDateTimeSelection> pickPersianFutureReminderDateTimeSelection(
   int? firstWeekday,
   DateTime Function() clock = DateTime.now,
 }) {
-  final now = clock();
-  final safeInitial = initialDateTime.isBefore(now) ? now : initialDateTime;
+  const formatter = PersianDateTimeFormatter();
+  final now = formatter.toDeviceLocal(clock());
+  final localInitialDateTime = formatter.toDeviceLocal(initialDateTime);
+  final safeInitial =
+      localInitialDateTime.isBefore(now) ? now : localInitialDateTime;
   return pickPersianTimelineDateTimeSelection(
     context,
     safeInitial,

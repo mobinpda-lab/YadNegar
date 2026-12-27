@@ -162,6 +162,12 @@ class EditTimelineItem {
         : replaceOccurredAt
             ? occurredAtHasTime ?? true
             : existing.occurredAtHasTime;
+    final storedOccurredAt = existing.isFollowUp &&
+            replaceOccurredAt &&
+            targetOccurredAtHasTime &&
+            targetOccurredAt != existing.occurredAt
+        ? targetOccurredAt?.toUtc()
+        : targetOccurredAt;
     final targetFollowUpStatus = existing.isFollowUp && replaceFollowUpStatus
         ? (followUpStatus ?? TimelineFollowUpStatus.open)
         : existing.followUpStatus;
@@ -193,6 +199,10 @@ class EditTimelineItem {
             : scheduledAtHasTime ?? existing.scheduledAtHasTime;
     final targetActualTakenAt =
         replaceMedication ? actualTakenAt : existing.actualTakenAt;
+    final storedActualTakenAt = replaceMedication &&
+            targetActualTakenAt != existing.actualTakenAt
+        ? targetActualTakenAt?.toUtc()
+        : targetActualTakenAt;
     final targetMedicationDailyTimes = replaceMedication
         ? List<int>.unmodifiable(
             medicationDailyTimesMinutes ?? existing.medicationDailyTimesMinutes,
@@ -211,6 +221,12 @@ class EditTimelineItem {
                 MedicationScheduleMode.fixedFromFirstConsumption
             ? medicationScheduleAnchorAt ?? existing.medicationScheduleAnchorAt
             : medicationScheduleAnchorAt;
+    final storedMedicationScheduleAnchorAt = replaceMedication &&
+            targetMedicationScheduleAnchorAt !=
+                existing.medicationScheduleAnchorAt &&
+            targetMedicationScheduleAnchorAt != null
+        ? targetMedicationScheduleAnchorAt.toUtc()
+        : targetMedicationScheduleAnchorAt;
     final targetMedicationNotificationsEnabled =
         existing.isMedicationConsumptionReminder
             ? medicationNotificationsEnabled ??
@@ -259,7 +275,7 @@ class EditTimelineItem {
       nextActionAt: targetNextActionAt,
       nextActionAtHasTime: targetNextActionAtHasTime,
       createdAt: existing.createdAt,
-      occurredAt: targetOccurredAt,
+      occurredAt: storedOccurredAt,
       occurredAtHasTime: targetOccurredAtHasTime,
       reminderAt: targetReminderAt,
       reminderAtHasTime: targetReminderAtHasTime,
@@ -275,13 +291,13 @@ class EditTimelineItem {
       medicationUnit: targetMedicationUnit,
       medicationInterval: targetMedicationInterval,
       medicationScheduleMode: targetMedicationScheduleMode,
-      medicationScheduleAnchorAt: targetMedicationScheduleAnchorAt,
+      medicationScheduleAnchorAt: storedMedicationScheduleAnchorAt,
       medicationScheduleSourceId: existing.medicationScheduleSourceId,
       medicationNotificationsEnabled: targetMedicationNotificationsEnabled,
       medicationDailyTimesMinutes: targetMedicationDailyTimes,
       scheduledAt: targetScheduledAt,
       scheduledAtHasTime: targetScheduledAtHasTime,
-      actualTakenAt: targetActualTakenAt,
+      actualTakenAt: storedActualTakenAt,
       medicationConsumptionHistory: const <MedicationConsumptionRecord>[],
       followUpStatus: targetFollowUpStatus,
     );

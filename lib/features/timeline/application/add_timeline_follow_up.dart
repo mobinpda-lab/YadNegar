@@ -45,6 +45,9 @@ class AddTimelineFollowUp {
 
     final normalized = text.trim();
     final now = clock();
+    final selectedOccurredAt = clearOccurredAt ? null : occurredAt ?? now;
+    final selectedOccurredAtHasTime =
+        !clearOccurredAt && (occurredAt == null || occurredAtHasTime);
     final selectedType = type ?? subject.type;
     final defaultText = switch (reminderKind) {
       TimelineReminderKind.general => 'یادآور',
@@ -108,10 +111,11 @@ class AddTimelineFollowUp {
       parentId: subject.id,
       type: selectedType,
       text: normalized.isEmpty ? defaultText : normalized,
-      createdAt: now,
-      occurredAt: clearOccurredAt ? null : occurredAt ?? now,
-      occurredAtHasTime:
-          !clearOccurredAt && (occurredAt == null || occurredAtHasTime),
+      createdAt: now.toUtc(),
+      occurredAt: selectedOccurredAtHasTime
+          ? selectedOccurredAt?.toUtc()
+          : selectedOccurredAt,
+      occurredAtHasTime: selectedOccurredAtHasTime,
       reminderAt: reminderAt,
       reminderAtHasTime: reminderAt != null && reminderAtHasTime,
       reminderRecurrence:
