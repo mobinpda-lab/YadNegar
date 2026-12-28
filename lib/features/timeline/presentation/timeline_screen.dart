@@ -444,11 +444,23 @@ class _TimelineScreenState extends State<TimelineScreen> {
                         key: Key('timeline-date-time-${item.id}'),
                         child: Text(
                           timestampLabel +
-                              (displayAtHasTime
-                                  ? widget.dateTimeFormatter
-                                      .formatFullDateTime(displayAt)
-                                  : widget.dateTimeFormatter
-                                      .formatDate(displayAt)),
+                              widget.dateTimeFormatter.formatEventDateTime(
+                                displayAt,
+                                timeZoneId: item.isTrackedSubject
+                                    ? item.occurredAt == null
+                                        ? null
+                                        : item.timeZoneId
+                                    : actualAt == null
+                                        ? null
+                                        : item.timeZoneId,
+                                hasTime: displayAtHasTime,
+                                isInstant: item.isTrackedSubject
+                                    ? item.occurredAt == null ||
+                                        (item.occurredAtHasTime &&
+                                            item.occurredAt!.isUtc)
+                                    : actualAt == null ||
+                                        item.actualAtHasTime,
+                              ),
                           maxLines: 1,
                           softWrap: false,
                           overflow: TextOverflow.ellipsis,
@@ -461,7 +473,12 @@ class _TimelineScreenState extends State<TimelineScreen> {
                       !(item.isMedicationConsumptionReminder &&
                           item.actualTakenAt == null))
                     Text(
-                      'برنامه: ${plannedAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(plannedAt) : widget.dateTimeFormatter.formatDate(plannedAt)}',
+                      'برنامه: ${widget.dateTimeFormatter.formatEventDateTime(
+                        plannedAt,
+                        timeZoneId: item.timeZoneId,
+                        hasTime: plannedAtHasTime,
+                        isInstant: plannedAtHasTime && plannedAt.isUtc,
+                      )}',
                       key: Key('timeline-planned-at-${item.id}'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
