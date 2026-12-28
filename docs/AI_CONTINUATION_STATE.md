@@ -1,10 +1,10 @@
 
 # YadNegar — Live Continuation State
 
-Last verified: 2026-12-26  
+Last verified: 2026-12-29  
 Repository: mobinpda-lab/YadNegar  
 Branch: main  
-Exact main SHA: 77b2892c03d78a7f0da87715421d4d7f3d1f1f32  
+Exact main SHA: e56d263be887b1b453c9b1bde3aaec03e899a8ba  
 Product scope: Full-only
 
 ## Execution contract
@@ -143,3 +143,28 @@ Current status: product-source CI/UI/Android proof is green; Checkpoint 224 and 
 - Readiness `17922884127`: candidate verified, production signing blocked. Release draft `17922879237`: proposed tag only; no tag, GitHub Release, store publication or production signing mutation.
 - Next verified product gap: six quick date shortcuts are incomplete (yesterday, today, tomorrow, day after tomorrow, weekend, next week). Implement once through shared date logic; preserve date-only/time semantics and keep detail “week after” (+7 days) distinct from configured next-week-start. Do not rebuild existing shared picker, 24-hour clock, typed result contract or four-pattern detail foundations.
 - See `docs/checkpoints/CHECKPOINT_233_2026-12-26.md` for full evidence and exact IDs.
+
+
+## Latest live continuation — 2026-12-29 (Checkpoint 258)
+
+- Current main HEAD: `e56d263be887b1b453c9b1bde3aaec03e899a8ba`; GitHub reports the commit signature as verified/valid.
+- Latest product-source merge remains PR #2710 at `df060a8e208758c16f74cb5f64f5b20051ae775a`. PR #2656 introduced the shared Grouped Action List; PR #2710 completed the follow-up editor migration. Do not repeat this work.
+- Exact-main validation for current main SHA: CI run #52371204310 SUCCESS (692 Flutter + 7 Asia/Tehran + 7 Europe/Berlin tests = 706); UI Evidence #52371207106 SUCCESS; Android Build #52371209219 SUCCESS (all five jobs).
+- TEST/BETA run #52390887633 SUCCESS and published prerelease [test-v0.1.0-1-e56d263](https://github.com/mobinpda-lab/YadNegar/releases/tag/test-v0.1.0-1-e56d263). It contains a Full Release-mode APK, debuggable=false, signed with the debug key, explicitly NOT production-signed. APK asset size 60,015,839 bytes; GitHub asset digest sha256:f40b92229f5012ec9e7afc910753657a595ed6aacf4abec0d36f237aab79d5d5. Release workflow verified manifest/source SHA, APK checksum, and exact-run smoke markers for release install/launch/recovery, startup, recovery, storage marker preservation and staging cleanup.
+- No queued or in-progress Actions runs were present at audit; none were cancelled or stopped.
+- PR #339 remains OPEN / DRAFT / UNMERGED and is not the integration route. Its head is `781b2876a717b602ea121ef93f58ed9c778e1783`; compare main...canonical-development is DIVERGED (1,534 ahead / 359 behind). Do not merge, rebase, force-push or rewrite it.
+- D-056 ordinary per-task checklist (#2706) and D-055 recurring checklist template/occurrence snapshots (#2701) remain APPROVED / NOT IMPLEMENTED / NOT VERIFIED. Current `TimelineItem` has no checklist fields; SQLite schema has no checklist tables. Implement D-056 and D-055 as separate lifecycles through canonical Timeline/SQLite persistence, without parallel repositories, schedulers or histories.
+- Owner's 2026-12-29 D-055 clarification is recorded in Issue #2701 comment 8165419105: accordion multi-select of outstanding items in follow-up form; only successful follow-up save completes selected items; daily occurrence changes at local midnight (IANA zone, not fixed 24h); prior completed/incomplete snapshots and follow-up history remain; launch/resume reconciliation is idempotent and missed occurrences are not silently completed or overwritten.
+- Remaining implementation/acceptance gaps: D-056 then D-055; audit remaining medication registration/edit and multi-value fields (daily times/tags) for shared State-Morphing Rows; complete timing acceptance for DST gaps/overlaps, recurrence, clock/timezone changes and notification reconciliation.
+- Physical-device acceptance #560 and personal beta owner acceptance/real-use observation #1448 remain OPEN. Emulator evidence does not substitute for a physical device or owner acceptance.
+- Production signing #185 remains OPEN and owner-controlled. The TEST/BETA APK is debug-key signed and cannot be distributed as production. Public production release remains blocked until valid production signing and all required acceptance/security gates are met.
+- Required-check governance #19 remains OPEN; platform enforcement is not claimed.
+- This update is documentation-only; it does not count as product implementation progress.
+
+## Next execution order
+
+1. Obtain a real Flutter source-edit/test environment; the connected GitHub integration can inspect and manage GitHub resources but this execution has no working Flutter checkout/test runner. Do not mutate Dart source without being able to inspect the complete diff and run tests.
+2. Implement D-056 first as a narrow main-based PR; preserve SQLite transactions, backup/restore, delete/restore and data isolation.
+3. Implement D-055 separately with stable template IDs, immutable per-occurrence snapshots, local-midnight idempotent reconciliation, follow-up-to-item completion links, missed-occurrence handling and backup/restore.
+4. For each code PR: root cause/design → source/test change → exact-head CI + UI Evidence + Android Build → inspect logs/artifacts → merge with expected-head SHA → post-main proof → checkpoint.
+5. Complete #560 and #1448 physical-device/owner acceptance. Keep #185 production signing fail-closed and #19 ruleset enforcement explicit; no fabricated credentials, bypasses, or public release claims.
