@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:yadnegar/theme/app_fonts.dart';
+import 'package:yadnegar/theme/app_theme.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
@@ -46,7 +47,7 @@ class _TagSelectionFieldState extends State<TagSelectionField> {
     try {
       final created = await widget.manageTaxonomy.createTag(
         title: title,
-        colorValue: 0xFF5B4BDB,
+        colorValue: YadNegarProductColors.defaultIdentity,
       );
       if (!mounted) return;
       setState(() => _tagsFuture = widget.manageTaxonomy.listTags());

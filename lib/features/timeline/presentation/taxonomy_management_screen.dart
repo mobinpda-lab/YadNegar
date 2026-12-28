@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:yadnegar/theme/app_fonts.dart';
+import 'package:yadnegar/theme/app_theme.dart';
 import 'package:yadnegar/core/presentation/yadnegar_floating_menu_button.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
@@ -14,16 +15,7 @@ class TaxonomyManagementScreen extends StatefulWidget {
 }
 
 class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
-  static const _palette = <int>[
-    0xFF5B4BDB,
-    0xFF3176D5,
-    0xFF25A55A,
-    0xFFE69A17,
-    0xFFD9516A,
-    0xFF8A56C6,
-    0xFF258D8B,
-    0xFF607D8B
-  ];
+  static const _palette = YadNegarProductColors.taxonomyPalette;
   List<YadNegarCategory> _categories = const [];
   List<YadNegarTag> _tags = const [];
   bool _loading = true;
