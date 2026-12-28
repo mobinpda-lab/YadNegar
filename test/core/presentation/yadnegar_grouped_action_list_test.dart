@@ -174,6 +174,61 @@ void main() {
     },
   );
 
+  testWidgets('preset-only rows do not expose an empty custom action',
+      (tester) async {
+    String? selected;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            body: YadNegarGroupedActionList(
+              groups: [
+                YadNegarActionGroup(
+                  title: 'دسته‌بندی',
+                  icon: Icons.category_outlined,
+                  rows: [
+                    YadNegarActionRow<String>(
+                      id: 'category',
+                      title: 'دسته‌بندی',
+                      icon: Icons.category_outlined,
+                      emptyLabel: 'انتخاب دسته‌بندی',
+                      value: null,
+                      presets: const [
+                        YadNegarActionPreset(
+                          id: 'work',
+                          label: 'کاری',
+                          value: 'work',
+                        ),
+                        YadNegarActionPreset(
+                          id: 'personal',
+                          label: 'شخصی',
+                          value: 'personal',
+                        ),
+                      ],
+                      onPresetSelected: (value) => selected = value,
+                      includeCustomAction: false,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const ValueKey('category-menu')));
+    await tester.pumpAndSettle();
+    expect(find.text('کاری'), findsOneWidget);
+    expect(find.text('شخصی'), findsOneWidget);
+    expect(find.byKey(const ValueKey('category-custom-picker')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('category-preset-work')));
+    await tester.pumpAndSettle();
+    expect(selected, 'work');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('RTL action icon stays on the right and clear action on the left',
       (tester) async {
     await tester.pumpWidget(
