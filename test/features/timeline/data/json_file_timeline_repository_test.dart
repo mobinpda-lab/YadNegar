@@ -549,7 +549,7 @@ void main() {
   });
 
   test(
-      'migrates every supported schema version through canonical v19 and survives reopen',
+      'migrates every supported schema version through canonical v22 and survives reopen',
       () async {
     for (var version = 1;
         version <= JsonFileTimelineRepository.schemaVersion;
@@ -2375,7 +2375,7 @@ void main() {
   });
 
   test(
-      'schema v18 midnight timestamps remain time-bearing through v21 migration',
+      'schema v18 midnight timestamps remain time-bearing through v22 migration',
       () async {
     final legacy = jsonDecode(
       await File('test/fixtures/timeline_schema_v18_recovery.json')
