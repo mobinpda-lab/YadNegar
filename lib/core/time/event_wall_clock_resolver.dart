@@ -112,7 +112,8 @@ abstract final class EventWallClockResolver {
   }) {
     final minutes = minuteOfDay.toList()..sort();
     if (minutes.isEmpty) {
-      throw ArgumentError.value(minuteOfDay, 'minuteOfDay', 'Must not be empty.');
+      throw ArgumentError.value(
+          minuteOfDay, 'minuteOfDay', 'Must not be empty.');
     }
     for (final minute in minutes) {
       if (minute < 0 || minute >= 24 * 60) {
