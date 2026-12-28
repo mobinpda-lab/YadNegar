@@ -269,9 +269,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final timeField = find.byKey(const Key('follow-up-scheduled-time-field'));
-      await tester.ensureVisible(timeField);
-      await tester.tap(timeField);
+      final scheduledDateTimeField =
+          find.byKey(const Key('follow-up-scheduled-date-time-field'));
+      await tester.ensureVisible(scheduledDateTimeField);
+      await tester.tap(scheduledDateTimeField);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('follow-up-scheduled-at-custom-picker')),
+      );
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('jalali-date-confirm')), findsOneWidget);
@@ -299,7 +304,7 @@ void main() {
   );
 
   testWidgets(
-    'scheduled time edits only the clock when a date already exists',
+    'scheduled date-time cancellation keeps the existing value when clock is cancelled',
     (tester) async {
       tester.view.physicalSize = const Size(320, 900);
       tester.view.devicePixelRatio = 1;
@@ -344,14 +349,21 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final timeField = find.byKey(const Key('follow-up-scheduled-time-field'));
-      await tester.ensureVisible(timeField);
-      await tester.tap(timeField);
+      final scheduledDateTimeField =
+          find.byKey(const Key('follow-up-scheduled-date-time-field'));
+      await tester.ensureVisible(scheduledDateTimeField);
+      await tester.tap(scheduledDateTimeField);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('follow-up-scheduled-at-custom-picker')),
+      );
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const ValueKey('jalali-day-8')));
+      await tester.tap(find.byKey(const ValueKey('jalali-date-confirm')));
+      await tester.pumpAndSettle();
       expect(find.byKey(const Key('universal-time-picker-dialog')),
           findsOneWidget);
-      expect(find.byKey(const Key('jalali-date-confirm')), findsNothing);
       final before = tester
           .widget<Semantics>(
             find.byKey(const Key('follow-up-scheduled-at-value')),
