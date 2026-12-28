@@ -13,7 +13,7 @@ import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers
 import 'package:yadnegar/features/timeline/presentation/timeline_editor_fields.dart';
 import 'package:yadnegar/core/presentation/yadnegar_grouped_action_list.dart';
 import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
-import 'package:yadnegar/core/time/yadnegar_temporal_engine.dart';
+import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
 
 typedef TrackedSubjectEditClock = DateTime Function();
@@ -206,64 +206,11 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     super.dispose();
   }
 
-  Future<void> _pickNextActionDate() async {
-    final current = _nextActionAt;
-    final result = await pickPersianTimelineDateSelection(
-      context,
-      current ?? widget.clock(),
-      preserveTime: current != null && _nextActionAtHasTime,
-      clock: widget.clock,
-    );
-    if (!mounted || result is PersianDateTimeCancelled) return;
-    setState(() {
-      switch (result) {
-        case PersianDateTimeCancelled():
-          break;
-        case PersianDateTimeCleared():
-          _nextActionAt = null;
-          _nextActionAtHasTime = false;
-          break;
-        case PersianDateOnlySelection(:final value):
-          _nextActionAt = value;
-          _nextActionAtHasTime = false;
-          break;
-        case PersianDateTimeWithTimeSelection(:final value):
-          _nextActionAt = value;
-          _nextActionAtHasTime = true;
-          break;
-      }
-    });
-  }
-
-  Future<void> _pickNextActionTime() async {
-    final result = await pickPersianTimelineTimeSelection(
-      context,
-      _nextActionAt,
-      fallbackDateTime: widget.clock(),
-      clock: widget.clock,
-    );
-    if (!mounted || result is PersianDateTimeCancelled) return;
-    setState(() {
-      switch (result) {
-        case PersianDateTimeCancelled():
-        case PersianDateTimeCleared():
-          break;
-        case PersianDateOnlySelection(:final value):
-          _nextActionAt = value;
-          _nextActionAtHasTime = false;
-          break;
-        case PersianDateTimeWithTimeSelection(:final value):
-          _nextActionAt = value;
-          _nextActionAtHasTime = true;
-          break;
-      }
-    });
-  }
-
   Future<void> _pickReminder() async {
     final selection = await pickPersianFutureReminderDateTimeSelection(
       context,
       _reminderAt ?? widget.clock().add(const Duration(hours: 1)),
+      includeQuickPresets: false,
       clock: widget.clock,
     );
     if (!mounted || selection is PersianDateTimeCancelled) return;
@@ -294,34 +241,24 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
   }
 
   List<YadNegarActionPreset<DateTime>> _actionDateTimePresets(
-    DateTime? current,
-  ) {
-    final now = widget.clock();
-    final timeSource = current ?? now;
-    final nextWeekDate = YadNegarTemporalEngine.calendarDateOffset(now, 7);
-    return <YadNegarActionPreset<DateTime>>[
-      YadNegarActionPreset<DateTime>(
-        id: 'one-hour',
-        label: 'یک ساعت بعد',
-        value: YadNegarTemporalEngine.oneHourLater(now),
-      ),
-      YadNegarActionPreset<DateTime>(
-        id: 'tomorrow',
-        label: 'فردا همین ساعت',
-        value: YadNegarTemporalEngine.tomorrowAt(now, timeSource),
-      ),
-      YadNegarActionPreset<DateTime>(
-        id: 'next-week',
-        label: 'هفته بعد همین ساعت',
-        value: DateTime(
-          nextWeekDate.year,
-          nextWeekDate.month,
-          nextWeekDate.day,
-          timeSource.hour,
-          timeSource.minute,
-        ),
-      ),
-    ];
+    BuildContext context,
+    DateTime? current, {
+    required bool preserveCurrentTime,
+  }) {
+    final presets = buildYadNegarDateTimePresets(
+      now: widget.clock(),
+      firstWeekday: CalendarWeekStartScope.of(context),
+      preserveTimeFrom: preserveCurrentTime ? current : null,
+    );
+    return presets
+        .map(
+          (preset) => YadNegarActionPreset<DateTime>(
+            id: preset.id,
+            label: preset.label,
+            value: preset.value,
+          ),
+        )
+        .toList(growable: false);
   }
 
   String _recurrenceLabel(TimelineReminderRecurrence value) {
@@ -344,6 +281,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     final result = await pickPersianTimelineDateTimeSelection(
       context,
       _occurredAt ?? widget.clock(),
+      includeQuickPresets: false,
       clock: widget.clock,
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
@@ -371,6 +309,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     final result = await pickPersianTimelineDateTimeSelection(
       context,
       _nextActionAt ?? widget.clock(),
+      includeQuickPresets: false,
       clock: widget.clock,
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
@@ -389,60 +328,6 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
           _nextActionAtHasTime = true;
           break;
         case PersianDateTimeCancelled():
-          break;
-      }
-    });
-  }
-
-  Future<void> _pickOccurredAtDate() async {
-    final current = _occurredAt;
-    final result = await pickPersianTimelineDateSelection(
-      context,
-      current ?? widget.clock(),
-      preserveTime: current != null && _occurredAtHasTime,
-      clock: widget.clock,
-    );
-    if (!mounted || result is PersianDateTimeCancelled) return;
-    setState(() {
-      switch (result) {
-        case PersianDateTimeCancelled():
-          break;
-        case PersianDateTimeCleared():
-          _occurredAt = null;
-          _occurredAtHasTime = false;
-          break;
-        case PersianDateOnlySelection(:final value):
-          _occurredAt = value;
-          _occurredAtHasTime = false;
-          break;
-        case PersianDateTimeWithTimeSelection(:final value):
-          _occurredAt = value;
-          _occurredAtHasTime = true;
-          break;
-      }
-    });
-  }
-
-  Future<void> _pickOccurredAtTime() async {
-    final result = await pickPersianTimelineTimeSelection(
-      context,
-      _occurredAt,
-      fallbackDateTime: widget.clock(),
-      clock: widget.clock,
-    );
-    if (!mounted || result is PersianDateTimeCancelled) return;
-    setState(() {
-      switch (result) {
-        case PersianDateTimeCancelled():
-        case PersianDateTimeCleared():
-          break;
-        case PersianDateOnlySelection(:final value):
-          _occurredAt = value;
-          _occurredAtHasTime = false;
-          break;
-        case PersianDateTimeWithTimeSelection(:final value):
-          _occurredAt = value;
-          _occurredAtHasTime = true;
           break;
       }
     });
@@ -786,7 +671,11 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                               : _occurredAtHasTime
                                   ? _formatter.formatFullDateTime(_occurredAt!)
                                   : _formatter.formatDate(_occurredAt!),
-                          presets: _actionDateTimePresets(_occurredAt),
+                          presets: _actionDateTimePresets(
+                            context,
+                            _occurredAt,
+                            preserveCurrentTime: _occurredAtHasTime,
+                          ),
                           onPresetSelected: (value) => setState(() {
                             _occurredAt = value;
                             _occurredAtHasTime = true;
@@ -819,7 +708,11 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                               : _nextActionAtHasTime
                                   ? _formatter.formatFullDateTime(_nextActionAt!)
                                   : _formatter.formatDate(_nextActionAt!),
-                          presets: _actionDateTimePresets(_nextActionAt),
+                          presets: _actionDateTimePresets(
+                            context,
+                            _nextActionAt,
+                            preserveCurrentTime: _nextActionAtHasTime,
+                          ),
                           onPresetSelected: (value) => setState(() {
                             _nextActionAt = value;
                             _nextActionAtHasTime = true;
@@ -862,7 +755,11 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                                       : _formatter.formatDate(_reminderAt!),
                               presets: _subjectType == TrackedSubjectType.medicationReminder
                                   ? const <YadNegarActionPreset<DateTime>>[]
-                                  : _actionDateTimePresets(_reminderAt),
+                                  : _actionDateTimePresets(
+                                        context,
+                                        _reminderAt,
+                                        preserveCurrentTime: _reminderAtHasTime,
+                                      ),
                               onPresetSelected: (value) => setState(() {
                                 _reminderAt = value;
                                 _reminderAtHasTime = true;
