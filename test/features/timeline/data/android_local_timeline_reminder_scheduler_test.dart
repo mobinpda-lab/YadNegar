@@ -5,8 +5,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
-import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
 import 'package:yadnegar/core/time/event_wall_clock_resolver.dart';
+import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/data/android_local_timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 
@@ -82,7 +82,6 @@ void main() {
         .setMockMethodCallHandler(channel, null);
     debugDefaultTargetPlatformOverride = null;
   });
-
 
   group('event wall-clock DST resolution', () {
     final berlin = tz.getLocation('Europe/Berlin');
@@ -752,6 +751,42 @@ void main() {
     expect(first['matchDateTimeComponents'], isNull);
     expect(recurring['scheduledDateTime'], '2027-04-04T02:30:00');
     expect(recurring['matchDateTimeComponents'], isNotNull);
+  });
+
+
+  test('direct rescheduling removes obsolete DST split notifications',
+      () async {
+    final reminderScheduler = scheduler();
+    final gapStart = TimelineItem(
+      id: 'dst-split-replaced',
+      type: TimelineItemType.event,
+      text: 'یادآور روزانه',
+      createdAt: DateTime.utc(2026, 12, 1),
+      reminderAt: DateTime(2027, 3, 28, 2, 30),
+      reminderRecurrence: TimelineReminderRecurrence.daily,
+      timeZoneId: 'Europe/Berlin',
+    );
+    final ordinaryStart = TimelineItem(
+      id: gapStart.id,
+      type: TimelineItemType.event,
+      text: gapStart.text,
+      createdAt: gapStart.createdAt,
+      reminderAt: DateTime(2027, 4, 10, 2, 30),
+      reminderRecurrence: TimelineReminderRecurrence.daily,
+      timeZoneId: 'Europe/Berlin',
+    );
+
+    await reminderScheduler.schedule(gapStart);
+    expect(pending, hasLength(2));
+
+    await reminderScheduler.schedule(ordinaryStart);
+
+    expect(pending, hasLength(1));
+    expect(
+      pending.single['payload'],
+      'yadnegar:timeline:dst-split-replaced',
+    );
+    expect(calls.where((call) => call.method == 'cancel'), hasLength(2));
   });
 
   test('uses the event IANA zone instead of the current device zone', () async {
