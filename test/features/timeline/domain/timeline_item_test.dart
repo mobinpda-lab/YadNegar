@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 
 void main() {
+  setUpAll(tzdata.initializeTimeZones);
+
   group('TimelineItem', () {
     test('uses createdAt when occurredAt is absent', () {
       final createdAt = DateTime(2026, 8, 26, 12, 30);
@@ -182,6 +185,32 @@ void main() {
       );
       expect(dailyUtc.medicationNextDueAt, DateTime(2026, 12, 12, 8));
       expect(dailyUtc.medicationNextDueAt!.isUtc, isFalse);
+    });
+
+    test(
+        'daily medication slots resolve in the event timezone rather than device timezone',
+        () {
+      // 05:00Z is 08:30 in Asia/Tehran. The 08:00 slot has already passed;
+      // the next valid slot is 14:00 Tehran even when the device runs UTC.
+      final actualAt = DateTime.utc(2026, 12, 11, 5);
+      final item = TimelineItem(
+        id: 'daily-event-zone',
+        type: TimelineItemType.activity,
+        text: 'دارو',
+        createdAt: actualAt,
+        actualTakenAt: actualAt,
+        timeZoneId: 'Asia/Tehran',
+        medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+        medicationDailyTimesMinutes: const [8 * 60, 14 * 60, 22 * 60],
+      );
+
+      final next = item.medicationNextDueAt!;
+      expect(next.year, 2026);
+      expect(next.month, 12);
+      expect(next.day, 11);
+      expect(next.hour, 14);
+      expect(next.minute, 0);
+      expect(next.isUtc, isFalse);
     });
 
     test('parses Persian and Arabic medication amounts', () {

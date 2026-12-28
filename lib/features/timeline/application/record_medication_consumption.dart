@@ -60,8 +60,10 @@ class RecordMedicationConsumption {
       scheduledAt: null,
       persist: false,
     );
+    final zoneAwareDraft =
+        draft.withTimeZoneId(subject.timeZoneId ?? draft.timeZoneId);
     return repository.createAndRecordFirstMedicationConsumption(
-      item: draft,
+      item: zoneAwareDraft,
       actualTakenAt: takenAt,
       finalize: updatedAfterConsumption,
       createEvent: _createConsumptionEvent,
@@ -119,6 +121,7 @@ class RecordMedicationConsumption {
           type: current.type,
           text: current.text,
           createdAt: current.createdAt,
+          timeZoneId: current.timeZoneId,
           description: current.description,
           subjectType: current.subjectType,
           projectId: current.projectId,
@@ -177,6 +180,7 @@ class RecordMedicationConsumption {
           type: current.type,
           text: current.text,
           createdAt: current.createdAt,
+          timeZoneId: current.timeZoneId,
           description: current.description,
           subjectType: current.subjectType,
           projectId: current.projectId,
@@ -212,6 +216,7 @@ class RecordMedicationConsumption {
         type: current.type,
         text: current.text,
         createdAt: current.createdAt,
+        timeZoneId: current.timeZoneId,
         description: current.description,
         subjectType: current.subjectType,
         projectId: current.projectId,
@@ -285,6 +290,7 @@ class RecordMedicationConsumption {
           type: current.type,
           text: current.text,
           createdAt: current.createdAt,
+          timeZoneId: current.timeZoneId,
           description: current.description,
           subjectType: current.subjectType,
           projectId: current.projectId,
@@ -318,6 +324,7 @@ class RecordMedicationConsumption {
         type: current.type,
         text: current.text,
         createdAt: current.createdAt,
+        timeZoneId: current.timeZoneId,
         description: current.description,
         subjectType: current.subjectType,
         projectId: current.projectId,
@@ -365,6 +372,7 @@ class RecordMedicationConsumption {
       type: TimelineItemType.activity,
       text: 'مصرف دارو',
       createdAt: instant,
+      timeZoneId: reminder.timeZoneId,
       parentId: parentId,
       occurredAt: instant,
       reminderKind: TimelineReminderKind.medicationConsumptionEvent,
@@ -416,6 +424,7 @@ class RecordMedicationConsumption {
       occurredAt: currentReminder.occurredAt,
       occurredAtHasTime: currentReminder.occurredAtHasTime,
       createdAt: currentReminder.createdAt,
+      timeZoneId: currentReminder.timeZoneId,
       // A cleared reminder remains disabled after recording consumption.
       // Only an already-enabled reminder advances to the next scheduled dose.
       reminderAt:

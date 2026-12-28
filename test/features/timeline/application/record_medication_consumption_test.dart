@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
@@ -122,6 +123,8 @@ class _MemoryTimelineRepository
 }
 
 void main() {
+  setUpAll(tzdata.initializeTimeZones);
+
   test('uses the injected clock when actual consumption time is omitted',
       () async {
     final repository = _MemoryTimelineRepository();
@@ -155,6 +158,41 @@ void main() {
     expect(repository.events.single.actualTakenAt!.isUtc, isTrue);
     expect(repository.events.single.createdAt, actual.toUtc());
     expect(repository.events.single.createdAt.isUtc, isTrue);
+  });
+
+  test(
+      'daily consumption preserves event timezone and advances the next dose in that zone',
+      () async {
+    final repository = _MemoryTimelineRepository();
+    final actualAt = DateTime.utc(2026, 12, 11, 5);
+    final reminder = TimelineItem(
+      id: 'med-preserve-event-zone',
+      parentId: 'subject',
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      createdAt: DateTime.utc(2026, 12, 10, 5),
+      timeZoneId: 'Asia/Tehran',
+      reminderAt: DateTime(2026, 12, 11, 8),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+      medicationDailyTimesMinutes: const [8 * 60, 14 * 60, 22 * 60],
+      scheduledAt: DateTime(2026, 12, 11, 8),
+    );
+    repository.item = reminder;
+
+    final updated = await RecordMedicationConsumption(
+      repository,
+      clock: () => actualAt,
+    )(reminder: reminder);
+
+    expect(updated.timeZoneId, 'Asia/Tehran');
+    expect(updated.scheduledAt?.day, 11);
+    expect(updated.scheduledAt?.hour, 14);
+    expect(updated.reminderAt?.hour, 14);
+    expect(repository.events, hasLength(1));
+    expect(repository.events.single.timeZoneId, 'Asia/Tehran');
+    expect(repository.events.single.scheduledAt, reminder.scheduledAt);
   });
 
   test('explicit actual consumption time takes precedence over injected clock',
@@ -243,6 +281,7 @@ void main() {
       type: TimelineItemType.activity,
       text: 'یادآور دارو',
       createdAt: planned,
+      timeZoneId: 'Asia/Tehran',
       reminderAt: activeDue,
       reminderKind: TimelineReminderKind.medicationConsumption,
       medicationName: 'نمونه',
@@ -258,6 +297,7 @@ void main() {
       type: TimelineItemType.activity,
       text: 'مصرف دارو',
       createdAt: planned,
+      timeZoneId: 'Asia/Tehran',
       occurredAt: planned,
       reminderKind: TimelineReminderKind.medicationConsumptionEvent,
       medicationName: 'نمونه',
@@ -273,6 +313,7 @@ void main() {
       type: TimelineItemType.activity,
       text: 'مصرف دارو',
       createdAt: activeDue,
+      timeZoneId: 'Asia/Tehran',
       occurredAt: activeDue,
       reminderKind: TimelineReminderKind.medicationConsumptionEvent,
       medicationName: 'نمونه',
@@ -294,11 +335,13 @@ void main() {
     );
 
     expect(updated.actualTakenAt, editedAt.toUtc());
+    expect(updated.timeZoneId, 'Asia/Tehran');
     expect(updated.actualTakenAt!.isUtc, isTrue);
     expect(updated.scheduledAt, DateTime(2026, 12, 14, 8, 15));
     expect(updated.medicationAmount, 2);
     expect(updated.medicationUnit, 'قرص');
     expect(repository.events[0].actualTakenAt, editedAt.toUtc());
+    expect(repository.events[0].timeZoneId, 'Asia/Tehran');
     expect(repository.events[0].actualTakenAt!.isUtc, isTrue);
     expect(repository.events[0].occurredAt!.isUtc, isTrue);
     expect(repository.events[0].createdAt, event.createdAt);
@@ -308,6 +351,7 @@ void main() {
     expect(repository.events[0].medicationUnit, 'قرص');
     expect(repository.events[1].actualTakenAt, sibling.actualTakenAt);
     expect(repository.item!.actualTakenAt, sibling.actualTakenAt);
+    expect(repository.item!.timeZoneId, 'Asia/Tehran');
     expect(repository.item!.scheduledAt, DateTime(2026, 12, 15, 0, 2));
     expect(repository.item!.reminderAt, DateTime(2026, 12, 15, 0, 2));
   });
@@ -894,6 +938,7 @@ void main() {
       type: TimelineItemType.activity,
       text: 'داروی الف',
       createdAt: planned,
+      timeZoneId: 'Asia/Tehran',
       subjectType: TrackedSubjectType.medicationReminder,
       medicationName: 'داروی الف',
       medicationAmount: 1,
@@ -921,6 +966,8 @@ void main() {
 
     expect(active.effectiveMedicationScheduleMode,
         MedicationScheduleMode.fixedFromFirstConsumption);
+    expect(active.timeZoneId, 'Asia/Tehran');
+    expect(event.timeZoneId, 'Asia/Tehran');
     expect(event.scheduledAt, isNull);
     expect(event.createdAt.isUtc, isTrue);
     expect(event.occurredAt!.isUtc, isTrue);
