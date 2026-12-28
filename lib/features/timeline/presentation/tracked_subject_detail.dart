@@ -2485,6 +2485,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                 actualAt: actualAt,
                 actualAtHasTime: followUp.actualAtHasTime,
                 now: widget.clock(),
+                timeZoneId: followUp.timeZoneId,
               );
         final timingStatusLabel = switch (timingStatus) {
           EventTimingStatus.early => 'زودتر از موعد',
