@@ -6,6 +6,7 @@ import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_editor_fields.dart';
+import 'package:yadnegar/core/presentation/yadnegar_form_components.dart';
 
 typedef FollowUpEditorClock = DateTime Function();
 
@@ -865,46 +866,16 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   }
 
   Widget _buildSheetHeader() {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 12, 12),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  key: const Key('follow-up-editor-title'),
-                  widget.medicationConsumptionConfirmation
-                      ? 'ثبت مصرف دارو'
-                      : _isMedicationScheduleSetup
-                          ? 'تنظیم نوبت اول دارو'
-                          : _isEditing
-                              ? 'ویرایش $_entryLabel'
-                              : 'ثبت $_entryLabel',
-                  style: theme.textTheme.titleLarge,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  widget.subject.text,
-                  key: const Key('follow-up-editor-subject'),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          IconButton(
-            tooltip: 'بستن',
-            onPressed: _saving ? null : () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.close),
-          ),
-        ],
-      ),
+    return YadNegarFormHeader(
+      title: widget.medicationConsumptionConfirmation
+          ? 'ثبت مصرف دارو'
+          : _isMedicationScheduleSetup
+              ? 'تنظیم نوبت اول دارو'
+              : _isEditing
+                  ? 'ویرایش $_entryLabel'
+                  : 'ثبت $_entryLabel',
+      subtitle: widget.subject.text,
+      onClose: _saving ? null : () => Navigator.of(context).pop(),
     );
   }
 
