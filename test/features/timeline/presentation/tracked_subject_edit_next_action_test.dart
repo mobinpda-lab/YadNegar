@@ -49,6 +49,7 @@ void main() {
       find.byKey(const Key('tracked-subject-edit-next-action-custom-picker')),
     );
     await tester.pumpAndSettle();
+    expect(find.text('پیشنهادهای سریع'), findsNothing);
     expect(find.byKey(const Key('jalali-date-confirm')), findsOneWidget);
     await tester.tap(find.byKey(const Key('jalali-date-confirm')));
     await tester.pumpAndSettle();
