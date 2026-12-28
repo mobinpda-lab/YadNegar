@@ -4,7 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.res.Resources
 import android.os.Build
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -15,7 +14,6 @@ import org.json.JSONObject
 
 class MainActivity : FlutterActivity() {
     private val channelName = "com.mobinpda.lab.yadnegar/widget"
-    private val platformPreferencesChannelName = "com.mobinpda.lab.yadnegar/platform_preferences"
     private val systemTimeChangesChannelName = "com.mobinpda.lab.yadnegar/system_time_changes"
     private var channel: MethodChannel? = null
     private var systemTimeChangeEventSink: EventChannel.EventSink? = null
@@ -45,13 +43,6 @@ class MainActivity : FlutterActivity() {
                 }
             }
         }
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, platformPreferencesChannelName)
-            .setMethodCallHandler { call, result ->
-                when (call.method) {
-                    "getSystemCalendarType" -> result.success(readSystemCalendarType())
-                    else -> result.notImplemented()
-                }
-            }
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, systemTimeChangesChannelName)
             .setStreamHandler(object : EventChannel.StreamHandler {
                 override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
@@ -142,21 +133,6 @@ class MainActivity : FlutterActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         deliverWidgetIntent(intent)
-    }
-
-    private fun readSystemCalendarType(): String? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return null
-        return try {
-            val locales = Resources.getSystem().configuration.locales
-            if (locales.isEmpty) return null
-            when (android.icu.util.Calendar.getInstance(locales[0]).type) {
-                "persian" -> "persian"
-                "gregorian", "gregory" -> "gregorian"
-                else -> null
-            }
-        } catch (_: RuntimeException) {
-            null
-        }
     }
 
     private fun writeProjection(projection: Map<*, *>) {
