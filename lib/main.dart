@@ -724,6 +724,15 @@ class _YadNegarAppState extends State<YadNegarApp> with WidgetsBindingObserver {
     );
   }
 
+  void _showCalendarSystemRefreshFailure() {
+    if (!mounted) return;
+    _appScaffoldMessengerKey.currentState?.showSnackBar(
+      const SnackBar(
+        content: Text('به‌روزرسانی تقویم دستگاه انجام نشد.'),
+      ),
+    );
+  }
+
   Future<void> _reconcileRemindersOnResume() async {
     final reconcile = widget.reconcileReminders;
     final refreshProjection = widget.refreshWidgetProjection;
@@ -736,9 +745,17 @@ class _YadNegarAppState extends State<YadNegarApp> with WidgetsBindingObserver {
 
     _isReconcilingReminders = true;
     try {
-      var timezoneReady = true;
+      var calendarReady = true;
       try {
         await widget.refreshCalendarSystem?.call();
+      } catch (_) {
+        // Calendar preference refresh is independent from timezone refresh.
+        // A calendar adapter failure must not block safe reminder rescheduling.
+        calendarReady = false;
+      }
+
+      var timezoneReady = true;
+      try {
         // Refresh the device IANA zone before reconciling local wall-clock
         // reminders. If the platform cannot provide a valid zone, keep the
         // previously scheduled notifications rather than rescheduling them
@@ -754,6 +771,10 @@ class _YadNegarAppState extends State<YadNegarApp> with WidgetsBindingObserver {
       // store and does not replace the canonical repository.
       final revision = widget.temporalContextRevision;
       if (revision != null) revision.value = revision.value + 1;
+
+      if (!calendarReady) {
+        _showCalendarSystemRefreshFailure();
+      }
 
       if (!timezoneReady) {
         _showReminderSyncFailure();
