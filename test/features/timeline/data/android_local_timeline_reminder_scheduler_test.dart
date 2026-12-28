@@ -13,9 +13,12 @@ import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  late tz.Location berlin;
+
   setUpAll(() {
     tzdata.initializeTimeZones();
     tz.setLocalLocation(tz.getLocation('UTC'));
+    berlin = tz.getLocation('Europe/Berlin');
   });
 
   const channel = MethodChannel('dexterous.com/flutter/local_notifications');
@@ -84,8 +87,6 @@ void main() {
   });
 
   group('event wall-clock DST resolution', () {
-    final berlin = tz.getLocation('Europe/Berlin');
-
     test('spring-forward nonexistent time shifts forward by the DST gap', () {
       final resolved = EventWallClockResolver.resolve(
         berlin,
