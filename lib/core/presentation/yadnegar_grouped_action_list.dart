@@ -121,11 +121,23 @@ class YadNegarActionRow extends StatelessWidget {
                   Icon(icon, size: 20, color: foreground),
                   const SizedBox(width: 12),
                   if (bounded)
-                    Expanded(child: _valueContent(theme, colors, foreground, hasValue))
+                    Expanded(
+                      child: _valueContent(
+                        theme,
+                        colors,
+                        foreground,
+                        hasValue,
+                      ),
+                    )
                   else
                     Flexible(
                       fit: FlexFit.loose,
-                      child: _valueContent(theme, colors, foreground, hasValue),
+                      child: _valueContent(
+                        theme,
+                        colors,
+                        foreground,
+                        hasValue,
+                      ),
                     ),
                 ],
               ),
