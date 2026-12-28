@@ -244,6 +244,21 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     BuildContext context,
     DateTime? current, {
     required bool preserveCurrentTime,
+  }) {
+    final presets = buildYadNegarDateTimePresets(
+      now: widget.clock(),
+      firstWeekday: CalendarWeekStartScope.of(context),
+      preserveTimeFrom: preserveCurrentTime ? current : null,
+    );
+    return presets
+        .map(
+          (preset) => YadNegarActionPreset<DateTime>(
+            id: preset.id,
+            label: preset.label,
+            value: preset.value,
+          ),
+        )
+        .toList(growable: false);
   }
 
   List<YadNegarActionPreset<DateTime>> _reminderDateTimePresets(
@@ -261,22 +276,6 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
             firstWeekday: CalendarWeekStartScope.of(context),
             preserveTimeFrom: _reminderAtHasTime ? _reminderAt : null,
           );
-    return presets
-        .map(
-          (preset) => YadNegarActionPreset<DateTime>(
-            id: preset.id,
-            label: preset.label,
-            value: preset.value,
-          ),
-        )
-        .toList(growable: false);
-  }
-) {
-    final presets = buildYadNegarDateTimePresets(
-      now: widget.clock(),
-      firstWeekday: CalendarWeekStartScope.of(context),
-      preserveTimeFrom: preserveCurrentTime ? current : null,
-    );
     return presets
         .map(
           (preset) => YadNegarActionPreset<DateTime>(
