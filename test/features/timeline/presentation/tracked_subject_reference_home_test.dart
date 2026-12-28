@@ -365,13 +365,11 @@ void main() {
             'Removing tab navigation must not remove the primary add action.');
     expect(
         find.byKey(const Key('tracked-subject-timeline-menu')), findsNothing);
+    expect(find.text('تماس با علی'), findsOneWidget);
     expect(
-      find.text(
-        const PersianDateTimeFormatter().formatFullDateTime(root.timelineAt),
-      ),
-      findsOneWidget,
+      find.byKey(const Key('tracked-subject-planned-date-time-ali')),
+      findsNothing,
     );
-    expect(find.text('تماس با علی'), findsNothing);
     expect(
         find.byKey(const Key('tracked-subject-priority-dot-p2')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-priority-p2')), findsNothing);
@@ -497,7 +495,13 @@ void main() {
         findsNothing);
     expect(find.byKey(const Key('tracked-subject-last-undated-subject')),
         findsNothing);
-    expect(find.text('پیگیری پرونده بدون موعد'), findsNothing);
+    expect(find.text('پیگیری پرونده بدون موعد'), findsOneWidget);
+    expect(
+      find.byKey(
+        const Key('tracked-subject-planned-date-time-undated-subject'),
+      ),
+      findsNothing,
+    );
 
     await tester.tap(find.byKey(const Key('tracked-subject-menu')));
     await tester.pumpAndSettle();
