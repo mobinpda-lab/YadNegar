@@ -11,12 +11,14 @@ class MedicationConsumptionTimingBadge extends StatelessWidget {
     required this.scheduledAt,
     required this.actualTakenAt,
     required this.durationFormatter,
+    this.timeZoneId,
   });
 
   final String recordId;
   final DateTime? scheduledAt;
   final DateTime actualTakenAt;
   final PersianDurationFormatter durationFormatter;
+  final String? timeZoneId;
 
   @override
   Widget build(BuildContext context) {
@@ -25,12 +27,14 @@ class MedicationConsumptionTimingBadge extends StatelessWidget {
     final timing = classifyMedicationConsumptionTiming(
       scheduledAt: scheduledAt,
       actualTakenAt: actualTakenAt,
+      timeZoneId: timeZoneId,
     );
     final difference = scheduledAt == null
         ? null
         : medicationConsumptionTimingDifference(
             scheduledAt: scheduledAt!,
             actualTakenAt: actualTakenAt,
+            timeZoneId: timeZoneId,
           );
 
     late final String label;
