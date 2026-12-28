@@ -35,10 +35,12 @@ void main() {
     final changes = StreamController<dynamic>.broadcast();
     addTearDown(changes.close);
     final calls = <String>[];
+    final temporalContextRevision = ValueNotifier<int>(0);
 
     await tester.pumpWidget(
       YadNegarApp(
         home: const Scaffold(body: SizedBox()),
+        temporalContextRevision: temporalContextRevision,
         systemTimeChanges: changes.stream,
         refreshLocalTimezone: () async {
           calls.add('timezone');
@@ -69,15 +71,18 @@ void main() {
       'timezone',
       'reminders',
     ]);
+    expect(temporalContextRevision.value, 3);
   });
 
   testWidgets(
       'does not reschedule reminders when device timezone refresh fails',
       (tester) async {
     var reconcileCalls = 0;
+    final temporalContextRevision = ValueNotifier<int>(0);
     await tester.pumpWidget(
       YadNegarApp(
         home: const Scaffold(body: SizedBox()),
+        temporalContextRevision: temporalContextRevision,
         refreshLocalTimezone: () async => false,
         reconcileReminders: () async {
           reconcileCalls++;
@@ -90,6 +95,7 @@ void main() {
     await tester.pump();
 
     expect(reconcileCalls, 0);
+    expect(temporalContextRevision.value, 1);
     expect(
       find.text('همگام‌سازی یادآورها با اطلاعات ذخیره‌شده انجام نشد.'),
       findsOneWidget,
