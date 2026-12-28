@@ -175,6 +175,70 @@ void main() {
     },
   );
 
+  testWidgets('loading saving read-only and error states are explicit',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            body: YadNegarGroupedActionList(
+              groups: [
+                YadNegarActionGroup(
+                  title: 'وضعیت‌ها',
+                  icon: Icons.tune_outlined,
+                  rows: [
+                    YadNegarActionRow<String>(
+                      id: 'loading',
+                      title: 'دسته‌بندی',
+                      icon: Icons.category_outlined,
+                      emptyLabel: 'در حال بارگذاری دسته‌بندی',
+                      value: 'کاری',
+                      presets: const [],
+                      onPresetSelected: (_) {},
+                      onCustomSelected: () {},
+                      onClear: () {},
+                      loading: true,
+                    ),
+                    YadNegarActionRow<String>(
+                      id: 'readonly',
+                      title: 'شناسه',
+                      icon: Icons.lock_outline,
+                      emptyLabel: 'شناسه',
+                      value: 'ثبت‌شده',
+                      presets: const [],
+                      onPresetSelected: (_) {},
+                      onCustomSelected: () {},
+                      onClear: () {},
+                      readOnly: true,
+                    ),
+                    YadNegarActionRow<String>(
+                      id: 'error',
+                      title: 'پروژه',
+                      icon: Icons.folder_outlined,
+                      emptyLabel: 'افزودن پروژه',
+                      value: null,
+                      presets: const [],
+                      onPresetSelected: (_) {},
+                      onCustomSelected: () {},
+                      errorText: 'انتخاب پروژه انجام نشد',
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byKey(const ValueKey('loading-clear')), findsNothing);
+    expect(find.byKey(const ValueKey('readonly-clear')), findsNothing);
+    expect(find.text('انتخاب پروژه انجام نشد'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('preset-only rows do not expose an empty custom action',
       (tester) async {
     String? selected;
