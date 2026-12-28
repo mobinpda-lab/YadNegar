@@ -658,8 +658,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           medicationInterval: _medicationInterval,
           medicationScheduleMode: _medicationScheduleMode,
           medicationDailyTimesMinutes: _medicationDailyTimesMinutes,
-          // Planned event time is independent from actual occurrence and reminders.
-          // Planned time remains editable independently of status and Actual time.
+          // Planned time is independent from Actual time, status and Reminder.
           replaceScheduledAt: true,
           scheduledAt: _scheduledAt,
           scheduledAtHasTime: _scheduledAtHasTime,
