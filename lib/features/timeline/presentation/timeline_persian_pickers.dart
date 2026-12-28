@@ -74,6 +74,59 @@ List<YadNegarDateTimePreset> buildYadNegarDateTimePresets({
   ];
 }
 
+/// Contextual reminder presets anchored to the subject's planned event time.
+List<YadNegarDateTimePreset> buildYadNegarReminderDateTimePresets({
+  required DateTime now,
+  required DateTime? plannedAt,
+  required bool plannedAtHasTime,
+  bool includeAtPlannedTime = true,
+}) {
+  if (plannedAt == null || !plannedAtHasTime) {
+    return const <YadNegarDateTimePreset>[];
+  }
+
+  const formatter = PersianDateTimeFormatter();
+  final localNow = formatter.toDeviceLocal(now);
+  final localPlannedAt = formatter.toDeviceLocal(plannedAt);
+  final candidates = <YadNegarDateTimePreset>[
+    if (includeAtPlannedTime)
+      YadNegarDateTimePreset(
+        id: 'at-planned-time',
+        label: 'هم‌زمان با موعد',
+        value: localPlannedAt,
+      ),
+    YadNegarDateTimePreset(
+      id: 'before-15-minutes',
+      label: '۱۵ دقیقه قبل',
+      value: YadNegarTemporalEngine.reminderBeforeTopic(
+        localPlannedAt,
+        offset: const Duration(minutes: 15),
+      ),
+    ),
+    YadNegarDateTimePreset(
+      id: 'before-1-hour',
+      label: '۱ ساعت قبل',
+      value: YadNegarTemporalEngine.reminderBeforeTopic(
+        localPlannedAt,
+        offset: const Duration(hours: 1),
+      ),
+    ),
+    YadNegarDateTimePreset(
+      id: 'before-1-day',
+      label: '۱ روز قبل',
+      value: YadNegarTemporalEngine.reminderBeforeTopic(
+        localPlannedAt,
+        offset: const Duration(days: 1),
+        calendarDay: true,
+      ),
+    ),
+  ];
+
+  return candidates
+      .where((preset) => preset.value.isAfter(localNow))
+      .toList(growable: false);
+}
+
 /// Date-only quick presets used by subject-detail rows.
 /// Existing clock time and date-only intent are both preserved.
 List<YadNegarDateTimePreset> buildYadNegarDatePresets({
@@ -104,35 +157,13 @@ List<YadNegarDateTimePreset> buildYadNegarDatePresets({
   final sevenDaysLater = YadNegarTemporalEngine.calendarDateOffset(localNow, 7);
   final presets = <YadNegarDateTimePreset>[];
   if (localRelativeTo != null && relativeToHasTime) {
-    final relativeOptions = <YadNegarDateTimePreset>[
-      YadNegarDateTimePreset(
-        id: 'before-15-minutes',
-        label: '۱۵ دقیقه قبل',
-        value: YadNegarTemporalEngine.reminderBeforeTopic(
-          localRelativeTo,
-          offset: const Duration(minutes: 15),
-        ),
-      ),
-      YadNegarDateTimePreset(
-        id: 'before-1-hour',
-        label: '۱ ساعت قبل',
-        value: YadNegarTemporalEngine.reminderBeforeTopic(
-          localRelativeTo,
-          offset: const Duration(hours: 1),
-        ),
-      ),
-      YadNegarDateTimePreset(
-        id: 'before-1-day',
-        label: '۱ روز قبل',
-        value: YadNegarTemporalEngine.reminderBeforeTopic(
-          localRelativeTo,
-          offset: const Duration(days: 1),
-          calendarDay: true,
-        ),
-      ),
-    ];
     presets.addAll(
-      relativeOptions.where((preset) => preset.value.isAfter(localNow)),
+      buildYadNegarReminderDateTimePresets(
+        now: localNow,
+        plannedAt: localRelativeTo,
+        plannedAtHasTime: true,
+        includeAtPlannedTime: false,
+      ),
     );
   }
   presets.addAll(<YadNegarDateTimePreset>[

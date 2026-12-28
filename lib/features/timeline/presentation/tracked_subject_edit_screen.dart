@@ -244,7 +244,34 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     BuildContext context,
     DateTime? current, {
     required bool preserveCurrentTime,
-  }) {
+  }
+
+  List<YadNegarActionPreset<DateTime>> _reminderDateTimePresets(
+    BuildContext context,
+  ) {
+    final contextual = buildYadNegarReminderDateTimePresets(
+      now: widget.clock(),
+      plannedAt: widget.subject.scheduledAt,
+      plannedAtHasTime: widget.subject.scheduledAtHasTime,
+    );
+    final presets = contextual.isNotEmpty
+        ? contextual
+        : buildYadNegarDateTimePresets(
+            now: widget.clock(),
+            firstWeekday: CalendarWeekStartScope.of(context),
+            preserveTimeFrom: _reminderAtHasTime ? _reminderAt : null,
+          );
+    return presets
+        .map(
+          (preset) => YadNegarActionPreset<DateTime>(
+            id: preset.id,
+            label: preset.label,
+            value: preset.value,
+          ),
+        )
+        .toList(growable: false);
+  }
+) {
     final presets = buildYadNegarDateTimePresets(
       now: widget.clock(),
       firstWeekday: CalendarWeekStartScope.of(context),
@@ -764,11 +791,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                               presets: _subjectType ==
                                       TrackedSubjectType.medicationReminder
                                   ? const <YadNegarActionPreset<DateTime>>[]
-                                  : _actionDateTimePresets(
-                                      context,
-                                      _reminderAt,
-                                      preserveCurrentTime: _reminderAtHasTime,
-                                    ),
+                                  : _reminderDateTimePresets(context),
                               onPresetSelected: (value) => setState(() {
                                 _reminderAt = value;
                                 _reminderAtHasTime = true;
