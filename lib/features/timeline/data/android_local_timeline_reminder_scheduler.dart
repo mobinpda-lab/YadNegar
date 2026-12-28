@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
+import 'package:yadnegar/core/time/event_wall_clock_resolver.dart';
 import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 
@@ -261,13 +262,13 @@ class AndroidLocalTimelineReminderScheduler
     if (item.reminderRecurrence == TimelineReminderRecurrence.none) {
       if (isDateOnly) {
         final now = tz.TZDateTime.from(_clock().toUtc(), location);
-        final candidate = tz.TZDateTime(
+        final candidate = EventWallClockResolver.resolve(
           location,
-          reminderAt.year,
-          reminderAt.month,
-          reminderAt.day,
-          dateOnlyTime!.hour,
-          dateOnlyTime.minute,
+          year: reminderAt.year,
+          month: reminderAt.month,
+          day: reminderAt.day,
+          hour: dateOnlyTime!.hour,
+          minute: dateOnlyTime.minute,
         );
         return candidate.isAfter(now) ? candidate : null;
       }
@@ -278,16 +279,16 @@ class AndroidLocalTimelineReminderScheduler
         return tz.TZDateTime.from(reminderAt.toUtc(), tz.UTC);
       }
       final now = tz.TZDateTime.from(_clock().toUtc(), location);
-      final candidate = tz.TZDateTime(
+      final candidate = EventWallClockResolver.resolve(
         location,
-        reminderAt.year,
-        reminderAt.month,
-        reminderAt.day,
-        reminderAt.hour,
-        reminderAt.minute,
-        reminderAt.second,
-        reminderAt.millisecond,
-        reminderAt.microsecond,
+        year: reminderAt.year,
+        month: reminderAt.month,
+        day: reminderAt.day,
+        hour: reminderAt.hour,
+        minute: reminderAt.minute,
+        second: reminderAt.second,
+        millisecond: reminderAt.millisecond,
+        microsecond: reminderAt.microsecond,
       );
       return candidate.isAfter(now) ? candidate : null;
     }
@@ -295,25 +296,25 @@ class AndroidLocalTimelineReminderScheduler
     if (!hasEventZone && !_localTimezoneReady) return null;
     final now = tz.TZDateTime.from(_clock().toUtc(), location);
     final anchor = isDateOnly
-        ? tz.TZDateTime(
+        ? EventWallClockResolver.resolve(
             location,
-            reminderAt.year,
-            reminderAt.month,
-            reminderAt.day,
-            dateOnlyTime!.hour,
-            dateOnlyTime.minute,
+            year: reminderAt.year,
+            month: reminderAt.month,
+            day: reminderAt.day,
+            hour: dateOnlyTime!.hour,
+            minute: dateOnlyTime.minute,
           )
         : hasEventZone || !reminderAt.isUtc
-            ? tz.TZDateTime(
+            ? EventWallClockResolver.resolve(
                 location,
-                reminderAt.year,
-                reminderAt.month,
-                reminderAt.day,
-                reminderAt.hour,
-                reminderAt.minute,
-                reminderAt.second,
-                reminderAt.millisecond,
-                reminderAt.microsecond,
+                year: reminderAt.year,
+                month: reminderAt.month,
+                day: reminderAt.day,
+                hour: reminderAt.hour,
+                minute: reminderAt.minute,
+                second: reminderAt.second,
+                millisecond: reminderAt.millisecond,
+                microsecond: reminderAt.microsecond,
               )
             : tz.TZDateTime.from(reminderAt, location);
 
@@ -323,28 +324,28 @@ class AndroidLocalTimelineReminderScheduler
       case TimelineReminderRecurrence.daily:
         // Preserve the selected start date for the first daily occurrence.
         if (anchor.isAfter(now)) return anchor;
-        var candidate = tz.TZDateTime(
+        var candidate = EventWallClockResolver.resolve(
           location,
-          now.year,
-          now.month,
-          now.day,
-          anchor.hour,
-          anchor.minute,
-          anchor.second,
-          anchor.millisecond,
-          anchor.microsecond,
+          year: now.year,
+          month: now.month,
+          day: now.day,
+          hour: anchor.hour,
+          minute: anchor.minute,
+          second: anchor.second,
+          millisecond: anchor.millisecond,
+          microsecond: anchor.microsecond,
         );
         if (!candidate.isAfter(now)) {
-          candidate = tz.TZDateTime(
+          candidate = EventWallClockResolver.resolve(
             location,
-            now.year,
-            now.month,
-            now.day + 1,
-            anchor.hour,
-            anchor.minute,
-            anchor.second,
-            anchor.millisecond,
-            anchor.microsecond,
+            year: now.year,
+            month: now.month,
+            day: now.day + 1,
+            hour: anchor.hour,
+            minute: anchor.minute,
+            second: anchor.second,
+            millisecond: anchor.millisecond,
+            microsecond: anchor.microsecond,
           );
         }
         return candidate;
@@ -352,29 +353,29 @@ class AndroidLocalTimelineReminderScheduler
         // Preserve the selected start date for the first weekly occurrence.
         if (anchor.isAfter(now)) return anchor;
         var daysUntil = (anchor.weekday - now.weekday) % DateTime.daysPerWeek;
-        var candidate = tz.TZDateTime(
+        var candidate = EventWallClockResolver.resolve(
           location,
-          now.year,
-          now.month,
-          now.day + daysUntil,
-          anchor.hour,
-          anchor.minute,
-          anchor.second,
-          anchor.millisecond,
-          anchor.microsecond,
+          year: now.year,
+          month: now.month,
+          day: now.day + daysUntil,
+          hour: anchor.hour,
+          minute: anchor.minute,
+          second: anchor.second,
+          millisecond: anchor.millisecond,
+          microsecond: anchor.microsecond,
         );
         if (!candidate.isAfter(now)) {
           daysUntil += DateTime.daysPerWeek;
-          candidate = tz.TZDateTime(
+          candidate = EventWallClockResolver.resolve(
             location,
-            now.year,
-            now.month,
-            now.day + daysUntil,
-            anchor.hour,
-            anchor.minute,
-            anchor.second,
-            anchor.millisecond,
-            anchor.microsecond,
+            year: now.year,
+            month: now.month,
+            day: now.day + daysUntil,
+            hour: anchor.hour,
+            minute: anchor.minute,
+            second: anchor.second,
+            millisecond: anchor.millisecond,
+            microsecond: anchor.microsecond,
           );
         }
         return candidate;
