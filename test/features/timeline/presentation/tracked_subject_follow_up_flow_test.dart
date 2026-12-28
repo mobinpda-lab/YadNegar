@@ -228,7 +228,7 @@ void main() {
     );
     expect(
       plannedTimeSummary.properties.label,
-      'زمان برنامه‌ریزی‌شده تعیین نشده است',
+      'زمان برنامه‌ریزی‌شده: تعیین نشده است',
     );
 
     final confirmButton = find.byKey(const Key('follow-up-editor-confirm'));

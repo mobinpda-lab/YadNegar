@@ -182,8 +182,11 @@ void main() {
       await tester.tap(find.byKey(const Key('follow-up-legacy-empty-date')));
       await tester.pumpAndSettle();
 
-      expect(find.text('بدون تاریخ'), findsOneWidget);
-      expect(find.text('بدون ساعت'), findsOneWidget);
+      expect(
+        find.byKey(const Key('follow-up-occurrence-value')),
+        findsOneWidget,
+      );
+      expect(find.text('افزودن زمان'), findsOneWidget);
       final editorScroll = find
           .descendant(
             of: find.byType(FollowUpEditorScreen),
