@@ -883,6 +883,9 @@ class JsonFileTimelineRepository
     if (version is! int ||
         (version != schemaVersion &&
             version != archiveSchemaVersion &&
+            version != timeZoneSchemaVersion &&
+            version != responseTargetSchemaVersion &&
+            version != nextFollowUpSchemaVersion &&
             version != scheduledAtPrecisionSchemaVersion &&
             version != dateOnlySchemaVersion &&
             version != medicationEventSchemaVersion &&
