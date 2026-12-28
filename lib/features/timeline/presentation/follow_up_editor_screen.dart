@@ -635,12 +635,15 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   }
 
   YadNegarActionGroup _scheduledActionGroup(BuildContext context) {
-    final title = _reminderKind == TimelineReminderKind.medicationConsumption
+    final isMedicationSchedule =
+        _reminderKind == TimelineReminderKind.medicationConsumption;
+    final groupTitle = isMedicationSchedule
         ? 'زمان برنامه‌ریزی‌شده مصرف'
         : 'زمان برنامه‌ریزی‌شده';
+    final rowTitle = isMedicationSchedule ? 'زمان نوبت' : 'زمان برنامه‌ریزی‌شده';
     return YadNegarActionGroup(
       key: const Key('follow-up-scheduled-at-fields'),
-      title: title,
+      title: groupTitle,
       icon: Icons.schedule_outlined,
       rows: [
         YadNegarActionRow<DateTime>(
@@ -648,12 +651,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           menuKey: const Key('follow-up-scheduled-date-time-field'),
           valueKey: const Key('follow-up-scheduled-at-value'),
           clearKey: const Key('follow-up-scheduled-at-clear'),
-          title: title,
+          title: rowTitle,
           icon: Icons.schedule_outlined,
-          emptyLabel:
-              _reminderKind == TimelineReminderKind.medicationConsumption
-                  ? 'زمان نوبت تعیین نشده است'
-                  : 'افزودن زمان برنامه‌ریزی‌شده',
+          emptyLabel: 'تعیین نشده است',
           value: _scheduledAt == null
               ? null
               : _scheduledAtHasTime
