@@ -67,6 +67,7 @@ class TrackedSubjectHome extends StatefulWidget {
     this.clock = DateTime.now,
     this.dateTimeFormatter = const PersianDateTimeFormatter(),
     this.durationFormatter = const PersianDurationFormatter(),
+    this.temporalContextRevision,
   });
 
   final QuickCapture quickCapture;
@@ -84,6 +85,7 @@ class TrackedSubjectHome extends StatefulWidget {
   final TrackedSubjectHomeClock clock;
   final PersianDateTimeFormatter dateTimeFormatter;
   final PersianDurationFormatter durationFormatter;
+  final ValueListenable<int>? temporalContextRevision;
 
   @override
   State<TrackedSubjectHome> createState() => _TrackedSubjectHomeState();
@@ -134,7 +136,21 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     _clockRefreshTimer = Timer.periodic(const Duration(minutes: 1), (_) {
       if (mounted) setState(() {});
     });
+    widget.temporalContextRevision?.addListener(_onTemporalContextChanged);
     _reload();
+  }
+
+  @override
+  void didUpdateWidget(covariant TrackedSubjectHome oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.temporalContextRevision != widget.temporalContextRevision) {
+      oldWidget.temporalContextRevision?.removeListener(_onTemporalContextChanged);
+      widget.temporalContextRevision?.addListener(_onTemporalContextChanged);
+    }
+  }
+
+  void _onTemporalContextChanged() {
+    unawaited(_reload());
   }
 
   @override
@@ -151,6 +167,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
   @override
   void dispose() {
+    widget.temporalContextRevision?.removeListener(_onTemporalContextChanged);
     _clockRefreshTimer?.cancel();
     _searchController.dispose();
     _scrollController.dispose();
@@ -728,6 +745,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           clock: widget.clock,
           dateTimeFormatter: widget.dateTimeFormatter,
           durationFormatter: widget.durationFormatter,
+          loadSubjects: widget.loadSubjects,
+          temporalContextRevision: widget.temporalContextRevision,
         ),
       ),
     );
