@@ -186,7 +186,8 @@ class _TimelineHomeState extends State<TimelineHome> {
   void didUpdateWidget(covariant TimelineHome oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.temporalContextRevision != widget.temporalContextRevision) {
-      oldWidget.temporalContextRevision?.removeListener(_onTemporalContextChanged);
+      oldWidget.temporalContextRevision
+          ?.removeListener(_onTemporalContextChanged);
       widget.temporalContextRevision?.addListener(_onTemporalContextChanged);
     }
   }
