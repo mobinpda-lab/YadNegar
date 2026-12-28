@@ -875,6 +875,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                   ? 'ویرایش $_entryLabel'
                   : 'ثبت $_entryLabel',
       subtitle: widget.subject.text,
+      titleKey: const Key('follow-up-editor-title'),
+      subtitleKey: const Key('follow-up-editor-subject'),
       onClose: _saving ? null : () => Navigator.of(context).pop(),
     );
   }
