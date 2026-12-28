@@ -986,7 +986,8 @@ void main() {
       reminderKind: TimelineReminderKind.medicationConsumption,
       medicationName: 'نمونه',
       medicationInterval: const Duration(hours: 8),
-      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+      medicationScheduleMode:
+          MedicationScheduleMode.floatingFromLastConsumption,
       scheduledAt: planned,
       actualTakenAt: DateTime.utc(2026, 12, 14, 16),
     );
@@ -1019,8 +1020,8 @@ void main() {
     repository.item = reminder;
     repository.events.addAll([deleted, retained]);
 
-    final updated = await RecordMedicationConsumption(repository)
-        .deleteConsumptionRecord(
+    final updated =
+        await RecordMedicationConsumption(repository).deleteConsumptionRecord(
       event: deleted,
       now: DateTime.utc(2026, 12, 14, 17),
     );
@@ -1031,5 +1032,4 @@ void main() {
     expect(repository.events, [retained]);
     expect(repository.events.single.timeZoneId, 'Asia/Tehran');
   });
-
 }
