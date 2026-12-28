@@ -22,6 +22,7 @@ void main() {
         home: TrackedSubjectEditScreen(
           subject: original,
           editTimelineItem: EditTimelineItem(repository: repository),
+          clock: () => DateTime(2026, 8, 28, 8),
         ),
       ),
     );
@@ -116,6 +117,7 @@ void main() {
           home: TrackedSubjectEditScreen(
             subject: original,
             editTimelineItem: EditTimelineItem(repository: repository),
+            clock: () => DateTime(2026, 8, 28, 8),
           ),
         ),
       );
