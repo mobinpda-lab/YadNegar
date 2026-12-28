@@ -146,7 +146,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   void didUpdateWidget(covariant TrackedSubjectHome oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.temporalContextRevision != widget.temporalContextRevision) {
-      oldWidget.temporalContextRevision?.removeListener(_onTemporalContextChanged);
+      oldWidget.temporalContextRevision
+          ?.removeListener(_onTemporalContextChanged);
       widget.temporalContextRevision?.addListener(_onTemporalContextChanged);
     }
   }
