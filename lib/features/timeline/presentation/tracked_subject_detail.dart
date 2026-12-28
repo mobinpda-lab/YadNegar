@@ -847,8 +847,12 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       Expanded(
                         child: Text(selectedScheduledAt == null
                             ? 'ثبت نشده'
-                            : widget.dateTimeFormatter
-                                .formatFullDateTime(selectedScheduledAt!)),
+                            : widget.dateTimeFormatter.formatEventDateTime(
+                                selectedScheduledAt!,
+                                timeZoneId:
+                                    event.timeZoneId ?? _subject.timeZoneId,
+                                isInstant: selectedScheduledAt!.isUtc,
+                              )),
                       ),
                       TextButton(
                         key: const Key(
@@ -888,8 +892,14 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                   Row(
                     children: [
                       Expanded(
-                          child: Text(widget.dateTimeFormatter
-                              .formatFullDateTime(selectedActualAt))),
+                          child: Text(
+                            widget.dateTimeFormatter.formatEventDateTime(
+                              selectedActualAt,
+                              timeZoneId:
+                                  event.timeZoneId ?? _subject.timeZoneId,
+                              isInstant: true,
+                            ),
+                          )),
                       TextButton(
                         key: const Key(
                             'medication-consumption-edit-actual-pick'),
@@ -1027,7 +1037,11 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final actualAt = event.actualTakenAt ?? event.occurredAt;
     final dateLabel = actualAt == null
         ? 'زمان نامشخص'
-        : widget.dateTimeFormatter.formatFullDateTime(actualAt);
+        : widget.dateTimeFormatter.formatEventDateTime(
+            actualAt,
+            timeZoneId: event.timeZoneId ?? _subject.timeZoneId,
+            isInstant: true,
+          );
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -1623,6 +1637,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         _subject.medicationNextDueAt;
     DateTime? latestActivityAt;
     var latestActivityHasTime = true;
+    var latestActivityIsInstant = false;
+    String? latestActivityTimeZoneId;
     for (final item in _followUps) {
       final occurredAt = item.isMedicationConsumptionEvent
           ? item.actualTakenAt
@@ -1634,6 +1650,11 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         latestActivityAt = occurredAt;
         latestActivityHasTime =
             item.isMedicationConsumptionEvent || item.timelineAtHasTime;
+        latestActivityIsInstant =
+            item.actualAt != null && item.actualAtHasTime;
+        latestActivityTimeZoneId = item.actualAt == null
+            ? null
+            : item.timeZoneId ?? _subject.timeZoneId;
       }
     }
 
@@ -1681,10 +1702,13 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
               ? 'زمان تماس'
               : 'زمان رویداد',
           value: Text(
-            _subject.occurredAtHasTime
-                ? widget.dateTimeFormatter
-                    .formatFullDateTime(_subject.occurredAt!)
-                : widget.dateTimeFormatter.formatDate(_subject.occurredAt!),
+            widget.dateTimeFormatter.formatEventDateTime(
+              _subject.occurredAt!,
+              timeZoneId: _subject.timeZoneId,
+              hasTime: _subject.occurredAtHasTime,
+              isInstant: _subject.occurredAtHasTime &&
+                  _subject.occurredAt!.isUtc,
+            ),
           ),
           onTap: _editSubject,
         ),
@@ -1756,8 +1780,11 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  widget.dateTimeFormatter
-                      .formatFullDateTime(nextMedicationDueAt),
+                  widget.dateTimeFormatter.formatEventDateTime(
+                    nextMedicationDueAt,
+                    timeZoneId: _subject.timeZoneId,
+                    isInstant: nextMedicationDueAt.isUtc,
+                  ),
                   key: const Key('tracked-subject-medication-next-due'),
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontWeight: AppFontWeights.semiBold,
@@ -1916,10 +1943,13 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        _subject.nextActionAtHasTime
-                            ? widget.dateTimeFormatter
-                                .formatFullDateTime(nextActionAt)
-                            : widget.dateTimeFormatter.formatDate(nextActionAt),
+                        widget.dateTimeFormatter.formatEventDateTime(
+                          nextActionAt,
+                          timeZoneId: _subject.timeZoneId,
+                          hasTime: _subject.nextActionAtHasTime,
+                          isInstant: _subject.nextActionAtHasTime &&
+                              nextActionAt.isUtc,
+                        ),
                         key: const Key('tracked-subject-next-action-value'),
                       ),
                       const SizedBox(height: 4),
@@ -1950,9 +1980,12 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         value: reminderAt == null
             ? const Text('تنظیم نشده')
             : Text(
-                reminderAtHasTime
-                    ? widget.dateTimeFormatter.formatFullDateTime(reminderAt)
-                    : widget.dateTimeFormatter.formatDate(reminderAt),
+                widget.dateTimeFormatter.formatEventDateTime(
+                  reminderAt,
+                  timeZoneId: _subject.timeZoneId,
+                  hasTime: reminderAtHasTime,
+                  isInstant: reminderAtHasTime && reminderAt.isUtc,
+                ),
                 key: const Key('tracked-subject-reminder-value'),
               ),
         onTap: rootType == TrackedSubjectType.medicationReminder
@@ -2152,7 +2185,12 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                             if (latestActivityAt != null) ...[
                               const SizedBox(height: 10),
                               Text(
-                                'آخرین فعالیت: ${latestActivityHasTime ? widget.dateTimeFormatter.formatFullDateTime(latestActivityAt) : widget.dateTimeFormatter.formatDate(latestActivityAt)}',
+                                'آخرین فعالیت: ${widget.dateTimeFormatter.formatEventDateTime(
+                                  latestActivityAt,
+                                  timeZoneId: latestActivityTimeZoneId,
+                                  hasTime: latestActivityHasTime,
+                                  isInstant: latestActivityIsInstant,
+                                )}',
                                 key: const Key(
                                     'tracked-subject-latest-activity'),
                                 style: Theme.of(context)
@@ -2363,7 +2401,11 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                             ?.copyWith(fontWeight: AppFontWeights.bold)),
                     const SizedBox(height: 4),
                     Text(
-                      widget.dateTimeFormatter.formatDateTime(actualAt),
+                      widget.dateTimeFormatter.formatEventDateTime(
+                        actualAt,
+                        timeZoneId: event.timeZoneId ?? _subject.timeZoneId,
+                        isInstant: true,
+                      ),
                       key:
                           Key('tracked-subject-medication-history-${event.id}'),
                       style: theme.textTheme.bodyMedium
@@ -2374,12 +2416,12 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       event.scheduledAt == null
                           ? 'برنامه: ثبت نشده'
                           : isFirstDoseBaseline
-                              ? 'برنامه اولیه (صرفاً سابقه): ${widget.dateTimeFormatter.formatFullDateTime(event.scheduledAt!)}'
-                              : 'برنامه: ${widget.dateTimeFormatter.formatFullDateTime(event.scheduledAt!)}',
+                              ? 'برنامه اولیه (صرفاً سابقه): ${widget.dateTimeFormatter.formatEventDateTime(event.scheduledAt!, timeZoneId: event.timeZoneId ?? _subject.timeZoneId, isInstant: event.scheduledAt!.isUtc)}'
+                              : 'برنامه: ${widget.dateTimeFormatter.formatEventDateTime(event.scheduledAt!, timeZoneId: event.timeZoneId ?? _subject.timeZoneId, isInstant: event.scheduledAt!.isUtc)}',
                       style: theme.textTheme.bodySmall,
                     ),
                     Text(
-                      'مصرف واقعی: ${widget.dateTimeFormatter.formatFullDateTime(actualAt)}'
+                      'مصرف واقعی: ${widget.dateTimeFormatter.formatEventDateTime(actualAt, timeZoneId: event.timeZoneId ?? _subject.timeZoneId, isInstant: true)}'
                       '${event.medicationAmount == null ? '' : ' • مقدار: ${event.medicationAmount} ${event.medicationUnit ?? ''}'}',
                       style: theme.textTheme.bodySmall
                           ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
@@ -2391,6 +2433,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                         scheduledAt: event.scheduledAt,
                         actualTakenAt: actualAt,
                         durationFormatter: widget.durationFormatter,
+                        timeZoneId: event.timeZoneId ?? _subject.timeZoneId,
                       ),
                     ],
                   ],
@@ -2485,6 +2528,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                 actualAt: actualAt,
                 actualAtHasTime: followUp.actualAtHasTime,
                 now: widget.clock(),
+                timeZoneId: followUp.timeZoneId ?? _subject.timeZoneId,
               );
         final timingStatusLabel = switch (timingStatus) {
           EventTimingStatus.early => 'زودتر از موعد',
@@ -2558,11 +2602,16 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                               key: Key('follow-up-time-${followUp.id}'),
                               child: Text(
                                 displayTimeLabel +
-                                    (followUp.timelineAtHasTime
-                                        ? widget.dateTimeFormatter
-                                            .formatFullDateTime(displayAt)
-                                        : widget.dateTimeFormatter
-                                            .formatDate(displayAt)),
+                                    widget.dateTimeFormatter.formatEventDateTime(
+                                      displayAt,
+                                      timeZoneId: actualAt == null
+                                          ? null
+                                          : followUp.timeZoneId ??
+                                              _subject.timeZoneId,
+                                      hasTime: followUp.timelineAtHasTime,
+                                      isInstant: actualAt != null &&
+                                          followUp.actualAtHasTime,
+                                    ),
                                 key: Key('follow-up-date-time-${followUp.id}'),
                                 maxLines: 1,
                                 softWrap: false,
@@ -2573,7 +2622,14 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                           ),
                           if (plannedAt != null) ...[
                             Text(
-                              'برنامه: ${followUp.plannedAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(plannedAt) : widget.dateTimeFormatter.formatDate(plannedAt)}',
+                              'برنامه: ${widget.dateTimeFormatter.formatEventDateTime(
+                                plannedAt,
+                                timeZoneId:
+                                    followUp.timeZoneId ?? _subject.timeZoneId,
+                                hasTime: followUp.plannedAtHasTime,
+                                isInstant: followUp.plannedAtHasTime &&
+                                    plannedAt.isUtc,
+                              )}',
                               key: Key('follow-up-planned-at-${followUp.id}'),
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
@@ -2592,13 +2648,25 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                             ),
                           if (reminderAt != null)
                             Text(
-                              'یادآور: ${followUp.reminderAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(reminderAt) : widget.dateTimeFormatter.formatDate(reminderAt)} • ${_recurrenceLabel(followUp.reminderRecurrence)}',
+                              'یادآور: ${widget.dateTimeFormatter.formatEventDateTime(
+                                reminderAt,
+                                timeZoneId:
+                                    followUp.timeZoneId ?? _subject.timeZoneId,
+                                hasTime: followUp.reminderAtHasTime,
+                                isInstant: followUp.reminderAtHasTime &&
+                                    reminderAt.isUtc,
+                              )} • ${_recurrenceLabel(followUp.reminderRecurrence)}',
                               key: Key('follow-up-reminder-${followUp.id}'),
                             ),
                           if (_isMissedMedicationDose(followUp)) ...[
                             const SizedBox(height: 6),
                             Text(
-                              'مصرف ثبت‌نشده • برنامه: ${widget.dateTimeFormatter.formatFullDateTime(followUp.scheduledAt!)}',
+                              'مصرف ثبت‌نشده • برنامه: ${widget.dateTimeFormatter.formatEventDateTime(
+                                followUp.scheduledAt!,
+                                timeZoneId:
+                                    followUp.timeZoneId ?? _subject.timeZoneId,
+                                isInstant: followUp.scheduledAt!.isUtc,
+                              )}',
                               key: Key(
                                   'tracked-subject-medication-missed-dose-${followUp.id}'),
                               style: Theme.of(context)
