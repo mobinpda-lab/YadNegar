@@ -38,6 +38,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(nextActionRow, findsOneWidget);
+    expect(find.text('تاریخ اقدام بعدی'), findsOneWidget);
     expect(find.textContaining('۱۴۰۵'), findsWidgets);
     expect(find.text('افزودن اقدام بعدی'), findsNothing);
 
@@ -80,9 +81,9 @@ void main() {
     );
     expect(
       emptyNextActionSemantics.properties.label,
-      'اقدام بعدی: افزودن اقدام بعدی',
+      'تاریخ اقدام بعدی: افزودن تاریخ اقدام بعدی',
     );
-    expect(find.text('افزودن اقدام بعدی'), findsOneWidget);
+    expect(find.text('افزودن تاریخ اقدام بعدی'), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-edit-next-action-clear')),
         findsNothing);
 
