@@ -190,8 +190,7 @@ void main() {
             matching: find.byType(Scrollable),
           )
           .first;
-      final reminderClear =
-          find.byKey(const Key('follow-up-reminder-clear'));
+      final reminderClear = find.byKey(const Key('follow-up-reminder-clear'));
       await tester.scrollUntilVisible(
         reminderClear,
         160,
