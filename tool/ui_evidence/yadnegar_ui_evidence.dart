@@ -1332,9 +1332,25 @@ void main() {
     expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-reminder')), findsNothing);
-    expect(find.byKey(const Key('follow-up-response-target')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-next-follow-up-fields')),
-        findsOneWidget);
+    final responseTarget = find.byKey(
+      const Key('follow-up-response-target'),
+    );
+    final nextFollowUp = find.byKey(
+      const Key('follow-up-next-follow-up-fields'),
+    );
+    final editorScrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      responseTarget,
+      200,
+      scrollable: editorScrollable,
+    );
+    expect(responseTarget, findsOneWidget);
+    await tester.scrollUntilVisible(
+      nextFollowUp,
+      200,
+      scrollable: editorScrollable,
+    );
+    expect(nextFollowUp, findsOneWidget);
     await expectLater(
       find.byType(BottomSheet),
       matchesGoldenFile('goldens/yadnegar_follow_up_editor_dark.png'),
