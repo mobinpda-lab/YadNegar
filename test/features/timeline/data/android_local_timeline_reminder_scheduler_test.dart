@@ -182,7 +182,7 @@ void main() {
       reminderRecurrence: TimelineReminderRecurrence.weekly,
     );
 
-    await scheduler().reconcile(<TimelineItem>[
+    await scheduler(localTimezoneReady: true).reconcile(<TimelineItem>[
       dateOnly,
       item('timed', 'یادآور ساعت‌دار'),
     ]);
@@ -203,7 +203,7 @@ void main() {
       failingBody = 'fail second';
 
       await expectLater(
-        scheduler().reconcile(<TimelineItem>[
+        scheduler(localTimezoneReady: true).reconcile(<TimelineItem>[
           item('first', 'updated first'),
           item('second', 'fail second'),
         ]),
@@ -235,7 +235,7 @@ void main() {
         'payload': 'other-app:notification',
       });
 
-    await scheduler().reconcile(<TimelineItem>[
+    await scheduler(localTimezoneReady: true).reconcile(<TimelineItem>[
       item('wanted', 'updated wanted'),
     ]);
 
@@ -404,7 +404,7 @@ void main() {
       medicationInterval: const Duration(hours: 8),
     );
 
-    await scheduler().reconcile(<TimelineItem>[root, child]);
+    await scheduler(localTimezoneReady: true).reconcile(<TimelineItem>[root, child]);
 
     expect(pending, hasLength(1));
     expect(pending.single['payload'], 'yadnegar:timeline:med-dose');
@@ -440,7 +440,7 @@ void main() {
       medicationInterval: const Duration(hours: 8),
     );
 
-    await scheduler().reconcile(<TimelineItem>[root, child]);
+    await scheduler(localTimezoneReady: true).reconcile(<TimelineItem>[root, child]);
 
     expect(pending, isEmpty);
   });
@@ -516,7 +516,7 @@ void main() {
       medicationInterval: const Duration(hours: 8),
     );
 
-    await scheduler().reconcile(<TimelineItem>[root, child]);
+    await scheduler(localTimezoneReady: true).reconcile(<TimelineItem>[root, child]);
 
     expect(pending, isEmpty);
   });
@@ -611,7 +611,7 @@ void main() {
         reminderAt: DateTime.utc(2027, 1, 2, 9),
       );
 
-      await scheduler().reconcile(<TimelineItem>[
+      await scheduler(localTimezoneReady: true).reconcile(<TimelineItem>[
         archivedRoot,
         archivedChild,
         item('active', 'یادآور فعال'),
