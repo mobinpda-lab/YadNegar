@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 
 void main() {
+  setUpAll(tzdata.initializeTimeZones);
+
   group('TimelineItem', () {
     test('uses createdAt when occurredAt is absent', () {
       final createdAt = DateTime(2026, 8, 26, 12, 30);
@@ -182,6 +185,55 @@ void main() {
       );
       expect(dailyUtc.medicationNextDueAt, DateTime(2026, 12, 12, 8));
       expect(dailyUtc.medicationNextDueAt!.isUtc, isFalse);
+    });
+
+
+    test('daily medication times resolve in the persisted IANA event zone', () {
+      final summer = TimelineItem(
+        id: 'berlin-summer-medication',
+        type: TimelineItemType.activity,
+        text: 'دارو',
+        createdAt: DateTime.utc(2027, 6, 1),
+        actualTakenAt: DateTime.utc(2027, 6, 1, 6, 30),
+        timeZoneId: 'Europe/Berlin',
+        medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+        medicationDailyTimesMinutes: const [9 * 60, 13 * 60],
+      );
+      expect(
+        summer.medicationNextDueAt!.toUtc(),
+        DateTime.utc(2027, 6, 1, 7),
+      );
+
+      final springGap = TimelineItem(
+        id: 'berlin-spring-gap-medication',
+        type: TimelineItemType.activity,
+        text: 'دارو',
+        createdAt: DateTime.utc(2027, 3, 28),
+        actualTakenAt: DateTime.utc(2027, 3, 28),
+        timeZoneId: 'Europe/Berlin',
+        medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+        medicationDailyTimesMinutes: const [2 * 60 + 30],
+      );
+      expect(springGap.medicationNextDueAt!.hour, 3);
+      expect(springGap.medicationNextDueAt!.minute, 30);
+      expect(
+        springGap.medicationNextDueAt!.toUtc(),
+        DateTime.utc(2027, 3, 28, 1, 30),
+      );
+
+      final afterGapOccurrence = TimelineItem(
+        id: 'berlin-after-gap-medication',
+        type: TimelineItemType.activity,
+        text: 'دارو',
+        createdAt: DateTime.utc(2027, 3, 28, 2),
+        actualTakenAt: DateTime.utc(2027, 3, 28, 2),
+        timeZoneId: 'Europe/Berlin',
+        medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+        medicationDailyTimesMinutes: const [2 * 60 + 30],
+      );
+      expect(afterGapOccurrence.medicationNextDueAt!.day, 29);
+      expect(afterGapOccurrence.medicationNextDueAt!.hour, 2);
+      expect(afterGapOccurrence.medicationNextDueAt!.minute, 30);
     });
 
     test('parses Persian and Arabic medication amounts', () {
