@@ -95,7 +95,7 @@
 | انتخاب‌گر تاریخ | `persian_date_picker.dart` و range picker | مسیر مشترک جلالی موجود |
 | انتخاب‌گر ساعت | `persian_time_picker.dart` | انتخاب‌گر گرد ۲۴ساعته موجود |
 | نتیجه نوع‌دار انتخاب | `persian_datetime_selection.dart` | Cancelled/Cleared/DateOnly/DateTimeWithTime موجود |
-| منطقه زمانی و هویت رویداد | `local_timezone_initializer.dart`، `FlutterTimezone.getLocalTimezone()`، Android system-time EventChannel، `TimelineItem.timeZoneId`، SQLite v4 و JSON v22 | ثبت zone در ایجاد/ویرایش Planned و زمان‌بندی بر اساس zone رویداد پیاده‌سازی و روی ۶۵۳ آزمون + قرارداد Tehran/Berlin تأیید شده؛ انتخاب/نمایش دستی zone و پذیرش دستگاه واقعی باقی است |
+| منطقه زمانی و هویت رویداد | `local_timezone_initializer.dart`، `FlutterTimezone.getLocalTimezone()`، Android system-time EventChannel، `TimelineItem.timeZoneId`، SQLite v4 و JSON v22 | ثبت zone در ایجاد/ویرایش Planned و زمان‌بندی بر اساس zone رویداد پیاده‌سازی شده؛ بازار فقط ایران و zone عادی `Asia/Tehran` است، بنابراین انتخاب/نمایش دستی zone لازم نیست؛ refresh زمینه زمانی مشترک پیاده‌سازی شده؛ پذیرش دستگاه واقعی و آزمون DST باقی است |
 | ترجیح ۱۲/۲۴ سیستم | formatter فعلی ساعت را به صورت ۲۴ساعته می‌سازد و picker نیز ۲۴ساعته است | تبعیت نمایش عمومی از ترجیح سیستم هنوز اثبات/پیاده‌سازی نشده |
 | انتخاب نوع تقویم | `CalendarSystemPreference` و `YadNegarCalendarRuntime`؛ PR #2377 | System/Jalali/Gregorian پیاده‌سازی و در CI/UI/Android روی SHA دقیق تأیید شده؛ fallback جلالی هنگام unavailable/invalid |
 | استقلال زمان از نمایش | SQLite رشته‌های ISO، پرچم‌های `hasTime` و `time_zone_id` را نگه می‌دارد | Instantهای Actual/Created از Planned wall-clock و IANA zone رویداد جدا هستند؛ legacy-null بدون backfill حفظ می‌شود |
@@ -134,7 +134,7 @@
 - بازخوانی IANA timezone در startup/resume و دریافت رویدادهای Android برای تغییر ساعت، تاریخ و timezone پیاده‌سازی شده؛ PR #2441 ادغام شده است.
 - ثبت `TimelineItem.timeZoneId`، مهاجرت SQLite v3→v4، JSON v22 و زمان‌بندی بر اساس zone رویداد پیاده‌سازی و در PR #2445 ادغام شده است.
 - آزمون‌های Tehran/Berlin و emulator install/launch/SQLite recovery روی SHA دقیق موفق‌اند.
-- باقی‌مانده: نمایش zone در UI/PDF/Widget، انتخاب دستی zone در صورت نیاز محصول، refresh اطلاعات Home/Detail باز پس از تغییر zone، آزمون DST spring-forward/fall-back، سفر بین zoneها و پذیرش broadcast روی دستگاه فیزیکی.
+- باقی‌مانده: آزمون دقیق DST در zone پشتیبانی‌شده، پذیرش broadcast و یادآورها روی دستگاه فیزیکی و ممیزی نهایی مصرف‌کنندگان. نمایش/انتخاب zone خارجی و refresh صفحه‌های باز، به‌ترتیب به‌دلیل بازار ایران‌محور و پیاده‌سازی سیگنال مشترک، کار باقی‌مانده نیستند.
 
 ### مرحله D — پوشش سراسری مصرف‌کنندگان
 - ممیزی Home، چهار الگوی جزئیات، پیگیری، مصرف دارو، یادآورها، جست‌وجو، گزارش، PDF، Widget، backup/restore و اعلان.
