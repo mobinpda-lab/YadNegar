@@ -93,7 +93,8 @@ class YadNegarGroupedActionList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final visibleGroups = groups.where((group) => group.rows.isNotEmpty).toList();
+    final visibleGroups =
+        groups.where((group) => group.rows.isNotEmpty).toList();
     if (visibleGroups.isEmpty) return const SizedBox.shrink();
     return Column(
       key: const ValueKey('yadnegar-grouped-action-list'),
@@ -170,8 +171,7 @@ class YadNegarActionRow<T> extends StatelessWidget {
           value: index,
           child: Text(presets[index].label),
         ),
-      if (presets.isNotEmpty && includeCustomAction)
-        const PopupMenuDivider(),
+      if (presets.isNotEmpty && includeCustomAction) const PopupMenuDivider(),
       if (includeCustomAction)
         PopupMenuItem<int>(
           key: ValueKey('$id-custom-picker'),
@@ -230,7 +230,8 @@ class YadNegarActionRow<T> extends StatelessWidget {
                         children: [
                           Semantics(
                             key: valueKey,
-                            label: '$title: ${hasValue ? value!.trim() : emptyLabel}',
+                            label:
+                                '$title: ${hasValue ? value!.trim() : emptyLabel}',
                             child: Text(
                               hasValue ? value!.trim() : emptyLabel,
                               maxLines: 2,
@@ -245,7 +246,8 @@ class YadNegarActionRow<T> extends StatelessWidget {
                               ),
                             ),
                           ),
-                          if (hasValue && subtitle?.trim().isNotEmpty == true) ...[
+                          if (hasValue &&
+                              subtitle?.trim().isNotEmpty == true) ...[
                             const SizedBox(height: 2),
                             Text(
                               subtitle!.trim(),

@@ -147,7 +147,8 @@ void main() {
         find.byKey(const Key('universal-time-picker-dialog')),
         findsOneWidget,
       );
-      await tester.ensureVisible(find.byKey(const Key('universal-time-cancel')));
+      await tester
+          .ensureVisible(find.byKey(const Key('universal-time-cancel')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('universal-time-cancel')));
       await tester.pumpAndSettle();

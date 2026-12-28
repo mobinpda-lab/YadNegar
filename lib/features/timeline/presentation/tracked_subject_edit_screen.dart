@@ -662,7 +662,8 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                         YadNegarActionRow<DateTime>(
                           id: 'tracked-subject-edit-occurrence',
                           menuKey: const Key('tracked-subject-edit-occurrence'),
-                          valueKey: const Key('tracked-subject-edit-occurrence-value'),
+                          valueKey: const Key(
+                              'tracked-subject-edit-occurrence-value'),
                           title: 'زمان تماس / رویداد',
                           icon: Icons.event_outlined,
                           emptyLabel: 'افزودن زمان رویداد',
@@ -698,15 +699,18 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                       rows: [
                         YadNegarActionRow<DateTime>(
                           id: 'tracked-subject-edit-next-action',
-                          menuKey: const Key('tracked-subject-edit-next-action'),
-                          valueKey: const Key('tracked-subject-edit-next-action-value'),
+                          menuKey:
+                              const Key('tracked-subject-edit-next-action'),
+                          valueKey: const Key(
+                              'tracked-subject-edit-next-action-value'),
                           title: 'اقدام بعدی',
                           icon: Icons.flag_outlined,
                           emptyLabel: 'افزودن اقدام بعدی',
                           value: _nextActionAt == null
                               ? null
                               : _nextActionAtHasTime
-                                  ? _formatter.formatFullDateTime(_nextActionAt!)
+                                  ? _formatter
+                                      .formatFullDateTime(_nextActionAt!)
                                   : _formatter.formatDate(_nextActionAt!),
                           presets: _actionDateTimePresets(
                             context,
@@ -742,18 +746,23 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                           children: [
                             YadNegarActionRow<DateTime>(
                               id: 'tracked-subject-edit-reminder',
-                              menuKey: const Key('tracked-subject-edit-reminder'),
-                              valueKey: const Key('tracked-subject-edit-reminder-value'),
-                              clearKey: const Key('tracked-subject-edit-reminder-clear'),
+                              menuKey:
+                                  const Key('tracked-subject-edit-reminder'),
+                              valueKey: const Key(
+                                  'tracked-subject-edit-reminder-value'),
+                              clearKey: const Key(
+                                  'tracked-subject-edit-reminder-clear'),
                               title: 'یادآور',
                               icon: Icons.notifications_active_outlined,
                               emptyLabel: 'افزودن یادآور',
                               value: _reminderAt == null
                                   ? null
                                   : _reminderAtHasTime
-                                      ? _formatter.formatFullDateTime(_reminderAt!)
+                                      ? _formatter
+                                          .formatFullDateTime(_reminderAt!)
                                       : _formatter.formatDate(_reminderAt!),
-                              presets: _subjectType == TrackedSubjectType.medicationReminder
+                              presets: _subjectType ==
+                                      TrackedSubjectType.medicationReminder
                                   ? const <YadNegarActionPreset<DateTime>>[]
                                   : _actionDateTimePresets(
                                         context,
@@ -765,15 +774,20 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                                 _reminderAtHasTime = true;
                               }),
                               onCustomSelected: _pickReminder,
-                              onClear: _reminderAt == null ? null : _clearReminder,
+                              onClear:
+                                  _reminderAt == null ? null : _clearReminder,
                             ),
                             if (_reminderAt != null &&
-                                _subjectType != TrackedSubjectType.medicationReminder) ...[
+                                _subjectType !=
+                                    TrackedSubjectType.medicationReminder) ...[
                               const SizedBox(height: YadNegarSpacing.sm),
                               Padding(
-                                padding: const EdgeInsetsDirectional.only(start: 56),
-                                child: DropdownButtonFormField<TimelineReminderRecurrence>(
-                                  key: const Key('tracked-subject-edit-reminder-recurrence'),
+                                padding:
+                                    const EdgeInsetsDirectional.only(start: 56),
+                                child: DropdownButtonFormField<
+                                    TimelineReminderRecurrence>(
+                                  key: const Key(
+                                      'tracked-subject-edit-reminder-recurrence'),
                                   isExpanded: true,
                                   initialValue: _reminderRecurrence,
                                   decoration: const InputDecoration(
@@ -782,7 +796,8 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                                   ),
                                   items: TimelineReminderRecurrence.values
                                       .map(
-                                        (value) => DropdownMenuItem<TimelineReminderRecurrence>(
+                                        (value) => DropdownMenuItem<
+                                            TimelineReminderRecurrence>(
                                           value: value,
                                           child: Text(_recurrenceLabel(value)),
                                         ),
@@ -790,7 +805,8 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                                       .toList(growable: false),
                                   onChanged: (value) {
                                     if (value != null) {
-                                      setState(() => _reminderRecurrence = value);
+                                      setState(
+                                          () => _reminderRecurrence = value);
                                     }
                                   },
                                 ),

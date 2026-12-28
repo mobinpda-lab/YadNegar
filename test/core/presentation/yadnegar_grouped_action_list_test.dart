@@ -151,7 +151,8 @@ void main() {
                           title: 'اقدام بعدی',
                           icon: Icons.event_outlined,
                           emptyLabel: 'افزودن تاریخ و ساعت اقدام بعدی',
-                          value: 'چهارشنبه ۳۰ دی ۱۴۰۵، ساعت ۱۹:۴۵؛ محل جلسه و توضیحات تکمیلی',
+                          value:
+                              'چهارشنبه ۳۰ دی ۱۴۰۵، ساعت ۱۹:۴۵؛ محل جلسه و توضیحات تکمیلی',
                           subtitle: 'جزئیات تکمیلی طولانی برای آزمون چینش',
                           presets: const [],
                           onPresetSelected: (_) {},
@@ -263,7 +264,8 @@ void main() {
     );
 
     final iconRect = tester.getRect(find.byIcon(Icons.event_outlined));
-    final clearRect = tester.getRect(find.byKey(const ValueKey('filled-clear')));
+    final clearRect =
+        tester.getRect(find.byKey(const ValueKey('filled-clear')));
     expect(iconRect.center.dx, greaterThan(clearRect.center.dx));
     expect(tester.getSize(find.byKey(const ValueKey('filled-clear'))).height,
         greaterThanOrEqualTo(48));
