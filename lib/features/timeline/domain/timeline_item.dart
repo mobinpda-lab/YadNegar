@@ -1,3 +1,6 @@
+import 'package:timezone/timezone.dart' as tz;
+import 'package:yadnegar/core/time/event_wall_clock_resolver.dart';
+
 double? parseMedicationAmount(String input) {
   const persianDigits = '۰۱۲۳۴۵۶۷۸۹';
   const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
@@ -345,7 +348,18 @@ class TimelineItem {
         (medicationScheduleMode == null && medicationDailyTimesMinutes.isEmpty);
     if (isLegacyFloating) return medicationDueAfter(actual);
     final planned = scheduledAt;
-    if (planned != null && planned.isAfter(actual)) return planned;
+    if (planned != null) {
+      final plannedInstant = _eventDateTimeAsInstant(
+        planned,
+        timeZoneId: timeZoneId,
+        hasTime: true,
+        isInstant: planned.isUtc,
+      );
+      if (plannedInstant != null &&
+          plannedInstant.isAfter(actual.toUtc())) {
+        return planned;
+      }
+    }
     return medicationDueAfter(actual) ?? planned;
   }
 
@@ -387,27 +401,64 @@ class TimelineItem {
         break;
     }
     final anchor = scheduleAnchorAt ?? referenceAt;
-    final localAnchor = anchor.toLocal();
     final times = medicationDailyTimesMinutes.toList()..sort();
     if (times.isEmpty) return null;
-    for (final minute in times) {
-      final candidate = DateTime(
+
+    if (timeZoneId == null) {
+      final localAnchor = anchor.toLocal();
+      for (final minute in times) {
+        final candidate = DateTime(
+          localAnchor.year,
+          localAnchor.month,
+          localAnchor.day,
+          minute ~/ 60,
+          minute % 60,
+        );
+        if (candidate.isAfter(referenceAt)) return candidate;
+      }
+      final first = times.first;
+      return DateTime(
         localAnchor.year,
         localAnchor.month,
-        localAnchor.day,
-        minute ~/ 60,
-        minute % 60,
+        localAnchor.day + 1,
+        first ~/ 60,
+        first % 60,
       );
-      if (candidate.isAfter(referenceAt)) return candidate;
     }
-    final first = times.first;
-    return DateTime(
-      localAnchor.year,
-      localAnchor.month,
-      localAnchor.day + 1,
-      first ~/ 60,
-      first % 60,
-    );
+
+    try {
+      final location = tz.getLocation(timeZoneId!);
+      final localAnchor = tz.TZDateTime.from(anchor.toUtc(), location);
+      for (final minute in times) {
+        final candidate = EventWallClockResolver.resolve(
+          location,
+          year: localAnchor.year,
+          month: localAnchor.month,
+          day: localAnchor.day,
+          hour: minute ~/ 60,
+          minute: minute % 60,
+        );
+        if (candidate.toUtc().isAfter(referenceAt.toUtc())) return candidate;
+      }
+      final first = times.first;
+      final nextDate = DateTime.utc(
+        localAnchor.year,
+        localAnchor.month,
+        localAnchor.day + 1,
+      );
+      return EventWallClockResolver.resolve(
+        location,
+        year: nextDate.year,
+        month: nextDate.month,
+        day: nextDate.day,
+        hour: first ~/ 60,
+        minute: first % 60,
+      );
+    } catch (_) {
+      // An invalid persisted IANA zone must not be silently reinterpreted in
+      // the phone's unrelated current time zone.
+      return null;
+    }
   }
 
   DateTime get timelineAt {
@@ -471,6 +522,41 @@ bool isFirstMedicationConsumptionEvent(
 bool isTrackedSubjectHomeActivity(TimelineItem event) =>
     !event.isMedicationConsumptionReminder && !event.isGeneralReminder;
 
+DateTime? _eventDateTimeAsInstant(
+  DateTime value, {
+  required String? timeZoneId,
+  required bool hasTime,
+  required bool isInstant,
+}) {
+  if (isInstant || timeZoneId == null) return value.toUtc();
+  try {
+    final location = tz.getLocation(timeZoneId);
+    return EventWallClockResolver.resolve(
+      location,
+      year: value.year,
+      month: value.month,
+      day: value.day,
+      hour: hasTime ? value.hour : 0,
+      minute: hasTime ? value.minute : 0,
+      second: hasTime ? value.second : 0,
+      millisecond: hasTime ? value.millisecond : 0,
+      microsecond: hasTime ? value.microsecond : 0,
+    ).toUtc();
+  } catch (_) {
+    // Preserve deterministic wall-clock ordering without guessing an offset.
+    return DateTime.utc(
+      value.year,
+      value.month,
+      value.day,
+      hasTime ? value.hour : 0,
+      hasTime ? value.minute : 0,
+      hasTime ? value.second : 0,
+      hasTime ? value.millisecond : 0,
+      hasTime ? value.microsecond : 0,
+    );
+  }
+}
+
 /// Returns the latest activity eligible for the first Home-sort priority.
 /// Callers share this selector so cards, sorting and widget projections cannot
 /// disagree about which child records count as real activity.
@@ -484,7 +570,28 @@ TimelineItem? latestTrackedSubjectHomeActivity(
         !isTrackedSubjectHomeActivity(event)) {
       continue;
     }
-    if (latest == null || event.timelineAt.isAfter(latest.timelineAt)) {
+    final eventAt = event.actualAt;
+    final latestAt = latest?.actualAt;
+    final eventInstant = eventAt == null
+        ? null
+        : _eventDateTimeAsInstant(
+            eventAt,
+            timeZoneId: event.timeZoneId,
+            hasTime: event.actualAtHasTime,
+            isInstant: event.actualAtHasTime,
+          );
+    final latestInstant = latestAt == null
+        ? null
+        : _eventDateTimeAsInstant(
+            latestAt,
+            timeZoneId: latest!.timeZoneId,
+            hasTime: latest.actualAtHasTime,
+            isInstant: latest.actualAtHasTime,
+          );
+    if (latest == null ||
+        (eventInstant != null &&
+            latestInstant != null &&
+            eventInstant.isAfter(latestInstant))) {
       latest = event;
     }
   }
@@ -515,7 +622,24 @@ TimelineItem? latestMedicationConsumptionEntry(
   for (final event in candidates) {
     final actualAt = event.actualTakenAt ?? event.occurredAt;
     if (actualAt == null) continue;
-    if (latestAt == null || actualAt.isAfter(latestAt)) {
+    final actualInstant = _eventDateTimeAsInstant(
+      actualAt,
+      timeZoneId: event.timeZoneId,
+      hasTime: event.actualAtHasTime,
+      isInstant: event.actualAtHasTime,
+    );
+    final latestInstant = latest == null || latestAt == null
+        ? null
+        : _eventDateTimeAsInstant(
+            latestAt,
+            timeZoneId: latest.timeZoneId,
+            hasTime: latest.actualAtHasTime,
+            isInstant: latest.actualAtHasTime,
+          );
+    if (latest == null ||
+        (actualInstant != null &&
+            latestInstant != null &&
+            actualInstant.isAfter(latestInstant))) {
       latest = event;
       latestAt = actualAt;
     }
@@ -523,65 +647,104 @@ TimelineItem? latestMedicationConsumptionEntry(
   return latest;
 }
 
-bool trackedSubjectHomeDateHasTime(
+typedef _TrackedSubjectHomeDateSelection = ({
+  DateTime? value,
+  bool hasTime,
+  bool isInstant,
+  String? timeZoneId,
+});
+
+_TrackedSubjectHomeDateSelection _selectTrackedSubjectHomeDate(
   TimelineItem item, {
   DateTime? now,
   Iterable<TimelineItem> followUps = const <TimelineItem>[],
 }) {
-  // Only an event's actual occurrence time qualifies for priority one.
-  // Child createdAt is its Recorded time and must never masquerade as Actual.
+  // Priority 1: the latest actual follow-up or independent consumption event.
   final actualFollowUps = followUps.where((event) => event.actualAt != null);
   final latestEvent = latestTrackedSubjectHomeActivity(
     actualFollowUps,
     parentId: item.id,
   );
-  if (latestEvent != null) return latestEvent.actualAtHasTime;
-  if (item.nextActionAt != null) return item.nextActionAtHasTime;
-  if (item.rootSubjectType == TrackedSubjectType.medicationReminder) {
-    if (item.medicationNextDueAt != null) return true;
-    if (now != null &&
-        item.actualTakenAt == null &&
-        item.effectiveMedicationScheduleMode ==
-            MedicationScheduleMode.dailyTimes) {
-      return item.medicationDueAfter(now) != null;
-    }
+  if (latestEvent != null) {
+    final actual = latestEvent.actualAt!;
+    return (
+      value: actual,
+      hasTime: latestEvent.actualAtHasTime,
+      isInstant: latestEvent.actualAtHasTime,
+      timeZoneId: latestEvent.timeZoneId ?? item.timeZoneId,
+    );
   }
-  if (item.occurredAt != null) return item.occurredAtHasTime;
-  return false;
-}
 
-DateTime? trackedSubjectHomeDate(
-  TimelineItem item, {
-  DateTime? now,
-  Iterable<TimelineItem> followUps = const <TimelineItem>[],
-}) {
-  // Priority 1: latest follow-up or medication-consumption event with an
-  // actual occurrence timestamp. A child's createdAt is Recorded time, not
-  // Actual time, so an undated event must not shadow Next Action or topic date.
-  final actualFollowUps = followUps.where((event) => event.actualAt != null);
-  final latestEvent = latestTrackedSubjectHomeActivity(
-    actualFollowUps,
-    parentId: item.id,
-  );
-  if (latestEvent != null) return latestEvent.actualAt;
+  // Priority 2: the explicitly planned next action. Do not inspect lower
+  // priorities when this value exists.
+  final nextAction = item.nextActionAt;
+  if (nextAction != null) {
+    return (
+      value: nextAction,
+      hasTime: item.nextActionAtHasTime,
+      isInstant: item.nextActionAtHasTime && nextAction.isUtc,
+      timeZoneId: item.timeZoneId,
+    );
+  }
 
-  // Priority 2: the explicitly scheduled next follow-up/action date.
-  if (item.nextActionAt != null) return item.nextActionAt;
-
-  // Priority 3: the subject's own date / medication schedule date.
+  // Priority 3: medication's next planned dose, then the subject date.
   if (item.rootSubjectType == TrackedSubjectType.medicationReminder) {
-    return item.medicationNextDueAt ??
+    final due = item.medicationNextDueAt ??
         (now != null &&
                 item.actualTakenAt == null &&
                 item.effectiveMedicationScheduleMode ==
                     MedicationScheduleMode.dailyTimes
             ? item.medicationDueAfter(now)
             : null);
+    if (due != null) {
+      return (
+        value: due,
+        hasTime: true,
+        isInstant: due.isUtc,
+        timeZoneId: item.timeZoneId,
+      );
+    }
   }
-  // Priority 3 is the subject's own date only. Reminder delivery time is
-  // an independent concern and must not replace the subject date here.
-  return item.occurredAt;
+
+  final subjectDate = item.occurredAt;
+  if (subjectDate != null) {
+    return (
+      value: subjectDate,
+      hasTime: item.occurredAtHasTime,
+      isInstant: item.occurredAtHasTime && subjectDate.isUtc,
+      timeZoneId: item.timeZoneId,
+    );
+  }
+
+  return (
+    value: null,
+    hasTime: false,
+    isInstant: false,
+    timeZoneId: item.timeZoneId,
+  );
 }
+
+bool trackedSubjectHomeDateHasTime(
+  TimelineItem item, {
+  DateTime? now,
+  Iterable<TimelineItem> followUps = const <TimelineItem>[],
+}) =>
+    _selectTrackedSubjectHomeDate(
+      item,
+      now: now,
+      followUps: followUps,
+    ).hasTime;
+
+DateTime? trackedSubjectHomeDate(
+  TimelineItem item, {
+  DateTime? now,
+  Iterable<TimelineItem> followUps = const <TimelineItem>[],
+}) =>
+    _selectTrackedSubjectHomeDate(
+      item,
+      now: now,
+      followUps: followUps,
+    ).value;
 
 /// Stable ascending order by each subject's effective date. The selected
 /// priority date wins; creation date is used only when no higher-priority date
@@ -592,18 +755,32 @@ int compareTrackedSubjectsForHome(
   DateTime? now,
   Map<String, List<TimelineItem>>? followUpsBySubject,
 }) {
-  final leftDate = trackedSubjectHomeDate(
+  final leftSelection = _selectTrackedSubjectHomeDate(
     left,
     now: now,
     followUps: followUpsBySubject?[left.id] ?? const <TimelineItem>[],
   );
-  final rightDate = trackedSubjectHomeDate(
+  final rightSelection = _selectTrackedSubjectHomeDate(
     right,
     now: now,
     followUps: followUpsBySubject?[right.id] ?? const <TimelineItem>[],
   );
-  final leftEffectiveDate = leftDate ?? left.createdAt;
-  final rightEffectiveDate = rightDate ?? right.createdAt;
+  final leftEffectiveDate = leftSelection.value == null
+      ? left.createdAt.toUtc()
+      : _eventDateTimeAsInstant(
+          leftSelection.value!,
+          timeZoneId: leftSelection.timeZoneId,
+          hasTime: leftSelection.hasTime,
+          isInstant: leftSelection.isInstant,
+        )!;
+  final rightEffectiveDate = rightSelection.value == null
+      ? right.createdAt.toUtc()
+      : _eventDateTimeAsInstant(
+          rightSelection.value!,
+          timeZoneId: rightSelection.timeZoneId,
+          hasTime: rightSelection.hasTime,
+          isInstant: rightSelection.isInstant,
+        )!;
   final comparison = leftEffectiveDate.compareTo(rightEffectiveDate);
   if (comparison != 0) return comparison;
   return left.id.compareTo(right.id);
