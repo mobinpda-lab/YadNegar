@@ -5,6 +5,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:yadnegar/core/time/event_wall_clock_resolver.dart';
 import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/data/android_local_timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
@@ -12,9 +13,12 @@ import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  late tz.Location berlin;
+
   setUpAll(() {
     tzdata.initializeTimeZones();
     tz.setLocalLocation(tz.getLocation('UTC'));
+    berlin = tz.getLocation('Europe/Berlin');
   });
 
   const channel = MethodChannel('dexterous.com/flutter/local_notifications');
@@ -80,6 +84,64 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, null);
     debugDefaultTargetPlatformOverride = null;
+  });
+
+  group('event wall-clock DST resolution', () {
+    test('spring-forward nonexistent time shifts forward by the DST gap', () {
+      final resolved = EventWallClockResolver.resolve(
+        berlin,
+        year: 2027,
+        month: 3,
+        day: 28,
+        hour: 2,
+        minute: 30,
+      );
+
+      expect(resolved.year, 2027);
+      expect(resolved.month, 3);
+      expect(resolved.day, 28);
+      expect(resolved.hour, 3);
+      expect(resolved.minute, 30);
+      expect(resolved.timeZoneOffset, const Duration(hours: 2));
+    });
+
+    test('fall-back ambiguous time chooses the earlier daylight-time instant',
+        () {
+      final resolved = EventWallClockResolver.resolve(
+        berlin,
+        year: 2027,
+        month: 10,
+        day: 31,
+        hour: 2,
+        minute: 30,
+      );
+
+      expect(resolved.year, 2027);
+      expect(resolved.month, 10);
+      expect(resolved.day, 31);
+      expect(resolved.hour, 2);
+      expect(resolved.minute, 30);
+      expect(resolved.timeZoneOffset, const Duration(hours: 2));
+      expect(
+        resolved.millisecondsSinceEpoch,
+        DateTime.utc(2027, 10, 31, 0, 30).millisecondsSinceEpoch,
+      );
+    });
+
+    test('ordinary wall-clock time keeps its exact local components', () {
+      final resolved = EventWallClockResolver.resolve(
+        berlin,
+        year: 2027,
+        month: 2,
+        day: 10,
+        hour: 9,
+        minute: 15,
+      );
+
+      expect(resolved.hour, 9);
+      expect(resolved.minute, 15);
+      expect(resolved.timeZoneOffset, const Duration(hours: 1));
+    });
   });
 
   AndroidLocalTimelineReminderScheduler scheduler({
@@ -634,6 +696,97 @@ void main() {
       expect(cancelledIds, containsAll(<int>{81, 82}));
     },
   );
+
+  test('daily recurrence shifts only the first DST-gap occurrence', () async {
+    final planned = TimelineItem(
+      id: 'daily-dst-gap',
+      type: TimelineItemType.event,
+      text: 'یادآور روزانه در تغییر ساعت',
+      createdAt: DateTime.utc(2026, 12, 1),
+      reminderAt: DateTime(2027, 3, 28, 2, 30),
+      reminderRecurrence: TimelineReminderRecurrence.daily,
+      timeZoneId: 'Europe/Berlin',
+    );
+
+    await scheduler().schedule(planned);
+    final scheduleCalls =
+        calls.where((call) => call.method == 'zonedSchedule').toList();
+
+    expect(scheduleCalls, hasLength(2));
+    final first = Map<dynamic, dynamic>.from(scheduleCalls[0].arguments as Map);
+    final recurring =
+        Map<dynamic, dynamic>.from(scheduleCalls[1].arguments as Map);
+
+    expect(first['scheduledDateTime'], '2027-03-28T03:30:00');
+    expect(first['matchDateTimeComponents'], isNull);
+    expect(first['payload'], 'yadnegar:timeline:daily-dst-gap:dst-first');
+
+    expect(recurring['scheduledDateTime'], '2027-03-29T02:30:00');
+    expect(recurring['matchDateTimeComponents'], isNotNull);
+    expect(recurring['payload'], 'yadnegar:timeline:daily-dst-gap:recurring');
+  });
+
+  test('weekly recurrence preserves its intended wall time after DST gap',
+      () async {
+    final planned = TimelineItem(
+      id: 'weekly-dst-gap',
+      type: TimelineItemType.event,
+      text: 'یادآور هفتگی در تغییر ساعت',
+      createdAt: DateTime.utc(2026, 12, 1),
+      reminderAt: DateTime(2027, 3, 28, 2, 30),
+      reminderRecurrence: TimelineReminderRecurrence.weekly,
+      timeZoneId: 'Europe/Berlin',
+    );
+
+    await scheduler().schedule(planned);
+    final scheduleCalls =
+        calls.where((call) => call.method == 'zonedSchedule').toList();
+
+    expect(scheduleCalls, hasLength(2));
+    final first = Map<dynamic, dynamic>.from(scheduleCalls[0].arguments as Map);
+    final recurring =
+        Map<dynamic, dynamic>.from(scheduleCalls[1].arguments as Map);
+
+    expect(first['scheduledDateTime'], '2027-03-28T03:30:00');
+    expect(first['matchDateTimeComponents'], isNull);
+    expect(recurring['scheduledDateTime'], '2027-04-04T02:30:00');
+    expect(recurring['matchDateTimeComponents'], isNotNull);
+  });
+
+  test('direct rescheduling removes obsolete DST split notifications',
+      () async {
+    final reminderScheduler = scheduler();
+    final gapStart = TimelineItem(
+      id: 'dst-split-replaced',
+      type: TimelineItemType.event,
+      text: 'یادآور روزانه',
+      createdAt: DateTime.utc(2026, 12, 1),
+      reminderAt: DateTime(2027, 3, 28, 2, 30),
+      reminderRecurrence: TimelineReminderRecurrence.daily,
+      timeZoneId: 'Europe/Berlin',
+    );
+    final ordinaryStart = TimelineItem(
+      id: gapStart.id,
+      type: TimelineItemType.event,
+      text: gapStart.text,
+      createdAt: gapStart.createdAt,
+      reminderAt: DateTime(2027, 4, 10, 2, 30),
+      reminderRecurrence: TimelineReminderRecurrence.daily,
+      timeZoneId: 'Europe/Berlin',
+    );
+
+    await reminderScheduler.schedule(gapStart);
+    expect(pending, hasLength(2));
+
+    await reminderScheduler.schedule(ordinaryStart);
+
+    expect(pending, hasLength(1));
+    expect(
+      pending.single['payload'],
+      'yadnegar:timeline:dst-split-replaced',
+    );
+    expect(calls.where((call) => call.method == 'cancel'), hasLength(2));
+  });
 
   test('uses the event IANA zone instead of the current device zone', () async {
     final planned = TimelineItem(
