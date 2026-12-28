@@ -206,13 +206,23 @@ void main() {
       findsNothing,
       reason: 'The subject next action is not copied into the child event.',
     );
-    final plannedTimeSummary = tester.widget<Semantics>(
-      find.descendant(
-        of: editorSheet,
-        matching: find.byKey(
-          const Key('follow-up-scheduled-at-value'),
-        ),
+    final plannedTimeSummaryFinder = find.descendant(
+      of: editorSheet,
+      matching: find.byKey(
+        const Key('follow-up-scheduled-at-value'),
       ),
+    );
+    final editorScroll = find.descendant(
+      of: editorSheet,
+      matching: find.byType(Scrollable),
+    ).first;
+    await tester.scrollUntilVisible(
+      plannedTimeSummaryFinder,
+      180,
+      scrollable: editorScroll,
+    );
+    final plannedTimeSummary = tester.widget<Semantics>(
+      plannedTimeSummaryFinder,
     );
     expect(
       plannedTimeSummary.properties.label,
