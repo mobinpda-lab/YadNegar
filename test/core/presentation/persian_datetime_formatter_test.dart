@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:yadnegar/core/presentation/calendar_system_preference.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 
@@ -8,6 +9,8 @@ YadNegarEffectiveCalendar _useGregorian() =>
     YadNegarEffectiveCalendar.gregorian;
 
 void main() {
+  setUpAll(tzdata.initializeTimeZones);
+
   const formatter = PersianDateTimeFormatter(
     alwaysUse24HourFormat: _alwaysUse24Hour,
   );
@@ -88,6 +91,37 @@ void main() {
       formatter.formatFullDateTime(DateTime(2026, 8, 28, 9, 7)),
       'جمعه ۶ شهریور ۱۴۰۵ _ ۰۹:۰۷',
     );
+  });
+
+
+  test('formats planned wall-clock in the event zone and labels the zone', () {
+    final value = formatter.formatEventDateTime(
+      DateTime(2027, 6, 1, 9),
+      timeZoneId: 'Europe/Berlin',
+    );
+    expect(value, contains('۰۹:۰۰'));
+    expect(value, contains('Europe/Berlin'));
+  });
+
+  test('formats actual UTC instants in the event zone, not device zone', () {
+    final value = formatter.formatEventDateTime(
+      DateTime.utc(2027, 6, 1, 7, 30),
+      timeZoneId: 'Europe/Berlin',
+      isInstant: true,
+    );
+    expect(value, contains('۰۹:۳۰'));
+    expect(value, contains('Europe/Berlin'));
+  });
+
+  test('date-only event display includes its zone without a synthetic time',
+      () {
+    final value = formatter.formatEventDateTime(
+      DateTime(2027, 6, 1),
+      timeZoneId: 'Asia/Tehran',
+      hasTime: false,
+    );
+    expect(value, contains('Asia/Tehran'));
+    expect(value, isNot(contains(':')));
   });
 
   test('converts Jalali input back to the intended Gregorian local date', () {
