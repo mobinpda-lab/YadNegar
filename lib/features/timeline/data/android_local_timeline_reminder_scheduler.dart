@@ -152,13 +152,12 @@ class AndroidLocalTimelineReminderScheduler
       return parent == null ||
           parent.rootSubjectType != TrackedSubjectType.medicationReminder;
     }).toSet();
-    final desired = <
-        ({
-          TimelineItem item,
-          tz.TZDateTime scheduledAt,
-          String payload,
-          bool oneOff,
-        })>[];
+    final desired = <({
+      TimelineItem item,
+      tz.TZDateTime scheduledAt,
+      String payload,
+      bool oneOff,
+    })>[];
     final desiredPayloads = <String>{};
     var timezoneRefreshedForReconciliation = false;
     for (final item in allItems) {
@@ -331,7 +330,8 @@ class AndroidLocalTimelineReminderScheduler
         anchor.minute != minute ||
         anchor.second != second;
     if (!anchorWasShifted ||
-        !anchor.isAfter(tz.TZDateTime.from(_clock().toUtc(), anchor.location)) ||
+        !anchor
+            .isAfter(tz.TZDateTime.from(_clock().toUtc(), anchor.location)) ||
         scheduledAt.millisecondsSinceEpoch != anchor.millisecondsSinceEpoch) {
       return [
         (scheduledAt: scheduledAt, payload: basePayload, oneOff: false),
