@@ -90,6 +90,7 @@ void main() {
     );
     repository.items[root.id] = root;
     final followUpReminder = DateTime(2026, 8, 29, 18, 30);
+    final nextFollowUpAt = DateTime(2026, 8, 29, 16);
 
     final saved = await AddTimelineFollowUp(
       repository: repository,
@@ -98,11 +99,14 @@ void main() {
     ).add(
       subject: root,
       text: 'پیگیری عصر',
+      followUpStatus: TimelineFollowUpStatus.needsRevisit,
+      nextFollowUpAt: nextFollowUpAt,
       reminderAt: followUpReminder,
       reminderRecurrence: TimelineReminderRecurrence.daily,
     );
 
     expect(saved.parentId, root.id);
+    expect(saved.nextFollowUpAt, nextFollowUpAt);
     expect(saved.reminderAt, followUpReminder);
     expect(saved.reminderRecurrence, TimelineReminderRecurrence.daily);
     expect(repository.items[root.id]?.reminderAt, rootReminder);
