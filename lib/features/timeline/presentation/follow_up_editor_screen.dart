@@ -770,7 +770,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
             onPickDateTime: _pickDateTime,
           ),
         ],
-        if (_reminderKind == TimelineReminderKind.medicationConsumption) ...[
+        if (!widget.medicationConsumptionConfirmation &&
+            _reminderKind !=
+                TimelineReminderKind.medicationConsumptionEvent) ...[
           const SizedBox(height: 12),
           TimelineEditorSection(
             key: const Key('follow-up-medication-summary'),
@@ -791,7 +793,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           const SizedBox(height: 12),
           TimelineEditorSection(
             key: const Key('follow-up-scheduled-at-summary-section'),
-            title: 'زمان برنامه‌ریزی‌شده مصرف',
+            title: _reminderKind == TimelineReminderKind.medicationConsumption
+                ? 'زمان برنامه‌ریزی‌شده مصرف'
+                : 'زمان برنامه‌ریزی‌شده',
             icon: Icons.schedule_outlined,
             child: Text(
               plannedAt == null
@@ -846,11 +850,15 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
             dateKey: const Key('follow-up-scheduled-date-field'),
             timeKey: const Key('follow-up-scheduled-time-field'),
             dateTimeKey: const Key('follow-up-scheduled-date-time-field'),
-            dateLabel: 'تاریخ نوبت',
+            dateLabel: _reminderKind == TimelineReminderKind.medicationConsumption
+                ? 'تاریخ نوبت'
+                : 'تاریخ برنامه‌ریزی‌شده',
             dateValue: _scheduledAt == null
                 ? 'تعیین نشده'
                 : widget.dateTimeFormatter.formatDate(_scheduledAt!),
-            timeLabel: 'ساعت نوبت',
+            timeLabel: _reminderKind == TimelineReminderKind.medicationConsumption
+                ? 'ساعت نوبت'
+                : 'ساعت برنامه‌ریزی‌شده',
             timeValue: _scheduledAt == null || !_scheduledAtHasTime
                 ? 'تعیین نشده'
                 : widget.dateTimeFormatter.formatTime(_scheduledAt!),
