@@ -739,36 +739,6 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                 ),
               ),
             ),
-            if (_subjectType == TrackedSubjectType.contact ||
-                _subjectType == TrackedSubjectType.eventMeeting) ...[
-              const SizedBox(height: 16),
-              TimelineDateTimeFieldGroup(
-                key: const Key('tracked-subject-edit-occurrence-input'),
-                title: 'زمان تماس / رویداد',
-                icon: Icons.event_outlined,
-                dateTimeValue: _occurredAt == null
-                    ? 'بدون تاریخ و ساعت'
-                    : _occurredAtHasTime
-                        ? _formatter.formatFullDateTime(_occurredAt!)
-                        : _formatter.formatDate(_occurredAt!),
-                summaryKey: const Key('tracked-subject-edit-occurrence-value'),
-                onPickDateTime: _pickOccurredAtDateTime,
-                dateTimeKey:
-                    const Key('tracked-subject-edit-occurrence-date-time'),
-                dateKey: const Key('tracked-subject-edit-occurrence-date'),
-                timeKey: const Key('tracked-subject-edit-occurrence-time'),
-                dateLabel: 'تاریخ',
-                dateValue: _occurredAt == null
-                    ? 'بدون تاریخ'
-                    : _formatter.formatDate(_occurredAt!),
-                timeLabel: 'ساعت',
-                timeValue: _occurredAt == null || !_occurredAtHasTime
-                    ? 'بدون ساعت'
-                    : _formatter.formatTime(_occurredAt!),
-                onPickDate: _pickOccurredAtDate,
-                onPickTime: _pickOccurredAtTime,
-              ),
-            ],
             if (widget.manageTaxonomy != null) ...[
               const SizedBox(height: 16),
               CategorySelectionField(
@@ -796,6 +766,40 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
               YadNegarGroupedActionList(
                 key: const Key('tracked-subject-edit-grouped-action-list'),
                 groups: [
+                  if (_subjectType == TrackedSubjectType.contact ||
+                      _subjectType == TrackedSubjectType.eventMeeting)
+                    YadNegarActionGroup(
+                      key: const Key('tracked-subject-edit-event-time-group'),
+                      title: 'زمان رویداد',
+                      icon: Icons.event_outlined,
+                      rows: [
+                        YadNegarActionRow<DateTime>(
+                          id: 'tracked-subject-edit-occurrence',
+                          menuKey: const Key('tracked-subject-edit-occurrence'),
+                          valueKey: const Key('tracked-subject-edit-occurrence-value'),
+                          title: 'زمان تماس / رویداد',
+                          icon: Icons.event_outlined,
+                          emptyLabel: 'افزودن زمان رویداد',
+                          value: _occurredAt == null
+                              ? null
+                              : _occurredAtHasTime
+                                  ? _formatter.formatFullDateTime(_occurredAt!)
+                                  : _formatter.formatDate(_occurredAt!),
+                          presets: _actionDateTimePresets(_occurredAt),
+                          onPresetSelected: (value) => setState(() {
+                            _occurredAt = value;
+                            _occurredAtHasTime = true;
+                          }),
+                          onCustomSelected: _pickOccurredAtDateTime,
+                          onClear: _occurredAt == null
+                              ? null
+                              : () => setState(() {
+                                    _occurredAt = null;
+                                    _occurredAtHasTime = false;
+                                  }),
+                        ),
+                      ],
+                    ),
                   if (_subjectType == TrackedSubjectType.followUp)
                     YadNegarActionGroup(
                       key: const Key('tracked-subject-edit-next-action-group'),
