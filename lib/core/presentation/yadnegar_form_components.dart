@@ -10,10 +10,14 @@ class YadNegarFormHeader extends StatelessWidget {
     required this.title,
     required this.onClose,
     this.subtitle,
+    this.titleKey = const Key('yadnegar-form-header-title'),
+    this.subtitleKey = const Key('yadnegar-form-header-subtitle'),
   });
 
   final String title;
   final String? subtitle;
+  final Key titleKey;
+  final Key subtitleKey;
   final VoidCallback? onClose;
 
   @override
@@ -37,7 +41,7 @@ class YadNegarFormHeader extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    key: const Key('yadnegar-form-header-title'),
+                    key: titleKey,
                     style: theme.textTheme.titleLarge?.copyWith(
                       color: Colors.white,
                       fontWeight: AppFontWeights.bold,
@@ -49,7 +53,7 @@ class YadNegarFormHeader extends StatelessWidget {
                     const SizedBox(height: YadNegarSpacing.xxs),
                     Text(
                       subtitle!,
-                      key: const Key('yadnegar-form-header-subtitle'),
+                      key: subtitleKey,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: Colors.white.withValues(alpha: 0.88),
                       ),
