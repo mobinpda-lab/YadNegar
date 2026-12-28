@@ -424,7 +424,11 @@ void main() {
     expect(find.byKey(const Key('follow-up-reminder')), findsNothing);
 
     Future<void> chooseStatus(String label) async {
-      await tester.ensureVisible(statusField);
+      await tester.scrollUntilVisible(
+        statusField,
+        160,
+        scrollable: editorScroll,
+      );
       await tester.tap(statusField);
       await tester.pumpAndSettle();
       await tester.tap(find.text(label).last);
@@ -432,21 +436,48 @@ void main() {
     }
 
     await chooseStatus('منتظر پاسخ');
-    expect(find.byKey(const Key('follow-up-response-target')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-next-follow-up-fields')),
-        findsOneWidget);
+    final responseTarget = find.byKey(const Key('follow-up-response-target'));
+    final nextFollowUp = find.byKey(
+      const Key('follow-up-next-follow-up-fields'),
+    );
+    await tester.scrollUntilVisible(
+      responseTarget,
+      160,
+      scrollable: editorScroll,
+    );
+    await tester.scrollUntilVisible(
+      nextFollowUp,
+      160,
+      scrollable: editorScroll,
+    );
+    expect(responseTarget, findsOneWidget);
+    expect(nextFollowUp, findsOneWidget);
+    await tester.drag(editorScroll, const Offset(0, -1200));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('follow-up-reminder')), findsNothing);
 
     await chooseStatus('نیازمند پیگیری مجدد');
-    expect(find.byKey(const Key('follow-up-response-target')), findsNothing);
-    expect(find.byKey(const Key('follow-up-next-follow-up-fields')),
-        findsOneWidget);
+    await tester.scrollUntilVisible(
+      nextFollowUp,
+      160,
+      scrollable: editorScroll,
+    );
+    expect(responseTarget, findsNothing);
+    expect(nextFollowUp, findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('follow-up-reminder')),
+      160,
+      scrollable: editorScroll,
+    );
     expect(find.byKey(const Key('follow-up-reminder')), findsOneWidget);
 
     await chooseStatus('به نتیجه رسیده');
-    expect(find.byKey(const Key('follow-up-response-target')), findsNothing);
-    expect(
-        find.byKey(const Key('follow-up-next-follow-up-fields')), findsNothing);
+    await tester.drag(editorScroll, const Offset(0, -240));
+    await tester.pumpAndSettle();
+    expect(responseTarget, findsNothing);
+    expect(nextFollowUp, findsNothing);
+    await tester.drag(editorScroll, const Offset(0, -1200));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('follow-up-reminder')), findsNothing);
     expect(tester.takeException(), isNull);
   });
