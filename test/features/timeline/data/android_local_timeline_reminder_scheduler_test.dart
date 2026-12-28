@@ -187,6 +187,29 @@ void main() {
     };
   }
 
+  test('legacy waiting follow-up reminders are cancelled and never reconciled',
+      () async {
+    final waiting = TimelineItem(
+      id: 'legacy-waiting-reminder',
+      parentId: 'legacy-waiting-root',
+      type: TimelineItemType.activity,
+      text: 'منتظر پاسخ',
+      createdAt: DateTime.utc(2026, 12, 1),
+      reminderKind: TimelineReminderKind.standard,
+      followUpStatus: TimelineFollowUpStatus.waitingForResponse,
+      reminderAt: DateTime.utc(2027, 1, 2, 9),
+    );
+    pending.add(stored(79, waiting.id, 'legacy reminder'));
+
+    final result = await scheduler(localTimezoneReady: true).schedule(waiting);
+    expect(result, TimelineReminderScheduleResult.skippedByStatus);
+    expect(pending, isEmpty);
+
+    pending.add(stored(79, waiting.id, 'legacy reminder'));
+    await scheduler(localTimezoneReady: true).reconcile([waiting]);
+    expect(pending, isEmpty);
+  });
+
   test(
       'does not schedule a date-only reminder without an explicit execution time',
       () async {

@@ -21,6 +21,7 @@ class FollowUpEditorScreen extends StatefulWidget {
     this.initialReminderKind = TimelineReminderKind.standard,
     this.initialReminderAt,
     this.initialScheduledAt,
+    this.initialNextFollowUpAt,
     this.medicationConsumptionConfirmation = false,
     this.embeddedInSheet = false,
     this.clock = DateTime.now,
@@ -33,6 +34,7 @@ class FollowUpEditorScreen extends StatefulWidget {
   final TimelineReminderKind initialReminderKind;
   final DateTime? initialReminderAt;
   final DateTime? initialScheduledAt;
+  final DateTime? initialNextFollowUpAt;
   final bool medicationConsumptionConfirmation;
   final bool embeddedInSheet;
   final AddTimelineFollowUp addFollowUp;
@@ -46,10 +48,13 @@ class FollowUpEditorScreen extends StatefulWidget {
 
 class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   late final TextEditingController _titleController;
+  late final TextEditingController _responseTargetController;
   late DateTime? _selectedDateTime;
   late bool _selectedDateTimeHasTime;
   late DateTime? _scheduledAt;
   late bool _scheduledAtHasTime;
+  late DateTime? _nextFollowUpAt;
+  late bool _nextFollowUpAtHasTime;
   late DateTime? _reminderAt;
   late bool _reminderAtHasTime;
   late TimelineReminderRecurrence _reminderRecurrence;
@@ -82,6 +87,10 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       !_isMedicationEntry &&
       !_isMedicationScheduleSetup &&
       !widget.medicationConsumptionConfirmation;
+
+  bool get _showFollowUpStatusFields =>
+      _showGenericFollowUpFields &&
+      _reminderKind == TimelineReminderKind.standard;
 
   String get _entryLabel => switch (_entryType) {
         TimelineItemType.note => 'یادداشت',
@@ -148,6 +157,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   void initState() {
     super.initState();
     _titleController = TextEditingController(text: widget.existing?.text ?? '');
+    _responseTargetController =
+        TextEditingController(text: widget.existing?.responseTarget ?? '');
     _reminderKind = widget.existing?.reminderKind ?? widget.initialReminderKind;
     final now = widget.clock();
     if (widget.medicationConsumptionConfirmation ||
@@ -182,6 +193,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                 ? widget.subject.medicationDueAfter(widget.clock())
                 : widget.subject.medicationNextDueAt);
     _scheduledAtHasTime = widget.existing?.scheduledAtHasTime ?? true;
+    _nextFollowUpAt =
+        widget.existing?.nextFollowUpAt ?? widget.initialNextFollowUpAt;
+    _nextFollowUpAtHasTime = widget.existing?.nextFollowUpAtHasTime ?? true;
     _reminderRecurrence =
         widget.existing?.reminderRecurrence ?? TimelineReminderRecurrence.none;
     _followUpStatus =
@@ -218,6 +232,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   @override
   void dispose() {
     _titleController.dispose();
+    _responseTargetController.dispose();
     _medicationNameController.dispose();
     _medicationAmountController.dispose();
     _medicationUnitController.dispose();
@@ -258,7 +273,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       context,
       _scheduledAt ?? widget.clock(),
       allowDateOnly:
-          _reminderKind != TimelineReminderKind.medicationConsumption,
+          _reminderKind != TimelineReminderKind.medicationConsumption &&
+              !_followUpStatus.requiresNextFollowUp,
       clock: widget.clock,
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
@@ -279,6 +295,83 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         case PersianDateTimeCancelled():
           break;
       }
+    });
+  }
+
+  Future<void> _pickNextFollowUpDateTime() async {
+    final result = await pickPersianTimelineDateTimeSelection(
+      context,
+      _nextFollowUpAt ?? widget.clock(),
+      allowDateOnly: false,
+      clock: widget.clock,
+    );
+    if (!mounted || result is PersianDateTimeCancelled) return;
+    if (result case PersianDateTimeWithTimeSelection(:final value)) {
+      setState(() {
+        _nextFollowUpAt = value;
+        _nextFollowUpAtHasTime = true;
+      });
+    } else if (result is PersianDateTimeCleared) {
+      setState(() {
+        _nextFollowUpAt = null;
+        _nextFollowUpAtHasTime = false;
+      });
+    }
+  }
+
+  Future<void> _pickNextFollowUpDate() async {
+    final current = _nextFollowUpAt;
+    final result = await pickPersianTimelineDateSelection(
+      context,
+      current ?? widget.clock(),
+      formatter: widget.dateTimeFormatter,
+      preserveTime: current != null && _nextFollowUpAtHasTime,
+      clock: widget.clock,
+    );
+    if (!mounted || result is PersianDateTimeCancelled) return;
+    switch (result) {
+      case PersianDateTimeCancelled():
+        return;
+      case PersianDateTimeCleared():
+        setState(() {
+          _nextFollowUpAt = null;
+          _nextFollowUpAtHasTime = false;
+        });
+      case PersianDateOnlySelection(:final value):
+        setState(() {
+          _nextFollowUpAt = value;
+          _nextFollowUpAtHasTime = false;
+        });
+      case PersianDateTimeWithTimeSelection(:final value):
+        setState(() {
+          _nextFollowUpAt = value;
+          _nextFollowUpAtHasTime = true;
+        });
+    }
+  }
+
+  Future<void> _pickNextFollowUpTime() async {
+    final result = await pickPersianTimelineTimeSelection(
+      context,
+      _nextFollowUpAt,
+      fallbackDateTime: widget.clock(),
+      allowDateOnly: false,
+      formatter: widget.dateTimeFormatter,
+      clock: widget.clock,
+    );
+    if (!mounted || result is PersianDateTimeCancelled) return;
+    if (result case PersianDateTimeWithTimeSelection(:final value)) {
+      setState(() {
+        _nextFollowUpAt = value;
+        _nextFollowUpAtHasTime = true;
+      });
+    }
+  }
+
+  void _clearNextFollowUp() {
+    setState(() {
+      _nextFollowUpAt = null;
+      _nextFollowUpAtHasTime = false;
     });
   }
 
@@ -398,6 +491,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     final selection = await pickPersianFutureReminderDateTimeSelection(
       context,
       _reminderAt ?? widget.clock(),
+      allowDateOnly:
+          !_showFollowUpStatusFields || !_followUpStatus.allowsReminder,
       clock: widget.clock,
     );
     if (!mounted || selection is PersianDateTimeCancelled) return;
@@ -538,7 +633,10 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           occurredAt: _selectedDateTime,
           occurredAtHasTime: _selectedDateTimeHasTime,
           replaceReminderAt: true,
-          reminderAt: _reminderAt,
+          reminderAt:
+              _showFollowUpStatusFields && !_followUpStatus.allowsReminder
+                  ? null
+                  : _reminderAt,
           reminderAtHasTime: _reminderAtHasTime,
           replaceReminderRecurrence: true,
           reminderRecurrence:
@@ -547,6 +645,10 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                   : _reminderRecurrence,
           replaceFollowUpStatus: true,
           followUpStatus: _followUpStatus,
+          replaceResponseTarget: true,
+          responseTarget: _followUpStatus.requiresResponseTarget
+              ? _responseTargetController.text
+              : null,
           replaceMedication:
               _reminderKind == TimelineReminderKind.medicationConsumption,
           reminderKind: _reminderKind,
@@ -557,9 +659,12 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           medicationScheduleMode: _medicationScheduleMode,
           medicationDailyTimesMinutes: _medicationDailyTimesMinutes,
           // Planned event time is independent from actual occurrence and reminders.
-          replaceScheduledAt: true,
+          replaceScheduledAt: !_showFollowUpStatusFields,
           scheduledAt: _scheduledAt,
           scheduledAtHasTime: _scheduledAtHasTime,
+          replaceNextFollowUpAt: _showFollowUpStatusFields,
+          nextFollowUpAt: _nextFollowUpAt,
+          nextFollowUpAtHasTime: _nextFollowUpAtHasTime,
           actualTakenAt: widget.existing?.actualTakenAt,
         );
       } else {
@@ -585,6 +690,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                   : _reminderRecurrence,
           reminderKind: _reminderKind,
           followUpStatus: _followUpStatus,
+          responseTarget: _responseTargetController.text,
+          nextFollowUpAt: _nextFollowUpAt,
+          nextFollowUpAtHasTime: _nextFollowUpAtHasTime,
           medicationName: _medicationNameController.text,
           medicationAmount: medicationAmount,
           medicationUnit: _medicationUnitController.text,
@@ -720,13 +828,12 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           ),
         ],
         if (!widget.medicationConsumptionConfirmation &&
-            !(widget.existing?.isMedicationConsumptionEvent ?? false)) ...[
+            !(widget.existing?.isMedicationConsumptionEvent ?? false) &&
+            _reminderKind == TimelineReminderKind.medicationConsumption) ...[
           const SizedBox(height: 12),
           TimelineDateTimeFieldGroup(
             key: const Key('follow-up-scheduled-at-fields'),
-            title: _reminderKind == TimelineReminderKind.medicationConsumption
-                ? 'زمان برنامه‌ریزی‌شده مصرف'
-                : 'زمان برنامه‌ریزی‌شده اقدام',
+            title: 'زمان برنامه‌ریزی‌شده مصرف',
             icon: Icons.schedule_outlined,
             dateTimeValue: _scheduledAt == null
                 ? _reminderKind == TimelineReminderKind.medicationConsumption
@@ -739,17 +846,11 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
             dateKey: const Key('follow-up-scheduled-date-field'),
             timeKey: const Key('follow-up-scheduled-time-field'),
             dateTimeKey: const Key('follow-up-scheduled-date-time-field'),
-            dateLabel:
-                _reminderKind == TimelineReminderKind.medicationConsumption
-                    ? 'تاریخ نوبت'
-                    : 'تاریخ برنامه',
+            dateLabel: 'تاریخ نوبت',
             dateValue: _scheduledAt == null
                 ? 'تعیین نشده'
                 : widget.dateTimeFormatter.formatDate(_scheduledAt!),
-            timeLabel:
-                _reminderKind == TimelineReminderKind.medicationConsumption
-                    ? 'ساعت نوبت'
-                    : 'ساعت برنامه',
+            timeLabel: 'ساعت نوبت',
             timeValue: _scheduledAt == null || !_scheduledAtHasTime
                 ? 'تعیین نشده'
                 : widget.dateTimeFormatter.formatTime(_scheduledAt!),
@@ -759,7 +860,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           ),
         ],
         const SizedBox(height: 12),
-        if (_showGenericFollowUpFields)
+        if (_showFollowUpStatusFields)
           TimelineEditorSection(
             key: const Key('follow-up-status'),
             title: 'وضعیت پیگیری',
@@ -775,11 +876,23 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               items: const [
                 DropdownMenuItem<TimelineFollowUpStatus>(
                   value: TimelineFollowUpStatus.open,
-                  child: Text('پیگیری باز'),
+                  child: Text('در جریان'),
                 ),
                 DropdownMenuItem<TimelineFollowUpStatus>(
                   value: TimelineFollowUpStatus.waitingForResponse,
                   child: Text('منتظر پاسخ'),
+                ),
+                DropdownMenuItem<TimelineFollowUpStatus>(
+                  value: TimelineFollowUpStatus.needsRevisit,
+                  child: Text('نیازمند پیگیری مجدد'),
+                ),
+                DropdownMenuItem<TimelineFollowUpStatus>(
+                  value: TimelineFollowUpStatus.resolved,
+                  child: Text('به نتیجه رسیده'),
+                ),
+                DropdownMenuItem<TimelineFollowUpStatus>(
+                  value: TimelineFollowUpStatus.cancelled,
+                  child: Text('لغوشده'),
                 ),
               ],
               onChanged: (value) {
@@ -787,8 +900,56 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               },
             ),
           ),
+        if (_showFollowUpStatusFields &&
+            _followUpStatus.requiresResponseTarget) ...[
+          const SizedBox(height: 8),
+          TextField(
+            key: const Key('follow-up-response-target'),
+            controller: _responseTargetController,
+            textInputAction: TextInputAction.next,
+            decoration: const InputDecoration(
+              labelText: 'شخص / محیطی که منتظر پاسخ آن هستید',
+              hintText: 'نام شخص یا سازمان',
+              border: OutlineInputBorder(),
+            ),
+          ),
+        ],
+        if (_showFollowUpStatusFields &&
+            _followUpStatus.requiresNextFollowUp) ...[
+          const SizedBox(height: 12),
+          TimelineDateTimeFieldGroup(
+            key: const Key('follow-up-next-follow-up-fields'),
+            title: 'زمان پیگیری بعدی',
+            icon: Icons.schedule_outlined,
+            summaryKey: const Key('follow-up-next-follow-up-value'),
+            dateKey: const Key('follow-up-next-follow-up-date-field'),
+            timeKey: const Key('follow-up-next-follow-up-time-field'),
+            dateTimeKey: const Key('follow-up-next-follow-up-date-time-field'),
+            dateTimeValue: _nextFollowUpAt == null
+                ? 'تعیین نشده'
+                : _nextFollowUpAtHasTime
+                    ? widget.dateTimeFormatter
+                        .formatFullDateTime(_nextFollowUpAt!)
+                    : widget.dateTimeFormatter.formatDate(_nextFollowUpAt!),
+            dateLabel: 'تاریخ پیگیری بعدی',
+            dateValue: _nextFollowUpAt == null
+                ? 'تعیین نشده'
+                : widget.dateTimeFormatter.formatDate(_nextFollowUpAt!),
+            timeLabel: 'ساعت پیگیری بعدی',
+            timeValue: _nextFollowUpAt == null || !_nextFollowUpAtHasTime
+                ? 'تعیین نشده'
+                : widget.dateTimeFormatter.formatTime(_nextFollowUpAt!),
+            onPickDate: _pickNextFollowUpDate,
+            onPickTime: _pickNextFollowUpTime,
+            onPickDateTime: _pickNextFollowUpDateTime,
+            clearKey: const Key('follow-up-next-follow-up-clear'),
+            onClear: _nextFollowUpAt == null ? null : _clearNextFollowUp,
+          ),
+        ],
         if (_reminderKind == TimelineReminderKind.medicationConsumption ||
-            _showGenericFollowUpFields) ...[
+            (_reminderKind == TimelineReminderKind.general ||
+                (_showFollowUpStatusFields &&
+                    _followUpStatus.allowsReminder))) ...[
           const SizedBox(height: 12),
           TimelineReminderFieldGroup(
             sectionKey: const Key('follow-up-reminder'),
@@ -880,7 +1041,6 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       onClose: _saving ? null : () => Navigator.of(context).pop(),
     );
   }
-
   @override
   Widget build(BuildContext context) {
     if (widget.embeddedInSheet) {
@@ -915,3 +1075,4 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     );
   }
 }
+Formatted 1 file (1 changed) in 0.29 seconds.

@@ -71,8 +71,24 @@ enum TimelineReminderKind {
 }
 
 enum TimelineFollowUpStatus {
+  /// Legacy serialized name retained for backwards compatibility.
   open,
   waitingForResponse,
+  needsRevisit,
+  resolved,
+  cancelled,
+}
+
+extension TimelineFollowUpStatusSemantics on TimelineFollowUpStatus {
+  bool get isTerminal =>
+      this == TimelineFollowUpStatus.resolved ||
+      this == TimelineFollowUpStatus.cancelled;
+  bool get requiresResponseTarget =>
+      this == TimelineFollowUpStatus.waitingForResponse;
+  bool get requiresNextFollowUp =>
+      this == TimelineFollowUpStatus.waitingForResponse ||
+      this == TimelineFollowUpStatus.needsRevisit;
+  bool get allowsReminder => this == TimelineFollowUpStatus.needsRevisit;
 }
 
 extension TrackedSubjectTypeDefaults on TrackedSubjectType {
@@ -139,6 +155,7 @@ class TimelineItem {
         TimelineReminderRecurrence.none,
     this.reminderKind = TimelineReminderKind.standard,
     this.followUpStatus = TimelineFollowUpStatus.open,
+    this.responseTarget,
     this.medicationName,
     this.medicationAmount,
     this.medicationUnit,
@@ -150,6 +167,8 @@ class TimelineItem {
     this.medicationDailyTimesMinutes = const <int>[],
     this.scheduledAt,
     this.scheduledAtHasTime = true,
+    this.nextFollowUpAt,
+    this.nextFollowUpAtHasTime = true,
     this.actualTakenAt,
     this.archivedAt,
     this.medicationConsumptionHistory = const <MedicationConsumptionRecord>[],
@@ -189,6 +208,9 @@ class TimelineItem {
   final TimelineReminderRecurrence reminderRecurrence;
   final TimelineReminderKind reminderKind;
   final TimelineFollowUpStatus followUpStatus;
+
+  /// Person or environment from whom a response is expected.
+  final String? responseTarget;
   final String? medicationName;
   final double? medicationAmount;
   final String? medicationUnit;
@@ -215,6 +237,10 @@ class TimelineItem {
   /// Planned time for a child event. Date-only values remain date-only.
   final DateTime? scheduledAt;
   final bool scheduledAtHasTime;
+
+  /// Planned time of the next follow-up, independent from this event's planned time.
+  final DateTime? nextFollowUpAt;
+  final bool nextFollowUpAtHasTime;
   final DateTime? actualTakenAt;
 
   /// Timestamp at which a root subject was archived. Null means active.
@@ -252,6 +278,7 @@ class TimelineItem {
         reminderRecurrence: reminderRecurrence,
         reminderKind: reminderKind,
         followUpStatus: followUpStatus,
+        responseTarget: responseTarget,
         medicationName: medicationName,
         medicationAmount: medicationAmount,
         medicationUnit: medicationUnit,
@@ -263,6 +290,8 @@ class TimelineItem {
         medicationDailyTimesMinutes: medicationDailyTimesMinutes,
         scheduledAt: scheduledAt,
         scheduledAtHasTime: scheduledAtHasTime,
+        nextFollowUpAt: nextFollowUpAt,
+        nextFollowUpAtHasTime: nextFollowUpAtHasTime,
         actualTakenAt: actualTakenAt,
         archivedAt: value?.toUtc(),
         medicationConsumptionHistory: medicationConsumptionHistory,
@@ -290,6 +319,7 @@ class TimelineItem {
         reminderRecurrence: reminderRecurrence,
         reminderKind: reminderKind,
         followUpStatus: followUpStatus,
+        responseTarget: responseTarget,
         medicationName: medicationName,
         medicationAmount: medicationAmount,
         medicationUnit: medicationUnit,
@@ -301,6 +331,8 @@ class TimelineItem {
         medicationDailyTimesMinutes: medicationDailyTimesMinutes,
         scheduledAt: scheduledAt,
         scheduledAtHasTime: scheduledAtHasTime,
+        nextFollowUpAt: nextFollowUpAt,
+        nextFollowUpAtHasTime: nextFollowUpAtHasTime,
         actualTakenAt: actualTakenAt,
         archivedAt: archivedAt,
         medicationConsumptionHistory: medicationConsumptionHistory,
@@ -534,6 +566,23 @@ TimelineItem? latestMedicationConsumptionEntry(
   return latest;
 }
 
+TimelineItem? _latestOrdinaryFollowUpForHome(
+  TimelineItem subject,
+  Iterable<TimelineItem> followUps,
+) {
+  final ordinaryFollowUps = followUps
+      .where((event) =>
+          event.parentId == subject.id &&
+          event.isFollowUp &&
+          event.reminderKind == TimelineReminderKind.standard)
+      .toList()
+    ..sort((left, right) {
+      final created = left.createdAt.compareTo(right.createdAt);
+      return created != 0 ? created : left.id.compareTo(right.id);
+    });
+  return ordinaryFollowUps.isEmpty ? null : ordinaryFollowUps.last;
+}
+
 bool trackedSubjectHomeDateHasTime(
   TimelineItem item, {
   DateTime? now,
@@ -547,6 +596,11 @@ bool trackedSubjectHomeDateHasTime(
     parentId: item.id,
   );
   if (latestEvent != null) return latestEvent.actualAtHasTime;
+  final latestOrdinaryFollowUp =
+      _latestOrdinaryFollowUpForHome(item, followUps);
+  if (latestOrdinaryFollowUp?.nextFollowUpAt != null) {
+    return latestOrdinaryFollowUp!.nextFollowUpAtHasTime;
+  }
   if (item.nextActionAt != null) return item.nextActionAtHasTime;
   if (item.rootSubjectType == TrackedSubjectType.medicationReminder) {
     if (item.medicationNextDueAt != null) return true;
@@ -576,7 +630,17 @@ DateTime? trackedSubjectHomeDate(
   );
   if (latestEvent != null) return latestEvent.actualAt;
 
-  // Priority 2: the explicitly scheduled next follow-up/action date.
+  // Priority 2: the latest ordinary follow-up's explicit next-follow-up
+  // time. A stale next time from an older follow-up must never shadow the
+  // status and intent of the latest recorded follow-up.
+  final latestOrdinaryFollowUp =
+      _latestOrdinaryFollowUpForHome(item, followUps);
+  if (latestOrdinaryFollowUp?.nextFollowUpAt != null) {
+    return latestOrdinaryFollowUp!.nextFollowUpAt;
+  }
+
+  // A root-level next action remains a distinct fallback when the latest
+  // ordinary follow-up does not specify a next follow-up time.
   if (item.nextActionAt != null) return item.nextActionAt;
 
   // Priority 3: the subject's own date / medication schedule date.
@@ -634,3 +698,4 @@ TrackedSubjectType legacyTrackedSubjectType({
   }
   return trackedSubjectTypeForTimelineItemType(type);
 }
+Formatted 1 file (1 changed) in 0.24 seconds.

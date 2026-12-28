@@ -258,7 +258,7 @@ void main() {
         await JsonFileTimelineRepository(storageFile).listNewestFirst();
     final reloaded =
         reloadedItems.singleWhere((item) => item.id == 'general-reminder-v12');
-    expect(JsonFileTimelineRepository.schemaVersion, 22);
+    expect(JsonFileTimelineRepository.schemaVersion, 24);
     expect(reloaded.isGeneralReminder, isTrue);
     expect(reloaded.reminderKind, TimelineReminderKind.general);
     expect(reloaded.reminderAt, reminderAt);
@@ -300,7 +300,7 @@ void main() {
 
     final payload =
         jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
-    expect(payload['schemaVersion'], 22);
+    expect(payload['schemaVersion'], 24);
     final stored =
         (payload['items'] as List<dynamic>).cast<Map<String, dynamic>>().single;
     expect(stored['archivedAt'], archivedAt.toIso8601String());
@@ -334,7 +334,7 @@ void main() {
     await repository.upsert(legacy);
     final upgraded =
         jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
-    expect(upgraded['schemaVersion'], 22);
+    expect(upgraded['schemaVersion'], 24);
     final stored = (upgraded['items'] as List<dynamic>)
         .cast<Map<String, dynamic>>()
         .single;

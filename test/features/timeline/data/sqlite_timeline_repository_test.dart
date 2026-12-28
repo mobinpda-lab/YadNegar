@@ -982,4 +982,142 @@ void main() {
       'Europe/Berlin',
     );
   });
+  test(
+      'SQLite persists status-specific fields and archives only the latest terminal follow-up',
+      () async {
+    await repository.initialize();
+    final root = TimelineItem(
+      id: 'status-root',
+      type: TimelineItemType.activity,
+      text: 'پیگیری قرارداد',
+      createdAt: DateTime.utc(2026, 12, 20, 8),
+    );
+    final waiting = TimelineItem(
+      id: 'status-waiting',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'ارسال درخواست',
+      createdAt: DateTime.utc(2026, 12, 20, 9),
+      followUpStatus: TimelineFollowUpStatus.waitingForResponse,
+      responseTarget: 'واحد مالی',
+      nextFollowUpAt: DateTime.utc(2026, 12, 21, 10),
+    );
+    await repository.upsert(root);
+    await repository.upsert(waiting);
+
+    final restoredWaiting = await repository.findById(waiting.id);
+    expect(restoredWaiting?.followUpStatus,
+        TimelineFollowUpStatus.waitingForResponse);
+    expect(restoredWaiting?.responseTarget, 'واحد مالی');
+    expect(restoredWaiting?.nextFollowUpAt, DateTime.utc(2026, 12, 21, 10));
+    expect((await repository.findById(root.id))?.isArchived, isFalse);
+
+    final terminal = TimelineItem(
+      id: 'status-resolved',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'قرارداد نهایی شد',
+      createdAt: DateTime.utc(2026, 12, 22, 11),
+      followUpStatus: TimelineFollowUpStatus.resolved,
+    );
+    await repository.upsert(terminal);
+
+    final archived = await repository.findById(root.id);
+    expect(archived?.isArchived, isTrue);
+    expect(archived?.archivedAt, terminal.createdAt);
+    expect(
+        (await repository.findById(waiting.id))?.responseTarget, 'واحد مالی');
+    expect((await repository.listArchivedSubjects()).map((item) => item.id),
+        contains(root.id));
+
+    final reopened = TimelineItem(
+      id: 'status-reopened',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری جدید پس از نتیجه قبلی',
+      createdAt: DateTime.utc(2026, 12, 23, 8),
+      followUpStatus: TimelineFollowUpStatus.open,
+    );
+    await repository.upsert(reopened);
+    expect((await repository.findById(root.id))?.isArchived, isFalse);
+    expect((await repository.findById(terminal.id))?.followUpStatus,
+        TimelineFollowUpStatus.resolved);
+  });
+
+  test('manual archive is not undone by a later non-terminal follow-up',
+      () async {
+    await repository.initialize();
+    final root = TimelineItem(
+      id: 'manual-archive-root',
+      type: TimelineItemType.note,
+      text: 'یادداشت بایگانی‌شده',
+      createdAt: DateTime.utc(2026, 12, 20, 8),
+    );
+    await repository.upsert(root);
+    final manualArchiveAt = DateTime.utc(2026, 12, 21, 8);
+    expect(await repository.archiveSubject(root.id, manualArchiveAt), isTrue);
+    await repository.upsert(TimelineItem(
+      id: 'manual-archive-follow-up',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری جدید',
+      createdAt: DateTime.utc(2026, 12, 22, 8),
+      followUpStatus: TimelineFollowUpStatus.open,
+    ));
+    final archived = await repository.findById(root.id);
+    expect(archived?.isArchived, isTrue);
+    expect(archived?.archivedAt, manualArchiveAt);
+  });
+
+  test(
+      'SQLite v4 to v6 adds follow-up metadata without losing existing timeline rows',
+      () async {
+    await repository.initialize();
+    final root = TimelineItem(
+      id: 'response-target-v4-root',
+      type: TimelineItemType.activity,
+      text: 'موضوع قدیمی',
+      createdAt: DateTime.utc(2026, 12, 20, 8),
+    );
+    await repository.upsert(root);
+    await repository.close();
+
+    final oldDatabase = await databaseFactoryFfi.openDatabase(
+      '${directory.path}/yadnegar.sqlite3',
+    );
+    try {
+      await oldDatabase
+          .execute('ALTER TABLE timeline_items DROP COLUMN response_target');
+      await oldDatabase
+          .execute('ALTER TABLE timeline_items DROP COLUMN next_follow_up_at');
+      await oldDatabase.execute(
+          'ALTER TABLE timeline_items DROP COLUMN next_follow_up_at_has_time');
+      await oldDatabase.execute('PRAGMA user_version = 4');
+    } finally {
+      await oldDatabase.close();
+    }
+
+    repository = SqliteTimelineRepository(
+      databasePath: '${directory.path}/yadnegar.sqlite3',
+      legacyJsonFile: legacyFile,
+      databaseFactory: databaseFactoryFfi,
+    );
+    await repository.initialize();
+    expect((await repository.findById(root.id))?.text, root.text);
+    final waiting = TimelineItem(
+      id: 'response-target-v4-waiting',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'منتظر پاسخ',
+      createdAt: DateTime.utc(2026, 12, 20, 9),
+      followUpStatus: TimelineFollowUpStatus.waitingForResponse,
+      responseTarget: 'مشتری',
+      nextFollowUpAt: DateTime.utc(2026, 12, 21, 10),
+    );
+    await repository.upsert(waiting);
+    expect((await repository.findById(waiting.id))?.responseTarget, 'مشتری');
+    expect((await repository.findById(waiting.id))?.nextFollowUpAt,
+        DateTime.utc(2026, 12, 21, 10));
+  });
 }
+Formatted 1 file (1 changed) in 0.24 seconds.

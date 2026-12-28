@@ -488,6 +488,7 @@ Future<PersianDateTimeSelection> pickPersianFutureReminderDateTimeSelection(
   BuildContext context,
   DateTime initialDateTime, {
   int? firstWeekday,
+  bool allowDateOnly = true,
   DateTime Function() clock = DateTime.now,
 }) {
   const formatter = PersianDateTimeFormatter();
@@ -499,6 +500,7 @@ Future<PersianDateTimeSelection> pickPersianFutureReminderDateTimeSelection(
     context,
     safeInitial,
     firstWeekday: firstWeekday,
+    allowDateOnly: allowDateOnly,
     clock: clock,
   );
 }

@@ -61,42 +61,27 @@ void main() {
       await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('follow-up-status-field')), findsOneWidget);
+      expect(
+        find.byKey(const Key('follow-up-status-field')),
+        subjectType == TrackedSubjectType.reminder
+            ? findsNothing
+            : findsOneWidget,
+      );
       expect(
           find.byKey(const Key('follow-up-occurrence-fields')), findsOneWidget);
       expect(
         find.byKey(const Key('follow-up-scheduled-at-fields')),
-        findsOneWidget,
+        subjectType == TrackedSubjectType.reminder
+            ? findsOneWidget
+            : findsNothing,
       );
 
-      final editorScroll = find
-          .descendant(
-            of: find.byType(FollowUpEditorScreen),
-            matching: find.byType(Scrollable),
-          )
-          .first;
-      final statusField = find.byKey(const Key('follow-up-status-field'));
-      await tester.scrollUntilVisible(
-        statusField,
-        160,
-        scrollable: editorScroll,
+      expect(
+        find.byKey(const Key('follow-up-reminder')),
+        subjectType == TrackedSubjectType.reminder
+            ? findsOneWidget
+            : findsNothing,
       );
-      await tester.ensureVisible(statusField);
-      await tester.pumpAndSettle();
-      await tester.tap(statusField);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('منتظر پاسخ').last);
-      await tester.pumpAndSettle();
-
-      final reminderSection = find.byKey(const Key('follow-up-reminder'));
-      await tester.scrollUntilVisible(
-        reminderSection,
-        200,
-        scrollable: editorScroll,
-      );
-      await tester.ensureVisible(reminderSection);
-      await tester.pumpAndSettle();
-      expect(reminderSection, findsOneWidget);
 
       final save = find.byKey(const Key('follow-up-editor-confirm'));
       await tester.ensureVisible(save);
@@ -106,7 +91,7 @@ void main() {
       final saved = await repository.findById('child-${subjectType.name}');
       expect(saved, isNotNull);
       expect(saved!.parentId, subject.id);
-      expect(saved.followUpStatus, TimelineFollowUpStatus.waitingForResponse);
+      expect(saved.followUpStatus, TimelineFollowUpStatus.open);
       expect(saved.createdAt, now.toUtc());
       if (subjectType == TrackedSubjectType.reminder) {
         expect(saved.occurredAt, isNull);
@@ -368,6 +353,69 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+  testWidgets('follow-up status reveals only its relevant fields',
+      (tester) async {
+    final now = DateTime(2026, 12, 23, 12);
+    final subject = TimelineItem(
+      id: 'status-conditional-root',
+      type: TimelineItemType.activity,
+      text: 'پیگیری قرارداد',
+      createdAt: now,
+    );
+    final repository = _MemoryRepository(subject);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FollowUpEditorScreen(
+            subject: subject,
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'status-conditional-child',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            clock: () => now,
+            initialNextFollowUpAt: now.add(const Duration(days: 1)),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final statusField = find.byKey(const Key('follow-up-status-field'));
+    expect(statusField, findsOneWidget);
+    expect(find.byKey(const Key('follow-up-response-target')), findsNothing);
+    expect(
+        find.byKey(const Key('follow-up-next-follow-up-fields')), findsNothing);
+    expect(find.byKey(const Key('follow-up-reminder')), findsNothing);
+
+    Future<void> chooseStatus(String label) async {
+      await tester.ensureVisible(statusField);
+      await tester.tap(statusField);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label).last);
+      await tester.pumpAndSettle();
+    }
+
+    await chooseStatus('منتظر پاسخ');
+    expect(find.byKey(const Key('follow-up-response-target')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-next-follow-up-fields')),
+        findsOneWidget);
+    expect(find.byKey(const Key('follow-up-reminder')), findsNothing);
+
+    await chooseStatus('نیازمند پیگیری مجدد');
+    expect(find.byKey(const Key('follow-up-response-target')), findsNothing);
+    expect(find.byKey(const Key('follow-up-next-follow-up-fields')),
+        findsOneWidget);
+    expect(find.byKey(const Key('follow-up-reminder')), findsOneWidget);
+
+    await chooseStatus('به نتیجه رسیده');
+    expect(find.byKey(const Key('follow-up-response-target')), findsNothing);
+    expect(
+        find.byKey(const Key('follow-up-next-follow-up-fields')), findsNothing);
+    expect(find.byKey(const Key('follow-up-reminder')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 class _MemoryRepository implements TimelineRepository {
@@ -395,3 +443,4 @@ class _MemoryRepository implements TimelineRepository {
     _items[item.id] = item;
   }
 }
+Formatted 1 file (1 changed) in 0.21 seconds.

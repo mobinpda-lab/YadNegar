@@ -42,6 +42,12 @@ class AndroidLocalTimelineReminderScheduler
   @override
   Future<TimelineReminderScheduleResult> schedule(TimelineItem item) async {
     final reminderAt = item.reminderAt;
+    if (item.isFollowUp &&
+        item.reminderKind == TimelineReminderKind.standard &&
+        !item.followUpStatus.allowsReminder) {
+      await cancel(item.id);
+      return TimelineReminderScheduleResult.skippedByStatus;
+    }
     if (reminderAt == null) {
       await cancel(item.id);
       return TimelineReminderScheduleResult.skippedPast;
@@ -183,6 +189,11 @@ class AndroidLocalTimelineReminderScheduler
           item.parentId != null &&
           (ambiguousMedicationParents.contains(item.parentId) ||
               medicationParentsWithWrongType.contains(item.parentId))) {
+        continue;
+      }
+      if (item.isFollowUp &&
+          item.reminderKind == TimelineReminderKind.standard &&
+          !item.followUpStatus.allowsReminder) {
         continue;
       }
       if (item.reminderAt == null) {

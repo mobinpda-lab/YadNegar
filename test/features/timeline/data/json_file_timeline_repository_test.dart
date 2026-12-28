@@ -2021,10 +2021,10 @@ void main() {
       createdAt: DateTime.utc(2026, 12, 18, 10),
       description: 'پیگیری عادی و مستقل',
       occurredAt: DateTime.utc(2026, 12, 18, 10),
-      reminderAt: DateTime.utc(2026, 12, 19, 9),
-      reminderRecurrence: TimelineReminderRecurrence.daily,
+      nextFollowUpAt: DateTime.utc(2026, 12, 19, 9),
       reminderKind: TimelineReminderKind.standard,
       followUpStatus: TimelineFollowUpStatus.waitingForResponse,
+      responseTarget: 'پزشک',
     );
     await repository.upsert(root);
     await repository.upsert(active);
@@ -2357,7 +2357,7 @@ void main() {
 
     final raw =
         jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
-    expect(raw['schemaVersion'], 22);
+    expect(raw['schemaVersion'], 24);
     final stored =
         (raw['items'] as List<dynamic>).single as Map<String, dynamic>;
     expect(stored['occurredAt'], '2026-12-21');
@@ -2412,7 +2412,7 @@ void main() {
 
     final encoded =
         jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
-    expect(encoded['schemaVersion'], 22);
+    expect(encoded['schemaVersion'], 24);
     final encodedItem =
         (encoded['items'] as List<dynamic>).single as Map<String, dynamic>;
     expect(encodedItem['timeZoneId'], 'Europe/Berlin');

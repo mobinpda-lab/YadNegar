@@ -1032,9 +1032,9 @@ void main() {
       type: TimelineItemType.call,
       text: 'نسخه اصلاح‌شده دریافت شد',
       createdAt: DateTime(2026, 8, 28, 12, 20),
-      reminderAt: DateTime(2026, 8, 29, 9),
-      reminderRecurrence: TimelineReminderRecurrence.daily,
+      nextFollowUpAt: DateTime(2026, 8, 29, 9),
       followUpStatus: TimelineFollowUpStatus.waitingForResponse,
+      responseTarget: 'مشتری',
     );
     final repository = _MemoryTimelineRepository([subject, existing]);
 
@@ -1078,7 +1078,10 @@ void main() {
     expect(find.byKey(const Key('follow-up-date-time-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-reminder')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-reminder')), findsNothing);
+    expect(find.byKey(const Key('follow-up-response-target')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-next-follow-up-fields')),
+        findsOneWidget);
     expect(find.byKey(const Key('follow-up-status-field')), findsOneWidget);
     expect(
         find.byKey(const Key('follow-up-reminder-kind-field')), findsNothing);
@@ -1269,8 +1272,8 @@ void main() {
       type: TimelineItemType.call,
       text: 'نسخه اصلاح‌شده دریافت شد',
       createdAt: DateTime(2026, 8, 28, 12, 20),
-      reminderAt: DateTime(2026, 8, 29, 9),
-      reminderRecurrence: TimelineReminderRecurrence.daily,
+      nextFollowUpAt: DateTime(2026, 8, 29, 9),
+      responseTarget: 'مشتری',
       followUpStatus: TimelineFollowUpStatus.waitingForResponse,
     );
     final repository = _MemoryTimelineRepository([subject, existing]);
@@ -1314,6 +1317,10 @@ void main() {
     expect(find.byKey(const Key('follow-up-date-time-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-reminder')), findsNothing);
+    expect(find.byKey(const Key('follow-up-response-target')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-next-follow-up-fields')),
+        findsOneWidget);
     await expectLater(
       find.byType(BottomSheet),
       matchesGoldenFile('goldens/yadnegar_follow_up_editor_dark.png'),
@@ -1542,3 +1549,4 @@ void main() {
     );
   });
 }
+Formatted 1 file (1 changed) in 0.29 seconds.
