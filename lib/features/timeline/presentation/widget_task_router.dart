@@ -20,6 +20,7 @@ class WidgetTaskRouter extends StatefulWidget {
     required this.editTimelineItem,
     this.reminderScheduler,
     this.recordMedicationConsumption,
+    this.temporalContextRevision,
   });
 
   final Widget child;
@@ -30,6 +31,7 @@ class WidgetTaskRouter extends StatefulWidget {
   final EditTimelineItem editTimelineItem;
   final TimelineReminderScheduler? reminderScheduler;
   final RecordMedicationConsumption? recordMedicationConsumption;
+  final ValueListenable<int>? temporalContextRevision;
 
   @override
   State<WidgetTaskRouter> createState() => _WidgetTaskRouterState();
@@ -94,6 +96,8 @@ class _WidgetTaskRouterState extends State<WidgetTaskRouter> {
         MaterialPageRoute<void>(
           builder: (context) => TrackedSubjectDetail(
             subject: subject!,
+            loadSubjects: widget.loadSubjects,
+            temporalContextRevision: widget.temporalContextRevision,
             loadFollowUps: widget.loadFollowUps,
             addFollowUp: widget.addFollowUp,
             editTimelineItem: widget.editTimelineItem,
