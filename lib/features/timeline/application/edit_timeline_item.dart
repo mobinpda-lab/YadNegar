@@ -239,7 +239,7 @@ class EditTimelineItem {
         'This follow-up status requires a reminder date/time.',
       );
     }
-    final targetReminderRecurrence = targetReminderAt == null
+    final targetReminderRecurrence = targetFollowUpReminderAt == null
         ? TimelineReminderRecurrence.none
         : replaceReminderRecurrence
             ? (reminderRecurrence ?? TimelineReminderRecurrence.none)
