@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
-import 'package:yadnegar/core/presentation/yadnegar_grouped_action_list.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_selection.dart';
+import 'package:yadnegar/core/presentation/yadnegar_form_components.dart';
+import 'package:yadnegar/core/presentation/yadnegar_grouped_action_list.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
-import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_editor_fields.dart';
-import 'package:yadnegar/core/presentation/yadnegar_form_components.dart';
+import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers.dart';
 
 typedef FollowUpEditorClock = DateTime Function();
 
@@ -567,13 +567,11 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     );
     final presets = contextual.isNotEmpty
         ? contextual
-        : _reminderKind == TimelineReminderKind.medicationConsumption
-            ? const <YadNegarDateTimePreset>[]
-            : buildYadNegarDateTimePresets(
-                now: widget.clock(),
-                firstWeekday: CalendarWeekStartScope.of(context),
-                preserveTimeFrom: _reminderAtHasTime ? _reminderAt : null,
-              );
+        : buildYadNegarDateTimePresets(
+            now: widget.clock(),
+            firstWeekday: CalendarWeekStartScope.of(context),
+            preserveTimeFrom: _reminderAtHasTime ? _reminderAt : null,
+          );
     return presets
         .map(
           (preset) => YadNegarActionPreset<DateTime>(
