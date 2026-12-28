@@ -4,7 +4,7 @@
 Last verified: 2026-12-29  
 Repository: mobinpda-lab/YadNegar  
 Branch: main  
-Exact main SHA: e56d263be887b1b453c9b1bde3aaec03e899a8ba  
+Exact main SHA: 549116458eb5fa5db4aa2d83b37b7af62d03ae85  
 Product scope: Full-only
 
 ## Execution contract
@@ -168,3 +168,29 @@ Current status: product-source CI/UI/Android proof is green; Checkpoint 224 and 
 3. Implement D-055 separately with stable template IDs, immutable per-occurrence snapshots, local-midnight idempotent reconciliation, follow-up-to-item completion links, missed-occurrence handling and backup/restore.
 4. For each code PR: root cause/design → source/test change → exact-head CI + UI Evidence + Android Build → inspect logs/artifacts → merge with expected-head SHA → post-main proof → checkpoint.
 5. Complete #560 and #1448 physical-device/owner acceptance. Keep #185 production signing fail-closed and #19 ruleset enforcement explicit; no fabricated credentials, bypasses, or public release claims.
+
+
+## Live continuation — 2026-12-29 (Checkpoint 259, post-#2720)
+
+- PR #2720 merged successfully. Merge commit/main HEAD: `549116458eb5fa5db4aa2d83b37b7af62d03ae85`; GitHub commit signature verification is valid.
+- PR #2720 is documentation-only. It does not represent checklist implementation or new product-source progress.
+- Exact-main CI #52393718694: SUCCESS on `549116458eb5fa5db4aa2d83b37b7af62d03ae85`; UI Evidence #52393722099: SUCCESS on the same SHA; Android Build #52393724908 remains IN_PROGRESS on the same SHA. Do not claim Android success until its run concludes.
+- PR-head CI #52393215671: SUCCESS on docs head `60cca25e98a8e17921f9d182d763918b6b1c8af3`; PR-head Android Build #52393215660 remains IN_PROGRESS. It was not cancelled. Main Android run #52393724908 is also still running. At the audit, queued=0 and in_progress=2.
+- Fresh source audit on main confirms D-055/D-056 remain NOT IMPLEMENTED / NOT VERIFIED:
+  - `TrackedSubjectType` still has only followUp, medicationReminder, note, reminder, contact, eventMeeting and idea; no recurring-checklist subject type.
+  - `TimelineItem` has no generic checklist template/item/occurrence/completion/link fields.
+  - `SqliteTimelineRepository.databaseVersion` is 6. Its schema has timeline_items, timeline_item_tags and medication_daily_times; no checklist template/item/occurrence relation tables. Its read/write store currently reconstructs only Timeline items, projects, categories, tags and daily medication times.
+  - Follow-up editor has no outstanding-checklist multi-select and AddTimelineFollowUp has no selected checklist item contract.
+- D-055 Issue #2701 and D-056 Issue #2706 remain OPEN and approved only. The D-055 owner clarification remains recorded in #2701; do not mark either feature implemented.
+- Current environment was checked: neither Flutter nor Dart executable is installed; cloning the public GitHub repository from this runtime failed because github.com DNS/network resolution is unavailable. GitHub API source editing alone cannot safely replace a full Flutter development/test loop for these cross-layer schema/domain/UI changes. No source or test files were changed, and no source PR was fabricated.
+- No workflow was cancelled, stopped or rerun. Keep the two existing Android Build runs active.
+- PR #339 remains OPEN/DRAFT/UNMERGED and is still not an integration route.
+- TEST/BETA prerelease remains the earlier debug-key signed build from `e56d263...`; it is not production-signed. Production signing #185 remains a hard gate. Physical device #560 and owner beta acceptance #1448 remain open; required-check governance #19 remains open.
+- This checkpoint is documentation-only and does not count as product implementation progress.
+
+### Next safe execution
+1. Continue monitoring Android Build runs #52393724908 (main SHA) and #52393215660 (PR #2720 head); do not cancel them.
+2. Provide a Flutter/Dart-capable source workspace or an authorized GitHub Codespace/runner. Then implement D-056 in a narrow main-based PR with SQLite migration, stable checklist IDs/order, atomic CRUD, restore/delete/backup tests and UI evidence.
+3. Implement D-055 separately with template snapshots, daily local-IANA-midnight occurrence reconciliation, idempotent resume, missed-occurrence history, atomic follow-up completion links and edit/delete reconciliation.
+4. For each source PR, require root-cause evidence, regression tests, CI + UI Evidence + Android Build on the exact same SHA, then merge with expected-head SHA and verify post-merge.
+5. Complete physical-device/owner acceptance and genuine production signing before claiming personal-beta exit or public production release.
