@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
+import 'package:yadnegar/core/presentation/yadnegar_grouped_action_list.dart';
 
 /// Shared visual section used by Full timeline editors.
 class TimelineEditorSection extends StatelessWidget {
@@ -281,6 +282,10 @@ class TimelineDateTimeFieldGroup extends StatelessWidget {
 /// Shared reminder controls used by both Full subject and follow-up editors.
 /// Keeps reminder presentation consistent without merging reminder semantics
 /// into next-action or medication planned-time values.
+/// Shared reminder row used by subject and follow-up editors.
+///
+/// The row delegates all selection and persistence to the owning feature while
+/// exposing one in-place value and an independent clear action.
 class TimelineReminderFieldGroup extends StatelessWidget {
   const TimelineReminderFieldGroup({
     super.key,
@@ -311,50 +316,32 @@ class TimelineReminderFieldGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TimelineEditorSection(
-      key: sectionKey,
-      title: 'یادآور',
-      icon: Icons.notifications_active_outlined,
-      child: LayoutBuilder(
-        builder: (context, constraints) => Column(
-          crossAxisAlignment: constraints.hasBoundedWidth
-              ? CrossAxisAlignment.stretch
-              : CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        YadNegarGroupedActionList(
+          key: sectionKey,
           children: [
-            Text(
-              value ?? emptyLabel,
-              key: valueKey,
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.ellipsis,
+            YadNegarActionRow(
+              icon: Icons.notifications_active_outlined,
+              actionLabel: 'افزودن یادآور',
+              accessibilityEmptyLabel: emptyLabel,
+              value: value,
+              onTap: onPick,
+              onClear: onClear,
+              rowKey: pickKey,
+              valueKey: valueKey,
+              clearKey: clearKey,
+              editTooltip: changeLabel,
+              clearTooltip: 'پاک کردن یادآور',
             ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                OutlinedButton.icon(
-                  key: pickKey,
-                  onPressed: onPick,
-                  icon: const Icon(Icons.notifications_active_outlined),
-                  label: Text(value == null ? pickLabel : changeLabel),
-                ),
-                if (value != null && onClear != null)
-                  TextButton.icon(
-                    key: clearKey,
-                    onPressed: onClear,
-                    icon: const Icon(Icons.notifications_off_outlined),
-                    label: const Text('پاک کردن'),
-                  ),
-              ],
-            ),
-            if (recurrenceControl != null) ...[
-              const SizedBox(height: 10),
-              recurrenceControl!,
-            ],
           ],
         ),
-      ),
+        if (recurrenceControl != null) ...[
+          const SizedBox(height: 10),
+          recurrenceControl!,
+        ],
+      ],
     );
   }
 }
