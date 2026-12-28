@@ -112,12 +112,16 @@ void main() {
       expect(find.text(scenario.editTitle), findsOneWidget);
       expect(
           find.byKey(const Key('tracked-subject-edit-title')), findsOneWidget);
-      final occurrenceEditor =
-          find.byKey(const Key('tracked-subject-edit-occurrence-input'));
+      final occurrenceRow =
+          find.byKey(const Key('tracked-subject-edit-occurrence'));
       if (occurredAt == null) {
-        expect(occurrenceEditor, findsNothing);
+        expect(occurrenceRow, findsNothing);
       } else {
-        expect(occurrenceEditor, findsOneWidget);
+        expect(occurrenceRow, findsOneWidget);
+        expect(
+          find.byKey(const Key('tracked-subject-edit-occurrence-value')),
+          findsOneWidget,
+        );
       }
       await tester.enterText(
         find.byKey(const Key('tracked-subject-edit-title')),
