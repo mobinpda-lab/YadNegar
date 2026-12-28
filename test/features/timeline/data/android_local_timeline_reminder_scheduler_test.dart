@@ -105,7 +105,7 @@ void main() {
       expect(resolved.timeZoneOffset, const Duration(hours: 2));
     });
 
-    test('fall-back ambiguous time chooses the later standard-time instant',
+    test('fall-back ambiguous time chooses the earlier daylight-time instant',
         () {
       final resolved = EventWallClockResolver.resolve(
         berlin,
@@ -121,10 +121,10 @@ void main() {
       expect(resolved.day, 31);
       expect(resolved.hour, 2);
       expect(resolved.minute, 30);
-      expect(resolved.timeZoneOffset, const Duration(hours: 1));
+      expect(resolved.timeZoneOffset, const Duration(hours: 2));
       expect(
         resolved.millisecondsSinceEpoch,
-        DateTime.utc(2027, 10, 31, 1, 30).millisecondsSinceEpoch,
+        DateTime.utc(2027, 10, 31, 0, 30).millisecondsSinceEpoch,
       );
     });
 
