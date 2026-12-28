@@ -115,6 +115,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   List<YadNegarTag> _tags = const <YadNegarTag>[];
   bool _projectsLoaded = false;
   bool _isLoading = true;
+  int _loadGeneration = 0;
   String? _errorMessage;
   String _query = '';
   TrackedSubjectType? _selectedSubjectType;
@@ -264,6 +265,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   }
 
   Future<void> _reload() async {
+    final generation = ++_loadGeneration;
     setState(() {
       _isLoading = true;
       _errorMessage = null;
@@ -283,7 +285,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
               followUpsBySubject: followUps,
             ));
 
-      if (!mounted) {
+      if (!mounted || generation != _loadGeneration) {
         return;
       }
       setState(() {
@@ -297,7 +299,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         _isLoading = false;
       });
     } catch (_) {
-      if (!mounted) {
+      if (!mounted || generation != _loadGeneration) {
         return;
       }
       setState(() {
