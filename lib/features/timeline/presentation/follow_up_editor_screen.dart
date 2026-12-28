@@ -640,7 +640,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     final groupTitle = isMedicationSchedule
         ? 'زمان برنامه‌ریزی‌شده مصرف'
         : 'زمان برنامه‌ریزی‌شده';
-    final rowTitle = isMedicationSchedule ? 'زمان نوبت' : 'زمان برنامه‌ریزی‌شده';
+    final rowTitle =
+        isMedicationSchedule ? 'زمان نوبت' : 'زمان برنامه‌ریزی‌شده';
     return YadNegarActionGroup(
       key: const Key('follow-up-scheduled-at-fields'),
       title: groupTitle,
