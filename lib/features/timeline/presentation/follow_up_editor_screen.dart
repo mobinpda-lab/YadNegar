@@ -851,15 +851,17 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
             dateKey: const Key('follow-up-scheduled-date-field'),
             timeKey: const Key('follow-up-scheduled-time-field'),
             dateTimeKey: const Key('follow-up-scheduled-date-time-field'),
-            dateLabel: _reminderKind == TimelineReminderKind.medicationConsumption
-                ? 'تاریخ نوبت'
-                : 'تاریخ برنامه‌ریزی‌شده',
+            dateLabel:
+                _reminderKind == TimelineReminderKind.medicationConsumption
+                    ? 'تاریخ نوبت'
+                    : 'تاریخ برنامه‌ریزی‌شده',
             dateValue: _scheduledAt == null
                 ? 'تعیین نشده'
                 : widget.dateTimeFormatter.formatDate(_scheduledAt!),
-            timeLabel: _reminderKind == TimelineReminderKind.medicationConsumption
-                ? 'ساعت نوبت'
-                : 'ساعت برنامه‌ریزی‌شده',
+            timeLabel:
+                _reminderKind == TimelineReminderKind.medicationConsumption
+                    ? 'ساعت نوبت'
+                    : 'ساعت برنامه‌ریزی‌شده',
             timeValue: _scheduledAt == null || !_scheduledAtHasTime
                 ? 'تعیین نشده'
                 : widget.dateTimeFormatter.formatTime(_scheduledAt!),
