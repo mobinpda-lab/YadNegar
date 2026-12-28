@@ -832,12 +832,13 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           ),
         ],
         if (!widget.medicationConsumptionConfirmation &&
-            !(widget.existing?.isMedicationConsumptionEvent ?? false) &&
-            _reminderKind == TimelineReminderKind.medicationConsumption) ...[
+            !(widget.existing?.isMedicationConsumptionEvent ?? false)) ...[
           const SizedBox(height: 12),
           TimelineDateTimeFieldGroup(
             key: const Key('follow-up-scheduled-at-fields'),
-            title: 'زمان برنامه‌ریزی‌شده مصرف',
+            title: _reminderKind == TimelineReminderKind.medicationConsumption
+                ? 'زمان برنامه‌ریزی‌شده مصرف'
+                : 'زمان برنامه‌ریزی‌شده',
             icon: Icons.schedule_outlined,
             dateTimeValue: _scheduledAt == null
                 ? _reminderKind == TimelineReminderKind.medicationConsumption
