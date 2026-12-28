@@ -825,6 +825,48 @@ void main() {
     );
   });
 
+  test('reminder action presets anchor to the planned topic time', () {
+    final now = DateTime(2026, 12, 28, 9);
+    final plannedAt = DateTime(2026, 12, 30, 10);
+    final presets = buildYadNegarReminderDateTimePresets(
+      now: now,
+      plannedAt: plannedAt,
+      plannedAtHasTime: true,
+    );
+
+    expect(
+      presets.map((preset) => preset.id).toList(),
+      [
+        'at-planned-time',
+        'before-15-minutes',
+        'before-1-hour',
+        'before-1-day',
+      ],
+    );
+    expect(presets.first.value, plannedAt);
+    expect(presets[1].value, DateTime(2026, 12, 30, 9, 45));
+    expect(presets[2].value, DateTime(2026, 12, 30, 9));
+    expect(presets[3].value, DateTime(2026, 12, 29, 10));
+  });
+
+  test('reminder action presets omit elapsed offsets and date-only targets',
+      () {
+    final now = DateTime(2026, 12, 28, 9);
+    final soon = buildYadNegarReminderDateTimePresets(
+      now: now,
+      plannedAt: DateTime(2026, 12, 28, 9, 10),
+      plannedAtHasTime: true,
+    );
+    final dateOnly = buildYadNegarReminderDateTimePresets(
+      now: now,
+      plannedAt: DateTime(2026, 12, 30),
+      plannedAtHasTime: false,
+    );
+
+    expect(soon.map((preset) => preset.id).toList(), ['at-planned-time']);
+    expect(dateOnly, isEmpty);
+  });
+
   test('reminder offsets require a future topic time', () {
     final now = DateTime(2026, 12, 26, 10);
     final dateOnly = buildYadNegarDatePresets(

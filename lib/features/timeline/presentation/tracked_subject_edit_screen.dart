@@ -11,6 +11,9 @@ import 'package:yadnegar/features/timeline/presentation/tag_selection_field.dart
 import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_editor_fields.dart';
+import 'package:yadnegar/core/presentation/yadnegar_grouped_action_list.dart';
+import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
+import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
 
 typedef TrackedSubjectEditClock = DateTime Function();
@@ -203,64 +206,11 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     super.dispose();
   }
 
-  Future<void> _pickNextActionDate() async {
-    final current = _nextActionAt;
-    final result = await pickPersianTimelineDateSelection(
-      context,
-      current ?? widget.clock(),
-      preserveTime: current != null && _nextActionAtHasTime,
-      clock: widget.clock,
-    );
-    if (!mounted || result is PersianDateTimeCancelled) return;
-    setState(() {
-      switch (result) {
-        case PersianDateTimeCancelled():
-          break;
-        case PersianDateTimeCleared():
-          _nextActionAt = null;
-          _nextActionAtHasTime = false;
-          break;
-        case PersianDateOnlySelection(:final value):
-          _nextActionAt = value;
-          _nextActionAtHasTime = false;
-          break;
-        case PersianDateTimeWithTimeSelection(:final value):
-          _nextActionAt = value;
-          _nextActionAtHasTime = true;
-          break;
-      }
-    });
-  }
-
-  Future<void> _pickNextActionTime() async {
-    final result = await pickPersianTimelineTimeSelection(
-      context,
-      _nextActionAt,
-      fallbackDateTime: widget.clock(),
-      clock: widget.clock,
-    );
-    if (!mounted || result is PersianDateTimeCancelled) return;
-    setState(() {
-      switch (result) {
-        case PersianDateTimeCancelled():
-        case PersianDateTimeCleared():
-          break;
-        case PersianDateOnlySelection(:final value):
-          _nextActionAt = value;
-          _nextActionAtHasTime = false;
-          break;
-        case PersianDateTimeWithTimeSelection(:final value):
-          _nextActionAt = value;
-          _nextActionAtHasTime = true;
-          break;
-      }
-    });
-  }
-
   Future<void> _pickReminder() async {
     final selection = await pickPersianFutureReminderDateTimeSelection(
       context,
       _reminderAt ?? widget.clock().add(const Duration(hours: 1)),
+      includeQuickPresets: false,
       clock: widget.clock,
     );
     if (!mounted || selection is PersianDateTimeCancelled) return;
@@ -290,6 +240,53 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     });
   }
 
+  List<YadNegarActionPreset<DateTime>> _actionDateTimePresets(
+    BuildContext context,
+    DateTime? current, {
+    required bool preserveCurrentTime,
+  }) {
+    final presets = buildYadNegarDateTimePresets(
+      now: widget.clock(),
+      firstWeekday: CalendarWeekStartScope.of(context),
+      preserveTimeFrom: preserveCurrentTime ? current : null,
+    );
+    return presets
+        .map(
+          (preset) => YadNegarActionPreset<DateTime>(
+            id: preset.id,
+            label: preset.label,
+            value: preset.value,
+          ),
+        )
+        .toList(growable: false);
+  }
+
+  List<YadNegarActionPreset<DateTime>> _reminderDateTimePresets(
+    BuildContext context,
+  ) {
+    final contextual = buildYadNegarReminderDateTimePresets(
+      now: widget.clock(),
+      plannedAt: _occurredAt,
+      plannedAtHasTime: _occurredAtHasTime,
+    );
+    final presets = contextual.isNotEmpty
+        ? contextual
+        : buildYadNegarDateTimePresets(
+            now: widget.clock(),
+            firstWeekday: CalendarWeekStartScope.of(context),
+            preserveTimeFrom: _reminderAtHasTime ? _reminderAt : null,
+          );
+    return presets
+        .map(
+          (preset) => YadNegarActionPreset<DateTime>(
+            id: preset.id,
+            label: preset.label,
+            value: preset.value,
+          ),
+        )
+        .toList(growable: false);
+  }
+
   String _recurrenceLabel(TimelineReminderRecurrence value) {
     return switch (value) {
       TimelineReminderRecurrence.none => 'بدون تکرار',
@@ -310,6 +307,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     final result = await pickPersianTimelineDateTimeSelection(
       context,
       _occurredAt ?? widget.clock(),
+      includeQuickPresets: false,
       clock: widget.clock,
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
@@ -337,6 +335,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     final result = await pickPersianTimelineDateTimeSelection(
       context,
       _nextActionAt ?? widget.clock(),
+      includeQuickPresets: false,
       clock: widget.clock,
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
@@ -355,60 +354,6 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
           _nextActionAtHasTime = true;
           break;
         case PersianDateTimeCancelled():
-          break;
-      }
-    });
-  }
-
-  Future<void> _pickOccurredAtDate() async {
-    final current = _occurredAt;
-    final result = await pickPersianTimelineDateSelection(
-      context,
-      current ?? widget.clock(),
-      preserveTime: current != null && _occurredAtHasTime,
-      clock: widget.clock,
-    );
-    if (!mounted || result is PersianDateTimeCancelled) return;
-    setState(() {
-      switch (result) {
-        case PersianDateTimeCancelled():
-          break;
-        case PersianDateTimeCleared():
-          _occurredAt = null;
-          _occurredAtHasTime = false;
-          break;
-        case PersianDateOnlySelection(:final value):
-          _occurredAt = value;
-          _occurredAtHasTime = false;
-          break;
-        case PersianDateTimeWithTimeSelection(:final value):
-          _occurredAt = value;
-          _occurredAtHasTime = true;
-          break;
-      }
-    });
-  }
-
-  Future<void> _pickOccurredAtTime() async {
-    final result = await pickPersianTimelineTimeSelection(
-      context,
-      _occurredAt,
-      fallbackDateTime: widget.clock(),
-      clock: widget.clock,
-    );
-    if (!mounted || result is PersianDateTimeCancelled) return;
-    setState(() {
-      switch (result) {
-        case PersianDateTimeCancelled():
-        case PersianDateTimeCleared():
-          break;
-        case PersianDateOnlySelection(:final value):
-          _occurredAt = value;
-          _occurredAtHasTime = false;
-          break;
-        case PersianDateTimeWithTimeSelection(:final value):
-          _occurredAt = value;
-          _occurredAtHasTime = true;
           break;
       }
     });
@@ -706,36 +651,6 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                 ),
               ),
             ),
-            if (_subjectType == TrackedSubjectType.contact ||
-                _subjectType == TrackedSubjectType.eventMeeting) ...[
-              const SizedBox(height: 16),
-              TimelineDateTimeFieldGroup(
-                key: const Key('tracked-subject-edit-occurrence-input'),
-                title: 'زمان تماس / رویداد',
-                icon: Icons.event_outlined,
-                dateTimeValue: _occurredAt == null
-                    ? 'بدون تاریخ و ساعت'
-                    : _occurredAtHasTime
-                        ? _formatter.formatFullDateTime(_occurredAt!)
-                        : _formatter.formatDate(_occurredAt!),
-                summaryKey: const Key('tracked-subject-edit-occurrence-value'),
-                onPickDateTime: _pickOccurredAtDateTime,
-                dateTimeKey:
-                    const Key('tracked-subject-edit-occurrence-date-time'),
-                dateKey: const Key('tracked-subject-edit-occurrence-date'),
-                timeKey: const Key('tracked-subject-edit-occurrence-time'),
-                dateLabel: 'تاریخ',
-                dateValue: _occurredAt == null
-                    ? 'بدون تاریخ'
-                    : _formatter.formatDate(_occurredAt!),
-                timeLabel: 'ساعت',
-                timeValue: _occurredAt == null || !_occurredAtHasTime
-                    ? 'بدون ساعت'
-                    : _formatter.formatTime(_occurredAt!),
-                onPickDate: _pickOccurredAtDate,
-                onPickTime: _pickOccurredAtTime,
-              ),
-            ],
             if (widget.manageTaxonomy != null) ...[
               const SizedBox(height: 16),
               CategorySelectionField(
@@ -754,83 +669,176 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                 onChanged: (value) => setState(() => _tagIds = value),
               ),
             ],
-            if (_subjectType == TrackedSubjectType.followUp) ...[
-              const SizedBox(height: 16),
-              TimelineDateTimeFieldGroup(
-                key: const Key('tracked-subject-edit-next-action'),
-                title: 'اقدام بعدی',
-                icon: Icons.flag_outlined,
-                dateTimeValue: _nextActionAt == null
-                    ? 'بدون تاریخ و ساعت'
-                    : _nextActionAtHasTime
-                        ? _formatter.formatFullDateTime(_nextActionAt!)
-                        : _formatter.formatDate(_nextActionAt!),
-                summaryKey: const Key('tracked-subject-edit-next-action-value'),
-                onPickDateTime: _pickNextActionDateTime,
-                dateTimeKey:
-                    const Key('tracked-subject-edit-next-action-date-time'),
-                dateKey: const Key('tracked-subject-edit-next-action-date'),
-                timeKey: const Key('tracked-subject-edit-next-action-time'),
-                dateLabel: 'تاریخ',
-                dateValue: _nextActionAt == null
-                    ? 'بدون تاریخ'
-                    : _formatter.formatDate(_nextActionAt!),
-                timeLabel: 'ساعت',
-                timeValue: _nextActionAt == null || !_nextActionAtHasTime
-                    ? 'بدون ساعت'
-                    : _formatter.formatTime(_nextActionAt!),
-                onPickDate: _pickNextActionDate,
-                onPickTime: _pickNextActionTime,
-              ),
-            ],
             if (_subjectType == TrackedSubjectType.followUp ||
                 _subjectType == TrackedSubjectType.reminder ||
                 _subjectType == TrackedSubjectType.medicationReminder ||
                 _subjectType == TrackedSubjectType.contact ||
                 _subjectType == TrackedSubjectType.eventMeeting) ...[
               const SizedBox(height: 16),
-              TimelineReminderFieldGroup(
-                sectionKey: const Key('tracked-subject-edit-reminder'),
-                valueKey: const Key('tracked-subject-edit-reminder-value'),
-                pickKey: const Key('tracked-subject-edit-reminder-pick'),
-                clearKey: const Key('tracked-subject-edit-reminder-clear'),
-                value: _reminderAt == null
-                    ? null
-                    : _reminderAtHasTime
-                        ? _formatter.formatFullDateTime(_reminderAt!)
-                        : _formatter.formatDate(_reminderAt!),
-                emptyLabel: 'یادآوری تعیین نشده است',
-                pickLabel: 'تنظیم یادآور',
-                changeLabel: 'تغییر زمان',
-                onPick: _pickReminder,
-                onClear: _reminderAt == null ? null : _clearReminder,
-                recurrenceControl: _reminderAt != null &&
-                        _subjectType != TrackedSubjectType.medicationReminder
-                    ? DropdownButtonFormField<TimelineReminderRecurrence>(
-                        key: const Key(
-                            'tracked-subject-edit-reminder-recurrence'),
-                        isExpanded: true,
-                        initialValue: _reminderRecurrence,
-                        decoration: const InputDecoration(
-                          labelText: 'تکرار یادآور',
-                          border: OutlineInputBorder(),
+              YadNegarGroupedActionList(
+                key: const Key('tracked-subject-edit-grouped-action-list'),
+                groups: [
+                  if (_subjectType == TrackedSubjectType.contact ||
+                      _subjectType == TrackedSubjectType.eventMeeting)
+                    YadNegarActionGroup(
+                      key: const Key('tracked-subject-edit-event-time-group'),
+                      title: 'زمان رویداد',
+                      icon: Icons.event_outlined,
+                      rows: [
+                        YadNegarActionRow<DateTime>(
+                          id: 'tracked-subject-edit-occurrence',
+                          menuKey: const Key('tracked-subject-edit-occurrence'),
+                          valueKey: const Key(
+                              'tracked-subject-edit-occurrence-value'),
+                          title: 'زمان تماس / رویداد',
+                          icon: Icons.event_outlined,
+                          emptyLabel: 'افزودن زمان رویداد',
+                          value: _occurredAt == null
+                              ? null
+                              : _occurredAtHasTime
+                                  ? _formatter.formatFullDateTime(_occurredAt!)
+                                  : _formatter.formatDate(_occurredAt!),
+                          presets: _actionDateTimePresets(
+                            context,
+                            _occurredAt,
+                            preserveCurrentTime: _occurredAtHasTime,
+                          ),
+                          onPresetSelected: (value) => setState(() {
+                            _occurredAt = value;
+                            _occurredAtHasTime = true;
+                          }),
+                          onCustomSelected: _pickOccurredAtDateTime,
+                          onClear: _occurredAt == null
+                              ? null
+                              : () => setState(() {
+                                    _occurredAt = null;
+                                    _occurredAtHasTime = false;
+                                  }),
                         ),
-                        items: TimelineReminderRecurrence.values
-                            .map(
-                              (value) =>
-                                  DropdownMenuItem<TimelineReminderRecurrence>(
-                                value: value,
-                                child: Text(_recurrenceLabel(value)),
+                      ],
+                    ),
+                  if (_subjectType == TrackedSubjectType.followUp)
+                    YadNegarActionGroup(
+                      key: const Key('tracked-subject-edit-next-action-group'),
+                      title: 'اقدام‌ها',
+                      icon: Icons.flag_outlined,
+                      rows: [
+                        YadNegarActionRow<DateTime>(
+                          id: 'tracked-subject-edit-next-action',
+                          menuKey:
+                              const Key('tracked-subject-edit-next-action'),
+                          valueKey: const Key(
+                              'tracked-subject-edit-next-action-value'),
+                          title: 'اقدام بعدی',
+                          icon: Icons.flag_outlined,
+                          emptyLabel: 'افزودن اقدام بعدی',
+                          value: _nextActionAt == null
+                              ? null
+                              : _nextActionAtHasTime
+                                  ? _formatter
+                                      .formatFullDateTime(_nextActionAt!)
+                                  : _formatter.formatDate(_nextActionAt!),
+                          presets: _actionDateTimePresets(
+                            context,
+                            _nextActionAt,
+                            preserveCurrentTime: _nextActionAtHasTime,
+                          ),
+                          onPresetSelected: (value) => setState(() {
+                            _nextActionAt = value;
+                            _nextActionAtHasTime = true;
+                          }),
+                          onCustomSelected: _pickNextActionDateTime,
+                          onClear: _nextActionAt == null
+                              ? null
+                              : () => setState(() {
+                                    _nextActionAt = null;
+                                    _nextActionAtHasTime = false;
+                                  }),
+                        ),
+                      ],
+                    ),
+                  if (_subjectType == TrackedSubjectType.followUp ||
+                      _subjectType == TrackedSubjectType.reminder ||
+                      _subjectType == TrackedSubjectType.medicationReminder ||
+                      _subjectType == TrackedSubjectType.contact ||
+                      _subjectType == TrackedSubjectType.eventMeeting)
+                    YadNegarActionGroup(
+                      key: const Key('tracked-subject-edit-reminder-group'),
+                      title: 'یادآورها',
+                      icon: Icons.notifications_active_outlined,
+                      rows: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            YadNegarActionRow<DateTime>(
+                              id: 'tracked-subject-edit-reminder',
+                              menuKey:
+                                  const Key('tracked-subject-edit-reminder'),
+                              valueKey: const Key(
+                                  'tracked-subject-edit-reminder-value'),
+                              clearKey: const Key(
+                                  'tracked-subject-edit-reminder-clear'),
+                              title: 'یادآور',
+                              icon: Icons.notifications_active_outlined,
+                              emptyLabel: 'افزودن یادآور',
+                              value: _reminderAt == null
+                                  ? null
+                                  : _reminderAtHasTime
+                                      ? _formatter
+                                          .formatFullDateTime(_reminderAt!)
+                                      : _formatter.formatDate(_reminderAt!),
+                              presets: _subjectType ==
+                                      TrackedSubjectType.medicationReminder
+                                  ? const <YadNegarActionPreset<DateTime>>[]
+                                  : _reminderDateTimePresets(context),
+                              onPresetSelected: (value) => setState(() {
+                                _reminderAt = value;
+                                _reminderAtHasTime = true;
+                              }),
+                              onCustomSelected: _pickReminder,
+                              onClear:
+                                  _reminderAt == null ? null : _clearReminder,
+                            ),
+                            if (_reminderAt != null &&
+                                _subjectType !=
+                                    TrackedSubjectType.medicationReminder) ...[
+                              const SizedBox(height: YadNegarSpacing.sm),
+                              Padding(
+                                padding:
+                                    const EdgeInsetsDirectional.only(start: 56),
+                                child: DropdownButtonFormField<
+                                    TimelineReminderRecurrence>(
+                                  key: const Key(
+                                      'tracked-subject-edit-reminder-recurrence'),
+                                  isExpanded: true,
+                                  initialValue: _reminderRecurrence,
+                                  decoration: const InputDecoration(
+                                    labelText: 'تکرار یادآور',
+                                    border: OutlineInputBorder(),
+                                  ),
+                                  items: TimelineReminderRecurrence.values
+                                      .map(
+                                        (value) => DropdownMenuItem<
+                                            TimelineReminderRecurrence>(
+                                          value: value,
+                                          child: Text(_recurrenceLabel(value)),
+                                        ),
+                                      )
+                                      .toList(growable: false),
+                                  onChanged: (value) {
+                                    if (value != null) {
+                                      setState(
+                                          () => _reminderRecurrence = value);
+                                    }
+                                  },
+                                ),
                               ),
-                            )
-                            .toList(growable: false),
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() => _reminderRecurrence = value);
-                          }
-                        },
-                      )
-                    : null,
+                            ],
+                          ],
+                        ),
+                      ],
+                    ),
+                ],
               ),
             ],
             if (projectScope != null) ...[
