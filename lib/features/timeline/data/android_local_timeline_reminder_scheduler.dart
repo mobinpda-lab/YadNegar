@@ -224,7 +224,13 @@ class AndroidLocalTimelineReminderScheduler
   // Every legacy reminder is device-local by contract, including one-off
   // timed reminders. Refresh the device zone before resolving any such value.
   // New records carry an explicit IANA zone and never depend on tz.local.
-  bool _requiresLocalTimezone(TimelineItem item) => item.timeZoneId == null;
+  bool _requiresLocalTimezone(TimelineItem item) {
+    if (item.timeZoneId != null) return false;
+    if (!item.reminderAtHasTime && _dateOnlyReminderTime() == null) {
+      return false;
+    }
+    return true;
+  }
 
   tz.Location _locationFor(TimelineItem item) {
     final identifier = item.timeZoneId;
