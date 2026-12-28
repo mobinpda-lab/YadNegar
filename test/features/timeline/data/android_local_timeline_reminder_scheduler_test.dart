@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
+import 'package:yadnegar/core/time/event_wall_clock_resolver.dart';
 import 'package:yadnegar/features/timeline/data/android_local_timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 
@@ -80,6 +81,67 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, null);
     debugDefaultTargetPlatformOverride = null;
+  });
+
+
+  group('event wall-clock DST resolution', () {
+    final berlin = tz.getLocation('Europe/Berlin');
+
+    test('spring-forward nonexistent time shifts forward by the DST gap', () {
+      final resolved = EventWallClockResolver.resolve(
+        berlin,
+        year: 2027,
+        month: 3,
+        day: 28,
+        hour: 2,
+        minute: 30,
+      );
+
+      expect(resolved.year, 2027);
+      expect(resolved.month, 3);
+      expect(resolved.day, 28);
+      expect(resolved.hour, 3);
+      expect(resolved.minute, 30);
+      expect(resolved.timeZoneOffset, const Duration(hours: 2));
+    });
+
+    test('fall-back ambiguous time chooses the later standard-time instant',
+        () {
+      final resolved = EventWallClockResolver.resolve(
+        berlin,
+        year: 2027,
+        month: 10,
+        day: 31,
+        hour: 2,
+        minute: 30,
+      );
+
+      expect(resolved.year, 2027);
+      expect(resolved.month, 10);
+      expect(resolved.day, 31);
+      expect(resolved.hour, 2);
+      expect(resolved.minute, 30);
+      expect(resolved.timeZoneOffset, const Duration(hours: 1));
+      expect(
+        resolved.millisecondsSinceEpoch,
+        DateTime.utc(2027, 10, 31, 1, 30).millisecondsSinceEpoch,
+      );
+    });
+
+    test('ordinary wall-clock time keeps its exact local components', () {
+      final resolved = EventWallClockResolver.resolve(
+        berlin,
+        year: 2027,
+        month: 2,
+        day: 10,
+        hour: 9,
+        minute: 15,
+      );
+
+      expect(resolved.hour, 9);
+      expect(resolved.minute, 15);
+      expect(resolved.timeZoneOffset, const Duration(hours: 1));
+    });
   });
 
   AndroidLocalTimelineReminderScheduler scheduler({
