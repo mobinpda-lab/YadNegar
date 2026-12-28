@@ -697,6 +697,63 @@ void main() {
     },
   );
 
+
+  test('daily recurrence shifts only the first DST-gap occurrence', () async {
+    final planned = TimelineItem(
+      id: 'daily-dst-gap',
+      type: TimelineItemType.event,
+      text: 'یادآور روزانه در تغییر ساعت',
+      createdAt: DateTime.utc(2026, 12, 1),
+      reminderAt: DateTime(2027, 3, 28, 2, 30),
+      reminderRecurrence: TimelineReminderRecurrence.daily,
+      timeZoneId: 'Europe/Berlin',
+    );
+
+    await scheduler().schedule(planned);
+    final scheduleCalls =
+        calls.where((call) => call.method == 'zonedSchedule').toList();
+
+    expect(scheduleCalls, hasLength(2));
+    final first = Map<dynamic, dynamic>.from(scheduleCalls[0].arguments as Map);
+    final recurring =
+        Map<dynamic, dynamic>.from(scheduleCalls[1].arguments as Map);
+
+    expect(first['scheduledDateTime'], '2027-03-28T03:30:00');
+    expect(first['matchDateTimeComponents'], isNull);
+    expect(first['payload'], 'yadnegar:timeline:daily-dst-gap:dst-first');
+
+    expect(recurring['scheduledDateTime'], '2027-03-29T02:30:00');
+    expect(recurring['matchDateTimeComponents'], isNotNull);
+    expect(recurring['payload'], 'yadnegar:timeline:daily-dst-gap:recurring');
+  });
+
+  test('weekly recurrence preserves its intended wall time after DST gap',
+      () async {
+    final planned = TimelineItem(
+      id: 'weekly-dst-gap',
+      type: TimelineItemType.event,
+      text: 'یادآور هفتگی در تغییر ساعت',
+      createdAt: DateTime.utc(2026, 12, 1),
+      reminderAt: DateTime(2027, 3, 28, 2, 30),
+      reminderRecurrence: TimelineReminderRecurrence.weekly,
+      timeZoneId: 'Europe/Berlin',
+    );
+
+    await scheduler().schedule(planned);
+    final scheduleCalls =
+        calls.where((call) => call.method == 'zonedSchedule').toList();
+
+    expect(scheduleCalls, hasLength(2));
+    final first = Map<dynamic, dynamic>.from(scheduleCalls[0].arguments as Map);
+    final recurring =
+        Map<dynamic, dynamic>.from(scheduleCalls[1].arguments as Map);
+
+    expect(first['scheduledDateTime'], '2027-03-28T03:30:00');
+    expect(first['matchDateTimeComponents'], isNull);
+    expect(recurring['scheduledDateTime'], '2027-04-04T02:30:00');
+    expect(recurring['matchDateTimeComponents'], isNotNull);
+  });
+
   test('uses the event IANA zone instead of the current device zone', () async {
     final planned = TimelineItem(
       id: 'event-zone-berlin',
