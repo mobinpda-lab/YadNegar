@@ -765,10 +765,10 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                                       TrackedSubjectType.medicationReminder
                                   ? const <YadNegarActionPreset<DateTime>>[]
                                   : _actionDateTimePresets(
-                                        context,
-                                        _reminderAt,
-                                        preserveCurrentTime: _reminderAtHasTime,
-                                      ),
+                                      context,
+                                      _reminderAt,
+                                      preserveCurrentTime: _reminderAtHasTime,
+                                    ),
                               onPresetSelected: (value) => setState(() {
                                 _reminderAt = value;
                                 _reminderAtHasTime = true;
