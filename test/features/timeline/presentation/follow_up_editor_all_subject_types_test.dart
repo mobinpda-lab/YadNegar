@@ -71,9 +71,7 @@ void main() {
           find.byKey(const Key('follow-up-occurrence-fields')), findsOneWidget);
       expect(
         find.byKey(const Key('follow-up-scheduled-at-fields')),
-        subjectType == TrackedSubjectType.reminder
-            ? findsOneWidget
-            : findsNothing,
+        findsOneWidget,
       );
 
       expect(
