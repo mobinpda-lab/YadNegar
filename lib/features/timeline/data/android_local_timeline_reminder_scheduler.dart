@@ -512,9 +512,11 @@ class AndroidLocalTimelineReminderScheduler
     // Reusing the existing ID is an update in flutter_local_notifications
     // 19.5.0 on Android (PendingIntent.FLAG_UPDATE_CURRENT). Cancelling first
     // would lose the old reminder if zonedSchedule fails.
+    final stableIdentity = notificationPayload == _payloadFor(item.id)
+        ? item.id
+        : notificationPayload;
     final notificationId =
-        existingId ??
-        _allocateNotificationId(notificationPayload, usedIds);
+        existingId ?? _allocateNotificationId(stableIdentity, usedIds);
 
     await _notifications.zonedSchedule(
       notificationId,
