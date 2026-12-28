@@ -684,8 +684,7 @@ void main() {
       expect(recorder.callCount, 0);
       expect((await repository.findById(reminder.id))?.actualTakenAt, isNull);
 
-      final dateTimeField =
-          find.byKey(const Key('follow-up-date-time-field'));
+      final dateTimeField = find.byKey(const Key('follow-up-date-time-field'));
       await tester.ensureVisible(dateTimeField);
       await tester.tap(dateTimeField);
       await tester.pumpAndSettle();
