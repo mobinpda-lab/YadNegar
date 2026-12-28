@@ -1837,7 +1837,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final reminderPick = find.byKey(
-      const Key('tracked-subject-edit-reminder-pick'),
+      const Key('tracked-subject-edit-reminder'),
     );
     await tester.scrollUntilVisible(
       reminderPick,
