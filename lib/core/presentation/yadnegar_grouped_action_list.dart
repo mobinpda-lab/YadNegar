@@ -316,6 +316,7 @@ class YadNegarActionRow<T> extends StatelessWidget {
               height: YadNegarControlMetrics.minimumTouchTarget,
             ),
           ],
+          ),
         ),
         if (errorText?.trim().isNotEmpty == true)
           Padding(
