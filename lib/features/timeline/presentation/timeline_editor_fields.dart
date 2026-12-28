@@ -332,6 +332,7 @@ class TimelineReminderFieldGroup extends StatelessWidget {
               rowKey: pickKey,
               valueKey: valueKey,
               clearKey: clearKey,
+              actionTooltip: pickLabel,
               editTooltip: changeLabel,
               clearTooltip: 'پاک کردن یادآور',
             ),
