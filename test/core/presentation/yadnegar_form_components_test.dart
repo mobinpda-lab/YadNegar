@@ -4,7 +4,8 @@ import 'package:yadnegar/core/presentation/yadnegar_form_components.dart';
 import 'package:yadnegar/theme/app_theme.dart';
 
 void main() {
-  testWidgets('form header uses the shared brand surface and exposes title', (tester) async {
+  testWidgets('form header uses the shared brand surface and exposes title',
+      (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: YadNegarTheme.light(),
