@@ -1104,3 +1104,31 @@ See the complete evidence ledger in `docs/checkpoints/CHECKPOINT_242_2026-12-27.
 - Post-merge main CI and UI Evidence passed; main Android Debug APK/package identity passed. The post-merge Android widget test was still active when this checkpoint was written and was not stopped.
 - Remaining work is explicitly tracked in `docs/checkpoints/CHECKPOINT_243_2026-12-27.md`: UTC Instant persistence/display, per-event IANA zone identity for Planned/Next Action/Reminder, foreground timezone-change handling, full consumer audit, physical-device acceptance, remaining Central Design System migration and production signing.
 - Full product completion is not claimed.
+
+
+---
+
+## Checkpoint 246 — 2026-12-28 — Event-scoped IANA timezone identity
+
+This section supersedes earlier open status for persistence of event timezone identity and reminder scheduling by device-only zone. Full evidence is in `docs/checkpoints/CHECKPOINT_246_2026-12-28.md`.
+
+- PR #2445 merged to main as `b8ebebc9e7b2ae3753433cabccd142c17d8951e1`. Exact tested PR head: `27de2ce599bb2b2d74af69c6fbf5fa2410ccab73`.
+- `TimelineItem.timeZoneId` now stores the event IANA zone for Planned wall-clock values. Actual and Created/Recorded instants remain UTC.
+- SQLite schema v4 adds nullable `time_zone_id`; legacy rows remain null and are not bulk-backfilled. JSON interchange/backup schema v22 persists the field; schema v21 and older remain readable with null zone.
+- Existing ReminderScheduler uses the event zone for one-off, date-only, daily and weekly reminders. Legacy null-zone reminders keep device-local behavior; invalid zone IDs fail closed without mutating existing notifications.
+- Exact-head CI run `52192276588`: SUCCESS, **653 Flutter tests passed**, Tehran contract 7/7 and Berlin contract 7/7, Analyze, Formatter, security scan and Recovery Controller passed.
+- Exact-head UI Evidence run `52192277085`: SUCCESS.
+- Exact-head Android run `52192276513`: Android Debug build, widget date parser, release-mode candidate, emulator Full install/launch/SQLite recovery and release workflow jobs succeeded.
+- SQLite smoke evidence confirms integrity, foreign keys, migration marker and legacy JSON non-reactivation. All 15 changed main-file blob SHAs match the tested branch.
+- Candidate APK SHA-256: `322cb586751941be943c0d5d1d41348b8499f5fd785b9976a63d18a4b5869bbf`; version `0.1.0+1`; application ID `com.mobinpda.lab.yadnegar`; debuggable=false. It remains debug-key signed and is not production-signed.
+- Release Approval remains `blocked-production-signing`; no tag, GitHub Release, store publication or signing mutation occurred.
+
+### Remaining product work
+
+- Refresh already-open Home/Detail/Timeline views from SQLite after system time/date/timezone changes.
+- Add event-zone presentation in relevant UI/export consumers and decide whether manual event-zone selection is required.
+- Define and test DST gap/overlap behavior and cross-zone travel.
+- Verify protected system broadcast delivery and actual reminder rescheduling on physical devices.
+- Continue the consumer-by-consumer temporal audit. Calendar preference PR #2377, shared Jalali/24-hour picker, four-pattern detail system, approved Home sorting and SQLite remain existing foundations and must not be rebuilt.
+
+**Status:** event-scoped IANA zone identity is IMPLEMENTED, exact-head tested and merged. The remaining items are not claimed complete; overall product completion is NOT CLAIMED.
