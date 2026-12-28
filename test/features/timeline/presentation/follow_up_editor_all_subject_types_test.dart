@@ -61,8 +61,29 @@ void main() {
       await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
       await tester.pumpAndSettle();
 
+      final editorScroll = find
+          .descendant(
+            of: find.byType(FollowUpEditorScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      final statusField = find.byKey(const Key('follow-up-status-field'));
+      final reminderSection = find.byKey(const Key('follow-up-reminder'));
+      if (subjectType == TrackedSubjectType.reminder) {
+        await tester.scrollUntilVisible(
+          reminderSection,
+          160,
+          scrollable: editorScroll,
+        );
+      } else {
+        await tester.scrollUntilVisible(
+          statusField,
+          160,
+          scrollable: editorScroll,
+        );
+      }
       expect(
-        find.byKey(const Key('follow-up-status-field')),
+        statusField,
         subjectType == TrackedSubjectType.reminder
             ? findsNothing
             : findsOneWidget,
@@ -74,8 +95,12 @@ void main() {
         findsOneWidget,
       );
 
+      if (subjectType == TrackedSubjectType.reminder) {
+        await tester.ensureVisible(reminderSection);
+        await tester.pumpAndSettle();
+      }
       expect(
-        find.byKey(const Key('follow-up-reminder')),
+        reminderSection,
         subjectType == TrackedSubjectType.reminder
             ? findsOneWidget
             : findsNothing,
@@ -380,7 +405,18 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    final editorScroll = find
+        .descendant(
+          of: find.byType(FollowUpEditorScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
     final statusField = find.byKey(const Key('follow-up-status-field'));
+    await tester.scrollUntilVisible(
+      statusField,
+      160,
+      scrollable: editorScroll,
+    );
     expect(statusField, findsOneWidget);
     expect(find.byKey(const Key('follow-up-response-target')), findsNothing);
     expect(
