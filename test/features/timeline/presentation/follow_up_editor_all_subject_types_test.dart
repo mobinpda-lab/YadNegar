@@ -432,16 +432,38 @@ void main() {
     }
 
     await chooseStatus('منتظر پاسخ');
-    expect(find.byKey(const Key('follow-up-response-target')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-next-follow-up-fields')),
-        findsOneWidget);
+    final responseTarget = find.byKey(const Key('follow-up-response-target'));
+    await tester.scrollUntilVisible(
+      responseTarget,
+      160,
+      scrollable: editorScroll,
+    );
+    expect(responseTarget, findsOneWidget);
+    final nextFollowUp =
+        find.byKey(const Key('follow-up-next-follow-up-fields'));
+    await tester.scrollUntilVisible(
+      nextFollowUp,
+      160,
+      scrollable: editorScroll,
+    );
+    expect(nextFollowUp, findsOneWidget);
     expect(find.byKey(const Key('follow-up-reminder')), findsNothing);
 
     await chooseStatus('نیازمند پیگیری مجدد');
-    expect(find.byKey(const Key('follow-up-response-target')), findsNothing);
-    expect(find.byKey(const Key('follow-up-next-follow-up-fields')),
-        findsOneWidget);
-    expect(find.byKey(const Key('follow-up-reminder')), findsOneWidget);
+    expect(responseTarget, findsNothing);
+    await tester.scrollUntilVisible(
+      nextFollowUp,
+      160,
+      scrollable: editorScroll,
+    );
+    expect(nextFollowUp, findsOneWidget);
+    final reminderSection = find.byKey(const Key('follow-up-reminder'));
+    await tester.scrollUntilVisible(
+      reminderSection,
+      160,
+      scrollable: editorScroll,
+    );
+    expect(reminderSection, findsOneWidget);
 
     await chooseStatus('به نتیجه رسیده');
     expect(find.byKey(const Key('follow-up-response-target')), findsNothing);
