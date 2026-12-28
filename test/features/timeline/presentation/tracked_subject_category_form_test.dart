@@ -642,7 +642,7 @@ void main() {
     final taxonomy = ManageTaxonomy(
       taxonomyRepository: repository,
       timelineRepository: repository,
-      idGenerator: () => 'taxonomy-' + (nextId++).toString(),
+      idGenerator: () => 'taxonomy-${nextId++}',
     );
 
     await tester.pumpWidget(
