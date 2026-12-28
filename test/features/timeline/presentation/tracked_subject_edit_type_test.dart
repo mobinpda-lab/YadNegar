@@ -167,8 +167,8 @@ void main() {
         find.byKey(const Key('tracked-subject-edit-reminder')), findsNothing);
     expect(
         find.byKey(const Key('tracked-subject-edit-medication')), findsNothing);
-    expect(find.byKey(const Key('tracked-subject-edit-occurrence')),
-        findsNothing);
+    expect(
+        find.byKey(const Key('tracked-subject-edit-occurrence')), findsNothing);
 
     final subjectTypeDropdown = find.byKey(
       const Key('tracked-subject-edit-type'),
