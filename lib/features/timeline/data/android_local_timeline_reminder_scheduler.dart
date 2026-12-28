@@ -76,6 +76,22 @@ class AndroidLocalTimelineReminderScheduler
         oneOff: occurrence.oneOff,
       );
     }
+
+    // A direct edit can change a split DST-gap schedule back to an ordinary
+    // recurrence. Remove only obsolete siblings after every replacement
+    // occurrence has been scheduled successfully.
+    final retainedPayloads =
+        occurrences.map((occurrence) => occurrence.payload).toSet();
+    final basePayload = _payloadFor(item.id);
+    final pending = await _notifications.pendingNotificationRequests();
+    for (final request in pending) {
+      final payload = request.payload;
+      if ((payload == basePayload ||
+              payload?.startsWith('$basePayload:') == true) &&
+          !retainedPayloads.contains(payload)) {
+        await _notifications.cancel(request.id);
+      }
+    }
     return TimelineReminderScheduleResult.scheduled;
   }
 
