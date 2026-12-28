@@ -183,7 +183,20 @@ void main() {
 
       expect(find.text('بدون تاریخ'), findsOneWidget);
       expect(find.text('بدون ساعت'), findsOneWidget);
-      expect(find.byKey(const Key('follow-up-reminder-clear')), findsOneWidget);
+      final editorScroll = find
+          .descendant(
+            of: find.byType(FollowUpEditorScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      final reminderClear =
+          find.byKey(const Key('follow-up-reminder-clear'));
+      await tester.scrollUntilVisible(
+        reminderClear,
+        160,
+        scrollable: editorScroll,
+      );
+      expect(reminderClear, findsOneWidget);
 
       final confirm = find.byKey(const Key('follow-up-editor-confirm'));
       await tester.ensureVisible(confirm);
@@ -241,7 +254,19 @@ void main() {
 
     expect(find.text('ثبت یادداشت'), findsOneWidget);
     expect(find.byKey(const Key('follow-up-date-time-field')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-status-field')), findsOneWidget);
+    final editorScroll = find
+        .descendant(
+          of: find.byType(FollowUpEditorScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final statusField = find.byKey(const Key('follow-up-status-field'));
+    await tester.scrollUntilVisible(
+      statusField,
+      160,
+      scrollable: editorScroll,
+    );
+    expect(statusField, findsOneWidget);
     expect(
       find.byKey(const Key('follow-up-reminder')),
       findsNothing,
