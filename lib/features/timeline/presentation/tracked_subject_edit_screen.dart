@@ -729,9 +729,9 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                               const Key('tracked-subject-edit-next-action'),
                           valueKey: const Key(
                               'tracked-subject-edit-next-action-value'),
-                          title: 'اقدام بعدی',
+                          title: 'تاریخ اقدام بعدی',
                           icon: Icons.flag_outlined,
-                          emptyLabel: 'افزودن اقدام بعدی',
+                          emptyLabel: 'افزودن تاریخ اقدام بعدی',
                           value: _nextActionAt == null
                               ? null
                               : _nextActionAtHasTime

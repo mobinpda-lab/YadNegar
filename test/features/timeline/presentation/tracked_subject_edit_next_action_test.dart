@@ -38,6 +38,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(nextActionRow, findsOneWidget);
+    final nextActionSemantics = tester.widget<Semantics>(
+      find.byKey(const Key('tracked-subject-edit-next-action-value')),
+    );
+    expect(
+      nextActionSemantics.properties.label,
+      startsWith('تاریخ اقدام بعدی: '),
+    );
     expect(find.textContaining('۱۴۰۵'), findsWidgets);
     expect(find.text('افزودن اقدام بعدی'), findsNothing);
 
@@ -80,9 +87,9 @@ void main() {
     );
     expect(
       emptyNextActionSemantics.properties.label,
-      'اقدام بعدی: افزودن اقدام بعدی',
+      'تاریخ اقدام بعدی: افزودن تاریخ اقدام بعدی',
     );
-    expect(find.text('افزودن اقدام بعدی'), findsOneWidget);
+    expect(find.text('افزودن تاریخ اقدام بعدی'), findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-edit-next-action-clear')),
         findsNothing);
 
@@ -158,9 +165,9 @@ void main() {
       );
       expect(
         summary.properties.label,
-        'اقدام بعدی: افزودن اقدام بعدی',
+        'تاریخ اقدام بعدی: افزودن تاریخ اقدام بعدی',
       );
-      expect(find.text('افزودن اقدام بعدی'), findsOneWidget);
+      expect(find.text('افزودن تاریخ اقدام بعدی'), findsOneWidget);
       expect(repository.item.nextActionAt, isNull);
       expect(tester.takeException(), isNull);
     },
