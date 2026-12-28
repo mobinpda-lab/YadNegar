@@ -61,7 +61,7 @@
 
 مقدار `timeZoneId` در سطح هر Timeline item مشترک است و به فیلدهای برنامه‌ریزی‌شده همان item اعمال می‌شود: تاریخ موضوع ریشه (`occurredAt` در Root Subject)، `nextActionAt`، `reminderAt` و `scheduledAt` در رویداد فرزند. برای رویدادهای دارویی، رویداد مصرف اولیه منطقه زمانی برنامه را به ارث می‌برد تا زمان نوبت بعدی در همان منطقه محاسبه شود. ویرایش مقدار برنامه‌ریزی‌شده، منطقه زمانی را به شناسه فعلی دستگاه تغییر می‌دهد؛ ویرایش عنوان/توضیح به‌تنهایی آن را تغییر نمی‌دهد.
 
-مهاجرت SQLite v3→v4 ستون nullable `time_zone_id` را اضافه می‌کند و رکوردهای قدیمی را با `NULL` نگه می‌دارد؛ هیچ منطقه تاریخی حدس زده یا به‌صورت انبوه پر نمی‌شود. JSON schema v22 این شناسه را در backup/interchange نگه می‌دارد و schema v21 و قبل از آن با `timeZoneId=null` خوانده می‌شوند. SQLite همچنان تنها منبع عملیاتی است.
+مهاجرت SQLite v3→v4 ستون nullable `time_zone_id` را اضافه می‌کند و رکوردهای قدیمی را با `NULL` نگه می‌دارد؛ هیچ منطقه تاریخی حدس زده یا به‌صورت انبوه پر نمی‌شود. سپس v4→v5 ستون nullable `response_target` و v5→v6 ستون‌های nullable `next_follow_up_at` و `next_follow_up_at_has_time` را اضافه می‌کنند؛ مقدار پیش‌فرض دقت برای رکوردهای قدیمی true است تا نیمه‌شب به‌اشتباه تاریخ‌تنها تفسیر نشود. SQLite schema v6 نسخه جاری است. JSON schema v24 شناسه منطقه زمانی را از v22، `responseTarget` را از v23 و `nextFollowUpAt` همراه با دقت آن را از v24 نگه می‌دارد؛ نسخه‌های قبلی همچنان برای backup/interchange خوانده می‌شوند و JSON هرگز منبع عملیاتی دوم نیست. SQLite همچنان تنها منبع عملیاتی است.
 
 ReminderScheduler موجود برای رویدادهای جدید از IANA zone ذخیره‌شده همان رویداد در اعلان‌های یک‌باره، date-only، روزانه و هفتگی استفاده می‌کند. در استفاده عادی محصول در ایران، zone دستگاه و رویدادهای جدید `Asia/Tehran` خواهد بود. رویدادهای قدیمی با zone تهی، رفتار device-local قبلی را حفظ می‌کنند و پیش از زمان‌بندی، timezone دستگاه تازه‌سازی می‌شود. شناسه نامعتبر منطقه زمانی باعث شکست امن می‌شود و اعلان‌های قبلی را حذف یا بازنویسی نمی‌کند. هیچ انتخاب‌گر منطقه زمانی خارجی یا موتور زمان‌بندی موازی ساخته نشده است.
 
@@ -93,8 +93,8 @@ ReminderScheduler موجود برای رویدادهای جدید از IANA zone
 
 - Domain: `TimelineItem` و `EventTimingPolicy`
 - Temporal calculation: موتور زمانی موجود؛ سیاست تجاری رویداد در Temporal Engine انباشته نمی‌شود.
-- Persistence: SQLite تنها منبع عملیاتی؛ schema v4 (v1→v2 دقت تاریخ/ساعت، v2→v3 فراداده بایگانی، v3→v4 شناسه IANA nullable رویداد).
-- Interchange: JSON schema v22 برای backup/import/export سازگار؛ schema v21 و قبل از آن همچنان خوانده می‌شود و شناسه zone برای آن‌ها null می‌ماند؛ JSON مخزن عملیاتی دوم نیست.
+- Persistence: SQLite تنها منبع عملیاتی؛ schema v6 (v1→v2 دقت تاریخ/ساعت، v2→v3 فراداده بایگانی، v3→v4 شناسه IANA nullable رویداد، v4→v5 `response_target`، v5→v6 `next_follow_up_at` و `next_follow_up_at_has_time`).
+- Interchange: JSON schema v24 برای backup/import/export سازگار؛ v22 شناسه zone، v23 `responseTarget` و v24 `nextFollowUpAt` و precision flag را نگه می‌دارند؛ نسخه‌های قدیمی‌تر همچنان خوانده می‌شوند و فیلدهای جدید آن‌ها null/default legacy باقی می‌مانند؛ JSON مخزن عملیاتی دوم نیست.
 - Presentation: `FollowUpEditorScreen`، `TrackedSubjectDetail`، `TimelineScreen`، خروجی متنی و PDF.
 - Notification: `reminderAt` و ReminderScheduler موجود مستقل می‌مانند؛ زمان برنامه‌ریزی‌شده رویداد خودکار اعلان ایجاد نمی‌کند.
 
