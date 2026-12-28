@@ -124,6 +124,56 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'long Persian values remain safe on a 320dp dark surface',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData.dark(),
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Scaffold(
+              body: Padding(
+                padding: const EdgeInsets.all(8),
+                child: YadNegarGroupedActionList(
+                  groups: [
+                    YadNegarActionGroup(
+                      title: 'اطلاعات و زمان‌بندی موضوع',
+                      icon: Icons.schedule_outlined,
+                      rows: [
+                        YadNegarActionRow<String>(
+                          id: 'long-value',
+                          title: 'اقدام بعدی',
+                          icon: Icons.event_outlined,
+                          emptyLabel: 'افزودن تاریخ و ساعت اقدام بعدی',
+                          value: 'چهارشنبه ۳۰ دی ۱۴۰۵، ساعت ۱۹:۴۵؛ محل جلسه و توضیحات تکمیلی',
+                          subtitle: 'جزئیات تکمیلی طولانی برای آزمون چینش',
+                          presets: const [],
+                          onPresetSelected: (_) {},
+                          onCustomSelected: () {},
+                          onClear: () {},
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byKey(const ValueKey('long-value-row')), findsOneWidget);
+      expect(find.byKey(const ValueKey('long-value-clear')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('RTL action icon stays on the right and clear action on the left',
       (tester) async {
     await tester.pumpWidget(
