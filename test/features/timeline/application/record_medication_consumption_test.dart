@@ -281,6 +281,7 @@ void main() {
       type: TimelineItemType.activity,
       text: 'یادآور دارو',
       createdAt: planned,
+      timeZoneId: 'Asia/Tehran',
       reminderAt: activeDue,
       reminderKind: TimelineReminderKind.medicationConsumption,
       medicationName: 'نمونه',
@@ -296,6 +297,7 @@ void main() {
       type: TimelineItemType.activity,
       text: 'مصرف دارو',
       createdAt: planned,
+      timeZoneId: 'Asia/Tehran',
       occurredAt: planned,
       reminderKind: TimelineReminderKind.medicationConsumptionEvent,
       medicationName: 'نمونه',
@@ -311,6 +313,7 @@ void main() {
       type: TimelineItemType.activity,
       text: 'مصرف دارو',
       createdAt: activeDue,
+      timeZoneId: 'Asia/Tehran',
       occurredAt: activeDue,
       reminderKind: TimelineReminderKind.medicationConsumptionEvent,
       medicationName: 'نمونه',
@@ -332,11 +335,13 @@ void main() {
     );
 
     expect(updated.actualTakenAt, editedAt.toUtc());
+    expect(updated.timeZoneId, 'Asia/Tehran');
     expect(updated.actualTakenAt!.isUtc, isTrue);
     expect(updated.scheduledAt, DateTime(2026, 12, 14, 8, 15));
     expect(updated.medicationAmount, 2);
     expect(updated.medicationUnit, 'قرص');
     expect(repository.events[0].actualTakenAt, editedAt.toUtc());
+    expect(repository.events[0].timeZoneId, 'Asia/Tehran');
     expect(repository.events[0].actualTakenAt!.isUtc, isTrue);
     expect(repository.events[0].occurredAt!.isUtc, isTrue);
     expect(repository.events[0].createdAt, event.createdAt);
@@ -346,6 +351,7 @@ void main() {
     expect(repository.events[0].medicationUnit, 'قرص');
     expect(repository.events[1].actualTakenAt, sibling.actualTakenAt);
     expect(repository.item!.actualTakenAt, sibling.actualTakenAt);
+    expect(repository.item!.timeZoneId, 'Asia/Tehran');
     expect(repository.item!.scheduledAt, DateTime(2026, 12, 15, 0, 2));
     expect(repository.item!.reminderAt, DateTime(2026, 12, 15, 0, 2));
   });
