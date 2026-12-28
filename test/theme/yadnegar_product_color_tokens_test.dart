@@ -42,6 +42,9 @@ void main() {
       YadNegarProductColors.taxonomyPalette.first,
       YadNegarProductColors.defaultIdentity,
     );
-    expect(ProjectManagementSheet.palette, YadNegarProductColors.projectPalette);
+    expect(
+      ProjectManagementSheet.palette,
+      YadNegarProductColors.projectPalette,
+    );
   });
 }
