@@ -11,6 +11,8 @@ import 'package:yadnegar/features/timeline/presentation/tag_selection_field.dart
 import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_editor_fields.dart';
+import 'package:yadnegar/core/presentation/yadnegar_grouped_action_list.dart';
+import 'package:yadnegar/core/time/yadnegar_temporal_engine.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
 
 typedef TrackedSubjectEditClock = DateTime Function();
@@ -288,6 +290,37 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
       _reminderAtHasTime = false;
       _reminderRecurrence = TimelineReminderRecurrence.none;
     });
+  }
+
+  List<YadNegarActionPreset<DateTime>> _actionDateTimePresets(
+    DateTime? current,
+  ) {
+    final now = widget.clock();
+    final timeSource = current ?? now;
+    final nextWeekDate = YadNegarTemporalEngine.calendarDateOffset(now, 7);
+    return <YadNegarActionPreset<DateTime>>[
+      YadNegarActionPreset<DateTime>(
+        id: 'one-hour',
+        label: 'یک ساعت بعد',
+        value: YadNegarTemporalEngine.oneHourLater(now),
+      ),
+      YadNegarActionPreset<DateTime>(
+        id: 'tomorrow',
+        label: 'فردا همین ساعت',
+        value: YadNegarTemporalEngine.tomorrowAt(now, timeSource),
+      ),
+      YadNegarActionPreset<DateTime>(
+        id: 'next-week',
+        label: 'هفته بعد همین ساعت',
+        value: DateTime(
+          nextWeekDate.year,
+          nextWeekDate.month,
+          nextWeekDate.day,
+          timeSource.hour,
+          timeSource.minute,
+        ),
+      ),
+    ];
   }
 
   String _recurrenceLabel(TimelineReminderRecurrence value) {
@@ -754,83 +787,118 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                 onChanged: (value) => setState(() => _tagIds = value),
               ),
             ],
-            if (_subjectType == TrackedSubjectType.followUp) ...[
-              const SizedBox(height: 16),
-              TimelineDateTimeFieldGroup(
-                key: const Key('tracked-subject-edit-next-action'),
-                title: 'اقدام بعدی',
-                icon: Icons.flag_outlined,
-                dateTimeValue: _nextActionAt == null
-                    ? 'بدون تاریخ و ساعت'
-                    : _nextActionAtHasTime
-                        ? _formatter.formatFullDateTime(_nextActionAt!)
-                        : _formatter.formatDate(_nextActionAt!),
-                summaryKey: const Key('tracked-subject-edit-next-action-value'),
-                onPickDateTime: _pickNextActionDateTime,
-                dateTimeKey:
-                    const Key('tracked-subject-edit-next-action-date-time'),
-                dateKey: const Key('tracked-subject-edit-next-action-date'),
-                timeKey: const Key('tracked-subject-edit-next-action-time'),
-                dateLabel: 'تاریخ',
-                dateValue: _nextActionAt == null
-                    ? 'بدون تاریخ'
-                    : _formatter.formatDate(_nextActionAt!),
-                timeLabel: 'ساعت',
-                timeValue: _nextActionAt == null || !_nextActionAtHasTime
-                    ? 'بدون ساعت'
-                    : _formatter.formatTime(_nextActionAt!),
-                onPickDate: _pickNextActionDate,
-                onPickTime: _pickNextActionTime,
-              ),
-            ],
             if (_subjectType == TrackedSubjectType.followUp ||
                 _subjectType == TrackedSubjectType.reminder ||
                 _subjectType == TrackedSubjectType.medicationReminder ||
                 _subjectType == TrackedSubjectType.contact ||
                 _subjectType == TrackedSubjectType.eventMeeting) ...[
               const SizedBox(height: 16),
-              TimelineReminderFieldGroup(
-                sectionKey: const Key('tracked-subject-edit-reminder'),
-                valueKey: const Key('tracked-subject-edit-reminder-value'),
-                pickKey: const Key('tracked-subject-edit-reminder-pick'),
-                clearKey: const Key('tracked-subject-edit-reminder-clear'),
-                value: _reminderAt == null
-                    ? null
-                    : _reminderAtHasTime
-                        ? _formatter.formatFullDateTime(_reminderAt!)
-                        : _formatter.formatDate(_reminderAt!),
-                emptyLabel: 'یادآوری تعیین نشده است',
-                pickLabel: 'تنظیم یادآور',
-                changeLabel: 'تغییر زمان',
-                onPick: _pickReminder,
-                onClear: _reminderAt == null ? null : _clearReminder,
-                recurrenceControl: _reminderAt != null &&
-                        _subjectType != TrackedSubjectType.medicationReminder
-                    ? DropdownButtonFormField<TimelineReminderRecurrence>(
-                        key: const Key(
-                            'tracked-subject-edit-reminder-recurrence'),
-                        isExpanded: true,
-                        initialValue: _reminderRecurrence,
-                        decoration: const InputDecoration(
-                          labelText: 'تکرار یادآور',
-                          border: OutlineInputBorder(),
+              YadNegarGroupedActionList(
+                key: const Key('tracked-subject-edit-grouped-action-list'),
+                groups: [
+                  if (_subjectType == TrackedSubjectType.followUp)
+                    YadNegarActionGroup(
+                      key: const Key('tracked-subject-edit-next-action-group'),
+                      title: 'اقدام‌ها',
+                      icon: Icons.flag_outlined,
+                      rows: [
+                        YadNegarActionRow<DateTime>(
+                          id: 'tracked-subject-edit-next-action',
+                          menuKey: const Key('tracked-subject-edit-next-action'),
+                          valueKey: const Key('tracked-subject-edit-next-action-value'),
+                          title: 'اقدام بعدی',
+                          icon: Icons.flag_outlined,
+                          emptyLabel: 'افزودن اقدام بعدی',
+                          value: _nextActionAt == null
+                              ? null
+                              : _nextActionAtHasTime
+                                  ? _formatter.formatFullDateTime(_nextActionAt!)
+                                  : _formatter.formatDate(_nextActionAt!),
+                          presets: _actionDateTimePresets(_nextActionAt),
+                          onPresetSelected: (value) => setState(() {
+                            _nextActionAt = value;
+                            _nextActionAtHasTime = true;
+                          }),
+                          onCustomSelected: _pickNextActionDateTime,
+                          onClear: _nextActionAt == null
+                              ? null
+                              : () => setState(() {
+                                    _nextActionAt = null;
+                                    _nextActionAtHasTime = false;
+                                  }),
                         ),
-                        items: TimelineReminderRecurrence.values
-                            .map(
-                              (value) =>
-                                  DropdownMenuItem<TimelineReminderRecurrence>(
-                                value: value,
-                                child: Text(_recurrenceLabel(value)),
+                      ],
+                    ),
+                  if (_subjectType == TrackedSubjectType.followUp ||
+                      _subjectType == TrackedSubjectType.reminder ||
+                      _subjectType == TrackedSubjectType.medicationReminder ||
+                      _subjectType == TrackedSubjectType.contact ||
+                      _subjectType == TrackedSubjectType.eventMeeting)
+                    YadNegarActionGroup(
+                      key: const Key('tracked-subject-edit-reminder-group'),
+                      title: 'یادآورها',
+                      icon: Icons.notifications_active_outlined,
+                      rows: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            YadNegarActionRow<DateTime>(
+                              id: 'tracked-subject-edit-reminder',
+                              menuKey: const Key('tracked-subject-edit-reminder'),
+                              valueKey: const Key('tracked-subject-edit-reminder-value'),
+                              clearKey: const Key('tracked-subject-edit-reminder-clear'),
+                              title: 'یادآور',
+                              icon: Icons.notifications_active_outlined,
+                              emptyLabel: 'افزودن یادآور',
+                              value: _reminderAt == null
+                                  ? null
+                                  : _reminderAtHasTime
+                                      ? _formatter.formatFullDateTime(_reminderAt!)
+                                      : _formatter.formatDate(_reminderAt!),
+                              presets: _subjectType == TrackedSubjectType.medicationReminder
+                                  ? const <YadNegarActionPreset<DateTime>>[]
+                                  : _actionDateTimePresets(_reminderAt),
+                              onPresetSelected: (value) => setState(() {
+                                _reminderAt = value;
+                                _reminderAtHasTime = true;
+                              }),
+                              onCustomSelected: _pickReminder,
+                              onClear: _reminderAt == null ? null : _clearReminder,
+                            ),
+                            if (_reminderAt != null &&
+                                _subjectType != TrackedSubjectType.medicationReminder) ...[
+                              const SizedBox(height: YadNegarSpacing.sm),
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(start: 56),
+                                child: DropdownButtonFormField<TimelineReminderRecurrence>(
+                                  key: const Key('tracked-subject-edit-reminder-recurrence'),
+                                  isExpanded: true,
+                                  initialValue: _reminderRecurrence,
+                                  decoration: const InputDecoration(
+                                    labelText: 'تکرار یادآور',
+                                    border: OutlineInputBorder(),
+                                  ),
+                                  items: TimelineReminderRecurrence.values
+                                      .map(
+                                        (value) => DropdownMenuItem<TimelineReminderRecurrence>(
+                                          value: value,
+                                          child: Text(_recurrenceLabel(value)),
+                                        ),
+                                      )
+                                      .toList(growable: false),
+                                  onChanged: (value) {
+                                    if (value != null) {
+                                      setState(() => _reminderRecurrence = value);
+                                    }
+                                  },
+                                ),
                               ),
-                            )
-                            .toList(growable: false),
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() => _reminderRecurrence = value);
-                          }
-                        },
-                      )
-                    : null,
+                            ],
+                          ],
+                        ),
+                      ],
+                    ),
+                ],
               ),
             ],
             if (projectScope != null) ...[
