@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/core/presentation/yadnegar_floating_menu_button.dart';
@@ -67,6 +68,7 @@ class TrackedSubjectHome extends StatefulWidget {
     this.clock = DateTime.now,
     this.dateTimeFormatter = const PersianDateTimeFormatter(),
     this.durationFormatter = const PersianDurationFormatter(),
+    this.temporalContextRevision,
   });
 
   final QuickCapture quickCapture;
@@ -84,6 +86,7 @@ class TrackedSubjectHome extends StatefulWidget {
   final TrackedSubjectHomeClock clock;
   final PersianDateTimeFormatter dateTimeFormatter;
   final PersianDurationFormatter durationFormatter;
+  final ValueListenable<int>? temporalContextRevision;
 
   @override
   State<TrackedSubjectHome> createState() => _TrackedSubjectHomeState();
@@ -113,6 +116,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   List<YadNegarTag> _tags = const <YadNegarTag>[];
   bool _projectsLoaded = false;
   bool _isLoading = true;
+  int _loadGeneration = 0;
   String? _errorMessage;
   String _query = '';
   TrackedSubjectType? _selectedSubjectType;
@@ -134,7 +138,22 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     _clockRefreshTimer = Timer.periodic(const Duration(minutes: 1), (_) {
       if (mounted) setState(() {});
     });
+    widget.temporalContextRevision?.addListener(_onTemporalContextChanged);
     _reload();
+  }
+
+  @override
+  void didUpdateWidget(covariant TrackedSubjectHome oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.temporalContextRevision != widget.temporalContextRevision) {
+      oldWidget.temporalContextRevision
+          ?.removeListener(_onTemporalContextChanged);
+      widget.temporalContextRevision?.addListener(_onTemporalContextChanged);
+    }
+  }
+
+  void _onTemporalContextChanged() {
+    unawaited(_reload());
   }
 
   @override
@@ -151,6 +170,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
   @override
   void dispose() {
+    widget.temporalContextRevision?.removeListener(_onTemporalContextChanged);
     _clockRefreshTimer?.cancel();
     _searchController.dispose();
     _scrollController.dispose();
@@ -247,6 +267,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   }
 
   Future<void> _reload() async {
+    final generation = ++_loadGeneration;
     setState(() {
       _isLoading = true;
       _errorMessage = null;
@@ -266,7 +287,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
               followUpsBySubject: followUps,
             ));
 
-      if (!mounted) {
+      if (!mounted || generation != _loadGeneration) {
         return;
       }
       setState(() {
@@ -280,7 +301,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         _isLoading = false;
       });
     } catch (_) {
-      if (!mounted) {
+      if (!mounted || generation != _loadGeneration) {
         return;
       }
       setState(() {
@@ -728,6 +749,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           clock: widget.clock,
           dateTimeFormatter: widget.dateTimeFormatter,
           durationFormatter: widget.durationFormatter,
+          loadSubjects: widget.loadSubjects,
+          temporalContextRevision: widget.temporalContextRevision,
         ),
       ),
     );

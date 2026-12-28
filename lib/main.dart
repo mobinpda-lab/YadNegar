@@ -124,6 +124,7 @@ Future<void> main() async {
   );
   repository.onStorageChanged = widgetProjection.scheduleRefresh;
   final widgetTaskRequest = ValueNotifier<String?>(null);
+  final temporalContextRevision = ValueNotifier<int>(0);
   _widgetChannel.setMethodCallHandler((call) async {
     if (call.method == 'refreshProjection') {
       await widgetProjection.refresh();
@@ -383,6 +384,7 @@ Future<void> main() async {
 
   final legacyTimelineHome = TimelineHome(
     quickCapture: quickCapture,
+    temporalContextRevision: temporalContextRevision,
     loadTimeline: loadTimeline,
     editTimelineItem: editTimelineItem,
     loadTrackedSubjects: loadSubjects,
@@ -425,6 +427,7 @@ Future<void> main() async {
 
   final trackedSubjectHome = TrackedSubjectHome(
     quickCapture: quickCapture,
+    temporalContextRevision: temporalContextRevision,
     loadSubjects: loadSubjects,
     loadFollowUps: loadFollowUps,
     addFollowUp: addFollowUp,
@@ -452,6 +455,7 @@ Future<void> main() async {
             child: child!,
           ),
           child: YadNegarApp(
+            temporalContextRevision: temporalContextRevision,
             refreshLocalTimezone: ensureLocalTimezone,
             systemTimeChanges:
                 _systemTimeChangesChannel.receiveBroadcastStream(),
@@ -585,6 +589,7 @@ Future<void> main() async {
               },
               child: WidgetTaskRouter(
                 taskRequest: widgetTaskRequest,
+                temporalContextRevision: temporalContextRevision,
                 loadSubjects: loadSubjects,
                 loadFollowUps: loadFollowUps,
                 addFollowUp: addFollowUp,
@@ -621,6 +626,7 @@ class YadNegarApp extends StatefulWidget {
   const YadNegarApp({
     super.key,
     this.home = const TimelineScreen(),
+    this.temporalContextRevision,
     this.refreshLocalTimezone,
     this.systemTimeChanges,
     this.refreshCalendarSystem,
@@ -631,6 +637,7 @@ class YadNegarApp extends StatefulWidget {
   });
 
   final Widget home;
+  final ValueNotifier<int>? temporalContextRevision;
   final Future<bool> Function()? refreshLocalTimezone;
   final Stream<dynamic>? systemTimeChanges;
   final Future<void> Function()? refreshCalendarSystem;
@@ -729,26 +736,42 @@ class _YadNegarAppState extends State<YadNegarApp> with WidgetsBindingObserver {
 
     _isReconcilingReminders = true;
     try {
-      await widget.refreshCalendarSystem?.call();
-      // Refresh the device IANA zone before reconciling local wall-clock
-      // reminders. If the platform cannot provide a valid zone, keep the
-      // previously scheduled notifications rather than rescheduling them
-      // against stale timezone data.
-      final timezoneReady = await widget.refreshLocalTimezone?.call() ?? true;
+      var timezoneReady = true;
+      try {
+        await widget.refreshCalendarSystem?.call();
+        // Refresh the device IANA zone before reconciling local wall-clock
+        // reminders. If the platform cannot provide a valid zone, keep the
+        // previously scheduled notifications rather than rescheduling them
+        // against stale timezone data.
+        timezoneReady = await widget.refreshLocalTimezone?.call() ?? true;
+      } catch (_) {
+        timezoneReady = false;
+      }
+
+      // Notify every mounted temporal consumer after the device context has
+      // been refreshed (or its refresh attempt has failed). Consumers reload
+      // persisted Timeline records from SQLite; this notifier is not a data
+      // store and does not replace the canonical repository.
+      final revision = widget.temporalContextRevision;
+      if (revision != null) revision.value = revision.value + 1;
+
       if (!timezoneReady) {
         _showReminderSyncFailure();
       } else if (reconcile != null) {
-        final succeeded = await reconcile();
-        if (!succeeded) _showReminderSyncFailure();
+        try {
+          final succeeded = await reconcile();
+          if (!succeeded) _showReminderSyncFailure();
+        } catch (_) {
+          _showReminderSyncFailure();
+        }
       }
-    } catch (_) {
-      _showReminderSyncFailure();
-    }
-    try {
-      await refreshProjection?.call();
-    } catch (_) {
-      // Projection refresh is best-effort; persisted Timeline data remains
-      // authoritative and the next mutation/resume retries it.
+
+      try {
+        await refreshProjection?.call();
+      } catch (_) {
+        // Projection refresh is best-effort; persisted Timeline data remains
+        // authoritative and the next mutation/resume retries it.
+      }
     } finally {
       _isReconcilingReminders = false;
     }

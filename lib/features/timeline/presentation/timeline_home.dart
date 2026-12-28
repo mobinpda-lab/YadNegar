@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:yadnegar/core/presentation/persian_datetime_selection.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
@@ -107,6 +110,7 @@ class TimelineHome extends StatefulWidget {
     this.addFollowUp,
     this.recordMedicationConsumption,
     this.clock = DateTime.now,
+    this.temporalContextRevision,
   });
 
   final QuickCapture quickCapture;
@@ -126,6 +130,7 @@ class TimelineHome extends StatefulWidget {
   final AddTimelineFollowUp? addFollowUp;
   final RecordMedicationConsumption? recordMedicationConsumption;
   final TimelineHomeClock clock;
+  final ValueListenable<int>? temporalContextRevision;
 
   @override
   State<TimelineHome> createState() => _TimelineHomeState();
@@ -173,13 +178,29 @@ class _TimelineHomeState extends State<TimelineHome> {
   @override
   void initState() {
     super.initState();
+    widget.temporalContextRevision?.addListener(_onTemporalContextChanged);
     _reload();
   }
 
   @override
+  void didUpdateWidget(covariant TimelineHome oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.temporalContextRevision != widget.temporalContextRevision) {
+      oldWidget.temporalContextRevision
+          ?.removeListener(_onTemporalContextChanged);
+      widget.temporalContextRevision?.addListener(_onTemporalContextChanged);
+    }
+  }
+
+  @override
   void dispose() {
+    widget.temporalContextRevision?.removeListener(_onTemporalContextChanged);
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _onTemporalContextChanged() {
+    unawaited(_reload());
   }
 
   Future<void> _reload() async {
@@ -715,6 +736,8 @@ class _TimelineHomeState extends State<TimelineHome> {
           editTimelineItem: editTimelineItem,
           reminderScheduler: widget.reminderScheduler,
           recordMedicationConsumption: widget.recordMedicationConsumption,
+          loadSubjects: widget.loadTrackedSubjects,
+          temporalContextRevision: widget.temporalContextRevision,
         ),
       ),
     );
