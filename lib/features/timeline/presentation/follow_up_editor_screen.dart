@@ -1041,6 +1041,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       onClose: _saving ? null : () => Navigator.of(context).pop(),
     );
   }
+
   @override
   Widget build(BuildContext context) {
     if (widget.embeddedInSheet) {
