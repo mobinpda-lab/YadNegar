@@ -199,6 +199,8 @@ void main() {
         180,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.ensureVisible(reminderRow);
+      await tester.pumpAndSettle();
       await tester.tap(reminderRow);
       await tester.pumpAndSettle();
 
