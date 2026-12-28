@@ -125,7 +125,8 @@ void main() {
     expect(saved.reminderAt, reminderAt);
   });
 
-  test('terminal status clears follow-up reminder recurrence with its reminder', () async {
+  test('terminal status clears follow-up reminder recurrence with its reminder',
+      () async {
     final repository = _Repository();
     final root = TimelineItem(
       id: 'terminal-recurrence-root',
