@@ -1146,5 +1146,6 @@ Full evidence: `docs/checkpoints/CHECKPOINT_247_2026-12-28.md`.
 - Exact-head UI Evidence, Android Build, full emulator install/launch, SQLite recovery/integrity/foreign-key checks, Release Readiness and Release Draft workflows passed.
 - Release candidate source SHA: `a8e66ce02b0e47af86653e32ce980d5df189f0ea`; APK SHA-256: `848d55025a36f70f7f1da65263069a53f1c26d9910022bb785118a4969be2ff3`.
 - Production signing/publication remains blocked because the candidate uses the debug signing configuration. No tag or public release was created.
+- Source audit confirmed that OS time/date/timezone broadcasts and app resume already refresh the shared temporal context; Home, Timeline and Detail consumers reload from SQLite. See Checkpoint 247 section 6. This is implemented and is not a remaining task.
 - Owner clarified the product market is Iran only. The next code audit must reconcile the supported `Asia/Tehran` product contract with the already-implemented event-scoped IANA zone persistence and legacy records. No historical timestamp conversion or bulk reminder rescheduling is authorized without exact data-preservation tests.
 - Overall product completion remains OPEN.
