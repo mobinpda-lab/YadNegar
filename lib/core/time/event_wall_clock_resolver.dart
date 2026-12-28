@@ -6,7 +6,8 @@ import 'package:timezone/timezone.dart' as tz;
 /// Policy:
 /// - A nonexistent spring-forward time moves forward by the DST gap while
 ///   preserving its minute/second position (02:30 -> 03:30).
-/// - An ambiguous fall-back time chooses the later standard-time occurrence.
+/// - An ambiguous fall-back time chooses the earlier daylight-time occurrence,
+///   matching Android's `ZonedDateTime.of(LocalDateTime, ZoneId)` behavior.
 /// - Ordinary wall-clock values retain their exact components.
 abstract final class EventWallClockResolver {
   static tz.TZDateTime resolve(
@@ -80,12 +81,13 @@ abstract final class EventWallClockResolver {
     }
 
     if (exact.isNotEmpty) {
-      // During fall-back, choose the second occurrence (standard time).
+      // During fall-back, choose the first occurrence (daylight time), matching
+      // the Android notification plugin's native wall-clock resolution.
       exact.sort(
         (left, right) =>
             left.millisecondsSinceEpoch.compareTo(right.millisecondsSinceEpoch),
       );
-      return exact.last;
+      return exact.first;
     }
 
     if (forward.isNotEmpty) {
