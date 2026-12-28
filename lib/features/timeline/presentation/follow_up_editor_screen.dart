@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
+import 'package:yadnegar/core/presentation/yadnegar_grouped_action_list.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_selection.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
@@ -244,6 +246,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       context,
       _selectedDateTime ?? widget.clock(),
       allowDateOnly: !widget.medicationConsumptionConfirmation,
+      includeQuickPresets: false,
       clock: widget.clock,
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
@@ -275,6 +278,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       allowDateOnly:
           _reminderKind != TimelineReminderKind.medicationConsumption &&
               !_followUpStatus.requiresNextFollowUp,
+      includeQuickPresets: false,
       clock: widget.clock,
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
@@ -303,6 +307,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       context,
       _nextFollowUpAt ?? widget.clock(),
       allowDateOnly: false,
+      includeQuickPresets: false,
       clock: widget.clock,
     );
     if (!mounted || result is PersianDateTimeCancelled) return;
@@ -319,171 +324,10 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     }
   }
 
-  Future<void> _pickNextFollowUpDate() async {
-    final current = _nextFollowUpAt;
-    final result = await pickPersianTimelineDateSelection(
-      context,
-      current ?? widget.clock(),
-      formatter: widget.dateTimeFormatter,
-      preserveTime: current != null && _nextFollowUpAtHasTime,
-      clock: widget.clock,
-    );
-    if (!mounted || result is PersianDateTimeCancelled) return;
-    switch (result) {
-      case PersianDateTimeCancelled():
-        return;
-      case PersianDateTimeCleared():
-        setState(() {
-          _nextFollowUpAt = null;
-          _nextFollowUpAtHasTime = false;
-        });
-      case PersianDateOnlySelection(:final value):
-        setState(() {
-          _nextFollowUpAt = value;
-          _nextFollowUpAtHasTime = false;
-        });
-      case PersianDateTimeWithTimeSelection(:final value):
-        setState(() {
-          _nextFollowUpAt = value;
-          _nextFollowUpAtHasTime = true;
-        });
-    }
-  }
-
-  Future<void> _pickNextFollowUpTime() async {
-    final result = await pickPersianTimelineTimeSelection(
-      context,
-      _nextFollowUpAt,
-      fallbackDateTime: widget.clock(),
-      allowDateOnly: false,
-      formatter: widget.dateTimeFormatter,
-      clock: widget.clock,
-    );
-    if (!mounted || result is PersianDateTimeCancelled) return;
-    if (result case PersianDateTimeWithTimeSelection(:final value)) {
-      setState(() {
-        _nextFollowUpAt = value;
-        _nextFollowUpAtHasTime = true;
-      });
-    }
-  }
-
   void _clearNextFollowUp() {
     setState(() {
       _nextFollowUpAt = null;
       _nextFollowUpAtHasTime = false;
-    });
-  }
-
-  Future<void> _pickDate() async {
-    final current = _selectedDateTime;
-    final result = await pickPersianTimelineDateSelection(
-      context,
-      current ?? widget.clock(),
-      formatter: widget.dateTimeFormatter,
-      preserveTime: current != null && _selectedDateTimeHasTime,
-      clock: widget.clock,
-    );
-    if (!mounted || result is PersianDateTimeCancelled) return;
-    setState(() {
-      _consumptionDateTimeManuallyEdited = true;
-      switch (result) {
-        case PersianDateTimeCancelled():
-          break;
-        case PersianDateTimeCleared():
-          _selectedDateTime = null;
-          _selectedDateTimeHasTime = false;
-          break;
-        case PersianDateOnlySelection(:final value):
-          _selectedDateTime = value;
-          _selectedDateTimeHasTime = false;
-          break;
-        case PersianDateTimeWithTimeSelection(:final value):
-          _selectedDateTime = value;
-          _selectedDateTimeHasTime = true;
-          break;
-      }
-    });
-  }
-
-  Future<void> _pickTime() async {
-    final result = await pickPersianTimelineTimeSelection(
-      context,
-      _selectedDateTime,
-      fallbackDateTime: widget.clock(),
-      allowDateOnly: !widget.medicationConsumptionConfirmation,
-      formatter: widget.dateTimeFormatter,
-      clock: widget.clock,
-    );
-    if (!mounted || result is PersianDateTimeCancelled) return;
-    setState(() {
-      _consumptionDateTimeManuallyEdited = true;
-      switch (result) {
-        case PersianDateTimeCancelled():
-        case PersianDateTimeCleared():
-          break;
-        case PersianDateOnlySelection(:final value):
-          _selectedDateTime = value;
-          _selectedDateTimeHasTime = false;
-          break;
-        case PersianDateTimeWithTimeSelection(:final value):
-          _selectedDateTime = value;
-          _selectedDateTimeHasTime = true;
-          break;
-      }
-    });
-  }
-
-  Future<void> _pickScheduledDate() async {
-    final initial = _scheduledAt ?? widget.clock();
-    final result = await pickPersianTimelineDateSelection(
-      context,
-      initial,
-      formatter: widget.dateTimeFormatter,
-      preserveTime: _scheduledAt != null && _scheduledAtHasTime,
-      clock: widget.clock,
-    );
-    if (!mounted || result is PersianDateTimeCancelled) return;
-    setState(() {
-      switch (result) {
-        case PersianDateTimeCancelled():
-          break;
-        case PersianDateTimeCleared():
-          _scheduledAt = null;
-          _scheduledAtHasTime = false;
-          break;
-        case PersianDateOnlySelection(:final value):
-          _scheduledAt = value;
-          _scheduledAtHasTime = false;
-          break;
-        case PersianDateTimeWithTimeSelection(:final value):
-          _scheduledAt = value;
-          _scheduledAtHasTime = true;
-          break;
-      }
-    });
-  }
-
-  Future<void> _pickScheduledTime() async {
-    final result = await pickPersianTimelineTimeSelection(
-      context,
-      _scheduledAt,
-      fallbackDateTime: widget.clock(),
-      allowDateOnly: false,
-      formatter: widget.dateTimeFormatter,
-      clock: widget.clock,
-    );
-    if (!mounted || result is PersianDateTimeCancelled) return;
-    setState(() {
-      switch (result) {
-        case PersianDateTimeCancelled():
-        case PersianDateTimeCleared():
-        case PersianDateOnlySelection():
-          break;
-        case PersianDateTimeWithTimeSelection(:final value):
-          _scheduledAt = value;
-          _scheduledAtHasTime = true;
-      }
     });
   }
 
@@ -493,6 +337,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       _reminderAt ?? widget.clock(),
       allowDateOnly:
           !_showFollowUpStatusFields || !_followUpStatus.allowsReminder,
+      includeQuickPresets: false,
       clock: widget.clock,
     );
     if (!mounted || selection is PersianDateTimeCancelled) return;
@@ -713,6 +558,248 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     }
   }
 
+
+  List<YadNegarActionPreset<DateTime>> _dateTimeActionPresets(
+    BuildContext context,
+    DateTime? current, {
+    required bool preserveCurrentTime,
+  }) {
+    final presets = buildYadNegarDateTimePresets(
+      now: widget.clock(),
+      firstWeekday: CalendarWeekStartScope.of(context),
+      preserveTimeFrom: preserveCurrentTime ? current : null,
+    );
+    return presets
+        .map(
+          (preset) => YadNegarActionPreset<DateTime>(
+            id: preset.id,
+            label: preset.label,
+            value: preset.value,
+          ),
+        )
+        .toList(growable: false);
+  }
+
+  List<YadNegarActionPreset<DateTime>> _reminderActionPresets(
+    BuildContext context,
+  ) {
+    final contextual = buildYadNegarReminderDateTimePresets(
+      now: widget.clock(),
+      plannedAt: _scheduledAt,
+      plannedAtHasTime: _scheduledAtHasTime,
+    );
+    final presets = contextual.isNotEmpty
+        ? contextual
+        : _reminderKind == TimelineReminderKind.medicationConsumption
+            ? const <YadNegarDateTimePreset>[]
+            : buildYadNegarDateTimePresets(
+                now: widget.clock(),
+                firstWeekday: CalendarWeekStartScope.of(context),
+                preserveTimeFrom: _reminderAtHasTime ? _reminderAt : null,
+              );
+    return presets
+        .map(
+          (preset) => YadNegarActionPreset<DateTime>(
+            id: preset.id,
+            label: preset.label,
+            value: preset.value,
+          ),
+        )
+        .toList(growable: false);
+  }
+
+  void _clearOccurrence() {
+    setState(() {
+      _selectedDateTime = null;
+      _selectedDateTimeHasTime = false;
+      _consumptionDateTimeManuallyEdited = true;
+    });
+  }
+
+  void _clearScheduledAt() {
+    setState(() {
+      _scheduledAt = null;
+      _scheduledAtHasTime = false;
+    });
+  }
+
+  YadNegarActionGroup _occurrenceActionGroup(BuildContext context) {
+    return YadNegarActionGroup(
+      key: const Key('follow-up-occurrence-fields'),
+      title: _occurrenceSectionTitle,
+      icon: Icons.event_note_outlined,
+      rows: [
+        YadNegarActionRow<DateTime>(
+          id: 'follow-up-occurrence',
+          menuKey: const Key('follow-up-date-time-field'),
+          valueKey: const Key('follow-up-occurrence-value'),
+          title: _occurrenceSectionTitle,
+          icon: Icons.event_note_outlined,
+          emptyLabel: 'افزودن زمان',
+          value: _selectedDateTime == null
+              ? null
+              : _selectedDateTimeHasTime
+                  ? widget.dateTimeFormatter
+                      .formatFullDateTime(_selectedDateTime!)
+                  : widget.dateTimeFormatter.formatDate(_selectedDateTime!),
+          presets: _dateTimeActionPresets(
+            context,
+            _selectedDateTime,
+            preserveCurrentTime: _selectedDateTimeHasTime,
+          ),
+          onPresetSelected: (value) => setState(() {
+            _selectedDateTime = value;
+            _selectedDateTimeHasTime = true;
+            _consumptionDateTimeManuallyEdited = true;
+          }),
+          onCustomSelected: _pickDateTime,
+          onClear: _selectedDateTime == null ? null : _clearOccurrence,
+        ),
+      ],
+    );
+  }
+
+  YadNegarActionGroup _scheduledActionGroup(BuildContext context) {
+    final title = _reminderKind == TimelineReminderKind.medicationConsumption
+        ? 'زمان برنامه‌ریزی‌شده مصرف'
+        : 'زمان برنامه‌ریزی‌شده';
+    return YadNegarActionGroup(
+      key: const Key('follow-up-scheduled-at-fields'),
+      title: title,
+      icon: Icons.schedule_outlined,
+      rows: [
+        YadNegarActionRow<DateTime>(
+          id: 'follow-up-scheduled-at',
+          menuKey: const Key('follow-up-scheduled-date-time-field'),
+          valueKey: const Key('follow-up-scheduled-at-value'),
+          clearKey: const Key('follow-up-scheduled-at-clear'),
+          title: title,
+          icon: Icons.schedule_outlined,
+          emptyLabel: _reminderKind == TimelineReminderKind.medicationConsumption
+              ? 'زمان نوبت تعیین نشده است'
+              : 'افزودن زمان برنامه‌ریزی‌شده',
+          value: _scheduledAt == null
+              ? null
+              : _scheduledAtHasTime
+                  ? widget.dateTimeFormatter.formatFullDateTime(_scheduledAt!)
+                  : widget.dateTimeFormatter.formatDate(_scheduledAt!),
+          presets: _dateTimeActionPresets(
+            context,
+            _scheduledAt,
+            preserveCurrentTime: _scheduledAtHasTime,
+          ),
+          onPresetSelected: (value) => setState(() {
+            _scheduledAt = value;
+            _scheduledAtHasTime = true;
+          }),
+          onCustomSelected: _pickScheduledDateTime,
+          onClear: _scheduledAt == null ? null : _clearScheduledAt,
+        ),
+      ],
+    );
+  }
+
+  YadNegarActionGroup _nextFollowUpActionGroup(BuildContext context) {
+    return YadNegarActionGroup(
+      key: const Key('follow-up-next-follow-up-fields'),
+      title: 'زمان پیگیری بعدی',
+      icon: Icons.schedule_outlined,
+      rows: [
+        YadNegarActionRow<DateTime>(
+          id: 'follow-up-next-follow-up',
+          menuKey: const Key('follow-up-next-follow-up-date-time-field'),
+          valueKey: const Key('follow-up-next-follow-up-value'),
+          clearKey: const Key('follow-up-next-follow-up-clear'),
+          title: 'زمان پیگیری بعدی',
+          icon: Icons.schedule_outlined,
+          emptyLabel: 'افزودن زمان پیگیری بعدی',
+          value: _nextFollowUpAt == null
+              ? null
+              : _nextFollowUpAtHasTime
+                  ? widget.dateTimeFormatter
+                      .formatFullDateTime(_nextFollowUpAt!)
+                  : widget.dateTimeFormatter.formatDate(_nextFollowUpAt!),
+          presets: _dateTimeActionPresets(
+            context,
+            _nextFollowUpAt,
+            preserveCurrentTime: _nextFollowUpAtHasTime,
+          ),
+          onPresetSelected: (value) => setState(() {
+            _nextFollowUpAt = value;
+            _nextFollowUpAtHasTime = true;
+          }),
+          onCustomSelected: _pickNextFollowUpDateTime,
+          onClear: _nextFollowUpAt == null ? null : _clearNextFollowUp,
+        ),
+      ],
+    );
+  }
+
+  YadNegarActionGroup _reminderActionGroup(BuildContext context) {
+    return YadNegarActionGroup(
+      key: const Key('follow-up-reminder'),
+      title: 'یادآور',
+      icon: Icons.notifications_active_outlined,
+      rows: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            YadNegarActionRow<DateTime>(
+              id: 'follow-up-reminder',
+              menuKey: const Key('follow-up-reminder-pick'),
+              valueKey: const Key('follow-up-reminder-value'),
+              clearKey: const Key('follow-up-reminder-clear'),
+              title: 'یادآور',
+              icon: Icons.notifications_active_outlined,
+              emptyLabel: 'یادآوری تعیین نشده است',
+              value: _reminderAt == null
+                  ? null
+                  : _reminderAtHasTime
+                      ? widget.dateTimeFormatter.formatFullDateTime(_reminderAt!)
+                      : widget.dateTimeFormatter.formatDate(_reminderAt!),
+              presets: _reminderActionPresets(context),
+              onPresetSelected: (value) => setState(() {
+                _reminderAt = value;
+                _reminderAtHasTime = true;
+              }),
+              onCustomSelected: _pickReminder,
+              onClear: _reminderAt == null ? null : _clearReminder,
+            ),
+            if (_reminderAt != null &&
+                _reminderKind != TimelineReminderKind.medicationConsumption) ...[
+              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 56),
+                child: DropdownButtonFormField<TimelineReminderRecurrence>(
+                  key: const Key('follow-up-reminder-recurrence'),
+                  isExpanded: true,
+                  initialValue: _reminderRecurrence,
+                  decoration: const InputDecoration(
+                    labelText: 'تکرار یادآور',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: TimelineReminderRecurrence.values
+                      .map(
+                        (value) => DropdownMenuItem<TimelineReminderRecurrence>(
+                          value: value,
+                          child: Text(_recurrenceLabel(value)),
+                        ),
+                      )
+                      .toList(growable: false),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => _reminderRecurrence = value);
+                    }
+                  },
+                ),
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+
   Widget _buildFields() {
     final plannedAt = widget.existing == null
         ? widget.subject.scheduledAt
@@ -744,30 +831,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           ),
         if (_showGenericFollowUpFields) ...[
           const SizedBox(height: 12),
-          TimelineDateTimeFieldGroup(
-            key: const Key('follow-up-occurrence-fields'),
-            title: _occurrenceSectionTitle,
-            icon: Icons.event_note_outlined,
-            dateKey: const Key('follow-up-date-field'),
-            timeKey: const Key('follow-up-time-field'),
-            dateTimeKey: const Key('follow-up-date-time-field'),
-            dateLabel: _occurredDateLabel,
-            dateValue: _selectedDateTime == null
-                ? 'بدون تاریخ'
-                : widget.dateTimeFormatter.formatDate(_selectedDateTime!),
-            timeLabel: _occurredTimeLabel,
-            timeValue: _selectedDateTime == null || !_selectedDateTimeHasTime
-                ? 'بدون ساعت'
-                : widget.dateTimeFormatter.formatTime(_selectedDateTime!),
-            dateTimeValue: _selectedDateTime == null
-                ? 'بدون تاریخ و ساعت'
-                : _selectedDateTimeHasTime
-                    ? widget.dateTimeFormatter
-                        .formatFullDateTime(_selectedDateTime!)
-                    : widget.dateTimeFormatter.formatDate(_selectedDateTime!),
-            onPickDate: _pickDate,
-            onPickTime: _pickTime,
-            onPickDateTime: _pickDateTime,
+          YadNegarGroupedActionList(
+            key: const Key('follow-up-occurrence-action-list'),
+            groups: [_occurrenceActionGroup(context)],
           ),
         ],
         if (!widget.medicationConsumptionConfirmation &&
@@ -807,67 +873,17 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         ],
         if (widget.medicationConsumptionConfirmation) ...[
           const SizedBox(height: 12),
-          TimelineDateTimeFieldGroup(
-            key: const Key('follow-up-occurrence-fields'),
-            title: _occurrenceSectionTitle,
-            icon: Icons.event_note_outlined,
-            dateKey: const Key('follow-up-date-field'),
-            timeKey: const Key('follow-up-time-field'),
-            dateTimeKey: const Key('follow-up-date-time-field'),
-            dateLabel: _occurredDateLabel,
-            dateValue: _selectedDateTime == null
-                ? 'بدون تاریخ'
-                : widget.dateTimeFormatter.formatDate(_selectedDateTime!),
-            timeLabel: _occurredTimeLabel,
-            timeValue: _selectedDateTime == null
-                ? 'بدون ساعت'
-                : widget.dateTimeFormatter.formatTime(_selectedDateTime!),
-            dateTimeValue: _selectedDateTime == null
-                ? 'بدون تاریخ و ساعت'
-                : widget.dateTimeFormatter
-                    .formatFullDateTime(_selectedDateTime!),
-            onPickDate: _pickDate,
-            onPickTime: _pickTime,
-            onPickDateTime: _pickDateTime,
+          YadNegarGroupedActionList(
+            key: const Key('follow-up-medication-occurrence-action-list'),
+            groups: [_occurrenceActionGroup(context)],
           ),
         ],
         if (!widget.medicationConsumptionConfirmation &&
             !(widget.existing?.isMedicationConsumptionEvent ?? false)) ...[
           const SizedBox(height: 12),
-          TimelineDateTimeFieldGroup(
-            key: const Key('follow-up-scheduled-at-fields'),
-            title: _reminderKind == TimelineReminderKind.medicationConsumption
-                ? 'زمان برنامه‌ریزی‌شده مصرف'
-                : 'زمان برنامه‌ریزی‌شده',
-            icon: Icons.schedule_outlined,
-            dateTimeValue: _scheduledAt == null
-                ? _reminderKind == TimelineReminderKind.medicationConsumption
-                    ? 'زمان نوبت تعیین نشده است'
-                    : 'زمان برنامه‌ریزی‌شده تعیین نشده است'
-                : _scheduledAtHasTime
-                    ? widget.dateTimeFormatter.formatFullDateTime(_scheduledAt!)
-                    : widget.dateTimeFormatter.formatDate(_scheduledAt!),
-            summaryKey: const Key('follow-up-scheduled-at-value'),
-            dateKey: const Key('follow-up-scheduled-date-field'),
-            timeKey: const Key('follow-up-scheduled-time-field'),
-            dateTimeKey: const Key('follow-up-scheduled-date-time-field'),
-            dateLabel:
-                _reminderKind == TimelineReminderKind.medicationConsumption
-                    ? 'تاریخ نوبت'
-                    : 'تاریخ برنامه‌ریزی‌شده',
-            dateValue: _scheduledAt == null
-                ? 'تعیین نشده'
-                : widget.dateTimeFormatter.formatDate(_scheduledAt!),
-            timeLabel:
-                _reminderKind == TimelineReminderKind.medicationConsumption
-                    ? 'ساعت نوبت'
-                    : 'ساعت برنامه‌ریزی‌شده',
-            timeValue: _scheduledAt == null || !_scheduledAtHasTime
-                ? 'تعیین نشده'
-                : widget.dateTimeFormatter.formatTime(_scheduledAt!),
-            onPickDate: _pickScheduledDate,
-            onPickTime: _pickScheduledTime,
-            onPickDateTime: _pickScheduledDateTime,
+          YadNegarGroupedActionList(
+            key: const Key('follow-up-scheduled-action-list'),
+            groups: [_scheduledActionGroup(context)],
           ),
         ],
         const SizedBox(height: 12),
@@ -928,33 +944,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         if (_showFollowUpStatusFields &&
             _followUpStatus.requiresNextFollowUp) ...[
           const SizedBox(height: 12),
-          TimelineDateTimeFieldGroup(
-            key: const Key('follow-up-next-follow-up-fields'),
-            title: 'زمان پیگیری بعدی',
-            icon: Icons.schedule_outlined,
-            summaryKey: const Key('follow-up-next-follow-up-value'),
-            dateKey: const Key('follow-up-next-follow-up-date-field'),
-            timeKey: const Key('follow-up-next-follow-up-time-field'),
-            dateTimeKey: const Key('follow-up-next-follow-up-date-time-field'),
-            dateTimeValue: _nextFollowUpAt == null
-                ? 'تعیین نشده'
-                : _nextFollowUpAtHasTime
-                    ? widget.dateTimeFormatter
-                        .formatFullDateTime(_nextFollowUpAt!)
-                    : widget.dateTimeFormatter.formatDate(_nextFollowUpAt!),
-            dateLabel: 'تاریخ پیگیری بعدی',
-            dateValue: _nextFollowUpAt == null
-                ? 'تعیین نشده'
-                : widget.dateTimeFormatter.formatDate(_nextFollowUpAt!),
-            timeLabel: 'ساعت پیگیری بعدی',
-            timeValue: _nextFollowUpAt == null || !_nextFollowUpAtHasTime
-                ? 'تعیین نشده'
-                : widget.dateTimeFormatter.formatTime(_nextFollowUpAt!),
-            onPickDate: _pickNextFollowUpDate,
-            onPickTime: _pickNextFollowUpTime,
-            onPickDateTime: _pickNextFollowUpDateTime,
-            clearKey: const Key('follow-up-next-follow-up-clear'),
-            onClear: _nextFollowUpAt == null ? null : _clearNextFollowUp,
+          YadNegarGroupedActionList(
+            key: const Key('follow-up-next-follow-up-action-list'),
+            groups: [_nextFollowUpActionGroup(context)],
           ),
         ],
         if (_reminderKind == TimelineReminderKind.medicationConsumption ||
@@ -962,46 +954,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                 (_showFollowUpStatusFields &&
                     _followUpStatus.allowsReminder))) ...[
           const SizedBox(height: 12),
-          TimelineReminderFieldGroup(
-            sectionKey: const Key('follow-up-reminder'),
-            valueKey: const Key('follow-up-reminder-value'),
-            pickKey: const Key('follow-up-reminder-pick'),
-            clearKey: const Key('follow-up-reminder-clear'),
-            value: _reminderAt == null
-                ? null
-                : _reminderAtHasTime
-                    ? widget.dateTimeFormatter.formatFullDateTime(_reminderAt!)
-                    : widget.dateTimeFormatter.formatDate(_reminderAt!),
-            emptyLabel: 'یادآوری تعیین نشده است',
-            pickLabel: 'تنظیم یادآور',
-            changeLabel: 'تغییر زمان',
-            onPick: _pickReminder,
-            onClear: _reminderAt == null ? null : _clearReminder,
-            recurrenceControl: _reminderAt != null &&
-                    _reminderKind != TimelineReminderKind.medicationConsumption
-                ? DropdownButtonFormField<TimelineReminderRecurrence>(
-                    key: const Key('follow-up-reminder-recurrence'),
-                    initialValue: _reminderRecurrence,
-                    decoration: const InputDecoration(
-                      labelText: 'تکرار یادآور',
-                      border: OutlineInputBorder(),
-                    ),
-                    items: TimelineReminderRecurrence.values
-                        .map(
-                          (value) =>
-                              DropdownMenuItem<TimelineReminderRecurrence>(
-                            value: value,
-                            child: Text(_recurrenceLabel(value)),
-                          ),
-                        )
-                        .toList(growable: false),
-                    onChanged: (value) {
-                      if (value != null) {
-                        setState(() => _reminderRecurrence = value);
-                      }
-                    },
-                  )
-                : null,
+          YadNegarGroupedActionList(
+            key: const Key('follow-up-reminder-action-list'),
+            groups: [_reminderActionGroup(context)],
           ),
         ],
       ],
