@@ -205,12 +205,12 @@ class YadNegarActionRow<T> extends StatelessWidget {
                 child: Row(
                   children: [
                     SizedBox(
-                      width: YadNegarSizes.minTouchTarget,
-                      height: YadNegarSizes.minTouchTarget,
+                      width: YadNegarControlMetrics.minimumTouchTarget,
+                      height: YadNegarControlMetrics.minimumTouchTarget,
                       child: Center(
                         child: Icon(
                           icon,
-                          size: YadNegarSizes.iconDefault,
+                          size: YadNegarControlMetrics.standardIcon,
                           color: hasValue
                               ? colors.primary
                               : colors.onSurfaceVariant,
@@ -265,20 +265,20 @@ class YadNegarActionRow<T> extends StatelessWidget {
               tooltip: '$clearLabel $title',
               onPressed: enabled ? onClear : null,
               constraints: const BoxConstraints(
-                minWidth: YadNegarSizes.minTouchTarget,
-                minHeight: YadNegarSizes.minTouchTarget,
+                minWidth: YadNegarControlMetrics.minimumTouchTarget,
+                minHeight: YadNegarControlMetrics.minimumTouchTarget,
               ),
               padding: EdgeInsets.zero,
               icon: Icon(
                 Icons.close_rounded,
-                size: YadNegarSizes.iconSmall,
+                size: YadNegarControlMetrics.compactIcon,
                 color: colors.onSurfaceVariant,
               ),
             )
           else
             const SizedBox(
-              width: YadNegarSizes.minTouchTarget,
-              height: YadNegarSizes.minTouchTarget,
+              width: YadNegarControlMetrics.minimumTouchTarget,
+              height: YadNegarControlMetrics.minimumTouchTarget,
             ),
         ],
       ),
