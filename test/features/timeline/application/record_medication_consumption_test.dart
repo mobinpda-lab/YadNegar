@@ -11,7 +11,8 @@ class _MemoryTimelineRepository
     implements
         TimelineRepository,
         AtomicMedicationConsumptionRepository,
-        AtomicMedicationConsumptionEditRepository {
+        AtomicMedicationConsumptionEditRepository,
+        AtomicMedicationConsumptionDeleteRepository {
   TimelineItem? item;
   final List<TimelineItem> events = <TimelineItem>[];
 
@@ -83,6 +84,33 @@ class _MemoryTimelineRepository
     events[index] = updatedEvent;
     item = updatedActive;
     return updatedEvent;
+  }
+
+  @override
+  Future<TimelineItem> deleteMedicationConsumptionRecord({
+    required String eventId,
+    required TimelineItem Function(
+      TimelineItem current,
+      List<TimelineItem> remainingEvents,
+    ) updateActiveReminder,
+    required TimelineItem Function(
+      TimelineItem current,
+      TimelineItem activeReminder,
+    ) updateSubject,
+  }) async {
+    final current = item;
+    if (current == null) throw StateError('Missing active reminder.');
+    final index = events.indexWhere((event) => event.id == eventId);
+    if (index < 0) throw StateError('Missing consumption event.');
+    events.removeAt(index);
+    final remaining = events
+        .where((event) =>
+            event.isMedicationConsumptionEvent &&
+            event.medicationScheduleSourceId == current.id)
+        .toList(growable: false);
+    final active = updateActiveReminder(current, remaining);
+    item = updateSubject(current, active);
+    return item!;
   }
 
   @override
@@ -243,6 +271,7 @@ void main() {
       type: TimelineItemType.activity,
       text: 'یادآور دارو',
       createdAt: planned,
+      timeZoneId: 'Asia/Tehran',
       reminderAt: activeDue,
       reminderKind: TimelineReminderKind.medicationConsumption,
       medicationName: 'نمونه',
@@ -258,6 +287,7 @@ void main() {
       type: TimelineItemType.activity,
       text: 'مصرف دارو',
       createdAt: planned,
+      timeZoneId: 'Asia/Tehran',
       occurredAt: planned,
       reminderKind: TimelineReminderKind.medicationConsumptionEvent,
       medicationName: 'نمونه',
@@ -273,6 +303,7 @@ void main() {
       type: TimelineItemType.activity,
       text: 'مصرف دارو',
       createdAt: activeDue,
+      timeZoneId: 'Asia/Tehran',
       occurredAt: activeDue,
       reminderKind: TimelineReminderKind.medicationConsumptionEvent,
       medicationName: 'نمونه',
@@ -293,6 +324,7 @@ void main() {
       medicationUnit: 'قرص',
     );
 
+    expect(updated.timeZoneId, 'Asia/Tehran');
     expect(updated.actualTakenAt, editedAt.toUtc());
     expect(updated.actualTakenAt!.isUtc, isTrue);
     expect(updated.scheduledAt, DateTime(2026, 12, 14, 8, 15));
@@ -307,6 +339,7 @@ void main() {
     expect(repository.events[0].medicationAmount, 2);
     expect(repository.events[0].medicationUnit, 'قرص');
     expect(repository.events[1].actualTakenAt, sibling.actualTakenAt);
+    expect(repository.item!.timeZoneId, 'Asia/Tehran');
     expect(repository.item!.actualTakenAt, sibling.actualTakenAt);
     expect(repository.item!.scheduledAt, DateTime(2026, 12, 15, 0, 2));
     expect(repository.item!.reminderAt, DateTime(2026, 12, 15, 0, 2));
@@ -330,6 +363,7 @@ void main() {
       medicationAmount: 1,
       medicationUnit: 'قرص',
       medicationInterval: const Duration(hours: 8),
+      timeZoneId: 'Asia/Tehran',
       scheduledAt: scheduled,
     );
 
@@ -341,6 +375,7 @@ void main() {
     );
 
     expect(updated.scheduledAt, DateTime(2026, 9, 7, 17, 17).toUtc());
+    expect(updated.timeZoneId, 'Asia/Tehran');
     expect(updated.actualTakenAt, taken.toUtc());
     expect(updated.reminderAt, taken.add(const Duration(hours: 8)).toUtc());
     expect(updated.medicationNextDueAt,
@@ -348,6 +383,7 @@ void main() {
     expect(repository.item?.id, 'med-1');
     expect(repository.events, hasLength(1));
     expect(repository.events.single.scheduledAt, scheduled);
+    expect(repository.events.single.timeZoneId, 'Asia/Tehran');
     expect(repository.events.single.actualTakenAt, taken.toUtc());
     expect(repository.events.single.medicationAmount, 1);
     expect(repository.events.single.medicationUnit, 'قرص');
@@ -894,6 +930,7 @@ void main() {
       type: TimelineItemType.activity,
       text: 'داروی الف',
       createdAt: planned,
+      timeZoneId: 'Asia/Tehran',
       subjectType: TrackedSubjectType.medicationReminder,
       medicationName: 'داروی الف',
       medicationAmount: 1,
@@ -907,6 +944,7 @@ void main() {
       repository: repository,
       clock: () => actual,
       idGenerator: () => 'first-dose-reminder',
+      currentTimeZoneId: () => 'Asia/Tehran',
     );
 
     final active =
@@ -921,6 +959,8 @@ void main() {
 
     expect(active.effectiveMedicationScheduleMode,
         MedicationScheduleMode.fixedFromFirstConsumption);
+    expect(active.timeZoneId, 'Asia/Tehran');
+    expect(event.timeZoneId, 'Asia/Tehran');
     expect(event.scheduledAt, isNull);
     expect(event.createdAt.isUtc, isTrue);
     expect(event.occurredAt!.isUtc, isTrue);
@@ -933,4 +973,63 @@ void main() {
     expect(active.actualTakenAt, actual.toUtc());
     expect(active.actualTakenAt!.isUtc, isTrue);
   });
+  test('deleting one dose preserves the active reminder timezone', () async {
+    final repository = _MemoryTimelineRepository();
+    final planned = DateTime.utc(2026, 12, 14, 8);
+    final reminder = TimelineItem(
+      id: 'med-delete-zone',
+      parentId: 'subject',
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      createdAt: planned,
+      timeZoneId: 'Asia/Tehran',
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'نمونه',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.floatingFromLastConsumption,
+      scheduledAt: planned,
+      actualTakenAt: DateTime.utc(2026, 12, 14, 16),
+    );
+    final deleted = TimelineItem(
+      id: 'med-delete-zone-dose-1',
+      parentId: 'subject',
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: planned,
+      timeZoneId: 'Asia/Tehran',
+      occurredAt: planned,
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      scheduledAt: planned,
+      actualTakenAt: planned,
+      medicationScheduleSourceId: reminder.id,
+    );
+    final retained = TimelineItem(
+      id: 'med-delete-zone-dose-2',
+      parentId: 'subject',
+      type: TimelineItemType.activity,
+      text: 'مصرف دارو',
+      createdAt: DateTime.utc(2026, 12, 14, 16),
+      timeZoneId: 'Asia/Tehran',
+      occurredAt: DateTime.utc(2026, 12, 14, 16),
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      scheduledAt: DateTime.utc(2026, 12, 14, 16),
+      actualTakenAt: DateTime.utc(2026, 12, 14, 16),
+      medicationScheduleSourceId: reminder.id,
+    );
+    repository.item = reminder;
+    repository.events.addAll([deleted, retained]);
+
+    final updated = await RecordMedicationConsumption(repository)
+        .deleteConsumptionRecord(
+      event: deleted,
+      now: DateTime.utc(2026, 12, 14, 17),
+    );
+
+    expect(updated.timeZoneId, 'Asia/Tehran');
+    expect(updated.actualTakenAt, retained.actualTakenAt);
+    expect(updated.scheduledAt, DateTime.utc(2026, 12, 15, 0));
+    expect(repository.events, [retained]);
+    expect(repository.events.single.timeZoneId, 'Asia/Tehran');
+  });
+
 }
