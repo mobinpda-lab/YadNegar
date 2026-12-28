@@ -166,6 +166,50 @@ void main() {
     },
   );
 
+  testWidgets(
+    'reminder presets are anchored to the root subject planned time',
+    (tester) async {
+      final plannedAt = DateTime(2026, 8, 29, 10);
+      final original = TimelineItem(
+        id: 'contact-reminder-anchor',
+        type: TimelineItemType.call,
+        subjectType: TrackedSubjectType.contact,
+        text: 'تماس برنامه‌ریزی‌شده',
+        createdAt: DateTime(2026, 8, 28, 7),
+        occurredAt: plannedAt,
+        occurredAtHasTime: true,
+      );
+      final repository = _MemoryRepository(original);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: TrackedSubjectEditScreen(
+            subject: original,
+            editTimelineItem: EditTimelineItem(repository: repository),
+            clock: () => DateTime(2026, 8, 28, 8),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final reminderRow =
+          find.byKey(const Key('tracked-subject-edit-reminder'));
+      await tester.scrollUntilVisible(
+        reminderRow,
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(reminderRow);
+      await tester.pumpAndSettle();
+
+      expect(find.text('هم‌زمان با موعد'), findsOneWidget);
+      expect(find.text('۱۵ دقیقه قبل'), findsOneWidget);
+      expect(find.text('۱ ساعت قبل'), findsOneWidget);
+      expect(find.text('۱ روز قبل'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('event time uses the same state-morphing action row',
       (tester) async {
     final original = TimelineItem(
