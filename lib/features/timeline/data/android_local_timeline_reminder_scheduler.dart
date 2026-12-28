@@ -556,9 +556,8 @@ class AndroidLocalTimelineReminderScheduler
         ),
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      matchDateTimeComponents: oneOff
-          ? null
-          : _matchDateTimeComponents(item.reminderRecurrence),
+      matchDateTimeComponents:
+          oneOff ? null : _matchDateTimeComponents(item.reminderRecurrence),
       payload: notificationPayload,
     );
   }
