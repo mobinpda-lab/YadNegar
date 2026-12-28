@@ -125,6 +125,41 @@ void main() {
     expect(saved.reminderAt, reminderAt);
   });
 
+  test('terminal status clears follow-up reminder recurrence with its reminder', () async {
+    final repository = _Repository();
+    final root = TimelineItem(
+      id: 'terminal-recurrence-root',
+      type: TimelineItemType.activity,
+      text: 'پیگیری درخواست',
+      createdAt: DateTime.utc(2026, 9, 20, 8),
+    );
+    repository.items[root.id] = root;
+    final reminderAt = DateTime.utc(2026, 9, 22, 9);
+    final followUp = await AddTimelineFollowUp(
+      repository: repository,
+      clock: () => DateTime.utc(2026, 9, 20, 10),
+      idGenerator: () => 'terminal-recurrence-follow-up',
+    ).add(
+      subject: root,
+      text: 'پیگیری مجدد',
+      followUpStatus: TimelineFollowUpStatus.needsRevisit,
+      nextFollowUpAt: DateTime.utc(2026, 9, 22, 10),
+      reminderAt: reminderAt,
+      reminderRecurrence: TimelineReminderRecurrence.daily,
+    );
+
+    final updated = await EditTimelineItem(repository: repository).update(
+      id: followUp.id,
+      text: followUp.text,
+      replaceFollowUpStatus: true,
+      followUpStatus: TimelineFollowUpStatus.resolved,
+    );
+
+    expect(updated.reminderAt, isNull);
+    expect(updated.reminderRecurrence, TimelineReminderRecurrence.none);
+    expect(updated.nextFollowUpAt, isNull);
+  });
+
   test('schema v9 follow-ups remain open and are upgraded on next write',
       () async {
     final directory =
