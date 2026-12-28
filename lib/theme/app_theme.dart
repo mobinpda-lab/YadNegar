@@ -11,6 +11,35 @@ abstract final class YadNegarBrandColors {
   static const homeHeader = Color(0xFF007A55);
 }
 
+/// Persisted color choices offered when users create projects and taxonomy.
+abstract final class YadNegarProductColors {
+  static const defaultIdentity = 0xFF5B4BDB;
+
+  /// Project colors retain their existing final brown swatch.
+  static const projectPalette = <int>[
+    defaultIdentity,
+    0xFF3176D5,
+    0xFF25A55A,
+    0xFFE69A17,
+    0xFFD9516A,
+    0xFF8A56C6,
+    0xFF258D8B,
+    0xFF795548,
+  ];
+
+  /// Category and tag colors retain their existing final blue-grey swatch.
+  static const taxonomyPalette = <int>[
+    defaultIdentity,
+    0xFF3176D5,
+    0xFF25A55A,
+    0xFFE69A17,
+    0xFFD9516A,
+    0xFF8A56C6,
+    0xFF258D8B,
+    0xFF607D8B,
+  ];
+}
+
 abstract final class YadNegarSurfaceColors {
   static const lightBackground = Color(0xFFF5F7FA);
   static const lightSurface = Color(0xFFFFFFFF);
