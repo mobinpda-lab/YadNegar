@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 
 void main() {
+  setUpAll(tzdata.initializeTimeZones);
+
   final now = DateTime(2026, 12, 19, 8);
 
   TimelineItem ordinary({
@@ -10,6 +13,7 @@ void main() {
     DateTime? occurredAt,
     DateTime? reminderAt,
     DateTime? nextActionAt,
+    String? timeZoneId,
   }) =>
       TimelineItem(
         id: id,
@@ -20,6 +24,7 @@ void main() {
         occurredAt: occurredAt,
         reminderAt: reminderAt,
         nextActionAt: nextActionAt,
+        timeZoneId: timeZoneId,
       );
 
   TimelineItem medication({
@@ -499,6 +504,29 @@ void main() {
         (left, right) => compareTrackedSubjectsForHome(left, right, now: now),
       );
     expect(values.map((item) => item.id), <String>['past-due', 'future']);
+  });
+
+
+  test('Home sorting compares planned wall clocks in each event zone', () {
+    final plannedBerlin = ordinary(
+      id: 'planned-berlin',
+      nextActionAt: DateTime(2027, 6, 1, 9),
+      timeZoneId: 'Europe/Berlin',
+    );
+    final absoluteUtc = ordinary(
+      id: 'absolute-utc',
+      occurredAt: DateTime.utc(2027, 6, 1, 7, 15),
+    );
+
+    final values = <TimelineItem>[absoluteUtc, plannedBerlin]
+      ..sort(compareTrackedSubjectsForHome);
+
+    // 09:00 Berlin is 07:00 UTC, so it precedes the 07:15 UTC subject.
+    // Comparing the raw wall-clock DateTime against UTC would reverse them.
+    expect(values.map((item) => item.id), <String>[
+      'planned-berlin',
+      'absolute-utc',
+    ]);
   });
 
   test('medication and ordinary subjects share one global chronological order',
