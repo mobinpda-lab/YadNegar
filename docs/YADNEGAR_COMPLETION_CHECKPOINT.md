@@ -1132,3 +1132,20 @@ This section supersedes earlier open status for persistence of event timezone id
 - Continue the consumer-by-consumer temporal audit. Calendar preference PR #2377, shared Jalali/24-hour picker, four-pattern detail system, approved Home sorting and SQLite remain existing foundations and must not be rebuilt.
 
 **Status:** event-scoped IANA zone identity is IMPLEMENTED, exact-head tested and merged. The remaining items are not claimed complete; overall product completion is NOT CLAIMED.
+
+
+## Checkpoint 247 — 2026-12-28 — Central project and taxonomy color ownership
+
+Full evidence: `docs/checkpoints/CHECKPOINT_247_2026-12-28.md`.
+
+- PR #2473 merged to main as `76a2663ced7211d5a40b1f75d0151512c6a33070`; validated PR head: `a8e66ce02b0e47af86653e32ce980d5df189f0ea`.
+- Project and taxonomy color palettes now have one central owner, `YadNegarProductColors`, while preserving the existing swatches and intentional eighth-color difference.
+- Inline category and tag creation now use the same central default identity color.
+- No existing SQLite color values, schema, backup contract or user records were changed.
+- Exact-head CI: 662 Flutter tests passed; Analyze, formatting and Recovery Controller passed. Tehran contract 7/7 and Berlin portability contract 7/7.
+- Exact-head UI Evidence, Android Build, full emulator install/launch, SQLite recovery/integrity/foreign-key checks, Release Readiness and Release Draft workflows passed.
+- Release candidate source SHA: `a8e66ce02b0e47af86653e32ce980d5df189f0ea`; APK SHA-256: `848d55025a36f70f7f1da65263069a53f1c26d9910022bb785118a4969be2ff3`.
+- Production signing/publication remains blocked because the candidate uses the debug signing configuration. No tag or public release was created.
+- Source audit confirmed that OS time/date/timezone broadcasts and app resume already refresh the shared temporal context; Home, Timeline and Detail consumers reload from SQLite. See Checkpoint 247 section 6. This is implemented and is not a remaining task.
+- Owner clarified the product market is Iran only. The next code audit must reconcile the supported `Asia/Tehran` product contract with the already-implemented event-scoped IANA zone persistence and legacy records. No historical timestamp conversion or bulk reminder rescheduling is authorized without exact data-preservation tests.
+- Overall product completion remains OPEN.
