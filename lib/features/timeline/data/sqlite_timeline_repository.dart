@@ -1657,6 +1657,7 @@ class SqliteTimelineRepository
         'projectId': item.isTrackedSubject ? item.projectId : null,
         'categoryId': item.isTrackedSubject ? item.categoryId : null,
         'tagIds': item.isTrackedSubject ? item.tagIds : const <String>[],
+        'timeZoneId': item.timeZoneId,
         'nextActionAt':
             _dateToStorage(item.nextActionAt, item.nextActionAtHasTime),
         'nextActionAtHasTime': item.nextActionAtHasTime,
