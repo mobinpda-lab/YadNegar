@@ -1,7 +1,7 @@
 # سامانه یکپارچه زمان برنامه‌ریزی‌شده و زمان واقعی رویدادها در یادنگار
 
 **نام فنی:** `YadNegar Universal Event Timing System`  
-**وضعیت:** هسته Universal Event Timing در PR #2236 ادغام شده است. هویت منطقه زمانی هر Timeline item و زمان‌بندی بر اساس IANA در PR #2445 ادغام شد (`main` merge SHA: `b8ebebc9e7b2ae3753433cabccd142c17d8951e1`). نسخه دقیق آزموده‌شده `27de2ce599bb2b2d74af69c6fbf5fa2410ccab73` دارای ۶۵۳ آزمون موفق Flutter، ۷ آزمون قرارداد زمانی تهران، ۷ آزمون برلین، CI، UI Evidence، Android Build و آزمون نصب/اجرا/بازیابی SQLite است. Candidate با امضای آزمایشی ساخته شده و Production signing هنوز تأیید نشده است.  
+**وضعیت:** هسته Universal Event Timing در PR #2236 ادغام شده است. هویت منطقه زمانی هر Timeline item و زمان‌بندی بر اساس IANA در PR #2445 ادغام شد (`main` merge SHA: `b8ebebc9e7b2ae3753433cabccd142c17d8951e1`). چرخه وضعیت پیگیری، زمان پیگیری بعدی و همگام‌سازی بایگانی در PR #2515 ادغام شد (`main` merge SHA: `fe8d9f98ef83206486798348fe9fd3d4cc02f817`؛ SQLite v6 / JSON v24). همان SHA ادغام دارای ۶۸۲ آزمون موفق Flutter، ۷ آزمون قرارداد زمانی تهران، ۷ آزمون برلین، CI، UI Evidence، Android Build و آزمون نصب/اجرا/بازیابی SQLite است. Candidate با امضای آزمایشی ساخته شده و Production signing هنوز تأیید نشده است.  
 **مرجع محصول:** `CENTRAL_PRODUCT_DESIGN_SYSTEM.md`
 
 ## 1. هدف و دامنه
