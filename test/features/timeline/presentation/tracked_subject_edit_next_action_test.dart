@@ -163,6 +163,65 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('event time uses the same state-morphing action row',
+      (tester) async {
+    final original = TimelineItem(
+      id: 'event-1',
+      type: TimelineItemType.event,
+      subjectType: TrackedSubjectType.eventMeeting,
+      text: 'جلسه',
+      createdAt: DateTime(2026, 8, 28, 8),
+      occurredAt: DateTime(2026, 8, 29, 10),
+    );
+    final repository = _MemoryRepository(original);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectEditScreen(
+          subject: original,
+          editTimelineItem: EditTimelineItem(repository: repository),
+          clock: () => DateTime(2026, 8, 28, 8),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final row = find.byKey(const Key('tracked-subject-edit-occurrence'));
+    await tester.scrollUntilVisible(
+      row,
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+
+    expect(row, findsOneWidget);
+    expect(find.text('افزودن زمان رویداد'), findsNothing);
+    expect(find.textContaining('۱۴۰۵'), findsWidgets);
+    expect(
+      find.byKey(const Key('tracked-subject-edit-occurrence-clear')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('tracked-subject-edit-occurrence-input')),
+      findsNothing,
+    );
+
+    await tester.tap(
+      find.byKey(const Key('tracked-subject-edit-occurrence-clear')),
+    );
+    await tester.pumpAndSettle();
+
+    final emptyValue = tester.widget<Semantics>(
+      find.byKey(const Key('tracked-subject-edit-occurrence-value')),
+    );
+    expect(
+      emptyValue.properties.label,
+      'زمان تماس / رویداد: افزودن زمان رویداد',
+    );
+    expect(find.text('افزودن زمان رویداد'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 class _MemoryRepository implements TimelineRepository {
