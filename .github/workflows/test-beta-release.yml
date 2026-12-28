@@ -76,10 +76,11 @@ jobs:
             const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
               owner, repo, run_id: runId, per_page: 100,
             });
+            const smokeResultArtifact = `yadnegar-smoke-result-${runId}-${ar.run_attempt}`;
             const required = [
               'yadnegar-android-release-candidates',
               'yadnegar-android-smoke-recovery-evidence',
-              'yadnegar-smoke-result',
+              smokeResultArtifact,
             ];
             for (const name of required) {
               if (!artifacts.some(a => a.name === name && !a.expired)) {
@@ -89,6 +90,7 @@ jobs:
             }
             core.setOutput('sha', sha);
             core.setOutput('run_id', String(runId));
+            core.setOutput('smoke_artifact', smokeResultArtifact);
 
       - name: Download exact-main APK candidates
         uses: actions/download-artifact@v8
@@ -109,7 +111,7 @@ jobs:
       - name: Download exact-main smoke result manifest
         uses: actions/download-artifact@v8
         with:
-          name: yadnegar-smoke-result
+          name: ${{ steps.guard.outputs.smoke_artifact }}
           path: build/smoke-result
           run-id: ${{ steps.guard.outputs.run_id }}
           github-token: ${{ github.token }}
