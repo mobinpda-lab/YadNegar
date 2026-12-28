@@ -381,6 +381,7 @@ class SqliteTimelineRepository
         a.projectId == b.projectId &&
         a.categoryId == b.categoryId &&
         _sameStrings(a.tagIds, b.tagIds) &&
+        a.timeZoneId == b.timeZoneId &&
         a.nextActionAt == b.nextActionAt &&
         a.nextActionAtHasTime == b.nextActionAtHasTime &&
         a.createdAt == b.createdAt &&
