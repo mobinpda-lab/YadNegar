@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/foundation.dart' show ValueListenable, listEquals;
 import 'package:flutter/material.dart';
 import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/theme/app_theme.dart';
@@ -301,7 +301,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       }
       if (!mounted || generation != _loadGeneration) return;
       setState(() {
-        if (refreshedSubject != null) _subject = refreshedSubject!;
+        if (refreshedSubject != null) _subject = refreshedSubject;
         _followUps = followUps;
         _isLoading = false;
       });
