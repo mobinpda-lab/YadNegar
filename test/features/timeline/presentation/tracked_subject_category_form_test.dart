@@ -642,7 +642,7 @@ void main() {
     final taxonomy = ManageTaxonomy(
       taxonomyRepository: repository,
       timelineRepository: repository,
-      idGenerator: () => 'taxonomy-' + nextId++,
+      idGenerator: () => 'taxonomy-' + (nextId++).toString(),
     );
 
     await tester.pumpWidget(
@@ -677,7 +677,10 @@ void main() {
     await tester.pumpAndSettle();
 
     final categories = await repository.listCategories();
-    expect(categories.single.colorValue, YadNegarProductColors.defaultIdentity);
+    expect(
+      categories.single.colorValue,
+      YadNegarProductColors.defaultIdentity,
+    );
 
     await tester.tap(find.byKey(const Key('tag-selection-create')));
     await tester.pumpAndSettle();
@@ -689,7 +692,10 @@ void main() {
     await tester.pumpAndSettle();
 
     final tags = await repository.listTags();
-    expect(tags.single.colorValue, YadNegarProductColors.defaultIdentity);
+    expect(
+      tags.single.colorValue,
+      YadNegarProductColors.defaultIdentity,
+    );
     expect(tester.takeException(), isNull);
   });
 
