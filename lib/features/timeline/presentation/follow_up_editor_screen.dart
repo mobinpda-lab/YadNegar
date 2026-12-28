@@ -650,9 +650,10 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           clearKey: const Key('follow-up-scheduled-at-clear'),
           title: title,
           icon: Icons.schedule_outlined,
-          emptyLabel: _reminderKind == TimelineReminderKind.medicationConsumption
-              ? 'زمان نوبت تعیین نشده است'
-              : 'افزودن زمان برنامه‌ریزی‌شده',
+          emptyLabel:
+              _reminderKind == TimelineReminderKind.medicationConsumption
+                  ? 'زمان نوبت تعیین نشده است'
+                  : 'افزودن زمان برنامه‌ریزی‌شده',
           value: _scheduledAt == null
               ? null
               : _scheduledAtHasTime
@@ -730,7 +731,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               value: _reminderAt == null
                   ? null
                   : _reminderAtHasTime
-                      ? widget.dateTimeFormatter.formatFullDateTime(_reminderAt!)
+                      ? widget.dateTimeFormatter
+                          .formatFullDateTime(_reminderAt!)
                       : widget.dateTimeFormatter.formatDate(_reminderAt!),
               presets: _reminderActionPresets(context),
               onPresetSelected: (value) => setState(() {
@@ -741,7 +743,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               onClear: _reminderAt == null ? null : _clearReminder,
             ),
             if (_reminderAt != null &&
-                _reminderKind != TimelineReminderKind.medicationConsumption) ...[
+                _reminderKind !=
+                    TimelineReminderKind.medicationConsumption) ...[
               const SizedBox(height: 8),
               Padding(
                 padding: const EdgeInsetsDirectional.only(start: 56),
