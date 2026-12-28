@@ -1,3 +1,5 @@
+import 'package:yadnegar/core/time/event_wall_clock_resolver.dart';
+
 double? parseMedicationAmount(String input) {
   const persianDigits = '۰۱۲۳۴۵۶۷۸۹';
   const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
@@ -387,9 +389,18 @@ class TimelineItem {
         break;
     }
     final anchor = scheduleAnchorAt ?? referenceAt;
-    final localAnchor = anchor.toLocal();
     final times = medicationDailyTimesMinutes.toList()..sort();
     if (times.isEmpty) return null;
+    final eventZoneId = timeZoneId;
+    if (eventZoneId != null) {
+      return EventWallClockResolver.nextDailyOccurrence(
+        referenceAt: referenceAt,
+        calendarAnchorAt: anchor,
+        timeZoneId: eventZoneId,
+        minuteOfDay: times,
+      );
+    }
+    final localAnchor = anchor.toLocal();
     for (final minute in times) {
       final candidate = DateTime(
         localAnchor.year,

@@ -100,6 +100,75 @@ abstract final class EventWallClockResolver {
     );
   }
 
+  /// Resolves the next configured daily wall-clock slot in the event's
+  /// persisted IANA timezone, independent of the device's current timezone.
+  /// The returned DateTime is a wall-clock carrier; [timeZoneId] remains the
+  /// authority used by persistence and the reminder scheduler.
+  static DateTime nextDailyOccurrence({
+    required DateTime referenceAt,
+    DateTime? calendarAnchorAt,
+    required String timeZoneId,
+    required Iterable<int> minuteOfDay,
+  }) {
+    final minutes = minuteOfDay.toList()..sort();
+    if (minutes.isEmpty) {
+      throw ArgumentError.value(minuteOfDay, 'minuteOfDay', 'Must not be empty.');
+    }
+    for (final minute in minutes) {
+      if (minute < 0 || minute >= 24 * 60) {
+        throw RangeError.range(minute, 0, 1439, 'minuteOfDay');
+      }
+    }
+
+    final location = tz.getLocation(timeZoneId);
+    final referenceInstant = referenceAt.toUtc();
+    final calendarInstant = (calendarAnchorAt ?? referenceAt).toUtc();
+    final calendarDate = tz.TZDateTime.from(calendarInstant, location);
+
+    for (final minute in minutes) {
+      final candidate = resolve(
+        location,
+        year: calendarDate.year,
+        month: calendarDate.month,
+        day: calendarDate.day,
+        hour: minute ~/ 60,
+        minute: minute % 60,
+      );
+      if (candidate.millisecondsSinceEpoch >
+          referenceInstant.millisecondsSinceEpoch) {
+        return DateTime(
+          candidate.year,
+          candidate.month,
+          candidate.day,
+          candidate.hour,
+          candidate.minute,
+        );
+      }
+    }
+
+    final tomorrow = DateTime.utc(
+      calendarDate.year,
+      calendarDate.month,
+      calendarDate.day + 1,
+    );
+    final firstMinute = minutes.first;
+    final nextDayCandidate = resolve(
+      location,
+      year: tomorrow.year,
+      month: tomorrow.month,
+      day: tomorrow.day,
+      hour: firstMinute ~/ 60,
+      minute: firstMinute % 60,
+    );
+    return DateTime(
+      nextDayCandidate.year,
+      nextDayCandidate.month,
+      nextDayCandidate.day,
+      nextDayCandidate.hour,
+      nextDayCandidate.minute,
+    );
+  }
+
   static bool _matches(
     tz.TZDateTime value, {
     required int year,
