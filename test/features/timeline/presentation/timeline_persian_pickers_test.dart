@@ -849,7 +849,8 @@ void main() {
     expect(presets[3].value, DateTime(2026, 12, 29, 10));
   });
 
-  test('reminder action presets omit elapsed offsets and date-only targets', () {
+  test('reminder action presets omit elapsed offsets and date-only targets',
+      () {
     final now = DateTime(2026, 12, 28, 9);
     final soon = buildYadNegarReminderDateTimePresets(
       now: now,
@@ -892,3 +893,4 @@ void main() {
     );
   });
 }
+Formatted 1 file (1 changed) in 0.33 seconds.
