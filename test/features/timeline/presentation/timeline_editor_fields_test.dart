@@ -196,7 +196,7 @@ void main() {
     expect(find.byKey(const Key('shared-reminder-pick')), findsOneWidget);
     expect(find.byKey(const Key('shared-reminder-clear')), findsOneWidget);
     expect(find.byKey(const Key('shared-reminder-recurrence')), findsOneWidget);
-    expect(find.text('تغییر زمان'), findsOneWidget);
+    expect(find.byTooltip('تغییر زمان'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('shared-reminder-pick')));
     await tester.tap(find.byKey(const Key('shared-reminder-clear')));
@@ -247,4 +247,65 @@ void main() {
     expect(find.byKey(const Key('unbounded-reminder-pick')), findsOneWidget);
     expect(find.text('تکرار روزانه'), findsOneWidget);
   });
+  testWidgets('reminder row morphs from action label to value and clears independently', (
+    tester,
+  ) async {
+    var picked = 0;
+    var cleared = 0;
+    String? value;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: StatefulBuilder(
+            builder: (context, setState) => Scaffold(
+              body: Padding(
+                padding: const EdgeInsets.all(12),
+                child: TimelineReminderFieldGroup(
+                  sectionKey: const Key('morph-reminder-group'),
+                  valueKey: const Key('morph-reminder-value'),
+                  pickKey: const Key('morph-reminder-pick'),
+                  clearKey: const Key('morph-reminder-clear'),
+                  value: value,
+                  emptyLabel: 'یادآوری تعیین نشده است',
+                  pickLabel: 'تنظیم یادآور',
+                  changeLabel: 'تغییر زمان',
+                  onPick: () {
+                    picked++;
+                    setState(() => value = 'فردا، ساعت ۱۹:۰۰');
+                  },
+                  onClear: () {
+                    cleared++;
+                    setState(() => value = null);
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('افزودن یادآور'), findsOneWidget);
+    expect(find.byKey(const Key('morph-reminder-clear')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('morph-reminder-pick')));
+    await tester.pumpAndSettle();
+
+    expect(picked, 1);
+    expect(find.text('افزودن یادآور'), findsNothing);
+    expect(find.text('فردا، ساعت ۱۹:۰۰'), findsOneWidget);
+    expect(find.byKey(const Key('morph-reminder-clear')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('morph-reminder-clear')));
+    await tester.pumpAndSettle();
+
+    expect(cleared, 1);
+    expect(picked, 1, reason: 'Clear must not re-trigger the row editor.');
+    expect(find.text('افزودن یادآور'), findsOneWidget);
+    expect(find.text('فردا، ساعت ۱۹:۰۰'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
 }
