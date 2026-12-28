@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:yadnegar/features/timeline/domain/event_timing_policy.dart';
 
 void main() {
+  setUpAll(tzdata.initializeTimeZones);
+
   final planned = DateTime(2026, 12, 27, 10);
 
   test('classifies early, on-time and late events at timestamp precision', () {
@@ -95,4 +98,103 @@ void main() {
     expect(classify(null, now), EventTimingStatus.unscheduled);
     expect(classify(null, null), EventTimingStatus.unknown);
   });
+
+  group('event-zone timing classification', () {
+    const berlin = 'Europe/Berlin';
+
+    test('compares planned Berlin time with the actual UTC instant', () {
+      expect(
+        EventTimingPolicy.classify(
+          plannedAt: DateTime(2027, 6, 1, 9),
+          plannedAtHasTime: true,
+          actualAt: DateTime.utc(2027, 6, 1, 7, 30),
+          actualAtHasTime: true,
+          now: DateTime.utc(2027, 6, 1, 8),
+          timeZoneId: berlin,
+        ),
+        EventTimingStatus.late,
+      );
+    });
+
+    test('pending and overdue use the event-zone wall clock', () {
+      final planned = DateTime(2027, 6, 1, 9);
+      expect(
+        EventTimingPolicy.classify(
+          plannedAt: planned,
+          plannedAtHasTime: true,
+          actualAt: null,
+          actualAtHasTime: true,
+          now: DateTime.utc(2027, 6, 1, 6, 30),
+          timeZoneId: berlin,
+        ),
+        EventTimingStatus.pending,
+      );
+      expect(
+        EventTimingPolicy.classify(
+          plannedAt: planned,
+          plannedAtHasTime: true,
+          actualAt: null,
+          actualAtHasTime: true,
+          now: DateTime.utc(2027, 6, 1, 7, 30),
+          timeZoneId: berlin,
+        ),
+        EventTimingStatus.overdue,
+      );
+    });
+
+    test('date-only comparison uses the event-zone date of actual instants', () {
+      expect(
+        EventTimingPolicy.classify(
+          plannedAt: DateTime(2027, 6, 1),
+          plannedAtHasTime: false,
+          actualAt: DateTime.utc(2027, 5, 31, 22, 30),
+          actualAtHasTime: true,
+          now: DateTime.utc(2027, 6, 1, 8),
+          timeZoneId: berlin,
+        ),
+        EventTimingStatus.onTime,
+      );
+      expect(
+        EventTimingPolicy.classify(
+          plannedAt: DateTime(2027, 6, 1),
+          plannedAtHasTime: false,
+          actualAt: DateTime.utc(2027, 5, 31, 21, 30),
+          actualAtHasTime: true,
+          now: DateTime.utc(2027, 6, 1, 8),
+          timeZoneId: berlin,
+        ),
+        EventTimingStatus.early,
+      );
+    });
+
+    test('ambiguous planned time follows the first DST overlap occurrence',
+        () {
+      expect(
+        EventTimingPolicy.classify(
+          plannedAt: DateTime(2027, 10, 31, 2, 30),
+          plannedAtHasTime: true,
+          actualAt: DateTime.utc(2027, 10, 31, 0, 45),
+          actualAtHasTime: true,
+          now: DateTime.utc(2027, 10, 31, 1),
+          timeZoneId: berlin,
+        ),
+        EventTimingStatus.late,
+      );
+    });
+
+    test('invalid event zone fails closed instead of using device zone', () {
+      expect(
+        EventTimingPolicy.classify(
+          plannedAt: DateTime(2027, 6, 1, 9),
+          plannedAtHasTime: true,
+          actualAt: DateTime.utc(2027, 6, 1, 7, 30),
+          actualAtHasTime: true,
+          now: DateTime.utc(2027, 6, 1, 8),
+          timeZoneId: 'Invalid/Unknown_Zone',
+        ),
+        EventTimingStatus.unknown,
+      );
+    });
+  });
+
 }
