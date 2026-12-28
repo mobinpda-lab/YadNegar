@@ -187,12 +187,16 @@ void main() {
         find.byKey(const Key('tracked-subject-priority-dot-p3')), findsNothing);
     expect(find.text('داروی روزانه'), findsOneWidget);
     expect(
-      find.byKey(const Key('tracked-subject-planned-date-time-medication-subject')),
+      find.byKey(
+        const Key('tracked-subject-planned-date-time-medication-subject'),
+      ),
       findsOneWidget,
     );
     expect(
       find.text(
-        const PersianDateTimeFormatter().formatFullDateTime(subject.scheduledAt!),
+        const PersianDateTimeFormatter().formatFullDateTime(
+          subject.scheduledAt!,
+        ),
       ),
       findsOneWidget,
     );

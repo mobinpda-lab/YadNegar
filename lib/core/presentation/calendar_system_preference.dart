@@ -1,17 +1,25 @@
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 
 enum YadNegarCalendarSystem { jalali, gregorian }
+
 enum YadNegarEffectiveCalendar { jalali, gregorian }
 
 abstract final class YadNegarCalendarRuntime {
   static YadNegarEffectiveCalendar Function() _provider =
       () => YadNegarEffectiveCalendar.jalali;
+
   static YadNegarEffectiveCalendar get active => _provider();
+
   static YadNegarEffectiveCalendar resolve() => _provider();
-  static void configure(YadNegarEffectiveCalendar Function() provider) {
+
+  static void configure(
+    YadNegarEffectiveCalendar Function() provider,
+  ) {
     _provider = provider;
   }
+
   @visibleForTesting
   static void reset() {
     _provider = () => YadNegarEffectiveCalendar.jalali;
@@ -21,9 +29,12 @@ abstract final class YadNegarCalendarRuntime {
 /// Persists the display preference separately from canonical SQLite content.
 class CalendarSystemPreference extends ChangeNotifier {
   CalendarSystemPreference._(this._file, this._selection);
+
   final File _file;
   YadNegarCalendarSystem _selection;
+
   YadNegarCalendarSystem get selection => _selection;
+
   YadNegarEffectiveCalendar get effectiveCalendar =>
       _selection == YadNegarCalendarSystem.gregorian
           ? YadNegarEffectiveCalendar.gregorian
