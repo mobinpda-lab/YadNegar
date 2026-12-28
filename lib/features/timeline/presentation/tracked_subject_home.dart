@@ -1568,10 +1568,16 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  subject.timelineAtHasTime
-                      ? widget.dateTimeFormatter
-                          .formatFullDateTime(subject.timelineAt)
-                      : widget.dateTimeFormatter.formatDate(subject.timelineAt),
+                  widget.dateTimeFormatter.formatEventDateTime(
+                    subject.timelineAt,
+                    timeZoneId: subject.occurredAt == null
+                        ? null
+                        : subject.timeZoneId,
+                    hasTime: subject.timelineAtHasTime,
+                    isInstant: subject.occurredAt == null ||
+                        (subject.occurredAtHasTime &&
+                            subject.occurredAt!.isUtc),
+                  ),
                   key: Key('tracked-subject-title-${subject.id}'),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -1621,7 +1627,12 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   if (isMedicationSubject && latestScheduledAt != null) ...[
                     const SizedBox(height: 4),
                     Text(
-                      'زمان برنامه‌ریزی‌شده: ${widget.dateTimeFormatter.formatFullDateTime(latestScheduledAt)}',
+                      'زمان برنامه‌ریزی‌شده: ${widget.dateTimeFormatter.formatEventDateTime(
+                        latestScheduledAt,
+                        timeZoneId:
+                            latest.timeZoneId ?? subject.timeZoneId,
+                        isInstant: latestScheduledAt.isUtc,
+                      )}',
                       key: Key(
                           'tracked-subject-medication-planned-${subject.id}'),
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -1635,10 +1646,15 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   ],
                   Text(
                     latestAtLabel +
-                        (latestAtHasTime
-                            ? widget.dateTimeFormatter
-                                .formatFullDateTime(latestAt!)
-                            : widget.dateTimeFormatter.formatDate(latestAt!)),
+                        widget.dateTimeFormatter.formatEventDateTime(
+                          latestAt!,
+                          timeZoneId: latest.actualAt == null
+                              ? null
+                              : latest.timeZoneId ?? subject.timeZoneId,
+                          hasTime: latestAtHasTime,
+                          isInstant: latest.actualAt != null &&
+                              latest.actualAtHasTime,
+                        ),
                     key: Key('tracked-subject-latest-date-time-${subject.id}'),
                     maxLines: 1,
                     softWrap: false,
@@ -1651,6 +1667,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       scheduledAt: latestScheduledAt,
                       actualTakenAt: latest.actualTakenAt ?? latest.occurredAt!,
                       durationFormatter: widget.durationFormatter,
+                      timeZoneId: latest.timeZoneId ?? subject.timeZoneId,
                     ),
                   _ElapsedSinceLatestLabel(
                     key: Key('tracked-subject-relative-${subject.id}'),
