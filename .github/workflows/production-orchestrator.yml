@@ -142,6 +142,35 @@ jobs:
               return;
             }
 
+            // Publish a public TEST/BETA candidate after exact-main CI, UI and
+            // Android proofs. This release intentionally uses the debug key
+            // and is never represented as a production-signed release.
+            const betaReleaseRun = latestMainRun('YadNegar TEST-BETA Release');
+            if (!betaReleaseRun) {
+              await github.rest.actions.createWorkflowDispatch({
+                owner,
+                repo,
+                workflow_id: 'test-beta-release.yml',
+                ref: 'main',
+                inputs: {
+                  android_run_id: String(mainAndroidRun.id),
+                  expected_source_sha: currentMain,
+                },
+              });
+              core.notice(
+                `main ${currentMain}: dispatched public TEST/BETA release using exact Android run ${mainAndroidRun.id}; production signing remains a separate gate`,
+              );
+            } else {
+              core.info(
+                `main ${currentMain}: TEST/BETA release run ${betaReleaseRun.id} is ${betaReleaseRun.status}/${betaReleaseRun.conclusion ?? 'pending'}`,
+              );
+              if (betaReleaseRun.status === 'completed' && betaReleaseRun.conclusion !== 'success') {
+                core.warning(
+                  `main ${currentMain}: public TEST/BETA release failed; no duplicate automatic retry will be dispatched`,
+                );
+              }
+            }
+
             const pulls = await github.paginate(github.rest.pulls.list, {
               owner,
               repo,
