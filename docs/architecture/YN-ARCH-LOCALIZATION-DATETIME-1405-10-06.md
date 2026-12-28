@@ -84,7 +84,7 @@
 7. **Scheduler Adapter:** تبدیل زمان Planned به اعلان در IANA zone رویداد؛ legacy-null با device zone و refresh معتبر؛ بازآشتی‌سازی در startup/resume و پس از تغییر timezone/system clock.
 8. **Export/Widget/PDF:** مصرف‌کننده همان formatter و قرارداد زمان مرکزی؛ هیچ تبدیل جلالی، قالب ساعت یا منطق timezone موازی در Android/Kotlin، PDF یا Widget ساخته نشود.
 
-## 4. وضعیت واقعی پیاده‌سازی در ممیزی ۱۴۰۵/۱۰/۰۶
+## 4. وضعیت واقعی پیاده‌سازی — ممیزی ۱۴۰۵/۱۰/۰۶ با به‌روزرسانی ۱۴۰۵/۱۰/۰۷
 
 | حوزه | شواهد موجود در main | وضعیت |
 |---|---|---|
