@@ -697,7 +697,6 @@ void main() {
     },
   );
 
-
   test('daily recurrence shifts only the first DST-gap occurrence', () async {
     final planned = TimelineItem(
       id: 'daily-dst-gap',
@@ -753,7 +752,6 @@ void main() {
     expect(recurring['scheduledDateTime'], '2027-04-04T02:30:00');
     expect(recurring['matchDateTimeComponents'], isNotNull);
   });
-
 
   test('direct rescheduling removes obsolete DST split notifications',
       () async {
