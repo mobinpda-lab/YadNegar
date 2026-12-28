@@ -404,7 +404,8 @@ void main() {
       medicationInterval: const Duration(hours: 8),
     );
 
-    await scheduler(localTimezoneReady: true).reconcile(<TimelineItem>[root, child]);
+    await scheduler(localTimezoneReady: true)
+        .reconcile(<TimelineItem>[root, child]);
 
     expect(pending, hasLength(1));
     expect(pending.single['payload'], 'yadnegar:timeline:med-dose');
@@ -440,7 +441,8 @@ void main() {
       medicationInterval: const Duration(hours: 8),
     );
 
-    await scheduler(localTimezoneReady: true).reconcile(<TimelineItem>[root, child]);
+    await scheduler(localTimezoneReady: true)
+        .reconcile(<TimelineItem>[root, child]);
 
     expect(pending, isEmpty);
   });
@@ -516,7 +518,8 @@ void main() {
       medicationInterval: const Duration(hours: 8),
     );
 
-    await scheduler(localTimezoneReady: true).reconcile(<TimelineItem>[root, child]);
+    await scheduler(localTimezoneReady: true)
+        .reconcile(<TimelineItem>[root, child]);
 
     expect(pending, isEmpty);
   });
