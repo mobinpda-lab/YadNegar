@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart' show WidgetsBinding;
+import 'package:timezone/timezone.dart' as tz;
 import 'package:yadnegar/core/presentation/calendar_system_preference.dart';
 
 class JalaliDate {
@@ -195,6 +196,67 @@ class PersianDateTimeFormatter {
         value,
         alwaysUse24HourFormat: alwaysUse24HourFormat,
       );
+
+  /// Formats a planned wall-clock or an actual instant in the event's
+  /// persisted IANA zone. Planned values retain their wall-clock components;
+  /// actual instants are converted from UTC into the event zone. The zone ID
+  /// is always shown so cross-zone dates cannot look deceptively identical.
+  String formatEventDateTime(
+    DateTime value, {
+    required String? timeZoneId,
+    bool hasTime = true,
+    bool isInstant = false,
+    bool? alwaysUse24HourFormat,
+  }) {
+    if (timeZoneId == null) {
+      return hasTime
+          ? formatFullDateTime(
+              value,
+              alwaysUse24HourFormat: alwaysUse24HourFormat,
+            )
+          : formatDate(value);
+    }
+
+    late final DateTime displayValue;
+    var zoneSuffix = ' • $timeZoneId';
+    try {
+      final location = tz.getLocation(timeZoneId);
+      displayValue = isInstant && hasTime
+          ? tz.TZDateTime.from(value.toUtc(), location)
+          : DateTime(
+              value.year,
+              value.month,
+              value.day,
+              hasTime ? value.hour : 0,
+              hasTime ? value.minute : 0,
+              hasTime ? value.second : 0,
+              hasTime ? value.millisecond : 0,
+              hasTime ? value.microsecond : 0,
+            );
+    } catch (_) {
+      zoneSuffix = ' • $timeZoneId (نامعتبر)';
+      displayValue = isInstant && hasTime
+          ? toDeviceLocal(value)
+          : DateTime(
+              value.year,
+              value.month,
+              value.day,
+              hasTime ? value.hour : 0,
+              hasTime ? value.minute : 0,
+              hasTime ? value.second : 0,
+              hasTime ? value.millisecond : 0,
+              hasTime ? value.microsecond : 0,
+            );
+    }
+
+    final formatted = hasTime
+        ? formatFullDateTime(
+            displayValue,
+            alwaysUse24HourFormat: alwaysUse24HourFormat,
+          )
+        : formatDate(displayValue);
+    return '$formatted$zoneSuffix';
+  }
 
   String formatHomeHeader(
     DateTime value, {
