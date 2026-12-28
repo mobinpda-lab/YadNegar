@@ -120,28 +120,6 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           },
       };
 
-  String get _occurredDateLabel => switch (_entryType) {
-        TimelineItemType.activity => widget.medicationConsumptionConfirmation
-            ? 'زمان واقعی مصرف'
-            : _reminderKind == TimelineReminderKind.standard
-                ? 'تاریخ پیگیری'
-                : 'تاریخ ثبت',
-        TimelineItemType.event => 'تاریخ رویداد',
-        TimelineItemType.call => 'تاریخ تماس',
-        TimelineItemType.note || TimelineItemType.idea => 'تاریخ ثبت',
-      };
-
-  String get _occurredTimeLabel => switch (_entryType) {
-        TimelineItemType.activity => widget.medicationConsumptionConfirmation
-            ? 'ساعت مصرف'
-            : _reminderKind == TimelineReminderKind.standard
-                ? 'ساعت پیگیری'
-                : 'ساعت ثبت',
-        TimelineItemType.event => 'ساعت رویداد',
-        TimelineItemType.call => 'ساعت تماس',
-        TimelineItemType.note || TimelineItemType.idea => 'ساعت ثبت',
-      };
-
   String get _occurrenceSectionTitle {
     if (widget.medicationConsumptionConfirmation) return 'زمان واقعی مصرف';
     return switch (_entryType) {
@@ -557,7 +535,6 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       );
     }
   }
-
 
   List<YadNegarActionPreset<DateTime>> _dateTimeActionPresets(
     BuildContext context,
