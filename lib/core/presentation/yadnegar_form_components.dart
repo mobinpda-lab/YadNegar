@@ -24,6 +24,7 @@ class YadNegarFormHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Material(
+      key: const Key('yadnegar-form-header-surface'),
       color: YadNegarBrandColors.primary,
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(
