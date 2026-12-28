@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yadnegar/theme/app_theme.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 
@@ -47,7 +48,7 @@ class _CategorySelectionFieldState extends State<CategorySelectionField> {
     try {
       final created = await widget.manageTaxonomy.createCategory(
         title: title,
-        colorValue: 0xFF5B4BDB,
+        colorValue: YadNegarProductColors.defaultIdentity,
       );
       if (!mounted) return;
       setState(() {
