@@ -84,7 +84,8 @@ class JsonFileTimelineRepository
   /// its projection reads cannot deadlock behind the current storage lock.
   void Function()? onStorageChanged;
 
-  static const int schemaVersion = 21;
+  static const int schemaVersion = 22;
+  static const int timeZoneSchemaVersion = 22;
   static const int dateOnlySchemaVersion = 19;
   static const int scheduledAtPrecisionSchemaVersion = 20;
   static const int archiveSchemaVersion = 21;
@@ -879,6 +880,7 @@ class JsonFileTimelineRepository
     final version = decoded['schemaVersion'];
     if (version is! int ||
         (version != schemaVersion &&
+            version != archiveSchemaVersion &&
             version != scheduledAtPrecisionSchemaVersion &&
             version != dateOnlySchemaVersion &&
             version != medicationEventSchemaVersion &&
@@ -1269,6 +1271,7 @@ class JsonFileTimelineRepository
           scheduledAt: record.scheduledAt,
           actualTakenAt: record.actualTakenAt,
           medicationScheduleSourceId: item.id,
+          timeZoneId: item.timeZoneId,
         ));
       }
     }
@@ -1286,6 +1289,7 @@ class JsonFileTimelineRepository
         projectId: item.projectId,
         categoryId: item.categoryId,
         tagIds: item.tagIds,
+        timeZoneId: item.timeZoneId,
         nextActionAt: item.nextActionAt,
         nextActionAtHasTime: item.nextActionAtHasTime,
         parentId: item.parentId,
@@ -1341,6 +1345,12 @@ class JsonFileTimelineRepository
     final tagIds = sourceSchemaVersion >= taxonomySchemaVersion
         ? _optionalStringList(value, 'tagIds')
         : const <String>[];
+    final timeZoneId = sourceSchemaVersion >= timeZoneSchemaVersion
+        ? _optionalString(value, 'timeZoneId')
+        : null;
+    if (timeZoneId != null && timeZoneId.length > 128) {
+      throw const FormatException('timeZoneId is too long.');
+    }
     final nextActionAt = sourceSchemaVersion >= nextActionSchemaVersion
         ? _optionalDateTime(value, 'nextActionAt')
         : null;
@@ -1504,6 +1514,7 @@ class JsonFileTimelineRepository
       projectId: projectId,
       categoryId: categoryId,
       tagIds: tagIds,
+      timeZoneId: timeZoneId,
       nextActionAt: nextActionAt,
       nextActionAtHasTime: nextActionAtHasTime,
       createdAt: createdAt,
@@ -1546,6 +1557,7 @@ class JsonFileTimelineRepository
         'projectId': item.isTrackedSubject ? item.projectId : null,
         'categoryId': item.isTrackedSubject ? item.categoryId : null,
         'tagIds': item.isTrackedSubject ? item.tagIds : const <String>[],
+        'timeZoneId': item.timeZoneId,
         'nextActionAt': item.isTrackedSubject
             ? _dateTimeToJson(item.nextActionAt, item.nextActionAtHasTime)
             : null,

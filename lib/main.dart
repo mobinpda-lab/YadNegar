@@ -68,17 +68,24 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   tzdata.initializeTimeZones();
 
-  Future<bool> ensureLocalTimezone() => initializeLocalTimezone(
-        loadIdentifier: () async =>
-            (await FlutterTimezone.getLocalTimezone()).identifier,
-        applyIdentifier: (identifier) =>
-            tz.setLocalLocation(tz.getLocation(identifier)),
-        onFailure: (error, stackTrace) {
-          debugPrint('YadNegar: device timezone initialization failed: $error');
-          debugPrintStack(stackTrace: stackTrace);
-        },
-      );
-  final localTimezoneReady = await ensureLocalTimezone();
+  var localTimezoneReady = false;
+  Future<bool> ensureLocalTimezone() async {
+    localTimezoneReady = await initializeLocalTimezone(
+      loadIdentifier: () async =>
+          (await FlutterTimezone.getLocalTimezone()).identifier,
+      applyIdentifier: (identifier) =>
+          tz.setLocalLocation(tz.getLocation(identifier)),
+      onFailure: (error, stackTrace) {
+        debugPrint('YadNegar: device timezone initialization failed: $error');
+        debugPrintStack(stackTrace: stackTrace);
+      },
+    );
+    return localTimezoneReady;
+  }
+
+  String? currentTimeZoneId() => localTimezoneReady ? tz.local.name : null;
+
+  await ensureLocalTimezone();
 
   final notifications = FlutterLocalNotificationsPlugin();
   await notifications.initialize(
@@ -244,9 +251,13 @@ Future<void> main() async {
     repository: repository,
     clock: DateTime.now,
     idGenerator: _generateTimelineId,
+    currentTimeZoneId: currentTimeZoneId,
   );
   final loadTimeline = LoadTimeline(repository: repository);
-  final editTimelineItem = EditTimelineItem(repository: repository);
+  final editTimelineItem = EditTimelineItem(
+    repository: repository,
+    currentTimeZoneId: currentTimeZoneId,
+  );
   final deleteTimelineItem = DeleteTimelineItem(repository: repository);
   final restoreTimelineItem = RestoreTimelineItem(repository: repository);
   final searchTimeline = SearchTimeline(repository: repository);
@@ -257,6 +268,7 @@ Future<void> main() async {
     repository: repository,
     clock: DateTime.now,
     idGenerator: _generateTimelineId,
+    currentTimeZoneId: currentTimeZoneId,
   );
   final recordMedicationConsumption = RecordMedicationConsumption(repository);
   final manageProjects = ManageProjects(

@@ -182,7 +182,7 @@ void main() {
       reminderRecurrence: TimelineReminderRecurrence.weekly,
     );
 
-    await scheduler().reconcile(<TimelineItem>[
+    await scheduler(localTimezoneReady: true).reconcile(<TimelineItem>[
       dateOnly,
       item('timed', 'یادآور ساعت‌دار'),
     ]);
@@ -203,7 +203,7 @@ void main() {
       failingBody = 'fail second';
 
       await expectLater(
-        scheduler().reconcile(<TimelineItem>[
+        scheduler(localTimezoneReady: true).reconcile(<TimelineItem>[
           item('first', 'updated first'),
           item('second', 'fail second'),
         ]),
@@ -235,7 +235,7 @@ void main() {
         'payload': 'other-app:notification',
       });
 
-    await scheduler().reconcile(<TimelineItem>[
+    await scheduler(localTimezoneReady: true).reconcile(<TimelineItem>[
       item('wanted', 'updated wanted'),
     ]);
 
@@ -404,7 +404,8 @@ void main() {
       medicationInterval: const Duration(hours: 8),
     );
 
-    await scheduler().reconcile(<TimelineItem>[root, child]);
+    await scheduler(localTimezoneReady: true)
+        .reconcile(<TimelineItem>[root, child]);
 
     expect(pending, hasLength(1));
     expect(pending.single['payload'], 'yadnegar:timeline:med-dose');
@@ -440,7 +441,8 @@ void main() {
       medicationInterval: const Duration(hours: 8),
     );
 
-    await scheduler().reconcile(<TimelineItem>[root, child]);
+    await scheduler(localTimezoneReady: true)
+        .reconcile(<TimelineItem>[root, child]);
 
     expect(pending, isEmpty);
   });
@@ -516,7 +518,8 @@ void main() {
       medicationInterval: const Duration(hours: 8),
     );
 
-    await scheduler().reconcile(<TimelineItem>[root, child]);
+    await scheduler(localTimezoneReady: true)
+        .reconcile(<TimelineItem>[root, child]);
 
     expect(pending, isEmpty);
   });
@@ -611,7 +614,7 @@ void main() {
         reminderAt: DateTime.utc(2027, 1, 2, 9),
       );
 
-      await scheduler().reconcile(<TimelineItem>[
+      await scheduler(localTimezoneReady: true).reconcile(<TimelineItem>[
         archivedRoot,
         archivedChild,
         item('active', 'یادآور فعال'),
@@ -631,4 +634,66 @@ void main() {
       expect(cancelledIds, containsAll(<int>{81, 82}));
     },
   );
+
+  test('uses the event IANA zone instead of the current device zone', () async {
+    final planned = TimelineItem(
+      id: 'event-zone-berlin',
+      type: TimelineItemType.event,
+      text: 'جلسه ساعت ۹ برلین',
+      createdAt: DateTime.utc(2026, 12, 1),
+      reminderAt: DateTime(2027, 1, 2, 9),
+      timeZoneId: 'Europe/Berlin',
+    );
+
+    await scheduler().schedule(planned);
+    final call = calls.singleWhere((entry) => entry.method == 'zonedSchedule');
+    final args = Map<dynamic, dynamic>.from(call.arguments as Map);
+    expect(args['timeZoneName'], 'Europe/Berlin');
+    expect(args['scheduledDateTime'], '2027-01-02T09:00:00');
+  });
+
+  test('recurring reminders retain their event IANA zone', () async {
+    var refreshCalls = 0;
+    final planned = TimelineItem(
+      id: 'event-zone-tehran-daily',
+      type: TimelineItemType.event,
+      text: 'یادآور روزانه تهران',
+      createdAt: DateTime.utc(2026, 12, 1),
+      reminderAt: DateTime(2027, 1, 2, 8, 15),
+      reminderRecurrence: TimelineReminderRecurrence.daily,
+      timeZoneId: 'Asia/Tehran',
+    );
+
+    await scheduler(
+      ensureLocalTimezone: () async {
+        refreshCalls++;
+        return true;
+      },
+    ).schedule(planned);
+    final call = calls.singleWhere((entry) => entry.method == 'zonedSchedule');
+    final args = Map<dynamic, dynamic>.from(call.arguments as Map);
+    expect(args['timeZoneName'], 'Asia/Tehran');
+    expect(args['scheduledDateTime'], '2027-01-02T08:15:00');
+    expect(refreshCalls, 0);
+  });
+
+  test('invalid event timezone fails closed without deleting old reminders',
+      () async {
+    pending.add(stored(88, 'invalid-zone', 'previous valid reminder'));
+    final invalid = TimelineItem(
+      id: 'invalid-zone',
+      type: TimelineItemType.event,
+      text: 'زمان با منطقه نامعتبر',
+      createdAt: DateTime.utc(2026, 12, 1),
+      reminderAt: DateTime(2027, 1, 2, 9),
+      timeZoneId: 'Not/A_Real_Zone',
+    );
+
+    await expectLater(
+      scheduler().reconcile(<TimelineItem>[invalid]),
+      throwsA(isA<StateError>()),
+    );
+    expect(pending.single['body'], 'previous valid reminder');
+    expect(calls.where((entry) => entry.method == 'cancel'), isEmpty);
+  });
 }

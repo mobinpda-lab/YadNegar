@@ -8,11 +8,13 @@ class QuickCapture {
   const QuickCapture(
       {required this.repository,
       required this.clock,
-      required this.idGenerator});
+      required this.idGenerator,
+      this.currentTimeZoneId});
 
   final TimelineRepository repository;
   final TimelineClock clock;
   final TimelineIdGenerator idGenerator;
+  final String? Function()? currentTimeZoneId;
 
   Future<TimelineItem> capture({
     required String text,
@@ -106,6 +108,7 @@ class QuickCapture {
       projectId: targetProjectId,
       categoryId: targetCategoryId,
       tagIds: targetTagIds,
+      timeZoneId: currentTimeZoneId?.call(),
       nextActionAt: nextActionAt,
       nextActionAtHasTime: nextActionAt != null && nextActionAtHasTime,
       createdAt: clock().toUtc(),

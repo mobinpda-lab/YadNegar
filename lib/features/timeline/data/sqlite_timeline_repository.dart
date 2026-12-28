@@ -44,7 +44,7 @@ class SqliteTimelineRepository
   Future<Database>? _opening;
   void Function()? onStorageChanged;
 
-  static const int databaseVersion = 3;
+  static const int databaseVersion = 4;
   static const String _migrationKey = 'legacy_json_import_completed';
 
   Future<void> initialize() async {
@@ -114,6 +114,11 @@ class SqliteTimelineRepository
               'ALTER TABLE timeline_items ADD COLUMN archived_at TEXT',
             );
           }
+          if (oldVersion < 4) {
+            await db.execute(
+              'ALTER TABLE timeline_items ADD COLUMN time_zone_id TEXT',
+            );
+          }
         },
       ),
     );
@@ -170,6 +175,7 @@ class SqliteTimelineRepository
         subject_type TEXT,
         project_id TEXT REFERENCES projects(id) ON DELETE RESTRICT,
         category_id TEXT REFERENCES categories(id) ON DELETE RESTRICT,
+        time_zone_id TEXT,
         next_action_at TEXT,
         next_action_at_has_time INTEGER NOT NULL DEFAULT 1 CHECK(next_action_at_has_time IN (0,1)),
         created_at TEXT NOT NULL,
@@ -375,6 +381,7 @@ class SqliteTimelineRepository
         a.projectId == b.projectId &&
         a.categoryId == b.categoryId &&
         _sameStrings(a.tagIds, b.tagIds) &&
+        a.timeZoneId == b.timeZoneId &&
         a.nextActionAt == b.nextActionAt &&
         a.nextActionAtHasTime == b.nextActionAtHasTime &&
         a.createdAt == b.createdAt &&
@@ -766,6 +773,7 @@ class SqliteTimelineRepository
         'subject_type': item.rootSubjectType?.name,
         'project_id': item.isTrackedSubject ? item.projectId : null,
         'category_id': item.isTrackedSubject ? item.categoryId : null,
+        'time_zone_id': item.timeZoneId,
         'next_action_at': _dateToStorage(
           item.nextActionAt,
           item.nextActionAtHasTime,
@@ -823,6 +831,7 @@ class SqliteTimelineRepository
       projectId: row['project_id'] as String?,
       categoryId: row['category_id'] as String?,
       tagIds: List<String>.unmodifiable(tagIds),
+      timeZoneId: row['time_zone_id'] as String?,
       nextActionAt: _parseDate(row['next_action_at']),
       nextActionAtHasTime: _asBool(row['next_action_at_has_time']),
       createdAt: DateTime.parse(row['created_at']! as String),
@@ -924,6 +933,10 @@ class SqliteTimelineRepository
       );
     }
     for (final item in store.items) {
+      if (item.timeZoneId != null &&
+          (item.timeZoneId!.trim().isEmpty || item.timeZoneId!.length > 128)) {
+        throw const FormatException('Timeline timezone identifier is invalid.');
+      }
       if (item.id.isEmpty || item.text.isEmpty || !itemIds.add(item.id)) {
         throw FormatException(
           'Invalid or duplicate Timeline item identity: ${item.id}',
@@ -1045,6 +1058,14 @@ class SqliteTimelineRepository
     });
   }
 
+  TimelineItem _preserveExistingTimeZone(
+    TimelineItem item,
+    TimelineItem? previous,
+  ) =>
+      item.timeZoneId == null && previous?.timeZoneId != null
+          ? item.withTimeZoneId(previous!.timeZoneId)
+          : item;
+
   @override
   Future<void> upsert(TimelineItem item) => _mutate((txn, store) async {
         final index = store.items.indexWhere(
@@ -1054,10 +1075,12 @@ class SqliteTimelineRepository
             store.items.any((candidate) => candidate.parentId == item.id)) {
           throw TrackedSubjectCannotBecomeFollowUpException(item.id);
         }
+        final previous = index < 0 ? null : store.items[index];
+        final persisted = _preserveExistingTimeZone(item, previous);
         if (index < 0) {
-          store.items.add(item);
+          store.items.add(persisted);
         } else {
-          store.items[index] = item;
+          store.items[index] = persisted;
         }
         _sortNewestFirst(store.items);
       });
@@ -1081,9 +1104,10 @@ class SqliteTimelineRepository
             store.items.any((candidate) => candidate.parentId == updated.id)) {
           throw TrackedSubjectCannotBecomeFollowUpException(updated.id);
         }
-        store.items[index] = updated;
+        final persisted = _preserveExistingTimeZone(updated, current);
+        store.items[index] = persisted;
         _sortNewestFirst(store.items);
-        return updated;
+        return persisted;
       });
 
   @override
@@ -1106,7 +1130,10 @@ class SqliteTimelineRepository
             'Not a medication reminder.',
           );
         }
-        final event = createEvent(current, actualTakenAt);
+        final createdEvent = createEvent(current, actualTakenAt);
+        final event = createdEvent.withTimeZoneId(
+          createdEvent.timeZoneId ?? current.timeZoneId,
+        );
         final duplicate = store.items.where((item) => item.id == event.id);
         if (duplicate.isNotEmpty) {
           final existing = duplicate.single;
@@ -1121,10 +1148,13 @@ class SqliteTimelineRepository
         if (updated.id != current.id || updated.parentId != current.parentId) {
           throw StateError('Medication schedule update changed identity.');
         }
-        store.items[index] = updated;
+        final persistedUpdated = updated.withTimeZoneId(
+          updated.timeZoneId ?? current.timeZoneId,
+        );
+        store.items[index] = persistedUpdated;
         store.items.add(event);
         _sortNewestFirst(store.items);
-        return updated;
+        return persistedUpdated;
       });
 
   @override
@@ -1189,25 +1219,36 @@ class SqliteTimelineRepository
             'Medication source contains an event from another subject.',
           );
         }
+        final persistedEvent = updatedEvent.withTimeZoneId(
+          updatedEvent.timeZoneId ?? currentEvent.timeZoneId,
+        );
         final updatedEvents = sourceEvents
-            .map((item) => item.id == eventId ? updatedEvent : item)
+            .map((item) => item.id == eventId ? persistedEvent : item)
             .toList(growable: false);
-        final updatedActive =
-            updateActiveReminder(currentActive, updatedEvents);
+        final updatedActiveRaw = updateActiveReminder(
+          currentActive,
+          updatedEvents,
+        );
+        final updatedActive = updatedActiveRaw.withTimeZoneId(
+          updatedActiveRaw.timeZoneId ?? currentActive.timeZoneId,
+        );
         if (updatedActive.id != sourceId ||
             updatedActive.parentId != parentId ||
             !updatedActive.isMedicationConsumptionReminder) {
           throw StateError('Medication edit changed active reminder identity.');
         }
-        final updatedSubject = updateSubject(currentSubject, updatedActive);
+        final updatedSubjectRaw = updateSubject(currentSubject, updatedActive);
+        final updatedSubject = updatedSubjectRaw.withTimeZoneId(
+          updatedSubjectRaw.timeZoneId ?? currentSubject.timeZoneId,
+        );
         if (updatedSubject.id != parentId || !updatedSubject.isTrackedSubject) {
           throw StateError('Medication edit changed subject identity.');
         }
-        store.items[eventIndex] = updatedEvent;
+        store.items[eventIndex] = persistedEvent;
         store.items[activeIndex] = updatedActive;
         store.items[subjectIndex] = updatedSubject;
         _sortNewestFirst(store.items);
-        return updatedEvent;
+        return persistedEvent;
       });
 
   @override
@@ -1270,7 +1311,10 @@ class SqliteTimelineRepository
           throw StateError(
               'Medication deletion changed active reminder identity.');
         }
-        final updatedSubject = updateSubject(subject, updatedActive);
+        final updatedSubjectRaw = updateSubject(subject, updatedActive);
+        final updatedSubject = updatedSubjectRaw.withTimeZoneId(
+          updatedSubjectRaw.timeZoneId ?? subject.timeZoneId,
+        );
         if (updatedSubject.id != parentId || !updatedSubject.isTrackedSubject) {
           throw StateError('Medication deletion changed subject identity.');
         }
@@ -1281,10 +1325,13 @@ class SqliteTimelineRepository
         final newSubjectIndex = store.items.indexWhere(
           (item) => item.id == parentId,
         );
-        store.items[newActiveIndex] = updatedActive;
+        final persistedActive = updatedActive.withTimeZoneId(
+          updatedActive.timeZoneId ?? active.timeZoneId,
+        );
+        store.items[newActiveIndex] = persistedActive;
         store.items[newSubjectIndex] = updatedSubject;
         _sortNewestFirst(store.items);
-        return updatedActive;
+        return persistedActive;
       });
 
   @override
@@ -1304,7 +1351,10 @@ class SqliteTimelineRepository
             'First dose must be a medication follow-up.',
           );
         }
-        final event = createEvent(item, actualTakenAt);
+        final createdEvent = createEvent(item, actualTakenAt);
+        final event = createdEvent.withTimeZoneId(
+          createdEvent.timeZoneId ?? item.timeZoneId,
+        );
         final duplicate = store.items.where(
           (candidate) => candidate.id == event.id,
         );
@@ -1327,7 +1377,10 @@ class SqliteTimelineRepository
         if (store.items.any((candidate) => candidate.id == item.id)) {
           throw FormatException('Duplicate Timeline item id: ${item.id}');
         }
-        final completed = finalize(item, actualTakenAt);
+        final completedRaw = finalize(item, actualTakenAt);
+        final completed = completedRaw.withTimeZoneId(
+          completedRaw.timeZoneId ?? item.timeZoneId,
+        );
         if (completed.id != item.id ||
             completed.parentId != item.parentId ||
             completed.actualTakenAt != actualTakenAt ||
@@ -1605,6 +1658,7 @@ class SqliteTimelineRepository
         'projectId': item.isTrackedSubject ? item.projectId : null,
         'categoryId': item.isTrackedSubject ? item.categoryId : null,
         'tagIds': item.isTrackedSubject ? item.tagIds : const <String>[],
+        'timeZoneId': item.timeZoneId,
         'nextActionAt':
             _dateToStorage(item.nextActionAt, item.nextActionAtHasTime),
         'nextActionAtHasTime': item.nextActionAtHasTime,

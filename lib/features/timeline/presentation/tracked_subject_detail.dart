@@ -285,6 +285,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         projectId: _subject.projectId,
         categoryId: _subject.categoryId,
         tagIds: _subject.tagIds,
+        timeZoneId: active.timeZoneId ?? _subject.timeZoneId,
         nextActionAt: _subject.nextActionAt,
         nextActionAtHasTime: _subject.nextActionAtHasTime,
         occurredAt: _subject.occurredAt,

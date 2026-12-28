@@ -549,7 +549,7 @@ void main() {
   });
 
   test(
-      'migrates every supported schema version through canonical v19 and survives reopen',
+      'migrates every supported schema version through canonical v22 and survives reopen',
       () async {
     for (var version = 1;
         version <= JsonFileTimelineRepository.schemaVersion;
@@ -2336,7 +2336,7 @@ void main() {
   });
 
   test(
-      'schema v21 stores date-only fields as calendar strings and restores their precision',
+      'schema v22 stores date-only fields as calendar strings and restores their precision',
       () async {
     final dateOnly = DateTime(2026, 12, 21);
     final item = TimelineItem(
@@ -2357,7 +2357,7 @@ void main() {
 
     final raw =
         jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
-    expect(raw['schemaVersion'], 21);
+    expect(raw['schemaVersion'], 22);
     final stored =
         (raw['items'] as List<dynamic>).single as Map<String, dynamic>;
     expect(stored['occurredAt'], '2026-12-21');
@@ -2375,7 +2375,7 @@ void main() {
   });
 
   test(
-      'schema v18 midnight timestamps remain time-bearing through v21 migration',
+      'schema v18 midnight timestamps remain time-bearing through v22 migration',
       () async {
     final legacy = jsonDecode(
       await File('test/fixtures/timeline_schema_v18_recovery.json')
@@ -2395,5 +2395,55 @@ void main() {
     expect(restored.nextActionAtHasTime, isTrue);
     expect(restored.reminderAt, DateTime.utc(2026, 12, 21));
     expect(restored.reminderAtHasTime, isTrue);
+  });
+
+  test('snapshot schema v22 persists event IANA timezone identity', () async {
+    await repository.upsert(
+      TimelineItem(
+        id: 'zoned-backup-item',
+        type: TimelineItemType.event,
+        text: 'قرار در برلین',
+        createdAt: DateTime.utc(2026, 12, 28, 8),
+        occurredAt: DateTime(2027, 1, 2, 9),
+        reminderAt: DateTime(2027, 1, 2, 8),
+        timeZoneId: 'Europe/Berlin',
+      ),
+    );
+
+    final encoded =
+        jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
+    expect(encoded['schemaVersion'], 22);
+    final encodedItem =
+        (encoded['items'] as List<dynamic>).single as Map<String, dynamic>;
+    expect(encodedItem['timeZoneId'], 'Europe/Berlin');
+
+    final reopened = JsonFileTimelineRepository(storageFile);
+    expect(
+      (await reopened.listNewestFirst()).single.timeZoneId,
+      'Europe/Berlin',
+    );
+  });
+
+  test('legacy schema v21 remains zone-null and is not backfilled', () async {
+    await repository.upsert(
+      TimelineItem(
+        id: 'legacy-zone-item',
+        type: TimelineItemType.event,
+        text: 'قرار قدیمی',
+        createdAt: DateTime.utc(2026, 12, 27, 8),
+        occurredAt: DateTime(2027, 1, 2, 9),
+      ),
+    );
+    final legacy =
+        jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
+    legacy['schemaVersion'] = 21;
+    ((legacy['items'] as List<dynamic>).single as Map<String, dynamic>)
+        .remove('timeZoneId');
+    await storageFile.writeAsString(jsonEncode(legacy));
+
+    final reopened = JsonFileTimelineRepository(storageFile);
+    final restored = (await reopened.listNewestFirst()).single;
+    expect(restored.id, 'legacy-zone-item');
+    expect(restored.timeZoneId, isNull);
   });
 }

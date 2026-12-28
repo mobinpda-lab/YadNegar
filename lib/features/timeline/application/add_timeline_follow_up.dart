@@ -9,11 +9,13 @@ class AddTimelineFollowUp {
     required this.repository,
     required this.clock,
     required this.idGenerator,
+    this.currentTimeZoneId,
   });
 
   final TimelineRepository repository;
   final TimelineFollowUpClock clock;
   final TimelineFollowUpIdGenerator idGenerator;
+  final String? Function()? currentTimeZoneId;
 
   Future<TimelineItem> add({
     required TimelineItem subject,
@@ -112,6 +114,7 @@ class AddTimelineFollowUp {
       type: selectedType,
       text: normalized.isEmpty ? defaultText : normalized,
       createdAt: now.toUtc(),
+      timeZoneId: currentTimeZoneId?.call(),
       occurredAt: selectedOccurredAtHasTime
           ? selectedOccurredAt?.toUtc()
           : selectedOccurredAt,
