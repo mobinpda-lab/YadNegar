@@ -316,9 +316,12 @@ class TimelineReminderFieldGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return LayoutBuilder(
+      builder: (context, constraints) => Column(
+        crossAxisAlignment: constraints.hasBoundedWidth
+            ? CrossAxisAlignment.stretch
+            : CrossAxisAlignment.start,
+        children: [
         YadNegarGroupedActionList(
           key: sectionKey,
           children: [
@@ -343,6 +346,7 @@ class TimelineReminderFieldGroup extends StatelessWidget {
           recurrenceControl!,
         ],
       ],
+      ),
     );
   }
 }
