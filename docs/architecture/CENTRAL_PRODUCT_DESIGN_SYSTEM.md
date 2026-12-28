@@ -71,7 +71,7 @@ The canonical event-time contract is implemented through the existing Timeline m
 
 - Domain names: `TimelineItem.plannedAt` and `TimelineItem.actualAt` are the product-level names. Existing persisted fields remain compatible: ordinary child events use `scheduledAt` and `occurredAt`; medication consumption retains `scheduledAt` and `actualTakenAt` with its existing compatibility mirror.
 - Precision: `scheduledAtHasTime` explicitly distinguishes date-only from date-and-time. Legacy SQLite rows migrate with precision=true so an old midnight value is never silently reinterpreted as date-only.
-- Persistence: SQLite remains the sole operational source of truth. SQLite schema v4 is current: v1→v2 adds date/time precision, v2→v3 adds nullable archive metadata, and v3→v4 adds nullable `time_zone_id` without backfilling legacy rows. JSON schema v22 is an interchange/backup envelope only; schema v21 remains readable with a null event zone and JSON is never a second operational database.
+- Persistence: SQLite remains the sole operational source of truth. SQLite schema v6 is current: v1→v2 adds date/time precision, v2→v3 adds nullable archive metadata, v3→v4 adds nullable `time_zone_id`, v4→v5 adds `response_target`, and v5→v6 adds nullable `next_follow_up_at` plus `next_follow_up_at_has_time`. Legacy rows are not backfilled with guessed response targets or future times. JSON schema v24 is backup/interchange only: v22 adds `timeZoneId`, v23 adds `responseTarget`, and v24 adds `nextFollowUpAt` with its date/time precision flag. JSON is never a second operational database.
 - Separation: `nextActionAt`, `reminderAt`, and `createdAt` remain distinct. A root subject's next action is not a child event's planned time. The current `TimelineItem` model has no persisted `updatedAt`; this capability does not invent one.
 - Event timezone: `TimelineItem.timeZoneId` stores one IANA zone identity per Timeline item for its planned wall-clock values (`occurredAt` on a root subject, `nextActionAt`, `reminderAt`, and child `scheduledAt`). `Actual`/`Created` instants remain UTC. New records capture the device IANA zone; editing planned values refreshes it; title-only edits preserve it. Legacy null values are not guessed or bulk-populated.
 - Scheduler: the existing reminder scheduler resolves one-off, date-only, daily and weekly reminders in the event zone. Legacy null-zone reminders keep device-local behavior and refresh the device zone before scheduling. Invalid event zones fail closed without mutating existing notifications.
@@ -92,3 +92,11 @@ The implementation contract and acceptance coverage are documented in `YADNEGAR_
 - Both states must preserve the same Timeline identity, child history and SQLite source of truth; no parallel completion/archive table or secondary data store is permitted.
 
 
+
+
+## Form interaction migration
+
+- `YadNegarFormHeader` is a shared header primitive; the current migrated consumer is the follow-up editor.
+- `YadNegarGroupedActionList` is not implemented yet. Subject create/edit, project, category and tag forms still contain legacy standalone controls.
+- The required shared interaction is: action-oriented labels beginning with «افزودن…», opening a contextual menu with Quick Presets and a Custom Picker. The shared component must preserve field-specific selection, validation and persistence behavior.
+- Do not claim app-wide form completion until the shared component exists, all relevant consumers are migrated, and exact-SHA regression tests pass.
