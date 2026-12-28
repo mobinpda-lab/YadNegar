@@ -100,6 +100,19 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   Timer? _relativeTimeRefreshTimer;
   int _loadGeneration = 0;
 
+  TimelineItem? get _latestOrdinaryFollowUp {
+    final entries = _followUps
+        .where((item) =>
+            item.isFollowUp &&
+            item.reminderKind == TimelineReminderKind.standard)
+        .toList()
+      ..sort((left, right) {
+        final created = left.createdAt.compareTo(right.createdAt);
+        return created != 0 ? created : left.id.compareTo(right.id);
+      });
+    return entries.isEmpty ? null : entries.last;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -338,6 +351,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         reminderRecurrence: _subject.reminderRecurrence,
         reminderKind: _subject.reminderKind,
         followUpStatus: _subject.followUpStatus,
+        responseTarget: _subject.responseTarget,
         medicationName: _subject.medicationName,
         medicationAmount: _subject.medicationAmount,
         medicationUnit: _subject.medicationUnit,
@@ -564,7 +578,49 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     await _reload();
   }
 
+  Future<void> _syncSubjectRemindersAfterArchiveTransition({
+    required bool wasArchived,
+  }) async {
+    if (!_subject.isArchived && !wasArchived) return;
+    final linkedItems = <TimelineItem>[_subject, ..._followUps];
+    final scheduler = widget.reminderScheduler;
+    if (scheduler == null &&
+        linkedItems.any((item) => item.reminderAt != null)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'وضعیت بایگانی تغییر کرد؛ همگام‌سازی اعلان‌های وابسته نیازمند بررسی است.',
+            ),
+          ),
+        );
+      }
+      return;
+    }
+    if (scheduler == null) return;
+    var allSynced = true;
+    for (final item in linkedItems) {
+      try {
+        if (_subject.isArchived || item.reminderAt == null) {
+          await scheduler.cancel(item.id);
+        } else {
+          await scheduler.schedule(item);
+        }
+      } catch (_) {
+        allSynced = false;
+      }
+    }
+    if (!allSynced && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('همگام‌سازی همه اعلان‌های موضوع کامل نشد.'),
+        ),
+      );
+    }
+  }
+
   Future<void> _addOrdinaryFollowUp() async {
+    final wasArchived = _subject.isArchived;
     final saved = await showFollowUpEditorSheet(
       context,
       subject: _subject,
@@ -579,6 +635,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     if (saved == null || !mounted) return;
     await _syncReminder(saved);
     await _reload();
+    await _syncSubjectRemindersAfterArchiveTransition(wasArchived: wasArchived);
   }
 
   Future<void> _editSubject() async {
@@ -1112,6 +1169,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   }
 
   Future<void> _editFollowUp(TimelineItem followUp) async {
+    final wasArchived = _subject.isArchived;
     final updated = await showFollowUpEditorSheet(
       context,
       subject: _subject,
@@ -1138,6 +1196,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       }
       await _syncReminder(updated);
       await _reload();
+      await _syncSubjectRemindersAfterArchiveTransition(
+          wasArchived: wasArchived);
     }
   }
 
@@ -1229,6 +1289,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   }
 
   Future<void> _deleteFollowUp(TimelineItem followUp) async {
+    final wasArchived = _subject.isArchived;
     final deleteAction = widget.deleteTimelineItem;
     if (deleteAction == null) return;
 
@@ -1279,6 +1340,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       }
 
       await _reload();
+      await _syncSubjectRemindersAfterArchiveTransition(
+          wasArchived: wasArchived);
       if (!mounted) return;
       final restoreAction = widget.restoreTimelineItem;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1381,8 +1444,11 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
 
   String _followUpStatusLabel(TimelineFollowUpStatus status) =>
       switch (status) {
-        TimelineFollowUpStatus.open => 'پیگیری باز',
+        TimelineFollowUpStatus.open => 'در جریان',
         TimelineFollowUpStatus.waitingForResponse => 'منتظر پاسخ',
+        TimelineFollowUpStatus.needsRevisit => 'نیازمند پیگیری مجدد',
+        TimelineFollowUpStatus.resolved => 'به نتیجه رسیده',
+        TimelineFollowUpStatus.cancelled => 'لغوشده',
       };
 
   String _recurrenceLabel(TimelineReminderRecurrence recurrence) =>
@@ -2165,11 +2231,12 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                     ),
                               ),
                             ],
-                            if (_subject.followUpStatus ==
-                                TimelineFollowUpStatus.waitingForResponse) ...[
+                            if (_latestOrdinaryFollowUp != null) ...[
                               const SizedBox(height: 8),
                               Text(
-                                'منتظر پاسخ',
+                                _followUpStatusLabel(
+                                  _latestOrdinaryFollowUp!.followUpStatus,
+                                ),
                                 key: const Key('tracked-subject-status'),
                                 style: Theme.of(context)
                                     .textTheme
@@ -2586,11 +2653,26 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                 style: Theme.of(context).textTheme.labelSmall,
                               ),
                           ],
-                          if (followUp.isWaitingForResponse)
+                          if (followUp.reminderKind ==
+                              TimelineReminderKind.standard) ...[
                             Text(
                               _followUpStatusLabel(followUp.followUpStatus),
                               key: Key('follow-up-status-${followUp.id}'),
                             ),
+                            if (followUp.responseTarget != null &&
+                                followUp.responseTarget!.trim().isNotEmpty)
+                              Text(
+                                'منتظر پاسخ از: ${followUp.responseTarget}',
+                                key: Key(
+                                    'follow-up-response-target-${followUp.id}'),
+                              ),
+                            if (followUp.nextFollowUpAt != null)
+                              Text(
+                                'پیگیری بعدی: ${followUp.nextFollowUpAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(followUp.nextFollowUpAt!) : widget.dateTimeFormatter.formatDate(followUp.nextFollowUpAt!)}',
+                                key: Key(
+                                    'follow-up-next-follow-up-${followUp.id}'),
+                              ),
+                          ],
                           if (reminderAt != null)
                             Text(
                               'یادآور: ${followUp.reminderAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(reminderAt) : widget.dateTimeFormatter.formatDate(reminderAt)} • ${_recurrenceLabel(followUp.reminderRecurrence)}',

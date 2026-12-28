@@ -84,8 +84,10 @@ class JsonFileTimelineRepository
   /// its projection reads cannot deadlock behind the current storage lock.
   void Function()? onStorageChanged;
 
-  static const int schemaVersion = 22;
+  static const int schemaVersion = 24;
   static const int timeZoneSchemaVersion = 22;
+  static const int responseTargetSchemaVersion = 23;
+  static const int nextFollowUpSchemaVersion = 24;
   static const int dateOnlySchemaVersion = 19;
   static const int scheduledAtPrecisionSchemaVersion = 20;
   static const int archiveSchemaVersion = 21;
@@ -881,6 +883,9 @@ class JsonFileTimelineRepository
     if (version is! int ||
         (version != schemaVersion &&
             version != archiveSchemaVersion &&
+            version != timeZoneSchemaVersion &&
+            version != responseTargetSchemaVersion &&
+            version != nextFollowUpSchemaVersion &&
             version != scheduledAtPrecisionSchemaVersion &&
             version != dateOnlySchemaVersion &&
             version != medicationEventSchemaVersion &&
@@ -1048,15 +1053,55 @@ class JsonFileTimelineRepository
       }
     }
     if (item.isFollowUp) {
-      if (item.projectId != null ||
-          item.categoryId != null ||
-          item.tagIds.isNotEmpty ||
-          item.nextActionAt != null) {
+      if (item.reminderKind == TimelineReminderKind.standard) {
+        final responseTarget = item.responseTarget?.trim();
+        if (!item.followUpStatus.requiresResponseTarget &&
+            responseTarget != null &&
+            responseTarget.isNotEmpty) {
+          throw const FormatException(
+              'Only waiting follow-ups may own a response target.');
+        }
+        if (item.followUpStatus.requiresResponseTarget &&
+            item.nextFollowUpAt != null &&
+            !item.nextFollowUpAtHasTime) {
+          throw const FormatException(
+              'Waiting follow-up next action must include a time.');
+        }
+        if (item.followUpStatus == TimelineFollowUpStatus.open &&
+            item.nextFollowUpAt != null) {
+          throw const FormatException(
+              'In-progress follow-ups cannot own a next follow-up time.');
+        }
+        if (item.followUpStatus.isTerminal &&
+            (item.nextFollowUpAt != null || item.reminderAt != null)) {
+          throw const FormatException(
+              'Terminal follow-ups cannot own next actions or reminders.');
+        }
+        if (item.followUpStatus == TimelineFollowUpStatus.needsRevisit &&
+            (item.nextFollowUpAt == null ||
+                !item.nextFollowUpAtHasTime ||
+                item.reminderAt == null ||
+                !item.reminderAtHasTime)) {
+          throw const FormatException(
+              'Revisit follow-ups require next follow-up and reminder date/time.');
+        }
+        if (item.projectId != null ||
+            item.categoryId != null ||
+            item.tagIds.isNotEmpty ||
+            item.nextActionAt != null) {
+          throw const FormatException(
+            'FollowUps cannot own project, category, tags or next-action fields.',
+          );
+        }
+      } else if (item.responseTarget != null ||
+          item.followUpStatus != TimelineFollowUpStatus.open) {
         throw const FormatException(
-          'FollowUps cannot own project, category, tags or next-action fields.',
+          'Only ordinary follow-ups may own follow-up status metadata.',
         );
       }
-    } else if (item.followUpStatus != TimelineFollowUpStatus.open) {
+    } else if (item.followUpStatus != TimelineFollowUpStatus.open ||
+        item.responseTarget != null ||
+        item.nextFollowUpAt != null) {
       throw const FormatException(
         'Tracked subjects cannot own a follow-up status.',
       );
@@ -1300,6 +1345,9 @@ class JsonFileTimelineRepository
         reminderRecurrence: item.reminderRecurrence,
         reminderKind: item.reminderKind,
         followUpStatus: item.followUpStatus,
+        responseTarget: item.responseTarget,
+        nextFollowUpAt: item.nextFollowUpAt,
+        nextFollowUpAtHasTime: item.nextFollowUpAtHasTime,
         medicationName: item.medicationName,
         medicationAmount: item.medicationAmount,
         medicationUnit: item.medicationUnit,
@@ -1438,6 +1486,18 @@ class JsonFileTimelineRepository
     final followUpStatus = sourceSchemaVersion >= followUpStatusSchemaVersion
         ? _requiredFollowUpStatus(value, 'followUpStatus')
         : TimelineFollowUpStatus.open;
+    final responseTarget = sourceSchemaVersion >= responseTargetSchemaVersion
+        ? _optionalString(value, 'responseTarget')
+        : null;
+    final nextFollowUpAt = sourceSchemaVersion >= nextFollowUpSchemaVersion
+        ? _optionalDateTime(value, 'nextFollowUpAt')
+        : null;
+    final rawNextFollowUpAtHasTime = value['nextFollowUpAtHasTime'];
+    final nextFollowUpAtHasTime =
+        sourceSchemaVersion >= nextFollowUpSchemaVersion &&
+                rawNextFollowUpAtHasTime is bool
+            ? rawNextFollowUpAtHasTime
+            : true;
 
     TrackedSubjectType? subjectType;
     if (sourceSchemaVersion >= trackedSubjectTypeSchemaVersion) {
@@ -1542,6 +1602,9 @@ class JsonFileTimelineRepository
       actualTakenAt: actualTakenAt,
       medicationConsumptionHistory: medicationConsumptionHistory,
       followUpStatus: followUpStatus,
+      responseTarget: responseTarget,
+      nextFollowUpAt: nextFollowUpAt,
+      nextFollowUpAtHasTime: nextFollowUpAtHasTime,
       archivedAt: sourceSchemaVersion >= archiveSchemaVersion
           ? _optionalDateTime(value, 'archivedAt')
           : null,
@@ -1585,6 +1648,10 @@ class JsonFileTimelineRepository
         'followUpStatus': item.isFollowUp
             ? item.followUpStatus.name
             : TimelineFollowUpStatus.open.name,
+        'responseTarget': item.isFollowUp ? item.responseTarget : null,
+        'nextFollowUpAt':
+            item.isFollowUp ? item.nextFollowUpAt?.toIso8601String() : null,
+        'nextFollowUpAtHasTime': item.nextFollowUpAtHasTime,
         'archivedAt': item.archivedAt?.toIso8601String(),
       };
 

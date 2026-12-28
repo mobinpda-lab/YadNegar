@@ -38,6 +38,11 @@ class EditTimelineItem {
     TimelineReminderRecurrence? reminderRecurrence,
     bool replaceFollowUpStatus = false,
     TimelineFollowUpStatus? followUpStatus,
+    bool replaceResponseTarget = false,
+    String? responseTarget,
+    bool replaceNextFollowUpAt = false,
+    DateTime? nextFollowUpAt,
+    bool? nextFollowUpAtHasTime,
     bool replaceMedication = false,
     bool replaceScheduledAt = false,
     bool? scheduledAtHasTime,
@@ -172,10 +177,69 @@ class EditTimelineItem {
             targetOccurredAt != existing.occurredAt
         ? targetOccurredAt.toUtc()
         : targetOccurredAt;
+    final targetScheduledAt = (replaceScheduledAt || replaceMedication)
+        ? scheduledAt
+        : existing.scheduledAt;
+    final targetScheduledAtHasTime = !(replaceScheduledAt || replaceMedication)
+        ? existing.scheduledAtHasTime
+        : targetScheduledAt == null
+            ? false
+            : scheduledAtHasTime ?? existing.scheduledAtHasTime;
     final targetFollowUpStatus = existing.isFollowUp && replaceFollowUpStatus
         ? (followUpStatus ?? TimelineFollowUpStatus.open)
         : existing.followUpStatus;
-    final targetReminderRecurrence = targetReminderAt == null
+    final isOrdinaryFollowUp = existing.isFollowUp &&
+        existing.reminderKind == TimelineReminderKind.standard;
+    final normalizedResponseTarget = responseTarget?.trim();
+    final targetResponseTarget =
+        !isOrdinaryFollowUp || !targetFollowUpStatus.requiresResponseTarget
+            ? null
+            : replaceResponseTarget
+                ? (normalizedResponseTarget == null ||
+                        normalizedResponseTarget.isEmpty
+                    ? null
+                    : normalizedResponseTarget)
+                : existing.responseTarget;
+    final targetNextFollowUpAt = !isOrdinaryFollowUp
+        ? existing.nextFollowUpAt
+        : !targetFollowUpStatus.requiresNextFollowUp
+            ? null
+            : replaceNextFollowUpAt
+                ? nextFollowUpAt
+                : existing.nextFollowUpAt;
+    final targetNextFollowUpAtHasTime = targetNextFollowUpAt == null
+        ? false
+        : replaceNextFollowUpAt
+            ? nextFollowUpAtHasTime ?? true
+            : existing.nextFollowUpAtHasTime;
+    final clearStatusDependentReminder =
+        isOrdinaryFollowUp && replaceFollowUpStatus;
+    final targetFollowUpReminderAt =
+        clearStatusDependentReminder && !targetFollowUpStatus.allowsReminder
+            ? null
+            : targetReminderAt;
+    if (isOrdinaryFollowUp &&
+        targetFollowUpStatus.requiresResponseTarget &&
+        (targetResponseTarget == null || targetResponseTarget.isEmpty)) {
+      throw const FormatException(
+        'A waiting follow-up requires a person or environment.',
+      );
+    }
+    if (isOrdinaryFollowUp &&
+        targetFollowUpStatus.requiresNextFollowUp &&
+        (targetNextFollowUpAt == null || !targetNextFollowUpAtHasTime)) {
+      throw const FormatException(
+        'This follow-up status requires a planned next follow-up date/time.',
+      );
+    }
+    if (isOrdinaryFollowUp &&
+        targetFollowUpStatus.allowsReminder &&
+        (targetFollowUpReminderAt == null || !targetReminderAtHasTime)) {
+      throw const FormatException(
+        'This follow-up status requires a reminder date/time.',
+      );
+    }
+    final targetReminderRecurrence = targetFollowUpReminderAt == null
         ? TimelineReminderRecurrence.none
         : replaceReminderRecurrence
             ? (reminderRecurrence ?? TimelineReminderRecurrence.none)
@@ -193,14 +257,6 @@ class EditTimelineItem {
         replaceMedication ? medicationUnit?.trim() : existing.medicationUnit;
     final targetMedicationInterval =
         replaceMedication ? medicationInterval : existing.medicationInterval;
-    final replacePlannedAt = replaceScheduledAt || replaceMedication;
-    final targetScheduledAt =
-        replacePlannedAt ? scheduledAt : existing.scheduledAt;
-    final targetScheduledAtHasTime = !replacePlannedAt
-        ? existing.scheduledAtHasTime
-        : targetScheduledAt == null
-            ? false
-            : scheduledAtHasTime ?? existing.scheduledAtHasTime;
     final targetActualTakenAt =
         replaceMedication ? actualTakenAt : existing.actualTakenAt;
     final storedActualTakenAt =
@@ -270,10 +326,13 @@ class EditTimelineItem {
             existing.occurredAt != storedOccurredAt) ||
         existing.nextActionAt != targetNextActionAt ||
         existing.nextActionAtHasTime != targetNextActionAtHasTime ||
-        existing.reminderAt != targetReminderAt ||
-        existing.reminderAtHasTime != targetReminderAtHasTime ||
-        existing.scheduledAt != targetScheduledAt ||
-        existing.scheduledAtHasTime != targetScheduledAtHasTime ||
+        existing.reminderAt != targetFollowUpReminderAt ||
+        existing.reminderAtHasTime !=
+            (targetFollowUpReminderAt == null
+                ? false
+                : targetReminderAtHasTime) ||
+        existing.nextFollowUpAt != targetNextFollowUpAt ||
+        existing.nextFollowUpAtHasTime != targetNextFollowUpAtHasTime ||
         existing.reminderRecurrence != targetReminderRecurrence;
     final currentZone = plannedValuesChanged ? currentTimeZoneId?.call() : null;
     final updated = TimelineItem(
@@ -292,8 +351,9 @@ class EditTimelineItem {
       createdAt: existing.createdAt,
       occurredAt: storedOccurredAt,
       occurredAtHasTime: targetOccurredAtHasTime,
-      reminderAt: targetReminderAt,
-      reminderAtHasTime: targetReminderAtHasTime,
+      reminderAt: targetFollowUpReminderAt,
+      reminderAtHasTime:
+          targetFollowUpReminderAt == null ? false : targetReminderAtHasTime,
       reminderRecurrence:
           targetReminderKind == TimelineReminderKind.medicationConsumption
               ? TimelineReminderRecurrence.none
@@ -312,9 +372,12 @@ class EditTimelineItem {
       medicationDailyTimesMinutes: targetMedicationDailyTimes,
       scheduledAt: targetScheduledAt,
       scheduledAtHasTime: targetScheduledAtHasTime,
+      nextFollowUpAt: targetNextFollowUpAt,
+      nextFollowUpAtHasTime: targetNextFollowUpAtHasTime,
       actualTakenAt: storedActualTakenAt,
       medicationConsumptionHistory: const <MedicationConsumptionRecord>[],
       followUpStatus: targetFollowUpStatus,
+      responseTarget: targetResponseTarget,
     );
     await repository.upsert(updated);
     return updated;

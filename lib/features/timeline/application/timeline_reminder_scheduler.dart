@@ -5,6 +5,7 @@ enum TimelineReminderScheduleResult {
   permissionDenied,
   skippedPast,
   skippedUnconfigured,
+  skippedByStatus,
 }
 
 abstract interface class TimelineReminderScheduler {

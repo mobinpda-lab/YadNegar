@@ -338,6 +338,7 @@ void main() {
       subject: subject,
       occurredAt: dateOnly,
       occurredAtHasTime: false,
+      reminderKind: TimelineReminderKind.general,
       reminderAt: dateOnly,
       reminderAtHasTime: false,
     );

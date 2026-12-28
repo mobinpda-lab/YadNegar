@@ -8,6 +8,7 @@ import 'package:yadnegar/features/timeline/application/load_tracked_subjects.dar
 import 'package:yadnegar/features/timeline/application/quick_capture.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
+import 'package:yadnegar/features/timeline/presentation/follow_up_editor_screen.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
 
 class _MemoryTimelineRepository implements TimelineRepository {
@@ -206,12 +207,23 @@ void main() {
       findsNothing,
       reason: 'The subject next action is not copied into the child event.',
     );
+    final editorScroll = find
+        .descendant(
+          of: find.byType(FollowUpEditorScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final plannedTimeValue =
+        find.byKey(const Key('follow-up-scheduled-at-value'));
+    await tester.scrollUntilVisible(
+      plannedTimeValue,
+      160,
+      scrollable: editorScroll,
+    );
     final plannedTimeSummary = tester.widget<Semantics>(
       find.descendant(
         of: editorSheet,
-        matching: find.byKey(
-          const Key('follow-up-scheduled-at-value'),
-        ),
+        matching: plannedTimeValue,
       ),
     );
     expect(

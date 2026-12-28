@@ -354,7 +354,11 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     try {
       if (scheduler != null) {
         for (final item in linkedItems) {
-          await scheduler.cancel(item.id);
+          if (subject.isArchived || item.reminderAt == null) {
+            await scheduler.cancel(item.id);
+          } else {
+            await scheduler.schedule(item);
+          }
           cancelled.add(item);
         }
       }
@@ -392,6 +396,49 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       _followUps[subjectId] ??
       _archivedFollowUps[subjectId] ??
       const <TimelineItem>[];
+
+  Future<void> _syncSubjectRemindersAfterArchiveTransition(
+    String subjectId, {
+    required bool wasArchived,
+  }) async {
+    final subject = <TimelineItem>[..._subjects, ..._archivedSubjects]
+            .where((item) => item.id == subjectId)
+            .isEmpty
+        ? null
+        : <TimelineItem>[..._subjects, ..._archivedSubjects]
+            .firstWhere((item) => item.id == subjectId);
+    if (subject == null || (!subject.isArchived && !wasArchived)) return;
+    final linked = <TimelineItem>[subject, ..._followUpsFor(subjectId)];
+    final scheduler = widget.reminderScheduler;
+    if (scheduler == null && linked.any((item) => item.reminderAt != null)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'وضعیت بایگانی تغییر کرد؛ همگام‌سازی اعلان‌های وابسته نیازمند بررسی است.',
+            ),
+          ),
+        );
+      }
+      return;
+    }
+    if (scheduler == null) return;
+    var success = true;
+    for (final item in linked) {
+      try {
+        await scheduler.cancel(item.id);
+      } catch (_) {
+        success = false;
+      }
+    }
+    if (!success && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('همگام‌سازی همه اعلان‌های موضوع کامل نشد.'),
+        ),
+      );
+    }
+  }
 
   Future<void> _restoreArchivedSubject(TimelineItem subject) async {
     try {
@@ -523,6 +570,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
   }
 
   Future<void> _addFollowUpFromHome(TimelineItem subject) async {
+    final wasArchived = subject.isArchived;
     final rootType = subject.rootSubjectType ?? TrackedSubjectType.followUp;
     final isMedication = rootType == TrackedSubjectType.medicationReminder;
     if (isMedication) {
@@ -667,6 +715,10 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         );
       }
       await _reload();
+      await _syncSubjectRemindersAfterArchiveTransition(
+        subject.id,
+        wasArchived: wasArchived,
+      );
     }
   }
 
@@ -1438,8 +1490,27 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     );
   }
 
+  String _followUpStatusLabel(TimelineFollowUpStatus status) =>
+      switch (status) {
+        TimelineFollowUpStatus.open => 'در جریان',
+        TimelineFollowUpStatus.waitingForResponse => 'منتظر پاسخ',
+        TimelineFollowUpStatus.needsRevisit => 'نیازمند پیگیری مجدد',
+        TimelineFollowUpStatus.resolved => 'به نتیجه رسیده',
+        TimelineFollowUpStatus.cancelled => 'لغوشده',
+      };
+
   Widget _buildSubjectCardBody(TimelineItem subject) {
     final followUps = _followUpsFor(subject.id);
+    final statusEntries = followUps
+        .where((item) =>
+            item.isFollowUp &&
+            item.reminderKind == TimelineReminderKind.standard)
+        .toList()
+      ..sort((left, right) {
+        final created = left.createdAt.compareTo(right.createdAt);
+        return created != 0 ? created : left.id.compareTo(right.id);
+      });
+    final latestStatusEntry = statusEntries.isEmpty ? null : statusEntries.last;
     final subjectType = subject.rootSubjectType ?? TrackedSubjectType.followUp;
     final isMedicationSubject =
         subjectType == TrackedSubjectType.medicationReminder;
@@ -1645,6 +1716,39 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
+                  if (latestStatusEntry != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      'وضعیت: ${_followUpStatusLabel(latestStatusEntry.followUpStatus)}',
+                      key:
+                          Key('tracked-subject-follow-up-status-${subject.id}'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                    ),
+                    if (latestStatusEntry.responseTarget != null &&
+                        latestStatusEntry.responseTarget!.trim().isNotEmpty)
+                      Text(
+                        'منتظر پاسخ از: ${latestStatusEntry.responseTarget}',
+                        key: Key(
+                            'tracked-subject-response-target-${subject.id}'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
+                    if (latestStatusEntry.nextFollowUpAt != null)
+                      Text(
+                        'پیگیری بعدی: ${latestStatusEntry.nextFollowUpAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(latestStatusEntry.nextFollowUpAt!) : widget.dateTimeFormatter.formatDate(latestStatusEntry.nextFollowUpAt!)}',
+                        key:
+                            Key('tracked-subject-next-follow-up-${subject.id}'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
+                  ],
                   if (isMedicationSubject)
                     MedicationConsumptionTimingBadge(
                       recordId: 'home-${subject.id}',

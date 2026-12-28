@@ -8,8 +8,8 @@ import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
-import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 import 'package:yadnegar/features/timeline/presentation/follow_up_editor_screen.dart';
+import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 
 class _MemoryTimelineRepository implements TimelineRepository {
   _MemoryTimelineRepository(TimelineItem subject) {
@@ -184,7 +184,19 @@ void main() {
 
       expect(find.text('بدون تاریخ'), findsOneWidget);
       expect(find.text('بدون ساعت'), findsOneWidget);
-      expect(find.byKey(const Key('follow-up-reminder-clear')), findsOneWidget);
+      final editorScroll = find
+          .descendant(
+            of: find.byType(FollowUpEditorScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      final reminderClear = find.byKey(const Key('follow-up-reminder-clear'));
+      await tester.scrollUntilVisible(
+        reminderClear,
+        160,
+        scrollable: editorScroll,
+      );
+      expect(reminderClear, findsOneWidget);
 
       final confirm = find.byKey(const Key('follow-up-editor-confirm'));
       await tester.ensureVisible(confirm);
@@ -242,22 +254,24 @@ void main() {
 
     expect(find.text('ثبت یادداشت'), findsOneWidget);
     expect(find.byKey(const Key('follow-up-date-time-field')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-status-field')), findsOneWidget);
-    final reminderSection = find.byKey(const Key('follow-up-reminder'));
     final editorScroll = find
         .descendant(
           of: find.byType(FollowUpEditorScreen),
           matching: find.byType(Scrollable),
         )
         .first;
+    final statusField = find.byKey(const Key('follow-up-status-field'));
     await tester.scrollUntilVisible(
-      reminderSection,
-      200,
+      statusField,
+      160,
       scrollable: editorScroll,
     );
-    await tester.ensureVisible(reminderSection);
-    await tester.pumpAndSettle();
-    expect(reminderSection, findsOneWidget);
+    expect(statusField, findsOneWidget);
+    expect(
+      find.byKey(const Key('follow-up-reminder')),
+      findsNothing,
+      reason: 'In-progress follow-ups do not expose a reminder field.',
+    );
 
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
     await tester.pumpAndSettle();

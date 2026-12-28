@@ -44,7 +44,7 @@ class SqliteTimelineRepository
   Future<Database>? _opening;
   void Function()? onStorageChanged;
 
-  static const int databaseVersion = 4;
+  static const int databaseVersion = 6;
   static const String _migrationKey = 'legacy_json_import_completed';
 
   Future<void> initialize() async {
@@ -119,6 +119,19 @@ class SqliteTimelineRepository
               'ALTER TABLE timeline_items ADD COLUMN time_zone_id TEXT',
             );
           }
+          if (oldVersion < 5) {
+            await db.execute(
+              'ALTER TABLE timeline_items ADD COLUMN response_target TEXT',
+            );
+          }
+          if (oldVersion < 6) {
+            await db.execute(
+              'ALTER TABLE timeline_items ADD COLUMN next_follow_up_at TEXT',
+            );
+            await db.execute(
+              'ALTER TABLE timeline_items ADD COLUMN next_follow_up_at_has_time INTEGER NOT NULL DEFAULT 1',
+            );
+          }
         },
       ),
     );
@@ -187,6 +200,9 @@ class SqliteTimelineRepository
         reminder_recurrence TEXT NOT NULL,
         reminder_kind TEXT NOT NULL,
         follow_up_status TEXT NOT NULL,
+        response_target TEXT,
+        next_follow_up_at TEXT,
+        next_follow_up_at_has_time INTEGER NOT NULL DEFAULT 1,
         medication_name TEXT,
         medication_amount REAL CHECK(medication_amount IS NULL OR medication_amount > 0),
         medication_unit TEXT,
@@ -393,6 +409,9 @@ class SqliteTimelineRepository
         a.reminderRecurrence == b.reminderRecurrence &&
         a.reminderKind == b.reminderKind &&
         a.followUpStatus == b.followUpStatus &&
+        a.responseTarget == b.responseTarget &&
+        a.nextFollowUpAt == b.nextFollowUpAt &&
+        a.nextFollowUpAtHasTime == b.nextFollowUpAtHasTime &&
         a.medicationName == b.medicationName &&
         a.medicationAmount == b.medicationAmount &&
         a.medicationUnit == b.medicationUnit &&
@@ -790,6 +809,10 @@ class SqliteTimelineRepository
         'follow_up_status': item.isFollowUp
             ? item.followUpStatus.name
             : TimelineFollowUpStatus.open.name,
+        'response_target': item.isFollowUp ? item.responseTarget : null,
+        'next_follow_up_at':
+            item.isFollowUp ? item.nextFollowUpAt?.toIso8601String() : null,
+        'next_follow_up_at_has_time': item.nextFollowUpAtHasTime ? 1 : 0,
         'medication_name': item.medicationName,
         'medication_amount': item.medicationAmount,
         'medication_unit': item.medicationUnit,
@@ -855,6 +878,10 @@ class SqliteTimelineRepository
         row['follow_up_status'],
         'follow-up status',
       ),
+      responseTarget: row['response_target'] as String?,
+      nextFollowUpAt: _parseDate(row['next_follow_up_at']),
+      nextFollowUpAtHasTime:
+          (row['next_follow_up_at_has_time'] as int? ?? 1) == 1,
       medicationName: row['medication_name'] as String?,
       medicationAmount: (row['medication_amount'] as num?)?.toDouble(),
       medicationUnit: row['medication_unit'] as String?,
@@ -961,11 +988,47 @@ class SqliteTimelineRepository
             'Follow-ups cannot own project, taxonomy or next-action fields.',
           );
         }
-        if (item.followUpStatus != TimelineFollowUpStatus.open &&
-            item.followUpStatus != TimelineFollowUpStatus.waitingForResponse) {
-          throw const FormatException('Invalid follow-up status.');
+        if (item.reminderKind == TimelineReminderKind.standard) {
+          final responseTarget = item.responseTarget?.trim();
+          if (!item.followUpStatus.requiresResponseTarget &&
+              responseTarget != null &&
+              responseTarget.isNotEmpty) {
+            throw const FormatException(
+                'Only waiting follow-ups may own a response target.');
+          }
+          if (item.followUpStatus.requiresResponseTarget &&
+              item.nextFollowUpAt != null &&
+              !item.nextFollowUpAtHasTime) {
+            throw const FormatException(
+                'Waiting follow-up next action must include a time.');
+          }
+          if (item.followUpStatus == TimelineFollowUpStatus.open &&
+              item.nextFollowUpAt != null) {
+            throw const FormatException(
+                'In-progress follow-ups cannot own a next follow-up time.');
+          }
+          if (item.followUpStatus.isTerminal &&
+              (item.nextFollowUpAt != null || item.reminderAt != null)) {
+            throw const FormatException(
+                'Terminal follow-ups cannot own next actions or reminders.');
+          }
+          if (item.followUpStatus == TimelineFollowUpStatus.needsRevisit &&
+              (item.nextFollowUpAt == null ||
+                  !item.nextFollowUpAtHasTime ||
+                  item.reminderAt == null ||
+                  !item.reminderAtHasTime)) {
+            throw const FormatException(
+                'Revisit follow-ups require next follow-up and reminder date/time.');
+          }
+        } else if (item.responseTarget != null ||
+            item.followUpStatus != TimelineFollowUpStatus.open) {
+          throw const FormatException(
+            'Only ordinary follow-ups may own follow-up status metadata.',
+          );
         }
-      } else if (item.followUpStatus != TimelineFollowUpStatus.open) {
+      } else if (item.followUpStatus != TimelineFollowUpStatus.open ||
+          item.responseTarget != null ||
+          item.nextFollowUpAt != null) {
         throw const FormatException(
           'Tracked subjects cannot own follow-up status.',
         );
@@ -1066,6 +1129,49 @@ class SqliteTimelineRepository
           ? item.withTimeZoneId(previous!.timeZoneId)
           : item;
 
+  /// Synchronizes only automatic terminal-follow-up archiving. A manually
+  /// archived subject is never silently restored by editing an unrelated event.
+  void _synchronizeTerminalFollowUpArchive(
+    _Store store,
+    String parentId, {
+    TimelineItem? replacedOrRemovedEvent,
+  }) {
+    final parentIndex = store.items.indexWhere(
+      (candidate) => candidate.id == parentId && candidate.isTrackedSubject,
+    );
+    if (parentIndex < 0) return;
+    final parent = store.items[parentIndex];
+    final followUps = store.items
+        .where((candidate) =>
+            candidate.parentId == parentId &&
+            candidate.reminderKind == TimelineReminderKind.standard)
+        .toList()
+      ..sort((left, right) {
+        final created = left.createdAt.compareTo(right.createdAt);
+        return created != 0 ? created : left.id.compareTo(right.id);
+      });
+    if (followUps.isNotEmpty && followUps.last.followUpStatus.isTerminal) {
+      if (!parent.isArchived) {
+        store.items[parentIndex] =
+            parent.withArchiveState(followUps.last.createdAt);
+      }
+      return;
+    }
+    if (!parent.isArchived) return;
+    final archiveInstant = parent.archivedAt;
+    final wasAutoArchivedByRemovedEvent = replacedOrRemovedEvent != null &&
+        replacedOrRemovedEvent.isFollowUp &&
+        replacedOrRemovedEvent.followUpStatus.isTerminal &&
+        replacedOrRemovedEvent.createdAt == archiveInstant;
+    final wasAutoArchivedByCurrentHistory = followUps.any(
+      (event) =>
+          event.followUpStatus.isTerminal && event.createdAt == archiveInstant,
+    );
+    if (wasAutoArchivedByRemovedEvent || wasAutoArchivedByCurrentHistory) {
+      store.items[parentIndex] = parent.withArchiveState(null);
+    }
+  }
+
   @override
   Future<void> upsert(TimelineItem item) => _mutate((txn, store) async {
         final index = store.items.indexWhere(
@@ -1081,6 +1187,14 @@ class SqliteTimelineRepository
           store.items.add(persisted);
         } else {
           store.items[index] = persisted;
+        }
+        if (persisted.isFollowUp &&
+            persisted.reminderKind == TimelineReminderKind.standard) {
+          _synchronizeTerminalFollowUpArchive(
+            store,
+            persisted.parentId!,
+            replacedOrRemovedEvent: previous,
+          );
         }
         _sortNewestFirst(store.items);
       });
@@ -1106,6 +1220,14 @@ class SqliteTimelineRepository
         }
         final persisted = _preserveExistingTimeZone(updated, current);
         store.items[index] = persisted;
+        if (persisted.isFollowUp &&
+            persisted.reminderKind == TimelineReminderKind.standard) {
+          _synchronizeTerminalFollowUpArchive(
+            store,
+            persisted.parentId!,
+            replacedOrRemovedEvent: current,
+          );
+        }
         _sortNewestFirst(store.items);
         return persisted;
       });
@@ -1414,7 +1536,30 @@ class SqliteTimelineRepository
             }
           }
         }
+        final removed = store.items
+            .where((item) => idsToDelete.contains(item.id))
+            .toList(growable: false);
         store.items.removeWhere((item) => idsToDelete.contains(item.id));
+        final affectedParents = removed
+            .where((item) => item.isFollowUp && item.parentId != null)
+            .map((item) => item.parentId!)
+            .toSet();
+        for (final parentId in affectedParents) {
+          final removedTerminalCandidates = removed
+              .where((item) =>
+                  item.parentId == parentId &&
+                  item.reminderKind == TimelineReminderKind.standard &&
+                  item.followUpStatus.isTerminal)
+              .toList();
+          final removedTerminal = removedTerminalCandidates.isEmpty
+              ? null
+              : removedTerminalCandidates.last;
+          _synchronizeTerminalFollowUpArchive(
+            store,
+            parentId,
+            replacedOrRemovedEvent: removedTerminal,
+          );
+        }
         _sortNewestFirst(store.items);
         return true;
       });

@@ -180,6 +180,69 @@ void main() {
     );
   });
 
+  test('latest follow-up next time precedes root next action and topic date',
+      () {
+    final rootNextAction = now.add(const Duration(days: 6));
+    final followUpNext = now.add(const Duration(days: 2));
+    final subject = ordinary(
+      id: 'follow-up-next-priority',
+      occurredAt: now.add(const Duration(days: 9)),
+      nextActionAt: rootNextAction,
+    );
+    final latestFollowUp = TimelineItem(
+      id: 'latest-waiting-follow-up',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'منتظر پاسخ',
+      createdAt: now.add(const Duration(hours: 1)),
+      followUpStatus: TimelineFollowUpStatus.waitingForResponse,
+      responseTarget: 'مشتری',
+      nextFollowUpAt: followUpNext,
+    );
+
+    expect(
+      trackedSubjectHomeDate(subject, followUps: [latestFollowUp]),
+      followUpNext,
+    );
+  });
+
+  test(
+      'a newer follow-up without next time prevents using a stale older next time',
+      () {
+    final rootNextAction = now.add(const Duration(days: 6));
+    final subject = ordinary(
+      id: 'stale-follow-up-next',
+      nextActionAt: rootNextAction,
+      occurredAt: now.add(const Duration(days: 9)),
+    );
+    final olderWaiting = TimelineItem(
+      id: 'older-waiting',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'منتظر پاسخ',
+      createdAt: now,
+      followUpStatus: TimelineFollowUpStatus.waitingForResponse,
+      responseTarget: 'مشتری',
+      nextFollowUpAt: now.add(const Duration(days: 2)),
+    );
+    final latestInProgress = TimelineItem(
+      id: 'latest-in-progress',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'در جریان',
+      createdAt: now.add(const Duration(days: 1)),
+      followUpStatus: TimelineFollowUpStatus.open,
+    );
+
+    expect(
+      trackedSubjectHomeDate(
+        subject,
+        followUps: [olderWaiting, latestInProgress],
+      ),
+      rootNextAction,
+    );
+  });
+
   test(
       'an undated follow-up uses Recorded time only and falls through to Next Action',
       () {

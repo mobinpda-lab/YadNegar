@@ -549,7 +549,7 @@ void main() {
   });
 
   test(
-      'migrates every supported schema version through canonical v22 and survives reopen',
+      'migrates every supported schema version through canonical v24 and survives reopen',
       () async {
     for (var version = 1;
         version <= JsonFileTimelineRepository.schemaVersion;
@@ -2021,10 +2021,10 @@ void main() {
       createdAt: DateTime.utc(2026, 12, 18, 10),
       description: 'پیگیری عادی و مستقل',
       occurredAt: DateTime.utc(2026, 12, 18, 10),
-      reminderAt: DateTime.utc(2026, 12, 19, 9),
-      reminderRecurrence: TimelineReminderRecurrence.daily,
+      nextFollowUpAt: DateTime.utc(2026, 12, 19, 9),
       reminderKind: TimelineReminderKind.standard,
       followUpStatus: TimelineFollowUpStatus.waitingForResponse,
+      responseTarget: 'پزشک',
     );
     await repository.upsert(root);
     await repository.upsert(active);
@@ -2336,7 +2336,7 @@ void main() {
   });
 
   test(
-      'schema v22 stores date-only fields as calendar strings and restores their precision',
+      'schema v24 stores date-only fields as calendar strings and restores their precision',
       () async {
     final dateOnly = DateTime(2026, 12, 21);
     final item = TimelineItem(
@@ -2357,7 +2357,7 @@ void main() {
 
     final raw =
         jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
-    expect(raw['schemaVersion'], 22);
+    expect(raw['schemaVersion'], 24);
     final stored =
         (raw['items'] as List<dynamic>).single as Map<String, dynamic>;
     expect(stored['occurredAt'], '2026-12-21');
@@ -2375,7 +2375,7 @@ void main() {
   });
 
   test(
-      'schema v18 midnight timestamps remain time-bearing through v22 migration',
+      'schema v18 midnight timestamps remain time-bearing through v24 migration',
       () async {
     final legacy = jsonDecode(
       await File('test/fixtures/timeline_schema_v18_recovery.json')
@@ -2397,7 +2397,7 @@ void main() {
     expect(restored.reminderAtHasTime, isTrue);
   });
 
-  test('snapshot schema v22 persists event IANA timezone identity', () async {
+  test('snapshot schema v24 persists event IANA timezone identity', () async {
     await repository.upsert(
       TimelineItem(
         id: 'zoned-backup-item',
@@ -2412,7 +2412,7 @@ void main() {
 
     final encoded =
         jsonDecode(await storageFile.readAsString()) as Map<String, dynamic>;
-    expect(encoded['schemaVersion'], 22);
+    expect(encoded['schemaVersion'], 24);
     final encodedItem =
         (encoded['items'] as List<dynamic>).single as Map<String, dynamic>;
     expect(encodedItem['timeZoneId'], 'Europe/Berlin');

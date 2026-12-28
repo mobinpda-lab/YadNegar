@@ -29,6 +29,9 @@ class AddTimelineFollowUp {
     TimelineReminderRecurrence reminderRecurrence =
         TimelineReminderRecurrence.none,
     TimelineFollowUpStatus followUpStatus = TimelineFollowUpStatus.open,
+    String? responseTarget,
+    DateTime? nextFollowUpAt,
+    bool nextFollowUpAtHasTime = true,
     TimelineReminderKind reminderKind = TimelineReminderKind.standard,
     String? medicationName,
     double? medicationAmount,
@@ -108,6 +111,39 @@ class AddTimelineFollowUp {
       }
     }
 
+    final isOrdinaryFollowUp = reminderKind == TimelineReminderKind.standard;
+    final normalizedResponseTarget = responseTarget?.trim();
+    final selectedNextFollowUpAt =
+        isOrdinaryFollowUp && followUpStatus.requiresNextFollowUp
+            ? nextFollowUpAt
+            : null;
+    final selectedReminderAt =
+        isOrdinaryFollowUp && !followUpStatus.allowsReminder
+            ? null
+            : reminderAt;
+    if (isOrdinaryFollowUp &&
+        followUpStatus.requiresResponseTarget &&
+        (normalizedResponseTarget == null ||
+            normalizedResponseTarget.isEmpty)) {
+      throw const FormatException(
+        'A waiting follow-up requires a person or environment.',
+      );
+    }
+    if (isOrdinaryFollowUp &&
+        followUpStatus.requiresNextFollowUp &&
+        (selectedNextFollowUpAt == null || !nextFollowUpAtHasTime)) {
+      throw const FormatException(
+        'This follow-up status requires a planned next follow-up date/time.',
+      );
+    }
+    if (isOrdinaryFollowUp &&
+        followUpStatus.allowsReminder &&
+        (selectedReminderAt == null || !reminderAtHasTime)) {
+      throw const FormatException(
+        'This follow-up status requires a reminder date/time.',
+      );
+    }
+
     final followUp = TimelineItem(
       id: idGenerator(),
       parentId: subject.id,
@@ -119,8 +155,8 @@ class AddTimelineFollowUp {
           ? selectedOccurredAt?.toUtc()
           : selectedOccurredAt,
       occurredAtHasTime: selectedOccurredAtHasTime,
-      reminderAt: reminderAt,
-      reminderAtHasTime: reminderAt != null && reminderAtHasTime,
+      reminderAt: selectedReminderAt,
+      reminderAtHasTime: selectedReminderAt != null && reminderAtHasTime,
       reminderRecurrence:
           reminderKind == TimelineReminderKind.medicationConsumption
               ? TimelineReminderRecurrence.none
@@ -150,7 +186,14 @@ class AddTimelineFollowUp {
               : const <int>[],
       scheduledAt: scheduledAt,
       scheduledAtHasTime: scheduledAtHasTime,
+      nextFollowUpAt: selectedNextFollowUpAt,
+      nextFollowUpAtHasTime:
+          selectedNextFollowUpAt != null && nextFollowUpAtHasTime,
       followUpStatus: followUpStatus,
+      responseTarget:
+          isOrdinaryFollowUp && followUpStatus.requiresResponseTarget
+              ? normalizedResponseTarget
+              : null,
     );
     if (persist) await repository.upsert(followUp);
     return followUp;
