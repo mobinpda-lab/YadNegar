@@ -125,6 +125,10 @@ class YadNegarActionRow<T> extends StatelessWidget {
     this.subtitle,
     this.onClear,
     this.enabled = true,
+    this.readOnly = false,
+    this.loading = false,
+    this.saving = false,
+    this.errorText,
     this.valueKey,
     this.menuKey,
     this.clearKey,
@@ -144,6 +148,10 @@ class YadNegarActionRow<T> extends StatelessWidget {
   final bool includeCustomAction;
   final VoidCallback? onClear;
   final bool enabled;
+  final bool readOnly;
+  final bool loading;
+  final bool saving;
+  final String? errorText;
   final Key? valueKey;
   final Key? menuKey;
   final Key? clearKey;
@@ -157,6 +165,7 @@ class YadNegarActionRow<T> extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final hasValue = _hasValue;
+    final canInteract = enabled && !readOnly && !loading && !saving;
     assert(!includeCustomAction || onCustomSelected != null);
     final menuItems = <PopupMenuEntry<int>>[
       if (presets.isNotEmpty)
@@ -186,16 +195,20 @@ class YadNegarActionRow<T> extends StatelessWidget {
         ),
     ];
 
-    return ConstrainedBox(
-      key: ValueKey('$id-row'),
-      constraints: const BoxConstraints(minHeight: 56, minWidth: 48),
-      child: Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ConstrainedBox(
+          key: ValueKey('$id-row'),
+          constraints: const BoxConstraints(minHeight: 56, minWidth: 48),
+          child: Row(
         children: [
           Expanded(
             child: YadNegarFloatingMenuButton<int>(
               buttonKey: menuKey ?? ValueKey('$id-menu'),
               tooltip: '$title؛ ${hasValue ? 'تغییر' : 'افزودن'}',
-              enabled: enabled,
+              enabled: canInteract,
               itemBuilder: (_) => menuItems,
               onSelected: (selection) {
                 if (includeCustomAction && selection == presets.length) {
@@ -266,11 +279,26 @@ class YadNegarActionRow<T> extends StatelessWidget {
               ),
             ),
           ),
-          if (hasValue && onClear != null)
+          if (loading || saving)
+            SizedBox(
+              width: YadNegarControlMetrics.minimumTouchTarget,
+              height: YadNegarControlMetrics.minimumTouchTarget,
+              child: Center(
+                child: SizedBox(
+                  width: YadNegarControlMetrics.compactIcon,
+                  height: YadNegarControlMetrics.compactIcon,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    semanticsLabel: loading ? 'در حال بارگذاری' : 'در حال ذخیره',
+                  ),
+                ),
+              ),
+            )
+          else if (hasValue && onClear != null && !readOnly)
             IconButton(
               key: clearKey ?? ValueKey('$id-clear'),
               tooltip: '$clearLabel $title',
-              onPressed: enabled ? onClear : null,
+              onPressed: canInteract ? onClear : null,
               constraints: const BoxConstraints(
                 minWidth: YadNegarControlMetrics.minimumTouchTarget,
                 minHeight: YadNegarControlMetrics.minimumTouchTarget,
@@ -287,8 +315,24 @@ class YadNegarActionRow<T> extends StatelessWidget {
               width: YadNegarControlMetrics.minimumTouchTarget,
               height: YadNegarControlMetrics.minimumTouchTarget,
             ),
-        ],
-      ),
+          ],
+        ),
+        if (errorText?.trim().isNotEmpty == true)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: YadNegarControlMetrics.minimumTouchTarget +
+                  YadNegarSpacing.sm,
+              end: YadNegarControlMetrics.minimumTouchTarget,
+              bottom: YadNegarSpacing.xs,
+            ),
+            child: Text(
+              errorText!.trim(),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.error,
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
