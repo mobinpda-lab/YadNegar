@@ -635,4 +635,62 @@ void main() {
         findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('inline category and tag creation use the central default color',
+      (tester) async {
+    final repository = _MemoryTimelineRepository();
+    var nextId = 0;
+    final taxonomy = ManageTaxonomy(
+      taxonomyRepository: repository,
+      timelineRepository: repository,
+      idGenerator: () => 'taxonomy-' + nextId++,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ListView(
+            children: [
+              CategorySelectionField(
+                manageTaxonomy: taxonomy,
+                value: null,
+                onChanged: (_) {},
+              ),
+              TagSelectionField(
+                manageTaxonomy: taxonomy,
+                selectedIds: const <String>[],
+                onChanged: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('category-selection-create')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('category-inline-title')),
+      'دسته پیش‌فرض',
+    );
+    await tester.tap(find.byKey(const Key('category-inline-save')));
+    await tester.pumpAndSettle();
+
+    final categories = await repository.listCategories();
+    expect(categories.single.colorValue, YadNegarProductColors.defaultIdentity);
+
+    await tester.tap(find.byKey(const Key('tag-selection-create')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('tag-inline-title')),
+      'برچسب پیش‌فرض',
+    );
+    await tester.tap(find.byKey(const Key('tag-inline-save')));
+    await tester.pumpAndSettle();
+
+    final tags = await repository.listTags();
+    expect(tags.single.colorValue, YadNegarProductColors.defaultIdentity);
+    expect(tester.takeException(), isNull);
+  });
+
 }
