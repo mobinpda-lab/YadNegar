@@ -195,7 +195,7 @@ void main() {
         findsNothing);
     expect(find.byKey(const Key('tracked-subject-last-med-display-root')),
         findsNothing);
-    // D-038 keeps subject text on Detail; the visible date row opens Detail.
+    // The subject title is the card's primary value and opens Detail.
     await tester
         .tap(find.byKey(const Key('tracked-subject-title-med-display-root')));
     await tester.pumpAndSettle();

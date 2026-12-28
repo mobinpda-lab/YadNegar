@@ -1490,15 +1490,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     );
   }
 
-  String _followUpStatusLabel(TimelineFollowUpStatus status) =>
-      switch (status) {
-        TimelineFollowUpStatus.open => 'در جریان',
-        TimelineFollowUpStatus.waitingForResponse => 'منتظر پاسخ',
-        TimelineFollowUpStatus.needsRevisit => 'نیازمند پیگیری مجدد',
-        TimelineFollowUpStatus.resolved => 'به نتیجه رسیده',
-        TimelineFollowUpStatus.cancelled => 'لغوشده',
-      };
-
   Widget _buildSubjectCardBody(TimelineItem subject) {
     final followUps = _followUpsFor(subject.id);
     final statusEntries = followUps
@@ -1639,10 +1630,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  subject.timelineAtHasTime
-                      ? widget.dateTimeFormatter
-                          .formatFullDateTime(subject.timelineAt)
-                      : widget.dateTimeFormatter.formatDate(subject.timelineAt),
+                  subject.text.trim().isEmpty ? 'بدون عنوان' : subject.text.trim(),
                   key: Key('tracked-subject-title-${subject.id}'),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -1650,6 +1638,24 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                         fontWeight: AppFontWeights.bold,
                       ),
                 ),
+                if (subject.scheduledAt != null || subject.occurredAt != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    subject.scheduledAt != null
+                        ? (subject.scheduledAtHasTime
+                            ? widget.dateTimeFormatter.formatFullDateTime(subject.scheduledAt!)
+                            : widget.dateTimeFormatter.formatDate(subject.scheduledAt!))
+                        : (subject.occurredAtHasTime
+                            ? widget.dateTimeFormatter.formatFullDateTime(subject.occurredAt!)
+                            : widget.dateTimeFormatter.formatDate(subject.occurredAt!)),
+                    key: Key('tracked-subject-planned-date-time-${subject.id}'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                  ),
+                ],
                 if (latest == null) ...[
                   const SizedBox(height: 6),
                   Align(
@@ -1684,7 +1690,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     Text(
                       latest.text.trim(),
                       key: const Key('full-home-latest-follow-up-text'),
-                      maxLines: 2,
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
@@ -1716,39 +1722,17 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
-                  if (latestStatusEntry != null) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      'وضعیت: ${_followUpStatusLabel(latestStatusEntry.followUpStatus)}',
-                      key:
-                          Key('tracked-subject-follow-up-status-${subject.id}'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color:
-                                Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
+                  if (latestStatusEntry?.nextFollowUpAt != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        'اقدام بعدی: ${latestStatusEntry!.nextFollowUpAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(latestStatusEntry.nextFollowUpAt!) : widget.dateTimeFormatter.formatDate(latestStatusEntry.nextFollowUpAt!)}',
+                        key: Key('tracked-subject-next-follow-up-${subject.id}'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
                     ),
-                    if (latestStatusEntry.responseTarget != null &&
-                        latestStatusEntry.responseTarget!.trim().isNotEmpty)
-                      Text(
-                        'منتظر پاسخ از: ${latestStatusEntry.responseTarget}',
-                        key: Key(
-                            'tracked-subject-response-target-${subject.id}'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.labelSmall,
-                      ),
-                    if (latestStatusEntry.nextFollowUpAt != null)
-                      Text(
-                        'پیگیری بعدی: ${latestStatusEntry.nextFollowUpAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(latestStatusEntry.nextFollowUpAt!) : widget.dateTimeFormatter.formatDate(latestStatusEntry.nextFollowUpAt!)}',
-                        key:
-                            Key('tracked-subject-next-follow-up-${subject.id}'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.labelSmall,
-                      ),
-                  ],
                   if (isMedicationSubject)
                     MedicationConsumptionTimingBadge(
                       recordId: 'home-${subject.id}',

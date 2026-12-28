@@ -55,9 +55,6 @@ final Random _secureRandom = Random.secure();
 const MethodChannel _widgetChannel = MethodChannel(
   'com.mobinpda.lab.yadnegar/widget',
 );
-const MethodChannel _platformPreferencesChannel = MethodChannel(
-  'com.mobinpda.lab.yadnegar/platform_preferences',
-);
 const EventChannel _systemTimeChangesChannel = EventChannel(
   'com.mobinpda.lab.yadnegar/system_time_changes',
 );
@@ -106,8 +103,6 @@ Future<void> main() async {
   );
   final calendarSystemPreference = await CalendarSystemPreference.load(
     File('${supportDirectory.path}/settings/calendar_system'),
-    loadSystemCalendar: () => _platformPreferencesChannel
-        .invokeMethod<String>('getSystemCalendarType'),
   );
   YadNegarCalendarRuntime.configure(
     () => calendarSystemPreference.effectiveCalendar,
@@ -459,8 +454,6 @@ Future<void> main() async {
             refreshLocalTimezone: ensureLocalTimezone,
             systemTimeChanges:
                 _systemTimeChangesChannel.receiveBroadcastStream(),
-            refreshCalendarSystem:
-                calendarSystemPreference.refreshSystemCalendar,
             calendarSystemPreference: calendarSystemPreference,
             themePreference: themePreference,
             reconcileReminders: () => reconcileTimelineReminders(
@@ -629,7 +622,6 @@ class YadNegarApp extends StatefulWidget {
     this.temporalContextRevision,
     this.refreshLocalTimezone,
     this.systemTimeChanges,
-    this.refreshCalendarSystem,
     this.calendarSystemPreference,
     this.reconcileReminders,
     this.refreshWidgetProjection,
@@ -640,7 +632,6 @@ class YadNegarApp extends StatefulWidget {
   final ValueNotifier<int>? temporalContextRevision;
   final Future<bool> Function()? refreshLocalTimezone;
   final Stream<dynamic>? systemTimeChanges;
-  final Future<void> Function()? refreshCalendarSystem;
   final CalendarSystemPreference? calendarSystemPreference;
   final Future<bool> Function()? reconcileReminders;
   final Future<void> Function()? refreshWidgetProjection;
@@ -724,15 +715,6 @@ class _YadNegarAppState extends State<YadNegarApp> with WidgetsBindingObserver {
     );
   }
 
-  void _showCalendarSystemRefreshFailure() {
-    if (!mounted) return;
-    _appScaffoldMessengerKey.currentState?.showSnackBar(
-      const SnackBar(
-        content: Text('به‌روزرسانی تقویم دستگاه انجام نشد.'),
-      ),
-    );
-  }
-
   Future<void> _reconcileRemindersOnResume() async {
     final reconcile = widget.reconcileReminders;
     final refreshProjection = widget.refreshWidgetProjection;
@@ -745,15 +727,6 @@ class _YadNegarAppState extends State<YadNegarApp> with WidgetsBindingObserver {
 
     _isReconcilingReminders = true;
     try {
-      var calendarReady = true;
-      try {
-        await widget.refreshCalendarSystem?.call();
-      } catch (_) {
-        // Calendar preference refresh is independent from timezone refresh.
-        // A calendar adapter failure must not block safe reminder rescheduling.
-        calendarReady = false;
-      }
-
       var timezoneReady = true;
       try {
         // Refresh the device IANA zone before reconciling local wall-clock
@@ -771,10 +744,6 @@ class _YadNegarAppState extends State<YadNegarApp> with WidgetsBindingObserver {
       // store and does not replace the canonical repository.
       final revision = widget.temporalContextRevision;
       if (revision != null) revision.value = revision.value + 1;
-
-      if (!calendarReady) {
-        _showCalendarSystemRefreshFailure();
-      }
 
       if (!timezoneReady) {
         _showReminderSyncFailure();

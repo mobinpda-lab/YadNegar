@@ -180,7 +180,6 @@ void main() {
     final calendarSystemPreference = await tester.runAsync(
       () => CalendarSystemPreference.load(
         File('${Directory.systemTemp.path}/calendar_system.txt'),
-        loadSystemCalendar: () async => 'persian',
       ),
     );
     if (dateOnlyReminderTimePreference == null ||
@@ -220,6 +219,10 @@ void main() {
     await tester.scrollUntilVisible(entry, 200);
     expect(entry, findsOneWidget);
     expect(find.byKey(const Key('calendar-system-preference')), findsOneWidget);
+    expect(find.text('شمسی جلالی'), findsOneWidget);
+    expect(find.text('میلادی'), findsOneWidget);
+    expect(find.text('دستگاه'), findsNothing);
+    expect(calendarSystemPreference.selection, YadNegarCalendarSystem.jalali);
     await tester.ensureVisible(entry);
     await tester.pump();
     await tester.tap(entry);

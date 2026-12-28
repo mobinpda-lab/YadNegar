@@ -177,7 +177,7 @@ class TimelineToolsHub extends StatelessWidget {
               leading: Icon(Icons.calendar_month_outlined),
               title: Text('نوع تقویم'),
               subtitle: Text(
-                'پیش‌فرض دستگاه در صورت پشتیبانی؛ در غیر این صورت جلالی.',
+                'فقط شمسی جلالی و میلادی؛ پیش‌فرض شمسی جلالی.',
               ),
             ),
             AnimatedBuilder(
@@ -191,12 +191,8 @@ class TimelineToolsHub extends StatelessWidget {
                       key: const Key('calendar-system-preference'),
                       segments: const [
                         ButtonSegment(
-                          value: YadNegarCalendarSystem.system,
-                          label: Text('دستگاه'),
-                        ),
-                        ButtonSegment(
                           value: YadNegarCalendarSystem.jalali,
-                          label: Text('شمسی'),
+                          label: Text('شمسی جلالی'),
                         ),
                         ButtonSegment(
                           value: YadNegarCalendarSystem.gregorian,

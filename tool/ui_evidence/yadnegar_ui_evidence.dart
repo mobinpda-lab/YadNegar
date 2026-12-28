@@ -1391,7 +1391,6 @@ void main() {
     final calendarSystemPreference = await tester.runAsync(
       () => CalendarSystemPreference.load(
         File('${directory.path}/calendar_system'),
-        loadSystemCalendar: () async => 'persian',
       ),
     );
     if (dateOnlyReminderTimePreference == null ||

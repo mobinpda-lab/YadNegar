@@ -96,6 +96,7 @@ void main() {
       createdAt: now.subtract(const Duration(days: 2)),
       nextActionAt: now.add(const Duration(days: 2)),
       medicationName: 'داروی نمونه',
+      scheduledAt: now.add(const Duration(days: 1)),
       medicationAmount: 1,
       medicationUnit: 'قرص',
       medicationInterval: const Duration(hours: 8),
@@ -184,13 +185,17 @@ void main() {
     );
     expect(
         find.byKey(const Key('tracked-subject-priority-dot-p3')), findsNothing);
+    expect(find.text('داروی روزانه'), findsOneWidget);
+    expect(
+      find.byKey(const Key('tracked-subject-planned-date-time-medication-subject')),
+      findsOneWidget,
+    );
     expect(
       find.text(
-        const PersianDateTimeFormatter().formatFullDateTime(subject.timelineAt),
+        const PersianDateTimeFormatter().formatFullDateTime(subject.scheduledAt!),
       ),
       findsOneWidget,
     );
-    expect(find.text('داروی روزانه'), findsNothing);
     expect(
       find.descendant(of: homeCard, matching: find.byType(CircleAvatar)),
       findsNothing,
