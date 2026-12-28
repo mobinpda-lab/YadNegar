@@ -22,7 +22,9 @@ void main() {
     expect(find.text('افزودن پیگیری'), findsOneWidget);
     expect(find.text('پیگیری سفارش'), findsOneWidget);
     expect(find.byTooltip('بستن'), findsOneWidget);
-    final material = tester.widget<Material>(find.byType(Material).last);
+    final material = tester.widget<Material>(
+      find.byKey(const Key('yadnegar-form-header-surface')),
+    );
     expect(material.color, YadNegarBrandColors.primary);
   });
 }
