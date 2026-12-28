@@ -279,9 +279,6 @@ class TimelineDateTimeFieldGroup extends StatelessWidget {
   }
 }
 
-/// Shared reminder controls used by both Full subject and follow-up editors.
-/// Keeps reminder presentation consistent without merging reminder semantics
-/// into next-action or medication planned-time values.
 /// Shared reminder row used by subject and follow-up editors.
 ///
 /// The row delegates all selection and persistence to the owning feature while
@@ -322,31 +319,31 @@ class TimelineReminderFieldGroup extends StatelessWidget {
             ? CrossAxisAlignment.stretch
             : CrossAxisAlignment.start,
         children: [
-        YadNegarGroupedActionList(
-          key: sectionKey,
-          children: [
-            YadNegarActionRow(
-              icon: Icons.notifications_active_outlined,
-              actionLabel: 'افزودن یادآور',
-              accessibilityEmptyLabel: emptyLabel,
-              value: value,
-              onTap: onPick,
-              onClear: onClear,
-              rowKey: pickKey,
-              valueKey: valueKey,
-              clearKey: clearKey,
-              actionTooltip: pickLabel,
-              editTooltip: changeLabel,
-              clearTooltip: 'پاک کردن یادآور',
-            ),
+          YadNegarGroupedActionList(
+            key: sectionKey,
+            children: [
+              YadNegarActionRow(
+                icon: Icons.notifications_active_outlined,
+                actionLabel: 'افزودن یادآور',
+                accessibilityEmptyLabel: emptyLabel,
+                value: value,
+                onTap: onPick,
+                onClear: onClear,
+                rowKey: pickKey,
+                valueKey: valueKey,
+                clearKey: clearKey,
+                actionTooltip: pickLabel,
+                editTooltip: changeLabel,
+                clearTooltip: 'پاک کردن یادآور',
+              ),
+            ],
+          ),
+          if (recurrenceControl != null) ...[
+            const SizedBox(height: 10),
+            recurrenceControl!,
           ],
-        ),
-        if (recurrenceControl != null) ...[
-          const SizedBox(height: 10),
-          recurrenceControl!,
         ],
-      ],
       ),
     );
   }
-}
+}}
