@@ -17,27 +17,33 @@ class YadNegarGroupedActionList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border.all(color: colors.outlineVariant),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var index = 0; index < children.length; index++) ...[
-            if (index > 0)
-              Divider(
-                height: 1,
-                thickness: 1,
-                color: colors.outlineVariant,
-                indent: 12,
-                endIndent: 12,
-              ),
-            children[index],
-          ],
-        ],
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final content = DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.all(color: colors.outlineVariant),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var index = 0; index < children.length; index++) ...[
+                if (index > 0)
+                  Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: colors.outlineVariant,
+                    indent: 12,
+                    endIndent: 12,
+                  ),
+                children[index],
+              ],
+            ],
+          ),
+        );
+        if (!constraints.hasBoundedWidth) return content;
+        return SizedBox(width: constraints.maxWidth, child: content);
+      },
     );
   }
 }
@@ -60,6 +66,7 @@ class YadNegarActionRow extends StatelessWidget {
     this.rowKey,
     this.valueKey,
     this.clearKey,
+    this.actionTooltip,
     this.editTooltip = 'ویرایش',
     this.clearTooltip = 'پاک کردن',
     this.enabled = true,
@@ -75,6 +82,7 @@ class YadNegarActionRow extends StatelessWidget {
   final Key? rowKey;
   final Key? valueKey;
   final Key? clearKey;
+  final String? actionTooltip;
   final String editTooltip;
   final String clearTooltip;
   final bool enabled;
@@ -84,93 +92,116 @@ class YadNegarActionRow extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final hasValue = value != null && value!.trim().isNotEmpty;
-    final foreground = enabled
-        ? hasValue
+    final foreground = !enabled
+        ? theme.disabledColor
+        : hasValue
             ? colors.primary
-            : colors.onSurfaceVariant
-        : colors.onSurface.withValues(alpha: 0.38);
+            : colors.onSurfaceVariant;
 
-    return Semantics(
-      container: true,
-      label: hasValue ? value : accessibilityEmptyLabel,
-      button: true,
-      enabled: enabled,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 56),
-        child: Row(
-          textDirection: TextDirection.rtl,
-          children: [
-            Expanded(
-              child: Tooltip(
-                message: hasValue ? editTooltip : actionLabel,
-                child: InkWell(
-                  key: rowKey,
-                  onTap: enabled ? onTap : null,
-                  borderRadius: BorderRadius.circular(12),
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(
-                      12,
-                      10,
-                      12,
-                      10,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final bounded = constraints.hasBoundedWidth;
+        final tapArea = Tooltip(
+          message: hasValue ? editTooltip : actionTooltip ?? actionLabel,
+          child: InkWell(
+            key: rowKey,
+            onTap: enabled ? onTap : null,
+            borderRadius: BorderRadius.circular(12),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                12,
+                10,
+                12,
+                10,
+              ),
+              child: Row(
+                mainAxisSize: bounded ? MainAxisSize.max : MainAxisSize.min,
+                textDirection: TextDirection.rtl,
+                children: [
+                  Icon(icon, size: 20, color: foreground),
+                  const SizedBox(width: 12),
+                  if (bounded)
+                    Expanded(child: _valueContent(theme, colors, foreground, hasValue))
+                  else
+                    Flexible(
+                      fit: FlexFit.loose,
+                      child: _valueContent(theme, colors, foreground, hasValue),
                     ),
-                    child: Row(
-                      textDirection: TextDirection.rtl,
-                      children: [
-                        Icon(icon, size: 20, color: foreground),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                hasValue ? value! : actionLabel,
-                                key: valueKey,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: foreground,
-                                  fontWeight: hasValue
-                                      ? AppFontWeights.semiBold
-                                      : AppFontWeights.medium,
-                                ),
-                              ),
-                              if (hasValue && subtitle != null) ...[
-                                const SizedBox(height: 2),
-                                Text(
-                                  subtitle!,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: colors.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                ],
               ),
             ),
-            if (hasValue && onClear != null)
-              IconButton(
-                key: clearKey,
-                tooltip: clearTooltip,
-                onPressed: enabled ? onClear : null,
-                icon: const Icon(Icons.close_rounded),
-                color: colors.onSurfaceVariant,
-                iconSize: 18,
-                visualDensity: VisualDensity.compact,
-              )
-            else
-              const SizedBox(width: 8),
-          ],
+          ),
+        );
+
+        return Semantics(
+          container: true,
+          label: hasValue ? value : accessibilityEmptyLabel,
+          button: true,
+          enabled: enabled,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Row(
+              mainAxisSize: bounded ? MainAxisSize.max : MainAxisSize.min,
+              textDirection: TextDirection.rtl,
+              children: [
+                if (bounded)
+                  Expanded(child: tapArea)
+                else
+                  Flexible(fit: FlexFit.loose, child: tapArea),
+                if (hasValue && onClear != null)
+                  IconButton(
+                    key: clearKey,
+                    tooltip: clearTooltip,
+                    onPressed: enabled ? onClear : null,
+                    icon: const Icon(Icons.close_rounded),
+                    color: colors.onSurfaceVariant,
+                    iconSize: 18,
+                    visualDensity: VisualDensity.compact,
+                  )
+                else
+                  const SizedBox(width: 8),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _valueContent(
+    ThemeData theme,
+    ColorScheme colors,
+    Color foreground,
+    bool hasValue,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          hasValue ? value! : actionLabel,
+          key: valueKey,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: foreground,
+            fontWeight:
+                hasValue ? AppFontWeights.semiBold : AppFontWeights.medium,
+          ),
         ),
-      ),
+        if (hasValue && subtitle != null) ...[
+          const SizedBox(height: 2),
+          Text(
+            subtitle!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
