@@ -58,8 +58,8 @@ class AndroidLocalTimelineReminderScheduler
       throw StateError('Local timezone is required for local reminders.');
     }
 
-    final scheduledAt = _nextScheduledAt(item);
-    if (scheduledAt == null) {
+    final occurrences = _nextScheduledOccurrences(item);
+    if (occurrences.isEmpty) {
       await cancel(item.id);
       return TimelineReminderScheduleResult.skippedPast;
     }
@@ -68,7 +68,14 @@ class AndroidLocalTimelineReminderScheduler
       return TimelineReminderScheduleResult.permissionDenied;
     }
 
-    await _scheduleWithoutPermission(item, scheduledAt: scheduledAt);
+    for (final occurrence in occurrences) {
+      await _scheduleWithoutPermission(
+        item,
+        scheduledAt: occurrence.scheduledAt,
+        payload: occurrence.payload,
+        oneOff: occurrence.oneOff,
+      );
+    }
     return TimelineReminderScheduleResult.scheduled;
   }
 
@@ -77,7 +84,8 @@ class AndroidLocalTimelineReminderScheduler
     final payload = _payloadFor(timelineItemId);
     final pending = await _notifications.pendingNotificationRequests();
     for (final request in pending) {
-      if (request.payload == payload) {
+      if (request.payload == payload ||
+          request.payload?.startsWith('$payload:') == true) {
         await _notifications.cancel(request.id);
       }
     }
@@ -128,7 +136,13 @@ class AndroidLocalTimelineReminderScheduler
       return parent == null ||
           parent.rootSubjectType != TrackedSubjectType.medicationReminder;
     }).toSet();
-    final desired = <({TimelineItem item, tz.TZDateTime scheduledAt})>[];
+    final desired = <
+        ({
+          TimelineItem item,
+          tz.TZDateTime scheduledAt,
+          String payload,
+          bool oneOff,
+        })>[];
     final desiredPayloads = <String>{};
     var timezoneRefreshedForReconciliation = false;
     for (final item in allItems) {
@@ -169,10 +183,14 @@ class AndroidLocalTimelineReminderScheduler
         }
         timezoneRefreshedForReconciliation = true;
       }
-      final scheduledAt = _nextScheduledAt(item);
-      if (scheduledAt != null) {
-        desired.add((item: item, scheduledAt: scheduledAt));
-        desiredPayloads.add(_payloadFor(item.id));
+      for (final occurrence in _nextScheduledOccurrences(item)) {
+        desired.add((
+          item: item,
+          scheduledAt: occurrence.scheduledAt,
+          payload: occurrence.payload,
+          oneOff: occurrence.oneOff,
+        ));
+        desiredPayloads.add(occurrence.payload);
       }
     }
 
@@ -185,6 +203,8 @@ class AndroidLocalTimelineReminderScheduler
       await _scheduleWithoutPermission(
         entry.item,
         scheduledAt: entry.scheduledAt,
+        payload: entry.payload,
+        oneOff: entry.oneOff,
       );
     }
 
@@ -241,6 +261,94 @@ class AndroidLocalTimelineReminderScheduler
     } catch (_) {
       throw StateError('Unknown event IANA timezone: $identifier');
     }
+  }
+
+  List<
+      ({
+        tz.TZDateTime scheduledAt,
+        String payload,
+        bool oneOff,
+      })> _nextScheduledOccurrences(TimelineItem item) {
+    final scheduledAt = _nextScheduledAt(item);
+    if (scheduledAt == null) return const [];
+
+    final basePayload = _payloadFor(item.id);
+    if (item.reminderRecurrence == TimelineReminderRecurrence.none) {
+      return [
+        (scheduledAt: scheduledAt, payload: basePayload, oneOff: true),
+      ];
+    }
+
+    final reminderAt = item.reminderAt!;
+    final isDateOnly = !item.reminderAtHasTime;
+    final dateOnlyTime = isDateOnly ? _dateOnlyReminderTime() : null;
+    if (isDateOnly && dateOnlyTime == null) return const [];
+
+    final hour = dateOnlyTime?.hour ?? reminderAt.hour;
+    final minute = dateOnlyTime?.minute ?? reminderAt.minute;
+    final second = isDateOnly ? 0 : reminderAt.second;
+    final millisecond = isDateOnly ? 0 : reminderAt.millisecond;
+    final microsecond = isDateOnly ? 0 : reminderAt.microsecond;
+    final anchor = EventWallClockResolver.resolve(
+      _locationFor(item),
+      year: reminderAt.year,
+      month: reminderAt.month,
+      day: reminderAt.day,
+      hour: hour,
+      minute: minute,
+      second: second,
+      millisecond: millisecond,
+      microsecond: microsecond,
+    );
+
+    final anchorWasShifted = anchor.year != reminderAt.year ||
+        anchor.month != reminderAt.month ||
+        anchor.day != reminderAt.day ||
+        anchor.hour != hour ||
+        anchor.minute != minute ||
+        anchor.second != second;
+    if (!anchorWasShifted ||
+        !anchor.isAfter(tz.TZDateTime.from(_clock().toUtc(), anchor.location)) ||
+        scheduledAt.millisecondsSinceEpoch != anchor.millisecondsSinceEpoch) {
+      return [
+        (scheduledAt: scheduledAt, payload: basePayload, oneOff: false),
+      ];
+    }
+
+    // The plugin persists the wall-clock components for native recurrence.
+    // Split a spring-gap first occurrence so only that one alarm shifts
+    // (02:30 -> 03:30); later daily/weekly occurrences retain the intended
+    // 02:30 instead of being permanently moved to 03:30.
+    final intervalDays =
+        item.reminderRecurrence == TimelineReminderRecurrence.daily ? 1 : 7;
+    final nextDate = DateTime.utc(
+      reminderAt.year,
+      reminderAt.month,
+      reminderAt.day + intervalDays,
+    );
+    final recurring = EventWallClockResolver.resolve(
+      anchor.location,
+      year: nextDate.year,
+      month: nextDate.month,
+      day: nextDate.day,
+      hour: hour,
+      minute: minute,
+      second: second,
+      millisecond: millisecond,
+      microsecond: microsecond,
+    );
+    return [
+      (
+        scheduledAt: anchor,
+        payload: '$basePayload:dst-first',
+        oneOff: true,
+      ),
+      (
+        scheduledAt: recurring,
+        payload: '$basePayload:recurring',
+        oneOff: false,
+      ),
+    ];
   }
 
   tz.TZDateTime? _nextScheduledAt(TimelineItem item) {
@@ -385,14 +493,16 @@ class AndroidLocalTimelineReminderScheduler
   Future<void> _scheduleWithoutPermission(
     TimelineItem item, {
     required tz.TZDateTime scheduledAt,
+    String? payload,
+    bool oneOff = false,
   }) async {
     final pending = await _notifications.pendingNotificationRequests();
-    final payload = _payloadFor(item.id);
+    final notificationPayload = payload ?? _payloadFor(item.id);
     int? existingId;
     final usedIds = <int>{};
 
     for (final request in pending) {
-      if (request.payload == payload) {
+      if (request.payload == notificationPayload) {
         existingId ??= request.id;
       } else {
         usedIds.add(request.id);
@@ -403,7 +513,8 @@ class AndroidLocalTimelineReminderScheduler
     // 19.5.0 on Android (PendingIntent.FLAG_UPDATE_CURRENT). Cancelling first
     // would lose the old reminder if zonedSchedule fails.
     final notificationId =
-        existingId ?? _allocateNotificationId(item.id, usedIds);
+        existingId ??
+        _allocateNotificationId(notificationPayload, usedIds);
 
     await _notifications.zonedSchedule(
       notificationId,
@@ -420,9 +531,10 @@ class AndroidLocalTimelineReminderScheduler
         ),
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      matchDateTimeComponents:
-          _matchDateTimeComponents(item.reminderRecurrence),
-      payload: payload,
+      matchDateTimeComponents: oneOff
+          ? null
+          : _matchDateTimeComponents(item.reminderRecurrence),
+      payload: notificationPayload,
     );
   }
 
