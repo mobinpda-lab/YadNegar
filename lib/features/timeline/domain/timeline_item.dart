@@ -698,4 +698,3 @@ TrackedSubjectType legacyTrackedSubjectType({
   }
   return trackedSubjectTypeForTimelineItemType(type);
 }
-Formatted 1 file (1 changed) in 0.24 seconds.
