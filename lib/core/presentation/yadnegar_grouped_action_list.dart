@@ -203,119 +203,120 @@ class YadNegarActionRow<T> extends StatelessWidget {
           key: ValueKey('$id-row'),
           constraints: const BoxConstraints(minHeight: 56, minWidth: 48),
           child: Row(
-        children: [
-          Expanded(
-            child: YadNegarFloatingMenuButton<int>(
-              buttonKey: menuKey ?? ValueKey('$id-menu'),
-              tooltip: '$title؛ ${hasValue ? 'تغییر' : 'افزودن'}',
-              enabled: canInteract,
-              itemBuilder: (_) => menuItems,
-              onSelected: (selection) {
-                if (includeCustomAction && selection == presets.length) {
-                  onCustomSelected?.call();
-                } else if (selection >= 0 && selection < presets.length) {
-                  onPresetSelected(presets[selection].value);
-                }
-              },
-              padding: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: YadNegarControlMetrics.minimumTouchTarget,
-                      height: YadNegarControlMetrics.minimumTouchTarget,
-                      child: Center(
-                        child: Icon(
-                          icon,
-                          size: YadNegarControlMetrics.standardIcon,
-                          color: hasValue
-                              ? colors.primary
-                              : colors.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: YadNegarSpacing.sm),
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Semantics(
-                            key: valueKey,
-                            label:
-                                '$title: ${hasValue ? value!.trim() : emptyLabel}',
-                            child: Text(
-                              hasValue ? value!.trim() : emptyLabel,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: hasValue
-                                    ? colors.primary
-                                    : colors.onSurfaceVariant,
-                                fontWeight: hasValue
-                                    ? AppFontWeights.bold
-                                    : AppFontWeights.medium,
-                              ),
+            children: [
+              Expanded(
+                child: YadNegarFloatingMenuButton<int>(
+                  buttonKey: menuKey ?? ValueKey('$id-menu'),
+                  tooltip: '$title؛ ${hasValue ? 'تغییر' : 'افزودن'}',
+                  enabled: canInteract,
+                  itemBuilder: (_) => menuItems,
+                  onSelected: (selection) {
+                    if (includeCustomAction && selection == presets.length) {
+                      onCustomSelected?.call();
+                    } else if (selection >= 0 && selection < presets.length) {
+                      onPresetSelected(presets[selection].value);
+                    }
+                  },
+                  padding: EdgeInsets.zero,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: YadNegarControlMetrics.minimumTouchTarget,
+                          height: YadNegarControlMetrics.minimumTouchTarget,
+                          child: Center(
+                            child: Icon(
+                              icon,
+                              size: YadNegarControlMetrics.standardIcon,
+                              color: hasValue
+                                  ? colors.primary
+                                  : colors.onSurfaceVariant,
                             ),
                           ),
-                          if (hasValue &&
-                              subtitle?.trim().isNotEmpty == true) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              subtitle!.trim(),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colors.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: YadNegarSpacing.sm),
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Semantics(
+                                key: valueKey,
+                                label:
+                                    '$title: ${hasValue ? value!.trim() : emptyLabel}',
+                                child: Text(
+                                  hasValue ? value!.trim() : emptyLabel,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: hasValue
+                                        ? colors.primary
+                                        : colors.onSurfaceVariant,
+                                    fontWeight: hasValue
+                                        ? AppFontWeights.bold
+                                        : AppFontWeights.medium,
+                                  ),
+                                ),
                               ),
-                            ),
-                          ],
-                        ],
-                      ),
+                              if (hasValue &&
+                                  subtitle?.trim().isNotEmpty == true) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  subtitle!.trim(),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          if (loading || saving)
-            SizedBox(
-              width: YadNegarControlMetrics.minimumTouchTarget,
-              height: YadNegarControlMetrics.minimumTouchTarget,
-              child: Center(
-                child: SizedBox(
-                  width: YadNegarControlMetrics.compactIcon,
-                  height: YadNegarControlMetrics.compactIcon,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    semanticsLabel: loading ? 'در حال بارگذاری' : 'در حال ذخیره',
                   ),
                 ),
               ),
-            )
-          else if (hasValue && onClear != null && !readOnly)
-            IconButton(
-              key: clearKey ?? ValueKey('$id-clear'),
-              tooltip: '$clearLabel $title',
-              onPressed: canInteract ? onClear : null,
-              constraints: const BoxConstraints(
-                minWidth: YadNegarControlMetrics.minimumTouchTarget,
-                minHeight: YadNegarControlMetrics.minimumTouchTarget,
-              ),
-              padding: EdgeInsets.zero,
-              icon: Icon(
-                Icons.close_rounded,
-                size: YadNegarControlMetrics.compactIcon,
-                color: colors.onSurfaceVariant,
-              ),
-            )
-          else
-            const SizedBox(
-              width: YadNegarControlMetrics.minimumTouchTarget,
-              height: YadNegarControlMetrics.minimumTouchTarget,
-            ),
-          ],
+              if (loading || saving)
+                SizedBox(
+                  width: YadNegarControlMetrics.minimumTouchTarget,
+                  height: YadNegarControlMetrics.minimumTouchTarget,
+                  child: Center(
+                    child: SizedBox(
+                      width: YadNegarControlMetrics.compactIcon,
+                      height: YadNegarControlMetrics.compactIcon,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        semanticsLabel:
+                            loading ? 'در حال بارگذاری' : 'در حال ذخیره',
+                      ),
+                    ),
+                  ),
+                )
+              else if (hasValue && onClear != null && !readOnly)
+                IconButton(
+                  key: clearKey ?? ValueKey('$id-clear'),
+                  tooltip: '$clearLabel $title',
+                  onPressed: canInteract ? onClear : null,
+                  constraints: const BoxConstraints(
+                    minWidth: YadNegarControlMetrics.minimumTouchTarget,
+                    minHeight: YadNegarControlMetrics.minimumTouchTarget,
+                  ),
+                  padding: EdgeInsets.zero,
+                  icon: Icon(
+                    Icons.close_rounded,
+                    size: YadNegarControlMetrics.compactIcon,
+                    color: colors.onSurfaceVariant,
+                  ),
+                )
+              else
+                const SizedBox(
+                  width: YadNegarControlMetrics.minimumTouchTarget,
+                  height: YadNegarControlMetrics.minimumTouchTarget,
+                ),
+            ],
           ),
         ),
         if (errorText?.trim().isNotEmpty == true)
@@ -337,3 +338,4 @@ class YadNegarActionRow<T> extends StatelessWidget {
     );
   }
 }
+Formatted 1 file (1 changed) in 0.32 seconds.
