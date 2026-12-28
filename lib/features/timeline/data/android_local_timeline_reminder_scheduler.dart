@@ -283,6 +283,13 @@ class AndroidLocalTimelineReminderScheduler
     final isDateOnly = !item.reminderAtHasTime;
     final dateOnlyTime = isDateOnly ? _dateOnlyReminderTime() : null;
     if (isDateOnly && dateOnlyTime == null) return const [];
+    // Legacy UTC timestamps represent absolute instants, not floating
+    // wall-clock values. Preserve their existing device-local interpretation.
+    if (!isDateOnly && item.timeZoneId == null && reminderAt.isUtc) {
+      return [
+        (scheduledAt: scheduledAt, payload: basePayload, oneOff: false),
+      ];
+    }
 
     final hour = dateOnlyTime?.hour ?? reminderAt.hour;
     final minute = dateOnlyTime?.minute ?? reminderAt.minute;
