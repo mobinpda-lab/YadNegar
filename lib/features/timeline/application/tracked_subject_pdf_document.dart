@@ -102,7 +102,16 @@ class TrackedSubjectPdfDocument {
           ],
           pw.SizedBox(height: 4),
           pw.Text(
-            'زمان ثبت کار: ${entry.subject.timelineAtHasTime ? dateTimeFormatter.formatFullDateTime(entry.subject.timelineAt) : dateTimeFormatter.formatDate(entry.subject.timelineAt)}',
+            'زمان ثبت کار: ${dateTimeFormatter.formatEventDateTime(
+              entry.subject.timelineAt,
+              timeZoneId: entry.subject.occurredAt == null
+                  ? null
+                  : entry.subject.timeZoneId,
+              hasTime: entry.subject.timelineAtHasTime,
+              isInstant: entry.subject.occurredAt == null ||
+                  (entry.subject.occurredAtHasTime &&
+                      entry.subject.occurredAt!.isUtc),
+            )}',
             textAlign: pw.TextAlign.right,
             style: const pw.TextStyle(fontSize: 9),
           ),
@@ -132,21 +141,29 @@ class TrackedSubjectPdfDocument {
                       style: const pw.TextStyle(fontSize: 10),
                     ),
                     pw.Text(
-                      followUp.timelineAtHasTime
-                          ? dateTimeFormatter
-                              .formatFullDateTime(followUp.timelineAt)
-                          : dateTimeFormatter.formatDate(followUp.timelineAt),
+                      dateTimeFormatter.formatEventDateTime(
+                        followUp.timelineAt,
+                        timeZoneId: followUp.actualAt == null
+                            ? null
+                            : followUp.timeZoneId ?? entry.subject.timeZoneId,
+                        hasTime: followUp.timelineAtHasTime,
+                        isInstant: followUp.actualAt != null &&
+                            followUp.actualAtHasTime,
+                      ),
                       textAlign: pw.TextAlign.right,
                       style: const pw.TextStyle(fontSize: 8),
                     ),
                     if (followUp.plannedAt != null &&
                         !followUp.isMedicationConsumptionReminder)
                       pw.Text(
-                        'زمان برنامه‌ریزی‌شده: ${followUp.plannedAtHasTime ? dateTimeFormatter.formatFullDateTime(
-                            followUp.plannedAt!,
-                          ) : dateTimeFormatter.formatDate(
-                            followUp.plannedAt!,
-                          )}',
+                        'زمان برنامه‌ریزی‌شده: ${dateTimeFormatter.formatEventDateTime(
+                          followUp.plannedAt!,
+                          timeZoneId:
+                              followUp.timeZoneId ?? entry.subject.timeZoneId,
+                          hasTime: followUp.plannedAtHasTime,
+                          isInstant: followUp.plannedAtHasTime &&
+                              followUp.plannedAt!.isUtc,
+                        )}',
                         textAlign: pw.TextAlign.right,
                         style: const pw.TextStyle(fontSize: 8),
                       ),
