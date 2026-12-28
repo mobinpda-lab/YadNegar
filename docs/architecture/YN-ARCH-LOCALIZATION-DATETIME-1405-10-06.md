@@ -25,9 +25,11 @@
 1. منطقه زمانی عملیاتی، منطقه زمانی محلی دستگاه با شناسه معتبر IANA است؛ منطقه زمانی ثابت `Asia/Tehran` برای همه کاربران و همه مکان‌ها اعمال نمی‌شود.
 2. ساعت جاری از ساعت سیستم‌عامل خوانده می‌شود. یادنگار ساعت مستقل، ساعت شبکه‌ای یا ساعت ساختگی ایجاد نمی‌کند.
 3. وضعیت Automatic Date & Time و Automatic Time Zone توسط سیستم‌عامل کنترل می‌شود؛ یادنگار آن‌ها را تغییر نمی‌دهد و نباید با خاموش‌بودن تنظیم خودکار، زمان سیستم را بی‌صدا اصلاح کند.
-4. در صورت تغییر منطقه زمانی دستگاه، شناسه IANA باید دوباره خوانده شود، زمان‌بندی یادآورها با سیاست مصوب بازآشتی‌سازی شود و زمان‌های واقعی ثبت‌شده نباید به لحظه‌ای دیگر تبدیل شوند.
-5. قالب عمومی نمایش ساعت از ترجیح ۱۲/۲۴ ساعته دستگاه پیروی می‌کند؛ با این حال، انتخاب‌گر گرد ساعت یادنگار طبق تصمیم محصولی موجود، انتخاب‌گر ۲۴ساعته است و حلقه بیرونی ساعت‌های ۱ تا ۱۲ و حلقه داخلی ۱۳ تا ۲۳ و ۰۰ را ارائه می‌کند. این استثنا نباید به معنی تغییر ساعت ذخیره‌شده باشد.
-6. دقت ورودی ساعت در مسیرهای فعلی دقیقه است؛ ثانیه و میلی‌ثانیه فقط در داده‌های واقعی موجود حفظ می‌شوند و نباید هنگام ویرایش بی‌دلیل صفر شوند.
+4. در صورت تغییر منطقه زمانی دستگاه، شناسه IANA دوباره خوانده می‌شود و یادآورهای legacy با رفتار device-local بازآشتی‌سازی می‌شوند؛ زمان‌های واقعی ثبت‌شده نباید به لحظه‌ای دیگر تبدیل شوند.
+5. هر `TimelineItem` جدید شناسه IANA دستگاه را در `timeZoneId` نگه می‌دارد. این شناسه به همه مقادیر Planned همان رویداد (تاریخ موضوع ریشه، Next Action، Reminder و زمان برنامه‌ریزی‌شده رویداد فرزند) تعلق دارد؛ Actual و Created/Recorded همچنان UTC instant هستند. یک `Asia/Tehran` ثابت برای همه کاربران اعمال نمی‌شود.
+6. تغییر zone دستگاه نباید زمان دیواری Planned رویدادی را که zone مستقل خود را دارد جابه‌جا کند؛ زمان‌بند از `timeZoneId` رویداد استفاده می‌کند. رکوردهای قدیمی با `timeZoneId=null` به‌صورت device-local باقی می‌مانند و هیچ مهاجرت حدسی/انبوهی انجام نمی‌شود.
+7. قالب عمومی نمایش ساعت از ترجیح ۱۲/۲۴ ساعته دستگاه پیروی می‌کند؛ با این حال، انتخاب‌گر گرد ساعت یادنگار طبق تصمیم محصولی موجود، انتخاب‌گر ۲۴ساعته است و حلقه بیرونی ساعت‌های ۱ تا ۱۲ و حلقه داخلی ۱۳ تا ۲۳ و ۰۰ را ارائه می‌کند. این استثنا نباید به معنی تغییر ساعت ذخیره‌شده باشد.
+8. دقت ورودی ساعت در مسیرهای فعلی دقیقه است؛ ثانیه و میلی‌ثانیه فقط در داده‌های واقعی موجود حفظ می‌شوند و نباید هنگام ویرایش بی‌دلیل صفر شوند.
 
 ### 1.3 نوع تقویم
 
@@ -49,8 +51,8 @@
 ### 2.2 سه معنای متفاوت زمانی
 
 1. **Instant (لحظه واقعی):** لحظه‌ای یکتا روی خط زمان؛ برای زمان واقعی رخداد، ثبت واقعی مصرف دارو و رخدادهای انجام‌شده. نمایش محلی آن می‌تواند با تغییر منطقه زمانی دستگاه متفاوت شود، اما خود لحظه تغییر نمی‌کند.
-2. **Local scheduled date-time (زمان برنامه‌ریزی‌شده محلی):** قصد کاربر برای انجام کاری در تاریخ/ساعت محلی. باید معنای ساعت دیواری و منطقه زمانی معتبر آن مشخص باشد تا سفر یا تغییر منطقه دستگاه، قصد برنامه‌ریزی‌شده را بی‌صدا جابه‌جا نکند.
-3. **Date-only (فقط تاریخ):** تاریخ تقویمی بدون ساعت. این مقدار نباید به یک Instant نیمه‌شب تبدیل یا به کاربر به‌صورت ساعت ۰۰:۰۰ نمایش داده شود. پرچم `hasTime=false` باید تا لایه نمایش، ویرایش، مرتب‌سازی و پشتیبان‌گیری حفظ شود.
+2. **Local scheduled date-time (زمان برنامه‌ریزی‌شده محلی):** قصد کاربر برای انجام کاری در تاریخ/ساعت دیواری یک منطقه زمانی IANA مشخص. در مدل فعلی، شناسه zone در سطح `TimelineItem.timeZoneId` ذخیره می‌شود و برای همه مقادیر Planned همان رویداد مشترک است.
+3. **Date-only (فقط تاریخ):** تاریخ تقویمی بدون ساعت. این مقدار نباید به یک Instant نیمه‌شب تبدیل یا به کاربر به‌صورت ساعت ۰۰:۰۰ نمایش داده شود. پرچم `hasTime=false` باید تا لایه نمایش، ویرایش، مرتب‌سازی و پشتیبان‌گیری حفظ شود. در صورت وجود یادآور date-only، ساعت اجرای اعلان در zone رویداد تفسیر می‌شود.
 
 ### 2.3 مفاهیم Universal Event Timing
 
@@ -78,8 +80,8 @@
 3. **Temporal Domain:** قواعد تبدیل، محاسبات تاریخ تقویمی، حفظ date-only، محاسبات DST و معناشناسی Instant در یک موتور دامنه مشترک.
 4. **Presentation Formatters:** قالب فارسی اعداد، نام روز/ماه و ساعت؛ بدون منطق ذخیره‌سازی یا زمان‌بندی.
 5. **Shared Selection Components:** انتخاب‌گر جلالی/میلادی بر اساس تقویم فعال، انتخاب‌گر گرد ۲۴ساعته و نتیجه‌های نوع‌دار Cancelled / Cleared / DateOnly / DateTimeWithTime.
-6. **Persistence Adapter:** SQLite تنها منبع عملیاتی حقیقت؛ مقدار canonical مستقل از نمایش و با سازگاری مهاجرتی.
-7. **Scheduler Adapter:** تبدیل زمان برنامه‌ریزی‌شده به زمان مناسب سیستم اعلان با منطقه زمانی مشخص؛ بازآشتی‌سازی در startup/resume و پس از تغییر timezone/system clock.
+6. **Persistence Adapter:** SQLite تنها منبع عملیاتی حقیقت؛ SQLite schema v4 شامل `time_zone_id` nullable است. JSON schema v22 فقط envelope پشتیبان/interchange است؛ v21 و قبل از آن با zone تهی خوانده می‌شوند.
+7. **Scheduler Adapter:** تبدیل زمان Planned به اعلان در IANA zone رویداد؛ legacy-null با device zone و refresh معتبر؛ بازآشتی‌سازی در startup/resume و پس از تغییر timezone/system clock.
 8. **Export/Widget/PDF:** مصرف‌کننده همان formatter و قرارداد زمان مرکزی؛ هیچ تبدیل جلالی، قالب ساعت یا منطق timezone موازی در Android/Kotlin، PDF یا Widget ساخته نشود.
 
 ## 4. وضعیت واقعی پیاده‌سازی در ممیزی ۱۴۰۵/۱۰/۰۶
@@ -93,12 +95,12 @@
 | انتخاب‌گر تاریخ | `persian_date_picker.dart` و range picker | مسیر مشترک جلالی موجود |
 | انتخاب‌گر ساعت | `persian_time_picker.dart` | انتخاب‌گر گرد ۲۴ساعته موجود |
 | نتیجه نوع‌دار انتخاب | `persian_datetime_selection.dart` | Cancelled/Cleared/DateOnly/DateTimeWithTime موجود |
-| منطقه زمانی دستگاه | `local_timezone_initializer.dart` و `FlutterTimezone.getLocalTimezone()` در startup | بارگذاری startup موجود؛ بازخوانی شناسه timezone هنگام resume/change هنوز نیازمند بررسی/تکمیل است |
+| منطقه زمانی و هویت رویداد | `local_timezone_initializer.dart`، `FlutterTimezone.getLocalTimezone()`، Android system-time EventChannel، `TimelineItem.timeZoneId`، SQLite v4 و JSON v22 | ثبت zone در ایجاد/ویرایش Planned و زمان‌بندی بر اساس zone رویداد پیاده‌سازی و روی ۶۵۳ آزمون + قرارداد Tehran/Berlin تأیید شده؛ انتخاب/نمایش دستی zone و پذیرش دستگاه واقعی باقی است |
 | ترجیح ۱۲/۲۴ سیستم | formatter فعلی ساعت را به صورت ۲۴ساعته می‌سازد و picker نیز ۲۴ساعته است | تبعیت نمایش عمومی از ترجیح سیستم هنوز اثبات/پیاده‌سازی نشده |
 | انتخاب نوع تقویم | picker فعلی جلالی است؛ preference فعلی فقط روز آغاز هفته را نگه می‌دارد | انتخاب System/Jalali/Gregorian و تشخیص معتبر تقویم سیستم پیاده‌سازی نشده |
-| استقلال زمان از نمایش | SQLite رشته‌های ISO و پرچم‌های `hasTime` را نگه می‌دارد | پایه موجود؛ ممیزی کامل نوع Instant در برابر Local scheduled و شناسه timezone پیش از هر migration الزامی است |
+| استقلال زمان از نمایش | SQLite رشته‌های ISO، پرچم‌های `hasTime` و `time_zone_id` را نگه می‌دارد | Instantهای Actual/Created از Planned wall-clock و IANA zone رویداد جدا هستند؛ legacy-null بدون backfill حفظ می‌شود |
 | پشتیبان‌گیری | JSON فقط مسیر import/export/backup است؛ SQLite عملیاتی است | مطابق تصمیم محصول؛ JSON منبع عملیاتی موازی نیست |
-| تغییر timezone و اعلان | timezone در startup مقداردهی و یادآورها در resume reconcile می‌شوند | بازخوانی timezone پیش از reconcile و آزمون تغییر timezone باقی است |
+| تغییر timezone و اعلان | Android receiver برای تغییر ساعت، تاریخ و timezone؛ مسیر مشترک refresh و ReminderScheduler | CI/emulator install-launch-recovery موفق؛ تحویل broadcast روی دستگاه فیزیکی و refresh داده صفحات باز هنوز باقی است |
 
 ## 5. قیود غیرقابل نقض
 
@@ -109,7 +111,7 @@
 - لغو انتخاب‌گر نباید به حذف مقدار تعبیر شود؛ فقط نتیجه Cleared حذف صریح است.
 - Actual، Recorded، Created، Planned، Next Action و Reminder قابل جایگزینی با یکدیگر نیستند.
 - تغییر تقویم/زبان/قالب ساعت صرفاً نمایش را تغییر می‌دهد، نه هویت یا معنای رویداد.
-- تغییر منطقه زمانی نباید Instantهای ثبت‌شده را جابه‌جا کند یا برنامه‌های محلی را بی‌صدا بازتفسیر کند.
+- تغییر منطقه زمانی نباید Instantهای ثبت‌شده را جابه‌جا کند؛ Planned جدید با `timeZoneId` رویداد در zone خودش باقی می‌ماند و رکوردهای legacy-null device-local می‌مانند.
 - آزمون معتبر حذف/تضعیف نمی‌شود. هر اصلاح باید با regression test و شواهد همان SHA همراه باشد.
 - قابلیت‌های موجود (picker، formatter، temporal engine، چهار الگوی صفحه جزئیات و SQLite repository) دوباره ساخته نمی‌شوند؛ فقط مصرف‌کنندگان ناقص به مسیر مشترک متصل می‌شوند.
 
@@ -129,10 +131,10 @@
 
 ### مرحله C — ساعت و timezone
 - خواندن ترجیح ۱۲/۲۴ ساعت دستگاه برای قالب نمایش عمومی؛ نگه‌داشتن ساعت‌گرد ۲۴ساعته.
-- بازخوانی IANA timezone در resume و پس از دریافت رویداد تغییر timezone در صورت پشتیبانی پلتفرم.
-- بازآشتی‌سازی اعلان‌ها پس از refresh موفق timezone/system clock.
-- تفکیک و مستندسازی Instant در برابر local scheduled wall-clock و تعیین migration سازگار با داده‌های قدیمی.
-- آزمون DST spring-forward/fall-back، سفر بین timezoneها، تغییر دستی ساعت و automatic-time روشن/خاموش.
+- بازخوانی IANA timezone در startup/resume و دریافت رویدادهای Android برای تغییر ساعت، تاریخ و timezone پیاده‌سازی شده؛ PR #2441 ادغام شده است.
+- ثبت `TimelineItem.timeZoneId`، مهاجرت SQLite v3→v4، JSON v22 و زمان‌بندی بر اساس zone رویداد پیاده‌سازی و در PR #2445 ادغام شده است.
+- آزمون‌های Tehran/Berlin و emulator install/launch/SQLite recovery روی SHA دقیق موفق‌اند.
+- باقی‌مانده: نمایش zone در UI/PDF/Widget، انتخاب دستی zone در صورت نیاز محصول، refresh اطلاعات Home/Detail باز پس از تغییر zone، آزمون DST spring-forward/fall-back، سفر بین zoneها و پذیرش broadcast روی دستگاه فیزیکی.
 
 ### مرحله D — پوشش سراسری مصرف‌کنندگان
 - ممیزی Home، چهار الگوی جزئیات، پیگیری، مصرف دارو، یادآورها، جست‌وجو، گزارش، PDF، Widget، backup/restore و اعلان.
@@ -143,7 +145,7 @@
 - آزمون unit/domain برای تقویم، ارقام، date-only، DST، timezone و ساعت ۱۲/۲۴.
 - آزمون widget/UI برای تغییر locale و calendar preference.
 - آزمون SQLite migration و backup round-trip روی داده قدیمی؛ integrity و foreign-key check.
-- آزمون زمان‌بندی و لغو اعلان، reboot/resume و پذیرش دستگاه واقعی.
+- آزمون زمان‌بندی و لغو اعلان، reboot/resume، رویدادهای سیستمی و مهاجرت zone با SHA دقیق؛ پذیرش دستگاه واقعی همچنان لازم است.
 - ثبت SHA، تعداد آزمون، workflow run، artifact و digest فقط پس از دریافت نتیجه قطعی.
 
 ## 7. معیار پذیرش نهایی
@@ -170,6 +172,9 @@
 - `lib/core/presentation/persian_time_picker.dart`
 - `lib/features/timeline/presentation/timeline_persian_pickers.dart`
 - `lib/features/timeline/data/sqlite_timeline_repository.dart`
+- `lib/features/timeline/data/android_local_timeline_reminder_scheduler.dart`
+- `lib/features/timeline/domain/timeline_item.dart` (`timeZoneId`)
+- `android/app/src/main/kotlin/com/mobinpda/lab/yadnegar/MainActivity.kt`
 - Issue #126: قرارداد جلالی و ذخیره‌سازی مستقل از نمایش
 - Checkpoint 241 و 242: ممیزی temporal engine، timezone، picker و وضعیت release/signing
 
