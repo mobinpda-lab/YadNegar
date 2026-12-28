@@ -1076,8 +1076,7 @@ void main() {
     expect(find.text('ویرایش تماس'), findsOneWidget);
     expect(find.byKey(const Key('follow-up-editor-subject')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-date-time-field')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-occurrence-value')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-reminder')), findsNothing);
     final responseTarget = find.byKey(const Key('follow-up-response-target'));
     final nextFollowUp = find.byKey(
@@ -1329,8 +1328,7 @@ void main() {
     expect(Theme.of(tester.element(find.byType(BottomSheet))).brightness,
         Brightness.dark);
     expect(find.byKey(const Key('follow-up-date-time-field')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-date-field')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-time-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-occurrence-value')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-reminder')), findsNothing);
     final responseTarget = find.byKey(
       const Key('follow-up-response-target'),
