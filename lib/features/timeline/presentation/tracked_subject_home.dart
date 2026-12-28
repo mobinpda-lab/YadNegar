@@ -1734,7 +1734,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
                         'اقدام بعدی: ${latestStatusEntry!.nextFollowUpAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(latestStatusEntry.nextFollowUpAt!) : widget.dateTimeFormatter.formatDate(latestStatusEntry.nextFollowUpAt!)}',
-                        key: Key('tracked-subject-next-follow-up-${subject.id}'),
+                        key:
+                            Key('tracked-subject-next-follow-up-${subject.id}'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.labelSmall,

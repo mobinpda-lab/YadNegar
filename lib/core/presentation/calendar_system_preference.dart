@@ -14,9 +14,7 @@ abstract final class YadNegarCalendarRuntime {
 
   static YadNegarEffectiveCalendar resolve() => _provider();
 
-  static void configure(
-    YadNegarEffectiveCalendar Function() provider,
-  ) {
+  static void configure(YadNegarEffectiveCalendar Function() provider) {
     _provider = provider;
   }
 

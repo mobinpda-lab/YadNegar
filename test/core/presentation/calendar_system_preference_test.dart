@@ -43,10 +43,7 @@ void main() {
       final preference = await CalendarSystemPreference.load(file);
       await preference.setSelection(YadNegarCalendarSystem.gregorian);
       expect(await file.readAsString(), 'gregorian');
-      expect(
-        preference.effectiveCalendar,
-        YadNegarEffectiveCalendar.gregorian,
-      );
+      expect(preference.effectiveCalendar, YadNegarEffectiveCalendar.gregorian);
       await preference.setSelection(YadNegarCalendarSystem.jalali);
       expect(await file.readAsString(), 'jalali');
       expect(
