@@ -88,7 +88,7 @@
 
 | حوزه | شواهد موجود در main | وضعیت |
 |---|---|---|
-| زبان فارسی ثابت | `MaterialApp.locale = Locale('fa')` در `lib/main.dart` | پیاده‌سازی پایه موجود؛ فهرست supportedLocales و delegateهای صریح باید ممیزی/تکمیل شود |
+| زبان فارسی ثابت | `MaterialApp.locale = Locale('fa','IR')`، `supportedLocales` و delegateهای Material در `lib/main.dart` | فارسی و RTL در ریشه فعال است؛ ممیزی پیام‌های پیش‌فرض Widgets/Cupertino و خطاهای باقی‌مانده همچنان لازم است |
 | RTL سراسری | `Directionality.rtl` در ریشه برنامه | موجود |
 | ارقام فارسی | `PersianDateTimeFormatter.persianDigits` | موجود؛ ورودی ارقام فارسی/عربی در pickerها نیز موجود |
 | تبدیل جلالی/میلادی | `PersianDateTimeFormatter` | موجود؛ آزمون مرزی کبیسه/نوروز و round-trip باید پوشش کامل داشته باشد |
@@ -97,9 +97,9 @@
 | نتیجه نوع‌دار انتخاب | `persian_datetime_selection.dart` | Cancelled/Cleared/DateOnly/DateTimeWithTime موجود |
 | منطقه زمانی و هویت رویداد | `local_timezone_initializer.dart`، `FlutterTimezone.getLocalTimezone()`، Android system-time EventChannel، `TimelineItem.timeZoneId`، SQLite v4 و JSON v22 | ثبت zone در ایجاد/ویرایش Planned و زمان‌بندی بر اساس zone رویداد پیاده‌سازی و روی ۶۵۳ آزمون + قرارداد Tehran/Berlin تأیید شده؛ انتخاب/نمایش دستی zone و پذیرش دستگاه واقعی باقی است |
 | ترجیح ۱۲/۲۴ سیستم | formatter فعلی ساعت را به صورت ۲۴ساعته می‌سازد و picker نیز ۲۴ساعته است | تبعیت نمایش عمومی از ترجیح سیستم هنوز اثبات/پیاده‌سازی نشده |
-| انتخاب نوع تقویم | picker فعلی جلالی است؛ preference فعلی فقط روز آغاز هفته را نگه می‌دارد | انتخاب System/Jalali/Gregorian و تشخیص معتبر تقویم سیستم پیاده‌سازی نشده |
+| انتخاب نوع تقویم | `CalendarSystemPreference` و `YadNegarCalendarRuntime`؛ PR #2377 | System/Jalali/Gregorian پیاده‌سازی و در CI/UI/Android روی SHA دقیق تأیید شده؛ fallback جلالی هنگام unavailable/invalid |
 | استقلال زمان از نمایش | SQLite رشته‌های ISO، پرچم‌های `hasTime` و `time_zone_id` را نگه می‌دارد | Instantهای Actual/Created از Planned wall-clock و IANA zone رویداد جدا هستند؛ legacy-null بدون backfill حفظ می‌شود |
-| پشتیبان‌گیری | JSON فقط مسیر import/export/backup است؛ SQLite عملیاتی است | مطابق تصمیم محصول؛ JSON منبع عملیاتی موازی نیست |
+| پشتیبان‌گیری | SQLite operational source؛ snapshot JSON interchange | SQLite schema v4 و JSON schema v22؛ v21 و قبل از آن همچنان خوانده می‌شود و legacy zone تهی باقی می‌ماند |
 | تغییر timezone و اعلان | Android receiver برای تغییر ساعت، تاریخ و timezone؛ مسیر مشترک refresh و ReminderScheduler | CI/emulator install-launch-recovery موفق؛ تحویل broadcast روی دستگاه فیزیکی و refresh داده صفحات باز هنوز باقی است |
 
 ## 5. قیود غیرقابل نقض
