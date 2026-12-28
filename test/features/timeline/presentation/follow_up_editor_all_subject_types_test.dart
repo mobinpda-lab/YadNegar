@@ -225,7 +225,7 @@ void main() {
   });
 
   testWidgets(
-    'scheduled time keeps a newly chosen date uncommitted when clock is cancelled',
+    'scheduled date-time keeps a newly chosen date uncommitted when clock is cancelled',
     (tester) async {
       tester.view.physicalSize = const Size(320, 900);
       tester.view.devicePixelRatio = 1;
@@ -297,7 +297,7 @@ void main() {
             )
             .properties
             .label,
-        'زمان نوبت تعیین نشده است',
+        'زمان نوبت: تعیین نشده است',
       );
       expect(tester.takeException(), isNull);
     },
