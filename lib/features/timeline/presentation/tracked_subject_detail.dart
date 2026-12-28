@@ -140,7 +140,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   void didUpdateWidget(covariant TrackedSubjectDetail oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.temporalContextRevision != widget.temporalContextRevision) {
-      oldWidget.temporalContextRevision?.removeListener(_onTemporalContextChanged);
+      oldWidget.temporalContextRevision
+          ?.removeListener(_onTemporalContextChanged);
       widget.temporalContextRevision?.addListener(_onTemporalContextChanged);
     }
   }
