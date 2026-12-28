@@ -2,17 +2,13 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
-/// User-facing calendar selection. [system] follows the device calendar only
-/// when the platform reports a supported calendar type.
-enum YadNegarCalendarSystem { system, jalali, gregorian }
+/// The only supported user-facing calendar choices.
+enum YadNegarCalendarSystem { jalali, gregorian }
 
 /// The effective calendar used by formatters and date-entry components.
 enum YadNegarEffectiveCalendar { jalali, gregorian }
 
 /// One shared runtime source for calendar presentation across the app.
-///
-/// The provider is configured once during bootstrap. Existing formatter
-/// instances therefore follow preference changes without parallel formatters.
 abstract final class YadNegarCalendarRuntime {
   static YadNegarEffectiveCalendar Function() _provider =
       () => YadNegarEffectiveCalendar.jalali;
@@ -35,93 +31,59 @@ abstract final class YadNegarCalendarRuntime {
 
 /// Persists the calendar display preference independently of Timeline data.
 ///
-/// SQLite remains the sole operational store for user content. This file is
-/// an app setting, like the existing theme and week-start preferences.
+/// New installs default to Jalali. The former "system" setting is migrated to
+/// Jalali so an Android locale can never silently switch the product calendar.
 class CalendarSystemPreference extends ChangeNotifier {
-  CalendarSystemPreference._(
-    this._file,
-    this._loadSystemCalendar,
-    this._selection,
-  );
+  CalendarSystemPreference._(this._file, this._selection);
 
   final File _file;
-  final Future<String?> Function() _loadSystemCalendar;
   YadNegarCalendarSystem _selection;
-  String? _systemCalendarType;
 
   YadNegarCalendarSystem get selection => _selection;
 
-  YadNegarEffectiveCalendar get effectiveCalendar {
-    switch (_selection) {
-      case YadNegarCalendarSystem.jalali:
-        return YadNegarEffectiveCalendar.jalali;
-      case YadNegarCalendarSystem.gregorian:
-        return YadNegarEffectiveCalendar.gregorian;
-      case YadNegarCalendarSystem.system:
-        return effectiveFromSystemType(_systemCalendarType);
-    }
-  }
-
-  static YadNegarEffectiveCalendar effectiveFromSystemType(String? value) {
-    switch (value?.trim().toLowerCase()) {
-      case 'persian':
-      case 'jalali':
-        return YadNegarEffectiveCalendar.jalali;
-      case 'gregorian':
-      case 'gregory':
-        return YadNegarEffectiveCalendar.gregorian;
-      default:
-        // Unsupported, absent or malformed platform values fail closed to
-        // the approved Persian/Jalali default.
-        return YadNegarEffectiveCalendar.jalali;
-    }
-  }
+  YadNegarEffectiveCalendar get effectiveCalendar =>
+      _selection == YadNegarCalendarSystem.gregorian
+          ? YadNegarEffectiveCalendar.gregorian
+          : YadNegarEffectiveCalendar.jalali;
 
   static YadNegarCalendarSystem _parseSelection(String? value) {
     switch (value?.trim().toLowerCase()) {
-      case 'jalali':
-        return YadNegarCalendarSystem.jalali;
       case 'gregorian':
         return YadNegarCalendarSystem.gregorian;
+      case 'jalali':
       case 'system':
       default:
-        return YadNegarCalendarSystem.system;
+        return YadNegarCalendarSystem.jalali;
     }
   }
 
-  static Future<CalendarSystemPreference> load(
-    File file, {
-    required Future<String?> Function() loadSystemCalendar,
-  }) async {
-    var selection = YadNegarCalendarSystem.system;
+  static Future<CalendarSystemPreference> load(File file) async {
+    var selection = YadNegarCalendarSystem.jalali;
+    var migrateLegacySystem = false;
     try {
       if (await file.exists()) {
-        selection = _parseSelection(await file.readAsString());
+        final stored = (await file.readAsString()).trim().toLowerCase();
+        selection = _parseSelection(stored);
+        migrateLegacySystem = stored == 'system';
       }
     } on FileSystemException {
-      // A missing/unavailable setting uses the approved system-first policy.
+      // An unavailable or missing preference safely uses Jalali.
     }
-    final preference = CalendarSystemPreference._(
-      file,
-      loadSystemCalendar,
-      selection,
-    );
-    await preference.refreshSystemCalendar();
+
+    final preference = CalendarSystemPreference._(file, selection);
+    if (migrateLegacySystem) {
+      try {
+        await file.writeAsString('jalali', flush: true);
+      } on FileSystemException {
+        // Keep the in-memory Jalali default even if settings migration fails.
+      }
+    }
     return preference;
   }
 
-  Future<void> refreshSystemCalendar() async {
-    final previous = effectiveCalendar;
-    try {
-      final value = await _loadSystemCalendar();
-      final normalized = value?.trim().toLowerCase();
-      _systemCalendarType =
-          normalized == null || normalized.isEmpty ? null : normalized;
-    } catch (_) {
-      _systemCalendarType = null;
-    }
-    if (previous != effectiveCalendar) notifyListeners();
-  }
+  /// Kept as a lifecycle-compatible no-op: calendar selection no longer
+  /// follows device locale or system calendar changes.
+  Future<void> refreshSystemCalendar() async {}
 
   Future<void> setSelection(YadNegarCalendarSystem selection) async {
     if (_selection == selection) return;

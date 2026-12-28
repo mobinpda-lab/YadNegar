@@ -180,7 +180,6 @@ void main() {
     final calendarSystemPreference = await tester.runAsync(
       () => CalendarSystemPreference.load(
         File('${Directory.systemTemp.path}/calendar_system.txt'),
-        loadSystemCalendar: () async => 'persian',
       ),
     );
     if (dateOnlyReminderTimePreference == null ||

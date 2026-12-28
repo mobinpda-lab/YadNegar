@@ -55,9 +55,6 @@ final Random _secureRandom = Random.secure();
 const MethodChannel _widgetChannel = MethodChannel(
   'com.mobinpda.lab.yadnegar/widget',
 );
-const MethodChannel _platformPreferencesChannel = MethodChannel(
-  'com.mobinpda.lab.yadnegar/platform_preferences',
-);
 const EventChannel _systemTimeChangesChannel = EventChannel(
   'com.mobinpda.lab.yadnegar/system_time_changes',
 );
@@ -106,8 +103,6 @@ Future<void> main() async {
   );
   final calendarSystemPreference = await CalendarSystemPreference.load(
     File('${supportDirectory.path}/settings/calendar_system'),
-    loadSystemCalendar: () => _platformPreferencesChannel
-        .invokeMethod<String>('getSystemCalendarType'),
   );
   YadNegarCalendarRuntime.configure(
     () => calendarSystemPreference.effectiveCalendar,
