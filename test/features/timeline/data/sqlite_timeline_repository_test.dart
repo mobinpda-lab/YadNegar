@@ -928,7 +928,8 @@ void main() {
     );
   });
 
-  test('SQLite v3 to v6 migration adds nullable event zone and follow-up metadata without backfill',
+  test(
+      'SQLite v3 to v6 migration adds nullable event zone and follow-up metadata without backfill',
       () async {
     await repository.initialize();
     final legacy = TimelineItem(
