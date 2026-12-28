@@ -119,7 +119,8 @@ class YadNegarActionRow<T> extends StatelessWidget {
     required this.value,
     required this.presets,
     required this.onPresetSelected,
-    required this.onCustomSelected,
+    this.onCustomSelected,
+    this.includeCustomAction = true,
     this.subtitle,
     this.onClear,
     this.enabled = true,
@@ -138,7 +139,8 @@ class YadNegarActionRow<T> extends StatelessWidget {
   final String? subtitle;
   final List<YadNegarActionPreset<T>> presets;
   final ValueChanged<T> onPresetSelected;
-  final VoidCallback onCustomSelected;
+  final VoidCallback? onCustomSelected;
+  final bool includeCustomAction;
   final VoidCallback? onClear;
   final bool enabled;
   final Key? valueKey;
@@ -154,6 +156,7 @@ class YadNegarActionRow<T> extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final hasValue = _hasValue;
+    assert(!includeCustomAction || onCustomSelected != null);
     final menuItems = <PopupMenuEntry<int>>[
       if (presets.isNotEmpty)
         const PopupMenuItem<int>(
@@ -167,18 +170,20 @@ class YadNegarActionRow<T> extends StatelessWidget {
           value: index,
           child: Text(presets[index].label),
         ),
-      if (presets.isNotEmpty) const PopupMenuDivider(),
-      PopupMenuItem<int>(
-        key: ValueKey('$id-custom-picker'),
-        value: presets.length,
-        child: Row(
-          children: [
-            const Icon(Icons.tune_rounded, size: 18),
-            const SizedBox(width: YadNegarSpacing.sm),
-            Text(customLabel),
-          ],
+      if (presets.isNotEmpty && includeCustomAction)
+        const PopupMenuDivider(),
+      if (includeCustomAction)
+        PopupMenuItem<int>(
+          key: ValueKey('$id-custom-picker'),
+          value: presets.length,
+          child: Row(
+            children: [
+              const Icon(Icons.tune_rounded, size: 18),
+              const SizedBox(width: YadNegarSpacing.sm),
+              Text(customLabel),
+            ],
+          ),
         ),
-      ),
     ];
 
     return ConstrainedBox(
@@ -193,8 +198,8 @@ class YadNegarActionRow<T> extends StatelessWidget {
               enabled: enabled,
               itemBuilder: (_) => menuItems,
               onSelected: (selection) {
-                if (selection == presets.length) {
-                  onCustomSelected();
+                if (includeCustomAction && selection == presets.length) {
+                  onCustomSelected?.call();
                 } else if (selection >= 0 && selection < presets.length) {
                   onPresetSelected(presets[selection].value);
                 }
