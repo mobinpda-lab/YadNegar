@@ -243,21 +243,11 @@ void main() {
     expect(find.text('ثبت یادداشت'), findsOneWidget);
     expect(find.byKey(const Key('follow-up-date-time-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-status-field')), findsOneWidget);
-    final reminderSection = find.byKey(const Key('follow-up-reminder'));
-    final editorScroll = find
-        .descendant(
-          of: find.byType(FollowUpEditorScreen),
-          matching: find.byType(Scrollable),
-        )
-        .first;
-    await tester.scrollUntilVisible(
-      reminderSection,
-      200,
-      scrollable: editorScroll,
+    expect(
+      find.byKey(const Key('follow-up-reminder')),
+      findsNothing,
+      reason: 'In-progress follow-ups do not expose a reminder field.',
     );
-    await tester.ensureVisible(reminderSection);
-    await tester.pumpAndSettle();
-    expect(reminderSection, findsOneWidget);
 
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
     await tester.pumpAndSettle();
