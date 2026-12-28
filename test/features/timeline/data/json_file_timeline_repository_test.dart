@@ -549,7 +549,7 @@ void main() {
   });
 
   test(
-      'migrates every supported schema version through canonical v22 and survives reopen',
+      'migrates every supported schema version through canonical v24 and survives reopen',
       () async {
     for (var version = 1;
         version <= JsonFileTimelineRepository.schemaVersion;
@@ -2336,7 +2336,7 @@ void main() {
   });
 
   test(
-      'schema v22 stores date-only fields as calendar strings and restores their precision',
+      'schema v24 stores date-only fields as calendar strings and restores their precision',
       () async {
     final dateOnly = DateTime(2026, 12, 21);
     final item = TimelineItem(
@@ -2375,7 +2375,7 @@ void main() {
   });
 
   test(
-      'schema v18 midnight timestamps remain time-bearing through v22 migration',
+      'schema v18 midnight timestamps remain time-bearing through v24 migration',
       () async {
     final legacy = jsonDecode(
       await File('test/fixtures/timeline_schema_v18_recovery.json')
@@ -2397,7 +2397,7 @@ void main() {
     expect(restored.reminderAtHasTime, isTrue);
   });
 
-  test('snapshot schema v22 persists event IANA timezone identity', () async {
+  test('snapshot schema v24 persists event IANA timezone identity', () async {
     await repository.upsert(
       TimelineItem(
         id: 'zoned-backup-item',
