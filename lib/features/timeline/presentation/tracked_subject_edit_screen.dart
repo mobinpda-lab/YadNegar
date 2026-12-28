@@ -266,8 +266,8 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
   ) {
     final contextual = buildYadNegarReminderDateTimePresets(
       now: widget.clock(),
-      plannedAt: widget.subject.occurredAt,
-      plannedAtHasTime: widget.subject.occurredAtHasTime,
+      plannedAt: _occurredAt,
+      plannedAtHasTime: _occurredAtHasTime,
     );
     final presets = contextual.isNotEmpty
         ? contextual

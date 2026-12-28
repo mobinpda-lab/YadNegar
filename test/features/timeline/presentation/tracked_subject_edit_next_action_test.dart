@@ -167,9 +167,9 @@ void main() {
   );
 
   testWidgets(
-    'reminder presets are anchored to the root subject planned time',
+    'reminder presets follow the edited root subject planned time',
     (tester) async {
-      final plannedAt = DateTime(2026, 8, 29, 10);
+      final plannedAt = DateTime(2026, 8, 30, 10);
       final original = TimelineItem(
         id: 'contact-reminder-anchor',
         type: TimelineItemType.call,
@@ -192,6 +192,19 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      final occurrenceRow =
+          find.byKey(const Key('tracked-subject-edit-occurrence'));
+      await tester.ensureVisible(occurrenceRow);
+      await tester.pumpAndSettle();
+      await tester.tap(occurrenceRow);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(
+          const Key('tracked-subject-edit-occurrence-preset-today-later'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
       final reminderRow =
           find.byKey(const Key('tracked-subject-edit-reminder'));
       await tester.scrollUntilVisible(
@@ -207,7 +220,7 @@ void main() {
       expect(find.text('هم‌زمان با موعد'), findsOneWidget);
       expect(find.text('۱۵ دقیقه قبل'), findsOneWidget);
       expect(find.text('۱ ساعت قبل'), findsOneWidget);
-      expect(find.text('۱ روز قبل'), findsOneWidget);
+      expect(find.text('۱ روز قبل'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

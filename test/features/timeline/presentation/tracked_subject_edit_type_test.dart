@@ -143,6 +143,11 @@ void main() {
   });
   testWidgets('Edit shows only fields relevant to the selected subject type',
       (tester) async {
+    tester.view.physicalSize = const Size(800, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     final subject = TimelineItem(
       id: 'edit-contact-root',
       type: TimelineItemType.note,
@@ -206,8 +211,17 @@ void main() {
       find.byKey(const Key('universal-time-picker-dialog')),
       findsOneWidget,
     );
-    await tester.tap(find.byKey(const Key('universal-time-cancel')));
+    final cancelTimePicker = find.byKey(
+      const Key('universal-time-cancel'),
+    );
+    await tester.ensureVisible(cancelTimePicker);
     await tester.pumpAndSettle();
+    await tester.tap(cancelTimePicker);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('universal-time-picker-dialog')),
+      findsNothing,
+    );
 
     expect(find.byKey(const Key('tracked-subject-edit-next-action')),
         findsNothing);
