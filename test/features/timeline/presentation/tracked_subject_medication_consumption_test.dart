@@ -684,19 +684,23 @@ void main() {
       expect(recorder.callCount, 0);
       expect((await repository.findById(reminder.id))?.actualTakenAt, isNull);
 
-      final dateField = find.byKey(const Key('follow-up-date-field'));
-      await tester.ensureVisible(dateField);
-      await tester.tap(dateField);
+      final dateTimeField =
+          find.byKey(const Key('follow-up-date-time-field'));
+      await tester.ensureVisible(dateTimeField);
+      await tester.tap(dateTimeField);
       await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('follow-up-occurrence-custom-picker')),
+      );
+      await tester.pumpAndSettle();
+
       final selectedDay = find.byKey(const ValueKey('jalali-day-8'));
       expect(selectedDay, findsOneWidget);
       await tester.tap(selectedDay);
       await tester.tap(find.byKey(const ValueKey('jalali-date-confirm')));
       await tester.pumpAndSettle();
 
-      // Date confirmation leaves the time untouched until its own target is tapped.
-      await tester.tap(find.byKey(const Key('follow-up-time-field')));
-      await tester.pumpAndSettle();
+      // The unified selection flow opens the clock after the calendar date.
       await tester
           .tap(find.byKey(const ValueKey('universal-time-manual-toggle')));
       await tester.pumpAndSettle();
