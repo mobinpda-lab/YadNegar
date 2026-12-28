@@ -167,7 +167,7 @@ void main() {
         find.byKey(const Key('tracked-subject-edit-reminder')), findsNothing);
     expect(
         find.byKey(const Key('tracked-subject-edit-medication')), findsNothing);
-    expect(find.byKey(const Key('tracked-subject-edit-occurrence-input')),
+    expect(find.byKey(const Key('tracked-subject-edit-occurrence')),
         findsNothing);
 
     final subjectTypeDropdown = find.byKey(
@@ -179,35 +179,33 @@ void main() {
     await tester.tap(find.text('تماس').last);
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('tracked-subject-edit-occurrence-input')),
-        findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-edit-occurrence-date-time')),
-        findsOneWidget);
-    final occurrenceDate = find.byKey(
-      const Key('tracked-subject-edit-occurrence-date'),
+    final occurrenceRow = find.byKey(
+      const Key('tracked-subject-edit-occurrence'),
     );
-    final occurrenceTime = find.byKey(
-      const Key('tracked-subject-edit-occurrence-time'),
+    expect(occurrenceRow, findsOneWidget);
+    expect(
+      find.byKey(const Key('tracked-subject-edit-occurrence-value')),
+      findsOneWidget,
     );
-    expect(occurrenceDate, findsOneWidget);
-    expect(occurrenceTime, findsOneWidget);
 
-    await tester.ensureVisible(occurrenceDate);
-    await tester.tap(occurrenceDate);
+    // The row owns one contextual menu and one custom date/time route.
+    // Cancelling the time step must not create or persist a partial date.
+    await tester.ensureVisible(occurrenceRow);
+    await tester.tap(occurrenceRow);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(
+        const Key('tracked-subject-edit-occurrence-custom-picker'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('jalali-calendar-grid')), findsOneWidget);
     await tester.tap(find.byKey(const Key('jalali-date-confirm')));
-    await tester.pumpAndSettle();
-
-    await tester.ensureVisible(occurrenceTime);
-    await tester.tap(occurrenceTime);
     await tester.pumpAndSettle();
     expect(
       find.byKey(const Key('universal-time-picker-dialog')),
       findsOneWidget,
     );
-    await tester.ensureVisible(find.byKey(const Key('universal-time-cancel')));
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('universal-time-cancel')));
     await tester.pumpAndSettle();
 
@@ -476,14 +474,16 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final combinedPicker = find.byKey(
-      const Key('tracked-subject-edit-occurrence-date-time'),
+    final occurrenceRow = find.byKey(
+      const Key('tracked-subject-edit-occurrence'),
     );
-    await tester.ensureVisible(combinedPicker);
-    await tester.tap(combinedPicker);
+    await tester.ensureVisible(occurrenceRow);
+    await tester.tap(occurrenceRow);
     await tester.pumpAndSettle();
     await tester.tap(
-      find.byKey(const Key('timeline-date-time-shortcut-custom')),
+      find.byKey(
+        const Key('tracked-subject-edit-occurrence-custom-picker'),
+      ),
     );
     await tester.pumpAndSettle();
 
