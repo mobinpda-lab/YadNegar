@@ -75,6 +75,42 @@ void main() {
   });
 
   testWidgets(
+      'continues timezone refresh and reminder reconciliation when calendar refresh fails',
+      (tester) async {
+    final calls = <String>[];
+    final temporalContextRevision = ValueNotifier<int>(0);
+    await tester.pumpWidget(
+      YadNegarApp(
+        home: const Scaffold(body: SizedBox()),
+        temporalContextRevision: temporalContextRevision,
+        refreshCalendarSystem: () async {
+          calls.add('calendar');
+          throw StateError('calendar adapter unavailable');
+        },
+        refreshLocalTimezone: () async {
+          calls.add('timezone');
+          return true;
+        },
+        reconcileReminders: () async {
+          calls.add('reminders');
+          return true;
+        },
+      ),
+    );
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+
+    expect(calls, <String>['calendar', 'timezone', 'reminders']);
+    expect(temporalContextRevision.value, 1);
+    expect(find.text('به‌روزرسانی تقویم دستگاه انجام نشد.'), findsOneWidget);
+    expect(
+      find.text('همگام‌سازی یادآورها با اطلاعات ذخیره‌شده انجام نشد.'),
+      findsNothing,
+    );
+  });
+
+  testWidgets(
       'does not reschedule reminders when device timezone refresh fails',
       (tester) async {
     var reconcileCalls = 0;
