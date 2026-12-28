@@ -14,6 +14,7 @@ import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/restore_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
+import 'package:yadnegar/features/timeline/application/load_tracked_subjects.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
 import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
@@ -53,6 +54,8 @@ class TrackedSubjectDetail extends StatefulWidget {
     this.reminderScheduler,
     this.recordMedicationConsumption,
     this.manageTaxonomy,
+    this.loadSubjects,
+    this.temporalContextRevision,
     this.initialAction,
     this.clock = DateTime.now,
     this.dateTimeFormatter = const PersianDateTimeFormatter(),
@@ -68,6 +71,8 @@ class TrackedSubjectDetail extends StatefulWidget {
   final TimelineReminderScheduler? reminderScheduler;
   final RecordMedicationConsumption? recordMedicationConsumption;
   final ManageTaxonomy? manageTaxonomy;
+  final LoadTrackedSubjects? loadSubjects;
+  final ValueListenable<int>? temporalContextRevision;
   final TrackedSubjectDetailInitialAction? initialAction;
   final TrackedSubjectDetailClock clock;
   final PersianDateTimeFormatter dateTimeFormatter;
@@ -93,6 +98,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       _timelineActionMenuKeys = {};
   String? _errorMessage;
   Timer? _relativeTimeRefreshTimer;
+  int _loadGeneration = 0;
 
   @override
   void initState() {
@@ -100,6 +106,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     _relativeTimeRefreshTimer = Timer.periodic(const Duration(minutes: 1), (_) {
       if (mounted) setState(() {});
     });
+    widget.temporalContextRevision?.addListener(_onTemporalContextChanged);
     _subject = widget.subject;
     _reload().then((_) {
       final action = widget.initialAction;
@@ -130,7 +137,17 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   }
 
   @override
+  void didUpdateWidget(covariant TrackedSubjectDetail oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.temporalContextRevision != widget.temporalContextRevision) {
+      oldWidget.temporalContextRevision?.removeListener(_onTemporalContextChanged);
+      widget.temporalContextRevision?.addListener(_onTemporalContextChanged);
+    }
+  }
+
+  @override
   void dispose() {
+    widget.temporalContextRevision?.removeListener(_onTemporalContextChanged);
     _relativeTimeRefreshTimer?.cancel();
     _timelineActionMenuKeys.clear();
     super.dispose();
@@ -251,20 +268,45 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     }
   }
 
+  void _onTemporalContextChanged() {
+    unawaited(_reload());
+  }
+
   Future<void> _reload() async {
+    final generation = ++_loadGeneration;
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
     try {
-      final followUps = await widget.loadFollowUps.load(_subject.id);
-      if (!mounted) return;
+      final loadSubjects = widget.loadSubjects;
+      TimelineItem? refreshedSubject;
+      late final List<TimelineItem> followUps;
+      if (loadSubjects != null) {
+        final homeData = await loadSubjects.loadHomeData();
+        for (final candidate in <TimelineItem>[
+          ...homeData.subjects,
+          ...homeData.archivedSubjects,
+        ]) {
+          if (candidate.id == _subject.id) {
+            refreshedSubject = candidate;
+            break;
+          }
+        }
+        followUps = homeData.followUpsBySubject[_subject.id] ??
+            homeData.archivedFollowUpsBySubject[_subject.id] ??
+            const <TimelineItem>[];
+      } else {
+        followUps = await widget.loadFollowUps.load(_subject.id);
+      }
+      if (!mounted || generation != _loadGeneration) return;
       setState(() {
+        if (refreshedSubject != null) _subject = refreshedSubject!;
         _followUps = followUps;
         _isLoading = false;
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       setState(() {
         _isLoading = false;
         _errorMessage = 'بارگذاری اطلاعات انجام نشد.';
