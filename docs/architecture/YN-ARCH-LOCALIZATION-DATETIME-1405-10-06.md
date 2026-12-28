@@ -80,7 +80,7 @@
 3. **Temporal Domain:** قواعد تبدیل، محاسبات تاریخ تقویمی، حفظ date-only، محاسبات DST و معناشناسی Instant در یک موتور دامنه مشترک.
 4. **Presentation Formatters:** قالب فارسی اعداد، نام روز/ماه و ساعت؛ بدون منطق ذخیره‌سازی یا زمان‌بندی.
 5. **Shared Selection Components:** انتخاب‌گر جلالی/میلادی بر اساس تقویم فعال، انتخاب‌گر گرد ۲۴ساعته و نتیجه‌های نوع‌دار Cancelled / Cleared / DateOnly / DateTimeWithTime.
-6. **Persistence Adapter:** SQLite تنها منبع عملیاتی حقیقت؛ SQLite schema v4 شامل `time_zone_id` nullable است. JSON schema v22 فقط envelope پشتیبان/interchange است؛ v21 و قبل از آن با zone تهی خوانده می‌شوند.
+6. **Persistence Adapter:** SQLite تنها منبع عملیاتی حقیقت؛ SQLite schema v6 شامل `time_zone_id`، `response_target` و `next_follow_up_at`/`next_follow_up_at_has_time` است؛ مهاجرت‌های v4→v5 و v5→v6 داده‌های قبلی را حفظ می‌کنند و دقت زمان قدیمی با پیش‌فرض true نگه داشته می‌شود. JSON schema v24 فقط envelope پشتیبان/interchange است؛ v22 منطقه زمانی، v23 هدف پاسخ و v24 زمان پیگیری بعدی را اضافه می‌کنند و نسخه‌های قدیمی‌تر همچنان خوانده می‌شوند.
 7. **Scheduler Adapter:** تبدیل زمان Planned به اعلان در IANA zone رویداد؛ legacy-null با device zone و refresh معتبر؛ بازآشتی‌سازی در startup/resume و پس از تغییر timezone/system clock.
 8. **Export/Widget/PDF:** مصرف‌کننده همان formatter و قرارداد زمان مرکزی؛ هیچ تبدیل جلالی، قالب ساعت یا منطق timezone موازی در Android/Kotlin، PDF یا Widget ساخته نشود.
 
@@ -99,7 +99,7 @@
 | ترجیح ۱۲/۲۴ سیستم | formatter فعلی ساعت را به صورت ۲۴ساعته می‌سازد و picker نیز ۲۴ساعته است | تبعیت نمایش عمومی از ترجیح سیستم هنوز اثبات/پیاده‌سازی نشده |
 | انتخاب نوع تقویم | `CalendarSystemPreference` و `YadNegarCalendarRuntime`؛ PR #2377 | System/Jalali/Gregorian پیاده‌سازی و در CI/UI/Android روی SHA دقیق تأیید شده؛ fallback جلالی هنگام unavailable/invalid |
 | استقلال زمان از نمایش | SQLite رشته‌های ISO، پرچم‌های `hasTime` و `time_zone_id` را نگه می‌دارد | Instantهای Actual/Created از Planned wall-clock و IANA zone رویداد جدا هستند؛ legacy-null بدون backfill حفظ می‌شود |
-| پشتیبان‌گیری | SQLite operational source؛ snapshot JSON interchange | SQLite schema v4 و JSON schema v22؛ v21 و قبل از آن همچنان خوانده می‌شود و legacy zone تهی باقی می‌ماند |
+| پشتیبان‌گیری | SQLite operational source؛ snapshot JSON interchange | SQLite schema v6 و JSON schema v24؛ نسخه‌های قدیمی‌تر خوانده می‌شوند و legacy zone همچنان تهی باقی می‌ماند |
 | تغییر timezone و اعلان | Android receiver برای تغییر ساعت، تاریخ و timezone؛ مسیر مشترک refresh و ReminderScheduler | CI/emulator install-launch-recovery موفق؛ تحویل broadcast روی دستگاه فیزیکی و refresh داده صفحات باز هنوز باقی است |
 
 ## 5. قیود غیرقابل نقض
