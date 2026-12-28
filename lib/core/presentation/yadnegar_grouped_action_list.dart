@@ -1,0 +1,287 @@
+import 'package:flutter/material.dart';
+
+import 'package:yadnegar/core/presentation/yadnegar_floating_menu_button.dart';
+import 'package:yadnegar/theme/app_fonts.dart';
+import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
+
+/// One meaningful, safe quick choice for a grouped action row.
+@immutable
+class YadNegarActionPreset<T> {
+  const YadNegarActionPreset({
+    required this.id,
+    required this.label,
+    required this.value,
+  });
+
+  final String id;
+  final String label;
+  final T value;
+}
+
+/// A visual category inside the canonical Grouped Action List.
+class YadNegarActionGroup extends StatelessWidget {
+  const YadNegarActionGroup({
+    super.key,
+    required this.title,
+    required this.icon,
+    required this.rows,
+  });
+
+  final String title;
+  final IconData icon;
+  final List<Widget> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    if (rows.isEmpty) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(YadNegarSpacing.md),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        border: Border.all(color: colors.outlineVariant),
+        borderRadius: BorderRadius.circular(YadNegarRadii.card),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: colors.primary, size: 19),
+              const SizedBox(width: YadNegarSpacing.sm),
+              Expanded(
+                child: Text(
+                  title,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: AppFontWeights.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: YadNegarSpacing.sm),
+          for (var index = 0; index < rows.length; index++) ...[
+            if (index > 0)
+              Divider(
+                height: 1,
+                color: colors.outlineVariant,
+              ),
+            rows[index],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Canonical categorized, linear action list for related date/time values.
+///
+/// Empty rows show an action-first label. Once selected, the same text slot
+/// displays the value; the field title remains semantic rather than appearing
+/// as a second visible label. The row body always reopens its contextual menu,
+/// while the clear action remains independent from menu selection.
+class YadNegarGroupedActionList extends StatelessWidget {
+  const YadNegarGroupedActionList({
+    super.key,
+    required this.groups,
+    this.groupSpacing = YadNegarSpacing.md,
+  });
+
+  final List<YadNegarActionGroup> groups;
+  final double groupSpacing;
+
+  @override
+  Widget build(BuildContext context) {
+    final visibleGroups = groups.where((group) => group.rows.isNotEmpty).toList();
+    if (visibleGroups.isEmpty) return const SizedBox.shrink();
+    return Column(
+      key: const ValueKey('yadnegar-grouped-action-list'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var index = 0; index < visibleGroups.length; index++) ...[
+          if (index > 0) SizedBox(height: groupSpacing),
+          visibleGroups[index],
+        ],
+      ],
+    );
+  }
+}
+
+/// A state-morphing row with Quick Presets and one Custom Picker entry.
+class YadNegarActionRow<T> extends StatelessWidget {
+  const YadNegarActionRow({
+    super.key,
+    required this.id,
+    required this.title,
+    required this.icon,
+    required this.emptyLabel,
+    required this.value,
+    required this.presets,
+    required this.onPresetSelected,
+    required this.onCustomSelected,
+    this.subtitle,
+    this.onClear,
+    this.enabled = true,
+    this.valueKey,
+    this.menuKey,
+    this.clearKey,
+    this.customLabel = 'انتخاب سفارشی',
+    this.clearLabel = 'پاک کردن',
+  });
+
+  final String id;
+  final String title;
+  final IconData icon;
+  final String emptyLabel;
+  final String? value;
+  final String? subtitle;
+  final List<YadNegarActionPreset<T>> presets;
+  final ValueChanged<T> onPresetSelected;
+  final VoidCallback onCustomSelected;
+  final VoidCallback? onClear;
+  final bool enabled;
+  final Key? valueKey;
+  final Key? menuKey;
+  final Key? clearKey;
+  final String customLabel;
+  final String clearLabel;
+
+  bool get _hasValue => value?.trim().isNotEmpty == true;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final hasValue = _hasValue;
+    final menuItems = <PopupMenuEntry<int>>[
+      if (presets.isNotEmpty)
+        const PopupMenuItem<int>(
+          enabled: false,
+          height: 34,
+          child: Text('پیشنهادهای سریع'),
+        ),
+      for (var index = 0; index < presets.length; index++)
+        PopupMenuItem<int>(
+          key: ValueKey('$id-preset-${presets[index].id}'),
+          value: index,
+          child: Text(presets[index].label),
+        ),
+      if (presets.isNotEmpty) const PopupMenuDivider(),
+      PopupMenuItem<int>(
+        key: ValueKey('$id-custom-picker'),
+        value: presets.length,
+        child: Row(
+          children: [
+            const Icon(Icons.tune_rounded, size: 18),
+            const SizedBox(width: YadNegarSpacing.sm),
+            Text(customLabel),
+          ],
+        ),
+      ),
+    ];
+
+    return ConstrainedBox(
+      key: ValueKey('$id-row'),
+      constraints: const BoxConstraints(minHeight: 56, minWidth: 48),
+      child: Row(
+        children: [
+          Expanded(
+            child: YadNegarFloatingMenuButton<int>(
+              buttonKey: menuKey ?? ValueKey('$id-menu'),
+              tooltip: '$title؛ ${hasValue ? 'تغییر' : 'افزودن'}',
+              enabled: enabled,
+              itemBuilder: (_) => menuItems,
+              onSelected: (selection) {
+                if (selection == presets.length) {
+                  onCustomSelected();
+                } else if (selection >= 0 && selection < presets.length) {
+                  onPresetSelected(presets[selection].value);
+                }
+              },
+              padding: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: YadNegarSizes.minTouchTarget,
+                      height: YadNegarSizes.minTouchTarget,
+                      child: Center(
+                        child: Icon(
+                          icon,
+                          size: YadNegarSizes.iconDefault,
+                          color: hasValue
+                              ? colors.primary
+                              : colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: YadNegarSpacing.sm),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Semantics(
+                            key: valueKey,
+                            label: '$title: ${hasValue ? value!.trim() : emptyLabel}',
+                            child: Text(
+                              hasValue ? value!.trim() : emptyLabel,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: hasValue
+                                    ? colors.primary
+                                    : colors.onSurfaceVariant,
+                                fontWeight: hasValue
+                                    ? AppFontWeights.bold
+                                    : AppFontWeights.medium,
+                              ),
+                            ),
+                          ),
+                          if (hasValue && subtitle?.trim().isNotEmpty == true) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              subtitle!.trim(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (hasValue && onClear != null)
+            IconButton(
+              key: clearKey ?? ValueKey('$id-clear'),
+              tooltip: '$clearLabel $title',
+              onPressed: enabled ? onClear : null,
+              constraints: const BoxConstraints(
+                minWidth: YadNegarSizes.minTouchTarget,
+                minHeight: YadNegarSizes.minTouchTarget,
+              ),
+              padding: EdgeInsets.zero,
+              icon: Icon(
+                Icons.close_rounded,
+                size: YadNegarSizes.iconSmall,
+                color: colors.onSurfaceVariant,
+              ),
+            )
+          else
+            const SizedBox(
+              width: YadNegarSizes.minTouchTarget,
+              height: YadNegarSizes.minTouchTarget,
+            ),
+        ],
+      ),
+    );
+  }
+}
