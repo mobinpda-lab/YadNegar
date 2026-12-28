@@ -1,0 +1,369 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
+import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
+import 'package:yadnegar/features/timeline/application/restore_timeline_item.dart';
+import 'package:yadnegar/features/timeline/application/timeline_reminder_scheduler.dart';
+import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
+import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
+import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
+import 'package:yadnegar/features/timeline/presentation/follow_up_editor_screen.dart';
+
+class _MemoryTimelineRepository implements TimelineRepository {
+  _MemoryTimelineRepository(TimelineItem subject) {
+    items[subject.id] = subject;
+  }
+
+  final Map<String, TimelineItem> items = <String, TimelineItem>{};
+
+  @override
+  Future<bool> deleteById(String id) async => items.remove(id) != null;
+
+  @override
+  Future<TimelineItem?> findById(String id) async => items[id];
+
+  @override
+  Future<List<TimelineItem>> listNewestFirst() async {
+    final result = items.values.toList()
+      ..sort((left, right) => right.timelineAt.compareTo(left.timelineAt));
+    return result;
+  }
+
+  @override
+  Future<void> upsert(TimelineItem item) async {
+    items[item.id] = item;
+  }
+}
+
+class _RecordingReminderScheduler implements TimelineReminderScheduler {
+  final List<String> scheduledIds = <String>[];
+  final List<String> cancelledIds = <String>[];
+
+  @override
+  Future<TimelineReminderScheduleResult> schedule(TimelineItem item) async {
+    scheduledIds.add(item.id);
+    return TimelineReminderScheduleResult.scheduled;
+  }
+
+  @override
+  Future<void> cancel(String timelineItemId) async {
+    cancelledIds.add(timelineItemId);
+  }
+
+  @override
+  Future<void> reconcile(Iterable<TimelineItem> items) async {}
+}
+
+void main() {
+  testWidgets(
+      'subject Add opens its type-appropriate editor without a generic chooser',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final now = DateTime(2026, 12, 8, 20, 30);
+    final subject = TimelineItem(
+      id: 'subject-entry-types',
+      type: TimelineItemType.activity,
+      text: 'موضوع آزمایشی',
+      createdAt: now,
+      subjectType: TrackedSubjectType.followUp,
+    );
+    final repository = _MemoryTimelineRepository(subject);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectDetail(
+            subject: subject,
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'entry-1',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            deleteTimelineItem: DeleteTimelineItem(repository: repository),
+            restoreTimelineItem: RestoreTimelineItem(repository: repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.byType(Dialog), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('tracked-subject-add-follow-up')),
+        matching: find.text('ثبت پیگیری'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('ثبت پیگیری'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('add-entry-choice-note')), findsNothing);
+    expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
+    await tester.pumpAndSettle();
+    final saved = repository.items.values
+        .singleWhere((item) => item.parentId == subject.id);
+    expect(saved.text, 'پیگیری');
+    expect(saved.parentId, subject.id);
+    expect(saved.reminderKind, TimelineReminderKind.standard);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'editing a legacy entry with no occurredAt preserves the blank value and independent reminder',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 1920);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final now = DateTime(2026, 12, 8, 20, 30);
+      final reminderAt = now.add(const Duration(days: 1));
+      final subject = TimelineItem(
+        id: 'subject-legacy-empty-date',
+        type: TimelineItemType.activity,
+        text: 'موضوع قدیمی',
+        createdAt: now,
+      );
+      final legacyEntry = TimelineItem(
+        id: 'legacy-empty-date',
+        parentId: subject.id,
+        type: TimelineItemType.activity,
+        text: 'یادآور قدیمی',
+        createdAt: now.subtract(const Duration(days: 4)),
+        occurredAt: null,
+        reminderAt: reminderAt,
+        reminderKind: TimelineReminderKind.general,
+      );
+      final repository = _MemoryTimelineRepository(subject)
+        ..items[legacyEntry.id] = legacyEntry;
+      final scheduler = _RecordingReminderScheduler();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: TrackedSubjectDetail(
+              subject: subject,
+              loadFollowUps: LoadTimelineFollowUps(repository: repository),
+              addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'unused',
+              ),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              deleteTimelineItem: DeleteTimelineItem(repository: repository),
+              restoreTimelineItem: RestoreTimelineItem(repository: repository),
+              reminderScheduler: scheduler,
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('follow-up-legacy-empty-date')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('بدون تاریخ'), findsOneWidget);
+      expect(find.text('بدون ساعت'), findsOneWidget);
+      expect(find.byKey(const Key('follow-up-reminder-clear')), findsOneWidget);
+
+      final confirm = find.byKey(const Key('follow-up-editor-confirm'));
+      await tester.ensureVisible(confirm);
+      await tester.pumpAndSettle();
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
+
+      final persisted = repository.items[legacyEntry.id]!;
+      expect(persisted.occurredAt, isNull);
+      expect(persisted.reminderAt, reminderAt);
+      expect(scheduler.scheduledIds, contains(legacyEntry.id));
+      expect(scheduler.cancelledIds, isNot(contains(legacyEntry.id)));
+    },
+  );
+  testWidgets(
+      'note subject Add opens a note-only editor and uses its blank fallback',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final now = DateTime(2026, 12, 8, 20, 30);
+    final subject = TimelineItem(
+      id: 'note-subject',
+      type: TimelineItemType.activity,
+      text: 'یادداشت اصلی',
+      createdAt: now,
+      subjectType: TrackedSubjectType.note,
+    );
+    final repository = _MemoryTimelineRepository(subject);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectDetail(
+            subject: subject,
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'note-entry',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            deleteTimelineItem: DeleteTimelineItem(repository: repository),
+            restoreTimelineItem: RestoreTimelineItem(repository: repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ثبت یادداشت'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-date-time-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-status-field')), findsOneWidget);
+    final reminderSection = find.byKey(const Key('follow-up-reminder'));
+    final editorScroll = find
+        .descendant(
+          of: find.byType(FollowUpEditorScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      reminderSection,
+      200,
+      scrollable: editorScroll,
+    );
+    await tester.ensureVisible(reminderSection);
+    await tester.pumpAndSettle();
+    expect(reminderSection, findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
+    await tester.pumpAndSettle();
+    final saved = repository.items.values
+        .singleWhere((item) => item.parentId == subject.id);
+    expect(saved.type, TimelineItemType.note);
+    expect(saved.text, 'یادداشت');
+    expect(saved.parentId, subject.id);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'medication detail keeps ordinary follow-up separate from consumption',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final now = DateTime(2026, 12, 25, 20, 30);
+    final subject = TimelineItem(
+      id: 'medication-subject-actions',
+      type: TimelineItemType.activity,
+      text: 'داروی نمونه',
+      createdAt: now,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی نمونه',
+      medicationInterval: const Duration(hours: 8),
+      medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+    );
+    final repository = _MemoryTimelineRepository(subject);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectDetail(
+            subject: subject,
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'ordinary-follow-up',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const Key('tracked-subject-edit-action')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('tracked-subject-add-follow-up')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('tracked-subject-add-ordinary-follow-up')),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .getSize(find.byKey(const Key('tracked-subject-edit-action')))
+          .width,
+      greaterThanOrEqualTo(48),
+    );
+    expect(
+      tester
+          .getSize(find.byKey(const Key('tracked-subject-edit-action')))
+          .height,
+      greaterThanOrEqualTo(48),
+    );
+    expect(
+      tester
+          .getSize(find.byKey(const Key('tracked-subject-add-follow-up')))
+          .height,
+      greaterThanOrEqualTo(48),
+    );
+    expect(
+      tester
+          .getSize(
+            find.byKey(const Key('tracked-subject-add-ordinary-follow-up')),
+          )
+          .height,
+      greaterThanOrEqualTo(48),
+    );
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(
+      find.byKey(const Key('tracked-subject-add-ordinary-follow-up')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
+    await tester.pumpAndSettle();
+
+    final saved = repository.items.values
+        .singleWhere((item) => item.parentId == subject.id);
+    expect(saved.isFollowUp, isTrue);
+    expect(saved.reminderKind, TimelineReminderKind.standard);
+    expect(saved.isMedicationConsumptionEvent, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+}

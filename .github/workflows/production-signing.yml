@@ -1,0 +1,93 @@
+name: YadNegar Production Signing
+on:
+  workflow_run:
+    workflows: [YadNegar Android Build]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+  issues: write
+concurrency:
+  group: yadnegar-production-signing
+  cancel-in-progress: false
+jobs:
+  sign:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      KEYSTORE_B64: ${{ secrets.YADNEGAR_KEYSTORE_B64 }}
+      YADNEGAR_STORE_PASSWORD: ${{ secrets.YADNEGAR_STORE_PASSWORD }}
+      YADNEGAR_KEY_ALIAS: ${{ secrets.YADNEGAR_KEY_ALIAS }}
+      YADNEGAR_KEY_PASSWORD: ${{ secrets.YADNEGAR_KEY_PASSWORD }}
+    steps:
+      - name: Guard exact current main and signing secrets
+        id: guard
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const {owner,repo}=context.repo;
+            const main=await github.rest.repos.getBranch({owner,repo,branch:'main'});
+            const sha=context.eventName==='workflow_run'?context.payload.workflow_run.head_sha:main.data.commit.sha;
+            if(sha!==main.data.commit.sha){core.setFailed('Signing proof is stale.');return;}
+            const ready=Boolean(process.env.KEYSTORE_B64&&process.env.YADNEGAR_STORE_PASSWORD&&process.env.YADNEGAR_KEY_ALIAS&&process.env.YADNEGAR_KEY_PASSWORD);
+            core.setOutput('sha',sha); core.setOutput('ready',ready?'true':'false');
+            if(!ready) core.setFailed('Production signing blocked: required signing secrets are missing.');
+      - uses: actions/checkout@v7
+        if: steps.guard.outputs.ready == 'true'
+        with:
+          ref: ${{ steps.guard.outputs.sha }}
+      - uses: actions/setup-java@v4
+        if: steps.guard.outputs.ready == 'true'
+        with: {distribution: temurin, java-version: '17'}
+      - uses: subosito/flutter-action@v2.23.0
+        if: steps.guard.outputs.ready == 'true'
+        with: {flutter-version: '3.35.0', channel: stable, cache: true}
+      - name: Restore keystore
+        if: steps.guard.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          keystore="$GITHUB_WORKSPACE/android/app/yadnegar-release.jks"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$keystore"
+          test -s "$keystore"; chmod 600 "$keystore"
+          echo "YADNEGAR_KEYSTORE_PATH=$keystore" >> "$GITHUB_ENV"
+      - name: Build Full production APK
+        if: steps.guard.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          flutter pub get --enforce-lockfile
+          flutter build apk --flavor full --target lib/main.dart --release
+          test -s build/app/outputs/flutter-apk/app-full-release.apk
+      - name: Verify production signature and emit manifest
+        if: steps.guard.outputs.ready == 'true'
+        env:
+          SOURCE_SHA: ${{ steps.guard.outputs.sha }}
+        run: |
+          set -euo pipefail
+          apk=build/app/outputs/flutter-apk/app-full-release.apk
+          aapt=$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n1)
+          apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n1)
+          "$aapt" dump badging "$apk" | grep -F "package: name='com.mobinpda.lab.yadnegar'"
+          "$aapt" dump badging "$apk" | grep -F "application-label:'یادنگار'"
+          if "$aapt" dump badging "$apk" | grep -q '^application-debuggable'; then exit 1; fi
+          "$apksigner" verify --verbose --print-certs "$apk" > signature.txt
+          cert=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' signature.txt | head -n1)
+          test -n "$cert"
+          mkdir -p build/production-release
+          sha=$(sha256sum "$apk" | awk '{print $1}')
+          version=$(awk '$1=="version:" {print $2; exit}' pubspec.yaml)
+          cp "$apk" build/production-release/yadnegar-full-production.apk
+          sha256sum build/production-release/yadnegar-full-production.apk > build/production-release/SHA256SUMS.txt
+          {
+            printf 'format=yadnegar-full-production-release-v1\nsource_sha=%s\nversion=%s\napplication_id=com.mobinpda.lab.yadnegar\napk_sha256=%s\nsigning=production\ncertificate_sha256=%s\ndebuggable=false\n' "$SOURCE_SHA" "$version" "$sha" "$cert"
+          } > build/production-release/PRODUCTION_RELEASE_MANIFEST.txt
+      - uses: actions/upload-artifact@v7
+        if: steps.guard.outputs.ready == 'true'
+        with:
+          name: yadnegar-production-signed
+          path: build/production-release/
+          if-no-files-found: error
+          retention-days: 30

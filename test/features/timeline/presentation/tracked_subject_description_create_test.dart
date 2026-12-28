@@ -1,0 +1,251 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
+import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
+import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
+import 'package:yadnegar/features/timeline/application/load_tracked_subjects.dart';
+import 'package:yadnegar/features/timeline/application/quick_capture.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
+import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
+import 'package:yadnegar/main.dart';
+
+void main() {
+  testWidgets(
+      'plain create is minimal and description is saved later from Edit',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final repository = _MemoryRepository();
+    DateTime clock() => DateTime(2026, 8, 28, 14);
+    await tester.pumpWidget(
+      YadNegarApp(
+        home: TrackedSubjectHome(
+          quickCapture: QuickCapture(
+              repository: repository,
+              clock: clock,
+              idGenerator: () => 'new-root'),
+          loadSubjects: LoadTrackedSubjects(repository: repository),
+          loadFollowUps: LoadTimelineFollowUps(repository: repository),
+          addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: clock,
+              idGenerator: () => 'new-follow-up'),
+          editTimelineItem: EditTimelineItem(repository: repository),
+          clock: clock,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byKey(const Key('tracked-subject-add')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-description-input')),
+        findsNothing);
+    expect(
+        find.byKey(const Key('tracked-subject-category-field')), findsNothing);
+    expect(find.byKey(const Key('tracked-subject-next-action-input')),
+        findsNothing);
+    expect(
+        find.byKey(const Key('tracked-subject-reminder-input')), findsNothing);
+    await tester.enterText(
+        find.byKey(const Key('tracked-subject-input')), 'پیگیری قرارداد');
+    expect(
+        find.byKey(const Key('tracked-subject-create-priority')), findsNothing);
+    await tester.tap(find.byKey(const Key('tracked-subject-save')));
+    await tester.pumpAndSettle();
+
+    final created = await repository.findById('new-root');
+    expect(created, isNotNull);
+    expect(created!.description, isNull);
+    expect(find.text('پیگیری قرارداد'), findsNothing);
+    expect(find.text('عنوان موضوع'), findsOneWidget);
+    final createdCardDate =
+        find.byKey(const Key('tracked-subject-title-new-root'));
+    await tester.ensureVisible(createdCardDate);
+    await tester.tap(createdCardDate);
+    await tester.pumpAndSettle();
+    expect(
+        find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
+    await tester.tap(
+      find.byKey(const Key('tracked-subject-card-actions')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش موضوع').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('tracked-subject-edit-description')),
+      '  خلاصه قرارداد و اقدام بعدی  ',
+    );
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    final saveEdit = find.byKey(const Key('tracked-subject-edit-confirm'));
+    await tester.drag(find.byKey(const Key('tracked-subject-edit-scroll')),
+        const Offset(0, -600));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(saveEdit);
+    await tester.tap(saveEdit);
+    await tester.pumpAndSettle();
+
+    final saved = await repository.findById('new-root');
+    expect(saved!.text, 'پیگیری قرارداد');
+    expect(saved.description, 'خلاصه قرارداد و اقدام بعدی');
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets(
+      'medication create synchronizes editable title and medication name',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final repository = _MemoryRepository();
+    DateTime clock() => DateTime(2026, 12, 12, 14);
+    await tester.pumpWidget(
+      YadNegarApp(
+        home: TrackedSubjectHome(
+          quickCapture: QuickCapture(
+            repository: repository,
+            clock: clock,
+            idGenerator: () => 'new-root',
+          ),
+          loadSubjects: LoadTrackedSubjects(repository: repository),
+          loadFollowUps: LoadTimelineFollowUps(repository: repository),
+          addFollowUp: AddTimelineFollowUp(
+            repository: repository,
+            clock: clock,
+            idGenerator: () => 'new-follow-up',
+          ),
+          editTimelineItem: EditTimelineItem(repository: repository),
+          clock: clock,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('tracked-subject-add')));
+    await tester.pumpAndSettle();
+    final typeDropdown = find.byKey(
+      const Key('tracked-subject-create-type'),
+    );
+    await tester.ensureVisible(typeDropdown);
+    await tester.pumpAndSettle();
+    await tester.tap(typeDropdown);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('یادآور دارو').last);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('tracked-subject-create-priority')),
+      findsNothing,
+    );
+
+    final titleField = find.byKey(const Key('tracked-subject-input'));
+    final medicationNameField = find.byKey(
+      const Key('tracked-subject-create-medication-name'),
+    );
+    await tester.ensureVisible(titleField);
+    await tester.enterText(titleField, 'عنوان اولیه');
+    await tester.pump();
+    await tester.ensureVisible(medicationNameField);
+    expect(
+      tester.widget<TextField>(medicationNameField).controller!.text,
+      'عنوان اولیه',
+    );
+
+    await tester.enterText(medicationNameField, 'نام نهایی دارو');
+    await tester.pump();
+    expect(tester.widget<TextField>(titleField).controller!.text,
+        'نام نهایی دارو');
+
+    await tester.ensureVisible(typeDropdown);
+    await tester.pumpAndSettle();
+    await tester.tap(typeDropdown);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('یادداشت').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tracked-subject-create-medication-name')),
+        findsNothing);
+
+    await tester.tap(typeDropdown);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('یادآور دارو').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(medicationNameField);
+    expect(
+      tester.widget<TextField>(medicationNameField).controller!.text,
+      'نام نهایی دارو',
+    );
+
+    final amountField = find.byKey(
+      const Key('tracked-subject-create-medication-amount'),
+    );
+    final intervalField = find.byKey(
+      const Key('tracked-subject-create-medication-interval'),
+    );
+    await tester.ensureVisible(amountField);
+    await tester.enterText(amountField, '۲');
+    await tester.ensureVisible(intervalField);
+    await tester.enterText(intervalField, '۸');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+
+    final save = find.byKey(const Key('tracked-subject-save'));
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    final created = await repository.findById('new-root');
+    expect(created?.rootSubjectType, TrackedSubjectType.medicationReminder);
+    expect(created?.text, 'نام نهایی دارو');
+    expect(created?.medicationName, 'نام نهایی دارو');
+    expect(created?.medicationAmount, 2);
+    expect(
+      find.byKey(const Key('tracked-subject-priority-p3')),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
+  });
+}
+
+class _MemoryRepository implements TimelineRepository {
+  final List<TimelineItem> items = <TimelineItem>[];
+
+  @override
+  Future<bool> deleteById(String id) async {
+    final before = items.length;
+    items.removeWhere((item) => item.id == id);
+    return items.length != before;
+  }
+
+  @override
+  Future<TimelineItem?> findById(String id) async {
+    for (final item in items) {
+      if (item.id == id) {
+        return item;
+      }
+    }
+    return null;
+  }
+
+  @override
+  Future<List<TimelineItem>> listNewestFirst() async {
+    final result = <TimelineItem>[...items]
+      ..sort((left, right) => right.timelineAt.compareTo(left.timelineAt));
+    return result;
+  }
+
+  @override
+  Future<void> upsert(TimelineItem item) async {
+    final index = items.indexWhere((candidate) => candidate.id == item.id);
+    if (index == -1) {
+      items.add(item);
+    } else {
+      items[index] = item;
+    }
+  }
+}

@@ -1,0 +1,40 @@
+name: YadNegar Autonomous Recovery
+
+on:
+  workflow_run:
+    workflows:
+      - YadNegar CI
+      - YadNegar UI Evidence
+      - YadNegar Android Build
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+  issues: write
+
+concurrency:
+  group: yadnegar-recovery-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  recover:
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' ||
+      github.event.workflow_run.conclusion == 'timed_out'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # workflow_run is privileged: checkout only the trusted default branch,
+      # never the triggering PR's head.
+      - name: Checkout trusted default-branch recovery code
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Retry failed run or escalate
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const { recover } = require('./.github/scripts/autonomous-recovery.cjs');
+            await recover({ github, context, core });

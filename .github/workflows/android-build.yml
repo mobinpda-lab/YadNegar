@@ -1,0 +1,229 @@
+name: YadNegar Android Build
+on:
+  push:
+    branches: [main, 'platform/**']
+    paths: ['lib/**','test/**','tool/ui_evidence/**','.github/workflows/**','.github/scripts/android-smoke-recovery.sh','.github/scripts/android-private-storage.sh','.github/scripts/release-draft.sh','.github/scripts/release-approval.sh','android/**','assets/**','pubspec.yaml','pubspec.lock','docs/checkpoints/**']
+  pull_request:
+    branches: [main]
+    paths: ['lib/**','test/**','tool/ui_evidence/**','.github/workflows/**','.github/scripts/android-smoke-recovery.sh','.github/scripts/android-private-storage.sh','.github/scripts/release-draft.sh','.github/scripts/release-approval.sh','android/**','assets/**','pubspec.yaml','pubspec.lock','docs/checkpoints/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: yadnegar-android-build-${{ github.event.pull_request.number || github.ref }}-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+jobs:
+  android-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with: {submodules: recursive}
+      - name: Verify Android backup privacy policy
+        run: python3 .github/scripts/test-android-backup-policy.py
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: subosito/flutter-action@v2.23.0
+        with: {flutter-version: '3.35.0', channel: stable, cache: true}
+      - run: flutter pub get --enforce-lockfile
+      - name: Build Full debug APK
+        run: flutter build apk --flavor full --target lib/main.dart --debug
+      - name: Verify Full debug identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="build/app/outputs/flutter-apk/app-full-debug.apk"
+          test -s "$apk"
+          aapt=$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n1)
+          "$aapt" dump badging "$apk" | grep -F "package: name='com.mobinpda.lab.yadnegar'"
+          "$aapt" dump badging "$apk" | grep -F "application-label:'یادنگار'"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: yadnegar-full-debug-apk
+          path: build/app/outputs/flutter-apk/app-full-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+      - name: Run Android widget date parser unit tests
+        run: gradle -p android :app:testFullDebugUnitTest --no-daemon
+      - name: Build Full release-mode candidate
+        run: flutter build apk --flavor full --target lib/main.dart --release
+      - name: Verify candidate and emit provenance manifest
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          apk="build/app/outputs/flutter-apk/app-full-release.apk"
+          test -s "$apk"
+          aapt=$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n1)
+          "$aapt" dump badging "$apk" | grep -F "package: name='com.mobinpda.lab.yadnegar'"
+          "$aapt" dump badging "$apk" | grep -F "application-label:'یادنگار'"
+          if "$aapt" dump badging "$apk" | grep -q '^application-debuggable'; then exit 1; fi
+          sha=$(sha256sum "$apk" | awk '{print $1}')
+          bytes=$(stat -c %s "$apk")
+          version=$(awk '$1 == "version:" {print $2; exit}' pubspec.yaml)
+          mkdir -p build/release-candidate
+          sha256sum "$apk" > build/release-candidate/SHA256SUMS.txt
+          cat > build/release-candidate/RELEASE_MANIFEST.txt <<EOF
+          format=yadnegar-full-release-manifest-v1
+          artifact=app-full-release.apk
+          version=$version
+          application_id=com.mobinpda.lab.yadnegar
+          source_sha=$SOURCE_SHA
+          apk_sha256=$sha
+          bytes=$bytes
+          signing=debug-key-release-mode-not-production-signed
+          debuggable=false
+          release_class=release-mode-candidate-not-production-signed
+          EOF
+      - uses: actions/upload-artifact@v7
+        with:
+          name: yadnegar-android-release-candidates
+          path: |
+            build/app/outputs/flutter-apk/app-full-release.apk
+            build/release-candidate/SHA256SUMS.txt
+            build/release-candidate/RELEASE_MANIFEST.txt
+          if-no-files-found: error
+          retention-days: 14
+  android-smoke-recovery:
+    needs: android-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: yadnegar-android-release-candidates
+          path: build/smoke-apk
+      - name: Normalize candidate path
+        run: |
+          set -euo pipefail
+          apk=$(find build/smoke-apk -type f -name app-full-release.apk -print -quit)
+          test -s "$apk"
+          [[ "$apk" == "build/smoke-apk/app-full-release.apk" ]] || cp "$apk" build/smoke-apk/app-full-release.apk
+      - name: Validate smoke scripts and private storage helper
+        run: |
+          bash -n .github/scripts/android-private-storage.sh
+          bash -n .github/scripts/android-smoke-recovery.sh
+          bash .github/scripts/test-android-private-storage.sh
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run Full install, launch and storage recovery proof
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash .github/scripts/android-smoke-recovery.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: yadnegar-smoke-result-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/android-smoke-evidence/RESULT.txt
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: yadnegar-android-smoke-recovery-evidence
+          path: build/android-smoke-evidence/
+          if-no-files-found: warn
+          retention-days: 14
+  release-readiness:
+    needs: [android-build, android-smoke-recovery]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: {name: yadnegar-android-release-candidates, path: build/readiness/candidate}
+      - uses: actions/download-artifact@v8
+        with:
+          name: yadnegar-smoke-result-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/readiness/smoke
+      - name: Verify exact-SHA candidate and recovery proof
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          manifest=$(find build/readiness/candidate -type f -name RELEASE_MANIFEST.txt -print -quit)
+          apk=$(find build/readiness/candidate -type f -name app-full-release.apk -print -quit)
+          smoke=$(find build/readiness/smoke -type f -name RESULT.txt -print -quit)
+          test -s "$manifest" && test -s "$apk" && test -s "$smoke"
+          grep -Fx 'status=success' "$smoke"
+          grep -Fx "source_sha=$SOURCE_SHA" "$manifest"
+          grep -Fx 'application_id=com.mobinpda.lab.yadnegar' "$manifest"
+          grep -Fx 'signing=debug-key-release-mode-not-production-signed' "$manifest"
+          grep -Fx 'debuggable=false' "$manifest"
+          expected=$(sed -n 's/^apk_sha256=//p' "$manifest" | head -n1)
+          test "$expected" = "$(sha256sum "$apk" | awk '{print $1}')"
+          for proof in full_release_install=passed full_release_launch=passed full_release_recovery=passed startup=passed recovery=passed storage_marker=preserved sqlite_integrity=passed foreign_key_check=passed sqlite_migration_marker=passed legacy_json_not_reactivated=passed staging_cleanup=passed; do grep -Fx "$proof" "$smoke"; done
+          version=$(sed -n 's/^version=//p' "$manifest" | head -n1)
+          mkdir -p build/release-readiness
+          cat > build/release-readiness/RELEASE_READINESS.txt <<EOF
+          format=yadnegar-full-release-readiness-v1
+          source_sha=$SOURCE_SHA
+          version=$version
+          application_id=com.mobinpda.lab.yadnegar
+          apk_sha256=$expected
+          candidate=verified
+          full_install_launch=verified
+          storage_recovery=verified
+          production_signing=blocked
+          blocker=debug-key-release-mode-not-production-signed
+          release_status=candidate-ready-production-release-blocked
+          EOF
+      - uses: actions/upload-artifact@v7
+        with:
+          name: yadnegar-release-readiness
+          path: build/release-readiness/RELEASE_READINESS.txt
+          if-no-files-found: error
+          retention-days: 14
+  release-draft:
+    needs: [release-readiness]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: {name: yadnegar-android-release-candidates, path: build/release-draft/candidate}
+      - uses: actions/download-artifact@v8
+        with: {name: yadnegar-release-readiness, path: build/release-draft/readiness}
+      - name: Generate release draft
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: bash .github/scripts/release-draft.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: yadnegar-release-draft
+          path: |
+            build/release-draft/output/RELEASE_VERSION.txt
+            build/release-draft/output/RELEASE_NOTES_DRAFT.md
+          if-no-files-found: error
+          retention-days: 14
+  release-approval:
+    needs: [release-draft]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: {name: yadnegar-release-draft, path: build/release-approval/version}
+      - uses: actions/download-artifact@v8
+        with: {name: yadnegar-release-readiness, path: build/release-approval/readiness}
+      - name: Verify tag and emit rollback package
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: bash .github/scripts/release-approval.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: yadnegar-release-approval
+          path: |
+            build/release-approval/output/RELEASE_APPROVAL.txt
+            build/release-approval/output/ROLLBACK_PLAN.md
+          if-no-files-found: error
+          retention-days: 14

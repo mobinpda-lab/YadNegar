@@ -1,0 +1,589 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+
+void main() {
+  final now = DateTime(2026, 12, 19, 8);
+
+  TimelineItem ordinary({
+    required String id,
+    DateTime? createdAt,
+    DateTime? occurredAt,
+    DateTime? reminderAt,
+    DateTime? nextActionAt,
+  }) =>
+      TimelineItem(
+        id: id,
+        type: TimelineItemType.activity,
+        subjectType: TrackedSubjectType.followUp,
+        text: id,
+        createdAt: createdAt ?? now,
+        occurredAt: occurredAt,
+        reminderAt: reminderAt,
+        nextActionAt: nextActionAt,
+      );
+
+  TimelineItem medication({
+    required String id,
+    required MedicationScheduleMode mode,
+    required DateTime actualAt,
+    Duration? interval,
+    List<int> times = const <int>[],
+  }) =>
+      TimelineItem(
+        id: id,
+        type: TimelineItemType.activity,
+        subjectType: TrackedSubjectType.medicationReminder,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        text: id,
+        createdAt: now,
+        actualTakenAt: actualAt,
+        medicationScheduleMode: mode,
+        medicationInterval: interval,
+        medicationDailyTimesMinutes: times,
+      );
+
+  test(
+      'ordinary subjects use only their own date and keep reminder-only dates unknown',
+      () {
+    expect(
+      trackedSubjectHomeDate(ordinary(
+        id: 'earlier',
+        occurredAt: now.add(const Duration(days: 3)),
+        reminderAt: now.add(const Duration(days: 1)),
+      )),
+      now.add(const Duration(days: 3)),
+    );
+    expect(
+      trackedSubjectHomeDate(ordinary(
+        id: 'occurred-only',
+        occurredAt: now.add(const Duration(days: 2)),
+      )),
+      now.add(const Duration(days: 2)),
+    );
+    expect(
+      trackedSubjectHomeDate(ordinary(
+        id: 'reminder-only',
+        reminderAt: now.add(const Duration(days: 1)),
+      )),
+      isNull,
+    );
+    expect(trackedSubjectHomeDate(ordinary(id: 'undated')), isNull);
+  });
+
+  test(
+      'medication Home date uses only the canonical next scheduled consumption',
+      () {
+    final nextDose = now.add(const Duration(hours: 8));
+    final reminder = now.add(const Duration(hours: 2));
+    final subjectDate = now.add(const Duration(hours: 1));
+    final item = TimelineItem(
+      id: 'medication-earliest-date',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      text: 'دارو',
+      createdAt: now,
+      occurredAt: subjectDate,
+      reminderAt: reminder,
+      actualTakenAt: now,
+      scheduledAt: nextDose,
+      medicationScheduleMode:
+          MedicationScheduleMode.floatingFromLastConsumption,
+      medicationInterval: const Duration(hours: 8),
+    );
+    expect(trackedSubjectHomeDate(item), nextDose);
+
+    final noSubjectDate = TimelineItem(
+      id: 'medication-reminder-earlier',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      text: 'دارو',
+      createdAt: now,
+      reminderAt: reminder,
+      actualTakenAt: now,
+      scheduledAt: nextDose,
+      medicationScheduleMode:
+          MedicationScheduleMode.floatingFromLastConsumption,
+      medicationInterval: const Duration(hours: 8),
+    );
+    expect(trackedSubjectHomeDate(noSubjectDate), nextDose);
+  });
+
+  test(
+      'latest medication Home entry supports independent events and legacy history',
+      () {
+    final actualAt = now.add(const Duration(hours: 2));
+    final legacy = TimelineItem(
+      id: 'legacy-dose',
+      parentId: 'medication',
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: now,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      actualTakenAt: now,
+    );
+    final independent = TimelineItem(
+      id: 'independent-dose',
+      parentId: 'medication',
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: actualAt,
+      occurredAt: actualAt,
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      actualTakenAt: actualAt,
+    );
+
+    expect(latestMedicationConsumptionEntry([legacy]), same(legacy));
+    expect(latestMedicationConsumptionEntry([legacy, independent]),
+        same(independent));
+
+    final activeReminder = TimelineItem(
+      id: 'active-reminder',
+      parentId: 'medication',
+      type: TimelineItemType.activity,
+      text: 'دارو',
+      createdAt: actualAt,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      actualTakenAt: actualAt,
+      scheduledAt: actualAt.add(const Duration(hours: 8)),
+      medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+      medicationScheduleAnchorAt: actualAt,
+    );
+    // Equal timestamps must still prefer the independent event, not the
+    // active reminder's next scheduled time.
+    expect(
+      latestMedicationConsumptionEntry([activeReminder, independent]),
+      same(independent),
+    );
+  });
+
+  test(
+      'Home sort uses latest actual follow-up or consumption before all lower priorities',
+      () {
+    final subject = ordinary(
+      id: 'subject',
+      occurredAt: now.subtract(const Duration(days: 4)),
+      reminderAt: now.subtract(const Duration(days: 3)),
+    );
+    final followUp = TimelineItem(
+      id: 'follow-up',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری',
+      createdAt: now.add(const Duration(days: 2)),
+      occurredAt: now.add(const Duration(days: 2)),
+    );
+    expect(
+      trackedSubjectHomeDate(subject, followUps: [followUp]),
+      followUp.timelineAt,
+    );
+  });
+
+  test(
+      'an undated follow-up uses Recorded time only and falls through to Next Action',
+      () {
+    final nextAction = now.add(const Duration(days: 2));
+    final subject = ordinary(
+      id: 'undated-follow-up-owner',
+      nextActionAt: nextAction,
+    );
+    final undatedFollowUp = TimelineItem(
+      id: 'undated-follow-up',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری بدون زمان وقوع',
+      createdAt: now.add(const Duration(days: 8)),
+      occurredAt: null,
+    );
+
+    expect(
+      undatedFollowUp.actualAt,
+      isNull,
+      reason: 'createdAt is Recorded time, not the event Actual time.',
+    );
+    expect(
+      trackedSubjectHomeDate(subject, followUps: [undatedFollowUp]),
+      nextAction,
+    );
+    expect(
+      trackedSubjectHomeDateHasTime(subject, followUps: [undatedFollowUp]),
+      isTrue,
+    );
+  });
+
+  test('a newer undated Recorded event cannot shadow an older actual follow-up',
+      () {
+    final actualAt = now.subtract(const Duration(days: 1));
+    final subject = ordinary(
+      id: 'recorded-vs-actual-owner',
+      nextActionAt: now.add(const Duration(days: 3)),
+    );
+    final actualFollowUp = TimelineItem(
+      id: 'actual-follow-up',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری دارای زمان واقعی',
+      createdAt: now.add(const Duration(days: 1)),
+      occurredAt: actualAt,
+    );
+    final newerRecordedOnly = TimelineItem(
+      id: 'recorded-only-follow-up',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری بدون زمان وقوع',
+      createdAt: now.add(const Duration(days: 9)),
+      occurredAt: null,
+    );
+
+    expect(
+      trackedSubjectHomeDate(
+        subject,
+        followUps: [actualFollowUp, newerRecordedOnly],
+      ),
+      actualAt,
+    );
+  });
+
+  test('Home sort falls back to next follow-up date only when no event exists',
+      () {
+    final nextFollowUp = now.add(const Duration(days: 2));
+    final subject = TimelineItem(
+      id: 'next-follow-up',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.followUp,
+      text: 'موضوع',
+      createdAt: now,
+      nextActionAt: nextFollowUp,
+      occurredAt: now.subtract(const Duration(days: 2)),
+      reminderAt: now.subtract(const Duration(days: 1)),
+    );
+    expect(trackedSubjectHomeDate(subject), nextFollowUp);
+  });
+
+  test(
+      'medication setup reminder is not mistaken for a recorded consumption event',
+      () {
+    final nextFollowUp = now.add(const Duration(days: 2));
+    final subject = ordinary(
+      id: 'medication-parent',
+      nextActionAt: nextFollowUp,
+    );
+    final setupReminder = TimelineItem(
+      id: 'medication-setup-reminder',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'یادآور دارو',
+      createdAt: now.subtract(const Duration(days: 5)),
+      scheduledAt: now.subtract(const Duration(days: 4)),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+    );
+    expect(
+      trackedSubjectHomeDate(subject, followUps: [setupReminder]),
+      nextFollowUp,
+    );
+  });
+
+  test(
+      'Home sort uses topic date only when neither event nor next follow-up exists',
+      () {
+    final topicDate = now.add(const Duration(days: 3));
+    final subject = ordinary(
+      id: 'topic-date',
+      occurredAt: topicDate,
+      // A nearer reminder must not override the subject-date priority.
+      reminderAt: now.subtract(const Duration(days: 1)),
+    );
+    expect(trackedSubjectHomeDate(subject), topicDate);
+  });
+
+  test('latest event wins within priority one', () {
+    final subject = ordinary(
+      id: 'subject',
+      nextActionAt: now.subtract(const Duration(days: 10)),
+    );
+    final older = TimelineItem(
+      id: 'older',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری قدیمی',
+      createdAt: now.add(const Duration(days: 1)),
+      occurredAt: now.add(const Duration(days: 1)),
+    );
+    final latest = TimelineItem(
+      id: 'latest',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: now.add(const Duration(days: 3)),
+      occurredAt: now.add(const Duration(days: 3)),
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+      actualTakenAt: now.add(const Duration(days: 3)),
+    );
+    expect(
+      trackedSubjectHomeDate(subject, followUps: [older, latest]),
+      latest.timelineAt,
+    );
+  });
+
+  test(
+      'first medication consumption uses the earliest actual dose event, never registration time',
+      () {
+    final registeredAt = DateTime(2026, 12, 17, 9);
+    final firstTakenAt = DateTime(2026, 12, 18, 8, 30);
+    final secondTakenAt = DateTime(2026, 12, 19, 8, 30);
+    final events = <TimelineItem>[
+      TimelineItem(
+        id: 'second-dose',
+        parentId: 'medication',
+        type: TimelineItemType.activity,
+        text: 'مصرف کردم',
+        createdAt: registeredAt,
+        occurredAt: secondTakenAt,
+        reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+        actualTakenAt: secondTakenAt,
+      ),
+      TimelineItem(
+        id: 'first-dose',
+        parentId: 'medication',
+        type: TimelineItemType.activity,
+        text: 'مصرف کردم',
+        createdAt: registeredAt,
+        occurredAt: firstTakenAt,
+        reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+        actualTakenAt: firstTakenAt,
+      ),
+    ];
+    expect(firstMedicationConsumptionAt(events), firstTakenAt);
+    expect(firstMedicationConsumptionAt(const <TimelineItem>[]), isNull);
+  });
+
+  test('first medication consumption may use occurredAt but never createdAt',
+      () {
+    final event = TimelineItem(
+      id: 'dose-without-actual-field',
+      parentId: 'medication',
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: DateTime(2026, 12, 17, 9),
+      occurredAt: DateTime(2026, 12, 18, 8, 30),
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+    );
+    final noActualTimestamp = TimelineItem(
+      id: 'dose-without-consumption-time',
+      parentId: 'medication',
+      type: TimelineItemType.activity,
+      text: 'مصرف کردم',
+      createdAt: DateTime(2026, 12, 17, 9),
+      reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+    );
+    expect(
+        firstMedicationConsumptionAt([event]), DateTime(2026, 12, 18, 8, 30));
+    expect(firstMedicationConsumptionAt([noActualTimestamp]), isNull);
+  });
+
+  test('active reminder latest actualTakenAt is not a first-consumption event',
+      () {
+    final activeReminder = TimelineItem(
+      id: 'active-reminder',
+      parentId: 'medication',
+      type: TimelineItemType.activity,
+      text: 'دارو',
+      createdAt: DateTime(2026, 12, 17, 9),
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      actualTakenAt: DateTime(2026, 12, 19, 8, 30),
+    );
+    // The active reminder stores the latest dose only. Without an independent
+    // consumption event, the first-consumption timestamp remains unknown.
+    expect(firstMedicationConsumptionAt([activeReminder]), isNull);
+  });
+
+  test(
+      'medication ordering reuses fixed interval and daily-times next-dose calculation',
+      () {
+    expect(
+      trackedSubjectHomeDate(medication(
+        id: 'fixed',
+        mode: MedicationScheduleMode.floatingFromLastConsumption,
+        actualAt: now,
+        interval: const Duration(hours: 8),
+      )),
+      now.add(const Duration(hours: 8)),
+    );
+    expect(
+      trackedSubjectHomeDate(medication(
+        id: 'daily',
+        mode: MedicationScheduleMode.dailyTimes,
+        actualAt: DateTime(2026, 12, 19, 10),
+        times: const <int>[540, 1260],
+      )),
+      DateTime(2026, 12, 19, 21),
+    );
+  });
+
+  test(
+      'daily-times medication without a first dose uses the next explicit clock time',
+      () {
+    final item = TimelineItem(
+      id: 'daily-before-first-dose',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      text: 'دارو',
+      createdAt: now.subtract(const Duration(days: 3)),
+      medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+      medicationDailyTimesMinutes: const <int>[540, 1260],
+    );
+    expect(trackedSubjectHomeDate(item, now: now), DateTime(2026, 12, 19, 9));
+  });
+
+  test('fixed interval without a dose anchor stays undated instead of guessing',
+      () {
+    final item = TimelineItem(
+      id: 'fixed-without-anchor',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      text: 'دارو',
+      createdAt: now,
+      medicationScheduleMode:
+          MedicationScheduleMode.floatingFromLastConsumption,
+      medicationInterval: const Duration(hours: 8),
+    );
+    expect(trackedSubjectHomeDate(item, now: now), isNull);
+  });
+
+  test(
+      'fixed-from-first and floating-from-last modes use their canonical anchors',
+      () {
+    final firstDose = now.subtract(const Duration(hours: 20));
+    final latestDose = now.subtract(const Duration(hours: 3));
+    final fixedFromFirst = TimelineItem(
+      id: 'fixed-from-first',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      text: 'دارو',
+      createdAt: now,
+      actualTakenAt: latestDose,
+      medicationScheduleMode: MedicationScheduleMode.fixedFromFirstConsumption,
+      medicationScheduleAnchorAt: firstDose,
+      medicationInterval: const Duration(hours: 8),
+    );
+    final floatingFromLast = TimelineItem(
+      id: 'floating-from-last',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      text: 'دارو',
+      createdAt: now,
+      actualTakenAt: latestDose,
+      medicationScheduleMode:
+          MedicationScheduleMode.floatingFromLastConsumption,
+      medicationInterval: const Duration(hours: 8),
+    );
+    expect(trackedSubjectHomeDate(fixedFromFirst),
+        firstDose.add(const Duration(hours: 24)));
+    expect(trackedSubjectHomeDate(floatingFromLast),
+        latestDose.add(const Duration(hours: 8)));
+  });
+
+  test(
+      'past-due subjects remain ahead of future subjects in ascending chronology',
+      () {
+    final pastDue = ordinary(
+        id: 'past-due', occurredAt: now.subtract(const Duration(days: 2)));
+    final future =
+        ordinary(id: 'future', occurredAt: now.add(const Duration(days: 1)));
+    final values = <TimelineItem>[future, pastDue]..sort(
+        (left, right) => compareTrackedSubjectsForHome(left, right, now: now),
+      );
+    expect(values.map((item) => item.id), <String>['past-due', 'future']);
+  });
+
+  test('medication and ordinary subjects share one global chronological order',
+      () {
+    final medication = TimelineItem(
+      id: 'medication',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      text: 'دارو',
+      createdAt: now,
+      actualTakenAt: now,
+      scheduledAt: now.add(const Duration(days: 3)),
+      reminderAt: now.add(const Duration(hours: 4)),
+      medicationScheduleMode:
+          MedicationScheduleMode.floatingFromLastConsumption,
+      medicationInterval: const Duration(days: 3),
+    );
+    final ordinaryItem = ordinary(
+      id: 'ordinary',
+      occurredAt: now.add(const Duration(hours: 2)),
+    );
+    final values = <TimelineItem>[medication, ordinaryItem]
+      ..sort(compareTrackedSubjectsForHome);
+    expect(values.map((item) => item.id), <String>['ordinary', 'medication']);
+  });
+
+  test('globally sorts each subject by its selected date or creation fallback',
+      () {
+    final createdEarlier = ordinary(
+      id: 'created-earlier',
+      createdAt: now.subtract(const Duration(days: 2)),
+    );
+    final createdLater = ordinary(
+      id: 'created-later',
+      createdAt: now.add(const Duration(days: 1)),
+    );
+    final datedLater = ordinary(
+      id: 'dated-later',
+      occurredAt: now.add(const Duration(days: 5)),
+      createdAt: now.subtract(const Duration(days: 10)),
+    );
+    final datedEarlier = ordinary(
+      id: 'dated-earlier',
+      occurredAt: now.add(const Duration(days: 2)),
+      createdAt: now.add(const Duration(days: 10)),
+    );
+
+    final values = <TimelineItem>[
+      createdLater,
+      datedLater,
+      createdEarlier,
+      datedEarlier,
+    ]..sort(compareTrackedSubjectsForHome);
+
+    expect(
+      values.map((item) => item.id),
+      <String>[
+        'created-earlier',
+        'created-later',
+        'dated-earlier',
+        'dated-later',
+      ],
+    );
+  });
+
+  test(
+      'sorts by effective dates with creation fallback and deterministic ID ties',
+      () {
+    final values = <TimelineItem>[
+      ordinary(id: 'z-later', occurredAt: now.add(const Duration(days: 2))),
+      ordinary(
+          id: 'b-earlier',
+          occurredAt: now.add(const Duration(days: 1)),
+          reminderAt: now.subtract(const Duration(days: 2))),
+      ordinary(id: 'undated-z'),
+      ordinary(id: 'undated-a'),
+      ordinary(id: 'a-earlier', occurredAt: now.add(const Duration(days: 1))),
+    ]..sort(compareTrackedSubjectsForHome);
+    expect(values.map((item) => item.id), <String>[
+      'undated-a',
+      'undated-z',
+      'a-earlier',
+      'b-earlier',
+      'z-later',
+    ]);
+  });
+}

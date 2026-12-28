@@ -1,0 +1,86 @@
+name: YadNegar Autonomous Release
+on:
+  workflow_run:
+    workflows: [YadNegar Production Signing]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: yadnegar-autonomous-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify exact-main CI, Android, UI and signing proofs
+        id: guard
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const {owner,repo}=context.repo;
+            let signing=context.eventName==='workflow_run'?context.payload.workflow_run:null;
+            if(!signing){
+              const r=await github.rest.actions.listWorkflowRuns({owner,repo,workflow_id:'production-signing.yml',branch:'main',status:'success',per_page:20});
+              signing=r.data.workflow_runs[0];
+            }
+            if(!signing){core.setFailed('No successful production-signing run.');return;}
+            const main=await github.rest.repos.getBranch({owner,repo,branch:'main'});
+            if(signing.head_sha!==main.data.commit.sha){core.setFailed('Signing proof does not match current main.');return;}
+            const runs=await github.paginate(github.rest.actions.listWorkflowRunsForRepo,{owner,repo,head_sha:main.data.commit.sha,per_page:100});
+            for(const name of ['YadNegar CI','YadNegar Android Build','YadNegar UI Evidence']){
+              const p=runs.filter(x=>x.name===name&&x.head_sha===main.data.commit.sha&&x.status==='completed'&&x.conclusion==='success').sort((a,b)=>b.id-a.id)[0];
+              if(!p){core.setFailed(name+' lacks successful exact-SHA evidence.');return;}
+            }
+            const artifacts=await github.paginate(github.rest.actions.listWorkflowRunArtifacts,{owner,repo,run_id:signing.id,per_page:100});
+            if(!artifacts.some(a=>a.name==='yadnegar-production-signed'&&!a.expired)){core.setFailed('Production-signed Full artifact is missing.');return;}
+            core.setOutput('ready','true');core.setOutput('sha',main.data.commit.sha);core.setOutput('run_id',String(signing.id));
+      - uses: actions/checkout@v7
+        if: steps.guard.outputs.ready == 'true'
+        with:
+          ref: ${{ steps.guard.outputs.sha }}
+      - uses: actions/download-artifact@v8
+        if: steps.guard.outputs.ready == 'true'
+        with:
+          name: yadnegar-production-signed
+          path: build/production-release
+          run-id: ${{ steps.guard.outputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Verify Full artifact provenance and checksum
+        if: steps.guard.outputs.ready == 'true'
+        id: verify
+        env:
+          SOURCE_SHA: ${{ steps.guard.outputs.sha }}
+        run: |
+          set -euo pipefail
+          d=build/production-release
+          apk="$d/yadnegar-full-production.apk"
+          manifest="$d/PRODUCTION_RELEASE_MANIFEST.txt"
+          test -s "$apk" && test -s "$manifest" && test -s "$d/SHA256SUMS.txt"
+          grep -Fx "source_sha=$SOURCE_SHA" "$manifest"
+          grep -Fx 'format=yadnegar-full-production-release-v1' "$manifest"
+          grep -Fx 'application_id=com.mobinpda.lab.yadnegar' "$manifest"
+          grep -Fx 'signing=production' "$manifest"
+          grep -Fx 'debuggable=false' "$manifest"
+          expected=$(sed -n 's/^apk_sha256=//p' "$manifest" | head -n1)
+          test "$expected" = "$(sha256sum "$apk" | awk '{print $1}')"
+          sha256sum --check "$d/SHA256SUMS.txt"
+          version=$(sed -n 's/^version=//p' "$manifest" | head -n1)
+          safe=${version//+/-}
+          printf 'tag=v%s\n' "$safe" >> "$GITHUB_OUTPUT"
+      - name: Publish Full production release
+        if: steps.guard.outputs.ready == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.verify.outputs.tag }}
+          target_commitish: ${{ steps.guard.outputs.sha }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            build/production-release/yadnegar-full-production.apk
+            build/production-release/PRODUCTION_RELEASE_MANIFEST.txt
+            build/production-release/SHA256SUMS.txt

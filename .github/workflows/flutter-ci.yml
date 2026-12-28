@@ -1,0 +1,143 @@
+name: YadNegar CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yadnegar-ci-${{ github.event.pull_request.number || github.ref }}-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Credential leakage guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          pattern='(-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16})'
+          if git grep -I -n -E "$pattern" -- ':!*.md' ':!*.lock'; then
+            echo 'Potential credential material found in tracked source.' >&2
+            exit 1
+          fi
+
+      # Pin to a concrete release tag; the floating v2 ref failed runner resolution.
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2.23.0
+        with:
+          flutter-version: '3.35.0'
+          channel: stable
+          cache: true
+
+      - name: Resolve dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Emit dependency inventory
+        shell: bash
+        run: |
+          mkdir -p build/quality
+          flutter pub deps --style=compact > build/quality/dependency-inventory.txt
+          test -s build/quality/dependency-inventory.txt
+
+      - name: Scan locked dependencies for known vulnerabilities
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -v "$PWD:/src" \
+            -w /src \
+            ghcr.io/google/osv-scanner:v2.3.6 \
+            scan source --format=json --output-file=/src/build/quality/osv-results.json pubspec.lock
+          test -s build/quality/osv-results.json
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Verify formatting of changed Dart files
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+
+          # pull_request supplies base.sha; push supplies before. Manual
+          # workflow_dispatch supplies neither, so compare against the checked
+          # out commit's first parent instead of passing an empty revision to git.
+          if [[ -z "${BASE_SHA:-}" || "$BASE_SHA" =~ ^0{40}$ ]]; then
+            BASE_SHA="$(git rev-parse "${HEAD_SHA}^")"
+          fi
+
+          # Fail closed if either endpoint is unavailable; never silently skip
+          # the formatter gate because an event payload omitted its base SHA.
+          git cat-file -e "${BASE_SHA}^{commit}"
+          git cat-file -e "${HEAD_SHA}^{commit}"
+          echo "Formatter comparison: $BASE_SHA..$HEAD_SHA"
+
+          files="$(git diff --name-only --diff-filter=ACMR "$BASE_SHA" "$HEAD_SHA" -- '*.dart')"
+          if [[ -z "$files" ]]; then
+            echo 'No Dart source/test/tool files changed; formatter gate not applicable.'
+            exit 0
+          fi
+          printf '%s\n' "$files"
+          format_failed=0
+          while IFS= read -r file; do
+            if ! dart format --output=none --set-exit-if-changed "$file"; then
+              format_failed=1
+              echo "::group::Exact formatter diff: $file"
+              dart format --output=show "$file" | diff -u "$file" - || true
+              echo "::endgroup::"
+            fi
+          done <<< "$files"
+          if [[ "$format_failed" -ne 0 ]]; then
+            exit 1
+          fi
+
+      - name: Test
+        run: flutter test
+
+      - name: Verify device-local instant contract in Asia/Tehran
+        run: TZ=Asia/Tehran flutter test test/core/time/device_local_instant_contract_test.dart
+
+      - name: Verify device-local instant contract in Europe/Berlin
+        run: TZ=Europe/Berlin flutter test test/core/time/device_local_instant_contract_test.dart
+
+      - name: Upload quality evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: yadnegar-quality-evidence
+          path: |
+            build/quality/dependency-inventory.txt
+            build/quality/osv-results.json
+            pubspec.lock
+          if-no-files-found: warn
+          retention-days: 14
+
+  recovery-controller-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+      - name: Test autonomous recovery controller behavior
+        run: node --test .github/scripts/autonomous-recovery.test.cjs .github/scripts/production-signing-contract.test.cjs
