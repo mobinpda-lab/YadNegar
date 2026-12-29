@@ -96,7 +96,7 @@ void main() {
       createdAt: now.subtract(const Duration(days: 2)),
       nextActionAt: now.add(const Duration(days: 2)),
       medicationName: 'داروی نمونه',
-      scheduledAt: now.add(const Duration(days: 1)),
+      occurredAt: now.add(const Duration(days: 1)),
       medicationAmount: 1,
       medicationUnit: 'قرص',
       medicationInterval: const Duration(hours: 8),
@@ -195,7 +195,7 @@ void main() {
     expect(
       find.text(
         const PersianDateTimeFormatter()
-            .formatFullDateTime(subject.scheduledAt!),
+            .formatFullDateTime(subject.occurredAt!),
       ),
       findsOneWidget,
     );
