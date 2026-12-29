@@ -4,8 +4,9 @@ import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_reminder_recurrence_action_row.dart';
 
 void main() {
-  testWidgets('recurrence row replaces its value in place using supported presets',
-      (tester) async {
+  testWidgets(
+    'recurrence row replaces its value in place using supported presets',
+    (tester) async {
     var recurrence = TimelineReminderRecurrence.none;
 
     await tester.pumpWidget(
@@ -14,7 +15,7 @@ void main() {
           builder: (context, setState) => Scaffold(
             body: Directionality(
               textDirection: TextDirection.rtl,
-              child: TimelineReminderRecurrenceActionRow(
+              child: TimelineReminderRecurrenceActionList(
                 value: recurrence,
                 menuKey: const Key('recurrence-menu'),
                 valueKey: const Key('recurrence-value'),
