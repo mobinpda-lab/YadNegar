@@ -901,7 +901,8 @@ void main() {
     // keep semantic/widget assertions until its updated golden is regenerated.
   });
 
-  testWidgets('render subject Add activity chooser and selected follow-up editor',
+  testWidgets(
+      'render subject Add activity chooser and selected follow-up editor',
       (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
