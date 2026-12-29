@@ -136,7 +136,7 @@ void main() {
   });
 
   testWidgets(
-    'date picker shows six shortcuts and applies next-week date',
+    'custom Jalali calendar omits quick shortcuts and keeps manual date selection',
     (tester) async {
       DateTime? selected;
       final now = DateTime(2026, 12, 26, 10);
@@ -166,7 +166,7 @@ void main() {
       await tester.tap(find.byKey(const Key('open-calendar-with-shortcuts')));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('jalali-date-shortcuts')), findsOneWidget);
+      expect(find.byKey(const Key('jalali-date-shortcuts')), findsNothing);
       for (final label in <String>[
         'دیروز',
         'امروز',
@@ -175,16 +175,15 @@ void main() {
         'آخر هفته',
         'هفته آینده',
       ]) {
-        expect(find.text(label), findsOneWidget);
+        expect(find.text(label), findsNothing);
       }
 
-      final nextWeek = find.byKey(const Key('jalali-date-shortcut-next-week'));
-      await tester.ensureVisible(nextWeek);
-      await tester.tap(nextWeek);
+      // 2026-12-26 is Jalali 1405/10/5; choose the next day manually.
+      await tester.tap(find.byKey(const Key('jalali-day-6')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('jalali-date-confirm')));
       await tester.pumpAndSettle();
-      expect(selected, DateTime(2027, 1, 2));
+      expect(selected, DateTime(2026, 12, 27));
     },
   );
 
