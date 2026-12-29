@@ -427,19 +427,30 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final titleField = find.byKey(const Key('tracked-subject-edit-title'));
+    final titleRow = find.byKey(const Key('tracked-subject-edit-title'));
     final medicationNameField = find.byKey(
       const Key('tracked-subject-edit-medication-name'),
     );
-    expect(tester.widget<TextField>(titleField).controller!.text,
-        'نام داروی اصلی');
+    expect(find.text('نام داروی اصلی'), findsOneWidget);
     expect(
       tester.widget<TextField>(medicationNameField).controller!.text,
       'نام داروی اصلی',
     );
 
-    await tester.enterText(titleField, 'عنوان جدید');
-    await tester.pump();
+    await tester.tap(titleRow);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('انتخاب سفارشی').last);
+    await tester.pumpAndSettle();
+    final titleDialogInput =
+        find.byKey(const Key('tracked-subject-edit-title-dialog-input'));
+    expect(
+      tester.widget<TextField>(titleDialogInput).controller!.text,
+      'نام داروی اصلی',
+    );
+    await tester.enterText(titleDialogInput, 'عنوان جدید');
+    await tester.tap(find.text('تأیید').last);
+    await tester.pumpAndSettle();
+    expect(find.text('عنوان جدید'), findsOneWidget);
     expect(
       tester.widget<TextField>(medicationNameField).controller!.text,
       'عنوان جدید',
