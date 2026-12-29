@@ -901,7 +901,8 @@ void main() {
     // keep semantic/widget assertions until its updated golden is regenerated.
   });
 
-  testWidgets('render subject Add direct type-appropriate follow-up editor',
+  testWidgets(
+      'render subject Add activity chooser and selected follow-up editor',
       (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
@@ -921,12 +922,25 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
     await tester.pumpAndSettle();
+    expect(find.text('انتخاب نوع ثبت'), findsOneWidget);
+    for (final choice in <String>[
+      'note',
+      'follow-up',
+      'reminder',
+      'call',
+      'event',
+      'idea',
+    ]) {
+      expect(find.byKey(Key('add-entry-choice-$choice')), findsOneWidget);
+    }
+    await tester.tap(find.byKey(const Key('add-entry-choice-follow-up')));
+    await tester.pumpAndSettle();
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.byType(Dialog), findsNothing);
     expect(
       find.descendant(
         of: find.byKey(const Key('tracked-subject-add-follow-up')),
-        matching: find.text('ثبت پیگیری'),
+        matching: find.text('افزودن'),
       ),
       findsOneWidget,
     );
@@ -938,7 +952,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const Key('follow-up-editor-subject')), findsOneWidget);
-    expect(find.byKey(const Key('add-entry-choice-followUp')), findsNothing);
+    expect(find.byKey(const Key('add-entry-choice-follow-up')), findsNothing);
     expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);
     expect(tester.takeException(), isNull);
     await expectLater(find.byType(BottomSheet),

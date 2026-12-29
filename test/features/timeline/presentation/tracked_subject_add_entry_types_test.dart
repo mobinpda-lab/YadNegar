@@ -58,7 +58,7 @@ class _RecordingReminderScheduler implements TimelineReminderScheduler {
 
 void main() {
   testWidgets(
-      'subject Add opens its type-appropriate editor without a generic chooser',
+      'subject Add opens the activity chooser and routes to the selected editor',
       (tester) async {
     tester.view.physicalSize = const Size(1080, 1920);
     tester.view.devicePixelRatio = 1;
@@ -97,12 +97,33 @@ void main() {
     await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
     await tester.pumpAndSettle();
 
+    expect(find.text('انتخاب نوع ثبت'), findsOneWidget);
+    expect(
+      find.byKey(const Key('add-entry-choice-medication-reminder')),
+      findsNothing,
+      reason:
+          'Medication intake is handled by the dedicated medication action; '
+          'a child medication setup form is not yet available for ordinary subjects.',
+    );
+    for (final choice in <String>[
+      'note',
+      'follow-up',
+      'reminder',
+      'call',
+      'event',
+      'idea',
+    ]) {
+      expect(find.byKey(Key('add-entry-choice-$choice')), findsOneWidget);
+    }
+    await tester.tap(find.byKey(const Key('add-entry-choice-follow-up')));
+    await tester.pumpAndSettle();
+
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.byType(Dialog), findsNothing);
     expect(
       find.descendant(
         of: find.byKey(const Key('tracked-subject-add-follow-up')),
-        matching: find.text('ثبت پیگیری'),
+        matching: find.text('افزودن'),
       ),
       findsOneWidget,
     );
@@ -253,6 +274,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('add-entry-choice-note')));
     await tester.pumpAndSettle();
 
     expect(find.text('ثبت یادداشت'), findsOneWidget);

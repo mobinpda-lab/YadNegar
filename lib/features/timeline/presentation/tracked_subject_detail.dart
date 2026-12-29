@@ -42,6 +42,22 @@ class _FollowUpTimelineEntry {
   DateTime get sortAt => followUp.timelineAt;
 }
 
+class _AddEntryChoice {
+  const _AddEntryChoice({
+    required this.id,
+    required this.label,
+    required this.icon,
+    required this.type,
+    required this.reminderKind,
+  });
+
+  final String id;
+  final String label;
+  final IconData icon;
+  final TimelineItemType type;
+  final TimelineReminderKind reminderKind;
+}
+
 class TrackedSubjectDetail extends StatefulWidget {
   const TrackedSubjectDetail({
     super.key,
@@ -521,61 +537,119 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       return;
     }
 
-    final isMedicationEntry = isMedicationSubject;
-    final isGeneralReminder =
-        rootType.defaultReminderKind == TimelineReminderKind.general;
+    final choice = await _chooseAddEntryType();
+    if (choice == null || !mounted) return;
+
     final saved = await showFollowUpEditorSheet(
       context,
       subject: _subject,
       addFollowUp: widget.addFollowUp,
       editTimelineItem: widget.editTimelineItem,
-      initialType: rootType.defaultEntryType,
-      initialReminderKind: rootType.defaultReminderKind,
-      initialReminderAt: isMedicationEntry
-          ? _subject.reminderAt
-          : isGeneralReminder
-              ? widget.clock()
-              : null,
-      initialScheduledAt: isMedicationEntry
-          ? _subject.medicationNextDueAt ??
-              (_subject.effectiveMedicationScheduleMode ==
-                      MedicationScheduleMode.dailyTimes
-                  ? _subject.medicationDueAfter(widget.clock())
-                  : null)
+      initialType: choice.type,
+      initialReminderKind: choice.reminderKind,
+      initialReminderAt: choice.reminderKind == TimelineReminderKind.general
+          ? widget.clock()
           : null,
       clock: widget.clock,
       dateTimeFormatter: widget.dateTimeFormatter,
     );
 
     if (saved == null || !mounted) return;
-
-    if (isMedicationSubject) {
-      try {
-        await widget.reminderScheduler?.cancel(_subject.id);
-      } catch (_) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'یادآور قبلی لغو نشد؛ ممکن است اعلان تکراری باقی بماند.',
-            ),
-          ),
-        );
-      }
-      if (!mounted) return;
-      final mirrored = await _setSubjectMedicationReminder(saved.reminderAt);
-      if (!mirrored && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content:
-                Text('یادآور ثبت شد؛ همگام‌سازی زمان روی موضوع انجام نشد.'),
-          ),
-        );
-      }
-    }
-
     await _syncReminder(saved);
     await _reload();
+  }
+
+  Future<_AddEntryChoice?> _chooseAddEntryType() {
+    const choices = <_AddEntryChoice>[
+      _AddEntryChoice(
+        id: 'note',
+        label: 'یادداشت',
+        icon: Icons.notes_outlined,
+        type: TimelineItemType.note,
+        reminderKind: TimelineReminderKind.standard,
+      ),
+      _AddEntryChoice(
+        id: 'follow-up',
+        label: 'پیگیری',
+        icon: Icons.history,
+        type: TimelineItemType.activity,
+        reminderKind: TimelineReminderKind.standard,
+      ),
+      _AddEntryChoice(
+        id: 'reminder',
+        label: 'یادآور',
+        icon: Icons.notifications_active_outlined,
+        type: TimelineItemType.activity,
+        reminderKind: TimelineReminderKind.general,
+      ),
+      _AddEntryChoice(
+        id: 'call',
+        label: 'تماس',
+        icon: Icons.call_outlined,
+        type: TimelineItemType.call,
+        reminderKind: TimelineReminderKind.standard,
+      ),
+      _AddEntryChoice(
+        id: 'event',
+        label: 'جلسه / رویداد',
+        icon: Icons.event_outlined,
+        type: TimelineItemType.event,
+        reminderKind: TimelineReminderKind.standard,
+      ),
+      _AddEntryChoice(
+        id: 'idea',
+        label: 'ایده',
+        icon: Icons.lightbulb_outline,
+        type: TimelineItemType.idea,
+        reminderKind: TimelineReminderKind.standard,
+      ),
+    ];
+
+    return showModalBottomSheet<_AddEntryChoice>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(sheetContext).size.height * 0.78,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 12),
+                child: Text(
+                  'انتخاب نوع ثبت',
+                  style: Theme.of(sheetContext).textTheme.titleMedium,
+                ),
+              ),
+              Flexible(
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  itemCount: choices.length,
+                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  itemBuilder: (context, index) {
+                    final choice = choices[index];
+                    return ListTile(
+                      key: Key('add-entry-choice-${choice.id}'),
+                      minVerticalPadding: 8,
+                      leading: Icon(choice.icon),
+                      title: Text(choice.label),
+                      trailing: const Icon(Icons.chevron_left_rounded),
+                      onTap: () => Navigator.of(sheetContext).pop(choice),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _syncSubjectRemindersAfterArchiveTransition({
@@ -2370,7 +2444,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       ),
                       onPressed: _addFollowUp,
                       icon: const Icon(Icons.add, size: 18),
-                      label: const Text('ثبت پیگیری'),
+                      label: const Text('افزودن'),
                     ),
                   ),
               ],
