@@ -288,14 +288,6 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
         .toList(growable: false);
   }
 
-  String _recurrenceLabel(TimelineReminderRecurrence value) {
-    return switch (value) {
-      TimelineReminderRecurrence.none => 'بدون تکرار',
-      TimelineReminderRecurrence.daily => 'روزانه',
-      TimelineReminderRecurrence.weekly => 'هفتگی',
-    };
-  }
-
   List<int> get _medicationIntervalOptions {
     final options = List<int>.generate(168, (index) => index + 1);
     final current = _medicationIntervalHours;
