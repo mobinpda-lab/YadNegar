@@ -692,7 +692,9 @@ Duration? trackedSubjectHomeSortDistance(
     if (nearest == null || distance < nearest!) nearest = distance;
   }
 
-  // Root subject's own planned date, next action and reminder are independent.
+  // Root Created and Planned are separate candidates; Created is not merely a
+  // fallback and never aliases Actual or Next Follow-up.
+  consider(item.createdAt, true, isActual: true);
   consider(item.occurredAt, item.occurredAtHasTime,
       isActual: false, timeZoneId: item.timeZoneId);
   consider(item.nextActionAt, item.nextActionAtHasTime,
@@ -725,6 +727,9 @@ Duration? trackedSubjectHomeSortDistance(
 
   final childEvents = followUps.where((event) => event.parentId == item.id);
   for (final event in childEvents) {
+    // A child's Created timestamp is its Recorded time. Keep it independent
+    // from that event's Planned and Actual timestamps.
+    consider(event.createdAt, true, isActual: true);
     // Every child event keeps its own Planned and Actual timestamps.
     consider(event.plannedAt, event.plannedAtHasTime,
         isActual: false, timeZoneId: event.timeZoneId);
