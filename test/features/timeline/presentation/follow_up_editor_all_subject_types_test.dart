@@ -88,6 +88,42 @@ void main() {
             ? findsNothing
             : findsOneWidget,
       );
+      if (subjectType != TrackedSubjectType.reminder) {
+        await tester.tap(statusField);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('نیازمند پیگیری مجدد').last);
+        await tester.pumpAndSettle();
+
+        final nextActionGroup =
+            find.byKey(const Key('follow-up-next-follow-up-fields'));
+        final nextActionTitle = find.descendant(
+          of: nextActionGroup,
+          matching: find.text('تاریخ اقدام بعدی'),
+        );
+        await tester.scrollUntilVisible(
+          nextActionTitle,
+          120,
+          scrollable: editorScroll,
+        );
+        expect(nextActionTitle, findsOneWidget);
+        expect(
+          find.descendant(
+            of: nextActionGroup,
+            matching: find.text('افزودن تاریخ اقدام بعدی'),
+          ),
+          findsOneWidget,
+        );
+
+        await tester.scrollUntilVisible(
+          statusField,
+          120,
+          scrollable: editorScroll,
+        );
+        await tester.tap(statusField);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('در جریان').last);
+        await tester.pumpAndSettle();
+      }
       expect(
           find.byKey(const Key('follow-up-occurrence-fields')), findsOneWidget);
       expect(
