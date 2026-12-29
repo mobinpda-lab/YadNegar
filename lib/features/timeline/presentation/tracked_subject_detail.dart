@@ -583,13 +583,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         reminderKind: TimelineReminderKind.general,
       ),
       _AddEntryChoice(
-        id: 'medication-reminder',
-        label: 'یادآور دارو',
-        icon: Icons.medication_outlined,
-        type: TimelineItemType.activity,
-        reminderKind: TimelineReminderKind.medicationConsumption,
-      ),
-      _AddEntryChoice(
         id: 'call',
         label: 'تماس',
         icon: Icons.call_outlined,

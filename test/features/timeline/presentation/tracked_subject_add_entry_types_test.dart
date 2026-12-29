@@ -98,11 +98,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('انتخاب نوع ثبت'), findsOneWidget);
+    expect(
+      find.byKey(const Key('add-entry-choice-medication-reminder')),
+      findsNothing,
+      reason: 'Medication intake is handled by the dedicated medication action; '
+          'a child medication setup form is not yet available for ordinary subjects.',
+    );
     for (final choice in <String>[
       'note',
       'follow-up',
       'reminder',
-      'medication-reminder',
       'call',
       'event',
       'idea',

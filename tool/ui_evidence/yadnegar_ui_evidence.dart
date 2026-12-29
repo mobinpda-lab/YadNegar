@@ -927,7 +927,6 @@ void main() {
       'note',
       'follow-up',
       'reminder',
-      'medication-reminder',
       'call',
       'event',
       'idea',
