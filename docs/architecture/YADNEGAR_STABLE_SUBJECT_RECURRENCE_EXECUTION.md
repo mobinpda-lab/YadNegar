@@ -18,7 +18,7 @@ This contract supplements (and does not replace) the Central Product Design Syst
 - A recurrence rule belongs to that root subject. Editing the rule never changes the subject ID.
 - A recurrence slot materializes as an occurrence with its own stable occurrence ID.
 - An occurrence is not a new root subject. It must reference the root subject ID.
-- A unique recurrence-slot key must make generation idempotent: the same root + recurrence definition/version + intended slot can never create duplicate occurrences.
+- A unique recurrence-slot key must make generation idempotent: uniqueness is based on the root subject ID plus the canonical scheduled slot identity (IANA zone, local calendar date, wall-clock time/precision and any required DST disambiguator). The recurrence/template version is stored as provenance, not included in the uniqueness key; editing a rule must not create a second occurrence for the same root and slot.
 - Follow-up events are child events, not occurrences by default. One occurrence may contain multiple follow-ups/results/notes.
 
 ## 3. Occurrence-owned state
