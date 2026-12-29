@@ -123,11 +123,17 @@ void main() {
           findsOneWidget,
         );
       }
-      await tester.enterText(
+      await tester.tap(
         find.byKey(const Key('tracked-subject-edit-title')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('انتخاب سفارشی').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('tracked-subject-edit-title-dialog-input')),
         'عنوان اصلاح‌شده',
       );
-      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.tap(find.text('تأیید').last);
       await tester.pumpAndSettle();
 
       final save = find.byKey(const Key('tracked-subject-edit-confirm'));
