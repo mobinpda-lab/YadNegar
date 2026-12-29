@@ -72,6 +72,11 @@ void main() {
           )
           .first;
       final statusField = find.byKey(const Key('follow-up-status-field'));
+      expect(
+        find.byKey(const Key('follow-up-medication-summary')),
+        findsNothing,
+        reason: 'Medication-only details must never appear in non-medication follow-ups.',
+      );
       final reminderSection = find.byKey(const Key('follow-up-reminder'));
       if (subjectType == TrackedSubjectType.reminder) {
         await tester.scrollUntilVisible(
@@ -267,6 +272,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('ثبت مصرف دارو'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-medication-summary')), findsNothing);
     expect(find.byKey(const Key('follow-up-status-field')), findsNothing);
     expect(find.byKey(const Key('follow-up-scheduled-at-summary')),
         findsOneWidget);
