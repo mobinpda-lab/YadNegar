@@ -76,7 +76,8 @@ void main() {
               addFollowUp: addFollowUp,
               editTimelineItem: editTimelineItem,
               deleteTimelineItem: DeleteTimelineItem(repository: uiRepository),
-              restoreTimelineItem: RestoreTimelineItem(repository: uiRepository),
+              restoreTimelineItem:
+                  RestoreTimelineItem(repository: uiRepository),
               clock: () => now,
             ),
           ),
@@ -157,6 +158,7 @@ void main() {
     },
   );
 }
+
 class _RunAsyncTimelineRepository implements TimelineRepository {
   const _RunAsyncTimelineRepository(this.tester, this.delegate);
 
