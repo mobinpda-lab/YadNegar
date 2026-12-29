@@ -99,7 +99,7 @@ void main() {
       await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
       await tester.pumpAndSettle();
 
-      final saved = await tester.runAsync(
+      final saved = await tester.runAsync<TimelineItem?>(
         () => repository.findById('sqlite-add-entry-note'),
       );
       expect(saved, isNotNull);
@@ -108,7 +108,10 @@ void main() {
       expect(saved.reminderKind, TimelineReminderKind.standard);
       expect(saved.text, 'یادداشت');
       expect(saved.occurredAt, now.toUtc());
-      expect(await tester.runAsync(() => legacyJsonFile.exists()), isFalse);
+      expect(
+        await tester.runAsync<bool>(() => legacyJsonFile.exists()),
+        isFalse,
+      );
 
       // Close the widget and the first repository to simulate a cold restart.
       await tester.pumpWidget(const SizedBox.shrink());
@@ -117,7 +120,7 @@ void main() {
 
       repository = openRepository();
       await tester.runAsync(() => repository.initialize());
-      final reloaded = await tester.runAsync(
+      final reloaded = await tester.runAsync<TimelineItem?>(
         () => repository.findById('sqlite-add-entry-note'),
       );
       expect(reloaded, isNotNull);
@@ -126,9 +129,9 @@ void main() {
       expect(reloaded.text, 'یادداشت');
       expect(reloaded.occurredAt, now.toUtc());
 
-      final backupBytes = await tester.runAsync(
+      final backupBytes = (await tester.runAsync<List<int>>(
         () => repository.readValidatedSnapshotBytes(),
-      );
+      ))!;
       final restoredRepository = SqliteTimelineRepository(
         databasePath: '${directory.path}/restored.sqlite3',
         legacyJsonFile: File('${directory.path}/restored-legacy.json'),
@@ -142,7 +145,7 @@ void main() {
         () => restoredRepository.restoreValidatedSnapshotBytes(backupBytes),
       );
 
-      final restored = await tester.runAsync(
+      final restored = await tester.runAsync<TimelineItem?>(
         () => restoredRepository.findById('sqlite-add-entry-note'),
       );
       expect(restored, isNotNull);
@@ -167,17 +170,21 @@ class _RunAsyncTimelineRepository implements TimelineRepository {
 
   @override
   Future<TimelineItem?> findById(String id) async {
-    return await tester.runAsync(() => delegate.findById(id));
+    return await tester.runAsync<TimelineItem?>(
+      () => delegate.findById(id),
+    );
   }
 
   @override
   Future<List<TimelineItem>> listNewestFirst() async {
-    return await tester.runAsync(() => delegate.listNewestFirst()) ??
+    return await tester.runAsync<List<TimelineItem>>(
+          () => delegate.listNewestFirst(),
+        ) ??
         <TimelineItem>[];
   }
 
   @override
   Future<bool> deleteById(String id) async {
-    return await tester.runAsync(() => delegate.deleteById(id)) ?? false;
+    return await tester.runAsync<bool>(() => delegate.deleteById(id)) ?? false;
   }
 }
