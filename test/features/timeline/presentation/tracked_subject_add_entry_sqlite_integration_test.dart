@@ -1,10 +1,15 @@
 import 'dart:io';
 
+import 'package:flutter/material.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
+import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
+import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
 import 'package:yadnegar/features/timeline/data/sqlite_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 
 void main() {
   sqfliteFfiInit();
@@ -94,4 +99,104 @@ void main() {
       expect(restored.occurredAt, now.toUtc());
     },
   );
+
+  testWidgets(
+    'Add Entry chooser and editor persist through the actual SQLite repository and restart',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 1920);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final directory = await Directory.systemTemp.createTemp(
+        'yadnegar-add-entry-widget-sqlite-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+
+      final databasePath = '${directory.path}/yadnegar.sqlite3';
+      final legacyJsonFile = File('${directory.path}/timeline.json');
+      SqliteTimelineRepository openRepository() => SqliteTimelineRepository(
+            databasePath: databasePath,
+            legacyJsonFile: legacyJsonFile,
+            databaseFactory: databaseFactoryFfi,
+          );
+
+      var repository = openRepository();
+      addTearDown(() => repository.close());
+      await repository.initialize();
+
+      final now = DateTime(2026, 12, 29, 10, 30);
+      final subject = TimelineItem(
+        id: 'sqlite-widget-add-entry-subject',
+        type: TimelineItemType.activity,
+        subjectType: TrackedSubjectType.followUp,
+        text: 'موضوع آزمون رابط SQLite',
+        createdAt: now.toUtc(),
+      );
+      await repository.upsert(subject);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: TrackedSubjectDetail(
+              subject: subject,
+              loadFollowUps: LoadTimelineFollowUps(repository: repository),
+              addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'sqlite-widget-add-entry-note',
+              ),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.byKey(const Key('tracked-subject-add-follow-up')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('انتخاب نوع ثبت'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('add-entry-choice-note')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
+      await tester.pumpAndSettle();
+
+      final created = await repository.findById(
+        'sqlite-widget-add-entry-note',
+      );
+      expect(created, isNotNull);
+      expect(created!.parentId, subject.id);
+      expect(created.type, TimelineItemType.note);
+      expect(created.reminderKind, TimelineReminderKind.standard);
+      expect(created.text, 'یادداشت');
+      expect(created.occurredAt, now.toUtc());
+
+      // Close the widget before closing its repository, then reopen the real
+      // SQLite database to prove the user-driven flow survives process restart.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await repository.close();
+      repository = openRepository();
+      await repository.initialize();
+
+      final reloaded = await repository.findById(
+        'sqlite-widget-add-entry-note',
+      );
+      expect(reloaded, isNotNull);
+      expect(reloaded!.parentId, subject.id);
+      expect(reloaded.type, TimelineItemType.note);
+      expect(reloaded.reminderKind, TimelineReminderKind.standard);
+      expect(reloaded.text, 'یادداشت');
+      expect(reloaded.occurredAt, now.toUtc());
+      expect(await legacyJsonFile.exists(), isFalse);
+    },
+  );
+
 }
