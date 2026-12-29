@@ -557,8 +557,7 @@ void main() {
         latestDose.add(const Duration(hours: 8)));
   });
 
-  test('subjects are ordered by absolute distance, not past/future direction',
-      () {
+  test('subjects are ordered by absolute distance, not past/future direction', () {
     final pastDue = ordinary(
         id: 'past-due', occurredAt: now.subtract(const Duration(days: 2)));
     final future =
@@ -665,6 +664,7 @@ void main() {
     ]);
   });
 
+  group('Nearest-to-now Home ordering', () {
   test('nearest past date sorts before a farther future date', () {
     final past = ordinary(
       id: 'past-near',
@@ -705,8 +705,7 @@ void main() {
     );
   });
 
-  test('child Planned event time participates without becoming Next Follow-up',
-      () {
+  test('child Planned event time participates without becoming Next Follow-up', () {
     final subject = ordinary(
       id: 'planned-event-subject',
       occurredAt: now.add(const Duration(days: 8)),
@@ -885,5 +884,6 @@ void main() {
       trackedSubjectHomeSortDistance(item, now: now),
       const Duration(hours: 1),
     );
+  });
   });
 }
