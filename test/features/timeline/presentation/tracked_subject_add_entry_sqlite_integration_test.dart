@@ -25,9 +25,11 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      final directory = await Directory.systemTemp.createTemp(
-        'yadnegar-add-entry-sqlite-widget-',
-      );
+      final directory = (await tester.runAsync(
+        () => Directory.systemTemp.createTemp(
+          'yadnegar-add-entry-sqlite-widget-',
+        ),
+      ))!;
       addTearDown(() async {
         await tester.runAsync(() => directory.delete(recursive: true));
       });
@@ -56,12 +58,13 @@ void main() {
       );
       await tester.runAsync(() => repository.upsert(subject));
 
+      final uiRepository = _RunAsyncTimelineRepository(tester, repository);
       final addFollowUp = AddTimelineFollowUp(
-        repository: repository,
+        repository: uiRepository,
         clock: () => now,
         idGenerator: () => 'sqlite-add-entry-note',
       );
-      final editTimelineItem = EditTimelineItem(repository: repository);
+      final editTimelineItem = EditTimelineItem(repository: uiRepository);
 
       await tester.pumpWidget(
         MaterialApp(
@@ -69,11 +72,11 @@ void main() {
             textDirection: TextDirection.rtl,
             child: TrackedSubjectDetail(
               subject: subject,
-              loadFollowUps: LoadTimelineFollowUps(repository: repository),
+              loadFollowUps: LoadTimelineFollowUps(repository: uiRepository),
               addFollowUp: addFollowUp,
               editTimelineItem: editTimelineItem,
-              deleteTimelineItem: DeleteTimelineItem(repository: repository),
-              restoreTimelineItem: RestoreTimelineItem(repository: repository),
+              deleteTimelineItem: DeleteTimelineItem(repository: uiRepository),
+              restoreTimelineItem: RestoreTimelineItem(repository: uiRepository),
               clock: () => now,
             ),
           ),
@@ -105,7 +108,7 @@ void main() {
       expect(saved.reminderKind, TimelineReminderKind.standard);
       expect(saved.text, 'یادداشت');
       expect(saved.occurredAt, now.toUtc());
-      expect(await legacyJsonFile.exists(), isFalse);
+      expect(await tester.runAsync(() => legacyJsonFile.exists()), isFalse);
 
       // Close the widget and the first repository to simulate a cold restart.
       await tester.pumpWidget(const SizedBox.shrink());
