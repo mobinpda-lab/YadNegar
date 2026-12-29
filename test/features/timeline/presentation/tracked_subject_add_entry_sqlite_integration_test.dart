@@ -195,6 +195,7 @@ class _MemoryTimelineRepository implements TimelineRepository {
     return _items.length != before;
   }
 }
+
 class _DeferredSqliteWriteRepository implements TimelineRepository {
   _DeferredSqliteWriteRepository(this.tester, this.delegate);
 
