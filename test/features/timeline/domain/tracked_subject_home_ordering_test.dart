@@ -557,8 +557,7 @@ void main() {
         latestDose.add(const Duration(hours: 8)));
   });
 
-  test(
-      'subjects are ordered by absolute distance, not past/future direction',
+  test('subjects are ordered by absolute distance, not past/future direction',
       () {
     final pastDue = ordinary(
         id: 'past-due', occurredAt: now.subtract(const Duration(days: 2)));
@@ -642,9 +641,7 @@ void main() {
     );
   });
 
-  test(
-      'sorts by nearest candidate and deterministic ID ties',
-      () {
+  test('sorts by nearest candidate and deterministic ID ties', () {
     final values = <TimelineItem>[
       ordinary(id: 'z-later', occurredAt: now.add(const Duration(days: 2))),
       ordinary(
@@ -708,8 +705,7 @@ void main() {
     );
   });
 
-  test(
-      'child Planned event time participates without becoming Next Follow-up',
+  test('child Planned event time participates without becoming Next Follow-up',
       () {
     final subject = ordinary(
       id: 'planned-event-subject',
