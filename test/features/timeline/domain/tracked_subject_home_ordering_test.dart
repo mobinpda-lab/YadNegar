@@ -19,7 +19,7 @@ void main() {
         type: TimelineItemType.activity,
         subjectType: TrackedSubjectType.followUp,
         text: id,
-        createdAt: createdAt ?? now,
+        createdAt: createdAt ?? now.subtract(const Duration(days: 30)),
         occurredAt: occurredAt,
         occurredAtHasTime: occurredAtHasTime,
         reminderAt: reminderAt,
@@ -41,7 +41,7 @@ void main() {
         subjectType: TrackedSubjectType.medicationReminder,
         reminderKind: TimelineReminderKind.medicationConsumption,
         text: id,
-        createdAt: now,
+        createdAt: now.subtract(const Duration(days: 30)),
         actualTakenAt: actualAt,
         medicationScheduleMode: mode,
         medicationInterval: interval,
@@ -632,10 +632,10 @@ void main() {
     expect(
       values.map((item) => item.id),
       <String>[
+        'created-later',
+        'created-earlier',
         'dated-earlier',
         'dated-later',
-        'created-earlier',
-        'created-later',
       ],
     );
   });
@@ -796,7 +796,59 @@ void main() {
       );
     });
 
-    test('Created and Recorded metadata are not fallback sort candidates', () {
+    test('Created and Recorded are candidates with distinct meanings', () {
+    final createdNearest = ordinary(
+      id: 'created-nearest',
+      createdAt: now.subtract(const Duration(minutes: 30)),
+      occurredAt: now.add(const Duration(days: 5)),
+    );
+    final recordedSubject = ordinary(
+      id: 'recorded-nearest',
+      createdAt: now.subtract(const Duration(days: 1)),
+      occurredAt: now.add(const Duration(days: 8)),
+    );
+    final recordedOnly = TimelineItem(
+      id: 'recorded-only-event',
+      parentId: recordedSubject.id,
+      type: TimelineItemType.activity,
+      text: 'ثبت‌شده بدون زمان وقوع',
+      createdAt: now.add(const Duration(minutes: 15)),
+      occurredAt: null,
+    );
+    final plannedNearest = ordinary(
+      id: 'planned-nearest',
+      createdAt: now.subtract(const Duration(days: 30)),
+      occurredAt: now.add(const Duration(hours: 1)),
+    );
+    expect(
+      trackedSubjectHomeSortDistance(createdNearest, now: now),
+      const Duration(minutes: 30),
+    );
+    expect(
+      trackedSubjectHomeSortDistance(
+        recordedSubject,
+        now: now,
+        followUps: <TimelineItem>[recordedOnly],
+      ),
+      const Duration(minutes: 15),
+    );
+    expect(recordedOnly.actualAt, isNull);
+    expect(recordedOnly.nextFollowUpAt, isNull);
+    final values = <TimelineItem>[
+      plannedNearest,
+      createdNearest,
+      recordedSubject,
+    ]..sort((left, right) => compareTrackedSubjectsForHome(
+          left,
+          right,
+          now: now,
+          followUpsBySubject: <String, List<TimelineItem>>{
+            recordedSubject.id: <TimelineItem>[recordedOnly],
+          },
+        ));
+    expect(values.map((item) => item.id),
+        <String>['recorded-nearest', 'created-nearest', 'planned-nearest']);
+  });
       final undated = ordinary(id: 'undated', createdAt: now);
       final dated = ordinary(
         id: 'dated',
@@ -846,7 +898,7 @@ void main() {
       expect(values.map((item) => item.id), <String>['a-past', 'z-future']);
     });
 
-    test('undated subjects sort last and use stable IDs, not Created time', () {
+    test('Created time is a candidate when no other subject date is closer', () {
       final undatedZ = ordinary(
         id: 'undated-z',
         createdAt: now.subtract(const Duration(days: 2)),
