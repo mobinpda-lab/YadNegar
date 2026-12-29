@@ -89,6 +89,10 @@ void main() {
             : findsOneWidget,
       );
       if (subjectType != TrackedSubjectType.reminder) {
+        // scrollUntilVisible can leave the row behind the fixed editor footer.
+        // Ensure the actual hit target is unobscured before the first tap.
+        await tester.ensureVisible(statusField);
+        await tester.pumpAndSettle();
         await tester.tap(statusField);
         await tester.pumpAndSettle();
         await tester.tap(find.text('نیازمند پیگیری مجدد').last);
