@@ -715,7 +715,10 @@ void main() {
             right,
             now: now,
           ));
-    expect(values.map((item) => item.id), <String>['dated', 'created-now-undated']);
+    expect(
+      values.map((item) => item.id),
+      <String>['dated', 'created-now-undated'],
+    );
   });
 
   test('date-only values compare at calendar-day precision', () {
@@ -804,4 +807,5 @@ void main() {
       const Duration(hours: 1),
     );
   });
+}
 }
