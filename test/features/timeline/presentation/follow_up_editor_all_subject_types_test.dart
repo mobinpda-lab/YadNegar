@@ -75,7 +75,8 @@ void main() {
       expect(
         find.byKey(const Key('follow-up-medication-summary')),
         findsNothing,
-        reason: 'Medication-only details must never appear in non-medication follow-ups.',
+        reason:
+            'Medication-only details must never appear in non-medication follow-ups.',
       );
       final reminderSection = find.byKey(const Key('follow-up-reminder'));
       if (subjectType == TrackedSubjectType.reminder) {
@@ -271,7 +272,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('follow-up-medication-summary')), findsOneWidget);
+    expect(
+      find.byKey(const Key('follow-up-medication-summary')),
+      findsOneWidget,
+    );
     expect(find.textContaining('داروی آزمون'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
