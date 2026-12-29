@@ -97,7 +97,7 @@
 | نتیجه نوع‌دار انتخاب | `persian_datetime_selection.dart` | Cancelled/Cleared/DateOnly/DateTimeWithTime موجود |
 | منطقه زمانی و هویت رویداد | `local_timezone_initializer.dart`، `FlutterTimezone.getLocalTimezone()`، Android system-time EventChannel، `TimelineItem.timeZoneId`، SQLite v4 و JSON v22 | ثبت zone در ایجاد/ویرایش Planned و زمان‌بندی بر اساس zone رویداد پیاده‌سازی شده؛ بازار فقط ایران و zone عادی `Asia/Tehran` است، بنابراین انتخاب/نمایش دستی zone لازم نیست؛ refresh زمینه زمانی مشترک پیاده‌سازی شده؛ پذیرش دستگاه واقعی و آزمون DST باقی است |
 | ترجیح ۱۲/۲۴ سیستم | formatter فعلی ساعت را به صورت ۲۴ساعته می‌سازد و picker نیز ۲۴ساعته است | تبعیت نمایش عمومی از ترجیح سیستم هنوز اثبات/پیاده‌سازی نشده |
-| انتخاب نوع تقویم | `CalendarSystemPreference` و `YadNegarCalendarRuntime` | فقط دو گزینه شمسی جلالی و میلادی؛ پیش‌فرض نصب جدید و تنظیم قدیمی `system`، شمسی جلالی است |
+| انتخاب نوع تقویم | `CalendarSystemPreference` و `YadNegarCalendarRuntime`؛ PR #2377 | System/Jalali/Gregorian پیاده‌سازی و در CI/UI/Android روی SHA دقیق تأیید شده؛ fallback جلالی هنگام unavailable/invalid |
 | استقلال زمان از نمایش | SQLite رشته‌های ISO، پرچم‌های `hasTime` و `time_zone_id` را نگه می‌دارد | Instantهای Actual/Created از Planned wall-clock و IANA zone رویداد جدا هستند؛ legacy-null بدون backfill حفظ می‌شود |
 | پشتیبان‌گیری | SQLite operational source؛ snapshot JSON interchange | SQLite schema v6 و JSON schema v24؛ نسخه‌های قدیمی‌تر خوانده می‌شوند و legacy zone همچنان تهی باقی می‌ماند |
 | تغییر timezone و اعلان | Android receiver برای تغییر ساعت، تاریخ و timezone؛ مسیر مشترک refresh و ReminderScheduler | CI/emulator install-launch-recovery موفق؛ تحویل broadcast روی دستگاه فیزیکی و refresh داده صفحات باز هنوز باقی است |
