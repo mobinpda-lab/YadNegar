@@ -256,3 +256,91 @@ Current status: product-source CI/UI/Android proof is green; Checkpoint 224 and 
 - Live exact-base runs on 2f87f5a55e329eb8856c98e7f9566a5d0fada19a: CI 52547641498 SUCCESS; Android Build 52547641453 SUCCESS; Autonomous Factory Status 52547641477 SUCCESS. UI Evidence was not run on this docs-only SHA; latest source UI evidence is 52536875261 on source SHA 016238d2d891543a407fde45b1d8e108a6e5bc78.
 - D-057 issue comments were added to #2706, #2701 and #2727 to reconcile the checklist and recurrence boundaries. This checkpoint is documentation-only; no product source/tests changed.
 - Next: use a Flutter/Dart-capable workspace; implement schema migration, occurrence model/slot uniqueness, atomic follow-up links, template snapshots, JSON/backup compatibility, timezone/DST/idempotency tests and same-SHA CI/UI/Android evidence. Public production release remains blocked by genuine signing and owner/device acceptance.
+
+## Live State — 2026-12-29 — Checkpoint 268 / Home nearest-to-now ordering merged
+
+**Canonical main:** `417061d12ce732f4bacdd3ae15245a0011709c5f`  
+**Merged PR:** #2788 — `fix(home): order subjects by nearest valid date-time to now`  
+**Tested PR head:** `8c1eb2af21740ebf9a4ef90aeaf6067009c9f9ca`  
+**Tree identity:** tested PR head and main merge commit have the same tree `13990a466e70fbae8130235c70e9a6c8d4132d54`.  
+**Checkpoint:** `docs/checkpoints/CHECKPOINT_268_2026-12-29.md`.
+
+### Home sorting — APPROVED / IMPLEMENTED / VERIFIED
+
+The previous fixed-priority or chronological ordering contract is superseded. The canonical Home sort key is the minimum absolute distance from device now across every valid product-semantic timestamp belonging to a root subject:
+
+- root Created;
+- root Planned;
+- Next Action;
+- explicit Next Follow-up;
+- child timeline Planned, Actual and Recorded;
+- Reminder;
+- canonical medication actual-consumption and next-dose times;
+- other valid date/time fields belonging to the subject.
+
+Root Created and child Recorded remain distinct semantic timestamps. Neither is an alias for Actual or Next Follow-up. Recording a timeline entry never creates a Next Follow-up. Date-only values retain calendar-day precision; planned wall-clock values use the existing event-zone resolver; no parallel scheduler was introduced.
+
+Implementation:
+- `lib/features/timeline/domain/timeline_item.dart`: `trackedSubjectHomeSortDistance` and `compareTrackedSubjectsForHome` use the canonical minimum absolute distance and stable-ID tie-break.
+- Existing `trackedSubjectHomeDate` remains the card-display projection; the sort key does not silently rewrite the card's displayed date.
+- Home and Android widget projection share the same domain comparator.
+- Medication scheduling reuses the existing canonical next-dose calculation.
+
+Regression coverage:
+- legacy Home ordering assertions updated only where they contradicted the approved rule;
+- new `test/features/timeline/domain/tracked_subject_home_nearest_now_test.dart` covers past/future distance, root Created, child Recorded, Planned, Actual, Next Action, Next Follow-up, Reminder, date-only, Europe/Berlin/DST and medication timing;
+- Android widget projection test verifies the shared ordering.
+
+### Exact-SHA evidence — SUCCESS
+
+All checks below ran against tested source SHA `8c1eb2af21740ebf9a4ef90aeaf6067009c9f9ca`:
+
+- YadNegar CI run **52563262100 — SUCCESS** (analysis, formatting, full tests, Tehran/Berlin instant contracts and recovery-controller tests).
+- YadNegar UI Evidence run **52563262134 — SUCCESS**.
+- YadNegar Android Build run **52563262218 — SUCCESS**:
+  - Full debug APK build and package identity verification;
+  - Android widget date-parser unit tests;
+  - Full release-mode candidate build and provenance manifest;
+  - emulator Full install, launch and storage-recovery proof;
+  - release-readiness, release-draft and release-approval artifacts generated.
+- Main merge commit `417061d12ce732f4bacdd3ae15245a0011709c5f` has the exact same Git tree as the tested PR head. No post-merge push workflow was emitted; the merged tree is byte-identical to the tested tree.
+
+### Release state — candidate ready, public production release BLOCKED
+
+The exact-run release artifacts report:
+- Version proposal: `0.1.0+1`, proposed tag `v0.1.0` (proposal only; no tag created).
+- APK SHA-256: `2b1070eb1acdc63555cb88f627bf2ec91d2eece87b4128f59dc39596fa9b2861`.
+- Debug APK artifact: `18161213661`.
+- Release-mode candidate artifact: `18163900642`.
+- Emulator smoke/recovery evidence: `18163920732`; result `18161024897`.
+- Release readiness: `18163627514`.
+- Release notes draft: `18163472013`.
+- Release approval/rollback plan: `18163371773`.
+
+The release artifacts explicitly say `production_signing=blocked` because the release-mode candidate uses the debug signing configuration. No Git tag, GitHub Release, store publication, signing mutation or production release was performed. This is not a production-signed release.
+
+### Remaining product and release work — NOT IMPLEMENTED / NOT VERIFIED unless separately evidenced
+
+- **D-057 / #2775:** stable recurrence occurrence identity, slot uniqueness, independent occurrence lifecycle, follow-up-to-occurrence relation and template snapshots; SQLite schema remains v6 without occurrence relations.
+- **#2727:** custom recurrence model/UI/scheduler; current recurrence remains none/daily/weekly.
+- **D-056 / #2706:** generic persistent subject checklist.
+- **D-055 / #2701:** independent occurrence checklist snapshots and Daily Checklist behavior.
+- **#454:** owner-approved Add Event / Add Entry form parity and timezone-label removal.
+- Central Design System and four-pattern detail baseline exist; remaining app-wide consumer migration/audit is not claimed complete.
+- Universal Event Timing core exists; remaining date/time consumer, DST and device acceptance must be closed with evidence.
+- Grouped Action List / State-Morphing Rows foundation exists; remaining relevant consumers need a focused audit and migration without parallel primitives.
+- **#560:** real physical Android device acceptance remains OPEN; emulator proof is not a substitute.
+- **#1448:** personal-use beta owner acceptance remains OPEN.
+- **#185:** production Android signing is OPEN and fail-closed; owner-provisioned production signing material is required through GitHub Secrets/OIDC. Never store signing credentials in the repository or bypass verification.
+- **#19:** main required-check ruleset administration remains OPEN; no ruleset bypass was used.
+
+### Next execution order
+
+1. Implement D-057 recurrence occurrence identity and custom recurrence (#2727) together against the existing Timeline/SQLite/temporal foundations; design the migration before code.
+2. Add D-056 generic checklist and D-055 occurrence-owned checklist behavior without parallel data stores; preserve all historical occurrence snapshots.
+3. Complete Add Event/Add Entry and remaining State-Morphing Rows/date-time consumer gaps.
+4. Run exact-SHA CI, UI Evidence and Android Build/smoke for each code slice.
+5. Obtain physical-device and beta owner acceptance.
+6. Configure owner-provisioned production signing and verify APK/AAB signature, checksum, source SHA and rollback target before any public release.
+
+**Environment note:** This session had no local Flutter/Dart executable, but the connected GitHub Actions runners executed the source analysis, full tests, UI Evidence, Android build, emulator recovery and release-readiness gates. Source was changed through a PR; no direct main push, test cancellation, weakened valid assertion or uncompiled source claim was made.
