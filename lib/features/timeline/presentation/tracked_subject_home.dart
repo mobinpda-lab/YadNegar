@@ -1655,7 +1655,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     subject.occurredAtHasTime
                         ? widget.dateTimeFormatter
                             .formatFullDateTime(subject.occurredAt!)
-                        : widget.dateTimeFormatter.formatDate(subject.occurredAt!),
+                        : widget.dateTimeFormatter
+                            .formatDate(subject.occurredAt!),
                     key: Key('tracked-subject-planned-date-time-${subject.id}'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
