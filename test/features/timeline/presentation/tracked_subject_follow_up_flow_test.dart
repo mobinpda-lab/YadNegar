@@ -327,11 +327,17 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('ویرایش موضوع').last);
     await tester.pumpAndSettle();
-    await tester.enterText(
+    await tester.tap(
       find.byKey(const Key('tracked-subject-edit-title')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('انتخاب سفارشی').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('tracked-subject-edit-title-dialog-input')),
       'سرویس دوره‌ای خودرو',
     );
-    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.tap(find.text('تأیید').last);
     await tester.pumpAndSettle();
     final subjectSave = find.byKey(const Key('tracked-subject-edit-confirm'));
     await tester.ensureVisible(subjectSave);
