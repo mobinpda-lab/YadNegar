@@ -1083,14 +1083,6 @@ class _TimelineHomeState extends State<TimelineHome> {
     }
   }
 
-  String _recurrenceLabel(TimelineReminderRecurrence recurrence) {
-    return switch (recurrence) {
-      TimelineReminderRecurrence.none => 'بدون تکرار',
-      TimelineReminderRecurrence.daily => 'روزانه',
-      TimelineReminderRecurrence.weekly => 'هفتگی',
-    };
-  }
-
   @override
   Widget build(BuildContext context) {
     return TimelineScreen(
