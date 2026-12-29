@@ -64,8 +64,7 @@ void main() {
             right,
             now: _now,
           ));
-    expect(values.map((item) => item.id),
-        <String>['future-near', 'past-far']);
+    expect(values.map((item) => item.id), <String>['future-near', 'past-far']);
   });
 
   test('nearest past date sorts before a farther future date', () {
@@ -83,8 +82,7 @@ void main() {
             right,
             now: _now,
           ));
-    expect(values.map((item) => item.id),
-        <String>['past-near', 'future-far']);
+    expect(values.map((item) => item.id), <String>['past-near', 'future-far']);
   });
 
   test('reminder can be nearer than the subject Planned date', () {
@@ -159,7 +157,8 @@ void main() {
     expect(childEvent.nextFollowUpAt, isNull);
   });
 
-  test('timeline Actual is a candidate but remains separate from Next Follow-up',
+  test(
+      'timeline Actual is a candidate but remains separate from Next Follow-up',
       () {
     final subject = _subject(
       id: 'actual-nearest',
