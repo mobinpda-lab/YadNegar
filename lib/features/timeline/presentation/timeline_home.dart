@@ -878,7 +878,7 @@ class _TimelineHomeState extends State<TimelineHome> {
                   ),
                   if (reminderAt != null) ...[
                     const SizedBox(height: 8),
-                    TimelineReminderRecurrenceActionRow(
+                    TimelineReminderRecurrenceActionList(
                       value: reminderRecurrence,
                       menuKey: const Key('timeline-edit-reminder-recurrence'),
                       onChanged: (recurrence) =>
