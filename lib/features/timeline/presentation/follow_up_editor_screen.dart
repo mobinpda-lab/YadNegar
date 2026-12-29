@@ -679,7 +679,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   YadNegarActionGroup _nextFollowUpActionGroup(BuildContext context) {
     return YadNegarActionGroup(
       key: const Key('follow-up-next-follow-up-fields'),
-      title: 'زمان پیگیری بعدی',
+      title: 'تاریخ اقدام بعدی',
       icon: Icons.schedule_outlined,
       rows: [
         YadNegarActionRow<DateTime>(
@@ -687,9 +687,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           menuKey: const Key('follow-up-next-follow-up-date-time-field'),
           valueKey: const Key('follow-up-next-follow-up-value'),
           clearKey: const Key('follow-up-next-follow-up-clear'),
-          title: 'زمان پیگیری بعدی',
+          title: 'تاریخ اقدام بعدی',
           icon: Icons.schedule_outlined,
-          emptyLabel: 'افزودن زمان پیگیری بعدی',
+          emptyLabel: 'افزودن تاریخ اقدام بعدی',
           value: _nextFollowUpAt == null
               ? null
               : _nextFollowUpAtHasTime
