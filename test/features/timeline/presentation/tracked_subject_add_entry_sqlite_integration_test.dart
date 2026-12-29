@@ -10,6 +10,7 @@ import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.
 import 'package:yadnegar/features/timeline/application/restore_timeline_item.dart';
 import 'package:yadnegar/features/timeline/data/sqlite_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 
 void main() {
@@ -27,7 +28,9 @@ void main() {
       final directory = await Directory.systemTemp.createTemp(
         'yadnegar-add-entry-sqlite-widget-',
       );
-      addTearDown(() => directory.delete(recursive: true));
+      addTearDown(() async {
+        await tester.runAsync(() => directory.delete(recursive: true));
+      });
 
       final databasePath = '${directory.path}/yadnegar.sqlite3';
       final legacyJsonFile = File('${directory.path}/timeline.json');
@@ -38,8 +41,10 @@ void main() {
           );
 
       var repository = openRepository();
-      addTearDown(() => repository.close());
-      await repository.initialize();
+      addTearDown(() async {
+        await tester.runAsync(() => repository.close());
+      });
+      await tester.runAsync(() => repository.initialize());
 
       final now = DateTime(2026, 12, 29, 10, 30);
       final subject = TimelineItem(
@@ -49,7 +54,7 @@ void main() {
         text: 'موضوع آزمون SQLite',
         createdAt: now,
       );
-      await repository.upsert(subject);
+      await tester.runAsync(() => repository.upsert(subject));
 
       final addFollowUp = AddTimelineFollowUp(
         repository: repository,
@@ -91,7 +96,9 @@ void main() {
       await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
       await tester.pumpAndSettle();
 
-      final saved = await repository.findById('sqlite-add-entry-note');
+      final saved = await tester.runAsync(
+        () => repository.findById('sqlite-add-entry-note'),
+      );
       expect(saved, isNotNull);
       expect(saved!.parentId, subject.id);
       expect(saved.type, TimelineItemType.note);
@@ -103,29 +110,38 @@ void main() {
       // Close the widget and the first repository to simulate a cold restart.
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
-      await repository.close();
+      await tester.runAsync(() => repository.close());
 
       repository = openRepository();
-      await repository.initialize();
-      final reloaded = await repository.findById('sqlite-add-entry-note');
+      await tester.runAsync(() => repository.initialize());
+      final reloaded = await tester.runAsync(
+        () => repository.findById('sqlite-add-entry-note'),
+      );
       expect(reloaded, isNotNull);
       expect(reloaded!.parentId, subject.id);
       expect(reloaded.type, TimelineItemType.note);
       expect(reloaded.text, 'یادداشت');
       expect(reloaded.occurredAt, now.toUtc());
 
-      final backupBytes = await repository.readValidatedSnapshotBytes();
+      final backupBytes = await tester.runAsync(
+        () => repository.readValidatedSnapshotBytes(),
+      );
       final restoredRepository = SqliteTimelineRepository(
         databasePath: '${directory.path}/restored.sqlite3',
         legacyJsonFile: File('${directory.path}/restored-legacy.json'),
         databaseFactory: databaseFactoryFfi,
       );
-      addTearDown(restoredRepository.close);
-      await restoredRepository.initialize();
-      await restoredRepository.restoreValidatedSnapshotBytes(backupBytes);
+      addTearDown(() async {
+        await tester.runAsync(() => restoredRepository.close());
+      });
+      await tester.runAsync(() => restoredRepository.initialize());
+      await tester.runAsync(
+        () => restoredRepository.restoreValidatedSnapshotBytes(backupBytes),
+      );
 
-      final restored =
-          await restoredRepository.findById('sqlite-add-entry-note');
+      final restored = await tester.runAsync(
+        () => restoredRepository.findById('sqlite-add-entry-note'),
+      );
       expect(restored, isNotNull);
       expect(restored!.parentId, subject.id);
       expect(restored.type, TimelineItemType.note);
@@ -134,4 +150,31 @@ void main() {
       expect(restored.occurredAt, now.toUtc());
     },
   );
+}
+class _RunAsyncTimelineRepository implements TimelineRepository {
+  const _RunAsyncTimelineRepository(this.tester, this.delegate);
+
+  final WidgetTester tester;
+  final SqliteTimelineRepository delegate;
+
+  @override
+  Future<void> upsert(TimelineItem item) async {
+    await tester.runAsync(() => delegate.upsert(item));
+  }
+
+  @override
+  Future<TimelineItem?> findById(String id) async {
+    return await tester.runAsync(() => delegate.findById(id));
+  }
+
+  @override
+  Future<List<TimelineItem>> listNewestFirst() async {
+    return await tester.runAsync(() => delegate.listNewestFirst()) ??
+        <TimelineItem>[];
+  }
+
+  @override
+  Future<bool> deleteById(String id) async {
+    return await tester.runAsync(() => delegate.deleteById(id)) ?? false;
+  }
 }
