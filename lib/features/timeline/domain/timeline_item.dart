@@ -717,7 +717,8 @@ Duration? trackedSubjectHomeSortDistance(
       true,
       isActual: false,
       timeZoneId:
-          item.effectiveMedicationScheduleMode == MedicationScheduleMode.dailyTimes
+          item.effectiveMedicationScheduleMode ==
+                  MedicationScheduleMode.dailyTimes
               ? item.timeZoneId
               : null,
     );
@@ -728,8 +729,8 @@ Duration? trackedSubjectHomeSortDistance(
     // Every child event keeps its own Planned and Actual timestamps.
     consider(event.plannedAt, event.plannedAtHasTime,
         isActual: false, timeZoneId: event.timeZoneId);
-    consider(event.actualAt, event.actualAtHasTime, isActual: true,
-        timeZoneId: event.timeZoneId);
+    consider(event.actualAt, event.actualAtHasTime,
+        isActual: true, timeZoneId: event.timeZoneId);
     // Legacy active medication reminders mirror the last actual dose here.
     if (event.isMedicationConsumptionReminder) {
       consider(event.actualTakenAt, true, isActual: true);
@@ -767,9 +768,8 @@ Duration? _homeSortCandidateDistance(
       try {
         final location = tz.getLocation(zoneId);
         final zonedNow = tz.TZDateTime.from(now.toUtc(), location);
-        final zonedCandidate = isActual
-            ? tz.TZDateTime.from(candidate.toUtc(), location)
-            : null;
+        final zonedCandidate =
+            isActual ? tz.TZDateTime.from(candidate.toUtc(), location) : null;
         candidateDay = DateTime.utc(
           zonedCandidate?.year ?? candidate.year,
           zonedCandidate?.month ?? candidate.month,
