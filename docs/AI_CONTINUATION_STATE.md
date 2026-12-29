@@ -218,3 +218,28 @@ Current status: product-source CI/UI/Android proof is green; Checkpoint 224 and 
 4. Audit remaining date/time and multi-value consumers for shared State-Morphing Rows only where an actual gap exists.
 5. For each source PR: root cause → source/test fix → CI + UI Evidence + Android Build on the exact same SHA → inspect logs/artifacts → expected-head merge → post-main proof → checkpoint.
 6. Complete real-device/owner acceptance and genuine production signing before public production release. Never represent a TEST prerelease or debug-key APK as public production.
+
+
+## Latest live audit and owner-approved checklist policy — 2026-12-29 (Checkpoint 265)
+
+- Live GitHub main at audit: `016238d2d891543a407fde45b1d8e108a6e5bc78`. This is a documentation-only checkpoint commit on top of product merge `22e80831c2815c6048343190c108f6390827a045`.
+- Exact-current-main evidence: CI run `52536263363` SUCCESS; UI Evidence run `52536875261` SUCCESS; Android Build run `52536263369` SUCCESS; Autonomous Factory Status run `52536263416` SUCCESS. All three primary test/evidence workflows were run against the exact current main SHA. The latest beta release run `52539010559` succeeded and published a TEST/BETA prerelease only; its artifact is debug-key signed and explicitly not a production release.
+- Production signing run `52538983588` FAILED CLOSED because the required signing environment values were empty (`KEYSTORE_B64`, `YADNEGAR_STORE_PASSWORD`, `YADNEGAR_KEY_ALIAS`, `YADNEGAR_KEY_PASSWORD`). No bypass or debug-key fallback is permitted. Public production release remains blocked on owner-provisioned genuine signing credentials and verification.
+- PR #339 remains OPEN / DRAFT / UNMERGED / non-mergeable; traceability only. Do not merge, rebase or force-push it.
+- Exact-source audit confirms checklist functionality is NOT IMPLEMENTED / NOT VERIFIED on main: `TrackedSubjectType` has no Daily Checklist type; `TimelineItem` has no checklist/template/day-state data; SQLite schema v6 has no checklist relations; follow-up editor and add-follow-up contract have no checklist state/toggle persistence. No checklist implementation is claimed.
+- Owner decision is recorded durably in GitHub comments: #2706 comment 8189675127 (generic checklist policy); #2701 comment 8189676097 (Daily Checklist lifecycle). This latest decision supersedes conflicting older D-055 occurrence-per-follow-up assumptions.
+- **Universal checklist availability:** enable the checklist for all topic types except (a) the dedicated Daily Checklist topic type and (b) Medication Consumption, which retains independent dose/consumption history.
+- **Ordinary topics:** define/edit checklist in subject details; each follow-up displays the same persistent checklist state; ticks survive follow-ups and calendar-day changes; editing a follow-up updates the shared topic checklist. Template changes must not rewrite prior follow-up records or erase prior checked state. Newly added items become available from the time of change onward. No reminder/recurrence/extra event is implied.
+- **Daily Checklist topic:** define/edit the template in subject details; one shared checklist state per topic per local calendar day; all follow-ups on that day share and update that state; at local day rollover, create a fresh unchecked state from the latest template. Template edits during a day apply from the next local day. Previous day snapshots and follow-up history remain preserved. Reconciliation must be idempotent and use IANA local calendar dates, not a fixed 24-hour duration.
+- **Medication Consumption:** excluded from the generic checklist; preserve the independent medication dose-event model.
+- **Architecture:** one canonical checklist model/UI/persistence path in SQLite, with ordinary-persistent and daily-reset lifecycle policies. No parallel checklist store, repository, scheduler or history. Use Grouped Action List with In-Place Value Replacement (State-Morphing Rows) for relevant UI.
+- Product decisions are APPROVED; implementation and verification are NOT IMPLEMENTED / NOT VERIFIED until source code, migrations, backup/restore, regression tests and exact-SHA CI/UI/Android evidence prove them.
+- Other release gates remain: #560 physical-device acceptance OPEN; #1448 owner beta acceptance OPEN; #19 required-check governance OPEN. No active run was cancelled. No code/test changes were made in this audit; the connected environment has no Flutter/Dart test runner or checkout, so cross-layer implementation must wait for an authorized Flutter-capable workspace/runner rather than be written uncompiled through file APIs.
+
+### Next execution order
+1. Obtain a Flutter/Dart-capable source workspace or authorized CI/Codespace execution path.
+2. Implement the universal checklist contract with stable IDs, SQLite migration, atomic persistence, follow-up editing, template versioning, daily local-day snapshots, backup/restore and migration regression tests.
+3. Preserve medication-consumption independence and the existing Timeline/SQLite single-source-of-truth architecture.
+4. Verify all relevant screens use the existing State-Morphing rows; do not redo completed recurrence-row migration.
+5. For each code change, prove root cause → code/test fix → same-SHA CI + UI Evidence + Android Build → inspect artifacts/logs → expected-head merge → post-main evidence → checkpoint.
+6. Obtain owner-controlled production signing and real-device/owner acceptance before any public production release.
