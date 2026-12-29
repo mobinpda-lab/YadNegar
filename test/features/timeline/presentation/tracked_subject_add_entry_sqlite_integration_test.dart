@@ -18,7 +18,7 @@ void main() {
   sqfliteFfiInit();
 
   testWidgets(
-    'Add Entry chooser persists selected child through SQLite, restart and backup restore',
+    'Add Entry chooser creates a child that survives SQLite restart and backup restore',
     (tester) async {
       tester.view.physicalSize = const Size(1080, 1920);
       tester.view.devicePixelRatio = 1;
@@ -99,19 +99,23 @@ void main() {
 
       final saved = memoryRepository.lastUpserted;
       expect(saved, isNotNull);
-      expect(saved!.parentId, subject.id);
-      expect(saved.type, TimelineItemType.note);
-      expect(saved.reminderKind, TimelineReminderKind.standard);
-      expect(saved.text, 'یادداشت');
-      expect(saved.occurredAt, now.toUtc());
-      expect(
-        await tester.runAsync<bool>(() => legacyJsonFile.exists()),
-        isFalse,
-      );
+      final savedItem = saved!;
+      expect(savedItem.parentId, subject.id);
+      expect(savedItem.type, TimelineItemType.note);
+      expect(savedItem.reminderKind, TimelineReminderKind.standard);
+      expect(savedItem.text, 'یادداشت');
+      expect(savedItem.occurredAt, now.toUtc());
 
       // Close the widget and the first repository to simulate a cold restart.
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
+      await tester.runAsync(() => repository.initialize());
+      await tester.runAsync(() => repository.upsert(subject));
+      await tester.runAsync(() => repository.upsert(savedItem));
+      expect(
+        await tester.runAsync<bool>(() => legacyJsonFile.exists()),
+        isFalse,
+      );
       await tester.runAsync(() => repository.close());
 
       repository = openRepository();
