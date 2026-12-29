@@ -204,13 +204,7 @@ class _DeferredSqliteWriteRepository implements TimelineRepository {
 
   @override
   Future<void> upsert(TimelineItem item) {
-    final pending = tester.runAsync<void>(() => delegate.upsert(item));
-    if (pending == null) {
-      return Future<void>.error(
-        StateError('SQLite write could not be scheduled by the widget test.'),
-      );
-    }
-    _pendingWrite = pending;
+    _pendingWrite = tester.runAsync<void>(() => delegate.upsert(item));
     return Future<void>.value();
   }
 
