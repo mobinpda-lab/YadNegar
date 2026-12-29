@@ -716,11 +716,10 @@ Duration? trackedSubjectHomeSortDistance(
       nextDose,
       true,
       isActual: false,
-      timeZoneId:
-          item.effectiveMedicationScheduleMode ==
-                  MedicationScheduleMode.dailyTimes
-              ? item.timeZoneId
-              : null,
+      timeZoneId: item.effectiveMedicationScheduleMode ==
+              MedicationScheduleMode.dailyTimes
+          ? item.timeZoneId
+          : null,
     );
   }
 
@@ -859,12 +858,10 @@ int compareTrackedSubjectsForHome(
 TrackedSubjectType legacyTrackedSubjectType({
   required TimelineItemType type,
   required TimelineReminderKind reminderKind,
-}) {
-  if (reminderKind == TimelineReminderKind.medicationConsumption) {
-    return TrackedSubjectType.medicationReminder;
-  }
-  if (reminderKind == TimelineReminderKind.general) {
-    return TrackedSubjectType.reminder;
-  }
-  return trackedSubjectTypeForTimelineItemType(type);
-}
+}) =>
+    switch (reminderKind) {
+      TimelineReminderKind.medicationConsumption =>
+        TrackedSubjectType.medicationReminder,
+      TimelineReminderKind.general => TrackedSubjectType.reminder,
+      _ => trackedSubjectTypeForTimelineItemType(type),
+    };
