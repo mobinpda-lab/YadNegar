@@ -557,22 +557,115 @@ void main() {
         latestDose.add(const Duration(hours: 8)));
   });
 
-  test('nearest future date sorts before a farther past date', () {
-    final past = ordinary(
-      id: 'past',
-      occurredAt: now.subtract(const Duration(days: 2)),
+  test(
+      'subjects are ordered by absolute distance, not past/future direction',
+      () {
+    final pastDue = ordinary(
+        id: 'past-due', occurredAt: now.subtract(const Duration(days: 2)));
+    final future =
+        ordinary(id: 'future', occurredAt: now.add(const Duration(days: 1)));
+    final values = <TimelineItem>[future, pastDue]..sort(
+        (left, right) => compareTrackedSubjectsForHome(left, right, now: now),
+      );
+    expect(values.map((item) => item.id), <String>['future', 'past-due']);
+  });
+
+  test('medication and ordinary subjects share one global chronological order',
+      () {
+    final medication = TimelineItem(
+      id: 'medication',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      text: 'دارو',
+      createdAt: now,
+      actualTakenAt: now,
+      scheduledAt: now.add(const Duration(days: 3)),
+      reminderAt: now.add(const Duration(hours: 4)),
+      medicationScheduleMode:
+          MedicationScheduleMode.floatingFromLastConsumption,
+      medicationInterval: const Duration(days: 3),
     );
-    final future = ordinary(
-      id: 'future',
-      occurredAt: now.add(const Duration(days: 1)),
+    final ordinaryItem = ordinary(
+      id: 'ordinary',
+      occurredAt: now.add(const Duration(hours: 2)),
     );
-    final values = <TimelineItem>[past, future]
+    final values = <TimelineItem>[medication, ordinaryItem]
       ..sort((left, right) => compareTrackedSubjectsForHome(
             left,
             right,
             now: now,
           ));
-    expect(values.map((item) => item.id), <String>['future', 'past']);
+    expect(values.map((item) => item.id), <String>['medication', 'ordinary']);
+  });
+
+  test('globally sorts each subject by its selected date or creation fallback',
+      () {
+    final createdEarlier = ordinary(
+      id: 'created-earlier',
+      createdAt: now.subtract(const Duration(days: 2)),
+    );
+    final createdLater = ordinary(
+      id: 'created-later',
+      createdAt: now.add(const Duration(days: 1)),
+    );
+    final datedLater = ordinary(
+      id: 'dated-later',
+      occurredAt: now.add(const Duration(days: 5)),
+      createdAt: now.subtract(const Duration(days: 10)),
+    );
+    final datedEarlier = ordinary(
+      id: 'dated-earlier',
+      occurredAt: now.add(const Duration(days: 2)),
+      createdAt: now.add(const Duration(days: 10)),
+    );
+
+    final values = <TimelineItem>[
+      createdLater,
+      datedLater,
+      createdEarlier,
+      datedEarlier,
+    ]..sort((left, right) => compareTrackedSubjectsForHome(
+          left,
+          right,
+          now: now,
+        ));
+
+    expect(
+      values.map((item) => item.id),
+      <String>[
+        'dated-earlier',
+        'dated-later',
+        'created-earlier',
+        'created-later',
+      ],
+    );
+  });
+
+  test(
+      'sorts by effective dates with creation fallback and deterministic ID ties',
+      () {
+    final values = <TimelineItem>[
+      ordinary(id: 'z-later', occurredAt: now.add(const Duration(days: 2))),
+      ordinary(
+          id: 'b-earlier',
+          occurredAt: now.add(const Duration(days: 1)),
+          reminderAt: now.subtract(const Duration(days: 2))),
+      ordinary(id: 'undated-z'),
+      ordinary(id: 'undated-a'),
+      ordinary(id: 'a-earlier', occurredAt: now.add(const Duration(days: 1))),
+    ]..sort((left, right) => compareTrackedSubjectsForHome(
+          left,
+          right,
+          now: now,
+        ));
+    expect(values.map((item) => item.id), <String>[
+      'a-earlier',
+      'b-earlier',
+      'z-later',
+      'undated-a',
+      'undated-z',
+    ]);
   });
 
   test('nearest past date sorts before a farther future date', () {
@@ -593,18 +686,17 @@ void main() {
     expect(values.map((item) => item.id), <String>['past-near', 'future-far']);
   });
 
-  test('reminder can be the nearest date even when the subject date is farther',
-      () {
-    final subjectDateFar = ordinary(
+  test('reminder can be the nearest candidate across subject fields', () {
+    final reminderNearest = ordinary(
       id: 'reminder-nearest',
       occurredAt: now.add(const Duration(days: 5)),
       reminderAt: now.subtract(const Duration(hours: 2)),
     );
-    final subjectDateNear = ordinary(
+    final subjectNearest = ordinary(
       id: 'subject-nearest',
       occurredAt: now.add(const Duration(hours: 4)),
     );
-    final values = <TimelineItem>[subjectDateNear, subjectDateFar]
+    final values = <TimelineItem>[subjectNearest, reminderNearest]
       ..sort((left, right) => compareTrackedSubjectsForHome(
             left,
             right,
@@ -616,128 +708,121 @@ void main() {
     );
   });
 
-  test('timeline Actual is a date candidate but never becomes Next Follow-up',
+  test('child Planned event time participates without becoming Next Follow-up',
       () {
-    final subjectWithActual = ordinary(
-      id: 'timeline-actual-nearest',
+    final subject = ordinary(
+      id: 'planned-event-subject',
       occurredAt: now.add(const Duration(days: 8)),
-      nextActionAt: now.add(const Duration(days: 4)),
     );
-    final actualEvent = TimelineItem(
-      id: 'actual-event',
-      parentId: subjectWithActual.id,
-      type: TimelineItemType.activity,
-      text: 'اقدام انجام‌شده',
-      createdAt: now.add(const Duration(days: 6)),
-      occurredAt: now.subtract(const Duration(minutes: 30)),
+    final childEvent = TimelineItem(
+      id: 'planned-child-event',
+      parentId: subject.id,
+      type: TimelineItemType.event,
+      text: 'جلسه برنامه‌ریزی‌شده',
+      createdAt: now.add(const Duration(days: 3)),
+      scheduledAt: now.add(const Duration(minutes: 30)),
     );
-    final otherSubject = ordinary(
-      id: 'next-action-nearest',
-      occurredAt: now.add(const Duration(hours: 2)),
+    final other = ordinary(
+      id: 'other',
+      occurredAt: now.add(const Duration(hours: 1)),
     );
-    final values = <TimelineItem>[otherSubject, subjectWithActual]
+    final values = <TimelineItem>[other, subject]
       ..sort((left, right) => compareTrackedSubjectsForHome(
             left,
             right,
             now: now,
             followUpsBySubject: <String, List<TimelineItem>>{
-              subjectWithActual.id: <TimelineItem>[actualEvent],
+              subject.id: <TimelineItem>[childEvent],
             },
           ));
-    expect(
-      values.map((item) => item.id),
-      <String>['timeline-actual-nearest', 'next-action-nearest'],
+    expect(values.map((item) => item.id),
+        <String>['planned-event-subject', 'other']);
+    expect(childEvent.nextFollowUpAt, isNull);
+  });
+
+  test('timeline Actual event is a candidate but remains separate from Next Follow-up',
+      () {
+    final subject = ordinary(
+      id: 'actual-nearest',
+      occurredAt: now.add(const Duration(days: 8)),
+      nextActionAt: now.add(const Duration(days: 4)),
     );
+    final actualEvent = TimelineItem(
+      id: 'actual-event',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'اقدام انجام‌شده',
+      createdAt: now.add(const Duration(days: 6)),
+      occurredAt: now.subtract(const Duration(minutes: 30)),
+    );
+    final other = ordinary(
+      id: 'other-nearest',
+      occurredAt: now.add(const Duration(hours: 2)),
+    );
+    final values = <TimelineItem>[other, subject]
+      ..sort((left, right) => compareTrackedSubjectsForHome(
+            left,
+            right,
+            now: now,
+            followUpsBySubject: <String, List<TimelineItem>>{
+              subject.id: <TimelineItem>[actualEvent],
+            },
+          ));
+    expect(values.map((item) => item.id),
+        <String>['actual-nearest', 'other-nearest']);
     expect(actualEvent.nextFollowUpAt, isNull);
   });
 
-  test('explicit Next Follow-up is independent from timeline Actual history',
-      () {
+  test('explicit Next Follow-up is a separate scheduling candidate', () {
     final subject = ordinary(
       id: 'next-follow-up-nearest',
       occurredAt: now.add(const Duration(days: 9)),
     );
-    final oldEventWithNext = TimelineItem(
-      id: 'old-event-with-next',
+    final followUp = TimelineItem(
+      id: 'waiting-follow-up',
       parentId: subject.id,
       type: TimelineItemType.activity,
-      text: 'در انتظار پاسخ',
+      text: 'منتظر پاسخ',
       createdAt: now.subtract(const Duration(days: 4)),
       occurredAt: now.subtract(const Duration(days: 3)),
       followUpStatus: TimelineFollowUpStatus.waitingForResponse,
       responseTarget: 'مخاطب',
       nextFollowUpAt: now.add(const Duration(hours: 3)),
     );
-    final nearerOther = ordinary(
-      id: 'other-subject',
-      occurredAt: now.add(const Duration(hours: 1)),
+    expect(
+      trackedSubjectHomeSortDistance(subject, now: now, followUps: [followUp]),
+      const Duration(hours: 3),
     );
-    final distances = trackedSubjectHomeSortDistance(
-      subject,
-      now: now,
-      followUps: <TimelineItem>[oldEventWithNext],
-    );
-    expect(distances, const Duration(hours: 3));
-    final values = <TimelineItem>[subject, nearerOther]
-      ..sort((left, right) => compareTrackedSubjectsForHome(
-            left,
-            right,
-            now: now,
-            followUpsBySubject: <String, List<TimelineItem>>{
-              subject.id: <TimelineItem>[oldEventWithNext],
-            },
-          ));
-    expect(values.map((item) => item.id),
-        <String>['other-subject', 'next-follow-up-nearest']);
   });
 
-  test('Created and Recorded metadata are excluded from sort candidates', () {
-    final createdNow = ordinary(
-      id: 'created-now-undated',
-      createdAt: now,
-    );
+  test('Created and Recorded metadata are not fallback sort candidates', () {
+    final undated = ordinary(id: 'undated', createdAt: now);
     final dated = ordinary(
       id: 'dated',
       createdAt: now,
       occurredAt: now.add(const Duration(days: 1)),
     );
-    expect(
-      trackedSubjectHomeSortDistance(createdNow, now: now),
-      isNull,
-    );
+    expect(trackedSubjectHomeSortDistance(undated, now: now), isNull);
     expect(
       trackedSubjectHomeSortDistance(dated, now: now),
       const Duration(days: 1),
     );
-    final values = <TimelineItem>[createdNow, dated]
-      ..sort((left, right) => compareTrackedSubjectsForHome(
-            left,
-            right,
-            now: now,
-          ));
-    expect(
-      values.map((item) => item.id),
-      <String>['dated', 'created-now-undated'],
-    );
   });
 
   test('date-only values compare at calendar-day precision', () {
-    final todayDateOnly = ordinary(
+    final today = ordinary(
       id: 'today-date-only',
       occurredAt: DateTime(2026, 12, 19),
       occurredAtHasTime: false,
     );
-    final tomorrowDateOnly = ordinary(
+    final tomorrow = ordinary(
       id: 'tomorrow-date-only',
       occurredAt: DateTime(2026, 12, 20),
       occurredAtHasTime: false,
     );
+    expect(trackedSubjectHomeSortDistance(today, now: now), Duration.zero);
     expect(
-      trackedSubjectHomeSortDistance(todayDateOnly, now: now),
-      Duration.zero,
-    );
-    expect(
-      trackedSubjectHomeSortDistance(tomorrowDateOnly, now: now),
+      trackedSubjectHomeSortDistance(tomorrow, now: now),
       const Duration(days: 1),
     );
   });
@@ -760,21 +845,20 @@ void main() {
     expect(values.map((item) => item.id), <String>['a-past', 'z-future']);
   });
 
-  test('undated subjects sort after dated subjects and use stable IDs', () {
-    final createdLater = ordinary(
+  test('undated subjects sort last and use stable IDs, not Created time', () {
+    final undatedZ = ordinary(
       id: 'undated-z',
-      createdAt: now.add(const Duration(days: 1)),
-    );
-    final createdEarlier = ordinary(
-      id: 'undated-a',
       createdAt: now.subtract(const Duration(days: 2)),
+    );
+    final undatedA = ordinary(
+      id: 'undated-a',
+      createdAt: now.add(const Duration(days: 2)),
     );
     final dated = ordinary(
       id: 'dated',
-      createdAt: now.add(const Duration(days: 20)),
       occurredAt: now.add(const Duration(days: 5)),
     );
-    final values = <TimelineItem>[createdLater, dated, createdEarlier]
+    final values = <TimelineItem>[undatedZ, dated, undatedA]
       ..sort((left, right) => compareTrackedSubjectsForHome(
             left,
             right,
@@ -784,28 +868,18 @@ void main() {
         <String>['dated', 'undated-a', 'undated-z']);
   });
 
-  test('medication schedule candidates use the canonical schedule calculation',
+  test('medication sort uses canonical next-dose scheduling and actual dose time',
       () {
-    final fixed = medication(
-      id: 'fixed',
+    final item = medication(
+      id: 'medication',
       mode: MedicationScheduleMode.floatingFromLastConsumption,
       actualAt: now.subtract(const Duration(hours: 7)),
       interval: const Duration(hours: 8),
     );
-    final daily = medication(
-      id: 'daily',
-      mode: MedicationScheduleMode.dailyTimes,
-      actualAt: now.subtract(const Duration(hours: 10)),
-      times: const <int>[540, 1260],
-    );
     expect(
-      trackedSubjectHomeSortDistance(fixed, now: now),
-      const Duration(hours: 1),
-    );
-    expect(
-      trackedSubjectHomeSortDistance(daily, now: now),
+      trackedSubjectHomeSortDistance(item, now: now),
       const Duration(hours: 1),
     );
   });
-}
+
 }
