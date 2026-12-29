@@ -368,6 +368,48 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
         ]..sort());
   }
 
+  Future<String?> _editTextValue({
+    required String title,
+    required String initialValue,
+    required Key fieldKey,
+    bool multiline = false,
+  }) async {
+    final controller = TextEditingController(text: initialValue);
+    final value = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(title),
+        content: TextField(
+          key: fieldKey,
+          controller: controller,
+          autofocus: true,
+          minLines: multiline ? 3 : 1,
+          maxLines: multiline ? 6 : 1,
+          textInputAction:
+              multiline ? TextInputAction.newline : TextInputAction.done,
+          decoration: InputDecoration(
+            hintText: title,
+            border: const OutlineInputBorder(),
+            alignLabelWithHint: multiline,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('لغو'),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.of(dialogContext).pop(controller.text.trim()),
+            child: const Text('تأیید'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    return value;
+  }
+
   Future<void> _save() async {
     final title = _titleController.text.trim();
     if (title.isEmpty || _saving) return;
@@ -440,43 +482,58 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
           key: const Key('tracked-subject-edit-scroll'),
           padding: const EdgeInsets.all(16),
           children: [
-            TimelineEditorSection(
+            YadNegarGroupedActionList(
               key: const Key('tracked-subject-edit-identity-section'),
-              title: 'مشخصات موضوع',
-              icon: Icons.subject_outlined,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  TextField(
-                    key: const Key('tracked-subject-edit-title'),
-                    controller: _titleController,
-                    decoration: const InputDecoration(
-                      labelText: 'عنوان موضوع',
-                      border: OutlineInputBorder(),
+              groups: [
+                YadNegarActionGroup(
+                  title: 'مشخصات موضوع',
+                  icon: Icons.subject_outlined,
+                  rows: [
+                    YadNegarActionRow<String>(
+                      id: 'tracked-subject-edit-title',
+                      menuKey: const Key('tracked-subject-edit-title'),
+                      valueKey: const Key('tracked-subject-edit-title-value'),
+                      title: 'عنوان موضوع',
+                      icon: Icons.title_outlined,
+                      emptyLabel: 'افزودن عنوان موضوع',
+                      value: _titleController.text.trim().isEmpty
+                          ? null
+                          : _titleController.text.trim(),
+                      presets: const <YadNegarActionPreset<String>>[],
+                      onPresetSelected: (_) {},
+                      onCustomSelected: () async {
+                        final value = await _editTextValue(
+                          title: 'عنوان موضوع',
+                          initialValue: _titleController.text,
+                          fieldKey: const Key('tracked-subject-edit-title-dialog-input'),
+                        );
+                        if (value == null || !mounted) return;
+                        setState(() => _titleController.text = value);
+                      },
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<TrackedSubjectType>(
-                    key: const Key('tracked-subject-edit-type'),
-                    initialValue: _subjectType,
-                    isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: 'نوع موضوع',
-                      border: OutlineInputBorder(),
+                    YadNegarActionRow<TrackedSubjectType>(
+                      id: 'tracked-subject-edit-type',
+                      menuKey: const Key('tracked-subject-edit-type'),
+                      valueKey: const Key('tracked-subject-edit-type-value'),
+                      title: 'نوع موضوع',
+                      icon: Icons.category_outlined,
+                      emptyLabel: 'انتخاب نوع موضوع',
+                      value: trackedSubjectTypeLabel(_subjectType),
+                      presets: TrackedSubjectType.values
+                          .map(
+                            (type) => YadNegarActionPreset<TrackedSubjectType>(
+                              id: type.name,
+                              label: trackedSubjectTypeLabel(type),
+                              value: type,
+                            ),
+                          )
+                          .toList(growable: false),
+                      onPresetSelected: _selectSubjectType,
+                      includeCustomAction: false,
                     ),
-                    items: TrackedSubjectType.values
-                        .map(
-                          (type) => DropdownMenuItem<TrackedSubjectType>(
-                            value: type,
-                            child: TrackedSubjectTypeOption(type: type),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: _selectSubjectType,
-                  ),
-                  const SizedBox(height: 12),
-                ],
-              ),
+                  ],
+                ),
+              ],
             ),
             if (_subjectType == TrackedSubjectType.medicationReminder) ...[
               const SizedBox(height: 16),
@@ -626,23 +683,45 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
               ),
             ],
             const SizedBox(height: 16),
-            TimelineEditorSection(
+            YadNegarGroupedActionList(
               key: const Key('tracked-subject-edit-description-section'),
-              title: 'شرح موضوع',
-              icon: Icons.notes_outlined,
-              child: TextField(
-                key: const Key('tracked-subject-edit-description'),
-                controller: _descriptionController,
-                minLines: 3,
-                maxLines: 6,
-                textInputAction: TextInputAction.newline,
-                decoration: const InputDecoration(
-                  labelText: 'شرح یا خلاصه کار (اختیاری)',
-                  hintText: 'جزئیات مهم، زمینه یا نتیجه مورد انتظار',
-                  alignLabelWithHint: true,
-                  border: OutlineInputBorder(),
+              groups: [
+                YadNegarActionGroup(
+                  title: 'اطلاعات تکمیلی',
+                  icon: Icons.notes_outlined,
+                  rows: [
+                    YadNegarActionRow<String>(
+                      id: 'tracked-subject-edit-description',
+                      menuKey: const Key('tracked-subject-edit-description'),
+                      valueKey: const Key('tracked-subject-edit-description-value'),
+                      title: 'توضیحات',
+                      icon: Icons.notes_outlined,
+                      emptyLabel: 'افزودن توضیحات',
+                      value: _descriptionController.text.trim().isEmpty
+                          ? null
+                          : _descriptionController.text.trim(),
+                      subtitle: _descriptionController.text.trim().isEmpty
+                          ? null
+                          : 'توضیحات موضوع',
+                      presets: const <YadNegarActionPreset<String>>[],
+                      onPresetSelected: (_) {},
+                      onCustomSelected: () async {
+                        final value = await _editTextValue(
+                          title: 'توضیحات موضوع',
+                          initialValue: _descriptionController.text,
+                          fieldKey: const Key('tracked-subject-edit-description-dialog-input'),
+                          multiline: true,
+                        );
+                        if (value == null || !mounted) return;
+                        setState(() => _descriptionController.text = value);
+                      },
+                      onClear: _descriptionController.text.trim().isEmpty
+                          ? null
+                          : () => setState(() => _descriptionController.clear()),
+                    ),
+                  ],
                 ),
-              ),
+              ],
             ),
             if (widget.manageTaxonomy != null) ...[
               const SizedBox(height: 16),
