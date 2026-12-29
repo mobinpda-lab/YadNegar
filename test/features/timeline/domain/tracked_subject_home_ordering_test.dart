@@ -899,19 +899,20 @@ void main() {
     });
 
     test('Created time is a candidate when no other subject date is closer', () {
-      final undatedZ = ordinary(
-        id: 'undated-z',
+      final createdZ = ordinary(
+        id: 'created-z',
         createdAt: now.subtract(const Duration(days: 2)),
       );
-      final undatedA = ordinary(
-        id: 'undated-a',
+      final createdA = ordinary(
+        id: 'created-a',
         createdAt: now.add(const Duration(days: 2)),
       );
       final dated = ordinary(
         id: 'dated',
+        createdAt: now.subtract(const Duration(days: 30)),
         occurredAt: now.add(const Duration(days: 5)),
       );
-      final values = <TimelineItem>[undatedZ, dated, undatedA]
+      final values = <TimelineItem>[createdZ, dated, createdA]
         ..sort((left, right) => compareTrackedSubjectsForHome(
               left,
               right,
@@ -919,7 +920,7 @@ void main() {
             ));
       expect(
         values.map((item) => item.id),
-        <String>['dated', 'undated-a', 'undated-z'],
+        <String>['created-a', 'created-z', 'dated'],
       );
     });
 
