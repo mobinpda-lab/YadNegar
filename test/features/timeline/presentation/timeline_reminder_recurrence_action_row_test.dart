@@ -4,9 +4,9 @@ import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_reminder_recurrence_action_row.dart';
 
 void main() {
+  testWidgets(
       'recurrence row replaces its value in place using supported presets',
       (tester) async {
-    (tester) async {
     var recurrence = TimelineReminderRecurrence.none;
 
     await tester.pumpWidget(
@@ -46,5 +46,5 @@ void main() {
     expect(find.text('روزانه'), findsOneWidget);
     expect(find.text('بدون تکرار'), findsNothing);
     expect(tester.takeException(), isNull);
-    });
+  });
 }
