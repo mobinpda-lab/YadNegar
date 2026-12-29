@@ -4,7 +4,6 @@ import 'package:yadnegar/core/presentation/calendar_system_preference.dart';
 import 'package:yadnegar/core/presentation/gregorian_calendar_grid.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
-import 'package:yadnegar/core/time/yadnegar_temporal_engine.dart';
 import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 
@@ -382,80 +381,6 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
     );
   }
 
-  void _selectDateShortcut(DateTime date) {
-    final normalized = DateUtils.dateOnly(date);
-    final jalali = _calendar.toJalali(normalized);
-    if (!_isAllowed(jalali)) return;
-    setState(() {
-      _selected = jalali;
-      _visibleYear = jalali.year;
-      _visibleMonth = jalali.month;
-      _showMonthYearSelector = false;
-    });
-  }
-
-  Widget _buildDateShortcuts() {
-    final now = widget.clock();
-    final shortcuts = <({String id, String label, DateTime value})>[
-      (
-        id: 'yesterday',
-        label: 'دیروز',
-        value: YadNegarTemporalEngine.calendarDateOffset(now, -1),
-      ),
-      (
-        id: 'today',
-        label: 'امروز',
-        value: DateUtils.dateOnly(now),
-      ),
-      (
-        id: 'tomorrow',
-        label: 'فردا',
-        value: YadNegarTemporalEngine.calendarDateOffset(now, 1),
-      ),
-      (
-        id: 'day-after-tomorrow',
-        label: 'پس‌فردا',
-        value: YadNegarTemporalEngine.calendarDateOffset(now, 2),
-      ),
-      (
-        id: 'weekend',
-        label: 'آخر هفته',
-        value: YadNegarTemporalEngine.weekEndDate(now, widget.firstWeekday),
-      ),
-      (
-        id: 'next-week',
-        label: 'هفته آینده',
-        value: YadNegarTemporalEngine.nextWeekStartDate(
-          now,
-          widget.firstWeekday,
-        ),
-      ),
-    ];
-
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: Wrap(
-        key: const ValueKey('jalali-date-shortcuts'),
-        spacing: 6,
-        runSpacing: 4,
-        children: [
-          for (final shortcut in shortcuts)
-            OutlinedButton(
-              key: ValueKey('jalali-date-shortcut-${shortcut.id}'),
-              onPressed: _isAllowed(_calendar.toJalali(shortcut.value))
-                  ? () => _selectDateShortcut(shortcut.value)
-                  : null,
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(48, 48),
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-              ),
-              child: Text(shortcut.label),
-            ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -798,7 +723,6 @@ class _PersianDatePickerDialogState extends State<_PersianDatePickerDialog> {
               ),
             ],
             const SizedBox(height: 8),
-            _buildDateShortcuts(),
             if (widget.onClear != null) ...[
               const SizedBox(height: 8),
               Align(

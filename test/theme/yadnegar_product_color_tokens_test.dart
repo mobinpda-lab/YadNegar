@@ -4,6 +4,7 @@ import 'package:yadnegar/features/timeline/presentation/project_management_sheet
 
 void main() {
   test('project and taxonomy palettes retain their approved swatches', () {
+    expect(YadNegarProductColors.defaultIdentity, 0xFF4169A1);
     expect(
       YadNegarProductColors.projectPalette,
       <int>[
@@ -33,14 +34,6 @@ void main() {
     expect(
       YadNegarProductColors.projectPalette.take(7),
       YadNegarProductColors.taxonomyPalette.take(7),
-    );
-    expect(
-      YadNegarProductColors.projectPalette.first,
-      YadNegarProductColors.defaultIdentity,
-    );
-    expect(
-      YadNegarProductColors.taxonomyPalette.first,
-      YadNegarProductColors.defaultIdentity,
     );
     expect(
       ProjectManagementSheet.palette,

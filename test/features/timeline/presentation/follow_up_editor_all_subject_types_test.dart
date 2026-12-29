@@ -72,6 +72,12 @@ void main() {
           )
           .first;
       final statusField = find.byKey(const Key('follow-up-status-field'));
+      expect(
+        find.byKey(const Key('follow-up-medication-summary')),
+        findsNothing,
+        reason:
+            'Medication-only details must never appear in non-medication follow-ups.',
+      );
       final reminderSection = find.byKey(const Key('follow-up-reminder'));
       if (subjectType == TrackedSubjectType.reminder) {
         await tester.scrollUntilVisible(
@@ -231,6 +237,49 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('medication schedule setup shows medication-only details',
+      (tester) async {
+    final now = DateTime(2026, 12, 23, 12);
+    final subject = TimelineItem(
+      id: 'medication-summary-root',
+      type: TimelineItemType.activity,
+      text: 'دارو',
+      subjectType: TrackedSubjectType.medicationReminder,
+      reminderKind: TimelineReminderKind.medicationConsumption,
+      medicationName: 'داروی آزمون',
+      medicationAmount: 1,
+      medicationUnit: 'قرص',
+      medicationInterval: const Duration(hours: 8),
+      createdAt: now,
+    );
+    final repository = _MemoryRepository(subject);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FollowUpEditorScreen(
+          subject: subject,
+          addFollowUp: AddTimelineFollowUp(
+            repository: repository,
+            clock: () => now,
+            idGenerator: () => 'unused-medication-summary',
+          ),
+          editTimelineItem: EditTimelineItem(repository: repository),
+          initialType: TimelineItemType.activity,
+          initialReminderKind: TimelineReminderKind.medicationConsumption,
+          clock: () => now,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const Key('follow-up-medication-summary')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('داروی آزمون'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('medication consumption confirmation keeps its dedicated flow',
       (tester) async {
     final now = DateTime(2026, 12, 23, 12);
@@ -267,6 +316,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('ثبت مصرف دارو'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-medication-summary')), findsNothing);
     expect(find.byKey(const Key('follow-up-status-field')), findsNothing);
     expect(find.byKey(const Key('follow-up-scheduled-at-summary')),
         findsOneWidget);

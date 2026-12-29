@@ -790,8 +790,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           ),
         ],
         if (!widget.medicationConsumptionConfirmation &&
-            _reminderKind !=
-                TimelineReminderKind.medicationConsumptionEvent) ...[
+            _reminderKind == TimelineReminderKind.medicationConsumption) ...[
           const SizedBox(height: 12),
           TimelineEditorSection(
             key: const Key('follow-up-medication-summary'),
