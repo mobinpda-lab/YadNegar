@@ -1,3 +1,4 @@
+import 'package:timezone/timezone.dart' as tz;
 import 'package:yadnegar/core/time/event_wall_clock_resolver.dart';
 
 double? parseMedicationAmount(String input) {
@@ -658,28 +659,197 @@ DateTime? trackedSubjectHomeDate(
   return item.occurredAt;
 }
 
-/// Stable ascending order by each subject's effective date. The selected
-/// priority date wins; creation date is used only when no higher-priority date
-/// exists. Lower priorities are never consulted when a higher one is present.
+/// Returns the minimum absolute distance from [now] among all valid,
+/// product-semantic dates/times owned by this root subject.
+///
+/// Planned and Actual timeline values remain separate candidates. Neither is
+/// reinterpreted as Next Follow-up. Created/Recorded metadata is deliberately
+/// excluded. The selected display date remains [trackedSubjectHomeDate]; this
+/// distance is only the ordering key.
+Duration? trackedSubjectHomeSortDistance(
+  TimelineItem item, {
+  DateTime? now,
+  Iterable<TimelineItem> followUps = const <TimelineItem>[],
+}) {
+  final currentNow = now ?? DateTime.now();
+  Duration? nearest;
+
+  void consider(
+    DateTime? value,
+    bool hasTime, {
+    required bool isActual,
+    String? timeZoneId,
+  }) {
+    if (value == null) return;
+    final distance = _homeSortCandidateDistance(
+      value,
+      hasTime,
+      currentNow,
+      isActual: isActual,
+      timeZoneId: timeZoneId,
+    );
+    if (distance == null) return;
+    if (nearest == null || distance < nearest!) nearest = distance;
+  }
+
+  // Root subject's own planned date, next action and reminder are independent.
+  consider(item.occurredAt, item.occurredAtHasTime,
+      isActual: false, timeZoneId: item.timeZoneId);
+  consider(item.nextActionAt, item.nextActionAtHasTime,
+      isActual: false, timeZoneId: item.timeZoneId);
+  consider(item.reminderAt, item.reminderAtHasTime,
+      isActual: false, timeZoneId: item.timeZoneId);
+
+  // Legacy root medication reminders may mirror the latest actual dose.
+  consider(item.actualTakenAt, true, isActual: true);
+
+  // Reuse the canonical medication scheduler. Daily-times values are event
+  // wall-clock values; interval-based values are elapsed-time instants.
+  if (item.rootSubjectType == TrackedSubjectType.medicationReminder) {
+    final nextDose = item.medicationNextDueAt ??
+        (item.actualTakenAt == null &&
+                item.effectiveMedicationScheduleMode ==
+                    MedicationScheduleMode.dailyTimes
+            ? item.medicationDueAfter(currentNow)
+            : null);
+    consider(
+      nextDose,
+      true,
+      isActual: false,
+      timeZoneId:
+          item.effectiveMedicationScheduleMode == MedicationScheduleMode.dailyTimes
+              ? item.timeZoneId
+              : null,
+    );
+  }
+
+  final childEvents = followUps.where((event) => event.parentId == item.id);
+  for (final event in childEvents) {
+    // Every child event keeps its own Planned and Actual timestamps.
+    consider(event.plannedAt, event.plannedAtHasTime,
+        isActual: false, timeZoneId: event.timeZoneId);
+    consider(event.actualAt, event.actualAtHasTime, isActual: true,
+        timeZoneId: event.timeZoneId);
+    // Legacy active medication reminders mirror the last actual dose here.
+    if (event.isMedicationConsumptionReminder) {
+      consider(event.actualTakenAt, true, isActual: true);
+    }
+    consider(event.reminderAt, event.reminderAtHasTime,
+        isActual: false, timeZoneId: event.timeZoneId);
+  }
+
+  // Only the latest ordinary follow-up's explicit Next Follow-up remains
+  // actionable; an older superseded value must not re-enter the candidate set.
+  final latestOrdinaryFollowUp =
+      _latestOrdinaryFollowUpForHome(item, followUps);
+  consider(
+    latestOrdinaryFollowUp?.nextFollowUpAt,
+    latestOrdinaryFollowUp?.nextFollowUpAtHasTime ?? true,
+    isActual: false,
+    timeZoneId: latestOrdinaryFollowUp?.timeZoneId,
+  );
+
+  return nearest;
+}
+
+Duration? _homeSortCandidateDistance(
+  DateTime candidate,
+  bool hasTime,
+  DateTime now, {
+  required bool isActual,
+  String? timeZoneId,
+}) {
+  final zoneId = timeZoneId?.trim();
+  if (!hasTime) {
+    DateTime candidateDay;
+    DateTime nowDay;
+    if (zoneId != null && zoneId.isNotEmpty) {
+      try {
+        final location = tz.getLocation(zoneId);
+        final zonedNow = tz.TZDateTime.from(now.toUtc(), location);
+        final zonedCandidate = isActual
+            ? tz.TZDateTime.from(candidate.toUtc(), location)
+            : null;
+        candidateDay = DateTime.utc(
+          zonedCandidate?.year ?? candidate.year,
+          zonedCandidate?.month ?? candidate.month,
+          zonedCandidate?.day ?? candidate.day,
+        );
+        nowDay = DateTime.utc(zonedNow.year, zonedNow.month, zonedNow.day);
+      } on Object {
+        // Invalid persisted zones fail closed for this candidate; never guess
+        // another zone or silently reinterpret its wall-clock date.
+        return null;
+      }
+    } else {
+      final localCandidate = isActual ? candidate.toLocal() : candidate;
+      final localNow = now.toLocal();
+      candidateDay = DateTime.utc(
+        localCandidate.year,
+        localCandidate.month,
+        localCandidate.day,
+      );
+      nowDay = DateTime.utc(localNow.year, localNow.month, localNow.day);
+    }
+    final dayDelta = candidateDay.difference(nowDay).inMicroseconds;
+    return Duration(microseconds: dayDelta.abs());
+  }
+
+  DateTime candidateInstant;
+  if (isActual) {
+    candidateInstant = candidate.toUtc();
+  } else if (zoneId != null && zoneId.isNotEmpty) {
+    try {
+      final location = tz.getLocation(zoneId);
+      candidateInstant = EventWallClockResolver.resolve(
+        location,
+        year: candidate.year,
+        month: candidate.month,
+        day: candidate.day,
+        hour: candidate.hour,
+        minute: candidate.minute,
+        second: candidate.second,
+        millisecond: candidate.millisecond,
+        microsecond: candidate.microsecond,
+      ).toUtc();
+    } on Object {
+      return null;
+    }
+  } else {
+    candidateInstant = candidate.toUtc();
+  }
+
+  final delta = candidateInstant.difference(now.toUtc()).inMicroseconds;
+  return Duration(microseconds: delta.abs());
+}
+
+/// Stable global Home order by each subject's nearest absolute distance from
+/// the current device time. Past and future values are treated symmetrically.
+/// Undated subjects form a deterministic tail; equal distances use stable ID.
 int compareTrackedSubjectsForHome(
   TimelineItem left,
   TimelineItem right, {
   DateTime? now,
   Map<String, List<TimelineItem>>? followUpsBySubject,
 }) {
-  final leftDate = trackedSubjectHomeDate(
+  final currentNow = now ?? DateTime.now();
+  final leftDistance = trackedSubjectHomeSortDistance(
     left,
-    now: now,
+    now: currentNow,
     followUps: followUpsBySubject?[left.id] ?? const <TimelineItem>[],
   );
-  final rightDate = trackedSubjectHomeDate(
+  final rightDistance = trackedSubjectHomeSortDistance(
     right,
-    now: now,
+    now: currentNow,
     followUps: followUpsBySubject?[right.id] ?? const <TimelineItem>[],
   );
-  final leftEffectiveDate = leftDate ?? left.createdAt;
-  final rightEffectiveDate = rightDate ?? right.createdAt;
-  final comparison = leftEffectiveDate.compareTo(rightEffectiveDate);
+
+  if (leftDistance == null && rightDistance == null) {
+    return left.id.compareTo(right.id);
+  }
+  if (leftDistance == null) return 1;
+  if (rightDistance == null) return -1;
+  final comparison = leftDistance.compareTo(rightDistance);
   if (comparison != 0) return comparison;
   return left.id.compareTo(right.id);
 }
