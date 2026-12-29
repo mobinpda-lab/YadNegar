@@ -153,21 +153,21 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.pumpAndSettle(timeout: const Duration(seconds: 5));
 
       await tester.tap(
         find.byKey(const Key('tracked-subject-add-follow-up')),
       );
-      await tester.pumpAndSettle();
+      await tester.pumpAndSettle(timeout: const Duration(seconds: 5));
 
       expect(find.text('انتخاب نوع ثبت'), findsOneWidget);
       await tester.tap(find.byKey(const Key('add-entry-choice-note')));
-      await tester.pumpAndSettle();
+      await tester.pumpAndSettle(timeout: const Duration(seconds: 5));
 
       expect(find.byType(BottomSheet), findsOneWidget);
       expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);
       await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
-      await tester.pumpAndSettle();
+      await tester.pumpAndSettle(timeout: const Duration(seconds: 5));
 
       final created = await repository.findById(
         'sqlite-widget-add-entry-note',
