@@ -9,6 +9,7 @@ import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_editor_fields.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers.dart';
+import 'package:yadnegar/features/timeline/presentation/timeline_reminder_recurrence_action_row.dart';
 
 typedef FollowUpEditorClock = DateTime Function();
 
@@ -747,30 +748,11 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                 _reminderKind !=
                     TimelineReminderKind.medicationConsumption) ...[
               const SizedBox(height: 8),
-              Padding(
-                padding: const EdgeInsetsDirectional.only(start: 56),
-                child: DropdownButtonFormField<TimelineReminderRecurrence>(
-                  key: const Key('follow-up-reminder-recurrence'),
-                  isExpanded: true,
-                  initialValue: _reminderRecurrence,
-                  decoration: const InputDecoration(
-                    labelText: 'تکرار یادآور',
-                    border: OutlineInputBorder(),
-                  ),
-                  items: TimelineReminderRecurrence.values
-                      .map(
-                        (value) => DropdownMenuItem<TimelineReminderRecurrence>(
-                          value: value,
-                          child: Text(_recurrenceLabel(value)),
-                        ),
-                      )
-                      .toList(growable: false),
-                  onChanged: (value) {
-                    if (value != null) {
-                      setState(() => _reminderRecurrence = value);
-                    }
-                  },
-                ),
+              TimelineReminderRecurrenceActionRow(
+                value: _reminderRecurrence,
+                menuKey: const Key('follow-up-reminder-recurrence'),
+                onChanged: (value) =>
+                    setState(() => _reminderRecurrence = value),
               ),
             ],
           ],
