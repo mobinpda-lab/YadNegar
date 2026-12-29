@@ -117,7 +117,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const Key('tracked-subject-add-follow-up')),
-        matching: find.text('ثبت پیگیری'),
+        matching: find.text('افزودن'),
       ),
       findsOneWidget,
     );
