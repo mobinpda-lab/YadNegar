@@ -1639,10 +1639,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  subject.timelineAtHasTime
-                      ? widget.dateTimeFormatter
-                          .formatFullDateTime(subject.timelineAt)
-                      : widget.dateTimeFormatter.formatDate(subject.timelineAt),
+                  subject.text.trim().isEmpty
+                      ? 'بدون عنوان'
+                      : subject.text.trim(),
                   key: Key('tracked-subject-title-${subject.id}'),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -1650,6 +1649,29 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                         fontWeight: AppFontWeights.bold,
                       ),
                 ),
+                if (subject.scheduledAt != null ||
+                    subject.occurredAt != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    subject.scheduledAt != null
+                        ? (subject.scheduledAtHasTime
+                            ? widget.dateTimeFormatter
+                                .formatFullDateTime(subject.scheduledAt!)
+                            : widget.dateTimeFormatter
+                                .formatDate(subject.scheduledAt!))
+                        : (subject.occurredAtHasTime
+                            ? widget.dateTimeFormatter
+                                .formatFullDateTime(subject.occurredAt!)
+                            : widget.dateTimeFormatter
+                                .formatDate(subject.occurredAt!)),
+                    key: Key('tracked-subject-planned-date-time-${subject.id}'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                  ),
+                ],
                 if (latest == null) ...[
                   const SizedBox(height: 6),
                   Align(
