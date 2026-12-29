@@ -111,3 +111,31 @@ ReminderScheduler موجود برای رویدادهای جدید از IANA zone
 ## 10. مرز فیلد ویرایش
 
 در مدل فعلی `TimelineItem` فیلد پایدار `updatedAt` وجود ندارد. این قابلیت فقط `createdAt` را حفظ می‌کند و فیلد جدید `updatedAt` را بدون تصمیم محصولی و مهاجرت جداگانه اضافه نمی‌کند.
+
+## 11. مرتب‌سازی صفحه اصلی بر پایه نزدیک‌ترین زمان معتبر
+
+قانون مرتب‌سازی صفحه اصلی از اولویت ثابت نوع تاریخ استفاده نمی‌کند. برای هر موضوع ریشه، فاصله مطلق تمام timestampهای معتبر و معنادار متعلق به آن موضوع تا زمان جاری دستگاه محاسبه می‌شود و کمترین فاصله، کلید مرتب‌سازی است:
+
+- Created موضوع ریشه؛
+- Planned موضوع ریشه؛
+- Next Action؛
+- Next Follow-up صریح و برنامه‌ریزی‌شده؛
+- Planned و Actual رخدادهای فرزند خط زمانی؛
+- Recorded رخداد فرزند (زمان ایجاد رکورد فرزند)؛
+- Reminder؛
+- زمان واقعی مصرف و زمان نوبت بعدی دارو از محاسبه canonical موجود.
+
+Created ریشه و Recorded رخداد فرزند، هر دو نامزد مستقل مرتب‌سازی‌اند؛ اما معنای خود را حفظ می‌کنند و جای Actual یا Next Follow-up را نمی‌گیرند. ثبت رخداد خط زمانی به‌خودی‌خود Next Follow-up ایجاد نمی‌کند. تاریخچه Planned/Actual/Recorded نباید در مدل داده با Next Follow-up ادغام شود.
+
+فرمول مفهومی:
+
+`sortDistance(subject) = min(abs(candidateTimestamp - deviceNow))`
+
+موضوعات از کمترین فاصله به بیشترین فاصله مرتب می‌شوند؛ زمان گذشته و آینده با یک قاعده سنجیده می‌شوند. در تساوی، شناسه پایدار موضوع ترتیب قطعی را تعیین می‌کند.
+
+پیاده‌سازی canonical در `trackedSubjectHomeSortDistance` و `compareTrackedSubjectsForHome` در `lib/features/timeline/domain/timeline_item.dart` قرار دارد. صفحه اصلی و Android widget همان comparator را مصرف می‌کنند. `trackedSubjectHomeDate` همچنان projection نمایشی کارت است و نباید با کلید مرتب‌سازی یکی فرض شود.
+
+دقت Date-only، منطقه زمانی IANA، DST و زمان‌های wall-clock برنامه‌ریزی‌شده باید از همان Temporal Resolver موجود استفاده کنند؛ موتور زمان‌بندی موازی ساخته نمی‌شود. محاسبه نوبت بعدی دارو نیز از منطق canonical فعلی دارو استفاده می‌کند.
+
+استاندارد جزئیات محصول: `docs/product/HOME_TOPIC_SORTING_STANDARD_FA.md`.  
+Checkpoint شواهد ادغام: `docs/checkpoints/CHECKPOINT_268_2026-12-29.md`.
