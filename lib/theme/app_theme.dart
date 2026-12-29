@@ -344,7 +344,7 @@ abstract final class YadNegarTheme {
           borderRadius: BorderRadius.circular(YadNegarRadii.card),
           side: BorderSide(
             color: outline.withValues(alpha: isLight ? 0.55 : 0.35),
-            width: 1,
+            width: YadNegarBorders.card,
           ),
         ),
       ),

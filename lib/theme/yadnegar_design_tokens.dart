@@ -26,6 +26,11 @@ abstract final class YadNegarRadii {
   static const double popupMenu = 14;
 }
 
+abstract final class YadNegarBorders {
+  /// Shared outline width for canonical floating and themed cards.
+  static const double card = 0.8;
+}
+
 abstract final class YadNegarControlMetrics {
   static const double minimumTouchTarget = 48;
   static const double standardIcon = 20;

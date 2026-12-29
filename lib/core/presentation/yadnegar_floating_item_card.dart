@@ -40,7 +40,7 @@ class YadNegarFloatingItemCard extends StatelessWidget {
       ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(YadNegarRadii.card),
-        side: BorderSide(color: borderColor, width: 0.8),
+        side: BorderSide(color: borderColor, width: YadNegarBorders.card),
       ),
       child: child,
     );

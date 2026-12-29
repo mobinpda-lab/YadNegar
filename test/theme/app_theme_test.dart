@@ -12,6 +12,7 @@ void main() {
       expect(YadNegarBrandColors.homeHeader, const Color(0xFF007A55));
       expect(YadNegarSpacing.lg, 16);
       expect(YadNegarRadii.card, 16);
+      expect(YadNegarBorders.card, 0.8);
       expect(YadNegarRadii.control, 12);
       expect(YadNegarControlMetrics.minimumTouchTarget, 48);
       expect(YadNegarTypography.body, 16);
@@ -135,7 +136,7 @@ void main() {
         cardShape.borderRadius,
         BorderRadius.circular(YadNegarRadii.card),
       );
-      expect(cardShape.side.width, 1);
+      expect(cardShape.side.width, YadNegarBorders.card);
       expect(
         theme.dialogTheme.backgroundColor,
         theme.colorScheme.surfaceContainerLow,
@@ -199,7 +200,7 @@ void main() {
       expect(theme.cardTheme.elevation, YadNegarElevation.darkCard);
       final cardShape = theme.cardTheme.shape! as RoundedRectangleBorder;
       expect(cardShape.borderRadius, BorderRadius.circular(YadNegarRadii.card));
-      expect(cardShape.side.width, 1);
+      expect(cardShape.side.width, YadNegarBorders.card);
     });
   });
 }
