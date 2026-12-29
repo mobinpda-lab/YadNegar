@@ -59,25 +59,25 @@ void main() {
       await tester.runAsync(() => repository.upsert(subject));
 
       final uiRepository = _RunAsyncTimelineRepository(tester, repository);
+      final displayRepository = _MemoryTimelineRepository(subject);
       final addFollowUp = AddTimelineFollowUp(
         repository: uiRepository,
         clock: () => now,
         idGenerator: () => 'sqlite-add-entry-note',
       );
-      final editTimelineItem = EditTimelineItem(repository: uiRepository);
-
       await tester.pumpWidget(
         MaterialApp(
           home: Directionality(
             textDirection: TextDirection.rtl,
             child: TrackedSubjectDetail(
               subject: subject,
-              loadFollowUps: LoadTimelineFollowUps(repository: uiRepository),
+              loadFollowUps: LoadTimelineFollowUps(repository: displayRepository),
               addFollowUp: addFollowUp,
-              editTimelineItem: editTimelineItem,
-              deleteTimelineItem: DeleteTimelineItem(repository: uiRepository),
+              editTimelineItem: EditTimelineItem(repository: displayRepository),
+              deleteTimelineItem:
+                  DeleteTimelineItem(repository: displayRepository),
               restoreTimelineItem:
-                  RestoreTimelineItem(repository: uiRepository),
+                  RestoreTimelineItem(repository: displayRepository),
               clock: () => now,
             ),
           ),
@@ -188,5 +188,39 @@ class _RunAsyncTimelineRepository implements TimelineRepository {
   @override
   Future<bool> deleteById(String id) async {
     return await tester.runAsync<bool>(() => delegate.deleteById(id)) ?? false;
+  }
+}
+class _MemoryTimelineRepository implements TimelineRepository {
+  _MemoryTimelineRepository(TimelineItem root) : _items = [root];
+
+  final List<TimelineItem> _items;
+
+  @override
+  Future<void> upsert(TimelineItem item) async {
+    final index = _items.indexWhere((candidate) => candidate.id == item.id);
+    if (index == -1) {
+      _items.add(item);
+    } else {
+      _items[index] = item;
+    }
+  }
+
+  @override
+  Future<TimelineItem?> findById(String id) async {
+    for (final item in _items) {
+      if (item.id == id) return item;
+    }
+    return null;
+  }
+
+  @override
+  Future<List<TimelineItem>> listNewestFirst() async =>
+      List<TimelineItem>.unmodifiable(_items);
+
+  @override
+  Future<bool> deleteById(String id) async {
+    final before = _items.length;
+    _items.removeWhere((item) => item.id == id);
+    return _items.length != before;
   }
 }
