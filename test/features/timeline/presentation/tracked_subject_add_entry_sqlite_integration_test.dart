@@ -71,9 +71,11 @@ void main() {
             textDirection: TextDirection.rtl,
             child: TrackedSubjectDetail(
               subject: subject,
-              loadFollowUps: LoadTimelineFollowUps(repository: displayRepository),
+              loadFollowUps:
+                  LoadTimelineFollowUps(repository: displayRepository),
               addFollowUp: addFollowUp,
-              editTimelineItem: EditTimelineItem(repository: displayRepository),
+              editTimelineItem:
+                  EditTimelineItem(repository: displayRepository),
               deleteTimelineItem:
                   DeleteTimelineItem(repository: displayRepository),
               restoreTimelineItem:
@@ -190,6 +192,7 @@ class _RunAsyncTimelineRepository implements TimelineRepository {
     return await tester.runAsync<bool>(() => delegate.deleteById(id)) ?? false;
   }
 }
+
 class _MemoryTimelineRepository implements TimelineRepository {
   _MemoryTimelineRepository(TimelineItem root) : _items = [root];
 
