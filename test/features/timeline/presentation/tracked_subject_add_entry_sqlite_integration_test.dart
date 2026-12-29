@@ -74,8 +74,7 @@ void main() {
               loadFollowUps:
                   LoadTimelineFollowUps(repository: displayRepository),
               addFollowUp: addFollowUp,
-              editTimelineItem:
-                  EditTimelineItem(repository: displayRepository),
+              editTimelineItem: EditTimelineItem(repository: displayRepository),
               deleteTimelineItem:
                   DeleteTimelineItem(repository: displayRepository),
               restoreTimelineItem:
