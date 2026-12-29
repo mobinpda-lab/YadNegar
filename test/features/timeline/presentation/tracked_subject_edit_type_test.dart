@@ -458,8 +458,10 @@ void main() {
 
     await tester.enterText(medicationNameField, 'نام نهایی دارو');
     await tester.pump();
-    expect(tester.widget<TextField>(titleField).controller!.text,
-        'نام نهایی دارو');
+    final titleValue = tester.widget<Semantics>(
+      find.byKey(const Key('tracked-subject-edit-title-value')),
+    );
+    expect(titleValue.properties.label, 'عنوان موضوع: نام نهایی دارو');
 
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
