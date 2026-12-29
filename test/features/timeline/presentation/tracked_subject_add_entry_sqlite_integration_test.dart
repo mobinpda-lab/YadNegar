@@ -198,5 +198,4 @@ void main() {
       expect(await legacyJsonFile.exists(), isFalse);
     },
   );
-
 }
