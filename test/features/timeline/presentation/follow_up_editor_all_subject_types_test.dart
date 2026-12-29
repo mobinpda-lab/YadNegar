@@ -60,9 +60,8 @@ void main() {
 
       await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
       await tester.pumpAndSettle();
-      final entryChoice = subjectType == TrackedSubjectType.reminder
-          ? 'reminder'
-          : 'follow-up';
+      final entryChoice =
+          subjectType == TrackedSubjectType.reminder ? 'reminder' : 'follow-up';
       await tester.tap(find.byKey(Key('add-entry-choice-$entryChoice')));
       await tester.pumpAndSettle();
 
