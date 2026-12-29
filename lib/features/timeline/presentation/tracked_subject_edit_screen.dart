@@ -505,7 +505,8 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                         final value = await _editTextValue(
                           title: 'عنوان موضوع',
                           initialValue: _titleController.text,
-                          fieldKey: const Key('tracked-subject-edit-title-dialog-input'),
+                          fieldKey: const Key(
+                              'tracked-subject-edit-title-dialog-input'),
                         );
                         if (value == null || !mounted) return;
                         setState(() => _titleController.text = value);
@@ -693,7 +694,8 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                     YadNegarActionRow<String>(
                       id: 'tracked-subject-edit-description',
                       menuKey: const Key('tracked-subject-edit-description'),
-                      valueKey: const Key('tracked-subject-edit-description-value'),
+                      valueKey:
+                          const Key('tracked-subject-edit-description-value'),
                       title: 'توضیحات',
                       icon: Icons.notes_outlined,
                       emptyLabel: 'افزودن توضیحات',
