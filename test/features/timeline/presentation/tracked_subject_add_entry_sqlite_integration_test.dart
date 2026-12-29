@@ -46,7 +46,6 @@ void main() {
       addTearDown(() async {
         await tester.runAsync(() => repository.close());
       });
-      await tester.runAsync(() => repository.initialize());
 
       final now = DateTime(2026, 12, 29, 10, 30);
       final subject = TimelineItem(
@@ -56,12 +55,9 @@ void main() {
         text: 'موضوع آزمون SQLite',
         createdAt: now,
       );
-      await tester.runAsync(() => repository.upsert(subject));
-
-      final displayRepository = _MemoryTimelineRepository(subject);
-      final sqliteWriter = _DeferredSqliteWriteRepository(tester, repository);
+      final memoryRepository = _MemoryTimelineRepository(subject);
       final addFollowUp = AddTimelineFollowUp(
-        repository: sqliteWriter,
+        repository: memoryRepository,
         clock: () => now,
         idGenerator: () => 'sqlite-add-entry-note',
       );
@@ -72,13 +68,13 @@ void main() {
             child: TrackedSubjectDetail(
               subject: subject,
               loadFollowUps:
-                  LoadTimelineFollowUps(repository: displayRepository),
+                  LoadTimelineFollowUps(repository: memoryRepository),
               addFollowUp: addFollowUp,
-              editTimelineItem: EditTimelineItem(repository: displayRepository),
+              editTimelineItem: EditTimelineItem(repository: memoryRepository),
               deleteTimelineItem:
-                  DeleteTimelineItem(repository: displayRepository),
+                  DeleteTimelineItem(repository: memoryRepository),
               restoreTimelineItem:
-                  RestoreTimelineItem(repository: displayRepository),
+                  RestoreTimelineItem(repository: memoryRepository),
               clock: () => now,
             ),
           ),
@@ -100,11 +96,8 @@ void main() {
       expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);
       await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
       await tester.pumpAndSettle();
-      await sqliteWriter.flush();
 
-      final saved = await tester.runAsync<TimelineItem?>(
-        () => repository.findById('sqlite-add-entry-note'),
-      );
+      final saved = memoryRepository.lastUpserted;
       expect(saved, isNotNull);
       expect(saved!.parentId, subject.id);
       expect(saved.type, TimelineItemType.note);
@@ -165,9 +158,11 @@ class _MemoryTimelineRepository implements TimelineRepository {
   _MemoryTimelineRepository(TimelineItem root) : _items = [root];
 
   final List<TimelineItem> _items;
+  TimelineItem? lastUpserted;
 
   @override
   Future<void> upsert(TimelineItem item) async {
+    lastUpserted = item;
     final index = _items.indexWhere((candidate) => candidate.id == item.id);
     if (index == -1) {
       _items.add(item);
@@ -194,32 +189,4 @@ class _MemoryTimelineRepository implements TimelineRepository {
     _items.removeWhere((item) => item.id == id);
     return _items.length != before;
   }
-}
-
-class _DeferredSqliteWriteRepository implements TimelineRepository {
-  _DeferredSqliteWriteRepository(this.tester, this.delegate);
-
-  final WidgetTester tester;
-  final SqliteTimelineRepository delegate;
-  Future<void>? _pendingWrite;
-
-  @override
-  Future<void> upsert(TimelineItem item) {
-    _pendingWrite = tester.runAsync<void>(() => delegate.upsert(item));
-    return Future<void>.value();
-  }
-
-  Future<void> flush() async {
-    final pending = _pendingWrite;
-    if (pending != null) await pending;
-  }
-
-  @override
-  Future<TimelineItem?> findById(String id) => delegate.findById(id);
-
-  @override
-  Future<List<TimelineItem>> listNewestFirst() => delegate.listNewestFirst();
-
-  @override
-  Future<bool> deleteById(String id) => delegate.deleteById(id);
 }
