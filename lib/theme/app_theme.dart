@@ -8,12 +8,12 @@ abstract final class YadNegarBrandColors {
   static const secondary = Color(0xFF7595B5);
   static const accent = Color(0xFFD5A45C);
   static const darkPrimaryForeground = Color(0xFFB7D0F2);
-  static const homeHeader = Color(0xFF007A55);
+  static const homeHeader = primary;
 }
 
 /// Persisted color choices offered when users create projects and taxonomy.
 abstract final class YadNegarProductColors {
-  static const defaultIdentity = 0xFF5B4BDB;
+  static const defaultIdentity = 0xFF4169A1;
 
   /// Project colors retain their existing final brown swatch.
   static const projectPalette = <int>[
