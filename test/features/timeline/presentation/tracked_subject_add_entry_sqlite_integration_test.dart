@@ -7,7 +7,6 @@ import 'package:yadnegar/features/timeline/data/sqlite_timeline_repository.dart'
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
 
   test(
