@@ -15,6 +15,7 @@ import 'package:yadnegar/core/presentation/yadnegar_grouped_action_list.dart';
 import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
+import 'package:yadnegar/features/timeline/presentation/timeline_reminder_recurrence_action_row.dart';
 
 typedef TrackedSubjectEditClock = DateTime Function();
 
@@ -285,14 +286,6 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
           ),
         )
         .toList(growable: false);
-  }
-
-  String _recurrenceLabel(TimelineReminderRecurrence value) {
-    return switch (value) {
-      TimelineReminderRecurrence.none => 'بدون تکرار',
-      TimelineReminderRecurrence.daily => 'روزانه',
-      TimelineReminderRecurrence.weekly => 'هفتگی',
-    };
   }
 
   List<int> get _medicationIntervalOptions {
@@ -803,35 +796,13 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                                 _subjectType !=
                                     TrackedSubjectType.medicationReminder) ...[
                               const SizedBox(height: YadNegarSpacing.sm),
-                              Padding(
-                                padding:
-                                    const EdgeInsetsDirectional.only(start: 56),
-                                child: DropdownButtonFormField<
-                                    TimelineReminderRecurrence>(
-                                  key: const Key(
-                                      'tracked-subject-edit-reminder-recurrence'),
-                                  isExpanded: true,
-                                  initialValue: _reminderRecurrence,
-                                  decoration: const InputDecoration(
-                                    labelText: 'تکرار یادآور',
-                                    border: OutlineInputBorder(),
-                                  ),
-                                  items: TimelineReminderRecurrence.values
-                                      .map(
-                                        (value) => DropdownMenuItem<
-                                            TimelineReminderRecurrence>(
-                                          value: value,
-                                          child: Text(_recurrenceLabel(value)),
-                                        ),
-                                      )
-                                      .toList(growable: false),
-                                  onChanged: (value) {
-                                    if (value != null) {
-                                      setState(
-                                          () => _reminderRecurrence = value);
-                                    }
-                                  },
+                              TimelineReminderRecurrenceActionRow(
+                                value: _reminderRecurrence,
+                                menuKey: const Key(
+                                  'tracked-subject-edit-reminder-recurrence',
                                 ),
+                                onChanged: (value) =>
+                                    setState(() => _reminderRecurrence = value),
                               ),
                             ],
                           ],

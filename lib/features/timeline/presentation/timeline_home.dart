@@ -24,6 +24,7 @@ import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers
 import 'package:yadnegar/features/timeline/presentation/timeline_screen.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_snapshot_restore_action.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
+import 'package:yadnegar/features/timeline/presentation/timeline_reminder_recurrence_action_row.dart';
 
 typedef TimelineHomeClock = DateTime Function();
 
@@ -613,26 +614,11 @@ class _TimelineHomeState extends State<TimelineHome> {
                 ),
                 if (reminderAt != null) ...[
                   const SizedBox(height: 8),
-                  const Text('تکرار یادآور'),
-                  DropdownButton<TimelineReminderRecurrence>(
-                    key: const Key('quick-capture-reminder-recurrence'),
+                  TimelineReminderRecurrenceActionList(
                     value: reminderRecurrence,
-                    isExpanded: true,
-                    items: TimelineReminderRecurrence.values
-                        .map(
-                          (recurrence) =>
-                              DropdownMenuItem<TimelineReminderRecurrence>(
-                            value: recurrence,
-                            child: Text(_recurrenceLabel(recurrence)),
-                          ),
-                        )
-                        .toList(growable: false),
-                    onChanged: (recurrence) {
-                      if (recurrence == null) {
-                        return;
-                      }
-                      setDialogState(() => reminderRecurrence = recurrence);
-                    },
+                    menuKey: const Key('quick-capture-reminder-recurrence'),
+                    onChanged: (recurrence) =>
+                        setDialogState(() => reminderRecurrence = recurrence),
                   ),
                   TextButton(
                     key: const Key('quick-capture-reminder-at-clear'),
@@ -892,26 +878,11 @@ class _TimelineHomeState extends State<TimelineHome> {
                   ),
                   if (reminderAt != null) ...[
                     const SizedBox(height: 8),
-                    const Text('تکرار یادآور'),
-                    DropdownButton<TimelineReminderRecurrence>(
-                      key: const Key('timeline-edit-reminder-recurrence'),
+                    TimelineReminderRecurrenceActionList(
                       value: reminderRecurrence,
-                      isExpanded: true,
-                      items: TimelineReminderRecurrence.values
-                          .map(
-                            (recurrence) =>
-                                DropdownMenuItem<TimelineReminderRecurrence>(
-                              value: recurrence,
-                              child: Text(_recurrenceLabel(recurrence)),
-                            ),
-                          )
-                          .toList(growable: false),
-                      onChanged: (recurrence) {
-                        if (recurrence == null) {
-                          return;
-                        }
-                        setDialogState(() => reminderRecurrence = recurrence);
-                      },
+                      menuKey: const Key('timeline-edit-reminder-recurrence'),
+                      onChanged: (recurrence) =>
+                          setDialogState(() => reminderRecurrence = recurrence),
                     ),
                     TextButton(
                       key: const Key('timeline-edit-reminder-at-clear'),
@@ -1110,14 +1081,6 @@ class _TimelineHomeState extends State<TimelineHome> {
     if (reminderWarning != null) {
       _showMessage(reminderWarning);
     }
-  }
-
-  String _recurrenceLabel(TimelineReminderRecurrence recurrence) {
-    return switch (recurrence) {
-      TimelineReminderRecurrence.none => 'بدون تکرار',
-      TimelineReminderRecurrence.daily => 'روزانه',
-      TimelineReminderRecurrence.weekly => 'هفتگی',
-    };
   }
 
   @override
