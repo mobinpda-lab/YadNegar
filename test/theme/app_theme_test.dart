@@ -9,7 +9,8 @@ void main() {
   group('YadNegarTheme — binding D-021 font policy', () {
     test('canonical visual tokens define shared layout and motion scales', () {
       expect(YadNegarSpacing.sm, 8);
-      expect(YadNegarBrandColors.homeHeader, const Color(0xFF007A55));
+      expect(YadNegarBrandColors.homeHeader, const Color(0xFF4169A1));
+      expect(YadNegarProductColors.defaultIdentity, 0xFF4169A1);
       expect(YadNegarSpacing.lg, 16);
       expect(YadNegarRadii.card, 16);
       expect(YadNegarBorders.card, 0.8);
