@@ -119,6 +119,11 @@ void main() {
           120,
           scrollable: editorScroll,
         );
+        // The row may be inside the scrollable but still covered by the
+        // editor's fixed action footer. Bring its hit target fully on-screen
+        // before opening the dropdown.
+        await tester.ensureVisible(statusField);
+        await tester.pumpAndSettle();
         await tester.tap(statusField);
         await tester.pumpAndSettle();
         await tester.tap(find.text('در جریان').last);
