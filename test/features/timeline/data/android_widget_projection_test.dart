@@ -102,18 +102,23 @@ void main() {
     final items = writtenProjections.single['items'] as List<Object?>;
     final projected = items.cast<Map<Object?, Object?>>();
     expect(projected.map((item) => item['id']),
-        <String>['medication', 'ordinary']);
+        <String>['ordinary', 'medication']);
+    // The ordinary subject's root Planned date is exactly now, so it sorts
+    // before medication's next dose even though the medication has a separate
+    // actual-consumption history. The card display date remains its latest
+    // Actual timeline event, not the sort key.
     expect(projected.first['homeDate'],
-        base.add(const Duration(hours: 1)).toIso8601String());
-    expect(projected.first['medicationNextDueAt'],
-        base.add(const Duration(hours: 1)).toIso8601String());
-    expect(projected.first['homeDateText'], 'شنبه ۲۸ آذر ۱۴۰۵ _ ۰۹:۰۰');
-    expect(projected.last['reminderAt'],
-        base.add(const Duration(hours: 2)).toIso8601String());
-    expect(projected.last['lastActionText'], 'تماس گرفتم');
-    expect(projected.last['lastActionAt'],
         base.add(const Duration(hours: 3)).toIso8601String());
-    expect(projected.last['lastActionElapsedText'], 'امروز');
+    expect(projected.first['medicationNextDueAt'], isNull);
+    expect(projected.first['homeDateText'], 'شنبه ۲۸ آذر ۱۴۰۵ _ ۱۱:۰۰');
+    expect(projected.first['reminderAt'],
+        base.add(const Duration(hours: 2)).toIso8601String());
+    expect(projected.first['lastActionText'], 'تماس گرفتم');
+    expect(projected.first['lastActionAt'],
+        base.add(const Duration(hours: 3)).toIso8601String());
+    expect(projected.first['lastActionElapsedText'], 'امروز');
+    expect(projected.last['homeDate'],
+        base.add(const Duration(hours: 1)).toIso8601String());
   });
 
   test(
