@@ -1649,21 +1649,13 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                         fontWeight: AppFontWeights.bold,
                       ),
                 ),
-                if (subject.scheduledAt != null ||
-                    subject.occurredAt != null) ...[
+                if (subject.occurredAt != null) ...[
                   const SizedBox(height: 2),
                   Text(
-                    subject.scheduledAt != null
-                        ? (subject.scheduledAtHasTime
-                            ? widget.dateTimeFormatter
-                                .formatFullDateTime(subject.scheduledAt!)
-                            : widget.dateTimeFormatter
-                                .formatDate(subject.scheduledAt!))
-                        : (subject.occurredAtHasTime
-                            ? widget.dateTimeFormatter
-                                .formatFullDateTime(subject.occurredAt!)
-                            : widget.dateTimeFormatter
-                                .formatDate(subject.occurredAt!)),
+                    subject.occurredAtHasTime
+                        ? widget.dateTimeFormatter
+                            .formatFullDateTime(subject.occurredAt!)
+                        : widget.dateTimeFormatter.formatDate(subject.occurredAt!),
                     key: Key('tracked-subject-planned-date-time-${subject.id}'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
