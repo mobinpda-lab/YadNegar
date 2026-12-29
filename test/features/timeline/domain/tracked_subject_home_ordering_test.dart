@@ -551,8 +551,7 @@ void main() {
         latestDose.add(const Duration(hours: 8)));
   });
 
-  test(
-      'subjects are ordered by absolute distance, not past/future direction',
+  test('subjects are ordered by absolute distance, not past/future direction',
       () {
     final pastDue = ordinary(
         id: 'past-due', occurredAt: now.subtract(const Duration(days: 2)));
@@ -593,8 +592,7 @@ void main() {
     expect(values.map((item) => item.id), <String>['medication', 'ordinary']);
   });
 
-  test('sorts all candidate timestamps including Created time',
-      () {
+  test('sorts all candidate timestamps including Created time', () {
     final createdEarlier = ordinary(
       id: 'created-earlier',
       createdAt: now.subtract(const Duration(days: 2)),
@@ -636,9 +634,7 @@ void main() {
     );
   });
 
-  test(
-      'sorts by nearest candidate and deterministic ID ties',
-      () {
+  test('sorts by nearest candidate and deterministic ID ties', () {
     final values = <TimelineItem>[
       ordinary(id: 'z-later', occurredAt: now.add(const Duration(days: 2))),
       ordinary(
