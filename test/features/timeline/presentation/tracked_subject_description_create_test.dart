@@ -62,7 +62,7 @@ void main() {
     final created = await repository.findById('new-root');
     expect(created, isNotNull);
     expect(created!.description, isNull);
-    expect(find.text('پیگیری قرارداد'), findsNothing);
+    expect(find.text('پیگیری قرارداد'), findsOneWidget);
     expect(find.text('عنوان موضوع'), findsOneWidget);
     final createdCardDate =
         find.byKey(const Key('tracked-subject-title-new-root'));
