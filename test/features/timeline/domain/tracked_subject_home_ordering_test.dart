@@ -599,7 +599,7 @@ void main() {
     expect(values.map((item) => item.id), <String>['medication', 'ordinary']);
   });
 
-  test('globally sorts each subject by its selected date or creation fallback',
+  test('undated subjects sort after dated subjects and ignore Created time',
       () {
     final createdEarlier = ordinary(
       id: 'created-earlier',
@@ -643,7 +643,7 @@ void main() {
   });
 
   test(
-      'sorts by effective dates with creation fallback and deterministic ID ties',
+      'sorts by nearest candidate and deterministic ID ties',
       () {
     final values = <TimelineItem>[
       ordinary(id: 'z-later', occurredAt: now.add(const Duration(days: 2))),
@@ -708,7 +708,8 @@ void main() {
     );
   });
 
-  test('child Planned event time participates without becoming Next Follow-up',
+  test(
+      'child Planned event time participates without becoming Next Follow-up',
       () {
     final subject = ordinary(
       id: 'planned-event-subject',
@@ -735,12 +736,15 @@ void main() {
               subject.id: <TimelineItem>[childEvent],
             },
           ));
-    expect(values.map((item) => item.id),
-        <String>['planned-event-subject', 'other']);
+    expect(
+      values.map((item) => item.id),
+      <String>['planned-event-subject', 'other'],
+    );
     expect(childEvent.nextFollowUpAt, isNull);
   });
 
-  test('timeline Actual event is a candidate but remains separate from Next Follow-up',
+  test(
+      'timeline Actual event is a candidate but remains separate from Next Follow-up',
       () {
     final subject = ordinary(
       id: 'actual-nearest',
@@ -768,8 +772,10 @@ void main() {
               subject.id: <TimelineItem>[actualEvent],
             },
           ));
-    expect(values.map((item) => item.id),
-        <String>['actual-nearest', 'other-nearest']);
+    expect(
+      values.map((item) => item.id),
+      <String>['actual-nearest', 'other-nearest'],
+    );
     expect(actualEvent.nextFollowUpAt, isNull);
   });
 
@@ -864,11 +870,14 @@ void main() {
             right,
             now: now,
           ));
-    expect(values.map((item) => item.id),
-        <String>['dated', 'undated-a', 'undated-z']);
+    expect(
+      values.map((item) => item.id),
+      <String>['dated', 'undated-a', 'undated-z'],
+    );
   });
 
-  test('medication sort uses canonical next-dose scheduling and actual dose time',
+  test(
+      'medication sort uses canonical next-dose scheduling and actual dose time',
       () {
     final item = medication(
       id: 'medication',
@@ -881,5 +890,4 @@ void main() {
       const Duration(hours: 1),
     );
   });
-
 }
