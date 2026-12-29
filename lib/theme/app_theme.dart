@@ -17,7 +17,7 @@ abstract final class YadNegarProductColors {
 
   /// Project colors retain their existing final brown swatch.
   static const projectPalette = <int>[
-    defaultIdentity,
+    0xFF5B4BDB,
     0xFF3176D5,
     0xFF25A55A,
     0xFFE69A17,
@@ -29,7 +29,7 @@ abstract final class YadNegarProductColors {
 
   /// Category and tag colors retain their existing final blue-grey swatch.
   static const taxonomyPalette = <int>[
-    defaultIdentity,
+    0xFF5B4BDB,
     0xFF3176D5,
     0xFF25A55A,
     0xFFE69A17,
