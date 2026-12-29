@@ -243,3 +243,16 @@ Current status: product-source CI/UI/Android proof is green; Checkpoint 224 and 
 4. Verify all relevant screens use the existing State-Morphing rows; do not redo completed recurrence-row migration.
 5. For each code change, prove root cause → code/test fix → same-SHA CI + UI Evidence + Android Build → inspect artifacts/logs → expected-head merge → post-main evidence → checkpoint.
 6. Obtain owner-controlled production signing and real-device/owner acceptance before any public production release.
+
+
+## D-057 — Stable subject identity and independent recurrence executions (2026-12-29; Checkpoint 266)
+- Product Owner approved D-057 in Issue #2775. Canonical reference: docs/architecture/YADNEGAR_STABLE_SUBJECT_RECURRENCE_EXECUTION.md.
+- Root subject identity already exists in Timeline through stable root id and child parentId; do not clone root subjects for recurrence.
+- Current recurrence remains none/daily/weekly; there is no first-class occurrence ID, slot uniqueness, occurrence-owned checklist snapshot or follow-up-to-occurrence relation. SQLite schema is v6 and has no occurrence/checklist relations. These features remain NOT IMPLEMENTED / NOT VERIFIED.
+- One materialized recurrence slot = one independent occurrence linked to the stable root. A single occurrence may contain multiple follow-ups; follow-up is not itself an execution.
+- Non-recurring ordinary subject retains the approved persistent subject-level checklist (#2706). Recurring subjects receive independent occurrence snapshots. Daily Checklist has one occurrence per local calendar date; same-day follow-ups share that occurrence. Medication consumption keeps independent dose-event identity/history.
+- Existing Central Product Design System, four-pattern detail baseline, Universal Event Timing, Jalali/IANA timezone resolver, SQLite repository and State-Morphing Rows are reuse foundations; do not rebuild parallel systems.
+- #2727 custom recurrence remains open; current model/scheduler supports only none/daily/weekly. Occurrence generation must be idempotent and preserve missed slots/history.
+- Live exact-base runs on 2f87f5a55e329eb8856c98e7f9566a5d0fada19a: CI 52547641498 SUCCESS; Android Build 52547641453 SUCCESS; Autonomous Factory Status 52547641477 SUCCESS. UI Evidence was not run on this docs-only SHA; latest source UI evidence is 52536875261 on source SHA 016238d2d891543a407fde45b1d8e108a6e5bc78.
+- D-057 issue comments were added to #2706, #2701 and #2727 to reconcile the checklist and recurrence boundaries. This checkpoint is documentation-only; no product source/tests changed.
+- Next: use a Flutter/Dart-capable workspace; implement schema migration, occurrence model/slot uniqueness, atomic follow-up links, template snapshots, JSON/backup compatibility, timezone/DST/idempotency tests and same-SHA CI/UI/Android evidence. Public production release remains blocked by genuine signing and owner/device acceptance.
