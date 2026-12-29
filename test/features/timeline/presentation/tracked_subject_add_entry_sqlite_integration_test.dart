@@ -45,7 +45,7 @@ void main() {
         idGenerator: () => 'sqlite-add-entry-note',
       );
       final created = await addFollowUp.add(
-        subjectId: subject.id,
+        subject: subject,
         type: TimelineItemType.note,
         text: '',
       );
