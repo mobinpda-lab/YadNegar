@@ -59,8 +59,9 @@ void main() {
       await tester.runAsync(() => repository.upsert(subject));
 
       final displayRepository = _MemoryTimelineRepository(subject);
+      final sqliteWriter = _DeferredSqliteWriteRepository(tester, repository);
       final addFollowUp = AddTimelineFollowUp(
-        repository: repository,
+        repository: sqliteWriter,
         clock: () => now,
         idGenerator: () => 'sqlite-add-entry-note',
       );
@@ -99,6 +100,7 @@ void main() {
       expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);
       await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
       await tester.pumpAndSettle();
+      await sqliteWriter.flush();
 
       final saved = await tester.runAsync<TimelineItem?>(
         () => repository.findById('sqlite-add-entry-note'),
@@ -192,4 +194,37 @@ class _MemoryTimelineRepository implements TimelineRepository {
     _items.removeWhere((item) => item.id == id);
     return _items.length != before;
   }
+}
+class _DeferredSqliteWriteRepository implements TimelineRepository {
+  _DeferredSqliteWriteRepository(this.tester, this.delegate);
+
+  final WidgetTester tester;
+  final SqliteTimelineRepository delegate;
+  Future<void>? _pendingWrite;
+
+  @override
+  Future<void> upsert(TimelineItem item) {
+    final pending = tester.runAsync<void>(() => delegate.upsert(item));
+    if (pending == null) {
+      return Future<void>.error(
+        StateError('SQLite write could not be scheduled by the widget test.'),
+      );
+    }
+    _pendingWrite = pending;
+    return Future<void>.value();
+  }
+
+  Future<void> flush() async {
+    final pending = _pendingWrite;
+    if (pending != null) await pending;
+  }
+
+  @override
+  Future<TimelineItem?> findById(String id) => delegate.findById(id);
+
+  @override
+  Future<List<TimelineItem>> listNewestFirst() => delegate.listNewestFirst();
+
+  @override
+  Future<bool> deleteById(String id) => delegate.deleteById(id);
 }
