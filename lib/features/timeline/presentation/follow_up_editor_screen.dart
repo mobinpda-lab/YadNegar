@@ -346,14 +346,6 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     });
   }
 
-  String _recurrenceLabel(TimelineReminderRecurrence value) {
-    return switch (value) {
-      TimelineReminderRecurrence.none => 'بدون تکرار',
-      TimelineReminderRecurrence.daily => 'روزانه',
-      TimelineReminderRecurrence.weekly => 'هفتگی',
-    };
-  }
-
   String _medicationScheduleSummary() {
     switch (_medicationScheduleMode) {
       case MedicationScheduleMode.fixedInterval:
