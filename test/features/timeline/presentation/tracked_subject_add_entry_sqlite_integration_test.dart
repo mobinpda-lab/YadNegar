@@ -38,6 +38,7 @@ void main() {
           );
 
       var repository = openRepository();
+      addTearDown(() => repository.close());
       await repository.initialize();
 
       final now = DateTime(2026, 12, 29, 10, 30);
@@ -123,7 +124,8 @@ void main() {
       await restoredRepository.initialize();
       await restoredRepository.restoreValidatedSnapshotBytes(backupBytes);
 
-      final restored = await restoredRepository.findById('sqlite-add-entry-note');
+      final restored =
+          await restoredRepository.findById('sqlite-add-entry-note');
       expect(restored, isNotNull);
       expect(restored!.parentId, subject.id);
       expect(restored.type, TimelineItemType.note);

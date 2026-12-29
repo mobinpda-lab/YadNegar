@@ -571,7 +571,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       _AddEntryChoice(
         id: 'follow-up',
         label: 'پیگیری',
-        icon: Icons.track_changes_outlined,
+        icon: Icons.history,
         type: TimelineItemType.activity,
         reminderKind: TimelineReminderKind.standard,
       ),
