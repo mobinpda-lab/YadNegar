@@ -58,10 +58,9 @@ void main() {
       );
       await tester.runAsync(() => repository.upsert(subject));
 
-      final uiRepository = _RunAsyncTimelineRepository(tester, repository);
       final displayRepository = _MemoryTimelineRepository(subject);
       final addFollowUp = AddTimelineFollowUp(
-        repository: uiRepository,
+        repository: repository,
         clock: () => now,
         idGenerator: () => 'sqlite-add-entry-note',
       );
@@ -158,38 +157,6 @@ void main() {
       expect(restored.occurredAt, now.toUtc());
     },
   );
-}
-
-class _RunAsyncTimelineRepository implements TimelineRepository {
-  const _RunAsyncTimelineRepository(this.tester, this.delegate);
-
-  final WidgetTester tester;
-  final SqliteTimelineRepository delegate;
-
-  @override
-  Future<void> upsert(TimelineItem item) async {
-    await tester.runAsync(() => delegate.upsert(item));
-  }
-
-  @override
-  Future<TimelineItem?> findById(String id) async {
-    return await tester.runAsync<TimelineItem?>(
-      () => delegate.findById(id),
-    );
-  }
-
-  @override
-  Future<List<TimelineItem>> listNewestFirst() async {
-    return await tester.runAsync<List<TimelineItem>>(
-          () => delegate.listNewestFirst(),
-        ) ??
-        <TimelineItem>[];
-  }
-
-  @override
-  Future<bool> deleteById(String id) async {
-    return await tester.runAsync<bool>(() => delegate.deleteById(id)) ?? false;
-  }
 }
 
 class _MemoryTimelineRepository implements TimelineRepository {
