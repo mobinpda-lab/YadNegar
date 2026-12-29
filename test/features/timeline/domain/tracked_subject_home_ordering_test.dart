@@ -792,7 +792,7 @@ void main() {
     final daily = medication(
       id: 'daily',
       mode: MedicationScheduleMode.dailyTimes,
-      actualAt: DateTime(2026, 12, 19, 10),
+      actualAt: now.subtract(const Duration(hours: 10)),
       times: const <int>[540, 1260],
     );
     expect(
@@ -801,8 +801,7 @@ void main() {
     );
     expect(
       trackedSubjectHomeSortDistance(daily, now: now),
-      const Duration(hours: 13),
+      const Duration(hours: 1),
     );
   });
-}
 }
