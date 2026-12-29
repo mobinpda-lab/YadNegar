@@ -54,7 +54,7 @@ void main() {
       expect(created.type, TimelineItemType.note);
       expect(created.reminderKind, TimelineReminderKind.standard);
       expect(created.text, 'یادداشت');
-      expect(created.occurredAt, now);
+      expect(created.occurredAt, now.toUtc());
 
       final saved = await repository.findById(created.id);
       expect(saved, isNotNull);
