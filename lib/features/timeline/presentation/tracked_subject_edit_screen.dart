@@ -711,7 +711,8 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                         final value = await _editTextValue(
                           title: 'توضیحات موضوع',
                           initialValue: _descriptionController.text,
-                          fieldKey: const Key('tracked-subject-edit-description-dialog-input'),
+                          fieldKey: const Key(
+                              'tracked-subject-edit-description-dialog-input'),
                           multiline: true,
                         );
                         if (value == null || !mounted) return;
@@ -719,7 +720,8 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                       },
                       onClear: _descriptionController.text.trim().isEmpty
                           ? null
-                          : () => setState(() => _descriptionController.clear()),
+                          : () =>
+                              setState(() => _descriptionController.clear()),
                     ),
                   ],
                 ),
