@@ -22,7 +22,7 @@ Every cross-feature product standard has one canonical owner. Feature code must 
 | Shared item-card primitive | `YadNegarFloatingItemCard` | Uses central spacing and card radius |
 | Date/time | `lib/core/presentation` and `lib/core/time` | Shared Jalali pickers, typed outcomes, date-range picker, formatter and temporal engine; event-scoped IANA zone is persisted and consumed by the existing reminder scheduler; Iran-only market expects device zone Asia/Tehran, so no user zone selector or zone label is required; consumer audit remains open |
 | Clock injection | `DateTime Function()` parameters on shared date/time controls and application flows | Default to device clock but allow deterministic tests; date-range picker now follows the same contract |
-| Calendar system | `CalendarSystemPreference` and `YadNegarCalendarRuntime` | System/Jalali/Gregorian preference is implemented; platform detection falls back to Jalali when unavailable/invalid |
+| Calendar system | `CalendarSystemPreference` and `YadNegarCalendarRuntime` | Exactly two user-facing choices: Jalali (new-install default) and Gregorian. Legacy `system` values migrate to Jalali; device locale/calendar never changes the selected product calendar. |
 | Calendar week start | `CalendarWeekStartPreference` and `CalendarWeekStartScope` | Existing persisted preference/scope; integration coverage remains open |
 
 ## Rules
