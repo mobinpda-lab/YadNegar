@@ -286,6 +286,36 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     unawaited(_reload());
   }
 
+  Future<void> _setReminderEnabled(
+    TimelineItem item,
+    bool enabled,
+  ) async {
+    if (item.reminderAt == null || item.isMedicationConsumptionReminder) {
+      return;
+    }
+    try {
+      final updated = await widget.editTimelineItem.update(
+        id: item.id,
+        text: item.text,
+        replaceReminderEnabled: true,
+        reminderEnabled: enabled,
+      );
+      await widget.reminderScheduler?.schedule(updated);
+      if (!mounted) return;
+      setState(() {
+        if (_subject.id == updated.id) _subject = updated;
+        _followUps = _followUps
+            .map((candidate) => candidate.id == updated.id ? updated : candidate)
+            .toList(growable: false);
+      });
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تغییر وضعیت یادآور انجام نشد.')),
+      );
+    }
+  }
+
   Future<void> _reload() async {
     final generation = ++_loadGeneration;
     setState(() {
