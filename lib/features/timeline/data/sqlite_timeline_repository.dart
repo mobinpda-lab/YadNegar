@@ -1712,7 +1712,7 @@ class SqliteTimelineRepository
           ? -1
           : versionRows.single.values.single as int;
       if (version != databaseVersion) {
-        throw const UnsupportedTimelineStorageSchemaException();
+        throw UnsupportedTimelineStorageSchemaException(version);
       }
       final integrityRows = await backup.rawQuery('PRAGMA integrity_check');
       if (integrityRows.length != 1 ||
@@ -1753,7 +1753,7 @@ class SqliteTimelineRepository
           ? -1
           : versionRows.single.values.single as int;
       if (version != databaseVersion) {
-        throw const UnsupportedTimelineStorageSchemaException();
+        throw UnsupportedTimelineStorageSchemaException(version);
       }
       final integrityRows = await database.rawQuery('PRAGMA integrity_check');
       if (integrityRows.length != 1 ||
