@@ -293,7 +293,8 @@ class SqliteTimelineRepository
         expected.projects.length != actual.projects.length ||
         expected.categories.length != actual.categories.length ||
         expected.tags.length != actual.tags.length) {
-      throw const FormatException('SQLite restore verification failed: entity counts differ.');
+      throw const FormatException(
+          'SQLite restore verification failed: entity counts differ.');
     }
     final actualItems = <String, TimelineItem>{
       for (final item in actual.items) item.id: item,
@@ -301,7 +302,8 @@ class SqliteTimelineRepository
     for (final item in expected.items) {
       final restored = actualItems[item.id];
       if (restored == null || !_sameItem(item, restored)) {
-        throw FormatException('SQLite restore verification failed for item ${item.id}.');
+        throw FormatException(
+            'SQLite restore verification failed for item ${item.id}.');
       }
     }
     bool sameNamed<T>(List<T> left, List<T> right, String Function(T) id,
@@ -313,9 +315,11 @@ class SqliteTimelineRepository
       });
     }
     if (!sameNamed<YadNegarProject>(
-      expected.projects, actual.projects, (value) => value.id,
-      (a, b) => a.title == b.title && a.colorValue == b.colorValue,
-    ) ||
+          expected.projects,
+          actual.projects,
+          (value) => value.id,
+          (a, b) => a.title == b.title && a.colorValue == b.colorValue,
+        ) ||
         !sameNamed<YadNegarCategory>(
           expected.categories, actual.categories, (value) => value.id,
           (a, b) => a.title == b.title && a.colorValue == b.colorValue,
@@ -324,7 +328,8 @@ class SqliteTimelineRepository
           expected.tags, actual.tags, (value) => value.id,
           (a, b) => a.title == b.title && a.colorValue == b.colorValue,
         )) {
-      throw const FormatException('SQLite restore verification failed: lookup records differ.');
+      throw const FormatException(
+          'SQLite restore verification failed: lookup records differ.');
     }
   }
 
@@ -1716,9 +1721,8 @@ class SqliteTimelineRepository
       await File(temporaryPath).writeAsBytes(bytes, flush: true);
       backup = await _databaseFactory.openDatabase(temporaryPath);
       final versionRows = await backup.rawQuery('PRAGMA user_version');
-      final version = versionRows.isEmpty
-          ? -1
-          : versionRows.single.values.single as int;
+      final version =
+          versionRows.isEmpty ? -1 : versionRows.single.values.single as int;
       if (version != databaseVersion) {
         throw UnsupportedTimelineStorageSchemaException(version);
       }
@@ -1729,7 +1733,8 @@ class SqliteTimelineRepository
       }
       final foreignKeyRows = await backup.rawQuery('PRAGMA foreign_key_check');
       if (foreignKeyRows.isNotEmpty) {
-        throw const FormatException('SQLite backup has foreign-key violations.');
+        throw const FormatException(
+            'SQLite backup has foreign-key violations.');
       }
       final imported = await _readStore(backup);
       _validateStore(imported);
@@ -1768,7 +1773,8 @@ class SqliteTimelineRepository
           integrityRows.single.values.single != 'ok') {
         throw StateError('SQLite backup integrity check failed.');
       }
-      final foreignKeyRows = await database.rawQuery('PRAGMA foreign_key_check');
+      final foreignKeyRows =
+          await database.rawQuery('PRAGMA foreign_key_check');
       if (foreignKeyRows.isNotEmpty) {
         throw StateError('SQLite backup foreign-key check failed.');
       }
