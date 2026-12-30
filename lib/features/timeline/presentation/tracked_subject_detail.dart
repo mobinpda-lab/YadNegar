@@ -2630,7 +2630,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                 : followUp.timelineAtHasTime;
         final displayTimeLabel = isReminderList
             ? 'یادآور: '
-            : isNextActions
+            : isNextActions && plannedAt != null
                 ? 'موعد: '
                 : actualAt == null
                     ? (isActiveMedicationSchedule ? 'ثبت یادآور: ' : 'ثبت: ')
