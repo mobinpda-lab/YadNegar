@@ -68,7 +68,7 @@ This clarifies the prior distinction: a follow-up is not an execution boundary; 
 
 ## 7. Persistence and transaction requirements
 
-The exact schema design must be finalized against the current SQLite v7 repository before coding. At minimum it must support:
+The exact schema design must be finalized against the current SQLite v8 repository (PR #3015 adds a backward-compatible v7→v8 `entry_kind` migration) before coding. At minimum it must support:
 - stable subject and occurrence IDs with foreign-key integrity;
 - unique recurrence-slot identity and idempotent materialization;
 - immutable occurrence template version/snapshot;
