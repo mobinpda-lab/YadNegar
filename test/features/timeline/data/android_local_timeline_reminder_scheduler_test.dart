@@ -187,6 +187,45 @@ void main() {
     };
   }
 
+  test('preview shares recurrence and configured date-only execution time', () {
+    final daily = TimelineItem(
+      id: 'preview-daily',
+      type: TimelineItemType.activity,
+      text: 'یادآور روزانه',
+      createdAt: DateTime.utc(2026, 12, 1),
+      timeZoneId: 'UTC',
+      reminderAt: DateTime.utc(2026, 12, 6, 9),
+      reminderRecurrence: TimelineReminderRecurrence.daily,
+    );
+    final dailyPreview =
+        scheduler(localTimezoneReady: true).nextOccurrenceFor(daily);
+    expect(
+      dailyPreview?.scheduledAt.toUtc(),
+      DateTime.utc(2026, 12, 8, 9),
+    );
+    expect(dailyPreview?.hasTime, isTrue);
+    expect(dailyPreview?.isResolved, isTrue);
+
+    final dateOnly = TimelineItem(
+      id: 'preview-date-only',
+      type: TimelineItemType.activity,
+      text: 'یادآور تاریخ‌محور',
+      createdAt: DateTime.utc(2026, 12, 1),
+      timeZoneId: 'UTC',
+      reminderAt: DateTime.utc(2026, 12, 7),
+      reminderAtHasTime: false,
+    );
+    final dateOnlyPreview = scheduler(
+      localTimezoneReady: true,
+      dateOnlyReminderTime: const TimeOfDay(hour: 12, minute: 30),
+    ).nextOccurrenceFor(dateOnly);
+    expect(
+      dateOnlyPreview?.scheduledAt.toUtc(),
+      DateTime.utc(2026, 12, 7, 12, 30),
+    );
+    expect(dateOnlyPreview?.hasTime, isTrue);
+  });
+
   test('reminders remain active independently of follow-up status', () async {
     final waiting = TimelineItem(
       id: 'legacy-waiting-reminder',
