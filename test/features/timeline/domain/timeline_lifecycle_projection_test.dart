@@ -25,8 +25,7 @@ void main() {
         reminderKind: reminderKind,
       );
 
-  test(
-      'actual events and unperformed actions occupy independent projections',
+  test('actual events and unperformed actions occupy independent projections',
       () {
     final completed = child(
       id: 'completed',
