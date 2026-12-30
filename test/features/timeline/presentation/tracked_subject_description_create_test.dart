@@ -77,10 +77,23 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('ویرایش موضوع').last);
     await tester.pumpAndSettle();
+    final descriptionRow = find.byKey(
+      const Key('tracked-subject-edit-description'),
+    );
+    await tester.ensureVisible(descriptionRow);
+    await tester.tap(descriptionRow);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('انتخاب سفارشی').last);
+    await tester.pumpAndSettle();
+    final descriptionEditor = find.byKey(
+      const Key('tracked-subject-edit-description-dialog-input'),
+    );
     await tester.enterText(
-      find.byKey(const Key('tracked-subject-edit-description')),
+      descriptionEditor,
       '  خلاصه قرارداد و اقدام بعدی  ',
     );
+    await tester.tap(find.text('تأیید').last);
+    await tester.pumpAndSettle();
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
     final saveEdit = find.byKey(const Key('tracked-subject-edit-confirm'));
