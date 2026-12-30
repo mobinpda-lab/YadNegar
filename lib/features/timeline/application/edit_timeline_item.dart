@@ -414,6 +414,9 @@ class EditTimelineItem {
     }
   }
 
-  bool _supportsOccurredAt(TimelineItemType type) =>
-      type == TimelineItemType.event || type == TimelineItemType.activity;
+  bool _supportsOccurredAt(TimelineItemType type) {
+      // Every ordinary entry kind can represent an actual event. The entry
+      // kind changes its label/category, not whether Actual time exists.
+      return true;
+    }
 }
