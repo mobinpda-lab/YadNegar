@@ -916,9 +916,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           ),
         ],
         if (_reminderKind == TimelineReminderKind.medicationConsumption ||
-            (_reminderKind == TimelineReminderKind.general ||
-                (_showFollowUpStatusFields &&
-                    _followUpStatus.allowsReminder))) ...[
+            _reminderKind == TimelineReminderKind.general ||
+            _showGenericFollowUpFields) ...[
           const SizedBox(height: 12),
           YadNegarGroupedActionList(
             key: const Key('follow-up-reminder-action-list'),
