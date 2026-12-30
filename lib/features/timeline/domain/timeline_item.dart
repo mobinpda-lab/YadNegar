@@ -997,8 +997,9 @@ DateTime? trackedSubjectHomeDate(
 /// product-semantic dates/times owned by this root subject.
 ///
 /// Planned and Actual timeline values remain separate candidates. Neither is
-/// reinterpreted as Next Follow-up. Created/Recorded metadata is deliberately
-/// excluded. The selected display date remains [trackedSubjectHomeDate]; this
+/// reinterpreted as Next Follow-up. Root Created and child Recorded timestamps
+/// remain independent candidates. The selected display date remains
+/// [trackedSubjectHomeDate]; this
 /// distance is only the ordering key.
 Duration? trackedSubjectHomeSortDistance(
   TimelineItem item, {
