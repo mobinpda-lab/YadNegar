@@ -257,7 +257,8 @@ void main() {
     expect(find.text('۱۴:۲۰'), findsNothing);
   });
 
-  testWidgets('Event changing to Idea preserves the independent Actual time', (tester) async {
+  testWidgets('Event changing to Idea preserves the independent Actual time',
+      (tester) async {
     final createdAt = DateTime(2026, 8, 26, 18);
     final occurredAt = DateTime(2026, 8, 27, 9);
     final repository = _MemoryTimelineRepository(
