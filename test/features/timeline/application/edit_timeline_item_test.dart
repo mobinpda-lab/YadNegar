@@ -36,6 +36,21 @@ void main() {
     expect(repository.upsertedItems, <TimelineItem>[updated]);
   });
 
+  test('changing entry kind preserves Actual time for note and other kinds',
+      () async {
+    final updated = await editTimelineItem.update(
+      id: original.id,
+      text: 'یادداشت ثبت‌شده',
+      type: TimelineItemType.note,
+      replaceEntryKind: true,
+      entryKind: TimelineEntryKind.note,
+    );
+
+    expect(updated.type, TimelineItemType.note);
+    expect(updated.effectiveEntryKind, TimelineEntryKind.note);
+    expect(updated.occurredAt, original.occurredAt);
+  });
+
   test('can replace occurredAt without changing identity metadata', () async {
     final occurredAt = DateTime.utc(2026, 8, 27, 9, 15);
 
