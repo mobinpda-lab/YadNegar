@@ -725,7 +725,7 @@ void main() {
           final selected = events[target]!;
           final editedScheduledAt =
               target == 'first' ? null : DateTime(2026, 12, 20, 7, 45);
-          final updated = await RecordMedicationConsumption(repository)
+          final updated = await RecordMedicationConsumption(caseRepository)
               .updateConsumptionRecord(
             event: selected,
             scheduledAt: editedScheduledAt,
