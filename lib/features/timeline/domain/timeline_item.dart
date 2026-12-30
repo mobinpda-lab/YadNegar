@@ -689,9 +689,7 @@ List<TimelineItem> nearestActiveTimelineReminders(
   if (candidates.isEmpty) return const <TimelineItem>[];
   candidates.sort((left, right) {
     final byDistance = left.distance.compareTo(right.distance);
-    return byDistance != 0
-        ? byDistance
-        : left.item.id.compareTo(right.item.id);
+    return byDistance != 0 ? byDistance : left.item.id.compareTo(right.item.id);
   });
   final nearest = candidates.first;
   return List<TimelineItem>.unmodifiable(
