@@ -1452,11 +1452,11 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     final label = switch (subjectType) {
       TrackedSubjectType.followUp => 'ثبت مورد جدید',
       TrackedSubjectType.medicationReminder => 'مصرف کردم',
-      TrackedSubjectType.note => 'افزودن یادداشت',
-      TrackedSubjectType.reminder => 'افزودن یادآور',
-      TrackedSubjectType.contact => 'ثبت تماس',
-      TrackedSubjectType.eventMeeting => 'ثبت رویداد',
-      TrackedSubjectType.idea => 'افزودن ایده',
+      TrackedSubjectType.note ||
+      TrackedSubjectType.reminder ||
+      TrackedSubjectType.contact ||
+      TrackedSubjectType.eventMeeting ||
+      TrackedSubjectType.idea => 'ثبت مورد جدید',
     };
     return Container(
       alignment: alignment,
