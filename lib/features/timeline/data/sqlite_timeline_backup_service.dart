@@ -16,7 +16,8 @@ class SqliteTimelineBackupService {
     final bytes = await repository.readValidatedSnapshotBytes();
     if (bytes.length < 16 ||
         String.fromCharCodes(bytes.take(16)) != 'SQLite format 3\u0000') {
-      throw const FormatException('Repository did not produce a SQLite backup.');
+      throw const FormatException(
+          'Repository did not produce a SQLite backup.');
     }
     await destinationDirectory.create(recursive: true);
     final iso = clock().toUtc().toIso8601String().replaceAll(':', '-');
