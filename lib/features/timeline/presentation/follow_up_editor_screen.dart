@@ -893,10 +893,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                 onChanged: (value) =>
                     setState(() => _reminderRecurrence = value),
               ),
-              if (_reminderAt != null &&
-                  _reminderKind != TimelineReminderKind.medicationConsumption)
-                SwitchListTile.adaptive(
-                  key: const Key('follow-up-reminder-enabled'),
+              SwitchListTile.adaptive(
+                key: const Key('follow-up-reminder-enabled'),
                 contentPadding: EdgeInsets.zero,
                 title: const Text('فعال‌سازی یادآور'),
                 subtitle: Text(
