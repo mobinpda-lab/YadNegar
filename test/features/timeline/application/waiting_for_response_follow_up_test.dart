@@ -159,8 +159,8 @@ void main() {
       followUpStatus: TimelineFollowUpStatus.resolved,
     );
 
-    expect(updated.reminderAt, reminderAt);
-    expect(updated.reminderRecurrence, TimelineReminderRecurrence.daily);
+    expect(updated.reminderAt, isNull);
+    expect(updated.reminderRecurrence, TimelineReminderRecurrence.none);
     expect(updated.nextFollowUpAt, isNull);
   });
 
