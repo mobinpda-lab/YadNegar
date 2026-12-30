@@ -369,7 +369,8 @@ void main() {
               idGenerator: () => 'new-follow-up',
             ),
             editTimelineItem: EditTimelineItem(repository: repository),
-            clock: () => now,
+              clock: () => now,
+            ),
           ),
         ),
       ),
@@ -439,7 +440,6 @@ void main() {
       ),
     ];
     final repository = _MemoryTimelineRepository([subject, ...followUps]);
-    final activitiesController = ExpansibleController();
     expect(
       completedTimelineActivities(followUps, parentId: subject.id),
       hasLength(2),
@@ -450,9 +450,11 @@ void main() {
       MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: YadNegarTheme.light(),
-        home: Directionality(
-          textDirection: TextDirection.rtl,
-          child: TrackedSubjectDetail(
+        home: PageStorage(
+          bucket: PageStorageBucket(),
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: TrackedSubjectDetail(
             subject: subject,
             loadFollowUps: LoadTimelineFollowUps(repository: repository),
             addFollowUp: AddTimelineFollowUp(
@@ -463,15 +465,13 @@ void main() {
             editTimelineItem: EditTimelineItem(repository: repository),
             deleteTimelineItem: DeleteTimelineItem(repository: repository),
             restoreTimelineItem: RestoreTimelineItem(repository: repository),
-            activitiesExpansionController: activitiesController,
+            initiallyExpandActivities: true,
             clock: () => now,
           ),
         ),
       ),
     );
-    activitiesController.expand();
     await tester.pumpAndSettle();
-    expect(activitiesController.isExpanded, isTrue);
 
     expect(
       Theme.of(
