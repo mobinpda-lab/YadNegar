@@ -228,6 +228,7 @@ class TimelineItem {
     this.occurredAtHasTime = true,
     this.reminderAt,
     this.reminderAtHasTime = true,
+    bool? reminderEnabled,
     TimelineReminderRecurrence reminderRecurrence =
         TimelineReminderRecurrence.none,
     this.reminderKind = TimelineReminderKind.standard,
@@ -251,7 +252,8 @@ class TimelineItem {
     this.medicationConsumptionHistory = const <MedicationConsumptionRecord>[],
   }) : reminderRecurrence = reminderAt == null
             ? TimelineReminderRecurrence.none
-            : reminderRecurrence;
+            : reminderRecurrence,
+        reminderEnabled = reminderAt != null && (reminderEnabled ?? true);
 
   final String id;
   final TimelineItemType type;
@@ -285,6 +287,7 @@ class TimelineItem {
 
   /// False means [reminderAt] is a calendar date, not a timestamp at midnight.
   final bool reminderAtHasTime;
+  final bool reminderEnabled;
   final TimelineReminderRecurrence reminderRecurrence;
   final TimelineReminderKind reminderKind;
   final TimelineFollowUpStatus followUpStatus;
@@ -356,6 +359,7 @@ class TimelineItem {
         occurredAtHasTime: occurredAtHasTime,
         reminderAt: reminderAt,
         reminderAtHasTime: reminderAtHasTime,
+        reminderEnabled: reminderEnabled,
         reminderRecurrence: reminderRecurrence,
         reminderKind: reminderKind,
         followUpStatus: followUpStatus,
@@ -398,6 +402,7 @@ class TimelineItem {
         occurredAtHasTime: occurredAtHasTime,
         reminderAt: reminderAt,
         reminderAtHasTime: reminderAtHasTime,
+        reminderEnabled: reminderEnabled,
         reminderRecurrence: reminderRecurrence,
         reminderKind: reminderKind,
         followUpStatus: followUpStatus,
@@ -722,6 +727,7 @@ List<TimelineItem> nearestActiveTimelineReminders(
   final candidates = <_TimelinePlannedCandidate>[];
   void addCandidate(TimelineItem item) {
     if (item.reminderAt == null ||
+        !item.reminderEnabled ||
         item.isArchived ||
         item.isMedicationConsumptionReminder ||
         item.rootSubjectType == TrackedSubjectType.medicationReminder) {
@@ -1027,8 +1033,10 @@ Duration? trackedSubjectHomeSortDistance(
       isActual: false, timeZoneId: item.timeZoneId);
   consider(item.nextActionAt, item.nextActionAtHasTime,
       isActual: false, timeZoneId: item.timeZoneId);
-  consider(item.reminderAt, item.reminderAtHasTime,
-      isActual: false, timeZoneId: item.timeZoneId);
+  if (item.isMedicationConsumptionReminder || item.reminderEnabled) {
+    consider(item.reminderAt, item.reminderAtHasTime,
+        isActual: false, timeZoneId: item.timeZoneId);
+  }
 
   // Legacy root medication reminders may mirror the latest actual dose.
   consider(item.actualTakenAt, true, isActual: true);
@@ -1067,8 +1075,10 @@ Duration? trackedSubjectHomeSortDistance(
     if (event.isMedicationConsumptionReminder) {
       consider(event.actualTakenAt, true, isActual: true);
     }
-    consider(event.reminderAt, event.reminderAtHasTime,
-        isActual: false, timeZoneId: event.timeZoneId);
+    if (event.isMedicationConsumptionReminder || event.reminderEnabled) {
+      consider(event.reminderAt, event.reminderAtHasTime,
+          isActual: false, timeZoneId: event.timeZoneId);
+    }
   }
 
   // Only the latest ordinary follow-up's explicit Next Follow-up remains
