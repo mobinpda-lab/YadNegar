@@ -20,3 +20,31 @@ test('missing production signing secrets fail visibly instead of producing a gre
   assert.ok(signingWorkflow.includes("if(!ready) core.setFailed('Production signing blocked: required signing secrets are missing.');"));
   assert.ok(!signingWorkflow.includes("if(!ready) core.notice("));
 });
+
+const betaReleaseWorkflow = fs.readFileSync('.github/workflows/test-beta-release.yml', 'utf8');
+const androidSmokeScript = fs.readFileSync('.github/scripts/android-smoke-recovery.sh', 'utf8');
+
+test('TEST-BETA release validates the current SQLite-only Android smoke contract', () => {
+  const match = betaReleaseWorkflow.match(/for proof in ([^;]+); do/);
+  assert.ok(match, 'release workflow must declare its required smoke evidence');
+  const required = match[1].trim().split(/\s+/);
+  const emitted = [
+    'full_release_install=passed',
+    'full_release_launch=passed',
+    'full_release_recovery=passed',
+    'startup=passed',
+    'recovery=passed',
+    'sqlite_integrity=passed',
+    'foreign_key_check=passed',
+    'sqlite_schema_version=7',
+    'sqlite_tables=passed',
+    'no_json_storage_path=passed',
+    'no_json_migration_metadata_table=passed',
+  ];
+  for (const proof of emitted) {
+    assert.ok(required.includes(proof), `release gate must require ${proof}`);
+    assert.ok(androidSmokeScript.includes(proof), `Android smoke must emit ${proof}`);
+  }
+  assert.ok(!required.includes('storage_marker=preserved'));
+  assert.ok(!required.includes('staging_cleanup=passed'));
+});
