@@ -89,7 +89,7 @@ void main() {
 
       final database = await databaseFactoryFfi.openDatabase(
         '${directory.path}/timeline.sqlite3',
-        options: const OpenDatabaseOptions(singleInstance: false),
+        options: OpenDatabaseOptions(singleInstance: false),
       );
       try {
         await database.execute('''
@@ -570,7 +570,7 @@ void main() {
       await repository.upsert(event);
       final database = await databaseFactoryFfi.openDatabase(
         '${directory.path}/timeline.sqlite3',
-        options: const OpenDatabaseOptions(singleInstance: false),
+        options: OpenDatabaseOptions(singleInstance: false),
       );
       try {
         await database.execute('''
@@ -629,7 +629,7 @@ void main() {
       await repository.upsert(event);
       final database = await databaseFactoryFfi.openDatabase(
         '${directory.path}/timeline.sqlite3',
-        options: const OpenDatabaseOptions(singleInstance: false),
+        options: OpenDatabaseOptions(singleInstance: false),
       );
       try {
         await database.execute('''
