@@ -215,7 +215,10 @@ class EditTimelineItem {
     // Reminder time is independent of Planned time, but an explicitly
     // terminal/cancelled follow-up deactivates its attached reminder.
     final targetFollowUpReminderAt =
-        isOrdinaryFollowUp && targetFollowUpStatus.isTerminal
+        existing.isFollowUp &&
+                targetReminderKind !=
+                    TimelineReminderKind.medicationConsumption &&
+                targetFollowUpStatus.isTerminal
             ? null
             : targetReminderAt;
     if (isOrdinaryFollowUp &&
