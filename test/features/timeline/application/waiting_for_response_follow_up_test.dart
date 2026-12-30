@@ -191,6 +191,49 @@ void main() {
     expect(saved.reminderRecurrence, TimelineReminderRecurrence.weekly);
   });
 
+  test('reminder can be disabled and re-enabled without losing its schedule',
+      () async {
+    final repository = _Repository();
+    final root = TimelineItem(
+      id: 'toggle-root',
+      type: TimelineItemType.activity,
+      text: 'موضوع',
+      createdAt: DateTime.utc(2026, 9, 20, 8),
+    );
+    repository.items[root.id] = root;
+    final reminderAt = DateTime.utc(2026, 9, 22, 9);
+    final followUp = await AddTimelineFollowUp(
+      repository: repository,
+      clock: () => DateTime.utc(2026, 9, 20, 10),
+      idGenerator: () => 'toggle-reminder-follow-up',
+    ).add(
+      subject: root,
+      text: 'پیگیری مستقل',
+      reminderAt: reminderAt,
+      reminderRecurrence: TimelineReminderRecurrence.daily,
+    );
+
+    final disabled = await EditTimelineItem(repository: repository).update(
+      id: followUp.id,
+      text: followUp.text,
+      replaceReminderEnabled: true,
+      reminderEnabled: false,
+    );
+    expect(disabled.reminderEnabled, isFalse);
+    expect(disabled.reminderAt, reminderAt);
+    expect(disabled.reminderRecurrence, TimelineReminderRecurrence.daily);
+
+    final enabled = await EditTimelineItem(repository: repository).update(
+      id: followUp.id,
+      text: followUp.text,
+      replaceReminderEnabled: true,
+      reminderEnabled: true,
+    );
+    expect(enabled.reminderEnabled, isTrue);
+    expect(enabled.reminderAt, reminderAt);
+    expect(enabled.reminderRecurrence, TimelineReminderRecurrence.daily);
+  });
+
   test('waiting status survives SQLite close and reopen', () async {
     final directory =
         await Directory.systemTemp.createTemp('yadnegar_waiting_sqlite_');
