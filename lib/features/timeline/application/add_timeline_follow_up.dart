@@ -28,6 +28,7 @@ class AddTimelineFollowUp {
     bool clearOccurredAt = false,
     DateTime? reminderAt,
     bool reminderAtHasTime = true,
+    bool? reminderEnabled,
     TimelineReminderRecurrence reminderRecurrence =
         TimelineReminderRecurrence.none,
     TimelineFollowUpStatus followUpStatus = TimelineFollowUpStatus.open,
@@ -122,6 +123,8 @@ class AddTimelineFollowUp {
             ? nextFollowUpAt
             : null;
     final selectedReminderAt = reminderAt;
+    final selectedReminderEnabled =
+        selectedReminderAt != null && (reminderEnabled ?? true);
     if (isOrdinaryFollowUp &&
         followUpStatus.requiresResponseTarget &&
         (normalizedResponseTarget == null ||
@@ -155,6 +158,7 @@ class AddTimelineFollowUp {
       occurredAtHasTime: selectedOccurredAtHasTime,
       reminderAt: selectedReminderAt,
       reminderAtHasTime: selectedReminderAt != null && reminderAtHasTime,
+      reminderEnabled: selectedReminderEnabled,
       reminderRecurrence:
           reminderKind == TimelineReminderKind.medicationConsumption
               ? TimelineReminderRecurrence.none
