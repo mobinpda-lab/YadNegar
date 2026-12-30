@@ -414,6 +414,12 @@ void main() {
       await oldDatabase.execute(
         'ALTER TABLE timeline_items DROP COLUMN next_follow_up_at_has_time',
       );
+      await oldDatabase.execute(
+        'ALTER TABLE timeline_items DROP COLUMN reminder_enabled',
+      );
+      await oldDatabase.execute(
+        'ALTER TABLE timeline_items DROP COLUMN entry_kind',
+      );
       await oldDatabase.execute('PRAGMA user_version = 2');
     } finally {
       await oldDatabase.close();
@@ -520,7 +526,13 @@ void main() {
           'key': 'legacy_json_import_completed',
           'value': 'complete',
         });
-        await oldDatabase.execute('PRAGMA user_version = 6');
+        await oldDatabase.execute(
+        'ALTER TABLE timeline_items DROP COLUMN reminder_enabled',
+      );
+      await oldDatabase.execute(
+        'ALTER TABLE timeline_items DROP COLUMN entry_kind',
+      );
+      await oldDatabase.execute('PRAGMA user_version = 6');
       } finally {
         await oldDatabase.close();
       }
@@ -848,6 +860,12 @@ void main() {
       await oldDatabase.execute(
         'ALTER TABLE timeline_items DROP COLUMN next_follow_up_at_has_time',
       );
+      await oldDatabase.execute(
+        'ALTER TABLE timeline_items DROP COLUMN reminder_enabled',
+      );
+      await oldDatabase.execute(
+        'ALTER TABLE timeline_items DROP COLUMN entry_kind',
+      );
       await oldDatabase.execute('PRAGMA user_version = 1');
     } finally {
       await oldDatabase.close();
@@ -933,6 +951,12 @@ void main() {
       );
       await oldDatabase.execute(
         'ALTER TABLE timeline_items DROP COLUMN next_follow_up_at_has_time',
+      );
+      await oldDatabase.execute(
+        'ALTER TABLE timeline_items DROP COLUMN reminder_enabled',
+      );
+      await oldDatabase.execute(
+        'ALTER TABLE timeline_items DROP COLUMN entry_kind',
       );
       await oldDatabase.execute('PRAGMA user_version = 3');
     } finally {
@@ -1246,6 +1270,12 @@ void main() {
           .execute('ALTER TABLE timeline_items DROP COLUMN next_follow_up_at');
       await oldDatabase.execute(
           'ALTER TABLE timeline_items DROP COLUMN next_follow_up_at_has_time');
+      await oldDatabase.execute(
+        'ALTER TABLE timeline_items DROP COLUMN reminder_enabled',
+      );
+      await oldDatabase.execute(
+        'ALTER TABLE timeline_items DROP COLUMN entry_kind',
+      );
       await oldDatabase.execute('PRAGMA user_version = 4');
     } finally {
       await oldDatabase.close();
