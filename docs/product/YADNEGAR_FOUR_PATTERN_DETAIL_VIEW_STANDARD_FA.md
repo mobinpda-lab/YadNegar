@@ -190,3 +190,77 @@ The existing four-pattern implementation was recorded as implemented and exact-S
 **Preserve the approved YadNegar detail experience and compose the four patterns inside it. Evolve the existing design; do not restart it.**
 
 The page remains one focused column, its information is exposed through actionable rows, contextual presets accelerate supported choices, and shared floating surfaces provide consistent quick access—while all topic-specific behavior, event identity, data and existing capabilities remain intact.
+
+
+---
+
+## 13. Owner-approved unified entry, activity/action lifecycle and compact detail summaries (2026-12-30)
+
+This section supplements the approved detail baseline. It does not replace the shared Timeline/SQLite model or medication-specific lifecycle.
+
+### 13.1 One shared entry flow
+
+- The detail page exposes one primary ordinary-topic entry action: **«ثبت مورد جدید»**.
+- Both horizontal swipe directions on an ordinary Home topic card open the exact same shared entry flow/form as the detail-page action. The selected root subject is preselected; the user must not select it again.
+- Both swipe directions are capture gestures only: they must never dismiss, archive or delete the topic/card.
+- The Home **«افزودن موضوع»** action remains a separate root-subject creation action and is not repurposed.
+- Any legacy first-follow-up shortcut or duplicate entry path must be reconciled so it routes to the same shared flow or is removed; retain a discoverable accessible tap/menu alternative to swipe.
+- Medication remains an explicit exception: Home swipe and detail primary consumption action preserve the dedicated **«مصرف کردم»** lifecycle. Generic completed-activity/next-action entry must not convert medication consumption into an ordinary activity.
+
+### 13.2 Shared form structure
+
+The shared form is opened from Home swipe and detail «ثبت مورد جدید». Its sequence is:
+
+1. **Record intent:** choose exactly one of «فعالیت انجام‌شده» or «اقدام بعدی».
+2. **Record type:** choose from one shared expandable/accordion/dropdown list. The same taxonomy is available for both intents; examples include پیگیری، تماس، جلسه، مراجعه، ارسال مدارک، دریافت مدارک، پرداخت، یادداشت و سایر موارد. Only types supported by the domain taxonomy may be exposed.
+3. **Details:** show common fields (title, optional description) and intent/type-specific fields.
+4. **Save:** one primary action, **«ثبت مورد»**.
+
+The type answers *what kind of item is this?* The intent answers *is it already completed, or is it planned for the future?* Neither selection replaces the other.
+
+- Completed activity: record actual occurrence/completion time and result; do not invent a planned time.
+- Next action: record planned date/time; actual time remains null until completion. Independent reminder(s) are optional and do not define the action's planned time or lifecycle.
+- When converting an existing planned action to completed, retain its stable record ID and original planned timestamp, then record actual completion time and result.
+- Repeating the work after completion creates a new child record with a new ID under the same root subject.
+
+### 13.3 Two projections over one Timeline/SQLite store
+
+The detail page has two distinct, independently collapsible lists, both collapsed by default:
+
+- **«خط زمانی فعالیت‌ها»**: only real completed activities, newest first.
+- **«خط زمانی اقدامات»**: pending, scheduled and overdue actions. An overdue uncompleted action remains here.
+
+Tapping each list header independently expands/collapses that list. The expanded state of one list must not control the other. These are projections over the same canonical TimelineItem records and SQLite store; do not create a parallel action table/repository, recurrence engine or notification engine.
+
+Lifecycle rules:
+- Passing the planned time never completes an action and never moves it into Activity Timeline.
+- An overdue uncompleted action remains in Next Actions and is not shown as a completed activity.
+- A cancelled action is not a completed activity.
+- Completing a planned action updates that same record (stable ID), preserves plannedAt, writes actualAt/occurredAt and result, and moves it from the Next Actions projection into Activity Timeline without duplicate history.
+- A later repeat is a new independent child record.
+
+### 13.4 Compact summary order on the detail page
+
+Above the two collapsible history lists, show two compact summary groups in this order:
+
+1. **Reminder summary**
+2. **Next-action summary**, immediately after reminders.
+
+For each group, select the globally nearest eligible timestamp across all record types, not one nearest item per type:
+- Reminder summary: among active, enabled, non-medication generic reminders, find the nearest upcoming reminder time. Display every reminder whose canonical comparable time is exactly tied with that nearest time. Hide later reminders until they become nearest. After the selected time is reached/passed or the reminder is disabled/cancelled, recompute and show the next nearest eligible time.
+- Next-action summary: among all open, non-cancelled, not-completed future actions, find the nearest planned time. Display every action exactly tied at that nearest time, regardless of type. Hide later actions from the compact summary. When the selected action is completed/cancelled or time passes, recompute. An overdue uncompleted action remains in the full Next Actions list but is not eligible for the future-action summary.
+- A tie means equal after the canonical temporal resolver and shared precision rules; do not fabricate midnight for date-only values. Preserve event timezone semantics.
+- Medication reminders remain excluded from the generic reminder selector and retain their dedicated display/scheduling lifecycle.
+
+Examples:
+- Reminder summary: «یادآور جلسه: شنبه ۴ دی، ۱۶:۰۰» and «یادآور تماس: شنبه ۴ دی، ۱۶:۰۰» when both are tied at the nearest reminder time.
+- Next-action summary: «جلسه بعدی: شنبه ۴ دی، ۱۶:۰۰» and «تماس بعدی: شنبه ۴ دی، ۱۶:۰۰» when both are tied at the nearest action time.
+- If a later payment action is scheduled for Sunday, it is not shown until it becomes the nearest eligible future action.
+
+### 13.5 Reminder and action independence
+
+- Reminder time is an alert time only; it is not a completed activity, an action, or a substitute for planned time.
+- Changing/removing/disabling a reminder must not mutate the action's planned time, actual time, completion status or next-follow-up classification.
+- Changing/completing/cancelling an action must not silently mutate unrelated reminders.
+- The generic summary selector must never include medication reminder records.
+
