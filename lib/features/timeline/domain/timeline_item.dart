@@ -33,6 +33,53 @@ enum TimelineItemType {
   activity,
 }
 
+enum TimelineEntryKind {
+  followUp,
+  call,
+  meeting,
+  visit,
+  sendDocuments,
+  receiveDocuments,
+  payment,
+  note,
+  other,
+}
+
+extension TimelineEntryKindSemantics on TimelineEntryKind {
+  String get label => switch (this) {
+        TimelineEntryKind.followUp => 'پیگیری',
+        TimelineEntryKind.call => 'تماس',
+        TimelineEntryKind.meeting => 'جلسه',
+        TimelineEntryKind.visit => 'مراجعه',
+        TimelineEntryKind.sendDocuments => 'ارسال مدارک',
+        TimelineEntryKind.receiveDocuments => 'دریافت مدارک',
+        TimelineEntryKind.payment => 'پرداخت',
+        TimelineEntryKind.note => 'یادداشت',
+        TimelineEntryKind.other => 'سایر موارد',
+      };
+
+  TimelineItemType get timelineItemType => switch (this) {
+        TimelineEntryKind.call => TimelineItemType.call,
+        TimelineEntryKind.meeting || TimelineEntryKind.visit =>
+          TimelineItemType.event,
+        TimelineEntryKind.note => TimelineItemType.note,
+        TimelineEntryKind.followUp ||
+        TimelineEntryKind.sendDocuments ||
+        TimelineEntryKind.receiveDocuments ||
+        TimelineEntryKind.payment ||
+        TimelineEntryKind.other => TimelineItemType.activity,
+      };
+}
+
+TimelineEntryKind timelineEntryKindForItemType(TimelineItemType type) =>
+    switch (type) {
+      TimelineItemType.note => TimelineEntryKind.note,
+      TimelineItemType.event => TimelineEntryKind.meeting,
+      TimelineItemType.call => TimelineEntryKind.call,
+      TimelineItemType.idea => TimelineEntryKind.other,
+      TimelineItemType.activity => TimelineEntryKind.followUp,
+    };
+
 /// The canonical subject type behind each item that can be created from
 /// Timeline Quick Capture. Both entry points must resolve to the same subject.
 TrackedSubjectType trackedSubjectTypeForTimelineItemType(
@@ -152,6 +199,7 @@ class TimelineItem {
     required this.id,
     required this.type,
     required this.text,
+    this.entryKind,
     required this.createdAt,
     this.description,
     this.subjectType,
@@ -193,6 +241,9 @@ class TimelineItem {
 
   final String id;
   final TimelineItemType type;
+  final TimelineEntryKind? entryKind;
+  TimelineEntryKind get effectiveEntryKind =>
+      entryKind ?? timelineEntryKindForItemType(type);
   final String text;
   final DateTime createdAt;
   final String? description;
@@ -275,6 +326,7 @@ class TimelineItem {
   TimelineItem withArchiveState(DateTime? value) => TimelineItem(
         id: id,
         type: type,
+        entryKind: entryKind,
         text: text,
         createdAt: createdAt,
         description: description,
