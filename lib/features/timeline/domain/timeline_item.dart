@@ -576,7 +576,7 @@ bool isCompletedTimelineActivity(TimelineItem item) =>
     (item.actualAt != null ||
         (item.plannedAt == null &&
             item.nextFollowUpAt == null &&
-            item.followUpStatus != TimelineFollowUpStatus.cancelled)) &&
+            item.followUpStatus == TimelineFollowUpStatus.resolved)) &&
     !item.isGeneralReminder &&
     !item.isMedicationConsumptionReminder;
 
