@@ -70,7 +70,8 @@ void main() {
             ),
     );
 
-    expect(selected.map((item) => item.id), ['call-reminder', 'payment-reminder']);
+    expect(
+        selected.map((item) => item.id), ['call-reminder', 'payment-reminder']);
   });
 
   test('reminder activation does not inherit a cancelled action status', () {
@@ -95,7 +96,8 @@ void main() {
     expect(selected, [same(reminderOnCancelledAction)]);
   });
 
-  test('uses the scheduler preview for recurring reminders with past anchors', () {
+  test('uses the scheduler preview for recurring reminders with past anchors',
+      () {
     final recurring = reminder(
       id: 'daily-reminder',
       parentId: 'subject',
@@ -141,7 +143,8 @@ void main() {
     expect(selected, isEmpty);
   });
 
-  test('root reminder participates with child reminders in the same projection', () {
+  test('root reminder participates with child reminders in the same projection',
+      () {
     final root = reminder(
       id: 'subject',
       type: TimelineItemType.activity,
