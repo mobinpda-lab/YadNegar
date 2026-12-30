@@ -79,9 +79,9 @@ extension TimelineEntryKindSemantics on TimelineEntryKind {
         TimelineEntryKind.followUp ||
         TimelineEntryKind.sendDocuments ||
         TimelineEntryKind.receiveDocuments ||
-        TimelineEntryKind.payment ||
-        TimelineEntryKind.other =>
-          TimelineItemType.idea,
+        TimelineEntryKind.payment =>
+          TimelineItemType.activity,
+        TimelineEntryKind.other => TimelineItemType.idea,
       };
 }
 
