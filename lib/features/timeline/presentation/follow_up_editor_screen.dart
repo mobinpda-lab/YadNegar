@@ -81,7 +81,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
 
   bool get _isEditing => widget.existing != null;
 
-  TimelineItemType get _entryType => _showGenericFollowUpFields
+  TimelineItemType get _entryType => _showSharedEntryFields
       ? _selectedEntryKind.timelineItemType
       : widget.existing?.type ?? widget.initialType ?? widget.subject.type;
 
@@ -103,8 +103,10 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       _showGenericFollowUpFields &&
       _reminderKind == TimelineReminderKind.standard;
 
+  bool get _showSharedEntryFields => _showFollowUpStatusFields;
+
   String get _entryLabel {
-    if (_showGenericFollowUpFields) return _selectedEntryKind.label;
+    if (_showSharedEntryFields) return _selectedEntryKind.label;
     return switch (_entryType) {
       TimelineItemType.note => 'یادداشت',
       TimelineItemType.event => 'رویداد / جلسه',
@@ -120,7 +122,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   }
 
   String get _entryTextLabel {
-    if (_showGenericFollowUpFields) return 'عنوان ${_selectedEntryKind.label}';
+    if (_showSharedEntryFields) return 'عنوان ${_selectedEntryKind.label}';
     return switch (_entryType) {
       TimelineItemType.note => 'عنوان یادداشت',
       TimelineItemType.event => 'عنوان رویداد',
@@ -137,7 +139,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
 
   String get _occurrenceSectionTitle {
     if (widget.medicationConsumptionConfirmation) return 'زمان واقعی مصرف';
-    if (_showGenericFollowUpFields) return 'زمان واقعی';
+    if (_showSharedEntryFields) return 'زمان واقعی';
     return switch (_entryType) {
       TimelineItemType.activity => 'زمان ثبت',
       TimelineItemType.event => 'زمان رویداد',
