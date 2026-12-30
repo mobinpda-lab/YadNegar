@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:cryptography/helpers.dart';
@@ -68,13 +67,13 @@ class EncryptedTimelineBackupService {
       aad: _associatedData(),
     );
 
-    return BytesBuilder(copy: false)
+    final builder = BytesBuilder(copy: false)
       ..add(_magic)
       ..add(salt)
       ..add(box.nonce)
       ..add(box.mac.bytes)
-      ..add(box.cipherText)
-      .takeBytes();
+      ..add(box.cipherText);
+    return builder.takeBytes();
   }
 
   Future<List<int>> decryptSnapshot(
