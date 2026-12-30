@@ -284,7 +284,8 @@ void main() {
       findsOneWidget,
     );
     await tester.tap(
-      find.byKey(const Key('tracked-subject-edit-reminder-preset-before-1-hour')),
+      find.byKey(
+          const Key('tracked-subject-edit-reminder-preset-before-1-hour')),
     );
     await tester.pumpAndSettle();
 
