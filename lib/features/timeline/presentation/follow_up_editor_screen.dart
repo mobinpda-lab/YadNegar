@@ -25,6 +25,7 @@ class FollowUpEditorScreen extends StatefulWidget {
     this.initialLifecycle,
     this.initialReminderKind = TimelineReminderKind.standard,
     this.initialReminderAt,
+    this.initialReminderEnabled,
     this.initialScheduledAt,
     this.initialNextFollowUpAt,
     this.medicationConsumptionConfirmation = false,
@@ -40,6 +41,7 @@ class FollowUpEditorScreen extends StatefulWidget {
   final TimelineEntryLifecycle? initialLifecycle;
   final TimelineReminderKind initialReminderKind;
   final DateTime? initialReminderAt;
+  final bool? initialReminderEnabled;
   final DateTime? initialScheduledAt;
   final DateTime? initialNextFollowUpAt;
   final bool medicationConsumptionConfirmation;
@@ -67,6 +69,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   late bool _nextFollowUpAtHasTime;
   late DateTime? _reminderAt;
   late bool _reminderAtHasTime;
+  late bool _reminderEnabled;
   late TimelineReminderRecurrence _reminderRecurrence;
   late TimelineFollowUpStatus _followUpStatus;
   late TimelineReminderKind _reminderKind;
@@ -193,6 +196,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     }
     _reminderAt = widget.existing?.reminderAt ?? widget.initialReminderAt;
     _reminderAtHasTime = widget.existing?.reminderAtHasTime ?? true;
+    _reminderEnabled = widget.existing?.reminderEnabled ??
+        (widget.initialReminderAt != null &&
+            (widget.initialReminderEnabled ?? true));
     // Preserve an explicitly stored null when editing an existing entry.
     // For a new entry, derive a planned time only from an actual schedule:
     // daily clock times may provide the next configured slot, while interval
@@ -356,12 +362,15 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           return;
         case PersianDateTimeCleared():
           _reminderAt = null;
+          _reminderEnabled = false;
           _reminderAtHasTime = false;
           _reminderRecurrence = TimelineReminderRecurrence.none;
         case PersianDateOnlySelection(:final value):
+          if (_reminderAt == null) _reminderEnabled = true;
           _reminderAt = value;
           _reminderAtHasTime = false;
         case PersianDateTimeWithTimeSelection(:final value):
+          if (_reminderAt == null) _reminderEnabled = true;
           _reminderAt = value;
           _reminderAtHasTime = true;
       }
@@ -371,6 +380,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   void _clearReminder() {
     setState(() {
       _reminderAt = null;
+      _reminderEnabled = false;
       _reminderAtHasTime = false;
       _reminderRecurrence = TimelineReminderRecurrence.none;
     });
@@ -499,6 +509,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           occurredAt: confirmedActualAt,
           reminderAt: source.reminderAt,
           reminderAtHasTime: source.reminderAtHasTime,
+          reminderEnabled: source.reminderEnabled,
           reminderRecurrence: source.reminderRecurrence,
           reminderKind: source.reminderKind,
           followUpStatus: source.followUpStatus,
@@ -568,6 +579,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           replaceReminderAt: true,
           reminderAt: _reminderAt,
           reminderAtHasTime: _reminderAtHasTime,
+          replaceReminderEnabled: true,
+          reminderEnabled: _reminderEnabled,
           replaceReminderRecurrence: true,
           reminderRecurrence:
               _reminderKind == TimelineReminderKind.medicationConsumption
@@ -618,6 +631,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               _selectedDateTime == null,
           reminderAt: _reminderAt,
           reminderAtHasTime: _reminderAtHasTime,
+          reminderEnabled: _reminderEnabled,
           occurredAtHasTime: isNextAction ? false : _selectedDateTimeHasTime,
           reminderRecurrence:
               _reminderKind == TimelineReminderKind.medicationConsumption
@@ -862,6 +876,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                       : widget.dateTimeFormatter.formatDate(_reminderAt!),
               presets: _reminderActionPresets(context),
               onPresetSelected: (value) => setState(() {
+                if (_reminderAt == null) _reminderEnabled = true;
                 _reminderAt = value;
                 _reminderAtHasTime = true;
               }),
@@ -877,6 +892,19 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                 menuKey: const Key('follow-up-reminder-recurrence'),
                 onChanged: (value) =>
                     setState(() => _reminderRecurrence = value),
+              ),
+              SwitchListTile.adaptive(
+                key: const Key('follow-up-reminder-enabled'),
+                contentPadding: EdgeInsets.zero,
+                title: const Text('فعال‌سازی یادآور'),
+                subtitle: Text(
+                  _reminderEnabled
+                      ? 'یادآور فعال است'
+                      : 'زمان یادآور حفظ می‌شود؛ اعلان ارسال نمی‌شود',
+                ),
+                value: _reminderEnabled,
+                onChanged: (value) =>
+                    setState(() => _reminderEnabled = value),
               ),
             ],
           ],
