@@ -572,9 +572,9 @@ void main() {
     expect(find.text('اقدام بعدی'), findsOneWidget);
     expect(find.text('تا اقدام بعدی: ۲ ساعت مانده'), findsOneWidget);
     expect(find.text('یادآور'), findsOneWidget);
-    expect(find.text('تنظیم نشده'), findsOneWidget);
+    expect(find.text('یادآور فعالی ثبت نشده'), findsOneWidget);
     expect(
-      find.byKey(const Key('tracked-subject-reminder-presets')),
+      find.byKey(const Key('tracked-subject-reminder-row')),
       findsOneWidget,
     );
 
