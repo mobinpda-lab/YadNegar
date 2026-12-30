@@ -221,7 +221,7 @@ void main() {
     final combinedDateTime = tester.widget<Text>(
       find.byKey(const Key('follow-up-date-time-follow-0')),
     );
-    expect(combinedDateTime.data, 'جمعه ۶ شهریور ۱۴۰۵');
+    expect(combinedDateTime.data, 'جمعه ۶ شهریور ۱۴۰۵ _ ۱۱:۳۰');
     expect(combinedDateTime.maxLines, 1);
     expect(find.byKey(const Key('follow-up-date-follow-0')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-time-follow-0')), findsOneWidget);
@@ -255,9 +255,9 @@ void main() {
     expect(newFollowUp.createdAt, now.toUtc());
     expect(
       newFollowUp.occurredAt,
-      DateTime(now.year, now.month, now.day),
+      now,
     );
-    expect(newFollowUp.occurredAtHasTime, isFalse);
+    expect(newFollowUp.occurredAtHasTime, isTrue);
     expect(newFollowUp.scheduledAt, isNull);
     final persistedRoot = repository.items.singleWhere(
       (item) => item.id == root.id,
