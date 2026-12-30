@@ -496,8 +496,20 @@ void main() {
     expect(
         find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
     expect(find.text('خط زمانی پیگیری‌ها'), findsOneWidget);
-    expect(find.text('نسخه اصلاح‌شده دریافت شد'), findsOneWidget);
-    expect(find.text('پیش‌نویس اولیه برای بررسی ارسال شد'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('tracked-subject-activity-list')),
+        matching: find.text('نسخه اصلاح‌شده دریافت شد'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('tracked-subject-activity-list')),
+        matching: find.text('پیش‌نویس اولیه برای بررسی ارسال شد'),
+      ),
+      findsOneWidget,
+    );
     await tester.tap(
       find.byKey(const PageStorageKey<String>('tracked-subject-activities')),
     );
