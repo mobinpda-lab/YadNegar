@@ -1054,6 +1054,10 @@ class _TimelineHomeState extends State<TimelineHome> {
         id: item.id,
         text: editDraft.text,
         type: editDraft.replacementType,
+        replaceEntryKind: editDraft.replacementType != null,
+        entryKind: editDraft.replacementType == null
+            ? null
+            : timelineEntryKindForItemType(editDraft.replacementType!),
         replaceOccurredAt: editDraft.replaceOccurredAt,
         occurredAt: editDraft.occurredAt,
         occurredAtHasTime: editDraft.occurredAtHasTime,
