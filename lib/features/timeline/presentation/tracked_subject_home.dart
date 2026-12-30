@@ -754,8 +754,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         reminderSynced = false;
       } else {
         final result = await scheduler.schedule(updated);
-        reminderSynced =
-            result == TimelineReminderScheduleResult.scheduled ||
+        reminderSynced = result == TimelineReminderScheduleResult.scheduled ||
             result == TimelineReminderScheduleResult.skippedDisabled;
       }
     } catch (_) {
