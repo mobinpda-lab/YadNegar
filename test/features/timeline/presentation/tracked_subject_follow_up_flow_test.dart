@@ -457,7 +457,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('tracked-subject-home-projection')),
+      expect(find.byKey(const Key('tracked-subject-swipe-home-projection')),
           findsOneWidget);
       expect(
         find.byKey(
