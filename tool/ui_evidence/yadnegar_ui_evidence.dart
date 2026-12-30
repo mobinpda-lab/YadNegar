@@ -440,7 +440,6 @@ void main() {
       ),
     ];
     final repository = _MemoryTimelineRepository([subject, ...followUps]);
-    final activitiesController = ExpansionTileController();
     expect(
       completedTimelineActivities(followUps, parentId: subject.id),
       hasLength(2),
@@ -464,15 +463,11 @@ void main() {
             editTimelineItem: EditTimelineItem(repository: repository),
             deleteTimelineItem: DeleteTimelineItem(repository: repository),
             restoreTimelineItem: RestoreTimelineItem(repository: repository),
-            initiallyExpandActivities: true,
-            activitiesExpansionController: activitiesController,
             clock: () => now,
           ),
         ),
       ),
     );
-    await tester.pumpAndSettle();
-    activitiesController.expand();
     await tester.pumpAndSettle();
 
     expect(
@@ -504,14 +499,17 @@ void main() {
       const PageStorageKey<String>('tracked-subject-activities'),
     );
     expect(
-      tester.widget<ExpansionTile>(activitiesTile).initiallyExpanded,
-      isTrue,
-    );
-    expect(
       find.byKey(const Key('tracked-subject-activity-empty')),
       findsNothing,
       reason: 'The loaded detail should contain both seeded completed records.',
     );
+    final activitiesHeader = find.descendant(
+      of: activitiesTile,
+      matching: find.byType(ListTile),
+    ).first;
+    await tester.ensureVisible(activitiesHeader);
+    await tester.tap(activitiesHeader);
+    await tester.pumpAndSettle();
     expect(
       find.byKey(const Key('tracked-subject-activity-list')),
       findsOneWidget,
