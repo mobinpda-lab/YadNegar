@@ -150,6 +150,8 @@ class EditTimelineItem {
             : existing.nextActionAtHasTime;
 
     final targetType = type ?? existing.type;
+    final targetEntryKind =
+        replaceEntryKind ? entryKind : existing.entryKind;
     final targetSubjectType = existing.isTrackedSubject
         ? subjectType ?? existing.rootSubjectType
         : null;
@@ -337,6 +339,7 @@ class EditTimelineItem {
       id: existing.id,
       parentId: existing.parentId,
       type: targetType,
+      entryKind: targetEntryKind,
       text: targetText,
       description: targetDescription,
       subjectType: targetSubjectType,
