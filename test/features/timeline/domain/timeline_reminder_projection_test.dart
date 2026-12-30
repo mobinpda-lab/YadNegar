@@ -74,7 +74,7 @@ void main() {
         selected.map((item) => item.id), ['call-reminder', 'payment-reminder']);
   });
 
-  test('reminder activation does not inherit a cancelled action status', () {
+  test('terminal action status deactivates its attached reminder', () {
     final reminderOnCancelledAction = reminder(
       id: 'reminder-on-cancelled-action',
       parentId: 'subject',
