@@ -60,6 +60,21 @@ void main() {
     );
   });
 
+  test('legacy record-only entries use Recorded time and stay out of actions',
+      () {
+    final recordedOnly = child(
+      id: 'recorded-only',
+      parentId: 'subject',
+      createdAt: now.subtract(const Duration(hours: 1)),
+    );
+
+    expect(completedTimelineActivities([recordedOnly]), [same(recordedOnly)]);
+    expect(timelineNextActions([recordedOnly]), isEmpty);
+    expect(recordedOnly.actualAt, isNull);
+    expect(recordedOnly.plannedAt, isNull);
+    expect(recordedOnly.timelineAt, recordedOnly.createdAt);
+  });
+
   test('completing an action moves the same identity into activity projection',
       () {
     final planned = child(
