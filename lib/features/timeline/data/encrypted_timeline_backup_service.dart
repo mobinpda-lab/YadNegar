@@ -141,8 +141,7 @@ class EncryptedTimelineBackupService {
   void _validateSqliteHeader(List<int> bytes) {
     const header = 'SQLite format 3\u0000';
     if (bytes.length < 16 || String.fromCharCodes(bytes.take(16)) != header) {
-      throw const FormatException(
-          'Backup payload is not a SQLite database.');
+      throw const FormatException('Backup payload is not a SQLite database.');
     }
   }
 
