@@ -922,35 +922,16 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
     await tester.pumpAndSettle();
-    expect(find.text('انتخاب نوع ثبت'), findsOneWidget);
-    for (final choice in <String>[
-      'note',
-      'follow-up',
-      'reminder',
-      'call',
-      'event',
-      'idea',
-    ]) {
-      expect(find.byKey(Key('add-entry-choice-$choice')), findsOneWidget);
-    }
-    await tester.tap(find.byKey(const Key('add-entry-choice-follow-up')));
-    await tester.pumpAndSettle();
     expect(find.byType(BottomSheet), findsOneWidget);
-    expect(find.byType(Dialog), findsNothing);
     expect(
-      find.descendant(
-        of: find.byKey(const Key('tracked-subject-add-follow-up')),
-        matching: find.text('افزودن'),
-      ),
+      find.byKey(const Key('follow-up-entry-lifecycle-field')),
       findsOneWidget,
     );
     expect(
-      find.descendant(
-        of: find.byType(BottomSheet),
-        matching: find.text('ثبت پیگیری'),
-      ),
+      find.byKey(const Key('follow-up-entry-kind-field')),
       findsOneWidget,
     );
+    expect(find.text('ثبت مورد جدید'), findsOneWidget);
     expect(find.byKey(const Key('follow-up-editor-subject')), findsOneWidget);
     expect(find.byKey(const Key('add-entry-choice-follow-up')), findsNothing);
     expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);
