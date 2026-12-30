@@ -489,7 +489,10 @@ void main() {
       find.byKey(const PageStorageKey<String>('tracked-subject-reminders')),
       findsOneWidget,
     );
-    await tester.tap(find.text('خط زمانی پیگیری‌ها'));
+    final activitiesExpansion =
+        find.byKey(const PageStorageKey<String>('tracked-subject-activities'));
+    await tester.ensureVisible(activitiesExpansion);
+    await tester.tap(activitiesExpansion);
     await tester.pumpAndSettle();
     expect(
       find.byKey(const Key('tracked-subject-activity-list')),
@@ -518,8 +521,7 @@ void main() {
       find.byKey(const Key('tracked-subject-reminder-list')),
       findsOneWidget,
     );
-    final activityList =
-        find.byKey(const Key('tracked-subject-activity-list'));
+    final activityList = find.byKey(const Key('tracked-subject-activity-list'));
     expect(
       find.byKey(const Key('follow-up-reminder-enabled-subject-detail-f2')),
       findsOneWidget,
@@ -552,7 +554,8 @@ void main() {
     final followUpDateTime = tester.widget<Text>(
       find.descendant(
         of: activityList,
-        matching: find.byKey(const Key('follow-up-date-time-subject-detail-f2')),
+        matching:
+            find.byKey(const Key('follow-up-date-time-subject-detail-f2')),
       ),
     );
     expect(followUpDateTime.data, 'جمعه ۶ شهریور ۱۴۰۵ _ ۱۲:۲۰');
