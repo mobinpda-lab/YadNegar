@@ -112,3 +112,53 @@ Issue #2777 مجموعه آزمون‌های پیاده‌سازی را دنبا
 
 پیگیری اجرایی و آزمون‌ها: Issue #2777.
 قرارداد قدیمیِ انتخاب تاریخ با اولویت ثابت/short-circuit در Issue #1542 و checkpointهای قدیمی، از تاریخ این تصمیم برای رفتار جدید صفحه اصلی معتبر نیست.
+
+
+---
+
+## 9. Owner-approved Home card next-action display projection (2026-12-30)
+
+This is a **display-selection rule**, not a replacement for the global Home subject-ordering rule in Sections 1–8.
+
+For each Home root-subject card:
+1. Consider all eligible open, non-cancelled, not-completed **future child actions** across every action type.
+2. Select the minimum future planned timestamp across all types.
+3. Display only the action(s) tied at that exact nearest planned time. Do not show one action per type.
+4. If two or more actions have exactly the same canonical planned time, display all of them (for example, «جلسه بعدی: شنبه ۴ دی، ۱۶:۰۰» and «تماس بعدی: شنبه ۴ دی، ۱۶:۰۰»).
+5. Do not display later actions in the compact Home card. They remain available in the full detail «خط زمانی اقدامات» list.
+6. Overdue uncompleted actions remain in the detail Next Actions list, marked overdue, but are not eligible for the Home future-action summary.
+7. Generic reminders are never displayed on Home cards. Reminder timestamps may continue to participate as independent candidates in the already-approved **global subject sorting** rule; this display rule must not remove them from or silently rewrite that comparator.
+8. If no eligible future child action exists, use the legacy root `nextActionAt` only as the fallback subject-level next-action display when valid. Do not synthesize a child action from it.
+9. If neither a future child action nor a valid fallback exists, omit the next-action summary rather than showing an empty placeholder.
+10. Multiple simultaneous actions must not create duplicate Home subject cards or be counted multiple times in the subject-level global sort key.
+
+The same canonical action selector and one injected device-now/timezone context must be reused by Home card and any equivalent widget projection. The selector is a display projection; the existing global Home comparator remains authoritative for ordering subjects.
+
+## 10. Owner-approved detail summary selection and sorting regression matrix (2026-12-30)
+
+The detail page uses the same nearest-time-and-all-ties rule independently for its Reminder and Next-action groups:
+- Reminder group: globally nearest active generic reminder time; show every reminder tied at that time.
+- Next-action group: globally nearest eligible future action time across all types; show every action tied at that time.
+- Reminder and action groups are evaluated separately and rendered in this order: reminders first, next actions second.
+- Medication reminders are excluded from generic reminder selection.
+- Overdue open actions are excluded from the compact future-action summary but retained in the full detail action list.
+- Date-only values preserve date-only precision; tie detection uses canonical temporal comparison and never invents a midnight instant.
+- Recompute projections when an item is completed, cancelled, disabled, edited, when time passes across a due boundary, or when temporal context changes.
+
+Required focused regression tests (add to the existing Home nearest-now/sorting suite and detail projection tests; do not weaken unrelated assertions):
+1. Home shows only the globally nearest future action, even when later actions have different types.
+2. Home shows all actions tied at the nearest timestamp, including different types.
+3. Home does not show later non-tied actions.
+4. Home excludes overdue-but-open actions from its compact next-action summary while retaining them in the detail Next Actions list.
+5. Home does not display generic reminders in the card summary.
+6. Reminder time may still affect global Home subject ordering but must not replace the displayed next-action value.
+7. Detail reminder summary selects the globally nearest active generic reminder across all types and displays every exact tie.
+8. Detail reminder summary excludes disabled/cancelled reminders and generic selection excludes medication reminders.
+9. Detail action summary selects the globally nearest future open action across all types and displays every exact tie.
+10. Detail action summary excludes overdue, completed and cancelled actions while full action history retains overdue records.
+11. Completing/cancelling/disabling the nearest item reveals the next eligible timestamp and all ties at that timestamp.
+12. Date-only and date+time ties follow canonical precision/timezone rules without fabricated midnight.
+13. Equal-time actions remain individually identifiable and do not duplicate the root subject or sort candidate.
+14. Home and Android widget projections show the same nearest-action summary for identical data and injected now.
+15. Existing global nearest-absolute-time comparator tests remain intact: the new card/detail display selectors must not change the approved subject-ordering algorithm.
+
