@@ -481,11 +481,11 @@ void main() {
     expect(
         find.byKey(const Key('tracked-subject-reminder-row')), findsOneWidget);
     expect(
-      find.byKey(const Key('tracked-subject-reminders')),
+      find.byKey(const PageStorageKey<String>('tracked-subject-reminders')),
       findsOneWidget,
     );
     await tester.tap(
-      find.byKey(const Key('tracked-subject-activities')),
+      find.byKey(const PageStorageKey<String>('tracked-subject-activities')),
     );
     await tester.pumpAndSettle();
     expect(
@@ -1085,7 +1085,9 @@ void main() {
     expect(find.byKey(const Key('follow-up-editor-subject')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-date-time-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-occurrence-value')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-reminder-pick')), findsOneWidget);
+    final reminderActionList = find.byKey(
+      const Key('follow-up-reminder-action-list'),
+    );
     final responseTarget = find.byKey(const Key('follow-up-response-target'));
     final nextFollowUp = find.byKey(
       const Key('follow-up-next-follow-up-fields'),
@@ -1103,6 +1105,12 @@ void main() {
       scrollable: editorScrollable,
     );
     expect(nextFollowUp, findsOneWidget);
+    await tester.scrollUntilVisible(
+      reminderActionList,
+      200,
+      scrollable: editorScrollable,
+    );
+    expect(find.byKey(const Key('follow-up-reminder-pick')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-status-field')), findsOneWidget);
     expect(
         find.byKey(const Key('follow-up-reminder-kind-field')), findsNothing);
@@ -1269,7 +1277,7 @@ void main() {
             .brightness,
         Brightness.dark);
     await tester.tap(
-      find.byKey(const Key('tracked-subject-activities')),
+      find.byKey(const PageStorageKey<String>('tracked-subject-activities')),
     );
     await tester.pumpAndSettle();
     expect(find.text('نسخه اصلاح‌شده دریافت شد'), findsOneWidget);
@@ -1343,7 +1351,9 @@ void main() {
         Brightness.dark);
     expect(find.byKey(const Key('follow-up-date-time-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-occurrence-value')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-reminder-pick')), findsOneWidget);
+    final reminderActionList = find.byKey(
+      const Key('follow-up-reminder-action-list'),
+    );
     final responseTarget = find.byKey(
       const Key('follow-up-response-target'),
     );
@@ -1363,6 +1373,12 @@ void main() {
       scrollable: editorScrollable,
     );
     expect(nextFollowUp, findsOneWidget);
+    await tester.scrollUntilVisible(
+      reminderActionList,
+      200,
+      scrollable: editorScrollable,
+    );
+    expect(find.byKey(const Key('follow-up-reminder-pick')), findsOneWidget);
     await expectLater(
       find.byType(BottomSheet),
       matchesGoldenFile('goldens/yadnegar_follow_up_editor_dark.png'),
