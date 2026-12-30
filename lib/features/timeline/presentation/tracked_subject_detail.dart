@@ -305,7 +305,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       setState(() {
         if (_subject.id == updated.id) _subject = updated;
         _followUps = _followUps
-            .map((candidate) => candidate.id == updated.id ? updated : candidate)
+            .map(
+                (candidate) => candidate.id == updated.id ? updated : candidate)
             .toList(growable: false);
       });
     } catch (_) {
