@@ -137,7 +137,10 @@ void main() {
           ));
     expect(
       activeOrder.map((item) => item.id),
-      <String>['active-reminder-near-now', 'created-only-nearer-than-disabled-created'],
+      <String>[
+        'active-reminder-near-now',
+        'created-only-nearer-than-disabled-created'
+      ],
     );
 
     final disabledOrder = <TimelineItem>[createdOnly, disabledReminder]
@@ -148,7 +151,10 @@ void main() {
           ));
     expect(
       disabledOrder.map((item) => item.id),
-      <String>['created-only-nearer-than-disabled-created', 'disabled-reminder-near-now'],
+      <String>[
+        'created-only-nearer-than-disabled-created',
+        'disabled-reminder-near-now'
+      ],
     );
   });
 
