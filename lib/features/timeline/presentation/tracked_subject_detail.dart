@@ -524,6 +524,48 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     await _addOrdinaryFollowUp();
   }
 
+  Future<void> _syncSubjectRemindersAfterArchiveTransition({
+    required bool wasArchived,
+  }) async {
+    if (!_subject.isArchived && !wasArchived) return;
+    final linkedItems = <TimelineItem>[_subject, ..._followUps];
+    final scheduler = widget.reminderScheduler;
+    if (scheduler == null &&
+        linkedItems.any((item) => item.reminderAt != null)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'وضعیت بایگانی تغییر کرد؛ همگام‌سازی اعلان‌های وابسته نیازمند بررسی است.',
+            ),
+          ),
+        );
+      }
+      return;
+    }
+    if (scheduler == null) return;
+    var allSynced = true;
+    for (final item in linkedItems) {
+      try {
+        if (_subject.isArchived || item.reminderAt == null) {
+          await scheduler.cancel(item.id);
+        } else {
+          await scheduler.schedule(item);
+        }
+      } catch (_) {
+        allSynced = false;
+      }
+    }
+    if (!allSynced && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('همگام‌سازی همه اعلان‌های موضوع کامل نشد.'),
+        ),
+      );
+    }
+  }
+
+
   Future<void> _addOrdinaryFollowUp() async {
     final wasArchived = _subject.isArchived;
     final initialType =
