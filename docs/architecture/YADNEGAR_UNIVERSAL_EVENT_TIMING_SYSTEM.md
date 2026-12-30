@@ -93,8 +93,7 @@ ReminderScheduler موجود برای رویدادهای جدید از IANA zone
 
 - Domain: `TimelineItem` و `EventTimingPolicy`
 - Temporal calculation: موتور زمانی موجود؛ سیاست تجاری رویداد در Temporal Engine انباشته نمی‌شود.
-- Persistence: SQLite تنها منبع عملیاتی؛ schema v6 (v1→v2 دقت تاریخ/ساعت، v2→v3 فراداده بایگانی، v3→v4 شناسه IANA nullable رویداد، v4→v5 `response_target`، v5→v6 `next_follow_up_at` و `next_follow_up_at_has_time`).
-- Interchange: JSON schema v24 برای backup/import/export سازگار؛ v22 شناسه zone، v23 `responseTarget` و v24 `nextFollowUpAt` و precision flag را نگه می‌دارند؛ نسخه‌های قدیمی‌تر همچنان خوانده می‌شوند و فیلدهای جدید آن‌ها null/default legacy باقی می‌مانند؛ JSON مخزن عملیاتی دوم نیست.
+- Persistence and backup: SQLite only; schema v7 (v1→v2 date/time precision, v2→v3 archive metadata, v3→v4 nullable event IANA zone, v4→v5 `response_target`, v5→v6 `next_follow_up_at` and `next_follow_up_at_has_time`, v6→v7 removal of obsolete JSON migration metadata). Native SQLite database files are the only backup/restore format.
 - Presentation: `FollowUpEditorScreen`، `TrackedSubjectDetail`، `TimelineScreen`، خروجی متنی و PDF.
 - Notification: `reminderAt` و ReminderScheduler موجود مستقل می‌مانند؛ زمان برنامه‌ریزی‌شده رویداد خودکار اعلان ایجاد نمی‌کند.
 
