@@ -990,7 +990,10 @@ void main() {
         createdAt: DateTime.utc(2026, 12, 28, 12),
       ),
     ];
-    await repository.replaceAll([root, ...legacyItems]);
+    await repository.upsert(root);
+    for (final item in legacyItems) {
+      await repository.upsert(item);
+    }
     await repository.close();
 
     final oldDatabase = await databaseFactoryFfi.openDatabase(
@@ -1010,7 +1013,7 @@ void main() {
       databaseFactory: databaseFactoryFfi,
     );
     await repository.initialize();
-    final migrated = await repository.loadAll();
+    final migrated = await repository.listNewestFirst();
     final byId = {for (final item in migrated) item.id: item};
 
     expect(byId[root.id]?.text, root.text);
