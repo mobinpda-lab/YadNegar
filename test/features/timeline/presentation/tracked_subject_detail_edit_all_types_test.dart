@@ -337,7 +337,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('افزودن تاریخ اقدام بعدی'), findsOneWidget);
+    expect(find.text('تنظیم نشده'), findsOneWidget);
     expect(find.text('یادآور فعالی ثبت نشده'), findsOneWidget);
 
     final nextActionPresets =
