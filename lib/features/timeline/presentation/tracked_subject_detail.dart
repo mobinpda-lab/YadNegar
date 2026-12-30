@@ -1173,11 +1173,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         ? widget.dateTimeFormatter.formatFullDateTime(reminderAt)
         : widget.dateTimeFormatter.formatDate(reminderAt);
     final statusLabel = _subject.reminderEnabled ? 'فعال' : 'غیرفعال';
-    return dateLabel +
-        ' • ' +
-        _recurrenceLabel(_subject.reminderRecurrence) +
-        ' • ' +
-        statusLabel;
+    return '$dateLabel • ${_recurrenceLabel(_subject.reminderRecurrence)} • $statusLabel';
   }
 
   Future<void> _completeNextAction(TimelineItem action) async {
