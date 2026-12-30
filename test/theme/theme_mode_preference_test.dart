@@ -10,16 +10,6 @@ import 'package:yadnegar/features/timeline/presentation/timeline_tools_hub.dart'
 import 'package:yadnegar/main.dart';
 import 'package:yadnegar/theme/theme_mode_preference.dart';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:yadnegar/features/timeline/application/manage_projects.dart';
-import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:yadnegar/features/timeline/data/sqlite_timeline_repository.dart';
-import 'package:yadnegar/features/timeline/presentation/timeline_tools_hub.dart';
-import 'package:yadnegar/main.dart';
-import 'package:yadnegar/theme/theme_mode_preference.dart';
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
