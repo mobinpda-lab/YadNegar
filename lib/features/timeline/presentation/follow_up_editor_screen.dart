@@ -121,6 +121,15 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     };
   }
 
+  String get _formTitle {
+    if (_showSharedEntryFields) {
+      return _isEditing ? 'ویرایش مورد' : 'ثبت مورد جدید';
+    }
+    if (widget.medicationConsumptionConfirmation) return 'ثبت مصرف دارو';
+    if (_isMedicationScheduleSetup) return 'تنظیم نوبت اول دارو';
+    return _isEditing ? 'ویرایش $_entryLabel' : 'ثبت $_entryLabel';
+  }
+
   String get _entryTextLabel {
     if (_showSharedEntryFields) return 'عنوان ${_selectedEntryKind.label}';
     return switch (_entryType) {
@@ -1128,13 +1137,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
 
   Widget _buildSheetHeader() {
     return YadNegarFormHeader(
-      title: widget.medicationConsumptionConfirmation
-          ? 'ثبت مصرف دارو'
-          : _isMedicationScheduleSetup
-              ? 'تنظیم نوبت اول دارو'
-              : _isEditing
-                  ? 'ویرایش $_entryLabel'
-                  : 'ثبت $_entryLabel',
+      title: _formTitle,
       subtitle: widget.subject.text,
       titleKey: const Key('follow-up-editor-title'),
       subtitleKey: const Key('follow-up-editor-subject'),
@@ -1157,13 +1160,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.medicationConsumptionConfirmation
-            ? 'ثبت مصرف دارو'
-            : _isMedicationScheduleSetup
-                ? 'تنظیم نوبت اول دارو'
-                : _isEditing
-                    ? 'ویرایش $_entryLabel'
-                    : 'ثبت $_entryLabel'),
+        title: Text(_formTitle),
       ),
       body: SafeArea(
         child: Column(
