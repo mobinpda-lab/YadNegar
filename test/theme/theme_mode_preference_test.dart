@@ -13,7 +13,8 @@ import 'package:yadnegar/theme/theme_mode_preference.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
-  test('theme preference defaults to system and survives a fresh load', () async {
+  test('theme preference defaults to system and survives a fresh load',
+      () async {
     final directory = await Directory.systemTemp.createTemp('yadnegar-theme-');
     addTearDown(() => directory.delete(recursive: true));
     final file = File('${directory.path}/settings/theme_mode');
@@ -144,9 +145,11 @@ void main() {
       expect(preference.themeMode, ThemeMode.dark);
       expect(await tester.runAsync(preferenceFile.readAsString), 'dark');
       expect(
-        tester.widget<SegmentedButton<ThemeMode>>(
-          find.byKey(const Key('theme-mode-preference')),
-        ).selected,
+        tester
+            .widget<SegmentedButton<ThemeMode>>(
+              find.byKey(const Key('theme-mode-preference')),
+            )
+            .selected,
         {ThemeMode.dark},
       );
     },
