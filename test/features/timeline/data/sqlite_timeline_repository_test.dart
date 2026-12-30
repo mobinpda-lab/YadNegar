@@ -713,11 +713,21 @@ void main() {
     expect(stored.actualAt, now);
 
     final snapshot = await repository.readValidatedSnapshotBytes();
-    final decoded = jsonDecode(utf8.decode(snapshot)) as Map<String, dynamic>;
-    final storedJson = (decoded['items'] as List<dynamic>)
-        .cast<Map<String, dynamic>>()
-        .singleWhere((item) => item['id'] == child.id);
-    expect(storedJson['scheduledAtHasTime'], isFalse);
+    final snapshotFile = File('${directory.path}/snapshot.sqlite3');
+    await snapshotFile.writeAsBytes(snapshot, flush: true);
+    final snapshotDatabase =
+        await databaseFactoryFfi.openDatabase(snapshotFile.path);
+    try {
+      final storedRow = await snapshotDatabase.query(
+        'timeline_items',
+        columns: <String>['scheduled_at_has_time'],
+        where: 'id = ?',
+        whereArgs: <Object?>[child.id],
+      );
+      expect(storedRow.single['scheduled_at_has_time'], 0);
+    } finally {
+      await snapshotDatabase.close();
+    }
 
     await repository.close();
     repository = SqliteTimelineRepository(
