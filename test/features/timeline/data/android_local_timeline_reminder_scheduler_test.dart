@@ -226,8 +226,7 @@ void main() {
     expect(dateOnlyPreview?.hasTime, isTrue);
   });
 
-  test('reminders are independent of timing but disabled by terminal status',
-      () async {
+  test('reminders remain active independently of follow-up status', () async {
     final waiting = TimelineItem(
       id: 'legacy-waiting-reminder',
       parentId: 'legacy-waiting-root',
@@ -259,7 +258,8 @@ void main() {
       reminderAt: waiting.reminderAt,
     );
     await scheduler(localTimezoneReady: true).reconcile([cancelledAction]);
-    expect(pending, isEmpty);
+    expect(pending, hasLength(1));
+    expect(pending.single['payload'], 'yadnegar:timeline:${waiting.id}');
 
     final resolvedAction = TimelineItem(
       id: waiting.id,
@@ -272,7 +272,8 @@ void main() {
       reminderAt: waiting.reminderAt,
     );
     await scheduler(localTimezoneReady: true).reconcile([resolvedAction]);
-    expect(pending, isEmpty);
+    expect(pending, hasLength(1));
+    expect(pending.single['payload'], 'yadnegar:timeline:${waiting.id}');
   });
 
   test(
