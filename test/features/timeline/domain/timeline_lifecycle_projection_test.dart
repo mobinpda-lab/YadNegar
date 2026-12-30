@@ -88,8 +88,7 @@ void main() {
     expect(completed.scheduledAt, planned.scheduledAt);
   });
 
-  test(
-      'cancelled action remains action history and never becomes activity',
+  test('cancelled action remains action history and never becomes activity',
       () {
     final cancelled = child(
       id: 'cancelled-action',
