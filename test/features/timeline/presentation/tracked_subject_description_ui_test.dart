@@ -125,6 +125,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    final nextActionsSection =
+        find.byKey(const PageStorageKey<String>('tracked-subject-next-actions'));
+    await tester.ensureVisible(nextActionsSection);
+    await tester.tap(nextActionsSection);
+    await tester.pumpAndSettle();
+
     final date = tester.widget<Text>(
       find.byKey(const Key('follow-up-date-time-recorded-only-follow-up')),
     );
