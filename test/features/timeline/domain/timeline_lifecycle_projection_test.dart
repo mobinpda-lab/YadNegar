@@ -112,8 +112,20 @@ void main() {
       status: TimelineFollowUpStatus.cancelled,
     );
 
-    expect(timelineNextActions([cancelled]), [same(cancelled)]);
-    expect(completedTimelineActivities([cancelled]), isEmpty);
+    final cancelledWithoutPlan = child(
+      id: 'cancelled-without-plan',
+      parentId: 'subject',
+      status: TimelineFollowUpStatus.cancelled,
+    );
+
+    expect(
+      timelineNextActions([cancelled, cancelledWithoutPlan]),
+      [same(cancelled), same(cancelledWithoutPlan)],
+    );
+    expect(
+      completedTimelineActivities([cancelled, cancelledWithoutPlan]),
+      isEmpty,
+    );
   });
 
   test(
