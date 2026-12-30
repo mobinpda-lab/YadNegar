@@ -2589,18 +2589,17 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             ? byTime
             : left.followUp.id.compareTo(right.followUp.id);
       });
-    return ListView.separated(
-      // A nested ListView under an ExpansionTile must own a distinct
-      // PageStorage key; otherwise it can read the tile's bool expansion
-      // state as its double scroll offset during restoration.
-      key: PageStorageKey<String>(listKey),
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
+    return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-      itemCount: entries.length,
-      separatorBuilder: (context, index) =>
-          const SizedBox(height: YadNegarFloatingItemCard.gap),
-      itemBuilder: (context, index) {
+      child: Column(
+        key: PageStorageKey<String>(listKey),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var index = 0; index < entries.length; index++) ...[
+            if (index > 0)
+              const SizedBox(height: YadNegarFloatingItemCard.gap),
+            Builder(
+              builder: (context) {
         final entry = entries[index];
         final followUp = entry.followUp;
         if (followUp.isMedicationConsumptionEvent) {
@@ -2866,7 +2865,11 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             ),
           ),
         );
-      },
+              },
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
