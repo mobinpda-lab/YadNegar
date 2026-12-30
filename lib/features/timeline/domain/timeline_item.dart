@@ -250,7 +250,7 @@ class TimelineItem {
     this.actualTakenAt,
     this.archivedAt,
     this.medicationConsumptionHistory = const <MedicationConsumptionRecord>[],
-  }) : reminderRecurrence = reminderAt == null
+  })  : reminderRecurrence = reminderAt == null
             ? TimelineReminderRecurrence.none
             : reminderRecurrence,
         reminderEnabled = reminderAt != null && (reminderEnabled ?? true);
