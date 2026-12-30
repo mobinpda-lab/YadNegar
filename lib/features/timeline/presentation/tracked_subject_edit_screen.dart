@@ -177,6 +177,13 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
       composing: TextRange.empty,
     );
     _syncingMedicationNames = false;
+
+    // The title is rendered by a Grouped Action Row rather than a TextField.
+    // Updating its controller does not rebuild that row, so refresh the
+    // presentation when the medication-name field changes.
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   void _selectSubjectType(TrackedSubjectType? value) {
