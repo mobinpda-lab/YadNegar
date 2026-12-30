@@ -122,8 +122,8 @@ void main() {
 
       await tester.tap(find.byKey(const Key('follow-up-entry-kind-field')));
       await tester.pumpAndSettle();
+      expect(find.text('پیگیری'), findsNWidgets(2));
       for (final label in const [
-        'پیگیری',
         'تماس',
         'جلسه',
         'مراجعه',
