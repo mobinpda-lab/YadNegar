@@ -117,7 +117,8 @@ class AddTimelineFollowUp {
         isOrdinaryFollowUp && followUpStatus.requiresNextFollowUp
             ? nextFollowUpAt
             : null;
-    final selectedReminderAt = reminderAt;
+    final selectedReminderAt =
+        followUpStatus.isTerminal ? null : reminderAt;
     if (isOrdinaryFollowUp &&
         followUpStatus.requiresResponseTarget &&
         (normalizedResponseTarget == null ||
