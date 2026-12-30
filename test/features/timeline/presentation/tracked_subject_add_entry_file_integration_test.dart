@@ -1,24 +1,32 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/restore_timeline_item.dart';
-import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
+import 'package:yadnegar/features/timeline/data/sqlite_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  sqfliteFfiInit();
   test(
-    'Add Entry use cases persist all seven types through JSON, including edit, delete and restore',
+    'Add Entry use cases persist all seven types through SQLite, including edit, delete and restore',
     () async {
       final directory = await Directory.systemTemp.createTemp(
-        'yadnegar-add-entry-json-integration-',
+        'yadnegar-add-entry-sqlite-integration-',
       );
       addTearDown(() => directory.delete(recursive: true));
 
-      final file = File('${directory.path}/timeline.json');
-      final repository = JsonFileTimelineRepository(file);
+      final databasePath = '${directory.path}/timeline.sqlite3';
+      var repository = SqliteTimelineRepository(
+        databasePath: databasePath,
+        databaseFactory: databaseFactoryFfi,
+      );
+      await repository.initialize();
+      addTearDown(() async => repository.close());
       final now = DateTime(2026, 12, 8, 20, 30);
       final subject = TimelineItem(
         id: 'subject-json-integration',
@@ -32,7 +40,7 @@ void main() {
       final add = AddTimelineFollowUp(
         repository: repository,
         clock: () => now,
-        idGenerator: () => 'json-entry-${nextId++}',
+        idGenerator: () => 'sqlite-entry-${nextId++}',
       );
       final edit = EditTimelineItem(repository: repository);
       final delete = DeleteTimelineItem(repository: repository);
@@ -114,8 +122,7 @@ void main() {
         );
         savedIds.add(saved.id);
 
-        final reopenedBeforeEdit = JsonFileTimelineRepository(file);
-        final persisted = await reopenedBeforeEdit.findById(saved.id);
+        final persisted = await repository.findById(saved.id);
         expect(persisted, isNotNull);
         expect(persisted!.parentId, subject.id);
         expect(persisted.type, entryCase.type);
@@ -136,8 +143,7 @@ void main() {
         expect(updated.type, entryCase.type);
         expect(updated.reminderKind, entryCase.reminderKind);
 
-        final reopenedAfterEdit = JsonFileTimelineRepository(file);
-        final afterEdit = await reopenedAfterEdit.findById(saved.id);
+        final afterEdit = await repository.findById(saved.id);
         expect(afterEdit, isNotNull);
         expect(afterEdit!.parentId, subject.id);
         expect(afterEdit.type, entryCase.type);
@@ -155,9 +161,14 @@ void main() {
         }
       }
 
-      // Reopen the JSON repository after all seven writes and edits.
-      final afterRestart =
-          await JsonFileTimelineRepository(file).listNewestFirst();
+      // Close and reopen SQLite after all seven writes and edits.
+      await repository.close();
+      repository = SqliteTimelineRepository(
+        databasePath: databasePath,
+        databaseFactory: databaseFactoryFfi,
+      );
+      await repository.initialize();
+      final afterRestart = await repository.listNewestFirst();
       expect(
         afterRestart.where((item) => item.parentId == subject.id),
         hasLength(cases.length),
@@ -168,10 +179,10 @@ void main() {
         (item) => item.type == TimelineItemType.note,
       );
       expect(await delete.delete(id: note.id), isTrue);
-      expect(await JsonFileTimelineRepository(file).findById(note.id), isNull);
+      expect(await repository.findById(note.id), isNull);
 
       expect(await restore.restore(note), isTrue);
-      final restored = await JsonFileTimelineRepository(file).findById(note.id);
+      final restored = await repository.findById(note.id);
       expect(restored, isNotNull);
       expect(restored!.parentId, subject.id);
       expect(restored.type, TimelineItemType.note);

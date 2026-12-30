@@ -32,7 +32,7 @@ const _timelineReminderRecurrencePresets =
 
 /// Canonical State-Morphing row for the currently persisted reminder
 /// recurrence choices. Custom intervals are intentionally not offered until
-/// the domain model, SQLite/JSON persistence and scheduler support them.
+/// the domain model, SQLite persistence and scheduler support them.
 class TimelineReminderRecurrenceActionRow extends StatelessWidget {
   const TimelineReminderRecurrenceActionRow({
     super.key,

@@ -1,7 +1,7 @@
 # سامانه یکپارچه زمان برنامه‌ریزی‌شده و زمان واقعی رویدادها در یادنگار
 
 **نام فنی:** `YadNegar Universal Event Timing System`  
-**وضعیت:** هسته Universal Event Timing در PR #2236 ادغام شده است. هویت منطقه زمانی هر Timeline item و زمان‌بندی بر اساس IANA در PR #2445 ادغام شد (`main` merge SHA: `b8ebebc9e7b2ae3753433cabccd142c17d8951e1`). چرخه وضعیت پیگیری، زمان پیگیری بعدی و همگام‌سازی بایگانی در PR #2515 ادغام شد (`main` merge SHA: `fe8d9f98ef83206486798348fe9fd3d4cc02f817`؛ SQLite v6 / JSON v24). همان SHA ادغام دارای ۶۸۲ آزمون موفق Flutter، ۷ آزمون قرارداد زمانی تهران، ۷ آزمون برلین، CI، UI Evidence، Android Build و آزمون نصب/اجرا/بازیابی SQLite است. Candidate با امضای آزمایشی ساخته شده و Production signing هنوز تأیید نشده است.  
+**وضعیت:** هسته Universal Event Timing در PR #2236 ادغام شده است. هویت منطقه زمانی هر Timeline item و زمان‌بندی بر اساس IANA در PR #2445 ادغام شد (`main` merge SHA: `b8ebebc9e7b2ae3753433cabccd142c17d8951e1`). چرخه وضعیت پیگیری، زمان پیگیری بعدی و همگام‌سازی بایگانی در PR #2515 ادغام شد (`main` merge SHA: `fe8d9f98ef83206486798348fe9fd3d4cc02f817`؛ در زمان آن ادغام SQLite v6 بود). تصمیم قطعی مالک در ۲۰۲۶-۱۲-۳۰ قالب JSON را نیز حذف کرد؛ نامزد فعلی SQLite v7 در PR #2833 هنوز منتظر آزمون و Merge است. همان SHA ادغام دارای ۶۸۲ آزمون موفق Flutter، ۷ آزمون قرارداد زمانی تهران، ۷ آزمون برلین، CI، UI Evidence، Android Build و آزمون نصب/اجرا/بازیابی SQLite است. Candidate با امضای آزمایشی ساخته شده و Production signing هنوز تأیید نشده است.  
 **مرجع محصول:** `CENTRAL_PRODUCT_DESIGN_SYSTEM.md`
 
 ## 1. هدف و دامنه
@@ -51,7 +51,7 @@
 - true: تاریخ و ساعت واقعی.
 - false: فقط روز تقویمی؛ هیچ ساعت صفر/نیمه‌شب ساختگی معنا ندارد.
 - داده‌های SQLite نسخه ۱ در مهاجرت به نسخه ۲ با مقدار true حفظ می‌شوند؛ مقدار نیمه‌شب قدیمی خودکار به date-only تعبیر نمی‌شود.
-- داده‌های JSON نسخه ۱۹ و قبل، برای حفظ رفتار قبلی، time-bearing خوانده می‌شوند. نسخه ۲۰ دقت برنامه را صریح ذخیره می‌کند.
+- هیچ قالب JSON برای ذخیره‌سازی، مهاجرت، پشتیبان‌گیری یا بازیابی داده‌های محصول وجود ندارد؛ دقت تاریخ و ساعت فقط در مدل و طرح‌واره SQLite نگهداری می‌شود.
 
 در مقایسه دو timestamp، لحظه زمانی مقایسه می‌شود. اگر هر طرف date-only باشد، مقایسه در دقت مشترک روز تقویمی انجام می‌شود.
 
@@ -61,7 +61,7 @@
 
 مقدار `timeZoneId` در سطح هر Timeline item مشترک است و به فیلدهای برنامه‌ریزی‌شده همان item اعمال می‌شود: تاریخ موضوع ریشه (`occurredAt` در Root Subject)، `nextActionAt`، `reminderAt` و `scheduledAt` در رویداد فرزند. برای رویدادهای دارویی، رویداد مصرف اولیه منطقه زمانی برنامه را به ارث می‌برد تا زمان نوبت بعدی در همان منطقه محاسبه شود. ویرایش مقدار برنامه‌ریزی‌شده، منطقه زمانی را به شناسه فعلی دستگاه تغییر می‌دهد؛ ویرایش عنوان/توضیح به‌تنهایی آن را تغییر نمی‌دهد.
 
-مهاجرت SQLite v3→v4 ستون nullable `time_zone_id` را اضافه می‌کند و رکوردهای قدیمی را با `NULL` نگه می‌دارد؛ هیچ منطقه تاریخی حدس زده یا به‌صورت انبوه پر نمی‌شود. سپس v4→v5 ستون nullable `response_target` و v5→v6 ستون‌های nullable `next_follow_up_at` و `next_follow_up_at_has_time` را اضافه می‌کنند؛ مقدار پیش‌فرض دقت برای رکوردهای قدیمی true است تا نیمه‌شب به‌اشتباه تاریخ‌تنها تفسیر نشود. SQLite schema v6 نسخه جاری است. JSON schema v24 شناسه منطقه زمانی را از v22، `responseTarget` را از v23 و `nextFollowUpAt` همراه با دقت آن را از v24 نگه می‌دارد؛ نسخه‌های قبلی همچنان برای backup/interchange خوانده می‌شوند و JSON هرگز منبع عملیاتی دوم نیست. SQLite همچنان تنها منبع عملیاتی است.
+مهاجرت SQLite v3→v4 ستون nullable `time_zone_id` را اضافه می‌کند و رکوردهای قدیمی را با `NULL` نگه می‌دارد؛ هیچ منطقه تاریخی حدس زده یا به‌صورت انبوه پر نمی‌شود. سپس v4→v5 ستون nullable `response_target` و v5→v6 ستون‌های nullable `next_follow_up_at` و `next_follow_up_at_has_time` را اضافه می‌کنند؛ مقدار پیش‌فرض دقت برای رکوردهای قدیمی true است تا نیمه‌شب به‌اشتباه تاریخ‌تنها تفسیر نشود. مهاجرت v6→v7 جدول فراداده باقی‌مانده از سازگاری JSON را حذف می‌کند. SQLite schema v7 نسخه جاری است و تنها قالب پایدار پشتیبان‌گیری و بازیابی است.
 
 ReminderScheduler موجود برای رویدادهای جدید از IANA zone ذخیره‌شده همان رویداد در اعلان‌های یک‌باره، date-only، روزانه و هفتگی استفاده می‌کند. در استفاده عادی محصول در ایران، zone دستگاه و رویدادهای جدید `Asia/Tehran` خواهد بود. رویدادهای قدیمی با zone تهی، رفتار device-local قبلی را حفظ می‌کنند و پیش از زمان‌بندی، timezone دستگاه تازه‌سازی می‌شود. شناسه نامعتبر منطقه زمانی باعث شکست امن می‌شود و اعلان‌های قبلی را حذف یا بازنویسی نمی‌کند. هیچ انتخاب‌گر منطقه زمانی خارجی یا موتور زمان‌بندی موازی ساخته نشده است.
 
@@ -73,7 +73,7 @@ ReminderScheduler موجود برای رویدادهای جدید از IANA zone
 
 این شناسه یک zone در سطح هر رویداد است، نه zone جداگانه برای هر property. تمام مقادیر Planned همان item در این zone تفسیر می‌شوند. `Actual` و `Created/Recorded` به‌صورت UTC instant ذخیره می‌شوند. هنگام ویرایش Planned، zone جدید همان zone دستگاه در لحظه ویرایش است؛ هنگام ویرایش صرفاً متن، zone حفظ می‌شود.
 
-مهاجرت SQLite v3→v4 فقط ستون nullable را اضافه می‌کند. Snapshot JSON v22 شناسه را ذخیره می‌کند؛ v21 و نسخه‌های قدیمی‌تر همچنان خوانده می‌شوند و zone آن‌ها null باقی می‌ماند. آزمون Snapshot باید round-trip هر دو حالت zone مشخص و legacy-null را پوشش دهد.
+مهاجرت SQLite v3→v4 فقط ستون nullable را اضافه می‌کند. آزمون Snapshot بومی SQLite باید round-trip هر دو حالت zone مشخص و legacy-null را پوشش دهد.
 
 ## 6. وضعیت زمانی رویداد
 
@@ -93,14 +93,13 @@ ReminderScheduler موجود برای رویدادهای جدید از IANA zone
 
 - Domain: `TimelineItem` و `EventTimingPolicy`
 - Temporal calculation: موتور زمانی موجود؛ سیاست تجاری رویداد در Temporal Engine انباشته نمی‌شود.
-- Persistence: SQLite تنها منبع عملیاتی؛ schema v6 (v1→v2 دقت تاریخ/ساعت، v2→v3 فراداده بایگانی، v3→v4 شناسه IANA nullable رویداد، v4→v5 `response_target`، v5→v6 `next_follow_up_at` و `next_follow_up_at_has_time`).
-- Interchange: JSON schema v24 برای backup/import/export سازگار؛ v22 شناسه zone، v23 `responseTarget` و v24 `nextFollowUpAt` و precision flag را نگه می‌دارند؛ نسخه‌های قدیمی‌تر همچنان خوانده می‌شوند و فیلدهای جدید آن‌ها null/default legacy باقی می‌مانند؛ JSON مخزن عملیاتی دوم نیست.
+- Persistence and backup: SQLite only; schema v7 (v1→v2 date/time precision, v2→v3 archive metadata, v3→v4 nullable event IANA zone, v4→v5 `response_target`, v5→v6 `next_follow_up_at` and `next_follow_up_at_has_time`, v6→v7 removal of obsolete JSON migration metadata). Native SQLite database files are the only backup/restore format.
 - Presentation: `FollowUpEditorScreen`، `TrackedSubjectDetail`، `TimelineScreen`، خروجی متنی و PDF.
 - Notification: `reminderAt` و ReminderScheduler موجود مستقل می‌مانند؛ زمان برنامه‌ریزی‌شده رویداد خودکار اعلان ایجاد نمی‌کند.
 
 ## 8. پذیرش و آزمون
 
-آزمون‌ها باید ثبت و ویرایش مستقل planned/actual، پاک‌کردن planned، تاریخ‌تنها، تاریخ‌وساعت، وضعیت‌های زمانی، حفظ زمان ایجاد، مهاجرت SQLite v1 به v2، JSON v19 به v20، backup/restore، نمایش در Timeline و جزئیات، و خروجی PDF/متنی را پوشش دهند. آزمون‌های zone باید ثبت شناسه IANA جدید، تغییر zone هنگام ویرایش Planned، حفظ zone در ویرایش متنی، حفظ null برای legacy، مهاجرت SQLite v3→v4، JSON v21→v22، snapshot round-trip، زمان‌بندی رویداد در zone متفاوت از دستگاه، رفتار امن در برابر zone نامعتبر و آزمون‌های DST را نیز پوشش دهند. در حال حاضر آزمون‌های Tehran/Berlin و zone نامعتبر موفق‌اند؛ DST و UI zone display/selection هنوز باقی است.
+آزمون‌ها باید ثبت و ویرایش مستقل planned/actual، پاک‌کردن planned، تاریخ‌تنها، تاریخ‌وساعت، وضعیت‌های زمانی، حفظ زمان ایجاد، مهاجرت‌های SQLite v1→v7، پشتیبان‌گیری و بازیابی بومی SQLite، نمایش در Timeline و جزئیات، و خروجی PDF/متنی را پوشش دهند. آزمون‌های zone باید ثبت شناسه IANA جدید، تغییر zone هنگام ویرایش Planned، حفظ zone در ویرایش متنی، حفظ null برای legacy، مهاجرت SQLite v3→v4، snapshot round-trip، زمان‌بندی رویداد در zone متفاوت از دستگاه، رفتار امن در برابر zone نامعتبر و آزمون‌های DST را نیز پوشش دهند. در حال حاضر آزمون‌های Tehran/Berlin و zone نامعتبر موفق‌اند؛ DST و UI zone display/selection هنوز باقی است.
 
 آزمون‌های دارو باید همچنان رفتار دقیقه‌ای، اولین مصرف واقعی، شناسه رویداد و استقلال سوابق مصرف را حفظ کنند.
 

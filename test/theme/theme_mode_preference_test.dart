@@ -2,15 +2,19 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:yadnegar/features/timeline/application/manage_projects.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
-import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
+import 'package:yadnegar/features/timeline/data/sqlite_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_tools_hub.dart';
 import 'package:yadnegar/main.dart';
 import 'package:yadnegar/theme/theme_mode_preference.dart';
 
 void main() {
-  test('theme preference defaults to system and survives a fresh load', () async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  sqfliteFfiInit();
+  test('theme preference defaults to system and survives a fresh load',
+      () async {
     final directory = await Directory.systemTemp.createTemp('yadnegar-theme-');
     addTearDown(() => directory.delete(recursive: true));
     final file = File('${directory.path}/settings/theme_mode');
@@ -99,9 +103,12 @@ void main() {
       ))!;
       addTearDown(dateOnlyReminderTimePreference.dispose);
       addTearDown(calendarWeekStartPreference.dispose);
-      final repository = JsonFileTimelineRepository(
-        File('${directory.path}/timeline.json'),
+      final repository = SqliteTimelineRepository(
+        databasePath: '${directory.path}/timeline.sqlite3',
+        databaseFactory: databaseFactoryFfi,
       );
+      await tester.runAsync(repository.initialize);
+      addTearDown(() => tester.runAsync(repository.close));
       final manageTaxonomy = ManageTaxonomy(
         taxonomyRepository: repository,
         timelineRepository: repository,
@@ -138,9 +145,11 @@ void main() {
       expect(preference.themeMode, ThemeMode.dark);
       expect(await tester.runAsync(preferenceFile.readAsString), 'dark');
       expect(
-        tester.widget<SegmentedButton<ThemeMode>>(
-          find.byKey(const Key('theme-mode-preference')),
-        ).selected,
+        tester
+            .widget<SegmentedButton<ThemeMode>>(
+              find.byKey(const Key('theme-mode-preference')),
+            )
+            .selected,
         {ThemeMode.dark},
       );
     },

@@ -1,6 +1,16 @@
 
 # YadNegar — Live Continuation State
 
+## Owner decision superseding prior JSON compatibility notes — 2026-12-30
+
+- SQLite is the only persistent data source and the only backup/restore format.
+- The owner confirmed there is no legacy dataset or JSON migration requirement. Remove the JSON repository, startup import, JSON snapshot codec, plain JSON backup/restore, and JSON-based encrypted envelope.
+- Plain backups are native `.sqlite3` database files. Password-protected backups contain the same SQLite database in an authenticated binary container.
+- Validate schema version, SQLite integrity and foreign-key integrity before restore; replace data within a SQLite transaction and verify stable IDs/relationships/history after restore.
+- Old JSON schema compatibility tests and fixtures are obsolete only after equivalent SQLite persistence, migration, backup and restore coverage exists.
+- PR #2833 (`architecture/sqlite-only-storage-backup-2026-12-30`) is the active implementation. Its checks must pass on one exact final SHA before merge. This section does not claim verification or release.
+
+
 Last verified: 2026-12-29  
 Repository: mobinpda-lab/YadNegar  
 Branch: main  
@@ -38,7 +48,7 @@ Root cause → minimal code/test correction → exact-SHA tests → inspect logs
 ## Product architecture invariants
 - One canonical subject root and child events in one shared Timeline.
 - Canonical operational persistence: TimelineItem / SqliteTimelineRepository in `yadnegar.sqlite3`; SQLite is the sole durable operational source of truth.
-- `JsonFileTimelineRepository` is retained only for legacy JSON import and JSON snapshot/interchange validation/export compatibility; it must not be wired as a parallel operational store.
+- `JsonFileTimelineRepository` and all JSON persistence/import/export/backup/restore code are being removed; no JSON compatibility path remains in the approved architecture.
 - Each medication consumption is an independent Timeline event with stable identity; no parallel medication store/repository/scheduler.
 - Scheduled/planned time and actual consumption time remain independent.
 - Schedule modes: floating-from-last, fixed-from-first, daily-times.
@@ -75,7 +85,7 @@ Root cause → minimal code/test correction → exact-SHA tests → inspect logs
 - Checkpoint PR head `83a3951b2fd909b826f1ecc6a65d0d0bde4169f6`: CI 51856240167 passed (540 Flutter tests and Recovery Controller); Android Build 51856240172 passed all five jobs, including Full release-mode candidate, emulator smoke/recovery, readiness and release-draft.
 - Candidate archive artifact 17876309024; archive SHA-256 `9b735733299c66d05aaca5484b336b4eec5e369aea8bbd85d08f722c9acfee83`; debug-key signed, not production-signed.
 - Release approval correctly remains `blocked-production-signing`; no tag, public release or store publication was performed.
-- SQLite source audit confirmed production wiring uses one `SqliteTimelineRepository`; JSON is limited to interchange/export and legacy import/validation.
+- SQLite-only implementation supersedes this earlier JSON-interchange allowance: one `SqliteTimelineRepository` owns persistent data and native SQLite backup/restore.
 - Open acceptance: physical-device install, actual notification lifecycle, real-use backup/restore, product-owner UX acceptance and seven-day observation under #560/#1448.
 
 Current status: product-source CI/UI/Android proof is green; Checkpoint 224 and its final evidence are integrated; SQLite remains the only operational persistence layer; physical-device and owner acceptance remain open; public production release remains blocked by production signing.
@@ -203,7 +213,7 @@ Current status: product-source CI/UI/Android proof is green; Checkpoint 224 and 
 - Exact post-merge main runs were found and verified: CI #52406454489 SUCCESS (quality + recovery-controller-tests); UI Evidence #52406457515 SUCCESS; Android Build #52406460494 SUCCESS (android-build, android-smoke-recovery, release-readiness, release-draft and release-approval). This supersedes Checkpoint 259's earlier statement that post-main Android proof was still pending.
 - Main branch protection API currently reports `protected=true` but `protection.enabled=false`, `required_status_checks.enforcement_level=off`, and empty required contexts/checks. Issue #19 remains open; do not claim Required Checks enforcement.
 - Only open PR returned by the fresh repository search is legacy PR #339. It remains OPEN / DRAFT / UNMERGED / mergeable=false, with 1,534 commits and 149 changed files; its base/head metadata is stale/diverged. It is not the integration route; do not merge/rebase/force-push it.
-- Current source audit reconfirms custom recurrence #2727 is not implemented: enum is `none/daily/weekly`; SQLite schema v6 stores only the legacy enum string; Android scheduler supports native daily/weekly recurrence only; JSON compatibility codec has no custom interval/unit representation. A correct fix must preserve legacy values and extend domain, edit/add use cases, SQLite migration, JSON import/export/backup, scheduler and exact regression tests.
+- Current source audit reconfirms custom recurrence #2727 is not implemented: enum is `none/daily/weekly`; SQLite schema v7 stores only the legacy enum string; Android scheduler supports native daily/weekly recurrence only; the former JSON compatibility codec is removed; custom recurrence must extend only the SQLite domain/schema and scheduler contracts. A correct fix must extend domain, edit/add use cases, SQLite migration, scheduler and exact regression tests; no JSON import/export/backup path may be reintroduced.
 - D-056 #2706 remains APPROVED / NOT IMPLEMENTED / NOT VERIFIED. D-055 #2701 remains APPROVED / NOT IMPLEMENTED / NOT VERIFIED. Neither TimelineItem nor SQLite currently has canonical checklist template/item/occurrence data; the follow-up editor lacks the D-055 outstanding-item multi-select and atomic completion link.
 - Central product/design, four-pattern detail supplement, Universal Event Timing core, Persian/Jalali picker, IANA timezone handling, Home ordering, and shared Grouped Action List foundations already exist. Preserve them; do not restart/rebuild. Four-pattern standard is `docs/product/YADNEGAR_FOUR_PATTERN_DETAIL_VIEW_STANDARD_FA.md`; it is approved supplementary documentation, not evidence of new code in this checkpoint.
 - Current production-signing workflow `.github/workflows/production-signing.yml` requires GitHub Secrets `YADNEGAR_KEYSTORE_B64`, `YADNEGAR_STORE_PASSWORD`, `YADNEGAR_KEY_ALIAS`, `YADNEGAR_KEY_PASSWORD`. It intentionally fails closed if absent. Issue #185 remains open; never paste credentials into chat or repo, never fall back to debug signing.
@@ -213,7 +223,7 @@ Current status: product-source CI/UI/Android proof is green; Checkpoint 224 and 
 
 ### Next execution order
 1. Obtain a Flutter/Dart-capable source workspace or authorized runner/Codespace. Do not write uncompiled cross-layer Dart changes blindly.
-2. Implement custom recurrence #2727 end-to-end, including a dedicated custom interval form (unit + positive count), preserving daily/weekly legacy semantics; extend SQLite migration, JSON compatibility, Android scheduling/reconciliation, idempotency, DST/month/year boundaries and tests.
+2. Implement custom recurrence #2727 end-to-end, including a dedicated custom interval form (unit + positive count), preserving daily/weekly legacy semantics; extend SQLite schema migration, Android scheduling/reconciliation, idempotency, DST/month/year boundaries and tests.
 3. Implement D-056 as a separate lifecycle using canonical Timeline/SQLite persistence, then D-055 with stable template IDs, immutable occurrence snapshots, local-IANA-midnight idempotent reconciliation, missed-occurrence history and atomic follow-up completion links.
 4. Audit remaining date/time and multi-value consumers for shared State-Morphing Rows only where an actual gap exists.
 5. For each source PR: root cause → source/test fix → CI + UI Evidence + Android Build on the exact same SHA → inspect logs/artifacts → expected-head merge → post-main proof → checkpoint.
@@ -226,7 +236,7 @@ Current status: product-source CI/UI/Android proof is green; Checkpoint 224 and 
 - Exact-current-main evidence: CI run `52536263363` SUCCESS; UI Evidence run `52536875261` SUCCESS; Android Build run `52536263369` SUCCESS; Autonomous Factory Status run `52536263416` SUCCESS. All three primary test/evidence workflows were run against the exact current main SHA. The latest beta release run `52539010559` succeeded and published a TEST/BETA prerelease only; its artifact is debug-key signed and explicitly not a production release.
 - Production signing run `52538983588` FAILED CLOSED because the required signing environment values were empty (`KEYSTORE_B64`, `YADNEGAR_STORE_PASSWORD`, `YADNEGAR_KEY_ALIAS`, `YADNEGAR_KEY_PASSWORD`). No bypass or debug-key fallback is permitted. Public production release remains blocked on owner-provisioned genuine signing credentials and verification.
 - PR #339 remains OPEN / DRAFT / UNMERGED / non-mergeable; traceability only. Do not merge, rebase or force-push it.
-- Exact-source audit confirms checklist functionality is NOT IMPLEMENTED / NOT VERIFIED on main: `TrackedSubjectType` has no Daily Checklist type; `TimelineItem` has no checklist/template/day-state data; SQLite schema v6 has no checklist relations; follow-up editor and add-follow-up contract have no checklist state/toggle persistence. No checklist implementation is claimed.
+- Exact-source audit confirms checklist functionality is NOT IMPLEMENTED / NOT VERIFIED on main: `TrackedSubjectType` has no Daily Checklist type; `TimelineItem` has no checklist/template/day-state data; SQLite schema v7 has no checklist relations; follow-up editor and add-follow-up contract have no checklist state/toggle persistence. No checklist implementation is claimed.
 - Owner decision is recorded durably in GitHub comments: #2706 comment 8189675127 (generic checklist policy); #2701 comment 8189676097 (Daily Checklist lifecycle). This latest decision supersedes conflicting older D-055 occurrence-per-follow-up assumptions.
 - **Universal checklist availability:** enable the checklist for all topic types except (a) the dedicated Daily Checklist topic type and (b) Medication Consumption, which retains independent dose/consumption history.
 - **Ordinary topics:** define/edit checklist in subject details; each follow-up displays the same persistent checklist state; ticks survive follow-ups and calendar-day changes; editing a follow-up updates the shared topic checklist. Template changes must not rewrite prior follow-up records or erase prior checked state. Newly added items become available from the time of change onward. No reminder/recurrence/extra event is implied.
@@ -248,14 +258,14 @@ Current status: product-source CI/UI/Android proof is green; Checkpoint 224 and 
 ## D-057 — Stable subject identity and independent recurrence executions (2026-12-29; Checkpoint 266)
 - Product Owner approved D-057 in Issue #2775. Canonical reference: docs/architecture/YADNEGAR_STABLE_SUBJECT_RECURRENCE_EXECUTION.md.
 - Root subject identity already exists in Timeline through stable root id and child parentId; do not clone root subjects for recurrence.
-- Current recurrence remains none/daily/weekly; there is no first-class occurrence ID, slot uniqueness, occurrence-owned checklist snapshot or follow-up-to-occurrence relation. SQLite schema is v6 and has no occurrence/checklist relations. These features remain NOT IMPLEMENTED / NOT VERIFIED.
+- Current recurrence remains none/daily/weekly; there is no first-class occurrence ID, slot uniqueness, occurrence-owned checklist snapshot or follow-up-to-occurrence relation. SQLite schema is v7 and has no occurrence/checklist relations. These features remain NOT IMPLEMENTED / NOT VERIFIED.
 - One materialized recurrence slot = one independent occurrence linked to the stable root. A single occurrence may contain multiple follow-ups; follow-up is not itself an execution.
 - Non-recurring ordinary subject retains the approved persistent subject-level checklist (#2706). Recurring subjects receive independent occurrence snapshots. Daily Checklist has one occurrence per local calendar date; same-day follow-ups share that occurrence. Medication consumption keeps independent dose-event identity/history.
 - Existing Central Product Design System, four-pattern detail baseline, Universal Event Timing, Jalali/IANA timezone resolver, SQLite repository and State-Morphing Rows are reuse foundations; do not rebuild parallel systems.
 - #2727 custom recurrence remains open; current model/scheduler supports only none/daily/weekly. Occurrence generation must be idempotent and preserve missed slots/history.
 - Live exact-base runs on 2f87f5a55e329eb8856c98e7f9566a5d0fada19a: CI 52547641498 SUCCESS; Android Build 52547641453 SUCCESS; Autonomous Factory Status 52547641477 SUCCESS. UI Evidence was not run on this docs-only SHA; latest source UI evidence is 52536875261 on source SHA 016238d2d891543a407fde45b1d8e108a6e5bc78.
 - D-057 issue comments were added to #2706, #2701 and #2727 to reconcile the checklist and recurrence boundaries. This checkpoint is documentation-only; no product source/tests changed.
-- Next: use a Flutter/Dart-capable workspace; implement schema migration, occurrence model/slot uniqueness, atomic follow-up links, template snapshots, JSON/backup compatibility, timezone/DST/idempotency tests and same-SHA CI/UI/Android evidence. Public production release remains blocked by genuine signing and owner/device acceptance.
+- Next: use a Flutter/Dart-capable workspace; implement schema migration, occurrence model/slot uniqueness, atomic follow-up links, template snapshots, SQLite backup/restore compatibility, timezone/DST/idempotency tests and same-SHA CI/UI/Android evidence. Public production release remains blocked by genuine signing and owner/device acceptance.
 
 ## Live State — 2026-12-29 — Checkpoint 268 / Home nearest-to-now ordering merged
 
@@ -321,7 +331,7 @@ The release artifacts explicitly say `production_signing=blocked` because the re
 
 ### Remaining product and release work — NOT IMPLEMENTED / NOT VERIFIED unless separately evidenced
 
-- **D-057 / #2775:** stable recurrence occurrence identity, slot uniqueness, independent occurrence lifecycle, follow-up-to-occurrence relation and template snapshots; SQLite schema remains v6 without occurrence relations.
+- **D-057 / #2775:** stable recurrence occurrence identity, slot uniqueness, independent occurrence lifecycle, follow-up-to-occurrence relation and template snapshots; SQLite schema is v7 and still has no occurrence relations.
 - **#2727:** custom recurrence model/UI/scheduler; current recurrence remains none/daily/weekly.
 - **D-056 / #2706:** generic persistent subject checklist.
 - **D-055 / #2701:** independent occurrence checklist snapshots and Daily Checklist behavior.

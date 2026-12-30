@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -7,9 +6,9 @@ import 'package:yadnegar/features/timeline/application/record_medication_consump
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/quick_capture.dart';
 import 'package:yadnegar/features/timeline/data/encrypted_timeline_backup_service.dart';
-import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/data/sqlite_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_storage_exceptions.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 
@@ -18,15 +17,12 @@ void main() {
   sqfliteFfiInit();
 
   late Directory directory;
-  late File legacyFile;
   late SqliteTimelineRepository repository;
 
   setUp(() async {
     directory = await Directory.systemTemp.createTemp('yadnegar-sqlite-test-');
-    legacyFile = File('${directory.path}/timeline.json');
     repository = SqliteTimelineRepository(
       databasePath: '${directory.path}/yadnegar.sqlite3',
-      legacyJsonFile: legacyFile,
       databaseFactory: databaseFactoryFfi,
     );
   });
@@ -39,84 +35,43 @@ void main() {
   });
 
   test(
-    'imports schema 20 once and preserves identities, relations and date-only values',
+    'serializes concurrent writes across SQLite repository instances without lost updates',
     () async {
-      final legacy = JsonFileTimelineRepository(legacyFile);
-      await legacy.upsertProject(
-        const YadNegarProject(
-          id: 'project-1',
-          title: 'پروژه',
-          colorValue: 0xff4169a1,
-        ),
-      );
-      await legacy.upsertCategory(
-        const YadNegarCategory(
-          id: 'category-1',
-          title: 'دسته',
-          colorValue: 0xff7595b5,
-        ),
-      );
-      await legacy.upsertTag(
-        const YadNegarTag(id: 'tag-1', title: 'برچسب', colorValue: 0xffd5a45c),
-      );
-      final root = TimelineItem(
-        id: 'subject-1',
-        type: TimelineItemType.activity,
-        text: 'موضوع',
-        createdAt: DateTime(2026, 12, 1, 9),
-        subjectType: TrackedSubjectType.followUp,
-        projectId: 'project-1',
-        categoryId: 'category-1',
-        tagIds: const <String>['tag-1'],
-        occurredAt: DateTime(2026, 12, 10),
-        occurredAtHasTime: false,
-        nextActionAt: DateTime(2026, 12, 24),
-        nextActionAtHasTime: false,
-      );
-      final followUp = TimelineItem(
-        id: 'follow-up-1',
-        parentId: root.id,
-        type: TimelineItemType.activity,
-        text: 'پیگیری',
-        createdAt: DateTime(2026, 12, 11, 12),
-        occurredAt: DateTime(2026, 12, 11),
-        occurredAtHasTime: false,
-      );
-      await legacy.upsert(root);
-      await legacy.upsert(followUp);
-      final originalLegacyBytes = await legacyFile.readAsBytes();
-
       await repository.initialize();
-      expect(await legacyFile.readAsBytes(), originalLegacyBytes);
-
-      final importedRoot = await repository.findById(root.id);
-      final importedFollowUp = await repository.findById(followUp.id);
-      expect(importedRoot, isNotNull);
-      expect(importedRoot!.createdAt.isUtc, isFalse);
-      expect(importedRoot.projectId, 'project-1');
-      expect(importedRoot.categoryId, 'category-1');
-      expect(importedRoot.tagIds, <String>['tag-1']);
-      expect(importedRoot.occurredAt, DateTime(2026, 12, 10));
-      expect(importedRoot.occurredAtHasTime, isFalse);
-      expect(importedRoot.nextActionAtHasTime, isFalse);
-      expect(importedFollowUp!.parentId, root.id);
-      expect(importedFollowUp.createdAt.isUtc, isFalse);
-      expect(importedFollowUp.occurredAt!.isUtc, isFalse);
-      expect(await repository.listProjects(), hasLength(1));
-      expect(await repository.listCategories(), hasLength(1));
-      expect(await repository.listTags(), hasLength(1));
-
-      // The marker makes SQLite authoritative after import; a damaged legacy
-      // file must not be read again or replace the committed database.
-      await legacyFile.writeAsString('{broken legacy file', flush: true);
-      await repository.close();
-      repository = SqliteTimelineRepository(
+      final second = SqliteTimelineRepository(
         databasePath: '${directory.path}/yadnegar.sqlite3',
-        legacyJsonFile: legacyFile,
         databaseFactory: databaseFactoryFfi,
       );
-      await repository.initialize();
-      expect((await repository.findById(root.id))?.text, 'موضوع');
+      addTearDown(second.close);
+      await second.initialize();
+
+      final items = List<TimelineItem>.generate(
+        20,
+        (index) => TimelineItem(
+          id: 'concurrent-$index',
+          type: TimelineItemType.note,
+          text: 'نوشتن هم‌زمان $index',
+          createdAt: DateTime.utc(2026, 12, 30, 8).add(
+            Duration(minutes: index),
+          ),
+        ),
+      );
+      await Future.wait(
+        items.asMap().entries.map((entry) {
+          final target = entry.key.isEven ? repository : second;
+          return target.upsert(entry.value);
+        }),
+      );
+
+      final persisted = await repository.listNewestFirst();
+      expect(persisted, hasLength(items.length));
+      expect(
+        persisted.map((item) => item.id).toSet(),
+        items.map((item) => item.id).toSet(),
+      );
+      for (final item in items) {
+        expect((await second.findById(item.id))?.text, item.text);
+      }
     },
   );
 
@@ -163,7 +118,6 @@ void main() {
       final snapshot = await repository.readValidatedSnapshotBytes();
       final restored = SqliteTimelineRepository(
         databasePath: '${directory.path}/instant-restored.sqlite3',
-        legacyJsonFile: File('${directory.path}/instant-restored-legacy.json'),
         databaseFactory: databaseFactoryFfi,
       );
       addTearDown(restored.close);
@@ -318,7 +272,6 @@ void main() {
 
       repository = SqliteTimelineRepository(
         databasePath: '${directory.path}/yadnegar.sqlite3',
-        legacyJsonFile: legacyFile,
         databaseFactory: databaseFactoryFfi,
       );
       await repository.initialize();
@@ -417,7 +370,6 @@ void main() {
     final snapshot = await repository.readValidatedSnapshotBytes();
     final restored = SqliteTimelineRepository(
       databasePath: '${directory.path}/archive-restored.sqlite3',
-      legacyJsonFile: File('${directory.path}/archive-restored-legacy.json'),
       databaseFactory: databaseFactoryFfi,
     );
     addTearDown(restored.close);
@@ -469,7 +421,6 @@ void main() {
 
     repository = SqliteTimelineRepository(
       databasePath: '${directory.path}/yadnegar.sqlite3',
-      legacyJsonFile: legacyFile,
       databaseFactory: databaseFactoryFfi,
     );
     await repository.initialize();
@@ -496,7 +447,6 @@ void main() {
 
       final restored = SqliteTimelineRepository(
         databasePath: '${directory.path}/restored.sqlite3',
-        legacyJsonFile: File('${directory.path}/no-legacy.json'),
         databaseFactory: databaseFactoryFfi,
       );
       addTearDown(restored.close);
@@ -530,7 +480,6 @@ void main() {
 
     final restored = SqliteTimelineRepository(
       databasePath: '${directory.path}/encrypted-restored.sqlite3',
-      legacyJsonFile: File('${directory.path}/missing-encrypted-legacy.json'),
       databaseFactory: databaseFactoryFfi,
     );
     addTearDown(restored.close);
@@ -545,7 +494,7 @@ void main() {
   });
 
   test(
-    'refuses to overwrite a partially populated database without migration marker',
+    'upgrades a populated SQLite v6 database and drops obsolete JSON metadata',
     () async {
       await repository.initialize();
       await repository.upsertProject(
@@ -557,25 +506,44 @@ void main() {
       );
       await repository.close();
 
-      final database = await databaseFactoryFfi.openDatabase(
+      final oldDatabase = await databaseFactoryFfi.openDatabase(
         '${directory.path}/yadnegar.sqlite3',
       );
       try {
-        await database.delete(
-          'metadata',
-          where: 'key = ?',
-          whereArgs: <Object?>['legacy_json_import_completed'],
-        );
+        await oldDatabase.execute('''
+          CREATE TABLE metadata (
+            key TEXT PRIMARY KEY NOT NULL,
+            value TEXT NOT NULL
+          )
+        ''');
+        await oldDatabase.insert('metadata', <String, Object?>{
+          'key': 'legacy_json_import_completed',
+          'value': 'complete',
+        });
+        await oldDatabase.execute('PRAGMA user_version = 6');
       } finally {
-        await database.close();
+        await oldDatabase.close();
       }
 
       repository = SqliteTimelineRepository(
         databasePath: '${directory.path}/yadnegar.sqlite3',
-        legacyJsonFile: legacyFile,
         databaseFactory: databaseFactoryFfi,
       );
-      await expectLater(repository.initialize(), throwsA(isA<StateError>()));
+      await repository.initialize();
+      expect((await repository.listProjects()).single.id, 'preserve-project');
+      final database = await databaseFactoryFfi.openDatabase(
+        '${directory.path}/yadnegar.sqlite3',
+      );
+      try {
+        final metadata = await database.rawQuery(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'metadata'",
+        );
+        expect(metadata, isEmpty);
+        final version = await database.rawQuery('PRAGMA user_version');
+        expect(version.single.values.single, 7);
+      } finally {
+        await database.close();
+      }
     },
   );
 
@@ -626,7 +594,6 @@ void main() {
 
         repository = SqliteTimelineRepository(
           databasePath: '${directory.path}/yadnegar.sqlite3',
-          legacyJsonFile: legacyFile,
           databaseFactory: databaseFactoryFfi,
         );
         try {
@@ -808,16 +775,25 @@ void main() {
     expect(stored.actualAt, now);
 
     final snapshot = await repository.readValidatedSnapshotBytes();
-    final decoded = jsonDecode(utf8.decode(snapshot)) as Map<String, dynamic>;
-    final storedJson = (decoded['items'] as List<dynamic>)
-        .cast<Map<String, dynamic>>()
-        .singleWhere((item) => item['id'] == child.id);
-    expect(storedJson['scheduledAtHasTime'], isFalse);
+    final snapshotFile = File('${directory.path}/snapshot.sqlite3');
+    await snapshotFile.writeAsBytes(snapshot, flush: true);
+    final snapshotDatabase =
+        await databaseFactoryFfi.openDatabase(snapshotFile.path);
+    try {
+      final storedRow = await snapshotDatabase.query(
+        'timeline_items',
+        columns: <String>['scheduled_at_has_time'],
+        where: 'id = ?',
+        whereArgs: <Object?>[child.id],
+      );
+      expect(storedRow.single['scheduled_at_has_time'], 0);
+    } finally {
+      await snapshotDatabase.close();
+    }
 
     await repository.close();
     repository = SqliteTimelineRepository(
       databasePath: '${directory.path}/yadnegar.sqlite3',
-      legacyJsonFile: legacyFile,
       databaseFactory: databaseFactoryFfi,
     );
     await repository.initialize();
@@ -879,7 +855,6 @@ void main() {
 
     repository = SqliteTimelineRepository(
       databasePath: '${directory.path}/yadnegar.sqlite3',
-      legacyJsonFile: legacyFile,
       databaseFactory: databaseFactoryFfi,
     );
     await repository.initialize();
@@ -929,7 +904,7 @@ void main() {
   });
 
   test(
-      'SQLite v3 to v6 migration adds nullable event zone and follow-up metadata without backfill',
+      'SQLite v3 to v7 migration adds temporal fields and removes obsolete metadata',
       () async {
     await repository.initialize();
     final legacy = TimelineItem(
@@ -966,7 +941,6 @@ void main() {
 
     repository = SqliteTimelineRepository(
       databasePath: '${directory.path}/yadnegar.sqlite3',
-      legacyJsonFile: legacyFile,
       databaseFactory: databaseFactoryFfi,
     );
     await repository.initialize();
@@ -981,7 +955,6 @@ void main() {
       () async {
     repository = SqliteTimelineRepository(
       databasePath: '${directory.path}/yadnegar.sqlite3',
-      legacyJsonFile: legacyFile,
       databaseFactory: databaseFactoryFfi,
     );
     await repository.initialize();
@@ -999,7 +972,6 @@ void main() {
 
     final restored = SqliteTimelineRepository(
       databasePath: '${directory.path}/restored-zoned.sqlite3',
-      legacyJsonFile: File('${directory.path}/no-legacy-zoned.json'),
       databaseFactory: databaseFactoryFfi,
     );
     addTearDown(restored.close);
@@ -1097,8 +1069,7 @@ void main() {
     expect(archived?.archivedAt, manualArchiveAt);
   });
 
-  test(
-      'SQLite v4 to v6 adds follow-up metadata without losing existing timeline rows',
+  test('SQLite v4 to v7 preserves Timeline rows and removes obsolete metadata',
       () async {
     await repository.initialize();
     final root = TimelineItem(
@@ -1127,7 +1098,6 @@ void main() {
 
     repository = SqliteTimelineRepository(
       databasePath: '${directory.path}/yadnegar.sqlite3',
-      legacyJsonFile: legacyFile,
       databaseFactory: databaseFactoryFfi,
     );
     await repository.initialize();
@@ -1146,5 +1116,166 @@ void main() {
     expect((await repository.findById(waiting.id))?.responseTarget, 'مشتری');
     expect((await repository.findById(waiting.id))?.nextFollowUpAt,
         DateTime.utc(2026, 12, 21, 10));
+  });
+  test(
+      'upsert replaces an existing identity without creating duplicate Timeline rows',
+      () async {
+    await repository.initialize();
+    final original = TimelineItem(
+      id: 'stable-upsert-id',
+      type: TimelineItemType.note,
+      text: 'عنوان اول',
+      createdAt: DateTime.utc(2026, 12, 20, 8),
+    );
+    await repository.upsert(original);
+    await repository.upsert(
+      TimelineItem(
+        id: original.id,
+        type: TimelineItemType.note,
+        text: 'عنوان ویرایش‌شده',
+        createdAt: original.createdAt,
+      ),
+    );
+    final items = await repository.listNewestFirst();
+    expect(items.where((item) => item.id == original.id), hasLength(1));
+    expect((await repository.findById(original.id))?.text, 'عنوان ویرایش‌شده');
+  });
+
+  test('rejects missing project, category and tag references before commit',
+      () async {
+    await repository.initialize();
+    final invalid = TimelineItem(
+      id: 'missing-taxonomy-subject',
+      type: TimelineItemType.note,
+      text: 'موضوع با مرجع نامعتبر',
+      createdAt: DateTime.utc(2026, 12, 20, 8),
+      projectId: 'missing-project',
+    );
+    await expectLater(
+        repository.upsert(invalid), throwsA(isA<FormatException>()));
+    expect(await repository.findById(invalid.id), isNull);
+
+    final categoryInvalid = TimelineItem(
+      id: 'missing-category-subject',
+      type: TimelineItemType.note,
+      text: 'موضوع با دسته نامعتبر',
+      createdAt: DateTime.utc(2026, 12, 20, 8),
+      categoryId: 'missing-category',
+    );
+    await expectLater(
+      repository.upsert(categoryInvalid),
+      throwsA(isA<FormatException>()),
+    );
+    expect(await repository.findById(categoryInvalid.id), isNull);
+
+    final tagInvalid = TimelineItem(
+      id: 'missing-tag-subject',
+      type: TimelineItemType.note,
+      text: 'موضوع با برچسب نامعتبر',
+      createdAt: DateTime.utc(2026, 12, 20, 8),
+      tagIds: const <String>['missing-tag'],
+    );
+    await expectLater(
+      repository.upsert(tagInvalid),
+      throwsA(isA<FormatException>()),
+    );
+    expect(await repository.findById(tagInvalid.id), isNull);
+  });
+
+  test('rejects follow-up-owned taxonomy and nested follow-up relationships',
+      () async {
+    await repository.initialize();
+    await repository.upsertProject(
+      const YadNegarProject(
+        id: 'follow-up-project',
+        title: 'پروژه',
+        colorValue: 1,
+      ),
+    );
+    final root = TimelineItem(
+      id: 'follow-up-root',
+      type: TimelineItemType.note,
+      text: 'موضوع اصلی',
+      createdAt: DateTime.utc(2026, 12, 20, 8),
+    );
+    await repository.upsert(root);
+    final invalidChild = TimelineItem(
+      id: 'follow-up-with-project',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری نامعتبر',
+      createdAt: DateTime.utc(2026, 12, 20, 9),
+      projectId: 'follow-up-project',
+    );
+    await expectLater(
+      repository.upsert(invalidChild),
+      throwsA(isA<FormatException>()),
+    );
+    expect(await repository.findById(invalidChild.id), isNull);
+
+    final validChild = TimelineItem(
+      id: 'follow-up-valid',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری معتبر',
+      createdAt: DateTime.utc(2026, 12, 20, 10),
+    );
+    await repository.upsert(validChild);
+    final nested = TimelineItem(
+      id: 'nested-follow-up',
+      parentId: validChild.id,
+      type: TimelineItemType.note,
+      text: 'پیگیری تو در تو',
+      createdAt: DateTime.utc(2026, 12, 20, 11),
+    );
+    await expectLater(
+      repository.upsert(nested),
+      throwsA(isA<FormatException>()),
+    );
+    expect(await repository.findById(nested.id), isNull);
+  });
+
+  test('prevents a tracked subject with children from becoming a follow-up',
+      () async {
+    await repository.initialize();
+    await repository.upsert(
+      TimelineItem(
+        id: 'outer-root',
+        type: TimelineItemType.note,
+        text: 'موضوع بیرونی',
+        createdAt: DateTime.utc(2026, 12, 20, 8),
+      ),
+    );
+    final root = TimelineItem(
+      id: 'subject-with-child',
+      type: TimelineItemType.note,
+      text: 'موضوع دارای پیگیری',
+      createdAt: DateTime.utc(2026, 12, 20, 9),
+    );
+    await repository.upsert(root);
+    await repository.upsert(
+      TimelineItem(
+        id: 'subject-child',
+        parentId: root.id,
+        type: TimelineItemType.activity,
+        text: 'پیگیری فرزند',
+        createdAt: DateTime.utc(2026, 12, 20, 10),
+      ),
+    );
+
+    await expectLater(
+      repository.upsert(
+        TimelineItem(
+          id: root.id,
+          parentId: 'outer-root',
+          type: TimelineItemType.activity,
+          text: 'تبدیل نامعتبر به پیگیری',
+          createdAt: root.createdAt,
+        ),
+      ),
+      throwsA(isA<TrackedSubjectCannotBecomeFollowUpException>()),
+    );
+    expect((await repository.findById(root.id))?.parentId, isNull);
+    expect(await repository.findById('subject-child'), isNotNull);
   });
 }

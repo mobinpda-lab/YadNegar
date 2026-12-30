@@ -35,9 +35,10 @@ import 'package:yadnegar/features/timeline/application/tracked_subject_pdf_docum
 import 'package:yadnegar/features/timeline/data/android_local_timeline_reminder_scheduler.dart';
 import 'package:yadnegar/features/timeline/data/android_widget_projection.dart';
 import 'package:yadnegar/features/timeline/data/encrypted_timeline_backup_service.dart';
-import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/data/sqlite_timeline_repository.dart';
-import 'package:yadnegar/features/timeline/data/json_timeline_backup_service.dart';
+import 'package:yadnegar/features/timeline/data/sqlite_timeline_backup_service.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_snapshot_repository.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_storage_exceptions.dart';
 import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_backup_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_home.dart';
@@ -109,7 +110,6 @@ Future<void> main() async {
   );
   final repository = SqliteTimelineRepository(
     databasePath: '${supportDirectory.path}/yadnegar.sqlite3',
-    legacyJsonFile: File('${supportDirectory.path}/timeline.json'),
   );
   await repository.initialize();
   final widgetProjection = AndroidWidgetProjection(
@@ -148,7 +148,7 @@ Future<void> main() async {
   final encryptedBackupService = EncryptedTimelineBackupService(
     repository: repository,
   );
-  final backupService = JsonTimelineBackupService(
+  final backupService = SqliteTimelineBackupService(
     repository: repository,
     clock: DateTime.now,
   );
@@ -336,7 +336,7 @@ Future<void> main() async {
   Future<TimelineSnapshotRestoreResult> restoreTimelineSnapshot() async {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
-      allowedExtensions: <String>['json'],
+      allowedExtensions: <String>['sqlite3'],
       withData: true,
     );
     if (result == null || result.files.isEmpty) {

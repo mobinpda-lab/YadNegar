@@ -1,14 +1,13 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:sqflite/sqflite.dart' as sqflite;
 import 'package:sqflite_common/sqlite_api.dart';
-import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/project_repository.dart';
 import 'package:yadnegar/features/timeline/domain/taxonomy_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_storage_exceptions.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_snapshot_repository.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
@@ -33,19 +32,16 @@ class SqliteTimelineRepository
         TimelineSnapshotRepository {
   SqliteTimelineRepository({
     required this.databasePath,
-    required this.legacyJsonFile,
     DatabaseFactory? databaseFactory,
   }) : _databaseFactory = databaseFactory ?? sqflite.databaseFactory;
 
   final String databasePath;
-  final File legacyJsonFile;
   final DatabaseFactory _databaseFactory;
 
   Future<Database>? _opening;
   void Function()? onStorageChanged;
 
-  static const int databaseVersion = 6;
-  static const String _migrationKey = 'legacy_json_import_completed';
+  static const int databaseVersion = 7;
 
   Future<void> initialize() async {
     await _database;
@@ -132,16 +128,13 @@ class SqliteTimelineRepository
               'ALTER TABLE timeline_items ADD COLUMN next_follow_up_at_has_time INTEGER NOT NULL DEFAULT 1',
             );
           }
+          if (oldVersion < 7) {
+            await db.execute('DROP TABLE IF EXISTS metadata');
+          }
         },
       ),
     );
-    try {
-      await _importLegacyJsonOnce(database);
-      return database;
-    } catch (_) {
-      await database.close();
-      rethrow;
-    }
+    return database;
   }
 
   Future<void> close() async {
@@ -152,12 +145,6 @@ class SqliteTimelineRepository
   }
 
   Future<void> _createSchema(DatabaseExecutor db) async {
-    await db.execute('''
-      CREATE TABLE metadata (
-        key TEXT PRIMARY KEY NOT NULL,
-        value TEXT NOT NULL
-      )
-    ''');
     await db.execute('''
       CREATE TABLE projects (
         id TEXT PRIMARY KEY NOT NULL CHECK(length(id) > 0),
@@ -248,146 +235,6 @@ class SqliteTimelineRepository
     );
   }
 
-  Future<void> _importLegacyJsonOnce(Database database) async {
-    final marker = await database.query(
-      'metadata',
-      columns: <String>['value'],
-      where: 'key = ?',
-      whereArgs: <Object?>[_migrationKey],
-      limit: 1,
-    );
-    if (marker.isNotEmpty) return;
-
-    _Store imported = _Store.empty();
-    final legacyBackupFile = File('${legacyJsonFile.path}.bak');
-    final legacyTemporaryFile = File('${legacyJsonFile.path}.tmp');
-    if (await legacyJsonFile.exists() ||
-        await legacyBackupFile.exists() ||
-        await legacyTemporaryFile.exists()) {
-      // Parse a staged copy so legacy schema upgrades/recovery never mutate
-      // the original source before the SQLite import has been verified.
-      final stagingDirectory = await Directory.systemTemp.createTemp(
-        'yadnegar-sqlite-legacy-import-',
-      );
-      try {
-        final stagedFile = File(
-          '${stagingDirectory.path}${Platform.pathSeparator}timeline.json',
-        );
-        if (await legacyJsonFile.exists()) {
-          await legacyJsonFile.copy(stagedFile.path);
-        }
-        if (await legacyBackupFile.exists()) {
-          await legacyBackupFile.copy('${stagedFile.path}.bak');
-        }
-        if (await legacyTemporaryFile.exists()) {
-          await legacyTemporaryFile.copy('${stagedFile.path}.tmp');
-        }
-        final legacy = JsonFileTimelineRepository(stagedFile);
-        imported = _Store(
-          items: await legacy.listNewestFirst(),
-          projects: await legacy.listProjects(),
-          categories: await legacy.listCategories(),
-          tags: await legacy.listTags(),
-        );
-        _validateStore(imported);
-      } finally {
-        await stagingDirectory.delete(recursive: true);
-      }
-    }
-
-    await database.transaction((txn) async {
-      final countRows = await txn.rawQuery('''
-        SELECT
-          (SELECT COUNT(*) FROM timeline_items) +
-          (SELECT COUNT(*) FROM projects) +
-          (SELECT COUNT(*) FROM categories) +
-          (SELECT COUNT(*) FROM tags) +
-          (SELECT COUNT(*) FROM metadata) AS count
-      ''');
-      final currentCount = countRows.single['count']! as int;
-      if (currentCount > 0) {
-        throw StateError(
-          'SQLite contains records but its one-time legacy import marker is missing.',
-        );
-      }
-      await _writeStore(txn, imported);
-      final verified = await _readStore(txn);
-      _verifyMigration(imported, verified);
-      await txn.insert('metadata', <String, Object?>{
-        'key': _migrationKey,
-        'value': 'complete',
-      });
-    }, exclusive: true);
-  }
-
-  void _verifyMigration(_Store expected, _Store actual) {
-    if (expected.items.length != actual.items.length ||
-        expected.projects.length != actual.projects.length ||
-        expected.categories.length != actual.categories.length ||
-        expected.tags.length != actual.tags.length) {
-      throw StateError(
-        'SQLite migration verification failed: entity counts differ.',
-      );
-    }
-    final actualItemsById = <String, TimelineItem>{
-      for (final item in actual.items) item.id: item,
-    };
-    final expectedIds = expected.items.map((item) => item.id).toSet();
-    if (expectedIds.length != actualItemsById.length ||
-        !expectedIds.containsAll(actualItemsById.keys)) {
-      throw StateError(
-        'SQLite migration verification failed: Timeline IDs differ.',
-      );
-    }
-    for (final item in expected.items) {
-      final restored = actualItemsById[item.id];
-      if (restored == null || !_sameItem(item, restored)) {
-        throw StateError(
-          'SQLite migration verification failed for item ${item.id}',
-        );
-      }
-    }
-    final actualProjectsById = <String, YadNegarProject>{
-      for (final project in actual.projects) project.id: project,
-    };
-    for (final project in expected.projects) {
-      final restored = actualProjectsById[project.id];
-      if (restored == null ||
-          restored.title != project.title ||
-          restored.colorValue != project.colorValue) {
-        throw StateError(
-          'SQLite migration verification failed for project ${project.id}',
-        );
-      }
-    }
-    final actualCategoriesById = <String, YadNegarCategory>{
-      for (final category in actual.categories) category.id: category,
-    };
-    for (final category in expected.categories) {
-      final restored = actualCategoriesById[category.id];
-      if (restored == null ||
-          restored.title != category.title ||
-          restored.colorValue != category.colorValue) {
-        throw StateError(
-          'SQLite migration verification failed for category ${category.id}',
-        );
-      }
-    }
-    final actualTagsById = <String, YadNegarTag>{
-      for (final tag in actual.tags) tag.id: tag,
-    };
-    for (final tag in expected.tags) {
-      final restored = actualTagsById[tag.id];
-      if (restored == null ||
-          restored.title != tag.title ||
-          restored.colorValue != tag.colorValue) {
-        throw StateError(
-          'SQLite migration verification failed for tag ${tag.id}',
-        );
-      }
-    }
-  }
-
   bool _sameItem(TimelineItem a, TimelineItem b) {
     return a.id == b.id &&
         a.type == b.type &&
@@ -440,6 +287,56 @@ class SqliteTimelineRepository
       a.length == b.length &&
       a.toSet().containsAll(b) &&
       b.toSet().containsAll(a);
+
+  void _verifyRestoredStore(_Store expected, _Store actual) {
+    if (expected.items.length != actual.items.length ||
+        expected.projects.length != actual.projects.length ||
+        expected.categories.length != actual.categories.length ||
+        expected.tags.length != actual.tags.length) {
+      throw const FormatException(
+          'SQLite restore verification failed: entity counts differ.');
+    }
+    final actualItems = <String, TimelineItem>{
+      for (final item in actual.items) item.id: item,
+    };
+    for (final item in expected.items) {
+      final restored = actualItems[item.id];
+      if (restored == null || !_sameItem(item, restored)) {
+        throw FormatException(
+            'SQLite restore verification failed for item ${item.id}.');
+      }
+    }
+    bool sameNamed<T>(List<T> left, List<T> right, String Function(T) id,
+        bool Function(T, T) same) {
+      final values = <String, T>{for (final value in right) id(value): value};
+      return left.every((value) {
+        final other = values[id(value)];
+        return other != null && same(value, other);
+      });
+    }
+
+    if (!sameNamed<YadNegarProject>(
+          expected.projects,
+          actual.projects,
+          (value) => value.id,
+          (a, b) => a.title == b.title && a.colorValue == b.colorValue,
+        ) ||
+        !sameNamed<YadNegarCategory>(
+          expected.categories,
+          actual.categories,
+          (value) => value.id,
+          (a, b) => a.title == b.title && a.colorValue == b.colorValue,
+        ) ||
+        !sameNamed<YadNegarTag>(
+          expected.tags,
+          actual.tags,
+          (value) => value.id,
+          (a, b) => a.title == b.title && a.colorValue == b.colorValue,
+        )) {
+      throw const FormatException(
+          'SQLite restore verification failed: lookup records differ.');
+    }
+  }
 
   Future<T> _read<T>(Future<T> Function(Transaction txn) action) async {
     final database = await _database;
@@ -1754,115 +1651,140 @@ class SqliteTimelineRepository
         return before != store.tags.length;
       });
 
-  /// A consistent export is read from the committed SQLite transaction state.
-  /// JSON is an interchange envelope only; it is never reopened as live storage.
+  /// Creates a standalone SQLite backup from one consistent source transaction.
+  /// The backup contains the normalized SQLite schema and rows, never JSON.
   @override
-  Future<List<int>> readValidatedSnapshotBytes() => _read((txn) async {
-        final store = await _readStore(txn);
-        _validateStore(store);
-        final payload = <String, Object?>{
-          'schemaVersion': JsonFileTimelineRepository.schemaVersion,
-          'projects': store.projects
-              .map(
-                (p) => <String, Object?>{
-                  'id': p.id,
-                  'title': p.title,
-                  'colorValue': p.colorValue,
-                },
-              )
-              .toList(),
-          'categories': store.categories
-              .map(
-                (c) => <String, Object?>{
-                  'id': c.id,
-                  'title': c.title,
-                  'colorValue': c.colorValue,
-                },
-              )
-              .toList(),
-          'tags': store.tags
-              .map(
-                (t) => <String, Object?>{
-                  'id': t.id,
-                  'title': t.title,
-                  'colorValue': t.colorValue,
-                },
-              )
-              .toList(),
-          'items': store.items.map(_itemToJson).toList(),
-        };
-        return utf8.encode(const JsonEncoder.withIndent('  ').convert(payload));
+  Future<List<int>> readValidatedSnapshotBytes() async {
+    final source = await _database;
+    final temporaryDirectory = await Directory.systemTemp.createTemp(
+      'yadnegar-sqlite-backup-',
+    );
+    final snapshotPath =
+        '${temporaryDirectory.path}${Platform.pathSeparator}yadnegar-backup.sqlite3';
+    Database? snapshot;
+    try {
+      final store = await source.transaction((txn) async {
+        final value = await _readStore(txn);
+        _validateStore(value);
+        return value;
       });
+      snapshot = await _databaseFactory.openDatabase(
+        snapshotPath,
+        options: OpenDatabaseOptions(
+          version: databaseVersion,
+          onConfigure: (db) async {
+            await db.execute('PRAGMA foreign_keys = ON');
+            final journalRows = await db.rawQuery('PRAGMA journal_mode = WAL');
+            if (journalRows.isEmpty ||
+                journalRows.first.values.first.toString().toLowerCase() !=
+                    'wal') {
+              throw StateError('SQLite backup could not enable WAL mode.');
+            }
+            await db.execute('PRAGMA synchronous = FULL');
+            final timeoutRows = await db.rawQuery('PRAGMA busy_timeout = 5000');
+            if (timeoutRows.isEmpty ||
+                timeoutRows.first.values.first.toString() != '5000') {
+              throw StateError('SQLite backup could not set busy timeout.');
+            }
+          },
+          onCreate: (db, version) async => _createSchema(db),
+        ),
+      );
+      await snapshot.transaction((txn) async {
+        await _writeStore(txn, store);
+      }, exclusive: true);
+      await snapshot.close();
+      snapshot = null;
+      final file = File(snapshotPath);
+      final bytes = await file.readAsBytes();
+      await _validateSqliteBackupFile(snapshotPath);
+      return bytes;
+    } finally {
+      if (snapshot != null) await snapshot.close();
+      if (await temporaryDirectory.exists()) {
+        await temporaryDirectory.delete(recursive: true);
+      }
+    }
+  }
 
-  Map<String, Object?> _itemToJson(TimelineItem item) => <String, Object?>{
-        'id': item.id,
-        'type': item.type.name,
-        'text': item.text,
-        'description': item.description,
-        'subjectType': item.rootSubjectType?.name,
-        'projectId': item.isTrackedSubject ? item.projectId : null,
-        'categoryId': item.isTrackedSubject ? item.categoryId : null,
-        'tagIds': item.isTrackedSubject ? item.tagIds : const <String>[],
-        'timeZoneId': item.timeZoneId,
-        'nextActionAt':
-            _dateToStorage(item.nextActionAt, item.nextActionAtHasTime),
-        'nextActionAtHasTime': item.nextActionAtHasTime,
-        'createdAt': item.createdAt.toIso8601String(),
-        'parentId': item.parentId,
-        'occurredAt': _dateToStorage(item.occurredAt, item.occurredAtHasTime),
-        'occurredAtHasTime': item.occurredAtHasTime,
-        'reminderAt': _dateToStorage(item.reminderAt, item.reminderAtHasTime),
-        'reminderAtHasTime': item.reminderAtHasTime,
-        'reminderRecurrence': item.reminderRecurrence.name,
-        'reminderKind': item.reminderKind.name,
-        'medicationName': item.medicationName,
-        'medicationAmount': item.medicationAmount,
-        'medicationUnit': item.medicationUnit,
-        'medicationIntervalMs': item.medicationInterval?.inMilliseconds,
-        'medicationScheduleMode': item.medicationScheduleMode?.name,
-        'medicationScheduleAnchorAt':
-            item.medicationScheduleAnchorAt?.toIso8601String(),
-        'medicationDailyTimesMinutes': item.medicationDailyTimesMinutes,
-        'scheduledAt':
-            _dateToStorage(item.scheduledAt, item.scheduledAtHasTime),
-        'scheduledAtHasTime': item.scheduledAtHasTime,
-        'actualTakenAt': item.actualTakenAt?.toIso8601String(),
-        'medicationScheduleSourceId': item.medicationScheduleSourceId,
-        'medicationNotificationsEnabled':
-            item.medicationNotificationsEnabled ?? item.reminderAt != null,
-        'followUpStatus': item.isFollowUp
-            ? item.followUpStatus.name
-            : TimelineFollowUpStatus.open.name,
-        'archivedAt': item.archivedAt?.toIso8601String(),
-      };
-
+  /// Validates a SQLite database backup and replaces domain rows atomically.
+  /// A malformed, incompatible or relationally invalid file never mutates
+  /// the currently open database.
   @override
   Future<void> restoreValidatedSnapshotBytes(List<int> bytes) async {
+    if (bytes.length < 16 ||
+        String.fromCharCodes(bytes.take(16)) != 'SQLite format 3\u0000') {
+      throw const FormatException('Backup is not a SQLite database.');
+    }
     final temporaryDirectory = await Directory.systemTemp.createTemp(
       'yadnegar-sqlite-restore-',
     );
+    final temporaryPath =
+        '${temporaryDirectory.path}${Platform.pathSeparator}restore.sqlite3';
+    Database? backup;
     try {
-      final temporaryFile = File(
-        '${temporaryDirectory.path}${Platform.pathSeparator}timeline.json',
-      );
-      await temporaryFile.writeAsBytes(bytes, flush: true);
-      final validator = JsonFileTimelineRepository(temporaryFile);
-      final imported = _Store(
-        items: await validator.listNewestFirst(),
-        projects: await validator.listProjects(),
-        categories: await validator.listCategories(),
-        tags: await validator.listTags(),
-      );
+      await File(temporaryPath).writeAsBytes(bytes, flush: true);
+      backup = await _databaseFactory.openDatabase(temporaryPath);
+      final versionRows = await backup.rawQuery('PRAGMA user_version');
+      final version =
+          versionRows.isEmpty ? -1 : versionRows.single.values.single as int;
+      if (version != databaseVersion) {
+        throw UnsupportedTimelineStorageSchemaException(version);
+      }
+      final integrityRows = await backup.rawQuery('PRAGMA integrity_check');
+      if (integrityRows.length != 1 ||
+          integrityRows.single.values.single != 'ok') {
+        throw const FormatException('SQLite backup integrity check failed.');
+      }
+      final foreignKeyRows = await backup.rawQuery('PRAGMA foreign_key_check');
+      if (foreignKeyRows.isNotEmpty) {
+        throw const FormatException(
+            'SQLite backup has foreign-key violations.');
+      }
+      final imported = await _readStore(backup);
       _validateStore(imported);
+      await backup.close();
+      backup = null;
+
       final database = await _database;
       await database.transaction((txn) async {
         await _writeStore(txn, imported);
         final verified = await _readStore(txn);
-        _verifyMigration(imported, verified);
+        _verifyRestoredStore(imported, verified);
       }, exclusive: true);
       _notifyStorageChanged();
+    } on DatabaseException catch (error) {
+      throw FormatException('Invalid SQLite backup: $error');
     } finally {
-      await temporaryDirectory.delete(recursive: true);
+      if (backup != null) await backup.close();
+      if (await temporaryDirectory.exists()) {
+        await temporaryDirectory.delete(recursive: true);
+      }
+    }
+  }
+
+  Future<void> _validateSqliteBackupFile(String path) async {
+    final database = await _databaseFactory.openDatabase(path);
+    try {
+      final versionRows = await database.rawQuery('PRAGMA user_version');
+      final version =
+          versionRows.isEmpty ? -1 : versionRows.single.values.single as int;
+      if (version != databaseVersion) {
+        throw UnsupportedTimelineStorageSchemaException(version);
+      }
+      final integrityRows = await database.rawQuery('PRAGMA integrity_check');
+      if (integrityRows.length != 1 ||
+          integrityRows.single.values.single != 'ok') {
+        throw StateError('SQLite backup integrity check failed.');
+      }
+      final foreignKeyRows =
+          await database.rawQuery('PRAGMA foreign_key_check');
+      if (foreignKeyRows.isNotEmpty) {
+        throw StateError('SQLite backup foreign-key check failed.');
+      }
+      _validateStore(await _readStore(database));
+    } finally {
+      await database.close();
     }
   }
 
@@ -1886,13 +1808,6 @@ class _Store {
     required this.categories,
     required this.tags,
   });
-
-  factory _Store.empty() => _Store(
-        items: <TimelineItem>[],
-        projects: <YadNegarProject>[],
-        categories: <YadNegarCategory>[],
-        tags: <YadNegarTag>[],
-      );
 
   final List<TimelineItem> items;
   final List<YadNegarProject> projects;

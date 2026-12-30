@@ -2,13 +2,14 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
 import 'package:yadnegar/features/timeline/application/load_tracked_subjects.dart';
 import 'package:yadnegar/features/timeline/application/quick_capture.dart';
-import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
+import 'package:yadnegar/features/timeline/data/sqlite_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_home.dart';
 
@@ -32,20 +33,27 @@ Future<void> _pumpUntilVisible(
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  sqfliteFfiInit();
   late Directory tempDirectory;
-  late File storageFile;
-  late JsonFileTimelineRepository repository;
+  late String databasePath;
+  late SqliteTimelineRepository repository;
 
-  setUp(() {
+  setUp(() async {
     tempDirectory =
-        Directory.systemTemp.createTempSync('yadnegar_vertical_slice_');
-    storageFile = File('${tempDirectory.path}/timeline.json');
-    repository = JsonFileTimelineRepository(storageFile);
+        await Directory.systemTemp.createTemp('yadnegar_vertical_slice_');
+    databasePath = '${tempDirectory.path}/timeline.sqlite3';
+    repository = SqliteTimelineRepository(
+      databasePath: databasePath,
+      databaseFactory: databaseFactoryFfiNoIsolate,
+    );
+    await repository.initialize();
   });
 
-  tearDown(() {
-    if (tempDirectory.existsSync()) {
-      tempDirectory.deleteSync(recursive: true);
+  tearDown(() async {
+    await repository.close();
+    if (await tempDirectory.exists()) {
+      await tempDirectory.delete(recursive: true);
     }
   });
 
@@ -103,7 +111,7 @@ void main() {
 
     expect(find.byKey(const Key('timeline-item-capture-1')), findsOneWidget);
     expect(find.text('خرید شیر'), findsOneWidget);
-    expect(storageFile.existsSync(), isTrue);
+    expect(File(databasePath).existsSync(), isTrue);
 
     final persisted = await tester.runAsync(
       () => repository.findById('capture-1'),
@@ -113,10 +121,13 @@ void main() {
     expect(persisted.type, TimelineItemType.note);
     expect(persisted.createdAt, createdAt);
 
-    final reloadedRepository = JsonFileTimelineRepository(storageFile);
-    final reloadedItems = await tester.runAsync(
-      reloadedRepository.listNewestFirst,
+    await tester.runAsync(repository.close);
+    repository = SqliteTimelineRepository(
+      databasePath: databasePath,
+      databaseFactory: databaseFactoryFfiNoIsolate,
     );
+    await tester.runAsync(repository.initialize);
+    final reloadedItems = await tester.runAsync(repository.listNewestFirst);
     expect(reloadedItems, isNotNull);
     expect(reloadedItems!, hasLength(1));
     expect(reloadedItems.single.id, 'capture-1');
