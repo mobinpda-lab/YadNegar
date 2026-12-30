@@ -234,8 +234,13 @@ void main() {
       find.byKey(const Key('tracked-subject-detail-title')),
     );
     debugPrint('[GLOBAL-TIMELINE-DIAG] stage 6: subject detail title visible');
-    // Wait for the child card itself; matching its text can accidentally hit
-    // the still-mounted global Timeline route behind the detail page.
+    // Detail history is intentionally collapsed; expand the completed-activity
+    // section before asserting the child record is rendered.
+    final activitiesSection =
+        find.byKey(const PageStorageKey<String>('tracked-subject-activities'));
+    await tester.ensureVisible(activitiesSection);
+    await tester.tap(activitiesSection);
+    await tester.pumpAndSettle();
     await _pumpUntilVisible(
       tester,
       find.byKey(Key('follow-up-${followUp.id}')),
