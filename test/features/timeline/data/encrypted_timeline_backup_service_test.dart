@@ -310,7 +310,8 @@ void main() {
     expect(await target.findById('subject-1'), isNull);
   });
 
-  test('tampered encrypted restore preserves all existing target data', () async {
+  test('tampered encrypted restore preserves all existing target data',
+      () async {
     await seed();
     final encrypted = await service.encryptSnapshot(
       await repository.readValidatedSnapshotBytes(),
