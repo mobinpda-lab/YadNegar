@@ -138,3 +138,35 @@ Created ریشه و Recorded رخداد فرزند، هر دو نامزد مست
 
 استاندارد جزئیات محصول: `docs/product/HOME_TOPIC_SORTING_STANDARD_FA.md`.  
 Checkpoint شواهد ادغام: `docs/checkpoints/CHECKPOINT_268_2026-12-29.md`.
+
+
+## 12. Owner-approved activity/action lifecycle and nearest-time projections (2026-12-30)
+
+The UI may expose separate Activity Timeline and Next Actions views, but both remain projections of the same TimelineItem/SQLite records.
+
+- A real completed activity has an actual occurrence/completion timestamp.
+- A future next action has a planned timestamp and no actual timestamp until it is completed.
+- Passing plannedAt changes the action's temporal classification to overdue; it does not set actualAt, complete the action, or create a history event.
+- Completing a planned action updates the same stable record ID, preserves plannedAt, sets actualAt/occurredAt and stores the result. It then appears in Activity Timeline and leaves the open Next Actions projection.
+- Cancellation is not completion and must not enter the completed Activity Timeline.
+- Repeating a completed action creates a new independent child record under the same root.
+- The root-level nextActionAt remains a legacy/subject-level fallback when no explicit future child action exists. Do not auto-create a child action from this field and do not double-count it when an explicit child action is selected for display.
+- Generic reminderAt remains independent from plannedAt, actualAt, lifecycle and next-follow-up classification. Medication reminder/consumption lifecycle remains specialized and is not routed through generic selectors.
+
+### 12.1 Nearest eligible summary selector
+
+Use a canonical domain/presentation projection over existing Timeline records:
+- Home card next-action summary: select the globally nearest future open child action across all types; display all exact ties at that timestamp and no later action. If no eligible child action exists, fall back to valid root nextActionAt for display only. Never display generic reminders on Home cards.
+- Detail reminder summary: independently select the globally nearest active generic reminder across all types and display all exact ties.
+- Detail next-action summary: independently select the globally nearest future open action across all types and display all exact ties.
+- Detail order: reminder summary first, next-action summary immediately after.
+- An overdue open action remains in the full detail Next Actions list but is excluded from future summaries.
+- Date-only precision, event IANA timezone and tie comparison must use the existing temporal resolver; do not manufacture 00:00.
+- Home and widget must share the same selector and injected clock/timezone context.
+
+These selectors are display projections only. They must not rewrite the approved global Home subject comparator, which continues to evaluate its own approved set of timestamp candidates (including reminders) for nearest-absolute-time subject ordering.
+
+### 12.2 Acceptance tests
+
+Cover nearest timestamp selection across mixed types, all exact ties, exclusion of later items, overdue/pending/completed/cancelled/disabled states, generic-vs-medication reminder separation, root nextActionAt fallback without synthetic child creation, reminder/action independence, date-only precision, timezone boundaries, Home/widget projection parity and preservation of the existing global Home comparator. Tests must run with an injected clock and stable fixtures.
+
