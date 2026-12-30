@@ -542,10 +542,12 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tester.tap(find.text('یادآورها'));
+    final remindersTitle = find.text('یادآورها');
+    await tester.ensureVisible(remindersTitle);
+    await tester.tap(remindersTitle);
     await tester.pumpAndSettle();
     expect(
-      find.byKey(const Key('tracked-subject-reminder-list')),
+      find.byKey(const PageStorageKey<String>('tracked-subject-reminder-list')),
       findsOneWidget,
     );
     final activityList = find.byKey(const PageStorageKey<String>('tracked-subject-activity-list'));
@@ -559,7 +561,7 @@ void main() {
     );
     expect(
       find.descendant(
-        of: find.byKey(const Key('tracked-subject-reminder-list')),
+        of: find.byKey(const PageStorageKey<String>('tracked-subject-reminder-list')),
         matching: find.text('نسخه اصلاح‌شده دریافت شد'),
       ),
       findsOneWidget,
