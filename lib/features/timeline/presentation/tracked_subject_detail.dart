@@ -2659,7 +2659,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                 : 'وضعیت زمانی نامشخص',
           null => null,
         };
-        final actionMenuKey = _timelineActionMenuKey(followUp.id);
+        final actionMenuKey = _timelineActionMenuKey('$listKey:${followUp.id}');
         return GestureDetector(
           onLongPress: widget.deleteTimelineItem == null
               ? null
