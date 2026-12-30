@@ -290,6 +290,46 @@ class SqliteTimelineRepository
       a.toSet().containsAll(b) &&
       b.toSet().containsAll(a);
 
+  void _verifyMigration(_Store expected, _Store actual) {
+    if (expected.items.length != actual.items.length ||
+        expected.projects.length != actual.projects.length ||
+        expected.categories.length != actual.categories.length ||
+        expected.tags.length != actual.tags.length) {
+      throw const FormatException('SQLite restore verification failed: entity counts differ.');
+    }
+    final actualItems = <String, TimelineItem>{
+      for (final item in actual.items) item.id: item,
+    };
+    for (final item in expected.items) {
+      final restored = actualItems[item.id];
+      if (restored == null || !_sameItem(item, restored)) {
+        throw FormatException('SQLite restore verification failed for item ${item.id}.');
+      }
+    }
+    bool sameNamed<T>(List<T> left, List<T> right, String Function(T) id,
+        bool Function(T, T) same) {
+      final values = <String, T>{for (final value in right) id(value): value};
+      return left.every((value) {
+        final other = values[id(value)];
+        return other != null && same(value, other);
+      });
+    }
+    if (!sameNamed<YadNegarProject>(
+      expected.projects, actual.projects, (value) => value.id,
+      (a, b) => a.title == b.title && a.colorValue == b.colorValue,
+    ) ||
+        !sameNamed<YadNegarCategory>(
+          expected.categories, actual.categories, (value) => value.id,
+          (a, b) => a.title == b.title && a.colorValue == b.colorValue,
+        ) ||
+        !sameNamed<YadNegarTag>(
+          expected.tags, actual.tags, (value) => value.id,
+          (a, b) => a.title == b.title && a.colorValue == b.colorValue,
+        )) {
+      throw const FormatException('SQLite restore verification failed: lookup records differ.');
+    }
+  }
+
   Future<T> _read<T>(Future<T> Function(Transaction txn) action) async {
     final database = await _database;
     return database.transaction(action);
