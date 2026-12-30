@@ -100,6 +100,14 @@ void main() {
     },
   );
 
+  Future<void> pumpUiTransition() async {
+    // TrackedSubjectDetail owns a periodic relative-time refresh timer.
+    // pumpAndSettle would keep advancing fake time until the periodic timer
+    // fires forever; a bounded transition pump is deterministic here.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
   testWidgets(
     'Add Entry chooser and editor persist through the actual SQLite repository and restart',
     (tester) async {
@@ -153,21 +161,21 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await pumpUiTransition();
 
       await tester.tap(
         find.byKey(const Key('tracked-subject-add-follow-up')),
       );
-      await tester.pumpAndSettle();
+      await pumpUiTransition();
 
       expect(find.text('انتخاب نوع ثبت'), findsOneWidget);
       await tester.tap(find.byKey(const Key('add-entry-choice-note')));
-      await tester.pumpAndSettle();
+      await pumpUiTransition();
 
       expect(find.byType(BottomSheet), findsOneWidget);
       expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);
       await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
-      await tester.pumpAndSettle();
+      await pumpUiTransition();
 
       final created = await repository.findById(
         'sqlite-widget-add-entry-note',
