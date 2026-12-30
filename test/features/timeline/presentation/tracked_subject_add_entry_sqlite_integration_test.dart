@@ -33,7 +33,6 @@ void main() {
       var repository = openRepository();
       addTearDown(() => repository.close());
       await repository.initialize();
-      print('ADD_ENTRY_TRACE: widget repository initialized');
 
       final now = DateTime(2026, 12, 29, 10, 30);
       final subject = TimelineItem(
@@ -154,25 +153,21 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle(timeout: const Duration(seconds: 5));
-      print('ADD_ENTRY_TRACE: detail settled');
+      await tester.pumpAndSettle();
 
       await tester.tap(
         find.byKey(const Key('tracked-subject-add-follow-up')),
       );
-      await tester.pumpAndSettle(timeout: const Duration(seconds: 5));
-      print('ADD_ENTRY_TRACE: chooser settled');
+      await tester.pumpAndSettle();
 
       expect(find.text('انتخاب نوع ثبت'), findsOneWidget);
       await tester.tap(find.byKey(const Key('add-entry-choice-note')));
-      await tester.pumpAndSettle(timeout: const Duration(seconds: 5));
-      print('ADD_ENTRY_TRACE: editor settled');
+      await tester.pumpAndSettle();
 
       expect(find.byType(BottomSheet), findsOneWidget);
       expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);
       await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
-      await tester.pumpAndSettle(timeout: const Duration(seconds: 5));
-      print('ADD_ENTRY_TRACE: confirm settled');
+      await tester.pumpAndSettle();
 
       final created = await repository.findById(
         'sqlite-widget-add-entry-note',
@@ -186,14 +181,10 @@ void main() {
 
       // Close the widget before closing its repository, then reopen the real
       // SQLite database to prove the user-driven flow survives process restart.
-      print('ADD_ENTRY_TRACE: created record verified; closing widget');
       await tester.pumpWidget(const SizedBox.shrink());
-      print('ADD_ENTRY_TRACE: widget closed; closing repository');
       await repository.close();
-      print('ADD_ENTRY_TRACE: repository closed; reopening');
       repository = openRepository();
       await repository.initialize();
-      print('ADD_ENTRY_TRACE: repository reopened');
 
       final reloaded = await repository.findById(
         'sqlite-widget-add-entry-note',
