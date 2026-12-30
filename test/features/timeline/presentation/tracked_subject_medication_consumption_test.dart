@@ -56,6 +56,7 @@ class _MemoryTimelineRepository
   TimelineItem _withoutLegacyHistory(TimelineItem item) => TimelineItem(
         id: item.id,
         type: item.type,
+        entryKind: item.entryKind,
         text: item.text,
         createdAt: item.createdAt,
         description: item.description,
