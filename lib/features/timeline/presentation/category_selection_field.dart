@@ -112,9 +112,8 @@ class _CategorySelectionFieldState extends State<CategorySelectionField> {
                         presets: presets,
                         enabled: snapshot.hasData && !failed,
                         loading: loading,
-                        errorText: failed
-                            ? 'بارگذاری دسته‌بندی‌ها ناموفق بود.'
-                            : null,
+                        errorText:
+                            failed ? 'بارگذاری دسته‌بندی‌ها ناموفق بود.' : null,
                         includeCustomAction: false,
                         onPresetSelected: widget.onChanged,
                         onClear: selectedId == null
