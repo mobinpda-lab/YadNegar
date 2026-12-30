@@ -119,11 +119,21 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       debugPrint('[AddEntrySQLiteWidget] temp-dir:start');
-      final directory = await Directory.systemTemp.createTemp(
-        'yadnegar-add-entry-widget-sqlite-',
+      // testWidgets runs in a fake-async zone. File-system futures need the
+      // real async event loop or createTemp never completes and the test
+      // stalls before SQLite initialization.
+      final directory = await tester.runAsync(
+        () => Directory.systemTemp.createTemp(
+          'yadnegar-add-entry-widget-sqlite-',
+        ),
       );
+      if (directory == null) {
+        throw StateError('Could not create the SQLite widget-test directory.');
+      }
       debugPrint('[AddEntrySQLiteWidget] temp-dir:done');
-      addTearDown(() => directory.delete(recursive: true));
+      addTearDown(() async {
+        await tester.runAsync(() => directory.delete(recursive: true));
+      });
 
       final databasePath = '${directory.path}/yadnegar.sqlite3';
       final legacyJsonFile = File('${directory.path}/timeline.json');
