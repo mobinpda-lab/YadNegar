@@ -511,10 +511,6 @@ void main() {
       findsOneWidget,
     );
     await tester.tap(
-      find.byKey(const PageStorageKey<String>('tracked-subject-activities')),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(
       find.byKey(const PageStorageKey<String>('tracked-subject-reminders')),
     );
     await tester.pumpAndSettle();
