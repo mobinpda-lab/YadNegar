@@ -758,7 +758,9 @@ bool isFirstMedicationConsumptionEvent(
 /// True when a child Timeline item represents a recorded activity rather
 /// than a medication setup reminder or a standalone reminder.
 bool isTrackedSubjectHomeActivity(TimelineItem event) =>
-    !event.isMedicationConsumptionReminder && !event.isGeneralReminder;
+    event.actualAt != null &&
+    !event.isMedicationConsumptionReminder &&
+    !event.isGeneralReminder;
 
 /// Returns the latest activity eligible for the first Home-sort priority.
 /// Callers share this selector so cards, sorting and widget projections cannot
