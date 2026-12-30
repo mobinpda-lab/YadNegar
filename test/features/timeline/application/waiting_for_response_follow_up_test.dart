@@ -1,12 +1,12 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
-import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:yadnegar/features/timeline/data/sqlite_timeline_repository.dart';
 
 class _Repository implements TimelineRepository {
   final Map<String, TimelineItem> items = <String, TimelineItem>{};
@@ -161,134 +161,17 @@ void main() {
     expect(updated.nextFollowUpAt, isNull);
   });
 
-  test('schema v9 follow-ups remain open and are upgraded on next write',
-      () async {
+  test('waiting status survives SQLite close and reopen', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    sqfliteFfiInit();
     final directory =
-        await Directory.systemTemp.createTemp('yadnegar_waiting_status_');
+        await Directory.systemTemp.createTemp('yadnegar_waiting_sqlite_');
     addTearDown(() => directory.delete(recursive: true));
-    final file = File('${directory.path}/timeline.json');
-    await file.writeAsString(
-        jsonEncode({
-          'schemaVersion': 9,
-          'projects': <dynamic>[],
-          'categories': <dynamic>[],
-          'tags': <dynamic>[],
-          'items': [
-            {
-              'id': 'root',
-              'type': 'activity',
-              'text': 'کار',
-              'createdAt': '2026-09-20T08:00:00.000Z',
-              'parentId': null,
-              'occurredAt': null,
-              'reminderAt': null,
-              'reminderRecurrence': 'none',
-              'reminderKind': 'standard',
-              'medicationName': null,
-              'medicationAmount': null,
-              'medicationUnit': null,
-              'medicationIntervalMs': null,
-              'scheduledAt': null,
-              'actualTakenAt': null,
-              'description': null,
-              'projectId': null,
-              'categoryId': null,
-              'tagIds': <dynamic>[],
-              'nextActionAt': null,
-            },
-            {
-              'id': 'follow',
-              'type': 'activity',
-              'text': 'تماس شد',
-              'createdAt': '2026-09-20T09:00:00.000Z',
-              'parentId': 'root',
-              'occurredAt': '2026-09-20T09:00:00.000Z',
-              'reminderAt': null,
-              'reminderRecurrence': 'none',
-              'reminderKind': 'standard',
-              'medicationName': null,
-              'medicationAmount': null,
-              'medicationUnit': null,
-              'medicationIntervalMs': null,
-              'scheduledAt': null,
-              'actualTakenAt': null,
-              'description': null,
-              'projectId': null,
-              'categoryId': null,
-              'tagIds': <dynamic>[],
-              'nextActionAt': null,
-            },
-          ],
-        }),
-        flush: true);
-
-    final repository = JsonFileTimelineRepository(file);
-    final follow = await repository.findById('follow');
-    expect(follow?.followUpStatus, TimelineFollowUpStatus.open);
-
-    await repository.upsert(follow!);
-    final decoded =
-        jsonDecode(await file.readAsString()) as Map<String, dynamic>;
-    expect(decoded['schemaVersion'], JsonFileTimelineRepository.schemaVersion);
-    final items =
-        (decoded['items'] as List<dynamic>).cast<Map<String, dynamic>>();
-    expect(
-        items.singleWhere((item) => item['id'] == 'follow')['followUpStatus'],
-        'open');
-  });
-
-  test(
-      'JSON schema v23 waiting records remain readable without guessed next time',
-      () async {
-    final directory =
-        await Directory.systemTemp.createTemp('yadnegar_v23_migration_');
-    addTearDown(() => directory.delete(recursive: true));
-    final file = File('${directory.path}/timeline.json');
-    final repository = JsonFileTimelineRepository(file);
-    final root = TimelineItem(
-      id: 'v23-root',
-      type: TimelineItemType.activity,
-      text: 'درخواست',
-      createdAt: DateTime.utc(2026, 9, 20, 8),
+    final databasePath = '${directory.path}/timeline.sqlite3';
+    var sqlite = SqliteTimelineRepository(
+      databasePath: databasePath,
+      databaseFactory: databaseFactoryFfi,
     );
-    final waiting = TimelineItem(
-      id: 'v23-waiting',
-      parentId: root.id,
-      type: root.type,
-      text: 'منتظر پاسخ',
-      createdAt: DateTime.utc(2026, 9, 20, 9),
-      followUpStatus: TimelineFollowUpStatus.waitingForResponse,
-      responseTarget: 'مشتری',
-    );
-    await repository.upsert(root);
-    await repository.upsert(waiting);
-    final payload =
-        jsonDecode(await file.readAsString()) as Map<String, dynamic>;
-    payload['schemaVersion'] = 23;
-    final items =
-        (payload['items'] as List<dynamic>).cast<Map<String, dynamic>>();
-    final legacyWaiting = items.singleWhere((item) => item['id'] == waiting.id);
-    legacyWaiting.remove('nextFollowUpAt');
-    legacyWaiting.remove('nextFollowUpAtHasTime');
-    await file.writeAsString(jsonEncode(payload), flush: true);
-
-    final migrated = JsonFileTimelineRepository(file);
-    final restored = await migrated.findById(waiting.id);
-    expect(restored?.responseTarget, 'مشتری');
-    expect(restored?.nextFollowUpAt, isNull);
-
-    await migrated.upsert(restored!);
-    final upgraded =
-        jsonDecode(await file.readAsString()) as Map<String, dynamic>;
-    expect(upgraded['schemaVersion'], 24);
-  });
-
-  test('waiting status survives JSON round trip', () async {
-    final directory =
-        await Directory.systemTemp.createTemp('yadnegar_waiting_round_trip_');
-    addTearDown(() => directory.delete(recursive: true));
-    final file = File('${directory.path}/timeline.json');
-    final repository = JsonFileTimelineRepository(file);
     final root = TimelineItem(
       id: 'root',
       type: TimelineItemType.activity,
@@ -305,11 +188,19 @@ void main() {
       responseTarget: 'مشتری',
       nextFollowUpAt: DateTime.utc(2026, 9, 21, 10),
     );
-    await repository.upsert(root);
-    await repository.upsert(follow);
+    await sqlite.upsert(root);
+    await sqlite.upsert(follow);
+    await sqlite.close();
 
-    final reloaded = await JsonFileTimelineRepository(file).findById('follow');
+    sqlite = SqliteTimelineRepository(
+      databasePath: databasePath,
+      databaseFactory: databaseFactoryFfi,
+    );
+    addTearDown(sqlite.close);
+    final reloaded = await sqlite.findById('follow');
     expect(reloaded?.followUpStatus, TimelineFollowUpStatus.waitingForResponse);
+    expect(reloaded?.responseTarget, 'مشتری');
+    expect(reloaded?.nextFollowUpAt, DateTime.utc(2026, 9, 21, 10));
     expect(reloaded?.isWaitingForResponse, isTrue);
   });
 }
