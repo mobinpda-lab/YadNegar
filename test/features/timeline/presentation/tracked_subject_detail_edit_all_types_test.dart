@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
+import 'package:yadnegar/features/timeline/presentation/follow_up_editor_screen.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/domain/taxonomy_repository.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
@@ -201,42 +202,26 @@ void main() {
     await tester.pumpAndSettle();
 
     final nextActionPresets =
-        find.byKey(const Key('tracked-subject-edit-next-action-group'));
+        find.byKey(const Key('tracked-subject-next-action-presets'));
     await tester.ensureVisible(nextActionPresets);
-    await tester.tap(find.byKey(const Key('tracked-subject-edit-next-action')));
+    await tester.tap(find.byKey(const Key('tracked-subject-next-action')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(
-      const Key('tracked-subject-edit-next-action-preset-tomorrow'),
-    ));
+    await tester.tap(
+      find.byKey(const Key('tracked-subject-date-time-shortcut-tomorrow')),
+    );
     await tester.pumpAndSettle();
 
     expect(repository.item.nextActionAt, DateTime(2026, 12, 26, 16, 30));
     expect(repository.item.nextActionAtHasTime, isTrue);
 
-    final reminderPresets =
-        find.byKey(const Key('tracked-subject-edit-reminder-group'));
-    await tester.ensureVisible(reminderPresets);
-    await tester.tap(find.byKey(const Key('tracked-subject-edit-reminder')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(
-      const Key('tracked-subject-edit-reminder-preset-next-week'),
-    ));
-    await tester.pumpAndSettle();
-
-    expect(repository.item.reminderAt, DateTime(2027, 1, 1, 8, 45));
-    expect(repository.item.reminderAtHasTime, isTrue);
-
-    final recurrenceRow =
-        find.byKey(const Key('tracked-subject-reminder-recurrence'));
-    await tester.ensureVisible(recurrenceRow);
-    await tester.tap(recurrenceRow);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('هفتگی').last);
-    await tester.pumpAndSettle();
-
+    // The legacy subject reminder is displayed as a read-only summary;
+    // independent reminder edits belong to the shared entry form.
+    expect(repository.item.reminderAt, DateTime(2026, 12, 26, 8, 45));
     expect(
-      repository.item.reminderRecurrence,
-      TimelineReminderRecurrence.weekly,
+      find.byKey(
+        Key('tracked-subject-reminder-value-${repository.item.id}'),
+      ),
+      findsOneWidget,
     );
     expect(tester.takeException(), isNull);
   });
@@ -346,33 +331,21 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('افزودن تاریخ اقدام بعدی'), findsOneWidget);
-    expect(find.text('افزودن یادآور'), findsOneWidget);
+    expect(find.text('یادآور فعالی ثبت نشده'), findsOneWidget);
 
     final nextActionPresets =
-        find.byKey(const Key('tracked-subject-edit-next-action-group'));
+        find.byKey(const Key('tracked-subject-next-action-presets'));
     await tester.ensureVisible(nextActionPresets);
-    await tester.tap(find.byKey(const Key('tracked-subject-edit-next-action')));
+    await tester.tap(find.byKey(const Key('tracked-subject-next-action')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(
-      const Key('tracked-subject-edit-next-action-preset-today'),
-    ));
+    await tester.tap(
+      find.byKey(const Key('tracked-subject-date-time-shortcut-today')),
+    );
     await tester.pumpAndSettle();
 
     expect(repository.item.nextActionAt, DateTime(2026, 12, 25));
     expect(repository.item.nextActionAtHasTime, isFalse);
-
-    final reminderPresets =
-        find.byKey(const Key('tracked-subject-edit-reminder-group'));
-    await tester.ensureVisible(reminderPresets);
-    await tester.tap(find.byKey(const Key('tracked-subject-edit-reminder')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(
-      const Key('tracked-subject-edit-reminder-preset-tomorrow'),
-    ));
-    await tester.pumpAndSettle();
-
-    expect(repository.item.reminderAt, DateTime(2026, 12, 26));
-    expect(repository.item.reminderAtHasTime, isFalse);
+    expect(repository.item.reminderAt, isNull);
     expect(tester.takeException(), isNull);
   });
   testWidgets(
