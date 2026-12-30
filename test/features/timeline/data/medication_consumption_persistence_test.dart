@@ -295,4 +295,299 @@ void main() {
         MedicationScheduleMode.fixedFromFirstConsumption);
     expect(restored.medicationNextDueAt, DateTime.utc(2026, 12, 7, 0, 37));
   });
+
+  test(
+    'deleting the last fixed-interval dose clears anchors and preserves notification preference',
+    () async {
+      final planned = DateTime(2026, 12, 20, 8);
+      final taken = DateTime(2026, 12, 20, 8, 15);
+      final nextDue = taken.add(const Duration(hours: 8));
+      await seedSubject(planned);
+      final active = TimelineItem(
+        id: 'delete-last-active',
+        parentId: 'subject',
+        type: TimelineItemType.activity,
+        text: 'یادآور دارو',
+        createdAt: planned,
+        reminderAt: nextDue,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'نمونه',
+        medicationInterval: const Duration(hours: 8),
+        medicationScheduleMode:
+            MedicationScheduleMode.fixedFromFirstConsumption,
+        medicationScheduleAnchorAt: taken,
+        medicationNotificationsEnabled: true,
+        scheduledAt: nextDue,
+        actualTakenAt: taken,
+      );
+      final event = TimelineItem(
+        id: 'delete-last-event',
+        parentId: 'subject',
+        type: TimelineItemType.activity,
+        text: 'مصرف دارو',
+        createdAt: taken,
+        occurredAt: taken,
+        reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+        actualTakenAt: taken,
+        medicationScheduleSourceId: active.id,
+      );
+      await repository.upsert(active);
+      await repository.upsert(event);
+
+      final updated = await RecordMedicationConsumption(repository)
+          .deleteConsumptionRecord(
+        event: event,
+        now: DateTime(2026, 12, 20, 9),
+      );
+      expect(await repository.findById(event.id), isNull);
+      expect(updated.actualTakenAt, isNull);
+      expect(updated.medicationScheduleAnchorAt, isNull);
+      expect(updated.scheduledAt, isNull);
+      expect(updated.reminderAt, isNull);
+      expect(updated.isMedicationNotificationEnabled, isTrue);
+
+      await repository.close();
+      repository = SqliteTimelineRepository(
+        databasePath: '${directory.path}/timeline.sqlite3',
+        databaseFactory: databaseFactoryFfi,
+      );
+      final reopened = await repository.findById(active.id);
+      expect(reopened?.actualTakenAt, isNull);
+      expect(reopened?.medicationScheduleAnchorAt, isNull);
+      expect(reopened?.isMedicationNotificationEnabled, isTrue);
+      final snapshot = await repository.readValidatedSnapshotBytes();
+      final restored = SqliteTimelineRepository(
+        databasePath: '${directory.path}/delete-last-restored.sqlite3',
+        databaseFactory: databaseFactoryFfi,
+      );
+      addTearDown(restored.close);
+      await restored.initialize();
+      await restored.restoreValidatedSnapshotBytes(snapshot);
+      final backupRestored = await restored.findById(active.id);
+      expect(backupRestored?.actualTakenAt, isNull);
+      expect(backupRestored?.medicationScheduleAnchorAt, isNull);
+      expect(backupRestored?.isMedicationNotificationEnabled, isTrue);
+    },
+  );
+
+  test(
+    'deleting the last daily-times dose advances to the next explicit clock time',
+    () async {
+      final planned = DateTime(2026, 12, 20, 8);
+      final taken = DateTime(2026, 12, 20, 8);
+      await seedSubject(planned);
+      final active = TimelineItem(
+        id: 'delete-daily-active',
+        parentId: 'subject',
+        type: TimelineItemType.activity,
+        text: 'یادآور دارو',
+        createdAt: planned,
+        reminderAt: DateTime(2026, 12, 20, 12),
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'نمونه',
+        medicationScheduleMode: MedicationScheduleMode.dailyTimes,
+        medicationDailyTimesMinutes: const <int>[480, 720, 1200],
+        medicationNotificationsEnabled: true,
+        scheduledAt: DateTime(2026, 12, 20, 12),
+        actualTakenAt: taken,
+      );
+      final event = TimelineItem(
+        id: 'delete-daily-event',
+        parentId: 'subject',
+        type: TimelineItemType.activity,
+        text: 'مصرف دارو',
+        createdAt: taken,
+        occurredAt: taken,
+        reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+        scheduledAt: taken,
+        actualTakenAt: taken,
+        medicationScheduleSourceId: active.id,
+      );
+      await repository.upsert(active);
+      await repository.upsert(event);
+
+      final updated = await RecordMedicationConsumption(repository)
+          .deleteConsumptionRecord(
+        event: event,
+        now: DateTime(2026, 12, 20, 9),
+      );
+      expect(updated.actualTakenAt, isNull);
+      expect(updated.medicationScheduleAnchorAt, isNull);
+      expect(updated.scheduledAt, DateTime(2026, 12, 20, 12));
+      expect(updated.reminderAt, DateTime(2026, 12, 20, 12));
+      expect(updated.isMedicationNotificationEnabled, isTrue);
+    },
+  );
+
+  test(
+    'deleting the first fixed-from-first dose moves the anchor to the earliest remaining event',
+    () async {
+      final planned = DateTime(2026, 12, 20, 8);
+      final firstTaken = DateTime(2026, 12, 20, 8, 10);
+      final remainingTaken = DateTime(2026, 12, 20, 16, 20);
+      final nextDue = remainingTaken.add(const Duration(hours: 8));
+      await seedSubject(planned);
+      final active = buildReminder(
+        id: 'delete-fixed-active',
+        scheduled: nextDue,
+        interval: const Duration(hours: 8),
+        mode: MedicationScheduleMode.fixedFromFirstConsumption,
+        anchor: firstTaken,
+        actualTakenAt: remainingTaken,
+      );
+      final firstEvent = TimelineItem(
+        id: 'delete-fixed-first',
+        parentId: 'subject',
+        type: TimelineItemType.activity,
+        text: 'مصرف دارو',
+        createdAt: firstTaken,
+        occurredAt: firstTaken,
+        reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+        actualTakenAt: firstTaken,
+        medicationScheduleSourceId: active.id,
+      );
+      final remainingEvent = TimelineItem(
+        id: 'delete-fixed-remaining',
+        parentId: 'subject',
+        type: TimelineItemType.activity,
+        text: 'مصرف دارو',
+        createdAt: remainingTaken,
+        occurredAt: remainingTaken,
+        reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+        actualTakenAt: remainingTaken,
+        medicationScheduleSourceId: active.id,
+      );
+      await repository.upsert(active);
+      await repository.upsert(firstEvent);
+      await repository.upsert(remainingEvent);
+
+      final updated = await RecordMedicationConsumption(repository)
+          .deleteConsumptionRecord(
+        event: firstEvent,
+        now: DateTime(2026, 12, 20, 17),
+      );
+      expect(await repository.findById(firstEvent.id), isNull);
+      expect(await repository.findById(remainingEvent.id), isNotNull);
+      expect(updated.medicationScheduleAnchorAt, remainingTaken.toUtc());
+      expect(updated.actualTakenAt, remainingTaken.toUtc());
+      expect(updated.scheduledAt, nextDue.toUtc());
+    },
+  );
+
+  test(
+    'failed atomic dose deletion leaves event, reminder and subject unchanged in SQLite',
+    () async {
+      final planned = DateTime(2026, 12, 20, 8);
+      final taken = DateTime(2026, 12, 20, 8, 5);
+      await seedSubject(planned);
+      final active = buildReminder(
+        id: 'delete-rollback-active',
+        scheduled: taken.add(const Duration(hours: 8)),
+        interval: const Duration(hours: 8),
+        actualTakenAt: taken,
+      );
+      final event = TimelineItem(
+        id: 'delete-rollback-event',
+        parentId: 'subject',
+        type: TimelineItemType.activity,
+        text: 'مصرف دارو',
+        createdAt: taken,
+        occurredAt: taken,
+        reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+        actualTakenAt: taken,
+        medicationScheduleSourceId: active.id,
+      );
+      await repository.upsert(active);
+      await repository.upsert(event);
+      final database = await databaseFactoryFfi.openDatabase(
+        '${directory.path}/timeline.sqlite3',
+      );
+      try {
+        await database.execute('''
+          CREATE TRIGGER reject_dose_delete
+          BEFORE DELETE ON timeline_items
+          WHEN OLD.id = 'delete-rollback-event'
+          BEGIN SELECT RAISE(ABORT, 'simulated dose delete failure'); END
+        ''');
+      } finally {
+        await database.close();
+      }
+
+      await expectLater(
+        RecordMedicationConsumption(repository).deleteConsumptionRecord(
+          event: event,
+          now: DateTime(2026, 12, 20, 9),
+        ),
+        throwsA(isA<DatabaseException>()),
+      );
+      expect(await repository.findById(event.id), isNotNull);
+      expect((await repository.findById(active.id))?.actualTakenAt,
+          taken.toUtc());
+      expect((await repository.findById('subject'))?.actualTakenAt, isNull);
+    },
+  );
+
+  test(
+    'failed atomic medication edit leaves event, reminder and subject unchanged in SQLite',
+    () async {
+      final planned = DateTime(2026, 12, 20, 8);
+      final firstTaken = DateTime(2026, 12, 20, 8, 5);
+      final latestTaken = DateTime(2026, 12, 20, 16, 10);
+      await seedSubject(planned);
+      final active = buildReminder(
+        id: 'edit-rollback-active',
+        scheduled: latestTaken.add(const Duration(hours: 8)),
+        interval: const Duration(hours: 8),
+        actualTakenAt: latestTaken,
+      );
+      final event = TimelineItem(
+        id: 'edit-rollback-event',
+        parentId: 'subject',
+        type: TimelineItemType.activity,
+        text: 'مصرف دارو',
+        createdAt: firstTaken,
+        occurredAt: firstTaken,
+        reminderKind: TimelineReminderKind.medicationConsumptionEvent,
+        medicationName: 'نمونه',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        scheduledAt: planned,
+        actualTakenAt: firstTaken,
+        medicationScheduleSourceId: active.id,
+      );
+      await repository.upsert(active);
+      await repository.upsert(event);
+      final database = await databaseFactoryFfi.openDatabase(
+        '${directory.path}/timeline.sqlite3',
+      );
+      try {
+        await database.execute('''
+          CREATE TRIGGER reject_dose_edit
+          BEFORE UPDATE ON timeline_items
+          WHEN OLD.id = 'edit-rollback-event'
+          BEGIN SELECT RAISE(ABORT, 'simulated dose edit failure'); END
+        ''');
+      } finally {
+        await database.close();
+      }
+
+      await expectLater(
+        RecordMedicationConsumption(repository).updateConsumptionRecord(
+          event: event,
+          scheduledAt: DateTime(2026, 12, 20, 9),
+          actualTakenAt: DateTime(2026, 12, 20, 9, 5),
+          medicationAmount: 2,
+          medicationUnit: 'قرص',
+        ),
+        throwsA(isA<DatabaseException>()),
+      );
+      final unchanged = await repository.findById(event.id);
+      expect(unchanged?.actualTakenAt, firstTaken.toUtc());
+      expect(unchanged?.scheduledAt, planned);
+      expect(unchanged?.medicationAmount, 1);
+      expect((await repository.findById(active.id))?.actualTakenAt,
+          latestTaken.toUtc());
+      expect((await repository.findById('subject'))?.actualTakenAt, isNull);
+    },
+  );
 }
