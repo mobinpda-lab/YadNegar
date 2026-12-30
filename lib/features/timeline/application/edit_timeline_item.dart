@@ -186,6 +186,11 @@ class EditTimelineItem {
     final targetFollowUpStatus = existing.isFollowUp && replaceFollowUpStatus
         ? (followUpStatus ?? TimelineFollowUpStatus.open)
         : existing.followUpStatus;
+    final targetReminderKind = targetSubjectType != null
+        ? targetSubjectType.defaultReminderKind
+        : replaceMedication
+            ? (reminderKind ?? TimelineReminderKind.standard)
+            : existing.reminderKind;
     final isOrdinaryFollowUp = existing.isFollowUp &&
         existing.reminderKind == TimelineReminderKind.standard;
     final normalizedResponseTarget = responseTarget?.trim();
@@ -238,11 +243,6 @@ class EditTimelineItem {
         : replaceReminderRecurrence
             ? (reminderRecurrence ?? TimelineReminderRecurrence.none)
             : existing.reminderRecurrence;
-    final targetReminderKind = targetSubjectType != null
-        ? targetSubjectType.defaultReminderKind
-        : replaceMedication
-            ? (reminderKind ?? TimelineReminderKind.standard)
-            : existing.reminderKind;
     final targetMedicationName =
         replaceMedication ? medicationName?.trim() : existing.medicationName;
     final targetMedicationAmount =
