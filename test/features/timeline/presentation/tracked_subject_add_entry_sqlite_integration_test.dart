@@ -226,7 +226,7 @@ void main() {
       expect(created.text, 'یادداشت');
       expect(created.description, 'شرح یادداشت SQLite');
       expect(created.effectiveEntryKind, TimelineEntryKind.note);
-      expect(created.occurredAt, now);
+      expect(created.occurredAt, now.toUtc());
       expect(created.occurredAtHasTime, isTrue);
       expect(created.scheduledAt, isNull);
 
