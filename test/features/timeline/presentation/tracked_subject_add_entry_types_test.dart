@@ -117,8 +117,10 @@ void main() {
         find.byKey(const Key('follow-up-description-input')),
         findsOneWidget,
       );
-      expect(find.byKey(const Key('follow-up-occurrence-action-list')), findsOneWidget);
-      expect(find.byKey(const Key('follow-up-scheduled-action-list')), findsNothing);
+      expect(find.byKey(const Key('follow-up-occurrence-action-list')),
+          findsOneWidget);
+      expect(find.byKey(const Key('follow-up-scheduled-action-list')),
+          findsNothing);
 
       await tester.tap(find.byKey(const Key('follow-up-entry-kind-field')));
       await tester.pumpAndSettle();
@@ -145,7 +147,8 @@ void main() {
         find.byKey(const Key('follow-up-description-input')),
         'شرح پرداخت آزمایشی',
       );
-      await tester.ensureVisible(find.byKey(const Key('follow-up-editor-confirm')));
+      await tester
+          .ensureVisible(find.byKey(const Key('follow-up-editor-confirm')));
       await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
       await tester.pumpAndSettle();
 
@@ -206,7 +209,8 @@ void main() {
       await tester.tap(find.text('تماس').last);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const Key('follow-up-entry-lifecycle-field')));
+      await tester
+          .tap(find.byKey(const Key('follow-up-entry-lifecycle-field')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('اقدام بعدی').last);
       await tester.pumpAndSettle();
@@ -227,7 +231,8 @@ void main() {
       await tester.tap(find.text('فردا').last);
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.byKey(const Key('follow-up-editor-confirm')));
+      await tester
+          .ensureVisible(find.byKey(const Key('follow-up-editor-confirm')));
       await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
       await tester.pumpAndSettle();
 
@@ -333,8 +338,7 @@ void main() {
       expect(scheduler.cancelledIds, isNot(contains(legacyEntry.id)));
     },
   );
-  testWidgets(
-      'note subject Add opens the shared form with note preselected',
+  testWidgets('note subject Add opens the shared form with note preselected',
       (tester) async {
     tester.view.physicalSize = const Size(320, 800);
     tester.view.devicePixelRatio = 1;
@@ -405,7 +409,8 @@ void main() {
       reason: 'The optional reminder is independent of the entry kind.',
     );
 
-    await tester.ensureVisible(find.byKey(const Key('follow-up-editor-confirm')));
+    await tester
+        .ensureVisible(find.byKey(const Key('follow-up-editor-confirm')));
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
     await tester.pumpAndSettle();
     final saved = repository.items.values
@@ -515,3 +520,4 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 }
+Formatted 1 file (1 changed) in 0.14 seconds.

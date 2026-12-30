@@ -105,7 +105,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.byKey(const Key('follow-up-editor-subject')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-entry-lifecycle-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-entry-lifecycle-field')),
+        findsOneWidget);
     expect(find.byKey(const Key('follow-up-entry-kind-field')), findsOneWidget);
     expect(find.text('کار پروژه'), findsWidgets);
     await tester.tap(find.byKey(const Key('follow-up-editor-cancel')));
@@ -119,7 +120,8 @@ void main() {
         const Offset(320, 0));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('follow-up-editor-subject')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-entry-lifecycle-field')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-entry-lifecycle-field')),
+        findsOneWidget);
     expect(find.byKey(const Key('follow-up-entry-kind-field')), findsOneWidget);
     expect(find.text('کار پروژه'), findsWidgets);
   });
@@ -575,3 +577,4 @@ class _MemoryTimelineRepository
     }
   }
 }
+Formatted 1 file (1 changed) in 0.17 seconds.

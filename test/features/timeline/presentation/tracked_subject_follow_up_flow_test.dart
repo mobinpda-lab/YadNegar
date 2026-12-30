@@ -578,7 +578,8 @@ void main() {
           findsOneWidget);
       expect(find.byKey(const Key('follow-up-projection-later-action')),
           findsOneWidget);
-      expect(find.byKey(const Key('follow-up-projection-completed')), findsNothing);
+      expect(find.byKey(const Key('follow-up-projection-completed')),
+          findsNothing);
       expect(find.text('عقب‌افتاده'), findsOneWidget);
       expect(find.text('تماس آینده'), findsNWidgets(2));
       expect(find.text('جلسه هم‌زمان'), findsNWidgets(2));
@@ -589,8 +590,10 @@ void main() {
 
       await tester.tap(activitiesTile);
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('follow-up-projection-completed')), findsOneWidget);
-      expect(find.byKey(const Key('follow-up-projection-future-action')), findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-completed')),
+          findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-future-action')),
+          findsOneWidget);
 
       await tester.tap(remindersTile);
       await tester.pumpAndSettle();
@@ -615,7 +618,8 @@ void main() {
       expect(saved.occurredAt, now.toUtc());
       expect(saved.scheduledAt, plannedAt);
       expect(saved.reminderAt, futureAction.reminderAt);
-      expect(find.byKey(const Key('follow-up-projection-future-action')), findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-future-action')),
+          findsOneWidget);
       expect(
         find.descendant(
           of: activitiesTile,
@@ -701,3 +705,4 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-delete')), findsNothing);
   });
 }
+Formatted 1 file (1 changed) in 0.16 seconds.

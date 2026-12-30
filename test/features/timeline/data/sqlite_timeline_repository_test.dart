@@ -951,7 +951,8 @@ void main() {
     expect(migrated?.timeZoneId, isNull);
   });
 
-  test('SQLite v7 to v8 migration preserves rows and infers entry kinds', () async {
+  test('SQLite v7 to v8 migration preserves rows and infers entry kinds',
+      () async {
     await repository.initialize();
     final root = TimelineItem(
       id: 'entry-kind-root',
@@ -1023,7 +1024,8 @@ void main() {
       TimelineEntryKind.meeting,
     );
     expect(byId['entry-kind-note']?.effectiveEntryKind, TimelineEntryKind.note);
-    expect(byId['entry-kind-idea']?.effectiveEntryKind, TimelineEntryKind.other);
+    expect(
+        byId['entry-kind-idea']?.effectiveEntryKind, TimelineEntryKind.other);
   });
 
   test('SQLite snapshot round-trip preserves event IANA zone identity',
@@ -1359,3 +1361,4 @@ void main() {
     expect(await repository.findById('subject-child'), isNotNull);
   });
 }
+Formatted 1 file (1 changed) in 0.17 seconds.

@@ -53,7 +53,8 @@ void main() {
     );
   });
 
-  test('entry lifecycle labels distinguish actual activity from next action', () {
+  test('entry lifecycle labels distinguish actual activity from next action',
+      () {
     expect(
       TimelineEntryLifecycle.completedActivity.label,
       'فعالیت انجام‌شده',
@@ -61,3 +62,4 @@ void main() {
     expect(TimelineEntryLifecycle.nextAction.label, 'اقدام بعدی');
   });
 }
+Formatted 1 file (1 changed) in 0.10 seconds.

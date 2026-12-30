@@ -127,8 +127,7 @@ void main() {
     expect(saved.reminderAt, reminderAt);
   });
 
-  test(
-      'terminal status clears next follow-up and its attached reminder',
+  test('terminal status clears next follow-up and its attached reminder',
       () async {
     final repository = _Repository();
     final root = TimelineItem(
@@ -233,3 +232,4 @@ void main() {
     expect(reloaded?.isWaitingForResponse, isTrue);
   });
 }
+Formatted 1 file (1 changed) in 0.12 seconds.

@@ -423,7 +423,7 @@ void main() {
         type: TimelineItemType.call,
         text: 'نسخه اصلاح‌شده دریافت شد',
         createdAt: DateTime(2026, 8, 28, 12, 20),
-        occurredAt:  DateTime(2026, 8, 28, 12, 20),
+        occurredAt: DateTime(2026, 8, 28, 12, 20),
       ),
       TimelineItem(
         id: 'subject-detail-f1',
@@ -431,7 +431,7 @@ void main() {
         type: TimelineItemType.note,
         text: 'پیش‌نویس اولیه برای بررسی ارسال شد',
         createdAt: DateTime(2026, 8, 25, 9, 20),
-        occurredAt:  DateTime(2026, 8, 25, 9, 20),
+        occurredAt: DateTime(2026, 8, 25, 9, 20),
       ),
     ];
     final repository = _MemoryTimelineRepository([subject, ...followUps]);
@@ -1606,3 +1606,4 @@ void main() {
     );
   });
 }
+Formatted 1 file (1 changed) in 0.19 seconds.
