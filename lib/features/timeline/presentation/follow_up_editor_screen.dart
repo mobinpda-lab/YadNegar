@@ -483,6 +483,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         final draft = TimelineItem(
           id: widget.existing?.id ?? 'draft-first-dose-${widget.subject.id}',
           type: source.type,
+          entryKind: source.entryKind,
           text: widget.existing?.text ?? 'مصرف کردم',
           createdAt: source.createdAt,
           description: source.description,
