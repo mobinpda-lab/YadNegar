@@ -89,7 +89,6 @@ extension TimelineFollowUpStatusSemantics on TimelineFollowUpStatus {
   bool get requiresNextFollowUp =>
       this == TimelineFollowUpStatus.waitingForResponse ||
       this == TimelineFollowUpStatus.needsRevisit;
-  bool get allowsReminder => this == TimelineFollowUpStatus.needsRevisit;
 }
 
 extension TrackedSubjectTypeDefaults on TrackedSubjectType {
