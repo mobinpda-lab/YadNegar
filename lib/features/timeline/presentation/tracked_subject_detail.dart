@@ -57,7 +57,6 @@ class TrackedSubjectDetail extends StatefulWidget {
     this.loadSubjects,
     this.temporalContextRevision,
     this.initialAction,
-    this.initiallyExpandActivities = false,
     this.clock = DateTime.now,
     this.dateTimeFormatter = const PersianDateTimeFormatter(),
     this.durationFormatter = const PersianDurationFormatter(),
@@ -75,7 +74,6 @@ class TrackedSubjectDetail extends StatefulWidget {
   final LoadTrackedSubjects? loadSubjects;
   final ValueListenable<int>? temporalContextRevision;
   final TrackedSubjectDetailInitialAction? initialAction;
-  final bool initiallyExpandActivities;
   final TrackedSubjectDetailClock clock;
   final PersianDateTimeFormatter dateTimeFormatter;
   final PersianDurationFormatter durationFormatter;
@@ -2264,11 +2262,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
               ),
             ] else ...[
               ExpansionTile(
-                key: widget.initiallyExpandActivities
-                    ? const ValueKey<String>(
-                        'tracked-subject-activities-initially-expanded')
-                    : const PageStorageKey<String>('tracked-subject-activities'),
-                initiallyExpanded: widget.initiallyExpandActivities,
+                key: const PageStorageKey<String>('tracked-subject-activities'),
                 title: const Text('خط زمانی پیگیری‌ها'),
                 children: [
                   _buildFollowUpList(
