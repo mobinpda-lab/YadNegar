@@ -374,8 +374,10 @@ void main() {
         ),
       ),
     );
+    activitiesController.expand();
     await tester.pumpAndSettle();
 
+    expect(activitiesController.isExpanded, isTrue);
     expect(
       Theme.of(tester.element(find.byKey(const Key('tracked-subject-add'))))
           .shadowColor,
@@ -440,6 +442,7 @@ void main() {
       ),
     ];
     final repository = _MemoryTimelineRepository([subject, ...followUps]);
+    final activitiesController = ExpansibleController();
     expect(
       completedTimelineActivities(followUps, parentId: subject.id),
       hasLength(2),
@@ -463,6 +466,7 @@ void main() {
             editTimelineItem: EditTimelineItem(repository: repository),
             deleteTimelineItem: DeleteTimelineItem(repository: repository),
             restoreTimelineItem: RestoreTimelineItem(repository: repository),
+            activitiesExpansionController: activitiesController,
             clock: () => now,
           ),
         ),
@@ -503,13 +507,6 @@ void main() {
       findsNothing,
       reason: 'The loaded detail should contain both seeded completed records.',
     );
-    final activitiesHeader = find.descendant(
-      of: activitiesTile,
-      matching: find.byType(ListTile),
-    ).first;
-    await tester.ensureVisible(activitiesHeader);
-    await tester.tap(activitiesHeader);
-    await tester.pumpAndSettle();
     expect(
       find.byKey(const Key('tracked-subject-activity-list')),
       findsOneWidget,
