@@ -314,6 +314,7 @@ class SqliteTimelineRepository
         return other != null && same(value, other);
       });
     }
+
     if (!sameNamed<YadNegarProject>(
           expected.projects,
           actual.projects,
@@ -321,11 +322,15 @@ class SqliteTimelineRepository
           (a, b) => a.title == b.title && a.colorValue == b.colorValue,
         ) ||
         !sameNamed<YadNegarCategory>(
-          expected.categories, actual.categories, (value) => value.id,
+          expected.categories,
+          actual.categories,
+          (value) => value.id,
           (a, b) => a.title == b.title && a.colorValue == b.colorValue,
         ) ||
         !sameNamed<YadNegarTag>(
-          expected.tags, actual.tags, (value) => value.id,
+          expected.tags,
+          actual.tags,
+          (value) => value.id,
           (a, b) => a.title == b.title && a.colorValue == b.colorValue,
         )) {
       throw const FormatException(
