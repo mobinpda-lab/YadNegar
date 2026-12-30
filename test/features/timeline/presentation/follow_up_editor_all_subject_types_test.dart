@@ -72,6 +72,20 @@ void main() {
           )
           .first;
       final statusField = find.byKey(const Key('follow-up-status-field'));
+      expect(find.byKey(const Key('follow-up-status-value')), findsOneWidget);
+      expect(
+        tester
+            .widget<Semantics>(
+              find.byKey(const Key('follow-up-status-value')),
+            )
+            .properties
+            .label,
+        'وضعیت پیگیری: در جریان',
+      );
+      expect(
+        find.byType(DropdownButtonFormField<TimelineFollowUpStatus>),
+        findsNothing,
+      );
       expect(
         find.byKey(const Key('follow-up-medication-summary')),
         findsNothing,
