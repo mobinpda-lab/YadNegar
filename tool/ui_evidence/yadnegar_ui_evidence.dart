@@ -491,10 +491,14 @@ void main() {
     );
     final activitiesExpansion =
         find.byKey(const PageStorageKey<String>('tracked-subject-activities'));
+    final detailScrollable = find.descendant(
+      of: find.byKey(const Key('tracked-subject-detail-scroll')),
+      matching: find.byType(Scrollable),
+    ).first;
     await tester.scrollUntilVisible(
       activitiesExpansion,
       240,
-      scrollable: find.byKey(const Key('tracked-subject-detail-scroll')),
+      scrollable: detailScrollable,
     );
     await tester.tap(
       find.descendant(
