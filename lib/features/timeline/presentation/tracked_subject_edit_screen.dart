@@ -374,19 +374,20 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     required Key fieldKey,
     bool multiline = false,
   }) async {
-    final controller = TextEditingController(text: initialValue);
-    final value = await showDialog<String>(
+    var editedValue = initialValue;
+    return showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(title),
-        content: TextField(
+        content: TextFormField(
           key: fieldKey,
-          controller: controller,
+          initialValue: initialValue,
           autofocus: true,
           minLines: multiline ? 3 : 1,
           maxLines: multiline ? 6 : 1,
           textInputAction:
               multiline ? TextInputAction.newline : TextInputAction.done,
+          onChanged: (value) => editedValue = value,
           decoration: InputDecoration(
             hintText: title,
             border: const OutlineInputBorder(),
@@ -400,14 +401,12 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
           ),
           FilledButton(
             onPressed: () =>
-                Navigator.of(dialogContext).pop(controller.text.trim()),
+                Navigator.of(dialogContext).pop(editedValue.trim()),
             child: const Text('تأیید'),
           ),
         ],
       ),
     );
-    controller.dispose();
-    return value;
   }
 
   Future<void> _save() async {
