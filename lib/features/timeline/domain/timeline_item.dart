@@ -574,7 +574,9 @@ class TimelineItem {
 bool isCompletedTimelineActivity(TimelineItem item) =>
     item.isFollowUp &&
     (item.actualAt != null ||
-        (item.plannedAt == null && item.nextFollowUpAt == null)) &&
+        (item.plannedAt == null &&
+            item.nextFollowUpAt == null &&
+            item.followUpStatus != TimelineFollowUpStatus.cancelled)) &&
     !item.isGeneralReminder &&
     !item.isMedicationConsumptionReminder;
 
@@ -586,7 +588,9 @@ bool isCompletedTimelineActivity(TimelineItem item) =>
 bool isTimelineNextAction(TimelineItem item) =>
     item.isFollowUp &&
     item.actualAt == null &&
-    (item.plannedAt != null || item.nextFollowUpAt != null) &&
+    (item.plannedAt != null ||
+        item.nextFollowUpAt != null ||
+        item.followUpStatus == TimelineFollowUpStatus.cancelled) &&
     !item.isGeneralReminder &&
     !item.isMedicationConsumptionReminder;
 
