@@ -456,7 +456,10 @@ void main() {
     await tester.enterText(titleDialogInput, 'عنوان جدید');
     await tester.tap(find.text('تأیید').last);
     await tester.pumpAndSettle();
-    expect(find.text('عنوان جدید'), findsOneWidget);
+    final updatedTitleValue = tester.widget<Semantics>(
+      find.byKey(const Key('tracked-subject-edit-title-value')),
+    );
+    expect(updatedTitleValue.properties.label, 'عنوان موضوع: عنوان جدید');
     expect(
       tester.widget<TextField>(medicationNameField).controller!.text,
       'عنوان جدید',
