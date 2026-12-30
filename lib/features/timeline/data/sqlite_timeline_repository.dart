@@ -41,7 +41,7 @@ class SqliteTimelineRepository
   Future<Database>? _opening;
   void Function()? onStorageChanged;
 
-  static const int databaseVersion = 8;
+  static const int databaseVersion = 9;
 
   Future<void> initialize() async {
     await _database;
@@ -151,6 +151,20 @@ class SqliteTimelineRepository
               END
             ''');
           }
+          if (oldVersion < 9) {
+            await db.execute('''
+              ALTER TABLE timeline_items
+              ADD COLUMN reminder_enabled INTEGER NOT NULL DEFAULT 1
+              CHECK(reminder_enabled IN (0, 1))
+            ''');
+            await db.execute('''
+              UPDATE timeline_items
+              SET reminder_enabled = CASE
+                WHEN reminder_at IS NULL THEN 0
+                ELSE 1
+              END
+            ''');
+          }
         },
       ),
     );
@@ -209,6 +223,7 @@ class SqliteTimelineRepository
         occurred_at_has_time INTEGER NOT NULL DEFAULT 1 CHECK(occurred_at_has_time IN (0,1)),
         reminder_at TEXT,
         reminder_at_has_time INTEGER NOT NULL DEFAULT 1 CHECK(reminder_at_has_time IN (0,1)),
+        reminder_enabled INTEGER NOT NULL DEFAULT 1 CHECK(reminder_enabled IN (0,1)),
         reminder_recurrence TEXT NOT NULL,
         reminder_kind TEXT NOT NULL,
         follow_up_status TEXT NOT NULL,
@@ -279,6 +294,7 @@ class SqliteTimelineRepository
         a.occurredAtHasTime == b.occurredAtHasTime &&
         a.reminderAt == b.reminderAt &&
         a.reminderAtHasTime == b.reminderAtHasTime &&
+        a.reminderEnabled == b.reminderEnabled &&
         a.reminderRecurrence == b.reminderRecurrence &&
         a.reminderKind == b.reminderKind &&
         a.followUpStatus == b.followUpStatus &&
@@ -728,6 +744,7 @@ class SqliteTimelineRepository
         'occurred_at_has_time': item.occurredAtHasTime ? 1 : 0,
         'reminder_at': _dateToStorage(item.reminderAt, item.reminderAtHasTime),
         'reminder_at_has_time': item.reminderAtHasTime ? 1 : 0,
+        'reminder_enabled': item.reminderEnabled ? 1 : 0,
         'reminder_recurrence': item.reminderRecurrence.name,
         'reminder_kind': item.reminderKind.name,
         'follow_up_status': item.isFollowUp
@@ -792,6 +809,7 @@ class SqliteTimelineRepository
       occurredAtHasTime: _asBool(row['occurred_at_has_time']),
       reminderAt: _parseDate(row['reminder_at']),
       reminderAtHasTime: _asBool(row['reminder_at_has_time']),
+      reminderEnabled: _asBool(row['reminder_enabled']),
       reminderRecurrence: _enumValue(
         TimelineReminderRecurrence.values,
         row['reminder_recurrence'],
