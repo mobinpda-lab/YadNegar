@@ -139,6 +139,7 @@ class AddTimelineFollowUp {
       id: idGenerator(),
       parentId: subject.id,
       type: selectedType,
+      entryKind: entryKind,
       text: normalized.isEmpty ? defaultText : normalized,
       createdAt: now.toUtc(),
       timeZoneId: currentTimeZoneId?.call(),
