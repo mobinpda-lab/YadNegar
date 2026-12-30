@@ -322,7 +322,7 @@ void main() {
         subjectType: TrackedSubjectType.followUp,
         text: 'موضوع کارت خانه',
         createdAt: now.subtract(const Duration(days: 5)),
-        nextActionAt: now.add(const Duration(minutes: 15)),
+        nextActionAt: now.add(const Duration(days: 3)),
       );
       final completed = TimelineItem(
         id: 'home-projection-completed',
