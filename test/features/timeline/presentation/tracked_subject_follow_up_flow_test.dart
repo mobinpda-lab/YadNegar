@@ -142,7 +142,9 @@ void main() {
             const PageStorageKey<String>('tracked-subject-next-actions')),
         findsOneWidget);
     expect(find.byKey(const Key('follow-up-car-f1')), findsNothing);
-    await tester.tap(find.byKey(const Key('tracked-subject-activities')));
+    await tester.tap(
+      find.byKey(const PageStorageKey<String>('tracked-subject-activities')),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('بررسی روغن انجام شد'), findsOneWidget);
