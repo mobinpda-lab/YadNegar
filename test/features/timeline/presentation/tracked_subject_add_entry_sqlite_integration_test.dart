@@ -100,17 +100,17 @@ void main() {
     },
   );
 
-  Future<void> pumpUiTransition() async {
-    // TrackedSubjectDetail owns a periodic relative-time refresh timer.
-    // pumpAndSettle would keep advancing fake time until the periodic timer
-    // fires forever; a bounded transition pump is deterministic here.
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-  }
-
   testWidgets(
     'Add Entry chooser and editor persist through the actual SQLite repository and restart',
     (tester) async {
+      Future<void> pumpUiTransition() async {
+        // TrackedSubjectDetail owns a periodic relative-time refresh timer.
+        // pumpAndSettle would keep advancing fake time until the periodic timer
+        // fires forever; a bounded transition pump is deterministic here.
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+
       tester.view.physicalSize = const Size(1080, 1920);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
