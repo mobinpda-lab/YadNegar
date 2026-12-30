@@ -1,5 +1,8 @@
 # سند اجرایی یکپارچه پروژه یادنگار
 
+> **Current-state override — 2026-12-30:** This operating package contains historical execution notes. The current authoritative product/storage state is SQLite-only (schema v7), and all older references to JSON as persistence, import/export, migration or backup are superseded. Current verified merge SHA: `83d9059afca7f29324167e147e1584061b278835`; exact PR-head evidence and remaining blockers are recorded in `docs/checkpoints/CHECKPOINT_276_2026-12-30.md`. The current release candidate is debug-key signed and is not a public production release. The latest Checkpoint and GitHub reality take precedence over stale baseline SHAs, lane numbers and historical release notes.
+
+
 ## Maximum Parallel + Production Orchestrator
 
 از این لحظه فرآیند توسعه، تکمیل، تست، مستندسازی، Merge و Release پروژه **یادنگار (YadNegar)** باید تحت اصل دائمی زیر انجام شود:
@@ -55,26 +58,22 @@ Baseline ثبت‌شده هنگام تدوین این سند: `b8f49ab4b1bd24991
 
 هر کار پیگیری‌دار یک Root پایدار دارد. FollowUpها فرزندان پایدار همان Root هستند. تاریخچه Parent و Siblingها باید حفظ شود. Flat Timeline قدیمی فقط Legacy tooling است و نباید تبدیل به foundation دوم محصول شود.
 
-## 4. قانون معماری
-یک منبع داده اصلی وجود دارد. یک JSON persistence foundation وجود دارد. نباید برای قابلیت‌های جدید Task store دوم، FollowUp store دوم، Reminder scheduler دوم، Search foundation دوم، PDF engine دوم، Backup engine دوم، Project database دوم یا Calendar/Today store دوم ساخته شود.
+## 4. قانون معماری — وضعیت جاری 2026-12-30
+یک Timeline canonical، یک repository عملیاتی و یک منبع حقیقت داده‌های پایدار وجود دارد: `SqliteTimelineRepository` روی SQLite. ساختن Task store، FollowUp store، Reminder scheduler، Timeline، Search، Backup engine یا Calendar موازی ممنوع است.
 
-اصل: **Reuse Before Add**
+اصل: **Reuse Before Add**. قابلیت‌های جدید باید در مرز Domain/Repository/Transaction موجود توسعه یابند.
 
-هر قابلیت جدید ابتدا باید foundation موجود را توسعه دهد.
+**تصمیم قطعی مالک در 2026-12-30:** SQLite تنها منبع حقیقت داده‌های پایدار محصول و تنها قالب Backup/Restore است. هیچ JSON persistence، import، export، migration، snapshot یا backup/restore در قرارداد جاری وجود ندارد. این تصمیم تمام بندهای تاریخی ناسازگار درباره JSON را supersede می‌کند.
 
-## 5. Storage و Migration
-Storage باید backward-compatible باقی بماند.
-
-قوانین:
-- migration مخرب ممنوع
-- read-time rewrite ممنوع
-- safe-write upgrade
-- tmp/bak crash recovery
-- Backup/Restore معتبر
-- schema جدید فقط در صورت نیاز واقعی
-- schema جدید نباید فقط برای راحتی implementation ایجاد شود
-
-نسخه‌های قدیمی باید تا حد قرارداد جاری قابل خواندن باقی بمانند. FollowUp نباید Project membership مستقل از Parent داشته باشد.
+## 5. Storage و Migration — SQLite-only
+- SQLite schema جاری: v7.
+- پشتیبان عادی: فایل native `.sqlite3` از snapshot سازگار و معتبر.
+- پشتیبان رمزگذاری‌شده: ظرف باینری احرازاصالت‌شده AES-256-GCM با مشتق‌سازی کلید Argon2id که bytes دیتابیس SQLite را حمل می‌کند؛ JSON/base64 envelope وجود ندارد.
+- Restore باید schema version، SQLite integrity و foreign-key integrity را پیش از جایگزینی بررسی کند؛ جایگزینی در تراکنش انجام شود و هویت‌ها/روابط/تاریخچه پس از restore تأیید شوند.
+- WAL و sidecarها باید با روش snapshot سازگار مدیریت شوند؛ کپی ساده فایل اصلی دیتابیس هنگام فعال بودن WAL کافی نیست.
+- Migrationهای SQLite باید داده‌ها، شناسه‌ها، دقت date-only، timestampها، روابط و تاریخچه را حفظ کنند.
+- هیچ fallback به JSON، dual-write یا مخزن دوم مجاز نیست.
+- تنظیمات محلی رابط کاربری خارج از قرارداد Backup دیتای Timeline باقی می‌مانند، مگر تصمیم محصول جداگانه‌ای آن‌ها را وارد قرارداد کند.
 
 ## 6. Maximum Parallel
 Laneهای مستقل باید هم‌زمان جلو بروند.
@@ -122,29 +121,12 @@ Merge: **Serial**
 
 Merge دو PR به‌صورت مخرب و هم‌زمان ممنوع است.
 
-## 10. وضعیت فعلی محصول
-قابلیت‌های اصلی موجود:
-- Tracked Task Root
-- Persistent FollowUps
-- تاریخچه فارسی/جلالی
-- Description
-- Search
-- Project membership
-- Home root-only
-- one repository snapshot per reload
-- latest real FollowUp semantics
-- FollowUp swipe امن
-- Jalali monthly grid
-- 24-hour time picker
-- PDF / Print / Share
-- date-based reports
-- JSON Backup/Restore
-- Reminder foundation
-- recurrence none/daily/weekly
-- Today Center
-- Next Action
+## 10. وضعیت فعلی محصول — مرجع زنده
+وضعیت جاری، نه فهرست تاریخی این سند، در README و آخرین Checkpoint ثبت می‌شود. در 2026-12-30، PR #2833 با SHA ادغام `83d9059afca7f29324167e147e1584061b278835` SQLite-only storage و backup را به main وارد کرد. CI، UI Evidence و Android Build روی head دقیق PR موفق شدند؛ post-main proof، پذیرش دستگاه فیزیکی و انتشار Production هنوز جداگانه لازم‌اند.
 
-این قابلیت‌ها foundation موجود پروژه هستند و نباید با نسخه دوم بازسازی شوند.
+Foundationهای موجود شامل Timeline/Root Subject، Follow-up، جست‌وجو، taxonomy/project، تاریخ جلالی، انتخاب‌گر 24 ساعته، زمان‌بندی یادآورهای فعلی، ثبت تاریخچه مصرف دارو، گزارش/PDF/Share و State-Morphing Action Rowهای مرحله‌ای هستند. وجود foundation به‌تنهایی به معنای تکمیل تمام مسیرهای محصول نیست؛ وضعیت هر قابلیت باید APPROVED / IMPLEMENTED / VERIFIED جداگانه ثبت شود.
+
+موارد باز کلیدی: #2802، #2775، #2727، #2706، #2701 و #454. از بازسازی foundationهای تأییدشده یا ایجاد مسیر موازی خودداری شود.
 
 ## 11. Home Contract
 Home فقط Root Taskها را نمایش دهد. FollowUpها داخل history/detail متعلق به همان Root هستند. Home باید از یک repository snapshot در هر reload استفاده کند.
@@ -214,32 +196,32 @@ Scope موجود: All، Selected، Single Task، Selected Jalali day و Inclusiv
 
 PDF باید Persian، RTL، Jalali و history-aware باشد. برای date report فقط FollowUpهای match شده وارد شوند. صرف تاریخ ایجاد Root نباید باعث match شدن گزارش FollowUp شود. PDF / Print / Share باید یک document/report foundation مشترک داشته باشند.
 
-## 20. Backup / Restore
-Backup و Restore بخشی از Release Contract هستند.
+## 20. Backup / Restore — SQLite-only
+Backup و Restore بخشی از Release Contract هستند و فقط با فایل native SQLite یا ظرف باینری رمزگذاری‌شده حاوی bytes همان SQLite انجام می‌شوند. JSON هیچ نقش persistence، interchange، import/export، migration یا backup/restore ندارد.
 
-باید schema validation، backward compatibility، crash-safe write، unsupported newer schema fail-closed، restore reconciliation و reminder reconciliation حفظ شود. هیچ Release نهایی بدون Backup/Restore regression معتبر نباشد.
+باید schema validation، SQLite integrity، foreign-key validation، crash-safe snapshot/restore، unsupported newer schema fail-closed، تراکنش جایگزینی، حفظ شناسه‌ها/روابط/تاریخچه و regression round-trip عادی و رمزگذاری‌شده حفظ شود. هیچ Release نهایی بدون این پوشش معتبر نیست.
 
 ## 21. Android Validation
 Android chain باید برای تغییرات Product/Release مرتبط اجرا شود و حداقل موارد مرتبط Debug APK، Release Candidate، Emulator startup، storage recovery، Reminder scheduling، Persian/RTL، Jalali date، Home، FollowUp، Backup/Restore و Release readiness را پوشش دهد.
 
 Evidence باید واقعی باشد. Mock یا screenshot مصنوعی به‌جای Device evidence پذیرفته نیست.
 
-## 22. Release Strategy
-هدف فعلی: **Production Local APK پایدار**
+## 22. Release Strategy — current owner authorization
+مالک اختیار انجام اصلاحات، تست، Commit، Merge و انتشار را داده است؛ اما این مجوز به معنی وجود کلید امضای معتبر یا مجاز بودن جعل/دور زدن امضا نیست.
 
-Release محلی نباید به Play Store یا Signing Production وابسته شود مگر Owner صریحاً چنین تصمیمی بگیرد.
-
-وضعیت Release ممکن است candidate verified، local production usable، governance verified، production signing blocked و Play-Store publish pending باشد و نباید این وضعیت‌ها با هم اشتباه شوند.
+Candidate فنی و Production Release دو وضعیت متفاوت‌اند. نامزد `0.1.0+1` روی SHA `47fa0ea60979d978e2c9643937e3d768da266db9` ساخته و آزموده شده، اما با Debug key امضا شده و Production-signed نیست. هیچ tag، GitHub Release یا انتشار فروشگاهی تا عبور از امضای واقعی، پذیرش دستگاه فیزیکی و post-main proof مجاز به اعلام موفقیت نیست.
 
 ## 23. Signing / Play Store
-بدون تصمیم صریح Owner/Security:
-- Production Keystore ساخته نشود
-- Secret ثبت نشود
-- Real Release Tag ساخته نشود
-- GitHub Release نهایی ساخته نشود
-- Play Store Publish انجام نشود
+Production signing باید با credentialهای واقعی و تحت کنترل Owner/Admin از GitHub Secrets یا secret manager مجاز انجام شود. نام secretها در Issue #185 ثبت شده‌اند؛ مقادیر آن‌ها نباید در repo، issue، log یا chat قرار گیرند.
 
-این موارد مستقل از آماده‌بودن APK محلی هستند.
+Acceptance لازم:
+- production-signed artifact و بررسی گواهی؛
+- تطبیق SHA منبع، نسخه و checksum؛
+- physical-device acceptance؛
+- post-main CI/Android proof؛
+- release notes و rollback reference معتبر.
+
+تا آن زمان Release Approval باید fail-closed بماند. هیچ debug-key fallback برای Production مجاز نیست.
 
 ## 24. Governance Gap
 Issue: `#19 — require YadNegar CI in main ruleset`
