@@ -374,10 +374,7 @@ void main() {
         ),
       ),
     );
-    activitiesController.expand();
     await tester.pumpAndSettle();
-
-    expect(activitiesController.isExpanded, isTrue);
     expect(
       Theme.of(tester.element(find.byKey(const Key('tracked-subject-add'))))
           .shadowColor,
@@ -472,7 +469,9 @@ void main() {
         ),
       ),
     );
+    activitiesController.expand();
     await tester.pumpAndSettle();
+    expect(activitiesController.isExpanded, isTrue);
 
     expect(
       Theme.of(
