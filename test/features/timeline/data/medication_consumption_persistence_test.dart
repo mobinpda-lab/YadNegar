@@ -467,8 +467,8 @@ void main() {
       await repository.upsert(firstEvent);
       await repository.upsert(remainingEvent);
 
-      final updated = await RecordMedicationConsumption(repository)
-          .deleteConsumptionRecord(
+      final updated =
+          await RecordMedicationConsumption(repository).deleteConsumptionRecord(
         event: firstEvent,
         now: DateTime(2026, 12, 20, 17),
       );
@@ -842,5 +842,4 @@ void main() {
       }
     }
   });
-
 }
