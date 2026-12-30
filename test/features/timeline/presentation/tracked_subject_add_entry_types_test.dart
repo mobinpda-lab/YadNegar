@@ -162,6 +162,87 @@ void main() {
   );
 
   testWidgets(
+    'next action lifecycle stores Planned time and leaves Actual empty',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 1920);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final now = DateTime(2026, 12, 8, 20, 30);
+      final subject = TimelineItem(
+        id: 'subject-next-action',
+        type: TimelineItemType.activity,
+        text: 'موضوع اقدام',
+        createdAt: now,
+      );
+      final repository = _MemoryTimelineRepository(subject);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: TrackedSubjectDetail(
+              subject: subject,
+              loadFollowUps: LoadTimelineFollowUps(repository: repository),
+              addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'next-action-1',
+              ),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('follow-up-entry-kind-field')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('تماس').last);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('follow-up-entry-lifecycle-field')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('اقدام بعدی').last);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const Key('follow-up-occurrence-action-list')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const Key('follow-up-scheduled-action-list')),
+        findsOneWidget,
+      );
+
+      await tester.tap(
+        find.byKey(const Key('follow-up-scheduled-date-time-field')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('فردا').last);
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.byKey(const Key('follow-up-editor-confirm')));
+      await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
+      await tester.pumpAndSettle();
+
+      final saved = repository.items.values
+          .singleWhere((item) => item.parentId == subject.id);
+      expect(saved.text, 'تماس');
+      expect(saved.type, TimelineItemType.call);
+      expect(saved.effectiveEntryKind, TimelineEntryKind.call);
+      expect(saved.occurredAt, isNull);
+      expect(saved.occurredAtHasTime, isFalse);
+      expect(saved.scheduledAt, isNotNull);
+      expect(saved.scheduledAtHasTime, isTrue);
+      expect(saved.reminderAt, isNull);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
     'editing a legacy entry with no occurredAt preserves the blank value and independent reminder',
     (tester) async {
       tester.view.physicalSize = const Size(1080, 1920);
