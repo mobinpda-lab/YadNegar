@@ -2676,7 +2676,22 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final entries = items
         .map((followUp) => _FollowUpTimelineEntry(followUp: followUp))
         .toList(growable: false)
-      ..sort((a, b) => b.sortAt.compareTo(a.sortAt));
+      ..sort((left, right) {
+        final leftAt = isReminderList
+            ? left.followUp.reminderAt ?? left.sortAt
+            : isNextActions
+                ? left.followUp.plannedAt ?? left.followUp.createdAt
+                : left.sortAt;
+        final rightAt = isReminderList
+            ? right.followUp.reminderAt ?? right.sortAt
+            : isNextActions
+                ? right.followUp.plannedAt ?? right.followUp.createdAt
+                : right.sortAt;
+        final byTime = rightAt.compareTo(leftAt);
+        return byTime != 0
+            ? byTime
+            : left.followUp.id.compareTo(right.followUp.id);
+      });
     return ListView.separated(
       key: Key(listKey),
       shrinkWrap: true,
