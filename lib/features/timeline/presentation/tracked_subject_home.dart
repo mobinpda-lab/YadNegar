@@ -1501,19 +1501,36 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
   Widget _buildSubjectCardBody(TimelineItem subject) {
     final followUps = _followUpsFor(subject.id);
+    final now = widget.clock();
     final statusEntries = followUps
         .where((item) =>
             item.isFollowUp &&
+            item.actualAt != null &&
             item.reminderKind == TimelineReminderKind.standard)
         .toList()
       ..sort((left, right) {
-        final created = left.createdAt.compareTo(right.createdAt);
-        return created != 0 ? created : left.id.compareTo(right.id);
+        final actual = left.actualAt!.compareTo(right.actualAt!);
+        return actual != 0 ? actual : left.id.compareTo(right.id);
       });
     final latestStatusEntry = statusEntries.isEmpty ? null : statusEntries.last;
     final subjectType = subject.rootSubjectType ?? TrackedSubjectType.followUp;
     final isMedicationSubject =
         subjectType == TrackedSubjectType.medicationReminder;
+    final nearestActions = isMedicationSubject
+        ? const <TimelineItem>[]
+        : nearestFutureTimelineActions(
+            followUps,
+            now: now,
+            parentId: subject.id,
+          );
+    final showLegacyNextAction = !isMedicationSubject &&
+        nearestActions.isEmpty &&
+        isFutureTimelinePlannedValue(
+          subject.nextActionAt,
+          hasTime: subject.nextActionAtHasTime,
+          now: now,
+          timeZoneId: subject.timeZoneId,
+        );
     final latest = isMedicationSubject
         ? latestMedicationConsumptionEntry(followUps)
         : latestTrackedSubjectHomeActivity(followUps, parentId: subject.id);
@@ -1754,15 +1771,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.labelSmall,
                       ),
-                    if (latestStatusEntry.nextFollowUpAt != null)
-                      Text(
-                        'پیگیری بعدی: ${latestStatusEntry.nextFollowUpAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(latestStatusEntry.nextFollowUpAt!) : widget.dateTimeFormatter.formatDate(latestStatusEntry.nextFollowUpAt!)}',
-                        key:
-                            Key('tracked-subject-next-follow-up-${subject.id}'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.labelSmall,
-                      ),
                   ],
                   if (isMedicationSubject)
                     MedicationConsumptionTimingBadge(
@@ -1776,6 +1784,38 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     occurredAt: latestAt,
                     formatter: widget.durationFormatter,
                     now: widget.clock,
+                  ),
+                ],
+                if (nearestActions.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'اقدام بعدی',
+                    key: Key('tracked-subject-next-action-label-${subject.id}'),
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          fontWeight: AppFontWeights.bold,
+                        ),
+                  ),
+                  for (final action in nearestActions)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        '${action.text} • ${action.plannedAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(action.plannedAt!) : widget.dateTimeFormatter.formatDate(action.plannedAt!)}',
+                        key: Key(
+                          'tracked-subject-next-action-${subject.id}-${action.id}',
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                ] else if (showLegacyNextAction) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'اقدام بعدی: ${subject.nextActionAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(subject.nextActionAt!) : widget.dateTimeFormatter.formatDate(subject.nextActionAt!)}',
+                    key: Key('tracked-subject-next-action-${subject.id}'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
               ],
