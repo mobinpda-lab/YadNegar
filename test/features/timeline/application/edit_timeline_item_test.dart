@@ -126,7 +126,7 @@ void main() {
       occurredAt: null,
     );
 
-    expect(updated.occurredAt, isNull);
+    expect(updated.occurredAt, original.occurredAt);
     expect(updated.createdAt, original.createdAt);
     expect(updated.type, original.type);
   });
@@ -168,7 +168,7 @@ void main() {
     expect(updated.occurredAt, event.occurredAt);
   });
 
-  test('changing to a type without occurredAt clears hidden occurredAt',
+  test('changing entry type preserves the independent Actual timestamp',
       () async {
     final updated = await editTimelineItem.update(
       id: original.id,
