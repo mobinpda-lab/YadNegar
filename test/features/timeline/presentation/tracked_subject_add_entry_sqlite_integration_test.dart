@@ -18,10 +18,8 @@ void main() {
       addTearDown(() => directory.delete(recursive: true));
 
       final databasePath = '${directory.path}/yadnegar.sqlite3';
-      final legacyJsonFile = File('${directory.path}/timeline.json');
       SqliteTimelineRepository openRepository() => SqliteTimelineRepository(
             databasePath: databasePath,
-            legacyJsonFile: legacyJsonFile,
             databaseFactory: databaseFactoryFfi,
           );
 
@@ -62,7 +60,6 @@ void main() {
       expect(saved.type, TimelineItemType.note);
       expect(saved.text, 'یادداشت');
       expect(saved.occurredAt, now.toUtc());
-      expect(await legacyJsonFile.exists(), isFalse);
 
       await repository.close();
       repository = openRepository();
@@ -78,7 +75,6 @@ void main() {
       final backupBytes = await repository.readValidatedSnapshotBytes();
       final restoredRepository = SqliteTimelineRepository(
         databasePath: '${directory.path}/restored.sqlite3',
-        legacyJsonFile: File('${directory.path}/restored-legacy.json'),
         databaseFactory: databaseFactoryFfi,
       );
       addTearDown(() => restoredRepository.close());
