@@ -500,8 +500,8 @@ void main() {
       expect(find.byKey(const Key('follow-up-projection-later-action')), findsOneWidget);
       expect(find.byKey(const Key('follow-up-projection-completed')), findsNothing);
       expect(find.text('عقب‌افتاده'), findsOneWidget);
-      expect(find.text('تماس آینده'), findsOneWidget);
-      expect(find.text('جلسه هم‌زمان'), findsOneWidget);
+      expect(find.text('تماس آینده'), findsNWidgets(2));
+      expect(find.text('جلسه هم‌زمان'), findsNWidgets(2));
       expect(find.text('اقدام بعدی'), findsOneWidget);
       expect(find.text('یادآور مستقل'), findsOneWidget);
       expect(find.text('یادآور تماس هم‌زمان'), findsOneWidget);
