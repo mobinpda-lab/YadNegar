@@ -931,7 +931,13 @@ void main() {
       find.byKey(const Key('follow-up-entry-kind-field')),
       findsOneWidget,
     );
-    expect(find.text('ثبت مورد جدید'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('ثبت مورد جدید'),
+      ),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('follow-up-editor-subject')), findsOneWidget);
     expect(find.byKey(const Key('add-entry-choice-follow-up')), findsNothing);
     expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);
