@@ -74,7 +74,7 @@ void main() {
         selected.map((item) => item.id), ['call-reminder', 'payment-reminder']);
   });
 
-  test('terminal action status deactivates its attached reminder', () {
+  test('terminal action status does not deactivate its independent reminder', () {
     final reminderOnCancelledAction = reminder(
       id: 'reminder-on-cancelled-action',
       parentId: 'subject',
@@ -93,7 +93,7 @@ void main() {
       ),
     );
 
-    expect(selected, isEmpty);
+    expect(selected, [same(reminderOnCancelledAction)]);
   });
 
   test('uses the scheduler preview for recurring reminders with past anchors',
