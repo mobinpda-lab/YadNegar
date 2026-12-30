@@ -205,6 +205,11 @@ class AndroidLocalTimelineReminderScheduler
               medicationParentsWithWrongType.contains(item.parentId))) {
         continue;
       }
+      if (item.isFollowUp &&
+          item.reminderKind != TimelineReminderKind.medicationConsumption &&
+          item.followUpStatus.isTerminal) {
+        continue;
+      }
       if (item.reminderAt == null) {
         continue;
       }
