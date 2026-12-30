@@ -370,6 +370,75 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     });
   }
 
+  void _setEntryLifecycle(TimelineEntryLifecycle value) {
+    setState(() {
+      _entryLifecycle = value;
+      if (value == TimelineEntryLifecycle.nextAction) {
+        _selectedDateTime = null;
+        _selectedDateTimeHasTime = false;
+      } else if (_selectedDateTime == null) {
+        _selectedDateTime = widget.clock();
+        _selectedDateTimeHasTime = true;
+      }
+    });
+  }
+
+  List<YadNegarActionGroup> _sharedEntryOptionGroups() => [
+        YadNegarActionGroup(
+          key: const Key('follow-up-entry-lifecycle-group'),
+          title: 'وضعیت ثبت',
+          icon: Icons.swap_horiz_outlined,
+          rows: [
+            YadNegarActionRow<TimelineEntryLifecycle>(
+              id: 'follow-up-entry-lifecycle',
+              menuKey: const Key('follow-up-entry-lifecycle-field'),
+              valueKey: const Key('follow-up-entry-lifecycle-value'),
+              title: 'وضعیت ثبت',
+              icon: Icons.swap_horiz_outlined,
+              emptyLabel: 'انتخاب وضعیت ثبت',
+              value: _entryLifecycle.label,
+              presets: TimelineEntryLifecycle.values
+                  .map(
+                    (value) => YadNegarActionPreset<TimelineEntryLifecycle>(
+                      id: value.name,
+                      label: value.label,
+                      value: value,
+                    ),
+                  )
+                  .toList(growable: false),
+              onPresetSelected: _setEntryLifecycle,
+            ),
+          ],
+        ),
+        YadNegarActionGroup(
+          key: const Key('follow-up-entry-kind-group'),
+          title: 'نوع مورد',
+          icon: Icons.category_outlined,
+          rows: [
+            YadNegarActionRow<TimelineEntryKind>(
+              id: 'follow-up-entry-kind',
+              menuKey: const Key('follow-up-entry-kind-field'),
+              valueKey: const Key('follow-up-entry-kind-value'),
+              title: 'نوع مورد',
+              icon: Icons.category_outlined,
+              emptyLabel: 'انتخاب نوع مورد',
+              value: _selectedEntryKind.label,
+              presets: TimelineEntryKind.values
+                  .map(
+                    (value) => YadNegarActionPreset<TimelineEntryKind>(
+                      id: value.name,
+                      label: value.label,
+                      value: value,
+                    ),
+                  )
+                  .toList(growable: false),
+              onPresetSelected: (value) =>
+                  setState(() => _selectedEntryKind = value),
+            ),
+          ],
+        ),
+      ];
+
   String _medicationScheduleSummary() {
     switch (_medicationScheduleMode) {
       case MedicationScheduleMode.fixedInterval:
@@ -782,6 +851,13 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       children: [
+        if (_showSharedEntryFields) ...[
+          YadNegarGroupedActionList(
+            key: const Key('follow-up-shared-entry-options'),
+            groups: _sharedEntryOptionGroups(),
+          ),
+          const SizedBox(height: 12),
+        ],
         if (!widget.medicationConsumptionConfirmation &&
             !_isMedicationScheduleSetup)
           TimelineEditorSection(
