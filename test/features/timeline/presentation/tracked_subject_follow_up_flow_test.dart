@@ -162,28 +162,19 @@ void main() {
     await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
     await tester.pumpAndSettle();
 
-    expect(find.text('انتخاب نوع ثبت'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('add-entry-choice-follow-up')));
-    await tester.pumpAndSettle();
-
-    // The selected activity opens its matching editor in the same Add flow.
+    // Both the detail action and Home swipe open the same lifecycle-aware
+    // form; the current subject is already selected.
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.byType(Dialog), findsNothing);
-
     expect(
-      find.descendant(
-        of: find.byKey(const Key('tracked-subject-add-follow-up')),
-        matching: find.text('افزودن'),
-      ),
+      find.byKey(const Key('follow-up-entry-lifecycle-field')),
       findsOneWidget,
     );
     expect(
-      find.descendant(
-        of: find.byType(BottomSheet),
-        matching: find.text('ثبت پیگیری'),
-      ),
+      find.byKey(const Key('follow-up-entry-kind-field')),
       findsOneWidget,
     );
+    expect(find.text('ثبت مورد'), findsOneWidget);
     expect(
       find.byKey(const Key('tracked-subject-detail-title')),
       findsOneWidget,
@@ -201,47 +192,9 @@ void main() {
       root.text,
     );
     expect(
-      find.descendant(
-        of: find.byType(Dialog),
-        matching: find.byType(Scaffold),
-      ),
+      find.byKey(const Key('follow-up-scheduled-action-list')),
       findsNothing,
-    );
-    final editorSheet = find.byType(BottomSheet);
-    expect(
-      find.descendant(
-        of: editorSheet,
-        matching: find.text('جمعه ۶ شهریور ۱۴۰۵'),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: editorSheet, matching: find.text('۱۱:۳۰')),
-      findsNothing,
-      reason: 'The subject next action is not copied into the child event.',
-    );
-    final editorScroll = find
-        .descendant(
-          of: find.byType(FollowUpEditorScreen),
-          matching: find.byType(Scrollable),
-        )
-        .first;
-    final plannedTimeValue =
-        find.byKey(const Key('follow-up-scheduled-at-value'));
-    await tester.scrollUntilVisible(
-      plannedTimeValue,
-      160,
-      scrollable: editorScroll,
-    );
-    final plannedTimeSummary = tester.widget<Semantics>(
-      find.descendant(
-        of: editorSheet,
-        matching: plannedTimeValue,
-      ),
-    );
-    expect(
-      plannedTimeSummary.properties.label,
-      'زمان برنامه‌ریزی‌شده: تعیین نشده است',
+      reason: 'A completed activity does not inherit the root nextActionAt.',
     );
 
     final confirmButton = find.byKey(const Key('follow-up-editor-confirm'));
