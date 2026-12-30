@@ -16,7 +16,7 @@ capture_evidence() {
   adb logcat -d > "$evidence/logcat.txt" 2>&1
   adb logcat -d -b crash > "$evidence/crash-buffer.txt" 2>&1
   adb shell dumpsys activity activities > "$evidence/activities.txt" 2>&1
-  adb shell "find /data/user/0/$full_package -maxdepth 3 -type f \( -name 'timeline.json*' -o -name 'yadnegar.sqlite3*' \) -exec ls -l {} \;" > "$evidence/full-storage-files.txt" 2>&1
+  adb shell "find /data/user/0/$full_package -maxdepth 3 -type f -name 'yadnegar.sqlite3*' -exec ls -l {} \\;" > "$evidence/sqlite-storage-files.txt" 2>&1
   adb exec-out screencap -p > "$evidence/screenshot.png" 2>/dev/null
   adb shell am force-stop "$full_package" >/dev/null 2>&1
   for suffix in "" "-wal" "-shm"; do
@@ -25,9 +25,6 @@ capture_evidence() {
       adb exec-out cat "$remote" > "$sqlite_evidence/yadnegar.sqlite3$suffix" 2>/dev/null
     fi
   done
-  if android_private_file_exists "$full_package" "files/timeline.json.bak"; then
-    android_read_private_file "$full_package" "files/timeline.json.bak" > "$evidence/legacy-timeline-json.bak" 2>&1
-  fi
 }
 
 finish() {
@@ -37,7 +34,7 @@ finish() {
     sed -i 's/^status=running$/status=success/' "$evidence/RESULT.txt"
   else
     sed -i 's/^status=running$/status=failure/' "$evidence/RESULT.txt"
-    printf 'exit_code=%s\n' "$exit_code" >> "$evidence/RESULT.txt"
+    printf 'exit_code=%s\\n' "$exit_code" >> "$evidence/RESULT.txt"
   fi
   capture_evidence
   exit "$exit_code"
@@ -48,11 +45,7 @@ adb install -r build/smoke-apk/app-full-release.apk
 android_enable_root
 adb shell pm path "$full_package" | grep -F "$full_package"
 
-# Seed the same v18 fixture used by the repository's migration/recovery tests.
-seed="$(cat test/fixtures/timeline_schema_v18_recovery.json)"
-printf '%s\n' "$seed" | android_write_private_file "$full_package" "files/timeline.json"
-android_read_private_file "$full_package" "files/timeline.json" | grep -F 'ci-smoke-recovery'
-
+# SQLite is initialized directly. No JSON seed, import, or migration fixture exists.
 adb logcat -c
 adb shell am force-stop "$full_package"
 adb shell am start -n "$full_package/$full_activity" | tee "$evidence/first-launch.txt"
@@ -60,36 +53,24 @@ sleep 15
 adb shell pidof "$full_package" | tee "$evidence/first-pid.txt"
 adb shell dumpsys activity activities | grep -F "$full_package" > "$evidence/first-activity.txt"
 android_private_file_exists "$full_package" "files/yadnegar.sqlite3"
-android_read_private_file "$full_package" "files/timeline.json" | grep -F 'ci-smoke-recovery' > "$evidence/legacy-source-preserved.txt"
-
-# Once the one-time import marker is committed, the JSON file is no longer
-# an operational store. Move it away and prove the next launch uses SQLite.
-adb shell am force-stop "$full_package"
-android_move_private_file "$full_package" "files/timeline.json" "files/timeline.json.bak"
-android_private_file_exists "$full_package" "files/timeline.json.bak"
 if android_private_file_exists "$full_package" "files/timeline.json"; then
-  echo "Legacy JSON unexpectedly remained at its operational path." >&2
+  echo "JSON storage path was unexpectedly created." >&2
   exit 1
 fi
-adb shell "find /data/user/0/$full_package -maxdepth 3 -type f \( -name 'timeline.json*' -o -name 'yadnegar.sqlite3*' \) -exec ls -l {} \;" | tee "$evidence/storage-before-recovery.txt"
 
+# Restart must reopen the same SQLite database without creating JSON storage.
+adb shell am force-stop "$full_package"
 adb shell am start -n "$full_package/$full_activity" | tee "$evidence/recovery-launch.txt"
 sleep 15
 adb shell pidof "$full_package" | tee "$evidence/recovery-pid.txt"
 adb shell dumpsys activity activities | grep -F "$full_package" > "$evidence/recovery-activity.txt"
-if android_private_file_exists "$full_package" "files/timeline.json"; then
-  echo "SQLite restart incorrectly recreated the legacy JSON store." >&2
-  exit 1
-fi
-android_private_file_exists "$full_package" "files/timeline.json.bak"
-if android_private_file_exists "$full_package" "files/timeline.json.tmp"; then
-  echo "Legacy JSON staging file was not cleaned." >&2
-  exit 1
-fi
 android_private_file_exists "$full_package" "files/yadnegar.sqlite3"
+if android_private_file_exists "$full_package" "files/timeline.json"; then
+  echo "SQLite restart unexpectedly created a JSON storage file." >&2
+  exit 1
+fi
 
-# Stop the app before copying the database and any WAL sidecars. Python's
-# SQLite reader then verifies the committed migration marker and imported row.
+# Stop the app before copying SQLite and any WAL sidecars for independent checks.
 adb shell am force-stop "$full_package"
 for suffix in "" "-wal" "-shm"; do
   remote="/data/user/0/$full_package/files/yadnegar.sqlite3$suffix"
@@ -108,16 +89,27 @@ try:
     assert integrity == "ok", f"SQLite integrity_check returned: {integrity}"
     foreign_key_violations = connection.execute("PRAGMA foreign_key_check").fetchall()
     assert not foreign_key_violations, foreign_key_violations
-    marker = connection.execute(
-        "SELECT value FROM metadata WHERE key = ?",
-        ("legacy_json_import_completed",),
-    ).fetchone()
-    assert marker == ("complete",), f"Unexpected migration marker: {marker}"
-    item = connection.execute(
-        "SELECT text FROM timeline_items WHERE id = ?",
-        ("ci-smoke-1",),
-    ).fetchone()
-    assert item == ("ci-smoke-recovery",), f"Imported Timeline row missing: {item}"
+    version = connection.execute("PRAGMA user_version").fetchone()[0]
+    assert version == 6, f"Unexpected SQLite schema version: {version}"
+    tables = {
+        row[0]
+        for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table'"
+        )
+    }
+    required = {
+        "timeline_items",
+        "projects",
+        "categories",
+        "tags",
+        "timeline_item_tags",
+        "medication_daily_times",
+    }
+    assert required.issubset(tables), f"Missing SQLite tables: {required - tables}"
+    metadata = connection.execute(
+        "SELECT COUNT(*) FROM metadata WHERE key LIKE '%json%'"
+    ).fetchone()[0]
+    assert metadata == 0, f"Unexpected JSON migration metadata: {metadata}"
 finally:
     connection.close()
 PY
@@ -129,10 +121,10 @@ full_release_launch=passed
 full_release_recovery=passed
 startup=passed
 recovery=passed
-storage_marker=preserved
 sqlite_integrity=passed
 foreign_key_check=passed
-sqlite_migration_marker=passed
-legacy_json_not_reactivated=passed
-staging_cleanup=passed
+sqlite_schema_version=6
+sqlite_tables=passed
+no_json_storage_path=passed
+no_json_migration_metadata=passed
 RESULT
