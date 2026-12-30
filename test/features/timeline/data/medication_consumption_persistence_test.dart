@@ -251,8 +251,8 @@ void main() {
       'deleting one dose recalculates latest consumption and preserves siblings',
       () async {
     final planned = DateTime(2026, 12, 20, 8);
-    final firstTaken = DateTime(2026, 12, 20, 8, 5);
-    final latestTaken = DateTime(2026, 12, 20, 16, 10);
+    final firstTaken = DateTime.utc(2026, 12, 20, 8, 5);
+    final latestTaken = DateTime.utc(2026, 12, 20, 16, 10);
     final active = buildReminder(
       id: 'delete-dose-active',
       scheduled: latestTaken.add(const Duration(hours: 8)),
@@ -289,7 +289,7 @@ void main() {
     final updated =
         await RecordMedicationConsumption(repository).deleteConsumptionRecord(
       event: latestEvent,
-      now: DateTime(2026, 12, 20, 17),
+      now: DateTime.utc(2026, 12, 20, 17),
     );
     expect(updated.id, active.id);
     expect(await repository.findById(latestEvent.id), isNull);
@@ -406,7 +406,7 @@ void main() {
       final updated =
           await RecordMedicationConsumption(repository).deleteConsumptionRecord(
         event: event,
-        now: DateTime(2026, 12, 20, 9),
+        now: DateTime.utc(2026, 12, 20, 9),
       );
       expect(await repository.findById(event.id), isNull);
       expect(updated.actualTakenAt, isNull);
@@ -478,7 +478,7 @@ void main() {
       final updated =
           await RecordMedicationConsumption(repository).deleteConsumptionRecord(
         event: event,
-        now: DateTime(2026, 12, 20, 9),
+        now: DateTime.utc(2026, 12, 20, 9),
       );
       expect(updated.actualTakenAt, isNull);
       expect(updated.medicationScheduleAnchorAt, isNull);
@@ -533,7 +533,7 @@ void main() {
       final updated =
           await RecordMedicationConsumption(repository).deleteConsumptionRecord(
         event: firstEvent,
-        now: DateTime(2026, 12, 20, 17),
+        now: DateTime.utc(2026, 12, 20, 17),
       );
       expect(await repository.findById(firstEvent.id), isNull);
       expect(await repository.findById(remainingEvent.id), isNotNull);
@@ -547,7 +547,7 @@ void main() {
     'failed atomic dose deletion leaves event, reminder and subject unchanged in SQLite',
     () async {
       final planned = DateTime(2026, 12, 20, 8);
-      final taken = DateTime(2026, 12, 20, 8, 5);
+      final taken = DateTime.utc(2026, 12, 20, 8, 5);
       await seedSubject(planned);
       final active = buildReminder(
         id: 'delete-rollback-active',
@@ -586,7 +586,7 @@ void main() {
       await expectLater(
         RecordMedicationConsumption(repository).deleteConsumptionRecord(
           event: event,
-          now: DateTime(2026, 12, 20, 9),
+          now: DateTime.utc(2026, 12, 20, 9),
         ),
         throwsA(isA<DatabaseException>()),
       );
@@ -601,8 +601,8 @@ void main() {
     'failed atomic medication edit leaves event, reminder and subject unchanged in SQLite',
     () async {
       final planned = DateTime(2026, 12, 20, 8);
-      final firstTaken = DateTime(2026, 12, 20, 8, 5);
-      final latestTaken = DateTime(2026, 12, 20, 16, 10);
+      final firstTaken = DateTime.utc(2026, 12, 20, 8, 5);
+      final latestTaken = DateTime.utc(2026, 12, 20, 16, 10);
       await seedSubject(planned);
       final active = buildReminder(
         id: 'edit-rollback-active',

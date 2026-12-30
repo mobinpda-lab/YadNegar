@@ -210,7 +210,8 @@ void main() {
       expect(created.type, TimelineItemType.note);
       expect(created.reminderKind, TimelineReminderKind.standard);
       expect(created.text, 'یادداشت');
-      expect(created.occurredAt, now.toUtc());
+      expect(created.occurredAt, DateTime(now.year, now.month, now.day));
+      expect(created.occurredAtHasTime, isFalse);
 
       // Close the widget before closing its repository, then reopen the real
       // SQLite database to prove the user-driven flow survives process restart.
@@ -235,7 +236,8 @@ void main() {
       expect(reloaded.type, TimelineItemType.note);
       expect(reloaded.reminderKind, TimelineReminderKind.standard);
       expect(reloaded.text, 'یادداشت');
-      expect(reloaded.occurredAt, now.toUtc());
+      expect(reloaded.occurredAt, DateTime(now.year, now.month, now.day));
+      expect(reloaded.occurredAtHasTime, isFalse);
     },
   );
 }

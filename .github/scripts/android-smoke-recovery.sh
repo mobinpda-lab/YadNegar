@@ -34,7 +34,7 @@ finish() {
     sed -i 's/^status=running$/status=success/' "$evidence/RESULT.txt"
   else
     sed -i 's/^status=running$/status=failure/' "$evidence/RESULT.txt"
-    printf 'exit_code=%s\\n' "$exit_code" >> "$evidence/RESULT.txt"
+    printf 'exit_code=%s\n' "$exit_code" >> "$evidence/RESULT.txt"
   fi
   capture_evidence
   exit "$exit_code"

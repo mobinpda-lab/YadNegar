@@ -45,7 +45,7 @@ void main() {
     databasePath = '${tempDirectory.path}/timeline.sqlite3';
     repository = SqliteTimelineRepository(
       databasePath: databasePath,
-      databaseFactory: databaseFactoryFfi,
+      databaseFactory: databaseFactoryFfiNoIsolate,
     );
     await repository.initialize();
   });
@@ -124,7 +124,7 @@ void main() {
     await repository.close();
     repository = SqliteTimelineRepository(
       databasePath: databasePath,
-      databaseFactory: databaseFactoryFfi,
+      databaseFactory: databaseFactoryFfiNoIsolate,
     );
     await repository.initialize();
     final reloadedItems = await tester.runAsync(repository.listNewestFirst);
