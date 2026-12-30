@@ -505,7 +505,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: activitiesExpansion,
-        matching: find.byType(ListTile),
+        matching: find.text('خط زمانی پیگیری‌ها'),
       ),
     );
     await tester.pumpAndSettle();
