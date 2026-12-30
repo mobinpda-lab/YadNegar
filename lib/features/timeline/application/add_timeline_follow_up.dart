@@ -22,6 +22,7 @@ class AddTimelineFollowUp {
     TimelineItemType? type,
     TimelineEntryKind? entryKind,
     String text = '',
+    String? description,
     DateTime? occurredAt,
     bool occurredAtHasTime = true,
     bool clearOccurredAt = false,
@@ -50,6 +51,7 @@ class AddTimelineFollowUp {
     }
 
     final normalized = text.trim();
+    final normalizedDescription = description?.trim();
     final now = clock();
     final selectedOccurredAt = clearOccurredAt ? null : occurredAt ?? now;
     final selectedOccurredAtHasTime =
@@ -141,6 +143,9 @@ class AddTimelineFollowUp {
       type: selectedType,
       entryKind: entryKind,
       text: normalized.isEmpty ? defaultText : normalized,
+      description: normalizedDescription == null || normalizedDescription.isEmpty
+          ? null
+          : normalizedDescription,
       createdAt: now.toUtc(),
       timeZoneId: currentTimeZoneId?.call(),
       occurredAt: selectedOccurredAtHasTime
