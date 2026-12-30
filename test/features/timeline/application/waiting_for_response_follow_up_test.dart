@@ -127,7 +127,8 @@ void main() {
     expect(saved.reminderAt, reminderAt);
   });
 
-  test('terminal status clears next follow-up but preserves independent reminder',
+  test(
+      'terminal status clears next follow-up but preserves independent reminder',
       () async {
     final repository = _Repository();
     final root = TimelineItem(
