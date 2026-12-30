@@ -500,6 +500,116 @@ bool isTimelineNextAction(TimelineItem item) =>
     !item.isGeneralReminder &&
     !item.isMedicationConsumptionReminder;
 
+class _TimelinePlannedCandidate {
+  const _TimelinePlannedCandidate({
+    required this.item,
+    required this.distance,
+    required this.hasTime,
+  });
+
+  final TimelineItem item;
+  final Duration distance;
+  final bool hasTime;
+}
+
+/// Signed distance from the current instant for a planned wall-clock value.
+/// Date-only values are compared as calendar days in their owning event zone;
+/// they are never converted to a fabricated midnight timestamp.
+Duration? _signedPlannedDifference(
+  DateTime value,
+  bool hasTime,
+  DateTime now, {
+  String? timeZoneId,
+}) {
+  final zoneId = timeZoneId?.trim();
+  if (!hasTime) {
+    DateTime candidateDay;
+    DateTime nowDay;
+    if (zoneId != null && zoneId.isNotEmpty) {
+      try {
+        final location = tz.getLocation(zoneId);
+        final zonedNow = tz.TZDateTime.from(now.toUtc(), location);
+        candidateDay = DateTime.utc(value.year, value.month, value.day);
+        nowDay = DateTime.utc(zonedNow.year, zonedNow.month, zonedNow.day);
+      } on Object {
+        return null;
+      }
+    } else {
+      final localNow = now.toLocal();
+      candidateDay = DateTime.utc(value.year, value.month, value.day);
+      nowDay = DateTime.utc(localNow.year, localNow.month, localNow.day);
+    }
+    return candidateDay.difference(nowDay);
+  }
+
+  DateTime candidateInstant;
+  if (zoneId != null && zoneId.isNotEmpty) {
+    try {
+      final location = tz.getLocation(zoneId);
+      candidateInstant = EventWallClockResolver.resolve(
+        location,
+        year: value.year,
+        month: value.month,
+        day: value.day,
+        hour: value.hour,
+        minute: value.minute,
+        second: value.second,
+        millisecond: value.millisecond,
+        microsecond: value.microsecond,
+      ).toUtc();
+    } on Object {
+      return null;
+    }
+  } else {
+    candidateInstant = value.toUtc();
+  }
+  return candidateInstant.difference(now.toUtc());
+}
+
+/// Selects all open, non-overdue independent actions at the globally nearest
+/// future planned time. Exact ties retain every matching action, irrespective
+/// of type. Date-only precision and event-zone resolution are preserved.
+List<TimelineItem> nearestFutureTimelineActions(
+  Iterable<TimelineItem> entries, {
+  required DateTime now,
+  String? parentId,
+}) {
+  final candidates = <_TimelinePlannedCandidate>[];
+  for (final item in timelineNextActions(entries, parentId: parentId)) {
+    if (item.followUpStatus.isTerminal || item.plannedAt == null) continue;
+    final hasTime = item.plannedAtHasTime;
+    final difference = _signedPlannedDifference(
+      item.plannedAt!,
+      hasTime,
+      now,
+      timeZoneId: item.timeZoneId,
+    );
+    if (difference == null || difference.isNegative) continue;
+    candidates.add(
+      _TimelinePlannedCandidate(
+        item: item,
+        distance: difference,
+        hasTime: hasTime,
+      ),
+    );
+  }
+  if (candidates.isEmpty) return const <TimelineItem>[];
+  candidates.sort((left, right) {
+    final byDistance = left.distance.compareTo(right.distance);
+    return byDistance != 0
+        ? byDistance
+        : left.item.id.compareTo(right.item.id);
+  });
+  final nearest = candidates.first;
+  return List<TimelineItem>.unmodifiable(
+    candidates
+        .where((candidate) =>
+            candidate.distance == nearest.distance &&
+            candidate.hasTime == nearest.hasTime)
+        .map((candidate) => candidate.item),
+  );
+}
+
 /// Activity projection over the canonical child Timeline records.
 /// The returned list is immutable and ordered by Actual time, newest first.
 List<TimelineItem> completedTimelineActivities(
