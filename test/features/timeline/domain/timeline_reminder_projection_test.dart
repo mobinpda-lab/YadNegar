@@ -13,6 +13,7 @@ void main() {
     TimelineFollowUpStatus status = TimelineFollowUpStatus.open,
     TimelineReminderRecurrence recurrence = TimelineReminderRecurrence.none,
     bool hasTime = true,
+    bool enabled = true,
     TrackedSubjectType? subjectType,
   }) =>
       TimelineItem(
@@ -24,6 +25,7 @@ void main() {
         createdAt: now.subtract(const Duration(days: 3)),
         reminderAt: reminderAt,
         reminderAtHasTime: hasTime,
+        reminderEnabled: enabled,
         reminderKind: kind,
         reminderRecurrence: recurrence,
         followUpStatus: status,
@@ -94,6 +96,30 @@ void main() {
     );
 
     expect(selected, [same(reminderOnCancelledAction)]);
+  });
+
+  test('disabled reminders are excluded without losing their stored time', () {
+    final disabled = reminder(
+      id: 'disabled-reminder',
+      parentId: 'subject',
+      type: TimelineItemType.call,
+      reminderAt: now.add(const Duration(hours: 1)),
+      enabled: false,
+    );
+
+    final selected = nearestActiveTimelineReminders(
+      [disabled],
+      now: now,
+      parentId: 'subject',
+      nextOccurrence: (item) => TimelineReminderOccurrence(
+        scheduledAt: item.reminderAt!,
+        hasTime: item.reminderAtHasTime,
+      ),
+    );
+
+    expect(disabled.reminderAt, now.add(const Duration(hours: 1)));
+    expect(disabled.reminderEnabled, isFalse);
+    expect(selected, isEmpty);
   });
 
   test('uses the scheduler preview for recurring reminders with past anchors',
