@@ -109,21 +109,6 @@ void main() {
     );
     final repository = _MemoryRepository(<TimelineItem>[subject, followUp]);
 
-    await tester.pumpWidget(
-      MaterialApp(
-        home: TrackedSubjectDetail(
-          subject: subject,
-          loadFollowUps: LoadTimelineFollowUps(repository: repository),
-          addFollowUp: AddTimelineFollowUp(
-            repository: repository,
-            clock: () => recordedAt,
-            idGenerator: () => 'new-follow-up',
-          ),
-          editTimelineItem: EditTimelineItem(repository: repository),
-          clock: () => recordedAt.add(const Duration(hours: 1)),
-        ),
-      ),
-    );
     final activitiesController = ExpansibleController();
     await tester.pumpWidget(
       MaterialApp(
