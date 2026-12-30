@@ -452,7 +452,7 @@ void main() {
   });
 
   test(
-    'reopens populated SQLite data without a JSON migration marker',
+    'upgrades a populated SQLite v6 database and drops obsolete JSON metadata',
     () async {
       await repository.initialize();
       await repository.upsertProject(
@@ -464,13 +464,44 @@ void main() {
       );
       await repository.close();
 
+      final oldDatabase = await databaseFactoryFfi.openDatabase(
+        '${directory.path}/yadnegar.sqlite3',
+      );
+      try {
+        await oldDatabase.execute('''
+          CREATE TABLE metadata (
+            key TEXT PRIMARY KEY NOT NULL,
+            value TEXT NOT NULL
+          )
+        ''');
+        await oldDatabase.insert('metadata', <String, Object?>{
+          'key': 'legacy_json_import_completed',
+          'value': 'complete',
+        });
+        await oldDatabase.execute('PRAGMA user_version = 6');
+      } finally {
+        await oldDatabase.close();
+      }
+
       repository = SqliteTimelineRepository(
         databasePath: '${directory.path}/yadnegar.sqlite3',
         databaseFactory: databaseFactoryFfi,
       );
       await repository.initialize();
       expect((await repository.listProjects()).single.id, 'preserve-project');
-      expect((await repository.listProjects()).single.title, 'پروژه موجود');
+      final database = await databaseFactoryFfi.openDatabase(
+        '${directory.path}/yadnegar.sqlite3',
+      );
+      try {
+        final metadata = await database.rawQuery(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'metadata'",
+        );
+        expect(metadata, isEmpty);
+        final version = await database.rawQuery('PRAGMA user_version');
+        expect(version.single.values.single, 7);
+      } finally {
+        await database.close();
+      }
     },
   );
 
@@ -831,7 +862,7 @@ void main() {
   });
 
   test(
-      'SQLite v3 to v6 migration adds nullable event zone and follow-up metadata without backfill',
+      'SQLite v3 to v7 migration adds temporal fields and removes obsolete metadata',
       () async {
     await repository.initialize();
     final legacy = TimelineItem(
@@ -997,7 +1028,7 @@ void main() {
   });
 
   test(
-      'SQLite v4 to v6 adds follow-up metadata without losing existing timeline rows',
+      'SQLite v4 to v7 preserves Timeline rows and removes obsolete metadata',
       () async {
     await repository.initialize();
     final root = TimelineItem(
