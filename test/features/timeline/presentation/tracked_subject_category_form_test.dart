@@ -482,6 +482,69 @@ void main() {
     expect(updated, isNotNull);
     expect(updated!.categoryId, second.id);
   });
+  testWidgets('editing a subject can clear its category in place',
+      (tester) async {
+    final repository = _MemoryTimelineRepository();
+    final taxonomy = ManageTaxonomy(
+      taxonomyRepository: repository,
+      timelineRepository: repository,
+      idGenerator: () => 'category-clear',
+    );
+    final category = await taxonomy.createCategory(
+      title: 'دسته قابل حذف',
+      colorValue: 0xFF5B4BDB,
+    );
+    final subject = TimelineItem(
+      id: 'subject-clear-category',
+      type: TimelineItemType.activity,
+      text: 'موضوع بدون دسته',
+      createdAt: DateTime(2026, 12, 8, 12),
+      categoryId: category.id,
+    );
+    await repository.upsert(subject);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectEditScreen(
+          subject: subject,
+          editTimelineItem: EditTimelineItem(repository: repository),
+          manageTaxonomy: taxonomy,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final categoryRow = find.byKey(const Key('category-selection-value'));
+    await tester.scrollUntilVisible(
+      categoryRow,
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('دسته قابل حذف'), findsOneWidget);
+
+    final clear = find.byKey(const Key('category-selection-clear'));
+    await tester.tap(clear);
+    await tester.pumpAndSettle();
+    expect(find.text('دسته قابل حذف'), findsNothing);
+    expect(find.text('انتخاب دسته‌بندی'), findsOneWidget);
+
+    final saveButton = find.byKey(
+      const Key('tracked-subject-edit-confirm'),
+    );
+    await tester.scrollUntilVisible(
+      saveButton,
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(saveButton);
+    await tester.pumpAndSettle();
+
+    final updated = await repository.findById(subject.id);
+    expect(updated, isNotNull);
+    expect(updated!.categoryId, isNull);
+  });
+
   testWidgets('editing a subject can assign existing tags', (tester) async {
     final repository = _MemoryTimelineRepository();
     final taxonomy = ManageTaxonomy(
