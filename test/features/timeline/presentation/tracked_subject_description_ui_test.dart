@@ -125,10 +125,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final nextActionsSection =
-        find.byKey(const PageStorageKey<String>('tracked-subject-next-actions'));
-    await tester.ensureVisible(nextActionsSection);
-    await tester.tap(nextActionsSection);
+    final activitiesSection =
+        find.byKey(const PageStorageKey<String>('tracked-subject-activities'));
+    await tester.ensureVisible(activitiesSection);
+    await tester.tap(activitiesSection);
     await tester.pumpAndSettle();
 
     final date = tester.widget<Text>(
