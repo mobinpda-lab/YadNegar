@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
+import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/data/sqlite_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 
@@ -68,6 +69,67 @@ void main() {
           subjectType: TrackedSubjectType.medicationReminder,
         ),
       );
+
+  test(
+    'failed first-dose SQLite event insert rolls back the active reminder and event',
+    () async {
+      final now = DateTime(2026, 12, 30, 8);
+      final subject = TimelineItem(
+        id: 'subject',
+        type: TimelineItemType.activity,
+        text: 'داروی نمونه',
+        createdAt: now,
+        subjectType: TrackedSubjectType.medicationReminder,
+        medicationName: 'نمونه',
+        medicationAmount: 1,
+        medicationUnit: 'قرص',
+        medicationInterval: const Duration(hours: 8),
+      );
+      await repository.upsert(subject);
+
+      final database = await databaseFactoryFfi.openDatabase(
+        '${directory.path}/timeline.sqlite3',
+      );
+      try {
+        await database.execute('''
+          CREATE TRIGGER reject_first_dose_event
+          BEFORE INSERT ON timeline_items
+          WHEN NEW.medication_schedule_source_id IS NOT NULL
+          BEGIN
+            SELECT RAISE(ABORT, 'injected first-dose event failure');
+          END
+        ''');
+      } finally {
+        await database.close();
+      }
+
+      final recorder = RecordMedicationConsumption(
+        repository,
+        clock: () => now,
+      );
+      final addFollowUp = AddTimelineFollowUp(
+        repository: repository,
+        clock: () => now,
+        idGenerator: () => 'first-dose-active-reminder',
+      );
+      await expectLater(
+        recorder.recordFirstDose(
+          addFollowUp: addFollowUp,
+          subject: subject,
+          actualTakenAt: now,
+        ),
+        throwsA(isA<DatabaseException>()),
+      );
+
+      expect(await repository.findById(subject.id), isNotNull);
+      expect(await repository.findById('first-dose-active-reminder'), isNull);
+      final persisted = await repository.listNewestFirst();
+      expect(persisted, hasLength(1));
+      expect(persisted.single.id, subject.id);
+      expect(persisted.where((item) => item.isMedicationConsumptionEvent),
+          isEmpty);
+    },
+  );
 
   test('keeps actual consumption state after SQLite repository re-open',
       () async {
