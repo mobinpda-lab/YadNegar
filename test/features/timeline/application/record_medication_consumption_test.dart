@@ -1,10 +1,11 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
-import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
+import 'package:yadnegar/features/timeline/data/sqlite_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 
@@ -166,6 +167,8 @@ class _MemoryTimelineRepository
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  sqfliteFfiInit();
   setUpAll(tzdata.initializeTimeZones);
 
   test('uses the injected clock when actual consumption time is omitted',
@@ -731,9 +734,19 @@ void main() {
       'yadnegar-medication-concurrent-',
     );
     addTearDown(() async => directory.delete(recursive: true));
-    final file = File('${directory.path}/timeline.json');
-    final firstRepository = JsonFileTimelineRepository(file);
-    final secondRepository = JsonFileTimelineRepository(file);
+    final databasePath = '${directory.path}/timeline.sqlite3';
+    final firstRepository = SqliteTimelineRepository(
+      databasePath: databasePath,
+      databaseFactory: databaseFactoryFfi,
+    );
+    final secondRepository = SqliteTimelineRepository(
+      databasePath: databasePath,
+      databaseFactory: databaseFactoryFfi,
+    );
+    await firstRepository.initialize();
+    await secondRepository.initialize();
+    addTearDown(firstRepository.close);
+    addTearDown(secondRepository.close);
     final scheduled = DateTime.utc(2026, 9, 7, 8);
     final interval = const Duration(hours: 6);
     await firstRepository.upsert(TimelineItem(
@@ -971,9 +984,12 @@ void main() {
     final directory =
         await Directory.systemTemp.createTemp('yadnegar-first-dose-');
     addTearDown(() async => directory.delete(recursive: true));
-    final repository = JsonFileTimelineRepository(
-      File('${directory.path}/timeline.json'),
+    final repository = SqliteTimelineRepository(
+      databasePath: '${directory.path}/timeline.sqlite3',
+      databaseFactory: databaseFactoryFfi,
     );
+    await repository.initialize();
+    addTearDown(repository.close);
     final planned = DateTime(2026, 12, 21, 10);
     final actual = DateTime(2026, 12, 21, 10, 5);
     final subject = TimelineItem(
