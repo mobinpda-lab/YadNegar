@@ -2534,7 +2534,10 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             : left.followUp.id.compareTo(right.followUp.id);
       });
     return ListView.separated(
-      key: Key(listKey),
+      // A nested ListView under an ExpansionTile must own a distinct
+      // PageStorage key; otherwise it can read the tile's bool expansion
+      // state as its double scroll offset during restoration.
+      key: PageStorageKey<String>(listKey),
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
