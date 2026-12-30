@@ -1754,6 +1754,13 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final nextActionAt = _subject.nextActionAt;
     final now = widget.clock();
     final rootType = _subject.rootSubjectType ?? TrackedSubjectType.followUp;
+    final nearestActions = rootType == TrackedSubjectType.medicationReminder
+        ? const <TimelineItem>[]
+        : nearestFutureTimelineActions(
+            _followUps,
+            now: now,
+            parentId: _subject.id,
+          );
     final medicationReminderEntries = _followUps
         .where((item) => item.isMedicationConsumptionReminder)
         .toList(growable: false);
@@ -2058,51 +2065,86 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       );
     }
     if (rootType != TrackedSubjectType.medicationReminder) {
-      addActionRow(
-        YadNegarDateTimePresetMenu(
-          key: const Key('tracked-subject-next-action-presets'),
-          itemKeyPrefix: 'tracked-subject-date-time-shortcut',
-          current: nextActionAt,
-          currentHasTime:
-              _subject.nextActionAt != null && _subject.nextActionAtHasTime,
-          clock: widget.clock,
-          onSelected: _setNextActionDatePreset,
-          onCustom: _pickNextActionDateTime,
-          child: _buildActionRow(
+      if (nearestActions.isNotEmpty) {
+        addActionRow(
+          _buildActionRow(
             key: const Key('tracked-subject-next-action'),
             icon: Icons.event_available_outlined,
             title: 'اقدام بعدی',
-            value: nextActionAt == null
-                ? const Text('تنظیم نشده')
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        _subject.nextActionAtHasTime
-                            ? widget.dateTimeFormatter
-                                .formatFullDateTime(nextActionAt)
-                            : widget.dateTimeFormatter.formatDate(nextActionAt),
-                        key: const Key('tracked-subject-next-action-value'),
+            value: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: nearestActions
+                  .map(
+                    (action) => Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(action.text),
+                          Text(
+                            action.plannedAtHasTime
+                                ? widget.dateTimeFormatter
+                                    .formatFullDateTime(action.plannedAt!)
+                                : widget.dateTimeFormatter
+                                    .formatDate(action.plannedAt!),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _relativeDeadlineLabel(
-                          deadline: nextActionAt,
-                          now: now,
-                          hasTime: _subject.nextActionAtHasTime,
-                          futureLabel: 'تا اقدام بعدی:',
-                          overdueLabel: 'از موعد اقدام بعدی:',
-                          nowLabel: 'موعد اقدام بعدی همین حالاست',
-                        ),
-                        key: const Key('tracked-subject-next-action-countdown'),
-                      ),
-                    ],
-                  ),
-            trailing: const Icon(Icons.expand_more_rounded),
+                    ),
+                  )
+                  .toList(growable: false),
+            ),
           ),
-        ),
-      );
+        );
+      } else {
+        addActionRow(
+          YadNegarDateTimePresetMenu(
+            key: const Key('tracked-subject-next-action-presets'),
+            itemKeyPrefix: 'tracked-subject-date-time-shortcut',
+            current: nextActionAt,
+            currentHasTime:
+                _subject.nextActionAt != null && _subject.nextActionAtHasTime,
+            clock: widget.clock,
+            onSelected: _setNextActionDatePreset,
+            onCustom: _pickNextActionDateTime,
+            child: _buildActionRow(
+              key: const Key('tracked-subject-next-action'),
+              icon: Icons.event_available_outlined,
+              title: 'اقدام بعدی',
+              value: nextActionAt == null
+                  ? const Text('تنظیم نشده')
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _subject.nextActionAtHasTime
+                              ? widget.dateTimeFormatter
+                                  .formatFullDateTime(nextActionAt)
+                              : widget.dateTimeFormatter.formatDate(nextActionAt),
+                          key: const Key('tracked-subject-next-action-value'),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _relativeDeadlineLabel(
+                            deadline: nextActionAt,
+                            now: now,
+                            hasTime: _subject.nextActionAtHasTime,
+                            futureLabel: 'تا اقدام بعدی:',
+                            overdueLabel: 'از موعد اقدام بعدی:',
+                            nowLabel: 'موعد اقدام بعدی همین حالاست',
+                          ),
+                          key: const Key('tracked-subject-next-action-countdown'),
+                        ),
+                      ],
+                    ),
+              trailing: const Icon(Icons.expand_more_rounded),
+            ),
+          ),
+        );
+      }
     }
     if (reminderAt != null ||
         rootType != TrackedSubjectType.medicationReminder) {
