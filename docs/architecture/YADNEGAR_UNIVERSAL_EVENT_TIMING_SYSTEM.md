@@ -73,7 +73,7 @@ ReminderScheduler موجود برای رویدادهای جدید از IANA zone
 
 این شناسه یک zone در سطح هر رویداد است، نه zone جداگانه برای هر property. تمام مقادیر Planned همان item در این zone تفسیر می‌شوند. `Actual` و `Created/Recorded` به‌صورت UTC instant ذخیره می‌شوند. هنگام ویرایش Planned، zone جدید همان zone دستگاه در لحظه ویرایش است؛ هنگام ویرایش صرفاً متن، zone حفظ می‌شود.
 
-مهاجرت SQLite v3→v4 فقط ستون nullable را اضافه می‌کند. Snapshot JSON v22 شناسه را ذخیره می‌کند؛ v21 و نسخه‌های قدیمی‌تر همچنان خوانده می‌شوند و zone آن‌ها null باقی می‌ماند. آزمون Snapshot باید round-trip هر دو حالت zone مشخص و legacy-null را پوشش دهد.
+مهاجرت SQLite v3→v4 فقط ستون nullable را اضافه می‌کند. آزمون Snapshot بومی SQLite باید round-trip هر دو حالت zone مشخص و legacy-null را پوشش دهد.
 
 ## 6. وضعیت زمانی رویداد
 
