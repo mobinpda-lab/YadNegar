@@ -656,6 +656,7 @@ List<TimelineItem> nearestActiveTimelineReminders(
   void addCandidate(TimelineItem item) {
     if (item.reminderAt == null ||
         item.isArchived ||
+        item.followUpStatus.isTerminal ||
         item.isMedicationConsumptionReminder ||
         item.rootSubjectType == TrackedSubjectType.medicationReminder) {
       return;
