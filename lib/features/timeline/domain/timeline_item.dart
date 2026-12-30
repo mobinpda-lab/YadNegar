@@ -624,6 +624,24 @@ List<TimelineItem> nearestFutureTimelineActions(
   );
 }
 
+/// Checks a planned date/time without inventing a clock time for date-only
+/// values. Invalid event-zone identifiers fail closed.
+bool isFutureTimelinePlannedValue(
+  DateTime? value, {
+  required bool hasTime,
+  required DateTime now,
+  String? timeZoneId,
+}) {
+  if (value == null) return false;
+  final difference = _signedPlannedDifference(
+    value,
+    hasTime,
+    now,
+    timeZoneId: timeZoneId,
+  );
+  return difference != null && !difference.isNegative;
+}
+
 /// Selects every active non-medication reminder at the globally nearest
 /// future occurrence. The caller supplies the scheduler's next occurrence
 /// preview so recurring and date-only reminders use the same resolver as
