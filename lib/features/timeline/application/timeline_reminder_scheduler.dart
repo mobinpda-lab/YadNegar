@@ -8,16 +8,6 @@ enum TimelineReminderScheduleResult {
   skippedByStatus,
 }
 
-class TimelineReminderOccurrence {
-  const TimelineReminderOccurrence({
-    required this.scheduledAt,
-    required this.hasTime,
-  });
-
-  final DateTime scheduledAt;
-  final bool hasTime;
-}
-
 /// Optional preview capability implemented by production schedulers so UI
 /// projections reuse the exact recurrence/timezone resolver used for delivery.
 abstract interface class TimelineReminderOccurrencePreview {
