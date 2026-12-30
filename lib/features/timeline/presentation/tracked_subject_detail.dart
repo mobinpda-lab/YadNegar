@@ -2311,10 +2311,21 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                         key: const Key('tracked-subject-legacy-reminder-entry'),
                         child: ListTile(
                           title: const Text('یادآور قدیمی موضوع'),
-                          subtitle: Text(
-                            '${_previewReminderOccurrence(_subject)!.hasTime ? widget.dateTimeFormatter.formatFullDateTime(_previewReminderOccurrence(_subject)!.scheduledAt) : widget.dateTimeFormatter.formatDate(_previewReminderOccurrence(_subject)!.scheduledAt)} • ${_recurrenceLabel(_subject.reminderRecurrence)}',
+                          subtitle: Text(_legacyReminderSubtitle()),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Switch(
+                                key: const Key(
+                                  'tracked-subject-legacy-reminder-enabled',
+                                ),
+                                value: _subject.reminderEnabled,
+                                onChanged: (value) =>
+                                    _setReminderEnabled(_subject, value),
+                              ),
+                              const Icon(Icons.edit_outlined),
+                            ],
                           ),
-                          trailing: const Icon(Icons.edit_outlined),
                           onTap: _editSubject,
                         ),
                       ),
