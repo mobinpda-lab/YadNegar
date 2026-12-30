@@ -506,6 +506,17 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         if (mounted) Navigator.of(context).pop(draft);
         return;
       }
+      final isSharedEntry = _showSharedEntryFields;
+      final isNextAction = isSharedEntry &&
+          _entryLifecycle == TimelineEntryLifecycle.nextAction;
+      if (isNextAction && _scheduledAt == null) {
+        throw const FormatException('برای اقدام بعدی، موعد انجام را مشخص کنید.');
+      }
+      if (isSharedEntry &&
+          !isNextAction &&
+          _selectedDateTime == null) {
+        throw const FormatException('زمان واقعی فعالیت را مشخص کنید.');
+      }
       final rawTitle = _titleController.text;
       final TimelineItem saved;
       if (_isEditing) {
@@ -536,9 +547,14 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         saved = await widget.editTimelineItem.update(
           id: widget.existing!.id,
           text: rawTitle,
+          type: isSharedEntry ? _selectedEntryKind.timelineItemType : null,
+          replaceEntryKind: isSharedEntry,
+          entryKind: isSharedEntry ? _selectedEntryKind : null,
+          replaceDescription: true,
+          description: _descriptionController.text,
           replaceOccurredAt: true,
-          occurredAt: _selectedDateTime,
-          occurredAtHasTime: _selectedDateTimeHasTime,
+          occurredAt: isNextAction ? null : _selectedDateTime,
+          occurredAtHasTime: isNextAction ? false : _selectedDateTimeHasTime,
           replaceReminderAt: true,
           reminderAt: _reminderAt,
           reminderAtHasTime: _reminderAtHasTime,
@@ -576,18 +592,23 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
             double.tryParse(_medicationAmountController.text.trim());
         saved = await widget.addFollowUp.add(
           subject: widget.subject,
-          type: widget.initialType,
+          type: isSharedEntry
+              ? _selectedEntryKind.timelineItemType
+              : widget.initialType,
+          entryKind: isSharedEntry ? _selectedEntryKind : null,
           text: _isMedicationScheduleSetup ? 'نوبت مصرف' : rawTitle,
-          occurredAt:
-              _reminderKind == TimelineReminderKind.medicationConsumption
+          description: _descriptionController.text,
+          occurredAt: isNextAction
+              ? null
+              : _reminderKind == TimelineReminderKind.medicationConsumption
                   ? null
                   : _selectedDateTime,
-          clearOccurredAt:
+          clearOccurredAt: isNextAction ||
               _reminderKind == TimelineReminderKind.medicationConsumption ||
-                  _selectedDateTime == null,
+              _selectedDateTime == null,
           reminderAt: _reminderAt,
           reminderAtHasTime: _reminderAtHasTime,
-          occurredAtHasTime: _selectedDateTimeHasTime,
+          occurredAtHasTime: isNextAction ? false : _selectedDateTimeHasTime,
           reminderRecurrence:
               _reminderKind == TimelineReminderKind.medicationConsumption
                   ? TimelineReminderRecurrence.none
@@ -1090,7 +1111,13 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               child: FilledButton(
                 key: const Key('follow-up-editor-confirm'),
                 onPressed: _saving ? null : _save,
-                child: Text(_saving ? 'در حال ذخیره…' : 'ذخیره'),
+                child: Text(
+                  _saving
+                      ? 'در حال ذخیره…'
+                      : _showSharedEntryFields
+                          ? 'ثبت مورد'
+                          : 'ذخیره',
+                ),
               ),
             ),
           ],
