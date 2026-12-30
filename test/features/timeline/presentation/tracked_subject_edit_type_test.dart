@@ -431,7 +431,13 @@ void main() {
     final medicationNameField = find.byKey(
       const Key('tracked-subject-edit-medication-name'),
     );
-    expect(find.text('نام داروی اصلی'), findsOneWidget);
+    final titleValueBeforeEdit = tester.widget<Semantics>(
+      find.byKey(const Key('tracked-subject-edit-title-value')),
+    );
+    expect(
+      titleValueBeforeEdit.properties.label,
+      'عنوان موضوع: نام داروی اصلی',
+    );
     expect(
       tester.widget<TextField>(medicationNameField).controller!.text,
       'نام داروی اصلی',
@@ -444,7 +450,7 @@ void main() {
     final titleDialogInput =
         find.byKey(const Key('tracked-subject-edit-title-dialog-input'));
     expect(
-      tester.widget<TextField>(titleDialogInput).controller!.text,
+      tester.widget<TextFormField>(titleDialogInput).initialValue,
       'نام داروی اصلی',
     );
     await tester.enterText(titleDialogInput, 'عنوان جدید');
