@@ -1703,7 +1703,7 @@ class SqliteTimelineRepository
   @override
   Future<void> restoreValidatedSnapshotBytes(List<int> bytes) async {
     if (bytes.length < 16 ||
-        String.fromCharCodes(bytes.take(16)) != 'SQLite format 3\\u0000') {
+        String.fromCharCodes(bytes.take(16)) != 'SQLite format 3\u0000') {
       throw const FormatException('Backup is not a SQLite database.');
     }
     final temporaryDirectory = await Directory.systemTemp.createTemp(
