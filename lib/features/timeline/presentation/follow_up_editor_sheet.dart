@@ -51,7 +51,8 @@ Future<TimelineItem?> showFollowUpEditorSheet(
             initialReminderKind: initialReminderKind,
             initialReminderAt: initialReminderAt,
             initialScheduledAt: initialScheduledAt,
-            medicationConsumptionConfirmation: medicationConsumptionConfirmation,
+            medicationConsumptionConfirmation:
+                medicationConsumptionConfirmation,
             embeddedInSheet: true,
             clock: clock ?? DateTime.now,
             dateTimeFormatter: dateTimeFormatter,
@@ -88,3 +89,4 @@ Future<TimelineItem?> showSharedTimelineEntrySheet(
     dateTimeFormatter: dateTimeFormatter,
   );
 }
+Formatted 1 file (1 changed) in 0.11 seconds.

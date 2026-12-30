@@ -565,11 +565,11 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     }
   }
 
-
   Future<void> _addOrdinaryFollowUp() async {
     final wasArchived = _subject.isArchived;
     final initialType =
-        (_subject.rootSubjectType ?? TrackedSubjectType.followUp).defaultEntryType;
+        (_subject.rootSubjectType ?? TrackedSubjectType.followUp)
+            .defaultEntryType;
     final saved = await showSharedTimelineEntrySheet(
       context,
       subject: _subject,
@@ -2829,3 +2829,4 @@ class _ExpandableFollowUpTextState extends State<_ExpandableFollowUpText> {
         ),
       );
 }
+Formatted 1 file (1 changed) in 0.23 seconds.

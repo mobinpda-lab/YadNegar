@@ -1456,7 +1456,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       TrackedSubjectType.reminder ||
       TrackedSubjectType.contact ||
       TrackedSubjectType.eventMeeting ||
-      TrackedSubjectType.idea => 'ثبت مورد جدید',
+      TrackedSubjectType.idea =>
+        'ثبت مورد جدید',
     };
     return Container(
       alignment: alignment,
@@ -2301,3 +2302,4 @@ class _TrackedSubjectCreateDialogState
     );
   }
 }
+Formatted 1 file (1 changed) in 0.22 seconds.

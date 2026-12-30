@@ -121,8 +121,7 @@ class AddTimelineFollowUp {
         isOrdinaryFollowUp && followUpStatus.requiresNextFollowUp
             ? nextFollowUpAt
             : null;
-    final selectedReminderAt =
-        followUpStatus.isTerminal ? null : reminderAt;
+    final selectedReminderAt = followUpStatus.isTerminal ? null : reminderAt;
     if (isOrdinaryFollowUp &&
         followUpStatus.requiresResponseTarget &&
         (normalizedResponseTarget == null ||
@@ -144,9 +143,10 @@ class AddTimelineFollowUp {
       type: selectedType,
       entryKind: entryKind,
       text: normalized.isEmpty ? defaultText : normalized,
-      description: normalizedDescription == null || normalizedDescription.isEmpty
-          ? null
-          : normalizedDescription,
+      description:
+          normalizedDescription == null || normalizedDescription.isEmpty
+              ? null
+              : normalizedDescription,
       createdAt: now.toUtc(),
       timeZoneId: currentTimeZoneId?.call(),
       occurredAt: selectedOccurredAtHasTime
@@ -197,3 +197,4 @@ class AddTimelineFollowUp {
     return followUp;
   }
 }
+Formatted 1 file (1 changed) in 0.13 seconds.

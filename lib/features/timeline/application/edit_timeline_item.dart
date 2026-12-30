@@ -144,8 +144,7 @@ class EditTimelineItem {
             : existing.nextActionAtHasTime;
 
     final targetType = type ?? existing.type;
-    final targetEntryKind =
-        replaceEntryKind ? entryKind : existing.entryKind;
+    final targetEntryKind = replaceEntryKind ? entryKind : existing.entryKind;
     final targetSubjectType = existing.isTrackedSubject
         ? subjectType ?? existing.rootSubjectType
         : null;
@@ -217,13 +216,11 @@ class EditTimelineItem {
             : existing.nextFollowUpAtHasTime;
     // Reminder time is independent of Planned time, but an explicitly
     // terminal/cancelled follow-up deactivates its attached reminder.
-    final targetFollowUpReminderAt =
-        existing.isFollowUp &&
-                targetReminderKind !=
-                    TimelineReminderKind.medicationConsumption &&
-                targetFollowUpStatus.isTerminal
-            ? null
-            : targetReminderAt;
+    final targetFollowUpReminderAt = existing.isFollowUp &&
+            targetReminderKind != TimelineReminderKind.medicationConsumption &&
+            targetFollowUpStatus.isTerminal
+        ? null
+        : targetReminderAt;
     if (isOrdinaryFollowUp &&
         targetFollowUpStatus.requiresResponseTarget &&
         (targetResponseTarget == null || targetResponseTarget.isEmpty)) {
@@ -416,3 +413,4 @@ class EditTimelineItem {
 
   bool _supportsOccurredAt(TimelineItemType _) => true;
 }
+Formatted 1 file (1 changed) in 0.14 seconds.

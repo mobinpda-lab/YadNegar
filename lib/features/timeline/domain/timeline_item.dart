@@ -72,14 +72,16 @@ extension TimelineEntryKindSemantics on TimelineEntryKind {
 
   TimelineItemType get timelineItemType => switch (this) {
         TimelineEntryKind.call => TimelineItemType.call,
-        TimelineEntryKind.meeting || TimelineEntryKind.visit =>
+        TimelineEntryKind.meeting ||
+        TimelineEntryKind.visit =>
           TimelineItemType.event,
         TimelineEntryKind.note => TimelineItemType.note,
         TimelineEntryKind.followUp ||
         TimelineEntryKind.sendDocuments ||
         TimelineEntryKind.receiveDocuments ||
         TimelineEntryKind.payment ||
-        TimelineEntryKind.other => TimelineItemType.idea,
+        TimelineEntryKind.other =>
+          TimelineItemType.idea,
       };
 }
 
@@ -1197,3 +1199,4 @@ TrackedSubjectType legacyTrackedSubjectType({
       TimelineReminderKind.general => TrackedSubjectType.reminder,
       _ => trackedSubjectTypeForTimelineItemType(type),
     };
+Formatted 1 file (1 changed) in 0.19 seconds.

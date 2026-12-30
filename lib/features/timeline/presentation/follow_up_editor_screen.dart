@@ -184,9 +184,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       _selectedDateTime = widget.existing!.occurredAt;
       _selectedDateTimeHasTime = widget.existing!.occurredAtHasTime;
     } else if (_reminderKind == TimelineReminderKind.standard) {
-      _selectedDateTime = _entryLifecycle == TimelineEntryLifecycle.nextAction
-          ? null
-          : now;
+      _selectedDateTime =
+          _entryLifecycle == TimelineEntryLifecycle.nextAction ? null : now;
       _selectedDateTimeHasTime = _selectedDateTime != null;
     } else {
       _selectedDateTime = null;
@@ -519,14 +518,13 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         return;
       }
       final isSharedEntry = _showSharedEntryFields;
-      final isNextAction = isSharedEntry &&
-          _entryLifecycle == TimelineEntryLifecycle.nextAction;
+      final isNextAction =
+          isSharedEntry && _entryLifecycle == TimelineEntryLifecycle.nextAction;
       if (isNextAction && _scheduledAt == null && widget.existing == null) {
-        throw const FormatException('برای اقدام بعدی، موعد انجام را مشخص کنید.');
+        throw const FormatException(
+            'برای اقدام بعدی، موعد انجام را مشخص کنید.');
       }
-      if (isSharedEntry &&
-          !isNextAction &&
-          _selectedDateTime == null) {
+      if (isSharedEntry && !isNextAction && _selectedDateTime == null) {
         throw const FormatException('زمان واقعی فعالیت را مشخص کنید.');
       }
       final rawTitle = _titleController.text;
@@ -945,7 +943,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         ],
         if (widget.medicationConsumptionConfirmation ||
             (_showSharedEntryFields &&
-                _entryLifecycle == TimelineEntryLifecycle.completedActivity)) ...[
+                _entryLifecycle ==
+                    TimelineEntryLifecycle.completedActivity)) ...[
           const SizedBox(height: 12),
           YadNegarGroupedActionList(
             key: const Key('follow-up-occurrence-action-list'),
@@ -1088,8 +1087,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           ),
         ],
         if (_reminderKind == TimelineReminderKind.medicationConsumption ||
-            (_reminderKind !=
-                    TimelineReminderKind.medicationConsumptionEvent &&
+            (_reminderKind != TimelineReminderKind.medicationConsumptionEvent &&
                 !_followUpStatus.isTerminal &&
                 (_reminderKind == TimelineReminderKind.general ||
                     _showGenericFollowUpFields))) ...[
@@ -1176,3 +1174,4 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     );
   }
 }
+Formatted 1 file (1 changed) in 0.18 seconds.
