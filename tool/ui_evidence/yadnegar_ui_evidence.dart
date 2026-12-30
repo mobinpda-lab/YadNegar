@@ -496,6 +496,18 @@ void main() {
       findsOneWidget,
     );
     await tester.pumpAndSettle();
+    final activitiesTile = find.byKey(
+      const PageStorageKey<String>('tracked-subject-activities'),
+    );
+    expect(
+      tester.widget<ExpansionTile>(activitiesTile).initiallyExpanded,
+      isTrue,
+    );
+    expect(
+      find.byKey(const Key('tracked-subject-activity-empty')),
+      findsNothing,
+      reason: 'The loaded detail should contain both seeded completed records.',
+    );
     expect(
       find.byKey(const Key('tracked-subject-activity-list')),
       findsOneWidget,
