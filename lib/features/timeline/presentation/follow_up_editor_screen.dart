@@ -859,7 +859,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           const SizedBox(height: 12),
         ],
         if (!widget.medicationConsumptionConfirmation &&
-            !_isMedicationScheduleSetup)
+            !_isMedicationScheduleSetup) ...[
           TimelineEditorSection(
             key: const Key('follow-up-text-section'),
             title: _entryTextLabel,
@@ -870,15 +870,35 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               autofocus: !_isEditing,
               minLines: 1,
               maxLines: 4,
-              textInputAction: TextInputAction.newline,
+              textInputAction: TextInputAction.next,
               decoration: InputDecoration(
                 labelText: '$_entryTextLabel (اختیاری)',
-                hintText: 'شرح یا جزئیات را بنویسید…',
+                hintText: 'عنوان مورد را بنویسید…',
                 alignLabelWithHint: true,
                 border: const OutlineInputBorder(),
               ),
             ),
           ),
+          const SizedBox(height: 12),
+          TimelineEditorSection(
+            key: const Key('follow-up-description-section'),
+            title: 'شرح / نتیجه',
+            icon: Icons.notes_outlined,
+            child: TextField(
+              key: const Key('follow-up-description-input'),
+              controller: _descriptionController,
+              minLines: 2,
+              maxLines: 5,
+              textInputAction: TextInputAction.newline,
+              decoration: const InputDecoration(
+                labelText: 'شرح / نتیجه (اختیاری)',
+                hintText: 'جزئیات یا نتیجه را بنویسید…',
+                alignLabelWithHint: true,
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ),
+        ],
         if (_showGenericFollowUpFields) ...[
           const SizedBox(height: 12),
           YadNegarGroupedActionList(
