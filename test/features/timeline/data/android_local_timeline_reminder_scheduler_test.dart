@@ -221,6 +221,19 @@ void main() {
     await scheduler(localTimezoneReady: true).reconcile([cancelledAction]);
     expect(pending, hasLength(1));
     expect(pending.single['payload'], 'yadnegar:timeline:${waiting.id}');
+
+    final resolvedAction = TimelineItem(
+      id: waiting.id,
+      parentId: waiting.parentId,
+      type: waiting.type,
+      text: waiting.text,
+      createdAt: waiting.createdAt,
+      reminderKind: waiting.reminderKind,
+      followUpStatus: TimelineFollowUpStatus.resolved,
+      reminderAt: waiting.reminderAt,
+    );
+    await scheduler(localTimezoneReady: true).reconcile([resolvedAction]);
+    expect(pending, hasLength(1));
   });
 
   test(
