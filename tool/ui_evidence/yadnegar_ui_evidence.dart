@@ -440,7 +440,6 @@ void main() {
       ),
     ];
     final repository = _MemoryTimelineRepository([subject, ...followUps]);
-    final activitiesController = ExpansionTileController();
     expect(
       completedTimelineActivities(followUps, parentId: subject.id),
       hasLength(2),
@@ -464,7 +463,7 @@ void main() {
             editTimelineItem: EditTimelineItem(repository: repository),
             deleteTimelineItem: DeleteTimelineItem(repository: repository),
             restoreTimelineItem: RestoreTimelineItem(repository: repository),
-            activitiesExpansionController: activitiesController,
+            initiallyExpandActivities: true,
             clock: () => now,
           ),
         ),
@@ -496,7 +495,6 @@ void main() {
       find.byKey(const PageStorageKey<String>('tracked-subject-reminders')),
       findsOneWidget,
     );
-    activitiesController.expand();
     await tester.pumpAndSettle();
     expect(
       find.byKey(const Key('tracked-subject-activity-list')),
