@@ -66,6 +66,7 @@ void main() {
       id: 'recorded-only',
       parentId: 'subject',
       createdAt: now.subtract(const Duration(hours: 1)),
+      status: TimelineFollowUpStatus.resolved,
     );
 
     expect(completedTimelineActivities([recordedOnly]), [same(recordedOnly)]);
