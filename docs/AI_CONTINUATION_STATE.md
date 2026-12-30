@@ -368,3 +368,18 @@ The release artifacts explicitly say `production_signing=blocked` because the re
 6. Configure owner-provisioned production signing and verify APK/AAB signature, checksum, source SHA and rollback target before any public release.
 
 **Environment note:** This session had no local Flutter/Dart executable, but the connected GitHub Actions runners executed the source analysis, full tests, UI Evidence, Android build, emulator recovery and release-readiness gates. Source was changed through a PR; no direct main push, test cancellation, weakened valid assertion or uncompiled source claim was made.
+
+
+## 2026-12-30 — Owner-approved unified entry, completed-activity timeline and next-actions projection
+
+- Owner-approved contract is tracked in Issue #2956: one shared entry action, one shared form, two distinct intents (completed activity / next action), one canonical TimelineItem + SQLite source of truth.
+- The Activity Timeline must contain only events actually completed. A scheduled action whose due time passes without completion remains in Next Actions and is marked Overdue; it must never be represented as completed history.
+- Completing a previously planned action updates the same stable record, preserving ID and planned timestamp while recording actual completion time and result. It then appears in Activity Timeline and leaves the open Next Actions projection. No duplicate synthetic history is created.
+- A repeated future action is a new independent child record under the same root subject. Cancellation is not completion.
+- Reminder time remains independent from planned/next-action time and completion classification. Preserve the medication-specific consumption/reminder lifecycle unchanged.
+- Home horizontal swipe currently calls `_addFollowUpFromHome(subject)` directly from a `Dismissible` for both directions; replace that direct route with the same shared entry chooser/form used by detail. The card must not dismiss or delete. Preserve medication's dedicated `مصرف کردم` action.
+- Detail currently has separate `_addFollowUp` and `_addOrdinaryFollowUp` paths, a chooser of record subtypes that does not distinguish completed-vs-future intent, and one `_buildFollowUpList` that renders mixed records. Replace these with one primary entry action and two independent projections over the shared records.
+- Reconcile the separate Home first-follow-up CTA to avoid duplicate entry affordances while retaining discoverability/accessibility.
+- Existing foundations to reuse: `TimelineItem.plannedAt/actualAt/nextFollowUpAt/reminderAt`, `EventTimingPolicy`, `FollowUpEditorScreen`, `YadNegarGroupedActionList`, `SqliteTimelineRepository` and the current Jalali/temporal resolver. Do not infer that the new UI lifecycle is already implemented merely because these fields exist.
+- Coordinate with PR #2952 and Issue #2953 (next-follow-up/reminder independence and Quick Capture parity); do not duplicate their scope or change the global Home sorting contract.
+- Required regression coverage is enumerated in Issue #2956. Implementation is NOT YET CLAIMED; verification requires focused tests, full CI, UI Evidence and Android Build on the same exact candidate SHA.
