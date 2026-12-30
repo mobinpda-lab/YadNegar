@@ -1762,9 +1762,8 @@ class SqliteTimelineRepository
     final database = await _databaseFactory.openDatabase(path);
     try {
       final versionRows = await database.rawQuery('PRAGMA user_version');
-      final version = versionRows.isEmpty
-          ? -1
-          : versionRows.single.values.single as int;
+      final version =
+          versionRows.isEmpty ? -1 : versionRows.single.values.single as int;
       if (version != databaseVersion) {
         throw UnsupportedTimelineStorageSchemaException(version);
       }
