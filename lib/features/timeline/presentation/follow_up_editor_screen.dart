@@ -448,10 +448,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           occurredAt: _selectedDateTime,
           occurredAtHasTime: _selectedDateTimeHasTime,
           replaceReminderAt: true,
-          reminderAt:
-              _showFollowUpStatusFields && !_followUpStatus.allowsReminder
-                  ? null
-                  : _reminderAt,
+          reminderAt: _reminderAt,
           reminderAtHasTime: _reminderAtHasTime,
           replaceReminderRecurrence: true,
           reminderRecurrence:
