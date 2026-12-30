@@ -1035,7 +1035,7 @@ void main() {
     await repository.initialize();
     final item = TimelineItem(
       id: 'snapshot-zoned',
-      type: TimelineItemType.event,
+      type: TimelineItemType.activity,
       text: 'جلسه در برلین',
       createdAt: DateTime.utc(2026, 12, 28, 8),
       occurredAt: DateTime(2027, 1, 2, 9),
