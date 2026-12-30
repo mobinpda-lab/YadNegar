@@ -40,7 +40,8 @@ void main() {
   late SqliteTimelineRepository repository;
 
   setUp(() async {
-    tempDirectory = await Directory.systemTemp.createTemp('yadnegar_vertical_slice_');
+    tempDirectory =
+        await Directory.systemTemp.createTemp('yadnegar_vertical_slice_');
     databasePath = '${tempDirectory.path}/timeline.sqlite3';
     repository = SqliteTimelineRepository(
       databasePath: databasePath,
