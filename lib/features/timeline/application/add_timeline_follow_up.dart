@@ -61,13 +61,14 @@ class AddTimelineFollowUp {
       TimelineReminderKind.general => 'یادآور',
       TimelineReminderKind.medicationConsumption => 'مصرف کردم',
       TimelineReminderKind.medicationConsumptionEvent => 'مصرف دارو',
-      TimelineReminderKind.standard => switch (selectedType) {
-          TimelineItemType.note => 'یادداشت',
-          TimelineItemType.event => 'رویداد',
-          TimelineItemType.call => 'تماس',
-          TimelineItemType.idea => 'ایده',
-          TimelineItemType.activity => 'پیگیری',
-        },
+      TimelineReminderKind.standard => entryKind?.label ??
+          switch (selectedType) {
+            TimelineItemType.note => 'یادداشت',
+            TimelineItemType.event => 'جلسه',
+            TimelineItemType.call => 'تماس',
+            TimelineItemType.idea => 'سایر موارد',
+            TimelineItemType.activity => 'پیگیری',
+          },
     };
     final selectedMedicationName =
         medicationName?.trim() ?? subject.medicationName;
