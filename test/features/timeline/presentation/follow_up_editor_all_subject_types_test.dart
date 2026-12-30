@@ -489,7 +489,7 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
-  testWidgets('follow-up status reveals only its relevant fields',
+  testWidgets('follow-up status changes keep independent reminder controls',
       (tester) async {
     final now = DateTime(2026, 12, 23, 12);
     final subject = TimelineItem(
@@ -511,6 +511,7 @@ void main() {
             ),
             editTimelineItem: EditTimelineItem(repository: repository),
             clock: () => now,
+            initialReminderAt: now.add(const Duration(days: 2)),
             initialNextFollowUpAt: now.add(const Duration(days: 1)),
           ),
         ),
@@ -534,7 +535,12 @@ void main() {
     expect(find.byKey(const Key('follow-up-response-target')), findsNothing);
     expect(
         find.byKey(const Key('follow-up-next-follow-up-fields')), findsNothing);
-    expect(find.byKey(const Key('follow-up-reminder')), findsNothing);
+    final reminderSection = find.byKey(const Key('follow-up-reminder'));
+    final reminderValue = find.byKey(const Key('follow-up-reminder-value'));
+    expect(reminderSection, findsOneWidget);
+    expect(reminderValue, findsOneWidget);
+    final initialReminderLabel =
+        tester.widget<Semantics>(reminderValue).properties.label;
 
     Future<void> chooseStatus(String label) async {
       await tester.ensureVisible(statusField);
@@ -560,7 +566,11 @@ void main() {
       scrollable: editorScroll,
     );
     expect(nextFollowUp, findsOneWidget);
-    expect(find.byKey(const Key('follow-up-reminder')), findsNothing);
+    expect(reminderSection, findsOneWidget);
+    expect(
+      tester.widget<Semantics>(reminderValue).properties.label,
+      initialReminderLabel,
+    );
 
     await chooseStatus('نیازمند پیگیری مجدد');
     expect(responseTarget, findsNothing);
@@ -570,19 +580,27 @@ void main() {
       scrollable: editorScroll,
     );
     expect(nextFollowUp, findsOneWidget);
-    final reminderSection = find.byKey(const Key('follow-up-reminder'));
     await tester.scrollUntilVisible(
       reminderSection,
       160,
       scrollable: editorScroll,
     );
     expect(reminderSection, findsOneWidget);
+    expect(
+      tester.widget<Semantics>(reminderValue).properties.label,
+      initialReminderLabel,
+    );
 
     await chooseStatus('به نتیجه رسیده');
     expect(find.byKey(const Key('follow-up-response-target')), findsNothing);
     expect(
         find.byKey(const Key('follow-up-next-follow-up-fields')), findsNothing);
-    expect(find.byKey(const Key('follow-up-reminder')), findsNothing);
+    expect(reminderSection, findsOneWidget);
+    expect(
+      tester.widget<Semantics>(reminderValue).properties.label,
+      initialReminderLabel,
+    );
+    expect(tester.takeException(), isNull);
     expect(tester.takeException(), isNull);
   });
 }
