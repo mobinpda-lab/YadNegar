@@ -2733,7 +2733,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         final elapsedTimeLabelPrefix = actualAt == null
             ? (isActiveMedicationSchedule ? 'از ثبت یادآور: ' : 'از ثبت: ')
             : '';
-        final timingStatus = plannedAt == null
+        final timingStatus = isReminderList || plannedAt == null
             ? null
             : EventTimingPolicy.classify(
                 plannedAt: plannedAt,
@@ -2842,8 +2842,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                 style: Theme.of(context).textTheme.labelSmall,
                               ),
                           ],
-                          if (followUp.reminderKind ==
-                              TimelineReminderKind.standard) ...[
+                          if (!isReminderList &&
+                              followUp.reminderKind ==
+                                  TimelineReminderKind.standard) ...[
                             Text(
                               _followUpStatusLabel(followUp.followUpStatus),
                               key: Key('follow-up-status-${followUp.id}'),
