@@ -171,7 +171,7 @@ void main() {
       expect(saved!.parentId, subject.id);
       expect(saved.followUpStatus, TimelineFollowUpStatus.open);
       expect(saved.createdAt, now.toUtc());
-      expect(saved.occurredAt, now);
+      expect(saved.occurredAt, now.toUtc());
       expect(saved.occurredAtHasTime, isTrue);
       expect(
         saved.effectiveEntryKind,
