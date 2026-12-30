@@ -2573,12 +2573,14 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       ..sort((left, right) {
         final leftAt = isReminderList
             ? _previewReminderOccurrence(left.followUp)?.scheduledAt ??
+                left.followUp.reminderAt ??
                 left.sortAt
             : isNextActions
                 ? left.followUp.plannedAt ?? left.followUp.createdAt
                 : left.sortAt;
         final rightAt = isReminderList
             ? _previewReminderOccurrence(right.followUp)?.scheduledAt ??
+                right.followUp.reminderAt ??
                 right.sortAt
             : isNextActions
                 ? right.followUp.plannedAt ?? right.followUp.createdAt
