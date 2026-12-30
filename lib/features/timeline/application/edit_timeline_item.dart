@@ -229,13 +229,6 @@ class EditTimelineItem {
         'This follow-up status requires a planned next follow-up date/time.',
       );
     }
-    if (isOrdinaryFollowUp &&
-        targetFollowUpStatus.allowsReminder &&
-        (targetFollowUpReminderAt == null || !targetReminderAtHasTime)) {
-      throw const FormatException(
-        'This follow-up status requires a reminder date/time.',
-      );
-    }
     final targetReminderRecurrence = targetFollowUpReminderAt == null
         ? TimelineReminderRecurrence.none
         : replaceReminderRecurrence
