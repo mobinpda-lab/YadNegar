@@ -113,16 +113,18 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: TrackedSubjectDetail(
-          subject: subject,
-          loadFollowUps: LoadTimelineFollowUps(repository: repository),
-          addFollowUp: AddTimelineFollowUp(
-            repository: repository,
-            clock: () => recordedAt,
-            idGenerator: () => 'new-follow-up',
-          ),
-          editTimelineItem: EditTimelineItem(repository: repository),
-          initiallyExpandActivities: true,
+        home: PageStorage(
+          bucket: PageStorageBucket(),
+          child: TrackedSubjectDetail(
+            subject: subject,
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => recordedAt,
+              idGenerator: () => 'new-follow-up',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            initiallyExpandActivities: true,
             clock: () => recordedAt.add(const Duration(hours: 1)),
           ),
         ),
