@@ -2808,6 +2808,16 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       ),
                     ),
                     const SizedBox(width: 8),
+                    if (isReminderList &&
+                        !followUp.isMedicationConsumptionReminder)
+                      Switch(
+                        key: Key(
+                          'follow-up-reminder-enabled-${followUp.id}',
+                        ),
+                        value: followUp.reminderEnabled,
+                        onChanged: (value) =>
+                            _setReminderEnabled(followUp, value),
+                      ),
                     if (widget.deleteTimelineItem == null)
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
