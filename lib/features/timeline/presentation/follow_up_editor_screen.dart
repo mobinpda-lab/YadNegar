@@ -521,7 +521,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       final isSharedEntry = _showSharedEntryFields;
       final isNextAction = isSharedEntry &&
           _entryLifecycle == TimelineEntryLifecycle.nextAction;
-      if (isNextAction && _scheduledAt == null) {
+      if (isNextAction && _scheduledAt == null && widget.existing == null) {
         throw const FormatException('برای اقدام بعدی، موعد انجام را مشخص کنید.');
       }
       if (isSharedEntry &&
