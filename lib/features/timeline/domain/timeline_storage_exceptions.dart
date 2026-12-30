@@ -1,9 +1,4 @@
 /// Storage/domain invariant failures shared by persistence implementations.
-class UnsupportedTimelineStorageSchemaException extends FormatException {
-  UnsupportedTimelineStorageSchemaException(Object? version)
-      : super('Unsupported Timeline storage schema version: $version.');
-}
-
 class DuplicateTimelineItemIdException extends FormatException {
   DuplicateTimelineItemIdException(String id)
       : super('Duplicate Timeline item id: $id.');
