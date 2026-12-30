@@ -126,7 +126,7 @@ void main() {
       SqliteTimelineRepository openRepository() => SqliteTimelineRepository(
             databasePath: databasePath,
             legacyJsonFile: legacyJsonFile,
-            databaseFactory: databaseFactoryFfi,
+            databaseFactory: databaseFactoryFfiNoIsolate,
           );
 
       var repository = openRepository();
