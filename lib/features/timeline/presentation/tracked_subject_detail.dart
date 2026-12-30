@@ -2299,7 +2299,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                 title: const Text('یادآورها'),
                 children: [
                   if (_subject.reminderAt != null &&
-                      _previewReminderOccurrence(_subject) != null)
+                      !_subject.isMedicationConsumptionReminder)
                     Padding(
                       padding: const EdgeInsetsDirectional.fromSTEB(
                         16,
