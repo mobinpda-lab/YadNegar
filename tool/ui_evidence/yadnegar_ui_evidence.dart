@@ -510,6 +510,14 @@ void main() {
       find.byKey(const Key('tracked-subject-reminder-list')),
       findsOneWidget,
     );
+    expect(
+      find.byKey(const Key('follow-up-reminder-enabled-subject-detail-f2')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('tracked-subject-legacy-reminder-enabled')),
+      findsOneWidget,
+    );
     expect(find.text('نسخه اصلاح‌شده دریافت شد'), findsOneWidget);
     expect(find.byKey(const Key('follow-up-subject-subject-detail-f2')),
         findsOneWidget);
