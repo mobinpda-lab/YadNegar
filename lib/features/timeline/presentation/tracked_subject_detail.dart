@@ -2264,7 +2264,10 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
               ),
             ] else ...[
               ExpansionTile(
-                key: const PageStorageKey<String>('tracked-subject-activities'),
+                key: widget.initiallyExpandActivities
+                    ? const ValueKey<String>(
+                        'tracked-subject-activities-initially-expanded')
+                    : const PageStorageKey<String>('tracked-subject-activities'),
                 initiallyExpanded: widget.initiallyExpandActivities,
                 title: const Text('خط زمانی پیگیری‌ها'),
                 children: [
