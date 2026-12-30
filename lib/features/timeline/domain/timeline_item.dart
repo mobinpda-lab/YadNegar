@@ -54,6 +54,21 @@ enum MedicationScheduleMode {
   floatingFromLastConsumption,
 }
 
+class TimelineReminderOccurrence {
+  const TimelineReminderOccurrence({
+    required this.scheduledAt,
+    required this.hasTime,
+    this.isResolved = false,
+  });
+
+  final DateTime scheduledAt;
+  final bool hasTime;
+
+  /// True when the value has already been resolved to an absolute instant by
+  /// the production scheduler's timezone/recurrence engine.
+  final bool isResolved;
+}
+
 enum TimelineReminderRecurrence {
   none,
   daily,
@@ -498,6 +513,69 @@ bool isTimelineNextAction(TimelineItem item) =>
     item.actualAt == null &&
     !item.isGeneralReminder &&
     !item.isMedicationConsumptionReminder;
+
+/// Selects every active non-medication reminder at the globally nearest
+/// future occurrence. The caller supplies the scheduler's next occurrence
+/// preview so recurring and date-only reminders use the same resolver as
+/// notification delivery. A non-null reminderAt is the active-state signal;
+/// action status does not implicitly enable or cancel its reminder.
+List<TimelineItem> nearestActiveTimelineReminders(
+  Iterable<TimelineItem> entries, {
+  required DateTime now,
+  required TimelineReminderOccurrence? Function(TimelineItem) nextOccurrence,
+  String? parentId,
+  TimelineItem? rootSubject,
+}) {
+  final candidates = <_TimelinePlannedCandidate>[];
+  void addCandidate(TimelineItem item) {
+    if (item.reminderAt == null ||
+        item.isArchived ||
+        item.isMedicationConsumptionReminder ||
+        item.rootSubjectType == TrackedSubjectType.medicationReminder) {
+      return;
+    }
+    if (parentId != null &&
+        (item.id != parentId && item.parentId != parentId)) {
+      return;
+    }
+    final occurrence = nextOccurrence(item);
+    if (occurrence == null) return;
+    final difference = _signedPlannedDifference(
+      occurrence.scheduledAt,
+      occurrence.hasTime,
+      now,
+      timeZoneId: occurrence.isResolved ? null : item.timeZoneId,
+    );
+    if (difference == null || difference.isNegative) return;
+    candidates.add(
+      _TimelinePlannedCandidate(
+        item: item,
+        distance: difference,
+        hasTime: occurrence.hasTime,
+      ),
+    );
+  }
+
+  if (rootSubject != null) addCandidate(rootSubject);
+  for (final item in entries) {
+    addCandidate(item);
+  }
+  if (candidates.isEmpty) return const <TimelineItem>[];
+  candidates.sort((left, right) {
+    final byDistance = left.distance.compareTo(right.distance);
+    return byDistance != 0
+        ? byDistance
+        : left.item.id.compareTo(right.item.id);
+  });
+  final nearest = candidates.first;
+  return List<TimelineItem>.unmodifiable(
+    candidates
+        .where((candidate) =>
+            candidate.distance == nearest.distance &&
+            candidate.hasTime == nearest.hasTime)
+        .map((candidate) => candidate.item),
+  );
+}
 
 /// Activity projection over the canonical child Timeline records.
 /// The returned list is immutable and ordered by Actual time, newest first.
