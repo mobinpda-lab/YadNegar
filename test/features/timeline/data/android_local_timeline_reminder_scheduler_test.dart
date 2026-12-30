@@ -187,8 +187,7 @@ void main() {
     };
   }
 
-  test('legacy waiting follow-up reminders are cancelled and never reconciled',
-      () async {
+  test('reminders remain active independently of follow-up status', () async {
     final waiting = TimelineItem(
       id: 'legacy-waiting-reminder',
       parentId: 'legacy-waiting-root',
@@ -202,12 +201,26 @@ void main() {
     pending.add(stored(79, waiting.id, 'legacy reminder'));
 
     final result = await scheduler(localTimezoneReady: true).schedule(waiting);
-    expect(result, TimelineReminderScheduleResult.skippedByStatus);
-    expect(pending, isEmpty);
+    expect(result, TimelineReminderScheduleResult.scheduled);
+    expect(pending, hasLength(1));
+    expect(
+      calls.where((call) => call.method == 'zonedSchedule'),
+      hasLength(1),
+    );
 
-    pending.add(stored(79, waiting.id, 'legacy reminder'));
-    await scheduler(localTimezoneReady: true).reconcile([waiting]);
-    expect(pending, isEmpty);
+    final cancelledAction = TimelineItem(
+      id: waiting.id,
+      parentId: waiting.parentId,
+      type: waiting.type,
+      text: waiting.text,
+      createdAt: waiting.createdAt,
+      reminderKind: waiting.reminderKind,
+      followUpStatus: TimelineFollowUpStatus.cancelled,
+      reminderAt: waiting.reminderAt,
+    );
+    await scheduler(localTimezoneReady: true).reconcile([cancelledAction]);
+    expect(pending, hasLength(1));
+    expect(pending.single['payload'], 'yadnegar:timeline:${waiting.id}');
   });
 
   test(
