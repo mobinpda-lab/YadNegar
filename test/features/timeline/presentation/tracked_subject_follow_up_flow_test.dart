@@ -10,6 +10,7 @@ import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/follow_up_editor_screen.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
+import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 
 class _MemoryTimelineRepository implements TimelineRepository {
   _MemoryTimelineRepository(this.items);
@@ -131,6 +132,13 @@ void main() {
     expect(latestDateTime.maxLines, 1);
 
     await tester.tap(rootCard);
+    await tester.pumpAndSettle();
+
+    // The two detail timelines are independently collapsed by default.
+    expect(find.byKey(const Key('tracked-subject-activities')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-next-actions')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-car-f1')), findsNothing);
+    await tester.tap(find.byKey(const Key('tracked-subject-activities')));
     await tester.pumpAndSettle();
 
     expect(find.text('بررسی روغن انجام شد'), findsOneWidget);
@@ -348,6 +356,150 @@ void main() {
     expect(repository.items.where((item) => item.parentId == root.id),
         hasLength(2));
   });
+
+  testWidgets(
+    'detail separates activities, actions and reminders; completion preserves identity and plan',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final now = DateTime(2026, 12, 30, 10);
+      final root = TimelineItem(
+        id: 'projection-root',
+        type: TimelineItemType.activity,
+        subjectType: TrackedSubjectType.followUp,
+        text: 'موضوع آزمون تفکیک',
+        createdAt: now.subtract(const Duration(days: 5)),
+      );
+      final completed = TimelineItem(
+        id: 'projection-completed',
+        parentId: root.id,
+        type: TimelineItemType.activity,
+        text: 'تماس انجام‌شده',
+        createdAt: now.subtract(const Duration(hours: 3)),
+        occurredAt: now.subtract(const Duration(hours: 2)),
+      );
+      final futureAction = TimelineItem(
+        id: 'projection-future-action',
+        parentId: root.id,
+        type: TimelineItemType.call,
+        text: 'تماس آینده',
+        createdAt: now,
+        scheduledAt: now.add(const Duration(hours: 2)),
+      );
+      final overdueAction = TimelineItem(
+        id: 'projection-overdue-action',
+        parentId: root.id,
+        type: TimelineItemType.event,
+        text: 'اقدام عقب‌افتاده',
+        createdAt: now,
+        scheduledAt: now.subtract(const Duration(days: 1)),
+      );
+      final cancelledAction = TimelineItem(
+        id: 'projection-cancelled-action',
+        parentId: root.id,
+        type: TimelineItemType.activity,
+        text: 'اقدام لغوشده',
+        createdAt: now,
+        scheduledAt: now.subtract(const Duration(hours: 1)),
+        followUpStatus: TimelineFollowUpStatus.cancelled,
+      );
+      final reminder = TimelineItem(
+        id: 'projection-reminder',
+        parentId: root.id,
+        type: TimelineItemType.activity,
+        text: 'یادآور مستقل',
+        createdAt: now,
+        reminderAt: now.add(const Duration(hours: 1)),
+        reminderKind: TimelineReminderKind.general,
+      );
+      final repository = _MemoryTimelineRepository([
+        root,
+        completed,
+        futureAction,
+        overdueAction,
+        cancelledAction,
+        reminder,
+      ]);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: TrackedSubjectDetail(
+              subject: root,
+              loadFollowUps: LoadTimelineFollowUps(repository: repository),
+              addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'projection-new',
+              ),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              deleteTimelineItem: DeleteTimelineItem(repository: repository),
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final activitiesTile =
+          find.byKey(const Key('tracked-subject-activities'));
+      final actionsTile = find.byKey(const Key('tracked-subject-next-actions'));
+      final remindersTile = find.byKey(const Key('tracked-subject-reminders'));
+      expect(activitiesTile, findsOneWidget);
+      expect(actionsTile, findsOneWidget);
+      expect(remindersTile, findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-completed')), findsNothing);
+      expect(find.byKey(const Key('follow-up-projection-future-action')), findsNothing);
+
+      await tester.tap(actionsTile);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('follow-up-projection-future-action')), findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-overdue-action')), findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-cancelled-action')), findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-completed')), findsNothing);
+      expect(find.text('عقب‌افتاده'), findsOneWidget);
+
+      await tester.tap(activitiesTile);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('follow-up-projection-completed')), findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-future-action')), findsOneWidget);
+
+      await tester.tap(remindersTile);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('follow-up-projection-reminder')), findsOneWidget);
+
+      final plannedAt = futureAction.scheduledAt;
+      await tester.tap(
+        find.byKey(const Key('follow-up-actions-projection-future-action')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('انجام شد'));
+      await tester.pumpAndSettle();
+
+      final saved = await repository.findById(futureAction.id);
+      expect(saved, isNotNull);
+      expect(saved!.id, futureAction.id);
+      expect(saved.occurredAt, now.toUtc());
+      expect(saved.scheduledAt, plannedAt);
+      expect(saved.reminderAt, futureAction.reminderAt);
+      expect(find.byKey(const Key('follow-up-projection-future-action')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: activitiesTile,
+          matching: find.byKey(const Key('follow-up-projection-future-action')),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: actionsTile,
+          matching: find.byKey(const Key('follow-up-projection-future-action')),
+        ),
+        findsNothing,
+      );
+    },
+  );
 
   testWidgets(
       'subject deletion confirms and removes subject with linked follow-ups',
