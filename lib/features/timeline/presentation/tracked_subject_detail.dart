@@ -2596,8 +2596,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (var index = 0; index < entries.length; index++) ...[
-            if (index > 0)
-              const SizedBox(height: YadNegarFloatingItemCard.gap),
+            if (index > 0) const SizedBox(height: YadNegarFloatingItemCard.gap),
             Builder(
               builder: (context) {
                 final entry = entries[index];
@@ -2611,9 +2610,12 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                 final plannedAt =
                     isActiveMedicationSchedule ? null : followUp.plannedAt;
                 final actualAt = followUp.actualAt ??
-                    (isActiveMedicationSchedule ? followUp.actualTakenAt : null);
-                final reminderOccurrence =
-                    isReminderList ? _previewReminderOccurrence(followUp) : null;
+                    (isActiveMedicationSchedule
+                        ? followUp.actualTakenAt
+                        : null);
+                final reminderOccurrence = isReminderList
+                    ? _previewReminderOccurrence(followUp)
+                    : null;
                 final displayAt = isReminderList
                     ? reminderOccurrence?.scheduledAt ??
                         reminderAt ??
@@ -2631,10 +2633,14 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                     : isNextActions && plannedAt != null
                         ? 'موعد: '
                         : actualAt == null
-                            ? (isActiveMedicationSchedule ? 'ثبت یادآور: ' : 'ثبت: ')
+                            ? (isActiveMedicationSchedule
+                                ? 'ثبت یادآور: '
+                                : 'ثبت: ')
                             : '';
                 final elapsedTimeLabelPrefix = actualAt == null
-                    ? (isActiveMedicationSchedule ? 'از ثبت یادآور: ' : 'از ثبت: ')
+                    ? (isActiveMedicationSchedule
+                        ? 'از ثبت یادآور: '
+                        : 'از ثبت: ')
                     : '';
                 final timingStatus = isReminderList || plannedAt == null
                     ? null
@@ -2659,7 +2665,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                         : 'وضعیت زمانی نامشخص',
                   null => null,
                 };
-                final actionMenuKey = _timelineActionMenuKey('$listKey:${followUp.id}');
+                final actionMenuKey =
+                    _timelineActionMenuKey('$listKey:${followUp.id}');
                 return GestureDetector(
                   onLongPress: widget.deleteTimelineItem == null
                       ? null
@@ -2690,10 +2697,12 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                   const SizedBox(height: 4),
                                   Text(
                                     _subject.text,
-                                    key: Key('follow-up-subject-${followUp.id}'),
+                                    key:
+                                        Key('follow-up-subject-${followUp.id}'),
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(context).textTheme.bodySmall,
+                                    style:
+                                        Theme.of(context).textTheme.bodySmall,
                                   ),
                                   Text(
                                     elapsedTimeLabelPrefix +
@@ -2701,7 +2710,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                           now: widget.clock(),
                                           latest: followUp.timelineAt,
                                         ),
-                                    key: Key('follow-up-elapsed-${followUp.id}'),
+                                    key:
+                                        Key('follow-up-elapsed-${followUp.id}'),
                                     style: Theme.of(context)
                                         .textTheme
                                         .labelSmall
@@ -2720,14 +2730,17 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                         displayTimeLabel +
                                             (displayHasTime
                                                 ? widget.dateTimeFormatter
-                                                    .formatFullDateTime(displayAt)
+                                                    .formatFullDateTime(
+                                                        displayAt)
                                                 : widget.dateTimeFormatter
                                                     .formatDate(displayAt)),
-                                        key: Key('follow-up-date-time-${followUp.id}'),
+                                        key: Key(
+                                            'follow-up-date-time-${followUp.id}'),
                                         maxLines: 1,
                                         softWrap: false,
                                         overflow: TextOverflow.ellipsis,
-                                        style: Theme.of(context).textTheme.bodySmall,
+                                        style:
+                                          Theme.of(context).textTheme.bodySmall,
                                       ),
                                     ),
                                   ),
@@ -2736,7 +2749,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                       !isReminderList) ...[
                                     Text(
                                       'برنامه: ${followUp.plannedAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(plannedAt) : widget.dateTimeFormatter.formatDate(plannedAt)}',
-                                      key: Key('follow-up-planned-at-${followUp.id}'),
+                                      key: Key(
+                                          'follow-up-planned-at-${followUp.id}'),
                                       style: Theme.of(context).textTheme.bodySmall,
                                     ),
                                     if (timingStatusLabel != null)
@@ -2744,18 +2758,24 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                         timingStatusLabel,
                                         key: Key(
                                             'follow-up-timing-status-${followUp.id}'),
-                                        style: Theme.of(context).textTheme.labelSmall,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .labelSmall,
                                       ),
                                   ],
                                   if (!isReminderList &&
                                       followUp.reminderKind ==
                                           TimelineReminderKind.standard) ...[
                                     Text(
-                                      _followUpStatusLabel(followUp.followUpStatus),
-                                      key: Key('follow-up-status-${followUp.id}'),
+                                      _followUpStatusLabel(
+                                          followUp.followUpStatus),
+                                      key: Key(
+                                          'follow-up-status-${followUp.id}'),
                                     ),
                                     if (followUp.responseTarget != null &&
-                                        followUp.responseTarget!.trim().isNotEmpty)
+                                        followUp.responseTarget!
+                                            .trim()
+                                            .isNotEmpty)
                                       Text(
                                         'منتظر پاسخ از: ${followUp.responseTarget}',
                                         key: Key(
@@ -2771,7 +2791,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                   if (reminderAt != null && !isReminderList)
                                     Text(
                                       'یادآور: ${followUp.reminderAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(reminderAt) : widget.dateTimeFormatter.formatDate(reminderAt)} • ${_recurrenceLabel(followUp.reminderRecurrence)}',
-                                      key: Key('follow-up-reminder-${followUp.id}'),
+                                      key: Key(
+                                          'follow-up-reminder-${followUp.id}'),
                                     ),
                                   if (reminderAt != null && isReminderList) ...[
                                     Text(
@@ -2780,7 +2801,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                           'follow-up-reminder-recurrence-${followUp.id}'),
                                     ),
                                     Text(
-                                      followUp.reminderEnabled ? 'فعال' : 'غیرفعال',
+                                      followUp.reminderEnabled
+                                          ? 'فعال'
+                                          : 'غیرفعال',
                                       key: Key(
                                           'follow-up-reminder-status-${followUp.id}'),
                                     ),
@@ -2796,7 +2819,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                           .labelMedium
                                           ?.copyWith(
                                             color:
-                                                YadNegarTheme.semanticColorsOf(context)
+                                                YadNegarTheme.semanticColorsOf(
+                                                        context)
                                                     .dangerForeground,
                                             fontWeight: AppFontWeights.bold,
                                           ),
@@ -2821,13 +2845,16 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                 padding: const EdgeInsets.only(top: 2),
                                 child: Icon(
                                   Icons.edit_outlined,
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
                                 ),
                               )
                             else
                               YadNegarFloatingMenuButton<String>(
                                 key: actionMenuKey,
-                                buttonKey: Key('follow-up-actions-${followUp.id}'),
+                                buttonKey:
+                                    Key('follow-up-actions-${followUp.id}'),
                                 tooltip: 'عملیات رکورد',
                                 onSelected: (action) {
                                   if (action == 'edit') {
