@@ -134,9 +134,9 @@ void main() {
     await tester.pumpAndSettle();
 
     // The two detail timelines are independently collapsed by default.
-    expect(find.byKey(const Key('tracked-subject-activities')), findsOneWidget);
+    expect(find.byKey(const PageStorageKey<String>('tracked-subject-activities')), findsOneWidget);
     expect(
-        find.byKey(const Key('tracked-subject-next-actions')), findsOneWidget);
+        find.byKey(const PageStorageKey<String>('tracked-subject-next-actions')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-car-f1')), findsNothing);
     await tester.tap(find.byKey(const Key('tracked-subject-activities')));
     await tester.pumpAndSettle();
