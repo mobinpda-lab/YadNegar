@@ -657,4 +657,45 @@ void main() {
       'undated-z',
     ]);
   });
+
+  test(
+      'next follow-up display stays independent while reminder remains a sorting candidate',
+      () {
+    final nextFollowUpAt = now.add(const Duration(days: 1));
+    final subject = ordinary(
+      id: 'next-follow-up-display',
+      createdAt: now.subtract(const Duration(days: 30)),
+      occurredAt: now.subtract(const Duration(days: 20)),
+      nextActionAt: nextFollowUpAt,
+      reminderAt: now.add(const Duration(days: 10)),
+    );
+
+    // The Timeline card's next-follow-up projection must never be replaced
+    // by the subject's independent notification time.
+    expect(trackedSubjectHomeDate(subject), nextFollowUpAt);
+
+    final reminderIsNearest = ordinary(
+      id: 'reminder-is-nearest',
+      createdAt: now.subtract(const Duration(days: 30)),
+      occurredAt: now.subtract(const Duration(days: 20)),
+      nextActionAt: now.add(const Duration(days: 8)),
+      reminderAt: now.add(const Duration(minutes: 15)),
+    );
+    final values = <TimelineItem>[subject, reminderIsNearest]
+      ..sort((left, right) => compareTrackedSubjectsForHome(
+            left,
+            right,
+            now: now,
+          ));
+
+    // Global Home sorting still considers Reminder as its own valid time
+    // candidate; it does not reinterpret that timestamp as Next Follow-up.
+    expect(values.map((item) => item.id), <String>[
+      'reminder-is-nearest',
+      'next-follow-up-display',
+    ]);
+    expect(trackedSubjectHomeDate(reminderIsNearest),
+        reminderIsNearest.nextActionAt);
+  });
+
 }
