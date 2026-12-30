@@ -127,7 +127,7 @@ void main() {
     expect(saved.reminderAt, reminderAt);
   });
 
-  test('terminal status clears next follow-up and its attached reminder',
+  test('terminal status clears next follow-up but preserves independent reminder',
       () async {
     final repository = _Repository();
     final root = TimelineItem(
@@ -158,8 +158,8 @@ void main() {
       followUpStatus: TimelineFollowUpStatus.resolved,
     );
 
-    expect(updated.reminderAt, isNull);
-    expect(updated.reminderRecurrence, TimelineReminderRecurrence.none);
+    expect(updated.reminderAt, reminderAt);
+    expect(updated.reminderRecurrence, TimelineReminderRecurrence.daily);
     expect(updated.nextFollowUpAt, isNull);
   });
 
