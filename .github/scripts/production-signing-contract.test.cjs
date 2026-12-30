@@ -27,7 +27,7 @@ const androidSmokeScript = fs.readFileSync('.github/scripts/android-smoke-recove
 test('TEST-BETA release validates the current SQLite-only Android smoke contract', () => {
   const match = betaReleaseWorkflow.match(/for proof in ([^;]+); do/);
   assert.ok(match, 'release workflow must declare its required smoke evidence');
-  const required = match[1].trim().split(/\\s+/);
+  const required = match[1].trim().split(/\s+/);
   const emitted = [
     'full_release_install=passed',
     'full_release_launch=passed',
