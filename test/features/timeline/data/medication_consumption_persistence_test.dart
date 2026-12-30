@@ -89,6 +89,7 @@ void main() {
 
       final database = await databaseFactoryFfi.openDatabase(
         '${directory.path}/timeline.sqlite3',
+        options: const OpenDatabaseOptions(singleInstance: false),
       );
       try {
         await database.execute('''
@@ -293,7 +294,7 @@ void main() {
     expect(updated.id, active.id);
     expect(await repository.findById(latestEvent.id), isNull);
     expect(await repository.findById(firstEvent.id), isNotNull);
-    expect(updated.actualTakenAt, firstTaken.toUtc());
+    expect(updated.actualTakenAt, firstTaken);
     expect(
         updated.scheduledAt, firstTaken.add(const Duration(hours: 8)).toUtc());
     expect(
@@ -536,9 +537,9 @@ void main() {
       );
       expect(await repository.findById(firstEvent.id), isNull);
       expect(await repository.findById(remainingEvent.id), isNotNull);
-      expect(updated.medicationScheduleAnchorAt, remainingTaken.toUtc());
-      expect(updated.actualTakenAt, remainingTaken.toUtc());
-      expect(updated.scheduledAt, nextDue.toUtc());
+      expect(updated.medicationScheduleAnchorAt, remainingTaken);
+      expect(updated.actualTakenAt, remainingTaken);
+      expect(updated.scheduledAt, nextDue);
     },
   );
 
@@ -569,6 +570,7 @@ void main() {
       await repository.upsert(event);
       final database = await databaseFactoryFfi.openDatabase(
         '${directory.path}/timeline.sqlite3',
+        options: const OpenDatabaseOptions(singleInstance: false),
       );
       try {
         await database.execute('''
@@ -627,6 +629,7 @@ void main() {
       await repository.upsert(event);
       final database = await databaseFactoryFfi.openDatabase(
         '${directory.path}/timeline.sqlite3',
+        options: const OpenDatabaseOptions(singleInstance: false),
       );
       try {
         await database.execute('''
