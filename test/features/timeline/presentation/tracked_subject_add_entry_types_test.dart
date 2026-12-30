@@ -98,7 +98,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(BottomSheet), findsOneWidget);
-      expect(find.text('ثبت مورد جدید'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text('ثبت مورد جدید'),
+        ),
+        findsOneWidget,
+      );
       expect(
         find.byKey(const Key('follow-up-entry-lifecycle-field')),
         findsOneWidget,
