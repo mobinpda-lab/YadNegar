@@ -1076,4 +1076,166 @@ void main() {
     expect((await repository.findById(waiting.id))?.nextFollowUpAt,
         DateTime.utc(2026, 12, 21, 10));
   });
+
+
+  test('upsert replaces an existing identity without creating duplicate Timeline rows',
+      () async {
+    await repository.initialize();
+    final original = TimelineItem(
+      id: 'stable-upsert-id',
+      type: TimelineItemType.note,
+      text: 'عنوان اول',
+      createdAt: DateTime.utc(2026, 12, 20, 8),
+    );
+    await repository.upsert(original);
+    await repository.upsert(
+      TimelineItem(
+        id: original.id,
+        type: TimelineItemType.note,
+        text: 'عنوان ویرایش‌شده',
+        createdAt: original.createdAt,
+      ),
+    );
+    final items = await repository.listNewestFirst();
+    expect(items.where((item) => item.id == original.id), hasLength(1));
+    expect((await repository.findById(original.id))?.text, 'عنوان ویرایش‌شده');
+  });
+
+  test('rejects missing project, category and tag references before commit',
+      () async {
+    await repository.initialize();
+    final invalid = TimelineItem(
+      id: 'missing-taxonomy-subject',
+      type: TimelineItemType.note,
+      text: 'موضوع با مرجع نامعتبر',
+      createdAt: DateTime.utc(2026, 12, 20, 8),
+      projectId: 'missing-project',
+    );
+    await expectLater(repository.upsert(invalid), throwsA(isA<FormatException>()));
+    expect(await repository.findById(invalid.id), isNull);
+
+    final categoryInvalid = TimelineItem(
+      id: 'missing-category-subject',
+      type: TimelineItemType.note,
+      text: 'موضوع با دسته نامعتبر',
+      createdAt: DateTime.utc(2026, 12, 20, 8),
+      categoryId: 'missing-category',
+    );
+    await expectLater(
+      repository.upsert(categoryInvalid),
+      throwsA(isA<FormatException>()),
+    );
+    expect(await repository.findById(categoryInvalid.id), isNull);
+
+    final tagInvalid = TimelineItem(
+      id: 'missing-tag-subject',
+      type: TimelineItemType.note,
+      text: 'موضوع با برچسب نامعتبر',
+      createdAt: DateTime.utc(2026, 12, 20, 8),
+      tagIds: const <String>['missing-tag'],
+    );
+    await expectLater(
+      repository.upsert(tagInvalid),
+      throwsA(isA<FormatException>()),
+    );
+    expect(await repository.findById(tagInvalid.id), isNull);
+  });
+
+  test('rejects follow-up-owned taxonomy and nested follow-up relationships',
+      () async {
+    await repository.initialize();
+    await repository.upsertProject(
+      const YadNegarProject(
+        id: 'follow-up-project',
+        title: 'پروژه',
+        colorValue: 1,
+      ),
+    );
+    final root = TimelineItem(
+      id: 'follow-up-root',
+      type: TimelineItemType.note,
+      text: 'موضوع اصلی',
+      createdAt: DateTime.utc(2026, 12, 20, 8),
+    );
+    await repository.upsert(root);
+    final invalidChild = TimelineItem(
+      id: 'follow-up-with-project',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری نامعتبر',
+      createdAt: DateTime.utc(2026, 12, 20, 9),
+      projectId: 'follow-up-project',
+    );
+    await expectLater(
+      repository.upsert(invalidChild),
+      throwsA(isA<FormatException>()),
+    );
+    expect(await repository.findById(invalidChild.id), isNull);
+
+    final validChild = TimelineItem(
+      id: 'follow-up-valid',
+      parentId: root.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری معتبر',
+      createdAt: DateTime.utc(2026, 12, 20, 10),
+    );
+    await repository.upsert(validChild);
+    final nested = TimelineItem(
+      id: 'nested-follow-up',
+      parentId: validChild.id,
+      type: TimelineItemType.note,
+      text: 'پیگیری تو در تو',
+      createdAt: DateTime.utc(2026, 12, 20, 11),
+    );
+    await expectLater(
+      repository.upsert(nested),
+      throwsA(isA<FormatException>()),
+    );
+    expect(await repository.findById(nested.id), isNull);
+  });
+
+  test('prevents a tracked subject with children from becoming a follow-up',
+      () async {
+    await repository.initialize();
+    await repository.upsert(
+      TimelineItem(
+        id: 'outer-root',
+        type: TimelineItemType.note,
+        text: 'موضوع بیرونی',
+        createdAt: DateTime.utc(2026, 12, 20, 8),
+      ),
+    );
+    final root = TimelineItem(
+      id: 'subject-with-child',
+      type: TimelineItemType.note,
+      text: 'موضوع دارای پیگیری',
+      createdAt: DateTime.utc(2026, 12, 20, 9),
+    );
+    await repository.upsert(root);
+    await repository.upsert(
+      TimelineItem(
+        id: 'subject-child',
+        parentId: root.id,
+        type: TimelineItemType.activity,
+        text: 'پیگیری فرزند',
+        createdAt: DateTime.utc(2026, 12, 20, 10),
+      ),
+    );
+
+    await expectLater(
+      repository.upsert(
+        TimelineItem(
+          id: root.id,
+          parentId: 'outer-root',
+          type: TimelineItemType.activity,
+          text: 'تبدیل نامعتبر به پیگیری',
+          createdAt: root.createdAt,
+        ),
+      ),
+      throwsA(isA<TrackedSubjectCannotBecomeFollowUpException>()),
+    );
+    expect((await repository.findById(root.id))?.parentId, isNull);
+    expect(await repository.findById('subject-child'), isNotNull);
+  });
+
 }
