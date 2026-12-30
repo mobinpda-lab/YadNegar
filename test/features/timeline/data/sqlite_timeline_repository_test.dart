@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -7,7 +6,6 @@ import 'package:yadnegar/features/timeline/application/record_medication_consump
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/quick_capture.dart';
 import 'package:yadnegar/features/timeline/data/encrypted_timeline_backup_service.dart';
-import 'package:yadnegar/features/timeline/data/json_file_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/data/sqlite_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
@@ -18,15 +16,12 @@ void main() {
   sqfliteFfiInit();
 
   late Directory directory;
-  late File legacyFile;
   late SqliteTimelineRepository repository;
 
   setUp(() async {
     directory = await Directory.systemTemp.createTemp('yadnegar-sqlite-test-');
-    legacyFile = File('${directory.path}/timeline.json');
     repository = SqliteTimelineRepository(
       databasePath: '${directory.path}/yadnegar.sqlite3',
-      legacyJsonFile: legacyFile,
       databaseFactory: databaseFactoryFfi,
     );
   });
@@ -37,88 +32,6 @@ void main() {
       await directory.delete(recursive: true);
     }
   });
-
-  test(
-    'imports schema 20 once and preserves identities, relations and date-only values',
-    () async {
-      final legacy = JsonFileTimelineRepository(legacyFile);
-      await legacy.upsertProject(
-        const YadNegarProject(
-          id: 'project-1',
-          title: 'پروژه',
-          colorValue: 0xff4169a1,
-        ),
-      );
-      await legacy.upsertCategory(
-        const YadNegarCategory(
-          id: 'category-1',
-          title: 'دسته',
-          colorValue: 0xff7595b5,
-        ),
-      );
-      await legacy.upsertTag(
-        const YadNegarTag(id: 'tag-1', title: 'برچسب', colorValue: 0xffd5a45c),
-      );
-      final root = TimelineItem(
-        id: 'subject-1',
-        type: TimelineItemType.activity,
-        text: 'موضوع',
-        createdAt: DateTime(2026, 12, 1, 9),
-        subjectType: TrackedSubjectType.followUp,
-        projectId: 'project-1',
-        categoryId: 'category-1',
-        tagIds: const <String>['tag-1'],
-        occurredAt: DateTime(2026, 12, 10),
-        occurredAtHasTime: false,
-        nextActionAt: DateTime(2026, 12, 24),
-        nextActionAtHasTime: false,
-      );
-      final followUp = TimelineItem(
-        id: 'follow-up-1',
-        parentId: root.id,
-        type: TimelineItemType.activity,
-        text: 'پیگیری',
-        createdAt: DateTime(2026, 12, 11, 12),
-        occurredAt: DateTime(2026, 12, 11),
-        occurredAtHasTime: false,
-      );
-      await legacy.upsert(root);
-      await legacy.upsert(followUp);
-      final originalLegacyBytes = await legacyFile.readAsBytes();
-
-      await repository.initialize();
-      expect(await legacyFile.readAsBytes(), originalLegacyBytes);
-
-      final importedRoot = await repository.findById(root.id);
-      final importedFollowUp = await repository.findById(followUp.id);
-      expect(importedRoot, isNotNull);
-      expect(importedRoot!.createdAt.isUtc, isFalse);
-      expect(importedRoot.projectId, 'project-1');
-      expect(importedRoot.categoryId, 'category-1');
-      expect(importedRoot.tagIds, <String>['tag-1']);
-      expect(importedRoot.occurredAt, DateTime(2026, 12, 10));
-      expect(importedRoot.occurredAtHasTime, isFalse);
-      expect(importedRoot.nextActionAtHasTime, isFalse);
-      expect(importedFollowUp!.parentId, root.id);
-      expect(importedFollowUp.createdAt.isUtc, isFalse);
-      expect(importedFollowUp.occurredAt!.isUtc, isFalse);
-      expect(await repository.listProjects(), hasLength(1));
-      expect(await repository.listCategories(), hasLength(1));
-      expect(await repository.listTags(), hasLength(1));
-
-      // The marker makes SQLite authoritative after import; a damaged legacy
-      // file must not be read again or replace the committed database.
-      await legacyFile.writeAsString('{broken legacy file', flush: true);
-      await repository.close();
-      repository = SqliteTimelineRepository(
-        databasePath: '${directory.path}/yadnegar.sqlite3',
-        legacyJsonFile: legacyFile,
-        databaseFactory: databaseFactoryFfi,
-      );
-      await repository.initialize();
-      expect((await repository.findById(root.id))?.text, 'موضوع');
-    },
-  );
 
   test(
     'round-trips UTC instants and preserves local Planned and legacy values',
@@ -163,7 +76,6 @@ void main() {
       final snapshot = await repository.readValidatedSnapshotBytes();
       final restored = SqliteTimelineRepository(
         databasePath: '${directory.path}/instant-restored.sqlite3',
-        legacyJsonFile: File('${directory.path}/instant-restored-legacy.json'),
         databaseFactory: databaseFactoryFfi,
       );
       addTearDown(restored.close);
@@ -318,7 +230,6 @@ void main() {
 
       repository = SqliteTimelineRepository(
         databasePath: '${directory.path}/yadnegar.sqlite3',
-        legacyJsonFile: legacyFile,
         databaseFactory: databaseFactoryFfi,
       );
       await repository.initialize();
@@ -417,7 +328,6 @@ void main() {
     final snapshot = await repository.readValidatedSnapshotBytes();
     final restored = SqliteTimelineRepository(
       databasePath: '${directory.path}/archive-restored.sqlite3',
-      legacyJsonFile: File('${directory.path}/archive-restored-legacy.json'),
       databaseFactory: databaseFactoryFfi,
     );
     addTearDown(restored.close);
@@ -469,7 +379,6 @@ void main() {
 
     repository = SqliteTimelineRepository(
       databasePath: '${directory.path}/yadnegar.sqlite3',
-      legacyJsonFile: legacyFile,
       databaseFactory: databaseFactoryFfi,
     );
     await repository.initialize();
@@ -496,7 +405,6 @@ void main() {
 
       final restored = SqliteTimelineRepository(
         databasePath: '${directory.path}/restored.sqlite3',
-        legacyJsonFile: File('${directory.path}/no-legacy.json'),
         databaseFactory: databaseFactoryFfi,
       );
       addTearDown(restored.close);
@@ -530,7 +438,6 @@ void main() {
 
     final restored = SqliteTimelineRepository(
       databasePath: '${directory.path}/encrypted-restored.sqlite3',
-      legacyJsonFile: File('${directory.path}/missing-encrypted-legacy.json'),
       databaseFactory: databaseFactoryFfi,
     );
     addTearDown(restored.close);
@@ -572,7 +479,6 @@ void main() {
 
       repository = SqliteTimelineRepository(
         databasePath: '${directory.path}/yadnegar.sqlite3',
-        legacyJsonFile: legacyFile,
         databaseFactory: databaseFactoryFfi,
       );
       await expectLater(repository.initialize(), throwsA(isA<StateError>()));
@@ -626,7 +532,6 @@ void main() {
 
         repository = SqliteTimelineRepository(
           databasePath: '${directory.path}/yadnegar.sqlite3',
-          legacyJsonFile: legacyFile,
           databaseFactory: databaseFactoryFfi,
         );
         try {
@@ -817,7 +722,6 @@ void main() {
     await repository.close();
     repository = SqliteTimelineRepository(
       databasePath: '${directory.path}/yadnegar.sqlite3',
-      legacyJsonFile: legacyFile,
       databaseFactory: databaseFactoryFfi,
     );
     await repository.initialize();
@@ -879,7 +783,6 @@ void main() {
 
     repository = SqliteTimelineRepository(
       databasePath: '${directory.path}/yadnegar.sqlite3',
-      legacyJsonFile: legacyFile,
       databaseFactory: databaseFactoryFfi,
     );
     await repository.initialize();
@@ -966,7 +869,6 @@ void main() {
 
     repository = SqliteTimelineRepository(
       databasePath: '${directory.path}/yadnegar.sqlite3',
-      legacyJsonFile: legacyFile,
       databaseFactory: databaseFactoryFfi,
     );
     await repository.initialize();
@@ -981,7 +883,6 @@ void main() {
       () async {
     repository = SqliteTimelineRepository(
       databasePath: '${directory.path}/yadnegar.sqlite3',
-      legacyJsonFile: legacyFile,
       databaseFactory: databaseFactoryFfi,
     );
     await repository.initialize();
@@ -999,7 +900,6 @@ void main() {
 
     final restored = SqliteTimelineRepository(
       databasePath: '${directory.path}/restored-zoned.sqlite3',
-      legacyJsonFile: File('${directory.path}/no-legacy-zoned.json'),
       databaseFactory: databaseFactoryFfi,
     );
     addTearDown(restored.close);
@@ -1127,7 +1027,6 @@ void main() {
 
     repository = SqliteTimelineRepository(
       databasePath: '${directory.path}/yadnegar.sqlite3',
-      legacyJsonFile: legacyFile,
       databaseFactory: databaseFactoryFfi,
     );
     await repository.initialize();
