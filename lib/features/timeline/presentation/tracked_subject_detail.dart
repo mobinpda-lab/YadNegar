@@ -2449,14 +2449,34 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                 initiallyExpanded: false,
                 title: const Text('یادآورها'),
                 children: [
+                  if (_subject.reminderAt != null &&
+                      _previewReminderOccurrence(_subject) != null)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        16,
+                        4,
+                        16,
+                        8,
+                      ),
+                      child: YadNegarFloatingItemCard(
+                        key: const Key('tracked-subject-legacy-reminder-entry'),
+                        child: ListTile(
+                          title: const Text('یادآور قدیمی موضوع'),
+                          subtitle: Text(
+                            '${_previewReminderOccurrence(_subject)!.hasTime ? widget.dateTimeFormatter.formatFullDateTime(_previewReminderOccurrence(_subject)!.scheduledAt) : widget.dateTimeFormatter.formatDate(_previewReminderOccurrence(_subject)!.scheduledAt)} • ${_recurrenceLabel(_subject.reminderRecurrence)}',
+                          ),
+                          trailing: const Icon(Icons.edit_outlined),
+                          onTap: _editSubject,
+                        ),
+                      ),
+                    ),
                   _buildFollowUpList(
                     items: _followUps
                         .where((item) =>
                             item.parentId == _subject.id &&
                             item.reminderAt != null &&
                             !item.isMedicationConsumptionReminder &&
-                            item.followUpStatus !=
-                                TimelineFollowUpStatus.cancelled)
+                            _previewReminderOccurrence(item) != null)
                         .toList(growable: false),
                     listKey: 'tracked-subject-reminder-list',
                     emptyKey: 'tracked-subject-reminder-empty',
@@ -2728,13 +2748,15 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             isActiveMedicationSchedule ? null : followUp.plannedAt;
         final actualAt = followUp.actualAt ??
             (isActiveMedicationSchedule ? followUp.actualTakenAt : null);
+        final reminderOccurrence =
+            isReminderList ? _previewReminderOccurrence(followUp) : null;
         final displayAt = isReminderList
-            ? reminderAt ?? followUp.timelineAt
+            ? reminderOccurrence?.scheduledAt ?? reminderAt ?? followUp.timelineAt
             : isNextActions
                 ? plannedAt ?? followUp.timelineAt
                 : actualAt ?? followUp.timelineAt;
         final displayHasTime = isReminderList
-            ? followUp.reminderAtHasTime
+            ? reminderOccurrence?.hasTime ?? followUp.reminderAtHasTime
             : isNextActions && plannedAt != null
                 ? followUp.plannedAtHasTime
                 : followUp.timelineAtHasTime;
@@ -2882,6 +2904,11 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                             Text(
                               'یادآور: ${followUp.reminderAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(reminderAt) : widget.dateTimeFormatter.formatDate(reminderAt)} • ${_recurrenceLabel(followUp.reminderRecurrence)}',
                               key: Key('follow-up-reminder-${followUp.id}'),
+                            ),
+                          if (reminderAt != null && isReminderList)
+                            Text(
+                              'تکرار: ${_recurrenceLabel(followUp.reminderRecurrence)}',
+                              key: Key('follow-up-reminder-recurrence-${followUp.id}'),
                             ),
                           if (_isMissedMedicationDose(followUp)) ...[
                             const SizedBox(height: 6),
