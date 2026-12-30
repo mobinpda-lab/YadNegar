@@ -41,7 +41,7 @@ class SqliteTimelineRepository
   Future<Database>? _opening;
   void Function()? onStorageChanged;
 
-  static const int databaseVersion = 7;
+  static const int databaseVersion = 8;
 
   Future<void> initialize() async {
     await _database;
@@ -131,6 +131,26 @@ class SqliteTimelineRepository
           if (oldVersion < 7) {
             await db.execute('DROP TABLE IF EXISTS metadata');
           }
+          if (oldVersion < 8) {
+            await db.execute('''
+              ALTER TABLE timeline_items
+              ADD COLUMN entry_kind TEXT NOT NULL DEFAULT 'followUp'
+              CHECK(entry_kind IN (
+                'followUp', 'call', 'meeting', 'visit', 'sendDocuments',
+                'receiveDocuments', 'payment', 'note', 'other'
+              ))
+            ''');
+            await db.execute('''
+              UPDATE timeline_items
+              SET entry_kind = CASE
+                WHEN type = 'call' THEN 'call'
+                WHEN type = 'event' THEN 'meeting'
+                WHEN type = 'note' THEN 'note'
+                WHEN type = 'idea' THEN 'other'
+                ELSE 'followUp'
+              END
+            ''');
+          }
         },
       ),
     );
@@ -170,6 +190,11 @@ class SqliteTimelineRepository
       CREATE TABLE timeline_items (
         id TEXT PRIMARY KEY NOT NULL CHECK(length(id) > 0),
         type TEXT NOT NULL,
+        entry_kind TEXT NOT NULL DEFAULT 'followUp'
+          CHECK(entry_kind IN (
+            'followUp', 'call', 'meeting', 'visit', 'sendDocuments',
+            'receiveDocuments', 'payment', 'note', 'other'
+          )),
         text TEXT NOT NULL CHECK(length(text) > 0),
         description TEXT,
         subject_type TEXT,
@@ -238,6 +263,7 @@ class SqliteTimelineRepository
   bool _sameItem(TimelineItem a, TimelineItem b) {
     return a.id == b.id &&
         a.type == b.type &&
+        a.effectiveEntryKind == b.effectiveEntryKind &&
         a.text == b.text &&
         a.description == b.description &&
         a.rootSubjectType == b.rootSubjectType &&
@@ -684,6 +710,7 @@ class SqliteTimelineRepository
   Map<String, Object?> _itemToRow(TimelineItem item) => <String, Object?>{
         'id': item.id,
         'type': item.type.name,
+        'entry_kind': item.effectiveEntryKind.name,
         'text': item.text,
         'description': item.description,
         'subject_type': item.rootSubjectType?.name,
@@ -740,6 +767,11 @@ class SqliteTimelineRepository
         TimelineItemType.values,
         row['type'],
         'Timeline item type',
+      ),
+      entryKind: _enumValue(
+        TimelineEntryKind.values,
+        row['entry_kind'],
+        'timeline entry kind',
       ),
       text: row['text']! as String,
       description: row['description'] as String?,
