@@ -212,12 +212,9 @@ class EditTimelineItem {
         : replaceNextFollowUpAt
             ? nextFollowUpAtHasTime ?? true
             : existing.nextFollowUpAtHasTime;
-    final clearStatusDependentReminder =
-        isOrdinaryFollowUp && replaceFollowUpStatus;
-    final targetFollowUpReminderAt =
-        clearStatusDependentReminder && !targetFollowUpStatus.allowsReminder
-            ? null
-            : targetReminderAt;
+    // Reminder activation is independent of follow-up status and lifecycle.
+    // It changes only when the reminder field itself is explicitly replaced.
+    final targetFollowUpReminderAt = targetReminderAt;
     if (isOrdinaryFollowUp &&
         targetFollowUpStatus.requiresResponseTarget &&
         (targetResponseTarget == null || targetResponseTarget.isEmpty)) {
