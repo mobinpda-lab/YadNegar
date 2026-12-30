@@ -15,7 +15,8 @@ void main() {
   late SqliteTimelineRepository target;
 
   setUp(() async {
-    directory = await Directory.systemTemp.createTemp('yadnegar-sqlite-backup-');
+    directory =
+        await Directory.systemTemp.createTemp('yadnegar-sqlite-backup-');
     source = SqliteTimelineRepository(
       databasePath: '${directory.path}/source.sqlite3',
       databaseFactory: databaseFactoryFfi,
@@ -36,7 +37,8 @@ void main() {
     }
   });
 
-  test('exports a native SQLite file and restores its relational data', () async {
+  test('exports a native SQLite file and restores its relational data',
+      () async {
     final subject = TimelineItem(
       id: 'backup-subject',
       type: TimelineItemType.note,
