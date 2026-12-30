@@ -226,80 +226,87 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('topic-relative reminder presets persist a timed reminder',
-      (tester) async {
-    final now = DateTime(2026, 12, 26, 10);
-    final original = TimelineItem(
-      id: 'topic-relative-reminder',
-      type: TimelineItemType.event,
-      subjectType: TrackedSubjectType.eventMeeting,
-      text: 'جلسه قرارداد',
-      createdAt: DateTime(2026, 12, 20, 9),
-      occurredAt: DateTime(2026, 12, 30, 14, 30),
-      occurredAtHasTime: true,
-    );
-    final repository = _MemoryRepository(original);
-
-    await tester.pumpWidget(
-      MaterialApp(
-        home: TrackedSubjectDetail(
-          subject: original,
-          loadFollowUps: LoadTimelineFollowUps(repository: repository),
-          addFollowUp: AddTimelineFollowUp(
-            repository: repository,
-            clock: () => now,
-            idGenerator: () => 'topic-relative-reminder-follow-up',
-          ),
-          editTimelineItem: EditTimelineItem(repository: repository),
-          clock: () => now,
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    final reminderPresets =
-        find.byKey(const Key('tracked-subject-edit-reminder-group'));
-    await tester.ensureVisible(reminderPresets);
-    await tester.tap(find.byKey(const Key('tracked-subject-edit-reminder')));
-    await tester.pumpAndSettle();
-    expect(
-      find.byKey(
-        const Key('tracked-subject-edit-reminder-preset-before-1-hour'),
-      ),
-      findsOneWidget,
-    );
-    await tester.tap(
-      find.byKey(
-          const Key('tracked-subject-edit-reminder-preset-before-1-hour')),
-    );
-    await tester.pumpAndSettle();
-
-    expect(repository.item.reminderAt, DateTime(2026, 12, 30, 13, 30));
-    expect(repository.item.reminderAtHasTime, isTrue);
-
-    await tester.tap(find.byKey(const Key('tracked-subject-edit-reminder')));
-    await tester.pumpAndSettle();
-    final selectedPreset = find.byKey(
-      const Key('tracked-subject-edit-reminder-preset-before-1-hour'),
-    );
-    expect(
-      find.descendant(
-        of: selectedPreset,
-        matching: find.byIcon(Icons.check_rounded),
-      ),
-      findsOneWidget,
-    );
-    for (final id in <String>['before-15-minutes', 'before-1-day']) {
-      expect(
-        find.descendant(
-          of: find.byKey(Key('tracked-subject-edit-reminder-preset-$id')),
-          matching: find.byIcon(Icons.check_rounded),
-        ),
-        findsNothing,
+  testWidgets(
+    'topic-relative reminder presets belong to an independent next-action reminder',
+    (tester) async {
+      final now = DateTime(2026, 12, 26, 10);
+      final plannedAt = DateTime(2026, 12, 30, 14, 30);
+      final subject = TimelineItem(
+        id: 'topic-relative-reminder',
+        type: TimelineItemType.event,
+        subjectType: TrackedSubjectType.eventMeeting,
+        text: 'جلسه قرارداد',
+        createdAt: DateTime(2026, 12, 20, 9),
+        occurredAt: plannedAt,
+        occurredAtHasTime: true,
       );
-    }
-    expect(tester.takeException(), isNull);
-  });
+      final repository = _MemoryRepository(subject);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: FollowUpEditorScreen(
+              subject: subject,
+              initialType: TimelineItemType.event,
+              initialEntryKind: TimelineEntryKind.meeting,
+              initialLifecycle: TimelineEntryLifecycle.nextAction,
+              initialScheduledAt: plannedAt,
+              addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'topic-relative-reminder-follow-up',
+              ),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final reminderRow = find.byKey(const Key('follow-up-reminder-pick'));
+      await tester.ensureVisible(reminderRow);
+      await tester.tap(reminderRow);
+      await tester.pumpAndSettle();
+
+      final beforeOneHour = find.byKey(
+        const Key('follow-up-reminder-pick-preset-before-1-hour'),
+      );
+      expect(beforeOneHour, findsOneWidget);
+      await tester.tap(beforeOneHour);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const Key('follow-up-reminder-recurrence')),
+        findsOneWidget,
+      );
+      final recurrenceRow =
+          find.byKey(const Key('follow-up-reminder-recurrence'));
+      await tester.ensureVisible(recurrenceRow);
+      await tester.tap(recurrenceRow);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('هفتگی').last);
+      await tester.pumpAndSettle();
+
+      final save = find.byKey(const Key('follow-up-editor-confirm'));
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+
+      final saved = await repository.findById(
+        'topic-relative-reminder-follow-up',
+      );
+      expect(saved, isNotNull);
+      expect(saved!.parentId, subject.id);
+      expect(saved.scheduledAt, plannedAt);
+      expect(saved.reminderAt, DateTime(2026, 12, 30, 13, 30));
+      expect(saved.reminderEnabled, isTrue);
+      expect(saved.reminderRecurrence, TimelineReminderRecurrence.weekly);
+      expect(saved.actualAt, isNull);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('empty next-action and reminder rows remain date-only',
       (tester) async {
