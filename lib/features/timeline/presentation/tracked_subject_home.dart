@@ -1450,7 +1450,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     TrackedSubjectType subjectType,
   ) {
     final label = switch (subjectType) {
-      TrackedSubjectType.followUp => 'افزودن پیگیری',
+      TrackedSubjectType.followUp => 'ثبت مورد جدید',
       TrackedSubjectType.medicationReminder => 'مصرف کردم',
       TrackedSubjectType.note => 'افزودن یادداشت',
       TrackedSubjectType.reminder => 'افزودن یادآور',
@@ -1684,7 +1684,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                         minimumSize: const Size(48, 48),
                       ),
                       child: Text(
-                        isMedicationSubject ? 'مصرف کردم' : 'ثبت پیگیری',
+                        isMedicationSubject ? 'مصرف کردم' : 'ثبت مورد جدید',
                         maxLines: 1,
                         softWrap: false,
                         overflow: TextOverflow.ellipsis,
