@@ -79,7 +79,7 @@ extension TimelineEntryKindSemantics on TimelineEntryKind {
         TimelineEntryKind.sendDocuments ||
         TimelineEntryKind.receiveDocuments ||
         TimelineEntryKind.payment ||
-        TimelineEntryKind.other => TimelineItemType.activity,
+        TimelineEntryKind.other => TimelineItemType.idea,
       };
 }
 
