@@ -258,8 +258,7 @@ void main() {
       reminderAt: waiting.reminderAt,
     );
     await scheduler(localTimezoneReady: true).reconcile([cancelledAction]);
-    expect(pending, hasLength(1));
-    expect(pending.single['payload'], 'yadnegar:timeline:${waiting.id}');
+    expect(pending, isEmpty);
 
     final resolvedAction = TimelineItem(
       id: waiting.id,
