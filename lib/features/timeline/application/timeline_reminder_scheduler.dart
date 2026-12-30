@@ -28,7 +28,8 @@ extension TimelineReminderSchedulerPreview on TimelineReminderScheduler {
   TimelineReminderOccurrence? previewNextOccurrence(TimelineItem item) {
     final scheduler = this;
     if (scheduler is TimelineReminderOccurrencePreview) {
-      return scheduler.nextOccurrenceFor(item);
+      return (scheduler as TimelineReminderOccurrencePreview)
+          .nextOccurrenceFor(item);
     }
     final reminderAt = item.reminderAt;
     if (reminderAt == null) return null;
