@@ -489,10 +489,12 @@ void main() {
       find.byKey(const PageStorageKey<String>('tracked-subject-reminders')),
       findsOneWidget,
     );
-    await tester.tap(
-      find.byKey(const PageStorageKey<String>('tracked-subject-activities')),
-    );
+    await tester.tap(find.text('خط زمانی پیگیری‌ها'));
     await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('tracked-subject-activity-list')),
+      findsOneWidget,
+    );
     expect(
         find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
     expect(find.text('خط زمانی پیگیری‌ها'), findsOneWidget);
@@ -510,9 +512,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tester.tap(
-      find.byKey(const PageStorageKey<String>('tracked-subject-reminders')),
-    );
+    await tester.tap(find.text('یادآورها'));
     await tester.pumpAndSettle();
     expect(
       find.byKey(const Key('tracked-subject-reminder-list')),
