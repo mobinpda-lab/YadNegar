@@ -378,6 +378,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         occurredAtHasTime: _subject.occurredAtHasTime,
         reminderAt: active.reminderAt,
         reminderAtHasTime: active.reminderAtHasTime,
+        reminderEnabled: _subject.reminderEnabled,
         reminderRecurrence: _subject.reminderRecurrence,
         reminderKind: _subject.reminderKind,
         followUpStatus: _subject.followUpStatus,
