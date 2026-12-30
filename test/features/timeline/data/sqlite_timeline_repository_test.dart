@@ -1087,7 +1087,8 @@ void main() {
     final migrated = await repository.listNewestFirst();
     final byId = {for (final item in migrated) item.id: item};
 
-    expect(byId.keys, containsAll([root.id, existingReminder.id, noReminder.id]));
+    expect(
+        byId.keys, containsAll([root.id, existingReminder.id, noReminder.id]));
     expect(byId[existingReminder.id]?.reminderAt, existingReminder.reminderAt);
     expect(byId[existingReminder.id]?.reminderEnabled, isTrue);
     expect(
