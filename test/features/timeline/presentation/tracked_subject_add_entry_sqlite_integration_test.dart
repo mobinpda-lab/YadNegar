@@ -202,8 +202,8 @@ void main() {
 
       debugPrint('[AddEntrySQLiteWidget] find-created:start');
       final created = await tester.runAsync(() => repository.findById(
-        'sqlite-widget-add-entry-note',
-      ));
+            'sqlite-widget-add-entry-note',
+          ));
       debugPrint('[AddEntrySQLiteWidget] find-created:done');
       expect(created, isNotNull);
       expect(created!.parentId, subject.id);
@@ -227,8 +227,8 @@ void main() {
 
       debugPrint('[AddEntrySQLiteWidget] find-reloaded:start');
       final reloaded = await tester.runAsync(() => repository.findById(
-        'sqlite-widget-add-entry-note',
-      ));
+            'sqlite-widget-add-entry-note',
+          ));
       debugPrint('[AddEntrySQLiteWidget] find-reloaded:done');
       expect(reloaded, isNotNull);
       expect(reloaded!.parentId, subject.id);
