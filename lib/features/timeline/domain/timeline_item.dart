@@ -583,8 +583,8 @@ bool isCompletedTimelineActivity(TimelineItem item) =>
 /// True when a child record is still an action rather than a recorded event.
 /// An overdue action remains an action until an actual completion timestamp is
 /// written to the same TimelineItem. Cancellation never fabricates an event.
-/// Legacy records with no Planned or Next Follow-up timestamp are retained as
-/// recorded history and use Created/Recorded time rather than becoming actions.
+/// Legacy records with no Planned or Next Follow-up timestamp are retained
+/// as recorded history only when their persisted follow-up status is resolved.
 bool isTimelineNextAction(TimelineItem item) =>
     item.isFollowUp &&
     item.actualAt == null &&
