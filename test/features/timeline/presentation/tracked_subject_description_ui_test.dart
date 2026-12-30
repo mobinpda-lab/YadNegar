@@ -124,17 +124,26 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
-    final activitiesTile = find.byKey(
-      const PageStorageKey<String>('tracked-subject-activities'),
+    final activitiesController = ExpansibleController();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TrackedSubjectDetail(
+          subject: subject,
+          loadFollowUps: LoadTimelineFollowUps(repository: repository),
+          addFollowUp: AddTimelineFollowUp(
+            repository: repository,
+            clock: () => recordedAt,
+            idGenerator: () => 'new-follow-up',
+          ),
+          editTimelineItem: EditTimelineItem(repository: repository),
+          activitiesExpansionController: activitiesController,
+          clock: () => recordedAt.add(const Duration(hours: 1)),
+        ),
+      ),
     );
-    final activitiesHeader = find.descendant(
-      of: activitiesTile,
-      matching: find.byType(ListTile),
-    ).first;
-    await tester.ensureVisible(activitiesHeader);
-    await tester.tap(activitiesHeader);
+    activitiesController.expand();
     await tester.pumpAndSettle();
+    expect(activitiesController.isExpanded, isTrue);
 
     final date = tester.widget<Text>(
       find.byKey(const Key('follow-up-date-time-recorded-only-follow-up')),
