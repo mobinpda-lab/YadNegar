@@ -522,7 +522,7 @@ void main() {
       reason: 'Activity history is collapsed by default and expanded by the explicit tap above.',
     );
     expect(
-      find.byKey(const Key('tracked-subject-activity-list')),
+      find.byKey(const PageStorageKey<String>('tracked-subject-activity-list')),
       findsOneWidget,
     );
     expect(
@@ -530,14 +530,14 @@ void main() {
     expect(find.text('خط زمانی پیگیری‌ها'), findsOneWidget);
     expect(
       find.descendant(
-        of: find.byKey(const Key('tracked-subject-activity-list')),
+        of: find.byKey(const PageStorageKey<String>('tracked-subject-activity-list')),
         matching: find.text('نسخه اصلاح‌شده دریافت شد'),
       ),
       findsOneWidget,
     );
     expect(
       find.descendant(
-        of: find.byKey(const Key('tracked-subject-activity-list')),
+        of: find.byKey(const PageStorageKey<String>('tracked-subject-activity-list')),
         matching: find.text('پیش‌نویس اولیه برای بررسی ارسال شد'),
       ),
       findsOneWidget,
@@ -548,7 +548,7 @@ void main() {
       find.byKey(const Key('tracked-subject-reminder-list')),
       findsOneWidget,
     );
-    final activityList = find.byKey(const Key('tracked-subject-activity-list'));
+    final activityList = find.byKey(const PageStorageKey<String>('tracked-subject-activity-list'));
     expect(
       find.byKey(const Key('follow-up-reminder-enabled-subject-detail-f2')),
       findsOneWidget,
