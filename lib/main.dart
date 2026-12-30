@@ -38,6 +38,7 @@ import 'package:yadnegar/features/timeline/data/encrypted_timeline_backup_servic
 import 'package:yadnegar/features/timeline/data/sqlite_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/data/sqlite_timeline_backup_service.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_snapshot_repository.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_storage_exceptions.dart';
 import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_backup_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_home.dart';
