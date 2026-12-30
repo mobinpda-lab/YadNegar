@@ -440,6 +440,7 @@ void main() {
       ),
     ];
     final repository = _MemoryTimelineRepository([subject, ...followUps]);
+    final activitiesController = ExpansionTileController();
     expect(
       completedTimelineActivities(followUps, parentId: subject.id),
       hasLength(2),
@@ -463,6 +464,7 @@ void main() {
             editTimelineItem: EditTimelineItem(repository: repository),
             deleteTimelineItem: DeleteTimelineItem(repository: repository),
             restoreTimelineItem: RestoreTimelineItem(repository: repository),
+            activitiesExpansionController: activitiesController,
             clock: () => now,
           ),
         ),
@@ -494,23 +496,7 @@ void main() {
       find.byKey(const PageStorageKey<String>('tracked-subject-reminders')),
       findsOneWidget,
     );
-    final activitiesExpansion =
-        find.byKey(const PageStorageKey<String>('tracked-subject-activities'));
-    final detailScrollable = find
-        .descendant(
-          of: find.byKey(const Key('tracked-subject-detail-scroll')),
-          matching: find.byType(Scrollable),
-        )
-        .first;
-    await tester.scrollUntilVisible(
-      activitiesExpansion,
-      240,
-      scrollable: detailScrollable,
-    );
-    final activitiesHeaderRect = tester.getRect(activitiesExpansion);
-    await tester.tapAt(
-      Offset(activitiesHeaderRect.center.dx, activitiesHeaderRect.top + 24),
-    );
+    activitiesController.expand();
     await tester.pumpAndSettle();
     expect(
       find.byKey(const Key('tracked-subject-activity-list')),
