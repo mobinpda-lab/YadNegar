@@ -491,8 +491,17 @@ void main() {
     );
     final activitiesExpansion =
         find.byKey(const PageStorageKey<String>('tracked-subject-activities'));
-    await tester.ensureVisible(activitiesExpansion);
-    await tester.tap(activitiesExpansion);
+    await tester.scrollUntilVisible(
+      activitiesExpansion,
+      240,
+      scrollable: find.byKey(const Key('tracked-subject-detail-scroll')),
+    );
+    await tester.tap(
+      find.descendant(
+        of: activitiesExpansion,
+        matching: find.byType(ListTile),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(
       find.byKey(const Key('tracked-subject-activity-list')),
