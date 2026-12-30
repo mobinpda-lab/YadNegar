@@ -1,6 +1,6 @@
 # سند اجرایی یکپارچه پروژه یادنگار
 
-> **Current-state override — 2026-12-30:** This operating package contains historical execution notes. The current authoritative product/storage state is SQLite-only (schema v7), and all older references to JSON as persistence, import/export, migration or backup are superseded. Current verified merge SHA: `83d9059afca7f29324167e147e1584061b278835`; exact PR-head evidence and remaining blockers are recorded in `docs/checkpoints/CHECKPOINT_276_2026-12-30.md`. The current release candidate is debug-key signed and is not a public production release. The latest Checkpoint and GitHub reality take precedence over stale baseline SHAs, lane numbers and historical release notes.
+> **Current-state override — 2026-12-30:** This operating package contains historical execution notes. The current main branch is SQLite-only (schema v7); PR #3015 carries a backward-compatible SQLite v8 candidate with persisted `entry_kind`. All older references to JSON as persistence, import/export, migration or backup are superseded. Current verified main SHA: `245c913ddf43bf480fb97c9103dd6d0fba54463f`; PR #3015 exact-head evidence and remaining blockers are recorded in GitHub. The current release candidate is debug-key signed and is not a public production release. The current release candidate is debug-key signed and is not a public production release. The latest Checkpoint and GitHub reality take precedence over stale baseline SHAs, lane numbers and historical release notes.
 
 
 ## Maximum Parallel + Production Orchestrator
