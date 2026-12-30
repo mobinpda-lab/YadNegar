@@ -368,3 +368,32 @@ The release artifacts explicitly say `production_signing=blocked` because the re
 6. Configure owner-provisioned production signing and verify APK/AAB signature, checksum, source SHA and rollback target before any public release.
 
 **Environment note:** This session had no local Flutter/Dart executable, but the connected GitHub Actions runners executed the source analysis, full tests, UI Evidence, Android build, emulator recovery and release-readiness gates. Source was changed through a PR; no direct main push, test cancellation, weakened valid assertion or uncompiled source claim was made.
+
+
+## Owner-approved unified entry, action lifecycle and nearest-time display rules — 2026-12-30
+
+Canonical product decisions recorded in Issue #2956 and the product/architecture standards:
+- One shared «ثبت مورد جدید» form from detail page and both Home card swipe directions; the current root subject is preselected. Home «افزودن موضوع» remains root-subject creation. Swipe must not dismiss/delete a card. Preserve medication's dedicated consumption route.
+- Shared form intent: «فعالیت انجام‌شده» or «اقدام بعدی», followed by one common expandable type list (e.g. پیگیری، تماس، جلسه، مراجعه، ارسال/دریافت مدارک، پرداخت، یادداشت، سایر موارد), then intent/type-specific fields and one «ثبت مورد» action.
+- Activity Timeline contains only actual completed events. Overdue uncompleted actions remain in Next Actions and never enter Activity Timeline merely because time passed. Cancelled is not completed.
+- Completing a planned action updates the same stable record ID, preserves plannedAt, writes actualAt/occurredAt and result, and changes projections without duplicate history. A repeat creates a new child record.
+- Detail page has two independent lists: «خط زمانی فعالیت‌ها» and «خط زمانی اقدامات». Both are collapsed by default and independently toggle by tapping their headers.
+- Detail summary order: nearest generic reminder group, then nearest next-action group. Each group selects the globally nearest eligible timestamp across all types and displays every exact tie at that timestamp; it does not display one item per type. Generic reminder selector excludes medication reminders and disabled reminders.
+- Home card shows only the globally nearest future open action across all types, plus all exact ties at that time. It does not show reminders or later non-tied actions. Overdue actions remain in detail Next Actions but are excluded from compact future summaries.
+- Root nextActionAt is retained as a legacy/subject-level display fallback only when no eligible explicit future child action exists. Do not synthesize a child record from it or double-count it.
+- These display selectors do not replace the approved global Home subject-ordering comparator. Reminder timestamps remain independent candidates in that comparator; the Home card display still never labels a reminder as the next action.
+- Date-only precision, event IANA timezone, and ties use the existing temporal resolver; never fabricate midnight. Home and Android widget share selector logic and injected clock/context.
+- SQLite TimelineItem remains the sole data model/store; no parallel action database/repository/scheduler. Medication lifecycle remains specialized.
+
+Required test work tracked in Issue #2777 and #2956:
+- nearest action across mixed types; all exact ties; no later actions in compact summary;
+- overdue/pending/completed/cancelled inclusion/exclusion by projection;
+- nearest enabled generic reminder and all exact ties; disabled/cancelled and medication exclusion;
+- completing/cancelling/disabling nearest item reveals next eligible time;
+- root nextActionAt fallback without synthetic child creation or duplicate counting;
+- date-only/date-time, timezone, tie and clock-boundary coverage;
+- Home/widget parity;
+- preserve existing global Home nearest-absolute-time sort comparator, including reminders as independent sort candidates;
+- shared Home swipe/detail form parity, both directions, no card dismissal, medication exception, and independent collapsible detail lists.
+
+Status: product decisions APPROVED. The documentation changes in the current documentation PR are proposals until merged. No new product behavior is claimed IMPLEMENTED or VERIFIED by this continuation. Code and tests must be implemented and pass on one exact candidate SHA before those statuses change.
