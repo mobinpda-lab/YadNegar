@@ -60,8 +60,7 @@ void main() {
     );
   });
 
-  test(
-      'completing an action moves the same identity into activity projection',
+  test('completing an action moves the same identity into activity projection',
       () {
     final planned = child(
       id: 'stable-action-id',
