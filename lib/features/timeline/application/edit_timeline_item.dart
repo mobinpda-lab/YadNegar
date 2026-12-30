@@ -74,13 +74,7 @@ class EditTimelineItem {
       TimelineReminderKind.general => 'یادآور',
       TimelineReminderKind.medicationConsumption => 'مصرف کردم',
       TimelineReminderKind.medicationConsumptionEvent => 'مصرف دارو',
-      TimelineReminderKind.standard => switch (existing.type) {
-          TimelineItemType.note => 'یادداشت',
-          TimelineItemType.event => 'رویداد',
-          TimelineItemType.call => 'تماس',
-          TimelineItemType.idea => 'ایده',
-          TimelineItemType.activity => 'پیگیری',
-        },
+      TimelineReminderKind.standard => existing.effectiveEntryKind.label,
     };
     final targetText = existing.isFollowUp && normalizedText.isEmpty
         ? defaultFollowUpText
