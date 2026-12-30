@@ -141,7 +141,7 @@ void main() {
       var repository = openRepository();
       addTearDown(() => repository.close());
       debugPrint('[AddEntrySQLiteWidget] sqlite-initialize:start');
-      await repository.initialize();
+      await tester.runAsync(repository.initialize);
       debugPrint('[AddEntrySQLiteWidget] sqlite-initialize:done');
 
       final now = DateTime(2026, 12, 29, 10, 30);
@@ -153,7 +153,7 @@ void main() {
         createdAt: now.toUtc(),
       );
       debugPrint('[AddEntrySQLiteWidget] sqlite-upsert:start');
-      await repository.upsert(subject);
+      await tester.runAsync(() => repository.upsert(subject));
       debugPrint('[AddEntrySQLiteWidget] sqlite-upsert:done');
 
       debugPrint('[AddEntrySQLiteWidget] pumpWidget:start');
@@ -201,9 +201,9 @@ void main() {
       await pumpUiTransition();
 
       debugPrint('[AddEntrySQLiteWidget] find-created:start');
-      final created = await repository.findById(
+      final created = await tester.runAsync(() => repository.findById(
         'sqlite-widget-add-entry-note',
-      );
+      ));
       debugPrint('[AddEntrySQLiteWidget] find-created:done');
       expect(created, isNotNull);
       expect(created!.parentId, subject.id);
@@ -218,17 +218,17 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       debugPrint('[AddEntrySQLiteWidget] dispose-widget:done');
       debugPrint('[AddEntrySQLiteWidget] sqlite-close:start');
-      await repository.close();
+      await tester.runAsync(repository.close);
       debugPrint('[AddEntrySQLiteWidget] sqlite-close:done');
       repository = openRepository();
       debugPrint('[AddEntrySQLiteWidget] sqlite-reopen:start');
-      await repository.initialize();
+      await tester.runAsync(repository.initialize);
       debugPrint('[AddEntrySQLiteWidget] sqlite-reopen:done');
 
       debugPrint('[AddEntrySQLiteWidget] find-reloaded:start');
-      final reloaded = await repository.findById(
+      final reloaded = await tester.runAsync(() => repository.findById(
         'sqlite-widget-add-entry-note',
-      );
+      ));
       debugPrint('[AddEntrySQLiteWidget] find-reloaded:done');
       expect(reloaded, isNotNull);
       expect(reloaded!.parentId, subject.id);
