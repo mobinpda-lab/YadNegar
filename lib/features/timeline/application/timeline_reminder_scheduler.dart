@@ -5,6 +5,7 @@ enum TimelineReminderScheduleResult {
   permissionDenied,
   skippedPast,
   skippedUnconfigured,
+  skippedDisabled,
   skippedByStatus,
 }
 
@@ -26,6 +27,9 @@ abstract interface class TimelineReminderScheduler {
 /// doubles and non-platform schedulers safely fall back to the stored value.
 extension TimelineReminderSchedulerPreview on TimelineReminderScheduler {
   TimelineReminderOccurrence? previewNextOccurrence(TimelineItem item) {
+    if (!item.reminderEnabled && !item.isMedicationConsumptionReminder) {
+      return null;
+    }
     final scheduler = this;
     if (scheduler is TimelineReminderOccurrencePreview) {
       return (scheduler as TimelineReminderOccurrencePreview)
