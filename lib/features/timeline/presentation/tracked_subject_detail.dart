@@ -2335,8 +2335,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                         .where((item) =>
                             item.parentId == _subject.id &&
                             item.reminderAt != null &&
-                            !item.isMedicationConsumptionReminder &&
-                            _previewReminderOccurrence(item) != null)
+                            !item.isMedicationConsumptionReminder)
                         .toList(growable: false),
                     listKey: 'tracked-subject-reminder-list',
                     emptyKey: 'tracked-subject-reminder-empty',
