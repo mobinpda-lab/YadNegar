@@ -199,7 +199,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('بارگذاری دسته‌بندی‌ها ناموفق بود.'), findsNothing);
-    expect(find.byType(DropdownButtonFormField<String?>), findsOneWidget);
+    expect(find.byKey(const Key('category-selection-value')), findsOneWidget);
+    expect(find.byType(DropdownButtonFormField<String?>), findsNothing);
   });
 
   testWidgets(
@@ -451,16 +452,20 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final categoryDropdown = find.byType(DropdownButtonFormField<String?>);
+    final categoryDropdown = find.byKey(const Key('category-selection-field'));
     await tester.scrollUntilVisible(
       categoryDropdown,
       240,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
+    expect(find.text('دسته اول'), findsOneWidget);
     await tester.tap(categoryDropdown);
     await tester.pumpAndSettle();
     await tester.tap(find.text('دسته دوم').last);
+    await tester.pumpAndSettle();
+    expect(find.text('دسته دوم'), findsOneWidget);
+    expect(find.text('دسته اول'), findsNothing);
     await tester.pumpAndSettle();
     final saveButton = find.byKey(
       const Key('tracked-subject-edit-confirm'),
