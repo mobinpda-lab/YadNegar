@@ -19,6 +19,7 @@ Future<TimelineItem?> showFollowUpEditorSheet(
   TimelineEntryLifecycle? initialLifecycle,
   TimelineReminderKind initialReminderKind = TimelineReminderKind.standard,
   DateTime? initialReminderAt,
+  bool? initialReminderEnabled,
   DateTime? initialScheduledAt,
   bool medicationConsumptionConfirmation = false,
   DateTime Function()? clock,
@@ -50,6 +51,7 @@ Future<TimelineItem?> showFollowUpEditorSheet(
             initialLifecycle: initialLifecycle,
             initialReminderKind: initialReminderKind,
             initialReminderAt: initialReminderAt,
+            initialReminderEnabled: initialReminderEnabled,
             initialScheduledAt: initialScheduledAt,
             medicationConsumptionConfirmation:
                 medicationConsumptionConfirmation,
