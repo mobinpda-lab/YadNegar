@@ -508,6 +508,15 @@ void main() {
       findsNothing,
       reason: 'The loaded detail should contain both seeded completed records.',
     );
+    expect(subject.rootSubjectType, TrackedSubjectType.followUp);
+    final activityTile = find.byKey(
+      const ValueKey<String>('tracked-subject-activities-initially-expanded'),
+    );
+    expect(activityTile, findsOneWidget);
+    expect(
+      tester.widget<ExpansionTile>(activityTile).initiallyExpanded,
+      isTrue,
+    );
     expect(
       find.byKey(const Key('tracked-subject-activity-list')),
       findsOneWidget,
