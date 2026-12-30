@@ -93,7 +93,7 @@ void main() {
       ),
     );
 
-    expect(selected, [same(reminderOnCancelledAction)]);
+    expect(selected, isEmpty);
   });
 
   test('uses the scheduler preview for recurring reminders with past anchors',
