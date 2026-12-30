@@ -502,7 +502,10 @@ void main() {
       240,
       scrollable: detailScrollable,
     );
-    await tester.tap(activitiesExpansion);
+    final activitiesHeaderRect = tester.getRect(activitiesExpansion);
+    await tester.tapAt(
+      Offset(activitiesHeaderRect.center.dx, activitiesHeaderRect.top + 24),
+    );
     await tester.pumpAndSettle();
     expect(
       find.byKey(const Key('tracked-subject-activity-list')),
