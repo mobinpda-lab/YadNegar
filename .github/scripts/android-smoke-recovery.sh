@@ -90,7 +90,7 @@ try:
     foreign_key_violations = connection.execute("PRAGMA foreign_key_check").fetchall()
     assert not foreign_key_violations, foreign_key_violations
     version = connection.execute("PRAGMA user_version").fetchone()[0]
-    assert version == 6, f"Unexpected SQLite schema version: {version}"
+    assert version == 7, f"Unexpected SQLite schema version: {version}"
     tables = {
         row[0]
         for row in connection.execute(
@@ -106,10 +106,7 @@ try:
         "medication_daily_times",
     }
     assert required.issubset(tables), f"Missing SQLite tables: {required - tables}"
-    metadata = connection.execute(
-        "SELECT COUNT(*) FROM metadata WHERE key LIKE '%json%'"
-    ).fetchone()[0]
-    assert metadata == 0, f"Unexpected JSON migration metadata: {metadata}"
+    assert "metadata" not in tables, "Obsolete JSON migration metadata table remains"
 finally:
     connection.close()
 PY
@@ -123,8 +120,8 @@ startup=passed
 recovery=passed
 sqlite_integrity=passed
 foreign_key_check=passed
-sqlite_schema_version=6
+sqlite_schema_version=7
 sqlite_tables=passed
 no_json_storage_path=passed
-no_json_migration_metadata=passed
+no_json_migration_metadata_table=passed
 RESULT
