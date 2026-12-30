@@ -951,6 +951,78 @@ void main() {
     expect(migrated?.timeZoneId, isNull);
   });
 
+  test('SQLite v7 to v8 migration preserves rows and infers entry kinds', () async {
+    await repository.initialize();
+    final root = TimelineItem(
+      id: 'entry-kind-root',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.followUp,
+      text: 'موضوع دسته‌بندی',
+      createdAt: DateTime.utc(2026, 12, 28, 8),
+    );
+    final legacyItems = [
+      TimelineItem(
+        id: 'entry-kind-call',
+        parentId: root.id,
+        type: TimelineItemType.call,
+        text: 'تماس قدیمی',
+        createdAt: DateTime.utc(2026, 12, 28, 9),
+      ),
+      TimelineItem(
+        id: 'entry-kind-event',
+        parentId: root.id,
+        type: TimelineItemType.event,
+        text: 'جلسه قدیمی',
+        createdAt: DateTime.utc(2026, 12, 28, 10),
+      ),
+      TimelineItem(
+        id: 'entry-kind-note',
+        parentId: root.id,
+        type: TimelineItemType.note,
+        text: 'یادداشت قدیمی',
+        createdAt: DateTime.utc(2026, 12, 28, 11),
+      ),
+      TimelineItem(
+        id: 'entry-kind-idea',
+        parentId: root.id,
+        type: TimelineItemType.idea,
+        text: 'مورد قدیمی',
+        createdAt: DateTime.utc(2026, 12, 28, 12),
+      ),
+    ];
+    await repository.replaceAll([root, ...legacyItems]);
+    await repository.close();
+
+    final oldDatabase = await databaseFactoryFfi.openDatabase(
+      '${directory.path}/yadnegar.sqlite3',
+    );
+    try {
+      await oldDatabase.execute(
+        'ALTER TABLE timeline_items DROP COLUMN entry_kind',
+      );
+      await oldDatabase.execute('PRAGMA user_version = 7');
+    } finally {
+      await oldDatabase.close();
+    }
+
+    repository = SqliteTimelineRepository(
+      databasePath: '${directory.path}/yadnegar.sqlite3',
+      databaseFactory: databaseFactoryFfi,
+    );
+    await repository.initialize();
+    final migrated = await repository.loadAll();
+    final byId = {for (final item in migrated) item.id: item};
+
+    expect(byId[root.id]?.text, root.text);
+    expect(byId['entry-kind-call']?.effectiveEntryKind, TimelineEntryKind.call);
+    expect(
+      byId['entry-kind-event']?.effectiveEntryKind,
+      TimelineEntryKind.meeting,
+    );
+    expect(byId['entry-kind-note']?.effectiveEntryKind, TimelineEntryKind.note);
+    expect(byId['entry-kind-idea']?.effectiveEntryKind, TimelineEntryKind.other);
+  });
+
   test('SQLite snapshot round-trip preserves event IANA zone identity',
       () async {
     repository = SqliteTimelineRepository(
@@ -966,6 +1038,7 @@ void main() {
       occurredAt: DateTime(2027, 1, 2, 9),
       reminderAt: DateTime(2027, 1, 2, 8),
       timeZoneId: 'Europe/Berlin',
+      entryKind: TimelineEntryKind.payment,
     );
     await repository.upsert(item);
     final bytes = await repository.readValidatedSnapshotBytes();
@@ -980,6 +1053,10 @@ void main() {
     expect(
       (await restored.findById(item.id))?.timeZoneId,
       'Europe/Berlin',
+    );
+    expect(
+      (await restored.findById(item.id))?.effectiveEntryKind,
+      TimelineEntryKind.payment,
     );
   });
   test(
