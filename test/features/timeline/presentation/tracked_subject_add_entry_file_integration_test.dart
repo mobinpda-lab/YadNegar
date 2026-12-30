@@ -26,7 +26,7 @@ void main() {
         databaseFactory: databaseFactoryFfi,
       );
       await repository.initialize();
-      addTearDown(repository.close);
+      addTearDown(() async => repository.close());
       final now = DateTime(2026, 12, 8, 20, 30);
       final subject = TimelineItem(
         id: 'subject-json-integration',
