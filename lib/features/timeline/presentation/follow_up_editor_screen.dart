@@ -727,7 +727,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   YadNegarActionGroup _occurrenceActionGroup(BuildContext context) {
     return YadNegarActionGroup(
       key: const Key('follow-up-occurrence-fields'),
-      title: _occurrenceSectionTitle,
+      title: 'زمان‌بندی',
       icon: Icons.event_note_outlined,
       rows: [
         YadNegarActionRow<DateTime>(
