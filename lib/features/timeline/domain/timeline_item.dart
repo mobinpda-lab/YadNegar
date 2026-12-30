@@ -482,6 +482,64 @@ class TimelineItem {
   }
 }
 
+/// True when a child record represents an event that actually happened.
+/// Reminder configuration records are not activities. Medication consumption
+/// events remain real events and keep their dedicated event identity.
+bool isCompletedTimelineActivity(TimelineItem item) =>
+    item.isFollowUp &&
+    item.actualAt != null &&
+    !item.isGeneralReminder &&
+    !item.isMedicationConsumptionReminder;
+
+/// True when a child record is still an action rather than a recorded event.
+/// An overdue action remains an action until an actual completion timestamp is
+/// written to the same TimelineItem. Cancellation never fabricates an event.
+bool isTimelineNextAction(TimelineItem item) =>
+    item.isFollowUp &&
+    item.actualAt == null &&
+    !item.isGeneralReminder &&
+    !item.isMedicationConsumptionReminder;
+
+/// Activity projection over the canonical child Timeline records.
+/// The returned list is immutable and ordered by Actual time, newest first.
+List<TimelineItem> completedTimelineActivities(
+  Iterable<TimelineItem> entries, {
+  String? parentId,
+}) {
+  final selected = entries
+      .where((item) =>
+          (parentId == null || item.parentId == parentId) &&
+          isCompletedTimelineActivity(item))
+      .toList()
+    ..sort((left, right) {
+      final byActual = right.actualAt!.compareTo(left.actualAt!);
+      return byActual != 0 ? byActual : left.id.compareTo(right.id);
+    });
+  return List<TimelineItem>.unmodifiable(selected);
+}
+
+/// Next-action projection over the same canonical child Timeline records.
+/// Cancelled actions remain visible here as cancelled history; they are never
+/// reclassified as completed activities. Open/overdue filtering is a separate
+/// summary concern and must not erase the action's persisted history.
+List<TimelineItem> timelineNextActions(
+  Iterable<TimelineItem> entries, {
+  String? parentId,
+}) {
+  final selected = entries
+      .where((item) =>
+          (parentId == null || item.parentId == parentId) &&
+          isTimelineNextAction(item))
+      .toList()
+    ..sort((left, right) {
+      final leftAt = left.plannedAt ?? left.createdAt;
+      final rightAt = right.plannedAt ?? right.createdAt;
+      final byPlanned = rightAt.compareTo(leftAt);
+      return byPlanned != 0 ? byPlanned : left.id.compareTo(right.id);
+    });
+  return List<TimelineItem>.unmodifiable(selected);
+}
+
 /// Canonical Home date: the earliest applicable planned medication dose,
 /// reminder, or subject date. Every subject shares one chronological ordering.
 /// Earliest actual dose time from the independent "مصرف کردم" Timeline events.
