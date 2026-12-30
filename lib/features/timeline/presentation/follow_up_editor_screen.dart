@@ -709,7 +709,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
             _consumptionDateTimeManuallyEdited = true;
           }),
           onCustomSelected: _pickDateTime,
-          onClear: _selectedDateTime == null ? null : _clearOccurrence,
+          onClear: _selectedDateTime == null || _showSharedEntryFields
+              ? null
+              : _clearOccurrence,
         ),
       ],
     );
