@@ -368,6 +368,7 @@ class TimelineItem {
   TimelineItem withTimeZoneId(String? value) => TimelineItem(
         id: id,
         type: type,
+        entryKind: entryKind,
         text: text,
         createdAt: createdAt,
         description: description,
