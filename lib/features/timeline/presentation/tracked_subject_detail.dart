@@ -2664,12 +2664,14 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     if (_isLoading) return const Center(child: CircularProgressIndicator());
     if (_errorMessage != null) return Center(child: Text(_errorMessage!));
     if (items.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Text('هنوز موردی ثبت نشده است',
-              key: Key(emptyKey),
-              textAlign: TextAlign.center),
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            'هنوز موردی ثبت نشده است',
+            key: Key(emptyKey),
+            textAlign: TextAlign.center,
+          ),
         ),
       );
     }
