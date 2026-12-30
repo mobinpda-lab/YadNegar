@@ -99,6 +99,20 @@ void main() {
             : findsOneWidget,
       );
       if (subjectType != TrackedSubjectType.reminder) {
+        expect(find.byKey(const Key('follow-up-status-value')), findsOneWidget);
+        expect(
+          tester
+              .widget<Semantics>(
+                find.byKey(const Key('follow-up-status-value')),
+              )
+              .properties
+              .label,
+          'وضعیت پیگیری: در جریان',
+        );
+        expect(
+          find.byType(DropdownButtonFormField<TimelineFollowUpStatus>),
+          findsNothing,
+        );
         // scrollUntilVisible can leave the row behind the fixed editor footer.
         // Ensure the actual hit target is unobscured before the first tap.
         await tester.ensureVisible(statusField);
