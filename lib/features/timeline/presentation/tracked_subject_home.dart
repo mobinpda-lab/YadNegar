@@ -560,6 +560,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         text: parent.text,
         replaceReminderAt: true,
         reminderAt: entry.reminderAt,
+        replaceReminderEnabled: true,
+        reminderEnabled: entry.reminderEnabled,
         replaceReminderRecurrence: true,
         reminderRecurrence: TimelineReminderRecurrence.none,
       );
