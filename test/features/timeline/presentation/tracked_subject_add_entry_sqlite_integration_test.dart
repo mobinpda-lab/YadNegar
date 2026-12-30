@@ -25,6 +25,7 @@ void main() {
       final databasePath = '${directory.path}/yadnegar.sqlite3';
       SqliteTimelineRepository openRepository() => SqliteTimelineRepository(
             databasePath: databasePath,
+            legacyJsonFile: File('${directory.path}/timeline.json'),
             databaseFactory: databaseFactoryFfi,
           );
 
