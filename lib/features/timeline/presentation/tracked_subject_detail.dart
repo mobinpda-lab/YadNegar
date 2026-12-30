@@ -2043,34 +2043,32 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
-                  children: nearestReminders
-                      .map((item) {
-                        final occurrence = _previewReminderOccurrence(item)!;
-                        final label =
-                            item.id == _subject.id ? 'یادآور موضوع' : item.text;
-                        final formatted = occurrence.hasTime
-                            ? widget.dateTimeFormatter
-                                .formatFullDateTime(occurrence.scheduledAt)
-                            : widget.dateTimeFormatter
-                                .formatDate(occurrence.scheduledAt);
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 4),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(label),
-                              Text(
-                                '$formatted • ${_recurrenceLabel(item.reminderRecurrence)}',
-                                key: Key(
-                                  'tracked-subject-reminder-value-${item.id}',
-                                ),
-                              ),
-                            ],
+                  children: nearestReminders.map((item) {
+                    final occurrence = _previewReminderOccurrence(item)!;
+                    final label =
+                        item.id == _subject.id ? 'یادآور موضوع' : item.text;
+                    final formatted = occurrence.hasTime
+                        ? widget.dateTimeFormatter
+                            .formatFullDateTime(occurrence.scheduledAt)
+                        : widget.dateTimeFormatter
+                            .formatDate(occurrence.scheduledAt);
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(label),
+                          Text(
+                            '$formatted • ${_recurrenceLabel(item.reminderRecurrence)}',
+                            key: Key(
+                              'tracked-subject-reminder-value-${item.id}',
+                            ),
                           ),
-                        );
-                      })
-                      .toList(growable: false),
+                        ],
+                      ),
+                    );
+                  }).toList(growable: false),
                 ),
         ),
       );
