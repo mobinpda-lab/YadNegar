@@ -226,7 +226,8 @@ void main() {
     expect(dateOnlyPreview?.hasTime, isTrue);
   });
 
-  test('reminders remain active independently of follow-up status', () async {
+  test('reminders are independent of timing but disabled by terminal status',
+      () async {
     final waiting = TimelineItem(
       id: 'legacy-waiting-reminder',
       parentId: 'legacy-waiting-root',
