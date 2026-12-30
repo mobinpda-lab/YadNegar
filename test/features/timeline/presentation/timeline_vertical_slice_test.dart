@@ -121,12 +121,12 @@ void main() {
     expect(persisted.type, TimelineItemType.note);
     expect(persisted.createdAt, createdAt);
 
-    await repository.close();
+    await tester.runAsync(repository.close);
     repository = SqliteTimelineRepository(
       databasePath: databasePath,
       databaseFactory: databaseFactoryFfiNoIsolate,
     );
-    await repository.initialize();
+    await tester.runAsync(repository.initialize);
     final reloadedItems = await tester.runAsync(repository.listNewestFirst);
     expect(reloadedItems, isNotNull);
     expect(reloadedItems!, hasLength(1));
