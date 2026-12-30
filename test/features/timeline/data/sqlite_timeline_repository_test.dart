@@ -527,12 +527,12 @@ void main() {
           'value': 'complete',
         });
         await oldDatabase.execute(
-        'ALTER TABLE timeline_items DROP COLUMN reminder_enabled',
-      );
-      await oldDatabase.execute(
-        'ALTER TABLE timeline_items DROP COLUMN entry_kind',
-      );
-      await oldDatabase.execute('PRAGMA user_version = 6');
+          'ALTER TABLE timeline_items DROP COLUMN reminder_enabled',
+        );
+        await oldDatabase.execute(
+          'ALTER TABLE timeline_items DROP COLUMN entry_kind',
+        );
+        await oldDatabase.execute('PRAGMA user_version = 6');
       } finally {
         await oldDatabase.close();
       }
