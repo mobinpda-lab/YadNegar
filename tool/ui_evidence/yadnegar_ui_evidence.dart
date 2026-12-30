@@ -440,6 +440,11 @@ void main() {
       ),
     ];
     final repository = _MemoryTimelineRepository([subject, ...followUps]);
+    expect(
+      completedTimelineActivities(followUps, parentId: subject.id),
+      hasLength(2),
+      reason: 'Both seeded child records have independent Actual timestamps.',
+    );
 
     await tester.pumpWidget(
       MaterialApp(
