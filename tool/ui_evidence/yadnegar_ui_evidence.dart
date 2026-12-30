@@ -479,9 +479,13 @@ void main() {
     expect(
         find.byKey(const Key('tracked-subject-reminder-row')), findsOneWidget);
     expect(
-      find.byKey(const Key('tracked-subject-reminder-recurrence-presets')),
+      find.byKey(const Key('tracked-subject-reminders')),
       findsOneWidget,
     );
+    await tester.tap(
+      find.byKey(const Key('tracked-subject-activities')),
+    );
+    await tester.pumpAndSettle();
     expect(
         find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
     expect(find.text('خط زمانی موضوع'), findsOneWidget);
@@ -1033,6 +1037,7 @@ void main() {
       type: TimelineItemType.call,
       text: 'نسخه اصلاح‌شده دریافت شد',
       createdAt: DateTime(2026, 8, 28, 12, 20),
+      occurredAt: DateTime(2026, 8, 28, 12, 20),
       nextFollowUpAt: DateTime(2026, 8, 29, 9),
       followUpStatus: TimelineFollowUpStatus.waitingForResponse,
       responseTarget: 'مشتری',
@@ -1074,11 +1079,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(BottomSheet), findsOneWidget);
-    expect(find.text('ویرایش تماس'), findsOneWidget);
+    expect(find.text('ویرایش مورد'), findsOneWidget);
     expect(find.byKey(const Key('follow-up-editor-subject')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-date-time-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-occurrence-value')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-reminder')), findsNothing);
+    expect(find.byKey(const Key('follow-up-reminder-pick')), findsOneWidget);
     final responseTarget = find.byKey(const Key('follow-up-response-target'));
     final nextFollowUp = find.byKey(
       const Key('follow-up-next-follow-up-fields'),
@@ -1244,6 +1249,7 @@ void main() {
       type: TimelineItemType.call,
       text: 'نسخه اصلاح‌شده دریافت شد',
       createdAt: DateTime(2026, 8, 28, 12, 20),
+      occurredAt: DateTime(2026, 8, 28, 12, 20),
     );
 
     await tester.pumpWidget(
@@ -1260,6 +1266,10 @@ void main() {
                 .element(find.byKey(const Key('tracked-subject-detail-title'))))
             .brightness,
         Brightness.dark);
+    await tester.tap(
+      find.byKey(const Key('tracked-subject-activities')),
+    );
+    await tester.pumpAndSettle();
     expect(find.text('نسخه اصلاح‌شده دریافت شد'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await expectLater(
@@ -1286,6 +1296,7 @@ void main() {
       type: TimelineItemType.call,
       text: 'نسخه اصلاح‌شده دریافت شد',
       createdAt: DateTime(2026, 8, 28, 12, 20),
+      occurredAt: DateTime(2026, 8, 28, 12, 20),
       nextFollowUpAt: DateTime(2026, 8, 29, 9),
       responseTarget: 'مشتری',
       followUpStatus: TimelineFollowUpStatus.waitingForResponse,
@@ -1330,7 +1341,7 @@ void main() {
         Brightness.dark);
     expect(find.byKey(const Key('follow-up-date-time-field')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-occurrence-value')), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-reminder')), findsNothing);
+    expect(find.byKey(const Key('follow-up-reminder-pick')), findsOneWidget);
     final responseTarget = find.byKey(
       const Key('follow-up-response-target'),
     );
