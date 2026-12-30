@@ -502,12 +502,7 @@ void main() {
       240,
       scrollable: detailScrollable,
     );
-    await tester.tap(
-      find.descendant(
-        of: activitiesExpansion,
-        matching: find.text('خط زمانی پیگیری‌ها'),
-      ),
-    );
+    await tester.tap(activitiesExpansion);
     await tester.pumpAndSettle();
     expect(
       find.byKey(const Key('tracked-subject-activity-list')),
