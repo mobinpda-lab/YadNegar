@@ -541,6 +541,17 @@ void main() {
     expect(reminderValue, findsOneWidget);
     final initialReminderLabel =
         tester.widget<Semantics>(reminderValue).properties.label;
+    final reminderToggle =
+        find.byKey(const Key('follow-up-reminder-enabled'));
+    expect(reminderToggle, findsOneWidget);
+    expect(tester.widget<SwitchListTile>(reminderToggle).value, isTrue);
+    await tester.tap(reminderToggle);
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(reminderToggle).value, isFalse);
+    expect(
+      find.text('زمان یادآور حفظ می‌شود؛ اعلان ارسال نمی‌شود'),
+      findsOneWidget,
+    );
 
     Future<void> chooseStatus(String label) async {
       await tester.ensureVisible(statusField);
@@ -571,6 +582,7 @@ void main() {
       tester.widget<Semantics>(reminderValue).properties.label,
       initialReminderLabel,
     );
+    expect(tester.widget<SwitchListTile>(reminderToggle).value, isFalse);
 
     await chooseStatus('نیازمند پیگیری مجدد');
     expect(responseTarget, findsNothing);
@@ -590,6 +602,7 @@ void main() {
       tester.widget<Semantics>(reminderValue).properties.label,
       initialReminderLabel,
     );
+    expect(tester.widget<SwitchListTile>(reminderToggle).value, isFalse);
 
     await chooseStatus('به نتیجه رسیده');
     expect(find.byKey(const Key('follow-up-response-target')), findsNothing);
@@ -600,7 +613,7 @@ void main() {
       tester.widget<Semantics>(reminderValue).properties.label,
       initialReminderLabel,
     );
-    expect(tester.takeException(), isNull);
+    expect(tester.widget<SwitchListTile>(reminderToggle).value, isFalse);
     expect(tester.takeException(), isNull);
   });
 }
