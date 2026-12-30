@@ -903,8 +903,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                       : 'زمان یادآور حفظ می‌شود؛ اعلان ارسال نمی‌شود',
                 ),
                 value: _reminderEnabled,
-                onChanged: (value) =>
-                    setState(() => _reminderEnabled = value),
+                onChanged: (value) => setState(() => _reminderEnabled = value),
               ),
             ],
           ],
