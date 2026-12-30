@@ -201,12 +201,12 @@ void main() {
     await tester.pumpAndSettle();
 
     final nextActionPresets =
-        find.byKey(const Key('tracked-subject-next-action-presets'));
+        find.byKey(const Key('tracked-subject-edit-next-action-group'));
     await tester.ensureVisible(nextActionPresets);
-    await tester.tap(find.byKey(const Key('tracked-subject-next-action')));
+    await tester.tap(find.byKey(const Key('tracked-subject-edit-next-action')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(
-      const Key('tracked-subject-date-time-shortcut-tomorrow'),
+      const Key('tracked-subject-edit-next-action-preset-tomorrow'),
     ));
     await tester.pumpAndSettle();
 
@@ -214,12 +214,12 @@ void main() {
     expect(repository.item.nextActionAtHasTime, isTrue);
 
     final reminderPresets =
-        find.byKey(const Key('tracked-subject-reminder-presets'));
+        find.byKey(const Key('tracked-subject-edit-reminder-group'));
     await tester.ensureVisible(reminderPresets);
-    await tester.tap(find.byKey(const Key('tracked-subject-reminder-row')));
+    await tester.tap(find.byKey(const Key('tracked-subject-edit-reminder')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(
-      const Key('tracked-subject-date-time-shortcut-next-week'),
+      const Key('tracked-subject-edit-reminder-preset-next-week'),
     ));
     await tester.pumpAndSettle();
 
@@ -273,28 +273,28 @@ void main() {
     await tester.pumpAndSettle();
 
     final reminderPresets =
-        find.byKey(const Key('tracked-subject-reminder-presets'));
+        find.byKey(const Key('tracked-subject-edit-reminder-group'));
     await tester.ensureVisible(reminderPresets);
-    await tester.tap(find.byKey(const Key('tracked-subject-reminder-row')));
+    await tester.tap(find.byKey(const Key('tracked-subject-edit-reminder')));
     await tester.pumpAndSettle();
     expect(
       find.byKey(
-        const Key('tracked-subject-date-time-shortcut-before-1-hour'),
+        const Key('tracked-subject-edit-reminder-preset-before-1-hour'),
       ),
       findsOneWidget,
     );
     await tester.tap(
-      find.byKey(const Key('tracked-subject-date-time-shortcut-before-1-hour')),
+      find.byKey(const Key('tracked-subject-edit-reminder-preset-before-1-hour')),
     );
     await tester.pumpAndSettle();
 
     expect(repository.item.reminderAt, DateTime(2026, 12, 30, 13, 30));
     expect(repository.item.reminderAtHasTime, isTrue);
 
-    await tester.tap(find.byKey(const Key('tracked-subject-reminder-row')));
+    await tester.tap(find.byKey(const Key('tracked-subject-edit-reminder')));
     await tester.pumpAndSettle();
     final selectedPreset = find.byKey(
-      const Key('tracked-subject-date-time-shortcut-before-1-hour'),
+      const Key('tracked-subject-edit-reminder-preset-before-1-hour'),
     );
     expect(
       find.descendant(
@@ -306,7 +306,7 @@ void main() {
     for (final id in <String>['before-15-minutes', 'before-1-day']) {
       expect(
         find.descendant(
-          of: find.byKey(Key('tracked-subject-date-time-shortcut-$id')),
+          of: find.byKey(Key('tracked-subject-edit-reminder-preset-$id')),
           matching: find.byIcon(Icons.check_rounded),
         ),
         findsNothing,
@@ -344,15 +344,16 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('تنظیم نشده'), findsNWidgets(2));
+    expect(find.text('افزودن تاریخ اقدام بعدی'), findsOneWidget);
+    expect(find.text('افزودن یادآور'), findsOneWidget);
 
     final nextActionPresets =
-        find.byKey(const Key('tracked-subject-next-action-presets'));
+        find.byKey(const Key('tracked-subject-edit-next-action-group'));
     await tester.ensureVisible(nextActionPresets);
-    await tester.tap(find.byKey(const Key('tracked-subject-next-action')));
+    await tester.tap(find.byKey(const Key('tracked-subject-edit-next-action')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(
-      const Key('tracked-subject-date-time-shortcut-today'),
+      const Key('tracked-subject-edit-next-action-preset-today'),
     ));
     await tester.pumpAndSettle();
 
@@ -360,12 +361,12 @@ void main() {
     expect(repository.item.nextActionAtHasTime, isFalse);
 
     final reminderPresets =
-        find.byKey(const Key('tracked-subject-reminder-presets'));
+        find.byKey(const Key('tracked-subject-edit-reminder-group'));
     await tester.ensureVisible(reminderPresets);
-    await tester.tap(find.byKey(const Key('tracked-subject-reminder-row')));
+    await tester.tap(find.byKey(const Key('tracked-subject-edit-reminder')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(
-      const Key('tracked-subject-date-time-shortcut-tomorrow'),
+      const Key('tracked-subject-edit-reminder-preset-tomorrow'),
     ));
     await tester.pumpAndSettle();
 
@@ -403,7 +404,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final row = find.byKey(const Key('tracked-subject-next-action'));
+    final row = find.byKey(const Key('tracked-subject-edit-next-action'));
     await tester.ensureVisible(row);
     await tester.tap(row);
     await tester.pumpAndSettle();
@@ -450,7 +451,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final row = find.byKey(const Key('tracked-subject-next-action'));
+    final row = find.byKey(const Key('tracked-subject-edit-next-action'));
     await tester.ensureVisible(row);
     await tester.tap(row);
     await tester.pumpAndSettle();
