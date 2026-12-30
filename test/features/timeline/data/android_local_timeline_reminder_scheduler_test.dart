@@ -271,7 +271,7 @@ void main() {
       reminderAt: waiting.reminderAt,
     );
     await scheduler(localTimezoneReady: true).reconcile([resolvedAction]);
-    expect(pending, hasLength(1));
+    expect(pending, isEmpty);
   });
 
   test(
