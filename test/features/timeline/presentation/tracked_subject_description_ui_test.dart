@@ -105,6 +105,7 @@ void main() {
       text: 'پیگیری بدون زمان وقوع',
       createdAt: recordedAt,
       occurredAt: null,
+      followUpStatus: TimelineFollowUpStatus.resolved,
     );
     final repository = _MemoryRepository(<TimelineItem>[subject, followUp]);
 
