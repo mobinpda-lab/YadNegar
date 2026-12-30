@@ -300,7 +300,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         replaceReminderEnabled: true,
         reminderEnabled: enabled,
       );
-      await widget.reminderScheduler?.schedule(updated);
+      await _syncReminder(updated);
       if (!mounted) return;
       setState(() {
         if (_subject.id == updated.id) _subject = updated;
