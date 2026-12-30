@@ -35,6 +35,47 @@ void main() {
   });
 
   test(
+    'serializes concurrent writes across SQLite repository instances without lost updates',
+    () async {
+      await repository.initialize();
+      final second = SqliteTimelineRepository(
+        databasePath: '${directory.path}/yadnegar.sqlite3',
+        databaseFactory: databaseFactoryFfi,
+      );
+      addTearDown(second.close);
+      await second.initialize();
+
+      final items = List<TimelineItem>.generate(
+        20,
+        (index) => TimelineItem(
+          id: 'concurrent-$index',
+          type: TimelineItemType.note,
+          text: 'نوشتن هم‌زمان $index',
+          createdAt: DateTime.utc(2026, 12, 30, 8).add(
+            Duration(minutes: index),
+          ),
+        ),
+      );
+      await Future.wait(
+        items.asMap().entries.map((entry) {
+          final target = entry.key.isEven ? repository : second;
+          return target.upsert(entry.value);
+        }),
+      );
+
+      final persisted = await repository.listNewestFirst();
+      expect(persisted, hasLength(items.length));
+      expect(
+        persisted.map((item) => item.id).toSet(),
+        items.map((item) => item.id).toSet(),
+      );
+      for (final item in items) {
+        expect((await second.findById(item.id))?.text, item.text);
+      }
+    },
+  );
+
+  test(
     'round-trips UTC instants and preserves local Planned and legacy values',
     () async {
       await repository.initialize();
