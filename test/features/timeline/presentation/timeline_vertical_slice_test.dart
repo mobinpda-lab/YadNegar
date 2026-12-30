@@ -13,19 +13,6 @@ import 'package:yadnegar/features/timeline/data/sqlite_timeline_repository.dart'
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_home.dart';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
-import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
-import 'package:yadnegar/features/timeline/application/load_timeline.dart';
-import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
-import 'package:yadnegar/features/timeline/application/load_tracked_subjects.dart';
-import 'package:yadnegar/features/timeline/application/quick_capture.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:yadnegar/features/timeline/data/sqlite_timeline_repository.dart';
-import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
-import 'package:yadnegar/features/timeline/presentation/timeline_home.dart';
-
 Future<void> _pumpUntilVisible(
   WidgetTester tester,
   Finder finder, {
