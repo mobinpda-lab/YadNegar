@@ -185,15 +185,26 @@ void main() {
       debugPrint('[AddEntrySQLiteWidget] tap-add:done');
       await pumpUiTransition();
 
-      debugPrint('[AddEntrySQLiteWidget] chooser-visible');
-      expect(find.text('انتخاب نوع ثبت'), findsOneWidget);
-      debugPrint('[AddEntrySQLiteWidget] tap-note:start');
-      await tester.tap(find.byKey(const Key('add-entry-choice-note')));
-      debugPrint('[AddEntrySQLiteWidget] tap-note:done');
-      await pumpUiTransition();
-
-      debugPrint('[AddEntrySQLiteWidget] editor-visible');
+      debugPrint('[AddEntrySQLiteWidget] shared-form-visible');
       expect(find.byType(BottomSheet), findsOneWidget);
+      expect(
+        find.byKey(const Key('follow-up-entry-lifecycle-field')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('follow-up-entry-kind-field')),
+        findsOneWidget,
+      );
+      debugPrint('[AddEntrySQLiteWidget] select-note:start');
+      await tester.tap(find.byKey(const Key('follow-up-entry-kind-field')));
+      await pumpUiTransition();
+      await tester.tap(find.text('یادداشت').last);
+      await pumpUiTransition();
+      await tester.enterText(
+        find.byKey(const Key('follow-up-description-input')),
+        'شرح یادداشت SQLite',
+      );
+
       expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);
       debugPrint('[AddEntrySQLiteWidget] tap-save:start');
       await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
@@ -210,8 +221,11 @@ void main() {
       expect(created.type, TimelineItemType.note);
       expect(created.reminderKind, TimelineReminderKind.standard);
       expect(created.text, 'یادداشت');
-      expect(created.occurredAt, DateTime(now.year, now.month, now.day));
-      expect(created.occurredAtHasTime, isFalse);
+      expect(created.description, 'شرح یادداشت SQLite');
+      expect(created.effectiveEntryKind, TimelineEntryKind.note);
+      expect(created.occurredAt, now);
+      expect(created.occurredAtHasTime, isTrue);
+      expect(created.scheduledAt, isNull);
 
       // Close the widget before closing its repository, then reopen the real
       // SQLite database to prove the user-driven flow survives process restart.
