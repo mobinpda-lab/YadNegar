@@ -27,7 +27,8 @@
 Last verified: 2026-12-30  
 Repository: mobinpda-lab/YadNegar  
 Branch: main  
-Exact main SHA: 83d9059afca7f29324167e147e1584061b278835  
+Verified product-code merge SHA: 83d9059afca7f29324167e147e1584061b278835  
+Checkpoint documentation PR #2943 merge SHA: d0535a5f13784d999d234bef3deb7617226858f9 (documentation-only; product source unchanged)  
 Product scope: Full-only
 
 ## Execution contract
