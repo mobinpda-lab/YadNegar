@@ -41,7 +41,10 @@ class AndroidLocalTimelineReminderScheduler
 
   @override
   TimelineReminderOccurrence? nextOccurrenceFor(TimelineItem item) {
-    if (item.isArchived) return null;
+    if (item.isArchived ||
+        (!item.reminderEnabled && !item.isMedicationConsumptionReminder)) {
+      return null;
+    }
     final next = _nextScheduledAt(item);
     if (next == null) return null;
     // _nextScheduledAt resolves date-only reminders through the same
@@ -59,6 +62,10 @@ class AndroidLocalTimelineReminderScheduler
     if (reminderAt == null) {
       await cancel(item.id);
       return TimelineReminderScheduleResult.skippedPast;
+    }
+    if (!item.reminderEnabled && !item.isMedicationConsumptionReminder) {
+      await cancel(item.id);
+      return TimelineReminderScheduleResult.skippedDisabled;
     }
 
     if (!item.reminderAtHasTime && _dateOnlyReminderTime() == null) {
@@ -199,7 +206,8 @@ class AndroidLocalTimelineReminderScheduler
               medicationParentsWithWrongType.contains(item.parentId))) {
         continue;
       }
-      if (item.reminderAt == null) {
+      if (item.reminderAt == null ||
+          (!item.reminderEnabled && !item.isMedicationConsumptionReminder)) {
         continue;
       }
       if (!item.reminderAtHasTime && _dateOnlyReminderTime() == null) {
