@@ -138,6 +138,9 @@ void main() {
       await tester.tap(find.text('پرداخت').last);
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(
+        find.byKey(const Key('follow-up-description-input')),
+      );
       await tester.enterText(
         find.byKey(const Key('follow-up-description-input')),
         'شرح پرداخت آزمایشی',
