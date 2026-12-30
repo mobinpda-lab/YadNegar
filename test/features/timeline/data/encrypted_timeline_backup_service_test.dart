@@ -310,6 +310,65 @@ void main() {
     expect(await target.findById('subject-1'), isNull);
   });
 
+  test('tampered encrypted restore preserves all existing target data', () async {
+    await seed();
+    final encrypted = await service.encryptSnapshot(
+      await repository.readValidatedSnapshotBytes(),
+      password: 'correct-horse-battery',
+    );
+    encrypted[encrypted.length - 1] ^= 1;
+    final target = openRepository('tampered-target.sqlite3');
+    final existing = TimelineItem(
+      id: 'existing-tampered-target',
+      type: TimelineItemType.note,
+      text: 'داده مقصد در برابر دستکاری حفظ شود',
+      createdAt: DateTime.utc(2026, 12, 1, 8),
+    );
+    await target.upsert(existing);
+
+    await expectLater(
+      EncryptedTimelineBackupService(repository: target)
+          .restoreEncryptedSnapshot(
+        encrypted,
+        password: 'correct-horse-battery',
+      ),
+      throwsA(isA<FormatException>()),
+    );
+
+    expect((await target.findById(existing.id))?.text, existing.text);
+    expect(await target.findById('subject-1'), isNull);
+  });
+
+  test('unsupported encrypted envelope preserves all existing target data',
+      () async {
+    await seed();
+    final encrypted = await service.encryptSnapshot(
+      await repository.readValidatedSnapshotBytes(),
+      password: 'correct-horse-battery',
+    );
+    encrypted[0] ^= 0xff;
+    final target = openRepository('unsupported-target.sqlite3');
+    final existing = TimelineItem(
+      id: 'existing-unsupported-target',
+      type: TimelineItemType.note,
+      text: 'داده مقصد در برابر قالب ناشناخته حفظ شود',
+      createdAt: DateTime.utc(2026, 12, 1, 9),
+    );
+    await target.upsert(existing);
+
+    await expectLater(
+      EncryptedTimelineBackupService(repository: target)
+          .restoreEncryptedSnapshot(
+        encrypted,
+        password: 'correct-horse-battery',
+      ),
+      throwsA(isA<FormatException>()),
+    );
+
+    expect((await target.findById(existing.id))?.text, existing.text);
+    expect(await target.findById('subject-1'), isNull);
+  });
+
   test('rejects passwords shorter than eight characters', () {
     expect(
       () => service.encryptSnapshot(const <int>[], password: 'short'),
