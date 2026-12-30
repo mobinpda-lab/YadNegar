@@ -427,19 +427,39 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final titleField = find.byKey(const Key('tracked-subject-edit-title'));
+    final titleRow = find.byKey(const Key('tracked-subject-edit-title'));
     final medicationNameField = find.byKey(
       const Key('tracked-subject-edit-medication-name'),
     );
-    expect(tester.widget<TextField>(titleField).controller!.text,
-        'نام داروی اصلی');
+    final titleValueBeforeEdit = tester.widget<Semantics>(
+      find.byKey(const Key('tracked-subject-edit-title-value')),
+    );
+    expect(
+      titleValueBeforeEdit.properties.label,
+      'عنوان موضوع: نام داروی اصلی',
+    );
     expect(
       tester.widget<TextField>(medicationNameField).controller!.text,
       'نام داروی اصلی',
     );
 
-    await tester.enterText(titleField, 'عنوان جدید');
-    await tester.pump();
+    await tester.tap(titleRow);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('انتخاب سفارشی').last);
+    await tester.pumpAndSettle();
+    final titleDialogInput =
+        find.byKey(const Key('tracked-subject-edit-title-dialog-input'));
+    expect(
+      tester.widget<TextFormField>(titleDialogInput).initialValue,
+      'نام داروی اصلی',
+    );
+    await tester.enterText(titleDialogInput, 'عنوان جدید');
+    await tester.tap(find.text('تأیید').last);
+    await tester.pumpAndSettle();
+    final updatedTitleValue = tester.widget<Semantics>(
+      find.byKey(const Key('tracked-subject-edit-title-value')),
+    );
+    expect(updatedTitleValue.properties.label, 'عنوان موضوع: عنوان جدید');
     expect(
       tester.widget<TextField>(medicationNameField).controller!.text,
       'عنوان جدید',
@@ -447,8 +467,10 @@ void main() {
 
     await tester.enterText(medicationNameField, 'نام نهایی دارو');
     await tester.pump();
-    expect(tester.widget<TextField>(titleField).controller!.text,
-        'نام نهایی دارو');
+    final titleValue = tester.widget<Semantics>(
+      find.byKey(const Key('tracked-subject-edit-title-value')),
+    );
+    expect(titleValue.properties.label, 'عنوان موضوع: نام نهایی دارو');
 
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
