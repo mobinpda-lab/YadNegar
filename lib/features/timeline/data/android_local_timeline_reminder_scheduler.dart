@@ -49,6 +49,7 @@ class AndroidLocalTimelineReminderScheduler
     return TimelineReminderOccurrence(
       scheduledAt: next,
       hasTime: true,
+      isResolved: true,
     );
   }
 
