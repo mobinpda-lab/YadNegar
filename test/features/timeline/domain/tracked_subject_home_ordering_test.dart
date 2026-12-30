@@ -728,6 +728,6 @@ void main() {
       ),
       farFollowUp.nextFollowUpAt,
     );
-  });
-
+    },
+  );
 }
