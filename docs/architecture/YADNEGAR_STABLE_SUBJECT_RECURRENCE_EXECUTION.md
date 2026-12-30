@@ -60,7 +60,7 @@ This clarifies the prior distinction: a follow-up is not an execution boundary; 
 
 - One root subject model, one recurrence/occurrence lifecycle and one canonical Timeline relationship model.
 - SQLite remains the sole operational durable source of truth. Occurrence/checklist relations may be represented by normalized SQLite tables, but they must use the existing canonical repository/transaction boundary; they are not a second store.
-- JSON remains import/export/backup interchange only, with backward-compatible versioned decoding.
+- JSON is not a persistence, import, export, migration, backup or restore format. Persistent data and backups use SQLite database files only.
 - Reuse the existing recurrence scheduler and reconciliation path; do not create a second scheduler or temporal engine.
 - Reuse the Universal Event Timing System: Planned, Actual, Recorded/Created, Next Action and Reminder remain distinct.
 - Reuse existing Jalali date/time selection, explicit date-only precision and per-item IANA timezone resolution. Daily boundaries are local calendar dates, never fixed 24-hour durations.
@@ -68,7 +68,7 @@ This clarifies the prior distinction: a follow-up is not an execution boundary; 
 
 ## 7. Persistence and transaction requirements
 
-The exact schema design must be finalized against the current SQLite v6 repository before coding. At minimum it must support:
+The exact schema design must be finalized against the current SQLite v7 repository before coding. At minimum it must support:
 - stable subject and occurrence IDs with foreign-key integrity;
 - unique recurrence-slot identity and idempotent materialization;
 - immutable occurrence template version/snapshot;
@@ -76,7 +76,7 @@ The exact schema design must be finalized against the current SQLite v6 reposito
 - explicit links from follow-up events to the occurrence they belong to;
 - atomic follow-up save + selected checklist completion + occurrence status update;
 - atomic edits/deletes that reconcile only changes attributable to the selected follow-up;
-- migration from SQLite v6 and JSON interchange v24 without rewriting historical timestamps or IDs;
+- migration from SQLite v6 to v7 without rewriting historical timestamps or IDs;
 - encrypted backup/restore round-trip and archive/delete/restore behavior.
 
 No schema/table names are prescribed here; avoid duplicating existing Timeline relations.
@@ -93,7 +93,7 @@ No schema/table names are prescribed here; avoid duplicating existing Timeline r
 8. Missed slots remain explicit after offline days and launch/resume reconciliation.
 9. Daily boundaries, Tehran/IANA timezone, DST gaps/overlaps, timezone changes and clock changes are deterministic and idempotent.
 10. Disable/re-enable recurrence does not delete or duplicate history.
-11. Migration v6 and JSON v24 compatibility; encrypted backup/restore round-trip; no orphan rows.
+11. SQLite v6-to-v7 migration; native SQLite and encrypted SQLite backup/restore round-trip; no orphan rows.
 12. Concurrent reconciliation and repeated follow-up save/edit/delete remain atomic.
 13. Medication consumption IDs, actual timestamps, scheduling and notifications remain independent.
 14. No duplicate root subjects, reminders, notifications or unrelated Timeline events are created by occurrence materialization.
@@ -102,7 +102,7 @@ No schema/table names are prescribed here; avoid duplicating existing Timeline r
 ## 9. Implementation sequence
 
 1. Design the smallest normalized schema and domain contract on the existing SQLite/Timeline boundary.
-2. Add backward-compatible SQLite migration and JSON interchange/backup compatibility.
+2. Add backward-compatible SQLite migration and native SQLite backup/restore compatibility.
 3. Add idempotent occurrence generation and reconciliation using stable slot keys.
 4. Link follow-up creation/edit/delete atomically to occurrence identity and checklist changes.
 5. Integrate the existing shared State-Morphing Rows and four-pattern detail views.
