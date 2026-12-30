@@ -27,7 +27,7 @@ If this document appears to conflict with the approved detail redesign or a more
 
 - Full YadNegar only. Do not restore the Simple edition or its active code, UI, tests, workflows or release path.
 - Preserve the approved conceptual topic-detail mockup and the existing design contract.
-- SQLite remains the sole durable operational source of truth. JSON is limited to legacy import and supported export/interchange envelopes; do not introduce a parallel operational store.
+- SQLite is the sole durable source of truth and the only persistence, backup and restore format. No JSON import, export, migration, backup or restore path is part of the product.
 - Preserve existing records, identifiers, migrations, reminder scheduling, Jalali date/time behavior and all supported features.
 - Keep one canonical topic root and its child events in the shared Timeline.
 - Every follow-up and every medication consumption remains an independent event with stable identity.
