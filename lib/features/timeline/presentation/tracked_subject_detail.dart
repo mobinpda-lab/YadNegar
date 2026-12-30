@@ -2320,7 +2320,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       ),
                       onPressed: _addFollowUp,
                       icon: const Icon(Icons.add, size: 18),
-                      label: const Text('افزودن'),
+                      label: const Text('ثبت مورد جدید'),
                     ),
                   ),
               ],
