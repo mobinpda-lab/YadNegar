@@ -513,12 +513,13 @@ void main() {
     );
     expect(subject.rootSubjectType, TrackedSubjectType.followUp);
     final activityTile = find.byKey(
-      const ValueKey<String>('tracked-subject-activities-initially-expanded'),
+      const PageStorageKey<String>('tracked-subject-activities'),
     );
     expect(activityTile, findsOneWidget);
     expect(
       tester.widget<ExpansionTile>(activityTile).initiallyExpanded,
-      isTrue,
+      isFalse,
+      reason: 'Activity history is collapsed by default and expanded by the explicit tap above.',
     );
     expect(
       find.byKey(const Key('tracked-subject-activity-list')),
