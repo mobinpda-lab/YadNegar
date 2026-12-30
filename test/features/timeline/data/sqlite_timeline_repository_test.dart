@@ -1112,6 +1112,7 @@ void main() {
       createdAt: DateTime.utc(2026, 12, 28, 8),
       occurredAt: DateTime(2027, 1, 2, 9),
       reminderAt: DateTime(2027, 1, 2, 8),
+      reminderEnabled: false,
       timeZoneId: 'Europe/Berlin',
       entryKind: TimelineEntryKind.payment,
     );
@@ -1133,6 +1134,7 @@ void main() {
       (await restored.findById(item.id))?.effectiveEntryKind,
       TimelineEntryKind.payment,
     );
+    expect((await restored.findById(item.id))?.reminderEnabled, isFalse);
   });
   test(
       'SQLite persists status-specific fields and archives only the latest terminal follow-up',
