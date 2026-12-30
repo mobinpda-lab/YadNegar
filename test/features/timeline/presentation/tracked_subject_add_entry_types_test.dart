@@ -302,10 +302,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.byKey(const Key('follow-up-occurrence-value')),
-        findsOneWidget,
+        find.byKey(const Key('follow-up-occurrence-action-list')),
+        findsNothing,
       );
-      expect(find.text('افزودن زمان'), findsOneWidget);
+      expect(find.byKey(const Key('follow-up-reminder')), findsOneWidget);
       final editorScroll = find
           .descendant(
             of: find.byType(FollowUpEditorScreen),
@@ -334,7 +334,7 @@ void main() {
     },
   );
   testWidgets(
-      'note subject Add opens a note-only editor and uses its blank fallback',
+      'note subject Add opens the shared form with note preselected',
       (tester) async {
     tester.view.physicalSize = const Size(320, 800);
     tester.view.devicePixelRatio = 1;
@@ -373,11 +373,19 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('add-entry-choice-note')));
-    await tester.pumpAndSettle();
 
-    expect(find.text('ثبت یادداشت'), findsOneWidget);
-    expect(find.byKey(const Key('follow-up-date-time-field')), findsOneWidget);
+    expect(
+      find.byKey(const Key('follow-up-entry-lifecycle-field')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('follow-up-entry-kind-field')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('follow-up-occurrence-action-list')),
+      findsOneWidget,
+    );
     final editorScroll = find
         .descendant(
           of: find.byType(FollowUpEditorScreen),
@@ -393,15 +401,17 @@ void main() {
     expect(statusField, findsOneWidget);
     expect(
       find.byKey(const Key('follow-up-reminder')),
-      findsNothing,
-      reason: 'In-progress follow-ups do not expose a reminder field.',
+      findsOneWidget,
+      reason: 'The optional reminder is independent of the entry kind.',
     );
 
+    await tester.ensureVisible(find.byKey(const Key('follow-up-editor-confirm')));
     await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
     await tester.pumpAndSettle();
     final saved = repository.items.values
         .singleWhere((item) => item.parentId == subject.id);
     expect(saved.type, TimelineItemType.note);
+    expect(saved.effectiveEntryKind, TimelineEntryKind.note);
     expect(saved.text, 'یادداشت');
     expect(saved.parentId, subject.id);
     expect(tester.takeException(), isNull);
