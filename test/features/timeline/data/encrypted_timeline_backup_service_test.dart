@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
 import 'package:yadnegar/features/timeline/data/encrypted_timeline_backup_service.dart';
 import 'package:yadnegar/features/timeline/data/sqlite_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
@@ -125,6 +126,79 @@ void main() {
       expect((await target.listProjects()).single.id, 'project-stable');
       expect((await target.listCategories()).single.id, 'category-stable');
       expect((await target.listTags()).single.id, 'tag-stable');
+    },
+  );
+
+  test(
+    'preserves every medication consumption event and active reminder through encrypted SQLite restore',
+    () async {
+      final planned = DateTime.utc(2026, 12, 4, 8);
+      final firstTaken = DateTime.utc(2026, 12, 4, 8, 12);
+      final secondTaken = DateTime.utc(2026, 12, 4, 16, 5);
+      await repository.upsert(
+        TimelineItem(
+          id: 'medication-subject',
+          type: TimelineItemType.note,
+          text: 'داروی پایدار',
+          createdAt: planned,
+          subjectType: TrackedSubjectType.medicationReminder,
+        ),
+      );
+      final reminder = TimelineItem(
+        id: 'medication-active-reminder',
+        parentId: 'medication-subject',
+        type: TimelineItemType.activity,
+        text: 'مصرف دارو',
+        createdAt: planned,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        medicationName: 'نمونه',
+        medicationAmount: 1.5,
+        medicationUnit: 'قرص',
+        medicationInterval: const Duration(hours: 8),
+        medicationScheduleMode:
+            MedicationScheduleMode.floatingFromLastConsumption,
+        scheduledAt: planned,
+        reminderAt: planned,
+      );
+      await repository.upsert(reminder);
+      final recorder = RecordMedicationConsumption(repository);
+      final afterFirst = await recorder(
+        reminder: reminder,
+        actualTakenAt: firstTaken,
+      );
+      await recorder(reminder: afterFirst, actualTakenAt: secondTaken);
+
+      final encrypted = await service.encryptSnapshot(
+        await repository.readValidatedSnapshotBytes(),
+        password: 'correct-horse-battery',
+      );
+      final target = openRepository('medication-restored.sqlite3');
+      await EncryptedTimelineBackupService(repository: target)
+          .restoreEncryptedSnapshot(
+        encrypted,
+        password: 'correct-horse-battery',
+      );
+
+      final active = await target.findById(reminder.id);
+      expect(active, isNotNull);
+      expect(active!.actualTakenAt, secondTaken);
+      expect(active.scheduledAt, secondTaken.add(const Duration(hours: 8)));
+      expect(active.medicationAmount, 1.5);
+      expect(active.medicationUnit, 'قرص');
+      final events = (await target.listNewestFirst())
+          .where((item) => item.isMedicationConsumptionEvent)
+          .toList();
+      expect(events, hasLength(2));
+      expect(
+        events.map((item) => item.actualTakenAt).toSet(),
+        <DateTime>{firstTaken, secondTaken},
+      );
+      expect(
+        events.every(
+          (item) => item.medicationScheduleSourceId == reminder.id,
+        ),
+        isTrue,
+      );
     },
   );
 
