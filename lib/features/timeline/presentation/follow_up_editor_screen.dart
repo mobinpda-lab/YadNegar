@@ -404,6 +404,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               icon: Icons.swap_horiz_outlined,
               emptyLabel: 'انتخاب وضعیت ثبت',
               value: _entryLifecycle.label,
+              includeCustomAction: false,
               presets: TimelineEntryLifecycle.values
                   .map(
                     (value) => YadNegarActionPreset<TimelineEntryLifecycle>(
@@ -430,6 +431,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               icon: Icons.category_outlined,
               emptyLabel: 'انتخاب نوع مورد',
               value: _selectedEntryKind.label,
+              includeCustomAction: false,
               presets: TimelineEntryKind.values
                   .map(
                     (value) => YadNegarActionPreset<TimelineEntryKind>(
