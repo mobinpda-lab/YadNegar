@@ -490,7 +490,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
         find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
-    expect(find.text('خط زمانی موضوع'), findsOneWidget);
+    expect(find.text('خط زمانی پیگیری‌ها'), findsOneWidget);
     expect(find.text('نسخه اصلاح‌شده دریافت شد'), findsOneWidget);
     expect(find.text('پیش‌نویس اولیه برای بررسی ارسال شد'), findsOneWidget);
     expect(find.byKey(const Key('follow-up-subject-subject-detail-f2')),
