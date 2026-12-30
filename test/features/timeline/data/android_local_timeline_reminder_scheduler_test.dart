@@ -276,6 +276,33 @@ void main() {
     expect(pending.single['payload'], 'yadnegar:timeline:${waiting.id}');
   });
 
+  test('disabled reminders retain their time but never schedule notifications',
+      () async {
+    final disabled = TimelineItem(
+      id: 'disabled-reminder',
+      parentId: 'disabled-reminder-root',
+      type: TimelineItemType.activity,
+      text: 'یادآور غیرفعال',
+      createdAt: DateTime.utc(2026, 12, 1),
+      reminderAt: DateTime.utc(2027, 1, 2, 9),
+      reminderEnabled: false,
+    );
+    pending.add(stored(80, disabled.id, 'existing disabled reminder'));
+
+    final localScheduler = scheduler(localTimezoneReady: true);
+    expect(localScheduler.nextOccurrenceFor(disabled), isNull);
+    expect(
+      await localScheduler.schedule(disabled),
+      TimelineReminderScheduleResult.skippedDisabled,
+    );
+    expect(pending, isEmpty);
+    expect(calls.where((call) => call.method == 'zonedSchedule'), isEmpty);
+    expect(calls.where((call) => call.method == 'cancel'), hasLength(1));
+
+    await localScheduler.reconcile([disabled]);
+    expect(pending, isEmpty);
+  });
+
   test(
       'does not schedule a date-only reminder without an explicit execution time',
       () async {
