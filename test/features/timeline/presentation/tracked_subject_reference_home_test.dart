@@ -312,6 +312,7 @@ void main() {
       type: root.type,
       text: 'هماهنگی انجام شد',
       createdAt: DateTime(2026, 8, 28, 12, 20),
+      occurredAt: DateTime(2026, 8, 28, 12, 20),
     );
     final repository = _MemoryTimelineRepository([root, followUp]);
 
