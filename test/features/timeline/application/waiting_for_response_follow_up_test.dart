@@ -128,7 +128,7 @@ void main() {
   });
 
   test(
-      'terminal status clears next follow-up but preserves independent reminder',
+      'terminal status clears next follow-up and its attached reminder',
       () async {
     final repository = _Repository();
     final root = TimelineItem(
