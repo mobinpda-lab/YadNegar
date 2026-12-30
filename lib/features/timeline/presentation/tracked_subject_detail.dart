@@ -1162,6 +1162,21 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     );
   }
 
+  String _legacyReminderSubtitle() {
+    final occurrence = _previewReminderOccurrence(_subject);
+    final reminderAt = occurrence?.scheduledAt ?? _subject.reminderAt!;
+    final hasTime = occurrence?.hasTime ?? _subject.reminderAtHasTime;
+    final dateLabel = hasTime
+        ? widget.dateTimeFormatter.formatFullDateTime(reminderAt)
+        : widget.dateTimeFormatter.formatDate(reminderAt);
+    final statusLabel = _subject.reminderEnabled ? 'فعال' : 'غیرفعال';
+    return dateLabel +
+        ' • ' +
+        _recurrenceLabel(_subject.reminderRecurrence) +
+        ' • ' +
+        statusLabel;
+  }
+
   Future<void> _completeNextAction(TimelineItem action) async {
     if (!isTimelineNextAction(action) || action.followUpStatus.isTerminal) {
       return;
