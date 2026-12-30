@@ -522,6 +522,8 @@ void main() {
       find.byKey(const Key('tracked-subject-reminder-list')),
       findsOneWidget,
     );
+    final activityList =
+        find.byKey(const Key('tracked-subject-activity-list'));
     expect(
       find.byKey(const Key('follow-up-reminder-enabled-subject-detail-f2')),
       findsOneWidget,
@@ -537,25 +539,65 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.byKey(const Key('follow-up-subject-subject-detail-f2')),
-        findsOneWidget);
-    expect(find.byKey(const Key('follow-up-elapsed-subject-detail-f2')),
-        findsOneWidget);
+    expect(
+      find.descendant(
+        of: activityList,
+        matching: find.byKey(const Key('follow-up-subject-subject-detail-f2')),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: activityList,
+        matching: find.byKey(const Key('follow-up-elapsed-subject-detail-f2')),
+      ),
+      findsOneWidget,
+    );
     final followUpDateTime = tester.widget<Text>(
-      find.byKey(const Key('follow-up-date-time-subject-detail-f2')),
+      find.descendant(
+        of: activityList,
+        matching: find.byKey(const Key('follow-up-date-time-subject-detail-f2')),
+      ),
     );
     expect(followUpDateTime.data, 'جمعه ۶ شهریور ۱۴۰۵ _ ۱۲:۲۰');
     expect(followUpDateTime.maxLines, 1);
-    expect(find.byKey(const Key('follow-up-date-subject-detail-f2')),
-        findsOneWidget);
-    expect(find.byKey(const Key('follow-up-time-subject-detail-f2')),
-        findsOneWidget);
-    expect(find.byKey(const Key('follow-up-time-capsule-subject-detail-f2')),
-        findsNothing);
-    expect(find.byKey(const Key('follow-up-text-subject-detail-f2')),
-        findsOneWidget);
-    expect(find.byKey(const Key('follow-up-medication-subject-detail-f2')),
-        findsNothing);
+    expect(
+      find.descendant(
+        of: activityList,
+        matching: find.byKey(const Key('follow-up-date-subject-detail-f2')),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: activityList,
+        matching: find.byKey(const Key('follow-up-time-subject-detail-f2')),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: activityList,
+        matching:
+            find.byKey(const Key('follow-up-time-capsule-subject-detail-f2')),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: activityList,
+        matching: find.byKey(const Key('follow-up-text-subject-detail-f2')),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: activityList,
+        matching:
+            find.byKey(const Key('follow-up-medication-subject-detail-f2')),
+      ),
+      findsNothing,
+    );
 
     _expectNoFocusedControl('Subject detail');
     await expectLater(
