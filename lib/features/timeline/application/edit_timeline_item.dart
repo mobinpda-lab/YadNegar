@@ -36,6 +36,8 @@ class EditTimelineItem {
     bool replaceReminderAt = false,
     DateTime? reminderAt,
     bool? reminderAtHasTime,
+    bool replaceReminderEnabled = false,
+    bool? reminderEnabled,
     bool replaceReminderRecurrence = false,
     TimelineReminderRecurrence? reminderRecurrence,
     bool replaceFollowUpStatus = false,
@@ -217,6 +219,13 @@ class EditTimelineItem {
     // Reminder activation is independent of follow-up status and lifecycle.
     // It changes only when the reminder field itself is explicitly replaced.
     final targetFollowUpReminderAt = targetReminderAt;
+    final targetReminderEnabled = targetFollowUpReminderAt == null
+        ? false
+        : replaceReminderEnabled
+            ? reminderEnabled ?? existing.reminderEnabled
+            : replaceReminderAt && existing.reminderAt == null
+                ? true
+                : existing.reminderEnabled;
     if (isOrdinaryFollowUp &&
         targetFollowUpStatus.requiresResponseTarget &&
         (targetResponseTarget == null || targetResponseTarget.isEmpty)) {
@@ -342,6 +351,7 @@ class EditTimelineItem {
       reminderAt: targetFollowUpReminderAt,
       reminderAtHasTime:
           targetFollowUpReminderAt == null ? false : targetReminderAtHasTime,
+      reminderEnabled: targetReminderEnabled,
       reminderRecurrence:
           targetReminderKind == TimelineReminderKind.medicationConsumption
               ? TimelineReminderRecurrence.none
