@@ -124,12 +124,15 @@ void main() {
               idGenerator: () => 'new-follow-up',
             ),
             editTimelineItem: EditTimelineItem(repository: repository),
-            initiallyExpandActivities: true,
             clock: () => recordedAt.add(const Duration(hours: 1)),
           ),
         ),
       ),
     );
+    await tester.pumpAndSettle();
+    final activitiesTitle = find.text('خط زمانی پیگیری‌ها');
+    await tester.ensureVisible(activitiesTitle);
+    await tester.tap(activitiesTitle);
     await tester.pumpAndSettle();
 
     final date = tester.widget<Text>(
