@@ -16,6 +16,8 @@ class EditTimelineItem {
     required String id,
     required String text,
     TimelineItemType? type,
+    bool replaceEntryKind = false,
+    TimelineEntryKind? entryKind,
     TrackedSubjectType? subjectType,
     bool replaceDescription = false,
     String? description,
