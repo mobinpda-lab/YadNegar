@@ -1149,3 +1149,15 @@ Full evidence: `docs/checkpoints/CHECKPOINT_247_2026-12-28.md`.
 - Source audit confirmed that OS time/date/timezone broadcasts and app resume already refresh the shared temporal context; Home, Timeline and Detail consumers reload from SQLite. See Checkpoint 247 section 6. This is implemented and is not a remaining task.
 - Owner clarified the product market is Iran only. The next code audit must reconcile the supported `Asia/Tehran` product contract with the already-implemented event-scoped IANA zone persistence and legacy records. No historical timestamp conversion or bulk reminder rescheduling is authorized without exact data-preservation tests.
 - Overall product completion remains OPEN.
+
+
+## Owner architecture decision — SQLite-only persistence and backup (2026-12-30)
+
+This decision supersedes all earlier statements in this historical completion record that allowed JSON interchange, legacy import, JSON backup, or JSON restore.
+
+- SQLite is the sole source of truth for persistent application data and the sole storage/backup/restore infrastructure.
+- There is no legacy dataset and no JSON migration requirement. JSON repository, JSON snapshot adapter, JSON backup service, JSON startup import, JSON restore selection and JSON-based encrypted envelope are removed.
+- Plain backups are native SQLite database files. Encrypted backups are a binary authenticated container containing the same SQLite database payload.
+- Restore must validate SQLite schema version, integrity and foreign-key relationships before atomically replacing application records; stable IDs, relations, event history and date/time precision must survive.
+- Active implementation: PR #2833, branch `architecture/sqlite-only-storage-backup-2026-12-30`. The PR is Draft and has not been merged. Do not mark the decision VERIFIED until CI, Android Build, UI Evidence and migrated regression tests pass on the same final SHA and post-merge evidence is green.
+
