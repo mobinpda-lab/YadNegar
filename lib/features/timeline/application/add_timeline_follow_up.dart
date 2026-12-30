@@ -133,14 +133,6 @@ class AddTimelineFollowUp {
         'This follow-up status requires a planned next follow-up date/time.',
       );
     }
-    if (isOrdinaryFollowUp &&
-        followUpStatus.allowsReminder &&
-        (selectedReminderAt == null || !reminderAtHasTime)) {
-      throw const FormatException(
-        'This follow-up status requires a reminder date/time.',
-      );
-    }
-
     final followUp = TimelineItem(
       id: idGenerator(),
       parentId: subject.id,
