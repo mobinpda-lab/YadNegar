@@ -19,7 +19,14 @@ class EncryptedTimelineBackupService {
   static const int argon2Parallelism = 1;
   static const int argon2Iterations = 2;
   static const List<int> _magic = <int>[
-    0x59, 0x44, 0x42, 0x53, 0x51, 0x4c, 0x30, 0x32,
+    0x59,
+    0x44,
+    0x42,
+    0x53,
+    0x51,
+    0x4c,
+    0x30,
+    0x32,
   ]; // YDBSQL02
 
   final TimelineSnapshotRepository repository;
@@ -133,9 +140,9 @@ class EncryptedTimelineBackupService {
 
   void _validateSqliteHeader(List<int> bytes) {
     const header = 'SQLite format 3\u0000';
-    if (bytes.length < 16 ||
-        String.fromCharCodes(bytes.take(16)) != header) {
-      throw const FormatException('Backup payload is not a SQLite database.');
+    if (bytes.length < 16 || String.fromCharCodes(bytes.take(16)) != header) {
+      throw const FormatException(
+          'Backup payload is not a SQLite database.');
     }
   }
 
