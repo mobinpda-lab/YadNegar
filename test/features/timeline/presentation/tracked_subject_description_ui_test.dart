@@ -120,11 +120,20 @@ void main() {
             idGenerator: () => 'new-follow-up',
           ),
           editTimelineItem: EditTimelineItem(repository: repository),
-          initiallyExpandActivities: true,
           clock: () => recordedAt.add(const Duration(hours: 1)),
         ),
       ),
     );
+    await tester.pumpAndSettle();
+    final activitiesTile = find.byKey(
+      const PageStorageKey<String>('tracked-subject-activities'),
+    );
+    final activitiesHeader = find.descendant(
+      of: activitiesTile,
+      matching: find.byType(ListTile),
+    ).first;
+    await tester.ensureVisible(activitiesHeader);
+    await tester.tap(activitiesHeader);
     await tester.pumpAndSettle();
 
     final date = tester.widget<Text>(
