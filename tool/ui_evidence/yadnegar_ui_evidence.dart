@@ -424,6 +424,11 @@ void main() {
         text: 'نسخه اصلاح‌شده دریافت شد',
         createdAt: DateTime(2026, 8, 28, 12, 20),
         occurredAt: DateTime(2026, 8, 28, 12, 20),
+        followUpStatus: TimelineFollowUpStatus.resolved,
+        reminderAt: DateTime(2026, 8, 29, 9),
+        reminderAtHasTime: true,
+        reminderKind: TimelineReminderKind.standard,
+        reminderRecurrence: TimelineReminderRecurrence.daily,
       ),
       TimelineItem(
         id: 'subject-detail-f1',
@@ -493,6 +498,19 @@ void main() {
     expect(find.text('خط زمانی پیگیری‌ها'), findsOneWidget);
     expect(find.text('نسخه اصلاح‌شده دریافت شد'), findsOneWidget);
     expect(find.text('پیش‌نویس اولیه برای بررسی ارسال شد'), findsOneWidget);
+    await tester.tap(
+      find.byKey(const PageStorageKey<String>('tracked-subject-activities')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const PageStorageKey<String>('tracked-subject-reminders')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('tracked-subject-reminder-list')),
+      findsOneWidget,
+    );
+    expect(find.text('نسخه اصلاح‌شده دریافت شد'), findsOneWidget);
     expect(find.byKey(const Key('follow-up-subject-subject-detail-f2')),
         findsOneWidget);
     expect(find.byKey(const Key('follow-up-elapsed-subject-detail-f2')),
