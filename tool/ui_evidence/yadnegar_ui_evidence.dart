@@ -464,7 +464,6 @@ void main() {
               editTimelineItem: EditTimelineItem(repository: repository),
               deleteTimelineItem: DeleteTimelineItem(repository: repository),
               restoreTimelineItem: RestoreTimelineItem(repository: repository),
-              initiallyExpandActivities: true,
               clock: () => now,
             ),
           ),
@@ -502,6 +501,10 @@ void main() {
       find.byKey(const PageStorageKey<String>('tracked-subject-reminders')),
       findsOneWidget,
     );
+    await tester.pumpAndSettle();
+    final activitiesTitle = find.text('خط زمانی پیگیری‌ها');
+    await tester.ensureVisible(activitiesTitle);
+    await tester.tap(activitiesTitle);
     await tester.pumpAndSettle();
     expect(
       find.byKey(const Key('tracked-subject-activity-empty')),
