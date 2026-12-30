@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:yadnegar/theme/app_theme.dart';
+import 'package:yadnegar/core/presentation/yadnegar_grouped_action_list.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 
@@ -72,71 +73,74 @@ class _CategorySelectionFieldState extends State<CategorySelectionField> {
         final selectedId = categories.any((item) => item.id == widget.value)
             ? widget.value
             : null;
-        return Row(
-          children: [
-            Expanded(
-              child: DropdownButtonFormField<String?>(
-                key: ValueKey<String?>(
-                  'category-selection-${widget.value}-${categories.length}',
-                ),
-                initialValue: selectedId,
-                isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: widget.label,
-                  border: const OutlineInputBorder(),
-                  helperText:
-                      snapshot.connectionState == ConnectionState.waiting
-                          ? 'در حال بارگذاری دسته‌بندی‌ها...'
-                          : null,
-                  errorText: snapshot.hasError
-                      ? 'بارگذاری دسته‌بندی‌ها ناموفق بود.'
-                      : null,
-                ),
-                items: <DropdownMenuItem<String?>>[
-                  const DropdownMenuItem<String?>(
-                    value: null,
-                    child: Text('بدون دسته‌بندی'),
-                  ),
-                  ...categories.map(
-                    (category) => DropdownMenuItem<String?>(
-                      value: category.id,
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 10,
-                            height: 10,
-                            decoration: BoxDecoration(
-                              color: Color(category.colorValue),
-                              borderRadius: BorderRadius.circular(3),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Flexible(child: Text(category.title)),
-                        ],
+        final selectedCategory = selectedId == null
+            ? null
+            : categories.firstWhere((item) => item.id == selectedId);
+        final presets = <YadNegarActionPreset<String?>>[
+          const YadNegarActionPreset<String?>(
+            id: 'none',
+            label: 'بدون دسته‌بندی',
+            value: null,
+          ),
+          ...categories.map(
+            (category) => YadNegarActionPreset<String?>(
+              id: category.id,
+              label: category.title,
+              value: category.id,
+            ),
+          ),
+        ];
+        final loading = snapshot.connectionState == ConnectionState.waiting;
+        final failed = snapshot.hasError;
+        return YadNegarGroupedActionList(
+          groups: [
+            YadNegarActionGroup(
+              title: widget.label,
+              icon: Icons.category_outlined,
+              rows: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: YadNegarActionRow<String?>(
+                        id: 'category-selection',
+                        menuKey: const Key('category-selection-field'),
+                        valueKey: const Key('category-selection-value'),
+                        title: widget.label,
+                        icon: Icons.category_outlined,
+                        emptyLabel: 'انتخاب دسته‌بندی',
+                        value: selectedCategory?.title,
+                        presets: presets,
+                        enabled: snapshot.hasData && !failed,
+                        loading: loading,
+                        errorText: failed
+                            ? 'بارگذاری دسته‌بندی‌ها ناموفق بود.'
+                            : null,
+                        includeCustomAction: false,
+                        onPresetSelected: widget.onChanged,
+                        onClear: selectedId == null
+                            ? null
+                            : () => widget.onChanged(null),
                       ),
                     ),
-                  ),
-                ],
-                onChanged: snapshot.hasData && !snapshot.hasError
-                    ? widget.onChanged
-                    : null,
-              ),
-            ),
-            if (snapshot.hasError)
-              IconButton(
-                key: const Key('category-selection-retry'),
-                tooltip: 'تلاش مجدد برای بارگذاری دسته‌بندی‌ها',
-                onPressed: () => setState(() {
-                  _categoriesFuture = widget.manageTaxonomy.listCategories();
-                }),
-                icon: const Icon(Icons.refresh),
-              ),
-            const SizedBox(width: 8),
-            IconButton.filledTonal(
-              key: const Key('category-selection-create'),
-              tooltip: 'دسته‌بندی جدید',
-              onPressed: _createCategory,
-              icon: const Icon(Icons.add),
+                    if (failed)
+                      IconButton(
+                        key: const Key('category-selection-retry'),
+                        tooltip: 'تلاش مجدد برای بارگذاری دسته‌بندی‌ها',
+                        onPressed: () => setState(() {
+                          _categoriesFuture =
+                              widget.manageTaxonomy.listCategories();
+                        }),
+                        icon: const Icon(Icons.refresh),
+                      ),
+                    IconButton.filledTonal(
+                      key: const Key('category-selection-create'),
+                      tooltip: 'دسته‌بندی جدید',
+                      onPressed: _createCategory,
+                      icon: const Icon(Icons.add),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ],
         );
