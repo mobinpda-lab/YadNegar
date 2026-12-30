@@ -2775,12 +2775,18 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                               'یادآور: ${followUp.reminderAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(reminderAt) : widget.dateTimeFormatter.formatDate(reminderAt)} • ${_recurrenceLabel(followUp.reminderRecurrence)}',
                               key: Key('follow-up-reminder-${followUp.id}'),
                             ),
-                          if (reminderAt != null && isReminderList)
+                          if (reminderAt != null && isReminderList) ...[
                             Text(
                               'تکرار: ${_recurrenceLabel(followUp.reminderRecurrence)}',
                               key: Key(
                                   'follow-up-reminder-recurrence-${followUp.id}'),
                             ),
+                            Text(
+                              followUp.reminderEnabled ? 'فعال' : 'غیرفعال',
+                              key: Key(
+                                  'follow-up-reminder-status-${followUp.id}'),
+                            ),
+                          ],
                           if (_isMissedMedicationDose(followUp)) ...[
                             const SizedBox(height: 6),
                             Text(
