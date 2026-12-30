@@ -151,4 +151,89 @@ void main() {
       ['later', 'earlier'],
     );
   });
+  test('nearest future actions include every exact-time tie and ignore overdue or terminal actions', () {
+    final tiedAt = now.add(const Duration(hours: 2));
+    final first = child(
+      id: 'nearest-call',
+      parentId: 'subject',
+      scheduledAt: tiedAt,
+    );
+    final tied = TimelineItem(
+      id: 'nearest-meeting',
+      parentId: 'subject',
+      type: TimelineItemType.event,
+      text: 'جلسه',
+      createdAt: now,
+      scheduledAt: tiedAt,
+    );
+    final later = child(
+      id: 'later-action',
+      parentId: 'subject',
+      scheduledAt: now.add(const Duration(days: 1)),
+    );
+    final overdue = child(
+      id: 'overdue-action',
+      parentId: 'subject',
+      scheduledAt: now.subtract(const Duration(minutes: 1)),
+    );
+    final cancelled = child(
+      id: 'cancelled-action',
+      parentId: 'subject',
+      scheduledAt: tiedAt,
+      status: TimelineFollowUpStatus.cancelled,
+    );
+    final otherSubject = child(
+      id: 'other-subject-action',
+      parentId: 'other',
+      scheduledAt: tiedAt,
+    );
+
+    expect(
+      nearestFutureTimelineActions(
+        [later, overdue, cancelled, tied, otherSubject, first],
+        now: now,
+        parentId: 'subject',
+      ).map((item) => item.id),
+      ['nearest-call', 'nearest-meeting'],
+    );
+  });
+
+  test('nearest future action preserves date-only precision and ties by calendar day', () {
+    final first = TimelineItem(
+      id: 'date-only-a',
+      parentId: 'subject',
+      type: TimelineItemType.activity,
+      text: 'تاریخ‌تنها الف',
+      createdAt: now,
+      scheduledAt: DateTime.utc(now.year, now.month, now.day + 1),
+      scheduledAtHasTime: false,
+    );
+    final tied = TimelineItem(
+      id: 'date-only-b',
+      parentId: 'subject',
+      type: TimelineItemType.note,
+      text: 'تاریخ‌تنها ب',
+      createdAt: now,
+      scheduledAt: DateTime.utc(now.year, now.month, now.day + 1),
+      scheduledAtHasTime: false,
+    );
+    final later = TimelineItem(
+      id: 'date-only-later',
+      parentId: 'subject',
+      type: TimelineItemType.activity,
+      text: 'فردای تاریخ‌تنها',
+      createdAt: now,
+      scheduledAt: DateTime.utc(now.year, now.month, now.day + 2),
+      scheduledAtHasTime: false,
+    );
+
+    final selected = nearestFutureTimelineActions(
+      [later, tied, first],
+      now: now,
+      parentId: 'subject',
+    );
+    expect(selected.map((item) => item.id), ['date-only-a', 'date-only-b']);
+    expect(selected.every((item) => !item.scheduledAtHasTime), isTrue);
+  });
+
 }
