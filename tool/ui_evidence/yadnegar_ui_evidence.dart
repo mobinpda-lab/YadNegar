@@ -472,6 +472,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(
+      find.byType(CircularProgressIndicator),
+      findsNothing,
+      reason: 'Subject detail data must finish loading before history evidence.',
+    );
 
     expect(
       Theme.of(
