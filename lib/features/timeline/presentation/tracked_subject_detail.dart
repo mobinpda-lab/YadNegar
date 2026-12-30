@@ -2307,7 +2307,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                           ? null
                           : _addOrdinaryFollowUp,
                       icon: const Icon(Icons.note_add_outlined, size: 18),
-                      label: const Text('ثبت پیگیری'),
+                      label: const Text('ثبت مورد جدید'),
                     ),
                   ),
                 ] else
