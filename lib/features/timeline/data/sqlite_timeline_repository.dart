@@ -287,7 +287,7 @@ class SqliteTimelineRepository
       a.toSet().containsAll(b) &&
       b.toSet().containsAll(a);
 
-  void _verifyMigration(_Store expected, _Store actual) {
+  void _verifyRestoredStore(_Store expected, _Store actual) {
     if (expected.items.length != actual.items.length ||
         expected.projects.length != actual.projects.length ||
         expected.categories.length != actual.categories.length ||
@@ -1729,7 +1729,7 @@ class SqliteTimelineRepository
       await database.transaction((txn) async {
         await _writeStore(txn, imported);
         final verified = await _readStore(txn);
-        _verifyMigration(imported, verified);
+        _verifyRestoredStore(imported, verified);
       }, exclusive: true);
       _notifyStorageChanged();
     } on DatabaseException catch (error) {
@@ -1787,13 +1787,6 @@ class _Store {
     required this.categories,
     required this.tags,
   });
-
-  factory _Store.empty() => _Store(
-        items: <TimelineItem>[],
-        projects: <YadNegarProject>[],
-        categories: <YadNegarCategory>[],
-        tags: <YadNegarTag>[],
-      );
 
   final List<TimelineItem> items;
   final List<YadNegarProject> projects;
