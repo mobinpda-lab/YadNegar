@@ -1,6 +1,23 @@
 
 # YadNegar — Live Continuation State
 
+## Latest verified checkpoint — 2026-12-30
+
+- Canonical branch: `main`; exact main SHA: `83d9059afca7f29324167e147e1584061b278835`.
+- PR #2833 (SQLite-only persistence and backup) merged by `github-actions[bot]` at 12:07:37Z. PR head: `47fa0ea60979d978e2c9643937e3d768da266db9`; merge commit: the current main SHA above.
+- Exact PR-head verification: CI #52744184892 SUCCESS (618 Flutter tests; Tehran 7/7; Berlin 7/7; Analyze, format, dependency scan and recovery tests); UI Evidence #52744184812 SUCCESS; Android Build #52744184915 SUCCESS including Full install/launch/recovery smoke and SQLite schema-v7 proof.
+- Exact post-merge verification on main: CI #52746675359 SUCCESS (618 Flutter tests; Tehran 7/7; Berlin 7/7); UI Evidence #52746678444 SUCCESS; Android Build #52746681054 SUCCESS (Debug APK, Android widget date parser tests, Release-mode Candidate, provenance, emulator install/launch/recovery); release-readiness #163259210826 SUCCESS; release-draft #163259371374 SUCCESS; release-approval #163259652261 SUCCESS as a workflow job, with its artifact explicitly reporting `blocked-production-signing`.
+- Main release candidate: version `0.1.0+1`, application ID `com.mobinpda.lab.yadnegar`, APK SHA-256 `1af4a0d7e5406c543109ea9113358f03df8c5fe83726316346647fb478c11343`, `debuggable=false`, signed with Debug Key, **not production-signed**. Tag `v0.1.0` was not created; no public release or release mutation occurred.
+- SQLite-only contract is now merged: schema v7; SQLite sole persistent data source and only backup/restore format; native SQLite backups; encrypted binary AES-256-GCM / Argon2id container; JSON repository, startup import, JSON snapshot/backup services, obsolete migration metadata and JSON recovery fixture removed. Restore checks schema/integrity/foreign keys and transactional replacement.
+- Root-cause test corrections before merge: commit `686c828a1e424425561ee2783d5b7dda5469afea` corrected date-only Add Entry assertions, UTC actual-instant test fixtures, SQLite widget test factory and smoke failure exit-code formatting; commit `47fa0ea60979d978e2c9643937e3d768da266db9` moved SQLite close/reopen operations through `tester.runAsync`. Assertions were preserved; no valid tests were removed or weakened.
+- One prior CI run on intermediate SHA `686c828...` ended `cancelled` after the branch head was advanced; no direct cancellation action was invoked, and the precise cancellation cause was not established. The final PR-head and post-main runs above are independently successful.
+- PR #2798 is closed unmerged; its SQLite Add Entry chooser → note editor → save → close/reopen test was integrated into #2833 and passed. Issue #454 remains open because only one Add Entry path is covered, not full parity for all supported types.
+- #2806 Grouped Action List Phase 1 remains merged. #2802 Phase 2 remains open and incomplete; live source inventory is appended to that issue and it is assigned to `mobinpda-lab`. #454 was updated to record the Add Entry test already merged.
+- Central Product Design foundation, four-pattern detail-view standard, Universal Event Timing core, Jalali/timezone handling and approved Home sorting are existing foundations; preserve them. Do not rebuild or duplicate them.
+- Active main ruleset `main-protection` enforces PR/deletion/non-fast-forward protection but contains no required-status-check rule. #19 remains open; do not claim Required Checks enforcement.
+- Human/security release gates remain open: #560 physical Android device acceptance, #1448 beta exit criteria/owner acceptance, #185 secure production signing secrets. Never bypass production signing or substitute a Debug Key for a production signature.
+
+
 ## Owner decision superseding prior JSON compatibility notes — 2026-12-30
 
 - SQLite is the only persistent data source and the only backup/restore format.
@@ -8,13 +25,13 @@
 - Plain backups are native `.sqlite3` database files. Password-protected backups contain the same SQLite database in an authenticated binary container.
 - Validate schema version, SQLite integrity and foreign-key integrity before restore; replace data within a SQLite transaction and verify stable IDs/relationships/history after restore.
 - Old JSON schema compatibility tests and fixtures are obsolete only after equivalent SQLite persistence, migration, backup and restore coverage exists.
-- PR #2833 (`architecture/sqlite-only-storage-backup-2026-12-30`) is the active implementation. Its checks must pass on one exact final SHA before merge. This section does not claim verification or release.
+- PR #2833 (`architecture/sqlite-only-storage-backup-2026-12-30`) is merged at main SHA `83d9059afca7f29324167e147e1584061b278835`; exact PR-head and post-main CI/UI/Android evidence passed. Production release remains blocked by the required production signature.
 
 
-Last verified: 2026-12-29  
+Last verified: 2026-12-30  
 Repository: mobinpda-lab/YadNegar  
 Branch: main  
-Exact main SHA: 549116458eb5fa5db4aa2d83b37b7af62d03ae85  
+Exact main SHA: 83d9059afca7f29324167e147e1584061b278835  
 Product scope: Full-only
 
 ## Execution contract
