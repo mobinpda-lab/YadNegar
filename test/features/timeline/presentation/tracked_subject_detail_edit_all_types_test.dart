@@ -624,22 +624,39 @@ class _MemoryTaxonomyRepository implements TaxonomyRepository {
 }
 
 class _MemoryRepository implements TimelineRepository {
-  _MemoryRepository(this.item);
+  _MemoryRepository(this.item) : items = <TimelineItem>[item];
 
   TimelineItem item;
+  final List<TimelineItem> items;
 
   @override
-  Future<bool> deleteById(String id) async => false;
+  Future<bool> deleteById(String id) async {
+    final previousLength = items.length;
+    items.removeWhere((value) => value.id == id);
+    return items.length != previousLength;
+  }
 
   @override
-  Future<TimelineItem?> findById(String id) async =>
-      item.id == id ? item : null;
+  Future<TimelineItem?> findById(String id) async {
+    for (final value in items) {
+      if (value.id == id) return value;
+    }
+    return null;
+  }
 
   @override
-  Future<List<TimelineItem>> listNewestFirst() async => <TimelineItem>[item];
+  Future<List<TimelineItem>> listNewestFirst() async =>
+      items.toList(growable: false)
+        ..sort((left, right) => right.timelineAt.compareTo(left.timelineAt));
 
   @override
   Future<void> upsert(TimelineItem value) async {
+    final index = items.indexWhere((existing) => existing.id == value.id);
+    if (index < 0) {
+      items.add(value);
+    } else {
+      items[index] = value;
+    }
     if (value.id == item.id) item = value;
   }
 }
