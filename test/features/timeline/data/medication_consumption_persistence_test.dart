@@ -14,7 +14,8 @@ void main() {
   late SqliteTimelineRepository repository;
 
   setUp(() async {
-    directory = await Directory.systemTemp.createTemp('yadnegar-medication-sqlite-');
+    directory =
+        await Directory.systemTemp.createTemp('yadnegar-medication-sqlite-');
     repository = SqliteTimelineRepository(
       databasePath: '${directory.path}/timeline.sqlite3',
       databaseFactory: databaseFactoryFfi,
@@ -103,7 +104,8 @@ void main() {
     expect(doseEvent.medicationScheduleSourceId, reminder.id);
   });
 
-  test('preserves actual consumption and event identity through SQLite backup restore',
+  test(
+      'preserves actual consumption and event identity through SQLite backup restore',
       () async {
     final scheduled = DateTime(2026, 9, 27, 8);
     final taken = DateTime(2026, 9, 27, 8, 42);
@@ -178,10 +180,12 @@ void main() {
       events.every((event) => event.medicationScheduleSourceId == reminder.id),
       isTrue,
     );
-    expect(active.reminderAt, secondTaken.add(const Duration(hours: 6)).toUtc());
+    expect(
+        active.reminderAt, secondTaken.add(const Duration(hours: 6)).toUtc());
   });
 
-  test('deleting one dose recalculates latest consumption and preserves siblings',
+  test(
+      'deleting one dose recalculates latest consumption and preserves siblings',
       () async {
     final planned = DateTime(2026, 12, 20, 8);
     final firstTaken = DateTime(2026, 12, 20, 8, 5);
@@ -219,8 +223,8 @@ void main() {
     await repository.upsert(firstEvent);
     await repository.upsert(latestEvent);
 
-    final updated = await RecordMedicationConsumption(repository)
-        .deleteConsumptionRecord(
+    final updated =
+        await RecordMedicationConsumption(repository).deleteConsumptionRecord(
       event: latestEvent,
       now: DateTime(2026, 12, 20, 17),
     );
@@ -228,8 +232,10 @@ void main() {
     expect(await repository.findById(latestEvent.id), isNull);
     expect(await repository.findById(firstEvent.id), isNotNull);
     expect(updated.actualTakenAt, firstTaken.toUtc());
-    expect(updated.scheduledAt, firstTaken.add(const Duration(hours: 8)).toUtc());
-    expect(updated.reminderAt, firstTaken.add(const Duration(hours: 8)).toUtc());
+    expect(
+        updated.scheduledAt, firstTaken.add(const Duration(hours: 8)).toUtc());
+    expect(
+        updated.reminderAt, firstTaken.add(const Duration(hours: 8)).toUtc());
     final events = (await repository.listNewestFirst())
         .where((item) => item.isMedicationConsumptionEvent);
     expect(events, hasLength(1));
@@ -334,8 +340,8 @@ void main() {
       await repository.upsert(active);
       await repository.upsert(event);
 
-      final updated = await RecordMedicationConsumption(repository)
-          .deleteConsumptionRecord(
+      final updated =
+          await RecordMedicationConsumption(repository).deleteConsumptionRecord(
         event: event,
         now: DateTime(2026, 12, 20, 9),
       );
@@ -521,8 +527,8 @@ void main() {
         throwsA(isA<DatabaseException>()),
       );
       expect(await repository.findById(event.id), isNotNull);
-      expect((await repository.findById(active.id))?.actualTakenAt,
-          taken.toUtc());
+      expect(
+          (await repository.findById(active.id))?.actualTakenAt, taken.toUtc());
       expect((await repository.findById('subject'))?.actualTakenAt, isNull);
     },
   );
