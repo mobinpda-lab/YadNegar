@@ -314,8 +314,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     final selection = await pickPersianFutureReminderDateTimeSelection(
       context,
       _reminderAt ?? widget.clock(),
-      allowDateOnly:
-          !_showFollowUpStatusFields || !_followUpStatus.allowsReminder,
+      allowDateOnly: true,
       includeQuickPresets: false,
       clock: widget.clock,
     );
