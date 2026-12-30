@@ -840,44 +840,62 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         ],
         const SizedBox(height: 12),
         if (_showFollowUpStatusFields)
-          TimelineEditorSection(
+          YadNegarGroupedActionList(
             key: const Key('follow-up-status'),
-            title: 'وضعیت پیگیری',
-            icon: Icons.flag_outlined,
-            child: DropdownButtonFormField<TimelineFollowUpStatus>(
-              key: const Key('follow-up-status-field'),
-              isExpanded: true,
-              initialValue: _followUpStatus,
-              decoration: const InputDecoration(
-                labelText: 'وضعیت',
-                border: OutlineInputBorder(),
+            groups: [
+              YadNegarActionGroup(
+                title: 'وضعیت پیگیری',
+                icon: Icons.flag_outlined,
+                rows: [
+                  YadNegarActionRow<TimelineFollowUpStatus>(
+                    id: 'follow-up-status',
+                    menuKey: const Key('follow-up-status-field'),
+                    valueKey: const Key('follow-up-status-value'),
+                    title: 'وضعیت پیگیری',
+                    icon: Icons.flag_outlined,
+                    emptyLabel: 'انتخاب وضعیت پیگیری',
+                    value: switch (_followUpStatus) {
+                      TimelineFollowUpStatus.open => 'در جریان',
+                      TimelineFollowUpStatus.waitingForResponse => 'منتظر پاسخ',
+                      TimelineFollowUpStatus.needsRevisit =>
+                        'نیازمند پیگیری مجدد',
+                      TimelineFollowUpStatus.resolved => 'به نتیجه رسیده',
+                      TimelineFollowUpStatus.cancelled => 'لغوشده',
+                    },
+                    presets: const [
+                      YadNegarActionPreset<TimelineFollowUpStatus>(
+                        id: 'open',
+                        label: 'در جریان',
+                        value: TimelineFollowUpStatus.open,
+                      ),
+                      YadNegarActionPreset<TimelineFollowUpStatus>(
+                        id: 'waiting-for-response',
+                        label: 'منتظر پاسخ',
+                        value: TimelineFollowUpStatus.waitingForResponse,
+                      ),
+                      YadNegarActionPreset<TimelineFollowUpStatus>(
+                        id: 'needs-revisit',
+                        label: 'نیازمند پیگیری مجدد',
+                        value: TimelineFollowUpStatus.needsRevisit,
+                      ),
+                      YadNegarActionPreset<TimelineFollowUpStatus>(
+                        id: 'resolved',
+                        label: 'به نتیجه رسیده',
+                        value: TimelineFollowUpStatus.resolved,
+                      ),
+                      YadNegarActionPreset<TimelineFollowUpStatus>(
+                        id: 'cancelled',
+                        label: 'لغوشده',
+                        value: TimelineFollowUpStatus.cancelled,
+                      ),
+                    ],
+                    includeCustomAction: false,
+                    onPresetSelected: (value) =>
+                        setState(() => _followUpStatus = value),
+                  ),
+                ],
               ),
-              items: const [
-                DropdownMenuItem<TimelineFollowUpStatus>(
-                  value: TimelineFollowUpStatus.open,
-                  child: Text('در جریان'),
-                ),
-                DropdownMenuItem<TimelineFollowUpStatus>(
-                  value: TimelineFollowUpStatus.waitingForResponse,
-                  child: Text('منتظر پاسخ'),
-                ),
-                DropdownMenuItem<TimelineFollowUpStatus>(
-                  value: TimelineFollowUpStatus.needsRevisit,
-                  child: Text('نیازمند پیگیری مجدد'),
-                ),
-                DropdownMenuItem<TimelineFollowUpStatus>(
-                  value: TimelineFollowUpStatus.resolved,
-                  child: Text('به نتیجه رسیده'),
-                ),
-                DropdownMenuItem<TimelineFollowUpStatus>(
-                  value: TimelineFollowUpStatus.cancelled,
-                  child: Text('لغوشده'),
-                ),
-              ],
-              onChanged: (value) {
-                if (value != null) setState(() => _followUpStatus = value);
-              },
-            ),
+            ],
           ),
         if (_showFollowUpStatusFields &&
             _followUpStatus.requiresResponseTarget) ...[
