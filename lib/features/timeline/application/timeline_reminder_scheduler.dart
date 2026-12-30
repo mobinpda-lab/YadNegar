@@ -6,7 +6,6 @@ enum TimelineReminderScheduleResult {
   skippedPast,
   skippedUnconfigured,
   skippedDisabled,
-  skippedByStatus,
 }
 
 /// Optional preview capability implemented by production schedulers so UI
