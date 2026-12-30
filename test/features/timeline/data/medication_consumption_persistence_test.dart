@@ -38,6 +38,7 @@ void main() {
     MedicationScheduleMode mode =
         MedicationScheduleMode.floatingFromLastConsumption,
     DateTime? anchor,
+    DateTime? actualTakenAt,
   }) =>
       TimelineItem(
         id: id,
@@ -54,6 +55,7 @@ void main() {
         medicationScheduleMode: mode,
         medicationScheduleAnchorAt: anchor,
         scheduledAt: scheduled,
+        actualTakenAt: actualTakenAt,
       );
 
   Future<void> seedSubject(DateTime createdAt) => repository.upsert(
@@ -188,7 +190,8 @@ void main() {
       id: 'delete-dose-active',
       scheduled: latestTaken.add(const Duration(hours: 8)),
       interval: const Duration(hours: 8),
-    ).copyWith(actualTakenAt: latestTaken);
+      actualTakenAt: latestTaken,
+    );
     final firstEvent = TimelineItem(
       id: 'delete-dose-first',
       parentId: 'subject',
