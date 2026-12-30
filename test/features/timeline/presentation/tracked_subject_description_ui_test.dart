@@ -17,7 +17,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: TrackedSubjectDetail(
+        home: PageStorage(
+          bucket: PageStorageBucket(),
+          child: TrackedSubjectDetail(
           subject: subject,
           loadFollowUps: LoadTimelineFollowUps(repository: repository),
           addFollowUp: AddTimelineFollowUp(
@@ -109,7 +111,6 @@ void main() {
     );
     final repository = _MemoryRepository(<TimelineItem>[subject, followUp]);
 
-    final activitiesController = ExpansibleController();
     await tester.pumpWidget(
       MaterialApp(
         home: TrackedSubjectDetail(
@@ -121,14 +122,13 @@ void main() {
             idGenerator: () => 'new-follow-up',
           ),
           editTimelineItem: EditTimelineItem(repository: repository),
-          activitiesExpansionController: activitiesController,
-          clock: () => recordedAt.add(const Duration(hours: 1)),
+          initiallyExpandActivities: true,
+            clock: () => recordedAt.add(const Duration(hours: 1)),
+          ),
         ),
       ),
     );
-    activitiesController.expand();
     await tester.pumpAndSettle();
-    expect(activitiesController.isExpanded, isTrue);
 
     final date = tester.widget<Text>(
       find.byKey(const Key('follow-up-date-time-recorded-only-follow-up')),
