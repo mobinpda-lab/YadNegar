@@ -29,8 +29,9 @@ void main() {
           ),
           editTimelineItem: EditTimelineItem(repository: repository),
         ),
-      ),
-    );
+          ),
+        ),
+      );
     await tester.pumpAndSettle();
 
     expect(
