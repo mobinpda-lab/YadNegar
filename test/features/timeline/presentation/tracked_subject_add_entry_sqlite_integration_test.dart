@@ -79,6 +79,7 @@ void main() {
       final backupBytes = await repository.readValidatedSnapshotBytes();
       final restoredRepository = SqliteTimelineRepository(
         databasePath: '${directory.path}/restored.sqlite3',
+        legacyJsonFile: File('${directory.path}/restored-legacy.json'),
         databaseFactory: databaseFactoryFfi,
       );
       addTearDown(() => restoredRepository.close());
