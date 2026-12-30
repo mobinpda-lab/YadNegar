@@ -418,6 +418,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       }
 
       final result = await scheduler.schedule(item);
+      if (result == TimelineReminderScheduleResult.skippedDisabled) {
+        return true;
+      }
       if (result == TimelineReminderScheduleResult.permissionDenied) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
