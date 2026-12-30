@@ -573,16 +573,20 @@ class TimelineItem {
 /// events remain real events and keep their dedicated event identity.
 bool isCompletedTimelineActivity(TimelineItem item) =>
     item.isFollowUp &&
-    item.actualAt != null &&
+    (item.actualAt != null ||
+        (item.plannedAt == null && item.nextFollowUpAt == null)) &&
     !item.isGeneralReminder &&
     !item.isMedicationConsumptionReminder;
 
 /// True when a child record is still an action rather than a recorded event.
 /// An overdue action remains an action until an actual completion timestamp is
 /// written to the same TimelineItem. Cancellation never fabricates an event.
+/// Legacy records with no Planned or Next Follow-up timestamp are retained as
+/// recorded history and use Created/Recorded time rather than becoming actions.
 bool isTimelineNextAction(TimelineItem item) =>
     item.isFollowUp &&
     item.actualAt == null &&
+    (item.plannedAt != null || item.nextFollowUpAt != null) &&
     !item.isGeneralReminder &&
     !item.isMedicationConsumptionReminder;
 
@@ -845,9 +849,7 @@ bool isFirstMedicationConsumptionEvent(
 /// True when a child Timeline item represents a recorded activity rather
 /// than a medication setup reminder or a standalone reminder.
 bool isTrackedSubjectHomeActivity(TimelineItem event) =>
-    event.actualAt != null &&
-    !event.isMedicationConsumptionReminder &&
-    !event.isGeneralReminder;
+    isCompletedTimelineActivity(event);
 
 /// Returns the latest activity eligible for the first Home-sort priority.
 /// Callers share this selector so cards, sorting and widget projections cannot
