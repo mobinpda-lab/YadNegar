@@ -200,6 +200,9 @@ void main() {
       await pumpUiTransition();
       await tester.tap(find.text('یادداشت').last);
       await pumpUiTransition();
+      await tester.ensureVisible(
+        find.byKey(const Key('follow-up-description-input')),
+      );
       await tester.enterText(
         find.byKey(const Key('follow-up-description-input')),
         'شرح یادداشت SQLite',
