@@ -21,6 +21,8 @@ class FollowUpEditorScreen extends StatefulWidget {
     required this.editTimelineItem,
     this.existing,
     this.initialType,
+    this.initialEntryKind,
+    this.initialLifecycle,
     this.initialReminderKind = TimelineReminderKind.standard,
     this.initialReminderAt,
     this.initialScheduledAt,
@@ -34,6 +36,8 @@ class FollowUpEditorScreen extends StatefulWidget {
   final TimelineItem subject;
   final TimelineItem? existing;
   final TimelineItemType? initialType;
+  final TimelineEntryKind? initialEntryKind;
+  final TimelineEntryLifecycle? initialLifecycle;
   final TimelineReminderKind initialReminderKind;
   final DateTime? initialReminderAt;
   final DateTime? initialScheduledAt;
@@ -51,7 +55,10 @@ class FollowUpEditorScreen extends StatefulWidget {
 
 class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   late final TextEditingController _titleController;
+  late final TextEditingController _descriptionController;
   late final TextEditingController _responseTargetController;
+  late TimelineEntryKind _selectedEntryKind;
+  late TimelineEntryLifecycle _entryLifecycle;
   late DateTime? _selectedDateTime;
   late bool _selectedDateTimeHasTime;
   late DateTime? _scheduledAt;
@@ -74,8 +81,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
 
   bool get _isEditing => widget.existing != null;
 
-  TimelineItemType get _entryType =>
-      widget.existing?.type ?? widget.initialType ?? widget.subject.type;
+  TimelineItemType get _entryType => _showGenericFollowUpFields
+      ? _selectedEntryKind.timelineItemType
+      : widget.existing?.type ?? widget.initialType ?? widget.subject.type;
 
   bool get _isMedicationScheduleSetup =>
       widget.existing == null &&
@@ -95,39 +103,43 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       _showGenericFollowUpFields &&
       _reminderKind == TimelineReminderKind.standard;
 
-  String get _entryLabel => switch (_entryType) {
-        TimelineItemType.note => 'یادداشت',
-        TimelineItemType.event => 'رویداد / جلسه',
-        TimelineItemType.call => 'تماس',
-        TimelineItemType.idea => 'ایده',
-        TimelineItemType.activity => switch (_reminderKind) {
-            TimelineReminderKind.general => 'یادآور',
-            TimelineReminderKind.medicationConsumption => 'مصرف دارو',
-            TimelineReminderKind.medicationConsumptionEvent => 'مصرف دارو',
-            TimelineReminderKind.standard => 'پیگیری',
-          },
-      };
+  String get _entryLabel {
+    if (_showGenericFollowUpFields) return _selectedEntryKind.label;
+    return switch (_entryType) {
+      TimelineItemType.note => 'یادداشت',
+      TimelineItemType.event => 'رویداد / جلسه',
+      TimelineItemType.call => 'تماس',
+      TimelineItemType.idea => 'ایده',
+      TimelineItemType.activity => switch (_reminderKind) {
+          TimelineReminderKind.general => 'یادآور',
+          TimelineReminderKind.medicationConsumption => 'مصرف دارو',
+          TimelineReminderKind.medicationConsumptionEvent => 'مصرف دارو',
+          TimelineReminderKind.standard => 'پیگیری',
+        },
+    };
+  }
 
-  String get _entryTextLabel => switch (_entryType) {
-        TimelineItemType.note => 'متن یادداشت',
-        TimelineItemType.event => 'شرح رویداد',
-        TimelineItemType.call => 'نتیجه تماس',
-        TimelineItemType.idea => 'شرح ایده',
-        TimelineItemType.activity => switch (_reminderKind) {
-            TimelineReminderKind.general => 'شرح یادآور',
-            TimelineReminderKind.medicationConsumption => 'شرح مصرف دارو',
-            TimelineReminderKind.medicationConsumptionEvent => 'شرح مصرف دارو',
-            TimelineReminderKind.standard => 'شرح پیگیری',
-          },
-      };
+  String get _entryTextLabel {
+    if (_showGenericFollowUpFields) return 'عنوان ${_selectedEntryKind.label}';
+    return switch (_entryType) {
+      TimelineItemType.note => 'عنوان یادداشت',
+      TimelineItemType.event => 'عنوان رویداد',
+      TimelineItemType.call => 'عنوان تماس',
+      TimelineItemType.idea => 'عنوان ایده',
+      TimelineItemType.activity => switch (_reminderKind) {
+          TimelineReminderKind.general => 'عنوان یادآور',
+          TimelineReminderKind.medicationConsumption => 'عنوان مصرف دارو',
+          TimelineReminderKind.medicationConsumptionEvent => 'عنوان مصرف دارو',
+          TimelineReminderKind.standard => 'عنوان پیگیری',
+        },
+    };
+  }
 
   String get _occurrenceSectionTitle {
     if (widget.medicationConsumptionConfirmation) return 'زمان واقعی مصرف';
+    if (_showGenericFollowUpFields) return 'زمان واقعی';
     return switch (_entryType) {
-      TimelineItemType.activity =>
-        _reminderKind == TimelineReminderKind.standard
-            ? 'زمان پیگیری'
-            : 'زمان ثبت',
+      TimelineItemType.activity => 'زمان ثبت',
       TimelineItemType.event => 'زمان رویداد',
       TimelineItemType.call => 'زمان تماس',
       TimelineItemType.note || TimelineItemType.idea => 'زمان ثبت',
@@ -138,9 +150,19 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   void initState() {
     super.initState();
     _titleController = TextEditingController(text: widget.existing?.text ?? '');
+    _descriptionController =
+        TextEditingController(text: widget.existing?.description ?? '');
     _responseTargetController =
         TextEditingController(text: widget.existing?.responseTarget ?? '');
     _reminderKind = widget.existing?.reminderKind ?? widget.initialReminderKind;
+    _selectedEntryKind = widget.existing?.effectiveEntryKind ??
+        widget.initialEntryKind ??
+        timelineEntryKindForItemType(widget.initialType ?? widget.subject.type);
+    _entryLifecycle = widget.existing == null
+        ? widget.initialLifecycle ?? TimelineEntryLifecycle.completedActivity
+        : widget.existing!.actualAt == null
+            ? TimelineEntryLifecycle.nextAction
+            : TimelineEntryLifecycle.completedActivity;
     final now = widget.clock();
     if (widget.medicationConsumptionConfirmation ||
         (widget.existing == null &&
@@ -151,10 +173,10 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       _selectedDateTime = widget.existing!.occurredAt;
       _selectedDateTimeHasTime = widget.existing!.occurredAtHasTime;
     } else if (_reminderKind == TimelineReminderKind.standard) {
-      // Ordinary follow-ups default to a calendar date. The user can opt in
-      // to a precise time independently of the subject's next-action value.
-      _selectedDateTime = DateTime(now.year, now.month, now.day);
-      _selectedDateTimeHasTime = false;
+      _selectedDateTime = _entryLifecycle == TimelineEntryLifecycle.nextAction
+          ? null
+          : now;
+      _selectedDateTimeHasTime = _selectedDateTime != null;
     } else {
       _selectedDateTime = null;
       _selectedDateTimeHasTime = false;
@@ -213,6 +235,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   @override
   void dispose() {
     _titleController.dispose();
+    _descriptionController.dispose();
     _responseTargetController.dispose();
     _medicationNameController.dispose();
     _medicationAmountController.dispose();
