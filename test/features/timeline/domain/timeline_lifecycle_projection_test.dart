@@ -25,7 +25,9 @@ void main() {
         reminderKind: reminderKind,
       );
 
-  test('actual events and unperformed actions occupy independent projections', () {
+  test(
+      'actual events and unperformed actions occupy independent projections',
+      () {
     final completed = child(
       id: 'completed',
       parentId: 'subject',
@@ -59,7 +61,9 @@ void main() {
     );
   });
 
-  test('completing an action moves the same identity into activity projection', () {
+  test(
+      'completing an action moves the same identity into activity projection',
+      () {
     final planned = child(
       id: 'stable-action-id',
       parentId: 'subject',
@@ -86,7 +90,9 @@ void main() {
     expect(completed.scheduledAt, planned.scheduledAt);
   });
 
-  test('cancelled action remains action history and never becomes activity', () {
+  test(
+      'cancelled action remains action history and never becomes activity',
+      () {
     final cancelled = child(
       id: 'cancelled-action',
       parentId: 'subject',
@@ -98,7 +104,9 @@ void main() {
     expect(completedTimelineActivities([cancelled]), isEmpty);
   });
 
-  test('reminder configuration records are excluded; dose events stay real events', () {
+  test(
+      'reminder configuration records are excluded; dose events stay real events',
+      () {
     final generalReminder = child(
       id: 'general-reminder',
       parentId: 'subject',
@@ -123,7 +131,8 @@ void main() {
       isEmpty,
     );
     expect(
-      completedTimelineActivities([generalReminder, medicationReminder, doseEvent]),
+      completedTimelineActivities(
+          [generalReminder, medicationReminder, doseEvent]),
       [same(doseEvent)],
     );
   });
