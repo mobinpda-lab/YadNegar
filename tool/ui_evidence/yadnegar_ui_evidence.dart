@@ -440,6 +440,7 @@ void main() {
       ),
     ];
     final repository = _MemoryTimelineRepository([subject, ...followUps]);
+    final activitiesController = ExpansionTileController();
     expect(
       completedTimelineActivities(followUps, parentId: subject.id),
       hasLength(2),
@@ -464,11 +465,14 @@ void main() {
             deleteTimelineItem: DeleteTimelineItem(repository: repository),
             restoreTimelineItem: RestoreTimelineItem(repository: repository),
             initiallyExpandActivities: true,
+            activitiesExpansionController: activitiesController,
             clock: () => now,
           ),
         ),
       ),
     );
+    await tester.pumpAndSettle();
+    activitiesController.expand();
     await tester.pumpAndSettle();
 
     expect(
