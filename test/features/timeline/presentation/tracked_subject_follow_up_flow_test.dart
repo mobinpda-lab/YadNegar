@@ -136,7 +136,8 @@ void main() {
 
     // The two detail timelines are independently collapsed by default.
     expect(find.byKey(const Key('tracked-subject-activities')), findsOneWidget);
-    expect(find.byKey(const Key('tracked-subject-next-actions')), findsOneWidget);
+    expect(
+        find.byKey(const Key('tracked-subject-next-actions')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-car-f1')), findsNothing);
     await tester.tap(find.byKey(const Key('tracked-subject-activities')));
     await tester.pumpAndSettle();
@@ -456,9 +457,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('tracked-subject-home-projection')), findsOneWidget);
+      expect(find.byKey(const Key('tracked-subject-home-projection')),
+          findsOneWidget);
       expect(
-        find.byKey(const Key('tracked-subject-next-action-label-home-projection')),
+        find.byKey(
+            const Key('tracked-subject-next-action-label-home-projection')),
         findsOneWidget,
       );
       expect(find.text('تماس آینده'), findsOneWidget);
@@ -606,16 +609,23 @@ void main() {
       expect(activitiesTile, findsOneWidget);
       expect(actionsTile, findsOneWidget);
       expect(remindersTile, findsOneWidget);
-      expect(find.byKey(const Key('follow-up-projection-completed')), findsNothing);
-      expect(find.byKey(const Key('follow-up-projection-future-action')), findsNothing);
+      expect(find.byKey(const Key('follow-up-projection-completed')),
+          findsNothing);
+      expect(find.byKey(const Key('follow-up-projection-future-action')),
+          findsNothing);
 
       await tester.tap(actionsTile);
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('follow-up-projection-future-action')), findsOneWidget);
-      expect(find.byKey(const Key('follow-up-projection-overdue-action')), findsOneWidget);
-      expect(find.byKey(const Key('follow-up-projection-cancelled-action')), findsOneWidget);
-      expect(find.byKey(const Key('follow-up-projection-tied-action')), findsOneWidget);
-      expect(find.byKey(const Key('follow-up-projection-later-action')), findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-future-action')),
+          findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-overdue-action')),
+          findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-cancelled-action')),
+          findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-tied-action')),
+          findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-later-action')),
+          findsOneWidget);
       expect(find.byKey(const Key('follow-up-projection-completed')), findsNothing);
       expect(find.text('عقب‌افتاده'), findsOneWidget);
       expect(find.text('تماس آینده'), findsNWidgets(2));
@@ -632,9 +642,12 @@ void main() {
 
       await tester.tap(remindersTile);
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('follow-up-projection-reminder')), findsOneWidget);
-      expect(find.byKey(const Key('follow-up-projection-reminder-tied')), findsOneWidget);
-      expect(find.byKey(const Key('follow-up-projection-reminder-later')), findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-reminder')),
+          findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-reminder-tied')),
+          findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-reminder-later')),
+          findsOneWidget);
 
       final plannedAt = futureAction.scheduledAt;
       await tester.tap(
