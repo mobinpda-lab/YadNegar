@@ -20,6 +20,7 @@ class AddTimelineFollowUp {
   Future<TimelineItem> add({
     required TimelineItem subject,
     TimelineItemType? type,
+    TimelineEntryKind? entryKind,
     String text = '',
     DateTime? occurredAt,
     bool occurredAtHasTime = true,
