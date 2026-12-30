@@ -1278,5 +1278,4 @@ void main() {
     expect((await repository.findById(root.id))?.parentId, isNull);
     expect(await repository.findById('subject-child'), isNotNull);
   });
-
 }
