@@ -29,7 +29,7 @@ void main() {
         TimelineItemType.activity,
         TimelineItemType.activity,
         TimelineItemType.note,
-        TimelineItemType.activity,
+        TimelineItemType.idea,
       ],
     );
   });
