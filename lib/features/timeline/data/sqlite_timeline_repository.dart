@@ -40,7 +40,7 @@ class SqliteTimelineRepository
   Future<Database>? _opening;
   void Function()? onStorageChanged;
 
-  static const int databaseVersion = 6;
+  static const int databaseVersion = 7;
 
   Future<void> initialize() async {
     await _database;
@@ -127,6 +127,9 @@ class SqliteTimelineRepository
               'ALTER TABLE timeline_items ADD COLUMN next_follow_up_at_has_time INTEGER NOT NULL DEFAULT 1',
             );
           }
+          if (oldVersion < 7) {
+            await db.execute('DROP TABLE IF EXISTS metadata');
+          }
         },
       ),
     );
@@ -141,12 +144,6 @@ class SqliteTimelineRepository
   }
 
   Future<void> _createSchema(DatabaseExecutor db) async {
-    await db.execute('''
-      CREATE TABLE metadata (
-        key TEXT PRIMARY KEY NOT NULL,
-        value TEXT NOT NULL
-      )
-    ''');
     await db.execute('''
       CREATE TABLE projects (
         id TEXT PRIMARY KEY NOT NULL CHECK(length(id) > 0),
