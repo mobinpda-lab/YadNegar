@@ -655,23 +655,12 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       }
       return;
     }
-    final saved = await showFollowUpEditorSheet(
+    final saved = await showSharedTimelineEntrySheet(
       context,
       subject: subject,
       addFollowUp: widget.addFollowUp,
       editTimelineItem: widget.editTimelineItem,
-      initialType: rootType.defaultEntryType,
-      initialReminderKind: rootType.defaultReminderKind,
-      initialReminderAt: isMedication || rootType == TrackedSubjectType.reminder
-          ? subject.reminderAt
-          : null,
-      initialScheduledAt: isMedication
-          ? subject.medicationNextDueAt ??
-              (subject.effectiveMedicationScheduleMode ==
-                      MedicationScheduleMode.dailyTimes
-                  ? subject.medicationDueAfter(widget.clock())
-                  : null)
-          : null,
+      initialEntryKind: timelineEntryKindForItemType(rootType.defaultEntryType),
       clock: widget.clock,
       dateTimeFormatter: widget.dateTimeFormatter,
     );
