@@ -369,6 +369,7 @@ void main() {
         subjectType: TrackedSubjectType.followUp,
         text: 'موضوع آزمون تفکیک',
         createdAt: now.subtract(const Duration(days: 5)),
+        nextActionAt: now.add(const Duration(minutes: 15)),
       );
       final completed = TimelineItem(
         id: 'projection-completed',
@@ -385,6 +386,22 @@ void main() {
         text: 'تماس آینده',
         createdAt: now,
         scheduledAt: now.add(const Duration(hours: 2)),
+      );
+      final tiedAction = TimelineItem(
+        id: 'projection-tied-action',
+        parentId: root.id,
+        type: TimelineItemType.event,
+        text: 'جلسه هم‌زمان',
+        createdAt: now,
+        scheduledAt: now.add(const Duration(hours: 2)),
+      );
+      final laterAction = TimelineItem(
+        id: 'projection-later-action',
+        parentId: root.id,
+        type: TimelineItemType.activity,
+        text: 'ارسال مدارک دیرتر',
+        createdAt: now,
+        scheduledAt: now.add(const Duration(days: 1)),
       );
       final overdueAction = TimelineItem(
         id: 'projection-overdue-action',
@@ -412,13 +429,35 @@ void main() {
         reminderAt: now.add(const Duration(hours: 1)),
         reminderKind: TimelineReminderKind.general,
       );
+      final tiedReminder = TimelineItem(
+        id: 'projection-reminder-tied',
+        parentId: root.id,
+        type: TimelineItemType.call,
+        text: 'یادآور تماس هم‌زمان',
+        createdAt: now,
+        reminderAt: now.add(const Duration(hours: 1)),
+        reminderKind: TimelineReminderKind.general,
+      );
+      final laterReminder = TimelineItem(
+        id: 'projection-reminder-later',
+        parentId: root.id,
+        type: TimelineItemType.event,
+        text: 'یادآور دورتر',
+        createdAt: now,
+        reminderAt: now.add(const Duration(days: 1)),
+        reminderKind: TimelineReminderKind.general,
+      );
       final repository = _MemoryTimelineRepository([
         root,
         completed,
         futureAction,
+        tiedAction,
+        laterAction,
         overdueAction,
         cancelledAction,
         reminder,
+        tiedReminder,
+        laterReminder,
       ]);
 
       await tester.pumpWidget(
@@ -457,8 +496,16 @@ void main() {
       expect(find.byKey(const Key('follow-up-projection-future-action')), findsOneWidget);
       expect(find.byKey(const Key('follow-up-projection-overdue-action')), findsOneWidget);
       expect(find.byKey(const Key('follow-up-projection-cancelled-action')), findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-tied-action')), findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-later-action')), findsOneWidget);
       expect(find.byKey(const Key('follow-up-projection-completed')), findsNothing);
       expect(find.text('عقب‌افتاده'), findsOneWidget);
+      expect(find.text('تماس آینده'), findsOneWidget);
+      expect(find.text('جلسه هم‌زمان'), findsOneWidget);
+      expect(find.text('اقدام بعدی'), findsOneWidget);
+      expect(find.text('یادآور مستقل'), findsOneWidget);
+      expect(find.text('یادآور تماس هم‌زمان'), findsOneWidget);
+      expect(find.text('یادآور دورتر'), findsNothing);
 
       await tester.tap(activitiesTile);
       await tester.pumpAndSettle();
@@ -468,6 +515,8 @@ void main() {
       await tester.tap(remindersTile);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('follow-up-projection-reminder')), findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-reminder-tied')), findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-reminder-later')), findsOneWidget);
 
       final plannedAt = futureAction.scheduledAt;
       await tester.tap(
