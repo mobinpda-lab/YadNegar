@@ -1028,8 +1028,7 @@ void main() {
     expect(archived?.archivedAt, manualArchiveAt);
   });
 
-  test(
-      'SQLite v4 to v7 preserves Timeline rows and removes obsolete metadata',
+  test('SQLite v4 to v7 preserves Timeline rows and removes obsolete metadata',
       () async {
     await repository.initialize();
     final root = TimelineItem(
@@ -1077,9 +1076,8 @@ void main() {
     expect((await repository.findById(waiting.id))?.nextFollowUpAt,
         DateTime.utc(2026, 12, 21, 10));
   });
-
-
-  test('upsert replaces an existing identity without creating duplicate Timeline rows',
+  test(
+      'upsert replaces an existing identity without creating duplicate Timeline rows',
       () async {
     await repository.initialize();
     final original = TimelineItem(
@@ -1112,7 +1110,8 @@ void main() {
       createdAt: DateTime.utc(2026, 12, 20, 8),
       projectId: 'missing-project',
     );
-    await expectLater(repository.upsert(invalid), throwsA(isA<FormatException>()));
+    await expectLater(
+        repository.upsert(invalid), throwsA(isA<FormatException>()));
     expect(await repository.findById(invalid.id), isNull);
 
     final categoryInvalid = TimelineItem(
