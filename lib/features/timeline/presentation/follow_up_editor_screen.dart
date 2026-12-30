@@ -279,9 +279,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     final result = await pickPersianTimelineDateTimeSelection(
       context,
       _scheduledAt ?? widget.clock(),
-      allowDateOnly:
-          _reminderKind != TimelineReminderKind.medicationConsumption &&
-              !_followUpStatus.requiresNextFollowUp,
+      allowDateOnly: !_isMedicationEntry,
       includeQuickPresets: false,
       clock: widget.clock,
     );
@@ -722,9 +720,16 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         _reminderKind == TimelineReminderKind.medicationConsumption;
     final groupTitle = isMedicationSchedule
         ? 'زمان برنامه‌ریزی‌شده مصرف'
-        : 'زمان برنامه‌ریزی‌شده';
-    final rowTitle =
-        isMedicationSchedule ? 'زمان نوبت' : 'زمان برنامه‌ریزی‌شده';
+        : _showSharedEntryFields &&
+                _entryLifecycle == TimelineEntryLifecycle.nextAction
+            ? 'موعد اقدام بعدی'
+            : 'زمان برنامه‌ریزی‌شده';
+    final rowTitle = isMedicationSchedule
+        ? 'زمان نوبت'
+        : _showSharedEntryFields &&
+                _entryLifecycle == TimelineEntryLifecycle.nextAction
+            ? 'موعد انجام'
+            : 'زمان برنامه‌ریزی‌شده (اختیاری)';
     return YadNegarActionGroup(
       key: const Key('follow-up-scheduled-at-fields'),
       title: groupTitle,
@@ -753,7 +758,11 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
             _scheduledAtHasTime = true;
           }),
           onCustomSelected: _pickScheduledDateTime,
-          onClear: _scheduledAt == null ? null : _clearScheduledAt,
+          onClear: _scheduledAt == null ||
+                  (_showSharedEntryFields &&
+                      _entryLifecycle == TimelineEntryLifecycle.nextAction)
+              ? null
+              : _clearScheduledAt,
         ),
       ],
     );
@@ -899,7 +908,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
             ),
           ),
         ],
-        if (_showGenericFollowUpFields) ...[
+        if (widget.medicationConsumptionConfirmation ||
+            (_showSharedEntryFields &&
+                _entryLifecycle == TimelineEntryLifecycle.completedActivity)) ...[
           const SizedBox(height: 12),
           YadNegarGroupedActionList(
             key: const Key('follow-up-occurrence-action-list'),
@@ -948,7 +959,12 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           ),
         ],
         if (!widget.medicationConsumptionConfirmation &&
-            !(widget.existing?.isMedicationConsumptionEvent ?? false)) ...[
+            !(widget.existing?.isMedicationConsumptionEvent ?? false) &&
+            (_isMedicationScheduleSetup ||
+                (_showSharedEntryFields
+                    ? _entryLifecycle == TimelineEntryLifecycle.nextAction ||
+                        _scheduledAt != null
+                    : _scheduledAt != null))) ...[
           const SizedBox(height: 12),
           YadNegarGroupedActionList(
             key: const Key('follow-up-scheduled-action-list'),
