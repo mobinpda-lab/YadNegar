@@ -413,4 +413,3 @@ class EditTimelineItem {
 
   bool _supportsOccurredAt(TimelineItemType _) => true;
 }
-Formatted 1 file (1 changed) in 0.14 seconds.
