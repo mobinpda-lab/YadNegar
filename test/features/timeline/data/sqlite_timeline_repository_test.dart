@@ -1361,4 +1361,3 @@ void main() {
     expect(await repository.findById('subject-child'), isNotNull);
   });
 }
-Formatted 1 file (1 changed) in 0.17 seconds.

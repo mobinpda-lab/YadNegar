@@ -62,4 +62,3 @@ void main() {
     expect(TimelineEntryLifecycle.nextAction.label, 'اقدام بعدی');
   });
 }
-Formatted 1 file (1 changed) in 0.10 seconds.
