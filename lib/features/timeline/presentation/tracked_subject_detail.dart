@@ -1275,7 +1275,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تکمیل اقدام ثبت نشد؛ اطلاعات قبلی حفظ شد.')),
+        const SnackBar(
+            content: Text('تکمیل اقدام ثبت نشد؛ اطلاعات قبلی حفظ شد.')),
       );
     }
   }
@@ -2133,7 +2134,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                           _subject.nextActionAtHasTime
                               ? widget.dateTimeFormatter
                                   .formatFullDateTime(nextActionAt)
-                              : widget.dateTimeFormatter.formatDate(nextActionAt),
+                              : widget.dateTimeFormatter
+                                  .formatDate(nextActionAt),
                           key: const Key('tracked-subject-next-action-value'),
                         ),
                         const SizedBox(height: 4),
@@ -2146,7 +2148,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                             overdueLabel: 'از موعد اقدام بعدی:',
                             nowLabel: 'موعد اقدام بعدی همین حالاست',
                           ),
-                          key: const Key('tracked-subject-next-action-countdown'),
+                          key: const Key(
+                              'tracked-subject-next-action-countdown'),
                         ),
                       ],
                     ),
@@ -2323,7 +2326,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                 ),
               ),
             ),
-            if (_subject.rootSubjectType == TrackedSubjectType.medicationReminder) ...[
+            if (_subject.rootSubjectType ==
+                TrackedSubjectType.medicationReminder) ...[
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                 child: Text(
@@ -2355,7 +2359,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                 ],
               ),
               ExpansionTile(
-                key: const PageStorageKey<String>('tracked-subject-next-actions'),
+                key: const PageStorageKey<String>(
+                    'tracked-subject-next-actions'),
                 initiallyExpanded: false,
                 title: const Text('اقدامات بعدی'),
                 children: [
@@ -2679,7 +2684,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         final reminderOccurrence =
             isReminderList ? _previewReminderOccurrence(followUp) : null;
         final displayAt = isReminderList
-            ? reminderOccurrence?.scheduledAt ?? reminderAt ?? followUp.timelineAt
+            ? reminderOccurrence?.scheduledAt ??
+                reminderAt ??
+                followUp.timelineAt
             : isNextActions
                 ? plannedAt ?? followUp.timelineAt
                 : actualAt ?? followUp.timelineAt;
@@ -2793,7 +2800,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                               ),
                             ),
                           ),
-                          if (plannedAt != null && !isNextActions && !isReminderList) ...[
+                          if (plannedAt != null &&
+                              !isNextActions &&
+                              !isReminderList) ...[
                             Text(
                               'برنامه: ${followUp.plannedAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(plannedAt) : widget.dateTimeFormatter.formatDate(plannedAt)}',
                               key: Key('follow-up-planned-at-${followUp.id}'),
@@ -2836,7 +2845,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                           if (reminderAt != null && isReminderList)
                             Text(
                               'تکرار: ${_recurrenceLabel(followUp.reminderRecurrence)}',
-                              key: Key('follow-up-reminder-recurrence-${followUp.id}'),
+                              key: Key(
+                                  'follow-up-reminder-recurrence-${followUp.id}'),
                             ),
                           if (_isMissedMedicationDose(followUp)) ...[
                             const SizedBox(height: 6),
