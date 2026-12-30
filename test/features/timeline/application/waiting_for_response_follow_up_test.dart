@@ -25,6 +25,8 @@ class _Repository implements TimelineRepository {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  sqfliteFfiInit();
   test('follow-up can be created as waiting for response', () async {
     final repository = _Repository();
     final root = TimelineItem(
@@ -162,8 +164,6 @@ void main() {
   });
 
   test('waiting status survives SQLite close and reopen', () async {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    sqfliteFfiInit();
     final directory =
         await Directory.systemTemp.createTemp('yadnegar_waiting_sqlite_');
     addTearDown(() => directory.delete(recursive: true));
