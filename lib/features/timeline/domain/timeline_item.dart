@@ -33,6 +33,18 @@ enum TimelineItemType {
   activity,
 }
 
+enum TimelineEntryLifecycle {
+  completedActivity,
+  nextAction,
+}
+
+extension TimelineEntryLifecycleLabels on TimelineEntryLifecycle {
+  String get label => switch (this) {
+        TimelineEntryLifecycle.completedActivity => 'فعالیت انجام‌شده',
+        TimelineEntryLifecycle.nextAction => 'اقدام بعدی',
+      };
+}
+
 enum TimelineEntryKind {
   followUp,
   call,
