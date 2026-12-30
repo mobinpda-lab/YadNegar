@@ -544,6 +544,11 @@ void main() {
     final reminderToggle = find.byKey(const Key('follow-up-reminder-enabled'));
     expect(reminderToggle, findsOneWidget);
     expect(tester.widget<SwitchListTile>(reminderToggle).value, isTrue);
+    await tester.scrollUntilVisible(
+      reminderToggle,
+      180,
+      scrollable: editorScroll,
+    );
     await tester.tap(reminderToggle);
     await tester.pumpAndSettle();
     expect(tester.widget<SwitchListTile>(reminderToggle).value, isFalse);
