@@ -61,3 +61,30 @@ Future<TimelineItem?> showFollowUpEditorSheet(
     ),
   );
 }
+
+/// The one shared ordinary-entry form used by Home-card swipes and the
+/// Subject Detail action. The root subject is already selected; users choose
+/// lifecycle and entry kind inside the same editor.
+Future<TimelineItem?> showSharedTimelineEntrySheet(
+  BuildContext context, {
+  required TimelineItem subject,
+  required AddTimelineFollowUp addFollowUp,
+  required EditTimelineItem editTimelineItem,
+  TimelineEntryKind initialEntryKind = TimelineEntryKind.followUp,
+  TimelineEntryLifecycle? initialLifecycle,
+  DateTime Function()? clock,
+  PersianDateTimeFormatter dateTimeFormatter = const PersianDateTimeFormatter(),
+}) {
+  return showFollowUpEditorSheet(
+    context,
+    subject: subject,
+    addFollowUp: addFollowUp,
+    editTimelineItem: editTimelineItem,
+    initialType: initialEntryKind.timelineItemType,
+    initialEntryKind: initialEntryKind,
+    initialLifecycle: initialLifecycle,
+    initialReminderKind: TimelineReminderKind.standard,
+    clock: clock,
+    dateTimeFormatter: dateTimeFormatter,
+  );
+}
