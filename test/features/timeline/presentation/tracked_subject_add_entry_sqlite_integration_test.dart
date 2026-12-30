@@ -103,26 +103,26 @@ void main() {
     'Add Entry chooser and editor persist through the actual SQLite repository and restart',
     (tester) async {
       Future<void> pumpUiTransition() async {
-        print('[AddEntrySQLiteWidget] pump:start');
+        debugPrint('[AddEntrySQLiteWidget] pump:start');
         // TrackedSubjectDetail owns a periodic relative-time refresh timer.
         // pumpAndSettle would keep advancing fake time until the periodic timer
         // fires forever; a bounded transition pump is deterministic here.
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
-        print('[AddEntrySQLiteWidget] pump:done');
+        debugPrint('[AddEntrySQLiteWidget] pump:done');
       }
 
-      print('[AddEntrySQLiteWidget] viewport:start');
+      debugPrint('[AddEntrySQLiteWidget] viewport:start');
       tester.view.physicalSize = const Size(1080, 1920);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      print('[AddEntrySQLiteWidget] temp-dir:start');
+      debugPrint('[AddEntrySQLiteWidget] temp-dir:start');
       final directory = await Directory.systemTemp.createTemp(
         'yadnegar-add-entry-widget-sqlite-',
       );
-      print('[AddEntrySQLiteWidget] temp-dir:done');
+      debugPrint('[AddEntrySQLiteWidget] temp-dir:done');
       addTearDown(() => directory.delete(recursive: true));
 
       final databasePath = '${directory.path}/yadnegar.sqlite3';
@@ -135,9 +135,9 @@ void main() {
 
       var repository = openRepository();
       addTearDown(() => repository.close());
-      print('[AddEntrySQLiteWidget] sqlite-initialize:start');
+      debugPrint('[AddEntrySQLiteWidget] sqlite-initialize:start');
       await repository.initialize();
-      print('[AddEntrySQLiteWidget] sqlite-initialize:done');
+      debugPrint('[AddEntrySQLiteWidget] sqlite-initialize:done');
 
       final now = DateTime(2026, 12, 29, 10, 30);
       final subject = TimelineItem(
@@ -147,11 +147,11 @@ void main() {
         text: 'موضوع آزمون رابط SQLite',
         createdAt: now.toUtc(),
       );
-      print('[AddEntrySQLiteWidget] sqlite-upsert:start');
+      debugPrint('[AddEntrySQLiteWidget] sqlite-upsert:start');
       await repository.upsert(subject);
-      print('[AddEntrySQLiteWidget] sqlite-upsert:done');
+      debugPrint('[AddEntrySQLiteWidget] sqlite-upsert:done');
 
-      print('[AddEntrySQLiteWidget] pumpWidget:start');
+      debugPrint('[AddEntrySQLiteWidget] pumpWidget:start');
       await tester.pumpWidget(
         MaterialApp(
           home: Directionality(
@@ -170,36 +170,36 @@ void main() {
           ),
         ),
       );
-      print('[AddEntrySQLiteWidget] pumpWidget:done');
+      debugPrint('[AddEntrySQLiteWidget] pumpWidget:done');
       await pumpUiTransition();
 
-      print('[AddEntrySQLiteWidget] tap-add:start');
+      debugPrint('[AddEntrySQLiteWidget] tap-add:start');
       await tester.tap(
         find.byKey(const Key('tracked-subject-add-follow-up')),
       );
-      print('[AddEntrySQLiteWidget] tap-add:done');
+      debugPrint('[AddEntrySQLiteWidget] tap-add:done');
       await pumpUiTransition();
 
-      print('[AddEntrySQLiteWidget] chooser-visible');
+      debugPrint('[AddEntrySQLiteWidget] chooser-visible');
       expect(find.text('انتخاب نوع ثبت'), findsOneWidget);
-      print('[AddEntrySQLiteWidget] tap-note:start');
+      debugPrint('[AddEntrySQLiteWidget] tap-note:start');
       await tester.tap(find.byKey(const Key('add-entry-choice-note')));
-      print('[AddEntrySQLiteWidget] tap-note:done');
+      debugPrint('[AddEntrySQLiteWidget] tap-note:done');
       await pumpUiTransition();
 
-      print('[AddEntrySQLiteWidget] editor-visible');
+      debugPrint('[AddEntrySQLiteWidget] editor-visible');
       expect(find.byType(BottomSheet), findsOneWidget);
       expect(find.byKey(const Key('follow-up-editor-confirm')), findsOneWidget);
-      print('[AddEntrySQLiteWidget] tap-save:start');
+      debugPrint('[AddEntrySQLiteWidget] tap-save:start');
       await tester.tap(find.byKey(const Key('follow-up-editor-confirm')));
-      print('[AddEntrySQLiteWidget] tap-save:done');
+      debugPrint('[AddEntrySQLiteWidget] tap-save:done');
       await pumpUiTransition();
 
-      print('[AddEntrySQLiteWidget] find-created:start');
+      debugPrint('[AddEntrySQLiteWidget] find-created:start');
       final created = await repository.findById(
         'sqlite-widget-add-entry-note',
       );
-      print('[AddEntrySQLiteWidget] find-created:done');
+      debugPrint('[AddEntrySQLiteWidget] find-created:done');
       expect(created, isNotNull);
       expect(created!.parentId, subject.id);
       expect(created.type, TimelineItemType.note);
@@ -209,22 +209,22 @@ void main() {
 
       // Close the widget before closing its repository, then reopen the real
       // SQLite database to prove the user-driven flow survives process restart.
-      print('[AddEntrySQLiteWidget] dispose-widget:start');
+      debugPrint('[AddEntrySQLiteWidget] dispose-widget:start');
       await tester.pumpWidget(const SizedBox.shrink());
-      print('[AddEntrySQLiteWidget] dispose-widget:done');
-      print('[AddEntrySQLiteWidget] sqlite-close:start');
+      debugPrint('[AddEntrySQLiteWidget] dispose-widget:done');
+      debugPrint('[AddEntrySQLiteWidget] sqlite-close:start');
       await repository.close();
-      print('[AddEntrySQLiteWidget] sqlite-close:done');
+      debugPrint('[AddEntrySQLiteWidget] sqlite-close:done');
       repository = openRepository();
-      print('[AddEntrySQLiteWidget] sqlite-reopen:start');
+      debugPrint('[AddEntrySQLiteWidget] sqlite-reopen:start');
       await repository.initialize();
-      print('[AddEntrySQLiteWidget] sqlite-reopen:done');
+      debugPrint('[AddEntrySQLiteWidget] sqlite-reopen:done');
 
-      print('[AddEntrySQLiteWidget] find-reloaded:start');
+      debugPrint('[AddEntrySQLiteWidget] find-reloaded:start');
       final reloaded = await repository.findById(
         'sqlite-widget-add-entry-note',
       );
-      print('[AddEntrySQLiteWidget] find-reloaded:done');
+      debugPrint('[AddEntrySQLiteWidget] find-reloaded:done');
       expect(reloaded, isNotNull);
       expect(reloaded!.parentId, subject.id);
       expect(reloaded.type, TimelineItemType.note);
