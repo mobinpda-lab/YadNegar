@@ -77,10 +77,22 @@ void main() {
       ),
     );
 
-    final field = tester.widget<TextField>(
-      find.byKey(const Key('tracked-subject-edit-description')),
+    final descriptionRow = find.byKey(
+      const Key('tracked-subject-edit-description'),
     );
-    expect(field.controller!.text, 'شرح قبلی');
+    final descriptionValue = tester.widget<Semantics>(
+      find.byKey(const Key('tracked-subject-edit-description-value')),
+    );
+    expect(descriptionValue.properties.label, 'توضیحات: شرح قبلی');
+
+    await tester.tap(descriptionRow);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('انتخاب سفارشی').last);
+    await tester.pumpAndSettle();
+    final editor = find.byKey(
+      const Key('tracked-subject-edit-description-dialog-input'),
+    );
+    expect(tester.widget<TextFormField>(editor).initialValue, 'شرح قبلی');
   });
   testWidgets('detail labels a missing Actual timestamp as Recorded time',
       (tester) async {
