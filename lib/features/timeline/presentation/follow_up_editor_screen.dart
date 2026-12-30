@@ -968,10 +968,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
             ),
           ),
         ],
-        if (widget.medicationConsumptionConfirmation ||
-            (_showSharedEntryFields &&
-                _entryLifecycle ==
-                    TimelineEntryLifecycle.completedActivity)) ...[
+        if (_showSharedEntryFields &&
+            _entryLifecycle == TimelineEntryLifecycle.completedActivity) ...[
           const SizedBox(height: 12),
           YadNegarGroupedActionList(
             key: const Key('follow-up-occurrence-action-list'),
