@@ -452,7 +452,7 @@ void main() {
   });
 
   test(
-    'refuses to overwrite a partially populated database without migration marker',
+    'reopens populated SQLite data without a JSON migration marker',
     () async {
       await repository.initialize();
       await repository.upsertProject(
@@ -464,24 +464,13 @@ void main() {
       );
       await repository.close();
 
-      final database = await databaseFactoryFfi.openDatabase(
-        '${directory.path}/yadnegar.sqlite3',
-      );
-      try {
-        await database.delete(
-          'metadata',
-          where: 'key = ?',
-          whereArgs: <Object?>['legacy_json_import_completed'],
-        );
-      } finally {
-        await database.close();
-      }
-
       repository = SqliteTimelineRepository(
         databasePath: '${directory.path}/yadnegar.sqlite3',
         databaseFactory: databaseFactoryFfi,
       );
-      await expectLater(repository.initialize(), throwsA(isA<StateError>()));
+      await repository.initialize();
+      expect((await repository.listProjects()).single.id, 'preserve-project');
+      expect((await repository.listProjects()).single.title, 'پروژه موجود');
     },
   );
 
