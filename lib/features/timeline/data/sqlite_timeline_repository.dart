@@ -1663,8 +1663,18 @@ class SqliteTimelineRepository
           version: databaseVersion,
           onConfigure: (db) async {
             await db.execute('PRAGMA foreign_keys = ON');
-            await db.execute('PRAGMA journal_mode = WAL');
+            final journalRows = await db.rawQuery('PRAGMA journal_mode = WAL');
+            if (journalRows.isEmpty ||
+                journalRows.first.values.first.toString().toLowerCase() !=
+                    'wal') {
+              throw StateError('SQLite backup could not enable WAL mode.');
+            }
             await db.execute('PRAGMA synchronous = FULL');
+            final timeoutRows = await db.rawQuery('PRAGMA busy_timeout = 5000');
+            if (timeoutRows.isEmpty ||
+                timeoutRows.first.values.first.toString() != '5000') {
+              throw StateError('SQLite backup could not set busy timeout.');
+            }
           },
           onCreate: (db, version) async => _createSchema(db),
         ),
