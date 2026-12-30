@@ -491,21 +491,18 @@ void main() {
     );
     final activitiesExpansion =
         find.byKey(const PageStorageKey<String>('tracked-subject-activities'));
-    final detailScrollable = find.descendant(
-      of: find.byKey(const Key('tracked-subject-detail-scroll')),
-      matching: find.byType(Scrollable),
-    ).first;
+    final detailScrollable = find
+        .descendant(
+          of: find.byKey(const Key('tracked-subject-detail-scroll')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
     await tester.scrollUntilVisible(
       activitiesExpansion,
       240,
       scrollable: detailScrollable,
     );
-    await tester.tap(
-      find.descendant(
-        of: activitiesExpansion,
-        matching: find.byType(ListTile),
-      ),
-    );
+    await tester.tap(find.text('خط زمانی پیگیری‌ها'));
     await tester.pumpAndSettle();
     expect(
       find.byKey(const Key('tracked-subject-activity-list')),
