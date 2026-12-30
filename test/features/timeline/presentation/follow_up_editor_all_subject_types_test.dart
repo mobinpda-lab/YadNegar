@@ -541,8 +541,7 @@ void main() {
     expect(reminderValue, findsOneWidget);
     final initialReminderLabel =
         tester.widget<Semantics>(reminderValue).properties.label;
-    final reminderToggle =
-        find.byKey(const Key('follow-up-reminder-enabled'));
+    final reminderToggle = find.byKey(const Key('follow-up-reminder-enabled'));
     expect(reminderToggle, findsOneWidget);
     expect(tester.widget<SwitchListTile>(reminderToggle).value, isTrue);
     await tester.tap(reminderToggle);
