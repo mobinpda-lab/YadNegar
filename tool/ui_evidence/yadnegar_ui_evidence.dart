@@ -562,6 +562,32 @@ void main() {
       find.byType(Scaffold),
       matchesGoldenFile('goldens/yadnegar_subject_detail.png'),
     );
+
+    final childReminderSwitch = find.byKey(
+      const Key('follow-up-reminder-enabled-subject-detail-f2'),
+    );
+    await tester.ensureVisible(childReminderSwitch);
+    await tester.tap(childReminderSwitch);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(childReminderSwitch).value, isFalse);
+    final persistedChildReminder =
+        await repository.findById('subject-detail-f2');
+    expect(persistedChildReminder?.reminderEnabled, isFalse);
+    expect(
+      persistedChildReminder?.reminderAt,
+      DateTime(2026, 8, 29, 9),
+    );
+
+    final legacyReminderSwitch = find.byKey(
+      const Key('tracked-subject-legacy-reminder-enabled'),
+    );
+    await tester.ensureVisible(legacyReminderSwitch);
+    await tester.tap(legacyReminderSwitch);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(legacyReminderSwitch).value, isFalse);
+    final persistedLegacyReminder = await repository.findById(subject.id);
+    expect(persistedLegacyReminder?.reminderEnabled, isFalse);
+    expect(persistedLegacyReminder?.reminderAt, subject.reminderAt);
   });
 
   testWidgets(
