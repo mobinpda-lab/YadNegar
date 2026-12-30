@@ -6,7 +6,7 @@ import 'package:yadnegar/features/timeline/application/timeline_reminder_schedul
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 
 class AndroidLocalTimelineReminderScheduler
-    implements TimelineReminderScheduler {
+    implements TimelineReminderScheduler, TimelineReminderOccurrencePreview {
   AndroidLocalTimelineReminderScheduler({
     required FlutterLocalNotificationsPlugin notifications,
     required DateTime Function() clock,
@@ -37,6 +37,19 @@ class AndroidLocalTimelineReminderScheduler
     // change is applied without requiring an app restart.
     _localTimezoneReady = await ensure();
     return _localTimezoneReady;
+  }
+
+  @override
+  TimelineReminderOccurrence? nextOccurrenceFor(TimelineItem item) {
+    if (item.isArchived) return null;
+    final next = _nextScheduledAt(item);
+    if (next == null) return null;
+    // _nextScheduledAt resolves date-only reminders through the same
+    // configured execution time used by the notification scheduler.
+    return TimelineReminderOccurrence(
+      scheduledAt: next,
+      hasTime: true,
+    );
   }
 
   @override
