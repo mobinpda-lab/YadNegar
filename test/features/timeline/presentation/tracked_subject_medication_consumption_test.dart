@@ -601,6 +601,7 @@ void main() {
       const PageStorageKey<String>('tracked-subject-reminders'),
     );
     expect(remindersTile, findsOneWidget);
+    await tester.ensureVisible(remindersTile);
     await tester.tap(remindersTile);
     await tester.pumpAndSettle();
     expect(
