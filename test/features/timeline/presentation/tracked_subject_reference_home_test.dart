@@ -734,7 +734,7 @@ void main() {
     await tester.scrollUntilVisible(
       titleMenu,
       120,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: createDialogScroll,
     );
     await tester.pumpAndSettle();
     await tester.tap(titleMenu);
@@ -976,6 +976,14 @@ void main() {
     final intervalValue = find.byKey(
       const Key('tracked-subject-create-medication-interval-value'),
     );
+    final createDialogScroll = find
+        .descendant(
+          of: find.byKey(
+            const Key('tracked-subject-create-dialog-scroll'),
+          ),
+          matching: find.byType(Scrollable),
+        )
+        .first;
     expect(intervalValue, findsOneWidget);
 
     await tester.tap(
