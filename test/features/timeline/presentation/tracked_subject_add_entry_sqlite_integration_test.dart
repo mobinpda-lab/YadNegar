@@ -253,8 +253,8 @@ void main() {
       expect(reloaded.type, TimelineItemType.note);
       expect(reloaded.reminderKind, TimelineReminderKind.standard);
       expect(reloaded.text, 'یادداشت');
-      expect(reloaded.occurredAt, DateTime(now.year, now.month, now.day));
-      expect(reloaded.occurredAtHasTime, isFalse);
+      expect(reloaded.occurredAt, now.toUtc());
+      expect(reloaded.occurredAtHasTime, isTrue);
     },
   );
 }
