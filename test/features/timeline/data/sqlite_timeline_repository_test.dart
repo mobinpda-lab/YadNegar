@@ -552,7 +552,7 @@ void main() {
         );
         expect(metadata, isEmpty);
         final version = await database.rawQuery('PRAGMA user_version');
-        expect(version.single.values.single, 7);
+        expect(version.single.values.single, 9);
       } finally {
         await database.close();
       }
