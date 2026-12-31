@@ -1568,8 +1568,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
           // Decorative category identity stays in the lowest paint layer.
           // The compact icon never owns layout space or intercepts text taps.
           Positioned(
-            right: 8,
-            bottom: 8,
+            left: 8,
+            top: 8,
             child: IgnorePointer(
               child: Icon(
                 topicVisual.icon,
@@ -1579,10 +1579,11 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
               ),
             ),
           ),
-          // In RTL, the physical left corner is reserved for card actions.
+          // Keep card actions in the lower part of the left rail so the
+          // subject-type icon can occupy the top-left corner.
           Positioned(
             left: 8,
-            top: 8,
+            bottom: 8,
             child: YadNegarFloatingMenuButton<_TrackedSubjectHomeAction>(
               key: Key('tracked-subject-actions-${subject.id}'),
               tooltip: 'عملیات موضوع',
