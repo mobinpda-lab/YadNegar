@@ -66,7 +66,16 @@ class ManageSubjectChecklist {
         'Checklist item belongs to a different subject.',
       );
     }
-    final updated = item.copyWith(text: _normalizeText(text));
+    final currentItems = await repository.listChecklistItems(subject.id);
+    final currentIndex = currentItems.indexWhere(
+      (candidate) => candidate.id == item.id,
+    );
+    if (currentIndex < 0) {
+      throw StateError('Checklist item no longer exists: ${item.id}');
+    }
+    final updated = currentItems[currentIndex].copyWith(
+      text: _normalizeText(text),
+    );
     await repository.upsertChecklistItem(updated);
     return updated;
   }
@@ -78,7 +87,6 @@ class ManageSubjectChecklist {
   }) async {
     _validateSubject(subject);
     if (item.subjectId != subject.id) return false;
-    if (item.isCompleted == completed) return true;
     return repository.setChecklistItemCompleted(
       item.id,
       completed: completed,
