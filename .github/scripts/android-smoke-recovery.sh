@@ -104,6 +104,7 @@ try:
         "tags",
         "timeline_item_tags",
         "medication_daily_times",
+        "timeline_checklist_items",
     }
     assert required.issubset(tables), f"Missing SQLite tables: {required - tables}"
     assert "metadata" not in tables, "Obsolete JSON migration metadata table remains"
