@@ -260,52 +260,50 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   }
 
   Future<void> _editResponseTarget() async {
-    final editor = TextEditingController(text: _responseTargetController.text);
-    try {
-      final value = await showDialog<String>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('شخص / محیط پاسخ'),
-          content: TextField(
-            key: const Key('follow-up-response-target'),
-            controller: editor,
-            autofocus: true,
-            textDirection: TextDirection.rtl,
-            textInputAction: TextInputAction.done,
-            decoration: const InputDecoration(
-              labelText: 'شخص / محیطی که منتظر پاسخ آن هستید',
-              hintText: 'نام شخص یا سازمان',
-              border: OutlineInputBorder(),
-            ),
-            onSubmitted: (_) {
-              final target = editor.text.trim();
+    var editedTarget = _responseTargetController.text;
+    final value = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('شخص / محیط پاسخ'),
+        content: TextFormField(
+          key: const Key('follow-up-response-target'),
+          initialValue: editedTarget,
+          autofocus: true,
+          textDirection: TextDirection.rtl,
+          textInputAction: TextInputAction.done,
+          onChanged: (value) => editedTarget = value,
+          decoration: const InputDecoration(
+            labelText: 'شخص / محیطی که منتظر پاسخ آن هستید',
+            hintText: 'نام شخص یا سازمان',
+            border: OutlineInputBorder(),
+          ),
+          onFieldSubmitted: (_) {
+            final target = editedTarget.trim();
+            if (target.isNotEmpty) Navigator.of(dialogContext).pop(target);
+          },
+        ),
+        actions: [
+          TextButton(
+            key: const Key('follow-up-response-target-cancel'),
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('لغو'),
+          ),
+          FilledButton(
+            key: const Key('follow-up-response-target-confirm'),
+            onPressed: () {
+              final target = editedTarget.trim();
               if (target.isNotEmpty) Navigator.of(dialogContext).pop(target);
             },
+            child: const Text('تأیید'),
           ),
-          actions: [
-            TextButton(
-              key: const Key('follow-up-response-target-cancel'),
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('لغو'),
-            ),
-            FilledButton(
-              key: const Key('follow-up-response-target-confirm'),
-              onPressed: () {
-                final target = editor.text.trim();
-                if (target.isNotEmpty) Navigator.of(dialogContext).pop(target);
-              },
-              child: const Text('تأیید'),
-            ),
-          ],
-        ),
-      );
-      if (value != null && mounted) {
-        setState(() => _responseTargetController.text = value);
-      }
-    } finally {
-      editor.dispose();
+        ],
+      ),
+    );
+    if (value != null && mounted) {
+      setState(() => _responseTargetController.text = value);
     }
   }
+
 
   Future<void> _pickDateTime() async {
     final result = await pickPersianTimelineDateTimeSelection(
