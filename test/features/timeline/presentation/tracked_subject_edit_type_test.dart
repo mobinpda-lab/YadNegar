@@ -31,8 +31,11 @@ Future<void> _enterMedicationValue(
   required String inputKey,
   required String value,
 }) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pumpAndSettle();
   final row = find.byKey(Key(rowMenuKey));
   await tester.ensureVisible(row);
+  await tester.pumpAndSettle();
   await tester.tap(row);
   await tester.pumpAndSettle();
   await tester.tap(find.text(customLabel).last);
@@ -509,9 +512,11 @@ void main() {
       inputKey: 'tracked-subject-edit-medication-name',
       value: 'نام نهایی دارو',
     );
-    final titleValue = tester.widget<Semantics>(
-      find.byKey(const Key('tracked-subject-edit-title-value')),
-    );
+    final titleValueFinder =
+        find.byKey(const Key('tracked-subject-edit-title-value'));
+    await tester.ensureVisible(titleValueFinder);
+    await tester.pumpAndSettle();
+    final titleValue = tester.widget<Semantics>(titleValueFinder);
     expect(titleValue.properties.label, 'عنوان موضوع: نام نهایی دارو');
 
     FocusManager.instance.primaryFocus?.unfocus();
