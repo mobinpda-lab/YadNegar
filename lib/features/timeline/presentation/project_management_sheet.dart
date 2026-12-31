@@ -220,49 +220,46 @@ class ProjectManagementSheet {
     BuildContext context, {
     required String initial,
   }) async {
-    final controller = TextEditingController(text: initial);
-    try {
-      return await showDialog<String>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('عنوان پروژه'),
-          content: TextField(
-            key: const Key('project-title-input'),
-            controller: controller,
-            autofocus: true,
-            textDirection: TextDirection.rtl,
-            decoration: const InputDecoration(
-              labelText: 'عنوان پروژه',
-              border: OutlineInputBorder(),
-            ),
-            onSubmitted: (_) {
-              final value = controller.text.trim();
+    var editedValue = initial;
+    return showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('عنوان پروژه'),
+        content: TextFormField(
+          key: const Key('project-title-input'),
+          initialValue: initial,
+          autofocus: true,
+          textDirection: TextDirection.rtl,
+          decoration: const InputDecoration(
+            labelText: 'عنوان پروژه',
+            border: OutlineInputBorder(),
+          ),
+          onChanged: (value) => editedValue = value,
+          onSubmitted: (_) {
+            final value = editedValue.trim();
+            if (value.isNotEmpty) {
+              Navigator.of(dialogContext).pop(value);
+            }
+          },
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('لغو'),
+          ),
+          FilledButton(
+            key: const Key('project-title-confirm'),
+            onPressed: () {
+              final value = editedValue.trim();
               if (value.isNotEmpty) {
                 Navigator.of(dialogContext).pop(value);
               }
             },
+            child: const Text('تأیید'),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('لغو'),
-            ),
-            FilledButton(
-              key: const Key('project-title-confirm'),
-              onPressed: () {
-                final value = controller.text.trim();
-                if (value.isNotEmpty) {
-                  Navigator.of(dialogContext).pop(value);
-                }
-              },
-              child: const Text('تأیید'),
-            ),
-          ],
-        ),
-      );
-    } finally {
-      controller.dispose();
-    }
+        ],
+      ),
+    );
   }
 
   static Future<_ProjectDraft?> _projectDialog(
