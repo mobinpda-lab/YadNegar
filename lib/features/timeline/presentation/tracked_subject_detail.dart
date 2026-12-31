@@ -968,14 +968,17 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             return AlertDialog(
               title: const Text('ویرایش سابقه مصرف دارو'),
               content: SingleChildScrollView(
-                child: YadNegarGroupedActionList(
-                  key: const Key('medication-consumption-edit-action-list'),
-                  groups: [
-                    YadNegarActionGroup(
-                      title: 'جزئیات همین نوبت مصرف',
-                      icon: Icons.medication_outlined,
-                      rows: [
-                        YadNegarActionRow<DateTime>(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    YadNegarGroupedActionList(
+                      key: const Key('medication-consumption-edit-action-list'),
+                      groups: [
+                        YadNegarActionGroup(
+                          title: 'جزئیات همین نوبت مصرف',
+                          icon: Icons.medication_outlined,
+                          rows: [
+                            YadNegarActionRow<DateTime>(
                           id: 'medication-consumption-edit-scheduled',
                           menuKey: const Key(
                             'medication-consumption-edit-scheduled-pick',
@@ -1065,22 +1068,23 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                               ? null
                               : () => setDialogState(unitController.clear),
                         ),
+                          ],
+                        ),
                       ],
                     ),
+                    if (validationError != null) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        validationError!,
+                        style: TextStyle(
+                          color: Theme.of(dialogContext).colorScheme.error,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
               actions: [
-                if (validationError != null)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 8),
-                    child: Text(
-                      validationError!,
-                      style: TextStyle(
-                        color: Theme.of(dialogContext).colorScheme.error,
-                      ),
-                    ),
-                  ),
                 TextButton(
                   key: const Key('medication-consumption-edit-cancel'),
                   onPressed: () => Navigator.of(dialogContext).pop(false),
