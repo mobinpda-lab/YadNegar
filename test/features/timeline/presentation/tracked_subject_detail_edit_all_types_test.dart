@@ -281,7 +281,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final beforeOneHour = find.byKey(
-        const Key('follow-up-reminder-pick-preset-before-1-hour'),
+        const Key('follow-up-reminder-preset-before-1-hour'),
       );
       expect(beforeOneHour, findsOneWidget);
       await tester.tap(beforeOneHour);
