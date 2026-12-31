@@ -126,7 +126,7 @@ void main() {
       occurredAt: null,
     );
 
-    expect(updated.occurredAt, original.occurredAt);
+    expect(updated.occurredAt, isNull);
     expect(updated.createdAt, original.createdAt);
     expect(updated.type, original.type);
   });
@@ -177,7 +177,7 @@ void main() {
     );
 
     expect(updated.type, TimelineItemType.note);
-    expect(updated.occurredAt, isNull);
+    expect(updated.occurredAt, original.occurredAt);
     expect(updated.createdAt, original.createdAt);
   });
 
