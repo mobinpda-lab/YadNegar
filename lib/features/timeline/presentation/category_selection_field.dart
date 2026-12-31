@@ -170,6 +170,52 @@ class _CreateCategoryDialogState extends State<_CreateCategoryDialog> {
     super.dispose();
   }
 
+  Future<void> _editTitle() async {
+    var editedTitle = _controller.text;
+    final value = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('عنوان دسته‌بندی'),
+        content: TextFormField(
+          key: const Key('category-inline-title'),
+          initialValue: editedTitle,
+          autofocus: true,
+          textDirection: TextDirection.rtl,
+          decoration: const InputDecoration(
+            labelText: 'عنوان دسته‌بندی',
+            border: OutlineInputBorder(),
+          ),
+          onChanged: (value) => editedTitle = value,
+          onFieldSubmitted: (_) {
+            final normalized = editedTitle.trim();
+            if (normalized.isNotEmpty) {
+              Navigator.of(dialogContext).pop(normalized);
+            }
+          },
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('لغو'),
+          ),
+          FilledButton(
+            key: const Key('category-inline-title-confirm'),
+            onPressed: () {
+              final normalized = editedTitle.trim();
+              if (normalized.isNotEmpty) {
+                Navigator.of(dialogContext).pop(normalized);
+              }
+            },
+            child: const Text('تأیید'),
+          ),
+        ],
+      ),
+    );
+    if (value != null && mounted) {
+      setState(() => _controller.text = value);
+    }
+  }
+
   void _submit() {
     final normalized = _controller.text.trim();
     if (normalized.isNotEmpty) {
@@ -179,18 +225,31 @@ class _CreateCategoryDialogState extends State<_CreateCategoryDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final title = _controller.text.trim();
     return AlertDialog(
       title: const Text('دسته‌بندی جدید'),
-      content: TextField(
-        key: const Key('category-inline-title'),
-        controller: _controller,
-        autofocus: true,
-        textDirection: TextDirection.rtl,
-        decoration: const InputDecoration(
-          labelText: 'عنوان دسته‌بندی',
-          border: OutlineInputBorder(),
-        ),
-        onSubmitted: (_) => _submit(),
+      content: YadNegarGroupedActionList(
+        groups: [
+          YadNegarActionGroup(
+            title: 'مشخصات دسته‌بندی',
+            icon: Icons.category_outlined,
+            rows: [
+              YadNegarActionRow<String>(
+                id: 'category-inline-title',
+                menuKey: const Key('category-inline-title-menu'),
+                valueKey: const Key('category-inline-title-value'),
+                title: 'عنوان دسته‌بندی',
+                icon: Icons.title_outlined,
+                emptyLabel: 'افزودن عنوان دسته‌بندی',
+                value: title.isEmpty ? null : title,
+                presets: const <YadNegarActionPreset<String>>[],
+                onPresetSelected: (_) {},
+                onCustomSelected: _editTitle,
+                customLabel: 'ویرایش عنوان',
+              ),
+            ],
+          ),
+        ],
       ),
       actions: [
         TextButton(

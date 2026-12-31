@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:yadnegar/theme/app_fonts.dart';
+import 'package:yadnegar/core/presentation/yadnegar_grouped_action_list.dart';
 import 'package:yadnegar/theme/app_theme.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
@@ -169,6 +170,52 @@ class _CreateTagDialogState extends State<_CreateTagDialog> {
     super.dispose();
   }
 
+  Future<void> _editTitle() async {
+    var editedTitle = _controller.text;
+    final value = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('عنوان برچسب'),
+        content: TextFormField(
+          key: const Key('tag-inline-title'),
+          initialValue: editedTitle,
+          autofocus: true,
+          textDirection: TextDirection.rtl,
+          decoration: const InputDecoration(
+            labelText: 'عنوان برچسب',
+            border: OutlineInputBorder(),
+          ),
+          onChanged: (value) => editedTitle = value,
+          onFieldSubmitted: (_) {
+            final normalized = editedTitle.trim();
+            if (normalized.isNotEmpty) {
+              Navigator.of(dialogContext).pop(normalized);
+            }
+          },
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('لغو'),
+          ),
+          FilledButton(
+            key: const Key('tag-inline-title-confirm'),
+            onPressed: () {
+              final normalized = editedTitle.trim();
+              if (normalized.isNotEmpty) {
+                Navigator.of(dialogContext).pop(normalized);
+              }
+            },
+            child: const Text('تأیید'),
+          ),
+        ],
+      ),
+    );
+    if (value != null && mounted) {
+      setState(() => _controller.text = value);
+    }
+  }
+
   void _submit() {
     final title = _controller.text.trim();
     if (title.isNotEmpty) Navigator.of(context).pop(title);
@@ -176,18 +223,31 @@ class _CreateTagDialogState extends State<_CreateTagDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final title = _controller.text.trim();
     return AlertDialog(
       title: const Text('برچسب جدید'),
-      content: TextField(
-        key: const Key('tag-inline-title'),
-        controller: _controller,
-        autofocus: true,
-        textDirection: TextDirection.rtl,
-        decoration: const InputDecoration(
-          labelText: 'عنوان برچسب',
-          border: OutlineInputBorder(),
-        ),
-        onSubmitted: (_) => _submit(),
+      content: YadNegarGroupedActionList(
+        groups: [
+          YadNegarActionGroup(
+            title: 'مشخصات برچسب',
+            icon: Icons.label_outline,
+            rows: [
+              YadNegarActionRow<String>(
+                id: 'tag-inline-title',
+                menuKey: const Key('tag-inline-title-menu'),
+                valueKey: const Key('tag-inline-title-value'),
+                title: 'عنوان برچسب',
+                icon: Icons.title_outlined,
+                emptyLabel: 'افزودن عنوان برچسب',
+                value: title.isEmpty ? null : title,
+                presets: const <YadNegarActionPreset<String>>[],
+                onPresetSelected: (_) {},
+                onCustomSelected: _editTitle,
+                customLabel: 'ویرایش عنوان',
+              ),
+            ],
+          ),
+        ],
       ),
       actions: [
         TextButton(
