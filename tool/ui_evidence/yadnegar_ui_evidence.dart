@@ -474,7 +474,8 @@ void main() {
     expect(
       find.byType(CircularProgressIndicator),
       findsNothing,
-      reason: 'Subject detail data must finish loading before history evidence.',
+      reason:
+          'Subject detail data must finish loading before history evidence.',
     );
 
     expect(
@@ -519,7 +520,8 @@ void main() {
     expect(
       tester.widget<ExpansionTile>(activityTile).initiallyExpanded,
       isFalse,
-      reason: 'Activity history is collapsed by default and expanded by the explicit tap above.',
+      reason:
+          'Activity history is collapsed by default and expanded by the explicit tap above.',
     );
     expect(
       find.byKey(const PageStorageKey<String>('tracked-subject-activity-list')),
@@ -530,7 +532,8 @@ void main() {
     expect(find.text('خط زمانی پیگیری‌ها'), findsOneWidget);
     expect(
       find.descendant(
-        of: find.byKey(const PageStorageKey<String>('tracked-subject-activity-list')),
+        of: find.byKey(
+            const PageStorageKey<String>('tracked-subject-activity-list')),
         matching: find.text('نسخه اصلاح‌شده دریافت شد'),
       ),
       findsOneWidget,
@@ -550,7 +553,8 @@ void main() {
       find.byKey(const PageStorageKey<String>('tracked-subject-reminder-list')),
       findsOneWidget,
     );
-    final activityList = find.byKey(const PageStorageKey<String>('tracked-subject-activity-list'));
+    final activityList =
+        find.byKey(const PageStorageKey<String>('tracked-subject-activity-list'));
     expect(
       find.byKey(const Key('follow-up-reminder-enabled-subject-detail-f2')),
       findsOneWidget,
@@ -561,7 +565,8 @@ void main() {
     );
     expect(
       find.descendant(
-        of: find.byKey(const PageStorageKey<String>('tracked-subject-reminder-list')),
+        of: find.byKey(
+            const PageStorageKey<String>('tracked-subject-reminder-list')),
         matching: find.text('نسخه اصلاح‌شده دریافت شد'),
       ),
       findsOneWidget,
