@@ -367,7 +367,18 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('تنظیم نشده'), findsOneWidget);
-    expect(find.text('یادآور فعالی ثبت نشده'), findsOneWidget);
+    expect(
+      find.byKey(const PageStorageKey<String>('tracked-subject-reminders')),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.byKey(const PageStorageKey<String>('tracked-subject-reminders')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('tracked-subject-reminder-empty')),
+      findsOneWidget,
+    );
 
     final nextActionPresets =
         find.byKey(const Key('tracked-subject-next-action-presets'));
