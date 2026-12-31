@@ -105,3 +105,24 @@ The implementation contract and acceptance coverage are documented in `YADNEGAR_
 - Both states must preserve the same Timeline identity, child history and SQLite source of truth; no parallel completion/archive table or secondary data store is permitted.
 
 
+
+
+## Owner-approved YadNegar Signature UI — 2026-12-31
+
+**Canonical style name:** **YadNegar Signature UI**  
+**Descriptor:** *Modern Material Design — Logic Preserving*  
+**Status:** OWNER-APPROVED PRODUCT/DESIGN DECISION
+
+The approved conceptual mockup is the primary visual and interaction reference for the YadNegar product wherever its patterns are applicable. Adopt its visual language as closely as practical: the approved blue-led palette, bright surfaces, rounded white cards, restrained soft elevation, compact semantic icons, focused single-column composition, independent actionable rows, contextual floating menus/presets, and accessible primary actions. Reuse the canonical owners and tokens listed in this document; do not introduce a parallel palette, typography, spacing system, component family or theme.
+
+**Non-negotiable invariant — Visual & UX Unification Without Product Logic Regression:** the mockup governs visual treatment and interaction presentation, not product information architecture, section order, domain semantics, persistence, lifecycle, or sorting. The current owner-approved product standards and the most recent explicit owner decisions remain authoritative for the exact order and placement of sections and records. Never reorder, merge, omit, duplicate, or reinterpret sections/records merely to imitate the mockup. When a visual element conflicts with a product rule, preserve the product rule and adapt the visual treatment.
+
+Preserve, without regression:
+- the approved detail-page section composition and ordering, including the separately defined reminder and next-action summaries and the independent, collapsible «خط زمانی فعالیت‌ها» and «خط زمانی اقدامات» projections;
+- Activity Timeline contains only real completed activities; overdue uncompleted actions remain in Next Actions; cancelled actions are not completed activities;
+- Planned, Actual, Created/Recorded, Next Action and Reminder remain distinct semantic times;
+- the canonical Home subject comparator remains minimum absolute distance to device-now across all valid product-semantic time candidates, with its stable tie-break and shared Home/widget implementation;
+- compact Home/detail display selectors, their exact-tie behavior, and their exclusions remain independent of the global subject-ordering comparator;
+- topic-type-specific lifecycles, medication exceptions, recurrence/occurrence identity, checklists, reminder independence, Jalali/timezone precision, SQLite identity/history and all previously approved product decisions.
+
+Every visual migration must reuse existing domain projections and canonical selectors. Presentation order, widget tree order, card grouping, animation, color, elevation, or menu placement must never become a new sort key or mutate persisted data. Add/retain regression tests proving both the global sort contract and the semantic separation of activity/action projections. A visual redesign is not complete until the same-SHA tests and relevant UI evidence pass.
