@@ -162,8 +162,7 @@ void main() {
 
 class _MemoryChecklistRepository implements ChecklistTimelineRepository {
   final Map<String, TimelineItem> _items = <String, TimelineItem>{};
-  final List<TimelineChecklistItem> _checklistItems =
-      <TimelineChecklistItem>[];
+  final List<TimelineChecklistItem> _checklistItems = <TimelineChecklistItem>[];
 
   @override
   Future<void> upsert(TimelineItem item) async {
@@ -192,15 +191,14 @@ class _MemoryChecklistRepository implements ChecklistTimelineRepository {
   Future<List<TimelineChecklistItem>> listChecklistItems(
     String subjectId,
   ) async {
-    final items = _checklistItems
-        .where((item) => item.subjectId == subjectId)
-        .toList()
-      ..sort((left, right) {
-        final position = left.position.compareTo(right.position);
-        if (position != 0) return position;
-        final created = left.createdAt.compareTo(right.createdAt);
-        return created != 0 ? created : left.id.compareTo(right.id);
-      });
+    final items =
+        _checklistItems.where((item) => item.subjectId == subjectId).toList()
+          ..sort((left, right) {
+            final position = left.position.compareTo(right.position);
+            if (position != 0) return position;
+            final created = left.createdAt.compareTo(right.createdAt);
+            return created != 0 ? created : left.id.compareTo(right.id);
+          });
     return List<TimelineChecklistItem>.unmodifiable(items);
   }
 
@@ -285,9 +283,8 @@ class _MemoryChecklistRepository implements ChecklistTimelineRepository {
     String subjectId,
     List<String> orderedIds,
   ) async {
-    final current = _checklistItems
-        .where((item) => item.subjectId == subjectId)
-        .toList();
+    final current =
+        _checklistItems.where((item) => item.subjectId == subjectId).toList();
     final expectedIds = current.map((item) => item.id).toSet();
     final receivedIds = orderedIds.toSet();
     if (receivedIds.length != orderedIds.length ||
