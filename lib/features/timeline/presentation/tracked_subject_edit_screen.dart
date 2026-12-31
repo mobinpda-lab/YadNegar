@@ -564,7 +564,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                             YadNegarActionRow<String>(
                               id: 'tracked-subject-edit-medication-name',
                               menuKey: const Key(
-                                'tracked-subject-edit-medication-name-row',
+                                'tracked-subject-edit-medication-name-menu-button',
                               ),
                               valueKey: const Key(
                                 'tracked-subject-edit-medication-name-value',
