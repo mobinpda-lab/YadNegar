@@ -1024,10 +1024,12 @@ void main() {
     await tester.scrollUntilVisible(
       recordedTextFinder,
       120,
-      scrollable: find.descendant(
-        of: find.byKey(const Key('tracked-subject-home-scroll')),
-        matching: find.byType(Scrollable),
-      ).first,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const Key('tracked-subject-home-scroll')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     final recordedText = tester.widget<Text>(recordedTextFinder);
     expect(recordedText.data, startsWith('ثبت: '));
