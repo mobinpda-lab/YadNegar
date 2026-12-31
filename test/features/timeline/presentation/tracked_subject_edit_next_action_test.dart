@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
+import 'package:yadnegar/features/timeline/presentation/follow_up_editor_screen.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_edit_screen.dart';
 
 void main() {
@@ -174,7 +176,7 @@ void main() {
   );
 
   testWidgets(
-    'reminder presets follow the edited root subject planned time',
+    'independent reminder presets use the planned time without a root reminder field',
     (tester) async {
       final plannedAt = DateTime(2026, 8, 30, 10);
       final original = TimelineItem(
@@ -190,34 +192,26 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          home: TrackedSubjectEditScreen(
+          home: FollowUpEditorScreen(
             subject: original,
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => DateTime(2026, 8, 28, 8),
+              idGenerator: () => 'independent-reminder-preset',
+            ),
             editTimelineItem: EditTimelineItem(repository: repository),
+            initialEntryKind: TimelineEntryKind.followUp,
+            initialLifecycle: TimelineEntryLifecycle.nextAction,
+            initialReminderKind: TimelineReminderKind.general,
+            initialScheduledAt: plannedAt,
             clock: () => DateTime(2026, 8, 28, 8),
           ),
         ),
       );
       await tester.pumpAndSettle();
 
-      final occurrenceRow =
-          find.byKey(const Key('tracked-subject-edit-occurrence'));
-      await tester.ensureVisible(occurrenceRow);
-      await tester.pumpAndSettle();
-      await tester.tap(occurrenceRow);
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(
-          const Key('tracked-subject-edit-occurrence-preset-today-later'),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      final reminderRow =
-          find.byKey(const Key('tracked-subject-edit-reminder'));
-      await tester.scrollUntilVisible(
-        reminderRow,
-        180,
-        scrollable: find.byType(Scrollable).first,
+      final reminderRow = find.byKey(
+        const Key('follow-up-reminder-pick'),
       );
       await tester.ensureVisible(reminderRow);
       await tester.pumpAndSettle();
@@ -227,7 +221,7 @@ void main() {
       expect(find.text('هم‌زمان با موعد'), findsOneWidget);
       expect(find.text('۱۵ دقیقه قبل'), findsOneWidget);
       expect(find.text('۱ ساعت قبل'), findsOneWidget);
-      expect(find.text('۱ روز قبل'), findsNothing);
+      expect(find.text('۱ روز قبل'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

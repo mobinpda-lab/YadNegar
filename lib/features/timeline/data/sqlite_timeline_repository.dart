@@ -42,7 +42,7 @@ class SqliteTimelineRepository
   Future<Database>? _opening;
   void Function()? onStorageChanged;
 
-  static const int databaseVersion = 10;
+  static const int databaseVersion = 11;
 
   Future<void> initialize() async {
     await _database;
@@ -179,6 +179,63 @@ class SqliteTimelineRepository
     if (oldVersion < 10 && newVersion >= 10) {
       await _createChecklistSchema(db);
     }
+    if (oldVersion < 11 && newVersion >= 11) {
+      await _migrateLegacyRootReminders(db);
+    }
+  }
+
+  /// Moves every non-medication root reminder into one durable child reminder.
+  ///
+  /// The child ID is deterministic, so the migration is idempotent. The insert
+  /// and root-field clearing run inside SQLite's upgrade transaction; a key
+  /// collision or constraint failure aborts the upgrade before legacy data is
+  /// cleared. Medication roots are intentionally excluded.
+  Future<void> _migrateLegacyRootReminders(DatabaseExecutor db) async {
+    await db.execute('''
+      INSERT INTO timeline_items (
+        id,
+        type,
+        entry_kind,
+        text,
+        created_at,
+        parent_id,
+        time_zone_id,
+        reminder_at,
+        reminder_at_has_time,
+        reminder_enabled,
+        reminder_recurrence,
+        reminder_kind,
+        follow_up_status
+      )
+      SELECT
+        '__legacy-root-reminder__:' || root.id,
+        'activity',
+        'other',
+        'یادآور',
+        root.created_at,
+        root.id,
+        root.time_zone_id,
+        root.reminder_at,
+        root.reminder_at_has_time,
+        root.reminder_enabled,
+        root.reminder_recurrence,
+        'general',
+        'open'
+      FROM timeline_items AS root
+      WHERE root.parent_id IS NULL
+        AND root.reminder_at IS NOT NULL
+        AND COALESCE(root.subject_type, '') <> 'medicationReminder'
+    ''');
+    await db.execute('''
+      UPDATE timeline_items
+      SET reminder_at = NULL,
+          reminder_at_has_time = 1,
+          reminder_enabled = 0,
+          reminder_recurrence = 'none'
+      WHERE parent_id IS NULL
+        AND reminder_at IS NOT NULL
+        AND COALESCE(subject_type, '') <> 'medicationReminder'
+    ''');
   }
 
   Future<void> close() async {
