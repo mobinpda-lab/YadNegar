@@ -31,6 +31,9 @@ import 'package:yadnegar/features/timeline/presentation/tracked_subject_pdf_acti
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_pdf_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
+import 'package:yadnegar/features/timeline/application/manage_subject_checklist.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
+import 'package:yadnegar/features/timeline/presentation/subject_checklist_section.dart';
 
 typedef TrackedSubjectDetailClock = DateTime Function();
 
@@ -2357,6 +2360,17 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                 emptyKey: 'tracked-subject-medication-timeline-empty',
               ),
             ] else ...[
+              if (widget.loadFollowUps.repository
+                  is ChecklistTimelineRepository)
+                SubjectChecklistSection(
+                  subject: _subject,
+                  manageChecklist: ManageSubjectChecklist(
+                    repository: widget.loadFollowUps.repository
+                        as ChecklistTimelineRepository,
+                    clock: widget.clock,
+                    idGenerator: widget.addFollowUp.idGenerator,
+                  ),
+                ),
               ExpansionTile(
                 key: const PageStorageKey<String>('tracked-subject-activities'),
                 title: const Text('خط زمانی پیگیری‌ها'),

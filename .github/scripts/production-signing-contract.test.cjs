@@ -36,7 +36,7 @@ test('TEST-BETA release validates the current SQLite-only Android smoke contract
     'recovery=passed',
     'sqlite_integrity=passed',
     'foreign_key_check=passed',
-    'sqlite_schema_version=9',
+    'sqlite_schema_version=10',
     'sqlite_tables=passed',
     'no_json_storage_path=passed',
     'no_json_migration_metadata_table=passed',
@@ -45,6 +45,10 @@ test('TEST-BETA release validates the current SQLite-only Android smoke contract
     assert.ok(required.includes(proof), `release gate must require ${proof}`);
     assert.ok(androidSmokeScript.includes(proof), `Android smoke must emit ${proof}`);
   }
+  assert.ok(
+    androidSmokeScript.includes('"timeline_checklist_items"'),
+    'Android smoke must verify the canonical SQLite checklist relation table',
+  );
   assert.ok(!required.includes('storage_marker=preserved'));
   assert.ok(!required.includes('staging_cleanup=passed'));
 });

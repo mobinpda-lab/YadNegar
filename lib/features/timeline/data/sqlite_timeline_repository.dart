@@ -6,6 +6,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 import 'package:yadnegar/features/timeline/domain/project_repository.dart';
 import 'package:yadnegar/features/timeline/domain/taxonomy_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_checklist_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_storage_exceptions.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_snapshot_repository.dart';
@@ -20,7 +21,7 @@ import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 /// tables rather than a serialized JSON document.
 class SqliteTimelineRepository
     implements
-        TimelineRepository,
+        ChecklistTimelineRepository,
         AtomicTimelineItemRepository,
         AtomicMedicationConsumptionRepository,
         AtomicMedicationConsumptionEditRepository,
@@ -41,7 +42,7 @@ class SqliteTimelineRepository
   Future<Database>? _opening;
   void Function()? onStorageChanged;
 
-  static const int databaseVersion = 9;
+  static const int databaseVersion = 10;
 
   Future<void> initialize() async {
     await _database;
@@ -97,78 +98,87 @@ class SqliteTimelineRepository
         onCreate: (db, version) async {
           await _createSchema(db);
         },
-        onUpgrade: (db, oldVersion, newVersion) async {
-          if (oldVersion < 2) {
-            await db.execute('''
-              ALTER TABLE timeline_items
-              ADD COLUMN scheduled_at_has_time INTEGER NOT NULL DEFAULT 1
-              CHECK(scheduled_at_has_time IN (0, 1))
-            ''');
-          }
-          if (oldVersion < 3) {
-            await db.execute(
-              'ALTER TABLE timeline_items ADD COLUMN archived_at TEXT',
-            );
-          }
-          if (oldVersion < 4) {
-            await db.execute(
-              'ALTER TABLE timeline_items ADD COLUMN time_zone_id TEXT',
-            );
-          }
-          if (oldVersion < 5) {
-            await db.execute(
-              'ALTER TABLE timeline_items ADD COLUMN response_target TEXT',
-            );
-          }
-          if (oldVersion < 6) {
-            await db.execute(
-              'ALTER TABLE timeline_items ADD COLUMN next_follow_up_at TEXT',
-            );
-            await db.execute(
-              'ALTER TABLE timeline_items ADD COLUMN next_follow_up_at_has_time INTEGER NOT NULL DEFAULT 1',
-            );
-          }
-          if (oldVersion < 7) {
-            await db.execute('DROP TABLE IF EXISTS metadata');
-          }
-          if (oldVersion < 8) {
-            await db.execute('''
-              ALTER TABLE timeline_items
-              ADD COLUMN entry_kind TEXT NOT NULL DEFAULT 'followUp'
-              CHECK(entry_kind IN (
-                'followUp', 'call', 'meeting', 'visit', 'sendDocuments',
-                'receiveDocuments', 'payment', 'note', 'other'
-              ))
-            ''');
-            await db.execute('''
-              UPDATE timeline_items
-              SET entry_kind = CASE
-                WHEN type = 'call' THEN 'call'
-                WHEN type = 'event' THEN 'meeting'
-                WHEN type = 'note' THEN 'note'
-                WHEN type = 'idea' THEN 'other'
-                ELSE 'followUp'
-              END
-            ''');
-          }
-          if (oldVersion < 9) {
-            await db.execute('''
-              ALTER TABLE timeline_items
-              ADD COLUMN reminder_enabled INTEGER NOT NULL DEFAULT 1
-              CHECK(reminder_enabled IN (0, 1))
-            ''');
-            await db.execute('''
-              UPDATE timeline_items
-              SET reminder_enabled = CASE
-                WHEN reminder_at IS NULL THEN 0
-                ELSE 1
-              END
-            ''');
-          }
-        },
+        onUpgrade: _upgradeSchema,
       ),
     );
     return database;
+  }
+
+  Future<void> _upgradeSchema(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {
+    if (oldVersion < 2) {
+      await db.execute('''
+        ALTER TABLE timeline_items
+        ADD COLUMN scheduled_at_has_time INTEGER NOT NULL DEFAULT 1
+        CHECK(scheduled_at_has_time IN (0, 1))
+      ''');
+    }
+    if (oldVersion < 3) {
+      await db.execute(
+        'ALTER TABLE timeline_items ADD COLUMN archived_at TEXT',
+      );
+    }
+    if (oldVersion < 4) {
+      await db.execute(
+        'ALTER TABLE timeline_items ADD COLUMN time_zone_id TEXT',
+      );
+    }
+    if (oldVersion < 5) {
+      await db.execute(
+        'ALTER TABLE timeline_items ADD COLUMN response_target TEXT',
+      );
+    }
+    if (oldVersion < 6) {
+      await db.execute(
+        'ALTER TABLE timeline_items ADD COLUMN next_follow_up_at TEXT',
+      );
+      await db.execute(
+        'ALTER TABLE timeline_items ADD COLUMN next_follow_up_at_has_time INTEGER NOT NULL DEFAULT 1',
+      );
+    }
+    if (oldVersion < 7) {
+      await db.execute('DROP TABLE IF EXISTS metadata');
+    }
+    if (oldVersion < 8) {
+      await db.execute('''
+        ALTER TABLE timeline_items
+        ADD COLUMN entry_kind TEXT NOT NULL DEFAULT 'followUp'
+        CHECK(entry_kind IN (
+          'followUp', 'call', 'meeting', 'visit', 'sendDocuments',
+          'receiveDocuments', 'payment', 'note', 'other'
+        ))
+      ''');
+      await db.execute('''
+        UPDATE timeline_items
+        SET entry_kind = CASE
+          WHEN type = 'call' THEN 'call'
+          WHEN type = 'event' THEN 'meeting'
+          WHEN type = 'note' THEN 'note'
+          WHEN type = 'idea' THEN 'other'
+          ELSE 'followUp'
+        END
+      ''');
+    }
+    if (oldVersion < 9) {
+      await db.execute('''
+        ALTER TABLE timeline_items
+        ADD COLUMN reminder_enabled INTEGER NOT NULL DEFAULT 1
+        CHECK(reminder_enabled IN (0, 1))
+      ''');
+      await db.execute('''
+        UPDATE timeline_items
+        SET reminder_enabled = CASE
+          WHEN reminder_at IS NULL THEN 0
+          ELSE 1
+        END
+      ''');
+    }
+    if (oldVersion < 10 && newVersion >= 10) {
+      await _createChecklistSchema(db);
+    }
   }
 
   Future<void> close() async {
@@ -258,6 +268,7 @@ class SqliteTimelineRepository
         PRIMARY KEY(item_id, minute_of_day)
       )
     ''');
+    await _createChecklistSchema(db);
     await db.execute(
       'CREATE INDEX idx_timeline_created_at ON timeline_items(created_at)',
     );
@@ -274,6 +285,64 @@ class SqliteTimelineRepository
       'CREATE INDEX idx_timeline_reminder ON timeline_items(reminder_at)',
     );
   }
+
+  Future<void> _createChecklistSchema(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS timeline_checklist_items (
+        id TEXT PRIMARY KEY NOT NULL CHECK(length(id) > 0),
+        subject_id TEXT NOT NULL
+          REFERENCES timeline_items(id) ON DELETE CASCADE,
+        text TEXT NOT NULL CHECK(length(trim(text)) > 0),
+        position INTEGER NOT NULL CHECK(position >= 0),
+        created_at TEXT NOT NULL,
+        is_completed INTEGER NOT NULL DEFAULT 0
+          CHECK(is_completed IN (0, 1)),
+        completed_at TEXT,
+        CHECK(
+          (is_completed = 0 AND completed_at IS NULL) OR
+          (is_completed = 1 AND completed_at IS NOT NULL)
+        )
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_checklist_subject_position '
+      'ON timeline_checklist_items(subject_id, position)',
+    );
+  }
+
+  bool _sameChecklistItem(
+    TimelineChecklistItem a,
+    TimelineChecklistItem b,
+  ) =>
+      a.id == b.id &&
+      a.subjectId == b.subjectId &&
+      a.text == b.text &&
+      a.position == b.position &&
+      a.createdAt == b.createdAt &&
+      a.isCompleted == b.isCompleted &&
+      a.completedAt == b.completedAt;
+
+  Map<String, Object?> _checklistItemToRow(TimelineChecklistItem item) =>
+      <String, Object?>{
+        'id': item.id,
+        'subject_id': item.subjectId,
+        'text': item.text,
+        'position': item.position,
+        'created_at': item.createdAt.toIso8601String(),
+        'is_completed': item.isCompleted ? 1 : 0,
+        'completed_at': item.completedAt?.toIso8601String(),
+      };
+
+  TimelineChecklistItem _checklistItemFromRow(Map<String, Object?> row) =>
+      TimelineChecklistItem(
+        id: row['id']! as String,
+        subjectId: row['subject_id']! as String,
+        text: row['text']! as String,
+        position: row['position']! as int,
+        createdAt: DateTime.parse(row['created_at']! as String),
+        isCompleted: _asBool(row['is_completed']),
+        completedAt: _parseDate(row['completed_at']),
+      );
 
   bool _sameItem(TimelineItem a, TimelineItem b) {
     return a.id == b.id &&
@@ -332,6 +401,7 @@ class SqliteTimelineRepository
 
   void _verifyRestoredStore(_Store expected, _Store actual) {
     if (expected.items.length != actual.items.length ||
+        expected.checklistItems.length != actual.checklistItems.length ||
         expected.projects.length != actual.projects.length ||
         expected.categories.length != actual.categories.length ||
         expected.tags.length != actual.tags.length) {
@@ -374,6 +444,12 @@ class SqliteTimelineRepository
           actual.tags,
           (value) => value.id,
           (a, b) => a.title == b.title && a.colorValue == b.colorValue,
+        ) ||
+        !sameNamed<TimelineChecklistItem>(
+          expected.checklistItems,
+          actual.checklistItems,
+          (value) => value.id,
+          _sameChecklistItem,
         )) {
       throw const FormatException(
           'SQLite restore verification failed: lookup records differ.');
@@ -430,6 +506,12 @@ class SqliteTimelineRepository
     };
     final afterItems = <String, TimelineItem>{
       for (final value in after.items) value.id: value,
+    };
+    final beforeChecklistItems = <String, TimelineChecklistItem>{
+      for (final value in before.checklistItems) value.id: value,
+    };
+    final afterChecklistItems = <String, TimelineChecklistItem>{
+      for (final value in after.checklistItems) value.id: value,
     };
 
     for (final value in after.projects) {
@@ -553,6 +635,34 @@ class SqliteTimelineRepository
       }
     }
 
+    // Checklist rows are persisted in the same transaction as their root
+    // subjects. Upsert rows before deleting removed rows or their parents.
+    for (final item in after.checklistItems) {
+      final previous = beforeChecklistItems[item.id];
+      if (previous == null) {
+        await db.insert('timeline_checklist_items', _checklistItemToRow(item));
+        changed = true;
+      } else if (!_sameChecklistItem(previous, item)) {
+        await db.update(
+          'timeline_checklist_items',
+          _checklistItemToRow(item),
+          where: 'id = ?',
+          whereArgs: <Object?>[item.id],
+        );
+        changed = true;
+      }
+    }
+    for (final previous in before.checklistItems) {
+      if (!afterChecklistItems.containsKey(previous.id)) {
+        await db.delete(
+          'timeline_checklist_items',
+          where: 'id = ?',
+          whereArgs: <Object?>[previous.id],
+        );
+        changed = true;
+      }
+    }
+
     for (final previous in before.items) {
       if (!afterItems.containsKey(previous.id)) {
         await db.delete(
@@ -652,6 +762,12 @@ class SqliteTimelineRepository
         row['minute_of_day']! as int,
       );
     }
+    final checklistItems = (await db.query(
+      'timeline_checklist_items',
+      orderBy: 'subject_id, position, created_at, id',
+    ))
+        .map(_checklistItemFromRow)
+        .toList();
     final items = (await db.query('timeline_items'))
         .map(
           (row) => _itemFromRow(
@@ -664,6 +780,7 @@ class SqliteTimelineRepository
     _sortNewestFirst(items);
     return _Store(
       items: items,
+      checklistItems: checklistItems,
       projects: projects,
       categories: categories,
       tags: tags,
@@ -671,6 +788,7 @@ class SqliteTimelineRepository
   }
 
   Future<void> _writeStore(DatabaseExecutor db, _Store store) async {
+    await db.delete('timeline_checklist_items');
     await db.delete('timeline_item_tags');
     await db.delete('medication_daily_times');
     await db.delete('timeline_items');
@@ -701,6 +819,12 @@ class SqliteTimelineRepository
     }
     for (final item in store.items) {
       await db.insert('timeline_items', _itemToRow(item));
+    }
+    for (final checklistItem in store.checklistItems) {
+      await db.insert(
+        'timeline_checklist_items',
+        _checklistItemToRow(checklistItem),
+      );
     }
     for (final item in store.items) {
       for (final tagId
@@ -1017,6 +1141,30 @@ class SqliteTimelineRepository
     final byId = <String, TimelineItem>{
       for (final item in store.items) item.id: item,
     };
+    final checklistIds = <String>{};
+    final checklistPositions = <String, Set<int>>{};
+    for (final item in store.checklistItems) {
+      final subject = byId[item.subjectId];
+      final positions =
+          checklistPositions.putIfAbsent(item.subjectId, () => <int>{});
+      if (item.id.trim().isEmpty ||
+          !checklistIds.add(item.id) ||
+          item.text.trim().isEmpty ||
+          item.text != item.text.trim() ||
+          item.text.length > 500 ||
+          !item.createdAt.isUtc ||
+          (item.completedAt != null && !item.completedAt!.isUtc) ||
+          item.position < 0 ||
+          !positions.add(item.position) ||
+          subject == null ||
+          !subject.isTrackedSubject ||
+          subject.parentId != null ||
+          item.isCompleted != (item.completedAt != null)) {
+        throw FormatException(
+          'Invalid checklist item or subject relationship: ${item.id}',
+        );
+      }
+    }
     final childParentIds = <String>{
       for (final item in store.items)
         if (item.parentId != null) item.parentId!,
@@ -1487,6 +1635,9 @@ class SqliteTimelineRepository
             .where((item) => idsToDelete.contains(item.id))
             .toList(growable: false);
         store.items.removeWhere((item) => idsToDelete.contains(item.id));
+        store.checklistItems.removeWhere(
+          (item) => idsToDelete.contains(item.subjectId),
+        );
         final affectedParents = removed
             .where((item) => item.isFollowUp && item.parentId != null)
             .map((item) => item.parentId!)
@@ -1552,6 +1703,148 @@ class SqliteTimelineRepository
           if (item.id == id) return item;
         }
         return null;
+      });
+
+  @override
+  Future<List<TimelineChecklistItem>> listChecklistItems(
+    String subjectId,
+  ) =>
+      _read((txn) async {
+        final store = await _readStore(txn);
+        final items = store.checklistItems
+            .where((item) => item.subjectId == subjectId)
+            .toList()
+          ..sort((left, right) {
+            final position = left.position.compareTo(right.position);
+            if (position != 0) return position;
+            final created = left.createdAt.compareTo(right.createdAt);
+            return created != 0 ? created : left.id.compareTo(right.id);
+          });
+        return List<TimelineChecklistItem>.unmodifiable(items);
+      });
+
+  @override
+  @override
+  Future<TimelineChecklistItem> createChecklistItem(
+    TimelineChecklistItem item,
+  ) =>
+      _mutate((txn, store) async {
+        final subjectIndex = store.items.indexWhere(
+          (candidate) => candidate.id == item.subjectId,
+        );
+        if (subjectIndex < 0 || !store.items[subjectIndex].isTrackedSubject) {
+          throw ArgumentError.value(
+            item.subjectId,
+            'item.subjectId',
+            'Checklist rows must belong to an existing root subject.',
+          );
+        }
+        if (store.items[subjectIndex].rootSubjectType ==
+            TrackedSubjectType.medicationReminder) {
+          throw ArgumentError.value(
+            item.subjectId,
+            'item.subjectId',
+            'Medication subjects use their dedicated checklist lifecycle.',
+          );
+        }
+        if (store.checklistItems.any((candidate) => candidate.id == item.id)) {
+          throw StateError('Checklist item ID already exists: ${item.id}');
+        }
+        final nextPosition = store.checklistItems
+                .where((candidate) => candidate.subjectId == item.subjectId)
+                .fold<int>(
+                  -1,
+                  (current, candidate) => candidate.position > current
+                      ? candidate.position
+                      : current,
+                ) +
+            1;
+        final inserted = item.copyWith(position: nextPosition);
+        store.checklistItems.add(inserted);
+        return inserted;
+      });
+
+  @override
+  Future<TimelineChecklistItem> updateChecklistItem(
+    TimelineChecklistItem item,
+  ) =>
+      _mutate((txn, store) async {
+        final index = store.checklistItems.indexWhere(
+          (candidate) => candidate.id == item.id,
+        );
+        if (index < 0) {
+          throw StateError('Checklist item no longer exists: ${item.id}');
+        }
+        final previous = store.checklistItems[index];
+        if (previous.subjectId != item.subjectId ||
+            previous.createdAt != item.createdAt) {
+          throw const FormatException(
+            'Checklist updates cannot change identity, owner or creation time.',
+          );
+        }
+        store.checklistItems[index] = item;
+        return item;
+      });
+
+  @override
+  Future<bool> setChecklistItemCompleted(
+    String id, {
+    required bool completed,
+    DateTime? completedAt,
+  }) =>
+      _mutate((txn, store) async {
+        final index = store.checklistItems.indexWhere(
+          (item) => item.id == id,
+        );
+        if (index < 0) return false;
+        final current = store.checklistItems[index];
+        if (current.isCompleted == completed) return true;
+        if (completed && completedAt == null) {
+          throw ArgumentError.notNull('completedAt');
+        }
+        store.checklistItems[index] = current.copyWith(
+          isCompleted: completed,
+          completedAt: completed ? completedAt!.toUtc() : null,
+          clearCompletedAt: !completed,
+        );
+        return true;
+      });
+
+  @override
+  Future<bool> deleteChecklistItem(String id) => _mutate((txn, store) async {
+        final before = store.checklistItems.length;
+        store.checklistItems.removeWhere((item) => item.id == id);
+        return store.checklistItems.length != before;
+      });
+
+  @override
+  Future<void> reorderChecklistItems(
+    String subjectId,
+    List<String> orderedIds,
+  ) =>
+      _mutate((txn, store) async {
+        final current = store.checklistItems
+            .where((item) => item.subjectId == subjectId)
+            .toList();
+        final expectedIds = current.map((item) => item.id).toSet();
+        final receivedIds = orderedIds.toSet();
+        if (receivedIds.length != orderedIds.length ||
+            receivedIds.length != expectedIds.length ||
+            !receivedIds.containsAll(expectedIds)) {
+          throw const FormatException(
+            'Checklist reorder must contain every current item exactly once.',
+          );
+        }
+        final byId = <String, TimelineChecklistItem>{
+          for (final item in current) item.id: item,
+        };
+        for (var index = 0; index < orderedIds.length; index++) {
+          final itemIndex = store.checklistItems.indexWhere(
+            (item) => item.id == orderedIds[index],
+          );
+          store.checklistItems[itemIndex] =
+              byId[orderedIds[index]]!.copyWith(position: index);
+        }
       });
 
   @override
@@ -1778,8 +2071,29 @@ class SqliteTimelineRepository
       final versionRows = await backup.rawQuery('PRAGMA user_version');
       final version =
           versionRows.isEmpty ? -1 : versionRows.single.values.single as int;
-      if (version != databaseVersion) {
+      if (version < 1 || version > databaseVersion) {
         throw UnsupportedTimelineStorageSchemaException(version);
+      }
+      if (version < databaseVersion) {
+        await backup.close();
+        backup = null;
+        backup = await _databaseFactory.openDatabase(
+          temporaryPath,
+          options: OpenDatabaseOptions(
+            version: databaseVersion,
+            onConfigure: (db) async {
+              await db.execute('PRAGMA foreign_keys = ON');
+            },
+            onUpgrade: _upgradeSchema,
+          ),
+        );
+      }
+      final upgradedVersionRows = await backup.rawQuery('PRAGMA user_version');
+      final upgradedVersion = upgradedVersionRows.isEmpty
+          ? -1
+          : upgradedVersionRows.single.values.single as int;
+      if (upgradedVersion != databaseVersion) {
+        throw UnsupportedTimelineStorageSchemaException(upgradedVersion);
       }
       final integrityRows = await backup.rawQuery('PRAGMA integrity_check');
       if (integrityRows.length != 1 ||
@@ -1854,18 +2168,21 @@ class SqliteTimelineRepository
 class _Store {
   _Store({
     required this.items,
+    required this.checklistItems,
     required this.projects,
     required this.categories,
     required this.tags,
   });
 
   final List<TimelineItem> items;
+  final List<TimelineChecklistItem> checklistItems;
   final List<YadNegarProject> projects;
   final List<YadNegarCategory> categories;
   final List<YadNegarTag> tags;
 
   _Store copy() => _Store(
         items: List<TimelineItem>.of(items),
+        checklistItems: List<TimelineChecklistItem>.of(checklistItems),
         projects: List<YadNegarProject>.of(projects),
         categories: List<YadNegarCategory>.of(categories),
         tags: List<YadNegarTag>.of(tags),

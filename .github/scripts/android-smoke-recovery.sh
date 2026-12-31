@@ -90,7 +90,7 @@ try:
     foreign_key_violations = connection.execute("PRAGMA foreign_key_check").fetchall()
     assert not foreign_key_violations, foreign_key_violations
     version = connection.execute("PRAGMA user_version").fetchone()[0]
-    assert version == 9, f"Unexpected SQLite schema version: {version}"
+    assert version == 10, f"Unexpected SQLite schema version: {version}"
     tables = {
         row[0]
         for row in connection.execute(
@@ -104,6 +104,7 @@ try:
         "tags",
         "timeline_item_tags",
         "medication_daily_times",
+        "timeline_checklist_items",
     }
     assert required.issubset(tables), f"Missing SQLite tables: {required - tables}"
     assert "metadata" not in tables, "Obsolete JSON migration metadata table remains"
@@ -120,7 +121,7 @@ startup=passed
 recovery=passed
 sqlite_integrity=passed
 foreign_key_check=passed
-sqlite_schema_version=9
+sqlite_schema_version=10
 sqlite_tables=passed
 no_json_storage_path=passed
 no_json_migration_metadata_table=passed
