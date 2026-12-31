@@ -234,7 +234,8 @@ void main() {
         Key('tracked-subject-reminder-value-${repository.item.id}'),
       ),
       findsNothing,
-      reason: 'Generic reminders are only shown in the independent reminder list.',
+      reason:
+          'Generic reminders are only shown in the independent reminder list.',
     );
     expect(tester.takeException(), isNull);
   });
