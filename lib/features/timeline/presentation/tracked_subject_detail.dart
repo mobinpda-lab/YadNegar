@@ -3018,6 +3018,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                   ),
                 );
                 if (isTimelineNextAction(followUp) &&
+                    !followUp.isMedicationConsumptionEvent &&
                     !followUp.followUpStatus.isTerminal &&
                     followUp.actualAt == null) {
                   return Dismissible(
