@@ -570,13 +570,57 @@ void main() {
     }
 
     await chooseStatus('منتظر پاسخ');
-    final responseTarget = find.byKey(const Key('follow-up-response-target'));
+    final responseTarget =
+        find.byKey(const Key('follow-up-response-target-value'));
     await tester.scrollUntilVisible(
       responseTarget,
       160,
       scrollable: editorScroll,
     );
     expect(responseTarget, findsOneWidget);
+    expect(
+      tester.widget<Semantics>(responseTarget).properties.label,
+      'شخص / محیط پاسخ: افزودن شخص یا سازمان',
+    );
+
+    await tester.tap(
+      find.byKey(const Key('follow-up-response-target-menu')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش مقصد پاسخ').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('follow-up-response-target')),
+      'مقدار لغوشده',
+    );
+    await tester.tap(
+      find.byKey(const Key('follow-up-response-target-cancel')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Semantics>(responseTarget).properties.label,
+      'شخص / محیط پاسخ: افزودن شخص یا سازمان',
+    );
+
+    await tester.tap(
+      find.byKey(const Key('follow-up-response-target-menu')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش مقصد پاسخ').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('follow-up-response-target')),
+      'سازمان نمونه',
+    );
+    await tester.tap(
+      find.byKey(const Key('follow-up-response-target-confirm')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Semantics>(responseTarget).properties.label,
+      'شخص / محیط پاسخ: سازمان نمونه',
+    );
+
     final nextFollowUp =
         find.byKey(const Key('follow-up-next-follow-up-fields'));
     await tester.scrollUntilVisible(
