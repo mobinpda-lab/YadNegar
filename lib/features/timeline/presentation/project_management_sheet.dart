@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/theme/app_theme.dart';
+import 'package:yadnegar/core/presentation/yadnegar_grouped_action_list.dart';
 import 'package:yadnegar/core/presentation/yadnegar_floating_menu_button.dart';
 import 'package:yadnegar/features/timeline/application/manage_projects.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
@@ -215,6 +216,52 @@ class ProjectManagementSheet {
     );
   }
 
+  static Future<String?> _projectTitleDialog(
+    BuildContext context, {
+    required String initial,
+  }) async {
+    var editedValue = initial;
+    return showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('عنوان پروژه'),
+        content: TextFormField(
+          key: const Key('project-title-input'),
+          initialValue: initial,
+          autofocus: true,
+          textDirection: TextDirection.rtl,
+          decoration: const InputDecoration(
+            labelText: 'عنوان پروژه',
+            border: OutlineInputBorder(),
+          ),
+          onChanged: (value) => editedValue = value,
+          onFieldSubmitted: (_) {
+            final value = editedValue.trim();
+            if (value.isNotEmpty) {
+              Navigator.of(dialogContext).pop(value);
+            }
+          },
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('لغو'),
+          ),
+          FilledButton(
+            key: const Key('project-title-confirm'),
+            onPressed: () {
+              final value = editedValue.trim();
+              if (value.isNotEmpty) {
+                Navigator.of(dialogContext).pop(value);
+              }
+            },
+            child: const Text('تأیید'),
+          ),
+        ],
+      ),
+    );
+  }
+
   static Future<_ProjectDraft?> _projectDialog(
     BuildContext context, {
     YadNegarProject? existing,
@@ -230,15 +277,38 @@ class ProjectManagementSheet {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextFormField(
-                key: const Key('project-title-input'),
-                initialValue: existing?.title ?? '',
-                autofocus: true,
-                onChanged: (value) => draftTitle = value,
-                decoration: const InputDecoration(
-                  labelText: 'عنوان پروژه',
-                  border: OutlineInputBorder(),
-                ),
+              YadNegarGroupedActionList(
+                groups: [
+                  YadNegarActionGroup(
+                    title: 'مشخصات پروژه',
+                    icon: Icons.folder_outlined,
+                    rows: [
+                      YadNegarActionRow<String>(
+                        id: 'project-title',
+                        menuKey: const Key('project-title-menu-button'),
+                        valueKey: const Key('project-title-value'),
+                        title: 'عنوان پروژه',
+                        icon: Icons.title_outlined,
+                        emptyLabel: 'افزودن عنوان پروژه',
+                        value: draftTitle.trim().isEmpty
+                            ? null
+                            : draftTitle.trim(),
+                        presets: const <YadNegarActionPreset<String>>[],
+                        onPresetSelected: (_) {},
+                        onCustomSelected: () async {
+                          final value = await _projectTitleDialog(
+                            context,
+                            initial: draftTitle,
+                          );
+                          if (value != null) {
+                            setDialogState(() => draftTitle = value);
+                          }
+                        },
+                        customLabel: 'ویرایش عنوان',
+                      ),
+                    ],
+                  ),
+                ],
               ),
               const SizedBox(height: 16),
               const Text(
