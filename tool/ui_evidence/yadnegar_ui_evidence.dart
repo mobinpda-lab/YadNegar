@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/core/presentation/yadnegar_floating_item_card.dart';
 import 'package:yadnegar/core/presentation/calendar_system_preference.dart';
 import 'package:yadnegar/core/presentation/persian_date_range_picker.dart';
 import 'package:yadnegar/core/presentation/persian_date_picker.dart';
@@ -491,9 +492,27 @@ void main() {
       find.byKey(const Key('tracked-subject-add-follow-up')),
     );
     expect(detailBodyRect.bottom, lessThanOrEqualTo(detailActionRect.top));
-    expect(find.byKey(const Key('tracked-subject-start-date')), findsOneWidget);
+    final startDateRow = find.byKey(const Key('tracked-subject-start-date'));
+    final descriptionRow = find.byKey(
+      const Key('tracked-subject-description'),
+    );
+    expect(startDateRow, findsOneWidget);
+    expect(descriptionRow, findsOneWidget);
+    final startDateCard = find.ancestor(
+      of: startDateRow,
+      matching: find.byType(YadNegarFloatingItemCard),
+    );
+    final descriptionCard = find.ancestor(
+      of: descriptionRow,
+      matching: find.byType(YadNegarFloatingItemCard),
+    );
+    expect(startDateCard, findsOneWidget);
+    expect(descriptionCard, findsOneWidget);
     expect(
-        find.byKey(const Key('tracked-subject-description')), findsOneWidget);
+      tester.widget<YadNegarFloatingItemCard>(startDateCard),
+      isNot(same(tester.widget<YadNegarFloatingItemCard>(descriptionCard))),
+      reason: 'Each metadata row must own an independent Signature UI card.',
+    );
     expect(
         find.byKey(const Key('tracked-subject-next-action')), findsOneWidget);
     expect(
