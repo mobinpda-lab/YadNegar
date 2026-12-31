@@ -1007,11 +1007,15 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final recordedText = tester.widget<Text>(
-      find.byKey(const Key(
-        'tracked-subject-latest-date-time-recorded-only-subject',
-      )),
+    final recordedTextFinder = find.byKey(const Key(
+      'tracked-subject-latest-date-time-recorded-only-subject',
+    ));
+    await tester.scrollUntilVisible(
+      recordedTextFinder,
+      120,
+      scrollable: find.byKey(const Key('tracked-subject-home-scroll')),
     );
+    final recordedText = tester.widget<Text>(recordedTextFinder);
     expect(recordedText.data, startsWith('ثبت: '));
 
     final dateOnlyText = tester.widget<Text>(
