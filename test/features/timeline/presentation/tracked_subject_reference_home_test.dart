@@ -926,21 +926,70 @@ void main() {
           'New medication subjects default to the first actual dose anchor.',
     );
 
+    Future<void> editCreateRow({
+      required String menuKey,
+      required String actionLabel,
+      required String inputKey,
+      required String confirmKey,
+      required String value,
+    }) async {
+      final menu = find.byKey(Key(menuKey));
+      await tester.ensureVisible(menu);
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(actionLabel).last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(Key(inputKey)), value);
+      await tester.tap(find.byKey(Key(confirmKey)));
+      await tester.pumpAndSettle();
+    }
+
     final title = find.byKey(const Key('tracked-subject-input'));
-    final name =
-        find.byKey(const Key('tracked-subject-create-medication-name'));
-    expect(find.byKey(const Key('tracked-subject-create-medication-interval')),
-        findsOneWidget);
-    await tester.enterText(title, 'داروی آزمایشی');
-    expect(tester.widget<TextField>(name).controller!.text, 'داروی آزمایشی');
-    await tester.enterText(name, 'نام ویرایش‌شده دارو');
-    expect(tester.widget<TextField>(title).controller!.text,
-        'نام ویرایش‌شده دارو');
-    await tester.enterText(
-        find.byKey(const Key('tracked-subject-create-medication-amount')), '۲');
-    await tester.enterText(
-        find.byKey(const Key('tracked-subject-create-medication-interval')),
-        '۸');
+    final nameValue = find.byKey(
+      const Key('tracked-subject-create-medication-name-value'),
+    );
+    final amountValue = find.byKey(
+      const Key('tracked-subject-create-medication-amount-value'),
+    );
+    final intervalValue = find.byKey(
+      const Key('tracked-subject-create-medication-interval-value'),
+    );
+    expect(intervalValue, findsOneWidget);
+
+    await editCreateRow(
+      menuKey: 'tracked-subject-create-title-menu',
+      actionLabel: 'ویرایش عنوان موضوع',
+      inputKey: 'tracked-subject-input',
+      confirmKey: 'tracked-subject-input-confirm',
+      value: 'داروی آزمایشی',
+    );
+    expect(nameValue, findsOneWidget);
+    expect(find.text('داروی آزمایشی'), findsWidgets);
+
+    await editCreateRow(
+      menuKey: 'tracked-subject-create-medication-name-menu',
+      actionLabel: 'ویرایش نام دارو',
+      inputKey: 'tracked-subject-create-medication-name',
+      confirmKey: 'tracked-subject-create-medication-name-confirm',
+      value: 'نام ویرایش‌شده دارو',
+    );
+    expect(find.text('نام ویرایش‌شده دارو'), findsWidgets);
+    expect(title, findsOneWidget);
+
+    await editCreateRow(
+      menuKey: 'tracked-subject-create-medication-amount-menu',
+      actionLabel: 'ویرایش مقدار مصرف',
+      inputKey: 'tracked-subject-create-medication-amount',
+      confirmKey: 'tracked-subject-create-medication-amount-confirm',
+      value: '۲',
+    );
+    await editCreateRow(
+      menuKey: 'tracked-subject-create-medication-interval-menu',
+      actionLabel: 'ویرایش فاصله مصرف',
+      inputKey: 'tracked-subject-create-medication-interval',
+      confirmKey: 'tracked-subject-create-medication-interval-confirm',
+      value: '۸',
+    );
 
     await tester.tap(find.byKey(const Key('tracked-subject-save')));
     await tester.pumpAndSettle();
