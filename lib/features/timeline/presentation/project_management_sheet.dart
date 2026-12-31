@@ -235,7 +235,7 @@ class ProjectManagementSheet {
             border: OutlineInputBorder(),
           ),
           onChanged: (value) => editedValue = value,
-          onSubmitted: (_) {
+          onFieldSubmitted: (_) {
             final value = editedValue.trim();
             if (value.isNotEmpty) {
               Navigator.of(dialogContext).pop(value);
