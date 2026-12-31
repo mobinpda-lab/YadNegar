@@ -577,8 +577,10 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                           rows: [
                             YadNegarActionRow<String>(
                               id: 'tracked-subject-edit-medication-unit',
-                              menuKey: const Key('tracked-subject-edit-medication-unit'),
-                              valueKey: const Key('tracked-subject-edit-medication-unit-value'),
+                              menuKey: const Key(
+                                  'tracked-subject-edit-medication-unit'),
+                              valueKey: const Key(
+                                  'tracked-subject-edit-medication-unit-value'),
                               title: 'واحد مقدار',
                               icon: Icons.straighten_outlined,
                               emptyLabel: 'انتخاب واحد مقدار',
@@ -631,16 +633,20 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                           rows: [
                             YadNegarActionRow<MedicationScheduleMode>(
                               id: 'tracked-subject-edit-medication-schedule-mode',
-                              menuKey: const Key('tracked-subject-edit-medication-schedule-mode'),
-                              valueKey: const Key('tracked-subject-edit-medication-schedule-mode-value'),
+                              menuKey: const Key(
+                                  'tracked-subject-edit-medication-schedule-mode'),
+                              valueKey: const Key(
+                                  'tracked-subject-edit-medication-schedule-mode-value'),
                               title: 'روش برنامه‌ریزی مصرف',
                               icon: Icons.schedule_outlined,
                               emptyLabel: 'انتخاب روش برنامه‌ریزی',
                               value: switch (_medicationScheduleMode) {
-                                MedicationScheduleMode.fixedFromFirstConsumption =>
+                                MedicationScheduleMode
+                                      .fixedFromFirstConsumption =>
                                   'فاصله ثابت از اولین مصرف واقعی',
                                 MedicationScheduleMode.fixedInterval ||
-                          MedicationScheduleMode.floatingFromLastConsumption =>
+                                MedicationScheduleMode
+                                      .floatingFromLastConsumption =>
                                   'فاصله شناور از آخرین مصرف واقعی',
                                 MedicationScheduleMode.dailyTimes =>
                                   'ساعت‌های مشخص روزانه',
@@ -649,12 +655,14 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                                 YadNegarActionPreset<MedicationScheduleMode>(
                                   id: 'fixed',
                                   label: 'فاصله ثابت از اولین مصرف واقعی',
-                                  value: MedicationScheduleMode.fixedFromFirstConsumption,
+                                  value: MedicationScheduleMode
+                                      .fixedFromFirstConsumption,
                                 ),
                                 YadNegarActionPreset<MedicationScheduleMode>(
                                   id: 'floating',
                                   label: 'فاصله شناور از آخرین مصرف واقعی',
-                                  value: MedicationScheduleMode.floatingFromLastConsumption,
+                                  value: MedicationScheduleMode
+                                      .floatingFromLastConsumption,
                                 ),
                                 YadNegarActionPreset<MedicationScheduleMode>(
                                   id: 'daily',
@@ -663,8 +671,8 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                                 ),
                               ],
                               includeCustomAction: false,
-                              onPresetSelected: (value) =>
-                                  setState(() => _medicationScheduleMode = value),
+                              onPresetSelected: (value) => setState(
+                                  () => _medicationScheduleMode = value),
                             ),
                           ],
                         ),
@@ -681,8 +689,10 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                             rows: [
                               YadNegarActionRow<int>(
                                 id: 'tracked-subject-edit-medication-interval',
-                                menuKey: const Key('tracked-subject-edit-medication-interval'),
-                                valueKey: const Key('tracked-subject-edit-medication-interval-value'),
+                                menuKey: const Key(
+                                    'tracked-subject-edit-medication-interval'),
+                                valueKey: const Key(
+                                    'tracked-subject-edit-medication-interval-value'),
                                 title: 'فاصله مصرف',
                                 icon: Icons.schedule_outlined,
                                 emptyLabel: 'انتخاب فاصله مصرف',
@@ -699,8 +709,8 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                                     )
                                     .toList(growable: false),
                                 includeCustomAction: false,
-                                onPresetSelected: (value) =>
-                                    setState(() => _medicationIntervalHours = value),
+                                onPresetSelected: (value) => setState(
+                                    () => _medicationIntervalHours = value),
                               ),
                             ],
                           ),
