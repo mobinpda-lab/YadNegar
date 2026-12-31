@@ -5,9 +5,11 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:yadnegar/features/timeline/application/record_medication_consumption.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/quick_capture.dart';
+import 'package:yadnegar/features/timeline/application/manage_subject_checklist.dart';
 import 'package:yadnegar/features/timeline/data/encrypted_timeline_backup_service.dart';
 import 'package:yadnegar/features/timeline/data/sqlite_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_checklist_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_storage_exceptions.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
@@ -1463,4 +1465,214 @@ void main() {
     expect((await repository.findById(root.id))?.parentId, isNull);
     expect(await repository.findById('subject-child'), isNotNull);
   });
+
+  test('persists, edits, completes, reorders and deletes checklist rows without creating Timeline events', () async {
+    await repository.initialize();
+    final subject = TimelineItem(
+      id: 'checklist-subject',
+      type: TimelineItemType.note,
+      text: 'آماده‌سازی سفر',
+      createdAt: DateTime.utc(2026, 12, 31, 8),
+      subjectType: TrackedSubjectType.followUp,
+    );
+    await repository.upsert(subject);
+    final manager = ManageSubjectChecklist(
+      repository: repository,
+      clock: () => DateTime.utc(2026, 12, 31, 9),
+      idGenerator: () => 'checklist-item-1',
+    );
+
+    final first = await manager.add(subject: subject, text: 'گذرنامه را بررسی کن');
+    final second = await repository.upsertChecklistItem(
+      TimelineChecklistItem(
+        id: 'checklist-item-2',
+        subjectId: subject.id,
+        text: 'بلیط را آماده کن',
+        position: 1,
+        createdAt: DateTime.utc(2026, 12, 31, 8, 30),
+      ),
+    );
+    final listed = await manager.list(subject);
+    expect(listed.map((item) => item.id), [
+      'checklist-item-1',
+      'checklist-item-2',
+    ]);
+
+    await manager.setCompleted(subject: subject, item: first, completed: true);
+    final completed = (await manager.list(subject)).first;
+    expect(completed.isCompleted, isTrue);
+    expect(completed.completedAt, DateTime.utc(2026, 12, 31, 9));
+
+    await manager.update(
+      subject: subject,
+      item: completed,
+      text: 'گذرنامه و مدارک را بررسی کن',
+    );
+    final edited = (await manager.list(subject)).first;
+    expect(edited.id, first.id);
+    expect(edited.createdAt, first.createdAt);
+    expect(edited.isCompleted, isTrue);
+    expect(edited.text, 'گذرنامه و مدارک را بررسی کن');
+
+    await manager.reorder(
+      subject: subject,
+      orderedIds: ['checklist-item-2', 'checklist-item-1'],
+    );
+    final reordered = await manager.list(subject);
+    expect(reordered.map((item) => item.id), [
+      'checklist-item-2',
+      'checklist-item-1',
+    ]);
+
+    await manager.delete(subject: subject, item: reordered.last);
+    expect(
+      (await manager.list(subject)).map((item) => item.id),
+      ['checklist-item-2'],
+    );
+    expect(
+      (await repository.listNewestFirst()).map((item) => item.id),
+      [subject.id],
+      reason: 'Checklist rows are not Timeline events or reminders.',
+    );
+  });
+
+  test('checklist survives close, reopen, SQLite backup restore and subject archive/restore', () async {
+    await repository.initialize();
+    final subject = TimelineItem(
+      id: 'checklist-backup-subject',
+      type: TimelineItemType.note,
+      text: 'آماده‌سازی جلسه',
+      createdAt: DateTime.utc(2026, 12, 31, 8),
+      subjectType: TrackedSubjectType.followUp,
+    );
+    await repository.upsert(subject);
+    await repository.upsertChecklistItem(
+      TimelineChecklistItem(
+        id: 'checklist-backup-item',
+        subjectId: subject.id,
+        text: 'مدارک جلسه',
+        position: 0,
+        createdAt: DateTime.utc(2026, 12, 31, 8, 5),
+        isCompleted: true,
+        completedAt: DateTime.utc(2026, 12, 31, 8, 30),
+      ),
+    );
+    await repository.archiveSubject(subject.id, DateTime.utc(2026, 12, 31, 9));
+    expect(await repository.listChecklistItems(subject.id), hasLength(1));
+    await repository.restoreSubject(subject.id);
+
+    final snapshot = await repository.readValidatedSnapshotBytes();
+    await repository.close();
+    repository = SqliteTimelineRepository(
+      databasePath: '${directory.path}/yadnegar.sqlite3',
+      databaseFactory: databaseFactoryFfi,
+    );
+    await repository.initialize();
+    final reopened = await repository.listChecklistItems(subject.id);
+    expect(reopened.single.text, 'مدارک جلسه');
+    expect(reopened.single.isCompleted, isTrue);
+    expect(reopened.single.completedAt, DateTime.utc(2026, 12, 31, 8, 30));
+
+    final restored = SqliteTimelineRepository(
+      databasePath: '${directory.path}/checklist-restored.sqlite3',
+      databaseFactory: databaseFactoryFfi,
+    );
+    addTearDown(restored.close);
+    await restored.initialize();
+    await restored.restoreValidatedSnapshotBytes(snapshot);
+    final restoredItems = await restored.listChecklistItems(subject.id);
+    expect(restoredItems.single.id, 'checklist-backup-item');
+    expect(restoredItems.single.text, 'مدارک جلسه');
+    expect(restoredItems.single.completedAt, DateTime.utc(2026, 12, 31, 8, 30));
+  });
+
+  test('deleting a subject removes its checklist rows atomically', () async {
+    await repository.initialize();
+    final subject = TimelineItem(
+      id: 'checklist-delete-subject',
+      type: TimelineItemType.note,
+      text: 'موضوع قابل حذف',
+      createdAt: DateTime.utc(2026, 12, 31, 8),
+    );
+    await repository.upsert(subject);
+    await repository.upsertChecklistItem(
+      TimelineChecklistItem(
+        id: 'checklist-delete-item',
+        subjectId: subject.id,
+        text: 'مورد وابسته',
+        position: 0,
+        createdAt: DateTime.utc(2026, 12, 31, 8, 1),
+      ),
+    );
+
+    expect(await repository.deleteById(subject.id), isTrue);
+    expect(await repository.listChecklistItems(subject.id), isEmpty);
+    expect(await repository.findById(subject.id), isNull);
+  });
+
+  test('migrates version 9 databases and version 9 backups to schema 10', () async {
+    await repository.initialize();
+    final subject = TimelineItem(
+      id: 'checklist-v9-subject',
+      type: TimelineItemType.note,
+      text: 'موضوع نسخه قبلی',
+      createdAt: DateTime.utc(2026, 12, 31, 8),
+    );
+    await repository.upsert(subject);
+    await repository.close();
+
+    final legacyDatabase = await databaseFactoryFfi.openDatabase(
+      '${directory.path}/yadnegar.sqlite3',
+    );
+    try {
+      await legacyDatabase.execute('DROP TABLE timeline_checklist_items');
+      await legacyDatabase.execute('PRAGMA user_version = 9');
+    } finally {
+      await legacyDatabase.close();
+    }
+    final legacyBytes =
+        await File('${directory.path}/yadnegar.sqlite3').readAsBytes();
+
+    repository = SqliteTimelineRepository(
+      databasePath: '${directory.path}/yadnegar.sqlite3',
+      databaseFactory: databaseFactoryFfi,
+    );
+    await repository.initialize();
+    expect(await repository.findById(subject.id), isNotNull);
+    expect(await repository.listChecklistItems(subject.id), isEmpty);
+
+    final restored = SqliteTimelineRepository(
+      databasePath: '${directory.path}/checklist-v9-restored.sqlite3',
+      databaseFactory: databaseFactoryFfi,
+    );
+    addTearDown(restored.close);
+    await restored.initialize();
+    await restored.restoreValidatedSnapshotBytes(legacyBytes);
+    expect(await restored.findById(subject.id), isNotNull);
+    expect(await restored.listChecklistItems(subject.id), isEmpty);
+  });
+
+  test('generic checklist is unavailable for medication subjects', () async {
+    await repository.initialize();
+    final medication = TimelineItem(
+      id: 'checklist-medication-subject',
+      type: TimelineItemType.activity,
+      text: 'دارو',
+      createdAt: DateTime.utc(2026, 12, 31, 8),
+      subjectType: TrackedSubjectType.medicationReminder,
+    );
+    await repository.upsert(medication);
+    final manager = ManageSubjectChecklist(
+      repository: repository,
+      clock: () => DateTime.utc(2026, 12, 31, 9),
+      idGenerator: () => 'should-not-be-created',
+    );
+
+    await expectLater(
+      manager.add(subject: medication, text: 'مورد عمومی'),
+      throwsA(isA<ArgumentError>()),
+    );
+    expect(await repository.listChecklistItems(medication.id), isEmpty);
+  });
+
 }
