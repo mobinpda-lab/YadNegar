@@ -119,7 +119,7 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
                     rows: [
                       YadNegarActionRow<String>(
                         id: 'taxonomy-title',
-                        menuKey: const Key('taxonomy-title-row'),
+                        menuKey: const Key('taxonomy-title-menu-button'),
                         valueKey: const Key('taxonomy-title-value'),
                         title: 'عنوان',
                         icon: Icons.title_outlined,
