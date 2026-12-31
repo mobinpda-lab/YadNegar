@@ -572,10 +572,12 @@ void main() {
     expect(
       find.byKey(const Key('tracked-subject-legacy-reminder-entry')),
       findsNothing,
-      reason: 'Generic root reminders must be migrated into the independent list.',
+      reason:
+          'Generic root reminders must be migrated into the independent list.',
     );
     expect(
-      find.byKey(const Key('follow-up-reminder-enabled-subject-detail-root-reminder')),
+      find.byKey(
+          const Key('follow-up-reminder-enabled-subject-detail-root-reminder')),
       findsOneWidget,
     );
     expect(
