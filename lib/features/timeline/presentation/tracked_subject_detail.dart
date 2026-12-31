@@ -2863,17 +2863,20 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                       ),
                                     ),
                                   ),
-                                  if (plannedAt != null &&
-                                      !isNextActions &&
-                                      !isReminderList) ...[
-                                    Text(
-                                      'برنامه: ${followUp.plannedAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(plannedAt) : widget.dateTimeFormatter.formatDate(plannedAt)}',
-                                      key: Key(
-                                          'follow-up-planned-at-${followUp.id}'),
-                                      style:
-                                          Theme.of(context).textTheme.bodySmall,
-                                    ),
-                                    if (timingStatusLabel != null)
+                                  if (plannedAt != null && !isReminderList) ...[
+                                    if (!isNextActions)
+                                      Text(
+                                        'برنامه: ${followUp.plannedAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(plannedAt) : widget.dateTimeFormatter.formatDate(plannedAt)}',
+                                        key: Key(
+                                            'follow-up-planned-at-${followUp.id}'),
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall,
+                                      ),
+                                    if (timingStatusLabel != null &&
+                                        (!isNextActions ||
+                                            timingStatus ==
+                                                EventTimingStatus.overdue))
                                       Text(
                                         timingStatusLabel,
                                         key: Key(
