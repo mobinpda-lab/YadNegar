@@ -198,8 +198,10 @@ void main() {
     await tester.tap(find.text('ویرایش عنوان'));
     await tester.pumpAndSettle();
     expect(
-      tester.widget<TextField>(find.byKey(const Key('taxonomy-title-input')))
-          .controller?.text,
+      tester
+          .widget<TextField>(find.byKey(const Key('taxonomy-title-input')))
+          .controller
+          ?.text,
       'کاری',
     );
     await tester.enterText(
@@ -273,7 +275,8 @@ void main() {
 
     expect(find.text('کاری'), findsOneWidget);
     expect(
-      find.text('این دسته‌بندی در یک یا چند کار استفاده شده و فعلاً قابل حذف نیست.'),
+      find.text(
+          'این دسته‌بندی در یک یا چند کار استفاده شده و فعلاً قابل حذف نیست.'),
       findsOneWidget,
     );
     expect(taxonomyRepository.categories, hasLength(1));
@@ -294,7 +297,8 @@ void main() {
     expect(find.text('دسته‌بندی جدید'), findsOneWidget);
     expect(taxonomyRepository.categories, isEmpty);
   });
-  testWidgets('taxonomy loading failure offers a working retry', (tester) async {
+  testWidgets('taxonomy loading failure offers a working retry',
+      (tester) async {
     final failingRepository = _FailingTaxonomyRepository();
     manageTaxonomy = ManageTaxonomy(
       taxonomyRepository: failingRepository,
@@ -319,5 +323,4 @@ void main() {
     );
     expect(find.text('هنوز دسته‌بندی ساخته نشده است.'), findsOneWidget);
   });
-
 }
