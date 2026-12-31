@@ -1177,27 +1177,119 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     return '$dateLabel • ${_recurrenceLabel(_subject.reminderRecurrence)} • $statusLabel';
   }
 
-  Future<void> _completeNextAction(TimelineItem action) async {
-    if (!isTimelineNextAction(action) || action.followUpStatus.isTerminal) {
-      return;
+  Future<bool> _completeNextAction(TimelineItem action) async {
+    if (!isTimelineNextAction(action) ||
+        action.followUpStatus.isTerminal ||
+        action.actualAt != null) {
+      return false;
     }
+
+    final resultController = TextEditingController(
+      text: action.description ?? '',
+    );
+    var actualAt = widget.clock();
     try {
-      // Completion changes only Actual. The stable ID, Planned time and
-      // independent Reminder remain untouched in the existing SQLite record.
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, setDialogState) => AlertDialog(
+            title: const Text('تأیید و ثبت نتیجه انجام'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('زمان واقعی انجام'),
+                TextButton.icon(
+                  key: const Key('next-action-completion-actual-at'),
+                  onPressed: () async {
+                    final selection = await _pickCustomDateTime(
+                      initial: actualAt,
+                    );
+                    if (!mounted || !dialogContext.mounted) return;
+                    if (selection is PersianDateTimeWithTimeSelection) {
+                      setDialogState(() => actualAt = selection.value);
+                    } else if (selection is PersianDateOnlySelection) {
+                      setDialogState(
+                        () => actualAt = DateTime(
+                          selection.value.year,
+                          selection.value.month,
+                          selection.value.day,
+                          actualAt.hour,
+                          actualAt.minute,
+                        ),
+                      );
+                    }
+                  },
+                  icon: const Icon(Icons.edit_calendar_outlined),
+                  label: Text(
+                    widget.dateTimeFormatter.formatFullDateTime(actualAt),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  key: const Key('next-action-completion-result'),
+                  controller: resultController,
+                  minLines: 2,
+                  maxLines: 4,
+                  textDirection: TextDirection.rtl,
+                  decoration: const InputDecoration(
+                    labelText: 'شرح یا نتیجه انجام',
+                    hintText: 'نتیجه انجام اقدام را وارد کنید',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                key: const Key('next-action-completion-cancel'),
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: const Text('انصراف'),
+              ),
+              FilledButton(
+                key: const Key('next-action-completion-confirm'),
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: const Text('تأیید و ثبت'),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (confirmed != true || !mounted) return false;
+
+      final stillOpen = _followUps.any(
+        (item) =>
+            item.id == action.id &&
+            isTimelineNextAction(item) &&
+            !item.followUpStatus.isTerminal &&
+            item.actualAt == null,
+      );
+      if (!stillOpen) return false;
+
       await widget.editTimelineItem.update(
         id: action.id,
         text: action.text,
+        replaceDescription: true,
+        description: resultController.text.trim().isEmpty
+            ? null
+            : resultController.text.trim(),
         replaceOccurredAt: true,
-        occurredAt: widget.clock(),
+        occurredAt: actualAt,
         occurredAtHasTime: true,
       );
       await _reload();
+      return true;
     } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('تکمیل اقدام ثبت نشد؛ اطلاعات قبلی حفظ شد.')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('تکمیل اقدام ثبت نشد؛ اطلاعات قبلی حفظ شد.'),
+          ),
+        );
+      }
+      return false;
+    } finally {
+      resultController.dispose();
     }
   }
 
@@ -2545,6 +2637,28 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     );
   }
 
+  Widget _buildCompleteActionSwipeBackground() {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      color: colors.primaryContainer,
+      alignment: Alignment.center,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.check_circle_outline_rounded, color: colors.onPrimaryContainer),
+          const SizedBox(width: 8),
+          Text(
+            'ثبت انجام',
+            style: TextStyle(
+              color: colors.onPrimaryContainer,
+              fontWeight: AppFontWeights.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildFollowUpList({
     required List<TimelineItem> items,
     required String listKey,
@@ -2667,7 +2781,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                 };
                 final actionMenuKey =
                     _timelineActionMenuKey('$listKey:${followUp.id}');
-                return GestureDetector(
+                final card = GestureDetector(
                   onLongPress: widget.deleteTimelineItem == null
                       ? null
                       : () => actionMenuKey.currentState?.showMenu(),
@@ -2896,6 +3010,20 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                     ),
                   ),
                 );
+                if (isNextActions &&
+                    isTimelineNextAction(followUp) &&
+                    !followUp.followUpStatus.isTerminal &&
+                    followUp.actualAt == null) {
+                  return Dismissible(
+                    key: Key('next-action-swipe-${followUp.id}'),
+                    direction: DismissDirection.horizontal,
+                    background: _buildCompleteActionSwipeBackground(),
+                    secondaryBackground: _buildCompleteActionSwipeBackground(),
+                    confirmDismiss: (_) => _completeNextAction(followUp),
+                    child: card,
+                  );
+                }
+                return card;
               },
             ),
           ],
