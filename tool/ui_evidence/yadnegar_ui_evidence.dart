@@ -498,15 +498,16 @@ void main() {
     );
     expect(startDateRow, findsOneWidget);
     expect(descriptionRow, findsOneWidget);
-    final startDateCard = find.ancestor(
-      of: startDateRow,
-      matching: find.byType(YadNegarFloatingItemCard),
-    );
+    final startDateCard = startDateRow;
     final descriptionCard = find.ancestor(
       of: descriptionRow,
       matching: find.byType(YadNegarFloatingItemCard),
     );
     expect(startDateCard, findsOneWidget);
+    expect(
+      tester.widget(startDateCard),
+      isA<YadNegarFloatingItemCard>(),
+    );
     expect(descriptionCard, findsOneWidget);
     expect(
       tester.widget<YadNegarFloatingItemCard>(startDateCard),
