@@ -960,9 +960,6 @@ void main() {
     final nameValue = find.byKey(
       const Key('tracked-subject-create-medication-name-value'),
     );
-    final amountValue = find.byKey(
-      const Key('tracked-subject-create-medication-amount-value'),
-    );
     final intervalValue = find.byKey(
       const Key('tracked-subject-create-medication-interval-value'),
     );
