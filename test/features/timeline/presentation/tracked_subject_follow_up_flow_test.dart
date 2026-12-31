@@ -780,7 +780,7 @@ void main() {
       final swipe = find.byKey(const Key('next-action-swipe-swipe-action'));
       expect(swipe, findsOneWidget);
 
-      await tester.drag(swipe, const Offset(-320, 0));
+      await tester.fling(swipe, const Offset(-600, 0), 1200);
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(
@@ -800,7 +800,7 @@ void main() {
       expect((await repository.findById(action.id))!.actualAt, isNull);
       expect(swipe, findsOneWidget);
 
-      await tester.drag(swipe, const Offset(320, 0));
+      await tester.fling(swipe, const Offset(600, 0), 1200);
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
       await tester.enterText(
