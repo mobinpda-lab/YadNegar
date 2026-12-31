@@ -129,10 +129,11 @@ void main() {
       status: TimelineFollowUpStatus.cancelled,
     );
 
-    expect(
-      timelineNextActions([cancelled, cancelledWithoutPlan]),
-      [same(cancelled), same(cancelledWithoutPlan)],
-    );
+    final actions = timelineNextActions([cancelled, cancelledWithoutPlan]);
+    expect(actions.map((item) => item.id),
+        ['cancelled-action', 'cancelled-without-plan']);
+    expect(identical(actions[0], cancelled), isTrue);
+    expect(identical(actions[1], cancelledWithoutPlan), isTrue);
     expect(
       completedTimelineActivities([cancelled, cancelledWithoutPlan]),
       isEmpty,
