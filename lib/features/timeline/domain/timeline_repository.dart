@@ -112,7 +112,7 @@ abstract interface class ChecklistTimelineRepository
     implements TimelineRepository {
   Future<List<TimelineChecklistItem>> listChecklistItems(String subjectId);
 
-  Future<void> upsertChecklistItem(TimelineChecklistItem item);
+  Future<TimelineChecklistItem> upsertChecklistItem(TimelineChecklistItem item);
 
   Future<bool> setChecklistItemCompleted(
     String id, {
