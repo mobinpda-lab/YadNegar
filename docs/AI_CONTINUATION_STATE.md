@@ -397,3 +397,43 @@ Required test work tracked in Issue #2777 and #2956:
 - shared Home swipe/detail form parity, both directions, no card dismissal, medication exception, and independent collapsible detail lists.
 
 Status: product decisions APPROVED. The documentation changes in the current documentation PR are proposals until merged. No new product behavior is claimed IMPLEMENTED or VERIFIED by this continuation. Code and tests must be implemented and pass on one exact candidate SHA before those statuses change.
+
+
+## Live continuation — 2026-12-31: approved swipe-to-complete contract
+
+### Canonical owner decision
+
+The product owner explicitly approved the compact confirmation/result sheet after swipe. In detail-page «خط زمانی اقدامات» / «اقدامات بعدی», swiping an open action left or right opens the same sheet. Swipe alone is non-mutating. The sheet defaults actual completion time to device now (editable) and allows a completion description/result. Explicit confirmation updates the same canonical TimelineItem/SQLite row, preserving stable ID and original plannedAt while setting actualAt/occurredAt and result. It moves between projections without inserting a second row; repeated completion is idempotent. Dismiss/cancel leaves the record unchanged. Overdue is not completion; cancellation is not a completed activity. Medication consumption remains on its dedicated lifecycle. In the shared new-entry form, intent (completed activity vs next action) is selected first; «پیگیری» remains the default subtype after that step.
+
+### Durable GitHub tracking
+
+- Main lifecycle contract: Issue #2956, owner decision comment 8250536676.
+- Sorting/projection regression matrix: Issue #2777, owner decision comment 8250537514.
+- Prior canonical standards PRs #2958 and #2778 are merged, but their merged document text did not yet contain this 2026-12-31 swipe-to-complete addition. This continuation branch adds the explicit addition to the product, detail and architecture standards.
+- Global Home subject sorting (minimum absolute distance to now) is separate from Home card next-action display projection. Completion recomputes the latter from remaining eligible future open actions and exact ties; it must not alter the former.
+
+### Execution state at this checkpoint
+
+| Work | Status |
+|---|---|
+| Owner approval | **APPROVED** |
+| Issue #2956 lifecycle comment | **Recorded** |
+| Issue #2777 sorting/projection test comment | **Recorded** |
+| Product/detail/architecture standard additions | **Prepared on docs/swipe-completion-standard-2026-12-31; pending PR review/merge** |
+| Source implementation | **NOT IMPLEMENTED / not demonstrated** |
+| New executable regression tests for swipe completion | **NOT VERIFIED / not demonstrated** |
+| Exact-SHA CI, UI Evidence, Android Build for this addition | **NOT RUN** |
+
+### Exact current-source boundary
+
+The live source audit still shows the nearest-now subject-ordering suite tracked_subject_home_nearest_now_test.dart and legacy ordering suite, but a repository code search for the swipe completion sheet, same-record completion use case and action-row confirmDismiss integration returned no matching implementation. Do not infer that the swipe-completion behavior exists because the issue or standard describes it. The earlier main audit baseline for shared entry/detail projections is recorded in Issue #2956 comment 8230496709; re-audit source on the candidate branch before implementation.
+
+### Required next execution
+
+1. Open and merge the documentation-only PR after inspecting its complete diff. Do not mark source behavior implemented.
+2. Obtain a Flutter/Dart-capable checkout or authorized runner/Codespace. This connected GitHub file integration is not a substitute for compiling and testing cross-layer Flutter changes.
+3. Inspect existing TimelineItem status/update use cases, SQLite update transaction, detail action list, Home/widget action projection and medication route. Reuse canonical paths; do not create a parallel repository or event store.
+4. Add focused domain/repository/UI regression tests: both swipe directions; no mutation before confirmation; cancel no-op; same ID/plannedAt; actualAt/result persistence; exactly-one projection; idempotency; overdue/cancelled exclusions; medication isolation; SQLite reopen/backup/restore; next eligible action and all exact ties; Home/widget parity; unchanged global subject comparator.
+5. Run focused tests, full Flutter CI, UI Evidence and Android Build on the exact same candidate SHA; inspect logs/artifacts. Merge source only with exact-head evidence and then verify post-merge main.
+
+**Governance:** APPROVED is not IMPLEMENTED; IMPLEMENTED is not VERIFIED. Documentation-only merges do not close the product behavior.
