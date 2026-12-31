@@ -179,10 +179,19 @@ void main() {
       createdAt: DateTime(2026, 12, 20, 9),
       nextActionAt: DateTime(2026, 12, 25, 16, 30),
       nextActionAtHasTime: true,
-      reminderAt: DateTime(2026, 12, 26, 8, 45),
-      reminderAtHasTime: true,
     );
     final repository = _MemoryRepository(original);
+    final independentReminder = TimelineItem(
+      id: 'quick-date-independent-reminder',
+      parentId: original.id,
+      type: TimelineItemType.activity,
+      text: 'یادآور',
+      createdAt: DateTime(2026, 12, 24, 8),
+      reminderAt: DateTime(2026, 12, 26, 8, 45),
+      reminderAtHasTime: true,
+      reminderKind: TimelineReminderKind.general,
+    );
+    await repository.upsert(independentReminder);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -214,9 +223,12 @@ void main() {
     expect(repository.item.nextActionAt, DateTime(2026, 12, 26, 16, 30));
     expect(repository.item.nextActionAtHasTime, isTrue);
 
-    // The legacy subject reminder is displayed as a read-only summary;
-    // independent reminder edits belong to the shared entry form.
-    expect(repository.item.reminderAt, DateTime(2026, 12, 26, 8, 45));
+    // Generic reminders are independent child entries, never a root field.
+    expect(repository.item.reminderAt, isNull);
+    expect(
+      (await repository.findById(independentReminder.id))?.reminderAt,
+      DateTime(2026, 12, 26, 8, 45),
+    );
     expect(
       find.byKey(
         Key('tracked-subject-reminder-value-${repository.item.id}'),
