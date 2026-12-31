@@ -1722,7 +1722,9 @@ class SqliteTimelineRepository
       });
 
   @override
-  Future<void> upsertChecklistItem(TimelineChecklistItem item) =>
+  Future<TimelineChecklistItem> upsertChecklistItem(
+    TimelineChecklistItem item,
+  ) =>
       _mutate((txn, store) async {
         final subjectIndex = store.items.indexWhere(
           (candidate) => candidate.id == item.subjectId,
@@ -1747,8 +1749,19 @@ class SqliteTimelineRepository
               'Medication subjects use their dedicated checklist lifecycle.',
             );
           }
-          store.checklistItems.add(item);
-          return;
+          final nextPosition = store.checklistItems
+                  .where((candidate) => candidate.subjectId == item.subjectId)
+                  .fold<int>(
+                    -1,
+                    (current, candidate) =>
+                        candidate.position > current
+                            ? candidate.position
+                            : current,
+                  ) +
+              1;
+          final inserted = item.copyWith(position: nextPosition);
+          store.checklistItems.add(inserted);
+          return inserted;
         }
         final previous = store.checklistItems[index];
         if (previous.subjectId != item.subjectId ||
@@ -1758,6 +1771,7 @@ class SqliteTimelineRepository
           );
         }
         store.checklistItems[index] = item;
+        return item;
       });
 
   @override
