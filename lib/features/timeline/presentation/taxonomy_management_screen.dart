@@ -158,9 +158,7 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
                         decoration: BoxDecoration(
                           color: Color(value),
                           shape: BoxShape.circle,
-                          border: selected == value
-                              ? Border.all(width: 3)
-                              : null,
+                          border: selected == value ? Border.all(width: 3) : null,
                         ),
                       ),
                     ),
