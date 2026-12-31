@@ -1,4 +1,5 @@
 import 'timeline_item.dart';
+import 'timeline_checklist_item.dart';
 
 class TimelineItemHasFollowUpsException implements Exception {
   const TimelineItemHasFollowUpsException(this.itemId);
@@ -101,4 +102,28 @@ abstract interface class TimelineRepository {
   Future<List<TimelineItem>> listNewestFirst();
 
   Future<bool> deleteById(String id);
+}
+
+
+/// Optional capability for checklist rows stored alongside canonical Timeline
+/// data. Implementations must persist these rows in the same durable store and
+/// transaction boundary as their tracked subjects.
+abstract interface class ChecklistTimelineRepository
+    implements TimelineRepository {
+  Future<List<TimelineChecklistItem>> listChecklistItems(String subjectId);
+
+  Future<void> upsertChecklistItem(TimelineChecklistItem item);
+
+  Future<bool> setChecklistItemCompleted(
+    String id, {
+    required bool completed,
+    DateTime? completedAt,
+  });
+
+  Future<bool> deleteChecklistItem(String id);
+
+  Future<void> reorderChecklistItems(
+    String subjectId,
+    List<String> orderedIds,
+  );
 }
