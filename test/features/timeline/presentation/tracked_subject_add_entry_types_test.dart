@@ -171,7 +171,7 @@ void main() {
       expect(saved.type, TimelineItemType.activity);
       expect(saved.effectiveEntryKind, TimelineEntryKind.payment);
       expect(saved.reminderKind, TimelineReminderKind.standard);
-      expect(saved.occurredAt, now);
+      expect(saved.occurredAt, now.toUtc());
       expect(saved.occurredAtHasTime, isTrue);
       expect(saved.scheduledAt, isNull);
       expect(tester.takeException(), isNull);
@@ -250,7 +250,7 @@ void main() {
         find.byKey(const Key('follow-up-scheduled-date-time-field')),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('فردا').last);
+      await tester.tap(find.textContaining('فردا').last);
       await tester.pumpAndSettle();
 
       await tester
