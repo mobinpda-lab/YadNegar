@@ -3011,8 +3011,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                     ),
                   ),
                 );
-                if (isNextActions &&
-                    isTimelineNextAction(followUp) &&
+                if (isTimelineNextAction(followUp) &&
                     !followUp.followUpStatus.isTerminal &&
                     followUp.actualAt == null) {
                   return Dismissible(
