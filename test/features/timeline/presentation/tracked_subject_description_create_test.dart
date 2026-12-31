@@ -241,6 +241,23 @@ void main() {
       confirmKey: 'tracked-subject-create-medication-interval-confirm',
       value: '۸',
     );
+
+    final unitMenu = find.byKey(
+      const Key('tracked-subject-create-medication-unit'),
+    );
+    await tester.ensureVisible(unitMenu);
+    await tester.tap(unitMenu);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('واحد دیگر / ورود دستی').last);
+    await tester.pumpAndSettle();
+    await editCreateRow(
+      menuKey: 'tracked-subject-create-medication-custom-unit-menu',
+      actionLabel: 'ویرایش واحد دلخواه',
+      inputKey: 'tracked-subject-create-medication-custom-unit',
+      confirmKey: 'tracked-subject-create-medication-custom-unit-confirm',
+      value: 'واحد آزمایشی',
+    );
+
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
 
@@ -254,6 +271,7 @@ void main() {
     expect(created?.text, 'نام نهایی دارو');
     expect(created?.medicationName, 'نام نهایی دارو');
     expect(created?.medicationAmount, 2);
+    expect(created?.medicationUnit, 'واحد آزمایشی');
     expect(
       find.byKey(const Key('tracked-subject-priority-p3')),
       findsNothing,
