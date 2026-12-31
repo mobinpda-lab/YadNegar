@@ -590,10 +590,8 @@ void main() {
 
     final projectRow =
         find.byKey(const Key('tracked-subject-edit-project-value'));
-    final projectMenu =
-        find.byKey(const Key('tracked-subject-edit-project'));
-    final saveButton =
-        find.byKey(const Key('tracked-subject-edit-confirm'));
+    final projectMenu = find.byKey(const Key('tracked-subject-edit-project'));
+    final saveButton = find.byKey(const Key('tracked-subject-edit-confirm'));
 
     await openEditor(subject);
     await tester.scrollUntilVisible(
