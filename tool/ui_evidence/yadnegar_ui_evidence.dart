@@ -1234,7 +1234,8 @@ void main() {
     final reminderActionList = find.byKey(
       const Key('follow-up-reminder-action-list'),
     );
-    final responseTarget = find.byKey(const Key('follow-up-response-target-value'));
+    final responseTarget =
+        find.byKey(const Key('follow-up-response-target-value'));
     final nextFollowUp = find.byKey(
       const Key('follow-up-next-follow-up-fields'),
     );
