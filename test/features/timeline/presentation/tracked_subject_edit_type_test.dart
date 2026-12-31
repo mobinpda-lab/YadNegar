@@ -26,12 +26,12 @@ class _MemoryTimelineRepository implements TimelineRepository {
 
 Future<void> _enterMedicationValue(
   WidgetTester tester, {
-  required String rowValueKey,
+  required String rowMenuKey,
   required String customLabel,
   required String inputKey,
   required String value,
 }) async {
-  final row = find.byKey(Key(rowValueKey));
+  final row = find.byKey(Key(rowMenuKey));
   await tester.ensureVisible(row);
   await tester.tap(row);
   await tester.pumpAndSettle();
@@ -82,14 +82,14 @@ void main() {
         findsOneWidget);
     await _enterMedicationValue(
       tester,
-      rowValueKey: 'tracked-subject-edit-medication-name-value',
+      rowMenuKey: 'tracked-subject-edit-medication-name-menu-button',
       customLabel: 'ویرایش نام دارو',
       inputKey: 'tracked-subject-edit-medication-name',
       value: 'داروی نمونه',
     );
     await _enterMedicationValue(
       tester,
-      rowValueKey: 'tracked-subject-edit-medication-amount-value',
+      rowMenuKey: 'tracked-subject-edit-medication-amount-menu-button',
       customLabel: 'ویرایش مقدار مصرف',
       inputKey: 'tracked-subject-edit-medication-amount',
       value: '۲',
@@ -105,7 +105,7 @@ void main() {
     await tester.pumpAndSettle();
     await _enterMedicationValue(
       tester,
-      rowValueKey: 'tracked-subject-edit-medication-custom-unit-value',
+      rowMenuKey: 'tracked-subject-edit-medication-custom-unit-menu-button',
       customLabel: 'ویرایش واحد دلخواه',
       inputKey: 'tracked-subject-edit-medication-custom-unit',
       value: 'قطره',
@@ -415,7 +415,7 @@ void main() {
     await tester.pumpAndSettle();
     await _enterMedicationValue(
       tester,
-      rowValueKey: 'tracked-subject-edit-medication-custom-unit-value',
+      rowMenuKey: 'tracked-subject-edit-medication-custom-unit-menu-button',
       customLabel: 'ویرایش واحد دلخواه',
       inputKey: 'tracked-subject-edit-medication-custom-unit',
       value: 'drops',
@@ -504,7 +504,7 @@ void main() {
 
     await _enterMedicationValue(
       tester,
-      rowValueKey: 'tracked-subject-edit-medication-name-value',
+      rowMenuKey: 'tracked-subject-edit-medication-name-menu-button',
       customLabel: 'ویرایش نام دارو',
       inputKey: 'tracked-subject-edit-medication-name',
       value: 'نام نهایی دارو',
