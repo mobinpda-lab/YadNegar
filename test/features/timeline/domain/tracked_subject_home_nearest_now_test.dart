@@ -461,9 +461,9 @@ void main() {
 
     expect(values.map((item) => item.id),
         <String>['overdue-open-action-subject', 'other-subject-near-now']);
-    expect(overdueOpenAction.scheduledAt, _now.subtract(const Duration(minutes: 15)));
+    expect(overdueOpenAction.scheduledAt,
+        _now.subtract(const Duration(minutes: 15)));
     expect(overdueOpenAction.actualAt, isNull);
     expect(overdueOpenAction.nextFollowUpAt, isNull);
   });
-
 }
