@@ -1283,17 +1283,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     );
   }
 
-  String _legacyReminderSubtitle() {
-    final occurrence = _previewReminderOccurrence(_subject);
-    final reminderAt = occurrence?.scheduledAt ?? _subject.reminderAt!;
-    final hasTime = occurrence?.hasTime ?? _subject.reminderAtHasTime;
-    final dateLabel = hasTime
-        ? widget.dateTimeFormatter.formatFullDateTime(reminderAt)
-        : widget.dateTimeFormatter.formatDate(reminderAt);
-    final statusLabel = _subject.reminderEnabled ? 'فعال' : 'غیرفعال';
-    return '$dateLabel • ${_recurrenceLabel(_subject.reminderRecurrence)} • $statusLabel';
-  }
-
   Future<bool> _completeNextAction(
     TimelineItem action, {
     bool reloadAfter = true,
@@ -2521,38 +2510,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                 initiallyExpanded: false,
                 title: const Text('یادآورها'),
                 children: [
-                  if (_subject.reminderAt != null &&
-                      !_subject.isMedicationConsumptionReminder)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(
-                        16,
-                        4,
-                        16,
-                        8,
-                      ),
-                      child: YadNegarFloatingItemCard(
-                        key: const Key('tracked-subject-legacy-reminder-entry'),
-                        child: ListTile(
-                          title: const Text('یادآور قدیمی موضوع'),
-                          subtitle: Text(_legacyReminderSubtitle()),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Switch(
-                                key: const Key(
-                                  'tracked-subject-legacy-reminder-enabled',
-                                ),
-                                value: _subject.reminderEnabled,
-                                onChanged: (value) =>
-                                    _setReminderEnabled(_subject, value),
-                              ),
-                              const Icon(Icons.edit_outlined),
-                            ],
-                          ),
-                          onTap: _editSubject,
-                        ),
-                      ),
-                    ),
                   _buildFollowUpList(
                     items: _followUps
                         .where((item) =>
