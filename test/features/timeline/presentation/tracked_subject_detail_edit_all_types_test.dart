@@ -385,7 +385,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final row = find.byKey(const Key('tracked-subject-edit-next-action'));
+    final row = find.byKey(const Key('tracked-subject-next-action'));
     await tester.ensureVisible(row);
     await tester.tap(row);
     await tester.pumpAndSettle();
@@ -432,7 +432,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final row = find.byKey(const Key('tracked-subject-edit-next-action'));
+    final row = find.byKey(const Key('tracked-subject-next-action'));
     await tester.ensureVisible(row);
     await tester.tap(row);
     await tester.pumpAndSettle();
