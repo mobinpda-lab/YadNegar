@@ -91,11 +91,10 @@ class EditTimelineItem {
         normalizedDescription == null || normalizedDescription.isEmpty
             ? null
             : normalizedDescription;
-    final targetDescription = existing.isFollowUp
-        ? existing.description
-        : replaceDescription
-            ? replacementDescription
-            : existing.description;
+    // A child timeline item may also carry the user's completion result.
+    // Honor explicit description replacement for follow-ups as well as roots.
+    final targetDescription =
+        replaceDescription ? replacementDescription : existing.description;
 
     final normalizedProjectId = projectId?.trim();
     final replacementProjectId =
