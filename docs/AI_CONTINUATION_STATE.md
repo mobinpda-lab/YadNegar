@@ -437,3 +437,18 @@ The live source audit still shows the nearest-now subject-ordering suite tracked
 5. Run focused tests, full Flutter CI, UI Evidence and Android Build on the exact same candidate SHA; inspect logs/artifacts. Merge source only with exact-head evidence and then verify post-merge main.
 
 **Governance:** APPROVED is not IMPLEMENTED; IMPLEMENTED is not VERIFIED. Documentation-only merges do not close the product behavior.
+
+
+## Owner-approved generic action timing classification — 2026-12-31
+
+For every ordinary (non-medication) action with a valid planned time, compare the preserved plannedAt with the confirmed actualAt and classify the completed action as early / on-time / late. Use the existing EventTimingPolicy and existing temporal resolver; do not create a parallel policy. The completion sheet defaults actualAt to injected device-now and allows editing. Editing actualAt recalculates the classification but never rewrites plannedAt. An open action whose plannedAt has passed and actualAt is null remains overdue, not late/completed. Missing plannedAt must not produce a fabricated early/on-time/late label. Medication remains on its dedicated timing policy and lifecycle.
+
+This timing classification is independent from the global Home subject comparator. The comparator continues to sort by minimum absolute distance across valid timestamp candidates; an early/on-time/late label must not introduce a new sort priority. The completed activity's actualAt remains a valid independent time candidate. Home/detail summaries must be recomputed from remaining eligible open actions after completion, while preserving all exact ties and reminder independence.
+
+Required durable test coverage:
+- EventTimingPolicy: early/on-time/late, pending/overdue, unscheduled/unknown, Date-only and Tehran event-zone behavior.
+- Home nearest-now sorting: a completed child action's actualAt participates as a candidate; plannedAt remains intact; global minimum-absolute-distance ordering is unchanged by timing classification.
+- Detail/Home projection: completion recomputes nearest future open action and all exact ties; overdue open actions remain only in full Next Actions.
+- Reminder independence and medication-specific timing isolation.
+
+Status: product decision APPROVED. Existing EventTimingPolicy already contains the classification enum and domain logic, and its focused tests already cover the main classifications. This does NOT prove that the new swipe completion flow, result-sheet persistence, all action consumers, or the new sorting regression are implemented/verified. New executable sorting regression and end-to-end completion tests remain pending until added and run on one exact candidate SHA.
