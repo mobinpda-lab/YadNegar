@@ -979,95 +979,96 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                           icon: Icons.medication_outlined,
                           rows: [
                             YadNegarActionRow<DateTime>(
-                          id: 'medication-consumption-edit-scheduled',
-                          menuKey: const Key(
-                            'medication-consumption-edit-scheduled-pick',
-                          ),
-                          valueKey: const Key(
-                            'medication-consumption-edit-scheduled-value',
-                          ),
-                          clearKey: const Key(
-                            'medication-consumption-edit-scheduled-clear',
-                          ),
-                          title: 'زمان برنامه‌ریزی‌شده',
-                          icon: Icons.schedule_outlined,
-                          emptyLabel: 'ثبت نشده',
-                          value: selectedScheduledAt == null
-                              ? null
-                              : widget.dateTimeFormatter
-                                  .formatFullDateTime(selectedScheduledAt!),
-                          presets: const <YadNegarActionPreset<DateTime>>[],
-                          onPresetSelected: (_) {},
-                          onCustomSelected: pickScheduledAt,
-                          customLabel: 'تغییر زمان برنامه',
-                          onClear: selectedScheduledAt == null
-                              ? null
-                              : () => setDialogState(
-                                    () => selectedScheduledAt = null,
-                                  ),
-                        ),
-                        YadNegarActionRow<DateTime>(
-                          id: 'medication-consumption-edit-actual',
-                          menuKey: const Key(
-                            'medication-consumption-edit-actual-pick',
-                          ),
-                          valueKey: const Key(
-                            'medication-consumption-edit-actual-value',
-                          ),
-                          title: 'زمان واقعی مصرف',
-                          icon: Icons.history_outlined,
-                          emptyLabel: 'زمان واقعی ثبت نشده',
-                          value: widget.dateTimeFormatter
-                              .formatFullDateTime(selectedActualAt),
-                          presets: const <YadNegarActionPreset<DateTime>>[],
-                          onPresetSelected: (_) {},
-                          onCustomSelected: pickActualAt,
-                          customLabel: 'تغییر زمان واقعی مصرف',
-                        ),
-                        YadNegarActionRow<String>(
-                          id: 'medication-consumption-edit-amount',
-                          menuKey: const Key(
-                            'medication-consumption-edit-amount-menu',
-                          ),
-                          valueKey: const Key(
-                            'medication-consumption-edit-amount-value',
-                          ),
-                          title: 'مقدار مصرف',
-                          icon: Icons.scale_outlined,
-                          emptyLabel: 'ثبت نشده',
-                          value: amountController.text.trim().isEmpty
-                              ? null
-                              : amountController.text.trim(),
-                          presets: const <YadNegarActionPreset<String>>[],
-                          onPresetSelected: (_) {},
-                          onCustomSelected: editAmount,
-                          customLabel: 'ویرایش مقدار مصرف',
-                          onClear: amountController.text.trim().isEmpty
-                              ? null
-                              : () => setDialogState(amountController.clear),
-                        ),
-                        YadNegarActionRow<String>(
-                          id: 'medication-consumption-edit-unit',
-                          menuKey: const Key(
-                            'medication-consumption-edit-unit-menu',
-                          ),
-                          valueKey: const Key(
-                            'medication-consumption-edit-unit-value',
-                          ),
-                          title: 'واحد مصرف',
-                          icon: Icons.straighten_outlined,
-                          emptyLabel: 'ثبت نشده',
-                          value: unitController.text.trim().isEmpty
-                              ? null
-                              : unitController.text.trim(),
-                          presets: const <YadNegarActionPreset<String>>[],
-                          onPresetSelected: (_) {},
-                          onCustomSelected: editUnit,
-                          customLabel: 'ویرایش واحد مصرف',
-                          onClear: unitController.text.trim().isEmpty
-                              ? null
-                              : () => setDialogState(unitController.clear),
-                        ),
+                              id: 'medication-consumption-edit-scheduled',
+                              menuKey: const Key(
+                                'medication-consumption-edit-scheduled-pick',
+                              ),
+                              valueKey: const Key(
+                                'medication-consumption-edit-scheduled-value',
+                              ),
+                              clearKey: const Key(
+                                'medication-consumption-edit-scheduled-clear',
+                              ),
+                              title: 'زمان برنامه‌ریزی‌شده',
+                              icon: Icons.schedule_outlined,
+                              emptyLabel: 'ثبت نشده',
+                              value: selectedScheduledAt == null
+                                  ? null
+                                  : widget.dateTimeFormatter
+                                      .formatFullDateTime(selectedScheduledAt!),
+                              presets: const <YadNegarActionPreset<DateTime>>[],
+                              onPresetSelected: (_) {},
+                              onCustomSelected: pickScheduledAt,
+                              customLabel: 'تغییر زمان برنامه',
+                              onClear: selectedScheduledAt == null
+                                  ? null
+                                  : () => setDialogState(
+                                        () => selectedScheduledAt = null,
+                                      ),
+                            ),
+                            YadNegarActionRow<DateTime>(
+                              id: 'medication-consumption-edit-actual',
+                              menuKey: const Key(
+                                'medication-consumption-edit-actual-pick',
+                              ),
+                              valueKey: const Key(
+                                'medication-consumption-edit-actual-value',
+                              ),
+                              title: 'زمان واقعی مصرف',
+                              icon: Icons.history_outlined,
+                              emptyLabel: 'زمان واقعی ثبت نشده',
+                              value: widget.dateTimeFormatter
+                                  .formatFullDateTime(selectedActualAt),
+                              presets: const <YadNegarActionPreset<DateTime>>[],
+                              onPresetSelected: (_) {},
+                              onCustomSelected: pickActualAt,
+                              customLabel: 'تغییر زمان واقعی مصرف',
+                            ),
+                            YadNegarActionRow<String>(
+                              id: 'medication-consumption-edit-amount',
+                              menuKey: const Key(
+                                'medication-consumption-edit-amount-menu',
+                              ),
+                              valueKey: const Key(
+                                'medication-consumption-edit-amount-value',
+                              ),
+                              title: 'مقدار مصرف',
+                              icon: Icons.scale_outlined,
+                              emptyLabel: 'ثبت نشده',
+                              value: amountController.text.trim().isEmpty
+                                  ? null
+                                  : amountController.text.trim(),
+                              presets: const <YadNegarActionPreset<String>>[],
+                              onPresetSelected: (_) {},
+                              onCustomSelected: editAmount,
+                              customLabel: 'ویرایش مقدار مصرف',
+                              onClear: amountController.text.trim().isEmpty
+                                  ? null
+                                  : () =>
+                                      setDialogState(amountController.clear),
+                            ),
+                            YadNegarActionRow<String>(
+                              id: 'medication-consumption-edit-unit',
+                              menuKey: const Key(
+                                'medication-consumption-edit-unit-menu',
+                              ),
+                              valueKey: const Key(
+                                'medication-consumption-edit-unit-value',
+                              ),
+                              title: 'واحد مصرف',
+                              icon: Icons.straighten_outlined,
+                              emptyLabel: 'ثبت نشده',
+                              value: unitController.text.trim().isEmpty
+                                  ? null
+                                  : unitController.text.trim(),
+                              presets: const <YadNegarActionPreset<String>>[],
+                              onPresetSelected: (_) {},
+                              onCustomSelected: editUnit,
+                              customLabel: 'ویرایش واحد مصرف',
+                              onClear: unitController.text.trim().isEmpty
+                                  ? null
+                                  : () => setDialogState(unitController.clear),
+                            ),
                           ],
                         ),
                       ],
