@@ -2245,7 +2245,7 @@ class _TrackedSubjectCreateDialogState
                     YadNegarActionRow<String>(
                       id: 'tracked-subject-create-title',
                       menuKey: const Key('tracked-subject-create-title-menu'),
-                      valueKey: const Key('tracked-subject-input'),
+                      valueKey: const Key('tracked-subject-create-title-value'),
                       title: 'عنوان موضوع',
                       icon: Icons.edit_note_outlined,
                       emptyLabel: 'افزودن عنوان موضوع',
