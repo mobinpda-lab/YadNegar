@@ -519,12 +519,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final editorScroll = find
-        .descendant(
-          of: find.byType(FollowUpEditorScreen),
-          matching: find.byType(Scrollable),
-        )
-        .first;
+    final editorScroll =
+        find.byKey(const Key('follow-up-editor-scroll'));
     final statusField = find.byKey(const Key('follow-up-status-field'));
     await tester.scrollUntilVisible(
       statusField,
