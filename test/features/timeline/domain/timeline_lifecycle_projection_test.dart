@@ -76,8 +76,7 @@ void main() {
     expect(recordedOnly.timelineAt, recordedOnly.createdAt);
   });
 
-  test('an unresolved record without a plan remains an open action',
-      () {
+  test('an unresolved record without a plan remains an open action', () {
     final unresolved = child(
       id: 'unresolved-without-plan',
       parentId: 'subject',
