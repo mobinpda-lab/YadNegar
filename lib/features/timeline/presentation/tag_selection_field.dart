@@ -171,47 +171,48 @@ class _CreateTagDialogState extends State<_CreateTagDialog> {
   }
 
   Future<void> _editTitle() async {
-    final editor = TextEditingController(text: _controller.text);
-    try {
-      final value = await showDialog<String>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('عنوان برچسب'),
-          content: TextField(
-            key: const Key('tag-inline-title'),
-            controller: editor,
-            autofocus: true,
-            textDirection: TextDirection.rtl,
-            decoration: const InputDecoration(
-              labelText: 'عنوان برچسب',
-              border: OutlineInputBorder(),
-            ),
-            onSubmitted: (_) {
-              final title = editor.text.trim();
-              if (title.isNotEmpty) Navigator.of(dialogContext).pop(title);
-            },
+    var editedTitle = _controller.text;
+    final value = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('عنوان برچسب'),
+        content: TextFormField(
+          key: const Key('tag-inline-title'),
+          initialValue: editedTitle,
+          autofocus: true,
+          textDirection: TextDirection.rtl,
+          decoration: const InputDecoration(
+            labelText: 'عنوان برچسب',
+            border: OutlineInputBorder(),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('لغو'),
-            ),
-            FilledButton(
-              key: const Key('tag-inline-title-confirm'),
-              onPressed: () {
-                final title = editor.text.trim();
-                if (title.isNotEmpty) Navigator.of(dialogContext).pop(title);
-              },
-              child: const Text('تأیید'),
-            ),
-          ],
+          onChanged: (value) => editedTitle = value,
+          onFieldSubmitted: (_) {
+            final normalized = editedTitle.trim();
+            if (normalized.isNotEmpty) {
+              Navigator.of(dialogContext).pop(normalized);
+            }
+          },
         ),
-      );
-      if (value != null && mounted) {
-        setState(() => _controller.text = value);
-      }
-    } finally {
-      editor.dispose();
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('لغو'),
+          ),
+          FilledButton(
+            key: const Key('tag-inline-title-confirm'),
+            onPressed: () {
+              final normalized = editedTitle.trim();
+              if (normalized.isNotEmpty) {
+                Navigator.of(dialogContext).pop(normalized);
+              }
+            },
+            child: const Text('تأیید'),
+          ),
+        ],
+      ),
+    );
+    if (value != null && mounted) {
+      setState(() => _controller.text = value);
     }
   }
 
