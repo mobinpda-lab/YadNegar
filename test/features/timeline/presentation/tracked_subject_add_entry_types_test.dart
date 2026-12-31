@@ -133,7 +133,12 @@ void main() {
       expect(find.byKey(const Key('follow-up-scheduled-action-list')),
           findsNothing);
 
-      await tester.tap(find.byKey(const Key('follow-up-entry-kind-field')));
+      final entryKindField = find.byKey(
+        const Key('follow-up-entry-kind-field'),
+      );
+      await tester.ensureVisible(entryKindField);
+      await tester.pumpAndSettle();
+      await tester.tap(entryKindField);
       await tester.pumpAndSettle();
       expect(find.text('پیگیری'), findsNWidgets(2));
       for (final label in const [
