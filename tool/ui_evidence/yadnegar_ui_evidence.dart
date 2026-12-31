@@ -412,10 +412,19 @@ void main() {
       description: 'هماهنگی و بررسی نسخه نهایی قرارداد با طرف مقابل',
       createdAt: DateTime(2026, 8, 20, 9),
       nextActionAt: DateTime(2026, 8, 30, 10),
-      reminderAt: DateTime(2026, 8, 29, 9),
-      reminderRecurrence: TimelineReminderRecurrence.none,
     );
     final followUps = <TimelineItem>[
+      TimelineItem(
+        id: 'subject-detail-root-reminder',
+        parentId: subject.id,
+        type: TimelineItemType.activity,
+        text: 'یادآور',
+        createdAt: DateTime(2026, 8, 20, 9),
+        reminderAt: DateTime(2026, 8, 29, 9),
+        reminderAtHasTime: true,
+        reminderKind: TimelineReminderKind.general,
+        reminderRecurrence: TimelineReminderRecurrence.none,
+      ),
       TimelineItem(
         id: 'subject-detail-f2',
         parentId: subject.id,
@@ -561,7 +570,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.byKey(const Key('tracked-subject-legacy-reminder-enabled')),
+      find.byKey(const Key('follow-up-reminder-enabled-subject-detail-root-reminder')),
       findsOneWidget,
     );
     expect(
@@ -654,16 +663,21 @@ void main() {
       DateTime(2026, 8, 29, 9),
     );
 
-    final legacyReminderSwitch = find.byKey(
-      const Key('tracked-subject-legacy-reminder-enabled'),
+    final migratedReminderSwitch = find.byKey(
+      const Key('follow-up-reminder-enabled-subject-detail-root-reminder'),
     );
-    await tester.ensureVisible(legacyReminderSwitch);
-    await tester.tap(legacyReminderSwitch);
+    await tester.ensureVisible(migratedReminderSwitch);
+    await tester.tap(migratedReminderSwitch);
     await tester.pumpAndSettle();
-    expect(tester.widget<Switch>(legacyReminderSwitch).value, isFalse);
-    final persistedLegacyReminder = await repository.findById(subject.id);
-    expect(persistedLegacyReminder?.reminderEnabled, isFalse);
-    expect(persistedLegacyReminder?.reminderAt, subject.reminderAt);
+    expect(tester.widget<Switch>(migratedReminderSwitch).value, isFalse);
+    final persistedMigratedReminder =
+        await repository.findById('subject-detail-root-reminder');
+    expect(persistedMigratedReminder?.reminderEnabled, isFalse);
+    expect(
+      persistedMigratedReminder?.reminderAt,
+      DateTime(2026, 8, 29, 9),
+    );
+    expect((await repository.findById(subject.id))?.reminderAt, isNull);
   });
 
   testWidgets(
