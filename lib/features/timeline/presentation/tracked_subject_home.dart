@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/core/presentation/yadnegar_floating_menu_button.dart';
+import 'package:yadnegar/core/presentation/yadnegar_grouped_action_list.dart';
 import 'package:yadnegar/theme/app_theme.dart';
 import 'package:yadnegar/core/presentation/yadnegar_floating_item_card.dart';
 import 'package:yadnegar/core/presentation/persian_time_picker.dart';
@@ -2153,23 +2154,35 @@ class _TrackedSubjectCreateDialogState
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            DropdownButtonFormField<TrackedSubjectType>(
-              key: const Key('tracked-subject-create-type'),
-              initialValue: _subjectType,
-              isExpanded: true,
-              decoration: const InputDecoration(
-                labelText: 'نوع موضوع',
-                border: OutlineInputBorder(),
-              ),
-              items: TrackedSubjectType.values
-                  .map(
-                    (type) => DropdownMenuItem<TrackedSubjectType>(
-                      value: type,
-                      child: TrackedSubjectTypeOption(type: type),
+            YadNegarGroupedActionList(
+              groups: [
+                YadNegarActionGroup(
+                  title: 'نوع موضوع',
+                  icon: Icons.category_outlined,
+                  rows: [
+                    YadNegarActionRow<TrackedSubjectType>(
+                      id: 'tracked-subject-create-type',
+                      menuKey: const Key('tracked-subject-create-type'),
+                      valueKey: const Key('tracked-subject-create-type-value'),
+                      title: 'نوع موضوع',
+                      icon: Icons.category_outlined,
+                      emptyLabel: 'انتخاب نوع موضوع',
+                      value: trackedSubjectTypeLabel(_subjectType),
+                      presets: TrackedSubjectType.values
+                          .map(
+                            (type) => YadNegarActionPreset<TrackedSubjectType>(
+                              id: type.name,
+                              label: trackedSubjectTypeLabel(type),
+                              value: type,
+                            ),
+                          )
+                          .toList(growable: false),
+                      includeCustomAction: false,
+                      onPresetSelected: (value) => _selectType(value),
                     ),
-                  )
-                  .toList(),
-              onChanged: _selectType,
+                  ],
+                ),
+              ],
             ),
             const SizedBox(height: 12),
             TextField(
@@ -2206,29 +2219,45 @@ class _TrackedSubjectCreateDialogState
                 ),
               ),
               const SizedBox(height: 10),
-              DropdownButtonFormField<String>(
-                key: const Key('tracked-subject-create-medication-unit'),
-                initialValue: _customUnit ? 'custom' : _unit,
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'واحد مقدار',
-                  border: OutlineInputBorder(),
-                ),
-                items: [
-                  ..._units.map((unit) =>
-                      DropdownMenuItem(value: unit, child: Text(unit))),
-                  const DropdownMenuItem(
-                    value: 'custom',
-                    child: Text('واحد دیگر / ورود دستی'),
+              YadNegarGroupedActionList(
+                groups: [
+                  YadNegarActionGroup(
+                    title: 'واحد مقدار',
+                    icon: Icons.straighten_outlined,
+                    rows: [
+                      YadNegarActionRow<String>(
+                        id: 'tracked-subject-create-medication-unit',
+                        menuKey: const Key('tracked-subject-create-medication-unit'),
+                        valueKey: const Key('tracked-subject-create-medication-unit-value'),
+                        title: 'واحد مقدار',
+                        icon: Icons.straighten_outlined,
+                        emptyLabel: 'انتخاب واحد مقدار',
+                        value: _customUnit
+                            ? 'واحد دلخواه: ${_customUnitController.text.trim()}'
+                            : _unit,
+                        presets: [
+                          ..._units.map(
+                            (unit) => YadNegarActionPreset<String>(
+                              id: unit,
+                              label: unit,
+                              value: unit,
+                            ),
+                          ),
+                          const YadNegarActionPreset<String>(
+                            id: 'custom',
+                            label: 'واحد دیگر / ورود دستی',
+                            value: 'custom',
+                          ),
+                        ],
+                        includeCustomAction: false,
+                        onPresetSelected: (value) => setState(() {
+                          _customUnit = value == 'custom';
+                          if (!_customUnit) _unit = value;
+                        }),
+                      ),
+                    ],
                   ),
                 ],
-                onChanged: (value) {
-                  if (value == null) return;
-                  setState(() {
-                    _customUnit = value == 'custom';
-                    if (!_customUnit) _unit = value;
-                  });
-                },
               ),
               if (_customUnit) ...[
                 const SizedBox(height: 10),
@@ -2243,34 +2272,51 @@ class _TrackedSubjectCreateDialogState
                 ),
               ],
               const SizedBox(height: 10),
-              DropdownButtonFormField<MedicationScheduleMode>(
-                key: const Key(
-                    'tracked-subject-create-medication-schedule-mode'),
-                initialValue: _medicationScheduleMode,
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'روش برنامه‌ریزی مصرف',
-                  border: OutlineInputBorder(),
-                ),
-                items: const [
-                  DropdownMenuItem(
-                    value: MedicationScheduleMode.fixedFromFirstConsumption,
-                    child: Text('فاصله ثابت از اولین مصرف واقعی'),
-                  ),
-                  DropdownMenuItem(
-                    value: MedicationScheduleMode.floatingFromLastConsumption,
-                    child: Text('فاصله شناور از آخرین مصرف واقعی'),
-                  ),
-                  DropdownMenuItem(
-                    value: MedicationScheduleMode.dailyTimes,
-                    child: Text('ساعت‌های مشخص روزانه'),
+              YadNegarGroupedActionList(
+                groups: [
+                  YadNegarActionGroup(
+                    title: 'روش برنامه‌ریزی مصرف',
+                    icon: Icons.schedule_outlined,
+                    rows: [
+                      YadNegarActionRow<MedicationScheduleMode>(
+                        id: 'tracked-subject-create-medication-schedule-mode',
+                        menuKey: const Key('tracked-subject-create-medication-schedule-mode'),
+                        valueKey: const Key('tracked-subject-create-medication-schedule-mode-value'),
+                        title: 'روش برنامه‌ریزی مصرف',
+                        icon: Icons.schedule_outlined,
+                        emptyLabel: 'انتخاب روش برنامه‌ریزی',
+                        value: switch (_medicationScheduleMode) {
+                          MedicationScheduleMode.fixedFromFirstConsumption =>
+                            'فاصله ثابت از اولین مصرف واقعی',
+                          MedicationScheduleMode.floatingFromLastConsumption =>
+                            'فاصله شناور از آخرین مصرف واقعی',
+                          MedicationScheduleMode.dailyTimes =>
+                            'ساعت‌های مشخص روزانه',
+                        },
+                        presets: const [
+                          YadNegarActionPreset<MedicationScheduleMode>(
+                            id: 'fixed',
+                            label: 'فاصله ثابت از اولین مصرف واقعی',
+                            value: MedicationScheduleMode.fixedFromFirstConsumption,
+                          ),
+                          YadNegarActionPreset<MedicationScheduleMode>(
+                            id: 'floating',
+                            label: 'فاصله شناور از آخرین مصرف واقعی',
+                            value: MedicationScheduleMode.floatingFromLastConsumption,
+                          ),
+                          YadNegarActionPreset<MedicationScheduleMode>(
+                            id: 'daily',
+                            label: 'ساعت‌های مشخص روزانه',
+                            value: MedicationScheduleMode.dailyTimes,
+                          ),
+                        ],
+                        includeCustomAction: false,
+                        onPresetSelected: (value) =>
+                            setState(() => _medicationScheduleMode = value),
+                      ),
+                    ],
                   ),
                 ],
-                onChanged: (value) {
-                  if (value != null) {
-                    setState(() => _medicationScheduleMode = value);
-                  }
-                },
               ),
               if (_medicationScheduleMode !=
                   MedicationScheduleMode.dailyTimes) ...[
