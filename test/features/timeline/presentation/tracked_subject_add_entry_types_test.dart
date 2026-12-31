@@ -250,7 +250,9 @@ void main() {
         find.byKey(const Key('follow-up-scheduled-date-time-field')),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.textContaining('فردا').last);
+      final tomorrowPreset = find.textContaining('فردا');
+      expect(tomorrowPreset, findsOneWidget);
+      await tester.tap(tomorrowPreset);
       await tester.pumpAndSettle();
 
       await tester
