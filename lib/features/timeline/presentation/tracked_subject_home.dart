@@ -1575,7 +1575,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                 topicVisual.icon,
                 key: Key('tracked-subject-type-icon-${subject.id}'),
                 size: 16,
-                color: topicVisual.foreground.withValues(alpha: 0.72),
+                color: topicVisual.foreground.withValues(alpha: 1.0),
               ),
             ),
           ),
