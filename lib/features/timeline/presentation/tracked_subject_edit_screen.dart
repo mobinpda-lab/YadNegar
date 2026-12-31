@@ -1091,52 +1091,67 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                 future: projectScope.manageProjects.list(),
                 builder: (context, snapshot) {
                   final projects = snapshot.data ?? const <YadNegarProject>[];
-                  final validProjectId = projects.any((p) => p.id == _projectId)
-                      ? _projectId
-                      : null;
-                  return DropdownButtonFormField<String?>(
-                    key: const Key('tracked-subject-edit-project'),
-                    isExpanded: true,
-                    initialValue: validProjectId,
-                    decoration: const InputDecoration(
-                      labelText: 'پروژه',
-                      helperText: 'پروژه با تگ متفاوت است',
-                      border: OutlineInputBorder(),
-                    ),
-                    items: <DropdownMenuItem<String?>>[
-                      const DropdownMenuItem<String?>(
-                        value: null,
-                        child: Text('بدون پروژه'),
-                      ),
-                      ...projects.map(
-                        (project) => DropdownMenuItem<String?>(
-                          value: project.id,
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 12,
-                                height: 12,
-                                decoration: BoxDecoration(
-                                  color: Color(project.colorValue),
-                                  borderRadius: BorderRadius.circular(4),
+                  YadNegarProject? selectedProject;
+                  for (final project in projects) {
+                    if (project.id == _projectId) {
+                      selectedProject = project;
+                      break;
+                    }
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      YadNegarGroupedActionList(
+                        key: const Key('tracked-subject-edit-project-list'),
+                        groups: [
+                          YadNegarActionGroup(
+                            title: 'پروژه',
+                            icon: Icons.folder_outlined,
+                            rows: [
+                              YadNegarActionRow<String?>(
+                                id: 'tracked-subject-edit-project',
+                                menuKey: const Key(
+                                  'tracked-subject-edit-project',
                                 ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  project.title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                                valueKey: const Key(
+                                  'tracked-subject-edit-project-value',
                                 ),
+                                title: 'پروژه',
+                                icon: Icons.folder_outlined,
+                                emptyLabel: 'بدون پروژه',
+                                value: selectedProject?.title,
+                                presets: [
+                                  const YadNegarActionPreset<String?>(
+                                    id: 'none',
+                                    label: 'بدون پروژه',
+                                    value: null,
+                                  ),
+                                  ...projects.map(
+                                    (project) => YadNegarActionPreset<String?>(
+                                      id: project.id,
+                                      label: project.title,
+                                      value: project.id,
+                                    ),
+                                  ),
+                                ],
+                                includeCustomAction: false,
+                                onPresetSelected: snapshot.hasData
+                                    ? (value) =>
+                                        setState(() => _projectId = value)
+                                    : (_) {},
                               ),
                             ],
                           ),
-                        ),
+                        ],
                       ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'پروژه با تگ متفاوت است',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      if (snapshot.hasError)
+                        const Text('بارگذاری پروژه‌ها ناموفق بود.'),
                     ],
-                    onChanged: snapshot.hasData
-                        ? (value) => setState(() => _projectId = value)
-                        : null,
                   );
                 },
               ),

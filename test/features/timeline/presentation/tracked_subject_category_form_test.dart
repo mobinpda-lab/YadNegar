@@ -545,6 +545,132 @@ void main() {
     expect(updated!.categoryId, isNull);
   });
 
+  testWidgets(
+      'editing a subject changes and clears its project through a State-Morphing row',
+      (tester) async {
+    final repository = _MemoryTimelineRepository();
+    final projectRepository = _MemoryProjectRepository();
+    var projectSequence = 0;
+    final projects = ManageProjects(
+      projectRepository: projectRepository,
+      timelineRepository: repository,
+      idGenerator: () => 'project-${projectSequence++}',
+    );
+    final first = await projects.create(
+      title: 'برنامه سلامت',
+      colorValue: 0xFF4169A1,
+    );
+    final second = await projects.create(
+      title: 'پروژه کاری',
+      colorValue: 0xFF7595B5,
+    );
+    final subject = TimelineItem(
+      id: 'subject-edit-project',
+      type: TimelineItemType.activity,
+      text: 'موضوع دارای پروژه',
+      createdAt: DateTime(2026, 12, 8, 12),
+      projectId: first.id,
+    );
+    await repository.upsert(subject);
+
+    var subjectToEdit = subject;
+    await tester.pumpWidget(
+      ProjectScope(
+        manageProjects: projects,
+        child: MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => Center(
+                child: TextButton(
+                  key: const Key('open-project-subject-editor'),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => TrackedSubjectEditScreen(
+                          subject: subjectToEdit,
+                          editTimelineItem:
+                              EditTimelineItem(repository: repository),
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Text('ویرایش موضوع'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    Future<void> openEditor(TimelineItem item) async {
+      subjectToEdit = item;
+      await tester.tap(find.byKey(const Key('open-project-subject-editor')));
+      await tester.pumpAndSettle();
+    }
+
+    final projectRow =
+        find.byKey(const Key('tracked-subject-edit-project-value'));
+    final projectMenu = find.byKey(const Key('tracked-subject-edit-project'));
+    final saveButton = find.byKey(const Key('tracked-subject-edit-confirm'));
+
+    await openEditor(subject);
+    await tester.scrollUntilVisible(
+      projectRow,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(
+      tester.widget<Semantics>(projectRow).properties.label,
+      'پروژه: برنامه سلامت',
+    );
+    await tester.tap(projectMenu);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('پروژه کاری').last);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Semantics>(projectRow).properties.label,
+      'پروژه: پروژه کاری',
+    );
+    await tester.scrollUntilVisible(
+      saveButton,
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(saveButton);
+    await tester.pumpAndSettle();
+
+    final reassigned = await repository.findById(subject.id);
+    expect(reassigned?.projectId, second.id);
+
+    await openEditor(reassigned!);
+    await tester.scrollUntilVisible(
+      projectRow,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(projectMenu);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('بدون پروژه').last);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Semantics>(projectRow).properties.label,
+      'پروژه: بدون پروژه',
+    );
+    await tester.scrollUntilVisible(
+      saveButton,
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(saveButton);
+    await tester.pumpAndSettle();
+
+    final cleared = await repository.findById(subject.id);
+    expect(cleared?.projectId, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('editing a subject can assign existing tags', (tester) async {
     final repository = _MemoryTimelineRepository();
     final taxonomy = ManageTaxonomy(
