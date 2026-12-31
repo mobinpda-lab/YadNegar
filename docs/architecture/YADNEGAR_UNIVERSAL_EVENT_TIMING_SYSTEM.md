@@ -170,3 +170,20 @@ These selectors are display projections only. They must not rewrite the approved
 
 Cover nearest timestamp selection across mixed types, all exact ties, exclusion of later items, overdue/pending/completed/cancelled/disabled states, generic-vs-medication reminder separation, root nextActionAt fallback without synthetic child creation, reminder/action independence, date-only precision, timezone boundaries, Home/widget projection parity and preservation of the existing global Home comparator. Tests must run with an injected clock and stable fixtures.
 
+
+
+## 13. تکمیل اقدام برنامه‌ریزی‌شده از طریق swipe
+
+این تعامل از همان TimelineItem/SQLite canonical موجود استفاده می‌کند و مدل ذخیره‌سازی یا scheduler موازی نمی‌سازد.
+
+1. Swipe چپ یا راست روی اقدام باز در فهرست اقدامات، پنجره فشرده تأیید و ثبت نتیجه را باز می‌کند؛ هر دو جهت یکسان‌اند.
+2. پیش از تأیید، هیچ فیلد یا projectionی تغییر نمی‌کند. بستن پنجره نیز بدون تغییر است.
+3. زمان واقعی انجام به‌صورت پیش‌فرض از device-now تزریق‌شده گرفته می‌شود و کاربر می‌تواند آن را ویرایش کند؛ نتیجه/شرح نیز قابل ثبت است.
+4. تأیید، همان رکورد را درجا تکمیل می‌کند: stable ID و plannedAt حفظ؛ actualAt/occurredAt و result ثبت؛ وضعیت چرخه از open next action به completed activity تغییر می‌کند.
+5. درج رکورد دوم ممنوع است؛ completion باید idempotent باشد.
+6. overdue بودن به‌تنهایی completion نیست. cancelled نیز completed activity نیست.
+7. medication consumption از این مسیر generic مستثنا و تابع چرخه اختصاصی خودش است.
+
+پس از تکمیل/لغو/غیرفعال‌سازی/ویرایش مورد منتخب، projectionهای خلاصه باید از روی داده‌های باقی‌مانده دوباره محاسبه شوند؛ نزدیک‌ترین اقدام آینده و همه tieهای دقیق آن انتخاب شوند. اقدام overdue در فهرست کامل اقدامات باقی می‌ماند، اما در خلاصه آینده نیست. یادآور، زمان برنامه‌ریزی اقدام یا وضعیت تکمیل را تغییر نمی‌دهد. این باز‌محاسبه نباید comparator مرتب‌سازی کلی موضوعات Home را دستکاری کند.
+
+آزمون‌های domain، repository/SQLite و UI باید هر دو جهت swipe، cancel/no-op، same-ID update، حفظ plannedAt، actualAt/result، idempotency، عدم duplicate، overdue/cancelled filtering، recomputation و tieها، reminder independence، medication isolation، SQLite reopen/backup/restore و Home/widget parity را پوشش دهند. اجرای focused tests، full CI، UI Evidence و Android Build باید روی یک candidate SHA واحد انجام شود.
