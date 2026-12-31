@@ -147,7 +147,7 @@ void main() {
     WidgetTester tester,
     String value,
   ) async {
-    await tester.tap(find.byKey(const Key('taxonomy-title-row')));
+    await tester.tap(find.byKey(const Key('taxonomy-title-value')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('ویرایش عنوان'));
     await tester.pumpAndSettle();
@@ -193,7 +193,7 @@ void main() {
     await tester.tap(find.text('ویرایش'));
     await tester.pumpAndSettle();
     expect(find.text('ویرایش دسته‌بندی'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('taxonomy-title-row')));
+    await tester.tap(find.byKey(const Key('taxonomy-title-value')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('ویرایش عنوان'));
     await tester.pumpAndSettle();
@@ -283,7 +283,7 @@ void main() {
     await pumpScreen(tester);
     await tester.tap(find.text('افزودن').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('taxonomy-title-row')));
+    await tester.tap(find.byKey(const Key('taxonomy-title-value')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('ویرایش عنوان'));
     await tester.pumpAndSettle();
