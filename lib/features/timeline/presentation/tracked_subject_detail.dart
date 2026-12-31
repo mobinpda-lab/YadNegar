@@ -6,6 +6,7 @@ import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/theme/app_theme.dart';
 import 'package:yadnegar/core/presentation/yadnegar_floating_item_card.dart';
 import 'package:yadnegar/core/presentation/yadnegar_floating_menu_button.dart';
+import 'package:yadnegar/core/presentation/yadnegar_grouped_action_list.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_selection.dart';
 import 'package:yadnegar/core/presentation/persian_duration_formatter.dart';
@@ -43,6 +44,12 @@ class _FollowUpTimelineEntry {
   const _FollowUpTimelineEntry({required this.followUp});
   final TimelineItem followUp;
   DateTime get sortAt => followUp.timelineAt;
+}
+
+String _formatMedicationAmount(double? value) {
+  if (value == null) return '';
+  final wholeValue = value.truncateToDouble();
+  return value == wholeValue ? value.toInt().toString() : value.toString();
 }
 
 class TrackedSubjectDetail extends StatefulWidget {
@@ -863,7 +870,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final actualAt = event.actualTakenAt;
     if (recorder == null || actualAt == null) return;
     final amountController = TextEditingController(
-      text: event.medicationAmount?.toString() ?? '',
+      text: _formatMedicationAmount(event.medicationAmount),
     );
     final unitController =
         TextEditingController(text: event.medicationUnit ?? '');
@@ -871,147 +878,254 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     var selectedActualAt = actualAt;
     String? validationError;
     bool? confirmed;
+
+    Future<String?> editTextValue({
+      required String title,
+      required String initialValue,
+      required Key fieldKey,
+      TextInputType? keyboardType,
+    }) {
+      var editedValue = initialValue;
+      return showDialog<String>(
+        context: context,
+        builder: (editContext) => AlertDialog(
+          title: Text(title),
+          content: TextFormField(
+            key: fieldKey,
+            initialValue: initialValue,
+            autofocus: true,
+            keyboardType: keyboardType,
+            textDirection: TextDirection.rtl,
+            onChanged: (value) => editedValue = value,
+            decoration: InputDecoration(
+              labelText: title,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(editContext).pop(),
+              child: const Text('لغو'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(editContext).pop(editedValue),
+              child: const Text('تأیید'),
+            ),
+          ],
+        ),
+      );
+    }
+
     try {
       final dialogRoute = DialogRoute<bool>(
         context: context,
         builder: (dialogContext) => StatefulBuilder(
-          builder: (dialogContext, setDialogState) => AlertDialog(
-            title: const Text('ویرایش سابقه مصرف دارو'),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text('زمان برنامه‌ریزی‌شده',
-                      style: Theme.of(dialogContext).textTheme.titleSmall),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(selectedScheduledAt == null
-                            ? 'ثبت نشده'
-                            : widget.dateTimeFormatter
-                                .formatFullDateTime(selectedScheduledAt!)),
-                      ),
-                      TextButton(
-                        key: const Key(
-                            'medication-consumption-edit-scheduled-pick'),
-                        onPressed: () async {
-                          final result =
-                              await pickPersianTimelineDateTimeSelection(
-                            dialogContext,
-                            selectedScheduledAt ?? selectedActualAt,
-                            allowClear: false,
-                            allowDateOnly: false,
-                            clock: widget.clock,
-                          );
-                          if (result is PersianDateTimeWithTimeSelection) {
-                            setDialogState(
-                              () => selectedScheduledAt = result.value,
-                            );
-                          }
-                        },
-                        child: const Text('تغییر'),
-                      ),
-                      if (selectedScheduledAt != null)
-                        IconButton(
-                          key: const Key(
-                              'medication-consumption-edit-scheduled-clear'),
-                          tooltip: 'حذف زمان برنامه',
-                          onPressed: () =>
-                              setDialogState(() => selectedScheduledAt = null),
-                          icon: const Icon(Icons.clear),
+          builder: (dialogContext, setDialogState) {
+            Future<void> pickScheduledAt() async {
+              final result = await pickPersianTimelineDateTimeSelection(
+                dialogContext,
+                selectedScheduledAt ?? selectedActualAt,
+                allowClear: false,
+                allowDateOnly: false,
+                clock: widget.clock,
+              );
+              if (result is PersianDateTimeWithTimeSelection) {
+                setDialogState(() => selectedScheduledAt = result.value);
+              }
+            }
+
+            Future<void> pickActualAt() async {
+              final result = await pickPersianTimelineDateTimeSelection(
+                dialogContext,
+                selectedActualAt,
+                allowClear: false,
+                allowDateOnly: false,
+                clock: widget.clock,
+              );
+              if (result is PersianDateTimeWithTimeSelection) {
+                setDialogState(() => selectedActualAt = result.value);
+              }
+            }
+
+            Future<void> editAmount() async {
+              final value = await editTextValue(
+                title: 'مقدار مصرف',
+                initialValue: amountController.text,
+                fieldKey: const Key('medication-consumption-edit-amount'),
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+              );
+              if (value != null) {
+                setDialogState(() => amountController.text = value);
+              }
+            }
+
+            Future<void> editUnit() async {
+              final value = await editTextValue(
+                title: 'واحد مصرف',
+                initialValue: unitController.text,
+                fieldKey: const Key('medication-consumption-edit-unit'),
+              );
+              if (value != null) {
+                setDialogState(() => unitController.text = value);
+              }
+            }
+
+            return AlertDialog(
+              title: const Text('ویرایش سابقه مصرف دارو'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    YadNegarGroupedActionList(
+                      key: const Key('medication-consumption-edit-action-list'),
+                      groups: [
+                        YadNegarActionGroup(
+                          title: 'جزئیات همین نوبت مصرف',
+                          icon: Icons.medication_outlined,
+                          rows: [
+                            YadNegarActionRow<DateTime>(
+                              id: 'medication-consumption-edit-scheduled',
+                              menuKey: const Key(
+                                'medication-consumption-edit-scheduled-pick',
+                              ),
+                              valueKey: const Key(
+                                'medication-consumption-edit-scheduled-value',
+                              ),
+                              clearKey: const Key(
+                                'medication-consumption-edit-scheduled-clear',
+                              ),
+                              title: 'زمان برنامه‌ریزی‌شده',
+                              icon: Icons.schedule_outlined,
+                              emptyLabel: 'ثبت نشده',
+                              value: selectedScheduledAt == null
+                                  ? null
+                                  : widget.dateTimeFormatter
+                                      .formatFullDateTime(selectedScheduledAt!),
+                              presets: const <YadNegarActionPreset<DateTime>>[],
+                              onPresetSelected: (_) {},
+                              onCustomSelected: pickScheduledAt,
+                              customLabel: 'تغییر زمان برنامه',
+                              onClear: selectedScheduledAt == null
+                                  ? null
+                                  : () => setDialogState(
+                                        () => selectedScheduledAt = null,
+                                      ),
+                            ),
+                            YadNegarActionRow<DateTime>(
+                              id: 'medication-consumption-edit-actual',
+                              menuKey: const Key(
+                                'medication-consumption-edit-actual-pick',
+                              ),
+                              valueKey: const Key(
+                                'medication-consumption-edit-actual-value',
+                              ),
+                              title: 'زمان واقعی مصرف',
+                              icon: Icons.history_outlined,
+                              emptyLabel: 'زمان واقعی ثبت نشده',
+                              value: widget.dateTimeFormatter
+                                  .formatFullDateTime(selectedActualAt),
+                              presets: const <YadNegarActionPreset<DateTime>>[],
+                              onPresetSelected: (_) {},
+                              onCustomSelected: pickActualAt,
+                              customLabel: 'تغییر زمان واقعی مصرف',
+                            ),
+                            YadNegarActionRow<String>(
+                              id: 'medication-consumption-edit-amount',
+                              menuKey: const Key(
+                                'medication-consumption-edit-amount-menu',
+                              ),
+                              valueKey: const Key(
+                                'medication-consumption-edit-amount-value',
+                              ),
+                              title: 'مقدار مصرف',
+                              icon: Icons.scale_outlined,
+                              emptyLabel: 'ثبت نشده',
+                              value: amountController.text.trim().isEmpty
+                                  ? null
+                                  : amountController.text.trim(),
+                              presets: const <YadNegarActionPreset<String>>[],
+                              onPresetSelected: (_) {},
+                              onCustomSelected: editAmount,
+                              customLabel: 'ویرایش مقدار مصرف',
+                              onClear: amountController.text.trim().isEmpty
+                                  ? null
+                                  : () =>
+                                      setDialogState(amountController.clear),
+                            ),
+                            YadNegarActionRow<String>(
+                              id: 'medication-consumption-edit-unit',
+                              menuKey: const Key(
+                                'medication-consumption-edit-unit-menu',
+                              ),
+                              valueKey: const Key(
+                                'medication-consumption-edit-unit-value',
+                              ),
+                              title: 'واحد مصرف',
+                              icon: Icons.straighten_outlined,
+                              emptyLabel: 'ثبت نشده',
+                              value: unitController.text.trim().isEmpty
+                                  ? null
+                                  : unitController.text.trim(),
+                              presets: const <YadNegarActionPreset<String>>[],
+                              onPresetSelected: (_) {},
+                              onCustomSelected: editUnit,
+                              customLabel: 'ویرایش واحد مصرف',
+                              onClear: unitController.text.trim().isEmpty
+                                  ? null
+                                  : () => setDialogState(unitController.clear),
+                            ),
+                          ],
                         ),
-                    ],
-                  ),
-                  const Divider(),
-                  Text('زمان واقعی مصرف',
-                      style: Theme.of(dialogContext).textTheme.titleSmall),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Expanded(
-                          child: Text(widget.dateTimeFormatter
-                              .formatFullDateTime(selectedActualAt))),
-                      TextButton(
-                        key: const Key(
-                            'medication-consumption-edit-actual-pick'),
-                        onPressed: () async {
-                          final result =
-                              await pickPersianTimelineDateTimeSelection(
-                            dialogContext,
-                            selectedActualAt,
-                            allowClear: false,
-                            allowDateOnly: false,
-                            clock: widget.clock,
-                          );
-                          if (result is PersianDateTimeWithTimeSelection) {
-                            setDialogState(
-                              () => selectedActualAt = result.value,
-                            );
-                          }
-                        },
-                        child: const Text('تغییر'),
+                      ],
+                    ),
+                    if (validationError != null) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        validationError!,
+                        style: TextStyle(
+                          color: Theme.of(dialogContext).colorScheme.error,
+                        ),
                       ),
                     ],
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    key: const Key('medication-consumption-edit-amount'),
-                    controller: amountController,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(labelText: 'مقدار مصرف'),
-                  ),
-                  const SizedBox(height: 8),
-                  TextField(
-                    key: const Key('medication-consumption-edit-unit'),
-                    controller: unitController,
-                    decoration: const InputDecoration(labelText: 'واحد مصرف'),
-                  ),
-                  if (validationError != null) ...[
-                    const SizedBox(height: 8),
-                    Text(validationError!,
-                        style: TextStyle(
-                            color: Theme.of(dialogContext).colorScheme.error)),
                   ],
-                ],
+                ),
               ),
-            ),
-            actions: [
-              TextButton(
-                key: const Key('medication-consumption-edit-cancel'),
-                onPressed: () => Navigator.of(dialogContext).pop(false),
-                child: const Text('انصراف'),
-              ),
-              FilledButton(
-                key: const Key('medication-consumption-edit-save'),
-                onPressed: () {
-                  final amount = parseMedicationAmount(amountController.text);
-                  final unit = unitController.text.trim();
-                  if (amountController.text.trim().isNotEmpty &&
-                      (amount == null || !amount.isFinite || amount <= 0)) {
-                    setDialogState(() => validationError =
-                        'مقدار باید عددی بزرگ‌تر از صفر باشد.');
-                    return;
-                  }
-                  if ((amount == null) != unit.isEmpty) {
-                    setDialogState(() => validationError =
-                        'برای مقدار مصرف، واحد را هم وارد کنید.');
-                    return;
-                  }
-                  Navigator.of(dialogContext).pop(true);
-                },
-                child: const Text('ذخیره'),
-              ),
-            ],
-          ),
+              actions: [
+                TextButton(
+                  key: const Key('medication-consumption-edit-cancel'),
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                  child: const Text('انصراف'),
+                ),
+                FilledButton(
+                  key: const Key('medication-consumption-edit-save'),
+                  onPressed: () {
+                    final amount = parseMedicationAmount(amountController.text);
+                    final unit = unitController.text.trim();
+                    if (amountController.text.trim().isNotEmpty &&
+                        (amount == null || !amount.isFinite || amount <= 0)) {
+                      setDialogState(() => validationError =
+                          'مقدار باید عددی بزرگ‌تر از صفر باشد.');
+                      return;
+                    }
+                    if ((amount == null) != unit.isEmpty) {
+                      setDialogState(() => validationError =
+                          'برای مقدار مصرف، واحد را هم وارد کنید.');
+                      return;
+                    }
+                    Navigator.of(dialogContext).pop(true);
+                  },
+                  child: const Text('ذخیره'),
+                ),
+              ],
+            );
+          },
         ),
       );
       confirmed = await Navigator.of(context).push<bool>(dialogRoute);
       // The route result is delivered as soon as it is popped, but its reverse
-      // transition can still keep the TextFields mounted. Dispose their
-      // controllers only after the dialog route has fully left the overlay.
+      // transition can still keep the row widgets mounted. Wait before the
+      // parent-owned controllers are disposed.
       await dialogRoute.completed;
       if (confirmed != true || !mounted) return;
       final amount = parseMedicationAmount(amountController.text);
