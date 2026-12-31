@@ -565,7 +565,8 @@ void main() {
       final actionsTile = find.byKey(
         const PageStorageKey<String>('tracked-subject-next-actions'),
       );
-      final remindersTile = find.byKey(const PageStorageKey<String>('tracked-subject-reminders'));
+      final remindersTile =
+          find.byKey(const PageStorageKey<String>('tracked-subject-reminders'));
       expect(activitiesTile, findsOneWidget);
       expect(actionsTile, findsOneWidget);
       expect(remindersTile, findsOneWidget);
