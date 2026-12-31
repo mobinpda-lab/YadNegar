@@ -619,8 +619,8 @@ void main() {
       expect(find.text('تماس آینده'), findsNWidgets(2));
       expect(find.text('جلسه هم‌زمان'), findsNWidgets(2));
       expect(find.text('اقدام بعدی'), findsOneWidget);
-      expect(find.text('یادآور مستقل'), findsOneWidget);
-      expect(find.text('یادآور تماس هم‌زمان'), findsOneWidget);
+      expect(find.text('یادآور مستقل'), findsNothing);
+      expect(find.text('یادآور تماس هم‌زمان'), findsNothing);
       expect(find.text('یادآور دورتر'), findsNothing);
 
       await tester.tap(activitiesTile);
