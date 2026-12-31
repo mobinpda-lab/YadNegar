@@ -1030,7 +1030,8 @@ void main() {
     expect(
       recordedOnlyLatest,
       findsNothing,
-      reason: 'A child Created/Recorded timestamp must not masquerade as Actual.',
+      reason:
+          'A child Created/Recorded timestamp must not masquerade as Actual.',
     );
     final recordedOnlyPlanned = find.byKey(const Key(
       'tracked-subject-planned-date-time-recorded-only-subject',
