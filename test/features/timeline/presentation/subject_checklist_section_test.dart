@@ -9,8 +9,8 @@ import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.
 import 'package:yadnegar/features/timeline/application/manage_subject_checklist.dart';
 import 'package:yadnegar/features/timeline/data/sqlite_timeline_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
-import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/subject_checklist_section.dart';
+import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
