@@ -334,6 +334,27 @@ class _FakeMedicationRecorder extends RecordMedicationConsumption {
   }
 }
 
+Future<void> _enterMedicationValue(
+  WidgetTester tester, {
+  required String rowMenuKey,
+  required String customLabel,
+  required String inputKey,
+  required String value,
+}) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pumpAndSettle();
+  final row = find.byKey(Key(rowMenuKey));
+  await tester.ensureVisible(row);
+  await tester.pumpAndSettle();
+  await tester.tap(row);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(customLabel).last);
+  await tester.pumpAndSettle();
+  await tester.enterText(find.byKey(Key(inputKey)), value);
+  await tester.tap(find.text('تأیید').last);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets(
       'past scheduled medication dose is marked unrecorded without creating consumption history',
@@ -1858,13 +1879,19 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-edit-reminder-recurrence')),
         findsNothing);
 
-    await tester.enterText(
-      find.byKey(const Key('tracked-subject-edit-medication-name')),
-      'داروی جدید',
+    await _enterMedicationValue(
+      tester,
+      rowMenuKey: 'tracked-subject-edit-medication-name-menu-button',
+      customLabel: 'ویرایش نام دارو',
+      inputKey: 'tracked-subject-edit-medication-name',
+      value: 'داروی جدید',
     );
-    await tester.enterText(
-      find.byKey(const Key('tracked-subject-edit-medication-amount')),
-      '2',
+    await _enterMedicationValue(
+      tester,
+      rowMenuKey: 'tracked-subject-edit-medication-amount-menu-button',
+      customLabel: 'ویرایش مقدار مصرف',
+      inputKey: 'tracked-subject-edit-medication-amount',
+      value: '2',
     );
     final medicationUnit = find.byKey(
       const Key('tracked-subject-edit-medication-unit'),
@@ -1875,9 +1902,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('واحد دیگر / ورود دستی').last);
     await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const Key('tracked-subject-edit-medication-custom-unit')),
-      'قطره',
+    await _enterMedicationValue(
+      tester,
+      rowMenuKey: 'tracked-subject-edit-medication-custom-unit-menu-button',
+      customLabel: 'ویرایش واحد دلخواه',
+      inputKey: 'tracked-subject-edit-medication-custom-unit',
+      value: 'قطره',
     );
     FocusManager.instance.primaryFocus?.unfocus();
     final scheduleMode = find.byKey(

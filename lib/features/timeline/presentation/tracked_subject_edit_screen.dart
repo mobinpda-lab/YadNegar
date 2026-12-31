@@ -380,6 +380,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     required String initialValue,
     required Key fieldKey,
     bool multiline = false,
+    TextInputType? keyboardType,
   }) async {
     var editedValue = initialValue;
     return showDialog<String>(
@@ -392,6 +393,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
           autofocus: true,
           minLines: multiline ? 3 : 1,
           maxLines: multiline ? 6 : 1,
+          keyboardType: keyboardType,
           textInputAction:
               multiline ? TextInputAction.newline : TextInputAction.done,
           onChanged: (value) => editedValue = value,
@@ -552,21 +554,99 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const SizedBox(height: 12),
-                    TextField(
-                      key: const Key('tracked-subject-edit-medication-name'),
-                      controller: _medicationNameController,
-                      decoration: const InputDecoration(
-                          labelText: 'نام دارو', border: OutlineInputBorder()),
-                    ),
-                    const SizedBox(height: 10),
-                    TextField(
-                      key: const Key('tracked-subject-edit-medication-amount'),
-                      controller: _medicationAmountController,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(
-                          labelText: 'مقدار مصرف',
-                          border: OutlineInputBorder()),
+                    YadNegarGroupedActionList(
+                      key: const Key('tracked-subject-edit-medication-details'),
+                      groups: [
+                        YadNegarActionGroup(
+                          title: 'مشخصات دارو',
+                          icon: Icons.medication_outlined,
+                          rows: [
+                            YadNegarActionRow<String>(
+                              id: 'tracked-subject-edit-medication-name',
+                              menuKey: const Key(
+                                'tracked-subject-edit-medication-name-menu-button',
+                              ),
+                              valueKey: const Key(
+                                'tracked-subject-edit-medication-name-value',
+                              ),
+                              title: 'نام دارو',
+                              icon: Icons.medication_outlined,
+                              emptyLabel: 'افزودن نام دارو',
+                              value:
+                                  _medicationNameController.text.trim().isEmpty
+                                      ? null
+                                      : _medicationNameController.text.trim(),
+                              presets: const <YadNegarActionPreset<String>>[],
+                              onPresetSelected: (_) {},
+                              onCustomSelected: () async {
+                                final value = await _editTextValue(
+                                  title: 'نام دارو',
+                                  initialValue: _medicationNameController.text,
+                                  fieldKey: const Key(
+                                    'tracked-subject-edit-medication-name',
+                                  ),
+                                );
+                                if (value == null || !mounted) return;
+                                setState(() =>
+                                    _medicationNameController.text = value);
+                              },
+                              customLabel: 'ویرایش نام دارو',
+                              onClear: _medicationNameController.text
+                                      .trim()
+                                      .isEmpty
+                                  ? null
+                                  : () => setState(
+                                        () => _medicationNameController.clear(),
+                                      ),
+                            ),
+                            YadNegarActionRow<String>(
+                              id: 'tracked-subject-edit-medication-amount',
+                              menuKey: const Key(
+                                'tracked-subject-edit-medication-amount-menu-button',
+                              ),
+                              valueKey: const Key(
+                                'tracked-subject-edit-medication-amount-value',
+                              ),
+                              title: 'مقدار مصرف',
+                              icon: Icons.scale_outlined,
+                              emptyLabel: 'افزودن مقدار مصرف',
+                              value: _medicationAmountController.text
+                                      .trim()
+                                      .isEmpty
+                                  ? null
+                                  : _medicationAmountController.text.trim(),
+                              presets: const <YadNegarActionPreset<String>>[],
+                              onPresetSelected: (_) {},
+                              onCustomSelected: () async {
+                                final value = await _editTextValue(
+                                  title: 'مقدار مصرف',
+                                  initialValue:
+                                      _medicationAmountController.text,
+                                  fieldKey: const Key(
+                                    'tracked-subject-edit-medication-amount',
+                                  ),
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                                );
+                                if (value == null || !mounted) return;
+                                setState(() =>
+                                    _medicationAmountController.text = value);
+                              },
+                              customLabel: 'ویرایش مقدار مصرف',
+                              onClear: _medicationAmountController.text
+                                      .trim()
+                                      .isEmpty
+                                  ? null
+                                  : () => setState(
+                                        () =>
+                                            _medicationAmountController.clear(),
+                                      ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 10),
                     YadNegarGroupedActionList(
@@ -615,13 +695,59 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                     ),
                     if (_useCustomMedicationUnit) ...[
                       const SizedBox(height: 10),
-                      TextField(
-                        key: const Key(
-                            'tracked-subject-edit-medication-custom-unit'),
-                        controller: _medicationCustomUnitController,
-                        decoration: const InputDecoration(
-                            labelText: 'واحد دلخواه',
-                            border: OutlineInputBorder()),
+                      YadNegarGroupedActionList(
+                        groups: [
+                          YadNegarActionGroup(
+                            title: 'واحد دلخواه',
+                            icon: Icons.edit_outlined,
+                            rows: [
+                              YadNegarActionRow<String>(
+                                id: 'tracked-subject-edit-medication-custom-unit',
+                                menuKey: const Key(
+                                  'tracked-subject-edit-medication-custom-unit-menu-button',
+                                ),
+                                valueKey: const Key(
+                                  'tracked-subject-edit-medication-custom-unit-value',
+                                ),
+                                title: 'واحد دلخواه',
+                                icon: Icons.edit_outlined,
+                                emptyLabel: 'ورود واحد دلخواه',
+                                value: _medicationCustomUnitController.text
+                                        .trim()
+                                        .isEmpty
+                                    ? null
+                                    : _medicationCustomUnitController.text
+                                        .trim(),
+                                presets: const <YadNegarActionPreset<String>>[],
+                                onPresetSelected: (_) {},
+                                onCustomSelected: () async {
+                                  final value = await _editTextValue(
+                                    title: 'واحد دلخواه',
+                                    initialValue:
+                                        _medicationCustomUnitController.text,
+                                    fieldKey: const Key(
+                                      'tracked-subject-edit-medication-custom-unit',
+                                    ),
+                                  );
+                                  if (value == null || !mounted) return;
+                                  setState(
+                                    () => _medicationCustomUnitController.text =
+                                        value,
+                                  );
+                                },
+                                customLabel: 'ویرایش واحد دلخواه',
+                                onClear: _medicationCustomUnitController.text
+                                        .trim()
+                                        .isEmpty
+                                    ? null
+                                    : () => setState(
+                                          () => _medicationCustomUnitController
+                                              .clear(),
+                                        ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ],
                     const SizedBox(height: 12),

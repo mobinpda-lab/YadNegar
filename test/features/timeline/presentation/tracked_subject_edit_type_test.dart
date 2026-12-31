@@ -24,6 +24,27 @@ class _MemoryTimelineRepository implements TimelineRepository {
   Future<void> upsert(TimelineItem value) async => item = value;
 }
 
+Future<void> _enterMedicationValue(
+  WidgetTester tester, {
+  required String rowMenuKey,
+  required String customLabel,
+  required String inputKey,
+  required String value,
+}) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pumpAndSettle();
+  final row = find.byKey(Key(rowMenuKey));
+  await tester.ensureVisible(row);
+  await tester.pumpAndSettle();
+  await tester.tap(row);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(customLabel).last);
+  await tester.pumpAndSettle();
+  await tester.enterText(find.byKey(Key(inputKey)), value);
+  await tester.tap(find.text('تأیید').last);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('Edit selects medication type and saves a custom unit',
       (tester) async {
@@ -62,11 +83,20 @@ void main() {
 
     expect(find.byKey(const Key('tracked-subject-edit-medication')),
         findsOneWidget);
-    await tester.enterText(
-        find.byKey(const Key('tracked-subject-edit-medication-name')),
-        'داروی نمونه');
-    await tester.enterText(
-        find.byKey(const Key('tracked-subject-edit-medication-amount')), '۲');
+    await _enterMedicationValue(
+      tester,
+      rowMenuKey: 'tracked-subject-edit-medication-name-menu-button',
+      customLabel: 'ویرایش نام دارو',
+      inputKey: 'tracked-subject-edit-medication-name',
+      value: 'داروی نمونه',
+    );
+    await _enterMedicationValue(
+      tester,
+      rowMenuKey: 'tracked-subject-edit-medication-amount-menu-button',
+      customLabel: 'ویرایش مقدار مصرف',
+      inputKey: 'tracked-subject-edit-medication-amount',
+      value: '۲',
+    );
     final medicationUnit = find.byKey(
       const Key('tracked-subject-edit-medication-unit'),
     );
@@ -76,9 +106,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('واحد دیگر / ورود دستی').last);
     await tester.pumpAndSettle();
-    await tester.enterText(
-        find.byKey(const Key('tracked-subject-edit-medication-custom-unit')),
-        'قطره');
+    await _enterMedicationValue(
+      tester,
+      rowMenuKey: 'tracked-subject-edit-medication-custom-unit-menu-button',
+      customLabel: 'ویرایش واحد دلخواه',
+      inputKey: 'tracked-subject-edit-medication-custom-unit',
+      value: 'قطره',
+    );
 
     final typeDropdown = find.byKey(
       const Key('tracked-subject-edit-type'),
@@ -105,22 +139,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester
-          .widget<TextField>(
-            find.byKey(const Key('tracked-subject-edit-medication-name')),
+          .widget<Semantics>(
+            find.byKey(
+              const Key('tracked-subject-edit-medication-name-value'),
+            ),
           )
-          .controller!
-          .text,
-      'داروی نمونه',
+          .properties
+          .label,
+      'نام دارو: داروی نمونه',
     );
     expect(
       tester
-          .widget<TextField>(
+          .widget<Semantics>(
             find.byKey(
-                const Key('tracked-subject-edit-medication-custom-unit')),
+              const Key('tracked-subject-edit-medication-custom-unit-value'),
+            ),
           )
-          .controller!
-          .text,
-      'قطره',
+          .properties
+          .label,
+      'واحد دلخواه: قطره',
     );
 
     FocusManager.instance.primaryFocus?.unfocus();
@@ -379,9 +416,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('واحد دیگر / ورود دستی').last);
     await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const Key('tracked-subject-edit-medication-custom-unit')),
-      'drops',
+    await _enterMedicationValue(
+      tester,
+      rowMenuKey: 'tracked-subject-edit-medication-custom-unit-menu-button',
+      customLabel: 'ویرایش واحد دلخواه',
+      inputKey: 'tracked-subject-edit-medication-custom-unit',
+      value: 'drops',
     );
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
@@ -428,8 +468,8 @@ void main() {
     await tester.pumpAndSettle();
 
     final titleRow = find.byKey(const Key('tracked-subject-edit-title'));
-    final medicationNameField = find.byKey(
-      const Key('tracked-subject-edit-medication-name'),
+    final medicationNameValue = find.byKey(
+      const Key('tracked-subject-edit-medication-name-value'),
     );
     final titleValueBeforeEdit = tester.widget<Semantics>(
       find.byKey(const Key('tracked-subject-edit-title-value')),
@@ -439,8 +479,8 @@ void main() {
       'عنوان موضوع: نام داروی اصلی',
     );
     expect(
-      tester.widget<TextField>(medicationNameField).controller!.text,
-      'نام داروی اصلی',
+      tester.widget<Semantics>(medicationNameValue).properties.label,
+      'نام دارو: نام داروی اصلی',
     );
 
     await tester.tap(titleRow);
@@ -461,15 +501,30 @@ void main() {
     );
     expect(updatedTitleValue.properties.label, 'عنوان موضوع: عنوان جدید');
     expect(
-      tester.widget<TextField>(medicationNameField).controller!.text,
-      'عنوان جدید',
+      tester.widget<Semantics>(medicationNameValue).properties.label,
+      'نام دارو: عنوان جدید',
     );
 
-    await tester.enterText(medicationNameField, 'نام نهایی دارو');
-    await tester.pump();
-    final titleValue = tester.widget<Semantics>(
-      find.byKey(const Key('tracked-subject-edit-title-value')),
+    await _enterMedicationValue(
+      tester,
+      rowMenuKey: 'tracked-subject-edit-medication-name-menu-button',
+      customLabel: 'ویرایش نام دارو',
+      inputKey: 'tracked-subject-edit-medication-name',
+      value: 'نام نهایی دارو',
     );
+    final titleValueFinder =
+        find.byKey(const Key('tracked-subject-edit-title-value'));
+    // The expanded medication editor can move the title row outside the
+    // lazy ListView viewport. Scroll it back into the mounted range before
+    // asking ensureVisible to resolve the finder.
+    await tester.drag(
+      find.byKey(const Key('tracked-subject-edit-scroll')),
+      const Offset(0, 1200),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(titleValueFinder);
+    await tester.pumpAndSettle();
+    final titleValue = tester.widget<Semantics>(titleValueFinder);
     expect(titleValue.properties.label, 'عنوان موضوع: نام نهایی دارو');
 
     FocusManager.instance.primaryFocus?.unfocus();
