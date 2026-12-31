@@ -84,7 +84,7 @@ void main() {
             'Medication-only details must never appear in non-medication follow-ups.',
       );
       final reminderSection =
-        find.byKey(const Key('follow-up-reminder-action-list'));
+          find.byKey(const Key('follow-up-reminder-action-list'));
       await tester.scrollUntilVisible(
         statusField,
         160,
