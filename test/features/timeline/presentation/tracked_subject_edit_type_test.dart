@@ -262,16 +262,12 @@ void main() {
 
     expect(find.byKey(const Key('tracked-subject-edit-next-action')),
         findsNothing);
-    final reminderSection = find.byKey(
-      const Key('tracked-subject-edit-reminder'),
+    expect(
+      find.byKey(const Key('tracked-subject-edit-reminder')),
+      findsNothing,
+      reason:
+          'Generic subject reminders are managed as independent child entries.',
     );
-    await tester.scrollUntilVisible(
-      reminderSection,
-      240,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    expect(reminderSection, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
