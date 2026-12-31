@@ -233,7 +233,8 @@ void main() {
       find.byKey(
         Key('tracked-subject-reminder-value-${repository.item.id}'),
       ),
-      findsOneWidget,
+      findsNothing,
+      reason: 'Generic reminders are only shown in the independent reminder list.',
     );
     expect(tester.takeException(), isNull);
   });
