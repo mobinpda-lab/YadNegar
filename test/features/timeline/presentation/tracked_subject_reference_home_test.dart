@@ -159,13 +159,24 @@ void main() {
     expect(homeCard, findsOneWidget);
     expect(find.text('۱ موضوع'), findsOneWidget);
     expect(find.text('۱ مورد'), findsNothing);
-    expect(
-      find.byKey(
-        const Key('tracked-subject-type-icon-medication-subject'),
-      ),
-      findsNothing,
-      reason: 'Subject type is communicated by the contextual heading only.',
+    final typeIconFinder = find.byKey(
+      const Key('tracked-subject-type-icon-medication-subject'),
     );
+    expect(typeIconFinder, findsOneWidget);
+    final typeIcon = tester.widget<Icon>(typeIconFinder);
+    expect(typeIcon.size, 16);
+    expect(typeIcon.color, isNotNull);
+    final cardTopLeft = tester.getTopLeft(homeCard);
+    final actionsTopLeft = tester.getTopLeft(
+      find.byKey(const Key('tracked-subject-actions-medication-subject')),
+    );
+    expect(actionsTopLeft.dx - cardTopLeft.dx, lessThan(20));
+    expect(actionsTopLeft.dy - cardTopLeft.dy, lessThan(20));
+    final title = tester.widget<Text>(find.byKey(
+      const Key('tracked-subject-title-medication-subject'),
+    ));
+    expect(title.maxLines, 1);
+    expect(title.softWrap, isFalse);
     expect(
       find.byKey(
         const Key('tracked-subject-title-label-medication-subject'),
