@@ -144,8 +144,12 @@ void main() {
 
       await pumpDetail(subject);
       expect(find.text('چک‌لیست کار'), findsOneWidget);
+      await tester.ensureVisible(find.text('چک‌لیست کار'));
       await tester.tap(find.text('چک‌لیست کار'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const Key('subject-checklist-add')),
+      );
       expect(find.byKey(const Key('subject-checklist-add')), findsOneWidget);
 
       final medication = TimelineItem(
