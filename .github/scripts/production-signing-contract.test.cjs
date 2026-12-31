@@ -36,7 +36,7 @@ test('TEST-BETA release validates the current SQLite-only Android smoke contract
     'recovery=passed',
     'sqlite_integrity=passed',
     'foreign_key_check=passed',
-    'sqlite_schema_version=9',
+    'sqlite_schema_version=10',
     'sqlite_tables=passed',
     'no_json_storage_path=passed',
     'no_json_migration_metadata_table=passed',
