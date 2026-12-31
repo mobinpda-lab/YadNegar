@@ -83,7 +83,8 @@ void main() {
         reason:
             'Medication-only details must never appear in non-medication follow-ups.',
       );
-      final reminderSection = find.byKey(const Key('follow-up-reminder'));
+      final reminderSection =
+        find.byKey(const Key('follow-up-reminder-action-list'));
       await tester.scrollUntilVisible(
         statusField,
         160,
@@ -615,6 +616,11 @@ void main() {
     expect(find.byKey(const Key('follow-up-response-target')), findsNothing);
     expect(
         find.byKey(const Key('follow-up-next-follow-up-fields')), findsNothing);
+    await tester.scrollUntilVisible(
+      reminderSection,
+      160,
+      scrollable: editorScroll,
+    );
     expect(reminderSection, findsOneWidget);
     expect(
       tester.widget<Semantics>(reminderValue).properties.label,
