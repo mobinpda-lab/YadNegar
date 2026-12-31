@@ -49,7 +49,9 @@ void _expectOpenTypeOptions() {
     expect(timelineItemTypeIcon(entry.key), entry.value.icon);
     expect(
       find.byKey(Key('timeline-type-option-${entry.key.name}-icon')),
-      findsWidgets,
+      findsNothing,
+      reason:
+          'Single-value selection must use the canonical State-Morphing Row menu, not the legacy icon dropdown.',
     );
     expect(find.text(entry.value.label), findsWidgets);
   }
@@ -80,7 +82,9 @@ void main() {
     expect(palettes, hasLength(7));
     expect(palettes.map((palette) => palette.foreground).toSet(), hasLength(7));
     expect(palettes.map((palette) => palette.background).toSet(), hasLength(7));
-    expect(palettes.every((palette) => palette.foreground != palette.background), isTrue);
+    expect(
+        palettes.every((palette) => palette.foreground != palette.background),
+        isTrue);
 
     double luminance(Color color) {
       double channel(int value) {
@@ -133,7 +137,8 @@ void main() {
     expect(find.byKey(const Key('timeline-date-filter')), findsOneWidget);
   });
 
-  testWidgets('Quick Capture type selector reuses shared type options',
+  testWidgets(
+      'Quick Capture type selector uses canonical State-Morphing Row options',
       (tester) async {
     final repository = _MemoryTimelineRepository();
 
@@ -148,7 +153,8 @@ void main() {
     _expectOpenTypeOptions();
   });
 
-  testWidgets('Edit type selector reuses shared type options', (tester) async {
+  testWidgets('Edit type selector uses canonical State-Morphing Row options',
+      (tester) async {
     final repository = _MemoryTimelineRepository();
     await repository.upsert(
       TimelineItem(
