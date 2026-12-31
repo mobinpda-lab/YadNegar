@@ -815,7 +815,7 @@ void main() {
       final updated = (await repository.findById(action.id))!;
       expect(updated.id, action.id);
       expect(updated.plannedAt, plannedAt);
-      expect(updated.actualAt, now);
+      expect(updated.actualAt, now.toUtc());
       expect(updated.description, 'تماس انجام شد؛ پاسخ دریافت شد');
       expect(
         find.byKey(const Key('next-action-swipe-swipe-action')),
