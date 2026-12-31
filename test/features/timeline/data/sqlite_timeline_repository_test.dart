@@ -1712,6 +1712,8 @@ void main() {
       } finally {
         await legacyDatabase.close();
       }
+      final legacyV10Backup =
+          await File('${directory.path}/yadnegar.sqlite3').readAsBytes();
 
       repository = SqliteTimelineRepository(
         databasePath: '${directory.path}/yadnegar.sqlite3',
@@ -1788,6 +1790,27 @@ void main() {
           .where((item) => item.id.startsWith('__legacy-root-reminder__:'))
           .length;
       expect(afterRepeatedUpgrade, 2);
+
+      final restoredV10 = SqliteTimelineRepository(
+        databasePath: '${directory.path}/v10-reminder-backup-restored.sqlite3',
+        databaseFactory: databaseFactoryFfi,
+      );
+      addTearDown(restoredV10.close);
+      await restoredV10.initialize();
+      await restoredV10.restoreValidatedSnapshotBytes(legacyV10Backup);
+      final restoredLegacyReminder = await restoredV10.findById(
+        '__legacy-root-reminder__:${dateOnlyReminder.id}',
+      );
+      expect(restoredLegacyReminder?.parentId, dateOnlyReminder.id);
+      expect(restoredLegacyReminder?.reminderAt, dateOnlyReminder.reminderAt);
+      expect(
+        (await restoredV10.findById(dateOnlyReminder.id))?.reminderAt,
+        isNull,
+      );
+      expect(
+        (await restoredV10.findById(medication.id))?.reminderAt,
+        medication.reminderAt,
+      );
     },
   );
 
