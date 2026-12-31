@@ -724,7 +724,7 @@ void main() {
     expect(repository.items, isEmpty);
     expect(find.byKey(const Key('tracked-subject-delete-root')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-delete')), findsNothing);
-  }); 
+  });
   testWidgets(
     'both swipe directions require confirmation before completing a next action',
     (tester) async {
@@ -829,5 +829,4 @@ void main() {
       expect(find.byKey(const Key('follow-up-swipe-action')), findsOneWidget);
     },
   );
-
 }
