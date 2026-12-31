@@ -804,7 +804,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
       await tester.enterText(
-        find.byKey(const Key('next-action-completion-result')),
+        find.descendant(
+          of: find.byKey(const Key('next-action-completion-result')),
+          matching: find.byType(EditableText),
+        ),
         'تماس انجام شد؛ پاسخ دریافت شد',
       );
       await tester.tap(
