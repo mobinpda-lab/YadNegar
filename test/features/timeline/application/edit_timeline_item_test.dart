@@ -36,7 +36,8 @@ void main() {
     expect(repository.upsertedItems, <TimelineItem>[updated]);
   });
 
-  test('explicitly replaces completion result on an existing child action', () async {
+  test('explicitly replaces completion result on an existing child action',
+      () async {
     final child = TimelineItem(
       id: 'action-with-result',
       parentId: 'subject-1',
