@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/theme/app_theme.dart';
+import 'package:yadnegar/core/presentation/yadnegar_grouped_action_list.dart';
 import 'package:yadnegar/core/presentation/yadnegar_floating_menu_button.dart';
 import 'package:yadnegar/features/timeline/application/manage_taxonomy.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
@@ -55,6 +56,49 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
     }
   }
 
+  Future<String?> _titleDialog(String initial) async {
+    var editedValue = initial;
+    return showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('عنوان'),
+        content: TextFormField(
+          key: const Key('taxonomy-title-input'),
+          initialValue: initial,
+          autofocus: true,
+          textDirection: TextDirection.rtl,
+          decoration: const InputDecoration(
+            labelText: 'عنوان',
+            border: OutlineInputBorder(),
+          ),
+          onChanged: (value) => editedValue = value,
+          onFieldSubmitted: (_) {
+            final value = editedValue.trim();
+            if (value.isNotEmpty) {
+              Navigator.of(dialogContext).pop(value);
+            }
+          },
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('لغو'),
+          ),
+          FilledButton(
+            key: const Key('taxonomy-title-confirm'),
+            onPressed: () {
+              final value = editedValue.trim();
+              if (value.isNotEmpty) {
+                Navigator.of(dialogContext).pop(value);
+              }
+            },
+            child: const Text('تأیید'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<_Draft?> _draftDialog(String title,
       {String initial = '', int? color}) async {
     var draftTitle = initial;
@@ -64,39 +108,69 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
           title: Text(title),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextFormField(
-              initialValue: initial,
-              autofocus: true,
-              textDirection: TextDirection.rtl,
-              onChanged: (value) => draftTitle = value,
-              decoration: const InputDecoration(
-                labelText: 'عنوان',
-                border: OutlineInputBorder(),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              YadNegarGroupedActionList(
+                groups: [
+                  YadNegarActionGroup(
+                    title: 'مشخصات',
+                    icon: Icons.label_outline,
+                    rows: [
+                      YadNegarActionRow<String>(
+                        id: 'taxonomy-title',
+                        menuKey: const Key('taxonomy-title-menu-button'),
+                        valueKey: const Key('taxonomy-title-value'),
+                        title: 'عنوان',
+                        icon: Icons.title_outlined,
+                        emptyLabel: 'افزودن عنوان',
+                        value: draftTitle.trim().isEmpty
+                            ? null
+                            : draftTitle.trim(),
+                        presets: const <YadNegarActionPreset<String>>[],
+                        onPresetSelected: (_) {},
+                        onCustomSelected: () async {
+                          final value = await _titleDialog(draftTitle);
+                          if (value != null) {
+                            setDialogState(() => draftTitle = value);
+                          }
+                        },
+                        customLabel: 'ویرایش عنوان',
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: 14),
-            Wrap(spacing: 10, runSpacing: 10, children: [
-              for (final value in _palette)
-                InkWell(
-                  onTap: () => setDialogState(() => selected = value),
-                  child: Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
+              const SizedBox(height: 14),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  for (final value in _palette)
+                    InkWell(
+                      onTap: () => setDialogState(() => selected = value),
+                      child: Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
                           color: Color(value),
                           shape: BoxShape.circle,
                           border:
-                              selected == value ? Border.all(width: 3) : null)),
-                ),
-            ]),
-          ]),
+                              selected == value ? Border.all(width: 3) : null,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
               child: const Text('لغو'),
             ),
             FilledButton(
+              key: const Key('taxonomy-save'),
               onPressed: () {
                 final value = draftTitle.trim();
                 if (value.isNotEmpty) {

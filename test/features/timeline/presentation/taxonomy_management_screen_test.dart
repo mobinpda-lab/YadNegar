@@ -143,6 +143,22 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> enterTaxonomyTitle(
+    WidgetTester tester,
+    String value,
+  ) async {
+    await tester.tap(find.byKey(const Key('taxonomy-title-menu-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش عنوان'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('taxonomy-title-input')),
+      value,
+    );
+    await tester.tap(find.byKey(const Key('taxonomy-title-confirm')));
+    await tester.pumpAndSettle();
+  }
+
   setUp(() {
     timelineRepository = _MemoryTimelineRepository([]);
     taxonomyRepository = _MemoryTaxonomyRepository();
@@ -165,8 +181,8 @@ void main() {
     await tester.tap(find.text('افزودن').first);
     await tester.pumpAndSettle();
     expect(find.text('دسته‌بندی جدید'), findsOneWidget);
-    await tester.enterText(find.byType(TextField), 'کاری');
-    await tester.tap(find.text('ذخیره'));
+    await enterTaxonomyTitle(tester, 'کاری');
+    await tester.tap(find.byKey(const Key('taxonomy-save')));
     await tester.pumpAndSettle();
 
     expect(find.text('کاری'), findsOneWidget);
@@ -177,12 +193,24 @@ void main() {
     await tester.tap(find.text('ویرایش'));
     await tester.pumpAndSettle();
     expect(find.text('ویرایش دسته‌بندی'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('taxonomy-title-menu-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش عنوان'));
+    await tester.pumpAndSettle();
     expect(
-      tester.widget<TextFormField>(find.byType(TextFormField)).initialValue,
+      tester
+          .widget<TextFormField>(find.byKey(const Key('taxonomy-title-input')))
+          .initialValue,
       'کاری',
     );
-    await tester.enterText(find.byType(TextField), 'شغلی');
-    await tester.tap(find.text('ذخیره'));
+    await tester.enterText(
+      find.byKey(const Key('taxonomy-title-input')),
+      'شغلی',
+    );
+    await tester.tap(find.byKey(const Key('taxonomy-title-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.text('شغلی'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('taxonomy-save')));
     await tester.pumpAndSettle();
 
     expect(find.text('شغلی'), findsOneWidget);
@@ -192,8 +220,8 @@ void main() {
     await tester.tap(find.text('افزودن').last);
     await tester.pumpAndSettle();
     expect(find.text('تگ جدید'), findsOneWidget);
-    await tester.enterText(find.byType(TextField), 'فوری');
-    await tester.tap(find.text('ذخیره'));
+    await enterTaxonomyTitle(tester, 'فوری');
+    await tester.tap(find.byKey(const Key('taxonomy-save')));
     await tester.pumpAndSettle();
 
     expect(find.text('فوری'), findsOneWidget);
@@ -246,7 +274,8 @@ void main() {
 
     expect(find.text('کاری'), findsOneWidget);
     expect(
-      find.text('این دسته‌بندی در یک یا چند کار استفاده شده و فعلاً قابل حذف نیست.'),
+      find.text(
+          'این دسته‌بندی در یک یا چند کار استفاده شده و فعلاً قابل حذف نیست.'),
       findsOneWidget,
     );
     expect(taxonomyRepository.categories, hasLength(1));
@@ -256,13 +285,19 @@ void main() {
     await pumpScreen(tester);
     await tester.tap(find.text('افزودن').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('ذخیره'));
+    await tester.tap(find.byKey(const Key('taxonomy-title-menu-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش عنوان'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('taxonomy-title-confirm')));
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const Key('taxonomy-title-input')), findsOneWidget);
     expect(find.text('دسته‌بندی جدید'), findsOneWidget);
     expect(taxonomyRepository.categories, isEmpty);
   });
-  testWidgets('taxonomy loading failure offers a working retry', (tester) async {
+  testWidgets('taxonomy loading failure offers a working retry',
+      (tester) async {
     final failingRepository = _FailingTaxonomyRepository();
     manageTaxonomy = ManageTaxonomy(
       taxonomyRepository: failingRepository,
@@ -287,5 +322,4 @@ void main() {
     );
     expect(find.text('هنوز دسته‌بندی ساخته نشده است.'), findsOneWidget);
   });
-
 }
