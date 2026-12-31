@@ -557,16 +557,8 @@ void main() {
     );
 
     Future<void> chooseStatus(String label) async {
-      final editorViewport = find.byKey(
-        const Key('follow-up-editor-scroll'),
-      );
-      for (var attempt = 0;
-          attempt < 5 && statusField.evaluate().isEmpty;
-          attempt++) {
-        await tester.drag(editorViewport, const Offset(0, 700));
-        await tester.pumpAndSettle();
-      }
-      expect(statusField, findsOneWidget);
+      await tester.ensureVisible(statusField);
+      await tester.pumpAndSettle();
       await tester.tap(statusField);
       await tester.pumpAndSettle();
       await tester.tap(find.text(label).last);
