@@ -1739,6 +1739,14 @@ class SqliteTimelineRepository
           (candidate) => candidate.id == item.id,
         );
         if (index < 0) {
+          if (store.items[subjectIndex].rootSubjectType ==
+              TrackedSubjectType.medicationReminder) {
+            throw ArgumentError.value(
+              item.subjectId,
+              'item.subjectId',
+              'Medication subjects use their dedicated checklist lifecycle.',
+            );
+          }
           store.checklistItems.add(item);
           return;
         }
@@ -2038,8 +2046,29 @@ class SqliteTimelineRepository
       final versionRows = await backup.rawQuery('PRAGMA user_version');
       final version =
           versionRows.isEmpty ? -1 : versionRows.single.values.single as int;
-      if (version != databaseVersion) {
+      if (version < 1 || version > databaseVersion) {
         throw UnsupportedTimelineStorageSchemaException(version);
+      }
+      if (version < databaseVersion) {
+        await backup.close();
+        backup = await _databaseFactory.openDatabase(
+          temporaryPath,
+          options: OpenDatabaseOptions(
+            version: databaseVersion,
+            onConfigure: (db) async {
+              await db.execute('PRAGMA foreign_keys = ON');
+            },
+            onUpgrade: _upgradeSchema,
+          ),
+        );
+      }
+      final upgradedVersionRows =
+          await backup.rawQuery('PRAGMA user_version');
+      final upgradedVersion = upgradedVersionRows.isEmpty
+          ? -1
+          : upgradedVersionRows.single.values.single as int;
+      if (upgradedVersion != databaseVersion) {
+        throw UnsupportedTimelineStorageSchemaException(upgradedVersion);
       }
       final integrityRows = await backup.rawQuery('PRAGMA integrity_check');
       if (integrityRows.length != 1 ||
