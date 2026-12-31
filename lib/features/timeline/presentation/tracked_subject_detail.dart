@@ -1272,9 +1272,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         id: action.id,
         text: action.text,
         replaceDescription: true,
-        description: resultDescription.trim().isEmpty
-            ? null
-            : resultDescription.trim(),
+        description:
+            resultDescription.trim().isEmpty ? null : resultDescription.trim(),
         replaceOccurredAt: true,
         occurredAt: actualAt,
         occurredAtHasTime: true,
