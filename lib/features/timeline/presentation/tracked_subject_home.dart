@@ -1827,7 +1827,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                         key: Key(
                           'tracked-subject-next-action-${subject.id}-${action.id}',
                         ),
-                        maxLines: 2,
+                        maxLines: 1,
+                        softWrap: false,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
