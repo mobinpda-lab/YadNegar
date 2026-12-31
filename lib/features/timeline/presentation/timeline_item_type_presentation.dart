@@ -183,28 +183,23 @@ class TimelineItemTypeOption extends StatelessWidget {
         Icon(
           timelineItemTypeIcon(type),
           color: switch (type) {
-            TimelineItemType.note =>
-              YadNegarSubjectTypeColors.forType(
+            TimelineItemType.note => YadNegarSubjectTypeColors.forType(
                 TrackedSubjectType.note,
                 brightness: Theme.of(context).brightness,
               ).foreground,
-            TimelineItemType.event =>
-              YadNegarSubjectTypeColors.forType(
+            TimelineItemType.event => YadNegarSubjectTypeColors.forType(
                 TrackedSubjectType.eventMeeting,
                 brightness: Theme.of(context).brightness,
               ).foreground,
-            TimelineItemType.call =>
-              YadNegarSubjectTypeColors.forType(
+            TimelineItemType.call => YadNegarSubjectTypeColors.forType(
                 TrackedSubjectType.contact,
                 brightness: Theme.of(context).brightness,
               ).foreground,
-            TimelineItemType.idea =>
-              YadNegarSubjectTypeColors.forType(
+            TimelineItemType.idea => YadNegarSubjectTypeColors.forType(
                 TrackedSubjectType.idea,
                 brightness: Theme.of(context).brightness,
               ).foreground,
-            TimelineItemType.activity =>
-              YadNegarSubjectTypeColors.forType(
+            TimelineItemType.activity => YadNegarSubjectTypeColors.forType(
                 TrackedSubjectType.followUp,
                 brightness: Theme.of(context).brightness,
               ).foreground,
