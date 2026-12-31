@@ -2227,14 +2227,14 @@ class _TrackedSubjectCreateDialogState
                     rows: [
                       YadNegarActionRow<String>(
                         id: 'tracked-subject-create-medication-unit',
-                        menuKey: const Key('tracked-subject-create-medication-unit'),
-                        valueKey: const Key('tracked-subject-create-medication-unit-value'),
+                        menuKey:
+                            const Key('tracked-subject-create-medication-unit'),
+                        valueKey: const Key(
+                            'tracked-subject-create-medication-unit-value'),
                         title: 'واحد مقدار',
                         icon: Icons.straighten_outlined,
                         emptyLabel: 'انتخاب واحد مقدار',
-                        value: _customUnit
-                            ? 'واحد دلخواه'
-                            : _unit,
+                        value: _customUnit ? 'واحد دلخواه' : _unit,
                         presets: [
                           ..._units.map(
                             (unit) => YadNegarActionPreset<String>(
@@ -2280,8 +2280,10 @@ class _TrackedSubjectCreateDialogState
                     rows: [
                       YadNegarActionRow<MedicationScheduleMode>(
                         id: 'tracked-subject-create-medication-schedule-mode',
-                        menuKey: const Key('tracked-subject-create-medication-schedule-mode'),
-                        valueKey: const Key('tracked-subject-create-medication-schedule-mode-value'),
+                        menuKey: const Key(
+                            'tracked-subject-create-medication-schedule-mode'),
+                        valueKey: const Key(
+                            'tracked-subject-create-medication-schedule-mode-value'),
                         title: 'روش برنامه‌ریزی مصرف',
                         icon: Icons.schedule_outlined,
                         emptyLabel: 'انتخاب روش برنامه‌ریزی',
@@ -2298,12 +2300,14 @@ class _TrackedSubjectCreateDialogState
                           YadNegarActionPreset<MedicationScheduleMode>(
                             id: 'fixed',
                             label: 'فاصله ثابت از اولین مصرف واقعی',
-                            value: MedicationScheduleMode.fixedFromFirstConsumption,
+                            value: MedicationScheduleMode
+                                .fixedFromFirstConsumption,
                           ),
                           YadNegarActionPreset<MedicationScheduleMode>(
                             id: 'floating',
                             label: 'فاصله شناور از آخرین مصرف واقعی',
-                            value: MedicationScheduleMode.floatingFromLastConsumption,
+                            value: MedicationScheduleMode
+                                .floatingFromLastConsumption,
                           ),
                           YadNegarActionPreset<MedicationScheduleMode>(
                             id: 'daily',
