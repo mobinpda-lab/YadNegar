@@ -572,9 +572,10 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                               title: 'نام دارو',
                               icon: Icons.medication_outlined,
                               emptyLabel: 'افزودن نام دارو',
-                              value: _medicationNameController.text.trim().isEmpty
-                                  ? null
-                                  : _medicationNameController.text.trim(),
+                              value:
+                                  _medicationNameController.text.trim().isEmpty
+                                      ? null
+                                      : _medicationNameController.text.trim(),
                               presets: const <YadNegarActionPreset<String>>[],
                               onPresetSelected: (_) {},
                               onCustomSelected: () async {
@@ -586,14 +587,17 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                                   ),
                                 );
                                 if (value == null || !mounted) return;
-                                setState(() => _medicationNameController.text = value);
+                                setState(() =>
+                                    _medicationNameController.text = value);
                               },
                               customLabel: 'ویرایش نام دارو',
-                              onClear: _medicationNameController.text.trim().isEmpty
+                              onClear: _medicationNameController.text
+                                      .trim()
+                                      .isEmpty
                                   ? null
                                   : () => setState(
-                                      () => _medicationNameController.clear(),
-                                    ),
+                                        () => _medicationNameController.clear(),
+                                      ),
                             ),
                             YadNegarActionRow<String>(
                               id: 'tracked-subject-edit-medication-amount',
@@ -606,7 +610,9 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                               title: 'مقدار مصرف',
                               icon: Icons.scale_outlined,
                               emptyLabel: 'افزودن مقدار مصرف',
-                              value: _medicationAmountController.text.trim().isEmpty
+                              value: _medicationAmountController.text
+                                      .trim()
+                                      .isEmpty
                                   ? null
                                   : _medicationAmountController.text.trim(),
                               presets: const <YadNegarActionPreset<String>>[],
@@ -614,7 +620,8 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                               onCustomSelected: () async {
                                 final value = await _editTextValue(
                                   title: 'مقدار مصرف',
-                                  initialValue: _medicationAmountController.text,
+                                  initialValue:
+                                      _medicationAmountController.text,
                                   fieldKey: const Key(
                                     'tracked-subject-edit-medication-amount',
                                   ),
@@ -624,14 +631,18 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                                   ),
                                 );
                                 if (value == null || !mounted) return;
-                                setState(() => _medicationAmountController.text = value);
+                                setState(() =>
+                                    _medicationAmountController.text = value);
                               },
                               customLabel: 'ویرایش مقدار مصرف',
-                              onClear: _medicationAmountController.text.trim().isEmpty
+                              onClear: _medicationAmountController.text
+                                      .trim()
+                                      .isEmpty
                                   ? null
                                   : () => setState(
-                                      () => _medicationAmountController.clear(),
-                                    ),
+                                        () =>
+                                            _medicationAmountController.clear(),
+                                      ),
                             ),
                           ],
                         ),
@@ -705,7 +716,8 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                                         .trim()
                                         .isEmpty
                                     ? null
-                                    : _medicationCustomUnitController.text.trim(),
+                                    : _medicationCustomUnitController.text
+                                        .trim(),
                                 presets: const <YadNegarActionPreset<String>>[],
                                 onPresetSelected: (_) {},
                                 onCustomSelected: () async {
@@ -724,12 +736,14 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                                   );
                                 },
                                 customLabel: 'ویرایش واحد دلخواه',
-                                onClear:
-                                    _medicationCustomUnitController.text.trim().isEmpty
-                                        ? null
-                                        : () => setState(
-                                              () => _medicationCustomUnitController.clear(),
-                                            ),
+                                onClear: _medicationCustomUnitController.text
+                                        .trim()
+                                        .isEmpty
+                                    ? null
+                                    : () => setState(
+                                          () => _medicationCustomUnitController
+                                              .clear(),
+                                        ),
                               ),
                             ],
                           ),
