@@ -1091,9 +1091,13 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                 future: projectScope.manageProjects.list(),
                 builder: (context, snapshot) {
                   final projects = snapshot.data ?? const <YadNegarProject>[];
-                  final selectedProject = projects
-                      .where((project) => project.id == _projectId)
-                      .firstOrNull;
+                  YadNegarProject? selectedProject;
+                  for (final project in projects) {
+                    if (project.id == _projectId) {
+                      selectedProject = project;
+                      break;
+                    }
+                  }
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
