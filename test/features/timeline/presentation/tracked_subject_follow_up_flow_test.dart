@@ -643,6 +643,14 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('انجام شد'));
       await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('next-action-completion-confirm')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(const Key('next-action-completion-confirm')),
+      );
+      await tester.pumpAndSettle();
 
       final saved = await repository.findById(futureAction.id);
       expect(saved, isNotNull);
