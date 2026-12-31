@@ -579,9 +579,12 @@ void main() {
       'شخص / محیط پاسخ: افزودن شخص یا سازمان',
     );
 
-    await tester.tap(
-      find.byKey(const Key('follow-up-response-target-menu')),
+    final responseTargetMenu = find.byKey(
+      const Key('follow-up-response-target-menu'),
     );
+    await tester.ensureVisible(responseTargetMenu);
+    await tester.pumpAndSettle();
+    await tester.tap(responseTargetMenu);
     await tester.pumpAndSettle();
     await tester.tap(find.text('ویرایش مقصد پاسخ').last);
     await tester.pumpAndSettle();
@@ -619,11 +622,8 @@ void main() {
 
     final nextFollowUp =
         find.byKey(const Key('follow-up-next-follow-up-fields'));
-    await tester.scrollUntilVisible(
-      nextFollowUp,
-      160,
-      scrollable: editorScroll,
-    );
+    await tester.ensureVisible(nextFollowUp);
+    await tester.pumpAndSettle();
     expect(nextFollowUp, findsOneWidget);
     expect(reminderSection, findsOneWidget);
     expect(
