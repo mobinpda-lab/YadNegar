@@ -42,7 +42,7 @@ class ManageSubjectChecklist {
       position: 0,
       createdAt: clock().toUtc(),
     );
-    return repository.upsertChecklistItem(item);
+    return repository.createChecklistItem(item);
   }
 
   Future<TimelineChecklistItem> update({
@@ -68,7 +68,7 @@ class ManageSubjectChecklist {
     final updated = currentItems[currentIndex].copyWith(
       text: _normalizeText(text),
     );
-    return repository.upsertChecklistItem(updated);
+    return repository.updateChecklistItem(updated);
   }
 
   Future<bool> setCompleted({
