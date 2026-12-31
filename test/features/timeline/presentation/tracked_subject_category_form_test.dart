@@ -737,9 +737,42 @@ void main() {
 
     await tester.tap(find.byKey(const Key('category-selection-create')));
     await tester.pumpAndSettle();
+    final categoryTitleRow =
+        find.byKey(const Key('category-inline-title-value'));
+    expect(categoryTitleRow, findsOneWidget);
+    expect(
+      tester.widget<Semantics>(categoryTitleRow).properties.label,
+      'عنوان دسته‌بندی: افزودن عنوان دسته‌بندی',
+    );
+
+    await tester.tap(find.byKey(const Key('category-inline-title-menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش عنوان').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('category-inline-title')),
+      'عنوان لغوشده',
+    );
+    await tester.tap(find.text('لغو').last);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Semantics>(categoryTitleRow).properties.label,
+      'عنوان دسته‌بندی: افزودن عنوان دسته‌بندی',
+    );
+
+    await tester.tap(find.byKey(const Key('category-inline-title-menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش عنوان').last);
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const Key('category-inline-title')),
       'دسته پیش‌فرض',
+    );
+    await tester.tap(find.byKey(const Key('category-inline-title-confirm')));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Semantics>(categoryTitleRow).properties.label,
+      'عنوان دسته‌بندی: دسته پیش‌فرض',
     );
     await tester.tap(find.byKey(const Key('category-inline-save')));
     await tester.pumpAndSettle();
@@ -752,9 +785,25 @@ void main() {
 
     await tester.tap(find.byKey(const Key('tag-selection-create')));
     await tester.pumpAndSettle();
+    final tagTitleRow = find.byKey(const Key('tag-inline-title-value'));
+    expect(tagTitleRow, findsOneWidget);
+    expect(
+      tester.widget<Semantics>(tagTitleRow).properties.label,
+      'عنوان برچسب: افزودن عنوان برچسب',
+    );
+    await tester.tap(find.byKey(const Key('tag-inline-title-menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش عنوان').last);
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const Key('tag-inline-title')),
       'برچسب پیش‌فرض',
+    );
+    await tester.tap(find.byKey(const Key('tag-inline-title-confirm')));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Semantics>(tagTitleRow).properties.label,
+      'عنوان برچسب: برچسب پیش‌فرض',
     );
     await tester.tap(find.byKey(const Key('tag-inline-save')));
     await tester.pumpAndSettle();
