@@ -1483,7 +1483,7 @@ void main() {
     );
 
     final first = await manager.add(subject: subject, text: 'گذرنامه را بررسی کن');
-    final second = await repository.upsertChecklistItem(
+    await repository.upsertChecklistItem(
       TimelineChecklistItem(
         id: 'checklist-item-2',
         subjectId: subject.id,
