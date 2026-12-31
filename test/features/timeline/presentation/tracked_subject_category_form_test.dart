@@ -339,7 +339,7 @@ void main() {
   });
 
   testWidgets(
-      'subject detail groups metadata rows in one floating settings card',
+      'subject detail renders metadata as independent Signature UI cards',
       (tester) async {
     final repository = _MemoryTimelineRepository();
     final taxonomy = ManageTaxonomy(
@@ -409,17 +409,29 @@ void main() {
       const Key('tracked-subject-detail-category'),
       const Key('tracked-subject-detail-tags'),
       const Key('tracked-subject-reminder-value'),
-      const Key('tracked-subject-medication-summary'),
     ];
     for (final key in metadataKeys) {
-      expect(find.byKey(key), findsOneWidget);
+      final row = find.byKey(key);
+      expect(row, findsOneWidget);
       expect(
-        find.ancestor(of: find.byKey(key), matching: find.byType(Card)),
+        find.ancestor(of: row, matching: find.byType(Card)),
         findsOneWidget,
-        reason:
-            'All subject metadata rows must stay inside the shared floating settings card.',
+        reason: 'Each metadata row must have its own floating card surface.',
       );
     }
+    final medicationSummary = find.byKey(
+      const Key('tracked-subject-medication-summary'),
+    );
+    expect(medicationSummary, findsOneWidget);
+    expect(
+      find.descendant(
+        of: medicationSummary,
+        matching: find.byType(Card),
+      ),
+      findsWidgets,
+      reason:
+          'Medication metadata remains grouped semantically while each value row has its own card.',
+    );
     expect(find.text('برنامه سلامت'), findsOneWidget);
     expect(find.text('سلامت'), findsOneWidget);
     expect(find.text('مهم'), findsOneWidget);
