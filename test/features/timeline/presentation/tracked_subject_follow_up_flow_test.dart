@@ -423,6 +423,18 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('تماس آینده'), findsOneWidget);
+      final nearestActionText =
+          tester.widget<Text>(find.textContaining('تماس آینده'));
+      expect(nearestActionText.maxLines, 1);
+      expect(nearestActionText.softWrap, isFalse);
+      final typeIcon = tester.widget<Icon>(
+        find.byKey(const Key('tracked-subject-type-icon-home-projection')),
+      );
+      expect(typeIcon.size, 16);
+      expect(
+        find.byKey(const Key('tracked-subject-actions-home-projection')),
+        findsOneWidget,
+      );
       expect(find.textContaining('جلسه هم‌زمان'), findsOneWidget);
       expect(find.text('ارسال مدارک دیرتر'), findsNothing);
       expect(find.text('اقدام عقب‌افتاده'), findsNothing);
