@@ -68,7 +68,7 @@ This clarifies the prior distinction: a follow-up is not an execution boundary; 
 
 ## 7. Persistence and transaction requirements
 
-The exact schema design must be finalized against the current SQLite v9 repository (PR #3015 adds backward-compatible v7→v8 `entry_kind` and v8→v9 `reminder_enabled` migrations) before coding. At minimum it must support:
+The exact schema design must be finalized against the current SQLite v10 candidate before coding recurrence occurrences. Main is currently v9; the active checklist implementation adds v9→v10 `timeline_checklist_items` while retaining the same canonical SQLite store. This table is subject-level and non-recurring; it is not the occurrence table required by D-057. At minimum the recurrence schema must support:
 - stable subject and occurrence IDs with foreign-key integrity;
 - unique recurrence-slot identity and idempotent materialization;
 - immutable occurrence template version/snapshot;
