@@ -1724,7 +1724,8 @@ class SqliteTimelineRepository
       });
 
   @override
-  Future<TimelineChecklistItem> upsertChecklistItem(
+  @override
+  Future<TimelineChecklistItem> createChecklistItem(
     TimelineChecklistItem item,
   ) =>
       _mutate((txn, store) async {
@@ -1739,31 +1740,42 @@ class SqliteTimelineRepository
             'Checklist rows must belong to an existing root subject.',
           );
         }
+        if (store.items[subjectIndex].rootSubjectType ==
+            TrackedSubjectType.medicationReminder) {
+          throw ArgumentError.value(
+            item.subjectId,
+            'item.subjectId',
+            'Medication subjects use their dedicated checklist lifecycle.',
+          );
+        }
+        if (store.checklistItems.any((candidate) => candidate.id == item.id)) {
+          throw StateError('Checklist item ID already exists: ${item.id}');
+        }
+        final nextPosition = store.checklistItems
+                .where((candidate) => candidate.subjectId == item.subjectId)
+                .fold<int>(
+                  -1,
+                  (current, candidate) =>
+                      candidate.position > current
+                          ? candidate.position
+                          : current,
+                ) +
+            1;
+        final inserted = item.copyWith(position: nextPosition);
+        store.checklistItems.add(inserted);
+        return inserted;
+      });
+
+  @override
+  Future<TimelineChecklistItem> updateChecklistItem(
+    TimelineChecklistItem item,
+  ) =>
+      _mutate((txn, store) async {
         final index = store.checklistItems.indexWhere(
           (candidate) => candidate.id == item.id,
         );
         if (index < 0) {
-          if (store.items[subjectIndex].rootSubjectType ==
-              TrackedSubjectType.medicationReminder) {
-            throw ArgumentError.value(
-              item.subjectId,
-              'item.subjectId',
-              'Medication subjects use their dedicated checklist lifecycle.',
-            );
-          }
-          final nextPosition = store.checklistItems
-                  .where((candidate) => candidate.subjectId == item.subjectId)
-                  .fold<int>(
-                    -1,
-                    (current, candidate) =>
-                        candidate.position > current
-                            ? candidate.position
-                            : current,
-                  ) +
-              1;
-          final inserted = item.copyWith(position: nextPosition);
-          store.checklistItems.add(inserted);
-          return inserted;
+          throw StateError('Checklist item no longer exists: ${item.id}');
         }
         final previous = store.checklistItems[index];
         if (previous.subjectId != item.subjectId ||
