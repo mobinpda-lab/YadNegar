@@ -1552,6 +1552,10 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     final hasLatestDescription = latest != null &&
         latest.text.trim().isNotEmpty &&
         latest.text.trim() != (isMedicationSubject ? 'مصرف کردم' : 'پیگیری');
+    final topicVisual = YadNegarTopicVisualConfig.forType(
+      subjectType,
+      brightness: Theme.of(context).brightness,
+    );
 
     return InkWell(
       key: Key('tracked-subject-${subject.id}'),
@@ -1560,10 +1564,23 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          // Home cards keep the subject type in the contextual heading only.
-          // The trailing rail contains actions, never a redundant type icon.
-          PositionedDirectional(
-            end: 8,
+          // Decorative category identity stays in the lowest paint layer.
+          // The compact icon never owns layout space or intercepts text taps.
+          Positioned(
+            right: 8,
+            bottom: 8,
+            child: IgnorePointer(
+              child: Icon(
+                topicVisual.icon,
+                key: Key('tracked-subject-type-icon-${subject.id}'),
+                size: 16,
+                color: topicVisual.foreground.withValues(alpha: 0.42),
+              ),
+            ),
+          ),
+          // In RTL, the physical left corner is reserved for card actions.
+          Positioned(
+            left: 8,
             top: 8,
             child: YadNegarFloatingMenuButton<_TrackedSubjectHomeAction>(
               key: Key('tracked-subject-actions-${subject.id}'),
@@ -1632,6 +1649,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   Text(
                     'بایگانی‌شده',
                     key: Key('tracked-subject-archived-label-${subject.id}'),
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontWeight: AppFontWeights.semiBold,
@@ -1642,6 +1662,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                 Text(
                   trackedSubjectHomeTitleLabel(subjectType),
                   key: Key('tracked-subject-title-label-${subject.id}'),
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontWeight: AppFontWeights.semiBold,
@@ -1653,7 +1676,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       ? 'بدون عنوان'
                       : subject.text.trim(),
                   key: Key('tracked-subject-title-${subject.id}'),
-                  maxLines: 2,
+                  maxLines: 1,
+                  softWrap: false,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         fontWeight: AppFontWeights.bold,
@@ -1700,6 +1724,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   Text(
                     isMedicationSubject ? 'مصرف کردم' : 'پیگیری',
                     key: Key('tracked-subject-latest-label-${subject.id}'),
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                           fontWeight: AppFontWeights.bold,
                         ),
@@ -1709,7 +1736,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     Text(
                       latest.text.trim(),
                       key: const Key('full-home-latest-follow-up-text'),
-                      maxLines: 2,
+                      maxLines: 1,
+                      softWrap: false,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
@@ -1718,6 +1746,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     const SizedBox(height: 4),
                     Text(
                       'زمان برنامه‌ریزی‌شده: ${widget.dateTimeFormatter.formatFullDateTime(latestScheduledAt)}',
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
                       key: Key(
                           'tracked-subject-medication-planned-${subject.id}'),
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
