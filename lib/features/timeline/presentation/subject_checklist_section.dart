@@ -300,7 +300,6 @@ class _SubjectChecklistSectionState extends State<SubjectChecklistSection> {
   }
 }
 
-
 class _ChecklistItemEditorDialog extends StatefulWidget {
   const _ChecklistItemEditorDialog({this.item});
 
