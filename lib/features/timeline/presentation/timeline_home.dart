@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:yadnegar/core/presentation/persian_datetime_selection.dart';
 import 'package:yadnegar/core/presentation/persian_datetime_formatter.dart';
+import 'package:yadnegar/core/presentation/yadnegar_grouped_action_list.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/delete_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
@@ -494,32 +495,43 @@ class _TimelineHomeState extends State<TimelineHome> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('نوع موضوع'),
-                const SizedBox(height: 4),
-                DropdownButton<TimelineItemType>(
-                  key: const Key('quick-capture-type'),
-                  value: selectedType,
-                  isExpanded: true,
-                  items: TimelineItemType.values
-                      .map(
-                        (type) => DropdownMenuItem<TimelineItemType>(
-                          value: type,
-                          child: TimelineItemTypeOption(type: type),
+                YadNegarGroupedActionList(
+                  groups: [
+                    YadNegarActionGroup(
+                      title: 'نوع موضوع',
+                      icon: Icons.category_outlined,
+                      rows: [
+                        YadNegarActionRow<TimelineItemType>(
+                          id: 'quick-capture-type',
+                          menuKey: const Key('quick-capture-type'),
+                          valueKey: const Key('quick-capture-type-value'),
+                          title: 'نوع موضوع',
+                          icon: Icons.category_outlined,
+                          emptyLabel: 'انتخاب نوع موضوع',
+                          value: timelineItemTypeLabel(selectedType),
+                          presets: TimelineItemType.values
+                              .map(
+                                (type) => YadNegarActionPreset<TimelineItemType>(
+                                  id: type.name,
+                                  label: timelineItemTypeLabel(type),
+                                  value: type,
+                                ),
+                              )
+                              .toList(growable: false),
+                          includeCustomAction: false,
+                          onPresetSelected: (type) {
+                            setDialogState(() {
+                              selectedType = type;
+                              if (!_supportsOccurredAt(type)) {
+                                occurredAt = null;
+                                occurredAtHasTime = false;
+                              }
+                            });
+                          },
                         ),
-                      )
-                      .toList(growable: false),
-                  onChanged: (type) {
-                    if (type == null) {
-                      return;
-                    }
-                    setDialogState(() {
-                      selectedType = type;
-                      if (!_supportsOccurredAt(type)) {
-                        occurredAt = null;
-                        occurredAtHasTime = false;
-                      }
-                    });
-                  },
+                      ],
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 12),
                 TextField(
@@ -759,32 +771,43 @@ class _TimelineHomeState extends State<TimelineHome> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text('نوع موضوع'),
-                  const SizedBox(height: 4),
-                  DropdownButton<TimelineItemType>(
-                    key: const Key('timeline-edit-type'),
-                    value: selectedType,
-                    isExpanded: true,
-                    items: TimelineItemType.values
-                        .map(
-                          (type) => DropdownMenuItem<TimelineItemType>(
-                            value: type,
-                            child: TimelineItemTypeOption(type: type),
+                  YadNegarGroupedActionList(
+                    groups: [
+                      YadNegarActionGroup(
+                        title: 'نوع موضوع',
+                        icon: Icons.category_outlined,
+                        rows: [
+                          YadNegarActionRow<TimelineItemType>(
+                            id: 'timeline-edit-type',
+                            menuKey: const Key('timeline-edit-type'),
+                            valueKey: const Key('timeline-edit-type-value'),
+                            title: 'نوع موضوع',
+                            icon: Icons.category_outlined,
+                            emptyLabel: 'انتخاب نوع موضوع',
+                            value: timelineItemTypeLabel(selectedType),
+                            presets: TimelineItemType.values
+                                .map(
+                                  (type) => YadNegarActionPreset<TimelineItemType>(
+                                    id: type.name,
+                                    label: timelineItemTypeLabel(type),
+                                    value: type,
+                                  ),
+                                )
+                                .toList(growable: false),
+                            includeCustomAction: false,
+                            onPresetSelected: (type) {
+                              setDialogState(() {
+                                selectedType = type;
+                                if (!_supportsOccurredAt(type)) {
+                                  occurredAt = null;
+                                  occurredAtHasTime = false;
+                                }
+                              });
+                            },
                           ),
-                        )
-                        .toList(growable: false),
-                    onChanged: (type) {
-                      if (type == null) {
-                        return;
-                      }
-                      setDialogState(() {
-                        selectedType = type;
-                        if (!_supportsOccurredAt(type)) {
-                          occurredAt = null;
-                          occurredAtHasTime = false;
-                        }
-                      });
-                    },
+                        ],
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
