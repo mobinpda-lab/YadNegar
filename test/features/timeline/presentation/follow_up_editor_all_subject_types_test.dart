@@ -546,10 +546,12 @@ void main() {
     expect(tester.widget<SwitchListTile>(reminderToggle).value, isTrue);
     await tester.scrollUntilVisible(
       reminderToggle,
-      180,
+      420,
       scrollable: editorScroll,
     );
+    await tester.pumpAndSettle();
     await tester.ensureVisible(reminderToggle);
+    await tester.pumpAndSettle();
     await tester.tap(reminderToggle);
     await tester.pumpAndSettle();
     expect(tester.widget<SwitchListTile>(reminderToggle).value, isFalse);
