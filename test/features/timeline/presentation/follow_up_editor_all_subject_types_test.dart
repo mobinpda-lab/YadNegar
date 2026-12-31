@@ -562,7 +562,12 @@ void main() {
     );
 
     Future<void> chooseStatus(String label) async {
-      await tester.ensureVisible(statusField);
+      await tester.scrollUntilVisible(
+        statusField,
+        160,
+        scrollable: editorScroll,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(statusField);
       await tester.pumpAndSettle();
       await tester.tap(find.text(label).last);
