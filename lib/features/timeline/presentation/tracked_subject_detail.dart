@@ -1,8 +1,5 @@
 import 'dart:async';
 
-import 'package:yadnegar/features/timeline/application/manage_subject_checklist.dart';
-import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
-import 'package:yadnegar/features/timeline/presentation/subject_checklist_section.dart';
 import 'package:flutter/foundation.dart' show ValueListenable, listEquals;
 import 'package:flutter/material.dart';
 import 'package:yadnegar/theme/app_fonts.dart';
@@ -34,6 +31,9 @@ import 'package:yadnegar/features/timeline/presentation/tracked_subject_pdf_acti
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_pdf_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
+import 'package:yadnegar/features/timeline/application/manage_subject_checklist.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
+import 'package:yadnegar/features/timeline/presentation/subject_checklist_section.dart';
 
 typedef TrackedSubjectDetailClock = DateTime Function();
 
