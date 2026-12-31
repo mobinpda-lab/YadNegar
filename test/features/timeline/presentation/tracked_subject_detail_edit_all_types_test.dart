@@ -371,9 +371,11 @@ void main() {
       find.byKey(const PageStorageKey<String>('tracked-subject-reminders')),
       findsOneWidget,
     );
-    await tester.tap(
-      find.byKey(const PageStorageKey<String>('tracked-subject-reminders')),
+    final remindersTile = find.byKey(
+      const PageStorageKey<String>('tracked-subject-reminders'),
     );
+    await tester.ensureVisible(remindersTile);
+    await tester.tap(remindersTile);
     await tester.pumpAndSettle();
     expect(
       find.byKey(const Key('tracked-subject-reminder-empty')),
