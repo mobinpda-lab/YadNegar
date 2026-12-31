@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:yadnegar/features/timeline/application/manage_subject_checklist.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
+import 'package:yadnegar/features/timeline/presentation/subject_checklist_section.dart';
 import 'package:flutter/foundation.dart' show ValueListenable, listEquals;
 import 'package:flutter/material.dart';
 import 'package:yadnegar/theme/app_fonts.dart';
@@ -2352,6 +2355,17 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                 emptyKey: 'tracked-subject-medication-timeline-empty',
               ),
             ] else ...[
+              if (widget.loadFollowUps.repository
+                  is ChecklistTimelineRepository)
+                SubjectChecklistSection(
+                  subject: _subject,
+                  manageChecklist: ManageSubjectChecklist(
+                    repository: widget.loadFollowUps.repository
+                        as ChecklistTimelineRepository,
+                    clock: widget.clock,
+                    idGenerator: widget.addFollowUp.idGenerator,
+                  ),
+                ),
               ExpansionTile(
                 key: const PageStorageKey<String>('tracked-subject-activities'),
                 title: const Text('خط زمانی پیگیری‌ها'),
