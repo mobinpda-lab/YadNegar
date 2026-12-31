@@ -1,5 +1,5 @@
-import 'timeline_item.dart';
 import 'timeline_checklist_item.dart';
+import 'timeline_item.dart';
 
 class TimelineItemHasFollowUpsException implements Exception {
   const TimelineItemHasFollowUpsException(this.itemId);
