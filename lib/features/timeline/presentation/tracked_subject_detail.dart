@@ -2221,15 +2221,15 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
                                   color: YadNegarSubjectTypeColors.forType(
-                                          rootType,
-                                          brightness: Theme.of(context).brightness,
-                                        ).background,
+                                    rootType,
+                                    brightness: Theme.of(context).brightness,
+                                  ).background,
                                   borderRadius: BorderRadius.circular(20),
                                   border: Border.all(
                                     color: YadNegarSubjectTypeColors.forType(
-                                            rootType,
-                                            brightness: Theme.of(context).brightness,
-                                          ).border,
+                                      rootType,
+                                      brightness: Theme.of(context).brightness,
+                                    ).border,
                                   ),
                                 ),
                                 child: Padding(
