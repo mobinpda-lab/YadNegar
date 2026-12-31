@@ -2645,7 +2645,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.check_circle_outline_rounded, color: colors.onPrimaryContainer),
+          Icon(Icons.check_circle_outline_rounded,
+              color: colors.onPrimaryContainer),
           const SizedBox(width: 8),
           Text(
             'ثبت انجام',
