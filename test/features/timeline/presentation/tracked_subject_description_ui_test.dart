@@ -20,18 +20,18 @@ void main() {
         home: PageStorage(
           bucket: PageStorageBucket(),
           child: TrackedSubjectDetail(
-          subject: subject,
-          loadFollowUps: LoadTimelineFollowUps(repository: repository),
-          addFollowUp: AddTimelineFollowUp(
-            repository: repository,
-            clock: () => DateTime(2026, 8, 28, 12),
-            idGenerator: () => 'follow-up',
+            subject: subject,
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => DateTime(2026, 8, 28, 12),
+              idGenerator: () => 'follow-up',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
           ),
-          editTimelineItem: EditTimelineItem(repository: repository),
         ),
-          ),
-        ),
-      );
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(
