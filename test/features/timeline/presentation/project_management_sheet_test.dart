@@ -264,11 +264,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester
-          .widget<TextField>(
+          .widget<TextFormField>(
             find.byKey(const Key('project-title-input')),
           )
-          .controller
-          ?.text,
+          .initialValue,
       'پروژه شخصی',
     );
     await tester.enterText(
