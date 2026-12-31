@@ -171,42 +171,47 @@ class _CreateCategoryDialogState extends State<_CreateCategoryDialog> {
   }
 
   Future<void> _editTitle() async {
-    final value = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('عنوان دسته‌بندی'),
-        content: TextField(
-          key: const Key('category-inline-title'),
-          controller: _controller,
-          autofocus: true,
-          textDirection: TextDirection.rtl,
-          decoration: const InputDecoration(
-            labelText: 'عنوان دسته‌بندی',
-            border: OutlineInputBorder(),
-          ),
-          onSubmitted: (_) {
-            final title = _controller.text.trim();
-            if (title.isNotEmpty) Navigator.of(dialogContext).pop(title);
-          },
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('لغو'),
-          ),
-          FilledButton(
-            key: const Key('category-inline-title-confirm'),
-            onPressed: () {
-              final title = _controller.text.trim();
+    final editor = TextEditingController(text: _controller.text);
+    try {
+      final value = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('عنوان دسته‌بندی'),
+          content: TextField(
+            key: const Key('category-inline-title'),
+            controller: editor,
+            autofocus: true,
+            textDirection: TextDirection.rtl,
+            decoration: const InputDecoration(
+              labelText: 'عنوان دسته‌بندی',
+              border: OutlineInputBorder(),
+            ),
+            onSubmitted: (_) {
+              final title = editor.text.trim();
               if (title.isNotEmpty) Navigator.of(dialogContext).pop(title);
             },
-            child: const Text('تأیید'),
           ),
-        ],
-      ),
-    );
-    if (value != null && mounted) {
-      setState(() => _controller.text = value);
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('لغو'),
+            ),
+            FilledButton(
+              key: const Key('category-inline-title-confirm'),
+              onPressed: () {
+                final title = editor.text.trim();
+                if (title.isNotEmpty) Navigator.of(dialogContext).pop(title);
+              },
+              child: const Text('تأیید'),
+            ),
+          ],
+        ),
+      );
+      if (value != null && mounted) {
+        setState(() => _controller.text = value);
+      }
+    } finally {
+      editor.dispose();
     }
   }
 
