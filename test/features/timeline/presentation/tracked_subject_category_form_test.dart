@@ -272,8 +272,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(
         find.byKey(const Key('tracked-subject-category-field')), findsNothing);
+    await tester.tap(
+      find.byKey(const Key('tracked-subject-create-title-menu')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش عنوان موضوع').last);
+    await tester.pumpAndSettle();
     await tester.enterText(
-        find.byKey(const Key('tracked-subject-input')), 'موضوع ساده');
+      find.byKey(const Key('tracked-subject-input')),
+      'موضوع ساده',
+    );
+    await tester.tap(
+      find.byKey(const Key('tracked-subject-input-confirm')),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tracked-subject-save')));
     await tester.pumpAndSettle();
     final saved = await repository.findById('subject-1');

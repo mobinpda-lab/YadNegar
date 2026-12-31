@@ -1037,7 +1037,8 @@ void main() {
     }
     await tester.tap(find.text('پیگیری').last);
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('tracked-subject-input')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-create-title-value')),
+        findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-description-input')),
         findsNothing);
     expect(
