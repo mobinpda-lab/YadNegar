@@ -1151,7 +1151,10 @@ class SqliteTimelineRepository
       if (item.id.trim().isEmpty ||
           !checklistIds.add(item.id) ||
           item.text.trim().isEmpty ||
+          item.text != item.text.trim() ||
           item.text.length > 500 ||
+          !item.createdAt.isUtc ||
+          (item.completedAt != null && !item.completedAt!.isUtc) ||
           item.position < 0 ||
           !positions.add(item.position) ||
           subject == null ||
