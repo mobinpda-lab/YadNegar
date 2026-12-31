@@ -2288,6 +2288,7 @@ class _TrackedSubjectCreateDialogState
                         value: switch (_medicationScheduleMode) {
                           MedicationScheduleMode.fixedFromFirstConsumption =>
                             'فاصله ثابت از اولین مصرف واقعی',
+                          MedicationScheduleMode.fixedInterval ||
                           MedicationScheduleMode.floatingFromLastConsumption =>
                             'فاصله شناور از آخرین مصرف واقعی',
                           MedicationScheduleMode.dailyTimes =>
