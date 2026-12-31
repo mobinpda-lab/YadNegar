@@ -140,7 +140,16 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(entryKindField);
       await tester.pumpAndSettle();
-      expect(find.text('پیگیری'), findsNWidgets(2));
+      expect(
+        find.byKey(const Key('follow-up-entry-kind-value')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(
+          const ValueKey('follow-up-entry-kind-preset-followUp'),
+        ),
+        findsOneWidget,
+      );
       for (final label in const [
         'تماس',
         'جلسه',
