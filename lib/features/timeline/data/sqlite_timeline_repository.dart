@@ -1732,8 +1732,7 @@ class SqliteTimelineRepository
         final subjectIndex = store.items.indexWhere(
           (candidate) => candidate.id == item.subjectId,
         );
-        if (subjectIndex < 0 ||
-            !store.items[subjectIndex].isTrackedSubject) {
+        if (subjectIndex < 0 || !store.items[subjectIndex].isTrackedSubject) {
           throw ArgumentError.value(
             item.subjectId,
             'item.subjectId',
@@ -1755,10 +1754,9 @@ class SqliteTimelineRepository
                 .where((candidate) => candidate.subjectId == item.subjectId)
                 .fold<int>(
                   -1,
-                  (current, candidate) =>
-                      candidate.position > current
-                          ? candidate.position
-                          : current,
+                  (current, candidate) => candidate.position > current
+                      ? candidate.position
+                      : current,
                 ) +
             1;
         final inserted = item.copyWith(position: nextPosition);
@@ -1813,8 +1811,7 @@ class SqliteTimelineRepository
       });
 
   @override
-  Future<bool> deleteChecklistItem(String id) =>
-      _mutate((txn, store) async {
+  Future<bool> deleteChecklistItem(String id) => _mutate((txn, store) async {
         final before = store.checklistItems.length;
         store.checklistItems.removeWhere((item) => item.id == id);
         return store.checklistItems.length != before;
@@ -2091,8 +2088,7 @@ class SqliteTimelineRepository
           ),
         );
       }
-      final upgradedVersionRows =
-          await backup.rawQuery('PRAGMA user_version');
+      final upgradedVersionRows = await backup.rawQuery('PRAGMA user_version');
       final upgradedVersion = upgradedVersionRows.isEmpty
           ? -1
           : upgradedVersionRows.single.values.single as int;

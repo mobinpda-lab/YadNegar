@@ -1466,7 +1466,9 @@ void main() {
     expect(await repository.findById('subject-child'), isNotNull);
   });
 
-  test('persists, edits, completes, reorders and deletes checklist rows without creating Timeline events', () async {
+  test(
+      'persists, edits, completes, reorders and deletes checklist rows without creating Timeline events',
+      () async {
     await repository.initialize();
     final subject = TimelineItem(
       id: 'checklist-subject',
@@ -1482,7 +1484,8 @@ void main() {
       idGenerator: () => 'checklist-item-1',
     );
 
-    final first = await manager.add(subject: subject, text: 'گذرنامه را بررسی کن');
+    final first =
+        await manager.add(subject: subject, text: 'گذرنامه را بررسی کن');
     await repository.createChecklistItem(
       TimelineChecklistItem(
         id: 'checklist-item-2',
@@ -1536,7 +1539,9 @@ void main() {
     );
   });
 
-  test('checklist survives close, reopen, SQLite backup restore and subject archive/restore', () async {
+  test(
+      'checklist survives close, reopen, SQLite backup restore and subject archive/restore',
+      () async {
     await repository.initialize();
     final subject = TimelineItem(
       id: 'checklist-backup-subject',
@@ -1610,7 +1615,8 @@ void main() {
     expect(await repository.findById(subject.id), isNull);
   });
 
-  test('migrates version 9 databases and version 9 backups to schema 10', () async {
+  test('migrates version 9 databases and version 9 backups to schema 10',
+      () async {
     await repository.initialize();
     final subject = TimelineItem(
       id: 'checklist-v9-subject',
@@ -1675,8 +1681,9 @@ void main() {
     expect(await repository.listChecklistItems(medication.id), isEmpty);
   });
 
-
-  test('assigns checklist order atomically for concurrent additions and isolates subjects', () async {
+  test(
+      'assigns checklist order atomically for concurrent additions and isolates subjects',
+      () async {
     await repository.initialize();
     final firstSubject = TimelineItem(
       id: 'checklist-concurrent-a',
@@ -1709,9 +1716,10 @@ void main() {
     final secondItems = await manager.list(secondSubject);
     expect(firstItems.map((item) => item.position), [0, 1]);
     expect(secondItems.map((item) => item.position), [0]);
-    expect(firstItems.map((item) => item.id).toSet().intersection(
-      secondItems.map((item) => item.id).toSet(),
-    ), isEmpty);
+    expect(
+        firstItems.map((item) => item.id).toSet().intersection(
+              secondItems.map((item) => item.id).toSet(),
+            ),
+        isEmpty);
   });
-
 }

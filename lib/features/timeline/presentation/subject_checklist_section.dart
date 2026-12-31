@@ -84,8 +84,7 @@ class _SubjectChecklistSectionState extends State<SubjectChecklistSection> {
             ),
             FilledButton(
               key: const Key('subject-checklist-item-save'),
-              onPressed: () =>
-                  Navigator.of(dialogContext).pop(controller.text),
+              onPressed: () => Navigator.of(dialogContext).pop(controller.text),
               child: const Text('ذخیره'),
             ),
           ],

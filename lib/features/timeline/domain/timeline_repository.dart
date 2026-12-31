@@ -104,7 +104,6 @@ abstract interface class TimelineRepository {
   Future<bool> deleteById(String id);
 }
 
-
 /// Optional capability for checklist rows stored alongside canonical Timeline
 /// data. Implementations must persist these rows in the same durable store and
 /// transaction boundary as their tracked subjects.
