@@ -110,76 +110,76 @@ class SqliteTimelineRepository
     int oldVersion,
     int newVersion,
   ) async {
-          if (oldVersion < 2) {
-            await db.execute('''
-              ALTER TABLE timeline_items
-              ADD COLUMN scheduled_at_has_time INTEGER NOT NULL DEFAULT 1
-              CHECK(scheduled_at_has_time IN (0, 1))
-            ''');
-          }
-          if (oldVersion < 3) {
-            await db.execute(
-              'ALTER TABLE timeline_items ADD COLUMN archived_at TEXT',
-            );
-          }
-          if (oldVersion < 4) {
-            await db.execute(
-              'ALTER TABLE timeline_items ADD COLUMN time_zone_id TEXT',
-            );
-          }
-          if (oldVersion < 5) {
-            await db.execute(
-              'ALTER TABLE timeline_items ADD COLUMN response_target TEXT',
-            );
-          }
-          if (oldVersion < 6) {
-            await db.execute(
-              'ALTER TABLE timeline_items ADD COLUMN next_follow_up_at TEXT',
-            );
-            await db.execute(
-              'ALTER TABLE timeline_items ADD COLUMN next_follow_up_at_has_time INTEGER NOT NULL DEFAULT 1',
-            );
-          }
-          if (oldVersion < 7) {
-            await db.execute('DROP TABLE IF EXISTS metadata');
-          }
-          if (oldVersion < 8) {
-            await db.execute('''
-              ALTER TABLE timeline_items
-              ADD COLUMN entry_kind TEXT NOT NULL DEFAULT 'followUp'
-              CHECK(entry_kind IN (
-                'followUp', 'call', 'meeting', 'visit', 'sendDocuments',
-                'receiveDocuments', 'payment', 'note', 'other'
-              ))
-            ''');
-            await db.execute('''
-              UPDATE timeline_items
-              SET entry_kind = CASE
-                WHEN type = 'call' THEN 'call'
-                WHEN type = 'event' THEN 'meeting'
-                WHEN type = 'note' THEN 'note'
-                WHEN type = 'idea' THEN 'other'
-                ELSE 'followUp'
-              END
-            ''');
-          }
-          if (oldVersion < 9) {
-            await db.execute('''
-              ALTER TABLE timeline_items
-              ADD COLUMN reminder_enabled INTEGER NOT NULL DEFAULT 1
-              CHECK(reminder_enabled IN (0, 1))
-            ''');
-            await db.execute('''
-              UPDATE timeline_items
-              SET reminder_enabled = CASE
-                WHEN reminder_at IS NULL THEN 0
-                ELSE 1
-              END
-            ''');
-          }
-          if (oldVersion < 10) {
-            await _createChecklistSchema(db);
-          }
+    if (oldVersion < 2) {
+      await db.execute('''
+        ALTER TABLE timeline_items
+        ADD COLUMN scheduled_at_has_time INTEGER NOT NULL DEFAULT 1
+        CHECK(scheduled_at_has_time IN (0, 1))
+      ''');
+    }
+    if (oldVersion < 3) {
+      await db.execute(
+        'ALTER TABLE timeline_items ADD COLUMN archived_at TEXT',
+      );
+    }
+    if (oldVersion < 4) {
+      await db.execute(
+        'ALTER TABLE timeline_items ADD COLUMN time_zone_id TEXT',
+      );
+    }
+    if (oldVersion < 5) {
+      await db.execute(
+        'ALTER TABLE timeline_items ADD COLUMN response_target TEXT',
+      );
+    }
+    if (oldVersion < 6) {
+      await db.execute(
+        'ALTER TABLE timeline_items ADD COLUMN next_follow_up_at TEXT',
+      );
+      await db.execute(
+        'ALTER TABLE timeline_items ADD COLUMN next_follow_up_at_has_time INTEGER NOT NULL DEFAULT 1',
+      );
+    }
+    if (oldVersion < 7) {
+      await db.execute('DROP TABLE IF EXISTS metadata');
+    }
+    if (oldVersion < 8) {
+      await db.execute('''
+        ALTER TABLE timeline_items
+        ADD COLUMN entry_kind TEXT NOT NULL DEFAULT 'followUp'
+        CHECK(entry_kind IN (
+          'followUp', 'call', 'meeting', 'visit', 'sendDocuments',
+          'receiveDocuments', 'payment', 'note', 'other'
+        ))
+      ''');
+      await db.execute('''
+        UPDATE timeline_items
+        SET entry_kind = CASE
+          WHEN type = 'call' THEN 'call'
+          WHEN type = 'event' THEN 'meeting'
+          WHEN type = 'note' THEN 'note'
+          WHEN type = 'idea' THEN 'other'
+          ELSE 'followUp'
+        END
+      ''');
+    }
+    if (oldVersion < 9) {
+      await db.execute('''
+        ALTER TABLE timeline_items
+        ADD COLUMN reminder_enabled INTEGER NOT NULL DEFAULT 1
+        CHECK(reminder_enabled IN (0, 1))
+      ''');
+      await db.execute('''
+        UPDATE timeline_items
+        SET reminder_enabled = CASE
+          WHEN reminder_at IS NULL THEN 0
+          ELSE 1
+        END
+      ''');
+    }
+    if (oldVersion < 10) {
+      await _createChecklistSchema(db);
+    }
   }
 
   Future<void> close() async {
