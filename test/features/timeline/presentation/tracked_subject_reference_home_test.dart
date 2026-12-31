@@ -948,7 +948,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
   testWidgets(
-      'Home labels Recorded time and respects date-only Actual precision',
+      'Home keeps Recorded separate from Actual and respects date-only Actual precision',
       (tester) async {
     final now = DateTime(2026, 12, 12, 10);
     final recordedAt = now.subtract(const Duration(hours: 3));
@@ -1018,27 +1018,38 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final recordedTextFinder = find.byKey(const Key(
+    final homeScroll = find
+        .descendant(
+          of: find.byKey(const Key('tracked-subject-home-scroll')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final recordedOnlyLatest = find.byKey(const Key(
       'tracked-subject-latest-date-time-recorded-only-subject',
     ));
-    await tester.scrollUntilVisible(
-      recordedTextFinder,
-      120,
-      scrollable: find
-          .descendant(
-            of: find.byKey(const Key('tracked-subject-home-scroll')),
-            matching: find.byType(Scrollable),
-          )
-          .first,
+    expect(
+      recordedOnlyLatest,
+      findsNothing,
+      reason: 'A child Created/Recorded timestamp must not masquerade as Actual.',
     );
-    final recordedText = tester.widget<Text>(recordedTextFinder);
-    expect(recordedText.data, startsWith('ثبت: '));
+    final recordedOnlyPlanned = find.byKey(const Key(
+      'tracked-subject-planned-date-time-recorded-only-subject',
+    ));
+    await tester.scrollUntilVisible(recordedOnlyPlanned, 120,
+        scrollable: homeScroll);
+    final plannedText = tester.widget<Text>(recordedOnlyPlanned);
+    expect(
+      plannedText.data,
+      const PersianDateTimeFormatter()
+          .formatFullDateTime(recordedOnlySubject.occurredAt!),
+    );
 
-    final dateOnlyText = tester.widget<Text>(
-      find.byKey(const Key(
-        'tracked-subject-latest-date-time-date-only-subject',
-      )),
-    );
+    final dateOnlyTextFinder = find.byKey(const Key(
+      'tracked-subject-latest-date-time-date-only-subject',
+    ));
+    await tester.scrollUntilVisible(dateOnlyTextFinder, 120,
+        scrollable: homeScroll);
+    final dateOnlyText = tester.widget<Text>(dateOnlyTextFinder);
     expect(
       dateOnlyText.data,
       const PersianDateTimeFormatter().formatDate(actualDateOnly),
