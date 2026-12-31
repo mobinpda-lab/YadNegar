@@ -1789,31 +1789,41 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     Color? iconColor,
   }) {
     final theme = Theme.of(context);
-    return ListTile(
-      key: key,
-      contentPadding: const EdgeInsetsDirectional.fromSTEB(12, 4, 12, 4),
-      minLeadingWidth: 24,
-      minVerticalPadding: 8,
-      leading: Icon(
-        icon,
-        size: 20,
-        color: iconColor ?? theme.colorScheme.onSurfaceVariant,
-      ),
-      title: Text(
-        title,
-        style: theme.textTheme.labelLarge?.copyWith(
-          fontWeight: AppFontWeights.semiBold,
+    return YadNegarFloatingItemCard(
+      child: ListTile(
+        key: key,
+        contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 8),
+        minLeadingWidth: 28,
+        minVerticalPadding: 10,
+        leading: Icon(
+          icon,
+          size: 22,
+          color: iconColor ?? theme.colorScheme.primary,
         ),
+        title: Text(
+          title,
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: AppFontWeights.semiBold,
+          ),
+        ),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: DefaultTextStyle.merge(
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: AppFontWeights.medium,
+            ),
+            child: value,
+          ),
+        ),
+        trailing: trailing ??
+            (onTap == null
+                ? null
+                : Icon(
+                    Icons.chevron_left_rounded,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  )),
+        onTap: onTap,
       ),
-      subtitle: value,
-      trailing: trailing ??
-          (onTap == null
-              ? null
-              : Icon(
-                  Icons.chevron_left_rounded,
-                  color: theme.colorScheme.onSurfaceVariant,
-                )),
-      onTap: onTap,
     );
   }
 
@@ -1890,7 +1900,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     void addActionRow(Widget row) {
       if (actionRows.isNotEmpty) {
         actionRows.add(
-          const Divider(height: 1, indent: 52, endIndent: 12),
+          const SizedBox(height: YadNegarFloatingItemCard.gap),
         );
       }
       actionRows.add(row);
@@ -1944,7 +1954,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       void addMedicationRow(Widget row) {
         if (medicationRows.isNotEmpty) {
           medicationRows.add(
-            const Divider(height: 1, indent: 52, endIndent: 12),
+            const SizedBox(height: YadNegarFloatingItemCard.gap),
           );
         }
         medicationRows.add(row);
@@ -2450,11 +2460,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: YadNegarFloatingItemCard(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: actionRows,
-                ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: actionRows,
               ),
             ),
             if (_subject.rootSubjectType ==
