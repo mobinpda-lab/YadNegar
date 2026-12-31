@@ -259,6 +259,51 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     super.dispose();
   }
 
+  Future<void> _editResponseTarget() async {
+    var editedTarget = _responseTargetController.text;
+    final value = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('شخص / محیط پاسخ'),
+        content: TextFormField(
+          key: const Key('follow-up-response-target'),
+          initialValue: editedTarget,
+          autofocus: true,
+          textDirection: TextDirection.rtl,
+          textInputAction: TextInputAction.done,
+          onChanged: (value) => editedTarget = value,
+          decoration: const InputDecoration(
+            labelText: 'شخص / محیطی که منتظر پاسخ آن هستید',
+            hintText: 'نام شخص یا سازمان',
+            border: OutlineInputBorder(),
+          ),
+          onFieldSubmitted: (_) {
+            final target = editedTarget.trim();
+            if (target.isNotEmpty) Navigator.of(dialogContext).pop(target);
+          },
+        ),
+        actions: [
+          TextButton(
+            key: const Key('follow-up-response-target-cancel'),
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('لغو'),
+          ),
+          FilledButton(
+            key: const Key('follow-up-response-target-confirm'),
+            onPressed: () {
+              final target = editedTarget.trim();
+              if (target.isNotEmpty) Navigator.of(dialogContext).pop(target);
+            },
+            child: const Text('تأیید'),
+          ),
+        ],
+      ),
+    );
+    if (value != null && mounted) {
+      setState(() => _responseTargetController.text = value);
+    }
+  }
+
   Future<void> _pickDateTime() async {
     final result = await pickPersianTimelineDateTimeSelection(
       context,
@@ -916,211 +961,235 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     final plannedAt = widget.existing == null
         ? widget.subject.scheduledAt
         : widget.existing!.scheduledAt;
-    return ListView(
+    return SingleChildScrollView(
+      key: const Key('follow-up-editor-scroll'),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-      children: [
-        if (_showSharedEntryFields) ...[
-          YadNegarGroupedActionList(
-            key: const Key('follow-up-shared-entry-options'),
-            groups: _sharedEntryOptionGroups(),
-          ),
-          const SizedBox(height: 12),
-        ],
-        if (!widget.medicationConsumptionConfirmation &&
-            !_isMedicationScheduleSetup) ...[
-          TimelineEditorSection(
-            key: const Key('follow-up-text-section'),
-            title: _entryTextLabel,
-            icon: Icons.notes_outlined,
-            child: TextField(
-              key: const Key('follow-up-title-input'),
-              controller: _titleController,
-              autofocus: !_isEditing,
-              minLines: 1,
-              maxLines: 4,
-              textInputAction: TextInputAction.next,
-              decoration: InputDecoration(
-                labelText: '$_entryTextLabel (اختیاری)',
-                hintText: 'عنوان مورد را بنویسید…',
-                alignLabelWithHint: true,
-                border: const OutlineInputBorder(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_showSharedEntryFields) ...[
+            YadNegarGroupedActionList(
+              key: const Key('follow-up-shared-entry-options'),
+              groups: _sharedEntryOptionGroups(),
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (!widget.medicationConsumptionConfirmation &&
+              !_isMedicationScheduleSetup) ...[
+            TimelineEditorSection(
+              key: const Key('follow-up-text-section'),
+              title: _entryTextLabel,
+              icon: Icons.notes_outlined,
+              child: TextField(
+                key: const Key('follow-up-title-input'),
+                controller: _titleController,
+                autofocus: !_isEditing,
+                minLines: 1,
+                maxLines: 4,
+                textInputAction: TextInputAction.next,
+                decoration: InputDecoration(
+                  labelText: '$_entryTextLabel (اختیاری)',
+                  hintText: 'عنوان مورد را بنویسید…',
+                  alignLabelWithHint: true,
+                  border: const OutlineInputBorder(),
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          TimelineEditorSection(
-            key: const Key('follow-up-description-section'),
-            title: 'شرح / نتیجه',
-            icon: Icons.notes_outlined,
-            child: TextField(
-              key: const Key('follow-up-description-input'),
-              controller: _descriptionController,
-              minLines: 2,
-              maxLines: 5,
-              textInputAction: TextInputAction.newline,
-              decoration: const InputDecoration(
-                labelText: 'شرح / نتیجه (اختیاری)',
-                hintText: 'جزئیات یا نتیجه را بنویسید…',
-                alignLabelWithHint: true,
-                border: OutlineInputBorder(),
+            const SizedBox(height: 12),
+            TimelineEditorSection(
+              key: const Key('follow-up-description-section'),
+              title: 'شرح / نتیجه',
+              icon: Icons.notes_outlined,
+              child: TextField(
+                key: const Key('follow-up-description-input'),
+                controller: _descriptionController,
+                minLines: 2,
+                maxLines: 5,
+                textInputAction: TextInputAction.newline,
+                decoration: const InputDecoration(
+                  labelText: 'شرح / نتیجه (اختیاری)',
+                  hintText: 'جزئیات یا نتیجه را بنویسید…',
+                  alignLabelWithHint: true,
+                  border: OutlineInputBorder(),
+                ),
               ),
             ),
-          ),
-        ],
-        if (_showSharedEntryFields &&
-            _entryLifecycle == TimelineEntryLifecycle.completedActivity) ...[
-          const SizedBox(height: 12),
-          YadNegarGroupedActionList(
-            key: const Key('follow-up-occurrence-action-list'),
-            groups: [_occurrenceActionGroup(context)],
-          ),
-        ],
-        if (!widget.medicationConsumptionConfirmation &&
-            _reminderKind == TimelineReminderKind.medicationConsumption) ...[
-          const SizedBox(height: 12),
-          TimelineEditorSection(
-            key: const Key('follow-up-medication-summary'),
-            title: 'اطلاعات دارو',
-            icon: Icons.medication_outlined,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('دارو: ${_medicationNameController.text}'),
-                Text(
-                    'مقدار: ${_medicationAmountController.text} ${_medicationUnitController.text}'),
-                Text('برنامه مصرف: ${_medicationScheduleSummary()}'),
-              ],
+          ],
+          if (_showSharedEntryFields &&
+              _entryLifecycle == TimelineEntryLifecycle.completedActivity) ...[
+            const SizedBox(height: 12),
+            YadNegarGroupedActionList(
+              key: const Key('follow-up-occurrence-action-list'),
+              groups: [_occurrenceActionGroup(context)],
             ),
-          ),
-        ],
-        if (widget.medicationConsumptionConfirmation) ...[
-          const SizedBox(height: 12),
-          TimelineEditorSection(
-            key: const Key('follow-up-scheduled-at-summary-section'),
-            title: _reminderKind == TimelineReminderKind.medicationConsumption
-                ? 'زمان برنامه‌ریزی‌شده مصرف'
-                : 'زمان برنامه‌ریزی‌شده',
-            icon: Icons.schedule_outlined,
-            child: Text(
-              plannedAt == null
-                  ? 'برای این نوبت زمان برنامه‌ریزی‌شده تعیین نشده است'
-                  : widget.dateTimeFormatter.formatFullDateTime(plannedAt),
-              key: const Key('follow-up-scheduled-at-summary'),
-            ),
-          ),
-        ],
-        if (widget.medicationConsumptionConfirmation) ...[
-          const SizedBox(height: 12),
-          YadNegarGroupedActionList(
-            key: const Key('follow-up-medication-occurrence-action-list'),
-            groups: [_occurrenceActionGroup(context)],
-          ),
-        ],
-        if (!widget.medicationConsumptionConfirmation &&
-            !(widget.existing?.isMedicationConsumptionEvent ?? false) &&
-            (_isMedicationScheduleSetup ||
-                (_showSharedEntryFields
-                    ? _entryLifecycle == TimelineEntryLifecycle.nextAction ||
-                        _scheduledAt != null
-                    : _scheduledAt != null))) ...[
-          const SizedBox(height: 12),
-          YadNegarGroupedActionList(
-            key: const Key('follow-up-scheduled-action-list'),
-            groups: [_scheduledActionGroup(context)],
-          ),
-        ],
-        const SizedBox(height: 12),
-        if (_showFollowUpStatusFields)
-          YadNegarGroupedActionList(
-            key: const Key('follow-up-status'),
-            groups: [
-              YadNegarActionGroup(
-                title: 'وضعیت پیگیری',
-                icon: Icons.flag_outlined,
-                rows: [
-                  YadNegarActionRow<TimelineFollowUpStatus>(
-                    id: 'follow-up-status',
-                    menuKey: const Key('follow-up-status-field'),
-                    valueKey: const Key('follow-up-status-value'),
-                    title: 'وضعیت پیگیری',
-                    icon: Icons.flag_outlined,
-                    emptyLabel: 'انتخاب وضعیت پیگیری',
-                    value: switch (_followUpStatus) {
-                      TimelineFollowUpStatus.open => 'در جریان',
-                      TimelineFollowUpStatus.waitingForResponse => 'منتظر پاسخ',
-                      TimelineFollowUpStatus.needsRevisit =>
-                        'نیازمند پیگیری مجدد',
-                      TimelineFollowUpStatus.resolved => 'به نتیجه رسیده',
-                      TimelineFollowUpStatus.cancelled => 'لغوشده',
-                    },
-                    presets: const [
-                      YadNegarActionPreset<TimelineFollowUpStatus>(
-                        id: 'open',
-                        label: 'در جریان',
-                        value: TimelineFollowUpStatus.open,
-                      ),
-                      YadNegarActionPreset<TimelineFollowUpStatus>(
-                        id: 'waiting-for-response',
-                        label: 'منتظر پاسخ',
-                        value: TimelineFollowUpStatus.waitingForResponse,
-                      ),
-                      YadNegarActionPreset<TimelineFollowUpStatus>(
-                        id: 'needs-revisit',
-                        label: 'نیازمند پیگیری مجدد',
-                        value: TimelineFollowUpStatus.needsRevisit,
-                      ),
-                      YadNegarActionPreset<TimelineFollowUpStatus>(
-                        id: 'resolved',
-                        label: 'به نتیجه رسیده',
-                        value: TimelineFollowUpStatus.resolved,
-                      ),
-                      YadNegarActionPreset<TimelineFollowUpStatus>(
-                        id: 'cancelled',
-                        label: 'لغوشده',
-                        value: TimelineFollowUpStatus.cancelled,
-                      ),
-                    ],
-                    includeCustomAction: false,
-                    onPresetSelected: (value) =>
-                        setState(() => _followUpStatus = value),
-                  ),
+          ],
+          if (!widget.medicationConsumptionConfirmation &&
+              _reminderKind == TimelineReminderKind.medicationConsumption) ...[
+            const SizedBox(height: 12),
+            TimelineEditorSection(
+              key: const Key('follow-up-medication-summary'),
+              title: 'اطلاعات دارو',
+              icon: Icons.medication_outlined,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('دارو: ${_medicationNameController.text}'),
+                  Text(
+                      'مقدار: ${_medicationAmountController.text} ${_medicationUnitController.text}'),
+                  Text('برنامه مصرف: ${_medicationScheduleSummary()}'),
                 ],
               ),
-            ],
-          ),
-        if (_showFollowUpStatusFields &&
-            _followUpStatus.requiresResponseTarget) ...[
-          const SizedBox(height: 8),
-          TextField(
-            key: const Key('follow-up-response-target'),
-            controller: _responseTargetController,
-            textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'شخص / محیطی که منتظر پاسخ آن هستید',
-              hintText: 'نام شخص یا سازمان',
-              border: OutlineInputBorder(),
             ),
-          ),
-        ],
-        if (_showFollowUpStatusFields &&
-            _followUpStatus.requiresNextFollowUp) ...[
+          ],
+          if (widget.medicationConsumptionConfirmation) ...[
+            const SizedBox(height: 12),
+            TimelineEditorSection(
+              key: const Key('follow-up-scheduled-at-summary-section'),
+              title: _reminderKind == TimelineReminderKind.medicationConsumption
+                  ? 'زمان برنامه‌ریزی‌شده مصرف'
+                  : 'زمان برنامه‌ریزی‌شده',
+              icon: Icons.schedule_outlined,
+              child: Text(
+                plannedAt == null
+                    ? 'برای این نوبت زمان برنامه‌ریزی‌شده تعیین نشده است'
+                    : widget.dateTimeFormatter.formatFullDateTime(plannedAt),
+                key: const Key('follow-up-scheduled-at-summary'),
+              ),
+            ),
+          ],
+          if (widget.medicationConsumptionConfirmation) ...[
+            const SizedBox(height: 12),
+            YadNegarGroupedActionList(
+              key: const Key('follow-up-medication-occurrence-action-list'),
+              groups: [_occurrenceActionGroup(context)],
+            ),
+          ],
+          if (!widget.medicationConsumptionConfirmation &&
+              !(widget.existing?.isMedicationConsumptionEvent ?? false) &&
+              (_isMedicationScheduleSetup ||
+                  (_showSharedEntryFields
+                      ? _entryLifecycle == TimelineEntryLifecycle.nextAction ||
+                          _scheduledAt != null
+                      : _scheduledAt != null))) ...[
+            const SizedBox(height: 12),
+            YadNegarGroupedActionList(
+              key: const Key('follow-up-scheduled-action-list'),
+              groups: [_scheduledActionGroup(context)],
+            ),
+          ],
           const SizedBox(height: 12),
-          YadNegarGroupedActionList(
-            key: const Key('follow-up-next-follow-up-action-list'),
-            groups: [_nextFollowUpActionGroup(context)],
-          ),
+          if (_showFollowUpStatusFields)
+            YadNegarGroupedActionList(
+              key: const Key('follow-up-status'),
+              groups: [
+                YadNegarActionGroup(
+                  title: 'وضعیت پیگیری',
+                  icon: Icons.flag_outlined,
+                  rows: [
+                    YadNegarActionRow<TimelineFollowUpStatus>(
+                      id: 'follow-up-status',
+                      menuKey: const Key('follow-up-status-field'),
+                      valueKey: const Key('follow-up-status-value'),
+                      title: 'وضعیت پیگیری',
+                      icon: Icons.flag_outlined,
+                      emptyLabel: 'انتخاب وضعیت پیگیری',
+                      value: switch (_followUpStatus) {
+                        TimelineFollowUpStatus.open => 'در جریان',
+                        TimelineFollowUpStatus.waitingForResponse =>
+                          'منتظر پاسخ',
+                        TimelineFollowUpStatus.needsRevisit =>
+                          'نیازمند پیگیری مجدد',
+                        TimelineFollowUpStatus.resolved => 'به نتیجه رسیده',
+                        TimelineFollowUpStatus.cancelled => 'لغوشده',
+                      },
+                      presets: const [
+                        YadNegarActionPreset<TimelineFollowUpStatus>(
+                          id: 'open',
+                          label: 'در جریان',
+                          value: TimelineFollowUpStatus.open,
+                        ),
+                        YadNegarActionPreset<TimelineFollowUpStatus>(
+                          id: 'waiting-for-response',
+                          label: 'منتظر پاسخ',
+                          value: TimelineFollowUpStatus.waitingForResponse,
+                        ),
+                        YadNegarActionPreset<TimelineFollowUpStatus>(
+                          id: 'needs-revisit',
+                          label: 'نیازمند پیگیری مجدد',
+                          value: TimelineFollowUpStatus.needsRevisit,
+                        ),
+                        YadNegarActionPreset<TimelineFollowUpStatus>(
+                          id: 'resolved',
+                          label: 'به نتیجه رسیده',
+                          value: TimelineFollowUpStatus.resolved,
+                        ),
+                        YadNegarActionPreset<TimelineFollowUpStatus>(
+                          id: 'cancelled',
+                          label: 'لغوشده',
+                          value: TimelineFollowUpStatus.cancelled,
+                        ),
+                      ],
+                      includeCustomAction: false,
+                      onPresetSelected: (value) =>
+                          setState(() => _followUpStatus = value),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          if (_showFollowUpStatusFields &&
+              _followUpStatus.requiresResponseTarget) ...[
+            const SizedBox(height: 8),
+            YadNegarGroupedActionList(
+              key: const Key('follow-up-response-target-action-list'),
+              groups: [
+                YadNegarActionGroup(
+                  title: 'اطلاعات پاسخ',
+                  icon: Icons.reply_outlined,
+                  rows: [
+                    YadNegarActionRow<String>(
+                      id: 'follow-up-response-target',
+                      menuKey: const Key('follow-up-response-target-menu'),
+                      valueKey: const Key('follow-up-response-target-value'),
+                      title: 'شخص / محیط پاسخ',
+                      icon: Icons.reply_outlined,
+                      emptyLabel: 'افزودن شخص یا سازمان',
+                      value: _responseTargetController.text.trim().isEmpty
+                          ? null
+                          : _responseTargetController.text.trim(),
+                      presets: const <YadNegarActionPreset<String>>[],
+                      onPresetSelected: (_) {},
+                      onCustomSelected: _editResponseTarget,
+                      customLabel: 'ویرایش مقصد پاسخ',
+                      onClear: _responseTargetController.text.trim().isEmpty
+                          ? null
+                          : () => setState(_responseTargetController.clear),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+          if (_showFollowUpStatusFields &&
+              _followUpStatus.requiresNextFollowUp) ...[
+            const SizedBox(height: 12),
+            YadNegarGroupedActionList(
+              key: const Key('follow-up-next-follow-up-action-list'),
+              groups: [_nextFollowUpActionGroup(context)],
+            ),
+          ],
+          if (_reminderKind == TimelineReminderKind.medicationConsumption ||
+              _reminderKind == TimelineReminderKind.general ||
+              _showGenericFollowUpFields) ...[
+            const SizedBox(height: 12),
+            YadNegarGroupedActionList(
+              key: const Key('follow-up-reminder-action-list'),
+              groups: [_reminderActionGroup(context)],
+            ),
+          ],
         ],
-        if (_reminderKind == TimelineReminderKind.medicationConsumption ||
-            _reminderKind == TimelineReminderKind.general ||
-            _showGenericFollowUpFields) ...[
-          const SizedBox(height: 12),
-          YadNegarGroupedActionList(
-            key: const Key('follow-up-reminder-action-list'),
-            groups: [_reminderActionGroup(context)],
-          ),
-        ],
-      ],
+      ),
     );
   }
 

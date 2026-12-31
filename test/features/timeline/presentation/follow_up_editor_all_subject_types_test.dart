@@ -519,12 +519,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final editorScroll = find
-        .descendant(
-          of: find.byType(FollowUpEditorScreen),
-          matching: find.byType(Scrollable),
-        )
-        .first;
+    final editorScroll = find.byType(Scrollable).first;
     final statusField = find.byKey(const Key('follow-up-status-field'));
     await tester.scrollUntilVisible(
       statusField,
@@ -563,6 +558,7 @@ void main() {
 
     Future<void> chooseStatus(String label) async {
       await tester.ensureVisible(statusField);
+      await tester.pumpAndSettle();
       await tester.tap(statusField);
       await tester.pumpAndSettle();
       await tester.tap(find.text(label).last);
@@ -570,20 +566,67 @@ void main() {
     }
 
     await chooseStatus('منتظر پاسخ');
-    final responseTarget = find.byKey(const Key('follow-up-response-target'));
+    final responseTarget =
+        find.byKey(const Key('follow-up-response-target-value'));
     await tester.scrollUntilVisible(
       responseTarget,
       160,
       scrollable: editorScroll,
     );
     expect(responseTarget, findsOneWidget);
+    expect(
+      tester.widget<Semantics>(responseTarget).properties.label,
+      'شخص / محیط پاسخ: افزودن شخص یا سازمان',
+    );
+
+    final responseTargetMenu = find.byKey(
+      const Key('follow-up-response-target-menu'),
+    );
+    await tester.ensureVisible(responseTargetMenu);
+    await tester.pumpAndSettle();
+    await tester.tap(responseTargetMenu);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش مقصد پاسخ').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('follow-up-response-target')),
+      'مقدار لغوشده',
+    );
+    await tester.tap(
+      find.byKey(const Key('follow-up-response-target-cancel')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Semantics>(responseTarget).properties.label,
+      'شخص / محیط پاسخ: افزودن شخص یا سازمان',
+    );
+
+    final responseTargetMenuAfterCancel = find.byKey(
+      const Key('follow-up-response-target-menu'),
+    );
+    await tester.ensureVisible(responseTargetMenuAfterCancel);
+    await tester.pumpAndSettle();
+    await tester.tap(responseTargetMenuAfterCancel);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش مقصد پاسخ').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('follow-up-response-target')),
+      'سازمان نمونه',
+    );
+    await tester.tap(
+      find.byKey(const Key('follow-up-response-target-confirm')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Semantics>(responseTarget).properties.label,
+      'شخص / محیط پاسخ: سازمان نمونه',
+    );
+
     final nextFollowUp =
         find.byKey(const Key('follow-up-next-follow-up-fields'));
-    await tester.scrollUntilVisible(
-      nextFollowUp,
-      160,
-      scrollable: editorScroll,
-    );
+    await tester.ensureVisible(nextFollowUp);
+    await tester.pumpAndSettle();
     expect(nextFollowUp, findsOneWidget);
     expect(reminderSection, findsOneWidget);
     expect(
