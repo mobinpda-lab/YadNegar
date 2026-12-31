@@ -52,8 +52,20 @@ void main() {
         findsNothing);
     expect(
         find.byKey(const Key('tracked-subject-reminder-input')), findsNothing);
+    await tester.tap(
+      find.byKey(const Key('tracked-subject-create-title-menu')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش عنوان موضوع').last);
+    await tester.pumpAndSettle();
     await tester.enterText(
-        find.byKey(const Key('tracked-subject-input')), 'پیگیری قرارداد');
+      find.byKey(const Key('tracked-subject-input')),
+      'پیگیری قرارداد',
+    );
+    await tester.tap(
+      find.byKey(const Key('tracked-subject-input-confirm')),
+    );
+    await tester.pumpAndSettle();
     expect(
         find.byKey(const Key('tracked-subject-create-priority')), findsNothing);
     await tester.tap(find.byKey(const Key('tracked-subject-save')));
