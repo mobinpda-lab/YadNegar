@@ -554,7 +554,7 @@ void main() {
     final projects = ManageProjects(
       projectRepository: projectRepository,
       timelineRepository: repository,
-      idGenerator: () => 'project-' + (projectSequence++).toString(),
+      idGenerator: () => 'project-\$projectSequence',
     );
     final first = await projects.create(
       title: 'برنامه سلامت',
