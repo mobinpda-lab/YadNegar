@@ -108,7 +108,7 @@ class SqliteTimelineRepository
   Future<void> _upgradeSchema(
     Database db,
     int oldVersion,
-    int newVersion,
+    int _newVersion,
   ) async {
     if (oldVersion < 2) {
       await db.execute('''
