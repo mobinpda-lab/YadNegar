@@ -592,10 +592,19 @@ void main() {
 
     expect(find.text('اقدام بعدی'), findsOneWidget);
     expect(find.text('تا اقدام بعدی: ۲ ساعت مانده'), findsOneWidget);
-    expect(find.text('یادآور'), findsOneWidget);
-    expect(find.text('یادآور فعالی ثبت نشده'), findsOneWidget);
+    expect(find.text('یادآور'), findsNothing);
     expect(
       find.byKey(const Key('tracked-subject-reminder-row')),
+      findsNothing,
+    );
+    final remindersTile = find.byKey(
+      const PageStorageKey<String>('tracked-subject-reminders'),
+    );
+    expect(remindersTile, findsOneWidget);
+    await tester.tap(remindersTile);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('tracked-subject-reminder-empty')),
       findsOneWidget,
     );
 
