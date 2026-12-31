@@ -1045,7 +1045,8 @@ void main() {
     await tester.tap(action);
     await tester.pumpAndSettle();
     expect(find.text('ثبت مصرف دارو'), findsOneWidget);
-    expect(find.text('زمان واقعی مصرف'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-occurrence-value')), findsOneWidget);
+    expect(find.text('افزودن زمان'), findsOneWidget);
     expect(find.text('تاریخ مصرف'), findsNothing);
     expect(find.text('ساعت مصرف'), findsNothing);
     expect(recorder.callCount, 0);
@@ -1470,7 +1471,8 @@ void main() {
 
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.text('ثبت مصرف دارو'), findsOneWidget);
-    expect(find.text('زمان واقعی مصرف'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-occurrence-value')), findsOneWidget);
+    expect(find.text('افزودن زمان'), findsOneWidget);
     expect(find.byKey(const Key('follow-up-scheduled-at-summary-section')),
         findsOneWidget);
     expect(
@@ -1580,7 +1582,8 @@ void main() {
     await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
     await tester.pumpAndSettle();
     expect(find.text('ثبت مصرف دارو'), findsOneWidget);
-    expect(find.text('زمان واقعی مصرف'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-occurrence-value')), findsOneWidget);
+    expect(find.text('افزودن زمان'), findsOneWidget);
     expect(find.text('زمان برنامه‌ریزی‌شده مصرف'), findsOneWidget);
     expect(
       tester
