@@ -2739,8 +2739,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                         maxLines: 1,
                                         softWrap: false,
                                         overflow: TextOverflow.ellipsis,
-                                        style:
-                                          Theme.of(context).textTheme.bodySmall,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall,
                                       ),
                                     ),
                                   ),
@@ -2751,7 +2752,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                       'برنامه: ${followUp.plannedAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(plannedAt) : widget.dateTimeFormatter.formatDate(plannedAt)}',
                                       key: Key(
                                           'follow-up-planned-at-${followUp.id}'),
-                                      style: Theme.of(context).textTheme.bodySmall,
+                                      style:
+                                          Theme.of(context).textTheme.bodySmall,
                                     ),
                                     if (timingStatusLabel != null)
                                       Text(
@@ -2883,7 +2885,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                 ],
                                 child: Icon(
                                   Icons.more_vert,
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
                                 ),
                               ),
                           ],
