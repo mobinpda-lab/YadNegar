@@ -1187,10 +1187,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       return false;
     }
 
-    final resultController = TextEditingController(
-      text: action.description ?? '',
-    );
     var actualAt = widget.clock();
+    var resultDescription = action.description ?? '';
     try {
       final confirmed = await showDialog<bool>(
         context: context,
@@ -1229,9 +1227,10 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                TextField(
+                TextFormField(
                   key: const Key('next-action-completion-result'),
-                  controller: resultController,
+                  initialValue: resultDescription,
+                  onChanged: (value) => resultDescription = value,
                   minLines: 2,
                   maxLines: 4,
                   textDirection: TextDirection.rtl,
@@ -1273,9 +1272,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         id: action.id,
         text: action.text,
         replaceDescription: true,
-        description: resultController.text.trim().isEmpty
+        description: resultDescription.trim().isEmpty
             ? null
-            : resultController.text.trim(),
+            : resultDescription.trim(),
         replaceOccurredAt: true,
         occurredAt: actualAt,
         occurredAtHasTime: true,
@@ -1291,8 +1290,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         );
       }
       return false;
-    } finally {
-      resultController.dispose();
     }
   }
 
@@ -2875,8 +2872,11 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                       ),
                                     if (timingStatusLabel != null &&
                                         (!isNextActions ||
-                                            timingStatus ==
-                                                EventTimingStatus.overdue))
+                                            (timingStatus ==
+                                                    EventTimingStatus.overdue &&
+                                                followUp.followUpStatus !=
+                                                    TimelineFollowUpStatus
+                                                        .cancelled)))
                                       Text(
                                         timingStatusLabel,
                                         key: Key(
