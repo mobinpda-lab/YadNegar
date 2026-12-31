@@ -2051,6 +2051,7 @@ class SqliteTimelineRepository
       }
       if (version < databaseVersion) {
         await backup.close();
+        backup = null;
         backup = await _databaseFactory.openDatabase(
           temporaryPath,
           options: OpenDatabaseOptions(
