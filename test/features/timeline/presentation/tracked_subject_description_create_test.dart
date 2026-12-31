@@ -157,23 +157,47 @@ void main() {
       findsNothing,
     );
 
-    final titleField = find.byKey(const Key('tracked-subject-input'));
-    final medicationNameField = find.byKey(
-      const Key('tracked-subject-create-medication-name'),
-    );
-    await tester.ensureVisible(titleField);
-    await tester.enterText(titleField, 'عنوان اولیه');
-    await tester.pump();
-    await tester.ensureVisible(medicationNameField);
-    expect(
-      tester.widget<TextField>(medicationNameField).controller!.text,
-      'عنوان اولیه',
-    );
+    Future<void> editCreateRow({
+      required String menuKey,
+      required String actionLabel,
+      required String inputKey,
+      required String confirmKey,
+      required String value,
+    }) async {
+      final menu = find.byKey(Key(menuKey));
+      await tester.ensureVisible(menu);
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(actionLabel).last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(Key(inputKey)), value);
+      await tester.tap(find.byKey(Key(confirmKey)));
+      await tester.pumpAndSettle();
+    }
 
-    await tester.enterText(medicationNameField, 'نام نهایی دارو');
-    await tester.pump();
-    expect(tester.widget<TextField>(titleField).controller!.text,
-        'نام نهایی دارو');
+    final titleValue = find.byKey(const Key('tracked-subject-input'));
+    final medicationNameValue = find.byKey(
+      const Key('tracked-subject-create-medication-name-value'),
+    );
+    await editCreateRow(
+      menuKey: 'tracked-subject-create-title-menu',
+      actionLabel: 'ویرایش عنوان موضوع',
+      inputKey: 'tracked-subject-input',
+      confirmKey: 'tracked-subject-input-confirm',
+      value: 'عنوان اولیه',
+    );
+    expect(medicationNameValue, findsOneWidget);
+    expect(find.text('عنوان اولیه'), findsWidgets);
+
+    await editCreateRow(
+      menuKey: 'tracked-subject-create-medication-name-menu',
+      actionLabel: 'ویرایش نام دارو',
+      inputKey: 'tracked-subject-create-medication-name',
+      confirmKey: 'tracked-subject-create-medication-name-confirm',
+      value: 'نام نهایی دارو',
+    );
+    expect(titleValue, findsOneWidget);
+    expect(find.text('نام نهایی دارو'), findsWidgets);
 
     await tester.ensureVisible(typeDropdown);
     await tester.pumpAndSettle();
@@ -181,29 +205,29 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('یادداشت').last);
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('tracked-subject-create-medication-name')),
-        findsNothing);
+    expect(medicationNameValue, findsNothing);
 
     await tester.tap(typeDropdown);
     await tester.pumpAndSettle();
     await tester.tap(find.text('یادآور دارو').last);
     await tester.pumpAndSettle();
-    await tester.ensureVisible(medicationNameField);
-    expect(
-      tester.widget<TextField>(medicationNameField).controller!.text,
-      'نام نهایی دارو',
-    );
+    await tester.ensureVisible(medicationNameValue);
+    expect(find.text('نام نهایی دارو'), findsWidgets);
 
-    final amountField = find.byKey(
-      const Key('tracked-subject-create-medication-amount'),
+    await editCreateRow(
+      menuKey: 'tracked-subject-create-medication-amount-menu',
+      actionLabel: 'ویرایش مقدار مصرف',
+      inputKey: 'tracked-subject-create-medication-amount',
+      confirmKey: 'tracked-subject-create-medication-amount-confirm',
+      value: '۲',
     );
-    final intervalField = find.byKey(
-      const Key('tracked-subject-create-medication-interval'),
+    await editCreateRow(
+      menuKey: 'tracked-subject-create-medication-interval-menu',
+      actionLabel: 'ویرایش فاصله مصرف',
+      inputKey: 'tracked-subject-create-medication-interval',
+      confirmKey: 'tracked-subject-create-medication-interval-confirm',
+      value: '۸',
     );
-    await tester.ensureVisible(amountField);
-    await tester.enterText(amountField, '۲');
-    await tester.ensureVisible(intervalField);
-    await tester.enterText(intervalField, '۸');
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
 
