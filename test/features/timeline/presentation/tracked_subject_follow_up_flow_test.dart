@@ -561,7 +561,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final activitiesTile =
-          find.byKey(const Key('tracked-subject-activities'));
+          find.byKey(const PageStorageKey<String>('tracked-subject-activities'));
       final actionsTile = find.byKey(const Key('tracked-subject-next-actions'));
       final remindersTile = find.byKey(const Key('tracked-subject-reminders'));
       expect(activitiesTile, findsOneWidget);
