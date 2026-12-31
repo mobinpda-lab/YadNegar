@@ -1483,7 +1483,7 @@ void main() {
     );
 
     final first = await manager.add(subject: subject, text: 'گذرنامه را بررسی کن');
-    await repository.upsertChecklistItem(
+    await repository.createChecklistItem(
       TimelineChecklistItem(
         id: 'checklist-item-2',
         subjectId: subject.id,
@@ -1546,7 +1546,7 @@ void main() {
       subjectType: TrackedSubjectType.followUp,
     );
     await repository.upsert(subject);
-    await repository.upsertChecklistItem(
+    await repository.createChecklistItem(
       TimelineChecklistItem(
         id: 'checklist-backup-item',
         subjectId: subject.id,
@@ -1595,7 +1595,7 @@ void main() {
       createdAt: DateTime.utc(2026, 12, 31, 8),
     );
     await repository.upsert(subject);
-    await repository.upsertChecklistItem(
+    await repository.createChecklistItem(
       TimelineChecklistItem(
         id: 'checklist-delete-item',
         subjectId: subject.id,
