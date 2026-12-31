@@ -237,7 +237,7 @@ void main() {
     await tester.tap(find.byKey(const Key('project-add')));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('project-title-value')));
+    await tester.tap(find.byKey(const Key('project-title-menu-button')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('ویرایش عنوان'));
     await tester.pumpAndSettle();
@@ -258,7 +258,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('ویرایش پروژه'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('project-title-value')));
+    await tester.tap(find.byKey(const Key('project-title-menu-button')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('ویرایش عنوان'));
     await tester.pumpAndSettle();
