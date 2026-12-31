@@ -46,6 +46,12 @@ class _FollowUpTimelineEntry {
   DateTime get sortAt => followUp.timelineAt;
 }
 
+String _formatMedicationAmount(double? value) {
+  if (value == null) return '';
+  final wholeValue = value.truncateToDouble();
+  return value == wholeValue ? value.toInt().toString() : value.toString();
+}
+
 class TrackedSubjectDetail extends StatefulWidget {
   const TrackedSubjectDetail({
     super.key,
@@ -864,7 +870,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final actualAt = event.actualTakenAt;
     if (recorder == null || actualAt == null) return;
     final amountController = TextEditingController(
-      text: event.medicationAmount?.toString() ?? '',
+      text: _formatMedicationAmount(event.medicationAmount),
     );
     final unitController =
         TextEditingController(text: event.medicationUnit ?? '');
