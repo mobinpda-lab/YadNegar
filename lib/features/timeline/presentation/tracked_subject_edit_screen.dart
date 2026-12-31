@@ -15,7 +15,6 @@ import 'package:yadnegar/core/presentation/yadnegar_grouped_action_list.dart';
 import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
-import 'package:yadnegar/features/timeline/presentation/timeline_reminder_recurrence_action_row.dart';
 
 typedef TrackedSubjectEditClock = DateTime Function();
 
@@ -54,7 +53,6 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
   late bool _nextActionAtHasTime;
   late DateTime? _reminderAt;
   late bool _reminderAtHasTime;
-  late TimelineReminderRecurrence _reminderRecurrence;
   late TrackedSubjectType _subjectType;
   DateTime? _occurredAt;
   late bool _occurredAtHasTime;
@@ -104,9 +102,6 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
         : widget.subject.reminderAt;
     _reminderAtHasTime =
         widget.useInitialReminderAt ? true : widget.subject.reminderAtHasTime;
-    _reminderRecurrence = widget.useInitialReminderAt
-        ? TimelineReminderRecurrence.none
-        : widget.subject.reminderRecurrence;
     _subjectType =
         widget.subject.rootSubjectType ?? TrackedSubjectType.followUp;
     _occurredAt = widget.subject.occurredAt;
@@ -229,7 +224,6 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
         case PersianDateTimeCleared():
           _reminderAt = null;
           _reminderAtHasTime = false;
-          _reminderRecurrence = TimelineReminderRecurrence.none;
         case PersianDateOnlySelection(:final value):
           _reminderAt = value;
           _reminderAtHasTime = false;
@@ -244,7 +238,6 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
     setState(() {
       _reminderAt = null;
       _reminderAtHasTime = false;
-      _reminderRecurrence = TimelineReminderRecurrence.none;
     });
   }
 
@@ -258,32 +251,6 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
       firstWeekday: CalendarWeekStartScope.of(context),
       preserveTimeFrom: preserveCurrentTime ? current : null,
     );
-    return presets
-        .map(
-          (preset) => YadNegarActionPreset<DateTime>(
-            id: preset.id,
-            label: preset.label,
-            value: preset.value,
-          ),
-        )
-        .toList(growable: false);
-  }
-
-  List<YadNegarActionPreset<DateTime>> _reminderDateTimePresets(
-    BuildContext context,
-  ) {
-    final contextual = buildYadNegarReminderDateTimePresets(
-      now: widget.clock(),
-      plannedAt: _occurredAt,
-      plannedAtHasTime: _occurredAtHasTime,
-    );
-    final presets = contextual.isNotEmpty
-        ? contextual
-        : buildYadNegarDateTimePresets(
-            now: widget.clock(),
-            firstWeekday: CalendarWeekStartScope.of(context),
-            preserveTimeFrom: _reminderAtHasTime ? _reminderAt : null,
-          );
     return presets
         .map(
           (preset) => YadNegarActionPreset<DateTime>(
@@ -460,15 +427,11 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
         nextActionAtHasTime: _nextActionAtHasTime,
         replaceReminderAt: true,
         reminderAtHasTime: _reminderAtHasTime,
-        reminderAt: _subjectType == TrackedSubjectType.note ||
-                _subjectType == TrackedSubjectType.idea
-            ? null
-            : _reminderAt,
+        reminderAt: _subjectType == TrackedSubjectType.medicationReminder
+            ? _reminderAt
+            : null,
         replaceReminderRecurrence: true,
-        reminderRecurrence:
-            _subjectType == TrackedSubjectType.medicationReminder
-                ? TimelineReminderRecurrence.none
-                : _reminderRecurrence,
+        reminderRecurrence: TimelineReminderRecurrence.none,
       );
       if (mounted) Navigator.of(context).pop(updated);
     } catch (_) {
@@ -1023,62 +986,34 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                         ),
                       ],
                     ),
-                  if (_subjectType == TrackedSubjectType.followUp ||
-                      _subjectType == TrackedSubjectType.reminder ||
-                      _subjectType == TrackedSubjectType.medicationReminder ||
-                      _subjectType == TrackedSubjectType.contact ||
-                      _subjectType == TrackedSubjectType.eventMeeting)
+                  if (_subjectType == TrackedSubjectType.medicationReminder)
                     YadNegarActionGroup(
                       key: const Key('tracked-subject-edit-reminder-group'),
-                      title: 'یادآورها',
+                      title: 'یادآور مصرف',
                       icon: Icons.notifications_active_outlined,
                       rows: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            YadNegarActionRow<DateTime>(
-                              id: 'tracked-subject-edit-reminder',
-                              menuKey:
-                                  const Key('tracked-subject-edit-reminder'),
-                              valueKey: const Key(
-                                  'tracked-subject-edit-reminder-value'),
-                              clearKey: const Key(
-                                  'tracked-subject-edit-reminder-clear'),
-                              title: 'یادآور',
-                              icon: Icons.notifications_active_outlined,
-                              emptyLabel: 'افزودن یادآور',
-                              value: _reminderAt == null
-                                  ? null
-                                  : _reminderAtHasTime
-                                      ? _formatter
-                                          .formatFullDateTime(_reminderAt!)
-                                      : _formatter.formatDate(_reminderAt!),
-                              presets: _subjectType ==
-                                      TrackedSubjectType.medicationReminder
-                                  ? const <YadNegarActionPreset<DateTime>>[]
-                                  : _reminderDateTimePresets(context),
-                              onPresetSelected: (value) => setState(() {
-                                _reminderAt = value;
-                                _reminderAtHasTime = true;
-                              }),
-                              onCustomSelected: _pickReminder,
-                              onClear:
-                                  _reminderAt == null ? null : _clearReminder,
-                            ),
-                            if (_reminderAt != null &&
-                                _subjectType !=
-                                    TrackedSubjectType.medicationReminder) ...[
-                              const SizedBox(height: YadNegarSpacing.sm),
-                              TimelineReminderRecurrenceActionRow(
-                                value: _reminderRecurrence,
-                                menuKey: const Key(
-                                  'tracked-subject-edit-reminder-recurrence',
-                                ),
-                                onChanged: (value) =>
-                                    setState(() => _reminderRecurrence = value),
-                              ),
-                            ],
-                          ],
+                        YadNegarActionRow<DateTime>(
+                          id: 'tracked-subject-edit-reminder',
+                          menuKey: const Key('tracked-subject-edit-reminder'),
+                          valueKey: const Key(
+                            'tracked-subject-edit-reminder-value',
+                          ),
+                          clearKey: const Key(
+                            'tracked-subject-edit-reminder-clear',
+                          ),
+                          title: 'یادآور مصرف',
+                          icon: Icons.notifications_active_outlined,
+                          emptyLabel: 'افزودن یادآور مصرف',
+                          value: _reminderAt == null
+                              ? null
+                              : _reminderAtHasTime
+                                  ? _formatter.formatFullDateTime(_reminderAt!)
+                                  : _formatter.formatDate(_reminderAt!),
+                          presets: const <YadNegarActionPreset<DateTime>>[],
+                          onPresetSelected: (_) {},
+                          onCustomSelected: _pickReminder,
+                          onClear:
+                              _reminderAt == null ? null : _clearReminder,
                         ),
                       ],
                     ),
