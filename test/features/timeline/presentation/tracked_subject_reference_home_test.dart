@@ -168,7 +168,7 @@ void main() {
     expect(typeIcon.color, isNotNull);
     expect(
       typeIcon.color!.a,
-      greaterThanOrEqualTo(0.70),
+      equals(1.0),
       reason: 'The type icon must remain visibly colored, not washed out.',
     );
     final cardTopLeft = tester.getTopLeft(homeCard);
