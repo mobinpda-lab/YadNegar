@@ -1790,8 +1790,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
   }) {
     final theme = Theme.of(context);
     return YadNegarFloatingItemCard(
-      key: key,
       child: ListTile(
+        key: key,
         contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 8),
         minLeadingWidth: 28,
         minVerticalPadding: 10,
