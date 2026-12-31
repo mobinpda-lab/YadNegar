@@ -230,6 +230,12 @@ void main() {
         find.byKey(const Key('follow-up-occurrence-action-list')),
         findsNothing,
       );
+      final editorScroll = find
+          .descendant(
+            of: find.byType(FollowUpEditorScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first;
       await tester.scrollUntilVisible(
         find.byKey(const Key('follow-up-scheduled-action-list')),
         140,
