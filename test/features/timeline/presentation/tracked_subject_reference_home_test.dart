@@ -177,9 +177,11 @@ void main() {
     );
     expect(actionsTopLeft.dx - cardTopLeft.dx, lessThan(20));
     final cardBottom = tester.getBottomLeft(homeCard).dy;
-    final actionsBottom = tester.getBottomLeft(
-      find.byKey(const Key('tracked-subject-actions-medication-subject')),
-    ).dy;
+    final actionsBottom = tester
+        .getBottomLeft(
+          find.byKey(const Key('tracked-subject-actions-medication-subject')),
+        )
+        .dy;
     expect(cardBottom - actionsBottom, lessThan(20));
     final title = tester.widget<Text>(find.byKey(
       const Key('tracked-subject-title-medication-subject'),
