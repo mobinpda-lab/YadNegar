@@ -221,7 +221,7 @@ void main() {
       expect(find.text('هم‌زمان با موعد'), findsOneWidget);
       expect(find.text('۱۵ دقیقه قبل'), findsOneWidget);
       expect(find.text('۱ ساعت قبل'), findsOneWidget);
-      expect(find.text('۱ روز قبل'), findsNothing);
+      expect(find.text('۱ روز قبل'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
