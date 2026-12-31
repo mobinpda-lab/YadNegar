@@ -37,6 +37,19 @@ Every cross-feature product standard has one canonical owner. Feature code must 
 8. Migrate incrementally: inventory consumers, change one concern, add regression tests, run exact-SHA checks, then remove obsolete duplicates.
 9. Do not claim app-wide completion until source scans and tests demonstrate that all relevant consumers use the canonical owners.
 
+## Generic Subject Checklist
+
+The approved non-recurring checklist is owned by its tracked subject, not by a Timeline event.
+
+- One root subject owns zero or more checklist rows with stable item IDs and explicit ordering.
+- Checklist completion is stored as item state (`is_completed` / `completed_at`); checking an item does not create an activity, next action, reminder or recurrence occurrence and does not affect Home sorting.
+- The generic checklist is available for ordinary subject types; medication subjects remain on their dedicated lifecycle and Daily Checklist has its own separate behavior.
+- Rows live in `timeline_checklist_items` in the canonical SQLite database, with a foreign key to the subject and cascade on subject deletion. Archive/restore preserves rows.
+- The same SQLite snapshot/restore path must preserve checklist rows. No checklist JSON store or parallel repository is allowed.
+- D-057 recurrence executions remain separate: a recurring occurrence will own its own frozen checklist snapshot; it must not share mutable state with this non-recurring subject-level checklist.
+
+Implementation status: source and migration are being introduced in the active checklist PR; exact-head CI, UI and backup/restore evidence are required before marking VERIFIED.
+
 ## Token categories
 
 - Brand: primary, secondary, accent.
@@ -71,7 +84,7 @@ The canonical event-time contract is implemented through the existing Timeline m
 
 - Domain names: `TimelineItem.plannedAt` and `TimelineItem.actualAt` are the product-level names. Existing persisted fields remain compatible: ordinary child events use `scheduledAt` and `occurredAt`; medication consumption retains `scheduledAt` and `actualTakenAt` with its existing compatibility mirror.
 - Precision: `scheduledAtHasTime` explicitly distinguishes date-only from date-and-time. Legacy SQLite rows migrate with precision=true so an old midnight value is never silently reinterpreted as date-only.
-- Persistence: SQLite is the sole source of truth and the only backup/restore format. The PR #3015 candidate advances SQLite from v7 to v9 without introducing a second persistence core: v7→v8 adds persisted `entry_kind` to `timeline_items`, inferring legacy kinds while preserving IDs and relationships; v8→v9 adds `reminder_enabled`, defaults existing reminders with a stored `reminder_at` to enabled, and keeps reminders without a time disabled. The earlier migrations remain: v1→v2 adds date/time precision, v2→v3 adds nullable archive metadata, v3→v4 adds nullable `time_zone_id` without backfilling legacy rows, v4→v5 adds nullable `response_target`, v5→v6 adds nullable `next_follow_up_at` plus `next_follow_up_at_has_time`, and v6→v7 removes the obsolete JSON-migration metadata table. On merge, v9 becomes current. No JSON snapshot, import/export, migration, backup or restore format remains.
+- Persistence: SQLite is the sole source of truth and the only backup/restore format. PR #3015 is merged; `main` is SQLite v9. The current checklist implementation candidate advances to v10 by adding `timeline_checklist_items` as a relation table in the same database; v9→v10 preserves existing subjects and adds stable checklist-item IDs, subject ownership, order, checked state and completion time. It does not add a parallel repository/database or represent checklist rows as Timeline events, reminders or recurrence occurrences. Backup snapshots include the relation table, and v1→v9 backup files are migrated before restore. The earlier migrations remain: v1→v2 adds date/time precision, v2→v3 adds nullable archive metadata, v3→v4 adds nullable `time_zone_id` without backfilling legacy rows, v4→v5 adds nullable `response_target`, v5→v6 adds nullable `next_follow_up_at` plus `next_follow_up_at_has_time`, v6→v7 removes the obsolete JSON-migration metadata table, v7→v8 adds persisted `entry_kind`, and v8→v9 adds independent `reminder_enabled`. No JSON snapshot, import/export, migration, backup or restore format remains.
 - Separation: `nextActionAt`, `reminderAt`, and `createdAt` remain distinct. A root subject's next action is not a child event's planned time. The current `TimelineItem` model has no persisted `updatedAt`; this capability does not invent one.
 - Event timezone: `TimelineItem.timeZoneId` stores one IANA zone identity per Timeline item for its planned wall-clock values (`occurredAt` on a root subject, `nextActionAt`, `reminderAt`, and child `scheduledAt`). `Actual`/`Created` instants remain UTC. New records capture the device IANA zone; editing planned values refreshes it; title-only edits preserve it. Legacy null values are not guessed or bulk-populated.
 - Scheduler: the existing reminder scheduler resolves one-off, date-only, daily and weekly reminders in the event zone. Legacy null-zone reminders keep device-local behavior and refresh the device zone before scheduling. Invalid event zones fail closed without mutating existing notifications.
