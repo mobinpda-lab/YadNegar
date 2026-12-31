@@ -166,6 +166,11 @@ void main() {
     final typeIcon = tester.widget<Icon>(typeIconFinder);
     expect(typeIcon.size, 16);
     expect(typeIcon.color, isNotNull);
+    expect(
+      typeIcon.color!.a,
+      greaterThanOrEqualTo(0.70),
+      reason: 'The type icon must remain visibly colored, not washed out.',
+    );
     final cardTopLeft = tester.getTopLeft(homeCard);
     final actionsTopLeft = tester.getTopLeft(
       find.byKey(const Key('tracked-subject-actions-medication-subject')),
