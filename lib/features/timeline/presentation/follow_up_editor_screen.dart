@@ -961,11 +961,13 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     final plannedAt = widget.existing == null
         ? widget.subject.scheduledAt
         : widget.existing!.scheduledAt;
-    return ListView(
+    return SingleChildScrollView(
       key: const Key('follow-up-editor-scroll'),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-      children: [
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
         if (_showSharedEntryFields) ...[
           YadNegarGroupedActionList(
             key: const Key('follow-up-shared-entry-options'),
@@ -1185,7 +1187,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
             groups: [_reminderActionGroup(context)],
           ),
         ],
-      ],
+        ],
+      ),
     );
   }
 
