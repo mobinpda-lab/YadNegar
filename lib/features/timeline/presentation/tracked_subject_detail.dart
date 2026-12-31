@@ -1820,15 +1820,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             now: now,
             parentId: _subject.id,
           );
-    final nearestReminders = rootType == TrackedSubjectType.medicationReminder
-        ? const <TimelineItem>[]
-        : nearestActiveTimelineReminders(
-            _followUps,
-            now: now,
-            parentId: _subject.id,
-            rootSubject: _subject,
-            nextOccurrence: _previewReminderOccurrence,
-          );
     final medicationReminderEntries = _followUps
         .where((item) => item.isMedicationConsumptionReminder)
         .toList(growable: false);
@@ -1851,11 +1842,11 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             : activeMedicationReminder?.scheduledAt == null
                 ? null
                 : activeMedicationReminder?.reminderAt
-        : _subject.reminderAt;
+        : null;
     final reminderAtHasTime = rootType == TrackedSubjectType.medicationReminder
         ? activeMedicationReminder?.reminderAtHasTime ??
             _subject.reminderAtHasTime
-        : _subject.reminderAtHasTime;
+        : true;
     final nextMedicationDueAt = latestMedication?.medicationNextDueAt ??
         activeMedicationReminder?.scheduledAt ??
         _subject.medicationNextDueAt;
@@ -2149,46 +2140,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           ),
         );
       }
-    } else {
-      addActionRow(
-        _buildActionRow(
-          key: const Key('tracked-subject-reminder-row'),
-          icon: Icons.notifications_outlined,
-          title: 'یادآور',
-          value: nearestReminders.isEmpty
-              ? const Text('یادآور فعالی ثبت نشده')
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: nearestReminders.map((item) {
-                    final occurrence = _previewReminderOccurrence(item)!;
-                    final label =
-                        item.id == _subject.id ? 'یادآور موضوع' : item.text;
-                    final formatted = occurrence.hasTime
-                        ? widget.dateTimeFormatter
-                            .formatFullDateTime(occurrence.scheduledAt)
-                        : widget.dateTimeFormatter
-                            .formatDate(occurrence.scheduledAt);
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(label),
-                          Text(
-                            '$formatted • ${_recurrenceLabel(item.reminderRecurrence)}',
-                            key: Key(
-                              'tracked-subject-reminder-value-${item.id}',
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }).toList(growable: false),
-                ),
-        ),
-      );
     }
     if (rootType != TrackedSubjectType.medicationReminder) {
       if (nearestActions.isNotEmpty) {
