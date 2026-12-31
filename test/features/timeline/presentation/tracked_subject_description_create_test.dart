@@ -187,7 +187,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    final titleValue = find.byKey(const Key('tracked-subject-input'));
+    final titleValue = find.byKey(const Key('tracked-subject-create-title-value'));
     final medicationNameValue = find.byKey(
       const Key('tracked-subject-create-medication-name-value'),
     );
