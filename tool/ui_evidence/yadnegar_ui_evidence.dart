@@ -506,7 +506,10 @@ void main() {
     expect(
         find.byKey(const Key('tracked-subject-next-action')), findsOneWidget);
     expect(
-        find.byKey(const Key('tracked-subject-reminder-row')), findsOneWidget);
+      find.byKey(const Key('tracked-subject-reminder-row')),
+      findsNothing,
+      reason: 'Generic reminders are displayed only in the independent list.',
+    );
     expect(
       find.byKey(const PageStorageKey<String>('tracked-subject-reminders')),
       findsOneWidget,
