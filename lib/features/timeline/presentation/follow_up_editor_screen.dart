@@ -259,6 +259,54 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     super.dispose();
   }
 
+  Future<void> _editResponseTarget() async {
+    final editor = TextEditingController(text: _responseTargetController.text);
+    try {
+      final value = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('شخص / محیط پاسخ'),
+          content: TextField(
+            key: const Key('follow-up-response-target'),
+            controller: editor,
+            autofocus: true,
+            textDirection: TextDirection.rtl,
+            textInputAction: TextInputAction.done,
+            decoration: const InputDecoration(
+              labelText: 'شخص / محیطی که منتظر پاسخ آن هستید',
+              hintText: 'نام شخص یا سازمان',
+              border: OutlineInputBorder(),
+            ),
+            onSubmitted: (_) {
+              final target = editor.text.trim();
+              if (target.isNotEmpty) Navigator.of(dialogContext).pop(target);
+            },
+          ),
+          actions: [
+            TextButton(
+              key: const Key('follow-up-response-target-cancel'),
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('لغو'),
+            ),
+            FilledButton(
+              key: const Key('follow-up-response-target-confirm'),
+              onPressed: () {
+                final target = editor.text.trim();
+                if (target.isNotEmpty) Navigator.of(dialogContext).pop(target);
+              },
+              child: const Text('تأیید'),
+            ),
+          ],
+        ),
+      );
+      if (value != null && mounted) {
+        setState(() => _responseTargetController.text = value);
+      }
+    } finally {
+      editor.dispose();
+    }
+  }
+
   Future<void> _pickDateTime() async {
     final result = await pickPersianTimelineDateTimeSelection(
       context,
@@ -1092,15 +1140,34 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         if (_showFollowUpStatusFields &&
             _followUpStatus.requiresResponseTarget) ...[
           const SizedBox(height: 8),
-          TextField(
-            key: const Key('follow-up-response-target'),
-            controller: _responseTargetController,
-            textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'شخص / محیطی که منتظر پاسخ آن هستید',
-              hintText: 'نام شخص یا سازمان',
-              border: OutlineInputBorder(),
-            ),
+          YadNegarGroupedActionList(
+            key: const Key('follow-up-response-target-action-list'),
+            groups: [
+              YadNegarActionGroup(
+                title: 'اطلاعات پاسخ',
+                icon: Icons.reply_outlined,
+                rows: [
+                  YadNegarActionRow<String>(
+                    id: 'follow-up-response-target',
+                    menuKey: const Key('follow-up-response-target-menu'),
+                    valueKey: const Key('follow-up-response-target-value'),
+                    title: 'شخص / محیط پاسخ',
+                    icon: Icons.reply_outlined,
+                    emptyLabel: 'افزودن شخص یا سازمان',
+                    value: _responseTargetController.text.trim().isEmpty
+                        ? null
+                        : _responseTargetController.text.trim(),
+                    presets: const <YadNegarActionPreset<String>>[],
+                    onPresetSelected: (_) {},
+                    onCustomSelected: _editResponseTarget,
+                    customLabel: 'ویرایش مقصد پاسخ',
+                    onClear: _responseTargetController.text.trim().isEmpty
+                        ? null
+                        : () => setState(_responseTargetController.clear),
+                  ),
+                ],
+              ),
+            ],
           ),
         ],
         if (_showFollowUpStatusFields &&
