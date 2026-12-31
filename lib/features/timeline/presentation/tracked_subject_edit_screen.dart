@@ -639,7 +639,8 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                               value: switch (_medicationScheduleMode) {
                                 MedicationScheduleMode.fixedFromFirstConsumption =>
                                   'فاصله ثابت از اولین مصرف واقعی',
-                                MedicationScheduleMode.floatingFromLastConsumption =>
+                                MedicationScheduleMode.fixedInterval ||
+                          MedicationScheduleMode.floatingFromLastConsumption =>
                                   'فاصله شناور از آخرین مصرف واقعی',
                                 MedicationScheduleMode.dailyTimes =>
                                   'ساعت‌های مشخص روزانه',
