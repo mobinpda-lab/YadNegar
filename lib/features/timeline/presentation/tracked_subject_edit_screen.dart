@@ -602,7 +602,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                             YadNegarActionRow<String>(
                               id: 'tracked-subject-edit-medication-amount',
                               menuKey: const Key(
-                                'tracked-subject-edit-medication-amount-row',
+                                'tracked-subject-edit-medication-amount-menu-button',
                               ),
                               valueKey: const Key(
                                 'tracked-subject-edit-medication-amount-value',
@@ -704,7 +704,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                               YadNegarActionRow<String>(
                                 id: 'tracked-subject-edit-medication-custom-unit',
                                 menuKey: const Key(
-                                  'tracked-subject-edit-medication-custom-unit-row',
+                                  'tracked-subject-edit-medication-custom-unit-menu-button',
                                 ),
                                 valueKey: const Key(
                                   'tracked-subject-edit-medication-custom-unit-value',
