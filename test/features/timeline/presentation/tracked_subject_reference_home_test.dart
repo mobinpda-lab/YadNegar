@@ -727,8 +727,20 @@ void main() {
     expect(
         find.byKey(const Key('tracked-subject-reminder-input')), findsNothing);
 
+    await tester.tap(
+      find.byKey(const Key('tracked-subject-create-title-menu')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش عنوان موضوع').last);
+    await tester.pumpAndSettle();
     await tester.enterText(
-        find.byKey(const Key('tracked-subject-input')), 'تماس با پزشک');
+      find.byKey(const Key('tracked-subject-input')),
+      'تماس با پزشک',
+    );
+    await tester.tap(
+      find.byKey(const Key('tracked-subject-input-confirm')),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tracked-subject-save')));
     await tester.pumpAndSettle();
 
