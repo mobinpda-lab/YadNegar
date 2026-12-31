@@ -57,49 +57,46 @@ class _TaxonomyManagementScreenState extends State<TaxonomyManagementScreen> {
   }
 
   Future<String?> _titleDialog(String initial) async {
-    final controller = TextEditingController(text: initial);
-    try {
-      return await showDialog<String>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('عنوان'),
-          content: TextField(
-            key: const Key('taxonomy-title-input'),
-            controller: controller,
-            autofocus: true,
-            textDirection: TextDirection.rtl,
-            decoration: const InputDecoration(
-              labelText: 'عنوان',
-              border: OutlineInputBorder(),
-            ),
-            onSubmitted: (_) {
-              final value = controller.text.trim();
+    var editedValue = initial;
+    return showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('عنوان'),
+        content: TextFormField(
+          key: const Key('taxonomy-title-input'),
+          initialValue: initial,
+          autofocus: true,
+          textDirection: TextDirection.rtl,
+          decoration: const InputDecoration(
+            labelText: 'عنوان',
+            border: OutlineInputBorder(),
+          ),
+          onChanged: (value) => editedValue = value,
+          onSubmitted: (_) {
+            final value = editedValue.trim();
+            if (value.isNotEmpty) {
+              Navigator.of(dialogContext).pop(value);
+            }
+          },
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('لغو'),
+          ),
+          FilledButton(
+            key: const Key('taxonomy-title-confirm'),
+            onPressed: () {
+              final value = editedValue.trim();
               if (value.isNotEmpty) {
                 Navigator.of(dialogContext).pop(value);
               }
             },
+            child: const Text('تأیید'),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('لغو'),
-            ),
-            FilledButton(
-              key: const Key('taxonomy-title-confirm'),
-              onPressed: () {
-                final value = controller.text.trim();
-                if (value.isNotEmpty) {
-                  Navigator.of(dialogContext).pop(value);
-                }
-              },
-              child: const Text('تأیید'),
-            ),
-          ],
-        ),
-      );
-    } finally {
-      controller.dispose();
-    }
+        ],
+      ),
+    );
   }
 
   Future<_Draft?> _draftDialog(String title,
