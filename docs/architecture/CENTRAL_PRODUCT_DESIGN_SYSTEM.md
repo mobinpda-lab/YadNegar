@@ -16,7 +16,7 @@ Every cross-feature product standard has one canonical owner. Feature code must 
 | Font weights | `AppFontWeights` in `app_fonts.dart` | 300, 400, 500, 600, 700 centralized |
 | Brand and surface colors | `YadNegarBrandColors`, `YadNegarSurfaceColors` in `app_theme.dart` | Existing light/dark palette reused |
 | Semantic colors | `YadNegarSemanticColors` ThemeExtension | Warning, danger, success and early-dose canary tokens |
-| Subject-type identity colors | `YadNegarSubjectTypeColors` and `YadNegarTopicVisualConfig` in `timeline_item_type_presentation.dart` | One shared owner for category identity palettes; must not be reused as status colors |
+| Subject-type identity colors | `YadNegarSubjectTypeColors` in `timeline_item_type_presentation.dart` | Single canonical owner for subject identity colors; `YadNegarTopicVisualConfig` is a presentation adapter only; must not be reused as status colors |
 | Theme composition | `YadNegarTheme` | Light/dark ThemeData |
 | Spacing, radii, touch targets, typography sizes, icon metrics and motion durations | `lib/theme/yadnegar_design_tokens.dart` | Initial shared token foundation |
 | Shared item-card primitive | `YadNegarFloatingItemCard` | Uses central spacing and card radius |
