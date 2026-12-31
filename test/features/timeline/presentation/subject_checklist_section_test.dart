@@ -121,6 +121,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: TrackedSubjectDetail(
+              key: ValueKey<String>(value.id),
               subject: value,
               loadFollowUps: LoadTimelineFollowUps(repository: repository),
               addFollowUp: AddTimelineFollowUp(

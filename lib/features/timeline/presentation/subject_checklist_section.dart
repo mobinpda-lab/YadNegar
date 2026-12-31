@@ -55,44 +55,11 @@ class _SubjectChecklistSectionState extends State<SubjectChecklistSection> {
     }
   }
 
-  Future<String?> _showEditor({TimelineChecklistItem? item}) async {
-    final controller = TextEditingController(text: item?.text ?? '');
-    try {
-      return await showDialog<String>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: Text(item == null ? 'افزودن مورد چک‌لیست' : 'ویرایش مورد'),
-          content: TextField(
-            key: const Key('subject-checklist-item-editor'),
-            controller: controller,
-            autofocus: true,
-            maxLength: 500,
-            minLines: 1,
-            maxLines: 3,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (value) => Navigator.of(dialogContext).pop(value),
-            decoration: const InputDecoration(
-              labelText: 'عنوان مورد',
-              hintText: 'کاری که باید انجام شود',
-              border: OutlineInputBorder(),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('لغو'),
-            ),
-            FilledButton(
-              key: const Key('subject-checklist-item-save'),
-              onPressed: () => Navigator.of(dialogContext).pop(controller.text),
-              child: const Text('ذخیره'),
-            ),
-          ],
-        ),
-      );
-    } finally {
-      controller.dispose();
-    }
+  Future<String?> _showEditor({TimelineChecklistItem? item}) {
+    return showDialog<String>(
+      context: context,
+      builder: (_) => _ChecklistItemEditorDialog(item: item),
+    );
   }
 
   Future<void> _add() async {
@@ -275,7 +242,7 @@ class _SubjectChecklistSectionState extends State<SubjectChecklistSection> {
           ),
         if (!_loading && _items.isNotEmpty)
           ReorderableListView.builder(
-            key: const Key('subject-checklist-items'),
+            key: const PageStorageKey<String>('subject-checklist-items'),
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             buildDefaultDragHandles: false,
@@ -328,6 +295,69 @@ class _SubjectChecklistSectionState extends State<SubjectChecklistSection> {
               );
             },
           ),
+      ],
+    );
+  }
+}
+
+
+class _ChecklistItemEditorDialog extends StatefulWidget {
+  const _ChecklistItemEditorDialog({this.item});
+
+  final TimelineChecklistItem? item;
+
+  @override
+  State<_ChecklistItemEditorDialog> createState() =>
+      _ChecklistItemEditorDialogState();
+}
+
+class _ChecklistItemEditorDialogState
+    extends State<_ChecklistItemEditorDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.item?.text ?? '');
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(
+        widget.item == null ? 'افزودن مورد چک‌لیست' : 'ویرایش مورد',
+      ),
+      content: TextField(
+        key: const Key('subject-checklist-item-editor'),
+        controller: _controller,
+        autofocus: true,
+        maxLength: 500,
+        minLines: 1,
+        maxLines: 3,
+        textInputAction: TextInputAction.done,
+        onSubmitted: (value) => Navigator.of(context).pop(value),
+        decoration: const InputDecoration(
+          labelText: 'عنوان مورد',
+          hintText: 'کاری که باید انجام شود',
+          border: OutlineInputBorder(),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('لغو'),
+        ),
+        FilledButton(
+          key: const Key('subject-checklist-item-save'),
+          onPressed: () => Navigator.of(context).pop(_controller.text),
+          child: const Text('ذخیره'),
+        ),
       ],
     );
   }
