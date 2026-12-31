@@ -132,8 +132,8 @@ void main() {
     final actions = timelineNextActions([cancelled, cancelledWithoutPlan]);
     expect(actions.map((item) => item.id),
         ['cancelled-without-plan', 'cancelled-action']);
-    expect(identical(actions[0], cancelled), isTrue);
-    expect(identical(actions[1], cancelledWithoutPlan), isTrue);
+    expect(identical(actions[0], cancelledWithoutPlan), isTrue);
+    expect(identical(actions[1], cancelled), isTrue);
     expect(
       completedTimelineActivities([cancelled, cancelledWithoutPlan]),
       isEmpty,
