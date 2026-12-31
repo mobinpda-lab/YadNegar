@@ -573,18 +573,40 @@ void main() {
     );
     await repository.upsert(subject);
 
-    Future<void> openEditor(TimelineItem item) async {
-      await tester.pumpWidget(
-        ProjectScope(
-          manageProjects: projects,
-          child: MaterialApp(
-            home: TrackedSubjectEditScreen(
-              subject: item,
-              editTimelineItem: EditTimelineItem(repository: repository),
+    var subjectToEdit = subject;
+    await tester.pumpWidget(
+      ProjectScope(
+        manageProjects: projects,
+        child: MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => Center(
+                child: TextButton(
+                  key: const Key('open-project-subject-editor'),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => TrackedSubjectEditScreen(
+                          subject: subjectToEdit,
+                          editTimelineItem:
+                              EditTimelineItem(repository: repository),
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Text('ویرایش موضوع'),
+                ),
+              ),
             ),
           ),
         ),
-      );
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    Future<void> openEditor(TimelineItem item) async {
+      subjectToEdit = item;
+      await tester.tap(find.byKey(const Key('open-project-subject-editor')));
       await tester.pumpAndSettle();
     }
 
