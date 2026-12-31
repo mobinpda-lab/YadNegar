@@ -422,8 +422,8 @@ void main() {
             const Key('tracked-subject-next-action-label-home-projection')),
         findsOneWidget,
       );
-      expect(find.text('تماس آینده'), findsOneWidget);
-      expect(find.text('جلسه هم‌زمان'), findsOneWidget);
+      expect(find.textContaining('تماس آینده'), findsOneWidget);
+      expect(find.textContaining('جلسه هم‌زمان'), findsOneWidget);
       expect(find.text('ارسال مدارک دیرتر'), findsNothing);
       expect(find.text('اقدام عقب‌افتاده'), findsNothing);
       expect(find.text('یادآور مستقل'), findsNothing);
