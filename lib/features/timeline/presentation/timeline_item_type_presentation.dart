@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:yadnegar/theme/app_theme.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 
 /// Shared pastel palette for subject categories across Home, Detail and editors.
