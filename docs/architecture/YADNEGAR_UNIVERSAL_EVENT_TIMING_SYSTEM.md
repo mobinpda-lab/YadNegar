@@ -187,3 +187,28 @@ Cover nearest timestamp selection across mixed types, all exact ties, exclusion 
 پس از تکمیل/لغو/غیرفعال‌سازی/ویرایش مورد منتخب، projectionهای خلاصه باید از روی داده‌های باقی‌مانده دوباره محاسبه شوند؛ نزدیک‌ترین اقدام آینده و همه tieهای دقیق آن انتخاب شوند. اقدام overdue در فهرست کامل اقدامات باقی می‌ماند، اما در خلاصه آینده نیست. یادآور، زمان برنامه‌ریزی اقدام یا وضعیت تکمیل را تغییر نمی‌دهد. این باز‌محاسبه نباید comparator مرتب‌سازی کلی موضوعات Home را دستکاری کند.
 
 آزمون‌های domain، repository/SQLite و UI باید هر دو جهت swipe، cancel/no-op، same-ID update، حفظ plannedAt، actualAt/result، idempotency، عدم duplicate، overdue/cancelled filtering، recomputation و tieها، reminder independence، medication isolation، SQLite reopen/backup/restore و Home/widget parity را پوشش دهند. اجرای focused tests، full CI، UI Evidence و Android Build باید روی یک candidate SHA واحد انجام شود.
+
+
+## 14. طبقه‌بندی زمانی اقدام‌های عمومی پس از تکمیل — تصمیم مالک محصول (۲۰۲۶-۱۲-۳۱)
+
+برای اقدام‌های عمومی، plannedAt و actualAt دو مقدار مستقل و هم‌زمان معتبرند. پس از ثبت تکمیل، سیاست canonical موجود یعنی EventTimingPolicy نسبت این دو را طبقه‌بندی می‌کند:
+
+- early: انجام زودتر از موعد؛
+- onTime: انجام به‌موقع؛
+- late: انجام دیرتر از موعد؛
+- overdue: هنوز انجام نشده و موعد گذشته است؛
+- pending: هنوز انجام نشده و موعد نرسیده است؛
+- unscheduled / unknown: بدون موعد معتبر یا با دقت ناکافی برای نتیجه‌گیری.
+
+این طبقه‌بندی از lifecycle مستقل است. صرف overdue شدن اقدام را تکمیل نمی‌کند؛ تنها ثبت actual واقعی و تأیید کاربر، همان رکورد را به فعالیت انجام‌شده تبدیل می‌کند. وضعیت early/onTime/late فقط پس از وجود actual معتبر معنا دارد.
+
+زمان واقعی در پنجره تأیید تکمیل از clock تزریق‌شده دستگاه مقدار اولیه می‌گیرد و قابل ویرایش است. اصلاح actual باید طبقه‌بندی را دوباره محاسبه کند، اما plannedAt اصلی را تغییر ندهد. اگر planned وجود نداشته باشد، نباید یکی از سه برچسب زودتر/به‌موقع/دیرتر جعل شود. Date-only و IANA event timezone باید با همان resolver و precision موجود تفسیر شوند.
+
+این قاعده برای اقدام‌های عمومی است؛ مصرف دارو همچنان از policy اختصاصی خودش استفاده می‌کند و نباید به EventTimingPolicy عمومی هدایت یا با آن جایگزین شود.
+
+### 14.1 قرارداد تست
+
+- تست‌های event_timing_policy_test.dart باید early/onTime/late، pending/overdue، unscheduled/unknown، Date-only و Asia/Tehran را حفظ و پوشش دهند.
+- تست‌های مرتب‌سازی tracked_subject_home_nearest_now_test.dart باید actualAt یک اقدام/فعالیت تکمیل‌شده را به‌عنوان نامزد زمانی مستقل پوشش دهند و اثبات کنند که comparator کلی همچنان minimum absolute distance است؛ برچسب زمانی نباید اولویت مرتب‌سازی تازه‌ای بسازد.
+- تست‌های projection باید ثابت کنند تکمیل اقدام، زمان برنامه‌ریزی‌شده را حفظ می‌کند، زمان واقعی را ثبت می‌کند، وضعیت را از نو محاسبه می‌کند و خلاصه اقدام بعدی را از روی موارد باز واجد شرایط دوباره می‌سازد.
+- تست‌های دارو باید استقلال policy اختصاصی دارو را حفظ کنند.
