@@ -281,3 +281,18 @@ Examples:
 پس از تکمیل یا لغو نزدیک‌ترین اقدام، خلاصه اقدام جزئیات و کارت Home باید از روی موارد واجد شرایط باقی‌مانده دوباره محاسبه شوند و نزدیک‌ترین زمان آینده و همه tieهای دقیق آن را نشان دهند. این تغییر فقط projection نمایشی است و نباید مرتب‌سازی کلی موضوعات Home را تغییر دهد.
 
 تست‌های اجباری: هر دو جهت swipe، عدم تغییر قبل از تأیید، لغو پنجره، حفظ ID و plannedAt، ذخیره actualAt و نتیجه، یکتایی و idempotency، ماندن overdue در اقدامات، عدم ورود cancelled به فعالیت‌ها، آشکارشدن اقدام بعدی و tieها، استقلال reminder، عدم تغییر رفتار دارو، SQLite reopen/backup/restore و parity صفحه Home/ویجت.
+
+
+## 14. Owner-approved YadNegar Signature UI — visual authority without IA regression (2026-12-31)
+
+The official style name is **YadNegar Signature UI** (*Modern Material Design — Logic Preserving*). The approved conceptual mockup is the primary visual/interaction reference: adopt its blue-led color treatment, bright rounded cards, restrained soft shadows, compact semantic icons, independent actionable rows, contextual floating menus/presets and accessible primary actions as closely as practical, using the central Design System tokens.
+
+This is a visual/interaction standard, not permission to change the information architecture. The exact section order, content placement, Timeline projections, action lifecycle, sorting rules and all newer owner-approved decisions remain authoritative. In particular:
+- preserve the approved detail summary order: generic Reminder summary, then Next-action summary;
+- preserve the two separate, independently collapsible lists: «خط زمانی فعالیت‌ها» (completed real activities only) and «خط زمانی اقدامات» (pending/scheduled/overdue open actions);
+- overdue open actions never move into Activity Timeline; cancellation is not completion;
+- Planned, Actual, Created/Recorded, Next Action and Reminder remain semantically distinct;
+- do not reorder or merge these sections to match the illustrative vertical arrangement in the mockup;
+- retain medication's dedicated consumption lifecycle and all other topic-specific behavior.
+
+Any conflict is resolved in favor of the current owner-approved product contract; adapt the visual skin, not the product behavior. The Home list has its own approved compact, time-oriented design and must not be copied from the detail mockup.

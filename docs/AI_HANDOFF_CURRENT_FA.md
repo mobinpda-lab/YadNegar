@@ -56,3 +56,12 @@
 - SQLite remains the sole operational durable data source. Legacy JSON is not reactivated as a parallel store.
 - Pending: physical-device acceptance, real notification lifecycle, complete review of all date/time callsites and four-pattern detail coverage. Never claim these as VERIFIED until tested.
 - Never cancel active tests, weaken assertions, or transfer evidence across SHAs. Keep production signing fail-closed.
+
+
+## Current owner-approved design decision — 2026-12-31
+
+- Adopt **YadNegar Signature UI** (*Modern Material Design — Logic Preserving*) as the official visual/interaction style.
+- The approved mockup governs color and UI styling; it does not govern product information architecture or section order.
+- Preserve every latest owner-approved product decision, especially separate Activity Timeline vs Next Actions, Reminder summary then Next-action summary, overdue/cancelled semantics, and the canonical global Home nearest-absolute-time comparator.
+- Canonical document: docs/product/YADNEGAR_SIGNATURE_UI_STANDARD_FA.md.
+- Tracking PR: #3453 (open; exact-SHA checks still required before marking tests VERIFIED).

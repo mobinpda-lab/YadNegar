@@ -452,3 +452,14 @@ Required durable test coverage:
 - Reminder independence and medication-specific timing isolation.
 
 Status: product decision APPROVED. Existing EventTimingPolicy already contains the classification enum and domain logic, and its focused tests already cover the main classifications. This does NOT prove that the new swipe completion flow, result-sheet persistence, all action consumers, or the new sorting regression are implemented/verified. New executable sorting regression and end-to-end completion tests remain pending until added and run on one exact candidate SHA.
+
+
+## Owner-approved YadNegar Signature UI — 2026-12-31
+
+- Official style name: **YadNegar Signature UI**; descriptor: **Modern Material Design — Logic Preserving**.
+- Owner explicitly approved the uploaded mockup's color palette and UI style and wants the product to resemble it as closely as practical.
+- Governing invariant: **Visual & UX Unification Without Product Logic Regression**. The mockup is the visual/interaction reference only; the current owner-approved product standards govern exact section order, information architecture, lifecycle, semantic projections, sorting, persistence and all previously approved behavior.
+- Never reorder, merge, omit, duplicate or reinterpret detail sections/records solely to match the mockup. Preserve Reminder summary before Next-action summary; preserve separate independently collapsible «خط زمانی فعالیت‌ها» (real completed activity only) and «خط زمانی اقدامات» (pending/scheduled/overdue open actions). Overdue is not completed; cancelled is not completed.
+- Preserve global Home nearest-absolute-time subject sorting and its stable tie-break. Home/detail display selectors remain independent from the global comparator. Visual order/grouping must never affect sort keys.
+- Canonical standard: docs/product/YADNEGAR_SIGNATURE_UI_STANDARD_FA.md. Updated central Design System, four-pattern detail standard and Home sorting standard.
+- PR #3453: https://github.com/mobinpda-lab/YadNegar/pull/3453. Added two tests to tracked_subject_home_nearest_now_test.dart for child input-order invariance and overdue-open Planned candidate semantics. **PR open; test source and docs are not VERIFIED until exact-head CI, UI Evidence and Android Build complete.**

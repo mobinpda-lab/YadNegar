@@ -249,3 +249,25 @@ Required focused regression tests (add to the existing Home nearest-now/sorting 
 12. Home و Android widget برای داده و ساعت تزریق‌شده یکسان، ترتیب یکسان داشته باشند.
 
 تست‌های مرتب‌سازی باید صریحاً ثابت کنند که اضافه‌شدن برچسب زودتر/به‌موقع/دیرتر، comparator سراسریِ «کمترین فاصله مطلق تا اکنون» را عوض نمی‌کند. آزمون معتبر موجود حذف یا تضعیف نشود.
+
+
+## 13. YadNegar Signature UI — visual changes must not affect sorting or section semantics (2026-12-31)
+
+The owner-approved visual style is **YadNegar Signature UI** (*Modern Material Design — Logic Preserving*). Its colors, cards, shadows, icon treatment, actionable rows, floating menus and motion may be adopted in Home/detail presentation, but visual grouping and widget/section order are never sorting inputs.
+
+Regression invariants:
+- The global Home subject comparator remains the canonical minimum absolute distance to device-now across all valid semantic timestamp candidates, followed by the existing stable subject-ID tie-break. No visual priority, section position, card style, activity/action grouping, or mockup order may add a sort priority.
+- Reordering presentation lists or changing their visual grouping must not change trackedSubjectHomeSortDistance or compareTrackedSubjectsForHome results for the same records and injected clock.
+- Completed child Actual, overdue-open child Planned, child Recorded, root Created, Reminder and other valid candidates retain their independent semantic roles; no candidate becomes a synthetic Next Follow-up.
+- Home card next-action display and detail Reminder/Next-action summaries remain separate display selectors; their nearest-time/all-exact-ties rules do not replace or rewrite the global subject comparator.
+- Activity Timeline remains completed-real-activity-only; overdue uncompleted actions remain in the separate Next Actions projection. A UI restyle must not transfer records between these projections.
+- Home and Android widget continue to use the same canonical comparator and injected time context.
+
+Additional mandatory tests in tracked_subject_home_nearest_now_test.dart and relevant projection suites:
+1. Reordering the same child-event input list (or changing its visual grouping) leaves each subject's canonical sort distance and the final subject order unchanged.
+2. An overdue open child action's Planned timestamp remains an independent valid candidate for the global subject sort while its Actual remains null; it is not treated as a completed activity or Next Follow-up.
+3. Completed child Actual remains a valid independent sort candidate while original Planned is preserved.
+4. Changing visual section/card order, colors, elevation, or menu placement cannot alter the comparator; tests must exercise the domain comparator/projection rather than snapshot-only styling.
+5. The existing past/future proximity, all timestamp candidates, date-only, IANA/DST, medication timing, stable-ID tie-break and Home/widget parity tests remain intact.
+
+Do not weaken or delete existing sorting assertions to accommodate the visual redesign. A change to product ordering requires a separate explicit owner decision and corresponding domain, projection, widget and regression-test updates.
