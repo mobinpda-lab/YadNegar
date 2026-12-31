@@ -44,13 +44,19 @@ void main() {
       }
     });
 
-    test('medication type identity is independent of medication status colors', () {
+    test('topic visual config delegates identity colors to canonical palette', () {
       final medication = YadNegarTopicVisualConfig.forType(
         TrackedSubjectType.medicationReminder,
         brightness: Brightness.light,
       );
-      expect(medication.foreground, const Color(0xFF568B87));
-      expect(medication.background, const Color(0xFFE5F1EF));
+      expect(medication.foreground, const Color(0xFF137D66));
+      expect(medication.background, const Color(0xFFE3F6EF));
+      final canonical = YadNegarSubjectTypeColors.forType(
+        TrackedSubjectType.medicationReminder,
+        brightness: Brightness.light,
+      );
+      expect(medication.foreground, canonical.foreground);
+      expect(medication.background, canonical.background);
     });
   });
 }
