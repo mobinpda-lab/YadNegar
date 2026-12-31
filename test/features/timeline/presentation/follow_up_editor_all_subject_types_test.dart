@@ -519,8 +519,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final editorScroll =
-        find.byKey(const Key('follow-up-editor-scroll'));
+    final editorScroll = find.byKey(const Key('follow-up-editor-scroll'));
     final statusField = find.byKey(const Key('follow-up-status-field'));
     await tester.scrollUntilVisible(
       statusField,
