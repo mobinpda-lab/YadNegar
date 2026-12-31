@@ -2342,8 +2342,7 @@ class _TrackedSubjectCreateDialogState
                           confirmKey: const Key(
                             'tracked-subject-create-medication-amount-confirm',
                           ),
-                          keyboardType:
-                              const TextInputType.numberWithOptions(
+                          keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
                         ),
