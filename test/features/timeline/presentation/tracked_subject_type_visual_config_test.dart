@@ -7,7 +7,8 @@ void main() {
   group('YadNegarTopicVisualConfig', () {
     const types = TrackedSubjectType.values;
 
-    test('every subject type has a stable outline icon and pastel light tile', () {
+    test('every subject type has a stable outline icon and pastel light tile',
+        () {
       final expectedIcons = <TrackedSubjectType, IconData>{
         TrackedSubjectType.followUp: Icons.assignment_outlined,
         TrackedSubjectType.medicationReminder: Icons.medication_outlined,
@@ -44,7 +45,8 @@ void main() {
       }
     });
 
-    test('topic visual config delegates identity colors to canonical palette', () {
+    test('topic visual config delegates identity colors to canonical palette',
+        () {
       final medication = YadNegarTopicVisualConfig.forType(
         TrackedSubjectType.medicationReminder,
         brightness: Brightness.light,
