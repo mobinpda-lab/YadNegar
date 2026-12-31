@@ -12,7 +12,6 @@ import 'package:yadnegar/features/timeline/presentation/project_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_persian_pickers.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_editor_fields.dart';
 import 'package:yadnegar/core/presentation/yadnegar_grouped_action_list.dart';
-import 'package:yadnegar/theme/yadnegar_design_tokens.dart';
 import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 import 'package:yadnegar/features/timeline/presentation/timeline_item_type_presentation.dart';
 
