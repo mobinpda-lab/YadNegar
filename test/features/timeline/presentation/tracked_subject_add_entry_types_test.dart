@@ -117,6 +117,17 @@ void main() {
         find.byKey(const Key('follow-up-description-input')),
         findsOneWidget,
       );
+      final editorScroll = find
+          .descendant(
+            of: find.byType(FollowUpEditorScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('follow-up-occurrence-action-list')),
+        140,
+        scrollable: editorScroll,
+      );
       expect(find.byKey(const Key('follow-up-occurrence-action-list')),
           findsOneWidget);
       expect(find.byKey(const Key('follow-up-scheduled-action-list')),
@@ -219,6 +230,11 @@ void main() {
         find.byKey(const Key('follow-up-occurrence-action-list')),
         findsNothing,
       );
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('follow-up-scheduled-action-list')),
+        140,
+        scrollable: editorScroll,
+      );
       expect(
         find.byKey(const Key('follow-up-scheduled-action-list')),
         findsOneWidget,
@@ -303,7 +319,20 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const Key('follow-up-legacy-empty-date')));
+      final remindersTile = find.byKey(
+        const PageStorageKey<String>('tracked-subject-reminders'),
+      );
+      await tester.ensureVisible(remindersTile);
+      await tester.tap(remindersTile);
+      await tester.pumpAndSettle();
+      final legacyReminderEntry =
+          find.byKey(const Key('follow-up-legacy-empty-date'));
+      await tester.scrollUntilVisible(
+        legacyReminderEntry,
+        140,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(legacyReminderEntry);
       await tester.pumpAndSettle();
 
       expect(
@@ -385,6 +414,11 @@ void main() {
     expect(
       find.byKey(const Key('follow-up-entry-kind-field')),
       findsOneWidget,
+    );
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('follow-up-occurrence-action-list')),
+      140,
+      scrollable: find.byType(Scrollable).first,
     );
     expect(
       find.byKey(const Key('follow-up-occurrence-action-list')),
