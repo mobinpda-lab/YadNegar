@@ -199,9 +199,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester
-          .widget<TextField>(find.byKey(const Key('taxonomy-title-input')))
-          .controller
-          ?.text,
+          .widget<TextFormField>(find.byKey(const Key('taxonomy-title-input')))
+          .initialValue,
       'کاری',
     );
     await tester.enterText(
