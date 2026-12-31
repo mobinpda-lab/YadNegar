@@ -962,6 +962,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         ? widget.subject.scheduledAt
         : widget.existing!.scheduledAt;
     return ListView(
+      key: const Key('follow-up-editor-scroll'),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       children: [
