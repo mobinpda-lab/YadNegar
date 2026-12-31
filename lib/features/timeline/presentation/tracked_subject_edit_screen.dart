@@ -583,7 +583,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                               icon: Icons.straighten_outlined,
                               emptyLabel: 'انتخاب واحد مقدار',
                               value: _useCustomMedicationUnit
-                                  ? 'واحد دلخواه: ${_medicationCustomUnitController.text.trim()}'
+                                  ? 'واحد دلخواه'
                                   : _medicationUnitSelection,
                               presets: [
                                 ..._medicationUnits.map(
