@@ -2202,6 +2202,7 @@ class _TrackedSubjectCreateDialogState
     return AlertDialog(
       title: const Text('موضوع جدید'),
       content: SingleChildScrollView(
+        key: const Key('tracked-subject-create-dialog-scroll'),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
