@@ -728,9 +728,16 @@ void main() {
     expect(
         find.byKey(const Key('tracked-subject-reminder-input')), findsNothing);
 
-    await tester.tap(
-      find.byKey(const Key('tracked-subject-create-title-menu')),
+    final titleMenu = find.byKey(
+      const Key('tracked-subject-create-title-menu'),
     );
+    await tester.scrollUntilVisible(
+      titleMenu,
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(titleMenu);
     await tester.pumpAndSettle();
     await tester.tap(find.text('ویرایش عنوان موضوع').last);
     await tester.pumpAndSettle();
@@ -947,7 +954,12 @@ void main() {
       required String value,
     }) async {
       final menu = find.byKey(Key(menuKey));
-      await tester.ensureVisible(menu);
+      await tester.scrollUntilVisible(
+        menu,
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(menu);
       await tester.pumpAndSettle();
       await tester.tap(find.text(actionLabel).last);
