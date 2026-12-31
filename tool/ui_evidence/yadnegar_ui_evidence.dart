@@ -540,7 +540,8 @@ void main() {
     );
     expect(
       find.descendant(
-        of: find.byKey(const PageStorageKey<String>('tracked-subject-activity-list')),
+        of: find.byKey(
+            const PageStorageKey<String>('tracked-subject-activity-list')),
         matching: find.text('پیش‌نویس اولیه برای بررسی ارسال شد'),
       ),
       findsOneWidget,
@@ -553,8 +554,8 @@ void main() {
       find.byKey(const PageStorageKey<String>('tracked-subject-reminder-list')),
       findsOneWidget,
     );
-    final activityList =
-        find.byKey(const PageStorageKey<String>('tracked-subject-activity-list'));
+    final activityList = find
+        .byKey(const PageStorageKey<String>('tracked-subject-activity-list'));
     expect(
       find.byKey(const Key('follow-up-reminder-enabled-subject-detail-f2')),
       findsOneWidget,
