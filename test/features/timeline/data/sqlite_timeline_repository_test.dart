@@ -924,7 +924,7 @@ void main() {
   });
 
   test(
-      'SQLite v3 to v7 migration adds temporal fields and removes obsolete metadata',
+      'SQLite v3 to v11 migration preserves temporal fields and moves root reminders',
       () async {
     await repository.initialize();
     final legacy = TimelineItem(
@@ -973,8 +973,15 @@ void main() {
     final migrated = await repository.findById(legacy.id);
     expect(migrated?.text, legacy.text);
     expect(migrated?.occurredAt, legacy.occurredAt);
-    expect(migrated?.reminderAt, legacy.reminderAt);
+    expect(migrated?.reminderAt, isNull);
     expect(migrated?.timeZoneId, isNull);
+    final migratedReminder = await repository.findById(
+      '__legacy-root-reminder__:${legacy.id}',
+    );
+    expect(migratedReminder?.parentId, legacy.id);
+    expect(migratedReminder?.reminderAt, legacy.reminderAt);
+    expect(migratedReminder?.reminderAtHasTime, isTrue);
+    expect(migratedReminder?.timeZoneId, isNull);
   });
 
   test('SQLite v7 to v8 migration preserves rows and infers entry kinds',
