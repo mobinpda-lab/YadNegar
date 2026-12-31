@@ -1011,8 +1011,7 @@ class _TrackedSubjectEditScreenState extends State<TrackedSubjectEditScreen> {
                           presets: const <YadNegarActionPreset<DateTime>>[],
                           onPresetSelected: (_) {},
                           onCustomSelected: _pickReminder,
-                          onClear:
-                              _reminderAt == null ? null : _clearReminder,
+                          onClear: _reminderAt == null ? null : _clearReminder,
                         ),
                       ],
                     ),
