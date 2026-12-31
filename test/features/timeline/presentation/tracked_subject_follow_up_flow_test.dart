@@ -616,6 +616,17 @@ void main() {
       expect(find.byKey(const Key('follow-up-projection-future-action')),
           findsOneWidget);
 
+      await tester.scrollUntilVisible(
+        remindersTile,
+        160,
+        scrollable: find
+            .descendant(
+              of: find.byType(TrackedSubjectDetail),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(remindersTile);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('follow-up-projection-reminder')),
