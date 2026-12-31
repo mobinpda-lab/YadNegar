@@ -68,3 +68,5 @@
 `Audit → Root Cause → Code/Test Fix → Exact-SHA CI/UI/Android → Artifact Inspection → Merge → Post-Main Proof → Checkpoint`
 
 گزارش یا مستندات جایگزین تغییر واقعی کد و آزمون نیستند. تست معتبر حذف یا تضعیف نمی‌شود و اجرای در جریان متوقف نمی‌شود.
+
+- `docs/product/YADNEGAR_SIGNATURE_UI_STANDARD_FA.md` — owner-approved YadNegar Signature UI; visual unification without product logic regression.
