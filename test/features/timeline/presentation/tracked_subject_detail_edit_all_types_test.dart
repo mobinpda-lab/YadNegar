@@ -266,7 +266,17 @@ void main() {
       await tester.pumpAndSettle();
 
       final reminderRow = find.byKey(const Key('follow-up-reminder-pick'));
-      await tester.ensureVisible(reminderRow);
+      final editorScroll = find
+          .descendant(
+            of: find.byType(FollowUpEditorScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.scrollUntilVisible(
+        reminderRow,
+        140,
+        scrollable: editorScroll,
+      );
       await tester.tap(reminderRow);
       await tester.pumpAndSettle();
 
