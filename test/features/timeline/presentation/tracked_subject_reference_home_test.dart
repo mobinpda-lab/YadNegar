@@ -965,6 +965,22 @@ void main() {
     );
     expect(intervalValue, findsOneWidget);
 
+    await tester.tap(
+      find.byKey(const Key('tracked-subject-create-title-menu')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش عنوان موضوع').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('tracked-subject-input')),
+      'مقدار لغوشده',
+    );
+    await tester.tap(
+      find.byKey(const Key('tracked-subject-input-cancel')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('مقدار لغوشده'), findsNothing);
+
     await editCreateRow(
       menuKey: 'tracked-subject-create-title-menu',
       actionLabel: 'ویرایش عنوان موضوع',
