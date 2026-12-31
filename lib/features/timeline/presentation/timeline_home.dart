@@ -511,7 +511,8 @@ class _TimelineHomeState extends State<TimelineHome> {
                           value: timelineItemTypeLabel(selectedType),
                           presets: TimelineItemType.values
                               .map(
-                                (type) => YadNegarActionPreset<TimelineItemType>(
+                                (type) =>
+                                    YadNegarActionPreset<TimelineItemType>(
                                   id: type.name,
                                   label: timelineItemTypeLabel(type),
                                   value: type,
@@ -787,7 +788,8 @@ class _TimelineHomeState extends State<TimelineHome> {
                             value: timelineItemTypeLabel(selectedType),
                             presets: TimelineItemType.values
                                 .map(
-                                  (type) => YadNegarActionPreset<TimelineItemType>(
+                                  (type) =>
+                                      YadNegarActionPreset<TimelineItemType>(
                                     id: type.name,
                                     label: timelineItemTypeLabel(type),
                                     value: type,
