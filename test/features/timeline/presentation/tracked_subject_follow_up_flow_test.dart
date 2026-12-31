@@ -724,5 +724,110 @@ void main() {
     expect(repository.items, isEmpty);
     expect(find.byKey(const Key('tracked-subject-delete-root')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-delete')), findsNothing);
-  });
+  }); 
+  testWidgets(
+    'both swipe directions require confirmation before completing a next action',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final now = DateTime(2026, 12, 31, 14, 0);
+      final plannedAt = DateTime(2027, 1, 2, 10);
+      final root = TimelineItem(
+        id: 'swipe-root',
+        type: TimelineItemType.activity,
+        subjectType: TrackedSubjectType.followUp,
+        text: 'آمادگی برای جراحی',
+        createdAt: now.subtract(const Duration(days: 2)),
+      );
+      final action = TimelineItem(
+        id: 'swipe-action',
+        parentId: root.id,
+        type: TimelineItemType.activity,
+        text: 'تماس با پزشک',
+        createdAt: now.subtract(const Duration(hours: 1)),
+        scheduledAt: plannedAt,
+        description: 'نتیجه اولیه',
+      );
+      final repository = _MemoryTimelineRepository([root, action]);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: TrackedSubjectDetail(
+              subject: root,
+              loadFollowUps: LoadTimelineFollowUps(repository: repository),
+              addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'unused-entry',
+              ),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              deleteTimelineItem: DeleteTimelineItem(repository: repository),
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final actionsTile = find.byKey(
+        const PageStorageKey<String>('tracked-subject-next-actions'),
+      );
+      await tester.tap(actionsTile);
+      await tester.pumpAndSettle();
+
+      final swipe = find.byKey(const Key('next-action-swipe-swipe-action'));
+      expect(swipe, findsOneWidget);
+
+      await tester.drag(swipe, const Offset(-320, 0));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(
+        find.byKey(const Key('next-action-completion-actual-at')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('next-action-completion-result')),
+        findsOneWidget,
+      );
+      expect((await repository.findById(action.id))!.actualAt, isNull);
+
+      await tester.tap(
+        find.byKey(const Key('next-action-completion-cancel')),
+      );
+      await tester.pumpAndSettle();
+      expect((await repository.findById(action.id))!.actualAt, isNull);
+      expect(swipe, findsOneWidget);
+
+      await tester.drag(swipe, const Offset(320, 0));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('next-action-completion-result')),
+        'تماس انجام شد؛ پاسخ دریافت شد',
+      );
+      await tester.tap(
+        find.byKey(const Key('next-action-completion-confirm')),
+      );
+      await tester.pumpAndSettle();
+
+      final updated = (await repository.findById(action.id))!;
+      expect(updated.id, action.id);
+      expect(updated.plannedAt, plannedAt);
+      expect(updated.actualAt, now);
+      expect(updated.description, 'تماس انجام شد؛ پاسخ دریافت شد');
+      expect(
+        find.byKey(const Key('next-action-swipe-swipe-action')),
+        findsNothing,
+      );
+
+      await tester.tap(
+        find.byKey(const PageStorageKey<String>('tracked-subject-activities')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('follow-up-swipe-action')), findsOneWidget);
+    },
+  );
+
 }
