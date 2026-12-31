@@ -2123,6 +2123,7 @@ class _TrackedSubjectCreateDialogState
     required Key cancelKey,
     required Key confirmKey,
     TextInputType? keyboardType,
+    TextCapitalization? textCapitalization,
   }) async {
     var editedValue = controller.text;
     final value = await showDialog<String>(
@@ -2134,6 +2135,7 @@ class _TrackedSubjectCreateDialogState
           initialValue: editedValue,
           autofocus: true,
           keyboardType: keyboardType,
+          textCapitalization: textCapitalization ?? TextCapitalization.none,
           textDirection: TextDirection.rtl,
           textInputAction: TextInputAction.done,
           onChanged: (value) => editedValue = value,
@@ -2260,6 +2262,7 @@ class _TrackedSubjectCreateDialogState
                         fieldKey: const Key('tracked-subject-input'),
                         cancelKey: const Key('tracked-subject-input-cancel'),
                         confirmKey: const Key('tracked-subject-input-confirm'),
+                        textCapitalization: TextCapitalization.sentences,
                       ),
                       customLabel: 'ویرایش عنوان موضوع',
                       onClear: _titleController.text.trim().isEmpty
