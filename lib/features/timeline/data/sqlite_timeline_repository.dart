@@ -107,7 +107,7 @@ class SqliteTimelineRepository
   Future<void> _upgradeSchema(
     Database db,
     int oldVersion,
-    int _newVersion,
+    int newVersion,
   ) async {
     if (oldVersion < 2) {
       await db.execute('''
@@ -176,7 +176,7 @@ class SqliteTimelineRepository
         END
       ''');
     }
-    if (oldVersion < 10) {
+    if (oldVersion < 10 && newVersion >= 10) {
       await _createChecklistSchema(db);
     }
   }
