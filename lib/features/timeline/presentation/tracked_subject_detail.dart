@@ -1177,7 +1177,10 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     return '$dateLabel • ${_recurrenceLabel(_subject.reminderRecurrence)} • $statusLabel';
   }
 
-  Future<bool> _completeNextAction(TimelineItem action) async {
+  Future<bool> _completeNextAction(
+    TimelineItem action, {
+    bool reloadAfter = true,
+  }) async {
     if (!isTimelineNextAction(action) ||
         action.followUpStatus.isTerminal ||
         action.actualAt != null) {
@@ -1277,7 +1280,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         occurredAt: actualAt,
         occurredAtHasTime: true,
       );
-      await _reload();
+      if (reloadAfter) await _reload();
       return true;
     } catch (_) {
       if (mounted) {
@@ -3019,7 +3022,11 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                     direction: DismissDirection.horizontal,
                     background: _buildCompleteActionSwipeBackground(),
                     secondaryBackground: _buildCompleteActionSwipeBackground(),
-                    confirmDismiss: (_) => _completeNextAction(followUp),
+                    confirmDismiss: (_) => _completeNextAction(
+                      followUp,
+                      reloadAfter: false,
+                    ),
+                    onDismissed: (_) => _reload(),
                     child: card,
                   );
                 }
