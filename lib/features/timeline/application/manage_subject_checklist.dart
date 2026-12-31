@@ -31,13 +31,6 @@ class ManageSubjectChecklist {
   }) async {
     _validateSubject(subject);
     final normalized = _normalizeText(text);
-    final existing = await repository.listChecklistItems(subject.id);
-    final nextPosition = existing.isEmpty
-        ? 0
-        : existing
-                .map((item) => item.position)
-                .reduce((left, right) => left > right ? left : right) +
-            1;
     final id = idGenerator().trim();
     if (id.isEmpty) {
       throw const FormatException('Checklist item ID cannot be empty.');
@@ -46,11 +39,10 @@ class ManageSubjectChecklist {
       id: id,
       subjectId: subject.id,
       text: normalized,
-      position: nextPosition,
+      position: 0,
       createdAt: clock().toUtc(),
     );
-    await repository.upsertChecklistItem(item);
-    return item;
+    return repository.upsertChecklistItem(item);
   }
 
   Future<TimelineChecklistItem> update({
@@ -76,8 +68,7 @@ class ManageSubjectChecklist {
     final updated = currentItems[currentIndex].copyWith(
       text: _normalizeText(text),
     );
-    await repository.upsertChecklistItem(updated);
-    return updated;
+    return repository.upsertChecklistItem(updated);
   }
 
   Future<bool> setCompleted({
