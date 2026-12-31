@@ -350,4 +350,43 @@ void main() {
       const Duration(hours: 1),
     );
   });
+
+  test(
+      'completed child action Actual time participates in global nearest-now sorting without replacing Planned',
+      () {
+    final subject = _subject(
+      id: 'completed-action-subject',
+      plannedAt: _now.add(const Duration(days: 5)),
+    );
+    final planned = _now.add(const Duration(days: 5));
+    final actual = _now.subtract(const Duration(minutes: 15));
+    final completedAction = TimelineItem(
+      id: 'completed-child-action',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'تماس انجام‌شده',
+      createdAt: _now.subtract(const Duration(days: 1)),
+      scheduledAt: planned,
+      occurredAt: actual,
+    );
+    final other = _subject(
+      id: 'other-subject',
+      plannedAt: _now.add(const Duration(hours: 1)),
+    );
+
+    final values = <TimelineItem>[other, subject]
+      ..sort((left, right) => compareTrackedSubjectsForHome(
+            left,
+            right,
+            now: _now,
+            followUpsBySubject: <String, List<TimelineItem>>{
+              subject.id: <TimelineItem>[completedAction],
+            },
+          ));
+
+    expect(values.map((item) => item.id),
+        <String>['completed-action-subject', 'other-subject']);
+    expect(completedAction.scheduledAt, planned);
+    expect(completedAction.occurredAt, actual);
+  });
 }
