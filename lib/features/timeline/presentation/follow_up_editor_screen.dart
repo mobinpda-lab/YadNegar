@@ -304,7 +304,6 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     }
   }
 
-
   Future<void> _pickDateTime() async {
     final result = await pickPersianTimelineDateTimeSelection(
       context,
