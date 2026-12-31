@@ -431,9 +431,23 @@ void main() {
         find.byKey(const Key('tracked-subject-type-icon-home-projection')),
       );
       expect(typeIcon.size, 16);
+      final cardFinder = find.byKey(
+        const Key('tracked-subject-home-projection'),
+      );
+      final iconPosition = tester.getTopLeft(
+        find.byKey(const Key('tracked-subject-type-icon-home-projection')),
+      );
+      final cardPosition = tester.getTopLeft(cardFinder);
+      expect(iconPosition.dx, lessThanOrEqualTo(cardPosition.dx + 12));
+      expect(iconPosition.dy, lessThanOrEqualTo(cardPosition.dy + 12));
+      final actionFinder = find.byKey(
+        const Key('tracked-subject-actions-home-projection'),
+      );
+      expect(actionFinder, findsOneWidget);
       expect(
-        find.byKey(const Key('tracked-subject-actions-home-projection')),
-        findsOneWidget,
+        tester.getTopLeft(actionFinder).dy,
+        greaterThan(iconPosition.dy),
+        reason: 'Card actions stay below the top-left subject-type icon.',
       );
       expect(find.textContaining('جلسه هم‌زمان'), findsOneWidget);
       expect(find.text('ارسال مدارک دیرتر'), findsNothing);
