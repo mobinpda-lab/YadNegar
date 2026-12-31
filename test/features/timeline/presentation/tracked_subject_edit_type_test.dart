@@ -514,6 +514,14 @@ void main() {
     );
     final titleValueFinder =
         find.byKey(const Key('tracked-subject-edit-title-value'));
+    // The expanded medication editor can move the title row outside the
+    // lazy ListView viewport. Scroll it back into the mounted range before
+    // asking ensureVisible to resolve the finder.
+    await tester.drag(
+      find.byKey(const Key('tracked-subject-edit-scroll')),
+      const Offset(0, 1200),
+    );
+    await tester.pumpAndSettle();
     await tester.ensureVisible(titleValueFinder);
     await tester.pumpAndSettle();
     final titleValue = tester.widget<Semantics>(titleValueFinder);
