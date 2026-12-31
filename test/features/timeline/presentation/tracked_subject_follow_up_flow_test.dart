@@ -649,6 +649,9 @@ void main() {
           findsOneWidget);
       expect(find.byKey(const Key('follow-up-projection-reminder-later')),
           findsOneWidget);
+      expect(find.text('یادآور مستقل'), findsOneWidget);
+      expect(find.text('یادآور تماس هم‌زمان'), findsOneWidget);
+      expect(find.text('یادآور دورتر'), findsOneWidget);
 
       final plannedAt = futureAction.scheduledAt;
       await tester.tap(
