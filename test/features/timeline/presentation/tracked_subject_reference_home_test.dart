@@ -406,8 +406,8 @@ void main() {
     expect(find.textContaining('آخرین ثبت:'), findsNothing);
     expect(find.textContaining('یادآور:'), findsNothing);
     expect(find.textContaining('اقدام بعدی:'), findsOneWidget);
-    expect(
-        find.byKey(const Key('tracked-subject-next-action-ali')), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-next-action-ali')),
+        findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-reminder-ali')), findsNothing);
     expect(find.text('در حال پیگیری'), findsNothing);
     expect(find.text('۱ پیگیری'), findsNothing);
