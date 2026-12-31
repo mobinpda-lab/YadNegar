@@ -7,7 +7,8 @@ void main() {
   group('YadNegarTopicVisualConfig', () {
     const types = TrackedSubjectType.values;
 
-    test('every subject type has a stable outline icon and pastel light tile', () {
+    test('every subject type has a stable outline icon and pastel light tile',
+        () {
       final expectedIcons = <TrackedSubjectType, IconData>{
         TrackedSubjectType.followUp: Icons.assignment_outlined,
         TrackedSubjectType.medicationReminder: Icons.medication_outlined,
@@ -44,13 +45,20 @@ void main() {
       }
     });
 
-    test('medication type identity is independent of medication status colors', () {
+    test('topic visual config delegates identity colors to canonical palette',
+        () {
       final medication = YadNegarTopicVisualConfig.forType(
         TrackedSubjectType.medicationReminder,
         brightness: Brightness.light,
       );
-      expect(medication.foreground, const Color(0xFF568B87));
-      expect(medication.background, const Color(0xFFE5F1EF));
+      expect(medication.foreground, const Color(0xFF137D66));
+      expect(medication.background, const Color(0xFFE3F6EF));
+      final canonical = YadNegarSubjectTypeColors.forType(
+        TrackedSubjectType.medicationReminder,
+        brightness: Brightness.light,
+      );
+      expect(medication.foreground, canonical.foreground);
+      expect(medication.background, canonical.background);
     });
   });
 }
