@@ -293,7 +293,12 @@ void main() {
       );
       final recurrenceRow =
           find.byKey(const Key('follow-up-reminder-recurrence'));
-      await tester.ensureVisible(recurrenceRow);
+      await tester.scrollUntilVisible(
+        recurrenceRow,
+        140,
+        scrollable: editorScroll,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(recurrenceRow);
       await tester.pumpAndSettle();
       await tester.tap(find.text('هفتگی').last);
