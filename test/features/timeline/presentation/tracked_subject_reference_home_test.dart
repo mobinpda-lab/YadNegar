@@ -728,6 +728,14 @@ void main() {
     expect(
         find.byKey(const Key('tracked-subject-reminder-input')), findsNothing);
 
+    final createDialogScroll = find
+        .descendant(
+          of: find.byKey(
+            const Key('tracked-subject-create-dialog-scroll'),
+          ),
+          matching: find.byType(Scrollable),
+        )
+        .first;
     final titleMenu = find.byKey(
       const Key('tracked-subject-create-title-menu'),
     );
@@ -954,10 +962,18 @@ void main() {
       required String value,
     }) async {
       final menu = find.byKey(Key(menuKey));
+      final createDialogScroll = find
+          .descendant(
+            of: find.byKey(
+              const Key('tracked-subject-create-dialog-scroll'),
+            ),
+            matching: find.byType(Scrollable),
+          )
+          .first;
       await tester.scrollUntilVisible(
         menu,
         120,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: createDialogScroll,
       );
       await tester.pumpAndSettle();
       await tester.tap(menu);
@@ -986,9 +1002,16 @@ void main() {
         .first;
     expect(intervalValue, findsOneWidget);
 
-    await tester.tap(
-      find.byKey(const Key('tracked-subject-create-title-menu')),
+    final titleMenu = find.byKey(
+      const Key('tracked-subject-create-title-menu'),
     );
+    await tester.scrollUntilVisible(
+      titleMenu,
+      120,
+      scrollable: createDialogScroll,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(titleMenu);
     await tester.pumpAndSettle();
     await tester.tap(find.text('ویرایش عنوان موضوع').last);
     await tester.pumpAndSettle();
