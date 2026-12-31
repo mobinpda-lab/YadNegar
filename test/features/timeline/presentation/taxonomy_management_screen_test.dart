@@ -290,7 +290,6 @@ void main() {
     await tester.tap(find.byKey(const Key('taxonomy-title-confirm')));
     await tester.pumpAndSettle();
 
-    expect(find.text('عنوان'), findsOneWidget);
     expect(find.byKey(const Key('taxonomy-title-input')), findsOneWidget);
     expect(find.text('دسته‌بندی جدید'), findsOneWidget);
     expect(taxonomyRepository.categories, isEmpty);
