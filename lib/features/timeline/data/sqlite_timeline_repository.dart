@@ -21,7 +21,6 @@ import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 /// tables rather than a serialized JSON document.
 class SqliteTimelineRepository
     implements
-        TimelineRepository,
         ChecklistTimelineRepository,
         AtomicTimelineItemRepository,
         AtomicMedicationConsumptionRepository,
