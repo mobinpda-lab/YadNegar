@@ -1675,4 +1675,43 @@ void main() {
     expect(await repository.listChecklistItems(medication.id), isEmpty);
   });
 
+
+  test('assigns checklist order atomically for concurrent additions and isolates subjects', () async {
+    await repository.initialize();
+    final firstSubject = TimelineItem(
+      id: 'checklist-concurrent-a',
+      type: TimelineItemType.note,
+      text: 'موضوع اول',
+      createdAt: DateTime.utc(2026, 12, 31, 8),
+    );
+    final secondSubject = TimelineItem(
+      id: 'checklist-concurrent-b',
+      type: TimelineItemType.note,
+      text: 'موضوع دوم',
+      createdAt: DateTime.utc(2026, 12, 31, 8),
+    );
+    await repository.upsert(firstSubject);
+    await repository.upsert(secondSubject);
+    var id = 0;
+    final manager = ManageSubjectChecklist(
+      repository: repository,
+      clock: () => DateTime.utc(2026, 12, 31, 9),
+      idGenerator: () => 'concurrent-${id++}',
+    );
+
+    await Future.wait([
+      manager.add(subject: firstSubject, text: 'اول'),
+      manager.add(subject: firstSubject, text: 'دوم'),
+      manager.add(subject: secondSubject, text: 'مستقل'),
+    ]);
+
+    final firstItems = await manager.list(firstSubject);
+    final secondItems = await manager.list(secondSubject);
+    expect(firstItems.map((item) => item.position), [0, 1]);
+    expect(secondItems.map((item) => item.position), [0]);
+    expect(firstItems.map((item) => item.id).toSet().intersection(
+      secondItems.map((item) => item.id).toSet(),
+    ), isEmpty);
+  });
+
 }
