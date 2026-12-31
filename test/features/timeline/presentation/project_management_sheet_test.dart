@@ -237,10 +237,17 @@ void main() {
     await tester.tap(find.byKey(const Key('project-add')));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const Key('project-title-row')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش عنوان'));
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const Key('project-title-input')),
       'پروژه شخصی',
     );
+    await tester.tap(find.byKey(const Key('project-title-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.text('پروژه شخصی'), findsOneWidget);
     await tester.tap(find.byKey(const Key('project-save')));
     await tester.pumpAndSettle();
 
@@ -251,18 +258,26 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('ویرایش پروژه'));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('project-title-row')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش عنوان'));
+    await tester.pumpAndSettle();
     expect(
       tester
-          .widget<TextFormField>(
+          .widget<TextField>(
             find.byKey(const Key('project-title-input')),
           )
-          .initialValue,
+          .controller
+          ?.text,
       'پروژه شخصی',
     );
     await tester.enterText(
       find.byKey(const Key('project-title-input')),
       'پروژه کاری',
     );
+    await tester.tap(find.byKey(const Key('project-title-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.text('پروژه کاری'), findsOneWidget);
     await tester.tap(find.byKey(const Key('project-save')));
     await tester.pumpAndSettle();
 
