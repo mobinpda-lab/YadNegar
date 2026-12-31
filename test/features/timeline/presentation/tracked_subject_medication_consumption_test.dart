@@ -1716,10 +1716,18 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('ویرایش').last);
       await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const Key('medication-consumption-edit-amount-menu')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ویرایش مقدار مصرف').last);
+      await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const Key('medication-consumption-edit-amount')),
         '2',
       );
+      await tester.tap(find.text('تأیید').last);
+      await tester.pumpAndSettle();
       await tester
           .tap(find.byKey(const Key('medication-consumption-edit-save')));
       await tester.pumpAndSettle();
@@ -2188,25 +2196,97 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.byKey(const Key('medication-consumption-edit-amount')),
+          find.byKey(
+            const Key('medication-consumption-edit-amount-value'),
+          ),
           findsOneWidget,
         );
         expect(
-          find.byKey(const Key('medication-consumption-edit-unit')),
+          find.byKey(
+            const Key('medication-consumption-edit-unit-value'),
+          ),
           findsOneWidget,
         );
 
-        final amountField = find.byKey(
-          const Key('medication-consumption-edit-amount'),
+        // Cancelling a nested value editor must leave the occurrence draft
+        // untouched; the same row can then be edited and replaced in place.
+        await tester.tap(
+          find.byKey(
+            const Key('medication-consumption-edit-amount-menu'),
+          ),
         );
-        await tester.ensureVisible(amountField);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('ویرایش مقدار مصرف').last);
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('medication-consumption-edit-amount')),
+          '999',
+        );
+        await tester.tap(find.text('لغو').last);
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .widget<Semantics>(
+                find.byKey(
+                  const Key('medication-consumption-edit-amount-value'),
+                ),
+              )
+              .properties
+              .label,
+          'مقدار مصرف: 1',
+        );
+
+        await tester.tap(
+          find.byKey(
+            const Key('medication-consumption-edit-amount-menu'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('ویرایش مقدار مصرف').last);
+        await tester.pumpAndSettle();
         // Arabic-Indic digits and decimal separator must use the same domain parser.
-        await tester.enterText(amountField, '٢٫٥');
-        final unitField = find.byKey(
-          const Key('medication-consumption-edit-unit'),
+        await tester.enterText(
+          find.byKey(const Key('medication-consumption-edit-amount')),
+          '٢٫٥',
         );
-        await tester.ensureVisible(unitField);
-        await tester.enterText(unitField, 'میلی‌لیتر');
+        await tester.tap(find.text('تأیید').last);
+        await tester.pumpAndSettle();
+
+        await tester.tap(
+          find.byKey(const Key('medication-consumption-edit-unit-menu')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('ویرایش واحد مصرف').last);
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('medication-consumption-edit-unit')),
+          'میلی‌لیتر',
+        );
+        await tester.tap(find.text('تأیید').last);
+        await tester.pumpAndSettle();
+
+        expect(
+          tester
+              .widget<Semantics>(
+                find.byKey(
+                  const Key('medication-consumption-edit-amount-value'),
+                ),
+              )
+              .properties
+              .label,
+          'مقدار مصرف: ٢٫٥',
+        );
+        expect(
+          tester
+              .widget<Semantics>(
+                find.byKey(
+                  const Key('medication-consumption-edit-unit-value'),
+                ),
+              )
+              .properties
+              .label,
+          'واحد مصرف: میلی‌لیتر',
+        );
         final saveButton = find.byKey(
           const Key('medication-consumption-edit-save'),
         );
