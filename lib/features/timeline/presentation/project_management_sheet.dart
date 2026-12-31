@@ -285,7 +285,7 @@ class ProjectManagementSheet {
                     rows: [
                       YadNegarActionRow<String>(
                         id: 'project-title',
-                        menuKey: const Key('project-title-row'),
+                        menuKey: const Key('project-title-menu-button'),
                         valueKey: const Key('project-title-value'),
                         title: 'عنوان پروژه',
                         icon: Icons.title_outlined,
