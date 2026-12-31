@@ -2233,7 +2233,7 @@ class _TrackedSubjectCreateDialogState
                         icon: Icons.straighten_outlined,
                         emptyLabel: 'انتخاب واحد مقدار',
                         value: _customUnit
-                            ? 'واحد دلخواه: ${_customUnitController.text.trim()}'
+                            ? 'واحد دلخواه'
                             : _unit,
                         presets: [
                           ..._units.map(
