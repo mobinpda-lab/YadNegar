@@ -601,9 +601,12 @@ void main() {
       'شخص / محیط پاسخ: افزودن شخص یا سازمان',
     );
 
-    await tester.tap(
-      find.byKey(const Key('follow-up-response-target-menu')),
+    final responseTargetMenuAfterCancel = find.byKey(
+      const Key('follow-up-response-target-menu'),
     );
+    await tester.ensureVisible(responseTargetMenuAfterCancel);
+    await tester.pumpAndSettle();
+    await tester.tap(responseTargetMenuAfterCancel);
     await tester.pumpAndSettle();
     await tester.tap(find.text('ویرایش مقصد پاسخ').last);
     await tester.pumpAndSettle();
