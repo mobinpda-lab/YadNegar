@@ -1,32 +1,21 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
 import 'package:yadnegar/features/timeline/application/load_timeline_follow_ups.dart';
 import 'package:yadnegar/features/timeline/application/manage_subject_checklist.dart';
-import 'package:yadnegar/features/timeline/data/sqlite_timeline_repository.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_checklist_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/subject_checklist_section.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-  sqfliteFfiInit();
-
-  late Directory directory;
-  late SqliteTimelineRepository repository;
+  late _MemoryChecklistRepository repository;
   late TimelineItem subject;
 
   setUp(() async {
-    directory = await Directory.systemTemp.createTemp('yadnegar-checklist-ui-');
-    repository = SqliteTimelineRepository(
-      databasePath: '${directory.path}/yadnegar.sqlite3',
-      databaseFactory: databaseFactoryFfi,
-    );
-    await repository.initialize();
+    repository = _MemoryChecklistRepository();
     subject = TimelineItem(
       id: 'checklist-ui-subject',
       type: TimelineItemType.note,
@@ -34,13 +23,6 @@ void main() {
       createdAt: DateTime.utc(2026, 12, 31, 8),
     );
     await repository.upsert(subject);
-  });
-
-  tearDown(() async {
-    await repository.close();
-    if (await directory.exists()) {
-      await directory.delete(recursive: true);
-    }
   });
 
   testWidgets(
@@ -66,6 +48,7 @@ void main() {
           ),
         ),
       );
+      await tester.pumpAndSettle();
 
       await tester.tap(find.text('چک‌لیست کار'));
       await tester.pumpAndSettle();
@@ -123,6 +106,16 @@ void main() {
   testWidgets(
     'TrackedSubjectDetail exposes generic checklist for ordinary subjects but not medication',
     (tester) async {
+      await repository.createChecklistItem(
+        TimelineChecklistItem(
+          id: 'detail-checklist-item',
+          subjectId: subject.id,
+          text: 'بررسی نسخه نهایی',
+          position: 0,
+          createdAt: DateTime.utc(2026, 12, 31, 8, 5),
+        ),
+      );
+
       Future<void> pumpDetail(TimelineItem value) async {
         await repository.upsert(value);
         await tester.pumpWidget(
@@ -133,7 +126,7 @@ void main() {
               addFollowUp: AddTimelineFollowUp(
                 repository: repository,
                 clock: () => DateTime.utc(2026, 12, 31, 9),
-                idGenerator: () => 'detail-checklist-item',
+                idGenerator: () => 'detail-checklist-item-new',
               ),
               editTimelineItem: EditTimelineItem(repository: repository),
             ),
@@ -144,6 +137,7 @@ void main() {
 
       await pumpDetail(subject);
       expect(find.text('چک‌لیست کار'), findsOneWidget);
+      expect(find.text('0 از 1 مورد انجام شده'), findsOneWidget);
       await tester.ensureVisible(find.text('چک‌لیست کار'));
       await tester.tap(find.text('چک‌لیست کار'));
       await tester.pumpAndSettle();
@@ -164,4 +158,151 @@ void main() {
       expect(find.byKey(const Key('subject-checklist-add')), findsNothing);
     },
   );
+}
+
+class _MemoryChecklistRepository implements ChecklistTimelineRepository {
+  final Map<String, TimelineItem> _items = <String, TimelineItem>{};
+  final List<TimelineChecklistItem> _checklistItems =
+      <TimelineChecklistItem>[];
+
+  @override
+  Future<void> upsert(TimelineItem item) async {
+    _items[item.id] = item;
+  }
+
+  @override
+  Future<TimelineItem?> findById(String id) async => _items[id];
+
+  @override
+  Future<List<TimelineItem>> listNewestFirst() async {
+    final items = _items.values.toList()
+      ..sort((left, right) => right.createdAt.compareTo(left.createdAt));
+    return List<TimelineItem>.unmodifiable(items);
+  }
+
+  @override
+  Future<bool> deleteById(String id) async {
+    final removed = _items.remove(id);
+    if (removed == null) return false;
+    _checklistItems.removeWhere((item) => item.subjectId == id);
+    return true;
+  }
+
+  @override
+  Future<List<TimelineChecklistItem>> listChecklistItems(
+    String subjectId,
+  ) async {
+    final items = _checklistItems
+        .where((item) => item.subjectId == subjectId)
+        .toList()
+      ..sort((left, right) {
+        final position = left.position.compareTo(right.position);
+        if (position != 0) return position;
+        final created = left.createdAt.compareTo(right.createdAt);
+        return created != 0 ? created : left.id.compareTo(right.id);
+      });
+    return List<TimelineChecklistItem>.unmodifiable(items);
+  }
+
+  @override
+  Future<TimelineChecklistItem> createChecklistItem(
+    TimelineChecklistItem item,
+  ) async {
+    final subject = _items[item.subjectId];
+    if (subject == null || !subject.isTrackedSubject) {
+      throw ArgumentError.value(item.subjectId, 'item.subjectId');
+    }
+    if (subject.rootSubjectType == TrackedSubjectType.medicationReminder) {
+      throw ArgumentError.value(item.subjectId, 'item.subjectId');
+    }
+    if (_checklistItems.any((candidate) => candidate.id == item.id)) {
+      throw StateError('Checklist item ID already exists: ${item.id}');
+    }
+    final nextPosition = _checklistItems
+            .where((candidate) => candidate.subjectId == item.subjectId)
+            .fold<int>(
+              -1,
+              (current, candidate) =>
+                  candidate.position > current ? candidate.position : current,
+            ) +
+        1;
+    final created = item.copyWith(position: nextPosition);
+    _checklistItems.add(created);
+    return created;
+  }
+
+  @override
+  Future<TimelineChecklistItem> updateChecklistItem(
+    TimelineChecklistItem item,
+  ) async {
+    final index = _checklistItems.indexWhere(
+      (candidate) => candidate.id == item.id,
+    );
+    if (index < 0) {
+      throw StateError('Checklist item no longer exists: ${item.id}');
+    }
+    final previous = _checklistItems[index];
+    if (previous.subjectId != item.subjectId ||
+        previous.createdAt != item.createdAt) {
+      throw const FormatException(
+        'Checklist updates cannot change identity, owner or creation time.',
+      );
+    }
+    _checklistItems[index] = item;
+    return item;
+  }
+
+  @override
+  Future<bool> setChecklistItemCompleted(
+    String id, {
+    required bool completed,
+    DateTime? completedAt,
+  }) async {
+    final index = _checklistItems.indexWhere((item) => item.id == id);
+    if (index < 0) return false;
+    final current = _checklistItems[index];
+    if (current.isCompleted == completed) return true;
+    if (completed && completedAt == null) {
+      throw ArgumentError.notNull('completedAt');
+    }
+    _checklistItems[index] = current.copyWith(
+      isCompleted: completed,
+      completedAt: completed ? completedAt!.toUtc() : null,
+      clearCompletedAt: !completed,
+    );
+    return true;
+  }
+
+  @override
+  Future<bool> deleteChecklistItem(String id) async {
+    final before = _checklistItems.length;
+    _checklistItems.removeWhere((item) => item.id == id);
+    return _checklistItems.length != before;
+  }
+
+  @override
+  Future<void> reorderChecklistItems(
+    String subjectId,
+    List<String> orderedIds,
+  ) async {
+    final current = _checklistItems
+        .where((item) => item.subjectId == subjectId)
+        .toList();
+    final expectedIds = current.map((item) => item.id).toSet();
+    final receivedIds = orderedIds.toSet();
+    if (receivedIds.length != orderedIds.length ||
+        receivedIds.length != expectedIds.length ||
+        !receivedIds.containsAll(expectedIds)) {
+      throw const FormatException(
+        'Checklist reorder must contain every current item exactly once.',
+      );
+    }
+    for (var index = 0; index < orderedIds.length; index++) {
+      final itemIndex = _checklistItems.indexWhere(
+        (item) => item.id == orderedIds[index],
+      );
+      _checklistItems[itemIndex] =
+          _checklistItems[itemIndex].copyWith(position: index);
+    }
+  }
 }

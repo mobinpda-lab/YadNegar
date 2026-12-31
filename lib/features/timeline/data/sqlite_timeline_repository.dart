@@ -288,7 +288,7 @@ class SqliteTimelineRepository
 
   Future<void> _createChecklistSchema(DatabaseExecutor db) async {
     await db.execute('''
-      CREATE TABLE timeline_checklist_items (
+      CREATE TABLE IF NOT EXISTS timeline_checklist_items (
         id TEXT PRIMARY KEY NOT NULL CHECK(length(id) > 0),
         subject_id TEXT NOT NULL
           REFERENCES timeline_items(id) ON DELETE CASCADE,
@@ -305,7 +305,7 @@ class SqliteTimelineRepository
       )
     ''');
     await db.execute(
-      'CREATE INDEX idx_checklist_subject_position '
+      'CREATE INDEX IF NOT EXISTS idx_checklist_subject_position '
       'ON timeline_checklist_items(subject_id, position)',
     );
   }
