@@ -414,6 +414,12 @@ void main() {
       await oldDatabase.execute(
         'ALTER TABLE timeline_items DROP COLUMN next_follow_up_at_has_time',
       );
+      await oldDatabase.execute(
+        'ALTER TABLE timeline_items DROP COLUMN reminder_enabled',
+      );
+      await oldDatabase.execute(
+        'ALTER TABLE timeline_items DROP COLUMN entry_kind',
+      );
       await oldDatabase.execute('PRAGMA user_version = 2');
     } finally {
       await oldDatabase.close();
@@ -520,6 +526,12 @@ void main() {
           'key': 'legacy_json_import_completed',
           'value': 'complete',
         });
+        await oldDatabase.execute(
+          'ALTER TABLE timeline_items DROP COLUMN reminder_enabled',
+        );
+        await oldDatabase.execute(
+          'ALTER TABLE timeline_items DROP COLUMN entry_kind',
+        );
         await oldDatabase.execute('PRAGMA user_version = 6');
       } finally {
         await oldDatabase.close();
@@ -540,7 +552,7 @@ void main() {
         );
         expect(metadata, isEmpty);
         final version = await database.rawQuery('PRAGMA user_version');
-        expect(version.single.values.single, 7);
+        expect(version.single.values.single, 9);
       } finally {
         await database.close();
       }
@@ -848,6 +860,12 @@ void main() {
       await oldDatabase.execute(
         'ALTER TABLE timeline_items DROP COLUMN next_follow_up_at_has_time',
       );
+      await oldDatabase.execute(
+        'ALTER TABLE timeline_items DROP COLUMN reminder_enabled',
+      );
+      await oldDatabase.execute(
+        'ALTER TABLE timeline_items DROP COLUMN entry_kind',
+      );
       await oldDatabase.execute('PRAGMA user_version = 1');
     } finally {
       await oldDatabase.close();
@@ -934,6 +952,12 @@ void main() {
       await oldDatabase.execute(
         'ALTER TABLE timeline_items DROP COLUMN next_follow_up_at_has_time',
       );
+      await oldDatabase.execute(
+        'ALTER TABLE timeline_items DROP COLUMN reminder_enabled',
+      );
+      await oldDatabase.execute(
+        'ALTER TABLE timeline_items DROP COLUMN entry_kind',
+      );
       await oldDatabase.execute('PRAGMA user_version = 3');
     } finally {
       await oldDatabase.close();
@@ -951,6 +975,154 @@ void main() {
     expect(migrated?.timeZoneId, isNull);
   });
 
+  test('SQLite v7 to v8 migration preserves rows and infers entry kinds',
+      () async {
+    await repository.initialize();
+    final root = TimelineItem(
+      id: 'entry-kind-root',
+      type: TimelineItemType.activity,
+      subjectType: TrackedSubjectType.followUp,
+      text: 'موضوع دسته‌بندی',
+      createdAt: DateTime.utc(2026, 12, 28, 8),
+    );
+    final legacyItems = [
+      TimelineItem(
+        id: 'entry-kind-call',
+        parentId: root.id,
+        type: TimelineItemType.call,
+        text: 'تماس قدیمی',
+        createdAt: DateTime.utc(2026, 12, 28, 9),
+      ),
+      TimelineItem(
+        id: 'entry-kind-event',
+        parentId: root.id,
+        type: TimelineItemType.event,
+        text: 'جلسه قدیمی',
+        createdAt: DateTime.utc(2026, 12, 28, 10),
+      ),
+      TimelineItem(
+        id: 'entry-kind-note',
+        parentId: root.id,
+        type: TimelineItemType.note,
+        text: 'یادداشت قدیمی',
+        createdAt: DateTime.utc(2026, 12, 28, 11),
+      ),
+      TimelineItem(
+        id: 'entry-kind-idea',
+        parentId: root.id,
+        type: TimelineItemType.idea,
+        text: 'مورد قدیمی',
+        createdAt: DateTime.utc(2026, 12, 28, 12),
+      ),
+    ];
+    await repository.upsert(root);
+    for (final item in legacyItems) {
+      await repository.upsert(item);
+    }
+    await repository.close();
+
+    final oldDatabase = await databaseFactoryFfi.openDatabase(
+      '${directory.path}/yadnegar.sqlite3',
+    );
+    try {
+      await oldDatabase.execute(
+        'ALTER TABLE timeline_items DROP COLUMN reminder_enabled',
+      );
+      await oldDatabase.execute(
+        'ALTER TABLE timeline_items DROP COLUMN entry_kind',
+      );
+      await oldDatabase.execute('PRAGMA user_version = 7');
+    } finally {
+      await oldDatabase.close();
+    }
+
+    repository = SqliteTimelineRepository(
+      databasePath: '${directory.path}/yadnegar.sqlite3',
+      databaseFactory: databaseFactoryFfi,
+    );
+    await repository.initialize();
+    final migrated = await repository.listNewestFirst();
+    final byId = {for (final item in migrated) item.id: item};
+
+    expect(byId[root.id]?.text, root.text);
+    expect(byId['entry-kind-call']?.effectiveEntryKind, TimelineEntryKind.call);
+    expect(
+      byId['entry-kind-event']?.effectiveEntryKind,
+      TimelineEntryKind.meeting,
+    );
+    expect(byId['entry-kind-note']?.effectiveEntryKind, TimelineEntryKind.note);
+    expect(
+        byId['entry-kind-idea']?.effectiveEntryKind, TimelineEntryKind.other);
+  });
+
+  test('SQLite v8 migration enables existing reminders and preserves IDs',
+      () async {
+    repository = SqliteTimelineRepository(
+      databasePath: '${directory.path}/yadnegar.sqlite3',
+      databaseFactory: databaseFactoryFfi,
+    );
+    await repository.initialize();
+    final root = TimelineItem(
+      id: 'v8-reminder-root',
+      type: TimelineItemType.activity,
+      text: 'موضوع قدیمی',
+      createdAt: DateTime.utc(2026, 12, 28, 8),
+    );
+    final existingReminder = TimelineItem(
+      id: 'v8-existing-reminder',
+      parentId: root.id,
+      type: TimelineItemType.call,
+      text: 'یادآور قدیمی',
+      createdAt: DateTime.utc(2026, 12, 28, 9),
+      reminderAt: DateTime(2027, 1, 2, 9),
+      reminderAtHasTime: true,
+      reminderEnabled: false,
+      reminderRecurrence: TimelineReminderRecurrence.daily,
+    );
+    final noReminder = TimelineItem(
+      id: 'v8-no-reminder',
+      parentId: root.id,
+      type: TimelineItemType.note,
+      text: 'بدون یادآور',
+      createdAt: DateTime.utc(2026, 12, 28, 10),
+    );
+    await repository.upsert(root);
+    await repository.upsert(existingReminder);
+    await repository.upsert(noReminder);
+    await repository.close();
+
+    final oldDatabase = await databaseFactoryFfi.openDatabase(
+      '${directory.path}/yadnegar.sqlite3',
+    );
+    try {
+      await oldDatabase.execute(
+        'ALTER TABLE timeline_items DROP COLUMN reminder_enabled',
+      );
+      await oldDatabase.execute('PRAGMA user_version = 8');
+    } finally {
+      await oldDatabase.close();
+    }
+
+    repository = SqliteTimelineRepository(
+      databasePath: '${directory.path}/yadnegar.sqlite3',
+      databaseFactory: databaseFactoryFfi,
+    );
+    await repository.initialize();
+    final migrated = await repository.listNewestFirst();
+    final byId = {for (final item in migrated) item.id: item};
+
+    expect(
+        byId.keys, containsAll([root.id, existingReminder.id, noReminder.id]));
+    expect(byId[existingReminder.id]?.reminderAt, existingReminder.reminderAt);
+    expect(byId[existingReminder.id]?.reminderEnabled, isTrue);
+    expect(
+      byId[existingReminder.id]?.reminderRecurrence,
+      TimelineReminderRecurrence.daily,
+    );
+    expect(byId[noReminder.id]?.reminderAt, isNull);
+    expect(byId[noReminder.id]?.reminderEnabled, isFalse);
+  });
+
   test('SQLite snapshot round-trip preserves event IANA zone identity',
       () async {
     repository = SqliteTimelineRepository(
@@ -960,12 +1132,14 @@ void main() {
     await repository.initialize();
     final item = TimelineItem(
       id: 'snapshot-zoned',
-      type: TimelineItemType.event,
+      type: TimelineItemType.activity,
       text: 'جلسه در برلین',
       createdAt: DateTime.utc(2026, 12, 28, 8),
       occurredAt: DateTime(2027, 1, 2, 9),
       reminderAt: DateTime(2027, 1, 2, 8),
+      reminderEnabled: false,
       timeZoneId: 'Europe/Berlin',
+      entryKind: TimelineEntryKind.payment,
     );
     await repository.upsert(item);
     final bytes = await repository.readValidatedSnapshotBytes();
@@ -981,6 +1155,11 @@ void main() {
       (await restored.findById(item.id))?.timeZoneId,
       'Europe/Berlin',
     );
+    expect(
+      (await restored.findById(item.id))?.effectiveEntryKind,
+      TimelineEntryKind.payment,
+    );
+    expect((await restored.findById(item.id))?.reminderEnabled, isFalse);
   });
   test(
       'SQLite persists status-specific fields and archives only the latest terminal follow-up',
@@ -1091,6 +1270,12 @@ void main() {
           .execute('ALTER TABLE timeline_items DROP COLUMN next_follow_up_at');
       await oldDatabase.execute(
           'ALTER TABLE timeline_items DROP COLUMN next_follow_up_at_has_time');
+      await oldDatabase.execute(
+        'ALTER TABLE timeline_items DROP COLUMN reminder_enabled',
+      );
+      await oldDatabase.execute(
+        'ALTER TABLE timeline_items DROP COLUMN entry_kind',
+      );
       await oldDatabase.execute('PRAGMA user_version = 4');
     } finally {
       await oldDatabase.close();

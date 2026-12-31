@@ -17,15 +17,18 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: TrackedSubjectDetail(
-          subject: subject,
-          loadFollowUps: LoadTimelineFollowUps(repository: repository),
-          addFollowUp: AddTimelineFollowUp(
-            repository: repository,
-            clock: () => DateTime(2026, 8, 28, 12),
-            idGenerator: () => 'follow-up',
+        home: PageStorage(
+          bucket: PageStorageBucket(),
+          child: TrackedSubjectDetail(
+            subject: subject,
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => DateTime(2026, 8, 28, 12),
+              idGenerator: () => 'follow-up',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
           ),
-          editTimelineItem: EditTimelineItem(repository: repository),
         ),
       ),
     );
@@ -105,24 +108,32 @@ void main() {
       text: 'پیگیری بدون زمان وقوع',
       createdAt: recordedAt,
       occurredAt: null,
+      followUpStatus: TimelineFollowUpStatus.resolved,
     );
     final repository = _MemoryRepository(<TimelineItem>[subject, followUp]);
 
     await tester.pumpWidget(
       MaterialApp(
-        home: TrackedSubjectDetail(
-          subject: subject,
-          loadFollowUps: LoadTimelineFollowUps(repository: repository),
-          addFollowUp: AddTimelineFollowUp(
-            repository: repository,
-            clock: () => recordedAt,
-            idGenerator: () => 'new-follow-up',
+        home: PageStorage(
+          bucket: PageStorageBucket(),
+          child: TrackedSubjectDetail(
+            subject: subject,
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => recordedAt,
+              idGenerator: () => 'new-follow-up',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            clock: () => recordedAt.add(const Duration(hours: 1)),
           ),
-          editTimelineItem: EditTimelineItem(repository: repository),
-          clock: () => recordedAt.add(const Duration(hours: 1)),
         ),
       ),
     );
+    await tester.pumpAndSettle();
+    final activitiesTitle = find.text('خط زمانی پیگیری‌ها');
+    await tester.ensureVisible(activitiesTitle);
+    await tester.tap(activitiesTitle);
     await tester.pumpAndSettle();
 
     final date = tester.widget<Text>(

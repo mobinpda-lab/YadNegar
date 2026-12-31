@@ -141,6 +141,7 @@ void main() {
       text: 'پیگیری ثبت‌شده',
       createdAt: now.subtract(const Duration(hours: 1)),
       occurredAt: null,
+      followUpStatus: TimelineFollowUpStatus.resolved,
     );
     final repositories =
         _FakeRepositories(<TimelineItem>[subject, recordedOnly]);

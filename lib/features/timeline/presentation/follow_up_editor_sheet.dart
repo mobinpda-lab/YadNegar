@@ -15,8 +15,11 @@ Future<TimelineItem?> showFollowUpEditorSheet(
   required EditTimelineItem editTimelineItem,
   TimelineItem? existing,
   TimelineItemType? initialType,
+  TimelineEntryKind? initialEntryKind,
+  TimelineEntryLifecycle? initialLifecycle,
   TimelineReminderKind initialReminderKind = TimelineReminderKind.standard,
   DateTime? initialReminderAt,
+  bool? initialReminderEnabled,
   DateTime? initialScheduledAt,
   bool medicationConsumptionConfirmation = false,
   DateTime Function()? clock,
@@ -44,10 +47,14 @@ Future<TimelineItem?> showFollowUpEditorSheet(
             editTimelineItem: editTimelineItem,
             existing: existing,
             initialType: initialType,
+            initialEntryKind: initialEntryKind,
+            initialLifecycle: initialLifecycle,
             initialReminderKind: initialReminderKind,
             initialReminderAt: initialReminderAt,
+            initialReminderEnabled: initialReminderEnabled,
             initialScheduledAt: initialScheduledAt,
-            medicationConsumptionConfirmation: medicationConsumptionConfirmation,
+            medicationConsumptionConfirmation:
+                medicationConsumptionConfirmation,
             embeddedInSheet: true,
             clock: clock ?? DateTime.now,
             dateTimeFormatter: dateTimeFormatter,
@@ -55,5 +62,32 @@ Future<TimelineItem?> showFollowUpEditorSheet(
         ),
       ),
     ),
+  );
+}
+
+/// The one shared ordinary-entry form used by Home-card swipes and the
+/// Subject Detail action. The root subject is already selected; users choose
+/// lifecycle and entry kind inside the same editor.
+Future<TimelineItem?> showSharedTimelineEntrySheet(
+  BuildContext context, {
+  required TimelineItem subject,
+  required AddTimelineFollowUp addFollowUp,
+  required EditTimelineItem editTimelineItem,
+  TimelineEntryKind initialEntryKind = TimelineEntryKind.followUp,
+  TimelineEntryLifecycle? initialLifecycle,
+  DateTime Function()? clock,
+  PersianDateTimeFormatter dateTimeFormatter = const PersianDateTimeFormatter(),
+}) {
+  return showFollowUpEditorSheet(
+    context,
+    subject: subject,
+    addFollowUp: addFollowUp,
+    editTimelineItem: editTimelineItem,
+    initialType: initialEntryKind.timelineItemType,
+    initialEntryKind: initialEntryKind,
+    initialLifecycle: initialLifecycle,
+    initialReminderKind: TimelineReminderKind.standard,
+    clock: clock,
+    dateTimeFormatter: dateTimeFormatter,
   );
 }

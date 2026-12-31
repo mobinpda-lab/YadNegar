@@ -56,6 +56,7 @@ class _MemoryTimelineRepository
   TimelineItem _withoutLegacyHistory(TimelineItem item) => TimelineItem(
         id: item.id,
         type: item.type,
+        entryKind: item.entryKind,
         text: item.text,
         createdAt: item.createdAt,
         description: item.description,
@@ -571,9 +572,9 @@ void main() {
     expect(find.text('اقدام بعدی'), findsOneWidget);
     expect(find.text('تا اقدام بعدی: ۲ ساعت مانده'), findsOneWidget);
     expect(find.text('یادآور'), findsOneWidget);
-    expect(find.text('تنظیم نشده'), findsOneWidget);
+    expect(find.text('یادآور فعالی ثبت نشده'), findsOneWidget);
     expect(
-      find.byKey(const Key('tracked-subject-reminder-presets')),
+      find.byKey(const Key('tracked-subject-reminder-row')),
       findsOneWidget,
     );
 
@@ -1044,7 +1045,8 @@ void main() {
     await tester.tap(action);
     await tester.pumpAndSettle();
     expect(find.text('ثبت مصرف دارو'), findsOneWidget);
-    expect(find.text('زمان واقعی مصرف'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-occurrence-value')), findsOneWidget);
+    expect(find.text('افزودن زمان'), findsNothing);
     expect(find.text('تاریخ مصرف'), findsNothing);
     expect(find.text('ساعت مصرف'), findsNothing);
     expect(recorder.callCount, 0);
@@ -1469,7 +1471,8 @@ void main() {
 
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.text('ثبت مصرف دارو'), findsOneWidget);
-    expect(find.text('زمان واقعی مصرف'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-occurrence-value')), findsOneWidget);
+    expect(find.text('افزودن زمان'), findsNothing);
     expect(find.byKey(const Key('follow-up-scheduled-at-summary-section')),
         findsOneWidget);
     expect(
@@ -1579,7 +1582,8 @@ void main() {
     await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
     await tester.pumpAndSettle();
     expect(find.text('ثبت مصرف دارو'), findsOneWidget);
-    expect(find.text('زمان واقعی مصرف'), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-occurrence-value')), findsOneWidget);
+    expect(find.text('افزودن زمان'), findsNothing);
     expect(find.text('زمان برنامه‌ریزی‌شده مصرف'), findsOneWidget);
     expect(
       tester

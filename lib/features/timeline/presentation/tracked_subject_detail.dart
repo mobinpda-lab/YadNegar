@@ -42,22 +42,6 @@ class _FollowUpTimelineEntry {
   DateTime get sortAt => followUp.timelineAt;
 }
 
-class _AddEntryChoice {
-  const _AddEntryChoice({
-    required this.id,
-    required this.label,
-    required this.icon,
-    required this.type,
-    required this.reminderKind,
-  });
-
-  final String id;
-  final String label;
-  final IconData icon;
-  final TimelineItemType type;
-  final TimelineReminderKind reminderKind;
-}
-
 class TrackedSubjectDetail extends StatefulWidget {
   const TrackedSubjectDetail({
     super.key,
@@ -302,6 +286,37 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     unawaited(_reload());
   }
 
+  Future<void> _setReminderEnabled(
+    TimelineItem item,
+    bool enabled,
+  ) async {
+    if (item.reminderAt == null || item.isMedicationConsumptionReminder) {
+      return;
+    }
+    try {
+      final updated = await widget.editTimelineItem.update(
+        id: item.id,
+        text: item.text,
+        replaceReminderEnabled: true,
+        reminderEnabled: enabled,
+      );
+      await _syncReminder(updated);
+      if (!mounted) return;
+      setState(() {
+        if (_subject.id == updated.id) _subject = updated;
+        _followUps = _followUps
+            .map(
+                (candidate) => candidate.id == updated.id ? updated : candidate)
+            .toList(growable: false);
+      });
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تغییر وضعیت یادآور انجام نشد.')),
+      );
+    }
+  }
+
   Future<void> _reload() async {
     final generation = ++_loadGeneration;
     setState(() {
@@ -364,6 +379,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         occurredAtHasTime: _subject.occurredAtHasTime,
         reminderAt: active.reminderAt,
         reminderAtHasTime: active.reminderAtHasTime,
+        reminderEnabled: _subject.reminderEnabled,
         reminderRecurrence: _subject.reminderRecurrence,
         reminderKind: _subject.reminderKind,
         followUpStatus: _subject.followUpStatus,
@@ -403,6 +419,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       }
 
       final result = await scheduler.schedule(item);
+      if (result == TimelineReminderScheduleResult.skippedDisabled) {
+        return true;
+      }
       if (result == TimelineReminderScheduleResult.permissionDenied) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -537,119 +556,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       return;
     }
 
-    final choice = await _chooseAddEntryType();
-    if (choice == null || !mounted) return;
-
-    final saved = await showFollowUpEditorSheet(
-      context,
-      subject: _subject,
-      addFollowUp: widget.addFollowUp,
-      editTimelineItem: widget.editTimelineItem,
-      initialType: choice.type,
-      initialReminderKind: choice.reminderKind,
-      initialReminderAt: choice.reminderKind == TimelineReminderKind.general
-          ? widget.clock()
-          : null,
-      clock: widget.clock,
-      dateTimeFormatter: widget.dateTimeFormatter,
-    );
-
-    if (saved == null || !mounted) return;
-    await _syncReminder(saved);
-    await _reload();
-  }
-
-  Future<_AddEntryChoice?> _chooseAddEntryType() {
-    const choices = <_AddEntryChoice>[
-      _AddEntryChoice(
-        id: 'note',
-        label: 'یادداشت',
-        icon: Icons.notes_outlined,
-        type: TimelineItemType.note,
-        reminderKind: TimelineReminderKind.standard,
-      ),
-      _AddEntryChoice(
-        id: 'follow-up',
-        label: 'پیگیری',
-        icon: Icons.history,
-        type: TimelineItemType.activity,
-        reminderKind: TimelineReminderKind.standard,
-      ),
-      _AddEntryChoice(
-        id: 'reminder',
-        label: 'یادآور',
-        icon: Icons.notifications_active_outlined,
-        type: TimelineItemType.activity,
-        reminderKind: TimelineReminderKind.general,
-      ),
-      _AddEntryChoice(
-        id: 'call',
-        label: 'تماس',
-        icon: Icons.call_outlined,
-        type: TimelineItemType.call,
-        reminderKind: TimelineReminderKind.standard,
-      ),
-      _AddEntryChoice(
-        id: 'event',
-        label: 'جلسه / رویداد',
-        icon: Icons.event_outlined,
-        type: TimelineItemType.event,
-        reminderKind: TimelineReminderKind.standard,
-      ),
-      _AddEntryChoice(
-        id: 'idea',
-        label: 'ایده',
-        icon: Icons.lightbulb_outline,
-        type: TimelineItemType.idea,
-        reminderKind: TimelineReminderKind.standard,
-      ),
-    ];
-
-    return showModalBottomSheet<_AddEntryChoice>(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(sheetContext).size.height * 0.78,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 12),
-                child: Text(
-                  'انتخاب نوع ثبت',
-                  style: Theme.of(sheetContext).textTheme.titleMedium,
-                ),
-              ),
-              Flexible(
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: choices.length,
-                  separatorBuilder: (_, __) => const Divider(height: 1),
-                  itemBuilder: (context, index) {
-                    final choice = choices[index];
-                    return ListTile(
-                      key: Key('add-entry-choice-${choice.id}'),
-                      minVerticalPadding: 8,
-                      leading: Icon(choice.icon),
-                      title: Text(choice.label),
-                      trailing: const Icon(Icons.chevron_left_rounded),
-                      onTap: () => Navigator.of(sheetContext).pop(choice),
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 12),
-            ],
-          ),
-        ),
-      ),
-    );
+    await _addOrdinaryFollowUp();
   }
 
   Future<void> _syncSubjectRemindersAfterArchiveTransition({
@@ -695,13 +602,15 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
 
   Future<void> _addOrdinaryFollowUp() async {
     final wasArchived = _subject.isArchived;
-    final saved = await showFollowUpEditorSheet(
+    final initialType =
+        (_subject.rootSubjectType ?? TrackedSubjectType.followUp)
+            .defaultEntryType;
+    final saved = await showSharedTimelineEntrySheet(
       context,
       subject: _subject,
       addFollowUp: widget.addFollowUp,
       editTimelineItem: widget.editTimelineItem,
-      initialType: TimelineItemType.activity,
-      initialReminderKind: TimelineReminderKind.standard,
+      initialEntryKind: timelineEntryKindForItemType(initialType),
       clock: widget.clock,
       dateTimeFormatter: widget.dateTimeFormatter,
     );
@@ -1242,6 +1151,147 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     );
   }
 
+  TimelineReminderOccurrence? _previewReminderOccurrence(
+    TimelineItem item,
+  ) {
+    final scheduler = widget.reminderScheduler;
+    if (scheduler != null) {
+      return scheduler.previewNextOccurrence(item);
+    }
+    final reminderAt = item.reminderAt;
+    if (reminderAt == null) return null;
+    return TimelineReminderOccurrence(
+      scheduledAt: reminderAt,
+      hasTime: item.reminderAtHasTime,
+    );
+  }
+
+  String _legacyReminderSubtitle() {
+    final occurrence = _previewReminderOccurrence(_subject);
+    final reminderAt = occurrence?.scheduledAt ?? _subject.reminderAt!;
+    final hasTime = occurrence?.hasTime ?? _subject.reminderAtHasTime;
+    final dateLabel = hasTime
+        ? widget.dateTimeFormatter.formatFullDateTime(reminderAt)
+        : widget.dateTimeFormatter.formatDate(reminderAt);
+    final statusLabel = _subject.reminderEnabled ? 'فعال' : 'غیرفعال';
+    return '$dateLabel • ${_recurrenceLabel(_subject.reminderRecurrence)} • $statusLabel';
+  }
+
+  Future<bool> _completeNextAction(
+    TimelineItem action, {
+    bool reloadAfter = true,
+  }) async {
+    if (!isTimelineNextAction(action) ||
+        action.followUpStatus.isTerminal ||
+        action.actualAt != null) {
+      return false;
+    }
+
+    var actualAt = widget.clock();
+    var resultDescription = action.description ?? '';
+    try {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, setDialogState) => AlertDialog(
+            title: const Text('تأیید و ثبت نتیجه انجام'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('زمان واقعی انجام'),
+                TextButton.icon(
+                  key: const Key('next-action-completion-actual-at'),
+                  onPressed: () async {
+                    final selection = await _pickCustomDateTime(
+                      initial: actualAt,
+                    );
+                    if (!mounted || !dialogContext.mounted) return;
+                    if (selection is PersianDateTimeWithTimeSelection) {
+                      setDialogState(() => actualAt = selection.value);
+                    } else if (selection is PersianDateOnlySelection) {
+                      setDialogState(
+                        () => actualAt = DateTime(
+                          selection.value.year,
+                          selection.value.month,
+                          selection.value.day,
+                          actualAt.hour,
+                          actualAt.minute,
+                        ),
+                      );
+                    }
+                  },
+                  icon: const Icon(Icons.edit_calendar_outlined),
+                  label: Text(
+                    widget.dateTimeFormatter.formatFullDateTime(actualAt),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextFormField(
+                  key: const Key('next-action-completion-result'),
+                  initialValue: resultDescription,
+                  onChanged: (value) => resultDescription = value,
+                  minLines: 2,
+                  maxLines: 4,
+                  textDirection: TextDirection.rtl,
+                  decoration: const InputDecoration(
+                    labelText: 'شرح یا نتیجه انجام',
+                    hintText: 'نتیجه انجام اقدام را وارد کنید',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                key: const Key('next-action-completion-cancel'),
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: const Text('انصراف'),
+              ),
+              FilledButton(
+                key: const Key('next-action-completion-confirm'),
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: const Text('تأیید و ثبت'),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (confirmed != true || !mounted) return false;
+
+      final stillOpen = _followUps.any(
+        (item) =>
+            item.id == action.id &&
+            isTimelineNextAction(item) &&
+            !item.followUpStatus.isTerminal &&
+            item.actualAt == null,
+      );
+      if (!stillOpen) return false;
+
+      await widget.editTimelineItem.update(
+        id: action.id,
+        text: action.text,
+        replaceDescription: true,
+        description:
+            resultDescription.trim().isEmpty ? null : resultDescription.trim(),
+        replaceOccurredAt: true,
+        occurredAt: actualAt,
+        occurredAtHasTime: true,
+      );
+      if (reloadAfter) await _reload();
+      return true;
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('تکمیل اقدام ثبت نشد؛ اطلاعات قبلی حفظ شد.'),
+          ),
+        );
+      }
+      return false;
+    }
+  }
+
   Future<void> _editFollowUp(TimelineItem followUp) async {
     final wasArchived = _subject.isArchived;
     final updated = await showFollowUpEditorSheet(
@@ -1612,80 +1662,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     }
   }
 
-  Future<void> _pickReminderDateTime() async {
-    final result = await _pickCustomDateTime(
-      initial: _subject.reminderAt ?? widget.clock(),
-    );
-    if (!mounted || result is PersianDateTimeCancelled) return;
-    try {
-      final cleared = result is PersianDateTimeCleared;
-      final dateOnly = result is PersianDateOnlySelection;
-      final value = switch (result) {
-        PersianDateTimeCleared() || PersianDateTimeCancelled() => null,
-        PersianDateOnlySelection(:final value) => value,
-        PersianDateTimeWithTimeSelection(:final value) => value,
-      };
-      final updated = await widget.editTimelineItem.update(
-        id: _subject.id,
-        text: _subject.text,
-        replaceReminderAt: true,
-        reminderAt: value,
-        reminderAtHasTime: !cleared && !dateOnly && value != null,
-      );
-      if (!mounted) return;
-      setState(() => _subject = updated);
-      await _syncReminder(updated);
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تغییر تاریخ یادآور انجام نشد.')),
-      );
-    }
-  }
-
-  Future<void> _setReminderDatePreset(
-    YadNegarDateTimePreset preset,
-  ) async {
-    try {
-      final updated = await widget.editTimelineItem.update(
-        id: _subject.id,
-        text: _subject.text,
-        replaceReminderAt: true,
-        reminderAt: preset.value,
-        reminderAtHasTime: preset.hasTime,
-      );
-      if (!mounted) return;
-      setState(() => _subject = updated);
-      await _syncReminder(updated);
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تغییر تاریخ یادآور انجام نشد.')),
-      );
-    }
-  }
-
-  Future<void> _setReminderRecurrence(
-    TimelineReminderRecurrence recurrence,
-  ) async {
-    try {
-      final updated = await widget.editTimelineItem.update(
-        id: _subject.id,
-        text: _subject.text,
-        replaceReminderRecurrence: true,
-        reminderRecurrence: recurrence,
-      );
-      if (!mounted) return;
-      setState(() => _subject = updated);
-      await _syncReminder(updated);
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تغییر تکرار یادآور انجام نشد.')),
-      );
-    }
-  }
-
   Widget _buildActionRow({
     Key? key,
     required IconData icon,
@@ -1731,6 +1707,22 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final nextActionAt = _subject.nextActionAt;
     final now = widget.clock();
     final rootType = _subject.rootSubjectType ?? TrackedSubjectType.followUp;
+    final nearestActions = rootType == TrackedSubjectType.medicationReminder
+        ? const <TimelineItem>[]
+        : nearestFutureTimelineActions(
+            _followUps,
+            now: now,
+            parentId: _subject.id,
+          );
+    final nearestReminders = rootType == TrackedSubjectType.medicationReminder
+        ? const <TimelineItem>[]
+        : nearestActiveTimelineReminders(
+            _followUps,
+            now: now,
+            parentId: _subject.id,
+            rootSubject: _subject,
+            nextOccurrence: _previewReminderOccurrence,
+          );
     final medicationReminderEntries = _followUps
         .where((item) => item.isMedicationConsumptionReminder)
         .toList(growable: false);
@@ -2034,162 +2026,144 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         ),
       );
     }
-    if (rootType != TrackedSubjectType.medicationReminder) {
-      addActionRow(
-        YadNegarDateTimePresetMenu(
-          key: const Key('tracked-subject-next-action-presets'),
-          itemKeyPrefix: 'tracked-subject-date-time-shortcut',
-          current: nextActionAt,
-          currentHasTime:
-              _subject.nextActionAt != null && _subject.nextActionAtHasTime,
-          clock: widget.clock,
-          onSelected: _setNextActionDatePreset,
-          onCustom: _pickNextActionDateTime,
-          child: _buildActionRow(
-            key: const Key('tracked-subject-next-action'),
-            icon: Icons.event_available_outlined,
-            title: 'اقدام بعدی',
-            value: nextActionAt == null
-                ? const Text('تنظیم نشده')
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        _subject.nextActionAtHasTime
-                            ? widget.dateTimeFormatter
-                                .formatFullDateTime(nextActionAt)
-                            : widget.dateTimeFormatter.formatDate(nextActionAt),
-                        key: const Key('tracked-subject-next-action-value'),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _relativeDeadlineLabel(
-                          deadline: nextActionAt,
-                          now: now,
-                          hasTime: _subject.nextActionAtHasTime,
-                          futureLabel: 'تا اقدام بعدی:',
-                          overdueLabel: 'از موعد اقدام بعدی:',
-                          nowLabel: 'موعد اقدام بعدی همین حالاست',
-                        ),
-                        key: const Key('tracked-subject-next-action-countdown'),
-                      ),
-                    ],
-                  ),
-            trailing: const Icon(Icons.expand_more_rounded),
+    if (rootType == TrackedSubjectType.medicationReminder) {
+      if (reminderAt != null) {
+        addActionRow(
+          _buildActionRow(
+            key: const Key('tracked-subject-reminder-row'),
+            icon: Icons.notifications_outlined,
+            title: 'یادآور مصرف دارو',
+            value: Text(
+              reminderAtHasTime
+                  ? widget.dateTimeFormatter.formatFullDateTime(reminderAt)
+                  : widget.dateTimeFormatter.formatDate(reminderAt),
+              key: const Key('tracked-subject-reminder-value'),
+            ),
+            onTap: _editSubject,
           ),
+        );
+      }
+    } else {
+      addActionRow(
+        _buildActionRow(
+          key: const Key('tracked-subject-reminder-row'),
+          icon: Icons.notifications_outlined,
+          title: 'یادآور',
+          value: nearestReminders.isEmpty
+              ? const Text('یادآور فعالی ثبت نشده')
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: nearestReminders.map((item) {
+                    final occurrence = _previewReminderOccurrence(item)!;
+                    final label =
+                        item.id == _subject.id ? 'یادآور موضوع' : item.text;
+                    final formatted = occurrence.hasTime
+                        ? widget.dateTimeFormatter
+                            .formatFullDateTime(occurrence.scheduledAt)
+                        : widget.dateTimeFormatter
+                            .formatDate(occurrence.scheduledAt);
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(label),
+                          Text(
+                            '$formatted • ${_recurrenceLabel(item.reminderRecurrence)}',
+                            key: Key(
+                              'tracked-subject-reminder-value-${item.id}',
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(growable: false),
+                ),
         ),
       );
     }
-    if (reminderAt != null ||
-        rootType != TrackedSubjectType.medicationReminder) {
-      final reminderRow = _buildActionRow(
-        key: const Key('tracked-subject-reminder-row'),
-        icon: Icons.notifications_outlined,
-        title: 'یادآور',
-        value: reminderAt == null
-            ? const Text('تنظیم نشده')
-            : Text(
-                reminderAtHasTime
-                    ? widget.dateTimeFormatter.formatFullDateTime(reminderAt)
-                    : widget.dateTimeFormatter.formatDate(reminderAt),
-                key: const Key('tracked-subject-reminder-value'),
-              ),
-        onTap: rootType == TrackedSubjectType.medicationReminder
-            ? _editSubject
-            : null,
-        trailing: rootType == TrackedSubjectType.medicationReminder
-            ? null
-            : const Icon(Icons.expand_more_rounded),
-      );
-      addActionRow(
-        rootType == TrackedSubjectType.medicationReminder
-            ? reminderRow
-            : YadNegarDateTimePresetMenu(
-                key: const Key('tracked-subject-reminder-presets'),
-                itemKeyPrefix: 'tracked-subject-date-time-shortcut',
-                current: reminderAt,
-                currentHasTime: reminderAt != null && reminderAtHasTime,
-                relativeTo: _subject.occurredAt,
-                relativeToHasTime: _subject.occurredAtHasTime,
-                clock: widget.clock,
-                onSelected: _setReminderDatePreset,
-                onCustom: _pickReminderDateTime,
-                child: reminderRow,
-              ),
-      );
-      if (rootType != TrackedSubjectType.medicationReminder) {
+    if (rootType != TrackedSubjectType.medicationReminder) {
+      if (nearestActions.isNotEmpty) {
         addActionRow(
-          YadNegarFloatingMenuButton<String>(
-            key: const Key('tracked-subject-reminder-recurrence-presets'),
-            tooltip: 'انتخاب سریع تکرار',
-            padding: EdgeInsets.zero,
+          _buildActionRow(
+            key: const Key('tracked-subject-next-action'),
+            icon: Icons.event_available_outlined,
+            title: 'اقدام بعدی',
+            value: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: nearestActions
+                  .map(
+                    (action) => Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(action.text),
+                          Text(
+                            action.plannedAtHasTime
+                                ? widget.dateTimeFormatter
+                                    .formatFullDateTime(action.plannedAt!)
+                                : widget.dateTimeFormatter
+                                    .formatDate(action.plannedAt!),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                  .toList(growable: false),
+            ),
+          ),
+        );
+      } else {
+        addActionRow(
+          YadNegarDateTimePresetMenu(
+            key: const Key('tracked-subject-next-action-presets'),
+            itemKeyPrefix: 'tracked-subject-date-time-shortcut',
+            current: nextActionAt,
+            currentHasTime:
+                _subject.nextActionAt != null && _subject.nextActionAtHasTime,
+            clock: widget.clock,
+            onSelected: _setNextActionDatePreset,
+            onCustom: _pickNextActionDateTime,
             child: _buildActionRow(
-              key: const Key('tracked-subject-reminder-recurrence'),
-              icon: Icons.repeat_rounded,
-              title: 'تکرار',
-              value: Text(_recurrenceLabel(_subject.reminderRecurrence)),
+              key: const Key('tracked-subject-next-action'),
+              icon: Icons.event_available_outlined,
+              title: 'اقدام بعدی',
+              value: nextActionAt == null
+                  ? const Text('تنظیم نشده')
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _subject.nextActionAtHasTime
+                              ? widget.dateTimeFormatter
+                                  .formatFullDateTime(nextActionAt)
+                              : widget.dateTimeFormatter
+                                  .formatDate(nextActionAt),
+                          key: const Key('tracked-subject-next-action-value'),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _relativeDeadlineLabel(
+                            deadline: nextActionAt,
+                            now: now,
+                            hasTime: _subject.nextActionAtHasTime,
+                            futureLabel: 'تا اقدام بعدی:',
+                            overdueLabel: 'از موعد اقدام بعدی:',
+                            nowLabel: 'موعد اقدام بعدی همین حالاست',
+                          ),
+                          key: const Key(
+                              'tracked-subject-next-action-countdown'),
+                        ),
+                      ],
+                    ),
               trailing: const Icon(Icons.expand_more_rounded),
             ),
-            onSelected: (value) {
-              switch (value) {
-                case 'none':
-                  _setReminderRecurrence(TimelineReminderRecurrence.none);
-                  break;
-                case 'daily':
-                  _setReminderRecurrence(TimelineReminderRecurrence.daily);
-                  break;
-                case 'weekly':
-                  _setReminderRecurrence(TimelineReminderRecurrence.weekly);
-                  break;
-                case 'custom':
-                  _editSubject();
-                  break;
-              }
-            },
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                value: 'none',
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('بدون تکرار'),
-                    if (_subject.reminderRecurrence ==
-                        TimelineReminderRecurrence.none)
-                      const Icon(Icons.check_rounded, size: 18),
-                  ],
-                ),
-              ),
-              PopupMenuItem(
-                value: 'daily',
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('روزانه'),
-                    if (_subject.reminderRecurrence ==
-                        TimelineReminderRecurrence.daily)
-                      const Icon(Icons.check_rounded, size: 18),
-                  ],
-                ),
-              ),
-              PopupMenuItem(
-                value: 'weekly',
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('هفتگی'),
-                    if (_subject.reminderRecurrence ==
-                        TimelineReminderRecurrence.weekly)
-                      const Icon(Icons.check_rounded, size: 18),
-                  ],
-                ),
-              ),
-              const PopupMenuDivider(),
-              const PopupMenuItem(
-                value: 'custom',
-                child: Text('سفارشی (تنظیمات کامل)'),
-              ),
-            ],
           ),
         );
       }
@@ -2361,16 +2335,105 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: Text(
-                'خط زمانی موضوع',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: AppFontWeights.semiBold,
-                    ),
+            if (_subject.rootSubjectType ==
+                TrackedSubjectType.medicationReminder) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: Text(
+                  'خط زمانی موضوع',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: AppFontWeights.semiBold,
+                      ),
+                ),
               ),
-            ),
-            _buildFollowUpList(),
+              _buildFollowUpList(
+                items: _followUps,
+                listKey: 'tracked-subject-medication-timeline',
+                emptyKey: 'tracked-subject-medication-timeline-empty',
+              ),
+            ] else ...[
+              ExpansionTile(
+                key: const PageStorageKey<String>('tracked-subject-activities'),
+                title: const Text('خط زمانی پیگیری‌ها'),
+                children: [
+                  _buildFollowUpList(
+                    items: completedTimelineActivities(
+                      _followUps,
+                      parentId: _subject.id,
+                    ),
+                    listKey: 'tracked-subject-activity-list',
+                    emptyKey: 'tracked-subject-activity-empty',
+                  ),
+                ],
+              ),
+              ExpansionTile(
+                key: const PageStorageKey<String>(
+                    'tracked-subject-next-actions'),
+                initiallyExpanded: false,
+                title: const Text('اقدامات بعدی'),
+                children: [
+                  _buildFollowUpList(
+                    items: timelineNextActions(
+                      _followUps,
+                      parentId: _subject.id,
+                    ),
+                    listKey: 'tracked-subject-next-action-list',
+                    emptyKey: 'tracked-subject-next-action-empty',
+                    isNextActions: true,
+                  ),
+                ],
+              ),
+              ExpansionTile(
+                key: const PageStorageKey<String>('tracked-subject-reminders'),
+                initiallyExpanded: false,
+                title: const Text('یادآورها'),
+                children: [
+                  if (_subject.reminderAt != null &&
+                      !_subject.isMedicationConsumptionReminder)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        16,
+                        4,
+                        16,
+                        8,
+                      ),
+                      child: YadNegarFloatingItemCard(
+                        key: const Key('tracked-subject-legacy-reminder-entry'),
+                        child: ListTile(
+                          title: const Text('یادآور قدیمی موضوع'),
+                          subtitle: Text(_legacyReminderSubtitle()),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Switch(
+                                key: const Key(
+                                  'tracked-subject-legacy-reminder-enabled',
+                                ),
+                                value: _subject.reminderEnabled,
+                                onChanged: (value) =>
+                                    _setReminderEnabled(_subject, value),
+                              ),
+                              const Icon(Icons.edit_outlined),
+                            ],
+                          ),
+                          onTap: _editSubject,
+                        ),
+                      ),
+                    ),
+                  _buildFollowUpList(
+                    items: _followUps
+                        .where((item) =>
+                            item.parentId == _subject.id &&
+                            item.reminderAt != null &&
+                            !item.isMedicationConsumptionReminder)
+                        .toList(growable: false),
+                    listKey: 'tracked-subject-reminder-list',
+                    emptyKey: 'tracked-subject-reminder-empty',
+                    isReminderList: true,
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
       ),
@@ -2431,7 +2494,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                           ? null
                           : _addOrdinaryFollowUp,
                       icon: const Icon(Icons.note_add_outlined, size: 18),
-                      label: const Text('ثبت پیگیری'),
+                      label: const Text('ثبت مورد جدید'),
                     ),
                   ),
                 ] else
@@ -2444,7 +2507,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       ),
                       onPressed: _addFollowUp,
                       icon: const Icon(Icons.add, size: 18),
-                      label: const Text('افزودن'),
+                      label: const Text('ثبت مورد جدید'),
                     ),
                   ),
               ],
@@ -2573,248 +2636,409 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     );
   }
 
-  Widget _buildFollowUpList() {
+  Widget _buildCompleteActionSwipeBackground() {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      color: colors.primaryContainer,
+      alignment: Alignment.center,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.check_circle_outline_rounded,
+              color: colors.onPrimaryContainer),
+          const SizedBox(width: 8),
+          Text(
+            'ثبت انجام',
+            style: TextStyle(
+              color: colors.onPrimaryContainer,
+              fontWeight: AppFontWeights.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFollowUpList({
+    required List<TimelineItem> items,
+    required String listKey,
+    required String emptyKey,
+    bool isNextActions = false,
+    bool isReminderList = false,
+  }) {
     if (_isLoading) return const Center(child: CircularProgressIndicator());
     if (_errorMessage != null) return Center(child: Text(_errorMessage!));
-    if (_followUps.isEmpty) {
-      return const Center(
+    if (items.isEmpty) {
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Text('هنوز موردی ثبت نشده است',
-              key: Key('tracked-subject-follow-up-empty'),
-              textAlign: TextAlign.center),
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            'هنوز موردی ثبت نشده است',
+            key: Key(emptyKey),
+            textAlign: TextAlign.center,
+          ),
         ),
       );
     }
-    final entries = _followUps
+    final entries = items
         .map((followUp) => _FollowUpTimelineEntry(followUp: followUp))
         .toList(growable: false)
-      ..sort((a, b) => b.sortAt.compareTo(a.sortAt));
-    return ListView.separated(
-      key: const Key('tracked-subject-follow-up-list'),
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
+      ..sort((left, right) {
+        final leftAt = isReminderList
+            ? _previewReminderOccurrence(left.followUp)?.scheduledAt ??
+                left.followUp.reminderAt ??
+                left.sortAt
+            : isNextActions
+                ? left.followUp.plannedAt ?? left.followUp.createdAt
+                : left.sortAt;
+        final rightAt = isReminderList
+            ? _previewReminderOccurrence(right.followUp)?.scheduledAt ??
+                right.followUp.reminderAt ??
+                right.sortAt
+            : isNextActions
+                ? right.followUp.plannedAt ?? right.followUp.createdAt
+                : right.sortAt;
+        final byTime = rightAt.compareTo(leftAt);
+        return byTime != 0
+            ? byTime
+            : left.followUp.id.compareTo(right.followUp.id);
+      });
+    return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-      itemCount: entries.length,
-      separatorBuilder: (context, index) =>
-          const SizedBox(height: YadNegarFloatingItemCard.gap),
-      itemBuilder: (context, index) {
-        final entry = entries[index];
-        final followUp = entry.followUp;
-        if (followUp.isMedicationConsumptionEvent) {
-          return _buildMedicationConsumptionCard(followUp);
-        }
-        final isActiveMedicationSchedule =
-            followUp.isMedicationConsumptionReminder;
-        final reminderAt = followUp.reminderAt;
-        final plannedAt =
-            isActiveMedicationSchedule ? null : followUp.plannedAt;
-        final actualAt = followUp.actualAt ??
-            (isActiveMedicationSchedule ? followUp.actualTakenAt : null);
-        final displayAt = actualAt ?? followUp.timelineAt;
-        final displayTimeLabel = actualAt == null
-            ? (isActiveMedicationSchedule ? 'ثبت یادآور: ' : 'ثبت: ')
-            : '';
-        final elapsedTimeLabelPrefix = actualAt == null
-            ? (isActiveMedicationSchedule ? 'از ثبت یادآور: ' : 'از ثبت: ')
-            : '';
-        final timingStatus = plannedAt == null
-            ? null
-            : EventTimingPolicy.classify(
-                plannedAt: plannedAt,
-                plannedAtHasTime: followUp.plannedAtHasTime,
-                actualAt: actualAt,
-                actualAtHasTime: followUp.actualAtHasTime,
-                now: widget.clock(),
-                timeZoneId: followUp.timeZoneId,
-              );
-        final timingStatusLabel = switch (timingStatus) {
-          EventTimingStatus.early => 'زودتر از موعد',
-          EventTimingStatus.onTime => 'به‌موقع',
-          EventTimingStatus.late => 'دیرتر از موعد',
-          EventTimingStatus.pending => 'در انتظار انجام',
-          EventTimingStatus.overdue => 'عقب‌افتاده',
-          EventTimingStatus.unscheduled => 'بدون برنامه',
-          EventTimingStatus.unknown =>
-            actualAt != null && !followUp.actualAtHasTime
-                ? 'ساعت دقیق نامشخص'
-                : 'وضعیت زمانی نامشخص',
-          null => null,
-        };
-        final actionMenuKey = _timelineActionMenuKey(followUp.id);
-        return GestureDetector(
-          onLongPress: widget.deleteTimelineItem == null
-              ? null
-              : () => actionMenuKey.currentState?.showMenu(),
-          child: YadNegarFloatingItemCard(
-            key: Key('follow-up-${followUp.id}'),
-            accentColor: YadNegarSubjectTypeColors.forType(
-              _subject.rootSubjectType ?? TrackedSubjectType.followUp,
-            ).border,
-            child: InkWell(
-              onTap: _recordingMedicationIds.contains(followUp.id)
-                  ? null
-                  : () => _editFollowUp(followUp),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _ExpandableFollowUpText(
-                            key: Key('follow-up-text-${followUp.id}'),
-                            text: followUp.text,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            _subject.text,
-                            key: Key('follow-up-subject-${followUp.id}'),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                          Text(
-                            elapsedTimeLabelPrefix +
-                                widget.durationFormatter.elapsedSince(
-                                  now: widget.clock(),
-                                  latest: followUp.timelineAt,
+      child: Column(
+        key: PageStorageKey<String>(listKey),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var index = 0; index < entries.length; index++) ...[
+            if (index > 0) const SizedBox(height: YadNegarFloatingItemCard.gap),
+            Builder(
+              builder: (context) {
+                final entry = entries[index];
+                final followUp = entry.followUp;
+                if (followUp.isMedicationConsumptionEvent) {
+                  return _buildMedicationConsumptionCard(followUp);
+                }
+                final isActiveMedicationSchedule =
+                    followUp.isMedicationConsumptionReminder;
+                final reminderAt = followUp.reminderAt;
+                final plannedAt =
+                    isActiveMedicationSchedule ? null : followUp.plannedAt;
+                final actualAt = followUp.actualAt ??
+                    (isActiveMedicationSchedule
+                        ? followUp.actualTakenAt
+                        : null);
+                final reminderOccurrence = isReminderList
+                    ? _previewReminderOccurrence(followUp)
+                    : null;
+                final displayAt = isReminderList
+                    ? reminderOccurrence?.scheduledAt ??
+                        reminderAt ??
+                        followUp.timelineAt
+                    : isNextActions
+                        ? plannedAt ?? followUp.timelineAt
+                        : actualAt ?? followUp.timelineAt;
+                final displayHasTime = isReminderList
+                    ? reminderOccurrence?.hasTime ?? followUp.reminderAtHasTime
+                    : isNextActions && plannedAt != null
+                        ? followUp.plannedAtHasTime
+                        : followUp.timelineAtHasTime;
+                final displayTimeLabel = isReminderList
+                    ? 'یادآور: '
+                    : isNextActions && plannedAt != null
+                        ? 'موعد: '
+                        : actualAt == null
+                            ? (isActiveMedicationSchedule
+                                ? 'ثبت یادآور: '
+                                : 'ثبت: ')
+                            : '';
+                final elapsedTimeLabelPrefix = actualAt == null
+                    ? (isActiveMedicationSchedule
+                        ? 'از ثبت یادآور: '
+                        : 'از ثبت: ')
+                    : '';
+                final timingStatus = isReminderList || plannedAt == null
+                    ? null
+                    : EventTimingPolicy.classify(
+                        plannedAt: plannedAt,
+                        plannedAtHasTime: followUp.plannedAtHasTime,
+                        actualAt: actualAt,
+                        actualAtHasTime: followUp.actualAtHasTime,
+                        now: widget.clock(),
+                        timeZoneId: followUp.timeZoneId,
+                      );
+                final timingStatusLabel = switch (timingStatus) {
+                  EventTimingStatus.early => 'زودتر از موعد',
+                  EventTimingStatus.onTime => 'به‌موقع',
+                  EventTimingStatus.late => 'دیرتر از موعد',
+                  EventTimingStatus.pending => 'در انتظار انجام',
+                  EventTimingStatus.overdue => 'عقب‌افتاده',
+                  EventTimingStatus.unscheduled => 'بدون برنامه',
+                  EventTimingStatus.unknown =>
+                    actualAt != null && !followUp.actualAtHasTime
+                        ? 'ساعت دقیق نامشخص'
+                        : 'وضعیت زمانی نامشخص',
+                  null => null,
+                };
+                final actionMenuKey =
+                    _timelineActionMenuKey('$listKey:${followUp.id}');
+                final card = GestureDetector(
+                  onLongPress: widget.deleteTimelineItem == null
+                      ? null
+                      : () => actionMenuKey.currentState?.showMenu(),
+                  child: YadNegarFloatingItemCard(
+                    key: Key('follow-up-${followUp.id}'),
+                    accentColor: YadNegarSubjectTypeColors.forType(
+                      _subject.rootSubjectType ?? TrackedSubjectType.followUp,
+                    ).border,
+                    child: InkWell(
+                      onTap: _recordingMedicationIds.contains(followUp.id)
+                          ? null
+                          : () => _editFollowUp(followUp),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _ExpandableFollowUpText(
+                                    key: Key('follow-up-text-${followUp.id}'),
+                                    text: followUp.text,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    _subject.text,
+                                    key:
+                                        Key('follow-up-subject-${followUp.id}'),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style:
+                                        Theme.of(context).textTheme.bodySmall,
+                                  ),
+                                  Text(
+                                    elapsedTimeLabelPrefix +
+                                        widget.durationFormatter.elapsedSince(
+                                          now: widget.clock(),
+                                          latest: followUp.timelineAt,
+                                        ),
+                                    key:
+                                        Key('follow-up-elapsed-${followUp.id}'),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelSmall
+                                        ?.copyWith(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurfaceVariant,
+                                          fontWeight: AppFontWeights.semiBold,
+                                        ),
+                                  ),
+                                  KeyedSubtree(
+                                    key: Key('follow-up-date-${followUp.id}'),
+                                    child: KeyedSubtree(
+                                      key: Key('follow-up-time-${followUp.id}'),
+                                      child: Text(
+                                        displayTimeLabel +
+                                            (displayHasTime
+                                                ? widget.dateTimeFormatter
+                                                    .formatFullDateTime(
+                                                        displayAt)
+                                                : widget.dateTimeFormatter
+                                                    .formatDate(displayAt)),
+                                        key: Key(
+                                            'follow-up-date-time-${followUp.id}'),
+                                        maxLines: 1,
+                                        softWrap: false,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall,
+                                      ),
+                                    ),
+                                  ),
+                                  if (plannedAt != null && !isReminderList) ...[
+                                    if (!isNextActions)
+                                      Text(
+                                        'برنامه: ${followUp.plannedAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(plannedAt) : widget.dateTimeFormatter.formatDate(plannedAt)}',
+                                        key: Key(
+                                            'follow-up-planned-at-${followUp.id}'),
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall,
+                                      ),
+                                    if (timingStatusLabel != null &&
+                                        (!isNextActions ||
+                                            (timingStatus ==
+                                                    EventTimingStatus.overdue &&
+                                                followUp.followUpStatus !=
+                                                    TimelineFollowUpStatus
+                                                        .cancelled)))
+                                      Text(
+                                        timingStatusLabel,
+                                        key: Key(
+                                            'follow-up-timing-status-${followUp.id}'),
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .labelSmall,
+                                      ),
+                                  ],
+                                  if (!isReminderList &&
+                                      followUp.reminderKind ==
+                                          TimelineReminderKind.standard) ...[
+                                    Text(
+                                      _followUpStatusLabel(
+                                          followUp.followUpStatus),
+                                      key: Key(
+                                          'follow-up-status-${followUp.id}'),
+                                    ),
+                                    if (followUp.responseTarget != null &&
+                                        followUp.responseTarget!
+                                            .trim()
+                                            .isNotEmpty)
+                                      Text(
+                                        'منتظر پاسخ از: ${followUp.responseTarget}',
+                                        key: Key(
+                                            'follow-up-response-target-${followUp.id}'),
+                                      ),
+                                    if (followUp.nextFollowUpAt != null)
+                                      Text(
+                                        'پیگیری بعدی: ${followUp.nextFollowUpAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(followUp.nextFollowUpAt!) : widget.dateTimeFormatter.formatDate(followUp.nextFollowUpAt!)}',
+                                        key: Key(
+                                            'follow-up-next-follow-up-${followUp.id}'),
+                                      ),
+                                  ],
+                                  if (reminderAt != null && !isReminderList)
+                                    Text(
+                                      'یادآور: ${followUp.reminderAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(reminderAt) : widget.dateTimeFormatter.formatDate(reminderAt)} • ${_recurrenceLabel(followUp.reminderRecurrence)}',
+                                      key: Key(
+                                          'follow-up-reminder-${followUp.id}'),
+                                    ),
+                                  if (reminderAt != null && isReminderList) ...[
+                                    Text(
+                                      'تکرار: ${_recurrenceLabel(followUp.reminderRecurrence)}',
+                                      key: Key(
+                                          'follow-up-reminder-recurrence-${followUp.id}'),
+                                    ),
+                                    Text(
+                                      followUp.reminderEnabled
+                                          ? 'فعال'
+                                          : 'غیرفعال',
+                                      key: Key(
+                                          'follow-up-reminder-status-${followUp.id}'),
+                                    ),
+                                  ],
+                                  if (_isMissedMedicationDose(followUp)) ...[
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      'مصرف ثبت‌نشده • برنامه: ${widget.dateTimeFormatter.formatFullDateTime(followUp.scheduledAt!)}',
+                                      key: Key(
+                                          'tracked-subject-medication-missed-dose-${followUp.id}'),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelMedium
+                                          ?.copyWith(
+                                            color:
+                                                YadNegarTheme.semanticColorsOf(
+                                                        context)
+                                                    .dangerForeground,
+                                            fontWeight: AppFontWeights.bold,
+                                          ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            if (isReminderList &&
+                                !followUp.isMedicationConsumptionReminder)
+                              Switch(
+                                key: Key(
+                                  'follow-up-reminder-enabled-${followUp.id}',
                                 ),
-                            key: Key('follow-up-elapsed-${followUp.id}'),
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelSmall
-                                ?.copyWith(
+                                value: followUp.reminderEnabled,
+                                onChanged: (value) =>
+                                    _setReminderEnabled(followUp, value),
+                              ),
+                            if (widget.deleteTimelineItem == null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Icon(
+                                  Icons.edit_outlined,
                                   color: Theme.of(context)
                                       .colorScheme
                                       .onSurfaceVariant,
-                                  fontWeight: AppFontWeights.semiBold,
                                 ),
-                          ),
-                          KeyedSubtree(
-                            key: Key('follow-up-date-${followUp.id}'),
-                            child: KeyedSubtree(
-                              key: Key('follow-up-time-${followUp.id}'),
-                              child: Text(
-                                displayTimeLabel +
-                                    (followUp.timelineAtHasTime
-                                        ? widget.dateTimeFormatter
-                                            .formatFullDateTime(displayAt)
-                                        : widget.dateTimeFormatter
-                                            .formatDate(displayAt)),
-                                key: Key('follow-up-date-time-${followUp.id}'),
-                                maxLines: 1,
-                                softWrap: false,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                            ),
-                          ),
-                          if (plannedAt != null) ...[
-                            Text(
-                              'برنامه: ${followUp.plannedAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(plannedAt) : widget.dateTimeFormatter.formatDate(plannedAt)}',
-                              key: Key('follow-up-planned-at-${followUp.id}'),
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                            if (timingStatusLabel != null)
-                              Text(
-                                timingStatusLabel,
-                                key: Key(
-                                    'follow-up-timing-status-${followUp.id}'),
-                                style: Theme.of(context).textTheme.labelSmall,
-                              ),
-                          ],
-                          if (followUp.reminderKind ==
-                              TimelineReminderKind.standard) ...[
-                            Text(
-                              _followUpStatusLabel(followUp.followUpStatus),
-                              key: Key('follow-up-status-${followUp.id}'),
-                            ),
-                            if (followUp.responseTarget != null &&
-                                followUp.responseTarget!.trim().isNotEmpty)
-                              Text(
-                                'منتظر پاسخ از: ${followUp.responseTarget}',
-                                key: Key(
-                                    'follow-up-response-target-${followUp.id}'),
-                              ),
-                            if (followUp.nextFollowUpAt != null)
-                              Text(
-                                'پیگیری بعدی: ${followUp.nextFollowUpAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(followUp.nextFollowUpAt!) : widget.dateTimeFormatter.formatDate(followUp.nextFollowUpAt!)}',
-                                key: Key(
-                                    'follow-up-next-follow-up-${followUp.id}'),
-                              ),
-                          ],
-                          if (reminderAt != null)
-                            Text(
-                              'یادآور: ${followUp.reminderAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(reminderAt) : widget.dateTimeFormatter.formatDate(reminderAt)} • ${_recurrenceLabel(followUp.reminderRecurrence)}',
-                              key: Key('follow-up-reminder-${followUp.id}'),
-                            ),
-                          if (_isMissedMedicationDose(followUp)) ...[
-                            const SizedBox(height: 6),
-                            Text(
-                              'مصرف ثبت‌نشده • برنامه: ${widget.dateTimeFormatter.formatFullDateTime(followUp.scheduledAt!)}',
-                              key: Key(
-                                  'tracked-subject-medication-missed-dose-${followUp.id}'),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelMedium
-                                  ?.copyWith(
-                                    color:
-                                        YadNegarTheme.semanticColorsOf(context)
-                                            .dangerForeground,
-                                    fontWeight: AppFontWeights.bold,
+                              )
+                            else
+                              YadNegarFloatingMenuButton<String>(
+                                key: actionMenuKey,
+                                buttonKey:
+                                    Key('follow-up-actions-${followUp.id}'),
+                                tooltip: 'عملیات رکورد',
+                                onSelected: (action) {
+                                  if (action == 'edit') {
+                                    _editFollowUp(followUp);
+                                  } else if (action == 'delete') {
+                                    _deleteFollowUp(followUp);
+                                  } else if (action == 'complete') {
+                                    _completeNextAction(followUp);
+                                  }
+                                },
+                                itemBuilder: (context) => [
+                                  if (isNextActions &&
+                                      !followUp.followUpStatus.isTerminal)
+                                    const PopupMenuItem<String>(
+                                      value: 'complete',
+                                      child: Text('انجام شد'),
+                                    ),
+                                  const PopupMenuItem<String>(
+                                    value: 'edit',
+                                    child: Text('ویرایش'),
                                   ),
-                            ),
+                                  const PopupMenuItem<String>(
+                                    value: 'delete',
+                                    child: Text('حذف'),
+                                  ),
+                                ],
+                                child: Icon(
+                                  Icons.more_vert,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                              ),
                           ],
-                        ],
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    if (widget.deleteTimelineItem == null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Icon(
-                          Icons.edit_outlined,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                      )
-                    else
-                      YadNegarFloatingMenuButton<String>(
-                        key: actionMenuKey,
-                        buttonKey: Key('follow-up-actions-${followUp.id}'),
-                        tooltip: 'عملیات رکورد',
-                        onSelected: (action) {
-                          if (action == 'edit') {
-                            _editFollowUp(followUp);
-                          } else if (action == 'delete') {
-                            _deleteFollowUp(followUp);
-                          }
-                        },
-                        itemBuilder: (context) => const [
-                          PopupMenuItem<String>(
-                            value: 'edit',
-                            child: Text('ویرایش'),
-                          ),
-                          PopupMenuItem<String>(
-                            value: 'delete',
-                            child: Text('حذف'),
-                          ),
-                        ],
-                        child: Icon(
-                          Icons.more_vert,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+                  ),
+                );
+                if (isTimelineNextAction(followUp) &&
+                    !followUp.isMedicationConsumptionEvent &&
+                    !followUp.followUpStatus.isTerminal &&
+                    followUp.actualAt == null) {
+                  return Dismissible(
+                    key: Key('next-action-swipe-${followUp.id}'),
+                    direction: DismissDirection.horizontal,
+                    background: _buildCompleteActionSwipeBackground(),
+                    secondaryBackground: _buildCompleteActionSwipeBackground(),
+                    confirmDismiss: (_) => _completeNextAction(
+                      followUp,
+                      reloadAfter: false,
+                    ),
+                    onDismissed: (_) => _reload(),
+                    child: card,
+                  );
+                }
+                return card;
+              },
             ),
-          ),
-        );
-      },
+          ],
+        ],
+      ),
     );
   }
 }

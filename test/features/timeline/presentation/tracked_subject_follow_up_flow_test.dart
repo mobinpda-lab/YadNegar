@@ -8,8 +8,8 @@ import 'package:yadnegar/features/timeline/application/load_tracked_subjects.dar
 import 'package:yadnegar/features/timeline/application/quick_capture.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
-import 'package:yadnegar/features/timeline/presentation/follow_up_editor_screen.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dart';
+import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 
 class _MemoryTimelineRepository implements TimelineRepository {
   _MemoryTimelineRepository(this.items);
@@ -133,6 +133,20 @@ void main() {
     await tester.tap(rootCard);
     await tester.pumpAndSettle();
 
+    // The two detail timelines are independently collapsed by default.
+    expect(
+        find.byKey(const PageStorageKey<String>('tracked-subject-activities')),
+        findsOneWidget);
+    expect(
+        find.byKey(
+            const PageStorageKey<String>('tracked-subject-next-actions')),
+        findsOneWidget);
+    expect(find.byKey(const Key('follow-up-car-f1')), findsNothing);
+    await tester.tap(
+      find.byKey(const PageStorageKey<String>('tracked-subject-activities')),
+    );
+    await tester.pumpAndSettle();
+
     expect(find.text('بررسی روغن انجام شد'), findsOneWidget);
     // Date and time are separate visual elements in the current Timeline row.
     expect(find.text('جمعه ۶ شهریور ۱۴۰۵ _ ۰۹:۱۵'), findsWidgets);
@@ -153,28 +167,19 @@ void main() {
     await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
     await tester.pumpAndSettle();
 
-    expect(find.text('انتخاب نوع ثبت'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('add-entry-choice-follow-up')));
-    await tester.pumpAndSettle();
-
-    // The selected activity opens its matching editor in the same Add flow.
+    // Both the detail action and Home swipe open the same lifecycle-aware
+    // form; the current subject is already selected.
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.byType(Dialog), findsNothing);
-
     expect(
-      find.descendant(
-        of: find.byKey(const Key('tracked-subject-add-follow-up')),
-        matching: find.text('افزودن'),
-      ),
+      find.byKey(const Key('follow-up-entry-lifecycle-field')),
       findsOneWidget,
     );
     expect(
-      find.descendant(
-        of: find.byType(BottomSheet),
-        matching: find.text('ثبت پیگیری'),
-      ),
+      find.byKey(const Key('follow-up-entry-kind-field')),
       findsOneWidget,
     );
+    expect(find.text('ثبت مورد'), findsOneWidget);
     expect(
       find.byKey(const Key('tracked-subject-detail-title')),
       findsOneWidget,
@@ -192,47 +197,9 @@ void main() {
       root.text,
     );
     expect(
-      find.descendant(
-        of: find.byType(Dialog),
-        matching: find.byType(Scaffold),
-      ),
+      find.byKey(const Key('follow-up-scheduled-action-list')),
       findsNothing,
-    );
-    final editorSheet = find.byType(BottomSheet);
-    expect(
-      find.descendant(
-        of: editorSheet,
-        matching: find.text('جمعه ۶ شهریور ۱۴۰۵'),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: editorSheet, matching: find.text('۱۱:۳۰')),
-      findsNothing,
-      reason: 'The subject next action is not copied into the child event.',
-    );
-    final editorScroll = find
-        .descendant(
-          of: find.byType(FollowUpEditorScreen),
-          matching: find.byType(Scrollable),
-        )
-        .first;
-    final plannedTimeValue =
-        find.byKey(const Key('follow-up-scheduled-at-value'));
-    await tester.scrollUntilVisible(
-      plannedTimeValue,
-      160,
-      scrollable: editorScroll,
-    );
-    final plannedTimeSummary = tester.widget<Semantics>(
-      find.descendant(
-        of: editorSheet,
-        matching: plannedTimeValue,
-      ),
-    );
-    expect(
-      plannedTimeSummary.properties.label,
-      'زمان برنامه‌ریزی‌شده: تعیین نشده است',
+      reason: 'A completed activity does not inherit the root nextActionAt.',
     );
 
     final confirmButton = find.byKey(const Key('follow-up-editor-confirm'));
@@ -259,7 +226,7 @@ void main() {
     final combinedDateTime = tester.widget<Text>(
       find.byKey(const Key('follow-up-date-time-follow-0')),
     );
-    expect(combinedDateTime.data, 'جمعه ۶ شهریور ۱۴۰۵');
+    expect(combinedDateTime.data, 'جمعه ۶ شهریور ۱۴۰۵ _ ۱۱:۳۰');
     expect(combinedDateTime.maxLines, 1);
     expect(find.byKey(const Key('follow-up-date-follow-0')), findsOneWidget);
     expect(find.byKey(const Key('follow-up-time-follow-0')), findsOneWidget);
@@ -293,9 +260,9 @@ void main() {
     expect(newFollowUp.createdAt, now.toUtc());
     expect(
       newFollowUp.occurredAt,
-      DateTime(now.year, now.month, now.day),
+      now.toUtc(),
     );
-    expect(newFollowUp.occurredAtHasTime, isFalse);
+    expect(newFollowUp.occurredAtHasTime, isTrue);
     expect(newFollowUp.scheduledAt, isNull);
     final persistedRoot = repository.items.singleWhere(
       (item) => item.id == root.id,
@@ -348,6 +315,367 @@ void main() {
     expect(repository.items.where((item) => item.parentId == root.id),
         hasLength(2));
   });
+
+  testWidgets(
+    'Home card shows only globally nearest future actions and never reminders',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final now = DateTime(2026, 12, 30, 10);
+      final root = TimelineItem(
+        id: 'home-projection',
+        type: TimelineItemType.activity,
+        subjectType: TrackedSubjectType.followUp,
+        text: 'موضوع کارت خانه',
+        createdAt: now.subtract(const Duration(days: 5)),
+        nextActionAt: now.add(const Duration(days: 3)),
+      );
+      final completed = TimelineItem(
+        id: 'home-projection-completed',
+        parentId: root.id,
+        type: TimelineItemType.activity,
+        text: 'آخرین فعالیت واقعی',
+        createdAt: now.subtract(const Duration(days: 1)),
+        occurredAt: now.subtract(const Duration(days: 1)),
+      );
+      final nearestCall = TimelineItem(
+        id: 'home-projection-nearest-call',
+        parentId: root.id,
+        type: TimelineItemType.call,
+        text: 'تماس آینده',
+        createdAt: now,
+        scheduledAt: now.add(const Duration(hours: 2)),
+      );
+      final tiedMeeting = TimelineItem(
+        id: 'home-projection-tied-meeting',
+        parentId: root.id,
+        type: TimelineItemType.event,
+        text: 'جلسه هم‌زمان',
+        createdAt: now,
+        scheduledAt: now.add(const Duration(hours: 2)),
+      );
+      final laterAction = TimelineItem(
+        id: 'home-projection-later',
+        parentId: root.id,
+        type: TimelineItemType.activity,
+        text: 'ارسال مدارک دیرتر',
+        createdAt: now,
+        scheduledAt: now.add(const Duration(days: 1)),
+      );
+      final overdueAction = TimelineItem(
+        id: 'home-projection-overdue',
+        parentId: root.id,
+        type: TimelineItemType.activity,
+        text: 'اقدام عقب‌افتاده',
+        createdAt: now,
+        scheduledAt: now.subtract(const Duration(hours: 1)),
+      );
+      final reminder = TimelineItem(
+        id: 'home-projection-reminder',
+        parentId: root.id,
+        type: TimelineItemType.activity,
+        text: 'یادآور مستقل',
+        createdAt: now,
+        reminderAt: now.add(const Duration(hours: 1)),
+        reminderKind: TimelineReminderKind.general,
+      );
+      final repository = _MemoryTimelineRepository([
+        root,
+        completed,
+        nearestCall,
+        tiedMeeting,
+        laterAction,
+        overdueAction,
+        reminder,
+      ]);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: TrackedSubjectHome(
+              quickCapture: QuickCapture(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'home-projection-new-root',
+              ),
+              loadSubjects: LoadTrackedSubjects(repository: repository),
+              loadFollowUps: LoadTimelineFollowUps(repository: repository),
+              addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'home-projection-new-entry',
+              ),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              deleteTimelineItem: DeleteTimelineItem(repository: repository),
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('tracked-subject-swipe-home-projection')),
+          findsOneWidget);
+      expect(
+        find.byKey(
+            const Key('tracked-subject-next-action-label-home-projection')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('تماس آینده'), findsOneWidget);
+      final nearestActionText =
+          tester.widget<Text>(find.textContaining('تماس آینده'));
+      expect(nearestActionText.maxLines, 1);
+      expect(nearestActionText.softWrap, isFalse);
+      final typeIcon = tester.widget<Icon>(
+        find.byKey(const Key('tracked-subject-type-icon-home-projection')),
+      );
+      expect(typeIcon.size, 16);
+      expect(
+        find.byKey(const Key('tracked-subject-actions-home-projection')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('جلسه هم‌زمان'), findsOneWidget);
+      expect(find.text('ارسال مدارک دیرتر'), findsNothing);
+      expect(find.text('اقدام عقب‌افتاده'), findsNothing);
+      expect(find.text('یادآور مستقل'), findsNothing);
+      expect(
+        find.byKey(const Key('tracked-subject-next-action-home-projection')),
+        findsNothing,
+        reason: 'The legacy root fallback is hidden while child actions exist.',
+      );
+      expect(find.text('آخرین فعالیت واقعی'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'detail separates activities, actions and reminders; completion preserves identity and plan',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final now = DateTime(2026, 12, 30, 10);
+      final root = TimelineItem(
+        id: 'projection-root',
+        type: TimelineItemType.activity,
+        subjectType: TrackedSubjectType.followUp,
+        text: 'موضوع آزمون تفکیک',
+        createdAt: now.subtract(const Duration(days: 5)),
+        nextActionAt: now.add(const Duration(minutes: 15)),
+      );
+      final completed = TimelineItem(
+        id: 'projection-completed',
+        parentId: root.id,
+        type: TimelineItemType.activity,
+        text: 'تماس انجام‌شده',
+        createdAt: now.subtract(const Duration(hours: 3)),
+        occurredAt: now.subtract(const Duration(hours: 2)),
+      );
+      final futureAction = TimelineItem(
+        id: 'projection-future-action',
+        parentId: root.id,
+        type: TimelineItemType.call,
+        text: 'تماس آینده',
+        createdAt: now,
+        scheduledAt: now.add(const Duration(hours: 2)),
+      );
+      final tiedAction = TimelineItem(
+        id: 'projection-tied-action',
+        parentId: root.id,
+        type: TimelineItemType.event,
+        text: 'جلسه هم‌زمان',
+        createdAt: now,
+        scheduledAt: now.add(const Duration(hours: 2)),
+      );
+      final laterAction = TimelineItem(
+        id: 'projection-later-action',
+        parentId: root.id,
+        type: TimelineItemType.activity,
+        text: 'ارسال مدارک دیرتر',
+        createdAt: now,
+        scheduledAt: now.add(const Duration(days: 1)),
+      );
+      final overdueAction = TimelineItem(
+        id: 'projection-overdue-action',
+        parentId: root.id,
+        type: TimelineItemType.event,
+        text: 'اقدام عقب‌افتاده',
+        createdAt: now,
+        scheduledAt: now.subtract(const Duration(days: 1)),
+      );
+      final cancelledAction = TimelineItem(
+        id: 'projection-cancelled-action',
+        parentId: root.id,
+        type: TimelineItemType.activity,
+        text: 'اقدام لغوشده',
+        createdAt: now,
+        scheduledAt: now.subtract(const Duration(hours: 1)),
+        followUpStatus: TimelineFollowUpStatus.cancelled,
+      );
+      final reminder = TimelineItem(
+        id: 'projection-reminder',
+        parentId: root.id,
+        type: TimelineItemType.activity,
+        text: 'یادآور مستقل',
+        createdAt: now,
+        reminderAt: now.add(const Duration(hours: 1)),
+        reminderKind: TimelineReminderKind.general,
+      );
+      final tiedReminder = TimelineItem(
+        id: 'projection-reminder-tied',
+        parentId: root.id,
+        type: TimelineItemType.call,
+        text: 'یادآور تماس هم‌زمان',
+        createdAt: now,
+        reminderAt: now.add(const Duration(hours: 1)),
+        reminderKind: TimelineReminderKind.general,
+      );
+      final laterReminder = TimelineItem(
+        id: 'projection-reminder-later',
+        parentId: root.id,
+        type: TimelineItemType.event,
+        text: 'یادآور دورتر',
+        createdAt: now,
+        reminderAt: now.add(const Duration(days: 1)),
+        reminderKind: TimelineReminderKind.general,
+      );
+      final repository = _MemoryTimelineRepository([
+        root,
+        completed,
+        futureAction,
+        tiedAction,
+        laterAction,
+        overdueAction,
+        cancelledAction,
+        reminder,
+        tiedReminder,
+        laterReminder,
+      ]);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: TrackedSubjectDetail(
+              subject: root,
+              loadFollowUps: LoadTimelineFollowUps(repository: repository),
+              addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'projection-new',
+              ),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              deleteTimelineItem: DeleteTimelineItem(repository: repository),
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final activitiesTile = find
+          .byKey(const PageStorageKey<String>('tracked-subject-activities'));
+      final actionsTile = find.byKey(
+        const PageStorageKey<String>('tracked-subject-next-actions'),
+      );
+      final remindersTile =
+          find.byKey(const PageStorageKey<String>('tracked-subject-reminders'));
+      expect(activitiesTile, findsOneWidget);
+      expect(actionsTile, findsOneWidget);
+      expect(remindersTile, findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-completed')),
+          findsNothing);
+      expect(find.byKey(const Key('follow-up-projection-future-action')),
+          findsNothing);
+
+      await tester.tap(actionsTile);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('follow-up-projection-future-action')),
+          findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-overdue-action')),
+          findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-cancelled-action')),
+          findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-tied-action')),
+          findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-later-action')),
+          findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-completed')),
+          findsNothing);
+      expect(find.text('عقب‌افتاده'), findsOneWidget);
+      expect(find.text('تماس آینده'), findsNWidgets(2));
+      expect(find.text('جلسه هم‌زمان'), findsNWidgets(2));
+      expect(find.text('اقدام بعدی'), findsOneWidget);
+      expect(find.text('یادآور مستقل'), findsOneWidget);
+      expect(find.text('یادآور تماس هم‌زمان'), findsOneWidget);
+      expect(find.text('یادآور دورتر'), findsNothing);
+
+      await tester.tap(activitiesTile);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('follow-up-projection-completed')),
+          findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-future-action')),
+          findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        remindersTile,
+        160,
+        scrollable: find
+            .descendant(
+              of: find.byType(TrackedSubjectDetail),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(remindersTile);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('follow-up-projection-reminder')),
+          findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-reminder-tied')),
+          findsOneWidget);
+      expect(find.byKey(const Key('follow-up-projection-reminder-later')),
+          findsOneWidget);
+
+      final plannedAt = futureAction.scheduledAt;
+      await tester.tap(
+        find.byKey(const Key('follow-up-actions-projection-future-action')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('انجام شد'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('next-action-completion-confirm')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(const Key('next-action-completion-confirm')),
+      );
+      await tester.pumpAndSettle();
+
+      final saved = await repository.findById(futureAction.id);
+      expect(saved, isNotNull);
+      expect(saved!.id, futureAction.id);
+      expect(saved.occurredAt, now.toUtc());
+      expect(saved.scheduledAt, plannedAt);
+      expect(saved.reminderAt, futureAction.reminderAt);
+      expect(find.byKey(const Key('follow-up-projection-future-action')),
+          findsOneWidget);
+      expect(
+        find.descendant(
+          of: activitiesTile,
+          matching: find.byKey(const Key('follow-up-projection-future-action')),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: actionsTile,
+          matching: find.byKey(const Key('follow-up-projection-future-action')),
+        ),
+        findsNothing,
+      );
+    },
+  );
 
   testWidgets(
       'subject deletion confirms and removes subject with linked follow-ups',
@@ -416,4 +744,111 @@ void main() {
     expect(find.byKey(const Key('tracked-subject-delete-root')), findsNothing);
     expect(find.byKey(const Key('tracked-subject-delete')), findsNothing);
   });
+  testWidgets(
+    'both swipe directions require confirmation before completing a next action',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final now = DateTime(2026, 12, 31, 14, 0);
+      final plannedAt = DateTime(2027, 1, 2, 10);
+      final root = TimelineItem(
+        id: 'swipe-root',
+        type: TimelineItemType.activity,
+        subjectType: TrackedSubjectType.followUp,
+        text: 'آمادگی برای جراحی',
+        createdAt: now.subtract(const Duration(days: 2)),
+      );
+      final action = TimelineItem(
+        id: 'swipe-action',
+        parentId: root.id,
+        type: TimelineItemType.activity,
+        text: 'تماس با پزشک',
+        createdAt: now.subtract(const Duration(hours: 1)),
+        scheduledAt: plannedAt,
+        description: 'نتیجه اولیه',
+      );
+      final repository = _MemoryTimelineRepository([root, action]);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: TrackedSubjectDetail(
+              subject: root,
+              loadFollowUps: LoadTimelineFollowUps(repository: repository),
+              addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'unused-entry',
+              ),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              deleteTimelineItem: DeleteTimelineItem(repository: repository),
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final actionsTile = find.byKey(
+        const PageStorageKey<String>('tracked-subject-next-actions'),
+      );
+      await tester.tap(actionsTile);
+      await tester.pumpAndSettle();
+
+      final swipe = find.byKey(const Key('next-action-swipe-swipe-action'));
+      expect(swipe, findsOneWidget);
+
+      await tester.fling(swipe, const Offset(-600, 0), 1200);
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(
+        find.byKey(const Key('next-action-completion-actual-at')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('next-action-completion-result')),
+        findsOneWidget,
+      );
+      expect((await repository.findById(action.id))!.actualAt, isNull);
+
+      await tester.tap(
+        find.byKey(const Key('next-action-completion-cancel')),
+      );
+      await tester.pumpAndSettle();
+      expect((await repository.findById(action.id))!.actualAt, isNull);
+      expect(swipe, findsOneWidget);
+
+      await tester.fling(swipe, const Offset(600, 0), 1200);
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('next-action-completion-result')),
+          matching: find.byType(EditableText),
+        ),
+        'تماس انجام شد؛ پاسخ دریافت شد',
+      );
+      await tester.tap(
+        find.byKey(const Key('next-action-completion-confirm')),
+      );
+      await tester.pumpAndSettle();
+
+      final updated = (await repository.findById(action.id))!;
+      expect(updated.id, action.id);
+      expect(updated.plannedAt, plannedAt);
+      expect(updated.actualAt, now.toUtc());
+      expect(updated.description, 'تماس انجام شد؛ پاسخ دریافت شد');
+      expect(
+        find.byKey(const Key('next-action-swipe-swipe-action')),
+        findsNothing,
+      );
+
+      await tester.tap(
+        find.byKey(const PageStorageKey<String>('tracked-subject-activities')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('follow-up-swipe-action')), findsOneWidget);
+    },
+  );
 }

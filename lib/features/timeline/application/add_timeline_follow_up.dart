@@ -20,12 +20,15 @@ class AddTimelineFollowUp {
   Future<TimelineItem> add({
     required TimelineItem subject,
     TimelineItemType? type,
+    TimelineEntryKind? entryKind,
     String text = '',
+    String? description,
     DateTime? occurredAt,
     bool occurredAtHasTime = true,
     bool clearOccurredAt = false,
     DateTime? reminderAt,
     bool reminderAtHasTime = true,
+    bool? reminderEnabled,
     TimelineReminderRecurrence reminderRecurrence =
         TimelineReminderRecurrence.none,
     TimelineFollowUpStatus followUpStatus = TimelineFollowUpStatus.open,
@@ -49,6 +52,7 @@ class AddTimelineFollowUp {
     }
 
     final normalized = text.trim();
+    final normalizedDescription = description?.trim();
     final now = clock();
     final selectedOccurredAt = clearOccurredAt ? null : occurredAt ?? now;
     final selectedOccurredAtHasTime =
@@ -58,13 +62,14 @@ class AddTimelineFollowUp {
       TimelineReminderKind.general => 'یادآور',
       TimelineReminderKind.medicationConsumption => 'مصرف کردم',
       TimelineReminderKind.medicationConsumptionEvent => 'مصرف دارو',
-      TimelineReminderKind.standard => switch (selectedType) {
-          TimelineItemType.note => 'یادداشت',
-          TimelineItemType.event => 'رویداد',
-          TimelineItemType.call => 'تماس',
-          TimelineItemType.idea => 'ایده',
-          TimelineItemType.activity => 'پیگیری',
-        },
+      TimelineReminderKind.standard => entryKind?.label ??
+          switch (selectedType) {
+            TimelineItemType.note => 'یادداشت',
+            TimelineItemType.event => 'جلسه',
+            TimelineItemType.call => 'تماس',
+            TimelineItemType.idea => 'سایر موارد',
+            TimelineItemType.activity => 'پیگیری',
+          },
     };
     final selectedMedicationName =
         medicationName?.trim() ?? subject.medicationName;
@@ -117,10 +122,9 @@ class AddTimelineFollowUp {
         isOrdinaryFollowUp && followUpStatus.requiresNextFollowUp
             ? nextFollowUpAt
             : null;
-    final selectedReminderAt =
-        isOrdinaryFollowUp && !followUpStatus.allowsReminder
-            ? null
-            : reminderAt;
+    final selectedReminderAt = reminderAt;
+    final selectedReminderEnabled =
+        selectedReminderAt != null && (reminderEnabled ?? true);
     if (isOrdinaryFollowUp &&
         followUpStatus.requiresResponseTarget &&
         (normalizedResponseTarget == null ||
@@ -136,19 +140,16 @@ class AddTimelineFollowUp {
         'This follow-up status requires a planned next follow-up date/time.',
       );
     }
-    if (isOrdinaryFollowUp &&
-        followUpStatus.allowsReminder &&
-        (selectedReminderAt == null || !reminderAtHasTime)) {
-      throw const FormatException(
-        'This follow-up status requires a reminder date/time.',
-      );
-    }
-
     final followUp = TimelineItem(
       id: idGenerator(),
       parentId: subject.id,
       type: selectedType,
+      entryKind: entryKind,
       text: normalized.isEmpty ? defaultText : normalized,
+      description:
+          normalizedDescription == null || normalizedDescription.isEmpty
+              ? null
+              : normalizedDescription,
       createdAt: now.toUtc(),
       timeZoneId: currentTimeZoneId?.call(),
       occurredAt: selectedOccurredAtHasTime
@@ -157,6 +158,7 @@ class AddTimelineFollowUp {
       occurredAtHasTime: selectedOccurredAtHasTime,
       reminderAt: selectedReminderAt,
       reminderAtHasTime: selectedReminderAt != null && reminderAtHasTime,
+      reminderEnabled: selectedReminderEnabled,
       reminderRecurrence:
           reminderKind == TimelineReminderKind.medicationConsumption
               ? TimelineReminderRecurrence.none

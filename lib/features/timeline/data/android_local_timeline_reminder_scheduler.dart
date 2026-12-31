@@ -6,7 +6,7 @@ import 'package:yadnegar/features/timeline/application/timeline_reminder_schedul
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 
 class AndroidLocalTimelineReminderScheduler
-    implements TimelineReminderScheduler {
+    implements TimelineReminderScheduler, TimelineReminderOccurrencePreview {
   AndroidLocalTimelineReminderScheduler({
     required FlutterLocalNotificationsPlugin notifications,
     required DateTime Function() clock,
@@ -40,17 +40,32 @@ class AndroidLocalTimelineReminderScheduler
   }
 
   @override
+  TimelineReminderOccurrence? nextOccurrenceFor(TimelineItem item) {
+    if (item.isArchived ||
+        (!item.reminderEnabled && !item.isMedicationConsumptionReminder)) {
+      return null;
+    }
+    final next = _nextScheduledAt(item);
+    if (next == null) return null;
+    // _nextScheduledAt resolves date-only reminders through the same
+    // configured execution time used by the notification scheduler.
+    return TimelineReminderOccurrence(
+      scheduledAt: next,
+      hasTime: true,
+      isResolved: true,
+    );
+  }
+
+  @override
   Future<TimelineReminderScheduleResult> schedule(TimelineItem item) async {
     final reminderAt = item.reminderAt;
-    if (item.isFollowUp &&
-        item.reminderKind == TimelineReminderKind.standard &&
-        !item.followUpStatus.allowsReminder) {
-      await cancel(item.id);
-      return TimelineReminderScheduleResult.skippedByStatus;
-    }
     if (reminderAt == null) {
       await cancel(item.id);
       return TimelineReminderScheduleResult.skippedPast;
+    }
+    if (!item.reminderEnabled && !item.isMedicationConsumptionReminder) {
+      await cancel(item.id);
+      return TimelineReminderScheduleResult.skippedDisabled;
     }
 
     if (!item.reminderAtHasTime && _dateOnlyReminderTime() == null) {
@@ -191,12 +206,8 @@ class AndroidLocalTimelineReminderScheduler
               medicationParentsWithWrongType.contains(item.parentId))) {
         continue;
       }
-      if (item.isFollowUp &&
-          item.reminderKind == TimelineReminderKind.standard &&
-          !item.followUpStatus.allowsReminder) {
-        continue;
-      }
-      if (item.reminderAt == null) {
+      if (item.reminderAt == null ||
+          (!item.reminderEnabled && !item.isMedicationConsumptionReminder)) {
         continue;
       }
       if (!item.reminderAtHasTime && _dateOnlyReminderTime() == null) {

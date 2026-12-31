@@ -90,7 +90,7 @@ try:
     foreign_key_violations = connection.execute("PRAGMA foreign_key_check").fetchall()
     assert not foreign_key_violations, foreign_key_violations
     version = connection.execute("PRAGMA user_version").fetchone()[0]
-    assert version == 7, f"Unexpected SQLite schema version: {version}"
+    assert version == 9, f"Unexpected SQLite schema version: {version}"
     tables = {
         row[0]
         for row in connection.execute(
@@ -120,7 +120,7 @@ startup=passed
 recovery=passed
 sqlite_integrity=passed
 foreign_key_check=passed
-sqlite_schema_version=7
+sqlite_schema_version=9
 sqlite_tables=passed
 no_json_storage_path=passed
 no_json_migration_metadata_table=passed

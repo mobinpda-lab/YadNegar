@@ -12,7 +12,7 @@ import 'package:yadnegar/features/timeline/presentation/tracked_subject_home.dar
 
 void main() {
   testWidgets(
-      'Home shows Bismillah and both swipe directions open FollowUp for same root',
+      'Home shows Bismillah and both swipe directions open the same shared entry form',
       (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -94,17 +94,20 @@ void main() {
     final background = dismissible.background! as Container;
     final backgroundRow = background.child! as Row;
     final backgroundLabel = backgroundRow.children.whereType<Text>().single;
-    expect(backgroundLabel.data, 'افزودن پیگیری');
+    expect(backgroundLabel.data, 'ثبت مورد جدید');
 
     final secondaryBackground = dismissible.secondaryBackground! as Container;
     final secondaryRow = secondaryBackground.child! as Row;
     final secondaryLabel = secondaryRow.children.whereType<Text>().single;
-    expect(secondaryLabel.data, 'افزودن پیگیری');
+    expect(secondaryLabel.data, 'ثبت مورد جدید');
 
     await tester.drag(swipe, const Offset(-320, 0));
     await tester.pumpAndSettle();
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.byKey(const Key('follow-up-editor-subject')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-entry-lifecycle-field')),
+        findsOneWidget);
+    expect(find.byKey(const Key('follow-up-entry-kind-field')), findsOneWidget);
     expect(find.text('کار پروژه'), findsWidgets);
     await tester.tap(find.byKey(const Key('follow-up-editor-cancel')));
     await tester.pumpAndSettle();
@@ -117,6 +120,9 @@ void main() {
         const Offset(320, 0));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('follow-up-editor-subject')), findsOneWidget);
+    expect(find.byKey(const Key('follow-up-entry-lifecycle-field')),
+        findsOneWidget);
+    expect(find.byKey(const Key('follow-up-entry-kind-field')), findsOneWidget);
     expect(find.text('کار پروژه'), findsWidgets);
   });
 

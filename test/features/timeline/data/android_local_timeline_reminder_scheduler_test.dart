@@ -187,8 +187,46 @@ void main() {
     };
   }
 
-  test('legacy waiting follow-up reminders are cancelled and never reconciled',
-      () async {
+  test('preview shares recurrence and configured date-only execution time', () {
+    final daily = TimelineItem(
+      id: 'preview-daily',
+      type: TimelineItemType.activity,
+      text: 'یادآور روزانه',
+      createdAt: DateTime.utc(2026, 12, 1),
+      timeZoneId: 'UTC',
+      reminderAt: DateTime.utc(2026, 12, 6, 9),
+      reminderRecurrence: TimelineReminderRecurrence.daily,
+    );
+    final dailyPreview =
+        scheduler(localTimezoneReady: true).nextOccurrenceFor(daily);
+    expect(
+      dailyPreview?.scheduledAt.toUtc(),
+      DateTime.utc(2026, 12, 8, 9),
+    );
+    expect(dailyPreview?.hasTime, isTrue);
+    expect(dailyPreview?.isResolved, isTrue);
+
+    final dateOnly = TimelineItem(
+      id: 'preview-date-only',
+      type: TimelineItemType.activity,
+      text: 'یادآور تاریخ‌محور',
+      createdAt: DateTime.utc(2026, 12, 1),
+      timeZoneId: 'UTC',
+      reminderAt: DateTime.utc(2026, 12, 7),
+      reminderAtHasTime: false,
+    );
+    final dateOnlyPreview = scheduler(
+      localTimezoneReady: true,
+      dateOnlyReminderTime: const TimeOfDay(hour: 12, minute: 30),
+    ).nextOccurrenceFor(dateOnly);
+    expect(
+      dateOnlyPreview?.scheduledAt.toUtc(),
+      DateTime.utc(2026, 12, 7, 12, 30),
+    );
+    expect(dateOnlyPreview?.hasTime, isTrue);
+  });
+
+  test('reminders remain active independently of follow-up status', () async {
     final waiting = TimelineItem(
       id: 'legacy-waiting-reminder',
       parentId: 'legacy-waiting-root',
@@ -202,11 +240,66 @@ void main() {
     pending.add(stored(79, waiting.id, 'legacy reminder'));
 
     final result = await scheduler(localTimezoneReady: true).schedule(waiting);
-    expect(result, TimelineReminderScheduleResult.skippedByStatus);
-    expect(pending, isEmpty);
+    expect(result, TimelineReminderScheduleResult.scheduled);
+    expect(pending, hasLength(1));
+    expect(
+      calls.where((call) => call.method == 'zonedSchedule'),
+      hasLength(1),
+    );
 
-    pending.add(stored(79, waiting.id, 'legacy reminder'));
-    await scheduler(localTimezoneReady: true).reconcile([waiting]);
+    final cancelledAction = TimelineItem(
+      id: waiting.id,
+      parentId: waiting.parentId,
+      type: waiting.type,
+      text: waiting.text,
+      createdAt: waiting.createdAt,
+      reminderKind: waiting.reminderKind,
+      followUpStatus: TimelineFollowUpStatus.cancelled,
+      reminderAt: waiting.reminderAt,
+    );
+    await scheduler(localTimezoneReady: true).reconcile([cancelledAction]);
+    expect(pending, hasLength(1));
+    expect(pending.single['payload'], 'yadnegar:timeline:${waiting.id}');
+
+    final resolvedAction = TimelineItem(
+      id: waiting.id,
+      parentId: waiting.parentId,
+      type: waiting.type,
+      text: waiting.text,
+      createdAt: waiting.createdAt,
+      reminderKind: waiting.reminderKind,
+      followUpStatus: TimelineFollowUpStatus.resolved,
+      reminderAt: waiting.reminderAt,
+    );
+    await scheduler(localTimezoneReady: true).reconcile([resolvedAction]);
+    expect(pending, hasLength(1));
+    expect(pending.single['payload'], 'yadnegar:timeline:${waiting.id}');
+  });
+
+  test('disabled reminders retain their time but never schedule notifications',
+      () async {
+    final disabled = TimelineItem(
+      id: 'disabled-reminder',
+      parentId: 'disabled-reminder-root',
+      type: TimelineItemType.activity,
+      text: 'یادآور غیرفعال',
+      createdAt: DateTime.utc(2026, 12, 1),
+      reminderAt: DateTime.utc(2027, 1, 2, 9),
+      reminderEnabled: false,
+    );
+    pending.add(stored(80, disabled.id, 'existing disabled reminder'));
+
+    final localScheduler = scheduler(localTimezoneReady: true);
+    expect(localScheduler.nextOccurrenceFor(disabled), isNull);
+    expect(
+      await localScheduler.schedule(disabled),
+      TimelineReminderScheduleResult.skippedDisabled,
+    );
+    expect(pending, isEmpty);
+    expect(calls.where((call) => call.method == 'zonedSchedule'), isEmpty);
+    expect(calls.where((call) => call.method == 'cancel'), hasLength(1));
+
+    await localScheduler.reconcile([disabled]);
     expect(pending, isEmpty);
   });
 

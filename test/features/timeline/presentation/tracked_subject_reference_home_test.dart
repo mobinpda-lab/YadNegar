@@ -159,13 +159,24 @@ void main() {
     expect(homeCard, findsOneWidget);
     expect(find.text('۱ موضوع'), findsOneWidget);
     expect(find.text('۱ مورد'), findsNothing);
-    expect(
-      find.byKey(
-        const Key('tracked-subject-type-icon-medication-subject'),
-      ),
-      findsNothing,
-      reason: 'Subject type is communicated by the contextual heading only.',
+    final typeIconFinder = find.byKey(
+      const Key('tracked-subject-type-icon-medication-subject'),
     );
+    expect(typeIconFinder, findsOneWidget);
+    final typeIcon = tester.widget<Icon>(typeIconFinder);
+    expect(typeIcon.size, 16);
+    expect(typeIcon.color, isNotNull);
+    final cardTopLeft = tester.getTopLeft(homeCard);
+    final actionsTopLeft = tester.getTopLeft(
+      find.byKey(const Key('tracked-subject-actions-medication-subject')),
+    );
+    expect(actionsTopLeft.dx - cardTopLeft.dx, lessThan(20));
+    expect(actionsTopLeft.dy - cardTopLeft.dy, lessThan(20));
+    final title = tester.widget<Text>(find.byKey(
+      const Key('tracked-subject-title-medication-subject'),
+    ));
+    expect(title.maxLines, 1);
+    expect(title.softWrap, isFalse);
     expect(
       find.byKey(
         const Key('tracked-subject-title-label-medication-subject'),
@@ -312,6 +323,7 @@ void main() {
       type: root.type,
       text: 'هماهنگی انجام شد',
       createdAt: DateTime(2026, 8, 28, 12, 20),
+      occurredAt: DateTime(2026, 8, 28, 12, 20),
     );
     final repository = _MemoryTimelineRepository([root, followUp]);
 
@@ -399,14 +411,14 @@ void main() {
 
     expect(find.text('هماهنگی انجام شد'), findsOneWidget);
     expect(
-      find.text('ثبت: جمعه ۶ شهریور ۱۴۰۵ _ ۱۲:۲۰'),
+      find.text('جمعه ۶ شهریور ۱۴۰۵ _ ۱۲:۲۰'),
       findsOneWidget,
     );
     expect(find.textContaining('آخرین ثبت:'), findsNothing);
     expect(find.textContaining('یادآور:'), findsNothing);
-    expect(find.textContaining('اقدام بعدی:'), findsNothing);
-    expect(
-        find.byKey(const Key('tracked-subject-next-action-ali')), findsNothing);
+    expect(find.textContaining('اقدام بعدی:'), findsOneWidget);
+    expect(find.byKey(const Key('tracked-subject-next-action-ali')),
+        findsOneWidget);
     expect(find.byKey(const Key('tracked-subject-reminder-ali')), findsNothing);
     expect(find.text('در حال پیگیری'), findsNothing);
     expect(find.text('۱ پیگیری'), findsNothing);
@@ -936,7 +948,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
   testWidgets(
-      'Home labels Recorded time and respects date-only Actual precision',
+      'Home keeps Recorded separate from Actual and respects date-only Actual precision',
       (tester) async {
     final now = DateTime(2026, 12, 12, 10);
     final recordedAt = now.subtract(const Duration(hours: 3));
@@ -1006,18 +1018,39 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final recordedText = tester.widget<Text>(
-      find.byKey(const Key(
-        'tracked-subject-latest-date-time-recorded-only-subject',
-      )),
+    final homeScroll = find
+        .descendant(
+          of: find.byKey(const Key('tracked-subject-home-scroll')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final recordedOnlyLatest = find.byKey(const Key(
+      'tracked-subject-latest-date-time-recorded-only-subject',
+    ));
+    expect(
+      recordedOnlyLatest,
+      findsNothing,
+      reason:
+          'A child Created/Recorded timestamp must not masquerade as Actual.',
     );
-    expect(recordedText.data, startsWith('ثبت: '));
+    final recordedOnlyPlanned = find.byKey(const Key(
+      'tracked-subject-planned-date-time-recorded-only-subject',
+    ));
+    await tester.scrollUntilVisible(recordedOnlyPlanned, 120,
+        scrollable: homeScroll);
+    final plannedText = tester.widget<Text>(recordedOnlyPlanned);
+    expect(
+      plannedText.data,
+      const PersianDateTimeFormatter()
+          .formatFullDateTime(recordedOnlySubject.occurredAt!),
+    );
 
-    final dateOnlyText = tester.widget<Text>(
-      find.byKey(const Key(
-        'tracked-subject-latest-date-time-date-only-subject',
-      )),
-    );
+    final dateOnlyTextFinder = find.byKey(const Key(
+      'tracked-subject-latest-date-time-date-only-subject',
+    ));
+    await tester.scrollUntilVisible(dateOnlyTextFinder, 120,
+        scrollable: homeScroll);
+    final dateOnlyText = tester.widget<Text>(dateOnlyTextFinder);
     expect(
       dateOnlyText.data,
       const PersianDateTimeFormatter().formatDate(actualDateOnly),

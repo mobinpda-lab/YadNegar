@@ -36,6 +36,53 @@ void main() {
     expect(repository.upsertedItems, <TimelineItem>[updated]);
   });
 
+  test('explicitly replaces completion result on an existing child action',
+      () async {
+    final child = TimelineItem(
+      id: 'action-with-result',
+      parentId: 'subject-1',
+      type: TimelineItemType.activity,
+      text: 'تماس با پزشک',
+      createdAt: DateTime.utc(2026, 8, 26, 8),
+      scheduledAt: DateTime.utc(2026, 8, 26, 10),
+      description: 'نتیجه قبلی',
+    );
+    repository.items[child.id] = child;
+
+    final updated = await editTimelineItem.update(
+      id: child.id,
+      text: child.text,
+      replaceDescription: true,
+      description: 'تماس انجام شد؛ پاسخ نداد',
+      replaceOccurredAt: true,
+      occurredAt: DateTime.utc(2026, 8, 26, 10, 20),
+      occurredAtHasTime: true,
+    );
+
+    expect(updated.id, child.id);
+    expect(updated.createdAt, child.createdAt);
+    expect(updated.scheduledAt, child.scheduledAt);
+    expect(updated.occurredAt, DateTime.utc(2026, 8, 26, 10, 20));
+    expect(updated.description, 'تماس انجام شد؛ پاسخ نداد');
+    expect(repository.items.values.where((item) => item.id == child.id),
+        hasLength(1));
+  });
+
+  test('changing entry kind preserves Actual time for note and other kinds',
+      () async {
+    final updated = await editTimelineItem.update(
+      id: original.id,
+      text: 'یادداشت ثبت‌شده',
+      type: TimelineItemType.note,
+      replaceEntryKind: true,
+      entryKind: TimelineEntryKind.note,
+    );
+
+    expect(updated.type, TimelineItemType.note);
+    expect(updated.effectiveEntryKind, TimelineEntryKind.note);
+    expect(updated.occurredAt, original.occurredAt);
+  });
+
   test('can replace occurredAt without changing identity metadata', () async {
     final occurredAt = DateTime.utc(2026, 8, 27, 9, 15);
 
@@ -153,7 +200,7 @@ void main() {
     expect(updated.occurredAt, event.occurredAt);
   });
 
-  test('changing to a type without occurredAt clears hidden occurredAt',
+  test('changing entry type preserves the independent Actual timestamp',
       () async {
     final updated = await editTimelineItem.update(
       id: original.id,
@@ -162,7 +209,7 @@ void main() {
     );
 
     expect(updated.type, TimelineItemType.note);
-    expect(updated.occurredAt, isNull);
+    expect(updated.occurredAt, original.occurredAt);
     expect(updated.createdAt, original.createdAt);
   });
 

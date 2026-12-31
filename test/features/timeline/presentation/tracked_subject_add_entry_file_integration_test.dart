@@ -77,12 +77,12 @@ void main() {
           reminderKind: TimelineReminderKind.standard,
         ),
         (
-          title: 'رویداد',
+          title: 'جلسه',
           type: TimelineItemType.event,
           reminderKind: TimelineReminderKind.standard,
         ),
         (
-          title: 'ایده',
+          title: 'سایر موارد',
           type: TimelineItemType.idea,
           reminderKind: TimelineReminderKind.standard,
         ),

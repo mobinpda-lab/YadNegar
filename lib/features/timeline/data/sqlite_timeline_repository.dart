@@ -41,7 +41,7 @@ class SqliteTimelineRepository
   Future<Database>? _opening;
   void Function()? onStorageChanged;
 
-  static const int databaseVersion = 7;
+  static const int databaseVersion = 9;
 
   Future<void> initialize() async {
     await _database;
@@ -131,6 +131,40 @@ class SqliteTimelineRepository
           if (oldVersion < 7) {
             await db.execute('DROP TABLE IF EXISTS metadata');
           }
+          if (oldVersion < 8) {
+            await db.execute('''
+              ALTER TABLE timeline_items
+              ADD COLUMN entry_kind TEXT NOT NULL DEFAULT 'followUp'
+              CHECK(entry_kind IN (
+                'followUp', 'call', 'meeting', 'visit', 'sendDocuments',
+                'receiveDocuments', 'payment', 'note', 'other'
+              ))
+            ''');
+            await db.execute('''
+              UPDATE timeline_items
+              SET entry_kind = CASE
+                WHEN type = 'call' THEN 'call'
+                WHEN type = 'event' THEN 'meeting'
+                WHEN type = 'note' THEN 'note'
+                WHEN type = 'idea' THEN 'other'
+                ELSE 'followUp'
+              END
+            ''');
+          }
+          if (oldVersion < 9) {
+            await db.execute('''
+              ALTER TABLE timeline_items
+              ADD COLUMN reminder_enabled INTEGER NOT NULL DEFAULT 1
+              CHECK(reminder_enabled IN (0, 1))
+            ''');
+            await db.execute('''
+              UPDATE timeline_items
+              SET reminder_enabled = CASE
+                WHEN reminder_at IS NULL THEN 0
+                ELSE 1
+              END
+            ''');
+          }
         },
       ),
     );
@@ -170,6 +204,11 @@ class SqliteTimelineRepository
       CREATE TABLE timeline_items (
         id TEXT PRIMARY KEY NOT NULL CHECK(length(id) > 0),
         type TEXT NOT NULL,
+        entry_kind TEXT NOT NULL DEFAULT 'followUp'
+          CHECK(entry_kind IN (
+            'followUp', 'call', 'meeting', 'visit', 'sendDocuments',
+            'receiveDocuments', 'payment', 'note', 'other'
+          )),
         text TEXT NOT NULL CHECK(length(text) > 0),
         description TEXT,
         subject_type TEXT,
@@ -184,6 +223,7 @@ class SqliteTimelineRepository
         occurred_at_has_time INTEGER NOT NULL DEFAULT 1 CHECK(occurred_at_has_time IN (0,1)),
         reminder_at TEXT,
         reminder_at_has_time INTEGER NOT NULL DEFAULT 1 CHECK(reminder_at_has_time IN (0,1)),
+        reminder_enabled INTEGER NOT NULL DEFAULT 1 CHECK(reminder_enabled IN (0,1)),
         reminder_recurrence TEXT NOT NULL,
         reminder_kind TEXT NOT NULL,
         follow_up_status TEXT NOT NULL,
@@ -238,6 +278,7 @@ class SqliteTimelineRepository
   bool _sameItem(TimelineItem a, TimelineItem b) {
     return a.id == b.id &&
         a.type == b.type &&
+        a.effectiveEntryKind == b.effectiveEntryKind &&
         a.text == b.text &&
         a.description == b.description &&
         a.rootSubjectType == b.rootSubjectType &&
@@ -253,6 +294,7 @@ class SqliteTimelineRepository
         a.occurredAtHasTime == b.occurredAtHasTime &&
         a.reminderAt == b.reminderAt &&
         a.reminderAtHasTime == b.reminderAtHasTime &&
+        a.reminderEnabled == b.reminderEnabled &&
         a.reminderRecurrence == b.reminderRecurrence &&
         a.reminderKind == b.reminderKind &&
         a.followUpStatus == b.followUpStatus &&
@@ -684,6 +726,7 @@ class SqliteTimelineRepository
   Map<String, Object?> _itemToRow(TimelineItem item) => <String, Object?>{
         'id': item.id,
         'type': item.type.name,
+        'entry_kind': item.effectiveEntryKind.name,
         'text': item.text,
         'description': item.description,
         'subject_type': item.rootSubjectType?.name,
@@ -701,6 +744,7 @@ class SqliteTimelineRepository
         'occurred_at_has_time': item.occurredAtHasTime ? 1 : 0,
         'reminder_at': _dateToStorage(item.reminderAt, item.reminderAtHasTime),
         'reminder_at_has_time': item.reminderAtHasTime ? 1 : 0,
+        'reminder_enabled': item.reminderEnabled ? 1 : 0,
         'reminder_recurrence': item.reminderRecurrence.name,
         'reminder_kind': item.reminderKind.name,
         'follow_up_status': item.isFollowUp
@@ -741,6 +785,11 @@ class SqliteTimelineRepository
         row['type'],
         'Timeline item type',
       ),
+      entryKind: _enumValue(
+        TimelineEntryKind.values,
+        row['entry_kind'],
+        'timeline entry kind',
+      ),
       text: row['text']! as String,
       description: row['description'] as String?,
       subjectType: _nullableEnumValue(
@@ -760,6 +809,7 @@ class SqliteTimelineRepository
       occurredAtHasTime: _asBool(row['occurred_at_has_time']),
       reminderAt: _parseDate(row['reminder_at']),
       reminderAtHasTime: _asBool(row['reminder_at_has_time']),
+      reminderEnabled: _asBool(row['reminder_enabled']),
       reminderRecurrence: _enumValue(
         TimelineReminderRecurrence.values,
         row['reminder_recurrence'],

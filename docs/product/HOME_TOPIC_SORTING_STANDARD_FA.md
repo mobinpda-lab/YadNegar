@@ -2,8 +2,8 @@
 
 - تاریخ تصمیم مالک محصول: ۱۴۰۵/۱۰/۰۸ (۲۰۲۶-۱۲-۲۹)
 - وضعیت تصمیم: **APPROVED**
-- وضعیت پیاده‌سازی: **PENDING — tracked in Issue #2777**
-- وضعیت راستی‌آزمایی: **NOT VERIFIED**
+- وضعیت پیاده‌سازی: **IMPLEMENTED IN MAIN — PR #3015 extends active-reminder filtering and adds regression coverage for enabled/disabled reminders**
+- وضعیت راستی‌آزمایی: **PENDING — exact-head CI and post-merge SHA verification**
 - دامنه: نسخه Full یادنگار؛ صفحه اصلی و هر خروجی هم‌ارز مانند ویجت اندروید
 
 ## ۱. قانون قطعی

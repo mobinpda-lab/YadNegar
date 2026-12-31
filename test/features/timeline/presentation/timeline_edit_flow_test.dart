@@ -257,7 +257,8 @@ void main() {
     expect(find.text('۱۴:۲۰'), findsNothing);
   });
 
-  testWidgets('Event changing to Idea clears occurredAt', (tester) async {
+  testWidgets('Event changing to Idea preserves the independent Actual time',
+      (tester) async {
     final createdAt = DateTime(2026, 8, 26, 18);
     final occurredAt = DateTime(2026, 8, 27, 9);
     final repository = _MemoryTimelineRepository(
@@ -299,14 +300,14 @@ void main() {
     final updated = await repository.findById('event-to-idea');
     expect(updated, isNotNull);
     expect(updated!.type, TimelineItemType.idea);
-    expect(updated.occurredAt, isNull);
+    expect(updated.occurredAt, occurredAt);
     final ideaDateTime = tester.widget<Text>(
       find.descendant(
         of: find.byKey(const Key('timeline-date-time-event-to-idea')),
         matching: find.byType(Text),
       ),
     );
-    expect(ideaDateTime.data, 'ایجاد: چهارشنبه ۴ شهریور ۱۴۰۵ _ ۱۸:۰۰');
+    expect(ideaDateTime.data, 'زمان رخداد: پنجشنبه ۵ شهریور ۱۴۰۵ _ ۰۹:۰۰');
     expect(ideaDateTime.maxLines, 1);
     expect(find.text('۱۴۰۵/۰۶/۰۴'), findsNothing);
     expect(find.text('۱۸:۰۰'), findsNothing);

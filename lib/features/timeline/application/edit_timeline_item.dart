@@ -16,6 +16,8 @@ class EditTimelineItem {
     required String id,
     required String text,
     TimelineItemType? type,
+    bool replaceEntryKind = false,
+    TimelineEntryKind? entryKind,
     TrackedSubjectType? subjectType,
     bool replaceDescription = false,
     String? description,
@@ -34,6 +36,8 @@ class EditTimelineItem {
     bool replaceReminderAt = false,
     DateTime? reminderAt,
     bool? reminderAtHasTime,
+    bool replaceReminderEnabled = false,
+    bool? reminderEnabled,
     bool replaceReminderRecurrence = false,
     TimelineReminderRecurrence? reminderRecurrence,
     bool replaceFollowUpStatus = false,
@@ -72,13 +76,7 @@ class EditTimelineItem {
       TimelineReminderKind.general => 'یادآور',
       TimelineReminderKind.medicationConsumption => 'مصرف کردم',
       TimelineReminderKind.medicationConsumptionEvent => 'مصرف دارو',
-      TimelineReminderKind.standard => switch (existing.type) {
-          TimelineItemType.note => 'یادداشت',
-          TimelineItemType.event => 'رویداد',
-          TimelineItemType.call => 'تماس',
-          TimelineItemType.idea => 'ایده',
-          TimelineItemType.activity => 'پیگیری',
-        },
+      TimelineReminderKind.standard => existing.effectiveEntryKind.label,
     };
     final targetText = existing.isFollowUp && normalizedText.isEmpty
         ? defaultFollowUpText
@@ -93,11 +91,10 @@ class EditTimelineItem {
         normalizedDescription == null || normalizedDescription.isEmpty
             ? null
             : normalizedDescription;
-    final targetDescription = existing.isFollowUp
-        ? existing.description
-        : replaceDescription
-            ? replacementDescription
-            : existing.description;
+    // A child timeline item may also carry the user's completion result.
+    // Honor explicit description replacement for follow-ups as well as roots.
+    final targetDescription =
+        replaceDescription ? replacementDescription : existing.description;
 
     final normalizedProjectId = projectId?.trim();
     final replacementProjectId =
@@ -148,6 +145,7 @@ class EditTimelineItem {
             : existing.nextActionAtHasTime;
 
     final targetType = type ?? existing.type;
+    final targetEntryKind = replaceEntryKind ? entryKind : existing.entryKind;
     final targetSubjectType = existing.isTrackedSubject
         ? subjectType ?? existing.rootSubjectType
         : null;
@@ -188,6 +186,11 @@ class EditTimelineItem {
     final targetFollowUpStatus = existing.isFollowUp && replaceFollowUpStatus
         ? (followUpStatus ?? TimelineFollowUpStatus.open)
         : existing.followUpStatus;
+    final targetReminderKind = targetSubjectType != null
+        ? targetSubjectType.defaultReminderKind
+        : replaceMedication
+            ? (reminderKind ?? TimelineReminderKind.standard)
+            : existing.reminderKind;
     final isOrdinaryFollowUp = existing.isFollowUp &&
         existing.reminderKind == TimelineReminderKind.standard;
     final normalizedResponseTarget = responseTarget?.trim();
@@ -212,12 +215,16 @@ class EditTimelineItem {
         : replaceNextFollowUpAt
             ? nextFollowUpAtHasTime ?? true
             : existing.nextFollowUpAtHasTime;
-    final clearStatusDependentReminder =
-        isOrdinaryFollowUp && replaceFollowUpStatus;
-    final targetFollowUpReminderAt =
-        clearStatusDependentReminder && !targetFollowUpStatus.allowsReminder
-            ? null
-            : targetReminderAt;
+    // Reminder activation is independent of follow-up status and lifecycle.
+    // It changes only when the reminder field itself is explicitly replaced.
+    final targetFollowUpReminderAt = targetReminderAt;
+    final targetReminderEnabled = targetFollowUpReminderAt == null
+        ? false
+        : replaceReminderEnabled
+            ? reminderEnabled ?? existing.reminderEnabled
+            : replaceReminderAt && existing.reminderAt == null
+                ? true
+                : existing.reminderEnabled;
     if (isOrdinaryFollowUp &&
         targetFollowUpStatus.requiresResponseTarget &&
         (targetResponseTarget == null || targetResponseTarget.isEmpty)) {
@@ -232,23 +239,11 @@ class EditTimelineItem {
         'This follow-up status requires a planned next follow-up date/time.',
       );
     }
-    if (isOrdinaryFollowUp &&
-        targetFollowUpStatus.allowsReminder &&
-        (targetFollowUpReminderAt == null || !targetReminderAtHasTime)) {
-      throw const FormatException(
-        'This follow-up status requires a reminder date/time.',
-      );
-    }
     final targetReminderRecurrence = targetFollowUpReminderAt == null
         ? TimelineReminderRecurrence.none
         : replaceReminderRecurrence
             ? (reminderRecurrence ?? TimelineReminderRecurrence.none)
             : existing.reminderRecurrence;
-    final targetReminderKind = targetSubjectType != null
-        ? targetSubjectType.defaultReminderKind
-        : replaceMedication
-            ? (reminderKind ?? TimelineReminderKind.standard)
-            : existing.reminderKind;
     final targetMedicationName =
         replaceMedication ? medicationName?.trim() : existing.medicationName;
     final targetMedicationAmount =
@@ -339,6 +334,7 @@ class EditTimelineItem {
       id: existing.id,
       parentId: existing.parentId,
       type: targetType,
+      entryKind: targetEntryKind,
       text: targetText,
       description: targetDescription,
       subjectType: targetSubjectType,
@@ -354,6 +350,7 @@ class EditTimelineItem {
       reminderAt: targetFollowUpReminderAt,
       reminderAtHasTime:
           targetFollowUpReminderAt == null ? false : targetReminderAtHasTime,
+      reminderEnabled: targetReminderEnabled,
       reminderRecurrence:
           targetReminderKind == TimelineReminderKind.medicationConsumption
               ? TimelineReminderRecurrence.none
@@ -419,6 +416,5 @@ class EditTimelineItem {
     }
   }
 
-  bool _supportsOccurredAt(TimelineItemType type) =>
-      type == TimelineItemType.event || type == TimelineItemType.activity;
+  bool _supportsOccurredAt(TimelineItemType _) => true;
 }

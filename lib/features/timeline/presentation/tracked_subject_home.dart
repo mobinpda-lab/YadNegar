@@ -560,6 +560,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         text: parent.text,
         replaceReminderAt: true,
         reminderAt: entry.reminderAt,
+        replaceReminderEnabled: true,
+        reminderEnabled: entry.reminderEnabled,
         replaceReminderRecurrence: true,
         reminderRecurrence: TimelineReminderRecurrence.none,
       );
@@ -655,23 +657,12 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       }
       return;
     }
-    final saved = await showFollowUpEditorSheet(
+    final saved = await showSharedTimelineEntrySheet(
       context,
       subject: subject,
       addFollowUp: widget.addFollowUp,
       editTimelineItem: widget.editTimelineItem,
-      initialType: rootType.defaultEntryType,
-      initialReminderKind: rootType.defaultReminderKind,
-      initialReminderAt: isMedication || rootType == TrackedSubjectType.reminder
-          ? subject.reminderAt
-          : null,
-      initialScheduledAt: isMedication
-          ? subject.medicationNextDueAt ??
-              (subject.effectiveMedicationScheduleMode ==
-                      MedicationScheduleMode.dailyTimes
-                  ? subject.medicationDueAfter(widget.clock())
-                  : null)
-          : null,
+      initialEntryKind: timelineEntryKindForItemType(rootType.defaultEntryType),
       clock: widget.clock,
       dateTimeFormatter: widget.dateTimeFormatter,
     );
@@ -763,7 +754,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
         reminderSynced = false;
       } else {
         final result = await scheduler.schedule(updated);
-        reminderSynced = result == TimelineReminderScheduleResult.scheduled;
+        reminderSynced = result == TimelineReminderScheduleResult.scheduled ||
+            result == TimelineReminderScheduleResult.skippedDisabled;
       }
     } catch (_) {
       reminderSynced = false;
@@ -1461,13 +1453,14 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     TrackedSubjectType subjectType,
   ) {
     final label = switch (subjectType) {
-      TrackedSubjectType.followUp => 'افزودن پیگیری',
+      TrackedSubjectType.followUp => 'ثبت مورد جدید',
       TrackedSubjectType.medicationReminder => 'مصرف کردم',
-      TrackedSubjectType.note => 'افزودن یادداشت',
-      TrackedSubjectType.reminder => 'افزودن یادآور',
-      TrackedSubjectType.contact => 'ثبت تماس',
-      TrackedSubjectType.eventMeeting => 'ثبت رویداد',
-      TrackedSubjectType.idea => 'افزودن ایده',
+      TrackedSubjectType.note ||
+      TrackedSubjectType.reminder ||
+      TrackedSubjectType.contact ||
+      TrackedSubjectType.eventMeeting ||
+      TrackedSubjectType.idea =>
+        'ثبت مورد جدید',
     };
     return Container(
       alignment: alignment,
@@ -1501,19 +1494,36 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
 
   Widget _buildSubjectCardBody(TimelineItem subject) {
     final followUps = _followUpsFor(subject.id);
+    final now = widget.clock();
     final statusEntries = followUps
         .where((item) =>
             item.isFollowUp &&
+            item.actualAt != null &&
             item.reminderKind == TimelineReminderKind.standard)
         .toList()
       ..sort((left, right) {
-        final created = left.createdAt.compareTo(right.createdAt);
-        return created != 0 ? created : left.id.compareTo(right.id);
+        final actual = left.actualAt!.compareTo(right.actualAt!);
+        return actual != 0 ? actual : left.id.compareTo(right.id);
       });
     final latestStatusEntry = statusEntries.isEmpty ? null : statusEntries.last;
     final subjectType = subject.rootSubjectType ?? TrackedSubjectType.followUp;
     final isMedicationSubject =
         subjectType == TrackedSubjectType.medicationReminder;
+    final nearestActions = isMedicationSubject
+        ? const <TimelineItem>[]
+        : nearestFutureTimelineActions(
+            followUps,
+            now: now,
+            parentId: subject.id,
+          );
+    final showLegacyNextAction = !isMedicationSubject &&
+        nearestActions.isEmpty &&
+        isFutureTimelinePlannedValue(
+          subject.nextActionAt,
+          hasTime: subject.nextActionAtHasTime,
+          now: now,
+          timeZoneId: subject.timeZoneId,
+        );
     final latest = isMedicationSubject
         ? latestMedicationConsumptionEntry(followUps)
         : latestTrackedSubjectHomeActivity(followUps, parentId: subject.id);
@@ -1542,6 +1552,10 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
     final hasLatestDescription = latest != null &&
         latest.text.trim().isNotEmpty &&
         latest.text.trim() != (isMedicationSubject ? 'مصرف کردم' : 'پیگیری');
+    final topicVisual = YadNegarTopicVisualConfig.forType(
+      subjectType,
+      brightness: Theme.of(context).brightness,
+    );
 
     return InkWell(
       key: Key('tracked-subject-${subject.id}'),
@@ -1550,10 +1564,23 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          // Home cards keep the subject type in the contextual heading only.
-          // The trailing rail contains actions, never a redundant type icon.
-          PositionedDirectional(
-            end: 8,
+          // Decorative category identity stays in the lowest paint layer.
+          // The compact icon never owns layout space or intercepts text taps.
+          Positioned(
+            right: 8,
+            bottom: 8,
+            child: IgnorePointer(
+              child: Icon(
+                topicVisual.icon,
+                key: Key('tracked-subject-type-icon-${subject.id}'),
+                size: 16,
+                color: topicVisual.foreground.withValues(alpha: 0.42),
+              ),
+            ),
+          ),
+          // In RTL, the physical left corner is reserved for card actions.
+          Positioned(
+            left: 8,
             top: 8,
             child: YadNegarFloatingMenuButton<_TrackedSubjectHomeAction>(
               key: Key('tracked-subject-actions-${subject.id}'),
@@ -1622,6 +1649,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   Text(
                     'بایگانی‌شده',
                     key: Key('tracked-subject-archived-label-${subject.id}'),
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontWeight: AppFontWeights.semiBold,
@@ -1632,6 +1662,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                 Text(
                   trackedSubjectHomeTitleLabel(subjectType),
                   key: Key('tracked-subject-title-label-${subject.id}'),
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontWeight: AppFontWeights.semiBold,
@@ -1643,7 +1676,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                       ? 'بدون عنوان'
                       : subject.text.trim(),
                   key: Key('tracked-subject-title-${subject.id}'),
-                  maxLines: 2,
+                  maxLines: 1,
+                  softWrap: false,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         fontWeight: AppFontWeights.bold,
@@ -1678,7 +1712,7 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                         minimumSize: const Size(48, 48),
                       ),
                       child: Text(
-                        isMedicationSubject ? 'مصرف کردم' : 'ثبت پیگیری',
+                        isMedicationSubject ? 'مصرف کردم' : 'ثبت مورد جدید',
                         maxLines: 1,
                         softWrap: false,
                         overflow: TextOverflow.ellipsis,
@@ -1690,6 +1724,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                   Text(
                     isMedicationSubject ? 'مصرف کردم' : 'پیگیری',
                     key: Key('tracked-subject-latest-label-${subject.id}'),
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                           fontWeight: AppFontWeights.bold,
                         ),
@@ -1699,7 +1736,8 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     Text(
                       latest.text.trim(),
                       key: const Key('full-home-latest-follow-up-text'),
-                      maxLines: 2,
+                      maxLines: 1,
+                      softWrap: false,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
@@ -1708,6 +1746,9 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     const SizedBox(height: 4),
                     Text(
                       'زمان برنامه‌ریزی‌شده: ${widget.dateTimeFormatter.formatFullDateTime(latestScheduledAt)}',
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
                       key: Key(
                           'tracked-subject-medication-planned-${subject.id}'),
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -1754,15 +1795,6 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.labelSmall,
                       ),
-                    if (latestStatusEntry.nextFollowUpAt != null)
-                      Text(
-                        'پیگیری بعدی: ${latestStatusEntry.nextFollowUpAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(latestStatusEntry.nextFollowUpAt!) : widget.dateTimeFormatter.formatDate(latestStatusEntry.nextFollowUpAt!)}',
-                        key:
-                            Key('tracked-subject-next-follow-up-${subject.id}'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.labelSmall,
-                      ),
                   ],
                   if (isMedicationSubject)
                     MedicationConsumptionTimingBadge(
@@ -1776,6 +1808,39 @@ class _TrackedSubjectHomeState extends State<TrackedSubjectHome> {
                     occurredAt: latestAt,
                     formatter: widget.durationFormatter,
                     now: widget.clock,
+                  ),
+                ],
+                if (nearestActions.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'اقدام بعدی',
+                    key: Key('tracked-subject-next-action-label-${subject.id}'),
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          fontWeight: AppFontWeights.bold,
+                        ),
+                  ),
+                  for (final action in nearestActions)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        '${action.text} • ${action.plannedAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(action.plannedAt!) : widget.dateTimeFormatter.formatDate(action.plannedAt!)}',
+                        key: Key(
+                          'tracked-subject-next-action-${subject.id}-${action.id}',
+                        ),
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                ] else if (showLegacyNextAction) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'اقدام بعدی: ${subject.nextActionAtHasTime ? widget.dateTimeFormatter.formatFullDateTime(subject.nextActionAt!) : widget.dateTimeFormatter.formatDate(subject.nextActionAt!)}',
+                    key: Key('tracked-subject-next-action-${subject.id}'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
               ],

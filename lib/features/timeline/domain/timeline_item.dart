@@ -33,6 +33,67 @@ enum TimelineItemType {
   activity,
 }
 
+enum TimelineEntryLifecycle {
+  completedActivity,
+  nextAction,
+}
+
+extension TimelineEntryLifecycleLabels on TimelineEntryLifecycle {
+  String get label => switch (this) {
+        TimelineEntryLifecycle.completedActivity => 'فعالیت انجام‌شده',
+        TimelineEntryLifecycle.nextAction => 'اقدام بعدی',
+      };
+}
+
+enum TimelineEntryKind {
+  followUp,
+  call,
+  meeting,
+  visit,
+  sendDocuments,
+  receiveDocuments,
+  payment,
+  note,
+  other,
+}
+
+extension TimelineEntryKindSemantics on TimelineEntryKind {
+  String get label => switch (this) {
+        TimelineEntryKind.followUp => 'پیگیری',
+        TimelineEntryKind.call => 'تماس',
+        TimelineEntryKind.meeting => 'جلسه',
+        TimelineEntryKind.visit => 'مراجعه',
+        TimelineEntryKind.sendDocuments => 'ارسال مدارک',
+        TimelineEntryKind.receiveDocuments => 'دریافت مدارک',
+        TimelineEntryKind.payment => 'پرداخت',
+        TimelineEntryKind.note => 'یادداشت',
+        TimelineEntryKind.other => 'سایر موارد',
+      };
+
+  TimelineItemType get timelineItemType => switch (this) {
+        TimelineEntryKind.call => TimelineItemType.call,
+        TimelineEntryKind.meeting ||
+        TimelineEntryKind.visit =>
+          TimelineItemType.event,
+        TimelineEntryKind.note => TimelineItemType.note,
+        TimelineEntryKind.followUp ||
+        TimelineEntryKind.sendDocuments ||
+        TimelineEntryKind.receiveDocuments ||
+        TimelineEntryKind.payment =>
+          TimelineItemType.activity,
+        TimelineEntryKind.other => TimelineItemType.idea,
+      };
+}
+
+TimelineEntryKind timelineEntryKindForItemType(TimelineItemType type) =>
+    switch (type) {
+      TimelineItemType.note => TimelineEntryKind.note,
+      TimelineItemType.event => TimelineEntryKind.meeting,
+      TimelineItemType.call => TimelineEntryKind.call,
+      TimelineItemType.idea => TimelineEntryKind.other,
+      TimelineItemType.activity => TimelineEntryKind.followUp,
+    };
+
 /// The canonical subject type behind each item that can be created from
 /// Timeline Quick Capture. Both entry points must resolve to the same subject.
 TrackedSubjectType trackedSubjectTypeForTimelineItemType(
@@ -52,6 +113,21 @@ enum MedicationScheduleMode {
   dailyTimes,
   fixedFromFirstConsumption,
   floatingFromLastConsumption,
+}
+
+class TimelineReminderOccurrence {
+  const TimelineReminderOccurrence({
+    required this.scheduledAt,
+    required this.hasTime,
+    this.isResolved = false,
+  });
+
+  final DateTime scheduledAt;
+  final bool hasTime;
+
+  /// True when the value has already been resolved to an absolute instant by
+  /// the production scheduler's timezone/recurrence engine.
+  final bool isResolved;
 }
 
 enum TimelineReminderRecurrence {
@@ -89,7 +165,6 @@ extension TimelineFollowUpStatusSemantics on TimelineFollowUpStatus {
   bool get requiresNextFollowUp =>
       this == TimelineFollowUpStatus.waitingForResponse ||
       this == TimelineFollowUpStatus.needsRevisit;
-  bool get allowsReminder => this == TimelineFollowUpStatus.needsRevisit;
 }
 
 extension TrackedSubjectTypeDefaults on TrackedSubjectType {
@@ -138,6 +213,7 @@ class TimelineItem {
     required this.id,
     required this.type,
     required this.text,
+    this.entryKind,
     required this.createdAt,
     this.description,
     this.subjectType,
@@ -152,6 +228,7 @@ class TimelineItem {
     this.occurredAtHasTime = true,
     this.reminderAt,
     this.reminderAtHasTime = true,
+    bool? reminderEnabled,
     TimelineReminderRecurrence reminderRecurrence =
         TimelineReminderRecurrence.none,
     this.reminderKind = TimelineReminderKind.standard,
@@ -173,12 +250,16 @@ class TimelineItem {
     this.actualTakenAt,
     this.archivedAt,
     this.medicationConsumptionHistory = const <MedicationConsumptionRecord>[],
-  }) : reminderRecurrence = reminderAt == null
+  })  : reminderRecurrence = reminderAt == null
             ? TimelineReminderRecurrence.none
-            : reminderRecurrence;
+            : reminderRecurrence,
+        reminderEnabled = reminderAt != null && (reminderEnabled ?? true);
 
   final String id;
   final TimelineItemType type;
+  final TimelineEntryKind? entryKind;
+  TimelineEntryKind get effectiveEntryKind =>
+      entryKind ?? timelineEntryKindForItemType(type);
   final String text;
   final DateTime createdAt;
   final String? description;
@@ -206,6 +287,7 @@ class TimelineItem {
 
   /// False means [reminderAt] is a calendar date, not a timestamp at midnight.
   final bool reminderAtHasTime;
+  final bool reminderEnabled;
   final TimelineReminderRecurrence reminderRecurrence;
   final TimelineReminderKind reminderKind;
   final TimelineFollowUpStatus followUpStatus;
@@ -261,6 +343,7 @@ class TimelineItem {
   TimelineItem withArchiveState(DateTime? value) => TimelineItem(
         id: id,
         type: type,
+        entryKind: entryKind,
         text: text,
         createdAt: createdAt,
         description: description,
@@ -276,6 +359,7 @@ class TimelineItem {
         occurredAtHasTime: occurredAtHasTime,
         reminderAt: reminderAt,
         reminderAtHasTime: reminderAtHasTime,
+        reminderEnabled: reminderEnabled,
         reminderRecurrence: reminderRecurrence,
         reminderKind: reminderKind,
         followUpStatus: followUpStatus,
@@ -302,6 +386,7 @@ class TimelineItem {
   TimelineItem withTimeZoneId(String? value) => TimelineItem(
         id: id,
         type: type,
+        entryKind: entryKind,
         text: text,
         createdAt: createdAt,
         description: description,
@@ -317,6 +402,7 @@ class TimelineItem {
         occurredAtHasTime: occurredAtHasTime,
         reminderAt: reminderAt,
         reminderAtHasTime: reminderAtHasTime,
+        reminderEnabled: reminderEnabled,
         reminderRecurrence: reminderRecurrence,
         reminderKind: reminderKind,
         followUpStatus: followUpStatus,
@@ -482,6 +568,260 @@ class TimelineItem {
   }
 }
 
+/// True when a child record represents an event that actually happened.
+/// Reminder configuration records are not activities. Medication consumption
+/// events remain real events and keep their dedicated event identity.
+bool isCompletedTimelineActivity(TimelineItem item) =>
+    item.isFollowUp &&
+    (item.actualAt != null ||
+        (item.plannedAt == null &&
+            item.nextFollowUpAt == null &&
+            item.followUpStatus == TimelineFollowUpStatus.resolved)) &&
+    !item.isGeneralReminder &&
+    !item.isMedicationConsumptionReminder;
+
+/// True when a child record is still an action rather than a recorded event.
+/// An overdue action remains an action until an actual completion timestamp is
+/// written to the same TimelineItem. Cancellation never fabricates an event.
+/// Legacy records with no Planned or Next Follow-up timestamp are retained
+/// as recorded history only when their persisted follow-up status is resolved.
+bool isTimelineNextAction(TimelineItem item) =>
+    item.isFollowUp &&
+    item.actualAt == null &&
+    (item.plannedAt != null ||
+        item.nextFollowUpAt != null ||
+        item.followUpStatus != TimelineFollowUpStatus.resolved) &&
+    !item.isGeneralReminder &&
+    !item.isMedicationConsumptionReminder;
+
+class _TimelinePlannedCandidate {
+  const _TimelinePlannedCandidate({
+    required this.item,
+    required this.distance,
+    required this.hasTime,
+  });
+
+  final TimelineItem item;
+  final Duration distance;
+  final bool hasTime;
+}
+
+/// Signed distance from the current instant for a planned wall-clock value.
+/// Date-only values are compared as calendar days in their owning event zone;
+/// they are never converted to a fabricated midnight timestamp.
+Duration? _signedPlannedDifference(
+  DateTime value,
+  bool hasTime,
+  DateTime now, {
+  String? timeZoneId,
+}) {
+  final zoneId = timeZoneId?.trim();
+  if (!hasTime) {
+    DateTime candidateDay;
+    DateTime nowDay;
+    if (zoneId != null && zoneId.isNotEmpty) {
+      try {
+        final location = tz.getLocation(zoneId);
+        final zonedNow = tz.TZDateTime.from(now.toUtc(), location);
+        candidateDay = DateTime.utc(value.year, value.month, value.day);
+        nowDay = DateTime.utc(zonedNow.year, zonedNow.month, zonedNow.day);
+      } on Object {
+        return null;
+      }
+    } else {
+      final localNow = now.toLocal();
+      candidateDay = DateTime.utc(value.year, value.month, value.day);
+      nowDay = DateTime.utc(localNow.year, localNow.month, localNow.day);
+    }
+    return candidateDay.difference(nowDay);
+  }
+
+  DateTime candidateInstant;
+  if (zoneId != null && zoneId.isNotEmpty) {
+    try {
+      final location = tz.getLocation(zoneId);
+      candidateInstant = EventWallClockResolver.resolve(
+        location,
+        year: value.year,
+        month: value.month,
+        day: value.day,
+        hour: value.hour,
+        minute: value.minute,
+        second: value.second,
+        millisecond: value.millisecond,
+        microsecond: value.microsecond,
+      ).toUtc();
+    } on Object {
+      return null;
+    }
+  } else {
+    candidateInstant = value.toUtc();
+  }
+  return candidateInstant.difference(now.toUtc());
+}
+
+/// Selects all open, non-overdue independent actions at the globally nearest
+/// future planned time. Exact ties retain every matching action, irrespective
+/// of type. Date-only precision and event-zone resolution are preserved.
+List<TimelineItem> nearestFutureTimelineActions(
+  Iterable<TimelineItem> entries, {
+  required DateTime now,
+  String? parentId,
+}) {
+  final candidates = <_TimelinePlannedCandidate>[];
+  for (final item in timelineNextActions(entries, parentId: parentId)) {
+    if (item.followUpStatus.isTerminal || item.plannedAt == null) continue;
+    final hasTime = item.plannedAtHasTime;
+    final difference = _signedPlannedDifference(
+      item.plannedAt!,
+      hasTime,
+      now,
+      timeZoneId: item.timeZoneId,
+    );
+    if (difference == null || difference.isNegative) continue;
+    candidates.add(
+      _TimelinePlannedCandidate(
+        item: item,
+        distance: difference,
+        hasTime: hasTime,
+      ),
+    );
+  }
+  if (candidates.isEmpty) return const <TimelineItem>[];
+  candidates.sort((left, right) {
+    final byDistance = left.distance.compareTo(right.distance);
+    return byDistance != 0 ? byDistance : left.item.id.compareTo(right.item.id);
+  });
+  final nearest = candidates.first;
+  return List<TimelineItem>.unmodifiable(
+    candidates
+        .where((candidate) =>
+            candidate.distance == nearest.distance &&
+            candidate.hasTime == nearest.hasTime)
+        .map((candidate) => candidate.item),
+  );
+}
+
+/// Checks a planned date/time without inventing a clock time for date-only
+/// values. Invalid event-zone identifiers fail closed.
+bool isFutureTimelinePlannedValue(
+  DateTime? value, {
+  required bool hasTime,
+  required DateTime now,
+  String? timeZoneId,
+}) {
+  if (value == null) return false;
+  final difference = _signedPlannedDifference(
+    value,
+    hasTime,
+    now,
+    timeZoneId: timeZoneId,
+  );
+  return difference != null && !difference.isNegative;
+}
+
+/// Selects every active non-medication reminder at the globally nearest
+/// future occurrence. The caller supplies the scheduler's next occurrence
+/// preview so recurring and date-only reminders use the same resolver as
+/// notification delivery. A non-null reminderAt is the active-state signal;
+/// action status does not implicitly enable or cancel its reminder.
+List<TimelineItem> nearestActiveTimelineReminders(
+  Iterable<TimelineItem> entries, {
+  required DateTime now,
+  required TimelineReminderOccurrence? Function(TimelineItem) nextOccurrence,
+  String? parentId,
+  TimelineItem? rootSubject,
+}) {
+  final candidates = <_TimelinePlannedCandidate>[];
+  void addCandidate(TimelineItem item) {
+    if (item.reminderAt == null ||
+        !item.reminderEnabled ||
+        item.isArchived ||
+        item.isMedicationConsumptionReminder ||
+        item.rootSubjectType == TrackedSubjectType.medicationReminder) {
+      return;
+    }
+    if (parentId != null &&
+        (item.id != parentId && item.parentId != parentId)) {
+      return;
+    }
+    final occurrence = nextOccurrence(item);
+    if (occurrence == null) return;
+    final difference = _signedPlannedDifference(
+      occurrence.scheduledAt,
+      occurrence.hasTime,
+      now,
+      timeZoneId: occurrence.isResolved ? null : item.timeZoneId,
+    );
+    if (difference == null || difference.isNegative) return;
+    candidates.add(
+      _TimelinePlannedCandidate(
+        item: item,
+        distance: difference,
+        hasTime: occurrence.hasTime,
+      ),
+    );
+  }
+
+  if (rootSubject != null) addCandidate(rootSubject);
+  for (final item in entries) {
+    addCandidate(item);
+  }
+  if (candidates.isEmpty) return const <TimelineItem>[];
+  candidates.sort((left, right) {
+    final byDistance = left.distance.compareTo(right.distance);
+    return byDistance != 0 ? byDistance : left.item.id.compareTo(right.item.id);
+  });
+  final nearest = candidates.first;
+  return List<TimelineItem>.unmodifiable(
+    candidates
+        .where((candidate) =>
+            candidate.distance == nearest.distance &&
+            candidate.hasTime == nearest.hasTime)
+        .map((candidate) => candidate.item),
+  );
+}
+
+/// Activity projection over the canonical child Timeline records.
+/// The returned list is immutable and ordered by Actual time, newest first.
+List<TimelineItem> completedTimelineActivities(
+  Iterable<TimelineItem> entries, {
+  String? parentId,
+}) {
+  final selected = entries
+      .where((item) =>
+          (parentId == null || item.parentId == parentId) &&
+          isCompletedTimelineActivity(item))
+      .toList()
+    ..sort((left, right) {
+      final byActual = right.actualAt!.compareTo(left.actualAt!);
+      return byActual != 0 ? byActual : left.id.compareTo(right.id);
+    });
+  return List<TimelineItem>.unmodifiable(selected);
+}
+
+/// Next-action projection over the same canonical child Timeline records.
+/// Cancelled actions remain visible here as cancelled history; they are never
+/// reclassified as completed activities. Open/overdue filtering is a separate
+/// summary concern and must not erase the action's persisted history.
+List<TimelineItem> timelineNextActions(
+  Iterable<TimelineItem> entries, {
+  String? parentId,
+}) {
+  final selected = entries
+      .where((item) =>
+          (parentId == null || item.parentId == parentId) &&
+          isTimelineNextAction(item))
+      .toList()
+    ..sort((left, right) {
+      final leftAt = left.plannedAt ?? left.createdAt;
+      final rightAt = right.plannedAt ?? right.createdAt;
+      final byPlanned = rightAt.compareTo(leftAt);
+      return byPlanned != 0 ? byPlanned : left.id.compareTo(right.id);
+    });
+  return List<TimelineItem>.unmodifiable(selected);
+}
+
 /// Canonical Home date: the earliest applicable planned medication dose,
 /// reminder, or subject date. Every subject shares one chronological ordering.
 /// Earliest actual dose time from the independent "مصرف کردم" Timeline events.
@@ -513,7 +853,7 @@ bool isFirstMedicationConsumptionEvent(
 /// True when a child Timeline item represents a recorded activity rather
 /// than a medication setup reminder or a standalone reminder.
 bool isTrackedSubjectHomeActivity(TimelineItem event) =>
-    !event.isMedicationConsumptionReminder && !event.isGeneralReminder;
+    isCompletedTimelineActivity(event);
 
 /// Returns the latest activity eligible for the first Home-sort priority.
 /// Callers share this selector so cards, sorting and widget projections cannot
@@ -663,8 +1003,9 @@ DateTime? trackedSubjectHomeDate(
 /// product-semantic dates/times owned by this root subject.
 ///
 /// Planned and Actual timeline values remain separate candidates. Neither is
-/// reinterpreted as Next Follow-up. Created/Recorded metadata is deliberately
-/// excluded. The selected display date remains [trackedSubjectHomeDate]; this
+/// reinterpreted as Next Follow-up. Root Created and child Recorded timestamps
+/// remain independent candidates. The selected display date remains
+/// [trackedSubjectHomeDate]; this
 /// distance is only the ordering key.
 Duration? trackedSubjectHomeSortDistance(
   TimelineItem item, {
@@ -699,8 +1040,10 @@ Duration? trackedSubjectHomeSortDistance(
       isActual: false, timeZoneId: item.timeZoneId);
   consider(item.nextActionAt, item.nextActionAtHasTime,
       isActual: false, timeZoneId: item.timeZoneId);
-  consider(item.reminderAt, item.reminderAtHasTime,
-      isActual: false, timeZoneId: item.timeZoneId);
+  if (item.isMedicationConsumptionReminder || item.reminderEnabled) {
+    consider(item.reminderAt, item.reminderAtHasTime,
+        isActual: false, timeZoneId: item.timeZoneId);
+  }
 
   // Legacy root medication reminders may mirror the latest actual dose.
   consider(item.actualTakenAt, true, isActual: true);
@@ -739,8 +1082,10 @@ Duration? trackedSubjectHomeSortDistance(
     if (event.isMedicationConsumptionReminder) {
       consider(event.actualTakenAt, true, isActual: true);
     }
-    consider(event.reminderAt, event.reminderAtHasTime,
-        isActual: false, timeZoneId: event.timeZoneId);
+    if (event.isMedicationConsumptionReminder || event.reminderEnabled) {
+      consider(event.reminderAt, event.reminderAtHasTime,
+          isActual: false, timeZoneId: event.timeZoneId);
+    }
   }
 
   // Only the latest ordinary follow-up's explicit Next Follow-up remains

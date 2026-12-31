@@ -9,6 +9,7 @@ void main() {
     DateTime? createdAt,
     DateTime? occurredAt,
     DateTime? reminderAt,
+    bool reminderEnabled = true,
     DateTime? nextActionAt,
   }) =>
       TimelineItem(
@@ -19,6 +20,7 @@ void main() {
         createdAt: createdAt ?? now.subtract(const Duration(days: 30)),
         occurredAt: occurredAt,
         reminderAt: reminderAt,
+        reminderEnabled: reminderEnabled,
         nextActionAt: nextActionAt,
       );
 
@@ -108,6 +110,52 @@ void main() {
       medicationInterval: const Duration(hours: 8),
     );
     expect(trackedSubjectHomeDate(noSubjectDate), nextDose);
+  });
+
+  test('Home ordering includes active reminders and ignores disabled ones', () {
+    final activeReminder = ordinary(
+      id: 'active-reminder-near-now',
+      createdAt: now.add(const Duration(days: 10)),
+      reminderAt: now.add(const Duration(hours: 1)),
+    );
+    final disabledReminder = ordinary(
+      id: 'disabled-reminder-near-now',
+      createdAt: now.add(const Duration(days: 10)),
+      reminderAt: now.add(const Duration(minutes: 30)),
+      reminderEnabled: false,
+    );
+    final createdOnly = ordinary(
+      id: 'created-only-nearer-than-disabled-created',
+      createdAt: now.add(const Duration(days: 2)),
+    );
+
+    final activeOrder = <TimelineItem>[createdOnly, activeReminder]
+      ..sort((left, right) => compareTrackedSubjectsForHome(
+            left,
+            right,
+            now: now,
+          ));
+    expect(
+      activeOrder.map((item) => item.id),
+      <String>[
+        'active-reminder-near-now',
+        'created-only-nearer-than-disabled-created'
+      ],
+    );
+
+    final disabledOrder = <TimelineItem>[createdOnly, disabledReminder]
+      ..sort((left, right) => compareTrackedSubjectsForHome(
+            left,
+            right,
+            now: now,
+          ));
+    expect(
+      disabledOrder.map((item) => item.id),
+      <String>[
+        'created-only-nearer-than-disabled-created',
+        'disabled-reminder-near-now'
+      ],
+    );
   });
 
   test(

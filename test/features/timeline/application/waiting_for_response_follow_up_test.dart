@@ -127,7 +127,8 @@ void main() {
     expect(saved.reminderAt, reminderAt);
   });
 
-  test('terminal status clears follow-up reminder recurrence with its reminder',
+  test(
+      'terminal status clears next follow-up but preserves independent reminder',
       () async {
     final repository = _Repository();
     final root = TimelineItem(
@@ -158,9 +159,80 @@ void main() {
       followUpStatus: TimelineFollowUpStatus.resolved,
     );
 
-    expect(updated.reminderAt, isNull);
-    expect(updated.reminderRecurrence, TimelineReminderRecurrence.none);
+    expect(updated.reminderAt, reminderAt);
+    expect(updated.reminderRecurrence, TimelineReminderRecurrence.daily);
     expect(updated.nextFollowUpAt, isNull);
+  });
+
+  test('an open follow-up can own an independent optional reminder', () async {
+    final repository = _Repository();
+    final root = TimelineItem(
+      id: 'open-reminder-root',
+      type: TimelineItemType.activity,
+      text: 'موضوع',
+      createdAt: DateTime.utc(2026, 9, 20, 8),
+    );
+    repository.items[root.id] = root;
+    final reminderAt = DateTime.utc(2026, 9, 22, 9);
+
+    final saved = await AddTimelineFollowUp(
+      repository: repository,
+      clock: () => DateTime.utc(2026, 9, 20, 10),
+      idGenerator: () => 'open-reminder-follow-up',
+    ).add(
+      subject: root,
+      text: 'اقدام با یادآور مستقل',
+      followUpStatus: TimelineFollowUpStatus.open,
+      reminderAt: reminderAt,
+      reminderRecurrence: TimelineReminderRecurrence.weekly,
+    );
+
+    expect(saved.followUpStatus, TimelineFollowUpStatus.open);
+    expect(saved.reminderAt, reminderAt);
+    expect(saved.reminderRecurrence, TimelineReminderRecurrence.weekly);
+  });
+
+  test('reminder can be disabled and re-enabled without losing its schedule',
+      () async {
+    final repository = _Repository();
+    final root = TimelineItem(
+      id: 'toggle-root',
+      type: TimelineItemType.activity,
+      text: 'موضوع',
+      createdAt: DateTime.utc(2026, 9, 20, 8),
+    );
+    repository.items[root.id] = root;
+    final reminderAt = DateTime.utc(2026, 9, 22, 9);
+    final followUp = await AddTimelineFollowUp(
+      repository: repository,
+      clock: () => DateTime.utc(2026, 9, 20, 10),
+      idGenerator: () => 'toggle-reminder-follow-up',
+    ).add(
+      subject: root,
+      text: 'پیگیری مستقل',
+      reminderAt: reminderAt,
+      reminderRecurrence: TimelineReminderRecurrence.daily,
+    );
+
+    final disabled = await EditTimelineItem(repository: repository).update(
+      id: followUp.id,
+      text: followUp.text,
+      replaceReminderEnabled: true,
+      reminderEnabled: false,
+    );
+    expect(disabled.reminderEnabled, isFalse);
+    expect(disabled.reminderAt, reminderAt);
+    expect(disabled.reminderRecurrence, TimelineReminderRecurrence.daily);
+
+    final enabled = await EditTimelineItem(repository: repository).update(
+      id: followUp.id,
+      text: followUp.text,
+      replaceReminderEnabled: true,
+      reminderEnabled: true,
+    );
+    expect(enabled.reminderEnabled, isTrue);
+    expect(enabled.reminderAt, reminderAt);
+    expect(enabled.reminderRecurrence, TimelineReminderRecurrence.daily);
   });
 
   test('waiting status survives SQLite close and reopen', () async {
