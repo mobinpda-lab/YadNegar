@@ -1899,7 +1899,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     final actionRows = <Widget>[];
     void addActionRow(Widget row) {
       if (actionRows.isNotEmpty) {
-        actionRows.add(const SizedBox(height: 8));
+        actionRows.add(
+          const SizedBox(height: YadNegarFloatingItemCard.gap),
+        );
       }
       actionRows.add(row);
     }
@@ -1951,7 +1953,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       final medicationRows = <Widget>[];
       void addMedicationRow(Widget row) {
         if (medicationRows.isNotEmpty) {
-          medicationRows.add(const SizedBox(height: 8));
+          medicationRows.add(
+            const SizedBox(height: YadNegarFloatingItemCard.gap),
+          );
         }
         medicationRows.add(row);
       }
