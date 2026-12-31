@@ -2194,7 +2194,10 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: YadNegarFloatingItemCard(
-                accentColor: YadNegarSubjectTypeColors.forType(rootType).border,
+                accentColor: YadNegarSubjectTypeColors.forType(
+                  rootType,
+                  brightness: Theme.of(context).brightness,
+                ).border,
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Row(
@@ -2218,13 +2221,15 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
                                   color: YadNegarSubjectTypeColors.forType(
-                                          rootType)
-                                      .background,
+                                          rootType,
+                                          brightness: Theme.of(context).brightness,
+                                        ).background,
                                   borderRadius: BorderRadius.circular(20),
                                   border: Border.all(
                                     color: YadNegarSubjectTypeColors.forType(
-                                            rootType)
-                                        .border,
+                                            rootType,
+                                            brightness: Theme.of(context).brightness,
+                                          ).border,
                                   ),
                                 ),
                                 child: Padding(
