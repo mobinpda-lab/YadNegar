@@ -341,8 +341,11 @@ Future<void> _enterMedicationValue(
   required String inputKey,
   required String value,
 }) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pumpAndSettle();
   final row = find.byKey(Key(rowMenuKey));
   await tester.ensureVisible(row);
+  await tester.pumpAndSettle();
   await tester.tap(row);
   await tester.pumpAndSettle();
   await tester.tap(find.text(customLabel).last);
