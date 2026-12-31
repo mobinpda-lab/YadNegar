@@ -832,7 +832,7 @@ void main() {
     expect(nextDoseSummary, findsOneWidget);
     expect(
       tester.widget<ListTile>(nextDoseSummary).minVerticalPadding,
-      8,
+      10,
     );
     final nextDoseIcon = tester.widget<Icon>(
       find.descendant(
