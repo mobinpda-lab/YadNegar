@@ -2116,6 +2116,55 @@ class _TrackedSubjectCreateDialogState
     ));
   }
 
+  Future<void> _editCreateTextValue({
+    required TextEditingController controller,
+    required String title,
+    required Key fieldKey,
+    required Key cancelKey,
+    required Key confirmKey,
+    TextInputType? keyboardType,
+  }) async {
+    var editedValue = controller.text;
+    final value = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(title),
+        content: TextFormField(
+          key: fieldKey,
+          initialValue: editedValue,
+          autofocus: true,
+          keyboardType: keyboardType,
+          textDirection: TextDirection.rtl,
+          textInputAction: TextInputAction.done,
+          onChanged: (value) => editedValue = value,
+          decoration: InputDecoration(
+            labelText: title,
+            border: const OutlineInputBorder(),
+          ),
+          onFieldSubmitted: (_) {
+            Navigator.of(dialogContext).pop(editedValue.trim());
+          },
+        ),
+        actions: [
+          TextButton(
+            key: cancelKey,
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('لغو'),
+          ),
+          FilledButton(
+            key: confirmKey,
+            onPressed: () =>
+                Navigator.of(dialogContext).pop(editedValue.trim()),
+            child: const Text('تأیید'),
+          ),
+        ],
+      ),
+    );
+    if (value != null && mounted) {
+      setState(() => controller.text = value);
+    }
+  }
+
   Future<void> _addMedicationDailyTime() async {
     final selected = await showYadNegarPersianTimePicker(
       context: context,
@@ -2186,38 +2235,126 @@ class _TrackedSubjectCreateDialogState
               ],
             ),
             const SizedBox(height: 12),
-            TextField(
-              key: const Key('tracked-subject-input'),
-              controller: _titleController,
-              autofocus: true,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'عنوان موضوع',
-                border: OutlineInputBorder(),
-              ),
-              onSubmitted: (_) => _submit(),
+            YadNegarGroupedActionList(
+              key: const Key('tracked-subject-create-title-list'),
+              groups: [
+                YadNegarActionGroup(
+                  title: 'مشخصات موضوع',
+                  icon: Icons.edit_note_outlined,
+                  rows: [
+                    YadNegarActionRow<String>(
+                      id: 'tracked-subject-create-title',
+                      menuKey: const Key('tracked-subject-create-title-menu'),
+                      valueKey: const Key('tracked-subject-input'),
+                      title: 'عنوان موضوع',
+                      icon: Icons.edit_note_outlined,
+                      emptyLabel: 'افزودن عنوان موضوع',
+                      value: _titleController.text.trim().isEmpty
+                          ? null
+                          : _titleController.text.trim(),
+                      presets: const <YadNegarActionPreset<String>>[],
+                      onPresetSelected: (_) {},
+                      onCustomSelected: () => _editCreateTextValue(
+                        controller: _titleController,
+                        title: 'عنوان موضوع',
+                        fieldKey: const Key('tracked-subject-input'),
+                        cancelKey: const Key('tracked-subject-input-cancel'),
+                        confirmKey: const Key('tracked-subject-input-confirm'),
+                      ),
+                      customLabel: 'ویرایش عنوان موضوع',
+                      onClear: _titleController.text.trim().isEmpty
+                          ? null
+                          : () => setState(_titleController.clear),
+                    ),
+                  ],
+                ),
+              ],
             ),
             const SizedBox(height: 12),
             if (isMedication) ...[
               const SizedBox(height: 12),
-              TextField(
-                key: const Key('tracked-subject-create-medication-name'),
-                controller: _medicationNameController,
-                decoration: const InputDecoration(
-                  labelText: 'نام دارو',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                key: const Key('tracked-subject-create-medication-amount'),
-                controller: _amountController,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'مقدار مصرف',
-                  border: OutlineInputBorder(),
-                ),
+              YadNegarGroupedActionList(
+                key: const Key('tracked-subject-create-medication-details'),
+                groups: [
+                  YadNegarActionGroup(
+                    title: 'مشخصات دارو',
+                    icon: Icons.medication_outlined,
+                    rows: [
+                      YadNegarActionRow<String>(
+                        id: 'tracked-subject-create-medication-name',
+                        menuKey: const Key(
+                          'tracked-subject-create-medication-name-menu',
+                        ),
+                        valueKey: const Key(
+                          'tracked-subject-create-medication-name-value',
+                        ),
+                        title: 'نام دارو',
+                        icon: Icons.medication_outlined,
+                        emptyLabel: 'افزودن نام دارو',
+                        value: _medicationNameController.text.trim().isEmpty
+                            ? null
+                            : _medicationNameController.text.trim(),
+                        presets: const <YadNegarActionPreset<String>>[],
+                        onPresetSelected: (_) {},
+                        onCustomSelected: () => _editCreateTextValue(
+                          controller: _medicationNameController,
+                          title: 'نام دارو',
+                          fieldKey: const Key(
+                            'tracked-subject-create-medication-name',
+                          ),
+                          cancelKey: const Key(
+                            'tracked-subject-create-medication-name-cancel',
+                          ),
+                          confirmKey: const Key(
+                            'tracked-subject-create-medication-name-confirm',
+                          ),
+                        ),
+                        customLabel: 'ویرایش نام دارو',
+                        onClear: _medicationNameController.text.trim().isEmpty
+                            ? null
+                            : () => setState(_medicationNameController.clear),
+                      ),
+                      YadNegarActionRow<String>(
+                        id: 'tracked-subject-create-medication-amount',
+                        menuKey: const Key(
+                          'tracked-subject-create-medication-amount-menu',
+                        ),
+                        valueKey: const Key(
+                          'tracked-subject-create-medication-amount-value',
+                        ),
+                        title: 'مقدار مصرف',
+                        icon: Icons.scale_outlined,
+                        emptyLabel: 'افزودن مقدار مصرف',
+                        value: _amountController.text.trim().isEmpty
+                            ? null
+                            : _amountController.text.trim(),
+                        presets: const <YadNegarActionPreset<String>>[],
+                        onPresetSelected: (_) {},
+                        onCustomSelected: () => _editCreateTextValue(
+                          controller: _amountController,
+                          title: 'مقدار مصرف',
+                          fieldKey: const Key(
+                            'tracked-subject-create-medication-amount',
+                          ),
+                          cancelKey: const Key(
+                            'tracked-subject-create-medication-amount-cancel',
+                          ),
+                          confirmKey: const Key(
+                            'tracked-subject-create-medication-amount-confirm',
+                          ),
+                          keyboardType:
+                              const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                        ),
+                        customLabel: 'ویرایش مقدار مصرف',
+                        onClear: _amountController.text.trim().isEmpty
+                            ? null
+                            : () => setState(_amountController.clear),
+                      ),
+                    ],
+                  ),
+                ],
               ),
               const SizedBox(height: 10),
               YadNegarGroupedActionList(
@@ -2262,14 +2399,49 @@ class _TrackedSubjectCreateDialogState
               ),
               if (_customUnit) ...[
                 const SizedBox(height: 10),
-                TextField(
-                  key: const Key(
-                      'tracked-subject-create-medication-custom-unit'),
-                  controller: _customUnitController,
-                  decoration: const InputDecoration(
-                    labelText: 'واحد دلخواه',
-                    border: OutlineInputBorder(),
-                  ),
+                YadNegarGroupedActionList(
+                  groups: [
+                    YadNegarActionGroup(
+                      title: 'واحد دلخواه',
+                      icon: Icons.edit_outlined,
+                      rows: [
+                        YadNegarActionRow<String>(
+                          id: 'tracked-subject-create-medication-custom-unit',
+                          menuKey: const Key(
+                            'tracked-subject-create-medication-custom-unit-menu',
+                          ),
+                          valueKey: const Key(
+                            'tracked-subject-create-medication-custom-unit-value',
+                          ),
+                          title: 'واحد دلخواه',
+                          icon: Icons.edit_outlined,
+                          emptyLabel: 'ورود واحد دلخواه',
+                          value: _customUnitController.text.trim().isEmpty
+                              ? null
+                              : _customUnitController.text.trim(),
+                          presets: const <YadNegarActionPreset<String>>[],
+                          onPresetSelected: (_) {},
+                          onCustomSelected: () => _editCreateTextValue(
+                            controller: _customUnitController,
+                            title: 'واحد دلخواه',
+                            fieldKey: const Key(
+                              'tracked-subject-create-medication-custom-unit',
+                            ),
+                            cancelKey: const Key(
+                              'tracked-subject-create-medication-custom-unit-cancel',
+                            ),
+                            confirmKey: const Key(
+                              'tracked-subject-create-medication-custom-unit-confirm',
+                            ),
+                          ),
+                          customLabel: 'ویرایش واحد دلخواه',
+                          onClear: _customUnitController.text.trim().isEmpty
+                              ? null
+                              : () => setState(_customUnitController.clear),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ],
               const SizedBox(height: 10),
@@ -2327,15 +2499,50 @@ class _TrackedSubjectCreateDialogState
               if (_medicationScheduleMode !=
                   MedicationScheduleMode.dailyTimes) ...[
                 const SizedBox(height: 10),
-                TextField(
-                  key: const Key('tracked-subject-create-medication-interval'),
-                  controller: _intervalController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'فاصله مصرف (ساعت)',
-                    hintText: 'مثلاً ۸',
-                    border: OutlineInputBorder(),
-                  ),
+                YadNegarGroupedActionList(
+                  groups: [
+                    YadNegarActionGroup(
+                      title: 'فاصله مصرف',
+                      icon: Icons.schedule_outlined,
+                      rows: [
+                        YadNegarActionRow<String>(
+                          id: 'tracked-subject-create-medication-interval',
+                          menuKey: const Key(
+                            'tracked-subject-create-medication-interval-menu',
+                          ),
+                          valueKey: const Key(
+                            'tracked-subject-create-medication-interval-value',
+                          ),
+                          title: 'فاصله مصرف (ساعت)',
+                          icon: Icons.schedule_outlined,
+                          emptyLabel: 'افزودن فاصله مصرف',
+                          value: _intervalController.text.trim().isEmpty
+                              ? null
+                              : _intervalController.text.trim(),
+                          presets: const <YadNegarActionPreset<String>>[],
+                          onPresetSelected: (_) {},
+                          onCustomSelected: () => _editCreateTextValue(
+                            controller: _intervalController,
+                            title: 'فاصله مصرف (ساعت)',
+                            fieldKey: const Key(
+                              'tracked-subject-create-medication-interval',
+                            ),
+                            cancelKey: const Key(
+                              'tracked-subject-create-medication-interval-cancel',
+                            ),
+                            confirmKey: const Key(
+                              'tracked-subject-create-medication-interval-confirm',
+                            ),
+                            keyboardType: TextInputType.number,
+                          ),
+                          customLabel: 'ویرایش فاصله مصرف',
+                          onClear: _intervalController.text.trim().isEmpty
+                              ? null
+                              : () => setState(_intervalController.clear),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ],
               if (_medicationScheduleMode ==
