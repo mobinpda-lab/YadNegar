@@ -82,7 +82,7 @@ void main() {
           reminderKind: TimelineReminderKind.standard,
         ),
         (
-          title: 'ایده',
+          title: 'سایر موارد',
           type: TimelineItemType.idea,
           reminderKind: TimelineReminderKind.standard,
         ),
