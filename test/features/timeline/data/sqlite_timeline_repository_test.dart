@@ -554,7 +554,7 @@ void main() {
         );
         expect(metadata, isEmpty);
         final version = await database.rawQuery('PRAGMA user_version');
-        expect(version.single.values.single, 10);
+        expect(version.single.values.single, 11);
       } finally {
         await database.close();
       }
@@ -1615,7 +1615,7 @@ void main() {
     expect(await repository.findById(subject.id), isNull);
   });
 
-  test('migrates version 9 databases and version 9 backups to schema 10',
+  test('migrates version 9 databases and version 9 backups to schema 11',
       () async {
     await repository.initialize();
     final subject = TimelineItem(
@@ -1657,6 +1657,139 @@ void main() {
     expect(await restored.findById(subject.id), isNotNull);
     expect(await restored.listChecklistItems(subject.id), isEmpty);
   });
+
+  test(
+    'v10 migration moves non-medication root reminders to stable child reminders',
+    () async {
+      await repository.initialize();
+      final dateOnlyReminder = TimelineItem(
+        id: 'v10-root-date-only-reminder',
+        type: TimelineItemType.note,
+        text: 'موضوع یادآور تاریخ‌دار',
+        createdAt: DateTime.utc(2026, 12, 31, 8),
+        timeZoneId: 'Asia/Tehran',
+        reminderAt: DateTime(2027, 1, 2),
+        reminderAtHasTime: false,
+        reminderEnabled: false,
+        reminderRecurrence: TimelineReminderRecurrence.weekly,
+      );
+      final legacyNullType = TimelineItem(
+        id: 'v10-root-null-type-reminder',
+        type: TimelineItemType.activity,
+        text: 'موضوع قدیمی',
+        createdAt: DateTime.utc(2026, 12, 31, 9),
+        reminderAt: DateTime(2027, 1, 3, 10, 15),
+      );
+      final medication = TimelineItem(
+        id: 'v10-medication-root-reminder',
+        type: TimelineItemType.activity,
+        text: 'دارو',
+        createdAt: DateTime.utc(2026, 12, 31, 10),
+        subjectType: TrackedSubjectType.medicationReminder,
+        reminderKind: TimelineReminderKind.medicationConsumption,
+        reminderAt: DateTime(2027, 1, 3, 8),
+      );
+      final existingChildReminder = TimelineItem(
+        id: 'v10-existing-child-reminder',
+        parentId: dateOnlyReminder.id,
+        type: TimelineItemType.activity,
+        text: 'یادآور مستقل موجود',
+        createdAt: DateTime.utc(2026, 12, 31, 11),
+        reminderKind: TimelineReminderKind.general,
+        reminderAt: DateTime(2027, 1, 4, 9),
+      );
+      await repository.upsert(dateOnlyReminder);
+      await repository.upsert(legacyNullType);
+      await repository.upsert(medication);
+      await repository.upsert(existingChildReminder);
+      await repository.close();
+
+      final legacyDatabase = await databaseFactoryFfi.openDatabase(
+        '${directory.path}/yadnegar.sqlite3',
+      );
+      try {
+        await legacyDatabase.execute('PRAGMA user_version = 10');
+      } finally {
+        await legacyDatabase.close();
+      }
+
+      repository = SqliteTimelineRepository(
+        databasePath: '${directory.path}/yadnegar.sqlite3',
+        databaseFactory: databaseFactoryFfi,
+      );
+      await repository.initialize();
+
+      final migratedDateOnly = await repository.findById(
+        '__legacy-root-reminder__:${dateOnlyReminder.id}',
+      );
+      expect(migratedDateOnly, isNotNull);
+      expect(migratedDateOnly!.parentId, dateOnlyReminder.id);
+      expect(migratedDateOnly.isGeneralReminder, isTrue);
+      expect(migratedDateOnly.reminderAt, dateOnlyReminder.reminderAt);
+      expect(migratedDateOnly.reminderAtHasTime, isFalse);
+      expect(migratedDateOnly.reminderEnabled, isFalse);
+      expect(
+        migratedDateOnly.reminderRecurrence,
+        TimelineReminderRecurrence.weekly,
+      );
+      expect(migratedDateOnly.timeZoneId, 'Asia/Tehran');
+      expect(migratedDateOnly.occurredAt, isNull);
+      expect(migratedDateOnly.scheduledAt, isNull);
+
+      final migratedNullType = await repository.findById(
+        '__legacy-root-reminder__:${legacyNullType.id}',
+      );
+      expect(migratedNullType?.parentId, legacyNullType.id);
+      expect(migratedNullType?.reminderAt, legacyNullType.reminderAt);
+
+      final migratedRoot = await repository.findById(dateOnlyReminder.id);
+      expect(migratedRoot?.reminderAt, isNull);
+      expect(migratedRoot?.reminderEnabled, isFalse);
+      expect(
+        migratedRoot?.reminderRecurrence,
+        TimelineReminderRecurrence.none,
+      );
+      expect(
+        (await repository.findById(legacyNullType.id))?.reminderAt,
+        isNull,
+      );
+
+      final preservedMedication = await repository.findById(medication.id);
+      expect(preservedMedication?.reminderAt, medication.reminderAt);
+      expect(
+        preservedMedication?.reminderKind,
+        TimelineReminderKind.medicationConsumption,
+      );
+      expect(
+        (await repository.findById(existingChildReminder.id))?.reminderAt,
+        existingChildReminder.reminderAt,
+      );
+
+      final migratedCount = (await repository.listNewestFirst())
+          .where((item) => item.id.startsWith('__legacy-root-reminder__:'))
+          .length;
+      expect(migratedCount, 2);
+
+      await repository.close();
+      final repeatedUpgrade = await databaseFactoryFfi.openDatabase(
+        '${directory.path}/yadnegar.sqlite3',
+      );
+      try {
+        await repeatedUpgrade.execute('PRAGMA user_version = 10');
+      } finally {
+        await repeatedUpgrade.close();
+      }
+      repository = SqliteTimelineRepository(
+        databasePath: '${directory.path}/yadnegar.sqlite3',
+        databaseFactory: databaseFactoryFfi,
+      );
+      await repository.initialize();
+      final afterRepeatedUpgrade = (await repository.listNewestFirst())
+          .where((item) => item.id.startsWith('__legacy-root-reminder__:'))
+          .length;
+      expect(afterRepeatedUpgrade, 2);
+    },
+  );
 
   test('generic checklist is unavailable for medication subjects', () async {
     await repository.initialize();
