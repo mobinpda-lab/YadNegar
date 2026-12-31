@@ -905,69 +905,69 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-              YadNegarActionRow<DateTime>(
-                id: 'follow-up-reminder',
-                menuKey: const Key('follow-up-reminder-pick'),
-                valueKey: const Key('follow-up-reminder-value'),
-                clearKey: const Key('follow-up-reminder-clear'),
-                title: 'یادآور',
-                icon: Icons.notifications_active_outlined,
-                emptyLabel: 'یادآوری تعیین نشده است',
-                value: _reminderAt == null
-                    ? null
-                    : _reminderAtHasTime
-                        ? widget.dateTimeFormatter
-                            .formatFullDateTime(_reminderAt!)
-                        : widget.dateTimeFormatter.formatDate(_reminderAt!),
-                presets: _reminderActionPresets(context),
-                onPresetSelected: (value) => setState(() {
-                  if (_reminderAt == null) _reminderEnabled = true;
-                  _reminderAt = value;
-                  _reminderAtHasTime = true;
-                }),
-                onCustomSelected: _pickReminder,
-                onClear: _reminderAt == null ? null : _clearReminder,
+            YadNegarActionRow<DateTime>(
+              id: 'follow-up-reminder',
+              menuKey: const Key('follow-up-reminder-pick'),
+              valueKey: const Key('follow-up-reminder-value'),
+              clearKey: const Key('follow-up-reminder-clear'),
+              title: 'یادآور',
+              icon: Icons.notifications_active_outlined,
+              emptyLabel: 'یادآوری تعیین نشده است',
+              value: _reminderAt == null
+                  ? null
+                  : _reminderAtHasTime
+                      ? widget.dateTimeFormatter
+                          .formatFullDateTime(_reminderAt!)
+                      : widget.dateTimeFormatter.formatDate(_reminderAt!),
+              presets: _reminderActionPresets(context),
+              onPresetSelected: (value) => setState(() {
+                if (_reminderAt == null) _reminderEnabled = true;
+                _reminderAt = value;
+                _reminderAtHasTime = true;
+              }),
+              onCustomSelected: _pickReminder,
+              onClear: _reminderAt == null ? null : _clearReminder,
+            ),
+            if (_reminderAt != null &&
+                _reminderKind !=
+                    TimelineReminderKind.medicationConsumption) ...[
+              const SizedBox(height: 8),
+              TimelineReminderRecurrenceActionRow(
+                value: _reminderRecurrence,
+                menuKey: const Key('follow-up-reminder-recurrence'),
+                onChanged: (value) =>
+                    setState(() => _reminderRecurrence = value),
               ),
-              if (_reminderAt != null &&
-                  _reminderKind !=
-                      TimelineReminderKind.medicationConsumption) ...[
-                const SizedBox(height: 8),
-                TimelineReminderRecurrenceActionRow(
-                  value: _reminderRecurrence,
-                  menuKey: const Key('follow-up-reminder-recurrence'),
-                  onChanged: (value) =>
-                      setState(() => _reminderRecurrence = value),
+              SwitchListTile.adaptive(
+                key: const Key('follow-up-reminder-enabled'),
+                contentPadding: EdgeInsets.zero,
+                title: const Text('فعال‌سازی یادآور'),
+                subtitle: Text(
+                  _reminderEnabled
+                      ? 'یادآور فعال است'
+                      : 'زمان یادآور حفظ می‌شود؛ اعلان ارسال نمی‌شود',
                 ),
-                SwitchListTile.adaptive(
-                  key: const Key('follow-up-reminder-enabled'),
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('فعال‌سازی یادآور'),
-                  subtitle: Text(
-                    _reminderEnabled
-                        ? 'یادآور فعال است'
-                        : 'زمان یادآور حفظ می‌شود؛ اعلان ارسال نمی‌شود',
-                  ),
-                  value: _reminderEnabled,
-                  onChanged: (value) => setState(() => _reminderEnabled = value),
-                ),
-              ],
+                value: _reminderEnabled,
+                onChanged: (value) => setState(() => _reminderEnabled = value),
+              ),
             ],
-          ),
-        ],
-      );
-    }
+          ],
+        ),
+      ],
+    );
+  }
 
-    Widget _buildFields() {
-      final plannedAt = widget.existing == null
-          ? widget.subject.scheduledAt
-          : widget.existing!.scheduledAt;
-      return SingleChildScrollView(
-        key: const Key('follow-up-editor-scroll'),
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+  Widget _buildFields() {
+    final plannedAt = widget.existing == null
+        ? widget.subject.scheduledAt
+        : widget.existing!.scheduledAt;
+    return SingleChildScrollView(
+      key: const Key('follow-up-editor-scroll'),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
           if (_showSharedEntryFields) ...[
             YadNegarGroupedActionList(
               key: const Key('follow-up-shared-entry-options'),
@@ -1096,7 +1096,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
                       emptyLabel: 'انتخاب وضعیت پیگیری',
                       value: switch (_followUpStatus) {
                         TimelineFollowUpStatus.open => 'در جریان',
-                        TimelineFollowUpStatus.waitingForResponse => 'منتظر پاسخ',
+                        TimelineFollowUpStatus.waitingForResponse =>
+                          'منتظر پاسخ',
                         TimelineFollowUpStatus.needsRevisit =>
                           'نیازمند پیگیری مجدد',
                         TimelineFollowUpStatus.resolved => 'به نتیجه رسیده',
