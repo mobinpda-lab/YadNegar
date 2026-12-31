@@ -17,7 +17,6 @@ capture_evidence() {
   adb logcat -d -b crash > "$evidence/crash-buffer.txt" 2>&1
   adb shell dumpsys activity activities > "$evidence/activities.txt" 2>&1
   adb shell "find /data/user/0/$full_package -maxdepth 3 -type f -name 'yadnegar.sqlite3*' -exec ls -l {} \\;" > "$evidence/sqlite-storage-files.txt" 2>&1
-  adb exec-out screencap -p > "$evidence/screenshot.png" 2>/dev/null
   adb shell am force-stop "$full_package" >/dev/null 2>&1
   for suffix in "" "-wal" "-shm"; do
     remote="/data/user/0/$full_package/files/yadnegar.sqlite3$suffix"
@@ -64,6 +63,16 @@ adb shell am start -n "$full_package/$full_activity" | tee "$evidence/recovery-l
 sleep 15
 adb shell pidof "$full_package" | tee "$evidence/recovery-pid.txt"
 adb shell dumpsys activity activities | grep -F "$full_package" > "$evidence/recovery-activity.txt"
+# Capture the installed application while it is foregrounded, before stopping it for SQLite inspection.
+adb exec-out screencap -p > "$evidence/screenshot.png"
+python3 - "$evidence/screenshot.png" <<'PY'
+import pathlib
+import sys
+
+screenshot = pathlib.Path(sys.argv[1]).read_bytes()
+assert screenshot.startswith(bytes.fromhex("89504e470d0a1a0a")), "Invalid Android screenshot"
+assert len(screenshot) > 10000, "Android screenshot is unexpectedly small"
+PY
 android_private_file_exists "$full_package" "files/yadnegar.sqlite3"
 if android_private_file_exists "$full_package" "files/timeline.json"; then
   echo "SQLite restart unexpectedly created a JSON storage file." >&2
@@ -123,6 +132,7 @@ sqlite_integrity=passed
 foreign_key_check=passed
 sqlite_schema_version=11
 sqlite_tables=passed
+installed_app_screenshot=passed
 no_json_storage_path=passed
 no_json_migration_metadata_table=passed
 RESULT
