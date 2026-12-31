@@ -260,7 +260,7 @@ void main() {
     expect(newFollowUp.createdAt, now.toUtc());
     expect(
       newFollowUp.occurredAt,
-      now,
+      now.toUtc(),
     );
     expect(newFollowUp.occurredAtHasTime, isTrue);
     expect(newFollowUp.scheduledAt, isNull);
