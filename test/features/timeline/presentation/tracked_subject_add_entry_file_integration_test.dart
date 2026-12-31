@@ -77,7 +77,7 @@ void main() {
           reminderKind: TimelineReminderKind.standard,
         ),
         (
-          title: 'رویداد',
+          title: 'جلسه',
           type: TimelineItemType.event,
           reminderKind: TimelineReminderKind.standard,
         ),
