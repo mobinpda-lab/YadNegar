@@ -389,4 +389,81 @@ void main() {
     expect(completedAction.scheduledAt, planned);
     expect(completedAction.occurredAt, actual);
   });
+
+  test(
+      'reordering child-event presentation input does not change canonical subject sort distance',
+      () {
+    final subject = _subject(
+      id: 'stable-subject-order',
+      plannedAt: _now.add(const Duration(days: 6)),
+    );
+    final nearEvent = TimelineItem(
+      id: 'near-child-event',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'نزدیک',
+      createdAt: _now.subtract(const Duration(days: 2)),
+      scheduledAt: _now.add(const Duration(minutes: 20)),
+    );
+    final farEvent = TimelineItem(
+      id: 'far-child-event',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'دور',
+      createdAt: _now.subtract(const Duration(days: 3)),
+      scheduledAt: _now.add(const Duration(days: 3)),
+    );
+
+    final forward = trackedSubjectHomeSortDistance(
+      subject,
+      now: _now,
+      followUps: <TimelineItem>[nearEvent, farEvent],
+    );
+    final reversed = trackedSubjectHomeSortDistance(
+      subject,
+      now: _now,
+      followUps: <TimelineItem>[farEvent, nearEvent],
+    );
+
+    expect(forward, const Duration(minutes: 20));
+    expect(reversed, forward);
+  });
+
+  test(
+      'overdue open child Planned time remains a sort candidate without becoming Actual or Next Follow-up',
+      () {
+    final subject = _subject(
+      id: 'overdue-open-action-subject',
+      plannedAt: _now.add(const Duration(days: 6)),
+    );
+    final overdueOpenAction = TimelineItem(
+      id: 'overdue-open-action',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'اقدام عقب‌افتاده و انجام‌نشده',
+      createdAt: _now.subtract(const Duration(days: 2)),
+      scheduledAt: _now.subtract(const Duration(minutes: 15)),
+      occurredAt: null,
+    );
+    final other = _subject(
+      id: 'other-subject-near-now',
+      plannedAt: _now.add(const Duration(hours: 1)),
+    );
+    final values = <TimelineItem>[other, subject]
+      ..sort((left, right) => compareTrackedSubjectsForHome(
+            left,
+            right,
+            now: _now,
+            followUpsBySubject: <String, List<TimelineItem>>{
+              subject.id: <TimelineItem>[overdueOpenAction],
+            },
+          ));
+
+    expect(values.map((item) => item.id),
+        <String>['overdue-open-action-subject', 'other-subject-near-now']);
+    expect(overdueOpenAction.scheduledAt, _now.subtract(const Duration(minutes: 15)));
+    expect(overdueOpenAction.actualAt, isNull);
+    expect(overdueOpenAction.nextFollowUpAt, isNull);
+  });
+
 }
