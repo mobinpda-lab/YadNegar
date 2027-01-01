@@ -1995,7 +1995,7 @@ class SqliteTimelineRepository
       }
       store.occurrences.add(normalized);
       return normalized;
-      });
+    });
   }
 
   @override
@@ -2040,7 +2040,7 @@ class SqliteTimelineRepository
       }
       store.occurrences[index] = normalized;
       return normalized;
-      });
+    });
   }
 
   @override
