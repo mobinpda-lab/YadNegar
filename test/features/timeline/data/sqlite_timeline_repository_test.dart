@@ -36,7 +36,8 @@ void main() {
     }
   });
 
-  test('atomically persists an activity and its independent next action', () async {
+  test('atomically persists an activity and its independent next action',
+      () async {
     await repository.initialize();
     final now = DateTime.utc(2027, 1, 2, 10);
     final subject = TimelineItem(
@@ -79,7 +80,8 @@ void main() {
     expect(await repository.findById(nextAction.id), isNotNull);
   });
 
-  test('rolls back the first entry when the second pair entry is invalid', () async {
+  test('rolls back the first entry when the second pair entry is invalid',
+      () async {
     await repository.initialize();
     final now = DateTime.utc(2027, 1, 2, 10);
     final subject = TimelineItem(

@@ -440,14 +440,17 @@ void main() {
       await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('follow-up-add-next-action')), findsOneWidget);
-      expect(find.byKey(const Key('follow-up-next-action-title-input')), findsNothing);
+      expect(
+          find.byKey(const Key('follow-up-add-next-action')), findsOneWidget);
+      expect(find.byKey(const Key('follow-up-next-action-title-input')),
+          findsNothing);
       expect(find.byKey(const Key('follow-up-reminder')), findsNothing);
       final addNextAction = find.byKey(const Key('follow-up-add-next-action'));
       await tester.ensureVisible(addNextAction);
       await tester.tap(addNextAction);
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('follow-up-next-action-title-input')), findsOneWidget);
+      expect(find.byKey(const Key('follow-up-next-action-title-input')),
+          findsOneWidget);
       await tester.enterText(
         find.byKey(const Key('follow-up-next-action-title-input')),
         'تماس برای دریافت پاسخ',
@@ -462,7 +465,8 @@ void main() {
       final plannedField = find.byKey(
         const Key('follow-up-scheduled-date-time-field'),
       );
-      await tester.scrollUntilVisible(plannedField, 140, scrollable: editorScroll);
+      await tester.scrollUntilVisible(plannedField, 140,
+          scrollable: editorScroll);
       await tester.tap(plannedField);
       await tester.pumpAndSettle();
       final tomorrow = find.textContaining('فردا');
