@@ -99,7 +99,7 @@ void main() {
         createdAt: DateTime.utc(2026, 12, 31, 8),
       );
       await repository.materializeOccurrence(original);
-  
+
       await expectLater(
         repository.materializeOccurrence(
           TimelineSubjectOccurrence(
@@ -115,7 +115,7 @@ void main() {
         ),
         throwsA(isA<StateError>()),
       );
-  
+
       final stored = await repository.listOccurrences(subject.id);
       expect(stored, hasLength(1));
       expect(stored.single.id, original.id);
