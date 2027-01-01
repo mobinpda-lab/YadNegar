@@ -78,6 +78,49 @@ void main() {
     },
   );
 
+  test('same occurrence slot cannot be reused for different execution data',
+      () async {
+    final subject = TimelineItem(
+      id: 'slot-conflict-subject',
+      type: TimelineItemType.activity,
+      text: 'موضوع تکرارشونده',
+      createdAt: DateTime.utc(2026, 12, 31, 8),
+    );
+    await repository.upsert(subject);
+    final original = TimelineSubjectOccurrence(
+      id: 'slot-original',
+      subjectId: subject.id,
+      slotKey: 'Asia/Tehran:1405-10-10',
+      templateVersion: 2,
+      scheduledAt: DateTime(2026, 12, 31),
+      scheduledAtHasTime: false,
+      timeZoneId: 'Asia/Tehran',
+      createdAt: DateTime.utc(2026, 12, 31, 8),
+    );
+    await repository.materializeOccurrence(original);
+
+    await expectLater(
+      repository.materializeOccurrence(
+        TimelineSubjectOccurrence(
+          id: 'slot-conflicting-retry',
+          subjectId: subject.id,
+          slotKey: original.slotKey,
+          templateVersion: original.templateVersion,
+          scheduledAt: DateTime(2027, 1, 1),
+          scheduledAtHasTime: false,
+          timeZoneId: original.timeZoneId,
+          createdAt: DateTime.utc(2026, 12, 31, 8, 1),
+        ),
+      ),
+      throwsA(isA<StateError>()),
+    );
+
+    final stored = await repository.listOccurrences(subject.id);
+    expect(stored, hasLength(1));
+    expect(stored.single.id, original.id);
+    expect(stored.single.scheduledAt, original.scheduledAt);
+  });
+
   test('SQLite snapshot backup and restore preserve occurrences', () async {
     final subject = TimelineItem(
       id: 'backup-subject',
