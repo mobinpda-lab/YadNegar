@@ -460,9 +460,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      tester.widget<Semantics>(
-        find.byKey(const Key('tracked-subject-next-action')),
-      ).properties.label,
+      tester
+          .widget<Semantics>(
+            find.byKey(const Key('tracked-subject-next-action')),
+          )
+          .properties
+          .label,
       'اقدام بعدی: افزودن اقدام بعدی',
     );
     expect(
