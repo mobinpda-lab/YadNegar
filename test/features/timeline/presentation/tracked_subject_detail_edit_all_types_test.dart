@@ -459,7 +459,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.bySemanticsLabel('اقدام بعدی: افزودن اقدام بعدی'), findsOneWidget);
+    expect(
+        find.bySemanticsLabel('اقدام بعدی: افزودن اقدام بعدی'), findsOneWidget);
     expect(
       find.byKey(const PageStorageKey<String>('tracked-subject-reminders')),
       findsOneWidget,
