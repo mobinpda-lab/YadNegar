@@ -1872,15 +1872,14 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             now: now,
             parentId: _subject.id,
           );
-    final nearestReminders =
-        rootType == TrackedSubjectType.medicationReminder
-            ? const <TimelineItem>[]
-            : nearestActiveTimelineReminders(
-                _followUps,
-                now: now,
-                nextOccurrence: _previewReminderOccurrence,
-                parentId: _subject.id,
-              );
+    final nearestReminders = rootType == TrackedSubjectType.medicationReminder
+        ? const <TimelineItem>[]
+        : nearestActiveTimelineReminders(
+            _followUps,
+            now: now,
+            nextOccurrence: _previewReminderOccurrence,
+            parentId: _subject.id,
+          );
     final medicationReminderEntries = _followUps
         .where((item) => item.isMedicationConsumptionReminder)
         .toList(growable: false);
