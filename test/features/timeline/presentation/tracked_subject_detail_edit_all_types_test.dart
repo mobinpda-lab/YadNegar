@@ -908,7 +908,6 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
-
 }
 
 class _MemoryTaxonomyRepository implements TaxonomyRepository {
