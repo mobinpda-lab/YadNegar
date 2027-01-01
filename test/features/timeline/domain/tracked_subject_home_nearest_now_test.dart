@@ -490,16 +490,16 @@ void main() {
       visuallyFirstButFar,
     ];
 
-    List<String> sortedIds(List<TimelineItem> input) => input
+    List<TimelineItem> sortedItems(List<TimelineItem> input) => input
       ..sort((left, right) => compareTrackedSubjectsForHome(
             left,
             right,
             now: now,
           ));
 
-    final firstSorted = sortedIds(firstPresentation).map((e) => e.id).toList();
+    final firstSorted = sortedItems(firstPresentation).map((e) => e.id).toList();
     final secondSorted =
-        sortedIds(secondPresentation).map((e) => e.id).toList();
+        sortedItems(secondPresentation).map((e) => e.id).toList();
 
     expect(firstSorted, <String>[
       'visually-second-near',
