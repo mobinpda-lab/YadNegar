@@ -107,3 +107,41 @@ Every mockup-conformance change must preserve:
 **Mandatory Home sorting regression gate:** tests must prove (a) visual/presentation ordering or widget-tree reordering cannot change the domain comparator; (b) card display-date selection is not substituted for the global sort key; (c) changing color, theme, typography, icon placement, spacing or card layout does not change ordering; (d) overdue uncompleted Planned actions remain Planned and never become Actual; (e) completed Actual and Recorded/Created values retain their distinct candidate semantics; and (f) equal distances retain the stable-ID tie-break. A UI Evidence screenshot alone does not satisfy this gate.
 
 For each correction, attach before/after UI Evidence at the same viewport/theme where possible, focused regression results, full CI and Android Build results for the exact candidate SHA. Inspect artifacts rather than relying on workflow status alone. If no reproducible source-level mismatch or exact-SHA evidence exists, report it as unverified rather than claiming it fixed.
+
+
+## 10. Shared «ثبت مورد جدید» form — optional next action after completed activity (2027-01-01)
+
+This section records the owner's approved interaction refinement for the shared entry form. It supplements (and does not replace) the existing shared-entry lifecycle decision in Issue #2956 and the canonical detail/entry standards.
+
+### Visual and interaction contract
+- Apply **YadNegar Signature UI** to the shared «ثبت مورد جدید» form: blue-led header, clean bright rounded surfaces, compact aligned fields, semantic icons/status treatments, shared contextual menus and date/time controls, and an accessible primary action.
+- Mockups are visual/interaction inspiration only. The governing invariant remains **Visual & UX Unification Without Product Logic Regression**. They do not authorize changing approved field order, product information architecture, domain semantics, topic-specific behavior, persistence or sorting.
+- The «اقدام بعدی» subsection is optional and collapsed by default. Reveal it through an explicit «+ افزودن اقدام بعدی» action; do not reserve empty space when unused.
+- When expanded, allow the user to enter the next-action title and its planned date/time. An independent optional reminder may be configured for that next action.
+- Keep the visual treatment consistent with the supplied YadNegar Signature UI references, but use existing canonical components, tokens, Jalali picker and 24-hour time picker. Do not create a parallel form or picker system.
+
+### Completed-activity intent
+- A completed activity records an actual event and belongs in «خط زمانی فعالیت‌ها» only after successful save.
+- Remove «نیاز به یادآور دارد» from the completed-activity intent. A reminder is not a property of an already completed activity.
+- If a next action is needed, it is a separate pending child action, not text embedded in the completed activity.
+- Remove «وضعیت پیگیری» from the next-action subsection of this shared entry form. A newly scheduled next action is pending by lifecycle; it must not ask the user to select a follow-up status here.
+- The optional next action's reminder remains independent from its planned timestamp and from the completed activity's Actual timestamp.
+
+### Save and projection contract
+- With no next action supplied, save only the completed activity.
+- When a next action is supplied, save the completed activity and the pending next action through one user-facing submit operation and one atomic persistence boundary. If either write fails, do not leave a partial pair; preserve entered values and report the failure for retry.
+- The completed activity and next action must have distinct stable record identities and retain their own semantic timestamps and lifecycle.
+- After success, project the completed event into «خط زمانی فعالیت‌ها» and the pending action into «اقدامات بعدی». Do not create a duplicate Timeline, duplicate history, synthetic follow-up, or parallel repository/database.
+- Preserve medication's dedicated consumption lifecycle and every topic-type-specific exception. Do not route medication consumption through this generic completed-activity/next-action pairing unless its existing approved medication contract explicitly allows it.
+
+### Required acceptance coverage
+- Optional section is collapsed by default; adding it reveals only its own fields; leaving it unused creates no action or reminder.
+- Completed-activity UI has no «نیاز به یادآور دارد» control; next-action UI has no «وضعیت پیگیری» control.
+- Completed activity alone persists once and appears only in Activity Timeline.
+- Completed activity plus next action persists both independent records once, with distinct IDs; each appears only in its correct projection.
+- The next action remains pending/overdue in Next Actions until actually completed; elapsed planned time never turns it into an activity.
+- Optional reminder belongs to the next action, remains independently editable, and never substitutes for Planned or Actual.
+- Injected-clock tests prove Actual defaults to device-now and planned next-action time remains independently selectable.
+- Atomic-save failure tests prove no half-saved pair and safe retry without duplicates.
+- Medication, recurrence, checklist, Jalali/date-only, IANA timezone, SQLite identity/history and existing topic-type exception tests remain green.
+- Run focused tests, full CI, UI Evidence and Android Build on the exact same candidate SHA. Do not claim IMPLEMENTED or VERIFIED based on documentation or a mockup alone.

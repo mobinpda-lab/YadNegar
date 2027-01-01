@@ -271,3 +271,28 @@ Additional mandatory tests in tracked_subject_home_nearest_now_test.dart and rel
 5. The existing past/future proximity, all timestamp candidates, date-only, IANA/DST, medication timing, stable-ID tie-break and Home/widget parity tests remain intact.
 
 Do not weaken or delete existing sorting assertions to accommodate the visual redesign. A change to product ordering requires a separate explicit owner decision and corresponding domain, projection, widget and regression-test updates.
+
+
+## 12. Completed activity + optional next action — sorting non-regression (2027-01-01)
+
+The shared «ثبت مورد جدید» form may save a completed activity together with an optional, independent pending next action. This is a paired user experience, **not a combined domain event** and not a new sorting rule.
+
+Mandatory invariants:
+- The completed activity's Actual timestamp and the next action's Planned timestamp remain separate valid semantic candidates under the existing global minimum-absolute-distance comparator.
+- The new action must not overwrite the completed activity's Actual time, and the completed activity must not become the next action's Planned time.
+- The optional next-action reminder remains an independent candidate under the existing contract; it must not be relabeled as Planned, Actual or Next Follow-up.
+- Saving the pair must not add a visual/form-order priority, synthetic root timestamp, synthetic follow-up, or duplicate candidate/card.
+- Activity Timeline membership and Next Actions membership remain lifecycle projections; neither presentation section order nor the visual grouping of the pair may affect global subject ordering.
+- Home and Android widget continue to consume the same canonical comparator and injected clock.
+
+Additional required tests in `test/features/timeline/domain/tracked_subject_home_nearest_now_test.dart` and the relevant shared-entry/persistence/projection suites:
+1. A root with a completed child activity (Actual near now) and a separate pending child action (Planned independently near now) contributes both timestamps independently; the minimum valid distance wins regardless of child input/presentation order.
+2. Removing or moving the completed activity's Actual timestamp changes only that candidate; it does not mutate the next action's Planned timestamp or identity.
+3. Removing or moving the next action's Planned timestamp changes only that candidate; it does not mutate the completed activity's Actual timestamp or identity.
+4. The completed activity is projected only to Activity Timeline; the pending action is projected only to Next Actions, including after the action becomes overdue.
+5. Adding an optional reminder to the next action leaves both activity Actual and action Planned values unchanged; reminder remains an independent candidate.
+6. Atomic pair-save/retry produces exactly one activity and one action, with stable distinct IDs and no duplicated sorting candidates.
+7. Reversing child-event input order and changing visual section/card order leaves canonical sort distance and final subject order unchanged.
+8. Existing date-only, timezone/DST, medication timing, stable-ID tie-break and Home/widget parity assertions remain unchanged and passing.
+
+Do not replace, weaken or delete the existing nearest-now tests. This addition extends the regression matrix; it does not change the approved comparator.
