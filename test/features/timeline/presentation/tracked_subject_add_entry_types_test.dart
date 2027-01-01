@@ -526,6 +526,64 @@ void main() {
     },
   );
 
+  testWidgets(
+    'optional next action cannot be saved without a title',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final now = DateTime(2026, 12, 8, 20, 30);
+      final subject = TimelineItem(
+        id: 'blank-next-action-subject',
+        type: TimelineItemType.activity,
+        text: 'موضوع بدون اقدام',
+        createdAt: now,
+      );
+      final repository = _MemoryTimelineRepository(subject);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: TrackedSubjectDetail(
+              subject: subject,
+              loadFollowUps: LoadTimelineFollowUps(repository: repository),
+              addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'blank-next-action',
+              ),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
+      await tester.pumpAndSettle();
+      final addNextAction =
+          find.byKey(const Key('follow-up-add-next-action'));
+      await tester.ensureVisible(addNextAction);
+      await tester.tap(addNextAction);
+      await tester.pumpAndSettle();
+
+      final confirm = find.byKey(const Key('follow-up-editor-confirm'));
+      await tester.ensureVisible(confirm);
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(
+        repository.items.values.where((item) => item.parentId == subject.id),
+        isEmpty,
+      );
+      expect(find.text('ذخیره اطلاعات انجام نشد.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('note subject Add opens the shared form with note preselected',
       (tester) async {
     tester.view.physicalSize = const Size(320, 800);
