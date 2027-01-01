@@ -78,8 +78,9 @@ void main() {
     },
   );
 
-  test('same occurrence slot cannot be reused for different execution data',
-      () async {
+  test(
+    'same occurrence slot cannot be reused for different execution data',
+    () async {
     final subject = TimelineItem(
       id: 'slot-conflict-subject',
       type: TimelineItemType.activity,
@@ -119,7 +120,8 @@ void main() {
     expect(stored, hasLength(1));
     expect(stored.single.id, original.id);
     expect(stored.single.scheduledAt, original.scheduledAt);
-  });
+    },
+  );
 
   test('SQLite snapshot backup and restore preserve occurrences', () async {
     final subject = TimelineItem(
