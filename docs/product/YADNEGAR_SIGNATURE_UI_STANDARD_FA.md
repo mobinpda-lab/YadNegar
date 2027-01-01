@@ -45,7 +45,7 @@ If the mockup's illustrative layout conflicts with a product decision, preserve 
 ## 4. Detail-page composition and semantic invariants
 
 Preserve the latest approved detail composition and order. In particular:
-1. The compact generic Reminder summary precedes the compact Next-action summary.
+1. **Superseded by the later owner decision recorded in Section 10:** the compact Next-action summary follows the Activity Timeline, and the compact Reminder summary follows Next Action. The later decision governs.
 2. «خط زمانی فعالیت‌ها» and «خط زمانی اقدامات» are separate, independently collapsible lists, both collapsed by default.
 3. Activity Timeline contains only real completed activities, newest first.
 4. Next Actions contains pending, scheduled and overdue uncompleted actions. Passing a due time does not complete an action.
@@ -107,3 +107,40 @@ Every mockup-conformance change must preserve:
 **Mandatory Home sorting regression gate:** tests must prove (a) visual/presentation ordering or widget-tree reordering cannot change the domain comparator; (b) card display-date selection is not substituted for the global sort key; (c) changing color, theme, typography, icon placement, spacing or card layout does not change ordering; (d) overdue uncompleted Planned actions remain Planned and never become Actual; (e) completed Actual and Recorded/Created values retain their distinct candidate semantics; and (f) equal distances retain the stable-ID tie-break. A UI Evidence screenshot alone does not satisfy this gate.
 
 For each correction, attach before/after UI Evidence at the same viewport/theme where possible, focused regression results, full CI and Android Build results for the exact candidate SHA. Inspect artifacts rather than relying on workflow status alone. If no reproducible source-level mismatch or exact-SHA evidence exists, report it as unverified rather than claiming it fixed.
+
+
+## 10. Owner decision — topic detail checklist and temporal summaries (2027-01-02)
+
+This later, explicit owner-approved decision supersedes any conflicting earlier detail-summary order in this document or its supplements.
+
+### Required detail-page structure
+1. Topic identity/header card.
+2. «اطلاعات موضوع» group, including the subject checklist inside this same group (not in a separate standalone section/card).
+3. «خط زمانی فعالیت‌ها» containing only real completed activities, newest first.
+4. A compact «اقدام بعدی» summary card.
+5. A compact «یادآور بعدی» summary card.
+6. The separate «خط زمانی اقدامات» list.
+
+The standalone «یادآورها» list/ExpansionTile is removed from the detail page. This is presentation-only: persisted reminder records, scheduling, notifications, edit/enable controls and recurrence behavior remain intact. Do not delete or rewrite SQLite data.
+
+### Independent summary selection
+- «اقدام بعدی» uses the canonical nearest-future open action projection relative to injected device-now. Preserve every exact tie. Exclude overdue, completed and terminal actions from this compact summary; overdue open actions remain in the separate Next Actions timeline.
+- «یادآور بعدی» uses the canonical active-reminder projection and scheduler next-occurrence preview relative to the same injected device-now. Exclude disabled, archived, invalid and medication-consumption reminder lifecycle records. Preserve recurrence resolution, date-only precision and every exact tie.
+- These summaries are independent; do not compare one against the other or let one replace the other.
+- Medication topics retain their dedicated lifecycle and must not be routed through generic reminder/action summaries.
+
+### Summary presentation
+The heading («اقدام بعدی» / «یادآور بعدی») is visually dominant. The action/reminder text and date/time use smaller responsive typography, remain on one RTL line without horizontal overflow or wrapping, and use the canonical Persian/Jalali formatter. Date-only values must not acquire synthetic time. Show all exact-tie entries without losing identity.
+
+### Required regression coverage
+- Checklist is rendered inside the metadata/information group and is not duplicated as a standalone section.
+- No standalone «یادآورها» list remains, while persisted reminder configuration and scheduler behavior remain unchanged.
+- Assert section order: Activity Timeline, Next Action summary, Next Reminder summary, then Next Actions timeline.
+- Next Action selects nearest eligible future open action and preserves exact ties; overdue/completed actions are excluded from the summary but overdue open actions remain in Next Actions.
+- Next Reminder selects nearest active resolved occurrence and preserves exact ties; disabled/archived/invalid/medication reminders are excluded.
+- Input reordering does not change selected summary sets or deterministic output order.
+- Both selectors use the same injected clock; boundary, date-only, timezone and recurrence preview cases remain covered.
+- Responsive widget tests cover narrow widths, long Persian labels/dates, RTL, one-line rendering and no overflow.
+- Activity Timeline remains completed-real-activity-only; no pending/overdue action or reminder is synthesized as an activity.
+
+These requirements supplement and, where explicitly stated, supersede older detail composition wording. They do not change the global Home comparator or persisted data model.
