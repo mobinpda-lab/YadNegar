@@ -549,10 +549,10 @@ void main() {
     );
     expect(find.text('مصرف بعدی'), findsNothing);
     expect(
-      find.bySemanticsLabel(
-        'یادآور مصرف دارو: تنظیم یادآور مصرف دارو',
-      ),
-      findsOneWidget,
+      tester.widget<Semantics>(
+        find.byKey(const Key('tracked-subject-reminder-value')),
+      ).properties.label,
+      'یادآور مصرف دارو: تنظیم یادآور مصرف دارو',
     );
 
     await tester.pumpWidget(const SizedBox.shrink());
