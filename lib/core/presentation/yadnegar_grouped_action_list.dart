@@ -191,7 +191,13 @@ class YadNegarActionRow<T> extends StatelessWidget {
             children: [
               const Icon(Icons.tune_rounded, size: 18),
               const SizedBox(width: YadNegarSpacing.sm),
-              Text(customLabel),
+              Expanded(
+                child: Text(
+                  customLabel,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ],
           ),
         ),
