@@ -160,7 +160,8 @@ void main() {
       expect(
         reminderSection,
         findsNothing,
-        reason: 'A newly recorded completed activity must not expose a reminder.',
+        reason:
+            'A newly recorded completed activity must not expose a reminder.',
       );
 
       final save = find.byKey(const Key('follow-up-editor-confirm'));

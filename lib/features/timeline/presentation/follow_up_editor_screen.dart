@@ -754,12 +754,10 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               _reminderKind == TimelineReminderKind.medicationConsumption ||
               _selectedDateTime == null,
           reminderAt: isSharedEntry && !isNextAction ? null : _reminderAt,
-          reminderAtHasTime: isSharedEntry && !isNextAction
-              ? false
-              : _reminderAtHasTime,
-          reminderEnabled: isSharedEntry && !isNextAction
-              ? false
-              : _reminderEnabled,
+          reminderAtHasTime:
+              isSharedEntry && !isNextAction ? false : _reminderAtHasTime,
+          reminderEnabled:
+              isSharedEntry && !isNextAction ? false : _reminderEnabled,
           occurredAtHasTime: isNextAction ? false : _selectedDateTimeHasTime,
           reminderRecurrence: isSharedEntry && !isNextAction ||
                   _reminderKind == TimelineReminderKind.medicationConsumption

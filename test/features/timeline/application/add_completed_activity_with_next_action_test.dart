@@ -58,7 +58,8 @@ void main() {
         scheduledAt: withPlannedAt ? now.add(const Duration(days: 1)) : null,
       );
 
-  test('persists a completed activity and independent planned next action', () async {
+  test('persists a completed activity and independent planned next action',
+      () async {
     final repository = _AtomicMemoryRepository();
     final service = AddTimelineFollowUp(
       repository: repository,
@@ -71,7 +72,8 @@ void main() {
       nextAction: nextAction(),
     );
 
-    expect(repository.items.keys, containsAll(<String>['activity', 'next-action']));
+    expect(repository.items.keys,
+        containsAll(<String>['activity', 'next-action']));
     expect(repository.items['activity']!.actualAt, now);
     expect(repository.items['activity']!.reminderAt, isNull);
     expect(repository.items['next-action']!.actualAt, isNull);
