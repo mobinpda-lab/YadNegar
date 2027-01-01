@@ -2435,7 +2435,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                 ),
               ExpansionTile(
                 key: const PageStorageKey<String>('tracked-subject-activities'),
-                title: const Text('خط زمانی پیگیری‌ها'),
+                title: const Text('خط زمانی فعالیت‌ها'),
                 children: [
                   _buildFollowUpList(
                     items: completedTimelineActivities(
