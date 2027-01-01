@@ -409,11 +409,12 @@ void main() {
         findsOneWidget,
       );
 
-      await tester.tap(
-        find.byKey(
-          const Key('follow-up-reminder-enabled-multiple-reminders-first'),
-        ),
+      final firstReminderSwitch = find.byKey(
+        const Key('follow-up-reminder-enabled-multiple-reminders-first'),
       );
+      await tester.ensureVisible(firstReminderSwitch);
+      await tester.pumpAndSettle();
+      await tester.tap(firstReminderSwitch);
       await tester.pumpAndSettle();
 
       expect(
