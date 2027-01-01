@@ -45,14 +45,17 @@ void main() {
             : TimelineReminderRecurrence.daily,
       );
 
-  TimelineItem nextAction({String title = 'اقدام بعدی', DateTime? plannedAt}) =>
+  TimelineItem nextAction({
+    String title = 'اقدام بعدی',
+    bool withPlannedAt = true,
+  }) =>
       TimelineItem(
         id: 'next-action',
         parentId: 'subject',
         type: TimelineItemType.activity,
         text: title,
         createdAt: now,
-        scheduledAt: plannedAt ?? now.add(const Duration(days: 1)),
+        scheduledAt: withPlannedAt ? now.add(const Duration(days: 1)) : null,
       );
 
   test('persists a completed activity and independent planned next action', () async {
@@ -114,7 +117,7 @@ void main() {
     await expectLater(
       service.addCompletedActivityWithNextAction(
         activity: activity(),
-        nextAction: nextAction(plannedAt: null),
+        nextAction: nextAction(withPlannedAt: false),
       ),
       throwsArgumentError,
     );
