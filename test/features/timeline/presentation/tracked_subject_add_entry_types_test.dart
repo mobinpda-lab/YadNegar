@@ -533,6 +533,88 @@ void main() {
   );
 
   testWidgets(
+    'switching a new entry lifecycle clears optional action timing state',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final now = DateTime(2026, 12, 8, 20, 30);
+      final subject = TimelineItem(
+        id: 'lifecycle-switch-subject',
+        type: TimelineItemType.activity,
+        text: 'موضوع تغییر چرخه',
+        createdAt: now,
+      );
+      final repository = _MemoryTimelineRepository(subject);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: FollowUpEditorScreen(
+              subject: subject,
+              addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'lifecycle-switch-child',
+              ),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              initialEntryKind: TimelineEntryKind.followUp,
+              initialLifecycle: TimelineEntryLifecycle.completedActivity,
+              initialScheduledAt: now.add(const Duration(days: 1)),
+              initialReminderAt: now.add(const Duration(hours: 2)),
+              initialReminderEnabled: true,
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final addNextAction =
+          find.byKey(const Key('follow-up-add-next-action'));
+      await tester.ensureVisible(addNextAction);
+      await tester.tap(addNextAction);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('follow-up-next-action-planned-list')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('follow-up-next-action-reminder-list')),
+        findsOneWidget,
+      );
+
+      final lifecycleField =
+          find.byKey(const Key('follow-up-entry-lifecycle-field'));
+      await tester.ensureVisible(lifecycleField);
+      await tester.tap(lifecycleField);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('اقدام بعدی').last);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const Key('follow-up-next-action-title-action-list')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const Key('follow-up-next-action-planned-list')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const Key('follow-up-scheduled-action-list')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('follow-up-reminder-action-list')),
+        findsOneWidget,
+      );
+      expect(find.text('تعیین نشده است'), findsNWidgets(2));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
     'optional next action cannot be saved without a title',
     (tester) async {
       tester.view.physicalSize = const Size(320, 800);

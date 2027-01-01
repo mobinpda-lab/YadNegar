@@ -484,6 +484,16 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
 
   void _setEntryLifecycle(TimelineEntryLifecycle value) {
     setState(() {
+      if (value != _entryLifecycle && !_isEditing) {
+        _showOptionalNextAction = false;
+        _nextActionTitleController.clear();
+        _scheduledAt = null;
+        _scheduledAtHasTime = false;
+        _reminderAt = null;
+        _reminderAtHasTime = false;
+        _reminderEnabled = false;
+        _reminderRecurrence = TimelineReminderRecurrence.none;
+      }
       _entryLifecycle = value;
       if (value == TimelineEntryLifecycle.nextAction) {
         _selectedDateTime = null;
