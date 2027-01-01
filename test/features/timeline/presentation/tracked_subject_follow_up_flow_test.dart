@@ -618,7 +618,10 @@ void main() {
       expect(find.text('عقب‌افتاده'), findsOneWidget);
       expect(find.textContaining('تماس آینده'), findsNWidgets(2));
       expect(find.textContaining('جلسه هم‌زمان'), findsNWidgets(2));
-      expect(find.text('اقدام بعدی'), findsOneWidget);
+      expect(
+        find.byKey(const Key('tracked-subject-next-action')),
+        findsOneWidget,
+      );
       expect(find.text('یادآور مستقل'), findsNothing);
       expect(find.text('یادآور تماس هم‌زمان'), findsNothing);
       expect(find.text('یادآور دورتر'), findsNothing);
