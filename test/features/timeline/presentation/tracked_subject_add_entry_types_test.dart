@@ -458,6 +458,8 @@ void main() {
       await tester.ensureVisible(titleMenu);
       await tester.tap(titleMenu);
       await tester.pumpAndSettle();
+      await tester.tap(find.text('ویرایش عنوان اقدام بعدی').last);
+      await tester.pumpAndSettle();
       final titleInput =
           find.byKey(const Key('follow-up-next-action-title-input'));
       expect(titleInput, findsOneWidget);
