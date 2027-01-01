@@ -268,20 +268,23 @@ void main() {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: theme,
-      home: Directionality(
-        textDirection: TextDirection.rtl,
-        child: TrackedSubjectDetail(
-          subject: subject,
-          loadFollowUps: LoadTimelineFollowUps(repository: repository),
-          addFollowUp: AddTimelineFollowUp(
-            repository: repository,
+      home: PageStorage(
+        bucket: PageStorageBucket(),
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TrackedSubjectDetail(
+            subject: subject,
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'ui-evidence-new-detail-follow-up',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            deleteTimelineItem: DeleteTimelineItem(repository: repository),
+            restoreTimelineItem: RestoreTimelineItem(repository: repository),
             clock: () => now,
-            idGenerator: () => 'ui-evidence-new-detail-follow-up',
           ),
-          editTimelineItem: EditTimelineItem(repository: repository),
-          deleteTimelineItem: DeleteTimelineItem(repository: repository),
-          restoreTimelineItem: RestoreTimelineItem(repository: repository),
-          clock: () => now,
         ),
       ),
     );
@@ -553,6 +556,12 @@ void main() {
       findsOneWidget,
     );
     await tester.pumpAndSettle();
+    _expectNoFocusedControl('Subject detail initial viewport');
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/yadnegar_subject_detail_initial.png'),
+    );
+
     final activitiesTitle = find.text('خط زمانی فعالیت‌ها');
     await tester.ensureVisible(activitiesTitle);
     await tester.tap(activitiesTitle);
@@ -1463,20 +1472,46 @@ void main() {
       createdAt: DateTime(2026, 8, 20, 9),
       nextActionAt: DateTime(2026, 8, 30, 10),
     );
-    final followUp = TimelineItem(
-      id: 'dark-detail-follow-up',
-      parentId: subject.id,
-      type: TimelineItemType.call,
-      text: 'نسخه اصلاح‌شده دریافت شد',
-      createdAt: DateTime(2026, 8, 28, 12, 20),
-      occurredAt: DateTime(2026, 8, 28, 12, 20),
-    );
+    final followUps = <TimelineItem>[
+      TimelineItem(
+        id: 'dark-detail-root-reminder',
+        parentId: subject.id,
+        type: TimelineItemType.activity,
+        text: 'یادآور',
+        createdAt: DateTime(2026, 8, 20, 9),
+        reminderAt: DateTime(2026, 8, 29, 9),
+        reminderAtHasTime: true,
+        reminderKind: TimelineReminderKind.general,
+        reminderRecurrence: TimelineReminderRecurrence.none,
+      ),
+      TimelineItem(
+        id: 'dark-detail-f2',
+        parentId: subject.id,
+        type: TimelineItemType.call,
+        text: 'نسخه اصلاح‌شده دریافت شد',
+        createdAt: DateTime(2026, 8, 28, 12, 20),
+        occurredAt: DateTime(2026, 8, 28, 12, 20),
+        followUpStatus: TimelineFollowUpStatus.resolved,
+        reminderAt: DateTime(2026, 8, 29, 9),
+        reminderAtHasTime: true,
+        reminderKind: TimelineReminderKind.standard,
+        reminderRecurrence: TimelineReminderRecurrence.daily,
+      ),
+      TimelineItem(
+        id: 'dark-detail-f1',
+        parentId: subject.id,
+        type: TimelineItemType.note,
+        text: 'پیش‌نویس اولیه برای بررسی ارسال شد',
+        createdAt: DateTime(2026, 8, 25, 9, 20),
+        occurredAt: DateTime(2026, 8, 25, 9, 20),
+      ),
+    ];
 
     await tester.pumpWidget(
       buildDetailEvidenceApp(
         theme: YadNegarTheme.dark(),
         subject: subject,
-        followUps: [followUp],
+        followUps: followUps,
       ),
     );
     await tester.pumpAndSettle();
@@ -1486,6 +1521,12 @@ void main() {
                 .element(find.byKey(const Key('tracked-subject-detail-title'))))
             .brightness,
         Brightness.dark);
+    _expectNoFocusedControl('Subject detail dark initial viewport');
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/yadnegar_subject_detail_initial_dark.png'),
+    );
+
     await tester.tap(
       find.byKey(const PageStorageKey<String>('tracked-subject-activities')),
     );
