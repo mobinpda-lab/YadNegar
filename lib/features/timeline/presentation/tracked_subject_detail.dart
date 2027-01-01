@@ -1981,7 +1981,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
               .toList(growable: false),
           onPresetSelected: _setOccurredAtDatePreset,
           onCustomSelected: _pickOccurredAtDateTime,
-          customLabel: 'انتخاب تاریخ و ساعت',
+          customLabel: 'تاریخ و ساعت را انتخاب کنید',
           onClear: _subject.occurredAt == null ? null : _clearOccurredAt,
           clearLabel: 'حذف تاریخ و ساعت',
           valueKey: const Key('tracked-subject-root-occurred-at'),
@@ -2037,7 +2037,9 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           valueKey: const Key('tracked-subject-medication-interval-value'),
         ),
         if (nextMedicationDueAt != null)
-          YadNegarActionRow<String>(
+          KeyedSubtree(
+            key: const Key('tracked-subject-medication-next-dose-card'),
+            child: YadNegarActionRow<String>(
             id: 'tracked-subject-medication-next-dose-card',
             title: 'مصرف بعدی',
             icon: Icons.schedule_rounded,
@@ -2059,6 +2061,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             includeCustomAction: false,
             readOnly: true,
             valueKey: const Key('tracked-subject-medication-next-due'),
+            ),
           ),
         YadNegarActionRow<String>(
           id: 'tracked-subject-medication-reminder',
@@ -2221,8 +2224,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       deadline: nextActionAt,
                       now: now,
                       futureLabel: 'تا اقدام بعدی:',
-                      overdueLabel: 'از موعد اقدام:',
-                      nowLabel: 'موعد اقدام همین حالاست',
+                      overdueLabel: 'از موعد اقدام بعدی:',
+                      nowLabel: 'موعد اقدام بعدی همین حالاست',
                     ),
               subtitleKey: const Key('tracked-subject-next-action-relative'),
               presets: nextActionPresets

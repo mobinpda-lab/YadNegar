@@ -846,8 +846,11 @@ void main() {
     );
     expect(nextDoseSummary, findsOneWidget);
     expect(
-      tester.widget<ListTile>(nextDoseSummary).minVerticalPadding,
-      10,
+      find.descendant(
+        of: nextDoseSummary,
+        matching: find.byType(YadNegarActionRow),
+      ),
+      findsOneWidget,
     );
     final nextDoseIcon = tester.widget<Icon>(
       find.descendant(
@@ -860,7 +863,7 @@ void main() {
       find.descendant(of: nextDoseSummary, matching: find.byType(Card)),
       findsNothing,
     );
-    expect(find.text('مصرف بعدی'), findsOneWidget);
+    expect(find.text('مصرف بعدی'), findsNothing);
     expect(find.byKey(const Key('tracked-subject-medication-next-due')),
         findsOneWidget);
     expect(

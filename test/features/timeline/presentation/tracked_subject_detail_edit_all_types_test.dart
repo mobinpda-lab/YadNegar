@@ -481,7 +481,7 @@ void main() {
     await tester.tap(find.byKey(const Key('tracked-subject-next-action')));
     await tester.pumpAndSettle();
     await tester.tap(
-      find.byKey(const Key('tracked-subject-date-time-shortcut-today')),
+      find.byKey(const Key('tracked-subject-next-action-preset-today')),
     );
     await tester.pumpAndSettle();
 
