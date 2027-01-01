@@ -234,7 +234,10 @@ void main() {
       expect(reloadedMissed?.missedAt, localMissedAt.toUtc());
       final reloadedCancelled =
           await repository.findOccurrenceById(cancelledOccurrence.id);
-      expect(reloadedCancelled?.createdAt, cancelledOccurrence.createdAt.toUtc());
+      expect(
+        reloadedCancelled?.createdAt,
+        cancelledOccurrence.createdAt.toUtc(),
+      );
       expect(
         reloadedCancelled?.cancelledAt,
         localCancelledUpdatedAt.toUtc(),
