@@ -89,3 +89,21 @@ Never weaken valid tests, remove existing capabilities, or claim APPROVED / IMPL
 ## 8. Authority and conflict resolution
 
 This owner-approved standard supplements the existing Central Product Design System, Four-Pattern Detail View Standard, Home Topic Sorting Standard, Universal Event Timing System and all later owner-approved product decisions. It does not supersede them. For any conflict, the more recent explicit owner-approved product behavior governs; adjust the presentation to fit it.
+
+
+## 9. Mockup mismatch audit and sorting non-regression gate
+
+A mockup mismatch is a product defect when an applicable screen diverges from the approved reference in visual or interaction presentation without a documented product-semantic reason. Review the rendered screen against the reference at the same viewport and theme; inspect the actual widget tree, shared tokens and component ownership to identify the root cause. Record the affected screen/component, observed mismatch, expected reference behavior, semantic constraints and the source-level cause before changing code.
+
+The visual comparison must cover, where applicable: information alignment and grouping, card/surface geometry, spacing, typography, colors and semantic status treatment, icon size/placement/layering, text wrapping/overflow, RTL direction, touch targets, menus, transitions and responsive behavior. Do not invent visual values from memory when the approved mockup or canonical token is available. Prefer the canonical design system and shared components; avoid one-off styling and duplicate component systems.
+
+Every mockup-conformance change must preserve:
+- the approved Home information architecture and card content contract;
+- the global Home comparator: minimum absolute distance to device-now across every valid product-semantic timestamp, with deterministic stable-ID tie-break;
+- the distinct Home card display-date selector (display projection) versus the global sorting distance (ordering key);
+- the approved detail-section order and the separation of completed Activity Timeline from pending/overdue Next Actions;
+- Planned, Actual, Recorded, Created, Next Action and Reminder semantics, occurrence identity, medication exceptions, date-only precision, Jalali/IANA timezone behavior and SQLite persistence.
+
+**Mandatory Home sorting regression gate:** tests must prove (a) visual/presentation ordering or widget-tree reordering cannot change the domain comparator; (b) card display-date selection is not substituted for the global sort key; (c) changing color, theme, typography, icon placement, spacing or card layout does not change ordering; (d) overdue uncompleted Planned actions remain Planned and never become Actual; (e) completed Actual and Recorded/Created values retain their distinct candidate semantics; and (f) equal distances retain the stable-ID tie-break. A UI Evidence screenshot alone does not satisfy this gate.
+
+For each correction, attach before/after UI Evidence at the same viewport/theme where possible, focused regression results, full CI and Android Build results for the exact candidate SHA. Inspect artifacts rather than relying on workflow status alone. If no reproducible source-level mismatch or exact-SHA evidence exists, report it as unverified rather than claiming it fixed.
