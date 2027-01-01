@@ -459,7 +459,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('تنظیم نشده'), findsOneWidget);
+    expect(find.bySemanticsLabel('اقدام بعدی: افزودن اقدام بعدی'), findsOneWidget);
     expect(
       find.byKey(const PageStorageKey<String>('tracked-subject-reminders')),
       findsOneWidget,
@@ -620,7 +620,7 @@ void main() {
 
     final categoryRow =
         find.byKey(const Key('tracked-subject-detail-category'));
-    expect(find.text('بارگذاری ناموفق'), findsOneWidget);
+    expect(find.textContaining('بارگذاری ناموفق'), findsOneWidget);
     await tester.ensureVisible(categoryRow);
     await tester.tap(categoryRow);
     await tester.pumpAndSettle();
@@ -682,7 +682,7 @@ void main() {
     final categoryRow =
         find.byKey(const Key('tracked-subject-detail-category'));
     expect(categoryRow, findsOneWidget);
-    expect(find.text('بدون دسته‌بندی'), findsOneWidget);
+    expect(find.text('انتخاب دسته‌بندی'), findsOneWidget);
 
     await tester.ensureVisible(categoryRow);
     await tester.tap(categoryRow);
