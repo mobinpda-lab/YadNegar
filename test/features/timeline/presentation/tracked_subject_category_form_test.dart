@@ -442,7 +442,7 @@ void main() {
     expect(
       find.descendant(
         of: medicationSummary,
-        matching: find.byType(YadNegarActionRow),
+        matching: find.byType(YadNegarActionRow<String>),
       ),
       findsWidgets,
     );
