@@ -262,6 +262,10 @@ void main() {
       findsOneWidget,
     );
     expect(
+      find.byKey(const Key('tracked-subject-header-icon')),
+      findsOneWidget,
+    );
+    expect(
       tester
           .widget<Text>(find.byKey(const Key('tracked-subject-card-title')))
           .data,
