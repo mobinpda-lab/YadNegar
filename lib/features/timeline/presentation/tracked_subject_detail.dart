@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show ValueListenable, listEquals;
 import 'package:flutter/material.dart';
 import 'package:yadnegar/theme/app_fonts.dart';
 import 'package:yadnegar/theme/app_theme.dart';
+import 'package:yadnegar/core/presentation/calendar_week_start_scope.dart';
 import 'package:yadnegar/core/presentation/yadnegar_floating_item_card.dart';
 import 'package:yadnegar/core/presentation/yadnegar_floating_menu_button.dart';
 import 'package:yadnegar/core/presentation/yadnegar_grouped_action_list.dart';
@@ -1749,6 +1750,95 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     }
   }
 
+  Future<void> _setOccurredAtDatePreset(
+    YadNegarDateTimePreset preset,
+  ) async {
+    try {
+      final updated = await widget.editTimelineItem.update(
+        id: _subject.id,
+        text: _subject.text,
+        replaceOccurredAt: true,
+        occurredAt: preset.value,
+        occurredAtHasTime: preset.hasTime,
+      );
+      if (!mounted) return;
+      setState(() => _subject = updated);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تغییر زمان رویداد انجام نشد.')),
+      );
+    }
+  }
+
+  Future<void> _pickOccurredAtDateTime() async {
+    final result = await _pickCustomDateTime(
+      initial: _subject.occurredAt ?? widget.clock(),
+    );
+    if (!mounted || result is PersianDateTimeCancelled) return;
+    try {
+      final cleared = result is PersianDateTimeCleared;
+      final dateOnly = result is PersianDateOnlySelection;
+      final value = switch (result) {
+        PersianDateTimeCleared() || PersianDateTimeCancelled() => null,
+        PersianDateOnlySelection(:final value) => value,
+        PersianDateTimeWithTimeSelection(:final value) => value,
+      };
+      final updated = await widget.editTimelineItem.update(
+        id: _subject.id,
+        text: _subject.text,
+        replaceOccurredAt: true,
+        occurredAt: value,
+        occurredAtHasTime: !cleared && !dateOnly && value != null,
+      );
+      if (!mounted) return;
+      setState(() => _subject = updated);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تغییر زمان رویداد انجام نشد.')),
+      );
+    }
+  }
+
+  Future<void> _clearOccurredAt() async {
+    try {
+      final updated = await widget.editTimelineItem.update(
+        id: _subject.id,
+        text: _subject.text,
+        replaceOccurredAt: true,
+        occurredAt: null,
+        occurredAtHasTime: false,
+      );
+      if (!mounted) return;
+      setState(() => _subject = updated);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('حذف تاریخ و ساعت انجام نشد.')),
+      );
+    }
+  }
+
+  Future<void> _clearNextActionDateTime() async {
+    try {
+      final updated = await widget.editTimelineItem.update(
+        id: _subject.id,
+        text: _subject.text,
+        replaceNextActionAt: true,
+        nextActionAt: null,
+        nextActionAtHasTime: false,
+      );
+      if (!mounted) return;
+      setState(() => _subject = updated);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('حذف تاریخ و ساعت اقدام بعدی انجام نشد.')),
+      );
+    }
+  }
+
   Future<void> _setCategoryPreset(String categoryId) async {
     try {
       final updated = await widget.editTimelineItem.update(
@@ -1766,54 +1856,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         const SnackBar(content: Text('تغییر دسته‌بندی انجام نشد.')),
       );
     }
-  }
-
-  Widget _buildActionRow({
-    Key? key,
-    required IconData icon,
-    required String title,
-    required Widget value,
-    VoidCallback? onTap,
-    Widget? trailing,
-    Color? iconColor,
-  }) {
-    final theme = Theme.of(context);
-    return YadNegarFloatingItemCard(
-      child: ListTile(
-        key: key,
-        contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 8),
-        minLeadingWidth: 28,
-        minVerticalPadding: 10,
-        leading: Icon(
-          icon,
-          size: 22,
-          color: iconColor ?? theme.colorScheme.primary,
-        ),
-        title: Text(
-          title,
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: AppFontWeights.semiBold,
-          ),
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: DefaultTextStyle.merge(
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: AppFontWeights.medium,
-            ),
-            child: value,
-          ),
-        ),
-        trailing: trailing ??
-            (onTap == null
-                ? null
-                : Icon(
-                    Icons.chevron_left_rounded,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  )),
-        onTap: onTap,
-      ),
-    );
   }
 
   @override
@@ -1877,364 +1919,347 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     }
 
     final actionRows = <Widget>[];
-    void addActionRow(Widget row) {
-      if (actionRows.isNotEmpty) {
-        actionRows.add(
-          const SizedBox(height: YadNegarFloatingItemCard.gap),
-        );
-      }
-      actionRows.add(row);
-    }
-
-    addActionRow(
-      _buildActionRow(
-        key: const Key('tracked-subject-start-date'),
+    actionRows.add(
+      YadNegarActionRow<String>(
+        id: 'tracked-subject-start-date',
+        title: 'زمان ایجاد',
         icon: Icons.calendar_today_outlined,
-        title: 'تاریخ شروع',
-        value: Text(
-            widget.dateTimeFormatter.formatFullDateTime(_subject.createdAt)),
+        emptyLabel: 'زمان ایجاد',
+        value: widget.dateTimeFormatter.formatFullDateTime(_subject.createdAt),
+        presets: const <YadNegarActionPreset<String>>[],
+        onPresetSelected: (_) {},
+        includeCustomAction: false,
+        readOnly: true,
+        valueKey: const Key('tracked-subject-start-date'),
       ),
     );
-    if (description != null && description.trim().isNotEmpty) {
-      addActionRow(
-        _buildActionRow(
-          icon: Icons.notes_outlined,
-          title: 'یادداشت',
-          value: Text(
-            description,
-            key: const Key('tracked-subject-description'),
-            softWrap: true,
-          ),
-          onTap: _editSubject,
-        ),
+    actionRows.add(
+      YadNegarActionRow<String>(
+        id: 'tracked-subject-description',
+        title: 'یادداشت',
+        icon: Icons.notes_outlined,
+        emptyLabel: 'افزودن یادداشت',
+        value:
+            description?.trim().isNotEmpty == true ? description!.trim() : null,
+        presets: const <YadNegarActionPreset<String>>[],
+        onPresetSelected: (_) {},
+        onCustomSelected: _editSubject,
+        customLabel: 'ویرایش یادداشت',
+        valueKey: const Key('tracked-subject-description'),
+      ),
+    );
+
+    if (rootType == TrackedSubjectType.contact ||
+        rootType == TrackedSubjectType.eventMeeting) {
+      final occurredAtPresets = buildYadNegarDatePresets(
+        now: now,
+        current: _subject.occurredAt,
+        hasTime: _subject.occurredAt != null && _subject.occurredAtHasTime,
+        firstWeekday: CalendarWeekStartScope.of(context),
       );
-    }
-    if ((rootType == TrackedSubjectType.contact ||
-            rootType == TrackedSubjectType.eventMeeting) &&
-        _subject.occurredAt != null) {
-      addActionRow(
-        _buildActionRow(
-          key: const Key('tracked-subject-root-occurred-at'),
-          icon: Icons.event_outlined,
+      actionRows.add(
+        YadNegarActionRow<YadNegarDateTimePreset>(
+          id: 'tracked-subject-root-occurred-at',
           title: rootType == TrackedSubjectType.contact
               ? 'زمان تماس'
               : 'زمان رویداد',
-          value: Text(
-            _subject.occurredAtHasTime
-                ? widget.dateTimeFormatter
-                    .formatFullDateTime(_subject.occurredAt!)
-                : widget.dateTimeFormatter.formatDate(_subject.occurredAt!),
-          ),
-          onTap: _editSubject,
+          icon: Icons.event_outlined,
+          emptyLabel: 'افزودن زمان',
+          value: _subject.occurredAt == null
+              ? null
+              : _subject.occurredAtHasTime
+                  ? widget.dateTimeFormatter
+                      .formatFullDateTime(_subject.occurredAt!)
+                  : widget.dateTimeFormatter.formatDate(_subject.occurredAt!),
+          presets: occurredAtPresets
+              .map(
+                (preset) => YadNegarActionPreset<YadNegarDateTimePreset>(
+                  id: preset.id,
+                  label: preset.label,
+                  value: preset,
+                ),
+              )
+              .toList(growable: false),
+          onPresetSelected: _setOccurredAtDatePreset,
+          onCustomSelected: _pickOccurredAtDateTime,
+          customLabel: 'تاریخ و ساعت را انتخاب کنید',
+          onClear: _subject.occurredAt == null ? null : _clearOccurredAt,
+          clearLabel: 'حذف تاریخ و ساعت',
+          valueKey: const Key('tracked-subject-root-occurred-at'),
         ),
       );
     }
-    if (rootType == TrackedSubjectType.medicationReminder) {
-      final medicationRows = <Widget>[];
-      void addMedicationRow(Widget row) {
-        if (medicationRows.isNotEmpty) {
-          medicationRows.add(
-            const SizedBox(height: YadNegarFloatingItemCard.gap),
-          );
-        }
-        medicationRows.add(row);
-      }
 
-      final medicationName = _subject.medicationName?.trim();
-      if (medicationName != null && medicationName.isNotEmpty) {
-        addMedicationRow(
-          _buildActionRow(
-            icon: Icons.medication_outlined,
-            title: 'نام دارو',
-            value: Text(
-              medicationName,
-              key: const Key('tracked-subject-medication-name-value'),
-            ),
-            onTap: _editSubject,
-          ),
-        );
-      }
-      if (_subject.medicationAmount != null ||
-          (_subject.medicationUnit?.trim().isNotEmpty ?? false)) {
-        addMedicationRow(
-          _buildActionRow(
-            icon: Icons.medication_liquid_outlined,
-            title: 'مقدار مصرف',
-            value: Text(
-              '${_subject.medicationAmount ?? ''} ${_subject.medicationUnit ?? ''}'
+    if (rootType == TrackedSubjectType.medicationReminder) {
+      final medicationRows = <Widget>[
+        YadNegarActionRow<String>(
+          id: 'tracked-subject-medication-name',
+          title: 'نام دارو',
+          icon: Icons.medication_outlined,
+          emptyLabel: 'افزودن نام دارو',
+          value: _subject.medicationName?.trim().isNotEmpty == true
+              ? _subject.medicationName!.trim()
+              : null,
+          presets: const <YadNegarActionPreset<String>>[],
+          onPresetSelected: (_) {},
+          onCustomSelected: _editSubject,
+          customLabel: 'ویرایش مشخصات دارو',
+          valueKey: const Key('tracked-subject-medication-name-value'),
+        ),
+        YadNegarActionRow<String>(
+          id: 'tracked-subject-medication-dose',
+          title: 'مقدار مصرف',
+          icon: Icons.medication_liquid_outlined,
+          emptyLabel: 'افزودن مقدار مصرف',
+          value: _subject.medicationAmount == null &&
+                  (_subject.medicationUnit?.trim().isNotEmpty != true)
+              ? null
+              : '${_formatMedicationAmount(_subject.medicationAmount)} ${_subject.medicationUnit ?? ''}'
                   .trim(),
-              key: const Key('tracked-subject-medication-dose-value'),
-            ),
-            onTap: _editSubject,
-          ),
-        );
-      }
-      if (_subject.medicationInterval != null ||
-          _subject.medicationDailyTimesMinutes.isNotEmpty) {
-        addMedicationRow(
-          _buildActionRow(
-            icon: Icons.repeat_rounded,
-            title: 'برنامه مصرف',
-            value: Text(
-              _medicationScheduleLabel(_subject),
-              key: const Key('tracked-subject-medication-interval-value'),
-            ),
-            onTap: _editSubject,
-          ),
-        );
-      }
-      if (nextMedicationDueAt != null) {
-        addMedicationRow(
-          _buildActionRow(
+          presets: const <YadNegarActionPreset<String>>[],
+          onPresetSelected: (_) {},
+          onCustomSelected: _editSubject,
+          customLabel: 'ویرایش مقدار مصرف',
+          valueKey: const Key('tracked-subject-medication-dose-value'),
+        ),
+        YadNegarActionRow<String>(
+          id: 'tracked-subject-medication-interval',
+          title: 'برنامه مصرف',
+          icon: Icons.repeat_rounded,
+          emptyLabel: 'تنظیم برنامه مصرف',
+          value: _subject.medicationInterval == null &&
+                  _subject.medicationDailyTimesMinutes.isEmpty
+              ? null
+              : _medicationScheduleLabel(_subject),
+          presets: const <YadNegarActionPreset<String>>[],
+          onPresetSelected: (_) {},
+          onCustomSelected: _editSubject,
+          customLabel: 'ویرایش برنامه مصرف',
+          valueKey: const Key('tracked-subject-medication-interval-value'),
+        ),
+        if (nextMedicationDueAt != null)
+          KeyedSubtree(
             key: const Key('tracked-subject-medication-next-dose-card'),
-            icon: Icons.schedule_rounded,
-            iconColor: Theme.of(context).colorScheme.primary,
-            title: 'مصرف بعدی',
-            value: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  widget.dateTimeFormatter
-                      .formatFullDateTime(nextMedicationDueAt),
-                  key: const Key('tracked-subject-medication-next-due'),
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: AppFontWeights.semiBold,
-                      ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  _relativeDeadlineLabel(
-                    deadline: nextMedicationDueAt,
-                    now: now,
-                    futureLabel: 'تا مصرف بعدی:',
-                    overdueLabel: 'از موعد مصرف:',
-                    nowLabel: 'موعد مصرف همین حالاست',
-                  ),
-                  key: const Key(
-                      'tracked-subject-medication-next-dose-relative'),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                ),
-              ],
+            child: YadNegarActionRow<String>(
+              id: 'tracked-subject-medication-next-dose-card',
+              title: 'مصرف بعدی',
+              icon: Icons.schedule_rounded,
+              emptyLabel: 'زمان مصرف بعدی ثبت نشده',
+              value: widget.dateTimeFormatter
+                  .formatFullDateTime(nextMedicationDueAt),
+              subtitle: _relativeDeadlineLabel(
+                deadline: nextMedicationDueAt,
+                now: now,
+                futureLabel: 'تا مصرف بعدی:',
+                overdueLabel: 'از موعد مصرف:',
+                nowLabel: 'موعد مصرف همین حالاست',
+              ),
+              subtitleKey: const Key(
+                'tracked-subject-medication-next-dose-relative',
+              ),
+              presets: const <YadNegarActionPreset<String>>[],
+              onPresetSelected: (_) {},
+              includeCustomAction: false,
+              readOnly: true,
+              valueKey: const Key('tracked-subject-medication-next-due'),
             ),
-            onTap: _editSubject,
           ),
-        );
-      }
-      if (medicationRows.isNotEmpty) {
-        addActionRow(
-          Column(
-            key: const Key('tracked-subject-medication-summary'),
+        YadNegarActionRow<String>(
+          id: 'tracked-subject-medication-reminder',
+          title: 'یادآور مصرف دارو',
+          icon: Icons.notifications_outlined,
+          emptyLabel: 'تنظیم یادآور مصرف دارو',
+          value: reminderAt == null
+              ? null
+              : reminderAtHasTime
+                  ? widget.dateTimeFormatter.formatFullDateTime(reminderAt)
+                  : widget.dateTimeFormatter.formatDate(reminderAt),
+          presets: const <YadNegarActionPreset<String>>[],
+          onPresetSelected: (_) {},
+          onCustomSelected: _editSubject,
+          customLabel: 'ویرایش برنامه یادآور دارو',
+          valueKey: const Key('tracked-subject-reminder-value'),
+        ),
+      ];
+      actionRows.add(
+        KeyedSubtree(
+          key: const Key('tracked-subject-medication-summary'),
+          child: Column(
             mainAxisSize: MainAxisSize.min,
-            children: medicationRows,
+            children: [
+              for (var index = 0; index < medicationRows.length; index++) ...[
+                if (index > 0)
+                  const Divider(height: 1, indent: 44, endIndent: 12),
+                medicationRows[index],
+              ],
+            ],
           ),
-        );
-      }
+        ),
+      );
     }
-    if (_project != null) {
-      addActionRow(
-        _buildActionRow(
-          key: const Key('tracked-subject-detail-project'),
-          icon: Icons.folder_outlined,
+
+    if (ProjectScope.maybeOf(context) != null || _project != null) {
+      actionRows.add(
+        YadNegarActionRow<String>(
+          id: 'tracked-subject-detail-project',
           title: 'پروژه',
-          value: Text(_project!.title),
-          onTap: _editSubject,
+          icon: Icons.folder_outlined,
+          emptyLabel: 'انتخاب پروژه',
+          value: _project?.title,
+          presets: const <YadNegarActionPreset<String>>[],
+          onPresetSelected: (_) {},
+          onCustomSelected: _editSubject,
+          customLabel: 'انتخاب یا مدیریت پروژه',
+          valueKey: const Key('tracked-subject-detail-project'),
         ),
       );
     }
     if (widget.manageTaxonomy != null || _category != null) {
-      addActionRow(
-        YadNegarFloatingMenuButton<String>(
-          key: const Key('tracked-subject-category-presets'),
-          tooltip: 'انتخاب سریع دسته‌بندی',
-          padding: EdgeInsets.zero,
-          child: _buildActionRow(
-            key: const Key('tracked-subject-detail-category'),
-            icon: Icons.label_outline,
-            title: 'دسته‌بندی',
-            value: Text(
-              _categoryLoading
-                  ? 'در حال بارگذاری…'
-                  : _categoryLoadFailed
-                      ? 'بارگذاری ناموفق'
-                      : _category?.title ?? 'بدون دسته‌بندی',
-            ),
-            trailing: const Icon(Icons.expand_more_rounded),
+      final categoryPresets = <YadNegarActionPreset<String>>[
+        YadNegarActionPreset<String>(
+          id: 'none',
+          label: 'بدون دسته‌بندی',
+          value: '',
+        ),
+        ..._availableCategories.map(
+          (category) => YadNegarActionPreset<String>(
+            id: category.id,
+            label: category.title,
+            value: category.id,
           ),
-          onSelected: (value) {
-            if (value == '__custom__') {
-              _editSubject();
-            } else if (value == '__retry__') {
-              _reloadCategory();
-            } else {
-              _setCategoryPreset(value);
-            }
-          },
-          itemBuilder: (context) => [
-            if (_categoryLoadFailed)
-              const PopupMenuItem<String>(
-                value: '__retry__',
-                child: Text('تلاش دوباره برای بارگذاری'),
-              ),
-            PopupMenuItem<String>(
-              value: '',
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('بدون دسته‌بندی'),
-                  if (_category == null)
-                    const Icon(Icons.check_rounded, size: 18),
-                ],
-              ),
-            ),
-            ..._availableCategories.map(
-              (category) => PopupMenuItem<String>(
-                value: category.id,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(category.title),
-                    if (_category?.id == category.id)
-                      const Icon(Icons.check_rounded, size: 18),
-                  ],
-                ),
-              ),
-            ),
-            const PopupMenuDivider(),
-            const PopupMenuItem<String>(
-              value: '__custom__',
-              child: Text('تنظیمات کامل'),
-            ),
-          ],
+        ),
+      ];
+      actionRows.add(
+        YadNegarActionRow<String>(
+          id: 'tracked-subject-detail-category',
+          title: 'دسته‌بندی',
+          icon: Icons.label_outline_rounded,
+          emptyLabel: _categoryLoading
+              ? 'در حال بارگذاری دسته‌بندی‌ها'
+              : _categoryLoadFailed
+                  ? 'بارگذاری ناموفق؛ تلاش دوباره'
+                  : 'انتخاب دسته‌بندی',
+          value: _category?.title,
+          presets: categoryPresets,
+          onPresetSelected: _setCategoryPreset,
+          onCustomSelected:
+              _categoryLoadFailed ? _reloadCategory : _editSubject,
+          customLabel:
+              _categoryLoadFailed ? 'تلاش دوباره' : 'مدیریت دسته‌بندی‌ها',
+          loading: _categoryLoading,
+          errorText:
+              _categoryLoadFailed ? 'بارگذاری دسته‌بندی‌ها ناموفق بود.' : null,
+          menuKey: const Key('tracked-subject-category-presets'),
+          valueKey: const Key('tracked-subject-detail-category'),
+          onClear: _category == null ? null : () => _setCategoryPreset(''),
+          clearLabel: 'حذف دسته‌بندی',
         ),
       );
     }
-    if (_tags.isNotEmpty) {
-      addActionRow(
-        _buildActionRow(
-          key: const Key('tracked-subject-detail-tags'),
-          icon: Icons.sell_outlined,
+    if (widget.manageTaxonomy != null || _tags.isNotEmpty) {
+      actionRows.add(
+        YadNegarActionRow<String>(
+          id: 'tracked-subject-detail-tags',
           title: 'برچسب‌ها',
-          value: Wrap(
-            spacing: 6,
-            runSpacing: 4,
-            children: _tags
-                .map(
-                  (tag) => Chip(
-                    label: Text(tag.title),
-                    visualDensity: VisualDensity.compact,
-                  ),
-                )
-                .toList(growable: false),
-          ),
-          onTap: _editSubject,
+          icon: Icons.sell_outlined,
+          emptyLabel: 'افزودن برچسب',
+          value:
+              _tags.isEmpty ? null : _tags.map((tag) => tag.title).join('، '),
+          presets: const <YadNegarActionPreset<String>>[],
+          onPresetSelected: (_) {},
+          onCustomSelected: _editSubject,
+          customLabel: 'انتخاب چند برچسب',
+          valueKey: const Key('tracked-subject-detail-tags'),
         ),
       );
     }
-    if (rootType == TrackedSubjectType.medicationReminder) {
-      if (reminderAt != null) {
-        addActionRow(
-          _buildActionRow(
-            key: const Key('tracked-subject-reminder-row'),
-            icon: Icons.notifications_outlined,
-            title: 'یادآور مصرف دارو',
-            value: Text(
-              reminderAtHasTime
-                  ? widget.dateTimeFormatter.formatFullDateTime(reminderAt)
-                  : widget.dateTimeFormatter.formatDate(reminderAt),
-              key: const Key('tracked-subject-reminder-value'),
-            ),
-            onTap: _editSubject,
-          ),
-        );
-      }
-    }
+
     if (rootType != TrackedSubjectType.medicationReminder) {
       if (nearestActions.isNotEmpty) {
-        addActionRow(
-          _buildActionRow(
-            key: const Key('tracked-subject-next-action'),
-            icon: Icons.event_available_outlined,
+        final nearest = nearestActions.first;
+        actionRows.add(
+          YadNegarActionRow<String>(
+            id: 'tracked-subject-next-action',
             title: 'اقدام بعدی',
-            value: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: nearestActions
-                  .map(
-                    (action) => Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(action.text),
-                          Text(
-                            action.plannedAtHasTime
-                                ? widget.dateTimeFormatter
-                                    .formatFullDateTime(action.plannedAt!)
-                                : widget.dateTimeFormatter
-                                    .formatDate(action.plannedAt!),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                  .toList(growable: false),
-            ),
+            icon: Icons.event_available_outlined,
+            emptyLabel: 'اقدام بعدی ثبت نشده',
+            value: nearestActions.map((action) => action.text).join('، '),
+            subtitle: nearest.plannedAt == null
+                ? null
+                : nearest.plannedAtHasTime
+                    ? widget.dateTimeFormatter
+                        .formatFullDateTime(nearest.plannedAt!)
+                    : widget.dateTimeFormatter.formatDate(nearest.plannedAt!),
+            presets: const <YadNegarActionPreset<String>>[],
+            onPresetSelected: (_) {},
+            includeCustomAction: false,
+            readOnly: true,
+            valueKey: const Key('tracked-subject-next-action'),
           ),
         );
       } else {
-        addActionRow(
-          YadNegarDateTimePresetMenu(
+        final nextActionPresets = buildYadNegarDatePresets(
+          now: now,
+          current: nextActionAt,
+          hasTime: nextActionAt != null && _subject.nextActionAtHasTime,
+          firstWeekday: CalendarWeekStartScope.of(context),
+        );
+        actionRows.add(
+          KeyedSubtree(
             key: const Key('tracked-subject-next-action-presets'),
-            itemKeyPrefix: 'tracked-subject-date-time-shortcut',
-            current: nextActionAt,
-            currentHasTime:
-                _subject.nextActionAt != null && _subject.nextActionAtHasTime,
-            clock: widget.clock,
-            onSelected: _setNextActionDatePreset,
-            onCustom: _pickNextActionDateTime,
-            child: _buildActionRow(
-              key: const Key('tracked-subject-next-action'),
-              icon: Icons.event_available_outlined,
+            child: YadNegarActionRow<YadNegarDateTimePreset>(
+              id: 'tracked-subject-next-action',
               title: 'اقدام بعدی',
+              icon: Icons.event_available_outlined,
+              emptyLabel: 'افزودن اقدام بعدی',
               value: nextActionAt == null
-                  ? const Text('تنظیم نشده')
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          _subject.nextActionAtHasTime
-                              ? widget.dateTimeFormatter
-                                  .formatFullDateTime(nextActionAt)
-                              : widget.dateTimeFormatter
-                                  .formatDate(nextActionAt),
-                          key: const Key('tracked-subject-next-action-value'),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          _relativeDeadlineLabel(
-                            deadline: nextActionAt,
-                            now: now,
-                            hasTime: _subject.nextActionAtHasTime,
-                            futureLabel: 'تا اقدام بعدی:',
-                            overdueLabel: 'از موعد اقدام بعدی:',
-                            nowLabel: 'موعد اقدام بعدی همین حالاست',
-                          ),
-                          key: const Key(
-                              'tracked-subject-next-action-countdown'),
-                        ),
-                      ],
+                  ? null
+                  : _subject.nextActionAtHasTime
+                      ? widget.dateTimeFormatter
+                          .formatFullDateTime(nextActionAt)
+                      : widget.dateTimeFormatter.formatDate(nextActionAt),
+              subtitle: nextActionAt == null
+                  ? null
+                  : _relativeDeadlineLabel(
+                      deadline: nextActionAt,
+                      now: now,
+                      futureLabel: 'تا اقدام بعدی:',
+                      overdueLabel: 'از موعد اقدام بعدی:',
+                      nowLabel: 'موعد اقدام بعدی همین حالاست',
                     ),
-              trailing: const Icon(Icons.expand_more_rounded),
+              subtitleKey: const Key('tracked-subject-next-action-relative'),
+              presets: nextActionPresets
+                  .map(
+                    (preset) => YadNegarActionPreset<YadNegarDateTimePreset>(
+                      id: preset.id,
+                      label: preset.label,
+                      value: preset,
+                    ),
+                  )
+                  .toList(growable: false),
+              onPresetSelected: _setNextActionDatePreset,
+              onCustomSelected: _pickNextActionDateTime,
+              customLabel: 'تاریخ و ساعت را انتخاب کنید',
+              onClear: nextActionAt == null ? null : _clearNextActionDateTime,
+              clearLabel: 'حذف تاریخ و ساعت',
+              valueKey: const Key('tracked-subject-next-action'),
+              menuKey: const Key('tracked-subject-next-action-menu'),
             ),
           ),
         );
       }
     }
+
+    final metadataGroup = YadNegarActionGroup(
+      key: const Key('tracked-subject-metadata-group'),
+      title: rootType == TrackedSubjectType.medicationReminder
+          ? 'اطلاعات موضوع و دارو'
+          : 'اطلاعات موضوع',
+      icon: rootType == TrackedSubjectType.medicationReminder
+          ? Icons.medication_outlined
+          : Icons.info_outline_rounded,
+      rows: actionRows,
+    );
     return Scaffold(
       appBar: AppBar(
         title: const Text('جزئیات موضوع',
@@ -2400,9 +2425,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: actionRows,
+              child: YadNegarGroupedActionList(
+                groups: [metadataGroup],
               ),
             ),
             if (_subject.rootSubjectType ==

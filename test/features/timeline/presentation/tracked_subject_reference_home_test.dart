@@ -286,18 +286,42 @@ void main() {
     expect(
         find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
     expect(find.text('شرح کامل و خصوصی موضوع'), findsOneWidget);
-    expect(find.text('نام دارو'), findsOneWidget);
+    expect(
+      tester
+          .widget<Semantics>(
+            find.byKey(const Key('tracked-subject-medication-name-value')),
+          )
+          .properties
+          .label,
+      'نام دارو: داروی نمونه',
+    );
     expect(
       find.byKey(const Key('tracked-subject-medication-name-value')),
       findsOneWidget,
     );
     expect(find.text('داروی نمونه'), findsOneWidget);
-    expect(find.text('مقدار مصرف'), findsOneWidget);
+    expect(
+      tester
+          .widget<Semantics>(
+            find.byKey(const Key('tracked-subject-medication-dose-value')),
+          )
+          .properties
+          .label,
+      'مقدار مصرف: 1 قرص',
+    );
     expect(
       find.byKey(const Key('tracked-subject-medication-dose-value')),
       findsOneWidget,
     );
-    expect(find.text('برنامه مصرف'), findsOneWidget);
+    expect(
+      tester
+          .widget<Semantics>(
+            find.byKey(const Key('tracked-subject-medication-interval-value')),
+          )
+          .properties
+          .label,
+      'برنامه مصرف: هر 8 ساعت',
+    );
     expect(
       find.byKey(const Key('tracked-subject-medication-interval-value')),
       findsOneWidget,

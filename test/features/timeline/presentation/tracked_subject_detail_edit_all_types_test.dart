@@ -216,7 +216,7 @@ void main() {
     await tester.tap(find.byKey(const Key('tracked-subject-next-action')));
     await tester.pumpAndSettle();
     await tester.tap(
-      find.byKey(const Key('tracked-subject-date-time-shortcut-tomorrow')),
+      find.byKey(const Key('tracked-subject-next-action-preset-tomorrow')),
     );
     await tester.pumpAndSettle();
 
@@ -459,7 +459,15 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('تنظیم نشده'), findsOneWidget);
+    expect(
+      tester
+          .widget<Semantics>(
+            find.byKey(const Key('tracked-subject-next-action')),
+          )
+          .properties
+          .label,
+      'اقدام بعدی: افزودن اقدام بعدی',
+    );
     expect(
       find.byKey(const PageStorageKey<String>('tracked-subject-reminders')),
       findsOneWidget,
@@ -481,7 +489,7 @@ void main() {
     await tester.tap(find.byKey(const Key('tracked-subject-next-action')));
     await tester.pumpAndSettle();
     await tester.tap(
-      find.byKey(const Key('tracked-subject-date-time-shortcut-today')),
+      find.byKey(const Key('tracked-subject-next-action-preset-today')),
     );
     await tester.pumpAndSettle();
 
@@ -620,14 +628,14 @@ void main() {
 
     final categoryRow =
         find.byKey(const Key('tracked-subject-detail-category'));
-    expect(find.text('بارگذاری ناموفق'), findsOneWidget);
+    expect(find.textContaining('بارگذاری ناموفق'), findsOneWidget);
     await tester.ensureVisible(categoryRow);
     await tester.tap(categoryRow);
     await tester.pumpAndSettle();
-    expect(find.text('تلاش دوباره برای بارگذاری'), findsOneWidget);
+    expect(find.text('تلاش دوباره'), findsOneWidget);
 
     taxonomyRepository.failCategoryList = false;
-    await tester.tap(find.text('تلاش دوباره برای بارگذاری'));
+    await tester.tap(find.text('تلاش دوباره'));
     await tester.pumpAndSettle();
 
     await tester.tap(categoryRow);
@@ -682,7 +690,7 @@ void main() {
     final categoryRow =
         find.byKey(const Key('tracked-subject-detail-category'));
     expect(categoryRow, findsOneWidget);
-    expect(find.text('بدون دسته‌بندی'), findsOneWidget);
+    expect(find.text('انتخاب دسته‌بندی'), findsOneWidget);
 
     await tester.ensureVisible(categoryRow);
     await tester.tap(categoryRow);

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/core/presentation/yadnegar_grouped_action_list.dart';
 import 'package:yadnegar/core/presentation/yadnegar_floating_item_card.dart';
 import 'package:yadnegar/core/presentation/calendar_system_preference.dart';
 import 'package:yadnegar/core/presentation/persian_date_range_picker.dart';
@@ -507,20 +508,38 @@ void main() {
     );
     expect(startDateRow, findsOneWidget);
     expect(descriptionRow, findsOneWidget);
-    final startDateCard = find.ancestor(
-      of: startDateRow,
-      matching: find.byType(YadNegarFloatingItemCard),
+    final metadataGroup = find.byKey(
+      const Key('tracked-subject-metadata-group'),
     );
-    final descriptionCard = find.ancestor(
-      of: descriptionRow,
-      matching: find.byType(YadNegarFloatingItemCard),
-    );
-    expect(startDateCard, findsOneWidget);
-    expect(descriptionCard, findsOneWidget);
+    expect(metadataGroup, findsOneWidget);
     expect(
-      tester.widget<YadNegarFloatingItemCard>(startDateCard),
-      isNot(same(tester.widget<YadNegarFloatingItemCard>(descriptionCard))),
-      reason: 'Each metadata row must own an independent Signature UI card.',
+      find.ancestor(
+        of: startDateRow,
+        matching: find.byType(YadNegarActionGroup),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.ancestor(
+        of: descriptionRow,
+        matching: find.byType(YadNegarActionGroup),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.ancestor(
+        of: startDateRow,
+        matching: find.byType(YadNegarFloatingItemCard),
+      ),
+      findsNothing,
+      reason: 'Metadata rows share one grouped action surface.',
+    );
+    expect(
+      find.ancestor(
+        of: descriptionRow,
+        matching: find.byType(YadNegarFloatingItemCard),
+      ),
+      findsNothing,
     );
     expect(
         find.byKey(const Key('tracked-subject-next-action')), findsOneWidget);

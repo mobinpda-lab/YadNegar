@@ -130,6 +130,7 @@ class YadNegarActionRow<T> extends StatelessWidget {
     this.saving = false,
     this.errorText,
     this.valueKey,
+    this.subtitleKey,
     this.menuKey,
     this.clearKey,
     this.customLabel = 'انتخاب سفارشی',
@@ -153,6 +154,7 @@ class YadNegarActionRow<T> extends StatelessWidget {
   final bool saving;
   final String? errorText;
   final Key? valueKey;
+  final Key? subtitleKey;
   final Key? menuKey;
   final Key? clearKey;
   final String customLabel;
@@ -189,7 +191,13 @@ class YadNegarActionRow<T> extends StatelessWidget {
             children: [
               const Icon(Icons.tune_rounded, size: 18),
               const SizedBox(width: YadNegarSpacing.sm),
-              Text(customLabel),
+              Expanded(
+                child: Text(
+                  customLabel,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ],
           ),
         ),
@@ -263,6 +271,7 @@ class YadNegarActionRow<T> extends StatelessWidget {
                                   subtitle?.trim().isNotEmpty == true) ...[
                                 const SizedBox(height: 2),
                                 Text(
+                                  key: subtitleKey,
                                   subtitle!.trim(),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
