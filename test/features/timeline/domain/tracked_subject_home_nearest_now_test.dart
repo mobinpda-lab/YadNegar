@@ -523,4 +523,79 @@ void main() {
       const Duration(minutes: 10),
     );
   });
+
+  test(
+      'completed activity Actual and separate pending next-action Planned remain independent sorting candidates',
+      () {
+    final subject = _subject(
+      id: 'activity-plus-next-action',
+      plannedAt: _now.add(const Duration(days: 8)),
+    );
+    final completedActivity = TimelineItem(
+      id: 'completed-activity',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'فعالیت انجام‌شده',
+      createdAt: _now.subtract(const Duration(days: 2)),
+      occurredAt: _now.subtract(const Duration(minutes: 10)),
+    );
+    final pendingNextAction = TimelineItem(
+      id: 'separate-next-action',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'اقدام بعدی',
+      createdAt: _now.subtract(const Duration(days: 1)),
+      scheduledAt: _now.add(const Duration(minutes: 20)),
+      occurredAt: null,
+    );
+    final other = _subject(
+      id: 'other-subject',
+      plannedAt: _now.add(const Duration(minutes: 15)),
+    );
+
+    Duration distanceFor(List<TimelineItem> children) =>
+        trackedSubjectHomeSortDistance(
+          subject,
+          now: _now,
+          followUps: children,
+        );
+
+    final forward = <TimelineItem>[completedActivity, pendingNextAction];
+    final reversed = <TimelineItem>[pendingNextAction, completedActivity];
+
+    expect(distanceFor(forward), const Duration(minutes: 10));
+    expect(distanceFor(reversed), const Duration(minutes: 10));
+
+    final values = <TimelineItem>[other, subject]
+      ..sort((left, right) => compareTrackedSubjectsForHome(
+            left,
+            right,
+            now: _now,
+            followUpsBySubject: <String, List<TimelineItem>>{
+              subject.id: forward,
+            },
+          ));
+    expect(values.map((item) => item.id),
+        <String>['activity-plus-next-action', 'other-subject']);
+
+    // The two records keep their own lifecycle timestamps and identity.
+    expect(completedActivity.actualAt,
+        _now.subtract(const Duration(minutes: 10)));
+    expect(completedActivity.scheduledAt, isNull);
+    expect(pendingNextAction.scheduledAt,
+        _now.add(const Duration(minutes: 20)));
+    expect(pendingNextAction.actualAt, isNull);
+    expect(completedActivity.id, isNot(pendingNextAction.id));
+
+    // Each timestamp is an independent candidate: excluding Actual exposes
+    // the next action's Planned timestamp without changing either record.
+    expect(
+      distanceFor(<TimelineItem>[pendingNextAction]),
+      const Duration(minutes: 20),
+    );
+    expect(completedActivity.actualAt,
+        _now.subtract(const Duration(minutes: 10)));
+    expect(pendingNextAction.scheduledAt,
+        _now.add(const Duration(minutes: 20)));
+  });
 }
