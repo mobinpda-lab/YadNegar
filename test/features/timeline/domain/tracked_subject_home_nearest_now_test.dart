@@ -579,11 +579,11 @@ void main() {
         <String>['activity-plus-next-action', 'other-subject']);
 
     // The two records keep their own lifecycle timestamps and identity.
-    expect(completedActivity.actualAt,
-        _now.subtract(const Duration(minutes: 10)));
+    expect(
+        completedActivity.actualAt, _now.subtract(const Duration(minutes: 10)));
     expect(completedActivity.scheduledAt, isNull);
-    expect(pendingNextAction.scheduledAt,
-        _now.add(const Duration(minutes: 20)));
+    expect(
+        pendingNextAction.scheduledAt, _now.add(const Duration(minutes: 20)));
     expect(pendingNextAction.actualAt, isNull);
     expect(completedActivity.id, isNot(pendingNextAction.id));
 
