@@ -196,4 +196,27 @@ void main() {
       ['later', 'earlier'],
     );
   });
+
+  test('nearest future action summary preserves exact ties and ignores farther, overdue and completed records independent of input order', () {
+    final nearestAt = now.add(const Duration(hours: 2));
+    final first = child(id: 'call-nearest', parentId: 'subject', scheduledAt: nearestAt);
+    final tied = child(id: 'payment-nearest', parentId: 'subject', scheduledAt: nearestAt);
+    final farther = child(id: 'farther', parentId: 'subject', scheduledAt: now.add(const Duration(days: 1)));
+    final overdue = child(id: 'overdue', parentId: 'subject', scheduledAt: now.subtract(const Duration(minutes: 1)));
+    final completed = child(id: 'completed', parentId: 'subject', scheduledAt: nearestAt, occurredAt: now);
+    final forward = nearestFutureTimelineActions([farther, tied, overdue, first, completed], now: now, parentId: 'subject');
+    final reversed = nearestFutureTimelineActions([completed, first, overdue, tied, farther], now: now, parentId: 'subject');
+    expect(forward.map((item) => item.id), ['call-nearest', 'payment-nearest']);
+    expect(reversed.map((item) => item.id), forward.map((item) => item.id));
+    expect(overdue.actualAt, isNull);
+    expect(completed.actualAt, now);
+  });
+
+  test('overdue open action remains in Next Actions but never in nearest future summary', () {
+    final overdue = child(id: 'overdue-open', parentId: 'subject', scheduledAt: now.subtract(const Duration(minutes: 1)));
+    expect(timelineNextActions([overdue], parentId: 'subject'), [same(overdue)]);
+    expect(nearestFutureTimelineActions([overdue], now: now, parentId: 'subject'), isEmpty);
+    expect(completedTimelineActivities([overdue], parentId: 'subject'), isEmpty);
+    expect(overdue.actualAt, isNull);
+  });
 }
