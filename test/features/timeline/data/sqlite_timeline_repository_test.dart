@@ -554,7 +554,7 @@ void main() {
         );
         expect(metadata, isEmpty);
         final version = await database.rawQuery('PRAGMA user_version');
-        expect(version.single.values.single, 11);
+        expect(version.single.values.single, 12);
       } finally {
         await database.close();
       }
@@ -924,7 +924,7 @@ void main() {
   });
 
   test(
-      'SQLite v3 to v11 migration preserves temporal fields and moves root reminders',
+      'SQLite v3 to v12 migration preserves temporal fields and moves root reminders',
       () async {
     await repository.initialize();
     final legacy = TimelineItem(
@@ -1622,7 +1622,7 @@ void main() {
     expect(await repository.findById(subject.id), isNull);
   });
 
-  test('migrates version 9 databases and version 9 backups to schema 11',
+  test('migrates version 9 databases and version 9 backups to schema 12',
       () async {
     await repository.initialize();
     final subject = TimelineItem(
