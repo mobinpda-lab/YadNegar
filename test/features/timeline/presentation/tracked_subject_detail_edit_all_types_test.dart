@@ -399,11 +399,13 @@ void main() {
       expect(find.byKey(const Key('follow-up-multiple-reminders-second')),
           findsOneWidget);
       expect(
-        find.byKey(const Key('follow-up-reminder-enabled-multiple-reminders-first')),
+        find.byKey(
+            const Key('follow-up-reminder-enabled-multiple-reminders-first')),
         findsOneWidget,
       );
       expect(
-        find.byKey(const Key('follow-up-reminder-enabled-multiple-reminders-second')),
+        find.byKey(
+            const Key('follow-up-reminder-enabled-multiple-reminders-second')),
         findsOneWidget,
       );
 
