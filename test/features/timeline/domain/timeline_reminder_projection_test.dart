@@ -198,15 +198,44 @@ void main() {
     expect(selected.map((item) => item.id), ['child-reminder', 'subject']);
   });
 
-  test('nearest reminder summary preserves all exact ties and is input-order independent', () {
+  test(
+      'nearest reminder summary preserves all exact ties and is input-order independent',
+      () {
     final nearestAt = now.add(const Duration(hours: 1));
-    final first = reminder(id: 'call-nearest', parentId: 'subject', type: TimelineItemType.call, reminderAt: nearestAt);
-    final tied = reminder(id: 'payment-nearest', parentId: 'subject', type: TimelineItemType.activity, reminderAt: nearestAt);
-    final farther = reminder(id: 'farther', parentId: 'subject', type: TimelineItemType.event, reminderAt: now.add(const Duration(days: 1)));
-    final disabled = reminder(id: 'disabled-nearest', parentId: 'subject', type: TimelineItemType.note, reminderAt: now.add(const Duration(minutes: 5)), enabled: false);
-    TimelineReminderOccurrence? preview(TimelineItem item) => TimelineReminderOccurrence(scheduledAt: item.reminderAt!, hasTime: item.reminderAtHasTime);
-    final forward = nearestActiveTimelineReminders([farther, tied, disabled, first], now: now, parentId: 'subject', nextOccurrence: preview);
-    final reversed = nearestActiveTimelineReminders([first, disabled, tied, farther], now: now, parentId: 'subject', nextOccurrence: preview);
+    final first = reminder(
+        id: 'call-nearest',
+        parentId: 'subject',
+        type: TimelineItemType.call,
+        reminderAt: nearestAt);
+    final tied = reminder(
+        id: 'payment-nearest',
+        parentId: 'subject',
+        type: TimelineItemType.activity,
+        reminderAt: nearestAt);
+    final farther = reminder(
+        id: 'farther',
+        parentId: 'subject',
+        type: TimelineItemType.event,
+        reminderAt: now.add(const Duration(days: 1)));
+    final disabled = reminder(
+        id: 'disabled-nearest',
+        parentId: 'subject',
+        type: TimelineItemType.note,
+        reminderAt: now.add(const Duration(minutes: 5)),
+        enabled: false);
+    TimelineReminderOccurrence? preview(TimelineItem item) =>
+        TimelineReminderOccurrence(
+            scheduledAt: item.reminderAt!, hasTime: item.reminderAtHasTime);
+    final forward = nearestActiveTimelineReminders(
+        [farther, tied, disabled, first],
+        now: now,
+        parentId: 'subject',
+        nextOccurrence: preview);
+    final reversed = nearestActiveTimelineReminders(
+        [first, disabled, tied, farther],
+        now: now,
+        parentId: 'subject',
+        nextOccurrence: preview);
     expect(forward.map((item) => item.id), ['call-nearest', 'payment-nearest']);
     expect(reversed.map((item) => item.id), forward.map((item) => item.id));
     expect(disabled.reminderAt, now.add(const Duration(minutes: 5)));
