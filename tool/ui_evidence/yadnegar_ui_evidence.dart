@@ -1449,7 +1449,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final darkCallCard = find.byKey(const Key('tracked-subject-dark-home-call'));
+    final darkCallCard =
+        find.byKey(const Key('tracked-subject-dark-home-call'));
     final darkEventCard =
         find.byKey(const Key('tracked-subject-dark-home-event'));
     expect(
