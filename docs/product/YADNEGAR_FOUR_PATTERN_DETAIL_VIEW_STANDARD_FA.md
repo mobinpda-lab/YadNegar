@@ -296,3 +296,14 @@ This is a visual/interaction standard, not permission to change the information 
 - retain medication's dedicated consumption lifecycle and all other topic-specific behavior.
 
 Any conflict is resolved in favor of the current owner-approved product contract; adapt the visual skin, not the product behavior. The Home list has its own approved compact, time-oriented design and must not be copied from the detail mockup.
+
+
+## 10. Later owner-approved detail composition — checklist and temporal summaries (2027-01-02)
+
+This later decision supersedes any earlier statement in this supplement that the detail sections must retain the former order.
+
+The canonical detail order is: (1) topic identity/header; (2) topic information group with checklist embedded; (3) Activity Timeline containing completed real activities only; (4) compact Next Action summary; (5) compact Next Reminder summary; (6) separate Next Actions timeline.
+
+Remove the standalone reminder-list section from the detail page without deleting reminder data or disabling scheduling, notification delivery, recurrence or supported editing. Next Action and Next Reminder are separate projections; each selects its own nearest eligible future item relative to the same injected device clock and preserves all exact ties. Next Action excludes overdue/completed/terminal items from its compact summary; overdue open items remain in Next Actions. Next Reminder excludes disabled, archived, invalid and medication-lifecycle reminders and uses the scheduler next-occurrence preview. Medication topics continue using their dedicated lifecycle.
+
+The heading «اقدام بعدی» / «یادآور بعدی» is larger than its value text. Value and Jalali date/time must fit on one responsive RTL line without wrapping or overflow. Date-only precision remains explicit. Add focused domain projection tests for nearest selection, exact ties, input-order independence and exclusions, plus widget tests for exact section order, embedded checklist, removed standalone reminder list and narrow-width overflow. Preserve SQLite data and all existing event semantics.
