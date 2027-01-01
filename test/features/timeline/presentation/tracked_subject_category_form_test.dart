@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yadnegar/core/presentation/yadnegar_grouped_action_list.dart';
 import 'package:yadnegar/theme/app_theme.dart';
 import 'package:yadnegar/features/timeline/application/add_timeline_follow_up.dart';
 import 'package:yadnegar/features/timeline/application/edit_timeline_item.dart';
@@ -339,7 +340,7 @@ void main() {
   });
 
   testWidgets(
-      'subject detail renders metadata as independent Signature UI cards',
+      'subject detail renders metadata in grouped State-Morphing rows',
       (tester) async {
     final repository = _MemoryTimelineRepository();
     final taxonomy = ManageTaxonomy(
@@ -410,13 +411,21 @@ void main() {
       const Key('tracked-subject-detail-tags'),
       const Key('tracked-subject-reminder-value'),
     ];
+    final metadataGroup = find.byKey(
+      const Key('tracked-subject-metadata-group'),
+    );
+    expect(metadataGroup, findsOneWidget);
     for (final key in metadataKeys) {
       final row = find.byKey(key);
       expect(row, findsOneWidget);
       expect(
-        find.ancestor(of: row, matching: find.byType(Card)),
+        find.ancestor(of: row, matching: find.byType(YadNegarActionGroup)),
         findsOneWidget,
-        reason: 'Each metadata row must have its own floating card surface.',
+      );
+      expect(
+        find.ancestor(of: row, matching: find.byType(Card)),
+        findsNothing,
+        reason: 'Metadata rows belong to the shared grouped action surface.',
       );
     }
     final medicationSummary = find.byKey(
@@ -428,9 +437,15 @@ void main() {
         of: medicationSummary,
         matching: find.byType(Card),
       ),
+      findsNothing,
+      reason: 'Medication fields are rows inside the shared action group.',
+    );
+    expect(
+      find.descendant(
+        of: medicationSummary,
+        matching: find.byType(YadNegarActionRow),
+      ),
       findsWidgets,
-      reason:
-          'Medication metadata remains grouped semantically while each value row has its own card.',
     );
     expect(find.text('برنامه سلامت'), findsOneWidget);
     expect(find.text('سلامت'), findsOneWidget);
