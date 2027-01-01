@@ -714,68 +714,6 @@ void main() {
     expect(find.text('کارهای شخصی'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-}
-
-class _MemoryTaxonomyRepository implements TaxonomyRepository {
-  _MemoryTaxonomyRepository(
-    this.categories, {
-    this.failCategoryList = false,
-  });
-
-  final List<YadNegarCategory> categories;
-  final List<YadNegarTag> tags = [];
-  bool failCategoryList;
-
-  @override
-  Future<List<YadNegarCategory>> listCategories() async {
-    if (failCategoryList) throw StateError('Category load failed.');
-    return categories;
-  }
-
-  @override
-  Future<List<YadNegarTag>> listTags() async => tags;
-
-  @override
-  Future<YadNegarCategory?> findCategoryById(String id) async {
-    for (final category in categories) {
-      if (category.id == id) return category;
-    }
-    return null;
-  }
-
-  @override
-  Future<YadNegarTag?> findTagById(String id) async => null;
-
-  @override
-  Future<void> upsertCategory(YadNegarCategory category) async {
-    final index = categories.indexWhere((value) => value.id == category.id);
-    if (index < 0) {
-      categories.add(category);
-    } else {
-      categories[index] = category;
-    }
-  }
-
-  @override
-  Future<void> upsertTag(YadNegarTag tag) async {
-    tags.add(tag);
-  }
-
-  @override
-  Future<bool> deleteCategoryById(String id) async {
-    final previousLength = categories.length;
-    categories.removeWhere((value) => value.id == id);
-    return categories.length != previousLength;
-  }
-
-  @override
-  Future<bool> deleteTagById(String id) async {
-    final previousLength = tags.length;
-    tags.removeWhere((value) => value.id == id);
-    return tags.length != previousLength;
-  }
-}
-
   testWidgets(
     'detail summaries show globally-nearest reminders and actions with exact ties',
     (tester) async {
@@ -963,6 +901,68 @@ class _MemoryTaxonomyRepository implements TaxonomyRepository {
       expect(tester.takeException(), isNull);
     },
   );
+
+}
+
+class _MemoryTaxonomyRepository implements TaxonomyRepository {
+  _MemoryTaxonomyRepository(
+    this.categories, {
+    this.failCategoryList = false,
+  });
+
+  final List<YadNegarCategory> categories;
+  final List<YadNegarTag> tags = [];
+  bool failCategoryList;
+
+  @override
+  Future<List<YadNegarCategory>> listCategories() async {
+    if (failCategoryList) throw StateError('Category load failed.');
+    return categories;
+  }
+
+  @override
+  Future<List<YadNegarTag>> listTags() async => tags;
+
+  @override
+  Future<YadNegarCategory?> findCategoryById(String id) async {
+    for (final category in categories) {
+      if (category.id == id) return category;
+    }
+    return null;
+  }
+
+  @override
+  Future<YadNegarTag?> findTagById(String id) async => null;
+
+  @override
+  Future<void> upsertCategory(YadNegarCategory category) async {
+    final index = categories.indexWhere((value) => value.id == category.id);
+    if (index < 0) {
+      categories.add(category);
+    } else {
+      categories[index] = category;
+    }
+  }
+
+  @override
+  Future<void> upsertTag(YadNegarTag tag) async {
+    tags.add(tag);
+  }
+
+  @override
+  Future<bool> deleteCategoryById(String id) async {
+    final previousLength = categories.length;
+    categories.removeWhere((value) => value.id == id);
+    return categories.length != previousLength;
+  }
+
+  @override
+  Future<bool> deleteTagById(String id) async {
+    final previousLength = tags.length;
+    tags.removeWhere((value) => value.id == id);
+    return tags.length != previousLength;
+  }
+}
 
 class _MemoryRepository implements TimelineRepository {
   _MemoryRepository(this.item) : items = <TimelineItem>[item];
