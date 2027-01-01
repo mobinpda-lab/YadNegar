@@ -387,6 +387,16 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      final sectionTitles = tester
+          .widgetList<ExpansionTile>(find.byType(ExpansionTile))
+          .map((tile) => (tile.title as Text).data)
+          .toList();
+      expect(sectionTitles, <String?>[
+        'خط زمانی فعالیت‌ها',
+        'یادآورها',
+        'اقدامات بعدی',
+      ]);
+
       final remindersTile = find.byKey(
         const PageStorageKey<String>('tracked-subject-reminders'),
       );
