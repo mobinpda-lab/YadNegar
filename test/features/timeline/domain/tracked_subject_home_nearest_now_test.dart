@@ -593,9 +593,9 @@ void main() {
       distanceFor(<TimelineItem>[pendingNextAction]),
       const Duration(minutes: 20),
     );
-    expect(completedActivity.actualAt,
-        _now.subtract(const Duration(minutes: 10)));
-    expect(pendingNextAction.scheduledAt,
-        _now.add(const Duration(minutes: 20)));
+    expect(
+        completedActivity.actualAt, _now.subtract(const Duration(minutes: 10)));
+    expect(
+        pendingNextAction.scheduledAt, _now.add(const Duration(minutes: 20)));
   });
 }
