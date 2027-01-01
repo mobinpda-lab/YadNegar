@@ -123,6 +123,62 @@ void main() {
     );
   }
 
+  testWidgets(
+    'new shared activity discards a prefilled reminder value',
+    (tester) async {
+      final now = DateTime(2026, 12, 23, 12);
+      final subject = TimelineItem(
+        id: 'prefilled-reminder-root',
+        type: TimelineItemType.activity,
+        text: 'موضوع دارای مقدار اولیه یادآور',
+        createdAt: now,
+      );
+      final repository = _MemoryRepository(subject);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: FollowUpEditorScreen(
+              subject: subject,
+              addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'prefilled-reminder-child',
+              ),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              initialEntryKind: TimelineEntryKind.followUp,
+              initialLifecycle: TimelineEntryLifecycle.completedActivity,
+              initialReminderAt: now.add(const Duration(days: 2)),
+              initialReminderEnabled: true,
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const Key('follow-up-reminder-action-list')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const Key('follow-up-status-field')),
+        findsNothing,
+      );
+      final save = find.byKey(const Key('follow-up-editor-confirm'));
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+
+      final saved = await repository.findById('prefilled-reminder-child');
+      expect(saved, isNotNull);
+      expect(saved!.actualAt, now.toUtc());
+      expect(saved.reminderAt, isNull);
+      expect(saved.reminderEnabled, isFalse);
+      expect(saved.reminderRecurrence, TimelineReminderRecurrence.none);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('medication dose events never expose generic follow-up controls',
       (tester) async {
     final now = DateTime(2026, 12, 23, 12);
