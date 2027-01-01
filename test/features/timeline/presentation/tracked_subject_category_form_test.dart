@@ -339,8 +339,7 @@ void main() {
     expect(find.text('پیگیری مالی'), findsOneWidget);
   });
 
-  testWidgets(
-      'subject detail renders metadata in grouped State-Morphing rows',
+  testWidgets('subject detail renders metadata in grouped State-Morphing rows',
       (tester) async {
     final repository = _MemoryTimelineRepository();
     final taxonomy = ManageTaxonomy(
