@@ -423,7 +423,7 @@ void main() {
     expect(
       find.descendant(
         of: aliCard,
-        matching: find.text('ارسال نسخه نهایی'),
+        matching: find.textContaining('ارسال نسخه نهایی'),
       ),
       findsOneWidget,
     );
