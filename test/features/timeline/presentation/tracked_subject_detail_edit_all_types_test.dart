@@ -793,7 +793,6 @@ void main() {
           type: TimelineItemType.activity,
           text: 'اقدام نزدیک اول',
           createdAt: now.subtract(const Duration(hours: 1)),
-          entryLifecycle: TimelineEntryLifecycle.nextAction,
           followUpStatus: TimelineFollowUpStatus.open,
           plannedAt: now.add(const Duration(hours: 1)),
           plannedAtHasTime: true,
@@ -804,7 +803,6 @@ void main() {
           type: TimelineItemType.call,
           text: 'اقدام نزدیک دوم',
           createdAt: now.subtract(const Duration(hours: 1)),
-          entryLifecycle: TimelineEntryLifecycle.nextAction,
           followUpStatus: TimelineFollowUpStatus.open,
           plannedAt: now.add(const Duration(hours: 1)),
           plannedAtHasTime: true,
@@ -815,7 +813,6 @@ void main() {
           type: TimelineItemType.note,
           text: 'اقدام دورتر',
           createdAt: now.subtract(const Duration(hours: 1)),
-          entryLifecycle: TimelineEntryLifecycle.nextAction,
           followUpStatus: TimelineFollowUpStatus.open,
           plannedAt: now.add(const Duration(hours: 3)),
           plannedAtHasTime: true,
@@ -826,9 +823,18 @@ void main() {
           type: TimelineItemType.activity,
           text: 'اقدام عقب‌افتاده',
           createdAt: now.subtract(const Duration(hours: 2)),
-          entryLifecycle: TimelineEntryLifecycle.nextAction,
           followUpStatus: TimelineFollowUpStatus.open,
           plannedAt: now.subtract(const Duration(hours: 1)),
+          plannedAtHasTime: true,
+        ),
+        TimelineItem(
+          id: 'action-cancelled',
+          parentId: subject.id,
+          type: TimelineItemType.activity,
+          text: 'اقدام لغوشده',
+          createdAt: now.subtract(const Duration(hours: 1)),
+          followUpStatus: TimelineFollowUpStatus.cancelled,
+          plannedAt: now.add(const Duration(minutes: 15)),
           plannedAtHasTime: true,
         ),
         TimelineItem(
@@ -837,7 +843,6 @@ void main() {
           type: TimelineItemType.call,
           text: 'اقدام تکمیل‌شده',
           createdAt: now.subtract(const Duration(hours: 2)),
-          entryLifecycle: TimelineEntryLifecycle.completedActivity,
           followUpStatus: TimelineFollowUpStatus.resolved,
           plannedAt: now.add(const Duration(minutes: 30)),
           plannedAtHasTime: true,
@@ -891,6 +896,7 @@ void main() {
       expect(find.text('اقدام دورتر'), findsNothing);
       expect(find.text('اقدام عقب‌افتاده'), findsNothing);
       expect(find.text('اقدام تکمیل‌شده'), findsNothing);
+      expect(find.text('اقدام لغوشده'), findsNothing);
 
       final nextActionsList = find.byKey(
         const PageStorageKey<String>('tracked-subject-next-actions'),
