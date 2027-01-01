@@ -31,13 +31,16 @@ class _AtomicMemoryRepository implements AtomicTimelinePairRepository {
 void main() {
   final now = DateTime.utc(2027, 1, 2, 10);
 
-  TimelineItem activity({DateTime? reminderAt}) => TimelineItem(
+  TimelineItem activity({DateTime? reminderAt, DateTime? plannedAt}) =>
+      TimelineItem(
         id: 'activity',
         parentId: 'subject',
         type: TimelineItemType.activity,
         text: 'فعالیت انجام‌شده',
         createdAt: now,
         occurredAt: now,
+        scheduledAt: plannedAt,
+        scheduledAtHasTime: plannedAt != null,
         reminderAt: reminderAt,
         reminderEnabled: reminderAt != null,
         reminderRecurrence: reminderAt == null
@@ -81,6 +84,24 @@ void main() {
       repository.items['next-action']!.plannedAt,
       now.add(const Duration(days: 1)),
     );
+  });
+
+  test('rejects a completed activity carrying a planned time', () async {
+    final repository = _AtomicMemoryRepository();
+    final service = AddTimelineFollowUp(
+      repository: repository,
+      clock: () => now,
+      idGenerator: () => 'unused',
+    );
+
+    await expectLater(
+      service.addCompletedActivityWithNextAction(
+        activity: activity(plannedAt: now.add(const Duration(hours: 1))),
+        nextAction: nextAction(),
+      ),
+      throwsArgumentError,
+    );
+    expect(repository.items, isEmpty);
   });
 
   test('rejects a completed activity carrying a reminder', () async {

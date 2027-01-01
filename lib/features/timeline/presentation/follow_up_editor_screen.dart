@@ -707,8 +707,11 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           followUpStatus: TimelineFollowUpStatus.open,
           responseTarget: null,
           nextFollowUpAt: null,
-          scheduledAt: _scheduledAt,
-          scheduledAtHasTime: _scheduledAtHasTime,
+          scheduledAt:
+              isSharedEntry && !isNextAction ? null : _scheduledAt,
+          scheduledAtHasTime: isSharedEntry && !isNextAction
+              ? false
+              : _scheduledAtHasTime,
           persist: false,
         );
         await widget.addFollowUp.addCompletedActivityWithNextAction(

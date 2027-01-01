@@ -147,6 +147,7 @@ void main() {
               editTimelineItem: EditTimelineItem(repository: repository),
               initialEntryKind: TimelineEntryKind.followUp,
               initialLifecycle: TimelineEntryLifecycle.completedActivity,
+              initialScheduledAt: now.add(const Duration(days: 1)),
               initialReminderAt: now.add(const Duration(days: 2)),
               initialReminderEnabled: true,
               clock: () => now,
@@ -172,6 +173,8 @@ void main() {
       final saved = await repository.findById('prefilled-reminder-child');
       expect(saved, isNotNull);
       expect(saved!.actualAt, now.toUtc());
+      expect(saved.plannedAt, isNull);
+      expect(saved.scheduledAtHasTime, isFalse);
       expect(saved.reminderAt, isNull);
       expect(saved.reminderEnabled, isFalse);
       expect(saved.reminderRecurrence, TimelineReminderRecurrence.none);

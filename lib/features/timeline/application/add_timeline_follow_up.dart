@@ -36,6 +36,7 @@ class AddTimelineFollowUp {
         activity.reminderKind != TimelineReminderKind.standard ||
         nextAction.reminderKind != TimelineReminderKind.standard ||
         activity.actualAt == null ||
+        activity.plannedAt != null ||
         nextAction.actualAt != null ||
         activity.reminderAt != null ||
         activity.reminderEnabled ||
