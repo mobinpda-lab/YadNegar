@@ -201,8 +201,8 @@ void main() {
       'nearest future action summary preserves exact ties and ignores farther, overdue and completed records independent of input order',
       () {
     final nearestAt = now.add(const Duration(hours: 2));
-    final first = child(
-        id: 'call-nearest', parentId: 'subject', scheduledAt: nearestAt);
+    final first =
+        child(id: 'call-nearest', parentId: 'subject', scheduledAt: nearestAt);
     final tied = child(
         id: 'payment-nearest', parentId: 'subject', scheduledAt: nearestAt);
     final farther = child(
@@ -220,8 +220,7 @@ void main() {
         occurredAt: now);
     final forward = nearestFutureTimelineActions(
         [farther, tied, overdue, first, completed],
-        now: now,
-        parentId: 'subject');
+        now: now, parentId: 'subject');
     final reversed = nearestFutureTimelineActions(
         [completed, first, overdue, tied, farther],
         now: now,
