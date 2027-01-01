@@ -460,7 +460,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-        find.bySemanticsLabel('اقدام بعدی: افزودن اقدام بعدی'), findsOneWidget);
+      tester.widget<Semantics>(
+        find.byKey(const Key('tracked-subject-next-action')),
+      ).properties.label,
+      'اقدام بعدی: افزودن اقدام بعدی',
+    );
     expect(
       find.byKey(const PageStorageKey<String>('tracked-subject-reminders')),
       findsOneWidget,
@@ -625,10 +629,10 @@ void main() {
     await tester.ensureVisible(categoryRow);
     await tester.tap(categoryRow);
     await tester.pumpAndSettle();
-    expect(find.text('تلاش دوباره برای بارگذاری'), findsOneWidget);
+    expect(find.text('تلاش دوباره'), findsOneWidget);
 
     taxonomyRepository.failCategoryList = false;
-    await tester.tap(find.text('تلاش دوباره برای بارگذاری'));
+    await tester.tap(find.text('تلاش دوباره'));
     await tester.pumpAndSettle();
 
     await tester.tap(categoryRow);
