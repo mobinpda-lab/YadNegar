@@ -596,7 +596,6 @@ class SqliteTimelineRepository
       );
     }
 
-
     if (!sameNamed<YadNegarProject>(
           expected.projects,
           actual.projects,
@@ -971,7 +970,9 @@ class SqliteTimelineRepository
     final occurrences = (await db.query(
       'timeline_subject_occurrences',
       orderBy: 'subject_id, scheduled_at, id',
-    )).map(_occurrenceFromRow).toList();
+    ))
+        .map(_occurrenceFromRow)
+        .toList();
     final checklistItems = (await db.query(
       'timeline_checklist_items',
       orderBy: 'subject_id, position, created_at, id',
@@ -1033,7 +1034,8 @@ class SqliteTimelineRepository
       await db.insert('timeline_items', _itemToRow(item));
     }
     for (final occurrence in store.occurrences) {
-      await db.insert('timeline_subject_occurrences', _occurrenceToRow(occurrence));
+      await db.insert(
+          'timeline_subject_occurrences', _occurrenceToRow(occurrence));
     }
     for (final checklistItem in store.checklistItems) {
       await db.insert(
@@ -1987,7 +1989,8 @@ class SqliteTimelineRepository
   Future<List<TimelineSubjectOccurrence>> listOccurrences(String subjectId) =>
       _read((txn) async {
         final rows = await txn.query('timeline_subject_occurrences',
-            where: 'subject_id = ?', whereArgs: <Object?>[subjectId],
+            where: 'subject_id = ?',
+            whereArgs: <Object?>[subjectId],
             orderBy: 'scheduled_at, id');
         return List<TimelineSubjectOccurrence>.unmodifiable(
             rows.map(_occurrenceFromRow));
