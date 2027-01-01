@@ -707,11 +707,8 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           followUpStatus: TimelineFollowUpStatus.open,
           responseTarget: null,
           nextFollowUpAt: null,
-          scheduledAt:
-              isSharedEntry && !isNextAction ? null : _scheduledAt,
-          scheduledAtHasTime: isSharedEntry && !isNextAction
-              ? false
-              : _scheduledAtHasTime,
+          scheduledAt: null,
+          scheduledAtHasTime: false,
           persist: false,
         );
         await widget.addFollowUp.addCompletedActivityWithNextAction(
@@ -832,8 +829,11 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           medicationInterval: _medicationInterval,
           medicationScheduleMode: _medicationScheduleMode,
           medicationDailyTimesMinutes: _medicationDailyTimesMinutes,
-          scheduledAt: _scheduledAt,
-          scheduledAtHasTime: _scheduledAtHasTime,
+          scheduledAt:
+              isSharedEntry && !isNextAction ? null : _scheduledAt,
+          scheduledAtHasTime: isSharedEntry && !isNextAction
+              ? false
+              : _scheduledAtHasTime,
         );
       }
       if (mounted) Navigator.of(context).pop(saved);
