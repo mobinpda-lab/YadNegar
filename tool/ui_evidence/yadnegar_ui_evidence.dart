@@ -1424,10 +1424,63 @@ void main() {
             text: 'جلسه هماهنگی تیم',
             createdAt: DateTime(2026, 8, 27, 9, 30),
           ),
+          TimelineItem(
+            id: 'dark-home-call-follow-up',
+            parentId: 'dark-home-call',
+            type: TimelineItemType.call,
+            text: 'هماهنگی انجام شد',
+            createdAt: now.subtract(const Duration(hours: 1)),
+            occurredAt: now.subtract(const Duration(hours: 2)),
+            occurredAtHasTime: true,
+            followUpStatus: TimelineFollowUpStatus.resolved,
+          ),
+          TimelineItem(
+            id: 'dark-home-call-next-action',
+            parentId: 'dark-home-call',
+            type: TimelineItemType.call,
+            text: 'ارسال نسخه نهایی',
+            createdAt: now.subtract(const Duration(minutes: 30)),
+            scheduledAt: now.add(const Duration(hours: 20)),
+            scheduledAtHasTime: true,
+            followUpStatus: TimelineFollowUpStatus.open,
+          ),
         ],
       ),
     );
     await tester.pumpAndSettle();
+
+    final darkCallCard = find.byKey(const Key('tracked-subject-dark-home-call'));
+    final darkEventCard =
+        find.byKey(const Key('tracked-subject-dark-home-event'));
+    expect(
+      find.descendant(
+        of: darkCallCard,
+        matching: find.text('هماهنگی انجام شد'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: darkCallCard,
+        matching: find.textContaining('ارسال نسخه نهایی'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: darkCallCard,
+        matching: find.text('ثبت مورد جدید'),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: darkEventCard,
+        matching: find.text('ثبت مورد جدید'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('ثبت مورد جدید'), findsOneWidget);
 
     expect(
         Theme.of(tester.element(find.byKey(const Key('tracked-subject-add'))))
