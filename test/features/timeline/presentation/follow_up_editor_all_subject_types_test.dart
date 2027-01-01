@@ -91,6 +91,8 @@ void main() {
           find.byKey(const Key('follow-up-occurrence-action-list')),
           findsOneWidget,
         );
+        expect(find.text('زمان واقعی'), findsOneWidget);
+        expect(find.text('زمان‌بندی'), findsNothing);
         expect(
           find.byKey(const Key('follow-up-scheduled-action-list')),
           findsNothing,

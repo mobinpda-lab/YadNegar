@@ -1266,6 +1266,8 @@ void main() {
         find.byKey(const Key('follow-up-status-field')),
         findsNothing,
       );
+      expect(find.text('زمان واقعی'), findsOneWidget);
+      expect(find.text('زمان‌بندی'), findsNothing);
       expect(
         find.byKey(const Key('follow-up-next-action-planned-list')),
         findsOneWidget,
