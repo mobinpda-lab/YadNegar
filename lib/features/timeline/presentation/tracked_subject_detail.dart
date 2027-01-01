@@ -2295,6 +2295,18 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      CircleAvatar(
+                        key: const Key('tracked-subject-header-icon'),
+                        radius: 34,
+                        backgroundColor:
+                            Theme.of(context).colorScheme.primaryContainer,
+                        child: Icon(
+                          trackedSubjectTypeIcon(rootType),
+                          size: 30,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -2341,19 +2353,24 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                                 .foreground,
                                       ),
                                       const SizedBox(width: 6),
-                                      Text(
-                                        _subjectTypeLabel(rootType),
-                                        key: const Key(
-                                            'tracked-subject-root-type'),
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .labelMedium
-                                            ?.copyWith(
-                                              color: YadNegarSubjectTypeColors
-                                                      .forType(rootType)
-                                                  .foreground,
-                                              fontWeight: AppFontWeights.bold,
-                                            ),
+                                      Flexible(
+                                        child: Text(
+                                          _subjectTypeLabel(rootType),
+                                          key: const Key(
+                                              'tracked-subject-root-type'),
+                                          maxLines: 1,
+                                          softWrap: false,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelMedium
+                                              ?.copyWith(
+                                                color: YadNegarSubjectTypeColors
+                                                        .forType(rootType)
+                                                    .foreground,
+                                                fontWeight: AppFontWeights.bold,
+                                              ),
+                                        ),
                                       ),
                                     ],
                                   ),
