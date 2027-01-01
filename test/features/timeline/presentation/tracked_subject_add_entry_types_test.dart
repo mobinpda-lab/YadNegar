@@ -442,7 +442,10 @@ void main() {
 
       expect(find.byKey(const Key('follow-up-add-next-action')), findsOneWidget);
       expect(find.byKey(const Key('follow-up-next-action-title-input')), findsNothing);
-      await tester.tap(find.byKey(const Key('follow-up-add-next-action')));
+      expect(find.byKey(const Key('follow-up-reminder')), findsNothing);
+      final addNextAction = find.byKey(const Key('follow-up-add-next-action'));
+      await tester.ensureVisible(addNextAction);
+      await tester.tap(addNextAction);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('follow-up-next-action-title-input')), findsOneWidget);
       await tester.enterText(
