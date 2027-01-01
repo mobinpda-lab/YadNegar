@@ -776,6 +776,194 @@ class _MemoryTaxonomyRepository implements TaxonomyRepository {
   }
 }
 
+  testWidgets(
+    'detail summaries show globally-nearest reminders and actions with exact ties',
+    (tester) async {
+      tester.view.physicalSize = const Size(412, 915);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final now = DateTime(2026, 12, 25, 10);
+      final subject = TimelineItem(
+        id: 'summary-root',
+        type: TimelineItemType.activity,
+        subjectType: TrackedSubjectType.followUp,
+        text: 'موضوع خلاصه',
+        createdAt: now.subtract(const Duration(days: 1)),
+        nextActionAt: now.add(const Duration(hours: 6)),
+        nextActionAtHasTime: true,
+      );
+      final repository = _MemoryRepository(subject);
+      final reminders = <TimelineItem>[
+        TimelineItem(
+          id: 'reminder-tie-1',
+          parentId: subject.id,
+          type: TimelineItemType.activity,
+          text: 'یادآور نزدیک اول',
+          createdAt: now.subtract(const Duration(hours: 1)),
+          reminderAt: now.add(const Duration(hours: 2)),
+          reminderAtHasTime: true,
+          reminderKind: TimelineReminderKind.general,
+        ),
+        TimelineItem(
+          id: 'reminder-tie-2',
+          parentId: subject.id,
+          type: TimelineItemType.call,
+          text: 'یادآور نزدیک دوم',
+          createdAt: now.subtract(const Duration(hours: 1)),
+          reminderAt: now.add(const Duration(hours: 2)),
+          reminderAtHasTime: true,
+          reminderKind: TimelineReminderKind.standard,
+        ),
+        TimelineItem(
+          id: 'reminder-later',
+          parentId: subject.id,
+          type: TimelineItemType.note,
+          text: 'یادآور دورتر',
+          createdAt: now.subtract(const Duration(hours: 1)),
+          reminderAt: now.add(const Duration(hours: 3)),
+          reminderAtHasTime: true,
+          reminderKind: TimelineReminderKind.general,
+        ),
+        TimelineItem(
+          id: 'reminder-disabled',
+          parentId: subject.id,
+          type: TimelineItemType.activity,
+          text: 'یادآور غیرفعال',
+          createdAt: now.subtract(const Duration(hours: 1)),
+          reminderAt: now.add(const Duration(hours: 1)),
+          reminderAtHasTime: true,
+          reminderEnabled: false,
+          reminderKind: TimelineReminderKind.general,
+        ),
+        TimelineItem(
+          id: 'reminder-medication',
+          parentId: subject.id,
+          type: TimelineItemType.activity,
+          text: 'یادآور دارو',
+          createdAt: now.subtract(const Duration(hours: 1)),
+          reminderAt: now.add(const Duration(hours: 1)),
+          reminderAtHasTime: true,
+          reminderKind: TimelineReminderKind.medicationConsumption,
+        ),
+      ];
+      final actions = <TimelineItem>[
+        TimelineItem(
+          id: 'action-tie-1',
+          parentId: subject.id,
+          type: TimelineItemType.activity,
+          text: 'اقدام نزدیک اول',
+          createdAt: now.subtract(const Duration(hours: 1)),
+          entryLifecycle: TimelineEntryLifecycle.nextAction,
+          followUpStatus: TimelineFollowUpStatus.open,
+          plannedAt: now.add(const Duration(hours: 1)),
+          plannedAtHasTime: true,
+        ),
+        TimelineItem(
+          id: 'action-tie-2',
+          parentId: subject.id,
+          type: TimelineItemType.call,
+          text: 'اقدام نزدیک دوم',
+          createdAt: now.subtract(const Duration(hours: 1)),
+          entryLifecycle: TimelineEntryLifecycle.nextAction,
+          followUpStatus: TimelineFollowUpStatus.open,
+          plannedAt: now.add(const Duration(hours: 1)),
+          plannedAtHasTime: true,
+        ),
+        TimelineItem(
+          id: 'action-later',
+          parentId: subject.id,
+          type: TimelineItemType.note,
+          text: 'اقدام دورتر',
+          createdAt: now.subtract(const Duration(hours: 1)),
+          entryLifecycle: TimelineEntryLifecycle.nextAction,
+          followUpStatus: TimelineFollowUpStatus.open,
+          plannedAt: now.add(const Duration(hours: 3)),
+          plannedAtHasTime: true,
+        ),
+        TimelineItem(
+          id: 'action-overdue',
+          parentId: subject.id,
+          type: TimelineItemType.activity,
+          text: 'اقدام عقب‌افتاده',
+          createdAt: now.subtract(const Duration(hours: 2)),
+          entryLifecycle: TimelineEntryLifecycle.nextAction,
+          followUpStatus: TimelineFollowUpStatus.open,
+          plannedAt: now.subtract(const Duration(hours: 1)),
+          plannedAtHasTime: true,
+        ),
+        TimelineItem(
+          id: 'action-completed',
+          parentId: subject.id,
+          type: TimelineItemType.call,
+          text: 'اقدام تکمیل‌شده',
+          createdAt: now.subtract(const Duration(hours: 2)),
+          entryLifecycle: TimelineEntryLifecycle.completedActivity,
+          followUpStatus: TimelineFollowUpStatus.resolved,
+          plannedAt: now.add(const Duration(minutes: 30)),
+          plannedAtHasTime: true,
+          actualAt: now.subtract(const Duration(minutes: 30)),
+          actualAtHasTime: true,
+        ),
+      ];
+      for (final item in [...reminders, ...actions]) {
+        await repository.upsert(item);
+      }
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: TrackedSubjectDetail(
+              subject: subject,
+              loadFollowUps: LoadTimelineFollowUps(repository: repository),
+              addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'summary-new-item',
+              ),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final reminderGroup =
+          find.byKey(const Key('tracked-subject-reminder-summary-group'));
+      final nextActionGroup =
+          find.byKey(const Key('tracked-subject-next-action-summary-group'));
+      expect(reminderGroup, findsOneWidget);
+      expect(nextActionGroup, findsOneWidget);
+      expect(
+        tester.getTopLeft(reminderGroup).dy,
+        lessThan(tester.getTopLeft(nextActionGroup).dy),
+      );
+
+      expect(find.text('یادآور نزدیک اول'), findsOneWidget);
+      expect(find.text('یادآور نزدیک دوم'), findsOneWidget);
+      expect(find.text('یادآور دورتر'), findsNothing);
+      expect(find.text('یادآور غیرفعال'), findsNothing);
+      expect(find.text('یادآور دارو'), findsNothing);
+
+      expect(find.text('اقدام نزدیک اول'), findsOneWidget);
+      expect(find.text('اقدام نزدیک دوم'), findsOneWidget);
+      expect(find.text('اقدام دورتر'), findsNothing);
+      expect(find.text('اقدام عقب‌افتاده'), findsNothing);
+      expect(find.text('اقدام تکمیل‌شده'), findsNothing);
+
+      final nextActionsList =
+          find.byKey(const PageStorageKey<String>('tracked-subject-next-actions'));
+      await tester.ensureVisible(nextActionsList);
+      await tester.tap(nextActionsList);
+      await tester.pumpAndSettle();
+      expect(find.text('اقدام عقب‌افتاده'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
 class _MemoryRepository implements TimelineRepository {
   _MemoryRepository(this.item) : items = <TimelineItem>[item];
 
