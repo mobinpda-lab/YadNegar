@@ -1858,7 +1858,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
     final hasPdfActions = TrackedSubjectPdfScope.maybeOf(context) != null;
@@ -1940,7 +1939,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         title: 'یادداشت',
         icon: Icons.notes_outlined,
         emptyLabel: 'افزودن یادداشت',
-        value: description?.trim().isNotEmpty == true ? description!.trim() : null,
+        value:
+            description?.trim().isNotEmpty == true ? description!.trim() : null,
         presets: const <YadNegarActionPreset<String>>[],
         onPresetSelected: (_) {},
         onCustomSelected: _editSubject,
@@ -2142,13 +2142,13 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           value: _category?.title,
           presets: categoryPresets,
           onPresetSelected: _setCategoryPreset,
-          onCustomSelected: _categoryLoadFailed ? _reloadCategory : _editSubject,
+          onCustomSelected:
+              _categoryLoadFailed ? _reloadCategory : _editSubject,
           customLabel:
               _categoryLoadFailed ? 'تلاش دوباره' : 'مدیریت دسته‌بندی‌ها',
           loading: _categoryLoading,
-          errorText: _categoryLoadFailed
-              ? 'بارگذاری دسته‌بندی‌ها ناموفق بود.'
-              : null,
+          errorText:
+              _categoryLoadFailed ? 'بارگذاری دسته‌بندی‌ها ناموفق بود.' : null,
           menuKey: const Key('tracked-subject-category-presets'),
           valueKey: const Key('tracked-subject-detail-category'),
           onClear: _category == null ? null : () => _setCategoryPreset(''),
@@ -2163,9 +2163,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           title: 'برچسب‌ها',
           icon: Icons.sell_outlined,
           emptyLabel: 'افزودن برچسب',
-          value: _tags.isEmpty
-              ? null
-              : _tags.map((tag) => tag.title).join('، '),
+          value:
+              _tags.isEmpty ? null : _tags.map((tag) => tag.title).join('، '),
           presets: const <YadNegarActionPreset<String>>[],
           onPresetSelected: (_) {},
           onCustomSelected: _editSubject,
@@ -2231,8 +2230,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
               subtitleKey: const Key('tracked-subject-next-action-relative'),
               presets: nextActionPresets
                   .map(
-                    (preset) =>
-                        YadNegarActionPreset<YadNegarDateTimePreset>(
+                    (preset) => YadNegarActionPreset<YadNegarDateTimePreset>(
                       id: preset.id,
                       label: preset.label,
                       value: preset,
@@ -2241,9 +2239,8 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                   .toList(growable: false),
               onPresetSelected: _setNextActionDatePreset,
               onCustomSelected: _pickNextActionDateTime,
-              customLabel: 'انتخاب تاریخ و ساعت',
-              onClear:
-                  nextActionAt == null ? null : _clearNextActionDateTime,
+              customLabel: 'تاریخ و ساعت را انتخاب کنید',
+              onClear: nextActionAt == null ? null : _clearNextActionDateTime,
               clearLabel: 'حذف تاریخ و ساعت',
               valueKey: const Key('tracked-subject-next-action'),
               menuKey: const Key('tracked-subject-next-action-menu'),
