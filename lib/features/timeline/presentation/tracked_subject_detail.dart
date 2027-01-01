@@ -2041,27 +2041,27 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           KeyedSubtree(
             key: const Key('tracked-subject-medication-next-dose-card'),
             child: YadNegarActionRow<String>(
-            id: 'tracked-subject-medication-next-dose-card',
-            title: 'مصرف بعدی',
-            icon: Icons.schedule_rounded,
-            emptyLabel: 'زمان مصرف بعدی ثبت نشده',
-            value: widget.dateTimeFormatter
-                .formatFullDateTime(nextMedicationDueAt),
-            subtitle: _relativeDeadlineLabel(
-              deadline: nextMedicationDueAt,
-              now: now,
-              futureLabel: 'تا مصرف بعدی:',
-              overdueLabel: 'از موعد مصرف:',
-              nowLabel: 'موعد مصرف همین حالاست',
-            ),
-            subtitleKey: const Key(
-              'tracked-subject-medication-next-dose-relative',
-            ),
-            presets: const <YadNegarActionPreset<String>>[],
-            onPresetSelected: (_) {},
-            includeCustomAction: false,
-            readOnly: true,
-            valueKey: const Key('tracked-subject-medication-next-due'),
+              id: 'tracked-subject-medication-next-dose-card',
+              title: 'مصرف بعدی',
+              icon: Icons.schedule_rounded,
+              emptyLabel: 'زمان مصرف بعدی ثبت نشده',
+              value: widget.dateTimeFormatter
+                  .formatFullDateTime(nextMedicationDueAt),
+              subtitle: _relativeDeadlineLabel(
+                deadline: nextMedicationDueAt,
+                now: now,
+                futureLabel: 'تا مصرف بعدی:',
+                overdueLabel: 'از موعد مصرف:',
+                nowLabel: 'موعد مصرف همین حالاست',
+              ),
+              subtitleKey: const Key(
+                'tracked-subject-medication-next-dose-relative',
+              ),
+              presets: const <YadNegarActionPreset<String>>[],
+              onPresetSelected: (_) {},
+              includeCustomAction: false,
+              readOnly: true,
+              valueKey: const Key('tracked-subject-medication-next-due'),
             ),
           ),
         YadNegarActionRow<String>(
