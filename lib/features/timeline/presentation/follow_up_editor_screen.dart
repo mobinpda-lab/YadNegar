@@ -1301,6 +1301,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               _reminderKind == TimelineReminderKind.general ||
               (_showGenericFollowUpFields &&
                   (!_showSharedEntryFields ||
+                      _isEditing ||
                       _entryLifecycle == TimelineEntryLifecycle.nextAction))) ...[
             const SizedBox(height: 12),
             YadNegarGroupedActionList(
