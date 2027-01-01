@@ -474,6 +474,23 @@ void main() {
       await tester.tap(tomorrow);
       await tester.pumpAndSettle();
 
+      final reminderRow = find.byKey(
+        const Key('follow-up-reminder-pick'),
+      );
+      await tester.scrollUntilVisible(
+        reminderRow,
+        140,
+        scrollable: editorScroll,
+      );
+      await tester.ensureVisible(reminderRow);
+      await tester.pumpAndSettle();
+      await tester.tap(reminderRow);
+      await tester.pumpAndSettle();
+      final oneHourBefore = find.text('۱ ساعت قبل');
+      expect(oneHourBefore, findsOneWidget);
+      await tester.tap(oneHourBefore);
+      await tester.pumpAndSettle();
+
       final confirm = find.byKey(const Key('follow-up-editor-confirm'));
       await tester.ensureVisible(confirm);
       await tester.tap(confirm);
@@ -489,7 +506,11 @@ void main() {
       expect(activity.reminderAt, isNull);
       expect(nextAction.text, 'تماس برای دریافت پاسخ');
       expect(nextAction.scheduledAt, isNotNull);
-      expect(nextAction.reminderAt, isNull);
+      expect(
+        nextAction.reminderAt,
+        nextAction.scheduledAt!.subtract(const Duration(hours: 1)),
+      );
+      expect(nextAction.reminderEnabled, isTrue);
       expect(tester.takeException(), isNull);
     },
   );
@@ -566,8 +587,8 @@ void main() {
     expect(statusField, findsOneWidget);
     expect(
       find.byKey(const Key('follow-up-reminder')),
-      findsOneWidget,
-      reason: 'The optional reminder is independent of the entry kind.',
+      findsNothing,
+      reason: 'A completed activity does not have a reminder control.',
     );
 
     await tester
