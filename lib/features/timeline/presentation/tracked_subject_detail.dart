@@ -1954,7 +1954,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
       final occurredAtPresets = buildYadNegarDatePresets(
         now: now,
         current: _subject.occurredAt,
-        hasTime: _subject.occurredAtHasTime,
+        hasTime: _subject.occurredAt != null && _subject.occurredAtHasTime,
         firstWeekday: CalendarWeekStartScope.of(context),
       );
       actionRows.add(
@@ -2014,7 +2014,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           value: _subject.medicationAmount == null &&
                   (_subject.medicationUnit?.trim().isNotEmpty != true)
               ? null
-              : '${_subject.medicationAmount ?? ''} ${_subject.medicationUnit ?? ''}'
+              : '${_formatMedicationAmount(_subject.medicationAmount)} ${_subject.medicationUnit ?? ''}'
                   .trim(),
           presets: const <YadNegarActionPreset<String>>[],
           onPresetSelected: (_) {},
@@ -2201,7 +2201,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
         final nextActionPresets = buildYadNegarDatePresets(
           now: now,
           current: nextActionAt,
-          hasTime: _subject.nextActionAtHasTime,
+          hasTime: nextActionAt != null && _subject.nextActionAtHasTime,
           firstWeekday: CalendarWeekStartScope.of(context),
         );
         actionRows.add(
