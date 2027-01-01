@@ -847,7 +847,7 @@ void main() {
     expect(
       find.descendant(
         of: nextDoseSummary,
-        matching: find.byType(YadNegarActionRow),
+        matching: find.byType(YadNegarActionRow<String>),
       ),
       findsOneWidget,
     );
