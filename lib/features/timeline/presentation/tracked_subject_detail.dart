@@ -2353,19 +2353,24 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                                                 .foreground,
                                       ),
                                       const SizedBox(width: 6),
-                                      Text(
-                                        _subjectTypeLabel(rootType),
-                                        key: const Key(
-                                            'tracked-subject-root-type'),
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .labelMedium
-                                            ?.copyWith(
-                                              color: YadNegarSubjectTypeColors
-                                                      .forType(rootType)
-                                                  .foreground,
-                                              fontWeight: AppFontWeights.bold,
-                                            ),
+                                      Flexible(
+                                        child: Text(
+                                          _subjectTypeLabel(rootType),
+                                          key: const Key(
+                                              'tracked-subject-root-type'),
+                                          maxLines: 1,
+                                          softWrap: false,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelMedium
+                                              ?.copyWith(
+                                                color: YadNegarSubjectTypeColors
+                                                        .forType(rootType)
+                                                    .foreground,
+                                                fontWeight: AppFontWeights.bold,
+                                              ),
+                                        ),
                                       ),
                                     ],
                                   ),
