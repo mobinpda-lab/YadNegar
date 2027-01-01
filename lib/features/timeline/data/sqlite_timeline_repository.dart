@@ -25,6 +25,7 @@ class SqliteTimelineRepository
         ChecklistTimelineRepository,
         SubjectOccurrenceTimelineRepository,
         AtomicTimelineItemRepository,
+        AtomicTimelinePairRepository,
         AtomicMedicationConsumptionRepository,
         AtomicMedicationConsumptionEditRepository,
         AtomicMedicationConsumptionDeleteRepository,
@@ -1544,6 +1545,48 @@ class SqliteTimelineRepository
       store.items[parentIndex] = parent.withArchiveState(null);
     }
   }
+
+  @override
+  Future<void> upsertPair(TimelineItem first, TimelineItem second) =>
+      _mutate((txn, store) async {
+        if (first.id == second.id) {
+          throw ArgumentError('Timeline pair entries must have distinct IDs.');
+        }
+        final entries = <TimelineItem>[first, second];
+        for (final item in entries) {
+          if (!item.isFollowUp || item.parentId == null) {
+            throw ArgumentError(
+              'Atomic Timeline pairs must contain child entries.',
+            );
+          }
+          if (store.items.any((candidate) => candidate.id == item.id)) {
+            throw StateError('Timeline item "${item.id}" already exists.');
+          }
+          if (store.items.any((candidate) => candidate.parentId == item.id)) {
+            throw TrackedSubjectCannotBecomeFollowUpException(item.id);
+          }
+          final parentExists = store.items.any(
+            (candidate) => candidate.id == item.parentId && candidate.isTrackedSubject,
+          );
+          if (!parentExists) {
+            throw StateError('Timeline parent "${item.parentId}" was not found.');
+          }
+        }
+        if (first.parentId != second.parentId) {
+          throw ArgumentError('Timeline pair entries must share one parent.');
+        }
+        for (final item in entries) {
+          final persisted = _preserveExistingTimeZone(item, null);
+          store.items.add(persisted);
+          if (persisted.reminderKind == TimelineReminderKind.standard) {
+            _synchronizeTerminalFollowUpArchive(
+              store,
+              persisted.parentId!,
+            );
+          }
+        }
+        _sortNewestFirst(store.items);
+      });
 
   @override
   Future<void> upsert(TimelineItem item) => _mutate((txn, store) async {
