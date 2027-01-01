@@ -2295,6 +2295,23 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      CircleAvatar(
+                        key: const Key('tracked-subject-header-icon'),
+                        radius: 34,
+                        backgroundColor: YadNegarSubjectTypeColors.forType(
+                          rootType,
+                          brightness: Theme.of(context).brightness,
+                        ).background,
+                        child: Icon(
+                          trackedSubjectTypeIcon(rootType),
+                          size: 30,
+                          color: YadNegarSubjectTypeColors.forType(
+                            rootType,
+                            brightness: Theme.of(context).brightness,
+                          ).foreground,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
