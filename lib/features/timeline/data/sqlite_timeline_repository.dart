@@ -1974,27 +1974,27 @@ class SqliteTimelineRepository
   ) {
     final normalized = _normalizeOccurrenceInstants(occurrence);
     return _mutate((txn, store) async {
-        final subject = store.items.where(
-          (item) => item.id == occurrence.subjectId,
+      final subject = store.items.where(
+        (item) => item.id == occurrence.subjectId,
+      );
+      if (subject.isEmpty || !subject.single.isTrackedSubject) {
+        throw ArgumentError.value(
+          occurrence.subjectId,
+          'occurrence.subjectId',
+          'Occurrences must belong to an existing root subject.',
         );
-        if (subject.isEmpty || !subject.single.isTrackedSubject) {
-          throw ArgumentError.value(
-            occurrence.subjectId,
-            'occurrence.subjectId',
-            'Occurrences must belong to an existing root subject.',
-          );
-        }
-        final existingSlot = store.occurrences.where(
-          (value) =>
-              value.subjectId == occurrence.subjectId &&
-              value.slotKey == occurrence.slotKey,
-        );
-        if (existingSlot.isNotEmpty) return existingSlot.single;
-        if (store.occurrences.any((value) => value.id == occurrence.id)) {
-          throw StateError('Occurrence ID already exists: ${occurrence.id}');
-        }
-        store.occurrences.add(normalized);
-        return normalized;
+      }
+      final existingSlot = store.occurrences.where(
+        (value) =>
+            value.subjectId == occurrence.subjectId &&
+            value.slotKey == occurrence.slotKey,
+      );
+      if (existingSlot.isNotEmpty) return existingSlot.single;
+      if (store.occurrences.any((value) => value.id == occurrence.id)) {
+        throw StateError('Occurrence ID already exists: ${occurrence.id}');
+      }
+      store.occurrences.add(normalized);
+      return normalized;
       });
   }
 
@@ -2023,23 +2023,23 @@ class SqliteTimelineRepository
   ) {
     final normalized = _normalizeOccurrenceInstants(occurrence);
     return _mutate((txn, store) async {
-        final index = store.occurrences.indexWhere(
-          (value) => value.id == occurrence.id,
+      final index = store.occurrences.indexWhere(
+        (value) => value.id == occurrence.id,
+      );
+      if (index < 0) {
+        throw StateError('Occurrence was not found: ${occurrence.id}');
+      }
+      final previous = store.occurrences[index];
+      if (previous.subjectId != normalized.subjectId ||
+          previous.slotKey != normalized.slotKey ||
+          previous.createdAt != normalized.createdAt ||
+          previous.templateVersion != normalized.templateVersion) {
+        throw const FormatException(
+          'Occurrence updates cannot change immutable identity or snapshot version.',
         );
-        if (index < 0) {
-          throw StateError('Occurrence was not found: ${occurrence.id}');
-        }
-        final previous = store.occurrences[index];
-        if (previous.subjectId != normalized.subjectId ||
-            previous.slotKey != normalized.slotKey ||
-            previous.createdAt != normalized.createdAt ||
-            previous.templateVersion != normalized.templateVersion) {
-          throw const FormatException(
-            'Occurrence updates cannot change immutable identity or snapshot version.',
-          );
-        }
-        store.occurrences[index] = normalized;
-        return normalized;
+      }
+      store.occurrences[index] = normalized;
+      return normalized;
       });
   }
 
