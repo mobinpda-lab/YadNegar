@@ -2298,17 +2298,12 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                       CircleAvatar(
                         key: const Key('tracked-subject-header-icon'),
                         radius: 34,
-                        backgroundColor: YadNegarSubjectTypeColors.forType(
-                          rootType,
-                          brightness: Theme.of(context).brightness,
-                        ).background,
+                        backgroundColor:
+                            Theme.of(context).colorScheme.primaryContainer,
                         child: Icon(
                           trackedSubjectTypeIcon(rootType),
                           size: 30,
-                          color: YadNegarSubjectTypeColors.forType(
-                            rootType,
-                            brightness: Theme.of(context).brightness,
-                          ).foreground,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                       ),
                       const SizedBox(width: 12),
