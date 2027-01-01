@@ -829,11 +829,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           medicationInterval: _medicationInterval,
           medicationScheduleMode: _medicationScheduleMode,
           medicationDailyTimesMinutes: _medicationDailyTimesMinutes,
-          scheduledAt:
-              isSharedEntry && !isNextAction ? null : _scheduledAt,
-          scheduledAtHasTime: isSharedEntry && !isNextAction
-              ? false
-              : _scheduledAtHasTime,
+          scheduledAt: isSharedEntry && !isNextAction ? null : _scheduledAt,
+          scheduledAtHasTime:
+              isSharedEntry && !isNextAction ? false : _scheduledAtHasTime,
         );
       }
       if (mounted) Navigator.of(context).pop(saved);
