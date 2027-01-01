@@ -138,4 +138,54 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  test(
+    'migrates an existing SQLite v11 database to v12 without losing subjects',
+    () async {
+      final subject = TimelineItem(
+        id: 'v11-migration-subject',
+        type: TimelineItemType.activity,
+        text: 'موضوع موجود پیش از مهاجرت',
+        createdAt: DateTime.utc(2026, 12, 31, 8),
+      );
+      await repository.upsert(subject);
+      await repository.close();
+
+      final legacyDatabase = await databaseFactoryFfi.openDatabase(
+        '${directory.path}/yadnegar.sqlite3',
+      );
+      try {
+        await legacyDatabase.execute(
+          'DROP TABLE timeline_subject_occurrences',
+        );
+        await legacyDatabase.execute('PRAGMA user_version = 11');
+      } finally {
+        await legacyDatabase.close();
+      }
+
+      repository = SqliteTimelineRepository(
+        databasePath: '${directory.path}/yadnegar.sqlite3',
+        databaseFactory: databaseFactoryFfi,
+      );
+      await repository.initialize();
+
+      expect(await repository.findById(subject.id), isNotNull);
+      final migratedDatabase = await databaseFactoryFfi.openDatabase(
+        '${directory.path}/yadnegar.sqlite3',
+      );
+      try {
+        final version = await migratedDatabase.rawQuery(
+          'PRAGMA user_version',
+        );
+        expect(version.single.values.single, 12);
+        final occurrenceTable = await migratedDatabase.rawQuery(
+          "SELECT name FROM sqlite_master WHERE type = 'table' "
+          "AND name = 'timeline_subject_occurrences'",
+        );
+        expect(occurrenceTable, hasLength(1));
+      } finally {
+        await migratedDatabase.close();
+      }
+    },
+  );
 }
