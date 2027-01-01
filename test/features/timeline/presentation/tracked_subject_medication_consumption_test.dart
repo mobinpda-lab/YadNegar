@@ -549,7 +549,11 @@ void main() {
     );
     expect(find.text('مصرف بعدی'), findsNothing);
     expect(
-        find.byKey(const Key('tracked-subject-reminder-value')), findsNothing);
+      find.bySemanticsLabel(
+        'یادآور مصرف دارو: تنظیم یادآور مصرف دارو',
+      ),
+      findsOneWidget,
+    );
 
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -590,7 +594,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('اقدام بعدی'), findsOneWidget);
+    expect(
+      find.byKey(const Key('tracked-subject-next-action')),
+      findsOneWidget,
+    );
     expect(find.text('تا اقدام بعدی: ۲ ساعت مانده'), findsOneWidget);
     expect(find.text('یادآور'), findsNothing);
     expect(
@@ -1447,7 +1454,10 @@ void main() {
     expect(
         find.byKey(const Key('tracked-subject-last-follow-up')), findsNothing);
     final reminderValue = tester.widget<Text>(
-      find.byKey(const Key('tracked-subject-reminder-value')),
+      find.descendant(
+        of: find.byKey(const Key('tracked-subject-reminder-value')),
+        matching: find.byType(Text),
+      ),
     );
     expect(reminderValue.data, isNot(contains('یادآوری تعیین نشده است')));
     expect(tester.takeException(), isNull);
