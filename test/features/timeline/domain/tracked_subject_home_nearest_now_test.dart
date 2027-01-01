@@ -497,7 +497,8 @@ void main() {
             now: now,
           ));
 
-    final firstSorted = sortedItems(firstPresentation).map((e) => e.id).toList();
+    final firstSorted =
+        sortedItems(firstPresentation).map((e) => e.id).toList();
     final secondSorted =
         sortedItems(secondPresentation).map((e) => e.id).toList();
 
