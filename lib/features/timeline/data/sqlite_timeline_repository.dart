@@ -8,6 +8,7 @@ import 'package:yadnegar/features/timeline/domain/taxonomy_repository.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_checklist_item.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
+import 'package:yadnegar/features/timeline/domain/timeline_subject_occurrence.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_storage_exceptions.dart';
 import 'package:yadnegar/features/timeline/domain/timeline_snapshot_repository.dart';
 import 'package:yadnegar/features/timeline/domain/yadnegar_project.dart';
@@ -22,6 +23,7 @@ import 'package:yadnegar/features/timeline/domain/yadnegar_taxonomy.dart';
 class SqliteTimelineRepository
     implements
         ChecklistTimelineRepository,
+        SubjectOccurrenceTimelineRepository,
         AtomicTimelineItemRepository,
         AtomicMedicationConsumptionRepository,
         AtomicMedicationConsumptionEditRepository,
@@ -42,7 +44,7 @@ class SqliteTimelineRepository
   Future<Database>? _opening;
   void Function()? onStorageChanged;
 
-  static const int databaseVersion = 11;
+  static const int databaseVersion = 12;
 
   Future<void> initialize() async {
     await _database;
@@ -181,6 +183,9 @@ class SqliteTimelineRepository
     }
     if (oldVersion < 11 && newVersion >= 11) {
       await _migrateLegacyRootReminders(db);
+    }
+    if (oldVersion < 12 && newVersion >= 12) {
+      await _createSubjectOccurrenceSchema(db);
     }
   }
 
@@ -326,6 +331,7 @@ class SqliteTimelineRepository
       )
     ''');
     await _createChecklistSchema(db);
+    await _createSubjectOccurrenceSchema(db);
     await db.execute(
       'CREATE INDEX idx_timeline_created_at ON timeline_items(created_at)',
     );
@@ -366,6 +372,96 @@ class SqliteTimelineRepository
       'ON timeline_checklist_items(subject_id, position)',
     );
   }
+
+  Future<void> _createSubjectOccurrenceSchema(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS timeline_subject_occurrences (
+        id TEXT PRIMARY KEY NOT NULL CHECK(length(id) > 0),
+        subject_id TEXT NOT NULL REFERENCES timeline_items(id) ON DELETE CASCADE,
+        slot_key TEXT NOT NULL CHECK(length(trim(slot_key)) > 0),
+        template_version INTEGER NOT NULL CHECK(template_version > 0),
+        scheduled_at TEXT NOT NULL,
+        scheduled_at_has_time INTEGER NOT NULL DEFAULT 1
+          CHECK(scheduled_at_has_time IN (0, 1)),
+        time_zone_id TEXT,
+        status TEXT NOT NULL CHECK(status IN (
+          'pending', 'inProgress', 'completed', 'missed', 'skipped', 'cancelled'
+        )),
+        started_at TEXT,
+        completed_at TEXT,
+        missed_at TEXT,
+        cancelled_at TEXT,
+        created_at TEXT NOT NULL,
+        UNIQUE(subject_id, slot_key)
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_subject_occurrences_subject_schedule '
+      'ON timeline_subject_occurrences(subject_id, scheduled_at, id)',
+    );
+  }
+
+  bool _sameOccurrence(
+    TimelineSubjectOccurrence a,
+    TimelineSubjectOccurrence b,
+  ) =>
+      a.id == b.id &&
+      a.subjectId == b.subjectId &&
+      a.slotKey == b.slotKey &&
+      a.templateVersion == b.templateVersion &&
+      a.scheduledAt == b.scheduledAt &&
+      a.scheduledAtHasTime == b.scheduledAtHasTime &&
+      a.timeZoneId == b.timeZoneId &&
+      a.status == b.status &&
+      a.startedAt == b.startedAt &&
+      a.completedAt == b.completedAt &&
+      a.missedAt == b.missedAt &&
+      a.cancelledAt == b.cancelledAt &&
+      a.createdAt == b.createdAt;
+
+  Map<String, Object?> _occurrenceToRow(
+    TimelineSubjectOccurrence occurrence,
+  ) =>
+      <String, Object?>{
+        'id': occurrence.id,
+        'subject_id': occurrence.subjectId,
+        'slot_key': occurrence.slotKey,
+        'template_version': occurrence.templateVersion,
+        'scheduled_at': _dateToStorage(
+          occurrence.scheduledAt,
+          occurrence.scheduledAtHasTime,
+        ),
+        'scheduled_at_has_time': occurrence.scheduledAtHasTime ? 1 : 0,
+        'time_zone_id': occurrence.timeZoneId,
+        'status': occurrence.status.name,
+        'started_at': occurrence.startedAt?.toIso8601String(),
+        'completed_at': occurrence.completedAt?.toIso8601String(),
+        'missed_at': occurrence.missedAt?.toIso8601String(),
+        'cancelled_at': occurrence.cancelledAt?.toIso8601String(),
+        'created_at': occurrence.createdAt.toIso8601String(),
+      };
+
+  TimelineSubjectOccurrence _occurrenceFromRow(Map<String, Object?> row) =>
+      TimelineSubjectOccurrence(
+        id: row['id']! as String,
+        subjectId: row['subject_id']! as String,
+        slotKey: row['slot_key']! as String,
+        templateVersion: row['template_version']! as int,
+        scheduledAt: DateTime.parse(row['scheduled_at']! as String),
+        scheduledAtHasTime: _asBool(row['scheduled_at_has_time']),
+        timeZoneId: row['time_zone_id'] as String?,
+        status: TimelineSubjectOccurrenceStatus.values.firstWhere(
+          (value) => value.name == row['status'],
+          orElse: () => throw FormatException(
+            'Unknown occurrence status: ${row['status']}',
+          ),
+        ),
+        startedAt: _parseDate(row['started_at']),
+        completedAt: _parseDate(row['completed_at']),
+        missedAt: _parseDate(row['missed_at']),
+        cancelledAt: _parseDate(row['cancelled_at']),
+        createdAt: DateTime.parse(row['created_at']! as String),
+      );
 
   bool _sameChecklistItem(
     TimelineChecklistItem a,
@@ -458,6 +554,7 @@ class SqliteTimelineRepository
 
   void _verifyRestoredStore(_Store expected, _Store actual) {
     if (expected.items.length != actual.items.length ||
+        expected.occurrences.length != actual.occurrences.length ||
         expected.checklistItems.length != actual.checklistItems.length ||
         expected.projects.length != actual.projects.length ||
         expected.categories.length != actual.categories.length ||
@@ -475,6 +572,17 @@ class SqliteTimelineRepository
             'SQLite restore verification failed for item ${item.id}.');
       }
     }
+    if (!sameNamed<TimelineSubjectOccurrence>(
+      expected.occurrences,
+      actual.occurrences,
+      (value) => value.id,
+      _sameOccurrence,
+    )) {
+      throw const FormatException(
+        'SQLite restore verification failed: subject occurrences differ.',
+      );
+    }
+
     bool sameNamed<T>(List<T> left, List<T> right, String Function(T) id,
         bool Function(T, T) same) {
       final values = <String, T>{for (final value in right) id(value): value};
@@ -563,6 +671,12 @@ class SqliteTimelineRepository
     };
     final afterItems = <String, TimelineItem>{
       for (final value in after.items) value.id: value,
+    };
+    final beforeOccurrences = <String, TimelineSubjectOccurrence>{
+      for (final value in before.occurrences) value.id: value,
+    };
+    final afterOccurrences = <String, TimelineSubjectOccurrence>{
+      for (final value in after.occurrences) value.id: value,
     };
     final beforeChecklistItems = <String, TimelineChecklistItem>{
       for (final value in before.checklistItems) value.id: value,
@@ -688,6 +802,26 @@ class SqliteTimelineRepository
             'minute_of_day': minute,
           });
         }
+        changed = true;
+      }
+    }
+
+    // Occurrences are persisted in the same transaction as their root subject.
+    for (final occurrence in after.occurrences) {
+      final previous = beforeOccurrences[occurrence.id];
+      if (previous == null) {
+        await db.insert('timeline_subject_occurrences', _occurrenceToRow(occurrence));
+        changed = true;
+      } else if (!_sameOccurrence(previous, occurrence)) {
+        await db.update('timeline_subject_occurrences', _occurrenceToRow(occurrence),
+            where: 'id = ?', whereArgs: <Object?>[occurrence.id]);
+        changed = true;
+      }
+    }
+    for (final previous in before.occurrences) {
+      if (!afterOccurrences.containsKey(previous.id)) {
+        await db.delete('timeline_subject_occurrences',
+            where: 'id = ?', whereArgs: <Object?>[previous.id]);
         changed = true;
       }
     }
@@ -819,6 +953,10 @@ class SqliteTimelineRepository
         row['minute_of_day']! as int,
       );
     }
+    final occurrences = (await db.query(
+      'timeline_subject_occurrences',
+      orderBy: 'subject_id, scheduled_at, id',
+    )).map(_occurrenceFromRow).toList();
     final checklistItems = (await db.query(
       'timeline_checklist_items',
       orderBy: 'subject_id, position, created_at, id',
@@ -837,6 +975,7 @@ class SqliteTimelineRepository
     _sortNewestFirst(items);
     return _Store(
       items: items,
+      occurrences: occurrences,
       checklistItems: checklistItems,
       projects: projects,
       categories: categories,
@@ -846,6 +985,7 @@ class SqliteTimelineRepository
 
   Future<void> _writeStore(DatabaseExecutor db, _Store store) async {
     await db.delete('timeline_checklist_items');
+    await db.delete('timeline_subject_occurrences');
     await db.delete('timeline_item_tags');
     await db.delete('medication_daily_times');
     await db.delete('timeline_items');
@@ -876,6 +1016,9 @@ class SqliteTimelineRepository
     }
     for (final item in store.items) {
       await db.insert('timeline_items', _itemToRow(item));
+    }
+    for (final occurrence in store.occurrences) {
+      await db.insert('timeline_subject_occurrences', _occurrenceToRow(occurrence));
     }
     for (final checklistItem in store.checklistItems) {
       await db.insert(
@@ -1198,6 +1341,33 @@ class SqliteTimelineRepository
     final byId = <String, TimelineItem>{
       for (final item in store.items) item.id: item,
     };
+    final occurrenceIds = <String>{};
+    final occurrenceSlots = <String>{};
+    for (final occurrence in store.occurrences) {
+      final subject = byId[occurrence.subjectId];
+      final slotIdentity = occurrence.subjectId + '::' + occurrence.slotKey;
+      if (occurrence.id.trim().isEmpty ||
+          !occurrenceIds.add(occurrence.id) ||
+          occurrence.subjectId.trim().isEmpty ||
+          occurrence.slotKey.trim().isEmpty ||
+          !occurrenceSlots.add(slotIdentity) ||
+          occurrence.templateVersion <= 0 ||
+          subject == null ||
+          !subject.isTrackedSubject ||
+          !occurrence.createdAt.isUtc ||
+          (occurrence.startedAt != null && !occurrence.startedAt!.isUtc) ||
+          (occurrence.completedAt != null && !occurrence.completedAt!.isUtc) ||
+          (occurrence.missedAt != null && !occurrence.missedAt!.isUtc) ||
+          (occurrence.cancelledAt != null && !occurrence.cancelledAt!.isUtc) ||
+          (occurrence.status == TimelineSubjectOccurrenceStatus.completed) !=
+              (occurrence.completedAt != null) ||
+          (occurrence.status == TimelineSubjectOccurrenceStatus.missed) !=
+              (occurrence.missedAt != null) ||
+          (occurrence.status == TimelineSubjectOccurrenceStatus.cancelled) !=
+              (occurrence.cancelledAt != null)) {
+        throw FormatException('Invalid subject occurrence: ${occurrence.id}');
+      }
+    }
     final checklistIds = <String>{};
     final checklistPositions = <String, Set<int>>{};
     for (final item in store.checklistItems) {
@@ -1763,6 +1933,63 @@ class SqliteTimelineRepository
       });
 
   @override
+  Future<TimelineSubjectOccurrence> materializeOccurrence(
+    TimelineSubjectOccurrence occurrence,
+  ) =>
+      _mutate((txn, store) async {
+        final subject = store.items.where((item) => item.id == occurrence.subjectId);
+        if (subject.isEmpty || !subject.single.isTrackedSubject) {
+          throw ArgumentError.value(occurrence.subjectId, 'occurrence.subjectId',
+              'Occurrences must belong to an existing root subject.');
+        }
+        final existingSlot = store.occurrences.where((value) =>
+            value.subjectId == occurrence.subjectId && value.slotKey == occurrence.slotKey);
+        if (existingSlot.isNotEmpty) return existingSlot.single;
+        if (store.occurrences.any((value) => value.id == occurrence.id)) {
+          throw StateError('Occurrence ID already exists: ${occurrence.id}');
+        }
+        store.occurrences.add(occurrence);
+        return occurrence;
+      });
+
+  @override
+  Future<TimelineSubjectOccurrence?> findOccurrenceById(String id) =>
+      _read((txn) async {
+        final rows = await txn.query('timeline_subject_occurrences',
+            where: 'id = ?', whereArgs: <Object?>[id], limit: 1);
+        return rows.isEmpty ? null : _occurrenceFromRow(rows.single);
+      });
+
+  @override
+  Future<List<TimelineSubjectOccurrence>> listOccurrences(String subjectId) =>
+      _read((txn) async {
+        final rows = await txn.query('timeline_subject_occurrences',
+            where: 'subject_id = ?', whereArgs: <Object?>[subjectId],
+            orderBy: 'scheduled_at, id');
+        return List<TimelineSubjectOccurrence>.unmodifiable(
+            rows.map(_occurrenceFromRow));
+      });
+
+  @override
+  Future<TimelineSubjectOccurrence> updateOccurrence(
+    TimelineSubjectOccurrence occurrence,
+  ) =>
+      _mutate((txn, store) async {
+        final index = store.occurrences.indexWhere((value) => value.id == occurrence.id);
+        if (index < 0) throw StateError('Occurrence was not found: ${occurrence.id}');
+        final previous = store.occurrences[index];
+        if (previous.subjectId != occurrence.subjectId ||
+            previous.slotKey != occurrence.slotKey ||
+            previous.createdAt != occurrence.createdAt ||
+            previous.templateVersion != occurrence.templateVersion) {
+          throw const FormatException(
+              'Occurrence updates cannot change immutable identity or snapshot version.');
+        }
+        store.occurrences[index] = occurrence;
+        return occurrence;
+      });
+
+  @override
   Future<List<TimelineChecklistItem>> listChecklistItems(
     String subjectId,
   ) =>
@@ -2225,6 +2452,7 @@ class SqliteTimelineRepository
 class _Store {
   _Store({
     required this.items,
+    required this.occurrences,
     required this.checklistItems,
     required this.projects,
     required this.categories,
@@ -2232,6 +2460,7 @@ class _Store {
   });
 
   final List<TimelineItem> items;
+  final List<TimelineSubjectOccurrence> occurrences;
   final List<TimelineChecklistItem> checklistItems;
   final List<YadNegarProject> projects;
   final List<YadNegarCategory> categories;
@@ -2239,6 +2468,7 @@ class _Store {
 
   _Store copy() => _Store(
         items: List<TimelineItem>.of(items),
+        occurrences: List<TimelineSubjectOccurrence>.of(occurrences),
         checklistItems: List<TimelineChecklistItem>.of(checklistItems),
         projects: List<YadNegarProject>.of(projects),
         categories: List<YadNegarCategory>.of(categories),

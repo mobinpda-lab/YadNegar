@@ -1,5 +1,6 @@
 import 'timeline_checklist_item.dart';
 import 'timeline_item.dart';
+import 'timeline_subject_occurrence.dart';
 
 class TimelineItemHasFollowUpsException implements Exception {
   const TimelineItemHasFollowUpsException(this.itemId);
@@ -92,6 +93,18 @@ abstract interface class ArchivableTimelineRepository {
   Future<bool> restoreSubject(String id);
 
   Future<List<TimelineItem>> listArchivedSubjects();
+}
+
+abstract interface class SubjectOccurrenceTimelineRepository
+    implements TimelineRepository {
+  Future<TimelineSubjectOccurrence> materializeOccurrence(
+    TimelineSubjectOccurrence occurrence,
+  );
+  Future<TimelineSubjectOccurrence?> findOccurrenceById(String id);
+  Future<List<TimelineSubjectOccurrence>> listOccurrences(String subjectId);
+  Future<TimelineSubjectOccurrence> updateOccurrence(
+    TimelineSubjectOccurrence occurrence,
+  );
 }
 
 abstract interface class TimelineRepository {
