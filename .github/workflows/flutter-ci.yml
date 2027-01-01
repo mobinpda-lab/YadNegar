@@ -117,6 +117,12 @@ jobs:
       - name: Verify device-local instant contract in Europe/Berlin
         run: TZ=Europe/Berlin flutter test test/core/time/device_local_instant_contract_test.dart
 
+      - name: Verify SQLite occurrence instant normalization in Asia/Tehran
+        run: TZ=Asia/Tehran flutter test test/features/timeline/data/sqlite_subject_occurrence_repository_test.dart
+
+      - name: Verify SQLite occurrence instant normalization in Europe/Berlin
+        run: TZ=Europe/Berlin flutter test test/features/timeline/data/sqlite_subject_occurrence_repository_test.dart
+
       - name: Upload quality evidence
         if: always()
         uses: actions/upload-artifact@v7

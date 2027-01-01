@@ -180,12 +180,65 @@ void main() {
       expect(completed.completedAt?.isUtc, isTrue);
       expect(completed.completedAt, localCompletedAt.toUtc());
 
+      final localMissedAt = DateTime(2026, 12, 31, 10, 30);
+      final missedOccurrence = TimelineSubjectOccurrence(
+        id: 'utc-missed-occurrence',
+        subjectId: subject.id,
+        slotKey: 'Asia/Tehran:1405-10-10:10:00',
+        templateVersion: 1,
+        scheduledAt: DateTime(2026, 12, 31, 10),
+        timeZoneId: 'Asia/Tehran',
+        status: TimelineSubjectOccurrenceStatus.missed,
+        missedAt: localMissedAt,
+        createdAt: DateTime(2026, 12, 31, 10, 1),
+      );
+      final missed = await repository.materializeOccurrence(missedOccurrence);
+      expect(missed.createdAt.isUtc, isTrue);
+      expect(missed.missedAt?.isUtc, isTrue);
+      expect(missed.missedAt, localMissedAt.toUtc());
+
+      final localCancelledAt = DateTime(2026, 12, 31, 11, 30);
+      final cancelledOccurrence = TimelineSubjectOccurrence(
+        id: 'utc-cancelled-occurrence',
+        subjectId: subject.id,
+        slotKey: 'Asia/Tehran:1405-10-10:11:00',
+        templateVersion: 1,
+        scheduledAt: DateTime(2026, 12, 31, 11),
+        timeZoneId: 'Asia/Tehran',
+        status: TimelineSubjectOccurrenceStatus.cancelled,
+        cancelledAt: localCancelledAt,
+        createdAt: DateTime(2026, 12, 31, 11, 1),
+      );
+      final cancelled =
+          await repository.materializeOccurrence(cancelledOccurrence);
+      expect(cancelled.createdAt.isUtc, isTrue);
+      expect(cancelled.cancelledAt?.isUtc, isTrue);
+      expect(cancelled.cancelledAt, localCancelledAt.toUtc());
+
+      final localCancelledUpdatedAt = DateTime(2026, 12, 31, 11, 45);
+      final updatedCancelled = await repository.updateOccurrence(
+        cancelled.copyWith(cancelledAt: localCancelledUpdatedAt),
+      );
+      expect(updatedCancelled.cancelledAt?.isUtc, isTrue);
+      expect(updatedCancelled.cancelledAt, localCancelledUpdatedAt.toUtc());
+
       final reloaded = await repository.findOccurrenceById(occurrence.id);
       expect(reloaded?.createdAt, localCreatedAt.toUtc());
       expect(reloaded?.startedAt, localStartedAt.toUtc());
       expect(reloaded?.completedAt, localCompletedAt.toUtc());
       expect(reloaded?.scheduledAt, occurrence.scheduledAt);
       expect(reloaded?.timeZoneId, 'Asia/Tehran');
+      final reloadedMissed =
+          await repository.findOccurrenceById(missedOccurrence.id);
+      expect(reloadedMissed?.createdAt, missedOccurrence.createdAt.toUtc());
+      expect(reloadedMissed?.missedAt, localMissedAt.toUtc());
+      final reloadedCancelled =
+          await repository.findOccurrenceById(cancelledOccurrence.id);
+      expect(reloadedCancelled?.createdAt, cancelledOccurrence.createdAt.toUtc());
+      expect(
+        reloadedCancelled?.cancelledAt,
+        localCancelledUpdatedAt.toUtc(),
+      );
 
       final snapshot = await repository.readValidatedSnapshotBytes();
       final restored = SqliteTimelineRepository(
@@ -201,6 +254,20 @@ void main() {
       expect(restoredOccurrence?.startedAt, localStartedAt.toUtc());
       expect(restoredOccurrence?.completedAt, localCompletedAt.toUtc());
       expect(restoredOccurrence?.scheduledAt, occurrence.scheduledAt);
+      final restoredMissed =
+          await restored.findOccurrenceById(missedOccurrence.id);
+      expect(restoredMissed?.createdAt, missedOccurrence.createdAt.toUtc());
+      expect(restoredMissed?.missedAt, localMissedAt.toUtc());
+      final restoredCancelled =
+          await restored.findOccurrenceById(cancelledOccurrence.id);
+      expect(
+        restoredCancelled?.createdAt,
+        cancelledOccurrence.createdAt.toUtc(),
+      );
+      expect(
+        restoredCancelled?.cancelledAt,
+        localCancelledUpdatedAt.toUtc(),
+      );
     },
   );
 
