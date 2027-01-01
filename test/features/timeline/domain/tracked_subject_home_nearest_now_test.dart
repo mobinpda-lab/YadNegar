@@ -466,4 +466,60 @@ void main() {
     expect(overdueOpenAction.actualAt, isNull);
     expect(overdueOpenAction.nextFollowUpAt, isNull);
   });
+
+  test(
+      'mockup presentation and Home card display projection cannot replace the global sort key',
+      () {
+    final now = _now;
+    final visuallyFirstButFar = _subject(
+      id: 'visually-first-far',
+      plannedAt: now.add(const Duration(days: 6)),
+    );
+    final visuallySecondButNear = _subject(
+      id: 'visually-second-near',
+      plannedAt: now.subtract(const Duration(minutes: 10)),
+    );
+
+    // Simulate presentation/widget-tree order changing during a visual refresh.
+    final firstPresentation = <TimelineItem>[
+      visuallyFirstButFar,
+      visuallySecondButNear,
+    ];
+    final secondPresentation = <TimelineItem>[
+      visuallySecondButNear,
+      visuallyFirstButFar,
+    ];
+
+    List<String> sortedIds(List<TimelineItem> input) => input
+      ..sort((left, right) => compareTrackedSubjectsForHome(
+            left,
+            right,
+            now: now,
+          ));
+
+    final firstSorted = sortedIds(firstPresentation).map((e) => e.id).toList();
+    final secondSorted =
+        sortedIds(secondPresentation).map((e) => e.id).toList();
+
+    expect(firstSorted, <String>[
+      'visually-second-near',
+      'visually-first-far',
+    ]);
+    expect(secondSorted, firstSorted);
+
+    // The card's selected display date is a separate projection. Its value
+    // must not be used as a replacement for the all-candidates sort distance.
+    expect(
+      trackedSubjectHomeDate(visuallyFirstButFar, now: now),
+      visuallyFirstButFar.occurredAt,
+    );
+    expect(
+      trackedSubjectHomeSortDistance(visuallyFirstButFar, now: now),
+      const Duration(days: 6),
+    );
+    expect(
+      trackedSubjectHomeSortDistance(visuallySecondButNear, now: now),
+      const Duration(minutes: 10),
+    );
+  });
 }
