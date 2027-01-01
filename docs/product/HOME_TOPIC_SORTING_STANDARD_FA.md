@@ -271,3 +271,24 @@ Additional mandatory tests in tracked_subject_home_nearest_now_test.dart and rel
 5. The existing past/future proximity, all timestamp candidates, date-only, IANA/DST, medication timing, stable-ID tie-break and Home/widget parity tests remain intact.
 
 Do not weaken or delete existing sorting assertions to accommodate the visual redesign. A change to product ordering requires a separate explicit owner decision and corresponding domain, projection, widget and regression-test updates.
+
+
+## 9. Detail-page projection sorting regression requirements (owner decision 2027-01-02)
+
+These tests supplement global Home sorting and must not be conflated with the Home comparator. The Next Action and Next Reminder summaries are independent display projections, each evaluated against the same injected device clock.
+
+Required cases:
+1. Next Action selects only open future actions; the nearest time wins and all exact ties are retained.
+2. Overdue, completed or terminal actions are excluded from the compact Next Action summary; overdue open actions remain in Next Actions and never become completed activities.
+3. Next Reminder selects only active, valid, non-archived reminders; disabled reminders cannot win even when their stored time is closer.
+4. Recurring reminders are compared using the scheduler-resolved next occurrence, not their old stored anchor.
+5. Medication reminders are excluded from the generic Next Reminder projection; the dedicated medication lifecycle is preserved.
+6. Every record at the exact nearest timestamp is retained in each projection; no tie is discarded because of topic type.
+7. Reordering input records does not change the selected nearest set or deterministic output order.
+8. Next Action and Next Reminder selection remain independent; neither replaces the other.
+9. All tests use injected now; no wall-clock dependency.
+10. Date-only, timezone, DST and day-boundary precision remain intact.
+11. Detail visual section order, grouping, color, font and layout do not alter the global Home comparator.
+12. Widget tests prove checklist placement, absence of standalone reminder list, and Activity Timeline → Next Action → Next Reminder → Next Actions order; narrow-width tests prove no overflow/wrapping.
+
+Maintain these tests alongside timeline_lifecycle_projection_test.dart, timeline_reminder_projection_test.dart and detail-page widget tests. Do not remove or weaken existing valid assertions.
