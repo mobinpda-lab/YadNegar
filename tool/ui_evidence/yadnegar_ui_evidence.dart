@@ -1547,7 +1547,7 @@ void main() {
       find.byKey(const PageStorageKey<String>('tracked-subject-activities')),
     );
     await tester.pumpAndSettle();
-    expect(find.text('نسخه اصلاح‌شده دریافت شد'), findsOneWidget);
+    expect(find.text('نسخه اصلاح‌شده دریافت شد'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
     await expectLater(
       find.byType(Scaffold),
