@@ -286,18 +286,18 @@ void main() {
     expect(
         find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
     expect(find.text('شرح کامل و خصوصی موضوع'), findsOneWidget);
-    expect(find.text('نام دارو'), findsOneWidget);
+    expect(find.bySemanticsLabel('نام دارو: داروی نمونه'), findsOneWidget);
     expect(
       find.byKey(const Key('tracked-subject-medication-name-value')),
       findsOneWidget,
     );
     expect(find.text('داروی نمونه'), findsOneWidget);
-    expect(find.text('مقدار مصرف'), findsOneWidget);
+    expect(find.bySemanticsLabel('مقدار مصرف: 1 قرص'), findsOneWidget);
     expect(
       find.byKey(const Key('tracked-subject-medication-dose-value')),
       findsOneWidget,
     );
-    expect(find.text('برنامه مصرف'), findsOneWidget);
+    expect(find.bySemanticsLabel('برنامه مصرف: هر 8 ساعت'), findsOneWidget);
     expect(
       find.byKey(const Key('tracked-subject-medication-interval-value')),
       findsOneWidget,
