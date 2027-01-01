@@ -449,12 +449,23 @@ void main() {
       await tester.ensureVisible(addNextAction);
       await tester.tap(addNextAction);
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('follow-up-next-action-title-input')),
-          findsOneWidget);
-      await tester.enterText(
-        find.byKey(const Key('follow-up-next-action-title-input')),
-        'تماس برای دریافت پاسخ',
+      expect(
+        find.byKey(const Key('follow-up-next-action-title-value')),
+        findsOneWidget,
       );
+      final titleMenu =
+          find.byKey(const Key('follow-up-next-action-title-menu'));
+      await tester.ensureVisible(titleMenu);
+      await tester.tap(titleMenu);
+      await tester.pumpAndSettle();
+      final titleInput =
+          find.byKey(const Key('follow-up-next-action-title-input'));
+      expect(titleInput, findsOneWidget);
+      await tester.enterText(titleInput, 'تماس برای دریافت پاسخ');
+      await tester.tap(
+        find.byKey(const Key('follow-up-next-action-title-confirm')),
+      );
+      await tester.pumpAndSettle();
 
       final editorScroll = find
           .descendant(

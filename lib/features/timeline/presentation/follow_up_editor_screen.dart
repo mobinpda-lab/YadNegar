@@ -310,6 +310,51 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     }
   }
 
+  Future<void> _editNextActionTitle() async {
+    var editedTitle = _nextActionTitleController.text;
+    final value = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('عنوان اقدام بعدی'),
+        content: TextFormField(
+          key: const Key('follow-up-next-action-title-input'),
+          initialValue: editedTitle,
+          autofocus: true,
+          textDirection: TextDirection.rtl,
+          textInputAction: TextInputAction.done,
+          onChanged: (value) => editedTitle = value,
+          decoration: const InputDecoration(
+            labelText: 'عنوان اقدام بعدی',
+            hintText: 'چه کاری باید انجام شود؟',
+            border: OutlineInputBorder(),
+          ),
+          onFieldSubmitted: (_) {
+            final title = editedTitle.trim();
+            if (title.isNotEmpty) Navigator.of(dialogContext).pop(title);
+          },
+        ),
+        actions: [
+          TextButton(
+            key: const Key('follow-up-next-action-title-cancel'),
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('لغو'),
+          ),
+          FilledButton(
+            key: const Key('follow-up-next-action-title-confirm'),
+            onPressed: () {
+              final title = editedTitle.trim();
+              if (title.isNotEmpty) Navigator.of(dialogContext).pop(title);
+            },
+            child: const Text('تأیید'),
+          ),
+        ],
+      ),
+    );
+    if (value != null && mounted) {
+      setState(() => _nextActionTitleController.text = value);
+    }
+  }
+
   Future<void> _pickDateTime() async {
     final result = await pickPersianTimelineDateTimeSelection(
       context,
@@ -1119,22 +1164,35 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
             ),
             if (_showOptionalNextAction) ...[
               const SizedBox(height: 8),
-              TimelineEditorSection(
-                key: const Key('follow-up-next-action-title-section'),
-                title: 'اقدام بعدی',
-                icon: Icons.arrow_forward_outlined,
-                child: TextField(
-                  key: const Key('follow-up-next-action-title-input'),
-                  controller: _nextActionTitleController,
-                  minLines: 1,
-                  maxLines: 3,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'عنوان اقدام بعدی',
-                    hintText: 'چه کاری باید انجام شود؟',
-                    border: OutlineInputBorder(),
+              YadNegarGroupedActionList(
+                key: const Key('follow-up-next-action-title-action-list'),
+                groups: [
+                  YadNegarActionGroup(
+                    title: 'اقدام بعدی',
+                    icon: Icons.arrow_forward_outlined,
+                    rows: [
+                      YadNegarActionRow<String>(
+                        id: 'follow-up-next-action-title',
+                        menuKey: const Key('follow-up-next-action-title-menu'),
+                        valueKey:
+                            const Key('follow-up-next-action-title-value'),
+                        title: 'عنوان اقدام بعدی',
+                        icon: Icons.title_outlined,
+                        emptyLabel: 'افزودن عنوان اقدام بعدی',
+                        value: _nextActionTitleController.text.trim().isEmpty
+                            ? null
+                            : _nextActionTitleController.text.trim(),
+                        presets: const <YadNegarActionPreset<String>>[],
+                        onPresetSelected: (_) {},
+                        onCustomSelected: _editNextActionTitle,
+                        customLabel: 'ویرایش عنوان اقدام بعدی',
+                        onClear: _nextActionTitleController.text.trim().isEmpty
+                            ? null
+                            : () => setState(_nextActionTitleController.clear),
+                      ),
+                    ],
                   ),
-                ),
+                ],
               ),
               const SizedBox(height: 8),
               YadNegarGroupedActionList(
