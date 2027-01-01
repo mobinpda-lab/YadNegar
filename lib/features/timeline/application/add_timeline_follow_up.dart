@@ -17,6 +17,45 @@ class AddTimelineFollowUp {
   final TimelineFollowUpIdGenerator idGenerator;
   final String? Function()? currentTimeZoneId;
 
+  /// Persists an already validated completed activity and its optional
+  /// independently identified next action as one atomic repository operation.
+  Future<void> addCompletedActivityWithNextAction({
+    required TimelineItem activity,
+    required TimelineItem nextAction,
+  }) async {
+    if (activity.parentId == null ||
+        activity.parentId != nextAction.parentId ||
+        activity.parentId!.isEmpty) {
+      throw ArgumentError('Both entries must belong to the same subject.');
+    }
+    if (activity.id == nextAction.id) {
+      throw ArgumentError('Activity and next action must have distinct IDs.');
+    }
+    if (!activity.isFollowUp ||
+        !nextAction.isFollowUp ||
+        activity.reminderKind != TimelineReminderKind.standard ||
+        nextAction.reminderKind != TimelineReminderKind.standard ||
+        activity.actualAt == null ||
+        activity.plannedAt != null ||
+        nextAction.actualAt != null ||
+        activity.reminderAt != null ||
+        activity.reminderEnabled ||
+        activity.reminderRecurrence != TimelineReminderRecurrence.none ||
+        nextAction.text.trim().isEmpty ||
+        nextAction.plannedAt == null) {
+      throw ArgumentError(
+        'Expected one completed ordinary activity and one planned ordinary action.',
+      );
+    }
+    final target = repository;
+    if (target is! AtomicTimelinePairRepository) {
+      throw StateError(
+        'This Timeline repository does not support atomic pair creation.',
+      );
+    }
+    await target.upsertPair(activity, nextAction);
+  }
+
   Future<TimelineItem> add({
     required TimelineItem subject,
     TimelineItemType? type,

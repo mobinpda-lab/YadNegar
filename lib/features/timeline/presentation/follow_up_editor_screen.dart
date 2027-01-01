@@ -59,6 +59,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   late final TextEditingController _titleController;
   late final TextEditingController _descriptionController;
   late final TextEditingController _responseTargetController;
+  late final TextEditingController _nextActionTitleController;
   late TimelineEntryKind _selectedEntryKind;
   late TimelineEntryLifecycle _entryLifecycle;
   late DateTime? _selectedDateTime;
@@ -80,6 +81,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   late MedicationScheduleMode _medicationScheduleMode;
   late List<int> _medicationDailyTimesMinutes;
   bool _saving = false;
+  bool _showOptionalNextAction = false;
   bool _consumptionDateTimeManuallyEdited = false;
 
   bool get _isEditing => widget.existing != null;
@@ -168,6 +170,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
         TextEditingController(text: widget.existing?.description ?? '');
     _responseTargetController =
         TextEditingController(text: widget.existing?.responseTarget ?? '');
+    _nextActionTitleController = TextEditingController();
     _reminderKind = widget.existing?.reminderKind ?? widget.initialReminderKind;
     _selectedEntryKind = widget.existing?.effectiveEntryKind ??
         widget.initialEntryKind ??
@@ -207,10 +210,12 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     _scheduledAt = widget.existing != null
         ? widget.existing!.scheduledAt
         : widget.initialScheduledAt ??
-            (widget.subject.effectiveMedicationScheduleMode ==
-                    MedicationScheduleMode.dailyTimes
-                ? widget.subject.medicationDueAfter(widget.clock())
-                : widget.subject.medicationNextDueAt);
+            (_showSharedEntryFields
+                ? null
+                : widget.subject.effectiveMedicationScheduleMode ==
+                        MedicationScheduleMode.dailyTimes
+                    ? widget.subject.medicationDueAfter(widget.clock())
+                    : widget.subject.medicationNextDueAt);
     _scheduledAtHasTime = widget.existing?.scheduledAtHasTime ?? true;
     _nextFollowUpAt =
         widget.existing?.nextFollowUpAt ?? widget.initialNextFollowUpAt;
@@ -253,6 +258,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     _titleController.dispose();
     _descriptionController.dispose();
     _responseTargetController.dispose();
+    _nextActionTitleController.dispose();
     _medicationNameController.dispose();
     _medicationAmountController.dispose();
     _medicationUnitController.dispose();
@@ -301,6 +307,51 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     );
     if (value != null && mounted) {
       setState(() => _responseTargetController.text = value);
+    }
+  }
+
+  Future<void> _editNextActionTitle() async {
+    var editedTitle = _nextActionTitleController.text;
+    final value = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('عنوان اقدام بعدی'),
+        content: TextFormField(
+          key: const Key('follow-up-next-action-title-input'),
+          initialValue: editedTitle,
+          autofocus: true,
+          textDirection: TextDirection.rtl,
+          textInputAction: TextInputAction.done,
+          onChanged: (value) => editedTitle = value,
+          decoration: const InputDecoration(
+            labelText: 'عنوان اقدام بعدی',
+            hintText: 'چه کاری باید انجام شود؟',
+            border: OutlineInputBorder(),
+          ),
+          onFieldSubmitted: (_) {
+            final title = editedTitle.trim();
+            if (title.isNotEmpty) Navigator.of(dialogContext).pop(title);
+          },
+        ),
+        actions: [
+          TextButton(
+            key: const Key('follow-up-next-action-title-cancel'),
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('لغو'),
+          ),
+          FilledButton(
+            key: const Key('follow-up-next-action-title-confirm'),
+            onPressed: () {
+              final title = editedTitle.trim();
+              if (title.isNotEmpty) Navigator.of(dialogContext).pop(title);
+            },
+            child: const Text('تأیید'),
+          ),
+        ],
+      ),
+    );
+    if (value != null && mounted) {
+      setState(() => _nextActionTitleController.text = value);
     }
   }
 
@@ -433,6 +484,16 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
 
   void _setEntryLifecycle(TimelineEntryLifecycle value) {
     setState(() {
+      if (value != _entryLifecycle && !_isEditing) {
+        _showOptionalNextAction = false;
+        _nextActionTitleController.clear();
+        _scheduledAt = null;
+        _scheduledAtHasTime = false;
+        _reminderAt = null;
+        _reminderAtHasTime = false;
+        _reminderEnabled = false;
+        _reminderRecurrence = TimelineReminderRecurrence.none;
+      }
       _entryLifecycle = value;
       if (value == TimelineEntryLifecycle.nextAction) {
         _selectedDateTime = null;
@@ -521,6 +582,21 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     }
   }
 
+  void _toggleOptionalNextAction() {
+    setState(() {
+      _showOptionalNextAction = !_showOptionalNextAction;
+      if (!_showOptionalNextAction) {
+        _nextActionTitleController.clear();
+        _scheduledAt = null;
+        _scheduledAtHasTime = false;
+        _reminderAt = null;
+        _reminderEnabled = false;
+        _reminderAtHasTime = false;
+        _reminderRecurrence = TimelineReminderRecurrence.none;
+      }
+    });
+  }
+
   Future<void> _save() async {
     if (_saving) return;
     setState(() => _saving = true);
@@ -583,7 +659,65 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       if (isSharedEntry && !isNextAction && _selectedDateTime == null) {
         throw const FormatException('زمان واقعی فعالیت را مشخص کنید.');
       }
+      if (isSharedEntry &&
+          !isNextAction &&
+          _showOptionalNextAction &&
+          _nextActionTitleController.text.trim().isEmpty) {
+        throw const FormatException('عنوان اقدام بعدی را وارد کنید.');
+      }
+      if (isSharedEntry &&
+          !isNextAction &&
+          _showOptionalNextAction &&
+          _scheduledAt == null) {
+        throw const FormatException('موعد اقدام بعدی را مشخص کنید.');
+      }
       final rawTitle = _titleController.text;
+      if (!_isEditing &&
+          isSharedEntry &&
+          !isNextAction &&
+          _showOptionalNextAction) {
+        final activity = await widget.addFollowUp.add(
+          subject: widget.subject,
+          type: _selectedEntryKind.timelineItemType,
+          entryKind: _selectedEntryKind,
+          text: rawTitle,
+          description: _descriptionController.text,
+          occurredAt: _selectedDateTime,
+          occurredAtHasTime: _selectedDateTimeHasTime,
+          reminderAt: null,
+          reminderEnabled: false,
+          reminderRecurrence: TimelineReminderRecurrence.none,
+          followUpStatus: TimelineFollowUpStatus.open,
+          responseTarget: null,
+          nextFollowUpAt: null,
+          scheduledAt: null,
+          persist: false,
+        );
+        final nextAction = await widget.addFollowUp.add(
+          subject: widget.subject,
+          type: _selectedEntryKind.timelineItemType,
+          entryKind: _selectedEntryKind,
+          text: _nextActionTitleController.text,
+          description: null,
+          clearOccurredAt: true,
+          reminderAt: _reminderAt,
+          reminderAtHasTime: _reminderAtHasTime,
+          reminderEnabled: _reminderEnabled,
+          reminderRecurrence: _reminderRecurrence,
+          followUpStatus: TimelineFollowUpStatus.open,
+          responseTarget: null,
+          nextFollowUpAt: null,
+          scheduledAt: _scheduledAt,
+          scheduledAtHasTime: _scheduledAtHasTime,
+          persist: false,
+        );
+        await widget.addFollowUp.addCompletedActivityWithNextAction(
+          activity: activity,
+          nextAction: nextAction,
+        );
+        if (mounted) Navigator.of(context).pop(activity);
+        return;
+      }
       final TimelineItem saved;
       if (_isEditing) {
         final medicationAmount =
@@ -674,14 +808,16 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           clearOccurredAt: isNextAction ||
               _reminderKind == TimelineReminderKind.medicationConsumption ||
               _selectedDateTime == null,
-          reminderAt: _reminderAt,
-          reminderAtHasTime: _reminderAtHasTime,
-          reminderEnabled: _reminderEnabled,
+          reminderAt: isSharedEntry && !isNextAction ? null : _reminderAt,
+          reminderAtHasTime:
+              isSharedEntry && !isNextAction ? false : _reminderAtHasTime,
+          reminderEnabled:
+              isSharedEntry && !isNextAction ? false : _reminderEnabled,
           occurredAtHasTime: isNextAction ? false : _selectedDateTimeHasTime,
-          reminderRecurrence:
-              _reminderKind == TimelineReminderKind.medicationConsumption
-                  ? TimelineReminderRecurrence.none
-                  : _reminderRecurrence,
+          reminderRecurrence: isSharedEntry && !isNextAction ||
+                  _reminderKind == TimelineReminderKind.medicationConsumption
+              ? TimelineReminderRecurrence.none
+              : _reminderRecurrence,
           reminderKind: _reminderKind,
           followUpStatus: _followUpStatus,
           responseTarget: _responseTargetController.text,
@@ -693,8 +829,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           medicationInterval: _medicationInterval,
           medicationScheduleMode: _medicationScheduleMode,
           medicationDailyTimesMinutes: _medicationDailyTimesMinutes,
-          scheduledAt: _scheduledAt,
-          scheduledAtHasTime: _scheduledAtHasTime,
+          scheduledAt: isSharedEntry && !isNextAction ? null : _scheduledAt,
+          scheduledAtHasTime:
+              isSharedEntry && !isNextAction ? false : _scheduledAtHasTime,
         );
       }
       if (mounted) Navigator.of(context).pop(saved);
@@ -772,7 +909,7 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
   YadNegarActionGroup _occurrenceActionGroup(BuildContext context) {
     return YadNegarActionGroup(
       key: const Key('follow-up-occurrence-fields'),
-      title: 'زمان‌بندی',
+      title: _showSharedEntryFields ? 'زمان واقعی' : 'زمان‌بندی',
       icon: Icons.event_note_outlined,
       rows: [
         YadNegarActionRow<DateTime>(
@@ -813,13 +950,15 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
     final groupTitle = isMedicationSchedule
         ? 'زمان برنامه‌ریزی‌شده مصرف'
         : _showSharedEntryFields &&
-                _entryLifecycle == TimelineEntryLifecycle.nextAction
+                (_entryLifecycle == TimelineEntryLifecycle.nextAction ||
+                    _showOptionalNextAction)
             ? 'موعد اقدام بعدی'
             : 'زمان برنامه‌ریزی‌شده';
     final rowTitle = isMedicationSchedule
         ? 'زمان نوبت'
         : _showSharedEntryFields &&
-                _entryLifecycle == TimelineEntryLifecycle.nextAction
+                (_entryLifecycle == TimelineEntryLifecycle.nextAction ||
+                    _showOptionalNextAction)
             ? 'موعد انجام'
             : 'زمان برنامه‌ریزی‌شده (اختیاری)';
     return YadNegarActionGroup(
@@ -1023,6 +1162,60 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
               key: const Key('follow-up-occurrence-action-list'),
               groups: [_occurrenceActionGroup(context)],
             ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              key: const Key('follow-up-add-next-action'),
+              onPressed: _toggleOptionalNextAction,
+              icon: Icon(_showOptionalNextAction
+                  ? Icons.remove_circle_outline
+                  : Icons.add_circle_outline),
+              label: Text(_showOptionalNextAction
+                  ? 'حذف اقدام بعدی'
+                  : '+ افزودن اقدام بعدی'),
+            ),
+            if (_showOptionalNextAction) ...[
+              const SizedBox(height: 8),
+              YadNegarGroupedActionList(
+                key: const Key('follow-up-next-action-title-action-list'),
+                groups: [
+                  YadNegarActionGroup(
+                    title: 'اقدام بعدی',
+                    icon: Icons.arrow_forward_outlined,
+                    rows: [
+                      YadNegarActionRow<String>(
+                        id: 'follow-up-next-action-title',
+                        menuKey: const Key('follow-up-next-action-title-menu'),
+                        valueKey:
+                            const Key('follow-up-next-action-title-value'),
+                        title: 'عنوان اقدام بعدی',
+                        icon: Icons.title_outlined,
+                        emptyLabel: 'افزودن عنوان اقدام بعدی',
+                        value: _nextActionTitleController.text.trim().isEmpty
+                            ? null
+                            : _nextActionTitleController.text.trim(),
+                        presets: const <YadNegarActionPreset<String>>[],
+                        onPresetSelected: (_) {},
+                        onCustomSelected: _editNextActionTitle,
+                        customLabel: 'ویرایش عنوان اقدام بعدی',
+                        onClear: _nextActionTitleController.text.trim().isEmpty
+                            ? null
+                            : () => setState(_nextActionTitleController.clear),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              YadNegarGroupedActionList(
+                key: const Key('follow-up-next-action-planned-list'),
+                groups: [_scheduledActionGroup(context)],
+              ),
+              const SizedBox(height: 8),
+              YadNegarGroupedActionList(
+                key: const Key('follow-up-next-action-reminder-list'),
+                groups: [_reminderActionGroup(context)],
+              ),
+            ],
           ],
           if (!widget.medicationConsumptionConfirmation &&
               _reminderKind == TimelineReminderKind.medicationConsumption) ...[
@@ -1079,7 +1272,11 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
             ),
           ],
           const SizedBox(height: 12),
-          if (_showFollowUpStatusFields)
+          if (_showFollowUpStatusFields &&
+              (!_showSharedEntryFields ||
+                  (_isEditing &&
+                      _entryLifecycle ==
+                          TimelineEntryLifecycle.completedActivity)))
             YadNegarGroupedActionList(
               key: const Key('follow-up-status'),
               groups: [
@@ -1181,7 +1378,11 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           ],
           if (_reminderKind == TimelineReminderKind.medicationConsumption ||
               _reminderKind == TimelineReminderKind.general ||
-              _showGenericFollowUpFields) ...[
+              (_showGenericFollowUpFields &&
+                  (!_showSharedEntryFields ||
+                      _isEditing ||
+                      _entryLifecycle ==
+                          TimelineEntryLifecycle.nextAction))) ...[
             const SizedBox(height: 12),
             YadNegarGroupedActionList(
               key: const Key('follow-up-reminder-action-list'),

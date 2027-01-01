@@ -1233,6 +1233,114 @@ void main() {
   });
 
   testWidgets(
+    'render optional next action in the shared entry form light theme',
+    (tester) async {
+      tester.view.physicalSize = const Size(412, 915);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final subject = TimelineItem(
+        id: 'optional-next-action-light-subject',
+        type: TimelineItemType.activity,
+        text: 'موضوع نمونه',
+        createdAt: now,
+        subjectType: TrackedSubjectType.followUp,
+      );
+      await tester.pumpWidget(buildDetailEvidenceApp(
+        theme: YadNegarTheme.light(),
+        subject: subject,
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
+      await tester.pumpAndSettle();
+      final addNextAction = find.byKey(const Key('follow-up-add-next-action'));
+      await tester.ensureVisible(addNextAction);
+      await tester.tap(addNextAction);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('follow-up-next-action-title-action-list')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('follow-up-status-field')),
+        findsNothing,
+      );
+      expect(find.text('زمان واقعی'), findsOneWidget);
+      expect(find.text('زمان‌بندی'), findsNothing);
+      expect(
+        find.byKey(const Key('follow-up-next-action-planned-list')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('follow-up-next-action-reminder-list')),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(
+        find.byKey(const Key('follow-up-next-action-reminder-list')),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await expectLater(
+        find.byType(BottomSheet),
+        matchesGoldenFile('goldens/yadnegar_optional_next_action_light.png'),
+      );
+    },
+  );
+
+  testWidgets(
+    'render optional next action in the shared entry form dark theme',
+    (tester) async {
+      tester.view.physicalSize = const Size(412, 915);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final subject = TimelineItem(
+        id: 'optional-next-action-dark-subject',
+        type: TimelineItemType.activity,
+        text: 'موضوع نمونه',
+        createdAt: now,
+        subjectType: TrackedSubjectType.followUp,
+      );
+      await tester.pumpWidget(buildDetailEvidenceApp(
+        theme: YadNegarTheme.dark(),
+        subject: subject,
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
+      await tester.pumpAndSettle();
+      final addNextAction = find.byKey(const Key('follow-up-add-next-action'));
+      await tester.ensureVisible(addNextAction);
+      await tester.tap(addNextAction);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('follow-up-next-action-title-action-list')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('follow-up-status-field')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const Key('follow-up-next-action-planned-list')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('follow-up-next-action-reminder-list')),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(
+        find.byKey(const Key('follow-up-next-action-reminder-list')),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await expectLater(
+        find.byType(BottomSheet),
+        matchesGoldenFile('goldens/yadnegar_optional_next_action_dark.png'),
+      );
+    },
+  );
+
+  testWidgets(
       'render Full subject Edit with conditional medication schedule settings',
       (tester) async {
     tester.view.physicalSize = const Size(412, 915);

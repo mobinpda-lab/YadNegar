@@ -36,6 +36,88 @@ void main() {
     }
   });
 
+  test('atomically persists an activity and its independent next action',
+      () async {
+    await repository.initialize();
+    final now = DateTime.utc(2027, 1, 2, 10);
+    final subject = TimelineItem(
+      id: 'pair-subject',
+      type: TimelineItemType.activity,
+      text: 'موضوع جفتی',
+      createdAt: now,
+      subjectType: TrackedSubjectType.followUp,
+    );
+    final activity = TimelineItem(
+      id: 'pair-activity',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'فعالیت انجام‌شده',
+      createdAt: now,
+      occurredAt: now,
+    );
+    final nextAction = TimelineItem(
+      id: 'pair-next-action',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'اقدام بعدی',
+      createdAt: now,
+      scheduledAt: now.add(const Duration(days: 1)),
+    );
+
+    await repository.upsert(subject);
+    await repository.upsertPair(activity, nextAction);
+
+    final persistedActivity = await repository.findById(activity.id);
+    final persistedNextAction = await repository.findById(nextAction.id);
+    expect(persistedActivity?.actualAt, now);
+    expect(persistedNextAction?.actualAt, isNull);
+    expect(persistedNextAction?.scheduledAt, now.add(const Duration(days: 1)));
+    await expectLater(
+      repository.upsertPair(activity, nextAction),
+      throwsA(isA<StateError>()),
+    );
+    expect(await repository.findById(activity.id), isNotNull);
+    expect(await repository.findById(nextAction.id), isNotNull);
+  });
+
+  test('rolls back the first entry when the second pair entry is invalid',
+      () async {
+    await repository.initialize();
+    final now = DateTime.utc(2027, 1, 2, 10);
+    final subject = TimelineItem(
+      id: 'rollback-pair-subject',
+      type: TimelineItemType.activity,
+      text: 'موضوع',
+      createdAt: now,
+      subjectType: TrackedSubjectType.followUp,
+    );
+    final first = TimelineItem(
+      id: 'rollback-pair-first',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'فعالیت',
+      createdAt: now,
+      occurredAt: now,
+    );
+    final invalidSecond = TimelineItem(
+      id: 'rollback-pair-second',
+      parentId: 'missing-subject',
+      type: TimelineItemType.activity,
+      text: 'اقدام بعدی',
+      createdAt: now,
+      scheduledAt: now.add(const Duration(days: 1)),
+    );
+    await repository.upsert(subject);
+
+    await expectLater(
+      repository.upsertPair(first, invalidSecond),
+      throwsA(isA<StateError>()),
+    );
+    expect(await repository.findById(first.id), isNull);
+    expect(await repository.findById(invalidSecond.id), isNull);
+    expect(await repository.findById(subject.id), isNotNull);
+  });
+
   test(
     'serializes concurrent writes across SQLite repository instances without lost updates',
     () async {
