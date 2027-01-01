@@ -892,8 +892,9 @@ void main() {
       expect(find.text('اقدام عقب‌افتاده'), findsNothing);
       expect(find.text('اقدام تکمیل‌شده'), findsNothing);
 
-      final nextActionsList =
-          find.byKey(const PageStorageKey<String>('tracked-subject-next-actions'));
+      final nextActionsList = find.byKey(
+        const PageStorageKey<String>('tracked-subject-next-actions'),
+      );
       await tester.ensureVisible(nextActionsList);
       await tester.tap(nextActionsList);
       await tester.pumpAndSettle();
