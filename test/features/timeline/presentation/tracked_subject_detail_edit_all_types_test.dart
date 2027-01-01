@@ -337,6 +337,99 @@ void main() {
     },
   );
 
+  testWidgets(
+    'multiple generic reminders keep independent identities and enabled state',
+    (tester) async {
+      final now = DateTime(2026, 12, 25, 10);
+      final subject = TimelineItem(
+        id: 'multiple-reminders-subject',
+        type: TimelineItemType.activity,
+        subjectType: TrackedSubjectType.followUp,
+        text: 'موضوع چند یادآور',
+        createdAt: DateTime(2026, 12, 20, 9),
+      );
+      final firstReminder = TimelineItem(
+        id: 'multiple-reminders-first',
+        parentId: subject.id,
+        type: TimelineItemType.activity,
+        text: 'یادآور اول',
+        createdAt: DateTime(2026, 12, 21, 9),
+        reminderAt: DateTime(2026, 12, 26, 8),
+        reminderKind: TimelineReminderKind.general,
+      );
+      final secondReminder = TimelineItem(
+        id: 'multiple-reminders-second',
+        parentId: subject.id,
+        type: TimelineItemType.activity,
+        text: 'یادآور دوم',
+        createdAt: DateTime(2026, 12, 22, 9),
+        reminderAt: DateTime(2026, 12, 27, 9),
+        reminderKind: TimelineReminderKind.general,
+      );
+      final repository = _MemoryRepository(subject);
+      await repository.upsert(firstReminder);
+      await repository.upsert(secondReminder);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: TrackedSubjectDetail(
+            subject: subject,
+            loadFollowUps: LoadTimelineFollowUps(repository: repository),
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
+              clock: () => now,
+              idGenerator: () => 'unused-reminder-id',
+            ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            clock: () => now,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final remindersTile = find.byKey(
+        const PageStorageKey<String>('tracked-subject-reminders'),
+      );
+      await tester.ensureVisible(remindersTile);
+      await tester.tap(remindersTile);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('follow-up-multiple-reminders-first')),
+          findsOneWidget);
+      expect(find.byKey(const Key('follow-up-multiple-reminders-second')),
+          findsOneWidget);
+      expect(
+        find.byKey(
+            const Key('follow-up-reminder-enabled-multiple-reminders-first')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(
+            const Key('follow-up-reminder-enabled-multiple-reminders-second')),
+        findsOneWidget,
+      );
+
+      final firstReminderSwitch = find.byKey(
+        const Key('follow-up-reminder-enabled-multiple-reminders-first'),
+      );
+      await tester.ensureVisible(firstReminderSwitch);
+      await tester.pumpAndSettle();
+      await tester.tap(firstReminderSwitch);
+      await tester.pumpAndSettle();
+
+      expect(
+        (await repository.findById(firstReminder.id))?.reminderEnabled,
+        isFalse,
+      );
+      expect(
+        (await repository.findById(secondReminder.id))?.reminderEnabled,
+        isTrue,
+      );
+      expect(repository.item.reminderAt, isNull);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('empty next-action and reminder rows remain date-only',
       (tester) async {
     final now = DateTime(2026, 12, 25, 10);
