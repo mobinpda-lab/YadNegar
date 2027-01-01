@@ -36,7 +36,12 @@ class AddTimelineFollowUp {
         activity.reminderKind != TimelineReminderKind.standard ||
         nextAction.reminderKind != TimelineReminderKind.standard ||
         activity.actualAt == null ||
-        nextAction.actualAt != null) {
+        nextAction.actualAt != null ||
+        activity.reminderAt != null ||
+        activity.reminderEnabled ||
+        activity.reminderRecurrence != TimelineReminderRecurrence.none ||
+        nextAction.text.trim().isEmpty ||
+        nextAction.plannedAt == null) {
       throw ArgumentError(
         'Expected one completed ordinary activity and one planned ordinary action.',
       );

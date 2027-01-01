@@ -607,6 +607,12 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
       if (isSharedEntry &&
           !isNextAction &&
           _showOptionalNextAction &&
+          _nextActionTitleController.text.trim().isEmpty) {
+        throw const FormatException('عنوان اقدام بعدی را وارد کنید.');
+      }
+      if (isSharedEntry &&
+          !isNextAction &&
+          _showOptionalNextAction &&
           _scheduledAt == null) {
         throw const FormatException('موعد اقدام بعدی را مشخص کنید.');
       }
@@ -747,14 +753,18 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           clearOccurredAt: isNextAction ||
               _reminderKind == TimelineReminderKind.medicationConsumption ||
               _selectedDateTime == null,
-          reminderAt: _reminderAt,
-          reminderAtHasTime: _reminderAtHasTime,
-          reminderEnabled: _reminderEnabled,
+          reminderAt: isSharedEntry && !isNextAction ? null : _reminderAt,
+          reminderAtHasTime: isSharedEntry && !isNextAction
+              ? false
+              : _reminderAtHasTime,
+          reminderEnabled: isSharedEntry && !isNextAction
+              ? false
+              : _reminderEnabled,
           occurredAtHasTime: isNextAction ? false : _selectedDateTimeHasTime,
-          reminderRecurrence:
-              _reminderKind == TimelineReminderKind.medicationConsumption
-                  ? TimelineReminderRecurrence.none
-                  : _reminderRecurrence,
+          reminderRecurrence: isSharedEntry && !isNextAction ||
+                  _reminderKind == TimelineReminderKind.medicationConsumption
+              ? TimelineReminderRecurrence.none
+              : _reminderRecurrence,
           reminderKind: _reminderKind,
           followUpStatus: _followUpStatus,
           responseTarget: _responseTargetController.text,

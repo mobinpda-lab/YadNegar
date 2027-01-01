@@ -619,9 +619,20 @@ void main() {
         find.byKey(const Key('follow-up-reminder-action-list')),
         findsNothing,
       );
+
+      final save = find.byKey(const Key('follow-up-editor-confirm'));
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      final saved = await repository.findById('status-conditional-child');
+      expect(saved, isNotNull);
+      expect(saved!.actualAt, now.toUtc());
+      expect(saved.reminderAt, isNull);
+      expect(saved.reminderEnabled, isFalse);
+      expect(saved.reminderRecurrence, TimelineReminderRecurrence.none);
       expect(tester.takeException(), isNull);
     },
-  );;
+  );
 }
 
 class _MemoryRepository implements TimelineRepository {
