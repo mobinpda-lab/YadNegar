@@ -20,170 +20,105 @@ void main() {
 
   for (final subjectType in subjectTypes) {
     testWidgets(
-        '${subjectType.name} follow-ups expose and persist shared fields',
-        (tester) async {
-      tester.view.physicalSize = const Size(320, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+      '${subjectType.name} completed activities use the shared entry form',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      final now = DateTime(2026, 12, 23, 12);
-      final subject = TimelineItem(
-        id: 'root-${subjectType.name}',
-        type: subjectType.defaultEntryType,
-        text: 'موضوع ${subjectType.name}',
-        subjectType: subjectType,
-        reminderKind: subjectType.defaultReminderKind,
-        createdAt: now.subtract(const Duration(days: 1)),
-      );
-      final repository = _MemoryRepository(subject);
+        final now = DateTime(2026, 12, 23, 12);
+        final subject = TimelineItem(
+          id: 'root-${subjectType.name}',
+          type: subjectType.defaultEntryType,
+          text: 'موضوع ${subjectType.name}',
+          subjectType: subjectType,
+          reminderKind: subjectType.defaultReminderKind,
+          createdAt: now.subtract(const Duration(days: 1)),
+        );
+        final repository = _MemoryRepository(subject);
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Directionality(
-            textDirection: TextDirection.rtl,
-            child: TrackedSubjectDetail(
-              subject: subject,
-              loadFollowUps: LoadTimelineFollowUps(repository: repository),
-              addFollowUp: AddTimelineFollowUp(
-                repository: repository,
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Directionality(
+              textDirection: TextDirection.rtl,
+              child: TrackedSubjectDetail(
+                subject: subject,
+                loadFollowUps: LoadTimelineFollowUps(repository: repository),
+                addFollowUp: AddTimelineFollowUp(
+                  repository: repository,
+                  clock: () => now,
+                  idGenerator: () => 'child-${subjectType.name}',
+                ),
+                editTimelineItem: EditTimelineItem(repository: repository),
                 clock: () => now,
-                idGenerator: () => 'child-${subjectType.name}',
               ),
-              editTimelineItem: EditTimelineItem(repository: repository),
-              clock: () => now,
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
-      await tester.pumpAndSettle();
-      expect(find.byType(BottomSheet), findsOneWidget);
-      expect(
-        find.byKey(const Key('follow-up-entry-lifecycle-field')),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(const Key('follow-up-entry-kind-field')),
-        findsOneWidget,
-      );
-
-      final editorScroll = find
-          .descendant(
-            of: find.byType(FollowUpEditorScreen),
-            matching: find.byType(Scrollable),
-          )
-          .first;
-      final statusField = find.byKey(const Key('follow-up-status-field'));
-      expect(
-        find.byKey(const Key('follow-up-medication-summary')),
-        findsNothing,
-        reason:
-            'Medication-only details must never appear in non-medication follow-ups.',
-      );
-      final reminderSection = find.byKey(const Key('follow-up-reminder'));
-      await tester.scrollUntilVisible(
-        statusField,
-        160,
-        scrollable: editorScroll,
-      );
-      expect(statusField, findsOneWidget);
-      {
-        expect(find.byKey(const Key('follow-up-status-value')), findsOneWidget);
-        expect(
-          tester
-              .widget<Semantics>(
-                find.byKey(const Key('follow-up-status-value')),
-              )
-              .properties
-              .label,
-          'وضعیت پیگیری: در جریان',
         );
-        expect(
-          find.byType(DropdownButtonFormField<TimelineFollowUpStatus>),
-          findsNothing,
-        );
-        // scrollUntilVisible can leave the row behind the fixed editor footer.
-        // Ensure the actual hit target is unobscured before the first tap.
-        await tester.ensureVisible(statusField);
-        await tester.pumpAndSettle();
-        await tester.tap(statusField);
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('نیازمند پیگیری مجدد').last);
         await tester.pumpAndSettle();
 
-        final nextActionGroup =
-            find.byKey(const Key('follow-up-next-follow-up-fields'));
-        final nextActionTitle = find.descendant(
-          of: nextActionGroup,
-          matching: find.text('تاریخ اقدام بعدی'),
+        await tester.tap(
+          find.byKey(const Key('tracked-subject-add-follow-up')),
         );
-        await tester.scrollUntilVisible(
-          nextActionTitle,
-          120,
-          scrollable: editorScroll,
-        );
-        expect(nextActionTitle, findsOneWidget);
+        await tester.pumpAndSettle();
+        expect(find.byType(BottomSheet), findsOneWidget);
         expect(
-          find.descendant(
-            of: nextActionGroup,
-            matching: find.text('افزودن تاریخ اقدام بعدی'),
-          ),
+          find.byKey(const Key('follow-up-entry-lifecycle-field')),
           findsOneWidget,
         );
-
-        await tester.scrollUntilVisible(
-          statusField,
-          120,
-          scrollable: editorScroll,
+        expect(
+          find.byKey(const Key('follow-up-entry-kind-field')),
+          findsOneWidget,
         );
-        // The row may be inside the scrollable but still covered by the
-        // editor's fixed action footer. Bring its hit target fully on-screen
-        // before opening the dropdown.
-        await tester.ensureVisible(statusField);
-        await tester.pumpAndSettle();
-        await tester.tap(statusField);
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('در جریان').last);
-        await tester.pumpAndSettle();
-      }
-      expect(
-        find.byKey(const Key('follow-up-occurrence-action-list')),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(const Key('follow-up-scheduled-action-list')),
-        findsNothing,
-      );
-      expect(
-        reminderSection,
-        findsNothing,
-        reason:
-            'A newly recorded completed activity must not expose a reminder.',
-      );
+        expect(
+          find.byKey(const Key('follow-up-medication-summary')),
+          findsNothing,
+          reason:
+              'Medication-only details must never appear in non-medication entries.',
+        );
+        expect(
+          find.byKey(const Key('follow-up-status-field')),
+          findsNothing,
+          reason: 'New completed activities have no follow-up status selector.',
+        );
+        expect(
+          find.byKey(const Key('follow-up-reminder')),
+          findsNothing,
+          reason: 'New completed activities do not own reminders.',
+        );
+        expect(
+          find.byKey(const Key('follow-up-occurrence-action-list')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('follow-up-scheduled-action-list')),
+          findsNothing,
+        );
 
-      final save = find.byKey(const Key('follow-up-editor-confirm'));
-      await tester.ensureVisible(save);
-      await tester.tap(save);
-      await tester.pumpAndSettle();
+        final save = find.byKey(const Key('follow-up-editor-confirm'));
+        await tester.ensureVisible(save);
+        await tester.tap(save);
+        await tester.pumpAndSettle();
 
-      final saved = await repository.findById('child-${subjectType.name}');
-      expect(saved, isNotNull);
-      expect(saved!.parentId, subject.id);
-      expect(saved.followUpStatus, TimelineFollowUpStatus.open);
-      expect(saved.createdAt, now.toUtc());
-      expect(saved.occurredAt, now.toUtc());
-      expect(saved.occurredAtHasTime, isTrue);
-      expect(
-        saved.effectiveEntryKind,
-        timelineEntryKindForItemType(subjectType.defaultEntryType),
-      );
-      expect(saved.reminderKind, TimelineReminderKind.standard);
-      expect(saved.scheduledAt, isNull);
-      expect(tester.takeException(), isNull);
-    });
+        final saved = await repository.findById('child-${subjectType.name}');
+        expect(saved, isNotNull);
+        expect(saved!.parentId, subject.id);
+        expect(saved.followUpStatus, TimelineFollowUpStatus.open);
+        expect(saved.createdAt, now.toUtc());
+        expect(saved.occurredAt, now.toUtc());
+        expect(saved.occurredAtHasTime, isTrue);
+        expect(
+          saved.effectiveEntryKind,
+          timelineEntryKindForItemType(subjectType.defaultEntryType),
+        );
+        expect(saved.reminderKind, TimelineReminderKind.standard);
+        expect(saved.reminderAt, isNull);
+        expect(saved.reminderEnabled, isFalse);
+        expect(saved.scheduledAt, isNull);
+        expect(tester.takeException(), isNull);
+      },
+    );
   }
 
   testWidgets('medication dose events never expose generic follow-up controls',
@@ -492,148 +427,201 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
-  testWidgets(
-    'completed activity status changes keep status-specific fields without reminders',
-    (tester) async {
-      final now = DateTime(2026, 12, 23, 12);
-      final subject = TimelineItem(
-        id: 'status-conditional-root',
-        type: TimelineItemType.activity,
-        text: 'پیگیری قرارداد',
-        createdAt: now,
-      );
-      final repository = _MemoryRepository(subject);
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: FollowUpEditorScreen(
-              subject: subject,
-              addFollowUp: AddTimelineFollowUp(
-                repository: repository,
-                clock: () => now,
-                idGenerator: () => 'status-conditional-child',
-              ),
-              editTimelineItem: EditTimelineItem(repository: repository),
+  testWidgets('editing completed activity keeps status and legacy reminder independent',
+      (tester) async {
+    final now = DateTime(2026, 12, 23, 12);
+    final subject = TimelineItem(
+      id: 'status-conditional-root',
+      type: TimelineItemType.activity,
+      text: 'پیگیری قرارداد',
+      createdAt: now,
+    );
+    final existing = TimelineItem(
+      id: 'status-conditional-child',
+      parentId: subject.id,
+      type: TimelineItemType.activity,
+      text: 'پیگیری ثبت‌شده',
+      createdAt: now.subtract(const Duration(hours: 1)),
+      occurredAt: now.subtract(const Duration(minutes: 30)),
+      reminderAt: now.add(const Duration(days: 2)),
+      reminderEnabled: true,
+      reminderRecurrence: TimelineReminderRecurrence.weekly,
+    );
+    final repository = _MemoryRepository(subject);
+    await repository.upsert(existing);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FollowUpEditorScreen(
+            subject: subject,
+            existing: existing,
+            addFollowUp: AddTimelineFollowUp(
+              repository: repository,
               clock: () => now,
-              initialReminderAt: now.add(const Duration(days: 2)),
-              initialNextFollowUpAt: now.add(const Duration(days: 1)),
+              idGenerator: () => 'status-conditional-child',
             ),
+            editTimelineItem: EditTimelineItem(repository: repository),
+            clock: () => now,
+            initialNextFollowUpAt: now.add(const Duration(days: 1)),
           ),
         ),
-      );
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final editorScroll = find.byType(Scrollable).first;
+    final statusField = find.byKey(const Key('follow-up-status-field'));
+    await tester.scrollUntilVisible(
+      statusField,
+      160,
+      scrollable: editorScroll,
+    );
+    expect(statusField, findsOneWidget);
+    expect(find.byKey(const Key('follow-up-response-target')), findsNothing);
+    expect(
+        find.byKey(const Key('follow-up-next-follow-up-fields')), findsNothing);
+    final reminderSection =
+        find.byKey(const Key('follow-up-reminder-action-list'));
+    final reminderValue = find.byKey(const Key('follow-up-reminder-value'));
+    expect(reminderSection, findsOneWidget);
+    expect(reminderValue, findsOneWidget);
+    final initialReminderLabel =
+        tester.widget<Semantics>(reminderValue).properties.label;
+    final reminderToggle = find.byKey(const Key('follow-up-reminder-enabled'));
+    expect(reminderToggle, findsOneWidget);
+    expect(tester.widget<SwitchListTile>(reminderToggle).value, isTrue);
+    await tester.scrollUntilVisible(
+      reminderToggle,
+      420,
+      scrollable: editorScroll,
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(reminderToggle);
+    await tester.pumpAndSettle();
+    await tester.tap(reminderToggle);
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(reminderToggle).value, isFalse);
+    expect(
+      find.text('زمان یادآور حفظ می‌شود؛ اعلان ارسال نمی‌شود'),
+      findsOneWidget,
+    );
+
+    Future<void> chooseStatus(String label) async {
+      await tester.ensureVisible(statusField);
       await tester.pumpAndSettle();
-
-      final editorScroll = find.byType(Scrollable).first;
-      final statusField = find.byKey(const Key('follow-up-status-field'));
-      await tester.scrollUntilVisible(
-        statusField,
-        160,
-        scrollable: editorScroll,
-      );
-      expect(statusField, findsOneWidget);
-      expect(find.byKey(const Key('follow-up-response-target')), findsNothing);
-      expect(
-        find.byKey(const Key('follow-up-next-follow-up-fields')),
-        findsNothing,
-      );
-      expect(
-        find.byKey(const Key('follow-up-reminder-action-list')),
-        findsNothing,
-        reason: 'Completed activities do not own reminders.',
-      );
-
-      Future<void> chooseStatus(String label) async {
-        await tester.ensureVisible(statusField);
-        await tester.pumpAndSettle();
-        await tester.tap(statusField);
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(label).last);
-        await tester.pumpAndSettle();
-      }
-
-      await chooseStatus('منتظر پاسخ');
-      final responseTarget =
-          find.byKey(const Key('follow-up-response-target-value'));
-      await tester.scrollUntilVisible(
-        responseTarget,
-        160,
-        scrollable: editorScroll,
-      );
-      expect(responseTarget, findsOneWidget);
-      expect(
-        tester.widget<Semantics>(responseTarget).properties.label,
-        'شخص / محیط پاسخ: افزودن شخص یا سازمان',
-      );
-
-      final responseTargetMenu = find.byKey(
-        const Key('follow-up-response-target-menu'),
-      );
-      await tester.ensureVisible(responseTargetMenu);
+      await tester.tap(statusField);
       await tester.pumpAndSettle();
-      await tester.tap(responseTargetMenu);
+      await tester.tap(find.text(label).last);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('ویرایش مقصد پاسخ').last);
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const Key('follow-up-response-target')),
-        'سازمان نمونه',
-      );
-      await tester.tap(
-        find.byKey(const Key('follow-up-response-target-confirm')),
-      );
-      await tester.pumpAndSettle();
-      expect(
-        tester.widget<Semantics>(responseTarget).properties.label,
-        'شخص / محیط پاسخ: سازمان نمونه',
-      );
+    }
 
-      final nextFollowUp =
-          find.byKey(const Key('follow-up-next-follow-up-fields'));
-      await tester.ensureVisible(nextFollowUp);
-      await tester.pumpAndSettle();
-      expect(nextFollowUp, findsOneWidget);
-      expect(
-        find.byKey(const Key('follow-up-reminder-action-list')),
-        findsNothing,
-      );
+    await chooseStatus('منتظر پاسخ');
+    final responseTarget =
+        find.byKey(const Key('follow-up-response-target-value'));
+    await tester.scrollUntilVisible(
+      responseTarget,
+      160,
+      scrollable: editorScroll,
+    );
+    expect(responseTarget, findsOneWidget);
+    expect(
+      tester.widget<Semantics>(responseTarget).properties.label,
+      'شخص / محیط پاسخ: افزودن شخص یا سازمان',
+    );
 
-      await chooseStatus('نیازمند پیگیری مجدد');
-      expect(responseTarget, findsNothing);
-      await tester.scrollUntilVisible(
-        nextFollowUp,
-        160,
-        scrollable: editorScroll,
-      );
-      expect(nextFollowUp, findsOneWidget);
-      expect(
-        find.byKey(const Key('follow-up-reminder-action-list')),
-        findsNothing,
-      );
+    final responseTargetMenu = find.byKey(
+      const Key('follow-up-response-target-menu'),
+    );
+    await tester.ensureVisible(responseTargetMenu);
+    await tester.pumpAndSettle();
+    await tester.tap(responseTargetMenu);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش مقصد پاسخ').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('follow-up-response-target')),
+      'مقدار لغوشده',
+    );
+    await tester.tap(
+      find.byKey(const Key('follow-up-response-target-cancel')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Semantics>(responseTarget).properties.label,
+      'شخص / محیط پاسخ: افزودن شخص یا سازمان',
+    );
 
-      await chooseStatus('به نتیجه رسیده');
-      expect(find.byKey(const Key('follow-up-response-target')), findsNothing);
-      expect(
-        find.byKey(const Key('follow-up-next-follow-up-fields')),
-        findsNothing,
-      );
-      expect(
-        find.byKey(const Key('follow-up-reminder-action-list')),
-        findsNothing,
-      );
+    final responseTargetMenuAfterCancel = find.byKey(
+      const Key('follow-up-response-target-menu'),
+    );
+    await tester.ensureVisible(responseTargetMenuAfterCancel);
+    await tester.pumpAndSettle();
+    await tester.tap(responseTargetMenuAfterCancel);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ویرایش مقصد پاسخ').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('follow-up-response-target')),
+      'سازمان نمونه',
+    );
+    await tester.tap(
+      find.byKey(const Key('follow-up-response-target-confirm')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Semantics>(responseTarget).properties.label,
+      'شخص / محیط پاسخ: سازمان نمونه',
+    );
 
-      final save = find.byKey(const Key('follow-up-editor-confirm'));
-      await tester.ensureVisible(save);
-      await tester.tap(save);
-      await tester.pumpAndSettle();
-      final saved = await repository.findById('status-conditional-child');
-      expect(saved, isNotNull);
-      expect(saved!.actualAt, now.toUtc());
-      expect(saved.reminderAt, isNull);
-      expect(saved.reminderEnabled, isFalse);
-      expect(saved.reminderRecurrence, TimelineReminderRecurrence.none);
-      expect(tester.takeException(), isNull);
-    },
-  );
+    final nextFollowUp =
+        find.byKey(const Key('follow-up-next-follow-up-fields'));
+    await tester.ensureVisible(nextFollowUp);
+    await tester.pumpAndSettle();
+    expect(nextFollowUp, findsOneWidget);
+    expect(reminderSection, findsOneWidget);
+    expect(
+      tester.widget<Semantics>(reminderValue).properties.label,
+      initialReminderLabel,
+    );
+    expect(tester.widget<SwitchListTile>(reminderToggle).value, isFalse);
+
+    await chooseStatus('نیازمند پیگیری مجدد');
+    expect(responseTarget, findsNothing);
+    await tester.scrollUntilVisible(
+      nextFollowUp,
+      160,
+      scrollable: editorScroll,
+    );
+    expect(nextFollowUp, findsOneWidget);
+    await tester.scrollUntilVisible(
+      reminderSection,
+      160,
+      scrollable: editorScroll,
+    );
+    expect(reminderSection, findsOneWidget);
+    expect(
+      tester.widget<Semantics>(reminderValue).properties.label,
+      initialReminderLabel,
+    );
+    expect(tester.widget<SwitchListTile>(reminderToggle).value, isFalse);
+
+    await chooseStatus('به نتیجه رسیده');
+    expect(find.byKey(const Key('follow-up-response-target')), findsNothing);
+    expect(
+        find.byKey(const Key('follow-up-next-follow-up-fields')), findsNothing);
+    await tester.scrollUntilVisible(
+      reminderSection,
+      160,
+      scrollable: editorScroll,
+    );
+    expect(reminderSection, findsOneWidget);
+    expect(
+      tester.widget<Semantics>(reminderValue).properties.label,
+      initialReminderLabel,
+    );
+    expect(tester.widget<SwitchListTile>(reminderToggle).value, isFalse);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 class _MemoryRepository implements TimelineRepository {

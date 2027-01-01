@@ -1263,6 +1263,10 @@ void main() {
         findsOneWidget,
       );
       expect(
+        find.byKey(const Key('follow-up-status-field')),
+        findsNothing,
+      );
+      expect(
         find.byKey(const Key('follow-up-next-action-planned-list')),
         findsOneWidget,
       );

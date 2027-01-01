@@ -445,6 +445,10 @@ void main() {
       expect(find.byKey(const Key('follow-up-next-action-title-input')),
           findsNothing);
       expect(find.byKey(const Key('follow-up-reminder')), findsNothing);
+      expect(
+        find.byKey(const Key('follow-up-status-field')),
+        findsNothing,
+      );
       final addNextAction = find.byKey(const Key('follow-up-add-next-action'));
       await tester.ensureVisible(addNextAction);
       await tester.tap(addNextAction);
@@ -649,13 +653,11 @@ void main() {
           matching: find.byType(Scrollable),
         )
         .first;
-    final statusField = find.byKey(const Key('follow-up-status-field'));
-    await tester.scrollUntilVisible(
-      statusField,
-      160,
-      scrollable: editorScroll,
+    expect(
+      find.byKey(const Key('follow-up-status-field')),
+      findsNothing,
+      reason: 'New completed activities have no follow-up status selector.',
     );
-    expect(statusField, findsOneWidget);
     expect(
       find.byKey(const Key('follow-up-reminder')),
       findsNothing,

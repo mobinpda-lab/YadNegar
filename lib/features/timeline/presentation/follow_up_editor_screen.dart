@@ -1263,7 +1263,9 @@ class _FollowUpEditorScreenState extends State<FollowUpEditorScreen> {
           const SizedBox(height: 12),
           if (_showFollowUpStatusFields &&
               (!_showSharedEntryFields ||
-                  _entryLifecycle == TimelineEntryLifecycle.completedActivity))
+                  (_isEditing &&
+                      _entryLifecycle ==
+                          TimelineEntryLifecycle.completedActivity)))
             YadNegarGroupedActionList(
               key: const Key('follow-up-status'),
               groups: [
