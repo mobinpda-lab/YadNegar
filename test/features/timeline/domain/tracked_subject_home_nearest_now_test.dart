@@ -553,7 +553,7 @@ void main() {
       plannedAt: _now.add(const Duration(minutes: 15)),
     );
 
-    Duration distanceFor(List<TimelineItem> children) =>
+    Duration? distanceFor(List<TimelineItem> children) =>
         trackedSubjectHomeSortDistance(
           subject,
           now: _now,
