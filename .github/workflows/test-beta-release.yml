@@ -139,7 +139,7 @@ jobs:
           full_expected=$(sed -n 's/^apk_sha256=//p' "$manifest" | head -n1)
           test "$full_expected" = "$(sha256sum "$full_apk" | awk '{print $1}')"
 
-          for proof in full_release_install=passed full_release_launch=passed full_release_recovery=passed startup=passed recovery=passed sqlite_integrity=passed foreign_key_check=passed sqlite_schema_version=11 sqlite_tables=passed no_json_storage_path=passed no_json_migration_metadata_table=passed; do
+          for proof in full_release_install=passed full_release_launch=passed full_release_recovery=passed startup=passed recovery=passed sqlite_integrity=passed foreign_key_check=passed sqlite_schema_version=12 sqlite_tables=passed sqlite_subject_occurrences=passed no_json_storage_path=passed no_json_migration_metadata_table=passed; do
             grep -Fx "$proof" "$smoke"
           done
 
