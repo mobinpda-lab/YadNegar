@@ -1253,8 +1253,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
       await tester.pumpAndSettle();
-      final addNextAction =
-          find.byKey(const Key('follow-up-add-next-action'));
+      final addNextAction = find.byKey(const Key('follow-up-add-next-action'));
       await tester.ensureVisible(addNextAction);
       await tester.tap(addNextAction);
       await tester.pumpAndSettle();

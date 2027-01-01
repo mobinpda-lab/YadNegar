@@ -429,7 +429,8 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
-  testWidgets('editing completed activity keeps status and legacy reminder independent',
+  testWidgets(
+      'editing completed activity keeps status and legacy reminder independent',
       (tester) async {
     final now = DateTime(2026, 12, 23, 12);
     final subject = TimelineItem(
