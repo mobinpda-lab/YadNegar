@@ -228,9 +228,7 @@ void main() {
             scheduledAt: item.reminderAt!, hasTime: item.reminderAtHasTime);
     final forward = nearestActiveTimelineReminders(
         [farther, tied, disabled, first],
-        now: now,
-        parentId: 'subject',
-        nextOccurrence: preview);
+        now: now, parentId: 'subject', nextOccurrence: preview);
     final reversed = nearestActiveTimelineReminders(
         [first, disabled, tied, farther],
         now: now,
