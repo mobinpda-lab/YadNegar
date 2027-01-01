@@ -815,18 +815,28 @@ class SqliteTimelineRepository
     for (final occurrence in after.occurrences) {
       final previous = beforeOccurrences[occurrence.id];
       if (previous == null) {
-        await db.insert('timeline_subject_occurrences', _occurrenceToRow(occurrence));
+        await db.insert(
+          'timeline_subject_occurrences',
+          _occurrenceToRow(occurrence),
+        );
         changed = true;
       } else if (!_sameOccurrence(previous, occurrence)) {
-        await db.update('timeline_subject_occurrences', _occurrenceToRow(occurrence),
-            where: 'id = ?', whereArgs: <Object?>[occurrence.id]);
+        await db.update(
+          'timeline_subject_occurrences',
+          _occurrenceToRow(occurrence),
+          where: 'id = ?',
+          whereArgs: <Object?>[occurrence.id],
+        );
         changed = true;
       }
     }
     for (final previous in before.occurrences) {
       if (!afterOccurrences.containsKey(previous.id)) {
-        await db.delete('timeline_subject_occurrences',
-            where: 'id = ?', whereArgs: <Object?>[previous.id]);
+        await db.delete(
+          'timeline_subject_occurrences',
+          where: 'id = ?',
+          whereArgs: <Object?>[previous.id],
+        );
         changed = true;
       }
     }
@@ -1942,13 +1952,21 @@ class SqliteTimelineRepository
     TimelineSubjectOccurrence occurrence,
   ) =>
       _mutate((txn, store) async {
-        final subject = store.items.where((item) => item.id == occurrence.subjectId);
+        final subject = store.items.where(
+          (item) => item.id == occurrence.subjectId,
+        );
         if (subject.isEmpty || !subject.single.isTrackedSubject) {
-          throw ArgumentError.value(occurrence.subjectId, 'occurrence.subjectId',
-              'Occurrences must belong to an existing root subject.');
+          throw ArgumentError.value(
+            occurrence.subjectId,
+            'occurrence.subjectId',
+            'Occurrences must belong to an existing root subject.',
+          );
         }
-        final existingSlot = store.occurrences.where((value) =>
-            value.subjectId == occurrence.subjectId && value.slotKey == occurrence.slotKey);
+        final existingSlot = store.occurrences.where(
+          (value) =>
+              value.subjectId == occurrence.subjectId &&
+              value.slotKey == occurrence.slotKey,
+        );
         if (existingSlot.isNotEmpty) return existingSlot.single;
         if (store.occurrences.any((value) => value.id == occurrence.id)) {
           throw StateError('Occurrence ID already exists: ${occurrence.id}');
@@ -1980,15 +1998,20 @@ class SqliteTimelineRepository
     TimelineSubjectOccurrence occurrence,
   ) =>
       _mutate((txn, store) async {
-        final index = store.occurrences.indexWhere((value) => value.id == occurrence.id);
-        if (index < 0) throw StateError('Occurrence was not found: ${occurrence.id}');
+        final index = store.occurrences.indexWhere(
+          (value) => value.id == occurrence.id,
+        );
+        if (index < 0) {
+          throw StateError('Occurrence was not found: ${occurrence.id}');
+        }
         final previous = store.occurrences[index];
         if (previous.subjectId != occurrence.subjectId ||
             previous.slotKey != occurrence.slotKey ||
             previous.createdAt != occurrence.createdAt ||
             previous.templateVersion != occurrence.templateVersion) {
           throw const FormatException(
-              'Occurrence updates cannot change immutable identity or snapshot version.');
+            'Occurrence updates cannot change immutable identity or snapshot version.',
+          );
         }
         store.occurrences[index] = occurrence;
         return occurrence;
