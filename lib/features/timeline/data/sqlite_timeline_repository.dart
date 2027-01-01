@@ -1566,10 +1566,12 @@ class SqliteTimelineRepository
             throw TrackedSubjectCannotBecomeFollowUpException(item.id);
           }
           final parentExists = store.items.any(
-            (candidate) => candidate.id == item.parentId && candidate.isTrackedSubject,
+            (candidate) =>
+                candidate.id == item.parentId && candidate.isTrackedSubject,
           );
           if (!parentExists) {
-            throw StateError('Timeline parent "${item.parentId}" was not found.');
+            throw StateError(
+                'Timeline parent "${item.parentId}" was not found.');
           }
         }
         if (first.parentId != second.parentId) {
