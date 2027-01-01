@@ -2472,23 +2472,6 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                 ],
               ),
               ExpansionTile(
-                key: const PageStorageKey<String>(
-                    'tracked-subject-next-actions'),
-                initiallyExpanded: false,
-                title: const Text('اقدامات بعدی'),
-                children: [
-                  _buildFollowUpList(
-                    items: timelineNextActions(
-                      _followUps,
-                      parentId: _subject.id,
-                    ),
-                    listKey: 'tracked-subject-next-action-list',
-                    emptyKey: 'tracked-subject-next-action-empty',
-                    isNextActions: true,
-                  ),
-                ],
-              ),
-              ExpansionTile(
                 key: const PageStorageKey<String>('tracked-subject-reminders'),
                 initiallyExpanded: false,
                 title: const Text('یادآورها'),
@@ -2503,6 +2486,23 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
                     listKey: 'tracked-subject-reminder-list',
                     emptyKey: 'tracked-subject-reminder-empty',
                     isReminderList: true,
+                  ),
+                ],
+              ),
+              ExpansionTile(
+                key: const PageStorageKey<String>(
+                    'tracked-subject-next-actions'),
+                initiallyExpanded: false,
+                title: const Text('اقدامات بعدی'),
+                children: [
+                  _buildFollowUpList(
+                    items: timelineNextActions(
+                      _followUps,
+                      parentId: _subject.id,
+                    ),
+                    listKey: 'tracked-subject-next-action-list',
+                    emptyKey: 'tracked-subject-next-action-empty',
+                    isNextActions: true,
                   ),
                 ],
               ),
