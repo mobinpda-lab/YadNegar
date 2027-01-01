@@ -287,9 +287,12 @@ void main() {
         find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
     expect(find.text('شرح کامل و خصوصی موضوع'), findsOneWidget);
     expect(
-      tester.widget<Semantics>(
-        find.byKey(const Key('tracked-subject-medication-name-value')),
-      ).properties.label,
+      tester
+          .widget<Semantics>(
+            find.byKey(const Key('tracked-subject-medication-name-value')),
+          )
+          .properties
+          .label,
       'نام دارو: داروی نمونه',
     );
     expect(
@@ -298,9 +301,12 @@ void main() {
     );
     expect(find.text('داروی نمونه'), findsOneWidget);
     expect(
-      tester.widget<Semantics>(
-        find.byKey(const Key('tracked-subject-medication-dose-value')),
-      ).properties.label,
+      tester
+          .widget<Semantics>(
+            find.byKey(const Key('tracked-subject-medication-dose-value')),
+          )
+          .properties
+          .label,
       'مقدار مصرف: 1 قرص',
     );
     expect(
@@ -308,9 +314,12 @@ void main() {
       findsOneWidget,
     );
     expect(
-      tester.widget<Semantics>(
-        find.byKey(const Key('tracked-subject-medication-interval-value')),
-      ).properties.label,
+      tester
+          .widget<Semantics>(
+            find.byKey(const Key('tracked-subject-medication-interval-value')),
+          )
+          .properties
+          .label,
       'برنامه مصرف: هر 8 ساعت',
     );
     expect(
