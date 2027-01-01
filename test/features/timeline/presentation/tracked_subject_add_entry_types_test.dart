@@ -647,12 +647,6 @@ void main() {
       find.byKey(const Key('follow-up-occurrence-action-list')),
       findsOneWidget,
     );
-    final editorScroll = find
-        .descendant(
-          of: find.byType(FollowUpEditorScreen),
-          matching: find.byType(Scrollable),
-        )
-        .first;
     expect(
       find.byKey(const Key('follow-up-status-field')),
       findsNothing,
