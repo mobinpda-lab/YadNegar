@@ -553,6 +553,19 @@ class SqliteTimelineRepository
       b.toSet().containsAll(a);
 
   void _verifyRestoredStore(_Store expected, _Store actual) {
+    bool sameNamed<T>(
+      List<T> left,
+      List<T> right,
+      String Function(T) id,
+      bool Function(T, T) same,
+    ) {
+      final values = <String, T>{for (final value in right) id(value): value};
+      return left.every((value) {
+        final other = values[id(value)];
+        return other != null && same(value, other);
+      });
+    }
+
     if (expected.items.length != actual.items.length ||
         expected.occurrences.length != actual.occurrences.length ||
         expected.checklistItems.length != actual.checklistItems.length ||
@@ -583,14 +596,6 @@ class SqliteTimelineRepository
       );
     }
 
-    bool sameNamed<T>(List<T> left, List<T> right, String Function(T) id,
-        bool Function(T, T) same) {
-      final values = <String, T>{for (final value in right) id(value): value};
-      return left.every((value) {
-        final other = values[id(value)];
-        return other != null && same(value, other);
-      });
-    }
 
     if (!sameNamed<YadNegarProject>(
           expected.projects,
@@ -1345,7 +1350,7 @@ class SqliteTimelineRepository
     final occurrenceSlots = <String>{};
     for (final occurrence in store.occurrences) {
       final subject = byId[occurrence.subjectId];
-      final slotIdentity = occurrence.subjectId + '::' + occurrence.slotKey;
+      final slotIdentity = '${occurrence.subjectId}::${occurrence.slotKey}';
       if (occurrence.id.trim().isEmpty ||
           !occurrenceIds.add(occurrence.id) ||
           occurrence.subjectId.trim().isEmpty ||
