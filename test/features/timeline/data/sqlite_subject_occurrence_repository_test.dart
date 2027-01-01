@@ -140,6 +140,71 @@ void main() {
   });
 
   test(
+    'normalizes local occurrence instants to UTC through SQLite backup and restore',
+    () async {
+      final subject = TimelineItem(
+        id: 'utc-subject',
+        type: TimelineItemType.activity,
+        text: 'موضوع زمان‌دار',
+        createdAt: DateTime.utc(2026, 12, 31, 8),
+      );
+      await repository.upsert(subject);
+
+      final localCreatedAt = DateTime(2026, 12, 31, 8, 15);
+      final localStartedAt = DateTime(2026, 12, 31, 8, 30);
+      final occurrence = TimelineSubjectOccurrence(
+        id: 'utc-occurrence',
+        subjectId: subject.id,
+        slotKey: 'Asia/Tehran:1405-10-10:08:00',
+        templateVersion: 1,
+        scheduledAt: DateTime(2026, 12, 31, 8),
+        timeZoneId: 'Asia/Tehran',
+        status: TimelineSubjectOccurrenceStatus.inProgress,
+        startedAt: localStartedAt,
+        createdAt: localCreatedAt,
+      );
+
+      final saved = await repository.materializeOccurrence(occurrence);
+      expect(saved.createdAt.isUtc, isTrue);
+      expect(saved.startedAt?.isUtc, isTrue);
+      expect(saved.createdAt, localCreatedAt.toUtc());
+      expect(saved.startedAt, localStartedAt.toUtc());
+
+      final localCompletedAt = DateTime(2026, 12, 31, 9, 45);
+      final completed = await repository.updateOccurrence(
+        saved.copyWith(
+          status: TimelineSubjectOccurrenceStatus.completed,
+          completedAt: localCompletedAt,
+        ),
+      );
+      expect(completed.completedAt?.isUtc, isTrue);
+      expect(completed.completedAt, localCompletedAt.toUtc());
+
+      final reloaded = await repository.findOccurrenceById(occurrence.id);
+      expect(reloaded?.createdAt, localCreatedAt.toUtc());
+      expect(reloaded?.startedAt, localStartedAt.toUtc());
+      expect(reloaded?.completedAt, localCompletedAt.toUtc());
+      expect(reloaded?.scheduledAt, occurrence.scheduledAt);
+      expect(reloaded?.timeZoneId, 'Asia/Tehran');
+
+      final snapshot = await repository.readValidatedSnapshotBytes();
+      final restored = SqliteTimelineRepository(
+        databasePath: '${directory.path}/utc-restored.sqlite3',
+        databaseFactory: databaseFactoryFfi,
+      );
+      addTearDown(restored.close);
+      await restored.initialize();
+      await restored.restoreValidatedSnapshotBytes(snapshot);
+      final restoredOccurrence =
+          await restored.findOccurrenceById(occurrence.id);
+      expect(restoredOccurrence?.createdAt, localCreatedAt.toUtc());
+      expect(restoredOccurrence?.startedAt, localStartedAt.toUtc());
+      expect(restoredOccurrence?.completedAt, localCompletedAt.toUtc());
+      expect(restoredOccurrence?.scheduledAt, occurrence.scheduledAt);
+    },
+  );
+
+  test(
     'migrates an existing SQLite v11 database to v12 without losing subjects',
     () async {
       final subject = TimelineItem(
