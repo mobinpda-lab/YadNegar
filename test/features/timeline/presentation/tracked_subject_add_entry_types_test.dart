@@ -609,7 +609,8 @@ void main() {
         find.byKey(const Key('follow-up-reminder-action-list')),
         findsOneWidget,
       );
-      expect(find.text('تعیین نشده است'), findsNWidgets(2));
+      expect(find.text('تعیین نشده است'), findsOneWidget);
+      expect(find.text('یادآوری تعیین نشده است'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
