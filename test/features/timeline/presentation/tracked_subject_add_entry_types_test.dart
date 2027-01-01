@@ -11,7 +11,7 @@ import 'package:yadnegar/features/timeline/domain/timeline_repository.dart';
 import 'package:yadnegar/features/timeline/presentation/follow_up_editor_screen.dart';
 import 'package:yadnegar/features/timeline/presentation/tracked_subject_detail.dart';
 
-class _MemoryTimelineRepository implements TimelineRepository {
+class _MemoryTimelineRepository implements AtomicTimelinePairRepository {
   _MemoryTimelineRepository(TimelineItem subject) {
     items[subject.id] = subject;
   }
@@ -34,6 +34,17 @@ class _MemoryTimelineRepository implements TimelineRepository {
   @override
   Future<void> upsert(TimelineItem item) async {
     items[item.id] = item;
+  }
+
+  @override
+  Future<void> upsertPair(TimelineItem first, TimelineItem second) async {
+    if (first.id == second.id ||
+        items.containsKey(first.id) ||
+        items.containsKey(second.id)) {
+      throw StateError('Duplicate Timeline entry.');
+    }
+    items[first.id] = first;
+    items[second.id] = second;
   }
 }
 
@@ -389,6 +400,93 @@ void main() {
       expect(scheduler.cancelledIds, isNot(contains(legacyEntry.id)));
     },
   );
+  testWidgets(
+    'completed activity can atomically add an optional independent next action',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 1920);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final now = DateTime(2026, 12, 8, 20, 30);
+      final subject = TimelineItem(
+        id: 'subject-activity-next-action-pair',
+        type: TimelineItemType.activity,
+        text: 'موضوع جفتی',
+        createdAt: now,
+      );
+      final repository = _MemoryTimelineRepository(subject);
+      var id = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: TrackedSubjectDetail(
+              subject: subject,
+              loadFollowUps: LoadTimelineFollowUps(repository: repository),
+              addFollowUp: AddTimelineFollowUp(
+                repository: repository,
+                clock: () => now,
+                idGenerator: () => 'pair-entry-${++id}',
+              ),
+              editTimelineItem: EditTimelineItem(repository: repository),
+              deleteTimelineItem: DeleteTimelineItem(repository: repository),
+              restoreTimelineItem: RestoreTimelineItem(repository: repository),
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('tracked-subject-add-follow-up')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('follow-up-add-next-action')), findsOneWidget);
+      expect(find.byKey(const Key('follow-up-next-action-title-input')), findsNothing);
+      await tester.tap(find.byKey(const Key('follow-up-add-next-action')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('follow-up-next-action-title-input')), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('follow-up-next-action-title-input')),
+        'تماس برای دریافت پاسخ',
+      );
+
+      final editorScroll = find
+          .descendant(
+            of: find.byType(FollowUpEditorScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      final plannedField = find.byKey(
+        const Key('follow-up-scheduled-date-time-field'),
+      );
+      await tester.scrollUntilVisible(plannedField, 140, scrollable: editorScroll);
+      await tester.tap(plannedField);
+      await tester.pumpAndSettle();
+      final tomorrow = find.textContaining('فردا');
+      expect(tomorrow, findsOneWidget);
+      await tester.tap(tomorrow);
+      await tester.pumpAndSettle();
+
+      final confirm = find.byKey(const Key('follow-up-editor-confirm'));
+      await tester.ensureVisible(confirm);
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
+
+      final children = repository.items.values
+          .where((item) => item.parentId == subject.id)
+          .toList(growable: false);
+      expect(children, hasLength(2));
+      final activity = children.singleWhere((item) => item.actualAt != null);
+      final nextAction = children.singleWhere((item) => item.actualAt == null);
+      expect(activity.actualAt, now.toUtc());
+      expect(activity.reminderAt, isNull);
+      expect(nextAction.text, 'تماس برای دریافت پاسخ');
+      expect(nextAction.scheduledAt, isNotNull);
+      expect(nextAction.reminderAt, isNull);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('note subject Add opens the shared form with note preselected',
       (tester) async {
     tester.view.physicalSize = const Size(320, 800);
